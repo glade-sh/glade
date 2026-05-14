@@ -1,10 +1,10 @@
 {
-  "name": "examples-fflib-selector-pattern",
+  "name": "examples-selector-pattern",
   "evidence": [
     {
       "symbol": "Database.query",
       "kind": "check",
-      "notes": "Reduced fflib-style selector with bind-variable SOQL."
+      "notes": "Reduced selector pattern with bind-variable SOQL."
     }
   ],
   "source": [
