@@ -1,10 +1,10 @@
 {
-  "name": "frontend-fflib-generics",
+  "name": "frontend-generic-collections",
   "evidence": [
     {
       "symbol": "Map<String,List<Account>>",
       "kind": "check",
-      "notes": "Reduced fflib-style generic collection signatures and selector chaining."
+      "notes": "Reduced generic collection signatures and selector chaining."
     }
   ],
   "source": [
