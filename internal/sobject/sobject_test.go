@@ -138,6 +138,44 @@ func TestBuildDescribeRegistry(t *testing.T) {
 	}
 }
 
+func TestBuildDescribeRegistryMergesDuplicateObjects(t *testing.T) {
+	registry := BuildDescribeRegistry(schema.Schema{Objects: []schema.Object{
+		{
+			Name: "vendnsc__Order__c",
+			Fields: []schema.Field{
+				{Name: "vendnsc__Cart__c", Type: "Lookup", ReferenceTo: []string{"vendnsc__Cart__c"}, RelationshipName: "vendnsc__Cart__r"},
+			},
+		},
+		{
+			Name: "vendnsc__Order__c",
+			Fields: []schema.Field{
+				{Name: "vendnsc__Entity__c", Type: "Lookup", ReferenceTo: []string{"vendnsc__Entity__c"}, RelationshipName: "vendnsc__Entity__r"},
+			},
+		},
+	}})
+
+	describe, err := registry.Describe("vendnsc__Order__c")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := describe.Fields["vendnsc__Cart__c"]; !ok {
+		t.Fatalf("missing root field: %#v", describe.Fields)
+	}
+	entity := describe.Fields["vendnsc__Entity__c"]
+	if entity.RelationshipName != "vendnsc__Entity__r" || len(entity.ReferenceTo) != 1 || entity.ReferenceTo[0] != "vendnsc__Entity__c" {
+		t.Fatalf("entity field = %#v", entity)
+	}
+	found := false
+	for _, relation := range describe.Relationships {
+		if relation.Field == "vendnsc__Entity__c" && relation.ParentRelationship == "vendnsc__Entity__r" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("relationships = %#v", describe.Relationships)
+	}
+}
+
 func TestDescribeDefinitionConversionsPreserveFieldDescribeMetadata(t *testing.T) {
 	describe := DescribeSObjectResult{
 		Name: "Account",
