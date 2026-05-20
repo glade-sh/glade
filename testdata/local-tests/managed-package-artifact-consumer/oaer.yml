@@ -1,0 +1,2 @@
+project:
+  managedPackageDependencies: ["vendnsc:artifact:../managed-package-artifact/vendnsc.oaer-package.json:1.0"]
