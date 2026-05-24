@@ -1,4 +1,4 @@
-package oaercli
+package gladecli
 
 import (
 	"context"
@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/open-aer/oaer/internal/oracle"
+	"github.com/glade-sh/glade/internal/oracle"
 )
 
 func runCompatOracleTests(ctx context.Context, args []string, w io.Writer) error {
@@ -19,7 +19,7 @@ func runCompatOracleTests(ctx context.Context, args []string, w io.Writer) error
 	filter := ""
 	salesforceRunPath := ""
 	localRunPath := ""
-	runsDir := ".oaer/runs"
+	runsDir := ".glade/runs"
 	runID := ""
 	anonymous := ""
 	checkPath := ""
@@ -117,7 +117,7 @@ func runCompatOracleTests(ctx context.Context, args []string, w io.Writer) error
 	}
 
 	if strings.TrimSpace(checkPath) != "" {
-		if project != "." || targetOrg != "" || filter != "" || salesforceRunPath != "" || localRunPath != "" || runsDir != ".oaer/runs" || runID != "" || anonymous != "" || goldenOnly || fetchLogs || logLimit != 0 || waitMinutes != 10 {
+		if project != "." || targetOrg != "" || filter != "" || salesforceRunPath != "" || localRunPath != "" || runsDir != ".glade/runs" || runID != "" || anonymous != "" || goldenOnly || fetchLogs || logLimit != 0 || waitMinutes != 10 {
 			return errors.New("--check cannot be combined with --project, --target-org, --filter, --salesforce-run, --local-run, --golden-only, --anonymous, --runs-dir, --run-id, --fetch-logs, --log-limit, or --wait")
 		}
 		report, err := oracle.CheckCorpus(checkPath)

@@ -1,12 +1,12 @@
-# OAER Local Test Performance Implementation Plan
+# GLADE Local Test Performance Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Make broad `oaer compat local-tests` runs finish as fast as possible on Salesforce-shaped projects.
+**Goal:** Make broad `glade compat local-tests` runs finish as fast as possible on Salesforce-shaped projects.
 
 **Architecture:** Attack the largest repeated costs first: cold process startup, full org clones, per-test setup cloning, unbalanced shards, and cold parse/type/IR work. Keep the runtime in Go. Add storage and runner abstractions only where profiles prove repeated copying or cold work dominates.
 
-**Tech Stack:** Go 1.26, `go test`, `runtime/pprof`, Go execution traces, Go PGO, tree-sitter incremental parsing, existing `internal/*` packages, existing compatibility fixtures, `oaer compat local-tests`.
+**Tech Stack:** Go 1.26, `go test`, `runtime/pprof`, Go execution traces, Go PGO, tree-sitter incremental parsing, existing `internal/*` packages, existing compatibility fixtures, `glade compat local-tests`.
 
 ---
 
@@ -15,7 +15,7 @@
 These recommendations come from the current repo, prior local-test frontier runs, and current Go/tree-sitter/SQLite documentation:
 
 - `compat local-tests` exposes `--parallel`, `--parallel-methods`, `--perf-json`, `--cpu-profile`, `--mem-profile`, `--changed-since`, and `--class-file`.
-- The example-project baseline script still shells through `go run ./cmd/oaer`, which pays build/startup cost per project.
+- The example-project baseline script still shells through `go run ./cmd/glade`, which pays build/startup cost per project.
 - Full-suite `compat local-tests` routes through `localTestParallelism`, class batching, and `apextest.RunCasesContext`.
 - `apextest.runCase` clones the base VM and often calls `cloneRuntimeOrg` before every test method.
 - `storage.OrgState.CloneRuntime` deep-clones object definitions, records, indexes, ID sequences, and transactions.
@@ -34,15 +34,15 @@ Optimize for wall-clock local test completion on broad Salesforce-shaped project
 Primary command shape:
 
 ```bash
-./bin/oaer-perf compat local-tests \
+./bin/glade-perf compat local-tests \
   --project example-projects/corpus-two-base-develop \
   --json \
   --timeout 60000 \
   --parallel "$(sysctl -n hw.logicalcpu)" \
   --parallel-methods \
-  --perf-json /tmp/oaer-local-tests.perf.json \
-  --cpu-profile /tmp/oaer-local-tests.cpu.pprof \
-  --mem-profile /tmp/oaer-local-tests.mem.pprof
+  --perf-json /tmp/glade-local-tests.perf.json \
+  --cpu-profile /tmp/glade-local-tests.cpu.pprof \
+  --mem-profile /tmp/glade-local-tests.mem.pprof
 ```
 
 Track these numbers before and after every performance lane:
@@ -88,15 +88,15 @@ Run these lanes in order:
 ```bash
 go test ./internal/storage -bench 'BenchmarkOrgStateClone' -benchmem -run '^$'
 go test ./internal/apextest -bench 'BenchmarkRunTestSuite' -benchmem -run '^$'
-go run ./cmd/oaer compat local-tests \
+go run ./cmd/glade compat local-tests \
   --project example-projects/corpus-two-base-develop \
   --json \
   --timeout 60000 \
   --parallel "$(sysctl -n hw.logicalcpu)" \
   --parallel-methods \
-  --perf-json /tmp/oaer-local-tests.perf.json \
-  --cpu-profile /tmp/oaer-local-tests.cpu.pprof \
-  --mem-profile /tmp/oaer-local-tests.mem.pprof
+  --perf-json /tmp/glade-local-tests.perf.json \
+  --cpu-profile /tmp/glade-local-tests.cpu.pprof \
+  --mem-profile /tmp/glade-local-tests.mem.pprof
 ```
 
 **Steps:**
@@ -105,7 +105,7 @@ go run ./cmd/oaer compat local-tests \
 - [ ] Count calls to `cloneRuntimeOrg`, `OrgState.CloneRuntime`, and `CloneRollbackSnapshot` during a local-test run.
 - [ ] Add `topCloneClasses` to the perf JSON by class name, with `setupClones`, `testClones`, and `durationMs`.
 - [ ] Expand `BenchmarkRunTestSuite` to include 100, 500, and 1000 methods with and without `@TestSetup`.
-- [ ] Add `scripts/local-test-perf.sh` that builds a local binary once, runs the representative project command, stores perf JSON and profiles under `/tmp/oaer-perf/<timestamp>/`, and prints a capped summary.
+- [ ] Add `scripts/local-test-perf.sh` that builds a local binary once, runs the representative project command, stores perf JSON and profiles under `/tmp/glade-perf/<timestamp>/`, and prints a capped summary.
 - [ ] Run the script once against `corpus-two-tpl-develop` and once against `corpus-two-base-develop` if both projects are present.
 - [ ] Commit the harness and baseline example, not the generated `/tmp` profiles.
 
@@ -118,23 +118,23 @@ go run ./cmd/oaer compat local-tests \
 **Files:**
 
 - Modify: `scripts/baseline-local-tests-example-projects.mjs`
-- Create: `scripts/build-oaer-for-perf.sh`
+- Create: `scripts/build-glade-for-perf.sh`
 - Modify: `docs/LOCAL_APEX_TEST_EXECUTION_PLAN.md`
 - No runtime behavior changes.
 
 **Design:**
 
-- `scripts/build-oaer-for-perf.sh` builds `./bin/oaer-perf` once.
-- The baseline script accepts `OAER_BIN`, defaults to `./bin/oaer-perf` when present, and falls back to `go run ./cmd/oaer` only when no binary exists.
+- `scripts/build-glade-for-perf.sh` builds `./bin/glade-perf` once.
+- The baseline script accepts `GLADE_BIN`, defaults to `./bin/glade-perf` when present, and falls back to `go run ./cmd/glade` only when no binary exists.
 - PGO uses a representative CPU profile from `compat local-tests`, passed with `go build -pgo=<profile>`.
 - Do not commit `default.pgo` until the team decides the profile is representative enough for reproducible releases.
 
 **Steps:**
 
-- [ ] Add `OAER_BIN` support to `scripts/baseline-local-tests-example-projects.mjs`.
-- [ ] Replace the hard-coded `go run ./cmd/oaer compat local-tests` command with the configured binary plus args.
-- [ ] Add `scripts/build-oaer-for-perf.sh` with `CGO_ENABLED=0 go build -trimpath -o ./bin/oaer-perf ./cmd/oaer`.
-- [ ] Add optional `PGO_PROFILE=/path/to/profile.pprof` support that runs `go build -trimpath -pgo="$PGO_PROFILE" -o ./bin/oaer-perf ./cmd/oaer`.
+- [ ] Add `GLADE_BIN` support to `scripts/baseline-local-tests-example-projects.mjs`.
+- [ ] Replace the hard-coded `go run ./cmd/glade compat local-tests` command with the configured binary plus args.
+- [ ] Add `scripts/build-glade-for-perf.sh` with `CGO_ENABLED=0 go build -trimpath -o ./bin/glade-perf ./cmd/glade`.
+- [ ] Add optional `PGO_PROFILE=/path/to/profile.pprof` support that runs `go build -trimpath -pgo="$PGO_PROFILE" -o ./bin/glade-perf ./cmd/glade`.
 - [ ] Document the flow in `docs/LOCAL_APEX_TEST_EXECUTION_PLAN.md`.
 - [ ] Validate with one small fixture project and one example project.
 - [ ] Commit script and docs changes only.
@@ -149,8 +149,8 @@ go run ./cmd/oaer compat local-tests \
 
 - Modify: `internal/compat/local_tests.go`
 - Modify: `internal/compat/local_tests_test.go`
-- Modify: `internal/oaercli/cli.go`
-- Modify: `internal/oaercli/cli_test.go`
+- Modify: `internal/gladecli/cli.go`
+- Modify: `internal/gladecli/cli_test.go`
 - Create: `internal/compat/local_test_shards.go`
 - Create: `internal/compat/local_test_shards_test.go`
 - Create: `docs/fixtures/perf/local-test-durations.example.json`
@@ -326,8 +326,8 @@ Add an internal copy-on-write snapshot representation that preserves the public 
 
 - Create: `internal/testdaemon/daemon.go`
 - Create: `internal/testdaemon/daemon_test.go`
-- Modify: `internal/oaercli/cli.go`
-- Modify: `internal/oaercli/cli_test.go`
+- Modify: `internal/gladecli/cli.go`
+- Modify: `internal/gladecli/cli_test.go`
 - Modify: `internal/watch/watch.go`
 - Modify: `internal/apexast` files only if incremental tree reuse requires adapter changes.
 - Modify: `docs/EDITOR.md`
@@ -349,9 +349,9 @@ Keep this out of the cold one-shot path. The daemon helps editor/watch loops:
 - [ ] Add an internal service that can run `RunChangedSince(ref)` and `RunFilter(filter)` against a warm project.
 - [ ] Move existing watch command logic to call the daemon service.
 - [ ] Add tree-sitter tree reuse in `internal/apexast` only after adapter tests prove identical diagnostics for edited files.
-- [ ] Add `oaer test --daemon` or reuse watch mode only if CLI design stays simple.
+- [ ] Add `glade test --daemon` or reuse watch mode only if CLI design stays simple.
 - [ ] Document editor use in `docs/EDITOR.md`.
-- [ ] Validate with `oaer test --watch-once --changed-since main --json` if the final CLI supports both flags.
+- [ ] Validate with `glade test --watch-once --changed-since main --json` if the final CLI supports both flags.
 
 **Acceptance:** Repeated watch/changed-since runs avoid cold project load and full parse when a small edit changes one file.
 
@@ -361,50 +361,50 @@ Keep this out of the cold one-shot path. The daemon helps editor/watch loops:
 
 Measured on this worktree on 2026-05-21:
 
-- `corpus-two-tpl-develop`: baseline `/tmp/oaer-perf-runs/vendnstpl-lane1/local-tests.perf.json` was `29.104s` for `761/761` pass, with `762` runtime org clones and `762` rollback clones.
-- `corpus-two-tpl-develop`: final `/tmp/oaer-perf-runs/main-vendnstpl-final-20260521T182715Z/perf.json` was `14.938s` for `761/761` pass, with `762` runtime org clone requests and `908` rollback snapshot requests.
+- `corpus-two-tpl-develop`: baseline `/tmp/glade-perf-runs/vendnstpl-lane1/local-tests.perf.json` was `29.104s` for `761/761` pass, with `762` runtime org clones and `762` rollback clones.
+- `corpus-two-tpl-develop`: final `/tmp/glade-perf-runs/main-vendnstpl-final-20260521T182715Z/perf.json` was `14.938s` for `761/761` pass, with `762` runtime org clone requests and `908` rollback snapshot requests.
 - `corpus-two-tpl-develop` speedup: `14.166s` cut, `48.7%` faster wall time, about `1.95x` baseline throughput.
-- `testdata/local-tests/basic`: baseline `/tmp/oaer-perf-runs/lane1-basic/local-tests.perf.json` was `359ms`; final `/tmp/oaer-perf-runs/20260521T151453Z/local-tests.perf.json` was `204ms`, a `155ms` cut and `43.2%` faster wall time.
-- `corpus-two-base-develop CartItemTest`: prior journal run `/tmp/oaer-perf-runs/vendns-cartitem-journal/local-tests.perf.json` was `118.428s`; final `/tmp/oaer-perf-runs/vendns-cartitem-20260521T151536Z/perf.json` was `115.446s`, a `2.982s` cut and `2.5%` faster wall time.
-- `corpus-two-base-develop CartSubmitterTest`: default focused-class auto method parallelism first completed `163/163` in `99.178s` at `/tmp/oaer-perf-runs/vendns-cartsubmitter-default-auto8-20260521T154929Z/perf.json`; the prior serial focused-class run was still running after more than `8m`.
-- `corpus-two-base-develop CartSubmitterTest`: final `/tmp/oaer-perf-runs/main-vendns-cartsubmitter-final-safeclone-20260521T182742Z/perf.json` was `50.437s` for `163/163` pass, with `163` runtime org clone requests and `2875` rollback snapshot requests.
+- `testdata/local-tests/basic`: baseline `/tmp/glade-perf-runs/lane1-basic/local-tests.perf.json` was `359ms`; final `/tmp/glade-perf-runs/20260521T151453Z/local-tests.perf.json` was `204ms`, a `155ms` cut and `43.2%` faster wall time.
+- `corpus-two-base-develop CartItemTest`: prior journal run `/tmp/glade-perf-runs/vendns-cartitem-journal/local-tests.perf.json` was `118.428s`; final `/tmp/glade-perf-runs/vendns-cartitem-20260521T151536Z/perf.json` was `115.446s`, a `2.982s` cut and `2.5%` faster wall time.
+- `corpus-two-base-develop CartSubmitterTest`: default focused-class auto method parallelism first completed `163/163` in `99.178s` at `/tmp/glade-perf-runs/vendns-cartsubmitter-default-auto8-20260521T154929Z/perf.json`; the prior serial focused-class run was still running after more than `8m`.
+- `corpus-two-base-develop CartSubmitterTest`: final `/tmp/glade-perf-runs/main-vendns-cartsubmitter-final-safeclone-20260521T182742Z/perf.json` was `50.437s` for `163/163` pass, with `163` runtime org clone requests and `2875` rollback snapshot requests.
 - `corpus-two-base-develop CartSubmitterTest` speedup against the `99.178s` auto-parallel baseline: `48.741s` cut, `49.1%` faster wall time, about `1.97x` baseline throughput. Against the unfinished serial baseline, the measured lower bound is more than `429s` cut and more than `9.5x` throughput.
 - `corpus-two-base-develop CartSubmitterTest.submit_refundCart_expectSuccess`: baseline method sample was `16.013s`; after compact method-body source prefixes and SOQL virtual-schema hydration gating it was `15.023s`, a `990ms` cut and `6.2%` faster wall time.
 - `corpus-two-base-develop CartSubmitterTest.convertCartToOrder_nullCart_expectNullOrder`: baseline method sample was `8.441s`; compact source prefixes moved it to `8.101s`, a `340ms` cut and `4.0%` faster wall time. The remaining cost is dominated by cold project/runtime setup.
-- `corpus-one-pkg-develop`: final blockers-only sentinel `/tmp/oaer-perf-runs/main-corpusone-blockers-green-final-20260521T182013Z/perf.json` ran `4274` cases with no blocker outcomes in `414.101s`.
+- `corpus-one-pkg-develop`: final blockers-only sentinel `/tmp/glade-perf-runs/main-corpusone-blockers-green-final-20260521T182013Z/perf.json` ran `4274` cases with no blocker outcomes in `414.101s`.
 - Runner isolation journaling remains covered by unit tests, but default local-test execution uses clone isolation after `WorkHistoryUpsertSyncEventActionTest` proved a journal gap in the corpus-one sentinel.
 
 After all lanes land:
 
 ```bash
-scripts/build-oaer-for-perf.sh
+scripts/build-glade-for-perf.sh
 scripts/local-test-perf.sh
 go test ./internal/storage -bench 'BenchmarkOrgStateClone' -benchmem -run '^$'
 go test ./internal/apextest -bench 'BenchmarkRunTestSuite' -benchmem -run '^$'
 go test ./internal/storage ./internal/soql ./internal/dml ./internal/apextest ./internal/compat
-./bin/oaer-perf compat local-tests \
+./bin/glade-perf compat local-tests \
   --project example-projects/corpus-two-tpl-develop \
   --json \
   --timeout 60000 \
   --parallel "$(sysctl -n hw.logicalcpu)" \
   --parallel-methods \
-  --perf-json /tmp/oaer-vendnstpl.perf.json \
-  --cpu-profile /tmp/oaer-vendnstpl.cpu.pprof \
-  --mem-profile /tmp/oaer-vendnstpl.mem.pprof
+  --perf-json /tmp/glade-vendnstpl.perf.json \
+  --cpu-profile /tmp/glade-vendnstpl.cpu.pprof \
+  --mem-profile /tmp/glade-vendnstpl.mem.pprof
 ```
 
 Run `corpus-two-base-develop` after `corpus-two-tpl-develop` moves cleanly:
 
 ```bash
-./bin/oaer-perf compat local-tests \
+./bin/glade-perf compat local-tests \
   --project example-projects/corpus-two-base-develop \
   --json \
   --timeout 60000 \
   --parallel "$(sysctl -n hw.logicalcpu)" \
   --parallel-methods \
-  --perf-json /tmp/oaer-vendns.perf.json \
-  --cpu-profile /tmp/oaer-vendns.cpu.pprof \
-  --mem-profile /tmp/oaer-vendns.mem.pprof
+  --perf-json /tmp/glade-vendns.perf.json \
+  --cpu-profile /tmp/glade-vendns.cpu.pprof \
+  --mem-profile /tmp/glade-vendns.mem.pprof
 ```
 
 ## Research References

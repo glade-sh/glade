@@ -1,4 +1,4 @@
-package oaercli
+package gladecli
 
 import (
 	"archive/zip"
@@ -19,41 +19,41 @@ import (
 	"strings"
 	"time"
 
-	"github.com/open-aer/oaer/internal/apexast"
-	"github.com/open-aer/oaer/internal/apexdocs"
-	"github.com/open-aer/oaer/internal/apextest"
-	"github.com/open-aer/oaer/internal/automation"
-	"github.com/open-aer/oaer/internal/capability"
-	"github.com/open-aer/oaer/internal/compat"
-	"github.com/open-aer/oaer/internal/config"
-	"github.com/open-aer/oaer/internal/dap"
-	"github.com/open-aer/oaer/internal/diagnostic"
-	"github.com/open-aer/oaer/internal/examplescan"
-	"github.com/open-aer/oaer/internal/lsp"
-	"github.com/open-aer/oaer/internal/packageartifact"
-	"github.com/open-aer/oaer/internal/playground"
-	"github.com/open-aer/oaer/internal/probe"
-	"github.com/open-aer/oaer/internal/profile"
-	"github.com/open-aer/oaer/internal/project"
-	"github.com/open-aer/oaer/internal/projectscan"
-	"github.com/open-aer/oaer/internal/resource"
-	"github.com/open-aer/oaer/internal/runartifact"
-	oaerschema "github.com/open-aer/oaer/internal/schema"
-	"github.com/open-aer/oaer/internal/sema"
-	"github.com/open-aer/oaer/internal/server"
-	"github.com/open-aer/oaer/internal/sobject"
-	"github.com/open-aer/oaer/internal/storage"
-	"github.com/open-aer/oaer/internal/testdaemon"
-	"github.com/open-aer/oaer/internal/testreport"
-	"github.com/open-aer/oaer/internal/trace"
-	"github.com/open-aer/oaer/internal/typesys"
-	"github.com/open-aer/oaer/internal/vm"
-	"github.com/open-aer/oaer/internal/watch"
+	"github.com/glade-sh/glade/internal/apexast"
+	"github.com/glade-sh/glade/internal/apexdocs"
+	"github.com/glade-sh/glade/internal/apextest"
+	"github.com/glade-sh/glade/internal/automation"
+	"github.com/glade-sh/glade/internal/capability"
+	"github.com/glade-sh/glade/internal/compat"
+	"github.com/glade-sh/glade/internal/config"
+	"github.com/glade-sh/glade/internal/dap"
+	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/examplescan"
+	"github.com/glade-sh/glade/internal/lsp"
+	"github.com/glade-sh/glade/internal/packageartifact"
+	"github.com/glade-sh/glade/internal/playground"
+	"github.com/glade-sh/glade/internal/probe"
+	"github.com/glade-sh/glade/internal/profile"
+	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/projectscan"
+	"github.com/glade-sh/glade/internal/resource"
+	"github.com/glade-sh/glade/internal/runartifact"
+	gladeschema "github.com/glade-sh/glade/internal/schema"
+	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/server"
+	"github.com/glade-sh/glade/internal/sobject"
+	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testdaemon"
+	"github.com/glade-sh/glade/internal/testreport"
+	"github.com/glade-sh/glade/internal/trace"
+	"github.com/glade-sh/glade/internal/typesys"
+	"github.com/glade-sh/glade/internal/vm"
+	"github.com/glade-sh/glade/internal/watch"
 )
 
 var Version = "0.0.0-dev"
 
-// Run executes the oaer CLI and returns a process exit code.
+// Run executes the glade CLI and returns a process exit code.
 func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
 		printHelp(stdout)
@@ -69,18 +69,18 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		printHelp(stdout)
 		return 0
 	case "version", "--version":
-		fmt.Fprintf(stdout, "oaer %s\n", Version)
+		fmt.Fprintf(stdout, "glade %s\n", Version)
 		return 0
 	case "doctor":
 		if err := runDoctor(ctx, stdout); err != nil {
-			fmt.Fprintf(stderr, "oaer: %v\n", err)
+			fmt.Fprintf(stderr, "glade: %v\n", err)
 			return 1
 		}
 		return 0
 	case "parse":
 		result, err := runParse(ctx, args[1:], stdout)
 		if err != nil {
-			fmt.Fprintf(stderr, "oaer: %v\n", err)
+			fmt.Fprintf(stderr, "glade: %v\n", err)
 			return 1
 		}
 		if result.HasErrors() {
@@ -90,7 +90,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	case "inspect":
 		index, err := runInspect(ctx, args[1:], stdout)
 		if err != nil {
-			fmt.Fprintf(stderr, "oaer: %v\n", err)
+			fmt.Fprintf(stderr, "glade: %v\n", err)
 			return 1
 		}
 		if index.HasErrors() {
@@ -99,14 +99,14 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return 0
 	case "schema":
 		if err := runSchema(ctx, args[1:], stdout); err != nil {
-			fmt.Fprintf(stderr, "oaer: %v\n", err)
+			fmt.Fprintf(stderr, "glade: %v\n", err)
 			return 1
 		}
 		return 0
 	case "check":
 		result, err := runCheck(ctx, args[1:], stdout)
 		if err != nil {
-			fmt.Fprintf(stderr, "oaer: %v\n", err)
+			fmt.Fprintf(stderr, "glade: %v\n", err)
 			return 1
 		}
 		if result.HasErrors() {
@@ -115,14 +115,14 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return 0
 	case "exec":
 		if err := runExec(ctx, args[1:], stdout); err != nil {
-			fmt.Fprintf(stderr, "oaer: %v\n", err)
+			fmt.Fprintf(stderr, "glade: %v\n", err)
 			return 1
 		}
 		return 0
 	case "test":
 		result, err := runTest(ctx, args[1:], stdout)
 		if err != nil {
-			fmt.Fprintf(stderr, "oaer: %v\n", err)
+			fmt.Fprintf(stderr, "glade: %v\n", err)
 			return 1
 		}
 		summary := result.Summary()
@@ -133,7 +133,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	case "dev":
 		result, ranTests, err := runDev(ctx, args[1:], stdout)
 		if err != nil {
-			fmt.Fprintf(stderr, "oaer: %v\n", err)
+			fmt.Fprintf(stderr, "glade: %v\n", err)
 			return 1
 		}
 		if ranTests {
@@ -145,55 +145,55 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return 0
 	case "report":
 		if err := runReport(args[1:], stdout); err != nil {
-			fmt.Fprintf(stderr, "oaer: %v\n", err)
+			fmt.Fprintf(stderr, "glade: %v\n", err)
 			return 1
 		}
 		return 0
 	case "lsp":
 		if err := runLSP(ctx, args[1:], stdout); err != nil {
-			fmt.Fprintf(stderr, "oaer: %v\n", err)
+			fmt.Fprintf(stderr, "glade: %v\n", err)
 			return 1
 		}
 		return 0
 	case "profile":
 		if err := runProfile(ctx, args[1:], stdout); err != nil {
-			fmt.Fprintf(stderr, "oaer: %v\n", err)
+			fmt.Fprintf(stderr, "glade: %v\n", err)
 			return 1
 		}
 		return 0
 	case "package":
 		if err := runPackage(ctx, args[1:], stdout); err != nil {
-			fmt.Fprintf(stderr, "oaer: %v\n", err)
+			fmt.Fprintf(stderr, "glade: %v\n", err)
 			return 1
 		}
 		return 0
 	case "server":
 		if err := runServer(ctx, args[1:], stdout); err != nil {
-			fmt.Fprintf(stderr, "oaer: %v\n", err)
+			fmt.Fprintf(stderr, "glade: %v\n", err)
 			return 1
 		}
 		return 0
 	case "playground":
 		if err := runPlayground(ctx, args[1:], stdout); err != nil {
-			fmt.Fprintf(stderr, "oaer: %v\n", err)
+			fmt.Fprintf(stderr, "glade: %v\n", err)
 			return 1
 		}
 		return 0
 	case "db":
 		if err := runDB(ctx, args[1:], stdout); err != nil {
-			fmt.Fprintf(stderr, "oaer: %v\n", err)
+			fmt.Fprintf(stderr, "glade: %v\n", err)
 			return 1
 		}
 		return 0
 	case "compat":
 		if err := runCompat(ctx, args[1:], stdout); err != nil {
-			fmt.Fprintf(stderr, "oaer: %v\n", err)
+			fmt.Fprintf(stderr, "glade: %v\n", err)
 			return 1
 		}
 		return 0
 	case "probe":
 		if err := runProbe(ctx, args[1:], stdout); err != nil {
-			fmt.Fprintf(stderr, "oaer: %v\n", err)
+			fmt.Fprintf(stderr, "glade: %v\n", err)
 			return 1
 		}
 		return 0
@@ -201,7 +201,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		report := diagnostic.Report{
 			Diagnostics: []diagnostic.Diagnostic{{
 				Severity: diagnostic.Error,
-				Code:     "OAERCLI001",
+				Code:     "GLADECLI001",
 				Message:  fmt.Sprintf("unknown command %q", args[0]),
 			}},
 		}
@@ -213,13 +213,13 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 }
 
 func printHelp(w io.Writer) {
-	fmt.Fprint(w, `oaer is a clean-room local Apex runtime.
+	fmt.Fprint(w, `glade is a clean-room local Apex runtime.
 
 Usage:
-  oaer <command> [flags]
+  glade <command> [flags]
 
 Commands:
-  version        Print the oaer version.
+  version        Print the glade version.
   doctor         Print environment and project configuration status.
   parse          Parse Apex source files.
   inspect        Inspect indexed project symbols and unsupported project gaps.
@@ -230,7 +230,7 @@ Commands:
   dev            Run the human-focused local development cockpit.
   report         List, show, export, and clean saved run reports.
   lsp            Run the Language Server Protocol server over stdio.
-  profile        Analyze oaer trace output.
+  profile        Analyze glade trace output.
   package        Build managed package artifacts.
   server         Start the local Salesforce-compatible API baseline.
   playground     Start the local Apex playground web UI.
@@ -282,7 +282,7 @@ func printTestHelp(w io.Writer) {
 Run local Apex tests.
 
 Usage:
-  oaer test [--project <root>] [--filter <pattern>] [--json] [--junit <path>] [--watch|--watch-once]
+  glade test [--project <root>] [--filter <pattern>] [--json] [--junit <path>] [--watch|--watch-once]
 
 Common flags:
   --project <root>          Project root. Defaults to current directory.
@@ -295,14 +295,14 @@ Common flags:
   --limit-mode <mode>       Use strict or permissive governor limits.
 
 Examples:
-  oaer test --project force-app
-  oaer test --project . --filter AccountServiceTest
-  oaer test --project . --watch
+  glade test --project force-app
+  glade test --project . --filter AccountServiceTest
+  glade test --project . --watch
 `)+"\n")
 }
 
 func printCompatHelp(w io.Writer) {
-	fmt.Fprintf(w, "%s\n\nExamples:\n  oaer compat mvp --json\n  oaer compat local-tests --project . --json\n", compatUsage())
+	fmt.Fprintf(w, "%s\n\nExamples:\n  glade compat mvp --json\n  glade compat local-tests --project . --json\n", compatUsage())
 }
 
 func printCompatLocalTestsHelp(w io.Writer) {
@@ -310,7 +310,7 @@ func printCompatLocalTestsHelp(w io.Writer) {
 Report local Apex test execution readiness.
 
 Usage:
-  oaer compat local-tests [--project <root>] [--class <name>] [--class-list <a,b>] [--class-file <path>] [--method <name>] [--json]
+  glade compat local-tests [--project <root>] [--class <name>] [--class-list <a,b>] [--class-file <path>] [--method <name>] [--json]
 
 Common flags:
   --project <root>          Project root. Defaults to current directory.
@@ -332,9 +332,9 @@ Common flags:
   --check <path>            Compare results with a checked baseline.
 
 Examples:
-  oaer compat local-tests --project . --json
-  oaer compat local-tests --project . --class AccountServiceTest
-  oaer compat local-tests --project . --class-file tests.txt --top-failures 10
+  glade compat local-tests --project . --json
+  glade compat local-tests --project . --class AccountServiceTest
+  glade compat local-tests --project . --class-file tests.txt --top-failures 10
 `)+"\n")
 }
 
@@ -347,7 +347,7 @@ func runPackage(ctx context.Context, args []string, w io.Writer) error {
 		return err
 	}
 	if len(args) == 0 || args[0] != "build" {
-		return errors.New("usage: oaer package build --project <root> --namespace <namespace> --output <artifact> [--version <version>] [--json]")
+		return errors.New("usage: glade package build --project <root> --namespace <namespace> --output <artifact> [--version <version>] [--json]")
 	}
 
 	root := "."
@@ -399,7 +399,7 @@ func runPackage(ctx context.Context, args []string, w io.Writer) error {
 		return err
 	}
 	p.Namespace = namespace
-	s, err := oaerschema.LoadProject(p)
+	s, err := gladeschema.LoadProject(p)
 	if err != nil {
 		return err
 	}
@@ -484,7 +484,7 @@ func runDoctor(ctx context.Context, w io.Writer) error {
 		return err
 	}
 
-	fmt.Fprintf(w, "oaer: %s\n", Version)
+	fmt.Fprintf(w, "glade: %s\n", Version)
 	fmt.Fprintf(w, "go: %s\n", runtime.Version())
 	fmt.Fprintf(w, "os/arch: %s/%s\n", runtime.GOOS, runtime.GOARCH)
 	fmt.Fprintf(w, "cwd: %s\n", cwd)
@@ -521,7 +521,7 @@ func runParse(ctx context.Context, args []string, w io.Writer) (apexast.Result, 
 		}
 	}
 	if len(paths) == 0 {
-		return apexast.Result{}, errors.New("usage: oaer parse <paths...> [--json]")
+		return apexast.Result{}, errors.New("usage: glade parse <paths...> [--json]")
 	}
 
 	files, err := expandApexPaths(paths)
@@ -536,7 +536,7 @@ func runParse(ctx context.Context, args []string, w io.Writer) (apexast.Result, 
 		if err != nil {
 			result.Diagnostics = append(result.Diagnostics, diagnostic.Diagnostic{
 				Severity: diagnostic.Error,
-				Code:     "OAERPARSE000",
+				Code:     "GLADEPARSE000",
 				Message:  err.Error(),
 				File:     path,
 			})
@@ -575,7 +575,7 @@ func runInspect(ctx context.Context, args []string, w io.Writer) (typesys.Index,
 		return typesys.Index{}, err
 	}
 	if len(args) == 0 {
-		return typesys.Index{}, errors.New("usage: oaer inspect symbols|gaps [--project <root>] [--json]")
+		return typesys.Index{}, errors.New("usage: glade inspect symbols|gaps [--project <root>] [--json]")
 	}
 	if args[0] == "gaps" || args[0] == "post-parity" {
 		root, jsonOut, err := parseProjectFlags(args[1:])
@@ -595,7 +595,7 @@ func runInspect(ctx context.Context, args []string, w io.Writer) (typesys.Index,
 		return typesys.Index{}, nil
 	}
 	if args[0] != "symbols" {
-		return typesys.Index{}, errors.New("usage: oaer inspect symbols|gaps [--project <root>] [--json]")
+		return typesys.Index{}, errors.New("usage: glade inspect symbols|gaps [--project <root>] [--json]")
 	}
 
 	root, jsonOut, err := parseProjectFlags(args[1:])
@@ -606,7 +606,7 @@ func runInspect(ctx context.Context, args []string, w io.Writer) (typesys.Index,
 	if err != nil {
 		return typesys.Index{}, err
 	}
-	s, err := oaerschema.LoadProject(p)
+	s, err := gladeschema.LoadProject(p)
 	if err != nil {
 		return typesys.Index{}, err
 	}
@@ -690,7 +690,7 @@ func runSchema(ctx context.Context, args []string, w io.Writer) error {
 		return err
 	}
 	if len(args) == 0 || args[0] != "load" {
-		return errors.New("usage: oaer schema load [--project <root>] [--json]")
+		return errors.New("usage: glade schema load [--project <root>] [--json]")
 	}
 
 	root, jsonOut, err := parseProjectFlags(args[1:])
@@ -701,7 +701,7 @@ func runSchema(ctx context.Context, args []string, w io.Writer) error {
 	if err != nil {
 		return err
 	}
-	s, err := oaerschema.LoadProject(p)
+	s, err := gladeschema.LoadProject(p)
 	if err != nil {
 		return err
 	}
@@ -756,12 +756,12 @@ func loadIndex(root string) (typesys.Index, error) {
 	if err != nil {
 		return typesys.Index{}, err
 	}
-	s, err := oaerschema.LoadProject(p)
+	s, err := gladeschema.LoadProject(p)
 	if err != nil {
-		index := typesys.Build(p, oaerschema.Schema{})
+		index := typesys.Build(p, gladeschema.Schema{})
 		index.Diagnostics = append(index.Diagnostics, diagnostic.Diagnostic{
 			Severity: diagnostic.Error,
-			Code:     "OAERSCHEMA001",
+			Code:     "GLADESCHEMA001",
 			Message:  fmt.Sprintf("metadata schema load failed: %v", err),
 		})
 		return index, nil
@@ -791,9 +791,9 @@ func printDevHelp(w io.Writer) {
 Use the human-focused local development cockpit.
 
 Usage:
-  oaer dev [--project <root>]
-  oaer dev test [--project <root>] [--class <name>|--test <Class.method>|--changed|--failed] [--out <runs-dir>]
-  oaer dev watch [--project <root>] [--out <runs-dir>]
+  glade dev [--project <root>]
+  glade dev test [--project <root>] [--class <name>|--test <Class.method>|--changed|--failed] [--out <runs-dir>]
+  glade dev watch [--project <root>] [--out <runs-dir>]
 `)+"\n")
 }
 
@@ -822,7 +822,7 @@ func runDevStatus(args []string, w io.Writer) error {
 	classes, tests := countDevApexTypes(index)
 	metadata := "loaded"
 	for _, diag := range index.Diagnostics {
-		if diag.Code == "OAERSCHEMA001" {
+		if diag.Code == "GLADESCHEMA001" {
 			metadata = "load error"
 			break
 		}
@@ -832,10 +832,10 @@ func runDevStatus(args []string, w io.Writer) error {
 	fmt.Fprintf(w, "Apex classes: %d\n", classes)
 	fmt.Fprintf(w, "Apex tests: %d\n", tests)
 	fmt.Fprintf(w, "Metadata: %s\n", metadata)
-	fmt.Fprintf(w, "Last run: %s\n", devLastRun(filepath.Join(p.Root, ".oaer", "runs")))
+	fmt.Fprintf(w, "Last run: %s\n", devLastRun(filepath.Join(p.Root, ".glade", "runs")))
 	fmt.Fprint(w, "\nNext:\n")
-	fmt.Fprintf(w, "  oaer dev test --project %s\n", p.Root)
-	fmt.Fprintf(w, "  oaer dev watch --project %s\n", p.Root)
+	fmt.Fprintf(w, "  glade dev test --project %s\n", p.Root)
+	fmt.Fprintf(w, "  glade dev watch --project %s\n", p.Root)
 	return nil
 }
 
@@ -862,7 +862,7 @@ func countDevApexTypes(index typesys.Index) (classes int, tests int) {
 
 func runDevTest(ctx context.Context, args []string, w io.Writer) (testreport.Run, error) {
 	root := "."
-	outRoot := filepath.Join(".oaer", "runs")
+	outRoot := filepath.Join(".glade", "runs")
 	filter := ""
 	changed := false
 	failed := false
@@ -1051,7 +1051,7 @@ func watchDisplayRoot(root string) string {
 
 func runReport(args []string, w io.Writer) error {
 	if len(args) == 0 || isHelpArg(args[0]) {
-		return errors.New("usage: oaer report list|show latest|export latest|clean [--runs-dir <path>]")
+		return errors.New("usage: glade report list|show latest|export latest|clean [--runs-dir <path>]")
 	}
 	switch args[0] {
 	case "list":
@@ -1062,7 +1062,7 @@ func runReport(args []string, w io.Writer) error {
 		return runReportList(runsDir, w)
 	case "show":
 		if len(args) < 2 || args[1] != "latest" {
-			return errors.New("usage: oaer report show latest [--runs-dir <path>]")
+			return errors.New("usage: glade report show latest [--runs-dir <path>]")
 		}
 		runsDir, _, err := parseReportArgs(args[2:])
 		if err != nil {
@@ -1071,7 +1071,7 @@ func runReport(args []string, w io.Writer) error {
 		return runReportShowLatest(runsDir, w)
 	case "export":
 		if len(args) < 2 || args[1] != "latest" {
-			return errors.New("usage: oaer report export latest --output <path> [--runs-dir <path>]")
+			return errors.New("usage: glade report export latest --output <path> [--runs-dir <path>]")
 		}
 		runsDir, output, err := parseReportArgs(args[2:])
 		if err != nil {
@@ -1098,7 +1098,7 @@ func runReport(args []string, w io.Writer) error {
 }
 
 func parseReportArgs(args []string) (runsDir string, output string, err error) {
-	runsDir = filepath.Join(".oaer", "runs")
+	runsDir = filepath.Join(".glade", "runs")
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--runs-dir":
@@ -1121,7 +1121,7 @@ func parseReportArgs(args []string) (runsDir string, output string, err error) {
 }
 
 func parseReportCleanArgs(args []string) (runsDir string, output string, keep int, err error) {
-	runsDir = filepath.Join(".oaer", "runs")
+	runsDir = filepath.Join(".glade", "runs")
 	keep = 10
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
@@ -1292,7 +1292,7 @@ func runExec(ctx context.Context, args []string, w io.Writer) error {
 		}
 	}
 	if len(sourceParts) == 0 {
-		return errors.New("usage: oaer exec [--json] [--trace <path>] '<anonymous apex>'")
+		return errors.New("usage: glade exec [--json] [--trace <path>] '<anonymous apex>'")
 	}
 
 	program, err := vm.CompileAnonymous(strings.Join(sourceParts, " "))
@@ -1776,7 +1776,7 @@ func runWatchTests(ctx context.Context, root string, index typesys.Index, opts a
 		return testreport.Run{}, err
 	}
 	runID := 1
-	result := testreport.Run{Name: "oaer test"}
+	result := testreport.Run{Name: "glade test"}
 	initialSelection := watch.TestSelection{Mode: watch.SelectionAll, TestClasses: nil, Reason: "initial watch run"}
 	activeRunID := runID
 	cancelRun, runDone := startWatchRun(ctx, index, opts, initialSelection, runID)
@@ -1867,7 +1867,7 @@ func runWatchTestsDaemon(ctx context.Context, root string, daemon *testdaemon.Da
 		return testreport.Run{}, err
 	}
 	runID := 1
-	result := testreport.Run{Name: "oaer test"}
+	result := testreport.Run{Name: "glade test"}
 	initialSelection := watch.TestSelection{Mode: watch.SelectionAll, TestClasses: nil, Reason: "initial watch run"}
 	activeRunID := runID
 	cancelRun, runDone := startDaemonWatchRun(ctx, daemon, opts, initialSelection, runID)
@@ -2107,7 +2107,7 @@ func runProfile(ctx context.Context, args []string, w io.Writer) error {
 		return err
 	}
 	if len(args) == 0 || args[0] != "analyze" {
-		return errors.New("usage: oaer profile analyze <trace.json> [--json]")
+		return errors.New("usage: glade profile analyze <trace.json> [--json]")
 	}
 	jsonOut := false
 	tracePath := ""
@@ -2123,7 +2123,7 @@ func runProfile(ctx context.Context, args []string, w io.Writer) error {
 		}
 	}
 	if tracePath == "" {
-		return errors.New("usage: oaer profile analyze <trace.json> [--json]")
+		return errors.New("usage: glade profile analyze <trace.json> [--json]")
 	}
 	file, err := os.Open(tracePath)
 	if err != nil {
@@ -2220,7 +2220,7 @@ func runServer(ctx context.Context, args []string, w io.Writer) error {
 			return err
 		}
 	}
-	fmt.Fprintf(w, "oaer server: %s\n", server.URL(addr))
+	fmt.Fprintf(w, "glade server: %s\n", server.URL(addr))
 	return http.ListenAndServe(addr, handler)
 }
 
@@ -2229,8 +2229,8 @@ func runPlayground(ctx context.Context, args []string, w io.Writer) error {
 		return err
 	}
 	addr := "127.0.0.1:1789"
-	dbPath := filepath.Join(".oaer", "playground", "org.sqlite")
-	dataRoot := filepath.Join(".oaer", "playground")
+	dbPath := filepath.Join(".glade", "playground", "org.sqlite")
+	dataRoot := filepath.Join(".glade", "playground")
 	workspaceID := "default"
 	projectRoot := ""
 	projectRefs := []playground.ProjectReference{}
@@ -2318,7 +2318,7 @@ func runPlayground(ctx context.Context, args []string, w io.Writer) error {
 		ShowExamples:      showExamples,
 	})
 	url := "http://" + addr + "/playground/"
-	fmt.Fprintf(w, "oaer playground: %s\n", url)
+	fmt.Fprintf(w, "glade playground: %s\n", url)
 	if once {
 		_ = handler
 		return nil
@@ -2380,7 +2380,7 @@ func runDB(ctx context.Context, args []string, w io.Writer) error {
 		return err
 	}
 	if len(args) == 0 {
-		return errors.New("usage: oaer db seed|reset|export|inspect --db <path> [--project <root>] [--json] [fixture.json]")
+		return errors.New("usage: glade db seed|reset|export|inspect --db <path> [--project <root>] [--json] [fixture.json]")
 	}
 	command := args[0]
 	dbPath := ""
@@ -2408,7 +2408,7 @@ func runDB(ctx context.Context, args []string, w io.Writer) error {
 		}
 	}
 	if dbPath == "" {
-		return errors.New("oaer db requires --db <path>")
+		return errors.New("glade db requires --db <path>")
 	}
 	store, org, err := openDBStore(dbPath, root)
 	if err != nil {
@@ -2422,7 +2422,7 @@ func runDB(ctx context.Context, args []string, w io.Writer) error {
 	switch command {
 	case "seed":
 		if len(positionals) != 1 {
-			return errors.New("usage: oaer db seed --db <path> [--project <root>] <fixture.json>")
+			return errors.New("usage: glade db seed --db <path> [--project <root>] <fixture.json>")
 		}
 		file, err := os.Open(positionals[0])
 		if err != nil {
@@ -2461,7 +2461,7 @@ func runDB(ctx context.Context, args []string, w io.Writer) error {
 		}
 		return writeDBInspect(w, dbPath, org, jsonOut, schemaVersion)
 	default:
-		return errors.New("usage: oaer db seed|reset|export|inspect --db <path> [--project <root>] [--json] [fixture.json]")
+		return errors.New("usage: glade db seed|reset|export|inspect --db <path> [--project <root>] [--json] [fixture.json]")
 	}
 }
 
@@ -2501,7 +2501,7 @@ func orgForProject(root string) (storage.OrgState, error) {
 	org := storage.NewOrgState()
 	org.APIVersion = index.Project.SourceAPIVersion
 	org.Namespace = index.Project.Namespace
-	registry := sobject.BuildDescribeRegistry(oaerschema.Schema{Objects: append([]oaerschema.Object(nil), index.Objects...)})
+	registry := sobject.BuildDescribeRegistry(gladeschema.Schema{Objects: append([]gladeschema.Object(nil), index.Objects...)})
 	for name, describe := range registry.Objects {
 		org.Objects[name] = storage.ObjectState{
 			Definition: sobject.ToObjectDefinition(describe),
@@ -2743,7 +2743,7 @@ func runCompat(ctx context.Context, args []string, w io.Writer) error {
 		return runCompatEvidence(args[1:], w)
 	case "validate", "run":
 		if len(args) < 2 {
-			return errors.New("usage: oaer compat validate|run <fixture.json...>")
+			return errors.New("usage: glade compat validate|run <fixture.json...>")
 		}
 	default:
 		return errors.New(compatUsage())
@@ -2771,7 +2771,7 @@ func runCompat(ctx context.Context, args []string, w io.Writer) error {
 }
 
 func compatUsage() string {
-	return "usage: oaer compat validate|run <fixture.json...> | matrix|mvp [--json] [--require-ready] | local-tests [--project <root>] [--class <name>] [--class-list <a,b>] [--class-file <path>] [--start-class <name>] [--method <name>] [--changed-since <ref>] [--blockers-only] [--top-failures <n>] [--max-failure-groups <n>] [--timeout <ms-per-test>] [--parallel <n|auto>] [--parallel-methods] [--shard-count <n|auto>] [--shard-index <i|auto>] [--write-class-shards <dir>] [--duration-history <path>] [--progress] [--analyze] [--profile-on-timeout] [--cpu-profile <path>] [--mem-profile <path>] [--perf-json <path>] [--json] [--check <path>] | oracle <subcommand> [flags] | oracle-tests [--project <root>] [--target-org <alias>] [--filter <class[.method]>] [--salesforce-run <path>] [--local-run <path>] [--golden-only] [--anonymous <apex>] [--fetch-logs] [--log-limit <n>] [--runs-dir <path>] [--run-id <id>] [--json] [--check <path>] | replay [--json] [--continue-on-error] [--artifacts <dir>] <bundle-dir...> | ui-controllers [--project <root>] [--json|--check <path>] | post-parity [--project <root>] [--json|--output <path>|--check <path>] [--require-ready] | examples [--project <root>] [--json|--output <path>|--check <path>] | server-examples [--project <root>] [--project-filter <substring>] [--route <substring>] [--probe <substring>] [--outcome <pass|fail|unsupported|missing>] [--blockers-only] [--json] | dashboard|gaps|stdlib [--output <path>|--check <path>] | stdlib --json | docs-inventory --source <dir> [--json|--output <path>|--check <path>|--diff <path>] | catalog --inventory <path> [--json|--output <path>|--check <path>] | salesforce-coverage [--source <dir>|--inventory <path>|--catalog <path>] [--tooling-completions <path>] [--tooling-symbols <path>] [--json|--output <path>|--check <path>] | standard-objects [--json|--output <path>|--check <path>] | stub-contracts [--source <dir>] [--json|--output <path>|--check <path>] | stub-discovery [--source <dir>] [--project <probe-sfdx-dir>] [--tier smoke|core|full|local] [--limit <n>] [--no-exec] [--json|--output <path>] | stub-behavior [--json|--output <path>|--check <path>] | stub-inventory [--source <dir>] [--json|--output <path>|--check <path>] | product-namespaces [--source <dir>|--inventory <path>|--catalog <path>] [--tooling-completions <path>] [--symbols-go] [--json|--output <path>|--check <path>] | tooling-fixtures <report.json...> [--json] | evidence --catalog <path> <fixture.json...> [--json]"
+	return "usage: glade compat validate|run <fixture.json...> | matrix|mvp [--json] [--require-ready] | local-tests [--project <root>] [--class <name>] [--class-list <a,b>] [--class-file <path>] [--start-class <name>] [--method <name>] [--changed-since <ref>] [--blockers-only] [--top-failures <n>] [--max-failure-groups <n>] [--timeout <ms-per-test>] [--parallel <n|auto>] [--parallel-methods] [--shard-count <n|auto>] [--shard-index <i|auto>] [--write-class-shards <dir>] [--duration-history <path>] [--progress] [--analyze] [--profile-on-timeout] [--cpu-profile <path>] [--mem-profile <path>] [--perf-json <path>] [--json] [--check <path>] | oracle <subcommand> [flags] | oracle-tests [--project <root>] [--target-org <alias>] [--filter <class[.method]>] [--salesforce-run <path>] [--local-run <path>] [--golden-only] [--anonymous <apex>] [--fetch-logs] [--log-limit <n>] [--runs-dir <path>] [--run-id <id>] [--json] [--check <path>] | replay [--json] [--continue-on-error] [--artifacts <dir>] <bundle-dir...> | ui-controllers [--project <root>] [--json|--check <path>] | post-parity [--project <root>] [--json|--output <path>|--check <path>] [--require-ready] | examples [--project <root>] [--json|--output <path>|--check <path>] | server-examples [--project <root>] [--project-filter <substring>] [--route <substring>] [--probe <substring>] [--outcome <pass|fail|unsupported|missing>] [--blockers-only] [--json] | dashboard|gaps|stdlib [--output <path>|--check <path>] | stdlib --json | docs-inventory --source <dir> [--json|--output <path>|--check <path>|--diff <path>] | catalog --inventory <path> [--json|--output <path>|--check <path>] | salesforce-coverage [--source <dir>|--inventory <path>|--catalog <path>] [--tooling-completions <path>] [--tooling-symbols <path>] [--json|--output <path>|--check <path>] | standard-objects [--json|--output <path>|--check <path>] | stub-contracts [--source <dir>] [--json|--output <path>|--check <path>] | stub-discovery [--source <dir>] [--project <probe-sfdx-dir>] [--tier smoke|core|full|local] [--limit <n>] [--no-exec] [--json|--output <path>] | stub-behavior [--json|--output <path>|--check <path>] | stub-inventory [--source <dir>] [--json|--output <path>|--check <path>] | product-namespaces [--source <dir>|--inventory <path>|--catalog <path>] [--tooling-completions <path>] [--symbols-go] [--json|--output <path>|--check <path>] | tooling-fixtures <report.json...> [--json] | evidence --catalog <path> <fixture.json...> [--json]"
 }
 
 type postParityReadiness struct {
@@ -3049,7 +3049,7 @@ func runCompatReplay(args []string, w io.Writer) error {
 		}
 	}
 	if len(paths) == 0 {
-		return errors.New("usage: oaer compat replay [--json] [--continue-on-error] [--artifacts <dir>] <bundle-dir...>")
+		return errors.New("usage: glade compat replay [--json] [--continue-on-error] [--artifacts <dir>] <bundle-dir...>")
 	}
 	report, err := compat.RunReplayBundles(paths, compat.ReplayOptions{
 		ContinueOnError: continueOnError,
@@ -3142,13 +3142,13 @@ func runCompatExamples(args []string, w io.Writer) error {
 			jsonOut = true
 		case "--output":
 			if i+1 >= len(args) {
-				return errors.New("usage: oaer compat examples [--project <root>] [--json|--output <path>|--check <path>]")
+				return errors.New("usage: glade compat examples [--project <root>] [--json|--output <path>|--check <path>]")
 			}
 			outputPath = args[i+1]
 			i++
 		case "--check":
 			if i+1 >= len(args) {
-				return errors.New("usage: oaer compat examples [--project <root>] [--json|--output <path>|--check <path>]")
+				return errors.New("usage: glade compat examples [--project <root>] [--json|--output <path>|--check <path>]")
 			}
 			checkPath = args[i+1]
 			i++
@@ -3278,13 +3278,13 @@ func runCompatPostParity(args []string, w io.Writer) error {
 			requireReady = true
 		case "--output":
 			if i+1 >= len(args) {
-				return errors.New("usage: oaer compat post-parity [--project <root>] [--json|--output <path>|--check <path>] [--require-ready]")
+				return errors.New("usage: glade compat post-parity [--project <root>] [--json|--output <path>|--check <path>] [--require-ready]")
 			}
 			outputPath = args[i+1]
 			i++
 		case "--check":
 			if i+1 >= len(args) {
-				return errors.New("usage: oaer compat post-parity [--project <root>] [--json|--output <path>|--check <path>] [--require-ready]")
+				return errors.New("usage: glade compat post-parity [--project <root>] [--json|--output <path>|--check <path>] [--require-ready]")
 			}
 			checkPath = args[i+1]
 			i++
@@ -3348,7 +3348,7 @@ func runCompatPostParity(args []string, w io.Writer) error {
 			return err
 		}
 		if string(existing) != buf.String() {
-			return fmt.Errorf("post-parity readiness drift: run `oaer compat post-parity --project %s --output %s`", root, checkPath)
+			return fmt.Errorf("post-parity readiness drift: run `glade compat post-parity --project %s --output %s`", root, checkPath)
 		}
 		fmt.Fprintf(w, "%s: up to date\n", checkPath)
 	default:
@@ -3715,7 +3715,7 @@ func runCompatStdlib(args []string, w io.Writer) error {
 	}
 	if jsonOut {
 		if len(filtered) != 0 {
-			return errors.New("usage: oaer compat stdlib [--json|--output <path>|--check <path>]")
+			return errors.New("usage: glade compat stdlib [--json|--output <path>|--check <path>]")
 		}
 		return capability.WriteStdlibJSON(w)
 	}
@@ -3733,7 +3733,7 @@ func runCompatDocsInventory(args []string, w io.Writer) error {
 		case "--source":
 			i++
 			if i >= len(args) {
-				return errors.New("usage: oaer compat docs-inventory --source <dir> [--json|--output <path>|--check <path>|--diff <path>]")
+				return errors.New("usage: glade compat docs-inventory --source <dir> [--json|--output <path>|--check <path>|--diff <path>]")
 			}
 			source = args[i]
 		case "--json":
@@ -3741,19 +3741,19 @@ func runCompatDocsInventory(args []string, w io.Writer) error {
 		case "--output":
 			i++
 			if i >= len(args) {
-				return errors.New("usage: oaer compat docs-inventory --source <dir> [--json|--output <path>|--check <path>|--diff <path>]")
+				return errors.New("usage: glade compat docs-inventory --source <dir> [--json|--output <path>|--check <path>|--diff <path>]")
 			}
 			outputPath = args[i]
 		case "--check":
 			i++
 			if i >= len(args) {
-				return errors.New("usage: oaer compat docs-inventory --source <dir> [--json|--output <path>|--check <path>|--diff <path>]")
+				return errors.New("usage: glade compat docs-inventory --source <dir> [--json|--output <path>|--check <path>|--diff <path>]")
 			}
 			checkPath = args[i]
 		case "--diff":
 			i++
 			if i >= len(args) {
-				return errors.New("usage: oaer compat docs-inventory --source <dir> [--json|--output <path>|--check <path>|--diff <path>]")
+				return errors.New("usage: glade compat docs-inventory --source <dir> [--json|--output <path>|--check <path>|--diff <path>]")
 			}
 			diffPath = args[i]
 		default:
@@ -3761,7 +3761,7 @@ func runCompatDocsInventory(args []string, w io.Writer) error {
 		}
 	}
 	if source == "" {
-		return errors.New("usage: oaer compat docs-inventory --source <dir> [--json|--output <path>|--check <path>|--diff <path>]")
+		return errors.New("usage: glade compat docs-inventory --source <dir> [--json|--output <path>|--check <path>|--diff <path>]")
 	}
 	requested := 0
 	for _, set := range []bool{jsonOut, outputPath != "", checkPath != "", diffPath != ""} {
@@ -3797,7 +3797,7 @@ func runCompatDocsInventory(args []string, w io.Writer) error {
 			return err
 		}
 		if string(existing) != buf.String() {
-			return fmt.Errorf("docs inventory drift: run `oaer compat docs-inventory --source %s --output %s`", source, checkPath)
+			return fmt.Errorf("docs inventory drift: run `glade compat docs-inventory --source %s --output %s`", source, checkPath)
 		}
 		fmt.Fprintf(w, "%s: up to date\n", checkPath)
 		return nil
@@ -3854,7 +3854,7 @@ func runCompatCatalog(args []string, w io.Writer) error {
 		case "--inventory":
 			i++
 			if i >= len(args) {
-				return errors.New("usage: oaer compat catalog --inventory <path> [--json|--output <path>|--check <path>]")
+				return errors.New("usage: glade compat catalog --inventory <path> [--json|--output <path>|--check <path>]")
 			}
 			inventoryPath = args[i]
 		case "--json":
@@ -3862,13 +3862,13 @@ func runCompatCatalog(args []string, w io.Writer) error {
 		case "--output":
 			i++
 			if i >= len(args) {
-				return errors.New("usage: oaer compat catalog --inventory <path> [--json|--output <path>|--check <path>]")
+				return errors.New("usage: glade compat catalog --inventory <path> [--json|--output <path>|--check <path>]")
 			}
 			outputPath = args[i]
 		case "--check":
 			i++
 			if i >= len(args) {
-				return errors.New("usage: oaer compat catalog --inventory <path> [--json|--output <path>|--check <path>]")
+				return errors.New("usage: glade compat catalog --inventory <path> [--json|--output <path>|--check <path>]")
 			}
 			checkPath = args[i]
 		default:
@@ -3876,7 +3876,7 @@ func runCompatCatalog(args []string, w io.Writer) error {
 		}
 	}
 	if inventoryPath == "" {
-		return errors.New("usage: oaer compat catalog --inventory <path> [--json|--output <path>|--check <path>]")
+		return errors.New("usage: glade compat catalog --inventory <path> [--json|--output <path>|--check <path>]")
 	}
 	requested := 0
 	for _, set := range []bool{jsonOut, outputPath != "", checkPath != ""} {
@@ -3911,7 +3911,7 @@ func runCompatCatalog(args []string, w io.Writer) error {
 			return err
 		}
 		if string(existing) != buf.String() {
-			return fmt.Errorf("capability catalog drift: run `oaer compat catalog --inventory %s --output %s`", inventoryPath, checkPath)
+			return fmt.Errorf("capability catalog drift: run `glade compat catalog --inventory %s --output %s`", inventoryPath, checkPath)
 		}
 		fmt.Fprintf(w, "%s: up to date\n", checkPath)
 		return nil
@@ -3930,7 +3930,7 @@ func runCompatSalesforceCoverage(args []string, w io.Writer) error {
 	outputPath := ""
 	checkPath := ""
 	jsonOut := false
-	usage := "usage: oaer compat salesforce-coverage [--source <dir>|--inventory <path>|--catalog <path>] [--tooling-completions <path>] [--tooling-symbols <path>] [--json|--output <path>|--check <path>]"
+	usage := "usage: glade compat salesforce-coverage [--source <dir>|--inventory <path>|--catalog <path>] [--tooling-completions <path>] [--tooling-symbols <path>] [--json|--output <path>|--check <path>]"
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--source":
@@ -4056,7 +4056,7 @@ func runCompatSalesforceCoverage(args []string, w io.Writer) error {
 			return err
 		}
 		if string(existing) != buf.String() {
-			return fmt.Errorf("Salesforce coverage drift: run `oaer compat salesforce-coverage --output %s`", checkPath)
+			return fmt.Errorf("Salesforce coverage drift: run `glade compat salesforce-coverage --output %s`", checkPath)
 		}
 		fmt.Fprintf(w, "%s: up to date\n", checkPath)
 		return nil
@@ -4090,7 +4090,7 @@ func runCompatStandardObjects(args []string, w io.Writer) error {
 	outputPath := ""
 	checkPath := ""
 	jsonOut := false
-	usage := "usage: oaer compat standard-objects [--json|--output <path>|--check <path>]"
+	usage := "usage: glade compat standard-objects [--json|--output <path>|--check <path>]"
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--json":
@@ -4140,7 +4140,7 @@ func runCompatStandardObjects(args []string, w io.Writer) error {
 			return err
 		}
 		if string(existing) != buf.String() {
-			return fmt.Errorf("standard object coverage drift: run `oaer compat standard-objects --output %s`", checkPath)
+			return fmt.Errorf("standard object coverage drift: run `glade compat standard-objects --output %s`", checkPath)
 		}
 		fmt.Fprintf(w, "%s: up to date\n", checkPath)
 		return nil
@@ -4164,7 +4164,7 @@ func runCompatStubBehavior(args []string, w io.Writer) error {
 	outputPath := ""
 	checkPath := ""
 	jsonOut := false
-	usage := "usage: oaer compat stub-behavior [--json|--output <path>|--check <path>]"
+	usage := "usage: glade compat stub-behavior [--json|--output <path>|--check <path>]"
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--json":
@@ -4214,7 +4214,7 @@ func runCompatStubBehavior(args []string, w io.Writer) error {
 			return err
 		}
 		if string(existing) != buf.String() {
-			return fmt.Errorf("stub behavior drift: run `oaer compat stub-behavior --output %s`", checkPath)
+			return fmt.Errorf("stub behavior drift: run `glade compat stub-behavior --output %s`", checkPath)
 		}
 		fmt.Fprintf(w, "%s: up to date\n", checkPath)
 		return nil
@@ -4237,7 +4237,7 @@ func runCompatStubContracts(args []string, w io.Writer) error {
 	probeManifestPath := ""
 	probeTier := "full"
 	jsonOut := false
-	usage := "usage: oaer compat stub-contracts [--source <dir>] [--json|--output <path>|--check <path>] [--probe-manifest <path>] [--probe-tier smoke|core|full|local]"
+	usage := "usage: glade compat stub-contracts [--source <dir>] [--json|--output <path>|--check <path>] [--probe-manifest <path>] [--probe-tier smoke|core|full|local]"
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--source":
@@ -4324,7 +4324,7 @@ func runCompatStubContracts(args []string, w io.Writer) error {
 			return err
 		}
 		if string(existing) != buf.String() {
-			return fmt.Errorf("stub contracts drift: run `oaer compat stub-contracts --output %s`", checkPath)
+			return fmt.Errorf("stub contracts drift: run `glade compat stub-contracts --output %s`", checkPath)
 		}
 		fmt.Fprintf(w, "%s: up to date\n", checkPath)
 		return nil
@@ -4397,7 +4397,7 @@ func runCompatStubDiscovery(args []string, w io.Writer) error {
 	noExec := false
 	jsonOut := false
 	outputPath := ""
-	usage := "usage: oaer compat stub-discovery [--source <dir>] [--project <probe-sfdx-dir>] [--tier smoke|core|full|local] [--limit <n>] [--no-exec] [--json|--output <path>]"
+	usage := "usage: glade compat stub-discovery [--source <dir>] [--project <probe-sfdx-dir>] [--tier smoke|core|full|local] [--limit <n>] [--no-exec] [--json|--output <path>]"
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--source":
@@ -4724,7 +4724,7 @@ func runCompatStubInventory(args []string, w io.Writer) error {
 	outputPath := ""
 	checkPath := ""
 	jsonOut := false
-	usage := "usage: oaer compat stub-inventory [--source <dir>] [--json|--output <path>|--check <path>]"
+	usage := "usage: glade compat stub-inventory [--source <dir>] [--json|--output <path>|--check <path>]"
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--source":
@@ -4783,7 +4783,7 @@ func runCompatStubInventory(args []string, w io.Writer) error {
 			return err
 		}
 		if string(existing) != buf.String() {
-			return fmt.Errorf("stub inventory drift: run `oaer compat stub-inventory --output %s`", checkPath)
+			return fmt.Errorf("stub inventory drift: run `glade compat stub-inventory --output %s`", checkPath)
 		}
 		fmt.Fprintf(w, "%s: up to date\n", checkPath)
 		return nil
@@ -4860,7 +4860,7 @@ func runCompatProductNamespaces(args []string, w io.Writer) error {
 	checkPath := ""
 	jsonOut := false
 	symbolsGo := false
-	usage := "usage: oaer compat product-namespaces [--source <dir>|--inventory <path>|--catalog <path>] [--tooling-completions <path>] [--symbols-go] [--json|--output <path>|--check <path>]"
+	usage := "usage: glade compat product-namespaces [--source <dir>|--inventory <path>|--catalog <path>] [--tooling-completions <path>] [--symbols-go] [--json|--output <path>|--check <path>]"
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--source":
@@ -4966,7 +4966,7 @@ func runCompatProductNamespaces(args []string, w io.Writer) error {
 				return err
 			}
 			if string(existing) != buf.String() {
-				return fmt.Errorf("product namespace symbols drift: run `oaer compat product-namespaces --symbols-go --output %s`", checkPath)
+				return fmt.Errorf("product namespace symbols drift: run `glade compat product-namespaces --symbols-go --output %s`", checkPath)
 			}
 			fmt.Fprintf(w, "%s: up to date\n", checkPath)
 			return nil
@@ -4994,7 +4994,7 @@ func runCompatProductNamespaces(args []string, w io.Writer) error {
 			return err
 		}
 		if string(existing) != buf.String() {
-			return fmt.Errorf("product namespace report drift: run `oaer compat product-namespaces --catalog %s --output %s`", catalogPath, checkPath)
+			return fmt.Errorf("product namespace report drift: run `glade compat product-namespaces --catalog %s --output %s`", catalogPath, checkPath)
 		}
 		fmt.Fprintf(w, "%s: up to date\n", checkPath)
 		return nil
@@ -5025,7 +5025,7 @@ func runCompatToolingFixtures(args []string, w io.Writer) error {
 		}
 	}
 	if len(paths) == 0 {
-		return errors.New("usage: oaer compat tooling-fixtures <report.json...> [--json]")
+		return errors.New("usage: glade compat tooling-fixtures <report.json...> [--json]")
 	}
 	type checkedReport struct {
 		Path     string `json:"path"`
@@ -5064,7 +5064,7 @@ func runCompatEvidence(args []string, w io.Writer) error {
 		case "--catalog":
 			i++
 			if i >= len(args) {
-				return errors.New("usage: oaer compat evidence --catalog <path> <fixture.json...> [--json]")
+				return errors.New("usage: glade compat evidence --catalog <path> <fixture.json...> [--json]")
 			}
 			catalogPath = args[i]
 		case "--json":
@@ -5074,7 +5074,7 @@ func runCompatEvidence(args []string, w io.Writer) error {
 		}
 	}
 	if catalogPath == "" || len(fixturePaths) == 0 {
-		return errors.New("usage: oaer compat evidence --catalog <path> <fixture.json...> [--json]")
+		return errors.New("usage: glade compat evidence --catalog <path> <fixture.json...> [--json]")
 	}
 	catalog, err := capability.ReadCatalog(catalogPath)
 	if err != nil {
@@ -5133,13 +5133,13 @@ func runCompatStaticMarkdown(args []string, w io.Writer, command, label string, 
 		case "--output":
 			i++
 			if i >= len(args) {
-				return fmt.Errorf("usage: oaer compat %s [--output <path>|--check <path>]", command)
+				return fmt.Errorf("usage: glade compat %s [--output <path>|--check <path>]", command)
 			}
 			outputPath = args[i]
 		case "--check":
 			i++
 			if i >= len(args) {
-				return fmt.Errorf("usage: oaer compat %s [--output <path>|--check <path>]", command)
+				return fmt.Errorf("usage: glade compat %s [--output <path>|--check <path>]", command)
 			}
 			checkPath = args[i]
 		default:
@@ -5165,7 +5165,7 @@ func runCompatStaticMarkdown(args []string, w io.Writer, command, label string, 
 			return err
 		}
 		if string(existing) != content {
-			return fmt.Errorf("%s drift: run `oaer compat %s --output %s`", label, command, checkPath)
+			return fmt.Errorf("%s drift: run `glade compat %s --output %s`", label, command, checkPath)
 		}
 		fmt.Fprintf(w, "%s: up to date\n", checkPath)
 		return nil

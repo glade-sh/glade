@@ -1,4 +1,4 @@
-package oaercli
+package gladecli
 
 import (
 	"context"
@@ -8,8 +8,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/open-aer/oaer/internal/config"
-	"github.com/open-aer/oaer/internal/probe"
+	"github.com/glade-sh/glade/internal/config"
+	"github.com/glade-sh/glade/internal/probe"
 )
 
 func runProbe(ctx context.Context, args []string, w io.Writer) error {
@@ -18,7 +18,7 @@ func runProbe(ctx context.Context, args []string, w io.Writer) error {
 	}
 
 	if len(args) == 0 {
-		return fmt.Errorf("usage: oaer probe <subcommand> [args...]\n  subcommands: org, local, deploy, summarize")
+		return fmt.Errorf("usage: glade probe <subcommand> [args...]\n  subcommands: org, local, deploy, summarize")
 	}
 
 	subcommand := args[0]
@@ -45,7 +45,7 @@ func runProbeSummarize(ctx context.Context, args []string, w io.Writer) error {
 		return err
 	}
 	if len(args) == 0 {
-		return fmt.Errorf("usage: oaer probe summarize <gap-report.json> [--json] [--top-stub]")
+		return fmt.Errorf("usage: glade probe summarize <gap-report.json> [--json] [--top-stub]")
 	}
 	reportPath := ""
 	asJSON := false
@@ -205,7 +205,7 @@ func runProbeOrg(ctx context.Context, args []string, w io.Writer) error {
 		return fmt.Errorf("--target-org is required (provide a sfdx org alias or username)")
 	}
 
-	// Load oaer.yml features if present
+	// Load glade.yml features if present
 	var features []string
 	cfgFile, _, err := config.LoadNearest(probeDir)
 	if err == nil {
@@ -281,7 +281,7 @@ func runProbeLocal(ctx context.Context, args []string, w io.Writer) error {
 		}
 	}
 
-	// Load oaer.yml features if present
+	// Load glade.yml features if present
 	cfg, _, err := config.LoadNearest(probeDir)
 	if err == nil {
 		features = append(features, cfg.Org.Features...)
