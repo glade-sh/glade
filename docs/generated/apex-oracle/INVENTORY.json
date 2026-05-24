@@ -2287,7 +2287,7 @@
       "member": "invoke",
       "kind": "method",
       "returnType": "PageReference",
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -23434,7 +23434,7 @@
       "parameters": [
         "CartExtension.CreateOrderRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -24008,7 +24008,7 @@
       "parameters": [
         "CartExtension.ApplyGiftCardRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -27473,7 +27473,7 @@
         "Id",
         "Id"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -42963,7 +42963,7 @@
         "String",
         "ConnectApi.ActionLinkGroupDefinitionInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -42980,7 +42980,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -43113,7 +43113,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -56158,7 +56158,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -58637,7 +58637,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -58707,7 +58707,7 @@
         "String",
         "ConnectApi.AnnouncementInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -58725,7 +58725,7 @@
         "String",
         "Datetime"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -85589,7 +85589,7 @@
         "ConnectApi.ConvertNegativeInvoiceLinesInputRequest",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -85605,7 +85605,7 @@
       "parameters": [
         "ConnectApi.StandaloneCreditMemoInputRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -85622,7 +85622,7 @@
         "ConnectApi.CreditInvoiceInputRequest",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -85638,7 +85638,7 @@
       "parameters": [
         "ConnectApi.OnDemandDocGenInputRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -85654,7 +85654,7 @@
       "parameters": [
         "ConnectApi.InvoiceInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -85671,7 +85671,7 @@
         "String",
         "ConnectApi.StatementOfAccountInputRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -85687,7 +85687,7 @@
       "parameters": [
         "ConnectApi.CreditMemoDraftToPostedInputRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -85703,7 +85703,7 @@
       "parameters": [
         "ConnectApi.BillingScheduleRecoveryInputRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -85720,7 +85720,7 @@
         "ConnectApi.VoidPostedCreditMemoInputRepresentation",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -85737,7 +85737,7 @@
         "ConnectApi.VoidPostedInvoiceInputRequest",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -89302,7 +89302,7 @@
       "kind": "method",
       "static": true,
       "returnType": "ConnectApi.BotRuntimeApiInfo",
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -89465,7 +89465,7 @@
         "ConnectApi.BotVersionActivationStatus",
         "ConnectApi.BotVersionActivationInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -121415,7 +121415,7 @@
       "parameters": [
         "ConnectApi.CaseClassificationInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -124233,7 +124233,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -124250,7 +124250,7 @@
         "ConnectApi.CdpCalculatedInsightInput",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -124267,7 +124267,7 @@
         "String",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -124283,7 +124283,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -124299,7 +124299,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -124315,7 +124315,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -124404,7 +124404,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -124422,7 +124422,7 @@
         "ConnectApi.CdpCalculatedInsightInput",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -126155,7 +126155,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -131641,7 +131641,7 @@
       "parameters": [
         "ConnectApi.CdpMlBasePredictInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -140956,7 +140956,7 @@
       "parameters": [
         "ConnectApi.CdpOptimizationDefinitionInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -140972,7 +140972,7 @@
       "parameters": [
         "ConnectApi.CdpOptimizationDefinitionInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -140988,7 +140988,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -141004,7 +141004,7 @@
       "parameters": [
         "ConnectApi.CdpOptimizationDefinitionInputRepresentationText"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -141020,7 +141020,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -141254,7 +141254,7 @@
         "String",
         "ConnectApi.CdpOptimizationDefinitionInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -141290,7 +141290,7 @@
         "String",
         "ConnectApi.CdpOptimizationJobUpdateInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -150416,7 +150416,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -150433,7 +150433,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -150451,7 +150451,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -153355,7 +153355,7 @@
       "parameters": [
         "ConnectApi.CdpQuickAttributeInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -153371,7 +153371,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -153424,7 +153424,7 @@
         "ConnectApi.CdpQuickAttributePatchInputRepresentation",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -153774,7 +153774,7 @@
       "parameters": [
         "ConnectApi.CdpSegmentInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -153791,7 +153791,7 @@
         "ConnectApi.CdpSegmentInput",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -153807,7 +153807,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -153823,7 +153823,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -153839,7 +153839,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -153856,7 +153856,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -153872,7 +153872,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -153889,7 +153889,7 @@
         "String",
         "ConnectApi.CdpSegmentActionInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -153905,7 +153905,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -154043,7 +154043,7 @@
         "String",
         "ConnectApi.CdpSegmentInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -154061,7 +154061,7 @@
         "ConnectApi.CdpSegmentInput",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -158900,7 +158900,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -158969,7 +158969,7 @@
       "parameters": [
         "ConnectApi.DigestPeriod"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -159704,7 +159704,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -159722,7 +159722,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -159752,7 +159752,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -160058,7 +160058,7 @@
         "String",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -160108,7 +160108,7 @@
         "String",
         "ConnectApi.ChatterStreamInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -160125,7 +160125,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -160142,7 +160142,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -160159,7 +160159,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -160176,7 +160176,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -160193,7 +160193,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -162625,7 +162625,7 @@
         "ConnectApi.CommentInput",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -162643,7 +162643,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -162662,7 +162662,7 @@
         "ConnectApi.CommentInput",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -162680,7 +162680,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -162697,7 +162697,7 @@
         "String",
         "ConnectApi.FeedElementInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -162715,7 +162715,7 @@
         "ConnectApi.FeedElementInput",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -162734,7 +162734,7 @@
         "ConnectApi.FeedElementType",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -162751,7 +162751,7 @@
         "String",
         "List\u003cConnectApi.BatchInput\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -162771,7 +162771,7 @@
         "ConnectApi.FeedItemInput",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -162790,7 +162790,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -162808,7 +162808,7 @@
         "String",
         "ConnectApi.FeedElementInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -163733,7 +163733,7 @@
         "String",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -163752,7 +163752,7 @@
         "Boolean",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -163770,7 +163770,7 @@
         "String",
         "ConnectApi.UpDownVoteCapabilityInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -163788,7 +163788,7 @@
         "String",
         "ConnectApi.StatusCapabilityInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -163806,7 +163806,7 @@
         "String",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -163824,7 +163824,7 @@
         "String",
         "ConnectApi.UpDownVoteCapabilityInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -163842,7 +163842,7 @@
         "String",
         "ConnectApi.StatusCapabilityInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -163860,7 +163860,7 @@
         "String",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -163878,7 +163878,7 @@
         "String",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -163896,7 +163896,7 @@
         "String",
         "ConnectApi.ReadByCapabilityInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -166087,7 +166087,7 @@
         "String",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -166105,7 +166105,7 @@
         "String",
         "ConnectApi.CommentInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -166123,7 +166123,7 @@
         "String",
         "ConnectApi.DirectMessageCapabilityInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -166141,7 +166141,7 @@
         "String",
         "ConnectApi.FeedElementInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -166159,7 +166159,7 @@
         "String",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -166177,7 +166177,7 @@
         "String",
         "ConnectApi.BookmarksCapabilityInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -166195,7 +166195,7 @@
         "List\u003cString\u003e",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -166213,7 +166213,7 @@
         "List\u003cString\u003e",
         "ConnectApi.ReadByCapabilityInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -166231,7 +166231,7 @@
         "String",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -166249,7 +166249,7 @@
         "String",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -166268,7 +166268,7 @@
         "String",
         "ConnectApi.PinCapabilityInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -166286,7 +166286,7 @@
         "String",
         "ConnectApi.ChatterStreamInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -167199,7 +167199,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -167218,7 +167218,7 @@
         "String",
         "ConnectApi.GroupMembershipType"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -167236,7 +167236,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -167265,7 +167265,7 @@
         "String",
         "ConnectApi.ChatterGroupInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -167282,7 +167282,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -167299,7 +167299,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -167316,7 +167316,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -167333,7 +167333,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -167828,7 +167828,7 @@
         "String",
         "ConnectApi.InviteInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -167846,7 +167846,7 @@
         "String",
         "ConnectApi.AnnouncementInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -167863,7 +167863,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -167954,7 +167954,7 @@
         "String",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -167973,7 +167973,7 @@
         "String",
         "Integer"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -167991,7 +167991,7 @@
         "String",
         "ConnectApi.BannerPhotoInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -168010,7 +168010,7 @@
         "ConnectApi.BannerPhotoInput",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -168028,7 +168028,7 @@
         "String",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -168047,7 +168047,7 @@
         "String",
         "Integer"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -168065,7 +168065,7 @@
         "String",
         "ConnectApi.PhotoInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -168084,7 +168084,7 @@
         "ConnectApi.PhotoInput",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -168161,7 +168161,7 @@
         "String",
         "ConnectApi.ChatterGroupInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -168179,7 +168179,7 @@
         "String",
         "ConnectApi.GroupMembershipType"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -168197,7 +168197,7 @@
         "String",
         "ConnectApi.GroupEmailFrequency"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -168215,7 +168215,7 @@
         "String",
         "ConnectApi.GroupMembershipRequestStatus"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -168234,7 +168234,7 @@
         "ConnectApi.GroupMembershipRequestStatus",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -169371,7 +169371,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -169389,7 +169389,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -169620,7 +169620,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -169638,7 +169638,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -170108,7 +170108,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -170125,7 +170125,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -170498,7 +170498,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -170648,7 +170648,7 @@
         "String",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -170667,7 +170667,7 @@
         "String",
         "Integer"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -170685,7 +170685,7 @@
         "String",
         "ConnectApi.PhotoInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -170704,7 +170704,7 @@
         "ConnectApi.PhotoInput",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -170781,7 +170781,7 @@
         "String",
         "ConnectApi.GroupEmailFrequency"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -170799,7 +170799,7 @@
         "String",
         "ConnectApi.UserInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -183807,7 +183807,7 @@
         "String",
         "ConnectApi.AddOrderToCartInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -183825,7 +183825,7 @@
         "ConnectApi.AddOrderToCartInput",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -183843,7 +183843,7 @@
         "String",
         "ConnectApi.OrderToCartInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -183862,7 +183862,7 @@
         "ConnectApi.OrderToCartInput",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -183879,7 +183879,7 @@
         "String",
         "ConnectApi.OrderSummaryAuthorizationInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -183926,7 +183926,7 @@
         "String",
         "ConnectApi.commerceAddressInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -183944,7 +183944,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185157,7 +185157,7 @@
         "String",
         "ConnectApi.BuyerProfileInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185176,7 +185176,7 @@
         "String",
         "ConnectApi.commerceAddressInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185216,7 +185216,7 @@
         "String",
         "ConnectApi.CartItemInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185236,7 +185236,7 @@
         "ConnectApi.CartItemInput",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185257,7 +185257,7 @@
         "String",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185276,7 +185276,7 @@
         "String",
         "List\u003cConnectApi.BatchInput\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185296,7 +185296,7 @@
         "List\u003cConnectApi.BatchInput\u003e",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185315,7 +185315,7 @@
         "String",
         "ConnectApi.cartCouponInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185335,7 +185335,7 @@
         "ConnectApi.cartCouponInput",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185391,7 +185391,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185422,7 +185422,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185441,7 +185441,7 @@
         "String",
         "ConnectApi.CartToWishlistInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185458,7 +185458,7 @@
         "String",
         "ConnectApi.CartInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185475,7 +185475,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185493,7 +185493,7 @@
         "String",
         "ConnectApi.CreateQuoteFromCartInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185511,7 +185511,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185530,7 +185530,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185550,7 +185550,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185569,7 +185569,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185587,7 +185587,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185606,7 +185606,7 @@
         "String",
         "ConnectApi.CartEvaluateShippingInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -185625,7 +185625,7 @@
         "String",
         "ConnectApi.CartEvaluateTaxInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -186401,7 +186401,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -186420,7 +186420,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -186479,7 +186479,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -186498,7 +186498,7 @@
         "String",
         "ConnectApi.CartItemsConfigurationInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -186518,7 +186518,7 @@
         "ConnectApi.CartItemsConfigurationInput",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -186537,7 +186537,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -186556,7 +186556,7 @@
         "String",
         "ConnectApi.CartMessagesVisibilityInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -186575,7 +186575,7 @@
         "String",
         "ConnectApi.CartPatchInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -186595,7 +186595,7 @@
         "String",
         "ConnectApi.CartItemInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -186616,7 +186616,7 @@
         "ConnectApi.CartItemInput",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -186638,7 +186638,7 @@
         "String",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -186657,7 +186657,7 @@
         "String",
         "ConnectApi.CartInventoryReservationInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -189389,7 +189389,7 @@
       "parameters": [
         "ConnectApi.CouponCodeRedemptionInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -189421,7 +189421,7 @@
       "parameters": [
         "ConnectApi.CouponCodeRedemptionInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -194900,7 +194900,7 @@
         "String",
         "ConnectApi.WishlistItemInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -194919,7 +194919,7 @@
         "String",
         "ConnectApi.WishlistItemInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -194936,7 +194936,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -194954,7 +194954,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -194972,7 +194972,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -194991,7 +194991,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -195020,7 +195020,7 @@
         "String",
         "ConnectApi.WishlistInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -195038,7 +195038,7 @@
         "String",
         "ConnectApi.WishlistInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -195055,7 +195055,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -195073,7 +195073,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -195235,7 +195235,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -195253,7 +195253,7 @@
         "String",
         "ConnectApi.WishlistUpdateInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -195272,7 +195272,7 @@
         "String",
         "ConnectApi.WishlistUpdateInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -196995,7 +196995,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197013,7 +197013,7 @@
         "String",
         "ConnectApi.CommunityFlagType"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197032,7 +197032,7 @@
         "ConnectApi.CommunityFlagType",
         "ConnectApi.CommunityFlagVisibility"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197052,7 +197052,7 @@
         "ConnectApi.CommunityFlagVisibility",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197071,7 +197071,7 @@
         "ConnectApi.CommunityFlagType",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197089,7 +197089,7 @@
         "String",
         "ConnectApi.CommunityFlagVisibility"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197108,7 +197108,7 @@
         "ConnectApi.CommunityFlagVisibility",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197126,7 +197126,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197143,7 +197143,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197161,7 +197161,7 @@
         "String",
         "ConnectApi.CommunityFlagType"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197180,7 +197180,7 @@
         "ConnectApi.CommunityFlagType",
         "ConnectApi.CommunityFlagVisibility"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197200,7 +197200,7 @@
         "ConnectApi.CommunityFlagVisibility",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197219,7 +197219,7 @@
         "ConnectApi.CommunityFlagType",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197237,7 +197237,7 @@
         "String",
         "ConnectApi.CommunityFlagVisibility"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197256,7 +197256,7 @@
         "ConnectApi.CommunityFlagVisibility",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197274,7 +197274,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197291,7 +197291,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197309,7 +197309,7 @@
         "String",
         "ConnectApi.CommunityFlagVisibility"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197522,7 +197522,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197540,7 +197540,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -197558,7 +197558,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -206933,7 +206933,7 @@
       "parameters": [
         "Object"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -211189,7 +211189,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -211207,7 +211207,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -211224,7 +211224,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -211242,7 +211242,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -233361,7 +233361,7 @@
         "ConnectApi.CreditMemoApplyInputRequest",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -233390,7 +233390,7 @@
         "ConnectApi.CreditMemoUnapplyInputRequest",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -261453,7 +261453,7 @@
         "String",
         "ConnectApi.DecisionTableInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -276461,7 +276461,7 @@
       "parameters": [
         "ConnectApi.EinsteinLlmEmbeddingsInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -276477,7 +276477,7 @@
       "parameters": [
         "ConnectApi.EinsteinLlmFeedbackInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -276493,7 +276493,7 @@
       "parameters": [
         "ConnectApi.EinsteinLlmGenerationsInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -276510,7 +276510,7 @@
         "String",
         "ConnectApi.EinsteinPromptTemplateGenerationsInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -276528,7 +276528,7 @@
         "String",
         "ConnectApi.EinsteinPromptTemplateGenerationsInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -286865,7 +286865,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -286881,7 +286881,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -286930,7 +286930,7 @@
         "String",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -286948,7 +286948,7 @@
         "String",
         "Integer"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -286965,7 +286965,7 @@
         "String",
         "ConnectApi.BannerPhotoInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -286983,7 +286983,7 @@
         "ConnectApi.BannerPhotoInput",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -287000,7 +287000,7 @@
         "String",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -287018,7 +287018,7 @@
         "String",
         "Integer"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -287035,7 +287035,7 @@
         "String",
         "ConnectApi.PhotoInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -287053,7 +287053,7 @@
         "ConnectApi.PhotoInput",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -292396,7 +292396,7 @@
         "String",
         "ConnectApi.EnsurePaymentCreditInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -298313,7 +298313,7 @@
       "parameters": [
         "ConnectApi.ManagedEventInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -298330,7 +298330,7 @@
         "String",
         "ConnectApi.MngEventBudgetInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -298347,7 +298347,7 @@
         "String",
         "ConnectApi.ManagedEventParticipantInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -298364,7 +298364,7 @@
         "String",
         "ConnectApi.MngEventProductInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -298381,7 +298381,7 @@
         "String",
         "ConnectApi.MngEventSubjectInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -298397,7 +298397,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -298413,7 +298413,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -298429,7 +298429,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -298445,7 +298445,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -298461,7 +298461,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -298478,7 +298478,7 @@
         "String",
         "ConnectApi.EventComplianceEvaluationRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -298642,7 +298642,7 @@
         "String",
         "ConnectApi.ManagedEventUpdateInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -298659,7 +298659,7 @@
         "String",
         "ConnectApi.MngEventBudgetUpdateInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -298676,7 +298676,7 @@
         "String",
         "ConnectApi.MngEventParticipantUpdateInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -299911,7 +299911,7 @@
       "parameters": [
         "ConnectApi.PublishEventInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -300164,7 +300164,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -300180,7 +300180,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -300304,7 +300304,7 @@
       "parameters": [
         "ConnectApi.ExampleSerializationInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -300320,7 +300320,7 @@
       "parameters": [
         "ConnectApi.NoWrapperInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -300336,7 +300336,7 @@
       "parameters": [
         "ConnectApi.AbstractAnimalInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -300353,7 +300353,7 @@
         "String",
         "ConnectApi.ExampleEntityInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -300371,7 +300371,7 @@
         "ConnectApi.ExampleEntityInputRepresentation",
         "Map\u003cString,String\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -300388,7 +300388,7 @@
         "String",
         "ConnectApi.ExampleListInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -300405,7 +300405,7 @@
         "String",
         "ConnectApi.ExampleMapInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -301315,7 +301315,7 @@
       "parameters": [
         "ConnectApi.ExampleDinosaurInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -301331,7 +301331,7 @@
       "parameters": [
         "ConnectApi.ExampleIDLInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -303172,7 +303172,7 @@
       "parameters": [
         "ConnectApi.PreviewCartToExchangeOrderInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -303188,7 +303188,7 @@
       "parameters": [
         "ConnectApi.SubmitCartToExchangeOrderInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -311337,7 +311337,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -337406,7 +337406,7 @@
         "String",
         "ConnectApi.FulfillmentOrderLineItemsToCancelInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -337434,7 +337434,7 @@
       "parameters": [
         "ConnectApi.FulfillmentOrderInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -337451,7 +337451,7 @@
         "String",
         "ConnectApi.FulfillmentOrderInvoiceInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -337467,7 +337467,7 @@
       "parameters": [
         "ConnectApi.MultipleFulfillmentOrderInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -337483,7 +337483,7 @@
       "parameters": [
         "ConnectApi.MultipleFulfillmentOrderInvoicesInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -356763,7 +356763,7 @@
       "parameters": [
         "ConnectApi.ServiceProcessRequestInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -356779,7 +356779,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -356796,7 +356796,7 @@
         "ConnectApi.ServiceProcessRequestInputRepresentation",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -386486,7 +386486,7 @@
         "String",
         "ConnectApi.FilteredQualifiedProductsInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -386502,7 +386502,7 @@
       "parameters": [
         "ConnectApi.GenericSearchInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -386519,7 +386519,7 @@
         "String",
         "ConnectApi.QualifiedProductsInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -393104,7 +393104,7 @@
       "parameters": [
         "ConnectApi.CreateServiceAppointmentInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -393120,7 +393120,7 @@
       "parameters": [
         "ConnectApi.UpdateServiceAppointmentInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -398956,7 +398956,7 @@
         "String",
         "ConnectApi.ManagedContentDocumentCloneInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -398972,7 +398972,7 @@
       "parameters": [
         "ConnectApi.ManagedContentDocumentInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -398988,7 +398988,7 @@
       "parameters": [
         "ConnectApi.ManagedContentProviderInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -399005,7 +399005,7 @@
         "String",
         "ConnectApi.ManagedContentVersionInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -399023,7 +399023,7 @@
         "ConnectApi.ManagedContentVersionInput",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -399040,7 +399040,7 @@
         "ConnectApi.ManagedContentDocumentInput",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -399058,7 +399058,7 @@
         "ConnectApi.BinaryInput",
         "ConnectApi.ConnectMCSaveMode"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -399075,7 +399075,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -399091,7 +399091,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -399107,7 +399107,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -399123,7 +399123,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -399572,7 +399572,7 @@
         "String",
         "ConnectApi.MCSFolderShareCollectionUpdateInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -399588,7 +399588,7 @@
       "parameters": [
         "ConnectApi.ManagedContentPublishInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -399605,7 +399605,7 @@
         "String",
         "ConnectApi.ManagedContentVariantUpdateInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -399623,7 +399623,7 @@
         "ConnectApi.ManagedContentVariantUpdateInput",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -399642,7 +399642,7 @@
         "ConnectApi.BinaryInput",
         "ConnectApi.ConnectMCSaveMode"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -399658,7 +399658,7 @@
       "parameters": [
         "ConnectApi.ManagedContentUnpublishInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -399676,7 +399676,7 @@
         "String",
         "ConnectApi.ManagedContentInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -399693,7 +399693,7 @@
         "String",
         "ConnectApi.ManagedContentProviderInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -401506,7 +401506,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -401557,7 +401557,7 @@
         "String",
         "ConnectApi.ManagedContentChannelUpdateRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -401573,7 +401573,7 @@
       "parameters": [
         "ConnectApi.ManagedContentChannelCreateRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -409621,7 +409621,7 @@
         "String",
         "ConnectApi.ManagedContentSpaceUpdateInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -409638,7 +409638,7 @@
         "String",
         "ConnectApi.ManagedContentSpaceChannelsInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -409654,7 +409654,7 @@
       "parameters": [
         "ConnectApi.ManagedContentSpaceInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -414282,7 +414282,7 @@
         "String",
         "ConnectApi.ManagedTopicType"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -414301,7 +414301,7 @@
         "ConnectApi.ManagedTopicType",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -414319,7 +414319,7 @@
         "String",
         "ConnectApi.ManagedTopicType"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -414338,7 +414338,7 @@
         "ConnectApi.ManagedTopicType",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -414355,7 +414355,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -414515,7 +414515,7 @@
         "String",
         "ConnectApi.ManagedTopicPositionCollectionInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -415373,7 +415373,7 @@
       "parameters": [
         "ConnectApi.SampleManagementInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -416184,7 +416184,7 @@
         "String",
         "ConnectApi.FormInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -416202,7 +416202,7 @@
         "String",
         "ConnectApi.FormSubmissionInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -440590,7 +440590,7 @@
       "parameters": [
         "ConnectApi.CredentialInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -440607,7 +440607,7 @@
         "ConnectApi.CredentialInput",
         "ConnectApi.CreateCredentialAction"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -440623,7 +440623,7 @@
       "parameters": [
         "ConnectApi.ExternalAuthIdentityProviderInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -440640,7 +440640,7 @@
         "String",
         "ConnectApi.ExternalAuthIdentityProviderCredentialsInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -440656,7 +440656,7 @@
       "parameters": [
         "ConnectApi.ExternalCredentialInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -440672,7 +440672,7 @@
       "parameters": [
         "ConnectApi.NamedCredentialInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -440690,7 +440690,7 @@
         "String",
         "ConnectApi.CredentialPrincipalType"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -440709,7 +440709,7 @@
         "ConnectApi.CredentialPrincipalType",
         "List\u003cString\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -440725,7 +440725,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -440741,7 +440741,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -440757,7 +440757,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -440894,7 +440894,7 @@
       "parameters": [
         "ConnectApi.OAuthCredentialAuthUrlInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -440910,7 +440910,7 @@
       "parameters": [
         "ConnectApi.CredentialInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -440926,7 +440926,7 @@
       "parameters": [
         "ConnectApi.CredentialInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -440943,7 +440943,7 @@
         "String",
         "ConnectApi.ExternalAuthIdentityProviderInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -440960,7 +440960,7 @@
         "String",
         "ConnectApi.ExternalAuthIdentityProviderCredentialsInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -440977,7 +440977,7 @@
         "String",
         "ConnectApi.ExternalCredentialInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -440994,7 +440994,7 @@
         "String",
         "ConnectApi.NamedCredentialInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -442967,7 +442967,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -442984,7 +442984,7 @@
         "String",
         "ConnectApi.NBAStrategyInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -443002,7 +443002,7 @@
         "Integer",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -443021,7 +443021,7 @@
         "String",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -443090,7 +443090,7 @@
       "parameters": [
         "ConnectApi.RecommendationReactionInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -450924,7 +450924,7 @@
       "parameters": [
         "List\u003cString\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -450942,7 +450942,7 @@
         "List\u003cString\u003e",
         "List\u003cConnectApi.ProductExpandType\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -450959,7 +450959,7 @@
         "Integer",
         "Integer"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -450977,7 +450977,7 @@
         "Integer",
         "List\u003cString\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -450996,7 +450996,7 @@
         "List\u003cString\u003e",
         "List\u003cString\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -451013,7 +451013,7 @@
         "ConnectApi.TextClassificationsInputRepresentation",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -453094,7 +453094,7 @@
         "Integer",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -453113,7 +453113,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -453129,7 +453129,7 @@
       "parameters": [
         "ConnectApi.OmniAnalyticsLogInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -454678,7 +454678,7 @@
       "parameters": [
         "ConnectApi.DatamapperCacheInputParamRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -454694,7 +454694,7 @@
       "parameters": [
         "ConnectApi.IntegrationProcedureCacheInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -454723,7 +454723,7 @@
         "String",
         "ConnectApi.DataMapperExecuteInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -454740,7 +454740,7 @@
         "String",
         "ConnectApi.IntegrationProcedureServiceRunInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -458281,7 +458281,7 @@
       "parameters": [
         "ConnectApi.OCIBatchUpdateInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -458297,7 +458297,7 @@
       "parameters": [
         "ConnectApi.OCICancelReservationInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -458325,7 +458325,7 @@
       "parameters": [
         "ConnectApi.OCICreateReservationInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -458341,7 +458341,7 @@
       "parameters": [
         "ConnectApi.OCIFulfillReservationInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -458402,7 +458402,7 @@
       "kind": "method",
       "static": true,
       "returnType": "ConnectApi.OCIPublishLocationStructureOutputRepresentation",
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -458418,7 +458418,7 @@
       "parameters": [
         "ConnectApi.OCIRecalculateLocationGroupInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -458434,7 +458434,7 @@
       "parameters": [
         "ConnectApi.OCIReleaseReservationInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -458450,7 +458450,7 @@
       "parameters": [
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -458466,7 +458466,7 @@
       "parameters": [
         "ConnectApi.OCITransferReservationInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -458482,7 +458482,7 @@
       "parameters": [
         "ConnectApi.OCIUpdateReservationInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -465049,7 +465049,7 @@
       "parameters": [
         "ConnectApi.CreateOrderPaymentSummaryInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -466366,7 +466366,7 @@
         "String",
         "ConnectApi.AdjustOrderItemSummaryInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -466395,7 +466395,7 @@
         "String",
         "ConnectApi.CreateCreditMemoInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -466411,7 +466411,7 @@
       "parameters": [
         "ConnectApi.CreateMultipleInvoicesFromChangeOrdersInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -466428,7 +466428,7 @@
         "String",
         "ConnectApi.EnsureFundsAsyncInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -466445,7 +466445,7 @@
         "String",
         "ConnectApi.EnsureRefundsAsyncInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -466461,7 +466461,7 @@
       "parameters": [
         "ConnectApi.MultipleEnsureFundsAsyncInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -466546,7 +466546,7 @@
         "String",
         "ConnectApi.ChangeInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -466563,7 +466563,7 @@
         "String",
         "ConnectApi.CancelAllOrderItemsInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -466580,7 +466580,7 @@
         "String",
         "ConnectApi.ChangeOrderSummaryInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -466597,7 +466597,7 @@
         "String",
         "ConnectApi.ChangeInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -467900,7 +467900,7 @@
       "parameters": [
         "ConnectApi.OrderSummaryInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -485135,7 +485135,7 @@
       "parameters": [
         "ConnectApi.AuthorizationRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -485152,7 +485152,7 @@
         "ConnectApi.CaptureRequest",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -485180,7 +485180,7 @@
       "parameters": [
         "ConnectApi.PostAuthRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -485197,7 +485197,7 @@
         "ConnectApi.ReferencedRefundRequest",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -485214,7 +485214,7 @@
         "ConnectApi.AuthorizationReversalRequest",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -485230,7 +485230,7 @@
       "parameters": [
         "ConnectApi.SaleRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -485246,7 +485246,7 @@
       "parameters": [
         "ConnectApi.PaymentMethodTokenizationRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -485284,7 +485284,7 @@
         "ConnectApi.PaymentLineApplyRequest",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -485301,7 +485301,7 @@
         "ConnectApi.RefundLineApplyRequest",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -485330,7 +485330,7 @@
         "ConnectApi.PaymentLineUnapplyRequest",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -485348,7 +485348,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -488653,7 +488653,7 @@
         "String",
         "ConnectApi.AudienceInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -488670,7 +488670,7 @@
         "String",
         "ConnectApi.TargetCollectionInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -488687,7 +488687,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -488704,7 +488704,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -488861,7 +488861,7 @@
         "String",
         "ConnectApi.AudienceInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -488878,7 +488878,7 @@
         "String",
         "ConnectApi.TargetCollectionUpdateInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -490693,7 +490693,7 @@
       "parameters": [
         "ConnectApi.DistributePickedQuantitiesInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -538191,7 +538191,7 @@
         "String",
         "ConnectApi.QuestionAndAnswersCapabilityInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -543537,7 +543537,7 @@
       "parameters": [
         "ConnectApi.RebookAndNotifyInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548023,7 +548023,7 @@
         "String",
         "ConnectApi.RecommendationAudienceInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548040,7 +548040,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548057,7 +548057,7 @@
         "String",
         "ConnectApi.RecommendationDefinitionInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548078,7 +548078,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548095,7 +548095,7 @@
         "String",
         "ConnectApi.ScheduledRecommendationInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548115,7 +548115,7 @@
         "Boolean",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548136,7 +548136,7 @@
         "String",
         "ConnectApi.RecommendationChannel"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548153,7 +548153,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548170,7 +548170,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548187,7 +548187,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548205,7 +548205,7 @@
         "String",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548559,7 +548559,7 @@
         "ConnectApi.RecommendationActionType",
         "ConnectApi.RecommendedObjectType"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548578,7 +548578,7 @@
         "ConnectApi.RecommendationActionType",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548751,7 +548751,7 @@
         "String",
         "ConnectApi.RecommendationAudienceInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548769,7 +548769,7 @@
         "String",
         "ConnectApi.RecommendationDefinitionInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548791,7 +548791,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548809,7 +548809,7 @@
         "String",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548828,7 +548828,7 @@
         "String",
         "Integer"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548846,7 +548846,7 @@
         "String",
         "ConnectApi.PhotoInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548865,7 +548865,7 @@
         "ConnectApi.PhotoInput",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548883,7 +548883,7 @@
         "String",
         "ConnectApi.ScheduledRecommendationInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -548903,7 +548903,7 @@
         "Boolean",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -551257,7 +551257,7 @@
         "String",
         "ConnectApi.RecordAlertActionInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -551273,7 +551273,7 @@
       "parameters": [
         "ConnectApi.RecordAlertBulkActionInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -551290,7 +551290,7 @@
         "String",
         "ConnectApi.RecordAlertActionInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -551306,7 +551306,7 @@
       "parameters": [
         "ConnectApi.RecordAlertBulkActionInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -563023,7 +563023,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -573235,7 +573235,7 @@
       "parameters": [
         "ConnectApi.ReturnOrderInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -573252,7 +573252,7 @@
         "String",
         "ConnectApi.ReturnItemsInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -577024,7 +577024,7 @@
       "parameters": [
         "ConnectApi.ConfirmHeldFOCapacityInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -577040,7 +577040,7 @@
       "parameters": [
         "ConnectApi.FindRoutesWithFewestSplitsInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -577056,7 +577056,7 @@
       "parameters": [
         "ConnectApi.FindRoutesWithFewestSplitsUsingOCIInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -577072,7 +577072,7 @@
       "parameters": [
         "ConnectApi.GetFOCapacityValuesRequestInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -577088,7 +577088,7 @@
       "parameters": [
         "ConnectApi.HoldFOCapacityInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -577104,7 +577104,7 @@
       "parameters": [
         "ConnectApi.RankAverageDistanceInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -577120,7 +577120,7 @@
       "parameters": [
         "ConnectApi.ReleaseHeldFOCapacityInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -606884,7 +606884,7 @@
       "parameters": [
         "ConnectApi.SmartDataDiscoveryAIModelInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -606901,7 +606901,7 @@
         "String",
         "ConnectApi.SmartDataDiscoveryModelInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -606917,7 +606917,7 @@
       "parameters": [
         "ConnectApi.SmartDataDiscoveryPredictJobInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -606933,7 +606933,7 @@
       "parameters": [
         "ConnectApi.SmartDataDiscoveryPredictionDefinitionInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -606949,7 +606949,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -606966,7 +606966,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -606982,7 +606982,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -606998,7 +606998,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -607302,7 +607302,7 @@
       "parameters": [
         "ConnectApi.AbstractSmartDataDiscoveryPredictInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -607320,7 +607320,7 @@
         "String",
         "ConnectApi.AssetRevertHistoryInputRepresentation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -607337,7 +607337,7 @@
         "String",
         "ConnectApi.SmartDataDiscoveryAIModelInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -607355,7 +607355,7 @@
         "String",
         "ConnectApi.SmartDataDiscoveryModelInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -607372,7 +607372,7 @@
         "String",
         "ConnectApi.SmartDataDiscoveryPredictJobUpdate"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -607389,7 +607389,7 @@
         "String",
         "ConnectApi.SmartDataDiscoveryPredictionDefinitionInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -644611,7 +644611,7 @@
         "String",
         "ConnectApi.SurveyInvitationEmailInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -654567,7 +654567,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -654585,7 +654585,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -654615,7 +654615,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -654634,7 +654634,7 @@
         "String",
         "ConnectApi.TopicNamesInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -654651,7 +654651,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -655056,7 +655056,7 @@
         "String",
         "List\u003cString\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -655075,7 +655075,7 @@
         "String",
         "ConnectApi.TopicNamesInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -655093,7 +655093,7 @@
         "String",
         "ConnectApi.TopicNamesInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -655292,7 +655292,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -655310,7 +655310,7 @@
         "String",
         "ConnectApi.TopicInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -655329,7 +655329,7 @@
         "String",
         "ConnectApi.ArticleTopicAssignmentJobInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -671431,7 +671431,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -671448,7 +671448,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -671517,7 +671517,7 @@
         "String",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -671536,7 +671536,7 @@
         "String",
         "Integer"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -671554,7 +671554,7 @@
         "String",
         "ConnectApi.BannerPhotoInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -671573,7 +671573,7 @@
         "ConnectApi.BannerPhotoInput",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -671591,7 +671591,7 @@
         "String",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -671610,7 +671610,7 @@
         "String",
         "Integer"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -671629,7 +671629,7 @@
         "String",
         "Object"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -671647,7 +671647,7 @@
         "String",
         "ConnectApi.PhotoInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -671666,7 +671666,7 @@
         "ConnectApi.PhotoInput",
         "ConnectApi.BinaryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -682244,7 +682244,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -682261,7 +682261,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -682277,7 +682277,7 @@
       "parameters": [
         "ConnectApi.SaqlQueryInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -682293,7 +682293,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -682310,7 +682310,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -689404,7 +689404,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -689424,7 +689424,7 @@
         "String",
         "dom.XmlNode"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -707594,7 +707594,7 @@
       "parameters": [
         "Object"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -707841,7 +707841,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -707856,7 +707856,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -708496,7 +708496,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -709619,7 +709619,7 @@
         "Map\u003cString,Object\u003e",
         "Double"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -712582,7 +712582,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -712599,7 +712599,7 @@
         "String",
         "Integer"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -712615,7 +712615,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -712631,7 +712631,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -718249,7 +718249,7 @@
       "parameters": [
         "List\u003cLoyaltyManagement.ChangeTierInput\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -718277,7 +718277,7 @@
       "parameters": [
         "List\u003cLoyaltyManagement.PointsInput\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -718293,7 +718293,7 @@
       "parameters": [
         "List\u003cLoyaltyManagement.PointsInput\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -718373,7 +718373,7 @@
       "parameters": [
         "List\u003cLoyaltyManagement.IssueVoucherInput\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -718389,7 +718389,7 @@
       "parameters": [
         "List\u003cLoyaltyManagement.TransferMemberPointsToGroupsInput\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -718405,7 +718405,7 @@
       "parameters": [
         "List\u003cLoyaltyManagement.UpdateCumulativeUsageCompletedInput\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -743956,7 +743956,7 @@
         "Set\u003cString\u003e",
         "Set\u003cString\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -744283,7 +744283,7 @@
       "member": "getContent",
       "kind": "method",
       "returnType": "Blob",
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -744295,7 +744295,7 @@
       "member": "getContentAsPDF",
       "kind": "method",
       "returnType": "Blob",
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -757114,7 +757114,7 @@
         "RevSalesTrxn.ConfigurationOptionsInput",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -757135,7 +757135,7 @@
         "String",
         "RevSalesTrxn.CatalogRatesPreferenceEnum"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -757158,7 +757158,7 @@
         "RevSalesTrxn.TaxPreferenceEnum",
         "RevSalesTrxn.PersistPreferenceEnum"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -757182,7 +757182,7 @@
         "RevSalesTrxn.PersistPreferenceEnum",
         "RevSalesTrxn.GroupRampActionEnum"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -757204,7 +757204,7 @@
         "RevSalesTrxn.TaxPreferenceEnum",
         "RevSalesTrxn.PersistPreferenceEnum"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -757227,7 +757227,7 @@
         "RevSalesTrxn.PersistPreferenceEnum",
         "RevSalesTrxn.GroupRampActionEnum"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -758136,7 +758136,7 @@
       "parameters": [
         "RevSignaling.TransactionRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -765208,7 +765208,7 @@
       "parameters": [
         "List\u003cSF_Archive.Criteria\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -765306,7 +765306,7 @@
       "parameters": [
         "List\u003cSF_Archive.Criteria\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -765703,7 +765703,7 @@
         "String",
         "List\u003cSF_Archive.SearchFilter\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -765721,7 +765721,7 @@
         "List\u003cSF_Archive.SearchFilter\u003e",
         "SF_Archive.DateRange"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -801910,7 +801910,7 @@
       "parameters": [
         "Slack.AppsUninstallRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -801925,7 +801925,7 @@
       "parameters": [
         "Slack.AuthRevokeRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -801970,7 +801970,7 @@
       "parameters": [
         "Slack.BookmarksAddRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802015,7 +802015,7 @@
       "parameters": [
         "Slack.BookmarksRemoveRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802045,7 +802045,7 @@
       "parameters": [
         "Slack.CallsAddRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802060,7 +802060,7 @@
       "parameters": [
         "Slack.CallsEndRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802090,7 +802090,7 @@
       "parameters": [
         "Slack.CallsParticipantsAddRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802105,7 +802105,7 @@
       "parameters": [
         "Slack.CallsParticipantsRemoveRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802120,7 +802120,7 @@
       "parameters": [
         "Slack.CallsUpdateRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802282,7 +802282,7 @@
       "parameters": [
         "Slack.ConversationsAcceptSharedInviteRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802297,7 +802297,7 @@
       "parameters": [
         "Slack.ConversationsArchiveRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802327,7 +802327,7 @@
       "parameters": [
         "Slack.ConversationsCreateRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802342,7 +802342,7 @@
       "parameters": [
         "Slack.ConversationsDeclineSharedInviteRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802387,7 +802387,7 @@
       "parameters": [
         "Slack.ConversationsInviteRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802402,7 +802402,7 @@
       "parameters": [
         "Slack.ConversationsInviteSharedRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802417,7 +802417,7 @@
       "parameters": [
         "Slack.ConversationsJoinRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802432,7 +802432,7 @@
       "parameters": [
         "Slack.ConversationsKickRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802447,7 +802447,7 @@
       "parameters": [
         "Slack.ConversationsLeaveRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802537,7 +802537,7 @@
       "parameters": [
         "Slack.ConversationsRenameRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802567,7 +802567,7 @@
       "parameters": [
         "Slack.ConversationsSetPurposeRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802582,7 +802582,7 @@
       "parameters": [
         "Slack.ConversationsSetTopicRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802597,7 +802597,7 @@
       "parameters": [
         "Slack.ConversationsUnarchiveRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802657,7 +802657,7 @@
       "parameters": [
         "Slack.FilesDeleteRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802702,7 +802702,7 @@
       "parameters": [
         "Slack.FilesRemoteAddRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802747,7 +802747,7 @@
       "parameters": [
         "Slack.FilesRemoteRemoveRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802777,7 +802777,7 @@
       "parameters": [
         "Slack.FilesRemoteUpdateRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802807,7 +802807,7 @@
       "parameters": [
         "Slack.PinsAddRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802837,7 +802837,7 @@
       "parameters": [
         "Slack.PinsRemoveRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802852,7 +802852,7 @@
       "parameters": [
         "Slack.ReactionsAddRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802897,7 +802897,7 @@
       "parameters": [
         "Slack.ReactionsRemoveRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802912,7 +802912,7 @@
       "parameters": [
         "Slack.StarsAddRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802957,7 +802957,7 @@
       "parameters": [
         "Slack.UsergroupsCreateRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802972,7 +802972,7 @@
       "parameters": [
         "Slack.UsergroupsDisableRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -802987,7 +802987,7 @@
       "parameters": [
         "Slack.UsergroupsEnableRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -803017,7 +803017,7 @@
       "parameters": [
         "Slack.UsergroupsUpdateRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -803047,7 +803047,7 @@
       "parameters": [
         "Slack.UsergroupsUsersUpdateRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -803152,7 +803152,7 @@
       "parameters": [
         "Slack.UsersSetActiveRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -803167,7 +803167,7 @@
       "parameters": [
         "Slack.UsersSetPresenceRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -896566,7 +896566,7 @@
       "parameters": [
         "Slack.AppsUninstallRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -896581,7 +896581,7 @@
       "parameters": [
         "Slack.AuthRevokeRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -896626,7 +896626,7 @@
       "parameters": [
         "Slack.BookmarksAddRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -896671,7 +896671,7 @@
       "parameters": [
         "Slack.BookmarksRemoveRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -896701,7 +896701,7 @@
       "parameters": [
         "Slack.CallsAddRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -896716,7 +896716,7 @@
       "parameters": [
         "Slack.CallsEndRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -896746,7 +896746,7 @@
       "parameters": [
         "Slack.CallsParticipantsAddRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -896761,7 +896761,7 @@
       "parameters": [
         "Slack.CallsParticipantsRemoveRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -896776,7 +896776,7 @@
       "parameters": [
         "Slack.CallsUpdateRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -896938,7 +896938,7 @@
       "parameters": [
         "Slack.ConversationsArchiveRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -896968,7 +896968,7 @@
       "parameters": [
         "Slack.ConversationsCreateRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897013,7 +897013,7 @@
       "parameters": [
         "Slack.ConversationsInviteRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897028,7 +897028,7 @@
       "parameters": [
         "Slack.ConversationsJoinRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897043,7 +897043,7 @@
       "parameters": [
         "Slack.ConversationsKickRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897058,7 +897058,7 @@
       "parameters": [
         "Slack.ConversationsLeaveRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897133,7 +897133,7 @@
       "parameters": [
         "Slack.ConversationsRenameRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897163,7 +897163,7 @@
       "parameters": [
         "Slack.ConversationsSetPurposeRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897178,7 +897178,7 @@
       "parameters": [
         "Slack.ConversationsSetTopicRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897193,7 +897193,7 @@
       "parameters": [
         "Slack.ConversationsUnarchiveRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897208,7 +897208,7 @@
       "parameters": [
         "Slack.DndEndDndRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897223,7 +897223,7 @@
       "parameters": [
         "Slack.DndEndSnoozeRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897253,7 +897253,7 @@
       "parameters": [
         "Slack.DndSetSnoozeRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897298,7 +897298,7 @@
       "parameters": [
         "Slack.FilesDeleteRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897388,7 +897388,7 @@
       "parameters": [
         "Slack.FilesRevokePublicURLRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897433,7 +897433,7 @@
       "parameters": [
         "Slack.PinsAddRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897463,7 +897463,7 @@
       "parameters": [
         "Slack.PinsRemoveRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897478,7 +897478,7 @@
       "parameters": [
         "Slack.ReactionsAddRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897523,7 +897523,7 @@
       "parameters": [
         "Slack.ReactionsRemoveRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897538,7 +897538,7 @@
       "parameters": [
         "Slack.RemindersAddRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897553,7 +897553,7 @@
       "parameters": [
         "Slack.RemindersCompleteRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897568,7 +897568,7 @@
       "parameters": [
         "Slack.RemindersDeleteRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897658,7 +897658,7 @@
       "parameters": [
         "Slack.StarsAddRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897688,7 +897688,7 @@
       "parameters": [
         "Slack.StarsRemoveRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897778,7 +897778,7 @@
       "parameters": [
         "Slack.UsergroupsCreateRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897793,7 +897793,7 @@
       "parameters": [
         "Slack.UsergroupsDisableRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897808,7 +897808,7 @@
       "parameters": [
         "Slack.UsergroupsEnableRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897838,7 +897838,7 @@
       "parameters": [
         "Slack.UsergroupsUpdateRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897868,7 +897868,7 @@
       "parameters": [
         "Slack.UsergroupsUsersUpdateRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -897898,7 +897898,7 @@
       "parameters": [
         "Slack.UsersDeletePhotoRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -898003,7 +898003,7 @@
       "parameters": [
         "Slack.UsersProfileSetRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -898018,7 +898018,7 @@
       "parameters": [
         "Slack.UsersSetActiveRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -898033,7 +898033,7 @@
       "parameters": [
         "Slack.UsersSetPresenceRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -925265,7 +925265,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -925533,7 +925533,7 @@
         "Id",
         "Id"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -925597,7 +925597,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -925660,7 +925660,7 @@
         "Id",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -925678,7 +925678,7 @@
         "Boolean",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -925833,7 +925833,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -932920,7 +932920,7 @@
         "Object",
         "List"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -932936,7 +932936,7 @@
       "parameters": [
         "Object"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -934886,7 +934886,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -934905,7 +934905,7 @@
         "String",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -935147,7 +935147,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -935569,7 +935569,7 @@
         "String",
         "Boolean"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -935751,7 +935751,7 @@
       "kind": "method",
       "static": true,
       "returnType": "String",
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -937944,7 +937944,7 @@
         "String",
         "commerce_inventory.InventoryReservation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -937991,7 +937991,7 @@
         "commerce_inventory.InventoryReservation",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -941242,7 +941242,7 @@
       "parameters": [
         "commerceorders.GraphRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -941262,7 +941262,7 @@
         "commerceorders.ConfigurationInputEnum",
         "commerceorders.ConfigurationOptionsInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -941281,7 +941281,7 @@
         "commerceorders.ConfigurationInputEnum",
         "commerceorders.ConfigurationOptionsInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -946534,7 +946534,7 @@
       "parameters": [
         "commercepayments.BaseNotification"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -946743,7 +946743,7 @@
       "parameters": [
         "commercepayments.PaymentGatewayContext"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -946779,7 +946779,7 @@
       "parameters": [
         "commercepayments.PaymentGatewayNotificationContext"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -951535,7 +951535,7 @@
       "parameters": [
         "commercepricing.TransactionRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -953447,7 +953447,7 @@
       "parameters": [
         "commercepromotions.PromotionRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -955687,7 +955687,7 @@
       "parameters": [
         "commercestorepricing.PricingRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -955702,7 +955702,7 @@
       "parameters": [
         "commercestorepricing.TransactionalPricingRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -962629,7 +962629,7 @@
       "parameters": [
         "commercestoretax.CalculateTaxesRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -962644,7 +962644,7 @@
       "parameters": [
         "commercestoretax.GetStoreTaxesInfoRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -965775,7 +965775,7 @@
       "parameters": [
         "commercetax.TaxEngineContext"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -968771,7 +968771,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -968857,7 +968857,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -970558,7 +970558,7 @@
       "parameters": [
         "embeddedMessaging.EmbeddedMessagingAccessTokenRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -973205,7 +973205,7 @@
       "parameters": [
         "List\u003cString\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -973298,7 +973298,7 @@
       "parameters": [
         "List\u003cString\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -973343,7 +973343,7 @@
       "parameters": [
         "Map\u003cString,Datetime\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -973556,7 +973556,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -973618,7 +973618,7 @@
         "String",
         "Datetime"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -973700,7 +973700,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -973717,7 +973717,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -973732,7 +973732,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -973748,7 +973748,7 @@
         "String",
         "functions.FunctionCallback"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -973784,7 +973784,7 @@
       "parameters": [
         "functions.FunctionInvocation"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -973981,7 +973981,7 @@
         "String",
         "functions.FunctionContext"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -974367,7 +974367,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -975151,7 +975151,7 @@
       "parameters": [
         "healthcloudext.BookAppointmentRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -975166,7 +975166,7 @@
       "parameters": [
         "healthcloudext.CancelAppointmentRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -975232,7 +975232,7 @@
       "parameters": [
         "healthcloudext.BookAppointmentRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -975247,7 +975247,7 @@
       "parameters": [
         "healthcloudext.CancelAppointmentRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -975326,7 +975326,7 @@
       "parameters": [
         "ConnectApi.BookAppointmentsInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -975342,7 +975342,7 @@
       "parameters": [
         "ConnectApi.CancelAppointmentsInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -975370,7 +975370,7 @@
       "parameters": [
         "healthcloudext.SelfServiceCreatePatientRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -975493,7 +975493,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -980264,7 +980264,7 @@
       "parameters": [
         "List\u003chealthcloudext.BenefitsVerificationRequest\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -980369,7 +980369,7 @@
       "parameters": [
         "healthcloudext.QuotaAvailabilityRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -980420,7 +980420,7 @@
       "parameters": [
         "Map\u003cString,String\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -983266,7 +983266,7 @@
       "parameters": [
         "List\u003cContentDocumentLink\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -984114,7 +984114,7 @@
       "parameters": [
         "Map\u003cString,Object\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -986463,7 +986463,7 @@
         "Map\u003cString,Object\u003e",
         "Map\u003cString,Object\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -986480,7 +986480,7 @@
         "Map\u003cString,Object\u003e",
         "Map\u003cString,Object\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -986532,7 +986532,7 @@
         "Map\u003cString,Object\u003e",
         "Map\u003cString,Object\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -986598,7 +986598,7 @@
         "Map\u003cString,Object\u003e",
         "Map\u003cString,Object\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -986615,7 +986615,7 @@
         "Map\u003cString,Object\u003e",
         "Map\u003cString,Object\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -986667,7 +986667,7 @@
         "Map\u003cString,Object\u003e",
         "Map\u003cString,Object\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -986733,7 +986733,7 @@
         "Map\u003cString,Object\u003e",
         "Map\u003cString,Object\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -986750,7 +986750,7 @@
         "Map\u003cString,Object\u003e",
         "Map\u003cString,Object\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -986802,7 +986802,7 @@
         "Map\u003cString,Object\u003e",
         "Map\u003cString,Object\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -986868,7 +986868,7 @@
         "Map\u003cString,Object\u003e",
         "Map\u003cString,Object\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -986885,7 +986885,7 @@
         "Map\u003cString,Object\u003e",
         "Map\u003cString,Object\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -986986,7 +986986,7 @@
         "Map\u003cString,Object\u003e",
         "Map\u003cString,Object\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -987003,7 +987003,7 @@
         "Map\u003cString,Object\u003e",
         "Map\u003cString,Object\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -992813,7 +992813,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -993747,7 +993747,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -996110,7 +996110,7 @@
         "placequote.PricingPreferenceEnum",
         "placequote.GraphRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -996163,7 +996163,7 @@
         "placequote.ConfigurationInputEnum",
         "placequote.ConfigurationOptionsInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -996182,7 +996182,7 @@
         "placequote.ConfigurationInputEnum",
         "placequote.ConfigurationOptionsInput"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -997682,7 +997682,7 @@
         "Map\u003cString,Object\u003e",
         "Map\u003cString,Object\u003e"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -1001800,7 +1001800,7 @@
       "parameters": [
         "reports.NotificationActionContext"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -1019570,7 +1019570,7 @@
       "parameters": [
         "service_cloud_voice.SyncUsersWithGroupRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -1019585,7 +1019585,7 @@
       "parameters": [
         "service_cloud_voice.CreateGroupRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -1020459,7 +1020459,7 @@
       "parameters": [
         "service_cloud_voice.ContactCenterInfo"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -1020959,7 +1020959,7 @@
       "parameters": [
         "service_cloud_voice.SyncUsersAndGroupsWithQueueRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -1020974,7 +1020974,7 @@
       "parameters": [
         "service_cloud_voice.CreateQueueRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -1021004,7 +1021004,7 @@
       "parameters": [
         "service_cloud_voice.RemoveQueueRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -1022328,7 +1022328,7 @@
       "parameters": [
         "service_cloud_voice.ContactCenterInfo"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -1022455,7 +1022455,7 @@
       "parameters": [
         "service_cloud_voice.UserSyncingRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -1022470,7 +1022470,7 @@
       "parameters": [
         "service_cloud_voice.UserSyncingRequest"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -1026001,7 +1026001,7 @@
         "String",
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -1031863,7 +1031863,7 @@
       "member": "execute",
       "kind": "method",
       "returnType": "sfsqlquery.SqlRowIterator",
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -1032112,7 +1032112,7 @@
       "parameters": [
         "String"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]
@@ -1033557,7 +1033557,7 @@
         "Id",
         "Id"
       ],
-      "status": "oaer_unsupported",
+      "status": "glade_unsupported",
       "sources": [
         "stub-contracts"
       ]

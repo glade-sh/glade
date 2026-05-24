@@ -1,4 +1,4 @@
-package oaercli
+package gladecli
 
 import (
 	"context"
@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/open-aer/oaer/internal/oracle"
+	"github.com/glade-sh/glade/internal/oracle"
 )
 
 func runCompatOracle(ctx context.Context, args []string, w io.Writer) error {
@@ -36,8 +36,8 @@ func runCompatOracle(ctx context.Context, args []string, w io.Writer) error {
 		return runCompatOracleScripts(args[1:], w)
 	case "run-salesforce":
 		return runCompatOracleRunSalesforce(ctx, args[1:], w)
-	case "run-oaer":
-		return runCompatOracleRunOAER(ctx, args[1:], w)
+	case "run-glade":
+		return runCompatOracleRunGLADE(ctx, args[1:], w)
 	case "diff":
 		return runCompatOracleDiff(args[1:], w)
 	case "promote":
@@ -60,7 +60,7 @@ func printCompatOracleHelp(w io.Writer) {
 Run deep Salesforce oracle workflows.
 
 Usage:
-  oaer compat oracle <subcommand> [flags]
+  glade compat oracle <subcommand> [flags]
 
 Subcommands:
   doctor          Check local prerequisites.
@@ -70,8 +70,8 @@ Subcommands:
   generate        Generate Apex probe classes from queue.
   scripts         Generate resumable shard scripts.
   run-salesforce  Run Salesforce oracle test shard.
-  run-oaer        Run OAER oracle test shard.
-  diff            Diff Salesforce and OAER observations.
+  run-glade        Run GLADE oracle test shard.
+  diff            Diff Salesforce and GLADE observations.
   promote         Promote run artifacts into docs/fixtures/oracle.
   report          Build coverage report from inventory.
   next            List next pending work items.
@@ -310,7 +310,7 @@ func runCompatOraclePlan(args []string, w io.Writer) error {
 
 func runCompatOracleGenerate(args []string, w io.Writer) error {
 	queuePath := "docs/generated/apex-oracle/WORK_QUEUE.json"
-	runsDir := ".oaer/oracle/runs"
+	runsDir := ".glade/oracle/runs"
 	runID := ""
 	area := ""
 	for i := 0; i < len(args); i++ {
@@ -378,7 +378,7 @@ func runCompatOracleGenerate(args []string, w io.Writer) error {
 
 func runCompatOracleScripts(args []string, w io.Writer) error {
 	queuePath := "docs/generated/apex-oracle/WORK_QUEUE.json"
-	runsDir := ".oaer/oracle/runs"
+	runsDir := ".glade/oracle/runs"
 	runID := ""
 	targetOrg := ""
 	outDir := ""
@@ -596,7 +596,7 @@ func prepareShardDeployProject(runDir, sourceProjectDir string, shard int, class
 	return shardProjectDir, nil
 }
 
-func runCompatOracleRunOAER(ctx context.Context, args []string, w io.Writer) error {
+func runCompatOracleRunGLADE(ctx context.Context, args []string, w io.Writer) error {
 	runID, runsDir, project, _, filter, queuePath, area, shard, _, _, _, err := parseRunFlags(args)
 	if err != nil {
 		return err
@@ -629,7 +629,7 @@ func runCompatOracleRunOAER(ctx context.Context, args []string, w io.Writer) err
 		runs = append(runs, classRuns...)
 	}
 	runDir := filepath.Join(runsDir, runID)
-	obsPath := filepath.Join(runDir, "oaer", "observations", fmt.Sprintf("shard-%03d.json", shard))
+	obsPath := filepath.Join(runDir, "glade", "observations", fmt.Sprintf("shard-%03d.json", shard))
 	if err == nil {
 		err = oracle.WriteJSON(obsPath, runs)
 	}
@@ -639,11 +639,11 @@ func runCompatOracleRunOAER(ctx context.Context, args []string, w io.Writer) err
 		status = "error"
 		msg = err.Error()
 	}
-	_ = oracle.AppendLedger(filepath.Join(runDir, "ledger.jsonl"), oracle.LedgerRow{RunID: runID, Step: "run-oaer", Shard: shard, Status: status, Message: msg})
+	_ = oracle.AppendLedger(filepath.Join(runDir, "ledger.jsonl"), oracle.LedgerRow{RunID: runID, Step: "run-glade", Shard: shard, Status: status, Message: msg})
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(w, "oaer: %s\n", obsPath)
+	fmt.Fprintf(w, "glade: %s\n", obsPath)
 	return nil
 }
 
@@ -693,12 +693,12 @@ func runCompatOracleDiff(args []string, w io.Writer) error {
 	}
 	runDir := filepath.Join(runsDir, runID)
 	sfPath := filepath.Join(runDir, "salesforce", "observations", fmt.Sprintf("shard-%03d.json", shard))
-	oaerPath := filepath.Join(runDir, "oaer", "observations", fmt.Sprintf("shard-%03d.json", shard))
+	gladePath := filepath.Join(runDir, "glade", "observations", fmt.Sprintf("shard-%03d.json", shard))
 	sfRuns, err := oracle.ReadRuns(sfPath)
 	if err != nil {
 		return err
 	}
-	localRuns, err := oracle.ReadRuns(oaerPath)
+	localRuns, err := oracle.ReadRuns(gladePath)
 	if err != nil {
 		return err
 	}
@@ -721,7 +721,7 @@ func runCompatOracleDiff(args []string, w io.Writer) error {
 
 func runCompatOraclePromote(args []string, w io.Writer) error {
 	runID := ""
-	runsDir := ".oaer/oracle/runs"
+	runsDir := ".glade/oracle/runs"
 	outDir := "docs/fixtures/oracle"
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
@@ -763,7 +763,7 @@ func runCompatOraclePromote(args []string, w io.Writer) error {
 	if err := os.MkdirAll(dst, 0o755); err != nil {
 		return err
 	}
-	for _, src := range []string{"salesforce", "oaer", "diffs", "ledger.jsonl"} {
+	for _, src := range []string{"salesforce", "glade", "diffs", "ledger.jsonl"} {
 		p := filepath.Join(runDir, src)
 		if _, statErr := os.Stat(p); statErr != nil {
 			continue
@@ -826,7 +826,7 @@ func runCompatOracleReport(args []string, w io.Writer) error {
 func runCompatOracleNext(args []string, w io.Writer) error {
 	queuePath := "docs/generated/apex-oracle/WORK_QUEUE.json"
 	runID := ""
-	runsDir := ".oaer/oracle/runs"
+	runsDir := ".glade/oracle/runs"
 	limit := 25
 	jsonOut := false
 	for i := 0; i < len(args); i++ {
@@ -889,7 +889,7 @@ func runCompatOracleNext(args []string, w io.Writer) error {
 func runCompatOracleResume(args []string, w io.Writer) error {
 	queuePath := "docs/generated/apex-oracle/WORK_QUEUE.json"
 	runID := ""
-	runsDir := ".oaer/oracle/runs"
+	runsDir := ".glade/oracle/runs"
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--run-id":
@@ -1025,7 +1025,7 @@ func runCompatOracleCheck(args []string, w io.Writer) error {
 
 func parseRunFlags(args []string) (runID, runsDir, project, targetOrg, filter, queuePath, area string, shard int, fetchLogs bool, logLimit int, wait int, err error) {
 	runID = oracle.DefaultRunID(time.Now())
-	runsDir = ".oaer/oracle/runs"
+	runsDir = ".glade/oracle/runs"
 	project = "."
 	queuePath = "docs/generated/apex-oracle/WORK_QUEUE.json"
 	wait = 10
@@ -1123,7 +1123,7 @@ func parseRunFlags(args []string) (runID, runsDir, project, targetOrg, filter, q
 
 func parseDiffFlags(args []string) (runID, runsDir string, shard int, jsonOut bool, err error) {
 	runID = ""
-	runsDir = ".oaer/oracle/runs"
+	runsDir = ".glade/oracle/runs"
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--run-id":

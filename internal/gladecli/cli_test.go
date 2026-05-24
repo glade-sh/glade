@@ -1,4 +1,4 @@
-package oaercli
+package gladecli
 
 import (
 	"bytes"
@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/open-aer/oaer/internal/vm"
-	"github.com/open-aer/oaer/internal/watch"
+	"github.com/glade-sh/glade/internal/vm"
+	"github.com/glade-sh/glade/internal/watch"
 )
 
 func TestRunVersion(t *testing.T) {
@@ -19,7 +19,7 @@ func TestRunVersion(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit code = %d, want 0; stderr=%q", code, stderr.String())
 	}
-	if got := stdout.String(); got != "oaer "+Version+"\n" {
+	if got := stdout.String(); got != "glade "+Version+"\n" {
 		t.Fatalf("stdout = %q", got)
 	}
 }
@@ -44,22 +44,22 @@ func TestRunCommandHelp(t *testing.T) {
 		{
 			name: "test flag help",
 			args: []string{"test", "--help"},
-			want: []string{"Usage:", "oaer test", "--project <root>", "--watch"},
+			want: []string{"Usage:", "glade test", "--project <root>", "--watch"},
 		},
 		{
 			name: "help test",
 			args: []string{"help", "test"},
-			want: []string{"Usage:", "oaer test", "--project <root>", "--watch"},
+			want: []string{"Usage:", "glade test", "--project <root>", "--watch"},
 		},
 		{
 			name: "compat local-tests flag help",
 			args: []string{"compat", "local-tests", "--help"},
-			want: []string{"Usage:", "oaer compat local-tests", "--class <name>", "--json"},
+			want: []string{"Usage:", "glade compat local-tests", "--class <name>", "--json"},
 		},
 		{
 			name: "compat oracle flag help",
 			args: []string{"compat", "oracle", "--help"},
-			want: []string{"Usage:", "oaer compat oracle", "inventory", "run-salesforce"},
+			want: []string{"Usage:", "glade compat oracle", "inventory", "run-salesforce"},
 		},
 	}
 	for _, tt := range tests {
@@ -131,7 +131,7 @@ func TestRunDevStatus(t *testing.T) {
 		"Apex tests: 1",
 		"Metadata: loaded",
 		"Next:",
-		"oaer dev test --project " + root,
+		"glade dev test --project " + root,
 	} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("stdout missing %q:\n%s", want, got)
@@ -142,7 +142,7 @@ func TestRunDevStatus(t *testing.T) {
 func TestRunDevTestWritesArtifacts(t *testing.T) {
 	root := t.TempDir()
 	writeTestProject(t, root)
-	runsDir := filepath.Join(root, ".oaer", "runs")
+	runsDir := filepath.Join(root, ".glade", "runs")
 
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"dev", "test", "--project", root, "--out", runsDir}, &stdout, &stderr)
@@ -171,7 +171,7 @@ func TestRunDevTestWritesArtifacts(t *testing.T) {
 func TestRunDevWatchOnceUsesHumanOutput(t *testing.T) {
 	root := t.TempDir()
 	writeTestProject(t, root)
-	runsDir := filepath.Join(root, ".oaer", "runs")
+	runsDir := filepath.Join(root, ".glade", "runs")
 
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"dev", "watch", "--project", root, "--watch-once", "--out", runsDir}, &stdout, &stderr)
@@ -192,7 +192,7 @@ func TestRunDevWatchOnceUsesHumanOutput(t *testing.T) {
 func TestRunReportCommands(t *testing.T) {
 	root := t.TempDir()
 	writeTestProject(t, root)
-	runsDir := filepath.Join(root, ".oaer", "runs")
+	runsDir := filepath.Join(root, ".glade", "runs")
 
 	var devOut, devErr bytes.Buffer
 	code := Run(context.Background(), []string{"dev", "test", "--project", root, "--out", runsDir}, &devOut, &devErr)
@@ -249,7 +249,7 @@ private class FailingTest {
   }
 }
 `)
-	runsDir := filepath.Join(root, ".oaer", "runs")
+	runsDir := filepath.Join(root, ".glade", "runs")
 	var firstOut, firstErr bytes.Buffer
 	code := Run(context.Background(), []string{"dev", "test", "--project", root, "--out", runsDir}, &firstOut, &firstErr)
 	if code != 1 {
@@ -311,7 +311,7 @@ public class Hidden {
   global String shouldNotExport;
 }
 `)
-	output := filepath.Join(root, "out", "vendnsc.oaer-package.json")
+	output := filepath.Join(root, "out", "vendnsc.glade-package.json")
 
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"package", "build", "--project", root, "--namespace", "vendnsc", "--version", "test-version", "--output", output, "--json"}, &stdout, &stderr)
@@ -408,7 +408,7 @@ func TestRunCompatOracleTestsDiffsFixtureRuns(t *testing.T) {
 }`)
 	writeTestFile(t, localPath, `{
   "schemaVersion": 1,
-  "source": "oaer",
+  "source": "glade",
   "project": "fixture",
   "testClass": "AccountOracleTest",
   "testMethod": "createsRecord",
@@ -441,7 +441,7 @@ func TestRunCompatOracleTestsRejectsUnsafeRunID(t *testing.T) {
 	goldenPath := filepath.Join(root, "salesforce.json")
 	localPath := filepath.Join(root, "local.json")
 	writeTestFile(t, goldenPath, `{"schemaVersion":1,"source":"salesforce","testClass":"AccountOracleTest","status":"pass"}`)
-	writeTestFile(t, localPath, `{"schemaVersion":1,"source":"oaer","testClass":"AccountOracleTest","status":"pass"}`)
+	writeTestFile(t, localPath, `{"schemaVersion":1,"source":"glade","testClass":"AccountOracleTest","status":"pass"}`)
 
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"compat", "oracle-tests", "--salesforce-run", goldenPath, "--local-run", localPath, "--runs-dir", filepath.Join(root, "runs"), "--run-id", "../escape", "--json"}, &stdout, &stderr)
@@ -484,7 +484,7 @@ func TestRunCompatOracleTestsCheckCorpus(t *testing.T) {
 	goldenPath := filepath.Join(root, "salesforce.json")
 	localPath := filepath.Join(root, "local.json")
 	writeTestFile(t, goldenPath, `{"schemaVersion":1,"source":"salesforce","testClass":"AccountOracleTest","testMethod":"createsRecord","status":"pass"}`)
-	writeTestFile(t, localPath, `{"schemaVersion":1,"source":"oaer","testClass":"AccountOracleTest","testMethod":"createsRecord","status":"pass"}`)
+	writeTestFile(t, localPath, `{"schemaVersion":1,"source":"glade","testClass":"AccountOracleTest","testMethod":"createsRecord","status":"pass"}`)
 	baselinePath := filepath.Join(root, "baseline.json")
 	writeTestFile(t, baselinePath, `{
   "target": "oracle parity corpus",
@@ -571,7 +571,7 @@ func TestRunCompatMVP(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit code = %d, want 0; stderr=%q", code, stderr.String())
 	}
-	if !strings.Contains(stdout.String(), "MVP readiness: not ready") || !strings.Contains(stdout.String(), "full-featured aer-parity MVP") {
+	if !strings.Contains(stdout.String(), "MVP readiness: not ready") || !strings.Contains(stdout.String(), "full-featured glade-parity MVP") {
 		t.Fatalf("stdout = %q", stdout.String())
 	}
 }
@@ -773,7 +773,7 @@ func TestRunCheckReportsMalformedMetadataAsDiagnostic(t *testing.T) {
 	if code != 1 {
 		t.Fatalf("exit code = %d, want 1; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
 	}
-	if !strings.Contains(stdout.String(), `"code": "OAERSCHEMA001"`) || !strings.Contains(stdout.String(), `"types": 1`) {
+	if !strings.Contains(stdout.String(), `"code": "GLADESCHEMA001"`) || !strings.Contains(stdout.String(), `"types": 1`) {
 		t.Fatalf("stdout = %q", stdout.String())
 	}
 }
@@ -1929,7 +1929,7 @@ func TestRunCheckUnknownType(t *testing.T) {
 	if code != 1 {
 		t.Fatalf("exit code = %d, want 1; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
 	}
-	if !strings.Contains(stdout.String(), "OAERSEMA002") {
+	if !strings.Contains(stdout.String(), "GLADESEMA002") {
 		t.Fatalf("stdout did not include semantic diagnostic: %q", stdout.String())
 	}
 }
@@ -1993,7 +1993,7 @@ func TestRunPlaygroundOnce(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit code = %d, want 0; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
 	}
-	if !strings.Contains(stdout.String(), "oaer playground:") || !strings.Contains(stdout.String(), "/playground/") {
+	if !strings.Contains(stdout.String(), "glade playground:") || !strings.Contains(stdout.String(), "/playground/") {
 		t.Fatalf("stdout = %q", stdout.String())
 	}
 }
@@ -2072,7 +2072,7 @@ private class SampleTest {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(junit), `<testsuites name="oaer test" tests="1" failures="0" errors="0" skipped="0"`) {
+	if !strings.Contains(string(junit), `<testsuites name="glade test" tests="1" failures="0" errors="0" skipped="0"`) {
 		t.Fatalf("junit output = %q", string(junit))
 	}
 }
@@ -2398,10 +2398,10 @@ func TestRunProfileAnalyzeJSON(t *testing.T) {
 
 func TestRunDBSeedInspectExportAndReset(t *testing.T) {
 	dir := t.TempDir()
-	dbPath := filepath.Join(dir, "oaer.db")
+	dbPath := filepath.Join(dir, "glade.db")
 	fixturePath := filepath.Join(dir, "fixture.json")
 	writeTestFile(t, fixturePath, `{
-  "version":"oaer.storage.v1",
+  "version":"glade.storage.v1",
   "objects":[{"name":"Account","records":[{"alias":"acme","fields":{"Name":{"kind":"string","string":"Acme"}}}]}]
 }`)
 
@@ -2430,7 +2430,7 @@ func TestRunDBSeedInspectExportAndReset(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("export exit code = %d, want 0; stderr=%q", code, stderr.String())
 	}
-	if !strings.Contains(stdout.String(), `"version": "oaer.storage.v1"`) || !strings.Contains(stdout.String(), `"Acme"`) {
+	if !strings.Contains(stdout.String(), `"version": "glade.storage.v1"`) || !strings.Contains(stdout.String(), `"Acme"`) {
 		t.Fatalf("export stdout = %q", stdout.String())
 	}
 
