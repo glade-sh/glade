@@ -3,8 +3,8 @@
   "target": "generated Apex stub behavioral contracts",
   "source": {
     "behaviorEntries": 82800,
-    "systemStubTypes": 0,
-    "sobjectStubTypes": 0
+    "systemStubTypes": 7090,
+    "sobjectStubTypes": 1373
   },
   "totals": {
     "entries": 82800,
