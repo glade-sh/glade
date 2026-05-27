@@ -8946,8 +8946,9 @@ func TestRuntimeNamespaceQualifiedInheritanceAssignable(t *testing.T) {
 	program, err := CompileAnonymous(`
 List<vendnsc.Pluggable> plugins = new List<vendnsc.Pluggable>();
 plugins.add(new vendnsc.QPlugin.Condition());
+plugins.add(new vendnsc.ProductsWithDefaultFieldsPlugin());
 vendnsc.Pluggable related = (vendnsc.Pluggable)new vendnsc.QPlugin.RelatedFields();
-System.assertEquals(2, plugins.size() + (related == null ? 0 : 1));
+System.assertEquals(3, plugins.size() + (related == null ? 0 : 1));
 `)
 	if err != nil {
 		t.Fatal(err)
@@ -8957,8 +8958,12 @@ System.assertEquals(2, plugins.size() + (related == null ? 0 : 1));
 		{Name: "Pluggable", Namespace: "vendnsc", Access: "global", IsAbstract: true},
 		{Name: "QPlugin", Namespace: "vendnsc", Access: "global", IsAbstract: true, SuperClass: "Pluggable"},
 		{Name: "QPlugin.Condition", Namespace: "vendnsc", Access: "global", SuperClass: "QPlugin"},
+		{Name: "QPlugin.Fields", Namespace: "vendnsc", Access: "global", SuperClass: "QPlugin"},
 		{Name: "QPlugin.RelatedFields", Namespace: "vendnsc", Access: "global", SuperClass: "QPlugin"},
+		{Name: "ProductsWithDefaultFieldsPlugin", Namespace: "vendnsc", Access: "global", SuperClass: "QPlugin.Fields"},
+		{Name: "Pluggable", Namespace: "vendnsb", Access: "global", IsAbstract: true},
 		{Name: "QPlugin", Namespace: "vendnsb", Access: "global", IsAbstract: true},
+		{Name: "QPlugin.Fields", Namespace: "vendnsb", Access: "global", SuperClass: "QPlugin"},
 	} {
 		if err := machine.RegisterClass(class); err != nil {
 			t.Fatal(err)
