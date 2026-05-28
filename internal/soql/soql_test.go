@@ -2659,6 +2659,66 @@ func TestExecuteProjectsChildRelationshipSubquery(t *testing.T) {
 	}
 }
 
+func TestExecuteChildRelationshipSubqueryPrefersCurrentPackageObject(t *testing.T) {
+	org := storage.NewOrgState()
+	org.Namespace = "NU"
+	org.Objects["VENDNS__RecurringPayment__c"] = storage.ObjectState{
+		Definition: storage.ObjectDefinition{
+			APIName:   "VENDNS__RecurringPayment__c",
+			KeyPrefix: "a10",
+			Fields: map[string]storage.Field{
+				"Name": {APIName: "Name", Type: storage.FieldString},
+			},
+		},
+		Records: map[storage.ID]storage.Record{
+			"a10000000000001": {ID: "a10000000000001", Object: "VENDNS__RecurringPayment__c", Fields: map[string]storage.Value{"Name": storage.StringValue("Recurring")}},
+		},
+	}
+	org.Objects["Membership__c"] = storage.ObjectState{
+		Definition: storage.ObjectDefinition{
+			APIName: "Membership__c",
+			Fields: map[string]storage.Field{
+				"RecurringPayment__c": {APIName: "RecurringPayment__c", Type: storage.FieldReference, ReferenceTo: []string{"VENDNS__RecurringPayment__c"}, RelationshipName: "RecurringPayment__r", ChildRelationshipName: "Memberships__r"},
+			},
+			Relations: []storage.Relationship{{
+				Field:              "RecurringPayment__c",
+				ParentObjects:      []string{"VENDNS__RecurringPayment__c"},
+				ParentRelationship: "RecurringPayment__r",
+				ChildRelationship:  "Memberships__r",
+			}},
+		},
+		Records: map[storage.ID]storage.Record{},
+	}
+	org.Objects["VENDNS__Membership__c"] = storage.ObjectState{
+		Definition: storage.ObjectDefinition{
+			APIName:   "VENDNS__Membership__c",
+			KeyPrefix: "a11",
+			Fields: map[string]storage.Field{
+				"VENDNS__Balance__c":          {APIName: "VENDNS__Balance__c", Type: storage.FieldDecimal},
+				"VENDNS__RecurringPayment__c": {APIName: "VENDNS__RecurringPayment__c", Type: storage.FieldReference, ReferenceTo: []string{"VENDNS__RecurringPayment__c"}, RelationshipName: "VENDNS__RecurringPayment__r", ChildRelationshipName: "VENDNS__Memberships__r"},
+			},
+			Relations: []storage.Relationship{{
+				Field:              "VENDNS__RecurringPayment__c",
+				ParentObjects:      []string{"VENDNS__RecurringPayment__c"},
+				ParentRelationship: "VENDNS__RecurringPayment__r",
+				ChildRelationship:  "VENDNS__Memberships__r",
+			}},
+		},
+		Records: map[storage.ID]storage.Record{
+			"a11000000000001": {ID: "a11000000000001", Object: "VENDNS__Membership__c", Fields: map[string]storage.Value{"VENDNS__Balance__c": storage.DecimalValue("25"), "VENDNS__RecurringPayment__c": storage.IDValue("a10000000000001")}},
+		},
+	}
+
+	result, err := ParseAndExecute(org, "SELECT Id, (SELECT Id, Balance__c FROM Memberships__r WHERE Balance__c > 0) FROM RecurringPayment__c")
+	if err != nil {
+		t.Fatal(err)
+	}
+	children := result.Records[0].Children["Memberships__r"]
+	if len(children) != 1 || children[0].Object != "VENDNS__Membership__c" || children[0].Fields["VENDNS__Balance__c"].Decimal != "25" {
+		t.Fatalf("current package children = %#v", children)
+	}
+}
+
 func TestExecuteChildRelationshipSubqueryUsesSyntheticAuditRelationship(t *testing.T) {
 	org := storage.NewOrgState()
 	org.Objects["User"] = storage.ObjectState{
