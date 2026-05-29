@@ -672,7 +672,6 @@ Run:
   --project example-projects/corpusthree-workspace \
   --class MembershipBillingSuite \
   --parallel 4 \
-  --parallel-methods \
   --timeout 300000 \
   --json > /tmp/corpusthree-membershipbilling-class-parallel.json
 ```
