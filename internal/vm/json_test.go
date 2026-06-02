@@ -1846,6 +1846,59 @@ System.assertEquals('Item', items[0].Name);
 	}
 }
 
+func TestExecJSONDeserializeManagedParentRelationshipWithNamespace(t *testing.T) {
+	program, err := CompileAnonymous(`
+vendnsc__OrderItemLine__c line = (vendnsc__OrderItemLine__c)JSON.deserialize('{"vendnsc__OrderItem__r":{"vendnsc__Entity__c":null}}', vendnsc__OrderItemLine__c.class);
+System.assertNotEquals(null, line.vendnsc__OrderItem__r);
+System.assertEquals(null, line.vendnsc__OrderItem__r.vendnsc__Entity__c);
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	machine := New(nil)
+	org := storage.OrgState{Namespace: "vendnsb", Objects: map[string]storage.ObjectState{
+		"vendnsc__OrderItem__c": {
+			Definition: storage.ObjectDefinition{
+				APIName:   "vendnsc__OrderItem__c",
+				KeyPrefix: "a01",
+				Fields: map[string]storage.Field{
+					"Id":             {APIName: "Id", Type: storage.FieldID},
+					"vendnsc__Entity__c": {APIName: "vendnsc__Entity__c", Type: storage.FieldReference, ReferenceTo: []string{"vendnsc__Entity__c"}, RelationshipName: "vendnsc__Entity__r"},
+				},
+			},
+			Records: map[storage.ID]storage.Record{},
+		},
+		"vendnsc__OrderItemLine__c": {
+			Definition: storage.ObjectDefinition{
+				APIName:   "vendnsc__OrderItemLine__c",
+				KeyPrefix: "a02",
+				Fields: map[string]storage.Field{
+					"Id":                {APIName: "Id", Type: storage.FieldID},
+					"vendnsc__OrderItem__c": {APIName: "vendnsc__OrderItem__c", Type: storage.FieldReference, ReferenceTo: []string{"vendnsc__OrderItem__c"}, RelationshipName: "vendnsc__OrderItem__r"},
+				},
+				Relations: []storage.Relationship{{
+					Field:              "vendnsc__OrderItem__c",
+					ParentObjects:      []string{"vendnsc__OrderItem__c"},
+					ParentRelationship: "vendnsc__OrderItem__r",
+				}},
+			},
+			Records: map[storage.ID]storage.Record{},
+		},
+		"vendnsc__Entity__c": {
+			Definition: storage.ObjectDefinition{
+				APIName:   "vendnsc__Entity__c",
+				KeyPrefix: "a03",
+				Fields:    map[string]storage.Field{"Id": {APIName: "Id", Type: storage.FieldID}},
+			},
+			Records: map[storage.ID]storage.Record{},
+		},
+	}}
+	machine.SetOrg(&org)
+	if _, err := machine.Execute(program); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestExecJSONDeserializeNamespacedChildRecordParentShellUsesUnqualifiedLookup(t *testing.T) {
 	program, err := CompileAnonymous(`
 Parent__c decoded = JSON.deserialize('{"Children__r":{"totalSize":1,"done":true,"records":[{"Product2__c":"a02000000000001AAA"}]}}', Parent__c.class);
