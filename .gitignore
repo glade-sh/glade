@@ -16,7 +16,4 @@ node_modules/
 *.test
 
 # Ad-hoc compat run result dumps
-/vendns.json
-/vendnstpl.json
-/corpusthree.json
-/corpus-one.json
+/test-results/
