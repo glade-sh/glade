@@ -2,25 +2,25 @@
   "schemaVersion": 1,
   "target": "generated Apex stub behavioral contracts",
   "source": {
-    "behaviorEntries": 83484,
+    "behaviorEntries": 83489,
     "systemStubTypes": 7090,
     "sobjectStubTypes": 1373
   },
   "totals": {
-    "entries": 83484,
-    "types": 7507,
-    "members": 75973,
+    "entries": 83489,
+    "types": 7508,
+    "members": 75977,
     "byMode": {
-      "compile-shape": 34020,
-      "local-contract": 918,
+      "compile-shape": 34033,
+      "local-contract": 928,
       "org-diff": 1423,
-      "passive-dto": 47123
+      "passive-dto": 47105
     },
     "byStatus": {
-      "implemented": 34448,
-      "passive-default": 47800,
+      "implemented": 34460,
+      "passive-default": 47783,
       "stub-noop": 318,
-      "unsupported": 918
+      "unsupported": 928
     },
     "withProbe": 1423
   },
@@ -3701,6 +3701,18 @@
       "notes": "generic Object method is handled by the VM for runtime values"
     },
     {
+      "id": "ApexPages.StandardController.quickSave()",
+      "type": "ApexPages.StandardController",
+      "member": "quickSave",
+      "kind": "method",
+      "returnType": "PageReference",
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "ui-runtime",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "core platform method is handled by the VM stdlib/runtime surface"
+    },
+    {
       "id": "ApexPages.StandardController.reset()",
       "type": "ApexPages.StandardController",
       "member": "reset",
@@ -4099,6 +4111,21 @@
       "returnType": "void",
       "parameters": [
         "Integer"
+      ],
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "ui-runtime",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "core platform method is handled by the VM stdlib/runtime surface"
+    },
+    {
+      "id": "ApexPages.StandardSetController.setSelected(List\u003cObject\u003e)",
+      "type": "ApexPages.StandardSetController",
+      "member": "setSelected",
+      "kind": "method",
+      "returnType": "void",
+      "parameters": [
+        "List\u003cObject\u003e"
       ],
       "status": "implemented",
       "mode": "compile-shape",
@@ -16374,7 +16401,31 @@
       "type": "CartExtension.Builder",
       "member": "build",
       "kind": "method",
-      "returnType": "CartExtension.ItemArrangementRequest",
+      "returnType": "CartExtension.BuyerActionDetails",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
+    },
+    {
+      "id": "CartExtension.Builder.build()",
+      "type": "CartExtension.Builder",
+      "member": "build",
+      "kind": "method",
+      "returnType": "CartExtension.CartDeliveryGroupChange",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
+    },
+    {
+      "id": "CartExtension.Builder.build()",
+      "type": "CartExtension.Builder",
+      "member": "build",
+      "kind": "method",
+      "returnType": "CartExtension.CartItemChange",
       "status": "passive-default",
       "mode": "passive-dto",
       "owner": "vm-stdlib",
@@ -16410,31 +16461,7 @@
       "type": "CartExtension.Builder",
       "member": "build",
       "kind": "method",
-      "returnType": "CartExtension.CartItemChange",
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
-    },
-    {
-      "id": "CartExtension.Builder.build()",
-      "type": "CartExtension.Builder",
-      "member": "build",
-      "kind": "method",
-      "returnType": "CartExtension.CartDeliveryGroupChange",
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
-    },
-    {
-      "id": "CartExtension.Builder.build()",
-      "type": "CartExtension.Builder",
-      "member": "build",
-      "kind": "method",
-      "returnType": "CartExtension.BuyerActionDetails",
+      "returnType": "CartExtension.ItemArrangementRequest",
       "status": "passive-default",
       "mode": "passive-dto",
       "owner": "vm-stdlib",
@@ -708329,11 +708356,11 @@
       "member": "addInvocation",
       "kind": "method",
       "returnType": "Invocable.Action",
-      "status": "passive-default",
-      "mode": "passive-dto",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
+      "notes": "local Invocable.Action.getDescribe returns deterministic DescribeResult DTOs for local tests"
     },
     {
       "id": "Invocable.Action.clearInvocations()",
@@ -708341,11 +708368,11 @@
       "member": "clearInvocations",
       "kind": "method",
       "returnType": "Invocable.Action",
-      "status": "passive-default",
-      "mode": "passive-dto",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
+      "notes": "local Invocable.Action.getDescribe returns deterministic DescribeResult DTOs for local tests"
     },
     {
       "id": "Invocable.Action.clone()",
@@ -708370,11 +708397,11 @@
         "String",
         "String"
       ],
-      "status": "passive-default",
-      "mode": "passive-dto",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
+      "notes": "local Invocable.Action factory methods create deterministic action DTOs for local tests"
     },
     {
       "id": "Invocable.Action.createCustomAction(String,String,String)",
@@ -708388,11 +708415,11 @@
         "String",
         "String"
       ],
-      "status": "passive-default",
-      "mode": "passive-dto",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
+      "notes": "local Invocable.Action factory methods create deterministic action DTOs for local tests"
     },
     {
       "id": "Invocable.Action.createCustomAction(String,String,String,String)",
@@ -708407,11 +708434,11 @@
         "String",
         "String"
       ],
-      "status": "passive-default",
-      "mode": "passive-dto",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
+      "notes": "local Invocable.Action factory methods create deterministic action DTOs for local tests"
     },
     {
       "id": "Invocable.Action.createStandardAction(String)",
@@ -708423,11 +708450,11 @@
       "parameters": [
         "String"
       ],
-      "status": "passive-default",
-      "mode": "passive-dto",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
+      "notes": "local Invocable.Action factory methods create deterministic action DTOs for local tests"
     },
     {
       "id": "Invocable.Action.createStandardAction(String,String)",
@@ -708440,11 +708467,11 @@
         "String",
         "String"
       ],
-      "status": "passive-default",
-      "mode": "passive-dto",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
+      "notes": "local Invocable.Action factory methods create deterministic action DTOs for local tests"
     },
     {
       "id": "Invocable.Action.getDescribe()",
@@ -708464,11 +708491,11 @@
       "member": "getName",
       "kind": "method",
       "returnType": "String",
-      "status": "passive-default",
-      "mode": "passive-dto",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated DTO getter/setter returns or mutates the matching property when available, otherwise uses a typed default"
+      "notes": "local Invocable.Action accessors return the deterministic action DTO fields created by local factory methods"
     },
     {
       "id": "Invocable.Action.getNamespace()",
@@ -708476,11 +708503,11 @@
       "member": "getNamespace",
       "kind": "method",
       "returnType": "String",
-      "status": "passive-default",
-      "mode": "passive-dto",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated DTO getter/setter returns or mutates the matching property when available, otherwise uses a typed default"
+      "notes": "local Invocable.Action accessors return the deterministic action DTO fields created by local factory methods"
     },
     {
       "id": "Invocable.Action.getType()",
@@ -708488,11 +708515,11 @@
       "member": "getType",
       "kind": "method",
       "returnType": "String",
-      "status": "passive-default",
-      "mode": "passive-dto",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated DTO getter/setter returns or mutates the matching property when available, otherwise uses a typed default"
+      "notes": "local Invocable.Action accessors return the deterministic action DTO fields created by local factory methods"
     },
     {
       "id": "Invocable.Action.getVersion()",
@@ -708500,11 +708527,11 @@
       "member": "getVersion",
       "kind": "method",
       "returnType": "String",
-      "status": "passive-default",
-      "mode": "passive-dto",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated DTO getter/setter returns or mutates the matching property when available, otherwise uses a typed default"
+      "notes": "local Invocable.Action accessors return the deterministic action DTO fields created by local factory methods"
     },
     {
       "id": "Invocable.Action.invoke()",
@@ -708512,11 +708539,11 @@
       "member": "invoke",
       "kind": "method",
       "returnType": "List\u003cInvocable.Action.Result\u003e",
-      "status": "passive-default",
-      "mode": "passive-dto",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated DTO collection method returns an empty typed collection"
+      "notes": "local Invocable.Action.getDescribe returns deterministic DescribeResult DTOs for local tests"
     },
     {
       "id": "Invocable.Action.isStandard()",
@@ -708524,11 +708551,11 @@
       "member": "isStandard",
       "kind": "method",
       "returnType": "Boolean",
-      "status": "passive-default",
-      "mode": "passive-dto",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated DTO getter/setter returns or mutates the matching property when available, otherwise uses a typed default"
+      "notes": "local Invocable.Action accessors return the deterministic action DTO fields created by local factory methods"
     },
     {
       "id": "Invocable.Action.setInvocationParameter(String,Object)",
@@ -708540,11 +708567,11 @@
         "String",
         "Object"
       ],
-      "status": "passive-default",
-      "mode": "passive-dto",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
+      "notes": "local Invocable.Action.getDescribe returns deterministic DescribeResult DTOs for local tests"
     },
     {
       "id": "Invocable.Action.setInvocations(List\u003cMap\u003cString,Object\u003e\u003e)",
@@ -708555,11 +708582,11 @@
       "parameters": [
         "List\u003cMap\u003cString,Object\u003e\u003e"
       ],
-      "status": "passive-default",
-      "mode": "passive-dto",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
+      "notes": "local Invocable.Action.getDescribe returns deterministic DescribeResult DTOs for local tests"
     },
     {
       "id": "Invocable.ActionInvoker",
@@ -722585,7 +722612,7 @@
       "type": "Messaging.Builder",
       "member": "build",
       "kind": "method",
-      "returnType": "Messaging.ActionableNotification",
+      "returnType": "Messaging.ActionResult",
       "status": "implemented",
       "mode": "compile-shape",
       "owner": "vm-stdlib",
@@ -722597,7 +722624,7 @@
       "type": "Messaging.Builder",
       "member": "build",
       "kind": "method",
-      "returnType": "Messaging.ActionResult",
+      "returnType": "Messaging.ActionableNotification",
       "status": "implemented",
       "mode": "compile-shape",
       "owner": "vm-stdlib",
@@ -749056,11 +749083,12 @@
         "String",
         "Boolean"
       ],
-      "status": "implemented",
-      "mode": "compile-shape",
+      "status": "unsupported",
+      "mode": "local-contract",
       "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "PushUpgradeCustomizationRepository uses VM-local deterministic in-memory repository state"
+      "unsupportedReason": "PushUpgradeCustomizationRepository depends on Salesforce subscriber package upgrade customization services and remains explicit unsupported locally",
+      "failureShape": "stable unsupported diagnostic",
+      "notes": "PushUpgradeCustomizationRepository depends on Salesforce subscriber package upgrade customization services and remains explicit unsupported locally"
     },
     {
       "id": "PushUpgradeCustomizationRepository.deleteById(String)",
@@ -749072,11 +749100,12 @@
       "parameters": [
         "String"
       ],
-      "status": "implemented",
-      "mode": "compile-shape",
+      "status": "unsupported",
+      "mode": "local-contract",
       "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "PushUpgradeCustomizationRepository uses VM-local deterministic in-memory repository state"
+      "unsupportedReason": "PushUpgradeCustomizationRepository depends on Salesforce subscriber package upgrade customization services and remains explicit unsupported locally",
+      "failureShape": "stable unsupported diagnostic",
+      "notes": "PushUpgradeCustomizationRepository depends on Salesforce subscriber package upgrade customization services and remains explicit unsupported locally"
     },
     {
       "id": "PushUpgradeCustomizationRepository.deleteByIndex(String,String)",
@@ -749089,11 +749118,12 @@
         "String",
         "String"
       ],
-      "status": "implemented",
-      "mode": "compile-shape",
+      "status": "unsupported",
+      "mode": "local-contract",
       "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "PushUpgradeCustomizationRepository uses VM-local deterministic in-memory repository state"
+      "unsupportedReason": "PushUpgradeCustomizationRepository depends on Salesforce subscriber package upgrade customization services and remains explicit unsupported locally",
+      "failureShape": "stable unsupported diagnostic",
+      "notes": "PushUpgradeCustomizationRepository depends on Salesforce subscriber package upgrade customization services and remains explicit unsupported locally"
     },
     {
       "id": "PushUpgradeCustomizationRepository.getCustomUpgradeAllowedForId(String)",
@@ -749105,11 +749135,12 @@
       "parameters": [
         "String"
       ],
-      "status": "implemented",
-      "mode": "compile-shape",
+      "status": "unsupported",
+      "mode": "local-contract",
       "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "PushUpgradeCustomizationRepository uses VM-local deterministic in-memory repository state"
+      "unsupportedReason": "PushUpgradeCustomizationRepository depends on Salesforce subscriber package upgrade customization services and remains explicit unsupported locally",
+      "failureShape": "stable unsupported diagnostic",
+      "notes": "PushUpgradeCustomizationRepository depends on Salesforce subscriber package upgrade customization services and remains explicit unsupported locally"
     },
     {
       "id": "PushUpgradeCustomizationRepository.getCustomUpgradeAllowedForIndex(String,String)",
@@ -749122,11 +749153,12 @@
         "String",
         "String"
       ],
-      "status": "implemented",
-      "mode": "compile-shape",
+      "status": "unsupported",
+      "mode": "local-contract",
       "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "PushUpgradeCustomizationRepository uses VM-local deterministic in-memory repository state"
+      "unsupportedReason": "PushUpgradeCustomizationRepository depends on Salesforce subscriber package upgrade customization services and remains explicit unsupported locally",
+      "failureShape": "stable unsupported diagnostic",
+      "notes": "PushUpgradeCustomizationRepository depends on Salesforce subscriber package upgrade customization services and remains explicit unsupported locally"
     },
     {
       "id": "PushUpgradeCustomizationRepository.getCustomUpgradeTypeForId(String)",
@@ -749138,11 +749170,12 @@
       "parameters": [
         "String"
       ],
-      "status": "implemented",
-      "mode": "compile-shape",
+      "status": "unsupported",
+      "mode": "local-contract",
       "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "PushUpgradeCustomizationRepository uses VM-local deterministic in-memory repository state"
+      "unsupportedReason": "PushUpgradeCustomizationRepository depends on Salesforce subscriber package upgrade customization services and remains explicit unsupported locally",
+      "failureShape": "stable unsupported diagnostic",
+      "notes": "PushUpgradeCustomizationRepository depends on Salesforce subscriber package upgrade customization services and remains explicit unsupported locally"
     },
     {
       "id": "PushUpgradeCustomizationRepository.getCustomUpgradeTypeForIndex(String,String)",
@@ -749155,11 +749188,12 @@
         "String",
         "String"
       ],
-      "status": "implemented",
-      "mode": "compile-shape",
+      "status": "unsupported",
+      "mode": "local-contract",
       "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "PushUpgradeCustomizationRepository uses VM-local deterministic in-memory repository state"
+      "unsupportedReason": "PushUpgradeCustomizationRepository depends on Salesforce subscriber package upgrade customization services and remains explicit unsupported locally",
+      "failureShape": "stable unsupported diagnostic",
+      "notes": "PushUpgradeCustomizationRepository depends on Salesforce subscriber package upgrade customization services and remains explicit unsupported locally"
     },
     {
       "id": "PushUpgradeCustomizationRepository.setCustomUpgradeAllowedForId(String,Boolean)",
@@ -749172,11 +749206,12 @@
         "String",
         "Boolean"
       ],
-      "status": "implemented",
-      "mode": "compile-shape",
+      "status": "unsupported",
+      "mode": "local-contract",
       "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "PushUpgradeCustomizationRepository uses VM-local deterministic in-memory repository state"
+      "unsupportedReason": "PushUpgradeCustomizationRepository depends on Salesforce subscriber package upgrade customization services and remains explicit unsupported locally",
+      "failureShape": "stable unsupported diagnostic",
+      "notes": "PushUpgradeCustomizationRepository depends on Salesforce subscriber package upgrade customization services and remains explicit unsupported locally"
     },
     {
       "id": "PushUpgradeCustomizationRepository.setCustomUpgradeAllowedForIndex(String,String,Boolean)",
@@ -749190,11 +749225,12 @@
         "String",
         "Boolean"
       ],
-      "status": "implemented",
-      "mode": "compile-shape",
+      "status": "unsupported",
+      "mode": "local-contract",
       "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "PushUpgradeCustomizationRepository uses VM-local deterministic in-memory repository state"
+      "unsupportedReason": "PushUpgradeCustomizationRepository depends on Salesforce subscriber package upgrade customization services and remains explicit unsupported locally",
+      "failureShape": "stable unsupported diagnostic",
+      "notes": "PushUpgradeCustomizationRepository depends on Salesforce subscriber package upgrade customization services and remains explicit unsupported locally"
     },
     {
       "id": "QueryException",
@@ -749659,11 +749695,11 @@
       "member": "getMaxSize",
       "kind": "method",
       "returnType": "Integer",
-      "status": "passive-default",
-      "mode": "passive-dto",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated DTO getter/setter returns or mutates the matching property when available, otherwise uses a typed default"
+      "notes": "core platform method is handled by the VM stdlib/runtime surface"
     },
     {
       "id": "QueueableDuplicateSignature.Builder.getRemainingSize()",
@@ -749671,11 +749707,11 @@
       "member": "getRemainingSize",
       "kind": "method",
       "returnType": "Integer",
-      "status": "passive-default",
-      "mode": "passive-dto",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated DTO getter/setter returns or mutates the matching property when available, otherwise uses a typed default"
+      "notes": "core platform method is handled by the VM stdlib/runtime surface"
     },
     {
       "id": "QueueableDuplicateSignature.Builder.getSize()",
@@ -749683,11 +749719,11 @@
       "member": "getSize",
       "kind": "method",
       "returnType": "Integer",
-      "status": "passive-default",
-      "mode": "passive-dto",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "passive generated DTO getter/setter returns or mutates the matching property when available, otherwise uses a typed default"
+      "notes": "core platform method is handled by the VM stdlib/runtime surface"
     },
     {
       "id": "QueueableDuplicateSignature.builder()",
@@ -816541,7 +816577,7 @@
       "type": "Slack.Builder",
       "member": "build",
       "kind": "method",
-      "returnType": "Slack.ConversationsOpenRequest",
+      "returnType": "Slack.ActionPayload",
       "status": "passive-default",
       "mode": "passive-dto",
       "owner": "vm-stdlib",
@@ -816553,7 +816589,7 @@
       "type": "Slack.Builder",
       "member": "build",
       "kind": "method",
-      "returnType": "Slack.ViewsOpenRequest",
+      "returnType": "Slack.ApiTestRequest",
       "status": "passive-default",
       "mode": "passive-dto",
       "owner": "vm-stdlib",
@@ -816829,7 +816865,7 @@
       "type": "Slack.Builder",
       "member": "build",
       "kind": "method",
-      "returnType": "Slack.ChatScheduledMessagesListRequest",
+      "returnType": "Slack.ChatScheduleMessageRequest",
       "status": "passive-default",
       "mode": "passive-dto",
       "owner": "vm-stdlib",
@@ -816841,7 +816877,7 @@
       "type": "Slack.Builder",
       "member": "build",
       "kind": "method",
-      "returnType": "Slack.ChatScheduleMessageRequest",
+      "returnType": "Slack.ChatScheduledMessagesListRequest",
       "status": "passive-default",
       "mode": "passive-dto",
       "owner": "vm-stdlib",
@@ -817057,7 +817093,7 @@
       "type": "Slack.Builder",
       "member": "build",
       "kind": "method",
-      "returnType": "Slack.ActionPayload",
+      "returnType": "Slack.ConversationsOpenRequest",
       "status": "passive-default",
       "mode": "passive-dto",
       "owner": "vm-stdlib",
@@ -817921,7 +817957,7 @@
       "type": "Slack.Builder",
       "member": "build",
       "kind": "method",
-      "returnType": "Slack.ApiTestRequest",
+      "returnType": "Slack.ViewsOpenRequest",
       "status": "passive-default",
       "mode": "passive-dto",
       "owner": "vm-stdlib",
@@ -818110,7 +818146,7 @@
       "type": "Slack.Builder",
       "member": "channel",
       "kind": "method",
-      "returnType": "Slack.ChatScheduledMessagesListRequest.Builder",
+      "returnType": "Slack.ChatScheduleMessageRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -818125,7 +818161,7 @@
       "type": "Slack.Builder",
       "member": "channel",
       "kind": "method",
-      "returnType": "Slack.ChatScheduleMessageRequest.Builder",
+      "returnType": "Slack.ChatScheduledMessagesListRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -818782,7 +818818,7 @@
       "type": "Slack.Builder",
       "member": "count",
       "kind": "method",
-      "returnType": "Slack.FilesListRequest.Builder",
+      "returnType": "Slack.ConversationsListConnectInvitesRequest.Builder",
       "parameters": [
         "Integer"
       ],
@@ -818812,7 +818848,7 @@
       "type": "Slack.Builder",
       "member": "count",
       "kind": "method",
-      "returnType": "Slack.ConversationsListConnectInvitesRequest.Builder",
+      "returnType": "Slack.FilesListRequest.Builder",
       "parameters": [
         "Integer"
       ],
@@ -819202,7 +819238,7 @@
       "type": "Slack.Builder",
       "member": "desktopAppJoinUrl",
       "kind": "method",
-      "returnType": "Slack.CallsUpdateRequest.Builder",
+      "returnType": "Slack.CallsAddRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -819217,7 +819253,7 @@
       "type": "Slack.Builder",
       "member": "desktopAppJoinUrl",
       "kind": "method",
-      "returnType": "Slack.CallsAddRequest.Builder",
+      "returnType": "Slack.CallsUpdateRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -819637,21 +819673,6 @@
       "type": "Slack.Builder",
       "member": "file",
       "kind": "method",
-      "returnType": "Slack.StarsRemoveRequest.Builder",
-      "parameters": [
-        "String"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
-    },
-    {
-      "id": "Slack.Builder.file(String)",
-      "type": "Slack.Builder",
-      "member": "file",
-      "kind": "method",
       "returnType": "Slack.FilesDeleteRequest.Builder",
       "parameters": [
         "String"
@@ -819788,6 +819809,21 @@
       "member": "file",
       "kind": "method",
       "returnType": "Slack.StarsAddRequest.Builder",
+      "parameters": [
+        "String"
+      ],
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
+    },
+    {
+      "id": "Slack.Builder.file(String)",
+      "type": "Slack.Builder",
+      "member": "file",
+      "kind": "method",
+      "returnType": "Slack.StarsRemoveRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -821933,22 +821969,7 @@
       "type": "Slack.Builder",
       "member": "teamId",
       "kind": "method",
-      "returnType": "Slack.RemindersAddRequest.Builder",
-      "parameters": [
-        "String"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
-    },
-    {
-      "id": "Slack.Builder.teamId(String)",
-      "type": "Slack.Builder",
-      "member": "teamId",
-      "kind": "method",
-      "returnType": "Slack.UsersConversationsRequest.Builder",
+      "returnType": "Slack.BotsInfoRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -822113,7 +822134,7 @@
       "type": "Slack.Builder",
       "member": "teamId",
       "kind": "method",
-      "returnType": "Slack.UsersListRequest.Builder",
+      "returnType": "Slack.RemindersAddRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -822323,7 +822344,7 @@
       "type": "Slack.Builder",
       "member": "teamId",
       "kind": "method",
-      "returnType": "Slack.BotsInfoRequest.Builder",
+      "returnType": "Slack.UsergroupsCreateRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -822338,52 +822359,7 @@
       "type": "Slack.Builder",
       "member": "teamId",
       "kind": "method",
-      "returnType": "Slack.UsergroupsUsersUpdateRequest.Builder",
-      "parameters": [
-        "String"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
-    },
-    {
-      "id": "Slack.Builder.teamId(String)",
-      "type": "Slack.Builder",
-      "member": "teamId",
-      "kind": "method",
-      "returnType": "Slack.UsergroupsUsersListRequest.Builder",
-      "parameters": [
-        "String"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
-    },
-    {
-      "id": "Slack.Builder.teamId(String)",
-      "type": "Slack.Builder",
-      "member": "teamId",
-      "kind": "method",
-      "returnType": "Slack.UsergroupsUpdateRequest.Builder",
-      "parameters": [
-        "String"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
-    },
-    {
-      "id": "Slack.Builder.teamId(String)",
-      "type": "Slack.Builder",
-      "member": "teamId",
-      "kind": "method",
-      "returnType": "Slack.UsergroupsListRequest.Builder",
+      "returnType": "Slack.UsergroupsDisableRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -822413,7 +822389,7 @@
       "type": "Slack.Builder",
       "member": "teamId",
       "kind": "method",
-      "returnType": "Slack.UsergroupsCreateRequest.Builder",
+      "returnType": "Slack.UsergroupsListRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -822428,7 +822404,67 @@
       "type": "Slack.Builder",
       "member": "teamId",
       "kind": "method",
-      "returnType": "Slack.UsergroupsDisableRequest.Builder",
+      "returnType": "Slack.UsergroupsUpdateRequest.Builder",
+      "parameters": [
+        "String"
+      ],
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
+    },
+    {
+      "id": "Slack.Builder.teamId(String)",
+      "type": "Slack.Builder",
+      "member": "teamId",
+      "kind": "method",
+      "returnType": "Slack.UsergroupsUsersListRequest.Builder",
+      "parameters": [
+        "String"
+      ],
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
+    },
+    {
+      "id": "Slack.Builder.teamId(String)",
+      "type": "Slack.Builder",
+      "member": "teamId",
+      "kind": "method",
+      "returnType": "Slack.UsergroupsUsersUpdateRequest.Builder",
+      "parameters": [
+        "String"
+      ],
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
+    },
+    {
+      "id": "Slack.Builder.teamId(String)",
+      "type": "Slack.Builder",
+      "member": "teamId",
+      "kind": "method",
+      "returnType": "Slack.UsersConversationsRequest.Builder",
+      "parameters": [
+        "String"
+      ],
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
+    },
+    {
+      "id": "Slack.Builder.teamId(String)",
+      "type": "Slack.Builder",
+      "member": "teamId",
+      "kind": "method",
+      "returnType": "Slack.UsersListRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -822458,21 +822494,6 @@
       "type": "Slack.Builder",
       "member": "text",
       "kind": "method",
-      "returnType": "Slack.RemindersAddRequest.Builder",
-      "parameters": [
-        "String"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
-    },
-    {
-      "id": "Slack.Builder.text(String)",
-      "type": "Slack.Builder",
-      "member": "text",
-      "kind": "method",
       "returnType": "Slack.ChatMeMessageRequest.Builder",
       "parameters": [
         "String"
@@ -822489,21 +822510,6 @@
       "member": "text",
       "kind": "method",
       "returnType": "Slack.ChatPostEphemeralRequest.Builder",
-      "parameters": [
-        "String"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
-    },
-    {
-      "id": "Slack.Builder.text(String)",
-      "type": "Slack.Builder",
-      "member": "text",
-      "kind": "method",
-      "returnType": "Slack.MessageContext.Builder",
       "parameters": [
         "String"
       ],
@@ -822559,9 +822565,9 @@
       "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
     },
     {
-      "id": "Slack.Builder.threadTs(String)",
+      "id": "Slack.Builder.text(String)",
       "type": "Slack.Builder",
-      "member": "threadTs",
+      "member": "text",
       "kind": "method",
       "returnType": "Slack.MessageContext.Builder",
       "parameters": [
@@ -822574,11 +822580,11 @@
       "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
     },
     {
-      "id": "Slack.Builder.threadTs(String)",
+      "id": "Slack.Builder.text(String)",
       "type": "Slack.Builder",
-      "member": "threadTs",
+      "member": "text",
       "kind": "method",
-      "returnType": "Slack.ChatScheduleMessageRequest.Builder",
+      "returnType": "Slack.RemindersAddRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -822609,6 +822615,36 @@
       "member": "threadTs",
       "kind": "method",
       "returnType": "Slack.ChatPostMessageRequest.Builder",
+      "parameters": [
+        "String"
+      ],
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
+    },
+    {
+      "id": "Slack.Builder.threadTs(String)",
+      "type": "Slack.Builder",
+      "member": "threadTs",
+      "kind": "method",
+      "returnType": "Slack.ChatScheduleMessageRequest.Builder",
+      "parameters": [
+        "String"
+      ],
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
+    },
+    {
+      "id": "Slack.Builder.threadTs(String)",
+      "type": "Slack.Builder",
+      "member": "threadTs",
+      "kind": "method",
+      "returnType": "Slack.MessageContext.Builder",
       "parameters": [
         "String"
       ],
@@ -822743,7 +822779,22 @@
       "type": "Slack.Builder",
       "member": "title",
       "kind": "method",
-      "returnType": "Slack.FilesRemoteUpdateRequest.Builder",
+      "returnType": "Slack.BookmarksAddRequest.Builder",
+      "parameters": [
+        "String"
+      ],
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
+    },
+    {
+      "id": "Slack.Builder.title(String)",
+      "type": "Slack.Builder",
+      "member": "title",
+      "kind": "method",
+      "returnType": "Slack.BookmarksEditRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -822803,22 +822854,7 @@
       "type": "Slack.Builder",
       "member": "title",
       "kind": "method",
-      "returnType": "Slack.BookmarksEditRequest.Builder",
-      "parameters": [
-        "String"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
-    },
-    {
-      "id": "Slack.Builder.title(String)",
-      "type": "Slack.Builder",
-      "member": "title",
-      "kind": "method",
-      "returnType": "Slack.BookmarksAddRequest.Builder",
+      "returnType": "Slack.FilesRemoteUpdateRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -822878,7 +822914,7 @@
       "type": "Slack.Builder",
       "member": "triggerId",
       "kind": "method",
-      "returnType": "Slack.ViewsPushRequest.Builder",
+      "returnType": "Slack.ViewsOpenRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -822893,7 +822929,7 @@
       "type": "Slack.Builder",
       "member": "triggerId",
       "kind": "method",
-      "returnType": "Slack.ViewsOpenRequest.Builder",
+      "returnType": "Slack.ViewsPushRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -823088,7 +823124,7 @@
       "type": "Slack.Builder",
       "member": "types",
       "kind": "method",
-      "returnType": "Slack.UsersConversationsRequest.Builder",
+      "returnType": "Slack.ConversationsListRequest.Builder",
       "parameters": [
         "List\u003cSlack.ConversationType\u003e"
       ],
@@ -823103,7 +823139,7 @@
       "type": "Slack.Builder",
       "member": "types",
       "kind": "method",
-      "returnType": "Slack.ConversationsListRequest.Builder",
+      "returnType": "Slack.UsersConversationsRequest.Builder",
       "parameters": [
         "List\u003cSlack.ConversationType\u003e"
       ],
@@ -823193,6 +823229,21 @@
       "type": "Slack.Builder",
       "member": "user",
       "kind": "method",
+      "returnType": "Slack.ChatPostEphemeralRequest.Builder",
+      "parameters": [
+        "String"
+      ],
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
+    },
+    {
+      "id": "Slack.Builder.user(String)",
+      "type": "Slack.Builder",
+      "member": "user",
+      "kind": "method",
       "returnType": "Slack.ConversationsKickRequest.Builder",
       "parameters": [
         "String"
@@ -823208,7 +823259,7 @@
       "type": "Slack.Builder",
       "member": "user",
       "kind": "method",
-      "returnType": "Slack.UsersInfoRequest.Builder",
+      "returnType": "Slack.DndInfoRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -823328,7 +823379,7 @@
       "type": "Slack.Builder",
       "member": "user",
       "kind": "method",
-      "returnType": "Slack.ChatPostEphemeralRequest.Builder",
+      "returnType": "Slack.UsersInfoRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -823369,11 +823420,11 @@
       "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
     },
     {
-      "id": "Slack.Builder.user(String)",
+      "id": "Slack.Builder.userId(String)",
       "type": "Slack.Builder",
-      "member": "user",
+      "member": "userId",
       "kind": "method",
-      "returnType": "Slack.DndInfoRequest.Builder",
+      "returnType": "Slack.ErrorReport.Builder",
       "parameters": [
         "String"
       ],
@@ -823419,21 +823470,6 @@
       "member": "userId",
       "kind": "method",
       "returnType": "Slack.ViewsPublishRequest.Builder",
-      "parameters": [
-        "String"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
-    },
-    {
-      "id": "Slack.Builder.userId(String)",
-      "type": "Slack.Builder",
-      "member": "userId",
-      "kind": "method",
-      "returnType": "Slack.ErrorReport.Builder",
       "parameters": [
         "String"
       ],
@@ -823493,7 +823529,7 @@
       "type": "Slack.Builder",
       "member": "usergroup",
       "kind": "method",
-      "returnType": "Slack.UsergroupsUpdateRequest.Builder",
+      "returnType": "Slack.UsergroupsEnableRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -823508,7 +823544,7 @@
       "type": "Slack.Builder",
       "member": "usergroup",
       "kind": "method",
-      "returnType": "Slack.UsergroupsUsersUpdateRequest.Builder",
+      "returnType": "Slack.UsergroupsUpdateRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -823538,7 +823574,7 @@
       "type": "Slack.Builder",
       "member": "usergroup",
       "kind": "method",
-      "returnType": "Slack.UsergroupsEnableRequest.Builder",
+      "returnType": "Slack.UsergroupsUsersUpdateRequest.Builder",
       "parameters": [
         "String"
       ],
@@ -823598,7 +823634,7 @@
       "type": "Slack.Builder",
       "member": "users",
       "kind": "method",
-      "returnType": "Slack.CallsParticipantsRemoveRequest.Builder",
+      "returnType": "Slack.CallsParticipantsAddRequest.Builder",
       "parameters": [
         "List\u003cSlack.CallParticipant\u003e"
       ],
@@ -823613,7 +823649,7 @@
       "type": "Slack.Builder",
       "member": "users",
       "kind": "method",
-      "returnType": "Slack.CallsParticipantsAddRequest.Builder",
+      "returnType": "Slack.CallsParticipantsRemoveRequest.Builder",
       "parameters": [
         "List\u003cSlack.CallParticipant\u003e"
       ],
@@ -823763,7 +823799,7 @@
       "type": "Slack.Builder",
       "member": "view",
       "kind": "method",
-      "returnType": "Slack.ViewsUpdateRequest.Builder",
+      "returnType": "Slack.ViewsPushRequest.Builder",
       "parameters": [
         "Slack.ModalView"
       ],
@@ -823778,7 +823814,7 @@
       "type": "Slack.Builder",
       "member": "view",
       "kind": "method",
-      "returnType": "Slack.ViewsPushRequest.Builder",
+      "returnType": "Slack.ViewsUpdateRequest.Builder",
       "parameters": [
         "Slack.ModalView"
       ],
@@ -823823,7 +823859,22 @@
       "type": "Slack.Builder",
       "member": "viewReference",
       "kind": "method",
-      "returnType": "Slack.HomeView.Builder",
+      "returnType": "Slack.ChatPostEphemeralRequest.Builder",
+      "parameters": [
+        "Slack.ViewReference"
+      ],
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
+    },
+    {
+      "id": "Slack.Builder.viewReference(Slack.ViewReference)",
+      "type": "Slack.Builder",
+      "member": "viewReference",
+      "kind": "method",
+      "returnType": "Slack.ChatPostMessageRequest.Builder",
       "parameters": [
         "Slack.ViewReference"
       ],
@@ -823868,7 +823919,7 @@
       "type": "Slack.Builder",
       "member": "viewReference",
       "kind": "method",
-      "returnType": "Slack.ChatPostMessageRequest.Builder",
+      "returnType": "Slack.HomeView.Builder",
       "parameters": [
         "Slack.ViewReference"
       ],
@@ -823884,21 +823935,6 @@
       "member": "viewReference",
       "kind": "method",
       "returnType": "Slack.ModalView.Builder",
-      "parameters": [
-        "Slack.ViewReference"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "Slack DTO, builder, or mock placeholder method returns local passive/default values without performing Slack service calls"
-    },
-    {
-      "id": "Slack.Builder.viewReference(Slack.ViewReference)",
-      "type": "Slack.Builder",
-      "member": "viewReference",
-      "kind": "method",
-      "returnType": "Slack.ChatPostEphemeralRequest.Builder",
       "parameters": [
         "Slack.ViewReference"
       ],
@@ -868066,7 +868102,7 @@
       "type": "Slack.Item",
       "member": "getComment",
       "kind": "method",
-      "returnType": "Slack.StarsListResponse.Comment",
+      "returnType": "Slack.FileComment",
       "status": "passive-default",
       "mode": "passive-dto",
       "owner": "vm-stdlib",
@@ -868078,7 +868114,7 @@
       "type": "Slack.Item",
       "member": "getComment",
       "kind": "method",
-      "returnType": "Slack.FileComment",
+      "returnType": "Slack.StarsListResponse.Comment",
       "status": "passive-default",
       "mode": "passive-dto",
       "owner": "vm-stdlib",
@@ -868174,7 +868210,7 @@
       "type": "Slack.Item",
       "member": "getMessage",
       "kind": "method",
-      "returnType": "Slack.ReactionsListResponse.Message",
+      "returnType": "Slack.PinAddedEvent.Message",
       "status": "passive-default",
       "mode": "passive-dto",
       "owner": "vm-stdlib",
@@ -868198,7 +868234,7 @@
       "type": "Slack.Item",
       "member": "getMessage",
       "kind": "method",
-      "returnType": "Slack.PinAddedEvent.Message",
+      "returnType": "Slack.ReactionsListResponse.Message",
       "status": "passive-default",
       "mode": "passive-dto",
       "owner": "vm-stdlib",
@@ -882368,7 +882404,7 @@
       "type": "Slack.OptionGroup",
       "member": "getOptions",
       "kind": "method",
-      "returnType": "List\u003cSlack.TestHarness.Option\u003e",
+      "returnType": "List\u003cSlack.Option\u003e",
       "status": "passive-default",
       "mode": "passive-dto",
       "owner": "vm-stdlib",
@@ -882380,7 +882416,7 @@
       "type": "Slack.OptionGroup",
       "member": "getOptions",
       "kind": "method",
-      "returnType": "List\u003cSlack.Option\u003e",
+      "returnType": "List\u003cSlack.TestHarness.Option\u003e",
       "status": "passive-default",
       "mode": "passive-dto",
       "owner": "vm-stdlib",
@@ -935500,7 +935536,7 @@
     {
       "id": "StubProvider",
       "type": "StubProvider",
-      "kind": "interface",
+      "kind": "class",
       "status": "passive-default",
       "mode": "compile-shape",
       "owner": "vm-stdlib",
@@ -935509,7 +935545,7 @@
     {
       "id": "StubProvider",
       "type": "StubProvider",
-      "kind": "class",
+      "kind": "interface",
       "status": "passive-default",
       "mode": "compile-shape",
       "owner": "vm-stdlib",
@@ -939294,6 +939330,15 @@
       "notes": "generic enum method is handled by the VM for enum values"
     },
     {
+      "id": "TxnSecurity.AsyncCondition",
+      "type": "TxnSecurity.AsyncCondition",
+      "kind": "interface",
+      "status": "passive-default",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "notes": "standard platform type is available to parser and semantic analysis"
+    },
+    {
       "id": "TxnSecurity.Event",
       "type": "TxnSecurity.Event",
       "kind": "class",
@@ -940813,7 +940858,7 @@
       "evidence": [
         "stdlib matrix: UserInfo.getFirstName"
       ],
-      "notes": "Current runAs/default user."
+      "notes": "Returns the current runAs/default user's local first name."
     },
     {
       "id": "UserInfo.getLanguage()",
@@ -940829,7 +940874,7 @@
       "evidence": [
         "stdlib matrix: UserInfo.getLanguage"
       ],
-      "notes": "Deterministic local value."
+      "notes": "Returns the current runAs/default user's local language value."
     },
     {
       "id": "UserInfo.getLastName()",
@@ -940845,7 +940890,7 @@
       "evidence": [
         "stdlib matrix: UserInfo.getLastName"
       ],
-      "notes": "Current runAs/default user."
+      "notes": "Returns the current runAs/default user's local last name."
     },
     {
       "id": "UserInfo.getLocale()",
@@ -940861,7 +940906,7 @@
       "evidence": [
         "stdlib matrix: UserInfo.getLocale"
       ],
-      "notes": "Deterministic local value."
+      "notes": "Returns the current runAs/default user's local locale value."
     },
     {
       "id": "UserInfo.getName()",
@@ -940877,7 +940922,7 @@
       "evidence": [
         "stdlib matrix: UserInfo.getName"
       ],
-      "notes": "Current runAs/default user."
+      "notes": "Returns the current runAs/default user's local display name."
     },
     {
       "id": "UserInfo.getOrganizationId()",
@@ -940893,7 +940938,7 @@
       "evidence": [
         "stdlib matrix: UserInfo.getOrganizationId"
       ],
-      "notes": "Local org identity."
+      "notes": "Returns the deterministic local org identity."
     },
     {
       "id": "UserInfo.getOrganizationName()",
@@ -940922,7 +940967,7 @@
       "evidence": [
         "stdlib matrix: UserInfo.getProfileId"
       ],
-      "notes": "Current runAs/default user."
+      "notes": "Returns the current runAs/default user's local profile id."
     },
     {
       "id": "UserInfo.getSessionId()",
@@ -940938,7 +940983,7 @@
       "evidence": [
         "stdlib matrix: UserInfo.getSessionId"
       ],
-      "notes": "Empty local session value."
+      "notes": "Returns the deterministic empty local session value."
     },
     {
       "id": "UserInfo.getTimeZone()",
@@ -940996,7 +941041,7 @@
       "evidence": [
         "stdlib matrix: UserInfo.getUserEmail"
       ],
-      "notes": "Current runAs/default user."
+      "notes": "Returns the current runAs/default user's local email value."
     },
     {
       "id": "UserInfo.getUserId()",
@@ -941012,7 +941057,7 @@
       "evidence": [
         "stdlib matrix: UserInfo.getUserId"
       ],
-      "notes": "Current runAs/default user."
+      "notes": "Returns the current runAs/default user's local user id."
     },
     {
       "id": "UserInfo.getUserName()",
@@ -941028,7 +941073,7 @@
       "evidence": [
         "stdlib matrix: UserInfo.getUserName"
       ],
-      "notes": "Current runAs/default user."
+      "notes": "Returns the current runAs/default user's local username."
     },
     {
       "id": "UserInfo.getUserRoleId()",
@@ -941057,7 +941102,7 @@
       "evidence": [
         "stdlib matrix: UserInfo.getUserType"
       ],
-      "notes": "Current runAs/default user."
+      "notes": "Returns the current runAs/default user's local user type."
     },
     {
       "id": "UserInfo.hasPackageLicense(Id)",
@@ -941121,7 +941166,7 @@
       "evidence": [
         "stdlib matrix: UserInfo.isMultiCurrencyOrganization"
       ],
-      "notes": "Local org metadata flag."
+      "notes": "Returns the local org multi-currency metadata flag."
     },
     {
       "id": "UserManagement",
@@ -944849,11 +944894,12 @@
       "kind": "method",
       "static": true,
       "returnType": "Map\u003cString,String\u003e",
-      "status": "implemented",
-      "mode": "compile-shape",
+      "status": "unsupported",
+      "mode": "local-contract",
       "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "commerce sample or callback extension point returns deterministic local defaults without invoking live Commerce services"
+      "unsupportedReason": "Commerce calculator, checkout, split-shipment, and sample service execution depends on the hosted Commerce runtime and remains explicit unsupported locally",
+      "failureShape": "stable unsupported diagnostic",
+      "notes": "Commerce calculator, checkout, split-shipment, and sample service execution depends on the hosted Commerce runtime and remains explicit unsupported locally"
     },
     {
       "id": "XmlException",
@@ -981382,6 +981428,22 @@
       "notes": "generic Object method is handled by the VM for runtime values"
     },
     {
+      "id": "dom.XmlNode.insertBefore(Dom.XmlNode,Dom.XmlNode)",
+      "type": "dom.XmlNode",
+      "member": "insertBefore",
+      "kind": "method",
+      "returnType": "Dom.XmlNode",
+      "parameters": [
+        "Dom.XmlNode",
+        "Dom.XmlNode"
+      ],
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "Dom.XmlNode method is handled by the VM DOM node surface"
+    },
+    {
       "id": "dom.XmlNode.insertBefore(Object,Object)",
       "type": "dom.XmlNode",
       "member": "insertBefore",
@@ -981406,6 +981468,21 @@
       "parameters": [
         "String",
         "String"
+      ],
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "Dom.XmlNode method is handled by the VM DOM node surface"
+    },
+    {
+      "id": "dom.XmlNode.removeChild(Dom.XmlNode)",
+      "type": "dom.XmlNode",
+      "member": "removeChild",
+      "kind": "method",
+      "returnType": "Boolean",
+      "parameters": [
+        "Dom.XmlNode"
       ],
       "status": "implemented",
       "mode": "compile-shape",
@@ -1032054,7 +1032131,7 @@
       "evidence": [
         "stdlib matrix: UserInfo.getFirstName"
       ],
-      "notes": "Current runAs/default user."
+      "notes": "Returns the current runAs/default user's local first name."
     },
     {
       "id": "service_cloud_voice.UserInfo.getLastName()",
@@ -1032069,7 +1032146,7 @@
       "evidence": [
         "stdlib matrix: UserInfo.getLastName"
       ],
-      "notes": "Current runAs/default user."
+      "notes": "Returns the current runAs/default user's local last name."
     },
     {
       "id": "service_cloud_voice.UserInfo.getUserId()",
@@ -1032084,7 +1032161,7 @@
       "evidence": [
         "stdlib matrix: UserInfo.getUserId"
       ],
-      "notes": "Current runAs/default user."
+      "notes": "Returns the current runAs/default user's local user id."
     },
     {
       "id": "service_cloud_voice.UserInfo.getUserName()",
@@ -1032099,7 +1032176,7 @@
       "evidence": [
         "stdlib matrix: UserInfo.getUserName"
       ],
-      "notes": "Current runAs/default user."
+      "notes": "Returns the current runAs/default user's local username."
     },
     {
       "id": "service_cloud_voice.UserSyncing",
