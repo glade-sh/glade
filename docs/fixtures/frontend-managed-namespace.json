@@ -2,6 +2,7 @@
   "name": "frontend-managed-namespace",
   "evidence": [
     {
+      "surfaceId": "data-reference:VENDNS__Thing__c",
       "symbol": "VENDNS__Thing__c",
       "kind": "check",
       "notes": "Reduced managed-package namespace reference backed by object metadata."
