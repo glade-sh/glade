@@ -2,23 +2,23 @@
   "schemaVersion": 1,
   "target": "generated Apex stub behavioral contracts",
   "source": {
-    "behaviorEntries": 83489,
+    "behaviorEntries": 83504,
     "systemStubTypes": 7090,
     "sobjectStubTypes": 1373
   },
   "totals": {
-    "entries": 83489,
-    "types": 7508,
-    "members": 75977,
+    "entries": 83504,
+    "types": 7510,
+    "members": 75990,
     "byMode": {
-      "compile-shape": 34033,
+      "compile-shape": 34037,
       "local-contract": 928,
       "org-diff": 1423,
-      "passive-dto": 47105
+      "passive-dto": 47116
     },
     "byStatus": {
-      "implemented": 34460,
-      "passive-default": 47783,
+      "implemented": 34462,
+      "passive-default": 47796,
       "stub-noop": 318,
       "unsupported": 928
     },
@@ -730944,6 +730944,18 @@
       "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
     },
     {
+      "id": "Metadata.Metadata.clone()",
+      "type": "Metadata.Metadata",
+      "member": "clone",
+      "kind": "method",
+      "returnType": "Object",
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "generic Object method is handled by the VM for runtime values"
+    },
+    {
       "id": "Metadata.Metadata.fullName()",
       "type": "Metadata.Metadata",
       "member": "fullName",
@@ -745530,6 +745542,165 @@
       "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
     },
     {
+      "id": "Process.PluginDescribeResult.InputParameter",
+      "type": "Process.PluginDescribeResult.InputParameter",
+      "kind": "class",
+      "status": "passive-default",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "notes": "standard platform type is available to parser and semantic analysis"
+    },
+    {
+      "id": "Process.PluginDescribeResult.InputParameter.\u003cinit\u003e(String,Process.PluginDescribeResult.ParameterType,Boolean)",
+      "type": "Process.PluginDescribeResult.InputParameter",
+      "member": "InputParameter",
+      "kind": "constructor",
+      "parameters": [
+        "String",
+        "Process.PluginDescribeResult.ParameterType",
+        "Boolean"
+      ],
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "constructor exception type and message parity",
+      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
+    },
+    {
+      "id": "Process.PluginDescribeResult.InputParameter.\u003cinit\u003e(String,String,Process.PluginDescribeResult.ParameterType,Boolean)",
+      "type": "Process.PluginDescribeResult.InputParameter",
+      "member": "InputParameter",
+      "kind": "constructor",
+      "parameters": [
+        "String",
+        "String",
+        "Process.PluginDescribeResult.ParameterType",
+        "Boolean"
+      ],
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "constructor exception type and message parity",
+      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
+    },
+    {
+      "id": "Process.PluginDescribeResult.InputParameter.description()",
+      "type": "Process.PluginDescribeResult.InputParameter",
+      "member": "description",
+      "kind": "property",
+      "returnType": "String",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "Process.PluginDescribeResult.InputParameter.name()",
+      "type": "Process.PluginDescribeResult.InputParameter",
+      "member": "name",
+      "kind": "property",
+      "returnType": "String",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "Process.PluginDescribeResult.InputParameter.parameterType()",
+      "type": "Process.PluginDescribeResult.InputParameter",
+      "member": "parameterType",
+      "kind": "property",
+      "returnType": "Process.PluginDescribeResult.ParameterType",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "Process.PluginDescribeResult.InputParameter.required()",
+      "type": "Process.PluginDescribeResult.InputParameter",
+      "member": "required",
+      "kind": "property",
+      "returnType": "Boolean",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "Process.PluginDescribeResult.OutputParameter",
+      "type": "Process.PluginDescribeResult.OutputParameter",
+      "kind": "class",
+      "status": "passive-default",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "notes": "standard platform type is available to parser and semantic analysis"
+    },
+    {
+      "id": "Process.PluginDescribeResult.OutputParameter.\u003cinit\u003e(String,Process.PluginDescribeResult.ParameterType)",
+      "type": "Process.PluginDescribeResult.OutputParameter",
+      "member": "OutputParameter",
+      "kind": "constructor",
+      "parameters": [
+        "String",
+        "Process.PluginDescribeResult.ParameterType"
+      ],
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "constructor exception type and message parity",
+      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
+    },
+    {
+      "id": "Process.PluginDescribeResult.OutputParameter.\u003cinit\u003e(String,String,Process.PluginDescribeResult.ParameterType)",
+      "type": "Process.PluginDescribeResult.OutputParameter",
+      "member": "OutputParameter",
+      "kind": "constructor",
+      "parameters": [
+        "String",
+        "String",
+        "Process.PluginDescribeResult.ParameterType"
+      ],
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "constructor exception type and message parity",
+      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
+    },
+    {
+      "id": "Process.PluginDescribeResult.OutputParameter.description()",
+      "type": "Process.PluginDescribeResult.OutputParameter",
+      "member": "description",
+      "kind": "property",
+      "returnType": "String",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "Process.PluginDescribeResult.OutputParameter.name()",
+      "type": "Process.PluginDescribeResult.OutputParameter",
+      "member": "name",
+      "kind": "property",
+      "returnType": "String",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "Process.PluginDescribeResult.OutputParameter.parameterType()",
+      "type": "Process.PluginDescribeResult.OutputParameter",
+      "member": "parameterType",
+      "kind": "property",
+      "returnType": "Process.PluginDescribeResult.ParameterType",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
       "id": "Process.PluginDescribeResult.ParameterType",
       "type": "Process.PluginDescribeResult.ParameterType",
       "kind": "enum",
@@ -745774,7 +745945,7 @@
       "type": "Process.PluginDescribeResult",
       "member": "inputParameters",
       "kind": "property",
-      "returnType": "Object",
+      "returnType": "List\u003cProcess.PluginDescribeResult.InputParameter\u003e",
       "status": "passive-default",
       "mode": "passive-dto",
       "owner": "vm-stdlib",
@@ -745796,7 +745967,7 @@
       "type": "Process.PluginDescribeResult",
       "member": "outputParameters",
       "kind": "property",
-      "returnType": "Object",
+      "returnType": "List\u003cProcess.PluginDescribeResult.OutputParameter\u003e",
       "status": "passive-default",
       "mode": "passive-dto",
       "owner": "vm-stdlib",
@@ -935821,6 +935992,21 @@
       "id": "Support.EmailTemplateSelector.getDefaultEmailTemplateId(Id)",
       "type": "Support.EmailTemplateSelector",
       "member": "getDefaultEmailTemplateId",
+      "kind": "method",
+      "returnType": "Id",
+      "parameters": [
+        "Id"
+      ],
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "core platform method is handled by the VM stdlib/runtime surface"
+    },
+    {
+      "id": "Support.EmailTemplateSelector.getDefaultTemplateId(Id)",
+      "type": "Support.EmailTemplateSelector",
+      "member": "getDefaultTemplateId",
       "kind": "method",
       "returnType": "Id",
       "parameters": [
