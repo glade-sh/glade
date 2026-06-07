@@ -12,11 +12,11 @@ Current checked status:
   supported for the local MVP contract.
 - `glade compat server-examples --json`: `pass=101 fail=0 unsupported=0
   missing=0`.
-- `glade compat local-tests` dogfood proof gates are green for
-  `corpus-one-pkg-develop` (`total=4565 pass=4565`), `corpus-two-base-develop`
-  (`total=11526 pass=11526`), and `corpusthree-workspace`
-  (`total=5723 pass=5723`), with `corpus-two-tpl-develop`
-  (`total=761 pass=761`) as the fast runtime sentinel.
+- `glade compat local-tests` dogfood proof should prioritize
+  `corpus-one-pkg-develop`, `corpus-two-base-develop`, and `corpusthree-workspace`, with
+  `corpus-two-tpl-develop` (`total=761 pass=761`) as the fast runtime sentinel.
+  Large-project green claims require fresh per-project JSON from the current
+  checkout.
 - Full example-project runtime support is still incomplete; NPSP and
   `corpus-two-nc-develop` remain separate frontier gates unless freshly rerun.
   Historical six-project baseline detail is tracked in
