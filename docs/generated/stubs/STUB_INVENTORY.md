@@ -3,9 +3,9 @@
 Source: `example-projects/stubs`
 
 - System stub classes: 7090
-- Generated platform types: 7424
+- Generated platform types: 7514
 - SObject stub classes: 1373
-- Active standard objects: 1374
+- Active standard objects: 5473
 - System source types missing generated type: 0
 - SObject source classes missing active object: 0
 - SObject fields missing active field: 131
