@@ -488,7 +488,7 @@ func TestDiscoverLWCUtilityFilesInNestedPackageDirectory(t *testing.T) {
     {"path":"sfdx-source/vendns","default":true},
     {"path":"sfdx-source/unpackaged"}
   ],
-  "namespace": "VENDNS"
+  "namespace": "PKG"
 }`)
 	utilityDir := filepath.Join(root, "sfdx-source/vendns/main/component-library/lwc/bUtils")
 	writeFile(t, filepath.Join(utilityDir, "bUtils.js"), `export { classSet } from './classSet';`)
