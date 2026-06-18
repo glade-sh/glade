@@ -10,7 +10,7 @@ This gate uses the private priority corpus only as verification material. Do not
 Default root:
 
 ```bash
-/Users/matt/.sf-repo-analysis/repos
+<local-corpus-root>
 ```
 
 Override root:
@@ -21,15 +21,15 @@ GLADE_LWC_CORPUS=/path/to/repos node scripts/dev/lwc-priority-corpus-audit.mjs
 
 ## Projects
 
-- `corpus-two-corpusfour-develop`
-- `corpus-two-vendnsb-prog-develop`
-- `corpus-two-nc-develop`
-- `corpus-two-base-develop`
-- `corpus-two-dev-develop`
-- `corpus-two-q-develop`
-- `corpus-two-tpl-develop`
-- `corpus-two-tplx-master`
-- `corpus-one-pkg-develop`
+- `priority-project-a`
+- `priority-project-b`
+- `priority-project-c`
+- `priority-project-d`
+- `priority-project-e`
+- `priority-project-f`
+- `priority-project-g`
+- `priority-project-h`
+- `priority-project-i`
 
 ## Static Audit
 
