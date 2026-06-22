@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/namespaceremap"
 )
 
 func TestLoadSFDXProject(t *testing.T) {
@@ -353,6 +355,54 @@ func TestLoadManagedPackageDependencies(t *testing.T) {
 	}
 	if filepath.Base(dep.Project.ApexFiles[0]) != "Visible.cls" {
 		t.Fatalf("loaded dependency apex files = %#v", dep.Project.ApexFiles)
+	}
+}
+
+func TestLoadManagedPackageDependencyInheritsMatchingNamespaceRemap(t *testing.T) {
+	root := t.TempDir()
+	depRoot := filepath.Join(root, "deps", "vendns-source")
+	consumerRoot := filepath.Join(root, "consumer")
+	writeFile(t, filepath.Join(depRoot, "sfdx-project.json"), `{"namespace":"VENDNS","packageDirectories":[{"path":"force-app","default":true}]}`)
+	writeFile(t, filepath.Join(depRoot, "force-app/main/default/classes/Helper.cls"), "global class Helper {}")
+	writeFile(t, filepath.Join(consumerRoot, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
+	writeFile(t, filepath.Join(consumerRoot, "glade.yml"), `project:
+  namespaceRemaps: ["VENDNS:vendnsc"]
+  managedPackageDependencies: ["vendnsc:../deps/vendns-source:1.0"]
+`)
+	writeFile(t, filepath.Join(consumerRoot, "force-app/main/default/classes/Consumer.cls"), "public class Consumer {}")
+
+	p, err := Load(consumerRoot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p.NamespaceRemaps) != 1 || p.NamespaceRemaps[0].From != "VENDNS" || p.NamespaceRemaps[0].To != "vendnsc" {
+		t.Fatalf("project namespace remaps = %#v", p.NamespaceRemaps)
+	}
+	if len(p.ManagedPackageDependencies) != 1 {
+		t.Fatalf("dependency count = %d", len(p.ManagedPackageDependencies))
+	}
+	dep := p.ManagedPackageDependencies[0]
+	if dep.Status != "loaded" || dep.Namespace != "vendnsc" || dep.Project == nil {
+		t.Fatalf("dependency = %#v", dep)
+	}
+	if dep.Project.Namespace != "vendnsc" {
+		t.Fatalf("dependency runtime namespace = %q, want vendnsc", dep.Project.Namespace)
+	}
+	if len(dep.Project.NamespaceRemaps) != 1 || dep.Project.NamespaceRemaps[0].From != "VENDNS" || dep.Project.NamespaceRemaps[0].To != "vendnsc" {
+		t.Fatalf("dependency namespace remaps = %#v", dep.Project.NamespaceRemaps)
+	}
+}
+
+func TestMatchingNamespaceRemapsRequiresSourceAndRuntimeMatch(t *testing.T) {
+	rules := []namespaceremap.Rule{{From: "VENDNS", To: "vendnsc"}}
+	if got := matchingNamespaceRemaps(rules, "VENDNS", "other"); len(got) != 0 {
+		t.Fatalf("source-only match should not inherit remap: %#v", got)
+	}
+	if got := matchingNamespaceRemaps(rules, "Other", "vendnsc"); len(got) != 0 {
+		t.Fatalf("runtime-only match should not inherit remap: %#v", got)
+	}
+	if got := matchingNamespaceRemaps(rules, "VENDNS", "vendnsc"); len(got) != 1 {
+		t.Fatalf("source and runtime match should inherit remap: %#v", got)
 	}
 }
 
