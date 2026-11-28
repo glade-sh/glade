@@ -138,6 +138,16 @@ for (const file of pages) {
   if (new Set(ids).size !== ids.length) failures.push(`${relative}: duplicate id`)
   fragmentIDs.set(file, new Set(ids))
 
+  // Cloudflare rewrites name@version tokens into an email-protection link unless
+  // the code sits inside <!--email_off--> comments (added by transformHtml).
+  for (const [, body] of html.replace(/<script\b[\s\S]*?<\/script>/g, '').matchAll(/<code\b[^>]*>([\s\S]*?)<\/code>/g)) {
+    const text = body.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '')
+    if (!/[A-Za-z0-9_.\/-]@[A-Za-z0-9]/.test(text)) continue
+    if (!(body.startsWith('<!--email_off-->') && body.endsWith('<!--/email_off-->'))) {
+      failures.push(`${relative}: code containing an @ token is outside an email_off region: ${text.slice(0, 60)}`)
+    }
+  }
+
   if (/&lt;[a-z0-9-]+ [a-z0-9-]+&gt;/i.test(html)) {
     failures.push(`${relative}: malformed angle-bracket placeholder`)
   }
