@@ -62,7 +62,7 @@ buffers, and plugin actions.
 | --- | --- |
 | Check source after a pull | `glade check --project .` |
 | Run one test class | `glade test --project . --class RefinementServiceTest --json` |
-| Run one test method | `glade test --project . --class RefinementServiceTest --method testRefinesFileRow --json` |
+| Run one test method | `glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow --json` |
 | Run tests affected by a branch | `glade test changed --project . --since <base-ref> --json --no-progress` |
 | Rerun last failures | `glade test failed --project .` |
 | Let Glade pick the next loop | `glade test --project . --wizard` |

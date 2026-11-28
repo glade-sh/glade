@@ -12,6 +12,13 @@ The git examples assume `origin/main` is your intended base ref and is available
 locally. Substitute the correct existing ref for your repository before running
 changed-test or refactor commands.
 
+Start from a complete workflow file, then use this page for the individual
+commands:
+
+- [Advisory pilot](/guide/ci-artifacts#advisory-pilot): changed tests and SARIF; failures do not block the job.
+- [Run the sample in CI](/guide/ci-artifacts#run-the-sample-in-ci): the same workflow with the sample test, in a one-commit repository.
+- [Enforcing gate](/guide/ci-artifacts#enforcing-gate): full suite and JUnit; failures block the job.
+
 ## Before you start
 
 Use the [recommended pinned installer or build from a pinned source checkout](/guide/ci-artifacts#advisory-pilot).
@@ -24,6 +31,14 @@ artifacts. Use JSON, SARIF, and JUnit for machines; keep human output for local
 runs.
 
 ## Steps
+
+The three reports cover different scopes:
+
+| Report | Command | Scope |
+| --- | --- | --- |
+| SARIF | `glade check --format sarif` | All project source |
+| JSON | `glade test changed --json` | Only tests affected since the base ref. It can select zero tests. |
+| JUnit | `glade test --junit` | The full suite |
 
 Write SARIF for code scanning:
 

@@ -20,9 +20,15 @@ illustrated steps and recovery details for this interface.
 
 ## Before you start
 
+For the terminal step (1):
+
 - `glade doctor --project .` passes.
-- The project has at least one Apex test class.
-- The [bundled Glade extension](/guide/editor) is installed and the project is open in VS Code. Keep your existing theme and profile.
+- The project has at least one Apex test class. Use its class name for `<TestClass>`, and a method name from it for `<testMethod>`. The [quickstart sample](/guide/quickstart#sample-project) has both if you have no project yet.
+
+For the editor steps (2 and 3):
+
+- The [bundled Glade extension](/guide/editor) is installed and the project folder, the one holding `sfdx-project.json`, is open in VS Code. Keep your existing theme and profile.
+- The CLI steps do not need VS Code.
 
 The screenshots use a clean VS Code profile with Glade, Catppuccin Mocha,
 and the Salesforce Apex extension, with unrelated extensions omitted for
@@ -37,9 +43,15 @@ theme can be used for this task.
 glade test --project . --class <TestClass> --no-progress
 ```
 
-Expected: the named class contains at least one executed test method. Read
-selected and executed counts; an empty selection does not confirm that tests
-run. Unsupported outcomes are test errors, not passing results.
+Expected: the summary reads `N selected, N passed, 0 failed` with `N` at least 1.
+An empty selection (`0 selected`) does not confirm that tests run. Unsupported
+outcomes are test errors, not passing results.
+
+To run one method instead of the class, add `--method <testMethod>`:
+
+```bash
+glade test --project . --class <TestClass> --method <testMethod> --no-progress
+```
 
 ![Terminal showing one local Apex test run](/help/screenshots/run-one-apex-test-01-cli.png)
 

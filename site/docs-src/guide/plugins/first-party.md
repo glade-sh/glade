@@ -9,9 +9,14 @@ First-party plugins ship heavier Glade workflows without adding them to the
 default install. They use the same executable runtime as third-party plugins.
 
 Install these only when the base local runtime is not enough for the job.
-`@glade/performance` is for advisory project scans. `@glade/orgpackage` is for
-org-backed package artifact capture. `@glade/compat` is maintainer-facing
-support tooling and is not part of first-run setup.
+
+| Job | Plugin |
+| --- | --- |
+| Advisory project performance scan | `@glade/performance` |
+| Capture a package contract from an authorized org | `@glade/orgpackage` |
+| Extend and check Glade itself (maintainers) | `@glade/compat`, covered at the end of this page |
+
+`@glade/compat` is not part of first-run setup.
 
 ::: tip Default registry
 The default public registry is `https://plugins.glade.sh/index.json`. It serves `@glade/compat`,
@@ -25,24 +30,6 @@ and local links remain available for offline, private, and development use.
 Confirm `glade version` works. Choose the plugin for the task: advisory scans,
 org-backed package capture, or contributor compatibility work. A base local
 Apex check does not require a plugin.
-
-## Maintainer support tools
-
-Common command roots:
-
-- `glade compat ...`
-- `glade surface ...`
-- `glade local-tests ...`
-- `glade post-parity ...`
-- `glade examples ...`
-- `glade dashboard ...`
-- `glade gaps ...`
-- `glade stdlib ...`
-
-`@glade/compat` owns maintainer support tools, fixtures, surface ledgers, and
-parity scanners. Its packaged manifest and registry row are authoritative for
-the complete command-root list. Use the
-[glade-tools maintainer guide](/maintainer/glade-tools) when you need it.
 
 ## `@glade/performance`
 
@@ -84,3 +71,21 @@ The orgpackage plugin owns live Salesforce org capture for package artifacts.
 The base `glade package capture` command is a bridge to that plugin when it is
 installed or linked. Base Glade owns artifact loading, type checking, local
 runtime boundaries, and optional source shims.
+
+## Maintainer support tools
+
+Common command roots:
+
+- `glade compat ...`
+- `glade surface ...`
+- `glade local-tests ...`
+- `glade post-parity ...`
+- `glade examples ...`
+- `glade dashboard ...`
+- `glade gaps ...`
+- `glade stdlib ...`
+
+`@glade/compat` owns maintainer support tools, fixtures, surface ledgers, and
+parity scanners. Its packaged manifest and registry row are authoritative for
+the complete command-root list. Use the
+[glade-tools maintainer guide](/maintainer/glade-tools) when you need it.

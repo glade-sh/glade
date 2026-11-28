@@ -9,11 +9,21 @@ description: Install Glade, run a small local Apex test, or choose a workflow fo
 
 Choose the shortest path for the job in front of you.
 
-## Get started
+## Run your first test
 
-Install Glade, create local project configuration, and run the first check and test.
+Install Glade, then run one named Apex test. Both routes run without a
+Salesforce login.
 
-[Quickstart](/guide/quickstart)
+<div class="docs-route-grid">
+  <a class="docs-route-card" href="/guide/quickstart#sample-project">
+    <strong>Try the sample</strong>
+    <span>Run <code>RefinementServiceTest.createsAndLabelsFileRow</code> from the bundled example, then break it, fix it, debug it, and run it in CI.</span>
+  </a>
+  <a class="docs-route-card" href="/guide/quickstart#existing-project">
+    <strong>Use my project</strong>
+    <span>Initialize your Salesforce DX project and run one of its tests.</span>
+  </a>
+</div>
 
 ## Choose your interface
 

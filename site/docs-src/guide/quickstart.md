@@ -125,6 +125,9 @@ glade editor install vscode --force
 code .
 ```
 
+`code` must be on your `PATH`. For Cursor or Windsurf, see
+[Use Glade in VS Code](/guide/editor#vs-code-extension).
+
 Open `RefinementServiceTest.cls` and select the CodeLens
 `Run Local Test RefinementServiceTest.createsAndLabelsFileRow`. Details:
 [Use Glade in VS Code](/guide/editor#2-run-one-local-test).
@@ -166,6 +169,8 @@ project root, project source API default, parser, optional LWC toolchain, and
 local-data state, then end with `Ready.` for Apex check and test.
 
 ### 4B. Check and run one project test
+
+Replace `<YourTestClass>` with an `@IsTest` class in your project:
 
 ```bash
 glade check --project .

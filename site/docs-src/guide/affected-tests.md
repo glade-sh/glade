@@ -74,12 +74,36 @@ can exit with code `0` while running zero tests. Read the test summary counts
 and run an explicit relevant test or suite when you need execution evidence;
 an empty selection does not validate the change.
 
+## Example: one edit in the sample
+
+This uses the [Quickstart sample](/guide/quickstart#sample-project). Commit it,
+then edit `RefinementService.cls`, which `RefinementServiceTest` reaches
+through `RefinementService.createFileRow`:
+
+```bash
+cd glade-sample/workspaces/default
+git init -q . && printf '.glade/\n' > .gitignore
+git add -A && git commit -qm base
+echo "// edit" >> force-app/main/default/classes/RefinementService.cls
+glade test changed --project . --since HEAD --no-progress
+```
+
+```text
+1 selected, 1 passed, 0 failed
+  ✓  RefinementServiceTest.createsAndLabelsFileRow
+```
+
+With no edit, the same command selects nothing and still exits `0`:
+
+```text
+0 selected, 0 passed, 0 failed
+```
+
+Watch mode reports the selection as an event. After the same edit,
+`glade test --project . --watch --json` printed this line, then ran only that class:
+
 ```json
-{
-  "mode": "direct",
-  "changed": ["force-app/main/default/classes/RefinementService.cls"],
-  "tests": ["RefinementServiceTest"]
-}
+{"schemaVersion":1,"event":"watch.tests_selected","selection":{"mode":"direct","testClasses":["RefinementServiceTest"],"reason":"changed types reach affected tests"}}
 ```
 
 ## NDJSON watch events

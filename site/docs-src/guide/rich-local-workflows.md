@@ -12,6 +12,17 @@ The git examples assume `origin/main` is your intended base ref and is available
 locally. Substitute the correct existing ref for your repository before running
 changed-test or refactor commands.
 
+## Find your task
+
+| Task | Where it lives |
+| --- | --- |
+| Progress output for scripts and editors | [Progress](#progress), and [CLI output modes](/guide/cli-output) |
+| Terminal UI boards | [Terminal UI](#terminal-ui), and the [`glade tui` reference](/reference/cli#glade-tui) |
+| Seed or import local data | [Work with local data](/guide/workflows/local-data); this page has the [seed wizard](#db-seed-wizard) and [import from Salesforce](#db-import-from-salesforce) |
+| Playground | [Use the local Playground](/guide/playground); this page has the [wizard](#playground-wizard) |
+| Package build, capture and diff | [Package artifacts](#package-artifacts), and the [`glade package` reference](/reference/cli#glade-package) |
+| Assessment, cruft and refactor-proof reports | [Enterprise workflows](/guide/enterprise-workflows), and a [short summary](#enterprise-workflows) below |
+
 ## Progress
 
 Longer local commands write progress to stderr. Machine-readable command output

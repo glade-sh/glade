@@ -7,26 +7,35 @@ canonicalTask: /guide/automation
 
 Glade uses exit status for automation. Scripts should trust the process status first, then read JSON fields when they need detail.
 
-Current built-in command results:
+Implemented in built-in commands:
 
-| Code | Meaning |
-| ---: | --- |
-| 0 | Success |
-| 1 | Command failure, including diagnostics, test failures, and most usage errors |
-| 2 | Unknown top-level command |
-| 3 | Config discovery failure where explicitly reported by config commands |
+| Code | Meaning | Example |
+| ---: | --- | --- |
+| 0 | Success | `glade test` with every selected test passing. |
+| 1 | Command failure, including diagnostics, test failures, and most usage errors | `glade check` with an error diagnostic; `glade test` with a failed assertion; `glade doctor` in a project with no `glade.yml`. |
+| 2 | Unknown top-level command | `glade bogus` |
+| 3 | Config discovery failure where explicitly reported by config commands | `glade config validate --project .` with no `glade.yml`. |
 
 `glade test` returns `1` for unsupported test outcomes: those outcomes count
 as test errors. Inspect the JSON summary and per-test status. A zero-test run
 can return `0`, so success does not by itself establish test coverage.
 
-The broader exit-code taxonomy reserves `4` for unsupported runtime boundaries,
-`5` for external dependencies, `70` for internal errors, and `130` for
-interruption. These are not consistent current mappings. Do not rely on those
-specific codes to classify a failure; use the command diagnostics. Plugins may
-return their own process status.
+Plugins may return their own process status.
 
-Examples:
+## Reserved codes
+
+The broader taxonomy reserves these codes. Commands do not map to them
+consistently today. Do not use them to classify a failure; read the command
+diagnostics.
+
+| Code | Reserved for |
+| ---: | --- |
+| 4 | Unsupported runtime boundaries |
+| 5 | External dependencies |
+| 70 | Internal errors |
+| 130 | Interruption |
+
+## Read the status
 
 ```bash
 glade check --project .

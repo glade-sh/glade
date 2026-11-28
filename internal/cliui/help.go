@@ -373,7 +373,7 @@ var commandReferences = []CommandHelp{
 			{Name: "--limit-mode", Value: "<mode>", Description: "Governor limit mode: permissive or strict."},
 		}, governorFlagHelp()...),
 		Notes:    governorNotes(),
-		Examples: []string{"glade test serve --project .", "glade test --project . --class RefinementServiceTest", "glade test --project . --class RefinementServiceTest --method testRefinesFileRow", "glade test --project . --class-file tests.txt"},
+		Examples: []string{"glade test serve --project .", "glade test --project . --class RefinementServiceTest", "glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow", "glade test --project . --class-file tests.txt"},
 	},
 	{
 		Name:        "tui",
@@ -1240,7 +1240,7 @@ Serve flags:
 
 Examples:
   glade test --project . --class RefinementServiceTest
-  glade test --project . --class RefinementServiceTest --method testRefinesFileRow
+  glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow
   glade test --project . --class-file tests.txt
   glade test --project . --shard-count 2 --shard-index 0
 `)

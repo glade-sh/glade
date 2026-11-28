@@ -8,84 +8,133 @@ canonicalTask: /guide/workflows/local-data
 Use a local Glade org when tests, previews, or scripts need records without a
 scratch org. Keep Salesforce as the validation gate for live org services.
 
+This recipe seeds one record into one database. It then reads that record from
+the command line, from the local REST API, and from the browser record manager.
+
 ## Before you start
 
-Run from the project root. Keep seed data in source control when a workflow
-depends on it. The default project DB is `.glade/envs/dev.sqlite`; use
-`--env <name>` for another project-local DB.
+Run from the root of the sample project from the
+[Quickstart](/guide/quickstart#sample-project), `glade-sample/workspaces/default`.
+Any Salesforce DX project works the same way.
 
-## Steps
+Three things take part. Keep them apart:
 
-Create a local org:
+| Concept | What it is | In this recipe |
+| --- | --- | --- |
+| Project files | Source, `glade.yml`, and fixtures you commit | `data/file-rows.json` |
+| Named local org | A saved alias with a database path and port | `refinement-local` |
+| Database file | The SQLite file that holds the records | `.glade/orgs/refinement-local.sqlite` |
 
-```bash
-glade org create refinement-local
+`glade org create` picks the database path. Every command below passes that
+same path with `--db`, so nothing reads or writes another database.
+
+## 1. Write the fixture
+
+Create `data/file-rows.json` with one Account:
+
+```json
+{
+  "version": "glade.storage.v1",
+  "objects": [
+    {
+      "name": "Account",
+      "records": [
+        {
+          "alias": "refine01",
+          "fields": {
+            "Name": { "kind": "string", "string": "Refine 01" },
+            "AccountNumber": { "kind": "string", "string": "F-100" }
+          }
+        }
+      ]
+    }
+  ]
+}
 ```
 
-Start it for the current project:
+To build a fixture from existing data, run `glade db export --db <path>`.
+
+## 2. Create the local org
+
+```bash
+glade org create refinement-local --project .
+```
+
+Expected: the command prints `created org refinement-local`, the config
+`.glade/orgs/refinement-local/org.json`, the database
+`.glade/orgs/refinement-local.sqlite`, and the address
+`http://127.0.0.1:17911`.
+
+## 3. Seed and query
+
+```bash
+glade db seed --project . --db .glade/orgs/refinement-local.sqlite data/file-rows.json
+glade db query --project . --db .glade/orgs/refinement-local.sqlite --json "SELECT Id, Name, AccountNumber FROM Account"
+```
+
+Expected: the seed prints the database counts. The query returns one record:
+
+```json
+"records": [
+  { "AccountNumber": "F-100", "Id": "001000000000001", "Name": "Refine 01" }
+]
+```
+
+## 4. Query through the local org
+
+Start the org. It keeps running in this terminal:
 
 ```bash
 glade org start refinement-local --project .
 ```
 
-Expose it as an sf target:
+In a second terminal, run the query against its REST address. The header is
+required for requests that do not come from a browser:
 
 ```bash
-glade org auth refinement-local --project .
+curl -H 'X-Glade-Client: 1' "http://127.0.0.1:17911/services/data/v60.0/query?q=SELECT+Id,Name,AccountNumber+FROM+Account"
 ```
 
-Query through sf:
+Expected: `"totalSize":1` and the record `Refine 01`. Stop the org with `Ctrl-C`
+in its terminal when you finish.
+
+To query with the `sf` CLI, see [Use Glade as an sf target](/guide/glade-orgs).
+
+## 5. Open the record
 
 ```bash
-sf data query -o refinement-local -q "SELECT Id, Name FROM Account"
+glade db ui --project . --db .glade/orgs/refinement-local.sqlite
 ```
 
-Seed the default project database (separate from the named local org created
-above). Add `--db .glade/orgs/refinement-local.sqlite` if the sf target should
-read the same seeded records:
+On the first browser open, select **Continue** on the **Open local preview**
+confirmation. Choose **Account** in the object list. It shows one record,
+`Refine 01`, with account number `F-100`. The page can browse, create, edit,
+delete, and undelete rows. Stop the server with `Ctrl-C`.
+
+## Other recipes
+
+**Project environment.** Without `--db`, project commands use the `dev`
+environment at `.glade/envs/dev.sqlite`. Use `--env <name>` for another
+project-local database. This is a separate file from the org database above.
 
 ```bash
-glade db seed --project . data/file-rows.json
+glade db seed --project . --env qa data/file-rows.json
+glade db inspect --project . --env qa
 ```
 
-The commands above use local state. The following import contacts the selected
-Salesforce org through `sf`; use an explicitly authorized target and data slice:
+**Data board.** Open inspect, query, seed, reset, and export in one terminal
+surface. In VS Code, use `Glade: Open Data TUI`.
+
+```bash
+glade db --ui --project .
+```
+
+**Org import.** This contacts the Salesforce org you name through `sf`. Use an
+explicitly authorized target and a small data slice:
 
 ```bash
 glade db import sf --target-org devhub --project . --object Account --fields Id,Name --limit 25 --json
 ```
-
-Inspect the database:
-
-```bash
-glade db inspect --project .
-```
-
-Open the browser record manager when you want to browse records, create rows,
-edit fields with Salesforce-like controls, delete rows, or undelete soft-deleted
-rows:
-
-```bash
-glade db ui --project .
-glade db ui --project . --env qa
-```
-
-Open the data board when you want inspect, query, seed, reset, and export in one
-terminal surface:
-
-```bash
-glade db --ui --project .
-glade db --ui --project . --target-org devhub --object Account
-```
-
-In VS Code, use `Glade: Open Data TUI` for the active local data environment.
-
-## Expected output
-
-The org commands create and start a local target. `sf data query` returns local
-records through the Glade target. Seed, import, and inspect commands report the
-SQLite tables and rows Glade can use. `glade db ui` opens the project-local DB in
-a browser record manager at `/db`.
 
 ## Common wrong turn
 
@@ -93,8 +142,8 @@ Do not use local data as proof of live auth, hosted sharing, external services,
 or production data behavior. It is a deterministic local model.
 
 Do not point a project at another project's SQLite file. Glade stores project
-schema metadata in the DB and rejects mismatches before local runtime commands
-load the wrong object or field shape.
+schema metadata in the database and rejects mismatches before local runtime
+commands load the wrong object or field shape.
 
 ## Deeper reference
 

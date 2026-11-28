@@ -263,7 +263,7 @@ test("release docs publish the sealed private-corpus assurance snapshot", () => 
   assert.ok(notice, "the historical explorer must identify its release scope");
   assert.match(notice, /Historical report/);
   assert.match(notice, /v0\.2\.11\/v0\.2\.12/);
-  assert.match(notice, /not v0\.3\.0 qualification evidence/);
+  assert.match(notice, /not qualification evidence for any later release/);
   const assuranceJSON = privateCorpusAssuranceExplorer.match(/<script id="assurance-data" type="application\/json">([\s\S]*?)<\/script>/)?.[1];
   assert.ok(assuranceJSON, "the styled explorer must embed the redacted evidence payload");
   const assuranceSha256 = createHash("sha256").update(assuranceJSON).digest("hex");
@@ -277,7 +277,7 @@ test("release docs publish the sealed private-corpus assurance snapshot", () => 
   }
   assert.match(repoDocsIndex, /PRIVATE_CORPUS_ASSURANCE\.md/);
   assert.match(supportMap, /\/blob\/v0\.2\.11\/docs\/PRIVATE_CORPUS_ASSURANCE\.md/);
-  assert.match(privateCorpusAssuranceExplorer, /<title>Glade assurance<\/title>/);
+  assert.match(privateCorpusAssuranceExplorer, /<title>Historical assurance snapshot \| Glade<\/title>/);
   assert.match(privateCorpusAssuranceExplorer, /private-corpus-001/);
   assert.match(privateCorpusAssuranceExplorer, /private-corpus-002/);
   assert.match(privateCorpusAssuranceExplorer, /All namespaces/);
@@ -1713,7 +1713,7 @@ test("route and content checks enforce the public documentation contract", () =>
   assert.match(editor, /Data Browser/);
   assert.match(editor, /Apex & SOQL/);
   assert.match(editor, /Cursor and Windsurf/);
-  assert.match(editor, /Click \*\*Run local proof\*\*/);
+  assert.match(editor, /Start Here row \*\*Run changed tests\*\*/);
   assert.match(editor, /^## Plugin actions and findings/m);
   assert.match(editor, /glade test --project PROJECT_ROOT --json --class CLASS_NAME --method METHOD_NAME/);
   assert.match(editor, /glade test changed --project PROJECT_ROOT --since origin\/main --json/);

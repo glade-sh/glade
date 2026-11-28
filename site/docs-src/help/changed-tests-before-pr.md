@@ -44,6 +44,22 @@ explicit relevant class or suite when you need execution evidence.
 
 ![Terminal showing changed local tests](/help/screenshots/changed-tests-before-pr-01-changed-tests.png)
 
+If a test fails, the summary names it, the assertion and the line, and the command exits `1`:
+
+```text
+1 selected, 0 passed, 1 failed
+  ✗  <TestClass>.<testMethod>
+  System.AssertException: Assertion Failed: Expected: F-101, Actual: F-100
+```
+
+Fix the source, then rerun only the failures:
+
+```bash
+glade test failed --project . --no-progress
+```
+
+`glade test failed` reruns what failed in the last completed run. When it passes, run step 1 again so the whole selection is checked once more.
+
 ### 2. Save review artifacts
 
 ```bash
@@ -54,6 +70,15 @@ wc -c reports/glade-test-changed.json reports/glade-junit.xml
 ```
 
 Expected: `reports/` contains JSON and JUnit output for PR review or CI upload.
+
+The two reports cover different selections:
+
+| File | What it covers |
+| --- | --- |
+| `reports/glade-test-changed.json` | Only the tests selected from the diff against `origin/main`. `summary.total` is that count |
+| `reports/glade-junit.xml` | The command has no class or method filter, so it covers every test Glade finds in the project |
+
+Name both scopes when you attach them to a pull request.
 
 ![Terminal showing Glade report files](/help/screenshots/changed-tests-before-pr-02-reports.png)
 
