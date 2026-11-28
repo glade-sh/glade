@@ -115,16 +115,16 @@ export default defineConfig({
     hostname: 'https://glade.sh',
     transformItems: (items) => items.filter((item) => !noindexRoutes.has(new URL(item.url, 'https://glade.sh').pathname))
   },
+  // Route-dependent tags live in frontmatter head. VitePress writes them into
+  // the built HTML and swaps them on client-side navigation; transformHead
+  // output is static and would go stale after the first SPA navigation.
   transformPageData(pageData) {
-    return { description: resolvedDescription(pageData) }
-  },
-  transformHead(ctx) {
-    const route = routeFor(ctx.pageData.relativePath)
+    const route = routeFor(pageData.relativePath)
     const canonical = `https://glade.sh${route}`
-    const title = route === '/' ? 'Glade — Local Apex Runtime for Salesforce Developers' : `${ctx.pageData.title} | Glade`
-    const description = resolvedDescription(ctx.pageData)
+    const title = route === '/' ? 'Glade — Local Apex Runtime for Salesforce Developers' : `${pageData.title} | Glade`
+    const description = resolvedDescription(pageData)
     const type = route === '/' ? 'website' : 'article'
-    const head: [string, Record<string, string>][] = [
+    const generated: [string, Record<string, string>][] = [
       ['link', { rel: 'canonical', href: canonical }],
       ['meta', { property: 'og:title', content: title }],
       ['meta', { property: 'og:description', content: description }],
@@ -133,15 +133,20 @@ export default defineConfig({
       ['meta', { name: 'twitter:title', content: title }],
       ['meta', { name: 'twitter:description', content: description }]
     ]
-    if (ctx.pageData.isNotFound || noindexRoutes.has(route)) {
-      head.push(['meta', { name: 'robots', content: 'noindex' }])
+    if (pageData.isNotFound || noindexRoutes.has(route)) {
+      generated.push(['meta', { name: 'robots', content: 'noindex' }])
     }
-    return head
+    const existing = Array.isArray(pageData.frontmatter?.head) ? pageData.frontmatter.head : []
+    return {
+      description,
+      frontmatter: { ...pageData.frontmatter, head: [...existing, ...generated] }
+    }
   },
-  // VitePress fills the 404 page's own description with "Not Found".
   transformHtml(code, id) {
-    if (!id.endsWith('404.html')) return
-    return code.replace('<meta name="description" content="Not Found">', `<meta name="description" content="${descriptionFor('404.md', '')}">`)
+    // VitePress fills the 404 page's own description with "Not Found".
+    if (id.endsWith('404.html')) {
+      return code.replace('<meta name="description" content="Not Found">', `<meta name="description" content="${descriptionFor('404.md', '')}">`)
+    }
   },
   lastUpdated: false,
   // Emit the page hash map and site data as a hashed asset, not an inline script,
