@@ -21,9 +21,9 @@ func TestPrefilterSourceAvoidsPrivateMarkers(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := string(source)
-	for _, term := range forbiddenCorpusTerms() {
-		if strings.Contains(strings.ToLower(text), term) {
-			t.Errorf("%s contains forbidden corpus term %q", filename, term)
+	for index, matched := range matchGuardedCorpusTerms(guardedCorpusTerms, text, true) {
+		if matched {
+			t.Errorf("%s contains forbidden corpus term %s", filename, guardedCorpusTerms[index].label)
 		}
 	}
 	checkPrivateExamplePackageText(t, filename, text)

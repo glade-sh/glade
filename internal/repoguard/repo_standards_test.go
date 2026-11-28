@@ -72,10 +72,9 @@ func TestNoCorpusSpecificReferencesInRuntimeCode(t *testing.T) {
 		if allowsCorpusTerms(rel) {
 			continue
 		}
-		text := strings.ToLower(readRepoFile(t, root, rel))
-		for _, term := range forbiddenCorpusTerms() {
-			if strings.Contains(text, term) {
-				t.Errorf("%s contains forbidden corpus term %q", rel, term)
+		for index, matched := range matchGuardedCorpusTerms(guardedCorpusTerms, readRepoFile(t, root, rel), true) {
+			if matched {
+				t.Errorf("%s contains forbidden corpus term %s", rel, guardedCorpusTerms[index].label)
 			}
 		}
 	}
@@ -108,13 +107,12 @@ func TestNoPersonalAbsolutePathsInTrackedText(t *testing.T) {
 }
 
 func TestNoPrivateOrgAliasesInPublicDocs(t *testing.T) {
-	privateAlias := regexp.MustCompile(`(?i)\b(?:` + strings.Join([]string{"n" + "u", "n" + "c", "n" + "ams", hyphen("sf", "cred")}, "|") + `)\b`)
 	for _, file := range repoRegularFiles(t, repoRoot(t)) {
 		if !isHumanFacingExampleSurface(file.rel) || strings.IndexByte(file.text, 0) >= 0 {
 			continue
 		}
-		if match := privateAlias.FindString(file.text); match != "" {
-			t.Errorf("%s contains private org alias %q", file.rel, match)
+		if match := findGuardedOrgAlias(guardedOrgAliases, file.text, true); match.index >= 0 {
+			t.Errorf("%s contains private org alias %s at byte %d", file.rel, guardedOrgAliases[match.index].label, match.start)
 		}
 	}
 }
@@ -350,13 +348,20 @@ func projectFiles(p project.Project) []string {
 }
 
 func isBroadRootProjectFile(rel string) bool {
-	if strings.HasPrefix(rel, hyphen("example", "projects")+"/") || strings.HasPrefix(rel, ".sfdx/") || strings.HasPrefix(rel, ".sf/") {
+	if inGuardedCorpusDir(rel) || strings.HasPrefix(rel, ".sfdx/") || strings.HasPrefix(rel, ".sf/") {
 		return true
 	}
 	if strings.Contains(rel, "/testdata/") || strings.HasPrefix(rel, "internal/") {
 		return true
 	}
 	return false
+}
+
+// inGuardedCorpusDir reports whether rel's first path segment is exactly
+// the first guarded corpus term, a local corpus checkout directory.
+func inGuardedCorpusDir(rel string) bool {
+	segment, _, nested := strings.Cut(rel, "/")
+	return nested && guardedCorpusTerms[0].is([]byte(segment), false)
 }
 
 func regularFileExists(path string) bool {
@@ -1129,31 +1134,192 @@ func allowsCorpusTerms(rel string) bool {
 	return false
 }
 
-func forbiddenCorpusTerms() []string {
-	return []string{
-		hyphen("example", "projects"),
-		"np" + "sp",
-		strings.ToLower("NU" + "Exception"),
-		hyphen("sf", "cred"),
-		hyphen("src", "nmb"),
-		hyphen("nams", "workspace"),
-		hyphen("apex", "recipes"),
-		"nu" + "tpl",
-		dot("np"+"sp", "json"),
-		dot("nu", "json"),
-		dot(hyphen("sf", "cred"), "json"),
-		dot("recipes", "json"),
-		dot("nams", "json"),
-		dot("nc", "json"),
+// Guarded corpus terms and private org aliases are kept only as digests,
+// like privateNameTable: each row is the term's length in bytes,
+// privateNameFingerprint of the lower-case term, and the hex SHA-256 of
+// privateNameSalt and that term. Terms are lower-case ASCII letters, with
+// hyphens and dots.
+
+// guardedCorpusTermTable lists terms that runtime Go code must not contain
+// anywhere, as a substring of strings.ToLower of the file.
+var guardedCorpusTermTable = []guardedNameRow{
+	{16, 0x097d, "fbee210d153db69427cecb1775d4f08b6aeeccdcb081590b8920879e228ce804"},
+	{4, 0xd233, "69fdb8576aecd954585dd28aaa7a6002bb02d41a81b30bbba7e245541e228872"},
+	{11, 0x0c5a, "555158bcc58b91ee92c87346a60575fac3c14287068995881a57ebcf6b0ed9ab"},
+	{7, 0xc9bb, "f58ebba1ad45c628dc5ef48064a3f2ed210c93851521d1a4e03e33e6df402f0c"},
+	{7, 0xc021, "961e13803a735bb30ac93db55dd9aa8119a3cdee3d3905b65929d62696cb9170"},
+	{14, 0x7919, "320aeeb9ce1aac0f03f1c322742018962540201d8866f35f46333c5f58e33191"},
+	{12, 0xef72, "d89f3e022e8d39e9149a32116c6156c83c02044fb8ee8745f737631df70dad43"},
+	{5, 0x0245, "050e004664fc55b9535ef8075b994284d76e4bdeac03291bfa1b79d0e6fb6e45"},
+	{9, 0x2734, "bde8ba5988b6190b86a802c65563b00167afe93e57f8b204a9b0a1e20eb029f8"},
+	{7, 0xd3a1, "9cdd22c3674f3c34be677585538b1053c04cfae01a74ef53bc84fa82fe9adb83"},
+	{12, 0x5557, "fdcdb98d12f8cf4088d64fbd5854502ca16aa59cbe9c0e5a59f761241dd8e0f1"},
+	{12, 0x6585, "2ba0afdefeeb7d11b4524904ccb3aef9a7d3d986e82ceaf86a33f192a582ef09"},
+	{9, 0x389b, "5a234ffeaae9440d7f11d6981fb597b13ba461877d2d4476c66ee807e41f49c4"},
+	{7, 0x6b5e, "b5219cb2447bc432a94b7e7fe871bff22cdbe5b070d74cbe5a8f998540c8a1ef"},
+}
+
+// guardedOrgAliasTable lists org aliases that human-facing docs must not use
+// as words: (?i)\bALIAS\b, tried in table order at the leftmost position.
+var guardedOrgAliasTable = []guardedNameRow{
+	{2, 0x0f3a, "9cfd1f2d31418a841032bc365dcfb243a351fb245a35854cdfc1b423520eecb6"},
+	{2, 0x0b20, "4d9e36fd0f435f23d8776707aaa26902d232cd223bfc20770c94bf78c6a59555"},
+	{4, 0x4505, "5d0e4b276f06f6f8b64bee1bd49161de0ec984c624809f9df9322236cf18377d"},
+	{7, 0xc9bb, "f58ebba1ad45c628dc5ef48064a3f2ed210c93851521d1a4e03e33e6df402f0c"},
+}
+
+type guardedNameRow struct {
+	length      int
+	fingerprint uint16
+	digest      string
+}
+
+type guardedName struct {
+	label       string
+	length      int
+	fingerprint uint16
+	digest      [sha256.Size]byte
+}
+
+var (
+	guardedCorpusTerms = buildGuardedNames("corpus-term", guardedCorpusTermTable)
+	guardedOrgAliases  = buildGuardedNames("org-alias", guardedOrgAliasTable)
+)
+
+func buildGuardedNames(prefix string, rows []guardedNameRow) []guardedName {
+	names := make([]guardedName, len(rows))
+	for index, row := range rows {
+		digest, err := hex.DecodeString(row.digest)
+		if err != nil || len(digest) != sha256.Size || row.length <= 0 {
+			panic(fmt.Sprintf("%s table row %d is malformed", prefix, index+1))
+		}
+		names[index] = guardedName{
+			label:       fmt.Sprintf("%s-%02d", prefix, index+1),
+			length:      row.length,
+			fingerprint: row.fingerprint,
+		}
+		copy(names[index].digest[:], digest)
+	}
+	return names
+}
+
+// guardedNameFor returns a one-row guarded name set for name; tests use it
+// to plant dummy names.
+func guardedNameFor(label, name string) guardedName {
+	return guardedName{
+		label:       label,
+		length:      len(name),
+		fingerprint: privateNameFingerprint([]byte(name)),
+		digest:      privateNameSum([]byte(name)),
 	}
 }
 
-func hyphen(parts ...string) string {
-	return strings.Join(parts, "-")
+func (name *guardedName) is(span []byte, prefilter bool) bool {
+	if len(span) != name.length || (prefilter && privateNameFingerprint(span) != name.fingerprint) {
+		return false
+	}
+	return privateNameSum(span) == name.digest
 }
 
-func dot(parts ...string) string {
-	return strings.Join(parts, ".")
+func guardedTermByte(c byte) bool {
+	return privateLetter(c) || c == '-' || c == '.'
+}
+
+// matchGuardedCorpusTerms reports, for each term, whether strings.ToLower(text)
+// contains it. Every span of term bytes up to the longest term is a
+// candidate; with prefilter set, the fingerprint rejects most candidates
+// before their SHA-256 is computed.
+func matchGuardedCorpusTerms(terms []guardedName, text string, prefilter bool) []bool {
+	matched := make([]bool, len(terms))
+	longest := 0
+	for _, term := range terms {
+		longest = max(longest, term.length)
+	}
+	byLength := make([][]int, longest+1)
+	for index, term := range terms {
+		byLength[term.length] = append(byLength[term.length], index)
+	}
+	lower := strings.ToLower(text)
+	for start := 0; start < len(lower); start++ {
+		if !guardedTermByte(lower[start]) {
+			continue
+		}
+		h := privateFNVOffset
+		for end := start; end < len(lower) && end-start < longest && guardedTermByte(lower[end]); end++ {
+			h = privateFNVStep(h, lower[end])
+			candidates := byLength[end-start+1]
+			if len(candidates) == 0 {
+				continue
+			}
+			fingerprint := privateFNVFold(h)
+			for _, index := range candidates {
+				term := &terms[index]
+				if matched[index] || (prefilter && term.fingerprint != fingerprint) {
+					continue
+				}
+				if privateNameSum([]byte(lower[start:end+1])) == term.digest {
+					matched[index] = true
+				}
+			}
+		}
+	}
+	return matched
+}
+
+// guardedAliasMatch is the leftmost match of (?i)\b(?:ALIAS|...)\b in text:
+// the alias index and the byte span of the match, or index -1.
+type guardedAliasMatch struct {
+	index, start, end int
+}
+
+// findGuardedOrgAlias returns the match that the regexp
+// (?i)\b(?:ALIAS1|ALIAS2|...)\b would find first: the leftmost start, and
+// at that start the first alias in table order. Runes fold as (?i) folds
+// them, and \b treats only ASCII word characters as word runes, so a
+// folded non-ASCII rune such as U+212A can sit on either side of \b.
+func findGuardedOrgAlias(aliases []guardedName, text string, prefilter bool) guardedAliasMatch {
+	runes := privateNameRunes(text)
+	offsets := []int(nil)
+	if len(runes) != len(text) {
+		offsets = make([]int, 0, len(runes)+1)
+		for offset := range text {
+			offsets = append(offsets, offset)
+		}
+	}
+	offsets = append(offsets, len(text))
+	byteOffset := func(index int) int {
+		if len(offsets) == 1 {
+			return index
+		}
+		return offsets[index]
+	}
+	// boundary is \b before rune index: exactly one neighbour is a word rune.
+	boundary := func(index int) bool {
+		before := index > 0 && privateRuneWord[runes[index-1]]
+		after := index < len(runes) && privateRuneWord[runes[index]]
+		return before != after
+	}
+	var span [64]byte
+	for start := 0; start < len(runes); start++ {
+		if !boundary(start) {
+			continue
+		}
+		for index := range aliases {
+			alias := &aliases[index]
+			end := start + alias.length
+			if end > len(runes) || alias.length > len(span) || !boundary(end) {
+				continue
+			}
+			name := span[:alias.length]
+			for offset := range name {
+				name[offset] = privateRuneFold[runes[start+offset]]
+			}
+			if alias.is(name, prefilter) {
+				return guardedAliasMatch{index: index, start: byteOffset(start), end: byteOffset(end)}
+			}
+		}
+	}
+	return guardedAliasMatch{index: -1}
 }
 
 type privatePackageReporter interface {
