@@ -35,7 +35,7 @@ Choose the focused validation for the changed surface before a broad release gat
    or [workflow feedback](https://github.com/glade-sh/glade/issues/new?template=workflow_feedback.yml)
    for a gap you hit. Bug reports and feature requests use the
    [issue chooser](https://github.com/glade-sh/glade/issues/new/choose).
-   The issue forms apply no starter label, and the project promises no response time.
+
 2. **Set up.** Install the Go version in `go.mod` and a C compiler. Build with
    `CGO_ENABLED=1 go build -o ./bin/glade ./cmd/glade`.
 3. **Run one focused test.** Run the package you will change, for example
