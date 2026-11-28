@@ -18,7 +18,10 @@ const releaseUrl = `https://github.com/glade-sh/glade/releases/tag/${stable}`
 <div class="docs-intro">
   <p class="docs-intro-eyebrow">Capabilities</p>
   <p>Use this page to see what Glade runs locally, what runs with named limits, and what still requires Salesforce or a plugin.</p>
+  <p>Deciding on a pilot? Jump to <a href="#is-my-project-a-fit">Is my project a fit?</a> or the <a href="#release-evidence-and-scope">current release evidence</a>.</p>
 </div>
+
+<GladeSupportExplorer />
 
 ## Is my project a fit?
 
@@ -53,7 +56,6 @@ commit. The linked run's `salesforce-correctness-evidence` artifact contains
 the check totals. Earlier releases are listed under
 [Earlier releases](#earlier-releases).
 
-<GladeSupportExplorer />
 
 Start here when deciding whether Glade can run a project, a test class, or a
 local Salesforce API flow. Checked Apex/runtime reports carry the method-level
