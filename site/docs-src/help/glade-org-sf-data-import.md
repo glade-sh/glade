@@ -70,6 +70,8 @@ sf data query --query "SELECT Id, Name FROM Account" --target-org <local-target>
 
 Expected: the import succeeds and the query returns the local rows.
 
+When you finish, exit that second shell or close its terminal window. It changed `HOME` and the `sf` settings for that session only.
+
 ![Terminal showing sf data import tree and query output](/help/screenshots/glade-org-sf-data-import-03-import-query.png)
 
 ## Common wrong turn

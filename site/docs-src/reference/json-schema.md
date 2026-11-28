@@ -24,11 +24,11 @@ Priority commands write a versioned JSON envelope.
 }
 ```
 
-For `glade test`, `empty` means a successful summary with zero tests and exits
-0. A terminal stop reason overrides the envelope status to `stopped` and exits
-1. Check counts and per-test reasons separately; neither outcome establishes
-that a complete test run occurred. Failures and exclusions take precedence over
-`empty`.
+For `glade test`, `empty` means a successful summary with zero tests and
+exits 0. A terminal stop reason overrides the envelope status to
+`stopped` and exits 1. Check counts and per-test reasons separately; neither
+outcome establishes that a complete test run occurred. Failures and exclusions
+take precedence over `empty`.
 
 ## Fields
 
