@@ -18,12 +18,12 @@ const releaseUrl = `https://github.com/glade-sh/glade/releases/tag/${stable}`
 <div class="docs-intro">
   <p class="docs-intro-eyebrow">Capabilities</p>
   <p>Use this page to see what Glade runs locally, what runs with named limits, and what still requires Salesforce or a plugin.</p>
-  <p>Deciding on a pilot? Jump to <a href="#is-my-project-a-fit">Is my project a fit?</a> or the <a href="#release-evidence-and-scope">current release evidence</a>.</p>
+  <p>Deciding on a pilot? Jump to <a href="#project-fit">Does Glade fit this project?</a> or the <a href="#release-evidence-and-scope">current release evidence</a>.</p>
 </div>
 
 <GladeSupportExplorer />
 
-## Is my project a fit?
+## Does Glade fit this project? {#project-fit}
 
 Pick the row that matches the path you want to run. Each row names the next step.
 
