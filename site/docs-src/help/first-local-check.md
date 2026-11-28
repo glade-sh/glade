@@ -35,6 +35,15 @@ glade doctor --project .
 
 Expected: `glade.yml` exists and `glade doctor --project .` ends with `Ready.`
 
+In the screenshot, read these lines:
+
+- `Project ✓ SFDX project found`: Glade found `sfdx-project.json`.
+- `Parser ✓ ok (tree-sitter)`: the Apex parser works. A `✗` here means a build without CGO or a missing packaged parser.
+- `Config ✓ glade.yml`: the file from `glade init` is in place.
+- `Ready.`: local Apex prerequisites passed. No test has run yet, and Salesforce was not contacted.
+
+Your `Toolchain` or `LWC tools` and `Runtime` lines differ by install and version.
+
 ![Terminal showing glade doctor ready output](/help/screenshots/first-local-check-01-doctor.png)
 
 ### 2. Check the project
@@ -45,7 +54,17 @@ glade check --project .
 
 Expected: `glade check` exits `0` for clean source or exits `1` with file and line diagnostics.
 
+In the screenshot, `No diagnostics found` is the pass line. `Checked:` counts what was read: Apex types, triggers and objects. A count of `0` for Apex types means Glade did not find your source; see the last row of the table below.
+
 ![Terminal showing glade check output](/help/screenshots/first-local-check-02-check.png)
+
+## Failures and next actions
+
+| You see | Meaning | Next action |
+| --- | --- | --- |
+| `Config ✗ no glade.yml found` and `Setup steps needed.` | `glade.yml` is missing, or you are outside the project | Run `glade init --project . --yes` from the folder holding `sfdx-project.json`, then `glade doctor --project .` again |
+| `glade check` exits `1` with `file:line` rows | Source problem Glade can name | Fix the first row. For a stable code such as `GLADESEMA002`, see the [error reference](/reference/errors) |
+| `glade check` exits `0` but `Apex types` is `0` | No Apex found in the package directories | Check the `packageDirectories` paths in `sfdx-project.json` |
 
 ## Common wrong turn
 

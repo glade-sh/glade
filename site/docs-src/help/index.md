@@ -10,11 +10,13 @@ description: Diagnose a Glade project, test, editor, data, or CI problem and fol
 ## Fix a problem
 
 Start with the symptom. Diagnose the same project and selected local environment
-before changing source or resetting data.
+before changing source or resetting data. The first two rows assume the default
+install directory; if you set `GLADE_INSTALL_DIR`, test that path instead.
 
 | What happened | First safe check | Continue with |
 | --- | --- | --- |
-| Command not found | `glade version` and the install directory on `PATH` | [Installation](/guide/installation) |
+| `glade: command not found`, and `test -x ~/.local/bin/glade` fails | Not installed. Run the installer | [Installation](/guide/installation#install-and-verify) |
+| `glade: command not found`, and `test -x ~/.local/bin/glade` succeeds | Installed, but that directory is not on `PATH`. Add it, then open a new terminal | [Installation](/guide/installation#install-and-verify) |
 | Project or doctor failure | `test -f sfdx-project.json`, then read the first failed doctor row | [Project recovery](/help/troubleshooting) |
 | No test result or zero tests | Check the JSON total and actual class/method names | [Test discovery](/help/troubleshooting#a-test-is-not-discovered) |
 | A breakpoint never stops | Run the selected test without the debugger | [Breakpoint recovery](/help/troubleshooting#a-breakpoint-is-not-hit) |

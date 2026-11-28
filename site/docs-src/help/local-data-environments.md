@@ -7,7 +7,7 @@ canonicalTask: /guide/workflows/local-data
 
 <div class="docs-intro">
   <p class="docs-intro-eyebrow">Task guide</p>
-  <p>Create, switch, seed, inspect, reset, and export local SQLite-backed Glade environments.</p>
+  <p>Create, switch, seed, inspect, reset, and export local SQLite-backed Glade environments, in the editor or the terminal.</p>
   <ul>
     <li>Use a named environment for the local DB.</li>
     <li>Open a browser record manager for create, edit, delete, and undelete.</li>
@@ -32,10 +32,12 @@ theme can be used for this task.
 
 ## Steps
 
-### 1. Inspect the active environment in VS Code
+### 1. Inspect the active environment in VS Code {#select-environment}
 
 Open the Glade side view. Use Data Environments and Data Browser to see the
 active DB.
+
+Run these from the Command Palette to manage environments: `Glade: Create Local Data Environment`, `Glade: Switch Local Data Environment`, `Glade: Clone Local Data Environment`, `Glade: Reset Local Data Environment`, `Glade: Export Local Data Environment` and `Glade: Delete Local Data Environment`.
 
 ![VS Code showing Glade local data environments](/help/screenshots/local-data-environments-01-sidebar.png)
 
@@ -57,6 +59,18 @@ glade db inspect --project . --env qa
 ```
 
 ![Terminal showing local data seed and inspect output](/help/screenshots/local-data-environments-02-terminal.png)
+
+The terminal equivalents, for an environment named `qa`:
+
+| Action | Command |
+| --- | --- |
+| Create | Any `--env qa` command creates `.glade/envs/qa.sqlite` on first use, for example `glade db inspect --project . --env qa` |
+| Switch | Add `--env qa` to each command. Without it, commands use `dev` |
+| Reset | `glade db reset --project . --env qa` clears its data. The file stays |
+| Export | `glade db export --project . --env qa > data/file-rows.json` |
+| Re-seed | `glade db seed --project . --env qa data/file-rows.json` |
+
+An export is a seed file. After `reset`, `db inspect` shows `Account: 0`; after seeding the export back, it shows `Account: 1`.
 
 ### 3. Open the browser record manager
 
