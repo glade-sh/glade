@@ -12,38 +12,106 @@ default is 65.0. These are independent of the supported window:
 Apex 62.0-68.0, LWC and Visualforce 59.0-67.0. Execute Anonymous accepts
 source API 65.0, 66.0, 67.0, and 68.0.
 
-## Start the server
+## Seed, serve, request
 
-Use an ephemeral in-memory org:
+This recipe uses the bundled `refinement-service` sample from the
+[Quickstart](/guide/quickstart#sample-project). It runs from
+`glade-sample/workspaces/default`, uses one database file, and ends with a real
+response.
 
-```bash
-glade server --addr 127.0.0.1:8080
+Save this fixture as `data/file-rows.json`. It holds one `Account` row:
+
+```json
+{
+  "version": "glade.storage.v1",
+  "objects": [
+    {
+      "name": "Account",
+      "records": [
+        {
+          "id": "001000000000001",
+          "fields": {
+            "Name": { "kind": "string", "string": "Refine 01" },
+            "AccountNumber": { "kind": "string", "string": "F-100" }
+          }
+        }
+      ]
+    }
+  ]
+}
 ```
 
-Load project metadata and persist data to SQLite:
+Seed the database. `db reset` clears every row at that path, so use a
+disposable file:
+
+```bash
+glade db reset --db .glade/refinement-local.sqlite --project . --json
+glade db seed --db .glade/refinement-local.sqlite --project . data/file-rows.json
+```
+
+`db seed` prints the database counts. The `Account` line reads `Account: 1`.
+
+Start the server on the same file. It runs in the foreground, so use a second
+terminal for the request:
 
 ```bash
 glade server --project . --db .glade/refinement-local.sqlite --addr 127.0.0.1:8080
 ```
 
-Use strict or permissive limit behavior for supported execute paths:
+Send a query:
 
 ```bash
+curl -s -H 'X-Glade-Client: 1' 'http://127.0.0.1:8080/services/data/v65.0/query?q=SELECT+Id,Name,AccountNumber+FROM+Account'
+```
+
+The response is one line of JSON. Formatted:
+
+```json
+{
+  "done": true,
+  "records": [
+    {
+      "AccountNumber": "F-100",
+      "Id": "001000000000001",
+      "Name": "Refine 01",
+      "attributes": {
+        "type": "Account",
+        "url": "/services/data/v65.0/sobjects/Account/001000000000001"
+      }
+    }
+  ],
+  "totalSize": 1
+}
+```
+
+Create a row, then count rows:
+
+```bash
+curl -s -H 'X-Glade-Client: 1' -H 'Content-Type: application/json' \
+  -d '{"Name":"Refine 02","AccountNumber":"F-200"}' \
+  http://127.0.0.1:8080/services/data/v65.0/sobjects/Account
+curl -s -H 'X-Glade-Client: 1' 'http://127.0.0.1:8080/services/data/v65.0/limits/recordCount?sObjects=Account'
+```
+
+```json
+{"errors":[],"id":"001100000000001","success":true}
+{"sObjects":[{"name":"Account","count":2}]}
+```
+
+Stop the server with Ctrl-C. The new row is in the file, so
+`glade db query --db .glade/refinement-local.sqlite --project . --json "SELECT Name FROM Account"`
+returns both rows. A request without `X-Glade-Client`, an
+`X-Glade-Capability` header or an `Authorization: Bearer` header gets HTTP 403.
+
+Other start options:
+
+```bash
+glade server --addr 127.0.0.1:8080
 glade server --project . --limit-mode strict
 ```
 
-## Seed local data
-
-Prepare a disposable local database before starting the server. `db reset`
-clears existing rows at the specified path; inspect or export valuable data
-before choosing that reset step:
-
-```bash
-glade db reset --db .glade/refinement-local.sqlite --json
-glade db seed --wizard --db .glade/refinement-local.sqlite --project . data/file-rows.json
-glade db seed --db .glade/refinement-local.sqlite --project . --progress data/file-rows.json
-glade db inspect --db .glade/refinement-local.sqlite --json
-```
+The first form serves an ephemeral in-memory org. The second uses strict
+limit behavior for supported execute paths.
 
 ## Local identity
 
@@ -94,30 +162,14 @@ metadata baseline.
 | Metadata job status | local metadata job status routes | supported local status baseline |
 | Glade reset endpoints | `/services/data/vXX.X/glade/reset` and scoped reset routes | supported local-only baseline |
 
-Example request. Requests without browser origin metadata must send `X-Glade-Client: 1`, `X-Glade-Capability`, or an `Authorization: Bearer` header. Salesforce CLI sends a bearer header; plain clients such as curl can use the Glade client header:
+Requests without browser origin metadata must send `X-Glade-Client: 1`,
+`X-Glade-Capability`, or an `Authorization: Bearer` header. Salesforce CLI sends
+a bearer header; plain clients such as curl can use the Glade client header.
+Other starter requests:
 
 ```bash
 curl -s -H 'X-Glade-Client: 1' http://127.0.0.1:8080/services/data/
-curl -s -H 'X-Glade-Client: 1' http://127.0.0.1:8080/services/data/v60.0/sobjects/Account/describe
-curl -s -H 'X-Glade-Client: 1' 'http://127.0.0.1:8080/services/data/v60.0/query?q=SELECT+Id,Name+FROM+Account'
-curl -s -H 'X-Glade-Client: 1' 'http://127.0.0.1:8080/services/data/v60.0/limits/recordCount?sObjects=Account'
-```
-
-Example query response:
-
-```json
-{
-  "totalSize": 1,
-  "done": true,
-  "records": [
-    {
-      "attributes": {
-        "type": "Account"
-      },
-      "Name": "Twin Lakes"
-    }
-  ]
-}
+curl -s -H 'X-Glade-Client: 1' http://127.0.0.1:8080/services/data/v65.0/sobjects/Account/describe
 ```
 
 ::: warning Local server only
