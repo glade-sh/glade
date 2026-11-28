@@ -101,6 +101,27 @@ const outlineGuard = {
   }
 }
 
+// Cloudflare Email Address Obfuscation rewrites name@version tokens in code
+// (for example "@scope/pkg@1.2.0") into an email-protection link. It skips
+// everything between these comments. Vue strips comments from compiled
+// templates, so insert them into the built HTML. They go inside the <code>
+// element, not around it, so sibling counts that Vue uses to hydrate static
+// markup stay the same, and they are not part of textContent (copy buttons).
+const emailOffOpen = '<!--email_off-->'
+const emailOffClose = '<!--/email_off-->'
+function protectCodeFromEmailObfuscation(html: string) {
+  return html
+    .split(/(<script\b[\s\S]*?<\/script>)/)
+    .map((part, index) =>
+      index % 2
+        ? part
+        : part.replace(/(<code\b[^>]*>)([\s\S]*?)(<\/code>)/g, (match, open, body, close) =>
+            body.includes('@') ? `${open}${emailOffOpen}${body}${emailOffClose}${close}` : match
+          )
+    )
+    .join('')
+}
+
 export default defineConfig({
   title: 'Glade',
   description: homeDescription,
@@ -145,8 +166,9 @@ export default defineConfig({
   transformHtml(code, id) {
     // VitePress fills the 404 page's own description with "Not Found".
     if (id.endsWith('404.html')) {
-      return code.replace('<meta name="description" content="Not Found">', `<meta name="description" content="${descriptionFor('404.md', '')}">`)
+      code = code.replace('<meta name="description" content="Not Found">', `<meta name="description" content="${descriptionFor('404.md', '')}">`)
     }
+    return protectCodeFromEmailObfuscation(code)
   },
   lastUpdated: false,
   // Emit the page hash map and site data as a hashed asset, not an inline script,

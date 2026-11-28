@@ -34,6 +34,10 @@ for (const entry of routes.filter((route) => ['nav', 'deep-link', 'noindex'].inc
   const body = await response.text()
   assert.match(body, new RegExp(`<link[^>]+rel="canonical"[^>]+href="https://glade\\.sh${entry.route.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`))
   assert.doesNotMatch(body, /&lt;[a-z0-9-]+ [a-z0-9-]+&gt;/i, `${entry.route} contains a malformed copy token`)
+  // Cloudflare email obfuscation must not rewrite code tokens such as @scope/pkg@1.2.0.
+  for (const [, code] of body.matchAll(/<code\b[^>]*>([\s\S]*?)<\/code>/g)) {
+    assert.doesNotMatch(code, /__cf_email__|data-cfemail|\/cdn-cgi\/l\/email-protection/, `${entry.route} has an email-obfuscated code token`)
+  }
   if (entry.classification === 'noindex') {
     assert.match(body, /<meta[^>]+name="robots"[^>]+content="noindex"/, `${entry.route} should be noindex`)
   }
