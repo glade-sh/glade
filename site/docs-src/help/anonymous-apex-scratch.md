@@ -33,15 +33,29 @@ theme can be used for this task.
 
 ### 1. Open the scratch buffer
 
-Open an anonymous Apex scratch buffer or a small `.apex` scratch file.
+Open the Command Palette (`Cmd+Shift+P` on macOS, `Ctrl+Shift+P` on Windows and Linux) and run `Glade: Open Anonymous Apex Scratch`. Paste a small sample:
+
+```apex
+Account row = new Account(Name = 'Scratch row');
+insert row;
+System.debug([SELECT COUNT() FROM Account]);
+```
 
 ![VS Code showing an anonymous Apex scratch buffer](/help/screenshots/anonymous-apex-scratch-01-buffer.png)
 
 ### 2. Run or debug the Apex
 
-Use `Cmd+Enter` on macOS or run `glade exec --debug-log - --project . <apex>`. Select a smaller block when you want to run only part of the buffer.
+Press `Cmd+Enter` on macOS or `Ctrl+Enter` on Windows and Linux while the scratch buffer has focus. Or run `Glade: Execute Local Anonymous Apex` from the Command Palette. Select a smaller block first when you want to run only part of the buffer. Use `Glade: Debug Local Anonymous Apex` to step through it.
 
-Expected: Glade runs local anonymous Apex against the active DB and prints a Salesforce-style debug log.
+The shortcut works only in the untitled scratch buffer. In a saved `.apex` file, use the Command Palette action.
+
+The same snippet from a terminal, without saving the insert:
+
+```bash
+glade exec --project . --dry-run --debug-log - "Account row = new Account(Name = 'Scratch row'); insert row; System.debug([SELECT COUNT() FROM Account]);"
+```
+
+Expected: Glade runs local anonymous Apex against the active DB and prints a Salesforce-style debug log. The sample log has `DML_BEGIN|[1]|Op:Insert|Type:Account|Rows:1` and a `USER_DEBUG` line whose value is the account count. The editor run writes to the active DB; `--dry-run` does not.
 
 ![VS Code showing an anonymous Apex debug log](/help/screenshots/anonymous-apex-scratch-02-run.png)
 

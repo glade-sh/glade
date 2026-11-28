@@ -27,6 +27,32 @@ the repository level when only one Salesforce DX project needs the rule. Keep
 project-specific commands outside the global prompt unless every project uses
 the same test naming and branch shape.
 
+## Short project file
+
+When one repository needs the rule, start with this short file. Save it as the
+`AGENTS.md` or `CLAUDE.md` your assistant reads from the project root. It uses
+only commands in this guide. Replace the bracketed names. The long prompt
+below holds the full workflow and rules; link to this page from the file.
+
+```text
+# Apex with Glade
+
+Run from the Salesforce DX project root.
+
+- Before editing Apex, write or reuse one focused test and run it:
+  glade test --project . --class [TestClass] --method [testMethod] --json --no-progress
+- Make the smallest change, then rerun that same command.
+- Before reporting done:
+  mkdir -p reports
+  glade check --project . --format json --output reports/glade-check.json --no-progress
+  glade test changed --project . --since [base-ref] --json --no-progress > reports/glade-test-changed.json
+- Report the commands, exit status, diagnostics, and test counts. A run with
+  zero selected tests is not evidence; run an explicit relevant test.
+- Glade is local evidence. Salesforce is the validation gate. Do not rewrite
+  valid Salesforce behavior to satisfy a Glade limitation.
+- Full workflow: https://glade.sh/guide/ai-assisted-apex
+```
+
 ## Global skill prompt
 
 ```text

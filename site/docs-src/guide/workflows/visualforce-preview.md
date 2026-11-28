@@ -11,16 +11,77 @@ hosted Visualforce behavior.
 
 ## Before you start
 
-Run from the project root. Pick a fixed port for manual browser work or an
-ephemeral address with a ready file for scripts.
+Run from the project root. The sample project from the
+[Quickstart](/guide/quickstart#sample-project) has no Visualforce page. Add one
+that reuses its `RefinementService` and `FileRow` classes.
 
-## Steps
+Pick a fixed port for manual browser work or an ephemeral address with a ready
+file for scripts.
 
-Start the Visualforce preview server:
+## Preview one page
+
+Create `force-app/main/default/classes/FileRowPageController.cls`:
+
+```apex
+public class FileRowPageController {
+  public String label { get; private set; }
+
+  public FileRowPageController() {
+    Account row = RefinementService.createFileRow('Refine 01', 'F-100');
+    label = FileRow.label(row);
+  }
+}
+```
+
+Create `force-app/main/default/pages/FileRowPage.page`:
+
+```html
+<apex:page controller="FileRowPageController">
+  <apex:pageBlock title="File rows">
+    <p>{!label}</p>
+  </apex:pageBlock>
+</apex:page>
+```
+
+Create `FileRowPage.page-meta.xml` in the same folder:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<ApexPage xmlns="http://soap.sforce.com/2006/04/metadata">
+  <apiVersion>67.0</apiVersion>
+  <label>FileRowPage</label>
+</ApexPage>
+```
+
+Rendering HTML needs an execution user. Name one with
+`GLADE_VISUALFORCE_HTML_USER_ID`. Without it, `/apex` routes return
+`Visualforce HTML execution user is not configured`. The local database ships
+a system user. Look up its ID:
 
 ```bash
-glade dev vf --project . --port 8080
+glade db query --project . --json "SELECT Id, Username FROM User WHERE Username = 'system@example.invalid'"
 ```
+
+Expected: `Id` is `005000000000aBLAAY`. Start the server with that ID:
+
+```bash
+GLADE_VISUALFORCE_HTML_USER_ID=005000000000aBLAAY glade dev vf --project . --port 8080
+```
+
+Expected output:
+
+```text
+Visualforce dev server: http://127.0.0.1:8080
+Pages: 1 available
+  /apex/FileRowPage
+```
+
+Open `http://127.0.0.1:8080/apex/FileRowPage`. On the first browser open,
+select **Continue** on the **Open local preview** confirmation. The page shows
+the heading `File rows` and the text `Refine 01 #F-100`. Stop the server with
+`Ctrl-C`.
+
+## More ways to start
 
 Start on an available local port and write readiness data:
 
@@ -28,7 +89,7 @@ Start on an available local port and write readiness data:
 glade dev vf --project . --addr 127.0.0.1:0 --ready-file /tmp/glade-vf-ready.json
 ```
 
-Check the local support endpoint:
+Check the local support endpoint on a running server:
 
 ```bash
 curl -H 'X-Glade-Client: 1' http://127.0.0.1:8080/services/data/v65.0/glade/visualforce/support

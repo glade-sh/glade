@@ -98,8 +98,8 @@ button svg, a svg { pointer-events: none; }
 .window-dots i:nth-child(3) { background: #74b29c; }
 .editor-title { margin: auto; font-size: 10px; color: #9facbf; }
 .editor-toolbar > .icon { color: #9cabc0; width: 14px; height: 14px; }
-.demo-tabs { display: flex; height: 44px; padding: 0 15px; gap: 22px; background: #111a27; border-bottom: 1px solid var(--gh-line-soft); }
-.demo-tab { display: inline-flex; align-items: center; gap: 7px; padding: 0 1px; border: none; border-bottom: 2px solid transparent; background: transparent; color: #8d9bb1; font-size: 11px; line-height: 1; white-space: nowrap; }
+.demo-tabs { display: flex; height: 44px; padding: 0 15px; gap: 22px; background: #111a27; box-shadow: inset 0 -1px 0 var(--gh-line-soft); }
+.demo-tab { display: inline-flex; align-items: center; gap: 7px; padding: 0 1px; border: none; border-bottom: 2px solid transparent; background: transparent; color: #8d9bb1; font-size: 12px; line-height: 1; white-space: nowrap; position: relative; }
 .demo-tab[aria-selected=true] { color: #dad5ff; border-bottom-color: #9b8afa; }
 .demo-tab:hover { color: #e8e6ff; }
 .demo-tab .icon { width: 14px; height: 14px; }
@@ -122,7 +122,7 @@ button svg, a svg { pointer-events: none; }
 .console-header { display: flex; align-items: center; justify-content: space-between; min-height: 45px; padding: 0 16px; gap: 10px; }
 .console-heading { display: flex; align-items: center; gap: 8px; color: #aebacf; font-size: 10px; letter-spacing: 1.1px; text-transform: uppercase; }
 .console-heading .icon { width: 13px; height: 13px; }
-.run-button { display: inline-flex; justify-content: center; align-items: center; gap: 6px; min-height: 30px; min-width: 94px; padding: 0 10px; border: 1px solid #7760d3; border-radius: 5px; background: #6e5bbb; color: #f6f1ff; font-size: 10px; }
+.run-button { display: inline-flex; justify-content: center; align-items: center; gap: 6px; min-height: 30px; min-width: 94px; padding: 0 10px; border: 1px solid #7760d3; border-radius: 5px; background: #6e5bbb; color: #f6f1ff; font-size: 12px; position: relative; }
 .run-button:hover { background: #7160be; }
 .run-button .icon { width: 12px; height: 12px; }
 .run-button:disabled { opacity: .7; }
@@ -135,14 +135,14 @@ button svg, a svg { pointer-events: none; }
 .output-line.failure { color: var(--gh-red); }
 .output-line.neutral { color: #a1afc3; }
 .output-line.warning { color: var(--gh-amber); }
-.output-note { color: #8f9db2; font-size: 10px; }
-.result-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; background: #72cda412; border-radius: 4px; border: 1px solid #72cda426; color: var(--gh-green); font: 10px var(--gh-mono); margin-left: auto; }
+.output-note { color: #8f9db2; font-size: 12px; }
+.result-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; background: #72cda412; border-radius: 4px; border: 1px solid #72cda426; color: var(--gh-green); font: 12px var(--gh-mono); margin-left: auto; }
 .demo-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 33px; padding: 0 15px; border-top: 1px solid #273044; background: #131c29; color: #8f9bb0; font: 10px var(--gh-mono); }
 .demo-footer span { display: flex; gap: 6px; align-items: center; }
 .demo-footer .icon { width: 11px; height: 11px; }
 /* Two lines are reserved: the caption wraps once in Inter but not in the fallback font, and the hero must not resize when the font arrives. */
 .demo-caption { min-height: 3.3em; margin: 11px 3px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #9aa8bb; font-size: 12px; }
-.demo-change { flex: none; white-space: nowrap; color: #bfb3ff; border: 0; background: transparent; padding: 6px 0 6px 8px; font-size: 12px; }
+.demo-change { flex: none; white-space: nowrap; color: #bfb3ff; border: 0; background: transparent; padding: 6px 0 6px 8px; font-size: 12px; position: relative; }
 .demo-change:hover { color: #ded7ff; }
 .demo-change:disabled { color: #8f87ae; }
 .spin { animation: spin .7s linear infinite; }
@@ -168,7 +168,7 @@ button svg, a svg { pointer-events: none; }
 .workflow-item p { font-size: 14px; line-height: 1.7; color: #97a4b7; margin-top: 2px; }
 .workbench-wrap { min-width: 0; }
 .tool-tabs { display: inline-flex; gap: 4px; border: 1px solid var(--gh-line); border-radius: 7px; padding: 4px; margin-bottom: 18px; background: #0e1620; }
-.tool-tab { display: flex; justify-content: center; align-items: center; gap: 7px; min-height: 35px; border: none; border-radius: 4px; background: transparent; color: #a6b2c4; font-size: 11px; padding: 0 15px; white-space: nowrap; }
+.tool-tab { display: flex; justify-content: center; align-items: center; gap: 7px; min-height: 35px; border: none; border-radius: 4px; background: transparent; color: #a6b2c4; font-size: 12px; padding: 0 15px; white-space: nowrap; position: relative; }
 .tool-tab[aria-selected=true] { background: #253044; color: #f3f1ff; }
 .tool-tab:hover { color: #fff; background: #1e2a3e; }
 .tool-tab .icon { width: 14px; height: 14px; }
@@ -320,14 +320,14 @@ button svg, a svg { pointer-events: none; }
   .hero-cta { gap: 9px; } .hero-cta .button { padding-inline: 15px; gap: 8px; min-height: 45px; }
   .hero-meta { gap: 12px; }
   .code-pane { font-size: 10px; }
-  .demo-tabs { gap: 16px; padding-inline: 10px; } .demo-tab { font-size: 10px; }
+  .demo-tabs { gap: 16px; padding-inline: 10px; } .demo-tab { font-size: 12px; }
   .file-row { padding-inline: 13px; }
   .console-command { font-size: 10px; } .console-output { font-size: 10px; }
   .section { padding-block: 78px; }
   .workflow-layout { grid-template-columns: .85fr 1.15fr; gap: 28px; }
   .section-title { font-size: 33px; letter-spacing: -1.4px; }
   .workbench-sidebar { display: none; } .workbench-body { display: block; }
-  .tool-tabs { gap: 2px; } .tool-tab { padding-inline: 10px; font-size: 10px; }
+  .tool-tabs { gap: 2px; } .tool-tab { padding-inline: 10px; font-size: 12px; }
   .extension-grid { gap: 12px; } .extension-text { padding: 19px; }
   .extension-text h3 { font-size: 15px; }
   .extension-art { height: 136px; } .plugin-item { font-size: 10px; }
@@ -361,7 +361,7 @@ button svg, a svg { pointer-events: none; }
   .demo-prelabel { margin-bottom: 10px; }
   .editor-toolbar { height: 38px; }
   .demo-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: 10px; gap: 6px; height: 48px; }
-  .demo-tab { justify-content: center; font-size: 11px; }
+  .demo-tab { justify-content: center; font-size: 12px; }
   .code-pane { font-size: 10px; line-height: 22px; min-height: 215px; }
   .line-no { flex-basis: 34px; padding-right: 10px; }
   .file-row { font-size: 10px; }
@@ -381,7 +381,7 @@ button svg, a svg { pointer-events: none; }
   .workbench-body { display: grid; grid-template-columns: 133px minmax(0,1fr); }
   .workbench-sidebar { display: block; }
   .tool-tabs { width: 100%; display: flex; margin-bottom: 14px; }
-  .tool-tab { flex: 1; min-height: 37px; font-size: 11px; }
+  .tool-tab { flex: 1; min-height: 37px; font-size: 12px; }
   .extensions { padding-block: 58px; }
   .section-heading-row { flex-direction: column; align-items: flex-start; gap: 17px; margin-bottom: 28px; }
   .section-heading-row > p { max-width: 450px; }
@@ -458,7 +458,8 @@ button svg, a svg { pointer-events: none; }
   .nav-actions .button-small { padding-inline: 10px; font-size: 13px; }
   .demo-prelabel { flex-wrap: wrap; gap: 2px 12px; }
   .install-box { padding: 8px; } .install-box code { font-size: 12px; }
-  .demo-tab, .tool-tab { font-size: 10px; }
+  .demo-tab, .tool-tab { font-size: 12px; }
+  .demo-tab .icon, .tool-tab .icon { display: none; }
 }
 @media(prefers-reduced-motion: reduce) {
    .glade-home { scroll-behavior: auto; }
@@ -470,7 +471,7 @@ button svg, a svg { pointer-events: none; }
   .code-line { min-height: 23px; }
   .console-command { font-size: 11px; }
   .console-output { font-size: 11px; }
-  .output-note { font-size: 10px; }
+  .output-note { font-size: 12px; }
   .debug-code { font-size: 11px; }
 }
 @media(min-width:761px) and (max-width:960px) { .code-pane { font-size: 10.5px; } }
@@ -635,3 +636,13 @@ a, button { transition: color .18s, border-color .18s, background-color .18s, bo
   .extension-card:hover { transform: none; }
 }
 @media(max-width:440px) { .hero h1 { font-size: clamp(40px, 11vw, 48px); } }
+
+/* Pointer targets: the visible controls keep their size. A transparent
+   extension brings each demo action to a 44px hit area without moving layout. */
+@media (pointer: fine) {
+  .run-button::after, .tool-tab::after, .demo-change::after { content: ''; position: absolute; left: 0; right: 0; }
+  .run-button { min-height: 32px; }
+  .run-button::after { top: -7px; bottom: -7px; }
+  .tool-tab::after { top: -5px; bottom: -5px; }
+  .demo-change::after { top: -4px; bottom: -4px; }
+}

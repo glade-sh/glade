@@ -18,6 +18,24 @@ Checked:
   Objects      8
 ```
 
+## Which command writes what
+
+| Command | Default stdout | Machine output | Written to a file |
+| --- | --- | --- | --- |
+| `glade doctor` | Readiness summary ending in `Ready.` | `--json` | none |
+| `glade check` | Text summary | `--json`, `--format sarif`, `--format github` | `--output <path>` |
+| `glade test` | Text summary | `--json` | `--junit <path>` (stdout stays text) |
+| `glade test --watch` | NDJSON events, one per line | none needed | none |
+| `glade exec` | `✓ Anonymous Apex executed` and `USER_DEBUG` lines | `--json` | none |
+| `glade parse` | One `path: kind Name` line per file | `--json` | none |
+| `glade report assess`, `cruft`, `refactor-proof` | JSON envelope, or `report: <path>` with `--out` | `--format json`, `--format html`, `--format md` | `--out <path>` |
+| `glade debug profile` | Text | `--json`, `--format markdown` | none |
+| `glade profile analyze` | Text | `--json`, `--format markdown`, `--format pprof` | none |
+
+`glade check --format github` prints nothing when there are no diagnostics. A
+bad `--format` value is a usage error: `glade report assess --format markdown`
+exits 1 with `--format must be json, html, or md` on stderr.
+
 ## Human output
 
 Default command output is for a terminal. It uses short sections, project-relative paths, and `Next:` or `Try:` commands after non-trivial results.

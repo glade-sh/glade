@@ -9,6 +9,19 @@ Use this list to decide which parts of a project need a Salesforce check.
 The [support map](/guide/support-map) describes what runs locally and links to
 the checks for each release.
 
+## Highest-impact limits
+
+| Limit | Impact | How to check | Workaround |
+| --- | --- | --- | --- |
+| CPU time is estimated from work performed | A test near a governor limit can pass locally and fail in an org. | Run the limit-sensitive test in Salesforce and compare governor use. | Keep an org run for those tests. |
+| Without profile metadata, custom-object and field permissions are more permissive than a Standard User's | A test that expects a permission error can pass locally when it should fail, or the reverse. | Run the test as the same user and profile in Salesforce. | Set explicit [test-user permissions](/reference/config#org-features-and-test-permissions) and `test.permissionSets`. |
+| Local Flow omits screen and wait nodes, after-delete flows, and hosted scheduling | A Flow path that depends on those nodes does not run locally. | Check the Flow's nodes against this list, then run the path in Salesforce. | None locally. Keep that path as an org test. |
+| Live OAuth, deployment, retrieval, and email, notification and event delivery need Salesforce | Local runs cannot show that these work. | Test them in an org. | Mock callouts and side effects in local tests. |
+| Null ordering and index order follow captured cases only | Unordered or `NULLS FIRST`/`NULLS LAST` queries can return a different order than Salesforce. | Compare the result order in Salesforce. | Add `ORDER BY` when order matters. |
+| `SeeAllData=true` and other price books | Local tests isolate only the standard price book in the documented cases. | Run tests that read existing org records in Salesforce. | Create the records the test needs inside the test. |
+
+The sections below list the rest.
+
 ## API versions and hosted services
 
 - Apex source support covers API 62.0–68.0. The LWC and Visualforce preview

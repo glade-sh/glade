@@ -28,11 +28,16 @@ install and local Apex workflows do not require plugins. Direct archives and
 local links remain available for offline, private, and development use.
 :::
 
-## First-party plugins
+## Choose by task
 
-- `@glade/performance` - advisory Salesforce performance scans.
-- `@glade/orgpackage` - captures installed package contracts from a Salesforce org
-  into a Glade package artifact.
+| I want to | Plugin | Command |
+| --- | --- | --- |
+| Check, test, query, or run Apex locally | None. The base runtime covers it. | [Quickstart](/guide/quickstart) |
+| Scan a project for advisory performance findings | `@glade/performance` | `glade performance scan --project .` |
+| Capture an installed package's contract from an authorized Salesforce org | `@glade/orgpackage` | `glade orgpackage capture ...` |
+| Run compatibility fixtures and support scanners for Glade itself | `@glade/compat` (maintainers) | [glade-tools maintainer guide](/maintainer/glade-tools) |
+
+Install the first two from the default registry:
 
 ```bash
 glade plugins available

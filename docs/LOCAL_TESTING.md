@@ -306,7 +306,7 @@ Run one test class or one method:
 
 ```bash
 glade test --project . --class RefinementServiceTest --json
-glade test --project . --class RefinementServiceTest --method testRefinesFileRow --json
+glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow --json
 ```
 
 A compile error blocks only the classes it reaches. A class with a compile

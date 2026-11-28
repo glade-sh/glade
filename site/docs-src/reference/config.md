@@ -76,6 +76,21 @@ Use `--force` to replace an existing file.
 `glade.yml` intentionally supports a small YAML subset. Use inline lists such
 as `[force-app]`; avoid anchors, merges, and complex YAML features.
 
+A minimal valid file names the package directories and nothing else. On the
+bundled `refinement-service` sample, `glade config validate --project .`
+prints `status: ok` and exits 0:
+
+```yaml
+project:
+  packageDirs: [force-app]
+```
+
+The next block lists every key at once. It is a key reference, not a file to
+copy: `schemaSnapshot` and `schemaSnapshotSHA256` need a real snapshot and the
+digest of its bytes. With the placeholder digest, validation exits 1 with
+`project.schemaSnapshotSHA256 must be a 64-character hexadecimal SHA-256
+digest`. Drop the keys you do not use.
+
 ```yaml
 project:
   root: .
