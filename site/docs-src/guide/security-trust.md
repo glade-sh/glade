@@ -15,6 +15,19 @@ canonicalTask: /guide/security-trust
   </ul>
 </div>
 
+## At a glance
+
+| Question | Answer |
+| --- | --- |
+| Does project source leave the machine? | Not through the base local commands: `check`, `test`, `parse`, `exec`, SOQL, DML, and the local API paths send no project source to a hosted Glade service. Source can leave through things you add or run: a plugin, `sf` org access, or an AI assistant with its own provider settings. |
+| When is network access used? | When you ask for it. `glade update` downloads the installer from `downloads.glade.sh`, and runs it only when `GLADE_UPDATE_ALLOW_SHELL=1` is set. Otherwise it prints the command. `glade plugins install` fetches the plugin registry index over HTTPS (`plugins.glade.sh` by default, or the `--registry` URL), or downloads an archive from a URL you give it. `glade db import sf` talks to your org through `sf`. The release verifier below downloads from `downloads.glade.sh` and GitHub. |
+| What files are written? | Project state under `.glade/`, including caches under `.glade/test/` and `.glade/semantic/`. Also `glade.yml`, SQLite databases named by `--db`, plugin files, editor integration files, and LWC toolchain data under the OS user data directory. `glade playground` writes its managed workspace and a result cache under its data root (`.glade/playground` by default). `glade update` installs into the directory of the running binary. See [Local storage](#local-storage). |
+| What changes when a plugin is installed? | Glade stores an executable and adds its commands. When you run one, it runs as the current OS user. It receives only `HOME`, `PATH`, temp-directory and Windows system variables, and `GLADE_*` variables. Glade does not sandbox it. In CI, installing a community or unlisted plugin needs `--yes` or a lock file. The registry index is not separately signed. See [Plugins](#plugins). |
+| Which workflows connect to an org? | `glade db import sf` runs the `sf` CLI against the org you pick with `--target-org`. `glade package capture` needs the separately installed `@glade/orgpackage` plugin and a target org. `glade org` commands manage a local Glade target on `127.0.0.1` by default. They do not connect to Salesforce. Check, test, parse, and exec need no org login. |
+
+AI assistants are separate from Glade. Their provider and source-sharing
+settings apply, not this page's.
+
 Security review works best when the facts are close to the installer. Glade
 keeps its security proof in the repository, the release workflow, and the
 release assets.

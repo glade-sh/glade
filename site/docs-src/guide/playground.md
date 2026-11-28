@@ -146,8 +146,11 @@ glade playground --list-examples
 ## Troubleshooting
 
 Use `--reset-on-start` with built-in examples when the scratch workspace or
-local org state gets stale. Use `--no-db` when a run should leave no state on
-disk.
+local org state gets stale. Use `--no-db` to keep org state in memory instead
+of writing `org.sqlite`. It does not stop Glade from writing files. Without
+`--project`, the managed workspace and a result cache still go under the data
+root, which is `.glade/playground` in the current directory unless you pass
+`--data-root`. Delete that directory to remove them.
 
 ::: tip Try it
 Start the local playground with built-in examples:

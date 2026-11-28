@@ -8,6 +8,11 @@ canonicalTask: /guide/support-map
 <script setup>
 import GladeSupportExplorer from '../../.vitepress/theme/GladeSupportExplorer.vue'
 import releaseManifest from '../../release-manifest.json'
+
+const stable = releaseManifest.version
+const verifiedVersion = 'v0.3.16'
+const authorityUrl = `https://github.com/glade-sh/glade/releases/download/${stable}/salesforce-release-authority.json`
+const releaseUrl = `https://github.com/glade-sh/glade/releases/tag/${stable}`
 </script>
 
 <div class="docs-intro">
@@ -15,8 +20,40 @@ import releaseManifest from '../../release-manifest.json'
   <p>Use this page to see what Glade runs locally, what runs with named limits, and what still requires Salesforce or a plugin.</p>
 </div>
 
-<GladeSupportExplorer />
+## Is my project a fit?
 
+Pick the row that matches the path you want to run. Each row names the next step.
+
+| Fit | What it covers | Next step |
+| --- | --- | --- |
+| Good first pilot | A bounded test that uses locally modeled behavior: Apex parse, check, and test, SOQL, DML, triggers, and SObjects, with callouts and live side effects mocked. | Run one named test in the [Quickstart](/guide/quickstart). Keep your Salesforce validation gate. |
+| Needs a compatibility check | Paths that involve permissions and sharing, automation (Flow, assignment rules, duplicate rules), managed packages, or modeled services such as messaging, HTTP and SOAP mocks, and search. These run locally with named limits. | Look the area up in the [capability lookup](#support-explorer-heading) and read [known limitations](/guide/known-limitations). Confirm the exact behavior in Salesforce. |
+| Requires Salesforce | Hosted services and final validation: live OAuth and sessions, deployment and retrieval, hosted Tooling objects, approval routing, Experience Cloud configuration, and email, notification, and event delivery. DataWeave and Slack are unsupported. | Test those paths in an org. See [Requires Salesforce](#requires-salesforce) below and [known limitations](/guide/known-limitations). |
+
+## Release evidence and scope
+
+Each release's evidence applies to the checks listed in its report. Keep a
+Salesforce validation gate for your project.
+
+### Current stable release
+
+| Release | Checks passed against Salesforce | Published evidence |
+| --- | --- | --- |
+| {{ stable }} | 477 of 477 required checks, including 412 compiler, 53 runtime, and 12 lifecycle checks (totals verified for v0.3.16) | <a :href="authorityUrl">Release authority</a>, [Salesforce Correctness run](https://github.com/glade-sh/glade-tools/actions/runs/45769809160/attempts/1) for v0.3.16, and <a :href="releaseUrl">release notes</a> |
+
+<p v-if="stable !== verifiedVersion"><strong>Totals are for {{ verifiedVersion }}.</strong> The current stable release is {{ stable }}. Read its <a :href="releaseUrl">release notes</a> and authority file for its own check totals.</p>
+
+The full CodeQL scan for v0.3.16 exceeded its time budget. Its results were
+not uploaded and the alert check did not run. Required CI, the Security
+workflow, and the Salesforce Correctness check passed on the exact release commit.
+See [Security & trust](/guide/security-trust) for the scan limits.
+
+The release authority file identifies the check and links it to the tagged
+commit. The linked run's `salesforce-correctness-evidence` artifact contains
+the check totals. Earlier releases are listed under
+[Earlier releases](#earlier-releases).
+
+<GladeSupportExplorer />
 
 Start here when deciding whether Glade can run a project, a test class, or a
 local Salesforce API flow. Checked Apex/runtime reports carry the method-level
@@ -24,8 +61,9 @@ detail. The LWC summary below links to the local shell guide and support table
 when you need route and module detail.
 
 **Stable download: Glade {{ releaseManifest.version }}.** The search results
-describe selected local behaviors. See the release evidence below for the
-checks that ran for a specific release.
+describe selected local behaviors. See the
+[release evidence](#release-evidence-and-scope) above for the checks that ran
+for a specific release.
 
 The generated capability catalog is incomplete: its Flow limits and Platform
 Cache entries summarize selected behavior. Check the [Apex support reference](/reference/apex-support)
@@ -82,20 +120,6 @@ and source evidence before using a status in an adoption decision.
 cannot lower. That body is compile-ready for `glade check`, but it receives no
 runtime-support credit and local test execution reports `UnsupportedFeature`.
 
-
-## Release evidence and scope
-
-Each release's evidence applies to the checks listed in its report. Keep a
-Salesforce validation gate for your project.
-
-| Release | Checks passed against Salesforce | Published evidence |
-| --- | --- | --- |
-| v0.3.15 | 477 of 477 required checks, including 412 compiler, 53 runtime, and 12 lifecycle checks | [Release authority](https://github.com/glade-sh/glade/releases/download/v0.3.15/salesforce-release-authority.json) and [Salesforce Correctness run](https://github.com/glade-sh/glade-tools/actions/runs/45454112936/attempts/1) |
-
-The release authority file identifies the check and links it to the tagged
-commit. The linked run's `salesforce-correctness-evidence` artifact contains
-the check totals. For other releases, start with their
-[release assets](https://github.com/glade-sh/glade/releases).
 
 ## Runs locally
 
@@ -215,8 +239,11 @@ implementation and compatibility evidence.
 
 ## Earlier releases
 
+Historical evidence. Each row applies only to the release named in it.
+
 | Release | What was checked | Published evidence |
 | --- | --- | --- |
+| v0.3.15 | 477 of 477 required checks, including 412 compiler, 53 runtime, and 12 lifecycle checks | [Release authority](https://github.com/glade-sh/glade/releases/download/v0.3.15/salesforce-release-authority.json) and [Salesforce Correctness run](https://github.com/glade-sh/glade-tools/actions/runs/45454112936/attempts/1) |
 | v0.2.15 | 475 of 475 required Salesforce checks (410 compiler, 53 runtime, 12 lifecycle). The release also published checksums, SBOMs, and attestations. | [Salesforce authority](https://downloads.glade.sh/v0.2.15/salesforce-release-authority.json) and [release assets](https://github.com/glade-sh/glade/releases/tag/v0.2.15) |
 | v0.2.14 | Release checks for the tagged Glade and Glade Tools commits. | [Release assets](https://github.com/glade-sh/glade/releases/tag/v0.2.14) |
 | v0.2.13 | Checksums and attestations for the published archives. | [Release assets](https://github.com/glade-sh/glade/releases/tag/v0.2.13) |

@@ -123,7 +123,8 @@ glade test --project . --wizard
 `--no-cache` bypasses startup and semantic caches, including semantic memory
 reuse, and does not auto-connect to a test server.
 
-See the repository doc `docs/TEST_STARTUP_CACHE.md` for the full manifest rules
+See the repository doc
+[`docs/TEST_STARTUP_CACHE.md`](https://github.com/glade-sh/glade/blob/main/docs/TEST_STARTUP_CACHE.md) for the full manifest rules
 and serve/watch behavior.
 
 ## Upgrading a test server

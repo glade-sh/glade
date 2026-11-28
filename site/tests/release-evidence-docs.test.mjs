@@ -9,8 +9,12 @@ test('support map derives the stable download and puts recent evidence first', a
   assert.match(page, /Stable download: Glade \{\{ releaseManifest\.version \}\}/)
   const [current, historical] = page.split('## Earlier releases')
   assert.match(current, /477 of 477 required checks, including 412 compiler, 53 runtime, and 12 lifecycle/)
-  assert.match(current, /\/releases\/download\/v0\.3\.15\/salesforce-release-authority\.json/)
+  assert.match(current, /const authorityUrl = `https:\/\/github\.com\/glade-sh\/glade\/releases\/download\/\$\{stable\}\/salesforce-release-authority\.json`/)
+  assert.match(current, /\| \{\{ stable \}\} \| 477 of 477/)
+  assert.match(current, /full CodeQL scan[\s\S]*did not run/)
+  assert.match(current, /const verifiedVersion = 'v0\.3\.16'/)
   assert.doesNotMatch(current, /v0\.2\.15/)
+  assert.match(historical, /v0\.3\.15[^\n]*477 of 477/)
   assert.match(historical, /v0\.2\.15[^\n]*475 of 475 required Salesforce checks/)
 })
 
