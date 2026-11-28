@@ -60,11 +60,21 @@ Write the target into an `sf` config directory:
 glade org auth refinement-local --project .
 ```
 
-Use a temporary config when testing scripts:
+Use a temporary config when testing scripts. The target must already exist and
+be running. Run auth and the `sf` commands that need the alias in one subshell:
 
 ```bash
-SF_CONFIG_DIR="$(mktemp -d)" glade org auth refinement-local --project .
+(
+  export SF_CONFIG_DIR="$(mktemp -d)"
+  glade org auth refinement-local --project .
+  sf data query -o refinement-local -q "SELECT Id, Name FROM FileRow__c"
+)
 ```
+
+A prefix such as `SF_CONFIG_DIR=... glade org auth` applies to that one command
+only, so a later `sf` command would not see the alias. The subshell restores
+your shell's configuration when it exits. The temporary directory stays on disk
+until you delete it.
 
 `glade org list`, `status`, `start`, and `auth` read the saved target from the
 project's `.glade/orgs` directory. Run them from the project root or pass

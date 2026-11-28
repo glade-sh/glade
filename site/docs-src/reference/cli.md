@@ -779,7 +779,7 @@ Useful flags:
 
 - `--list-examples` prints built-in example ids, names, file counts, and tags. Add `--project-ref name=path` to include a local project reference.
 - `--example <id>` enables built-in examples and starts at `/playground/?example=<id>`. It uses the managed scratch workspace and cannot be combined with `--project` or `--project-ref`.
-- `--no-db` keeps org state in memory and writes no `.glade/playground/org.sqlite`.
+- `--no-db` keeps org state in memory and writes no `.glade/playground/org.sqlite`. Managed workspace files and the result cache are still written under the data root (`.glade/playground` by default; see `--data-root`).
 - `--reset-on-start` clears the scratch workspace and local org state before serving. It refuses `--project <path>` so project source is not deleted.
 
 Built-in examples:
