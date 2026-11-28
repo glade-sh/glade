@@ -7,7 +7,9 @@ canonicalTask: /guide/plugins/install-manage
 
 Use canonical coordinates for registry installs. Review the executable and
 [plugin trust boundary](/guide/security-trust#plugins) before installation.
-`@acme/quality` below is an illustrative coordinate, not an advertised package.
+The first-party examples below install from the default registry. `@acme/quality`
+appears only in the third-party section; it is an illustrative coordinate, not
+an advertised package.
 
 ::: tip Default registry
 The default public registry is `https://plugins.glade.sh/index.json`. It
@@ -21,7 +23,6 @@ and development use.
 glade plugins available
 glade plugins install @glade/performance
 glade plugins install @glade/orgpackage
-glade plugins install @acme/quality@1.2.0
 ```
 
 The short aliases `performance` and `orgpackage` resolve to
@@ -41,8 +42,7 @@ project. Review executable trust before installing or linking a package.
 ```bash
 glade plugins available
 glade plugins search
-glade plugins search quality
-glade plugins info @acme/quality
+glade plugins info @glade/performance
 glade plugins list
 glade plugins which performance
 glade plugins which orgpackage
@@ -53,6 +53,17 @@ glade plugins doctor
 lists the same catalog; add a query to filter it. `which` reports the
 installed plugin that owns a command root. `doctor` checks installed
 executables and manifests.
+
+## Third-party plugins
+
+These coordinates are fictional. Substitute a reviewed plugin from your own
+registry. To pin a version, add it after the name:
+
+```bash
+glade plugins search quality
+glade plugins info @acme/quality
+glade plugins install @acme/quality@1.2.0
+```
 
 ## Remove and restore
 

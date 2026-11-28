@@ -24,6 +24,107 @@ It reads LWC bundle metadata, FlexiPages, custom apps, custom tabs, quick
 actions, community contexts, Apex classes, labels, resources, and local
 fixtures from the project on disk.
 
+## Minimal example
+
+One component, one context, one record. It extends the
+[Quickstart sample](/guide/quickstart#sample-project) and reuses the seeded
+database from [Run local Salesforce API routes](/guide/local-api-server#seed-serve-request).
+Run from `glade-sample/workspaces/default`. The component and context file are
+yours to copy; the sample does not ship them.
+
+Check the toolchain, then add the component under
+`force-app/main/default/lwc/refinementCard/`:
+
+```bash
+glade toolchain status
+```
+
+`refinementCard.html`:
+
+```html
+<template>
+  <lightning-card title="File row">
+    <p class="slds-p-horizontal_small">{name}</p>
+  </lightning-card>
+</template>
+```
+
+`refinementCard.js`:
+
+```js
+import { LightningElement, api, wire } from 'lwc';
+import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
+import NAME_FIELD from '@salesforce/schema/Account.Name';
+
+export default class RefinementCard extends LightningElement {
+  @api recordId;
+
+  @wire(getRecord, { recordId: '$recordId', fields: [NAME_FIELD] })
+  account;
+
+  get name() {
+    return getFieldValue(this.account.data, NAME_FIELD);
+  }
+}
+```
+
+`refinementCard.js-meta.xml`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+  <apiVersion>65.0</apiVersion>
+  <isExposed>true</isExposed>
+  <targets>
+    <target>lightning__RecordPage</target>
+  </targets>
+</LightningComponentBundle>
+```
+
+`glade.lwc.json` at the project root, with the seeded record ID:
+
+```json
+{
+  "defaultContext": "fileRow",
+  "contexts": {
+    "fileRow": {
+      "target": "component",
+      "component": "c:refinementCard",
+      "objectApiName": "Account",
+      "recordId": "001000000000001"
+    }
+  }
+}
+```
+
+Start the shell on the seeded database:
+
+```bash
+glade db seed --db .glade/refinement-local.sqlite --project . data/file-rows.json
+glade dev lwc --project . --db .glade/refinement-local.sqlite --open
+```
+
+Glade prints:
+
+```text
+LWC dev shell: http://127.0.0.1:8080
+Default context fileRow: http://127.0.0.1:8080/lwc/preview/component/c/refinementCard?objectApiName=Account&recordId=001000000000001
+Routes: 1 available
+  /lwc/preview/component/c/refinementCard
+```
+
+Select **Continue** on the **Open local preview** confirmation. The preview mounts
+`c:refinementCard` for that record. The component reads `Name` through
+`getRecord`, which the shell answers from the seeded database. HTTP clients without browser origin metadata need
+`X-Glade-Client: 1`. For example, this lists the seeded rows the shell reads:
+
+```bash
+curl -s -H 'X-Glade-Client: 1' 'http://127.0.0.1:8080/lightning/local/records.json?object=Account&q=Refine'
+```
+
+The sections below are the reference: setup details, the full context
+catalog, routes, services and diagnostics.
+
 ## Setup
 
 Release installs include the LWC toolchain. Verify it before starting a preview:
