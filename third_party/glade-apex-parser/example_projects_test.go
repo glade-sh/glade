@@ -11,9 +11,9 @@ import (
 )
 
 func TestParseExampleProjects(t *testing.T) {
-	root := "example-projects"
+	root := "acme"
 	if _, err := filepath.Abs(root); err != nil {
-		t.Fatalf("resolve example-projects: %v", err)
+		t.Fatalf("resolve acme: %v", err)
 	}
 	if _, err := os.Stat(root); err != nil {
 		t.Skipf("%s not available: %v", root, err)
