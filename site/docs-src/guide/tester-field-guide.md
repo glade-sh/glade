@@ -19,8 +19,9 @@ changed-test or refactor commands.
 
 ## Before you start
 
-Choose a Salesforce DX project you are authorized to evaluate and a
-representative local task. The installation and initialization steps are
+Run the [Quickstart sample](/guide/quickstart#sample-project) first. It
+separates installation from project behavior. Then choose a Salesforce DX
+project you are authorized to evaluate and a representative local task. The installation and initialization steps are
 included below; Salesforce comparison needs a separately authorized org.
 
 ## 1. Choose a representative path
@@ -58,7 +59,7 @@ glade check --project .
 glade test --project . --class RefinementServiceTest --json
 ```
 
-Use an actual class from the project. Save the command, exit code, diagnostic or
+Replace `RefinementServiceTest` with an actual class from the project. Save the command, exit code, diagnostic or
 test result, runtime, and any local files written.
 
 ## 4. Compare the evidence
@@ -84,11 +85,14 @@ glade editor install vscode --force
 ```
 
 Confirm one diagnostic navigation, Test Explorer or CodeLens run, and—if it is
-part of the chosen path—one debug session or Apex & SOQL scratch buffer.
+part of the chosen path—one debug session or Apex & SOQL scratch buffer. The
+[editor guide](/guide/editor) shows each step on the sample.
 
 ## 6. Add a nonblocking CI trial
 
-Use the pinned [advisory pilot workflow](/guide/ci-artifacts#advisory-pilot).
+Use the pinned [advisory pilot workflow](/guide/ci-artifacts#advisory-pilot);
+[Run the sample in CI](/guide/ci-artifacts#run-the-sample-in-ci) shows it on the
+sample.
 Its assessment and test steps use `continue-on-error: true`; setup failures
 remain failures, and artifacts upload with `if: always()`. Full git history
 is needed for affected-test selection. Do not make this job a required merge

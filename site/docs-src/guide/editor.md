@@ -23,6 +23,11 @@ changed-test or refactor commands.
 - Open a Salesforce DX project with `sfdx-project.json`.
 - Run `glade doctor --project .` successfully.
 
+The steps below use the bundled sample from the
+[Quickstart](/guide/quickstart#sample-project): open
+`glade-sample/workspaces/default` in VS Code. Any Salesforce DX project works
+the same way.
+
 ## VS Code Extension
 
 Install and verify the extension:
@@ -64,7 +69,9 @@ and rerun `glade doctor --project .` in the integrated terminal.
 ## 2. Run one local test
 
 Local Apex tests appear under `Glade Apex` in the native VS Code Testing view.
-Use Test Explorer or a `Local` CodeLens action. Focused runs call:
+Use Test Explorer or a `Local` CodeLens action. In the sample, open
+`RefinementServiceTest.cls` and select `Run Local Test
+RefinementServiceTest.createsAndLabelsFileRow`. Focused runs call:
 
 ```bash
 glade test --project PROJECT_ROOT --json --class CLASS_NAME --method METHOD_NAME
@@ -90,7 +97,10 @@ ownership.
 ## 4. Start a debug session
 
 Set a breakpoint in the normal editor gutter, then choose a local debug action
-from Test Explorer, CodeLens, or Apex & SOQL. Anonymous and test debugging use
+from Test Explorer, CodeLens, or Apex & SOQL. In the sample, click the gutter
+beside line 4 of `RefinementService.cls` (`insert account;`), then select
+`Debug Local Test RefinementServiceTest.createsAndLabelsFileRow` in
+`RefinementServiceTest.cls`. Anonymous and test debugging use
 the active local data environment:
 
 ```bash

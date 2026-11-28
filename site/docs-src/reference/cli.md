@@ -399,10 +399,10 @@ socket is `.glade/test/serve.sock` under the project root; clients discover
 only this standard socket, even when the server uses a custom socket.
 
 
-Discover and run local Apex tests. The `RefinementServiceTest.opensFile`
-examples match the editor walkthrough; substitute a class and method that exist
-in your project. Use [the quickstart sample](/guide/quickstart#sample-project)
-for a self-contained `SampleTest.adds` run. Read
+Discover and run local Apex tests. The
+`RefinementServiceTest.createsAndLabelsFileRow` examples match the bundled
+[quickstart sample](/guide/quickstart#sample-project); substitute a class and
+method that exist in your project. Read
 JSON counts: an empty selection can exit `0`, and an unsupported test outcome
 exits `1` as a test error.
 
@@ -479,7 +479,7 @@ glade test daemon status --project .
 glade test --project .
 glade test --project . --class RefinementServiceTest --json
 mkdir -p reports
-glade test --project . --class RefinementServiceTest --method opensFile --junit reports/glade-junit.xml
+glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow --junit reports/glade-junit.xml
 glade test --project . --connect --class RefinementServiceTest
 glade test changed --project . --since origin/main --json --no-progress
 glade test failed --project .

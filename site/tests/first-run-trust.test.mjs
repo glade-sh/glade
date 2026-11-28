@@ -44,19 +44,17 @@ test("first-run docs initialize a project before doctor and execute the bundled 
 	}
 	assert.match(quickstart, /Route A: Try the sample/);
 	assert.match(quickstart, /Route B: Use my Salesforce DX project/);
-	assert.match(quickstart, /--class SampleTest --method adds/);
-	assert.match(quickstart, /--example refinement-service --open/);
-	for (const stableExampleDoc of [quickstart, examplesGuide]) {
-		assert.match(stableExampleDoc, /GLADE_EXAMPLE_DIR="\$\(mktemp -d\)"/);
-		assert.match(stableExampleDoc, /--data-root "\$GLADE_EXAMPLE_DIR\/playground"/);
-	}
-	assert.doesNotMatch(quickstart, /--example refinement-service --once/);
+	assert.match(quickstart, /--class RefinementServiceTest --method createsAndLabelsFileRow/);
+	assert.match(quickstart, /--example refinement-service --once --data-root glade-sample/);
+	assert.match(examplesGuide, /GLADE_EXAMPLE_DIR="\$\(mktemp -d\)"/);
+	assert.match(examplesGuide, /--data-root "\$GLADE_EXAMPLE_DIR\/playground"/);
+	assert.doesNotMatch(quickstart, /GLADE_EXAMPLE_DIR/);
 	assert.match(quickstart, /`total` and `passed` are `1`/);
 	assert.match(quickstart, /--class <YourTestClass>/);
 	assert.match(quickstart, /API versions are separate contracts/);
 	assert.match(quickstart, /Salesforce was not contacted|did not log in to Salesforce/);
 	assert.match(quickstart, /Report a reproducible issue/);
-	assert.match(quickstart, /printf '%s\\n' "\$GLADE_SAMPLE_DIR"/);
+	assert.match(quickstart, /rm -r glade-sample/);
 	assert.match(siteInstallation, /first local check/);
 	assert.doesNotMatch(siteInstallation, /```bash\nglade doctor\n/);
 });
@@ -118,11 +116,10 @@ test("CLI, JSON schema, and release notes describe first-run contracts", () => {
 	for (const reference of [quickstart, examplesGuide, cliReference, jsonSchema]) {
 		assert.doesNotMatch(reference, /v0\.2\.15 stable|Unreleased (?:source|doctor)|next Glade release adds/);
 	}
-	assert.doesNotMatch(quickstart, /--example refinement-service --once/);
-	assert.match(localTesting, /\[`SampleTest\.adds` in the quickstart\]/);
-	assert.match(cliReference, /self-contained `SampleTest\.adds` run/);
-	for (const reference of [localTesting, cliReference]) {
-		assert.doesNotMatch(reference, /self-contained[\s\S]{0,100}RefinementServiceTest\.createsAndLabelsFileRow/);
+	assert.match(localTesting, /`RefinementServiceTest\.createsAndLabelsFileRow` selectors below are the\s+bundled sample from the \[quickstart\]/);
+	assert.match(cliReference, /bundled\s+\[quickstart sample\]/);
+	for (const reference of [quickstart, localTesting, cliReference]) {
+		assert.doesNotMatch(reference, /SampleTest\.adds|opensFile/);
 	}
 });
 

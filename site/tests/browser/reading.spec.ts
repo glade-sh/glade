@@ -73,7 +73,7 @@ test('articles and initial capability rows remain useful without JavaScript', as
   const context = await browser.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
   await page.goto('/guide/quickstart')
-  await expect(page.locator('main')).toContainText('SampleTest')
+  await expect(page.locator('main')).toContainText('RefinementServiceTest')
   await expect(page.locator('main')).toContainText('glade init --project . --yes')
   await page.goto('/reference/lwc-support')
   expect(await page.locator('main table tbody tr').count()).toBeGreaterThan(10)

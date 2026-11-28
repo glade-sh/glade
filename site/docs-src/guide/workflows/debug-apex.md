@@ -18,7 +18,9 @@ adapter.
 
 For breakpoints, first [install the bundled extension](/guide/editor), open a
 test class, set a gutter breakpoint in the executed path, then choose **Debug
-Local Test**. The editor launches the adapter and displays Variables and Call
+Local Test**. In the [Quickstart sample](/guide/quickstart#sample-project), set
+it on line 4 of `RefinementService.cls` and debug
+`RefinementServiceTest.createsAndLabelsFileRow`. The editor launches the adapter and displays Variables and Call
 Stack when execution stops. [The illustrated walkthrough](/help/debug-apex-vscode)
 shows these exact native editor surfaces.
 

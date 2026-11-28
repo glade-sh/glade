@@ -7,10 +7,10 @@ canonicalTask: /guide/workflows/apex-tests
 
 `glade test` discovers Apex test classes from a Salesforce DX project, compiles supported code, runs tests in the local VM, and reports stable outcomes. It uses the same project loader, parser, semantic analyzer, storage, DML, SOQL, trigger, and limit stack as the rest of the CLI.
 
-The `RefinementServiceTest.opensFile` selectors below match the maintained
-editor walkthrough. Your project must contain that class and method, or you
-must substitute its actual test names. For a self-contained first run, use
-[`SampleTest.adds` in the quickstart](/guide/quickstart#sample-project).
+The `RefinementServiceTest.createsAndLabelsFileRow` selectors below are the
+bundled sample from the [quickstart](/guide/quickstart#sample-project). Your
+project must contain that class and method, or you must substitute its actual
+test names. For a first run, create the sample there.
 The terminal output below is illustrative; timings are not a benchmark.
 
 ## Run all tests
@@ -29,7 +29,7 @@ Passed:   1
 Failed:   0
 Runtime:  420ms
 
-  ✓  RefinementServiceTest.opensFile  42ms
+  ✓  RefinementServiceTest.createsAndLabelsFileRow  42ms
 
 Next:
   glade test --watch
@@ -97,7 +97,7 @@ glade test --project . --class RefinementServiceTest
 Run a single method (replace the example names with a test in your project):
 
 ```bash
-glade test --project . --class RefinementServiceTest --method opensFile
+glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow
 ```
 
 Use exact class and method selectors for the short inner loop. Then run the wider suite before shipping.
@@ -355,7 +355,7 @@ one selected test was skipped without a failure; inspect the skipped cases
 before treating the run as CI evidence.
 
 ```text
-  ✓  RefinementServiceTest.opensFile  42ms
+  ✓  RefinementServiceTest.createsAndLabelsFileRow  42ms
   ✗  RefinementServiceTest.testRejectsBlankFileRow  12ms
 
   RefinementServiceTest.testRejectsBlankFileRow
