@@ -380,6 +380,9 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 		writeJSON(w, http.StatusOK, s.apiVersionDiscoveryPayload())
 		return
 	}
+	if isSfLoginUserLookup(r.Method, parts) {
+		parts[2] = "v" + storage.DefaultRESTAPIVersion
+	}
 	if requested, ok := requestAPIVersion(parts); ok {
 		version, err := storage.ResolveRESTAPIVersion(requested)
 		if err != nil {
@@ -537,6 +540,14 @@ func restVersionUnservedNatively(requested string) restVersionNativeState {
 		return restVersionAbsent
 	}
 	return restVersionServed
+}
+
+// isSfLoginUserLookup matches the one request Salesforce CLI pins to v51.0
+// during sf org login access-token: GET sobjects/User/<id>. The local server
+// answers it with its default API version. Other v51.0 routes stay rejected.
+func isSfLoginUserLookup(method string, parts []string) bool {
+	return method == http.MethodGet && len(parts) == 6 && parts[0] == "services" && parts[1] == "data" &&
+		parts[2] == "v51.0" && parts[3] == "sobjects" && parts[4] == "User"
 }
 
 func requestAPIVersion(parts []string) (string, bool) {
