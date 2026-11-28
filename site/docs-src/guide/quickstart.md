@@ -10,8 +10,8 @@ outline: [2, 3]
   <p class="docs-intro-eyebrow">Tutorial</p>
   <p>Install Glade, initialize one Salesforce DX project, and execute one named local Apex test.</p>
   <ul>
-    <li>Run one test, break it, fix it, then open it in VS Code and stop at a breakpoint.</li>
-    <li>Run the same test in an advisory CI workflow.</li>
+    <li>Run one sample test, break it, and fix it.</li>
+    <li>Take the same test to VS Code, a breakpoint, and CI.</li>
     <li>Keep the local result separate from Salesforce validation.</li>
   </ul>
 </div>
@@ -92,7 +92,7 @@ Add `--json` to read `summary`: `total` and `passed` are `1`, while `failed`,
 `errors`, and `unsupported` are `0`. Zero tests is not a successful first-run
 result.
 
-### 5A. Change an assertion and see a failure
+### 5A. Break an assertion
 
 Line 7 of `RefinementServiceTest.cls` expects `F-100`. Change it to `F-101`:
 
@@ -118,7 +118,7 @@ glade test --project . --class RefinementServiceTest --method createsAndLabelsFi
 
 Expected: `1 selected, 1 passed, 0 failed`. `glade test failed` reruns only the last failures.
 
-### 7A. Open the same test in VS Code
+### 7A. Open the test in VS Code
 
 ```bash
 glade editor install vscode --force
@@ -136,7 +136,7 @@ In `RefinementServiceTest.cls`, select `Debug Local Test
 RefinementServiceTest.createsAndLabelsFileRow`. Execution stops on that line.
 Details: [Debug Apex](/guide/workflows/debug-apex).
 
-### 9A. Run it in an advisory CI workflow
+### 9A. Run it in CI
 
 Commit the sample as its own repository, then follow
 [Run the sample in CI](/guide/ci-artifacts#run-the-sample-in-ci).
