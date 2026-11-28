@@ -12,7 +12,7 @@ canonicalTask: /guide/build-from-source
 
 ## Prerequisites
 
-- The Go version required by the checkout’s `go.mod`
+- The Go version in the checkout's [`go.mod`](https://github.com/glade-sh/glade/blob/main/go.mod) (the `go` line)
 - Git
 - a C compiler with CGO enabled
 
@@ -49,6 +49,18 @@ test -f glade.yml || /absolute/path/to/glade/bin/glade init --project . --yes
 /absolute/path/to/glade/bin/glade doctor --project .
 /absolute/path/to/glade/bin/glade check --project .
 ```
+
+## Verify a change
+
+From the checkout root, run the package you changed, then the repository guard:
+
+```bash
+CGO_ENABLED=1 go test ./internal/<package> -run '^TestName$'
+CGO_ENABLED=1 go test ./internal/repoguard
+```
+
+A build without `CGO_ENABLED=1` has no working parser. Checks per changed
+surface are listed in [`docs/AI_SETUP.md`](https://github.com/glade-sh/glade/blob/main/docs/AI_SETUP.md#validation-by-surface).
 
 Use the [contributor and maintainer docs](/maintainer/) for repository tests,
 release proof, and support-generation work.

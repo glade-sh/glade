@@ -19,6 +19,17 @@ local org or compiled helpers.
 - Use `--no-cache` once to confirm whether the cache is involved.
 - Restart `glade test serve` if the warm server still has old state.
 
+## Three kinds of state
+
+| State | Who resets it | What you do |
+| --- | --- | --- |
+| Disk caches under `.glade/test/` and `.glade/semantic/` | Glade, on every run. A changed, added, deleted or renamed input, a Glade upgrade, or a corrupt file is a safe miss and a cold rebuild. | Nothing. |
+| Memory of a running `glade test serve` | Nobody, until you restart it. `clear-cache` does not reach a separate server process. | `glade test daemon stop --project .`, then `glade test serve --project .`. |
+| Manual clearing | You. It is a diagnostic step, not routine upkeep. | `--no-cache` for one run, then `glade test clear-cache --project .`. |
+
+If a run gives a different result with `--no-cache`, the cache or a warm server
+is involved. Say so in the report.
+
 ## What is cached
 
 The disk cache stores harness work that happens **before** tests run:
@@ -122,6 +133,23 @@ glade test --project . --wizard
 
 `--no-cache` bypasses startup and semantic caches, including semantic memory
 reuse, and does not auto-connect to a test server.
+
+When the project path is too long for a Unix socket, the server socket and PID
+file live in a private directory under the OS cache directory instead.
+`glade test daemon status --project .` prints the real `socket:` and `pid:`
+lines.
+
+## Report a suspected stale cache
+
+Send these, so the report can be reproduced:
+
+- `glade version`
+- the exact `glade test` command
+- whether `glade test serve` or `--daemon` was running (`glade test daemon status --project .`)
+- what changed since the last good run: branch switch, pull, Glade upgrade, edited metadata
+- whether `--no-cache` changes the result, and whether it still does after `glade test clear-cache`
+
+A different result with `--no-cache` is a lead, not proof of a cache bug.
 
 See the repository doc
 [`docs/TEST_STARTUP_CACHE.md`](https://github.com/glade-sh/glade/blob/main/docs/TEST_STARTUP_CACHE.md) for the full manifest rules

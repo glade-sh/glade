@@ -117,6 +117,9 @@ above. If GitHub CLI needs to fetch attestations and asks you to sign in, run
 `gh auth login` first. The script keeps the downloaded files for inspection and
 stops at the first failed check. It leaves the archive untouched.
 
+<details>
+<summary>Show the verification script</summary>
+
 <!-- release-verifier:start -->
 ```sh
 #!/bin/sh
@@ -258,6 +261,8 @@ printf '\nDownload verification completed for %s.\nArchive: %s/%s\nNot extracted
 	"$version" "$workdir" "$archive"
 ```
 <!-- release-verifier:end -->
+
+</details>
 
 ### Historical example
 
