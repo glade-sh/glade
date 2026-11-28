@@ -5,19 +5,22 @@ canonicalTask: /help/troubleshooting
 
 # Error codes
 
-Actionable diagnostics include stable codes. Use `glade explain <code>` for
-codes registered with the installed binary. The parser codes documented below
-do not currently have `glade explain` entries.
+Actionable diagnostics include stable codes. `glade explain <code>` knows four
+of them: `GLADESEMA002`, `GLADESCHEMA001`, `GLADEPARSE000`, and
+`GLADECLI001`. The other codes below are documented on this page only.
+`glade explain` exits 1 with `unknown error code` for a code it does not
+know, and with a usage line when no code is given.
 
 ```bash
 glade explain GLADESEMA002
 ```
 
 If it reports an unknown code, use the detailed guide on this page and rerun
-the named local command.
+the named local command. `glade explain` prints a `Docs:` link that ends in
+the lowercase code; that link redirects to this page.
 
 ```text
-GLADESEMA002 - unknown type
+GLADESEMA002 — unknown type
 
 Why:
   Glade found an Apex type reference that is not present in local Apex,
@@ -26,6 +29,9 @@ Why:
 Try:
   glade schema load --project .
   glade check --project .
+
+Docs:
+  https://glade.sh/guide/errors#gladesema002
 ```
 
 ## Common codes
@@ -36,10 +42,19 @@ Try:
 | `APEXPARSE003` | Invalid Apex source identifier shape or length | `glade check --project .` |
 | `GLADESEMA002` | Unknown Apex or metadata type | `glade schema load --project .` |
 | `GLADESCHEMA001` | Local metadata schema load failed | `glade schema load --project .` |
+| `GLADEPARSE000` | Apex source file could not be parsed | `glade parse force-app/main/default/classes` |
+| `GLADECLI001` | Unknown command name | `glade help commands` |
 | `GLADEAUTO001` | Unsupported workflow behavior (warning) | `glade check --project .` |
 | `GLADEAUTO002` | Unsupported Flow behavior (warning) | `glade check --project .` |
 | `GLADEAUTO003` | Automation file could not load and was skipped (warning) | `glade check --project .` |
 | `GLADEAUTO004` | Invalid supported Flow definition (error) | `glade check --project .` |
+
+Check output prints the code beside the diagnostic:
+
+```text
+force-app/main/default/classes/RefinementService.cls:2:3
+error GLADESEMA002 method "latestInvoice" references unknown type "Invoice__c"
+```
 
 `APEXPARSE002` and `APEXPARSE003` are emitted by project parsing but are not
 currently accepted by `glade explain`. Use the guidance below and rerun
@@ -89,11 +104,24 @@ glade schema load --project .
 glade check --project .
 ```
 
-Check output prints the code beside the diagnostic:
+## GLADEPARSE000
 
-```text
-force-app/main/default/classes/RefinementService.cls:2:3
-error GLADESEMA002 method "latestInvoice" references unknown type "Invoice__c"
+Glade could not parse one of the Apex source files. Parse the class directory
+to find the file, then rerun the check:
+
+```bash
+glade parse force-app/main/default/classes
+glade check --project .
+```
+
+## GLADECLI001
+
+The command name is not part of the Glade CLI or an installed plugin. List the
+available commands and plugins:
+
+```bash
+glade help commands
+glade plugins list
 ```
 
 ## Automation diagnostics

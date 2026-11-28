@@ -25,6 +25,11 @@ Human output is terminal text. Use `--json` or `--format` for scripts. See [CLI 
 
 **Download release: {{ releaseManifest.version }}.** This reference describes the checked source. A release label is not a verification result; use `glade help <command>` for the installed binary.
 
+Three searches work on this page. The box at the top searches this page's
+command names, flags, and text and links to the matching section. The filter
+below only narrows the command-group cards. The site search in the header
+searches every page.
+
 <div class="docs-command-filter">
   <label for="cli-command-filter">Filter command groups</label>
   <input id="cli-command-filter" data-command-filter=".docs-command-card" type="search" placeholder="Try check, test, report, plugin, playground" autocomplete="off" />
@@ -72,6 +77,21 @@ Human output is terminal text. Use `--json` or `--format` for scripts. See [CLI 
     <span>Seed, import, query, describe, inspect, reset, and export persistent local org state.</span>
   </a>
 </div>
+
+## Common flags
+
+These flags are in `glade check --help` and `glade test --help`. Run
+`glade help <command>` for any other command.
+
+| Flag | Commands | Default | Effect |
+| --- | --- | --- | --- |
+| `--project <root>` | most project commands | current directory | Project root. |
+| `--json` | `check`, `test`, `doctor` | off | Write the JSON envelope to stdout. See [JSON envelope](/reference/json-schema). |
+| `--format <mode>` | `check` | text | `text`, `json`, `sarif`, or `github`. |
+| `--output <path>` | `check` | stdout | Write the selected format to a file. |
+| `--no-cache` | `check`, `test` | caches on | Bypass semantic and startup caches for one run. |
+| `--no-progress`, `--quiet` | `check` | progress auto | Disable progress on stderr. |
+| `--class <name>`, `--method <name>` | `test` | all tests | Run one class or method. `--method` requires `--class`. |
 
 The git examples assume `origin/main` is your intended base ref and is available
 locally. Substitute the correct existing ref for your repository before running

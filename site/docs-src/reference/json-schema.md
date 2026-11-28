@@ -7,22 +7,61 @@ canonicalTask: /guide/automation
 
 Priority commands write a versioned JSON envelope.
 
+Output from `glade check --project . --json` on the bundled
+`refinement-service` sample, with the project root trimmed. Fields the command
+leaves empty are omitted; the shape varies by command.
+
 ```json
 {
   "schemaVersion": "1.0",
   "command": "check",
   "status": "passed",
   "exitCode": 0,
-  "project": {},
-  "summary": {},
+  "project": { "root": "/path/to/project", "sourceApiVersion": "65.0" },
+  "summary": { "types": 3, "triggers": 0, "objects": 2, "diagnostics": 0 },
   "diagnostics": [],
-  "artifacts": [],
-  "timings": {},
-  "suggestions": [],
-  "tests": [],
-  "data": {}
+  "suggestions": [
+    "glade schema load --project .",
+    "glade check --project ."
+  ],
+  "data": {
+    "project": { "root": "/path/to/project", "sourceApiVersion": "65.0" },
+    "summary": { "types": 3, "triggers": 0, "objects": 2, "diagnostics": 0 }
+  }
 }
 ```
+
+`glade test --project . --json` on the same sample, trimmed to one test row
+and without the `data` block, which repeats `summary` and groups the rows by
+class:
+
+```json
+{
+  "schemaVersion": "1.0",
+  "command": "test",
+  "status": "passed",
+  "exitCode": 0,
+  "summary": {
+    "total": 1, "passed": 1, "failed": 0, "skipped": 0,
+    "compileErrors": 0, "runtimeErrors": 0, "unsupported": 0,
+    "errors": 0, "durationMs": 1096
+  },
+  "suggestions": ["glade test --watch"],
+  "tests": [
+    {
+      "name": "RefinementServiceTest.createsAndLabelsFileRow",
+      "className": "RefinementServiceTest",
+      "methodName": "createsAndLabelsFileRow",
+      "sourceFile": "/path/to/project/force-app/main/default/classes/RefinementServiceTest.cls",
+      "status": "pass",
+      "durationMs": 36
+    }
+  ]
+}
+```
+
+No standalone JSON Schema files are published. The field tables below are the
+contract.
 
 For `glade test`, `empty` means a successful summary with zero tests and
 exits 0. A terminal stop reason overrides the envelope status to
@@ -115,19 +154,33 @@ doctor's `status` or `exitCode`. See [setup suggestions](/reference/config#setup
 
 ## Diagnostic object
 
+Each diagnostic has `severity` and `message`. `code` and `docs` appear when the
+diagnostic has a code. `file` is project-relative. `line`, `column`, and
+`range` appear when the diagnostic has a position; `range` holds `start` and
+`end`, each with `line`, `column`, and `offset`. `why` and `try` are present
+only for `GLADESEMA002` and `GLADESCHEMA001`. The `docs` link ends in the
+lowercase code and redirects to the [error codes](/reference/errors) page.
+The page documents only some codes; a link for another code, such as
+`GLADESEMA013`, lands on the page without a matching section.
+
+A failing check on a copy of the sample with one misspelled variable exits 1.
+The `diagnostics` array from that run, trimmed to the first entry:
+
 ```json
 {
-  "code": "GLADESEMA002",
+  "code": "GLADESEMA013",
   "severity": "error",
-  "message": "method \"latestInvoice\" references unknown type \"Invoice__c\"",
+  "message": "method \"createFileRow\" reads unknown variable \"acount\"",
   "file": "force-app/main/default/classes/RefinementService.cls",
-  "line": 2,
-  "column": 3,
-  "why": "The Apex type reference is not present in local Apex, schema, or platform symbols.",
-  "try": [
-    "glade schema load --project .",
-    "glade check --project ."
-  ],
-  "docs": "https://glade.sh/reference/errors#gladesema002"
+  "line": 4,
+  "column": 5,
+  "range": {
+    "start": { "line": 4, "column": 5, "offset": 191 },
+    "end": { "line": 4, "column": 11, "offset": 197 }
+  },
+  "docs": "https://glade.sh/guide/errors#gladesema013"
 }
 ```
+
+The same run reports `"status": "failed"` and `"exitCode": 1`, with
+`summary.diagnostics` set to the number of entries.
