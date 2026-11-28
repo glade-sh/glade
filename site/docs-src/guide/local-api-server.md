@@ -94,9 +94,11 @@ curl -s -H 'X-Glade-Client: 1' 'http://127.0.0.1:8080/services/data/v65.0/limits
 ```
 
 ```json
-{"errors":[],"id":"001100000000001","success":true}
+{"errors":[],"id":"<new Account Id>","success":true}
 {"sObjects":[{"name":"Account","count":2}]}
 ```
+
+The `id` is a generated 15-character Account ID.
 
 Stop the server with Ctrl-C. The new row is in the file, so
 `glade db query --db .glade/refinement-local.sqlite --project . --json "SELECT Name FROM Account"`
