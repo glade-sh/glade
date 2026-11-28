@@ -29,16 +29,29 @@ canonicalTask: /guide/overview
 
 ## First local loop
 
+Run these from the root of a Salesforce DX project, the folder that holds
+`sfdx-project.json`. To try them without a project, create the bundled sample
+as in the [Quickstart](/guide/quickstart#sample-project) and run
+`cd glade-sample/workspaces/default`.
+
 ```bash
 test -f glade.yml || glade init --project . --yes
 glade doctor --project .
 glade check --project .
-glade test --project . --class <YourTestClass>
+glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow
+```
+
+`RefinementServiceTest.createsAndLabelsFileRow` is the sample test. In your own
+project, use a test class that exists there.
+
+Run changed tests only in a git repository that has your base ref locally. The
+sample folder is not one, so this command fails there:
+
+```bash
 glade test changed --project . --since origin/main
 ```
 
-Use your repository’s base ref in place of `origin/main` if it differs.
-Git must have that ref locally.
+Use your repository's base ref in place of `origin/main` if it differs.
 
 ## Use Glade when
 

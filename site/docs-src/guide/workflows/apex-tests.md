@@ -32,10 +32,22 @@ limits](/guide/local-testing#running-user-and-limits).
 
 ## Steps
 
-Run the full local suite:
+Run one named test. These names are the bundled sample from the
+[Quickstart](/guide/quickstart#sample-project). Run from
+`glade-sample/workspaces/default`:
 
 ```bash
-glade test --project .
+glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow
+```
+
+Expected: `1 selected, 1 passed, 0 failed`.
+
+On your own project, replace `RefinementServiceTest` and
+`createsAndLabelsFileRow` with a test class and method that exist in your
+project:
+
+```bash
+glade test --project . --class <YourTestClass> --method <yourTestMethod>
 ```
 
 Run one class:
@@ -44,12 +56,10 @@ Run one class:
 glade test --project . --class RefinementServiceTest
 ```
 
-Run one method. These names are the bundled sample from the
-[Quickstart](/guide/quickstart#sample-project); use a test in your project
-otherwise:
+Run the full local suite:
 
 ```bash
-glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow
+glade test --project .
 ```
 
 Split a larger suite with exact class lists or deterministic shards:

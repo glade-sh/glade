@@ -1713,7 +1713,7 @@ test("route and content checks enforce the public documentation contract", () =>
   assert.match(editor, /Data Browser/);
   assert.match(editor, /Apex & SOQL/);
   assert.match(editor, /Cursor and Windsurf/);
-  assert.match(editor, /Click \*\*Run local proof\*\*/);
+  assert.match(editor, /Start Here row \*\*Run changed tests\*\*/);
   assert.match(editor, /^## Plugin actions and findings/m);
   assert.match(editor, /glade test --project PROJECT_ROOT --json --class CLASS_NAME --method METHOD_NAME/);
   assert.match(editor, /glade test changed --project PROJECT_ROOT --since origin\/main --json/);
