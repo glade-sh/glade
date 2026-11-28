@@ -1530,7 +1530,7 @@ test("guide landing, quickstart, and support map explain the current product", (
 	assert.match(quickstart, /glade test --project \. --class <YourTestClass>/);
   assert.match(cliReference, /id="cli-command-filter"/);
   assert.match(cliReference, /class="docs-command-card"/);
-  assert.match(cliReference, /--class RefinementServiceTest --method opensFile/);
+  assert.match(cliReference, /--class RefinementServiceTest --method createsAndLabelsFileRow/);
   assert.doesNotMatch(cliReference, /--filter/);
   assert.match(playground, /Use built-in examples when you want a safe scratch workspace/);
   assert.match(playground, /\| Group \| Example \| Command \|/);

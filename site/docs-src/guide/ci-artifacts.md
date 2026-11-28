@@ -65,6 +65,37 @@ are visible in step outcomes and retained artifacts without blocking the pilot
 job. Do not mark this job as required until the team chooses the enforcing
 contract below.
 
+## Run the sample in CI {#run-the-sample-in-ci}
+
+This runs the [Quickstart sample](/guide/quickstart#sample-project) test in the
+advisory workflow. From `glade-sample/workspaces/default`, commit the project
+as its own repository:
+
+```bash
+printf '.glade/\nreports/\n' > .gitignore
+git init -b main
+git add .
+git commit -m "Add Glade sample"
+mkdir -p .github/workflows
+```
+
+Save the workflow above as `.github/workflows/glade-pilot.yml`. Replace its
+`Run affected tests` step with the named test, because a one-commit repository
+has no changed tests to select:
+
+```yaml
+      - name: Run the named test
+        id: tests
+        continue-on-error: true
+        run: glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow --json --no-progress > reports/glade-test.json
+```
+
+Commit the workflow, push the repository to GitHub, and open a pull request.
+Expected: the job installs Glade, `glade doctor` ends with `Ready.`, and
+`reports/glade-test.json` in the `glade-results` artifact has `total` and
+`passed` of `1`. Change the assertion as in the Quickstart to see the `tests`
+outcome turn to `failure` while the job stays green.
+
 ## Enforcing gate
 
 After comparing representative results with Salesforce, use the same pinned

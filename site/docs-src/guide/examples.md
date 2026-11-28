@@ -14,25 +14,32 @@ glade examples show refinement-service
 glade examples run refinement-service
 ```
 
-Open the Refinement Service example in the local browser workbench:
+The [Quickstart](/guide/quickstart#sample-project) uses `refinement-service`
+for its first journey. `--once` writes it to disk without starting a server:
+
+```bash
+glade playground --example refinement-service --once --data-root glade-sample
+cd glade-sample/workspaces/default
+test -f glade.yml || glade init --project . --yes
+glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow --no-progress
+```
+
+## Open it in the browser workbench
+
+After the first test passes, open the same example in the browser:
 
 ```bash
 GLADE_EXAMPLE_DIR="$(mktemp -d)"
 glade playground --data-root "$GLADE_EXAMPLE_DIR/playground" --db "$GLADE_EXAMPLE_DIR/org.sqlite" --example refinement-service --open
 ```
 
-Stop the workbench with Ctrl-C after its files load. From the same directory,
-initialize and run the bundled `RefinementServiceTest` against its managed workspace:
-
-```bash
-GLADE_PROJECT="$GLADE_EXAMPLE_DIR/playground/workspaces/default"
-test -f "$GLADE_PROJECT/glade.yml" || glade init --project "$GLADE_PROJECT" --yes
-glade doctor --project "$GLADE_PROJECT"
-glade test --project "$GLADE_PROJECT" --class RefinementServiceTest --method createsAndLabelsFileRow --json --no-progress
-```
-
 Select **Continue** on the **Open local preview** confirmation. For HTTP clients
-without browser origin metadata, send `X-Glade-Client: 1`.
+without browser origin metadata, send `X-Glade-Client: 1`. Stop the workbench
+with Ctrl-C after its files load. The managed workspace is
+`$GLADE_EXAMPLE_DIR/playground/workspaces/default`; the commands above work
+there too.
+
+## Other examples
 
 Useful first examples:
 
@@ -47,7 +54,7 @@ Useful first examples:
 Salesforce DX project. The browser command writes the example to its managed
 scratch workspace and may create the configured SQLite org database beside it.
 `--reset-on-start` clears both managed workspace and org state. Use the
-[Quickstart](/guide/quickstart#sample-project) for a terminal-only
-first run and cleanup. The command above uses a fresh data root to keep the
+[Quickstart](/guide/quickstart#sample-project) for the terminal-only
+first run. The workbench command above uses a fresh data root to keep the
 example separate from existing managed workspaces. A non-empty workspace
 requires `--reset-on-start` before Glade will replace it.
