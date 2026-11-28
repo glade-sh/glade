@@ -39,7 +39,8 @@ html.dark .glade-docs { --gd-contour: .26; }
 .glade-docs :is(input, select) { border-color: var(--glade-control); }
 .glade-article-context { margin-bottom: 12px; }
 .glade-article-context nav { color: var(--glade-muted); font-size: 12px; line-height: 1.6; margin-bottom: 24px; overflow-wrap: anywhere; }
-.glade-article-context nav a { display: inline-block; min-width: 24px; padding-block: 4px; color: var(--glade-muted); }
+.glade-article-context nav a { display: inline-block; min-width: 24px; padding-block: 4px; position: relative; color: var(--glade-muted); }
+.glade-article-context nav a::after { content: ''; position: absolute; inset: -9px -6px; }
 .glade-page-type { color: var(--glade-accent); font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; }
 .glade-docs .VPDocFooter { margin-top: 48px; }
 .glade-docs .VPFooter { display: block !important; background: var(--glade-rail); position: relative; border-top: 0; }
@@ -173,7 +174,7 @@ html:not(.dark) .glade-docs .VPContent::after { filter: saturate(1.5) brightness
   .VPNavBarSearch .VPNavBarSearchButton:hover { background-color: var(--glade-surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--glade-action) 55%, var(--glade-border)); color: var(--glade-text); }
   .VPNavBarSearch .VPNavBarSearchButton .vpi-search { font-size: 15px; opacity: .8; }
   .VPNavBarSearch .VPNavBarSearchButton .text { flex: 1; text-align: left; font-size: 13.5px; font-weight: 450; }
-  .VPNavBarSearch .VPNavBarSearchButton .keys { gap: 3px; padding: 0 6px; height: 22px; border: 0; border-radius: 6px; background: color-mix(in srgb, var(--glade-text) 8%, transparent); color: var(--glade-muted); font-family: var(--vp-font-family-mono); font-size: 11px; letter-spacing: .02em; }
+  .VPNavBarSearch .VPNavBarSearchButton .keys { gap: 3px; padding: 0 6px; height: 22px; border: 0; border-radius: 6px; background: color-mix(in srgb, var(--glade-text) 8%, transparent); color: var(--glade-muted); font-family: var(--vp-font-family-mono); font-size: 12px; letter-spacing: .02em; }
 }
 
 /* Search dialog: one framed palette instead of a stack of outlined boxes. */

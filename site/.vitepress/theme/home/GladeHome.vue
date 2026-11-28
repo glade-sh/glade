@@ -180,11 +180,11 @@ onUnmounted(() => {
     <h1 id="hero-title"><span class="headline-first" style="color:var(--gh-text)">Test your Apex</span> <span>before you deploy it.</span></h1>
     <p class="hero-description">Run supported Apex tests and preview LWC and Visualforce locally. No org login needed.</p>
     <div class="hero-cta">
-     <a class="button button-primary" :href="withBase('/guide/quickstart')">Quickstart <svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></a>
-     <a class="button button-secondary" href="https://github.com/glade-sh/glade"><svg class="icon " aria-hidden="true"><use href="#i-github"/></svg> View on GitHub</a>
+     <a class="button button-primary" :href="withBase('/guide/quickstart')">Run a first test <svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></a>
+     <a class="button button-secondary" :href="withBase('/guide/quickstart#existing-project')"><svg class="icon " aria-hidden="true"><use href="#i-folder"/></svg> Use my project</a>
     </div>
     <div class="hero-meta"><span><svg class="icon " aria-hidden="true"><use href="#i-monitor"/></svg> macOS &amp; Linux</span><a href="https://github.com/glade-sh/glade/blob/main/LICENSE"><svg class="icon " aria-hidden="true"><use href="#i-code"/></svg> Open source · Apache-2.0</a><a :href="withBase('/guide/support-map#release-evidence-and-scope')"><svg class="icon " aria-hidden="true"><use href="#i-check-circle"/></svg> Checked against real orgs</a></div>
-    <p class="hero-boundary">Use Salesforce for final validation. <a :href="withBase('/guide/support-map')">Check the boundaries.</a></p>
+    <p class="hero-boundary">Use Salesforce for final validation. <a :href="withBase('/guide/support-map')">See what runs locally.</a></p>
    </div>
    <div class="demo-wrap">
     <div class="demo-prelabel"><span>Explore an illustrated workflow</span><span class="interactive-tag"><svg class="icon " aria-hidden="true"><use href="#i-cursor"/></svg> Try the workflow</span></div>
@@ -206,7 +206,7 @@ onUnmounted(() => {
      </div>
      <div class="demo-footer"><span><svg class="icon " aria-hidden="true"><use href="#i-branch"/></svg> main</span><span><svg class="icon " aria-hidden="true"><use href="#i-monitor"/></svg> Local runtime</span><span>Salesforce DX</span></div>
     </div>
-    <div class="demo-caption"><span>Scripted website preview · simulated output. No Apex runs here. <a :href="withBase('/guide/quickstart')">Run a real example locally.</a></span><button id="demo-change" class="demo-change" :disabled="!hydrated || busy" @click="edit">{{ editLabel }} ↗</button></div>
+    <div class="demo-caption"><span>Scripted website preview · simulated output. No Apex runs here. <a :href="withBase('/guide/quickstart')">Run the sample test locally.</a></span><button id="demo-change" class="demo-change" :disabled="!hydrated || busy" @click="edit">{{ editLabel }} ↗</button></div>
    </div>
   </div>
  </section>
@@ -278,7 +278,7 @@ onUnmounted(() => {
       <div class="workbench-foot"><span>Bring your own agent</span><span>Glade provides the local feedback</span></div>
      </div>
     </div>
-    <p class="workbench-note">Illustrative workflow previews · initialized Salesforce DX project. <a class="text-link" :href="withBase('/guide/workflows')">Read the guides<svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    <p class="workbench-note">Illustrative workflow previews · initialized Salesforce DX project. <a class="text-link" :href="withBase('/guide/workflows')">Choose a workflow guide<svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
    </div>
   </div>
  </section>
@@ -296,7 +296,7 @@ onUnmounted(() => {
     </article>
     <article class="extension-card">
      <div class="extension-art" aria-hidden="true"><div class="plugin-mini"><div class="plugin-item"><svg class="icon " aria-hidden="true"><use href="#i-performance"/></svg>@glade/performance<span class="plus">+</span></div><div class="plugin-item"><svg class="icon " aria-hidden="true"><use href="#i-box"/></svg>@glade/orgpackage<span class="plus">+</span></div></div></div>
-     <div class="extension-text"><h3>Add only what you need.</h3><p>Optional plugins from Glade scan projects and capture packages from a Salesforce org.</p><a class="text-link" :href="withBase('/guide/plugins')">Explore plugins<svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+     <div class="extension-text"><h3>Add only what you need.</h3><p>Optional plugins from Glade scan projects and capture packages from a Salesforce org.</p><a class="text-link" :href="withBase('/guide/plugins')">Read the plugin overview<svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
     </article>
    </div>
   </div>

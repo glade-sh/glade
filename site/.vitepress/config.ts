@@ -101,6 +101,32 @@ const outlineGuard = {
   }
 }
 
+// Local search ranks by title and text only. Rank a page's own entry and the
+// task pages above sections that happen to share a word, and rank contributor
+// pages below the user guide. VitePress serializes theme config to JSON, so a
+// ranking function cannot be set there. Patch the search box defaults instead.
+const searchTaskPages = [
+  '/guide/installation', '/guide/quickstart', '/guide/support-map', '/guide/known-limitations',
+  '/guide/automation', '/guide/plugins', '/guide/editor', '/guide/playground',
+  '/reference/json-schema'
+]
+const searchRanking = {
+  name: 'glade-search-ranking',
+  enforce: 'pre' as const,
+  transform(code: string, id: string) {
+    if (id.includes('?') || !id.includes('/theme-default/components/VPLocalSearchBox.vue')) return
+    const boost = 'boost: { title: 4, text: 2, titles: 1 },'
+    if (!code.includes(boost)) throw new Error('VitePress search box changed; review the ranking patch in .vitepress/config.ts')
+    const rank = `boostDocument: (id: string, _term: string, stored: { titles: string[] }) => {
+            const page = id.split('#')[0]
+            const group = page.startsWith('/maintainer/') ? 0.5
+              : ${JSON.stringify(searchTaskPages)}.includes(page) || page.startsWith('/guide/workflows/') ? 1.5 : 1
+            return (stored.titles.length === 0 ? 1.6 : 1) * group
+          },`
+    return code.replace(boost, `${boost}\n          ${rank}`)
+  }
+}
+
 // Cloudflare Email Address Obfuscation rewrites name@version tokens in code
 // (for example "@scope/pkg@1.2.0") into an email-protection link. It skips
 // everything between these comments. Vue strips comments from compiled
@@ -191,7 +217,7 @@ export default defineConfig({
     }
   },
   vite: {
-    plugins: [outlineGuard],
+    plugins: [outlineGuard, searchRanking],
     server: {
       allowedHosts: tunnelAllowedHosts
     },
@@ -245,14 +271,11 @@ export default defineConfig({
           { text: 'What is Glade?', link: '/guide/overview' },
           { text: 'Install', link: '/guide/installation' },
           { text: 'Quickstart', link: '/guide/quickstart' },
-          { text: 'Choose a workflow', link: '/guide/workflows' },
-          { text: 'What runs locally', link: '/guide/support-map' },
-          { text: 'Known limitations', link: '/guide/known-limitations' }
+          { text: 'Choose a workflow', link: '/guide/workflows' }
         ]
       },
       {
-        text: 'Guides',
-        collapsed: true,
+        text: 'Workflows',
         items: [
           { text: 'Run Apex tests', link: '/guide/workflows/apex-tests' },
           { text: 'Debug Apex', link: '/guide/workflows/debug-apex' },
@@ -260,62 +283,74 @@ export default defineConfig({
           { text: 'Work with local data', link: '/guide/workflows/local-data' },
           { text: 'Preview LWC', link: '/guide/workflows/lwc-preview' },
           { text: 'Preview Visualforce', link: '/guide/workflows/visualforce-preview' },
-          { text: 'CI quickstart', link: '/guide/workflows/ci' },
-          { text: 'Use VS Code', link: '/guide/editor' }
+          { text: 'Use VS Code', link: '/guide/editor' },
+          { text: 'CI quickstart', link: '/guide/workflows/ci' }
         ]
       },
       {
-        text: 'How Glade works',
+        text: 'Compatibility and trust',
         collapsed: true,
         items: [
-          { text: 'Architecture and capabilities', link: '/guide/modules' },
-          { text: 'Capability explorer', link: '/guide/workbench' }
-        ]
-      },
-      {
-        text: 'Trust & adoption',
-        collapsed: true,
-        items: [
+          { text: 'What runs locally', link: '/guide/support-map' },
+          { text: 'Known limitations', link: '/guide/known-limitations' },
+          { text: 'Capability explorer', link: '/guide/workbench' },
           { text: 'Security & trust', link: '/guide/security-trust' },
-          { text: 'Pilot Glade on a real project', link: '/guide/tester-field-guide' }
+          { text: 'Pilot Glade on a real project', link: '/guide/tester-field-guide' },
+          { text: 'Architecture and capabilities', link: '/guide/modules' }
         ]
       },
       {
-        text: 'Advanced',
+        text: 'Command line and CI',
         collapsed: true,
         items: [
           { text: 'Output modes', link: '/guide/cli-output' },
           { text: 'Automation and JSON', link: '/guide/automation' },
           { text: 'Affected tests', link: '/guide/affected-tests' },
           { text: 'Test startup cache', link: '/guide/test-startup-cache' },
-          { text: 'Reports and package artifacts', link: '/guide/rich-local-workflows' },
+          { text: 'CI reports and artifacts', link: '/guide/ci-artifacts' },
+          { text: 'Reports and package artifacts', link: '/guide/rich-local-workflows' }
+        ]
+      },
+      {
+        text: 'Advanced',
+        collapsed: true,
+        items: [
           { text: 'Built-in examples', link: '/guide/examples' },
-          { text: 'Build from source', link: '/guide/build-from-source' },
           { text: 'Local API server', link: '/guide/local-api-server' },
           { text: 'Use Glade as a local sf target', link: '/guide/glade-orgs' },
-          { text: 'CI reports and artifacts', link: '/guide/ci-artifacts' },
+          { text: 'AI-assisted Apex', link: '/guide/ai-assisted-apex' },
+          { text: 'Build from source', link: '/guide/build-from-source' },
           { text: 'Plugins', link: '/guide/plugins' },
           { text: 'Plugin install and manage', link: '/guide/plugins/install-manage' },
           { text: 'Plugin lock files and CI', link: '/guide/plugins/lock-ci' },
-          { text: 'First-party plugins', link: '/guide/plugins/first-party' },
-          { text: 'AI-assisted Apex', link: '/guide/ai-assisted-apex' }
+          { text: 'First-party plugins', link: '/guide/plugins/first-party' }
         ]
       }
       ],
       '/reference/': [
       {
-        text: 'Reference',
+        text: 'Commands and output',
         items: [
           { text: 'CLI reference', link: '/reference/cli' },
           { text: 'Configuration', link: '/reference/config' },
-          { text: 'LSP reference', link: '/reference/lsp' },
-          { text: 'DAP reference', link: '/reference/dap' },
           { text: 'Error codes', link: '/reference/errors' },
-          { text: 'JSON envelope', link: '/reference/json-schema' },
+          { text: 'JSON envelope', link: '/reference/json-schema' }
+        ]
+      },
+      {
+        text: 'Support matrices',
+        items: [
           { text: 'Apex language compatibility', link: '/reference/apex-language-compatibility' },
           { text: 'Apex support map', link: '/reference/apex-support' },
           { text: 'LWC support matrix', link: '/reference/lwc-support' },
-          { text: 'Visualforce support matrix', link: '/reference/visualforce-support' },
+          { text: 'Visualforce support matrix', link: '/reference/visualforce-support' }
+        ]
+      },
+      {
+        text: 'Protocols and local API',
+        items: [
+          { text: 'LSP reference', link: '/reference/lsp' },
+          { text: 'DAP reference', link: '/reference/dap' },
           { text: 'Local API route reference', link: '/reference/local-api-routes' }
         ]
       }
