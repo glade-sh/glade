@@ -122,7 +122,7 @@ test('support status legend remains readable in light mode', async ({ page }) =>
 test('quickstart supports direct navigation and code copy', async ({ page }) => {
   const errors = observeBrowserErrors(page)
   await page.goto('/guide/')
-  await page.locator('.vp-doc').getByRole('link', { name: 'Quickstart', exact: true }).click()
+  await page.locator('.vp-doc').getByRole('link', { name: /Try the sample/ }).click()
   await expect(page).toHaveURL(/\/guide\/quickstart/)
 	await expect(page.getByRole('heading', { level: 1, name: /^Quickstart\b/ })).toBeVisible()
   const copyButton = page.locator('.vp-doc button.copy').first()

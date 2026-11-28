@@ -17,9 +17,12 @@ test('local search puts direct task pages ahead of passing mentions', async ({ p
   test.skip(page.viewportSize()!.width < 768, 'The nav search button is in the mobile menu.')
   await page.goto('/guide/')
   for (const [query, pages, within] of queries) {
-    await page.keyboard.press('Control+k')
     const input = page.locator('#localsearch-input')
-    await expect(input).toBeVisible()
+    // The shortcut is bound after hydration, so retry until the box opens.
+    await expect(async () => {
+      if (!(await input.isVisible())) await page.keyboard.press('Control+k')
+      await expect(input).toBeVisible({ timeout: 1000 })
+    }).toPass({ timeout: 15000 })
     await input.fill(query)
     await expect(page.locator('#localsearch-list .result').first()).toBeVisible()
     await page.waitForTimeout(400)
