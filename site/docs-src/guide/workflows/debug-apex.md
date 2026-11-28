@@ -14,15 +14,33 @@ Run from the project root. Create a `reports` directory if you plan to save log
 or profile output. Open VS Code when you want breakpoints through the debug
 adapter.
 
-## Steps
+## Stop at a breakpoint
 
-For breakpoints, first [install the bundled extension](/guide/editor), open a
-test class, set a gutter breakpoint in the executed path, then choose **Debug
-Local Test**. In the [Quickstart sample](/guide/quickstart#sample-project), set
-it on line 4 of `RefinementService.cls` and debug
-`RefinementServiceTest.createsAndLabelsFileRow`. The editor launches the adapter and displays Variables and Call
-Stack when execution stops. [The illustrated walkthrough](/help/debug-apex-vscode)
-shows these exact native editor surfaces.
+Use the sample from the [Quickstart](/guide/quickstart#sample-project).
+
+1. [Install the bundled extension](/guide/editor) and open
+   `glade-sample/workspaces/default` in VS Code.
+2. In `RefinementService.cls`, click the gutter beside line 4,
+   `insert account;`.
+3. In `RefinementServiceTest.cls`, select the CodeLens
+   `Debug Local Test RefinementServiceTest.createsAndLabelsFileRow`.
+
+Expected: execution stops on line 4 in `RefinementService.createFileRow`. In
+Variables, Locals show:
+
+| Variable | Value |
+| --- | --- |
+| `name` | `Refine 01` |
+| `accountNumber` | `F-100` |
+| `account` | `Account:{AccountNumber=F-100, Name=Refine 01}` |
+
+Select Continue to finish the test. [The illustrated walkthrough](/help/debug-apex-vscode)
+shows these native editor surfaces.
+
+On your own project, set the breakpoint on a line the test executes and choose
+**Debug Local Test** on that test method.
+
+## Other debug tools
 
 For a client that manages DAP itself, start the debug adapter:
 

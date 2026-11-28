@@ -14,8 +14,6 @@ hosted Lightning Experience.
 Packaged releases include the local toolchain. Run from the project root so Glade can find
 source, `glade.lwc.json`, schema, labels, static resources, and local data.
 
-## Steps
-
 Verify the bundled LWC toolchain:
 
 ```bash
@@ -26,27 +24,77 @@ Expected: the installed toolchain is available. A release user does not need
 a Glade source checkout. If it is missing, repair the packaged installation;
 source-copy installation belongs to the source-development workflow.
 
-Explicit LWC bundle API versions must be whole versions from 59.0 through 68.0.
-Unversioned bundles use compiler default 68.0; module availability follows the
-effective bundle version. The supported window is Apex 62.0-68.0, LWC and Visualforce 59.0-67.0.
-Source, bundle, and HTTP endpoint versions are independent; do not
-upgrade metadata merely to hide an unsupported-version result.
+## Preview one component
 
-Open the LWC Workbench Console:
+The sample project from the [Quickstart](/guide/quickstart#sample-project) has
+no LWC. Add one. Create `force-app/main/default/lwc/fileRowCard/fileRowCard.html`:
+
+```html
+<template>
+  <p class="label">File row: {label}</p>
+</template>
+```
+
+Create `fileRowCard.js` in the same folder:
+
+```js
+import { LightningElement, api } from 'lwc';
+
+export default class FileRowCard extends LightningElement {
+  @api label = 'Refine 01';
+}
+```
+
+Create `fileRowCard.js-meta.xml` in the same folder:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+  <apiVersion>67.0</apiVersion>
+  <isExposed>true</isExposed>
+  <targets>
+    <target>lightning__AppPage</target>
+  </targets>
+</LightningComponentBundle>
+```
+
+Start the Workbench Console from the project root:
 
 ```bash
 glade dev lwc --project . --open
 ```
 
+Expected output, with your own port:
+
+```text
+LWC dev shell: http://127.0.0.1:<port>
+Routes: 1 available
+  /lwc/preview/component/c/fileRowCard
+```
+
+On the first browser open, select **Continue** on the **Open local preview**
+confirmation. Without `--open`, open the printed URL yourself. Go to
+`/lwc/preview/component/c/fileRowCard`. The preview shows `File row: Refine 01`.
+Stop the server with `Ctrl-C`.
+
+The component needs no local data. The server also watches LWC, Apex, and
+static resource files for changes.
+
+## Use your own project
+
+Everything below names things in your project, not in the sample. Replace the
+context name, object, record ID, and page with values that exist in your project.
+
 Use a seeded local DB when record-page LWCs, LDS, Apex, or builder record
-search need persisted rows:
+search need persisted rows. The fixture path is yours; see
+[Work with local data](/guide/workflows/local-data) for the format:
 
 ```bash
 glade db seed --db .glade/envs/lwc-preview.sqlite --project . data/lwc-preview-db.json
 glade dev lwc --project . --db .glade/envs/lwc-preview.sqlite --open
 ```
 
-Open a named context:
+Open a context you defined in `glade.lwc.json`:
 
 ```bash
 glade dev lwc --project . --context accountRecord --open
@@ -58,7 +106,15 @@ Open an explicit record page target:
 glade dev lwc --project . --target record-page --object Account --record 001000000000001AAA --page Account_Record_Page --open
 ```
 
-## Expected output
+## API versions
+
+Explicit LWC bundle API versions must be whole versions from 59.0 through 68.0.
+Unversioned bundles use compiler default 68.0; module availability follows the
+effective bundle version. The supported window is Apex 62.0-68.0, LWC and Visualforce 59.0-67.0.
+Source, bundle, and HTTP endpoint versions are independent; do not
+upgrade metadata merely to hide an unsupported-version result.
+
+## What the console shows
 
 Glade prints a local URL and opens the Workbench Console when `--open` is set.
 Component Lab filters exposed LWCs, reads target metadata and `@api`
@@ -80,4 +136,4 @@ live streaming. Salesforce remains the gate for hosted behavior.
 - [LWC preview](/guide/modules#lwc-preview)
 - [LWC support matrix](/reference/lwc-support)
 - [Local org and data](/guide/modules#local-org-and-data)
-- [Local LWC shell details](/guide/lwc-local-shell)
+- [Local LWC shell details](/guide/lwc-local-shell), with the full context and route catalog

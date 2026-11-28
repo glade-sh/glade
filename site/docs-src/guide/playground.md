@@ -104,11 +104,8 @@ Use memory-only org state:
 glade playground --no-db --addr 127.0.0.1:1789 --open
 ```
 
-Start a local playground server:
-
-```bash
-glade playground --addr 127.0.0.1:1789 --open
-```
+Without `--no-db`, org state persists to `.glade/playground/org.sqlite` in the
+current directory.
 
 ## List examples
 
@@ -147,10 +144,12 @@ glade playground --list-examples
 
 Use `--reset-on-start` with built-in examples when the scratch workspace or
 local org state gets stale. Use `--no-db` to keep org state in memory instead
-of writing `org.sqlite`. It does not stop Glade from writing files. Without
-`--project`, the managed workspace and a result cache still go under the data
-root, which is `.glade/playground` in the current directory unless you pass
-`--data-root`. Delete that directory to remove them.
+of writing `org.sqlite`. It does not stop Glade from writing files.
+
+Without `--project`, Glade writes under the data root: the managed workspace in
+`workspaces/default` and a result cache. The data root is `.glade/playground` in
+the current directory unless you pass `--data-root`. To remove what the
+Playground wrote, stop the server and delete that directory.
 
 ::: tip Try it
 Start the local playground with built-in examples:

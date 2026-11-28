@@ -19,9 +19,18 @@ changed-test or refactor commands.
 
 ## Before you start
 
+CLI prerequisites:
+
 - Install Glade and confirm `glade version`.
 - Open a Salesforce DX project with `sfdx-project.json`.
 - Run `glade doctor --project .` successfully.
+
+Extension prerequisites:
+
+- An editor command on your `PATH`: `code` for VS Code, `cursor` for Cursor, or
+  `windsurf` for Windsurf. The check below reports a missing command.
+- A Glade release install. The extension ships inside it; there is no
+  Marketplace step.
 
 The steps below use the bundled sample from the
 [Quickstart](/guide/quickstart#sample-project): open
@@ -30,20 +39,30 @@ the same way.
 
 ## VS Code Extension
 
-Install and verify the extension:
+Pick your editor. Cursor and Windsurf use the same bundled VSIX as VS Code.
+Install, then check:
 
-```bash
+::: code-group
+
+```bash [VS Code]
 glade editor install vscode --force
 glade editor doctor vscode
 code --list-extensions --show-versions
 ```
 
-Omit `--editor` for VS Code. Cursor and Windsurf use the same bundled VSIX:
-
-```bash
+```bash [Cursor]
 glade editor install vscode --editor cursor --force
-glade editor install vscode --editor windsurf --force
+glade editor doctor vscode --editor cursor
+cursor --list-extensions --show-versions
 ```
+
+```bash [Windsurf]
+glade editor install vscode --editor windsurf --force
+glade editor doctor vscode --editor windsurf
+windsurf --list-extensions --show-versions
+```
+
+:::
 
 Expected: installation prints `installed vscode extension`. The doctor command
 checks the selected editor command and the bundled VSIX; it does not query the
@@ -89,10 +108,21 @@ glade test --project PROJECT_ROOT --daemon --watch
 
 ## 3. Navigate a diagnostic
 
-Click **Run local proof** in Glade Home or run `Glade: Check Project`. Select a
-Glade entry in Problems to open its file and source location. Glade does not
-replace Salesforce extensions, org-backed CodeLens, or language-server
-ownership.
+Diagnostics reach the Problems view through the optional Glade language
+server. Set `glade.enableLsp` to `true` in workspace settings, reload the
+window, and open an Apex file. Select a Glade entry in Problems to open its
+file and source location. Without the language server, run
+`glade check --project .` in the integrated terminal.
+
+To run changed tests, use the Start Here row **Run changed tests** or the
+command `Glade: Run Changed Local Tests`.
+
+## Run beside Salesforce extensions
+
+Glade does not replace Salesforce extensions, org-backed CodeLens, or
+language-server ownership. Glade CodeLens labels include `Local`, such as
+`Run Local Test`, so they stay distinct from org-backed entries. The Glade
+language server is off by default.
 
 ## 4. Start a debug session
 
@@ -124,7 +154,7 @@ The extension uses one Glade Activity Bar item and native VS Code surfaces:
 - **Problems**, the normal editor gutter, and Run and Debug for diagnostics and breakpoints.
 
 The Status Bar summarizes the active data environment and last local command.
-Click it to switch data, run local proof, manage plugins, or open output.
+Click it to switch data, run changed tests, manage plugins, or open output.
 
 ## Local data
 

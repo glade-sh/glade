@@ -22,14 +22,14 @@ canonicalTask: /guide/workflows
 ## Local state
 
 <div class="docs-route-grid docs-workflow-grid">
-  <a class="docs-route-card" href="/guide/workflows/local-data"><strong>Work with local data</strong><span>Create a named SQLite-backed environment, seed records, and use supported local API routes.<br>Start: <code>glade org create refinement-local</code><br>Interface: CLI or VS Code · Requires: project and local data</span></a>
+  <a class="docs-route-card" href="/guide/workflows/local-data"><strong>Work with local data</strong><span>Seed one record into a named SQLite-backed local org, then read it from the CLI, the local API, and the browser.<br>Start: <code>glade org create refinement-local --project .</code><br>Interface: CLI or VS Code · Requires: project and local data</span></a>
 </div>
 
 ## UI preview
 
 <div class="docs-route-grid docs-workflow-grid">
-  <a class="docs-route-card" href="/guide/workflows/lwc-preview"><strong>Preview LWC</strong><span>Open local component and page routes in the Workbench Console.<br>Start: <code>glade dev lwc --project . --open</code><br>Interface: browser · Requires: project and toolchain</span></a>
-  <a class="docs-route-card" href="/guide/workflows/visualforce-preview"><strong>Preview Visualforce</strong><span>Serve supported pages and controller flows locally.<br>Start: <code>glade dev vf --project .</code><br>Interface: browser · Requires: project</span></a>
+  <a class="docs-route-card" href="/guide/workflows/lwc-preview"><strong>Preview LWC locally</strong><span>Open local component and page routes in the Workbench Console.<br>Start: <code>glade dev lwc --project . --open</code><br>Interface: browser · Requires: project and toolchain</span></a>
+  <a class="docs-route-card" href="/guide/workflows/visualforce-preview"><strong>Preview Visualforce locally</strong><span>Serve supported pages and controller flows locally.<br>Start: <code>glade dev vf --project .</code><br>Interface: browser · Requires: project and an execution user ID</span></a>
 </div>
 
 ## Extend your workflow
@@ -42,7 +42,7 @@ canonicalTask: /guide/workflows
 ## Team automation
 
 <div class="docs-route-grid docs-workflow-grid">
-  <a class="docs-route-card" href="/guide/workflows/ci"><strong>CI quickstart</strong><span>Publish JSON, SARIF, JUnit, and stable exit-code evidence.<br>Start: <code>glade check --project . --json</code><br>Interface: CI · Requires: project and pinned binary</span></a>
+  <a class="docs-route-card" href="/guide/workflows/ci"><strong>Glade CI quickstart</strong><span>Publish JSON, SARIF, JUnit, and stable exit-code evidence. Changed-test and full-suite reports are separate.<br>Start: <code>glade check --project . --json</code><br>Interface: CI · Requires: project and pinned binary</span></a>
 </div>
 
 Use [How Glade works](/guide/modules) for subsystem boundaries, the [CLI

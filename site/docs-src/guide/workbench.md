@@ -13,13 +13,15 @@ head:
 
 The website capability explorer maps checked APIs to their local boundary. Type Apex expressions and see whether the API runs locally, runs locally with limits, or requires Salesforce.
 
-[Try the capability editor](#apex-editor-heading) · [Replay a workflow](#local-apex-workbench)
+[Try the capability editor](#apex-editor-heading) · [Replay a workflow](#local-apex-workbench) · [Run Glade locally](#run-locally)
 
 Use the editor as a browser capability lookup: type a dot, read the label, and see the boundary before you depend on an API. Edits stay in your browser; this page does not execute Apex or send visitor source anywhere.
 
 <span id="capability-explorer"></span>
 
 <GladeEditorWorkbench />
+
+<span id="run-locally"></span>
 
 For actual execution on your machine, install Glade and run the [local Playground](/reference/cli#glade-playground):
 
@@ -56,7 +58,7 @@ serves your own Glade runtime. Its execution and local data are separate from th
     <article>
       <span class="home-completion-status home-completion-status-supported">Runs locally</span>
       <code>Answers.findSimilar</code>
-      <p>Deterministic empty list. Glade does not perform hosted similarity search.</p>
+      <p><strong>Local stub.</strong> Deterministic empty list. Glade does not perform hosted similarity search.</p>
     </article>
   </div>
 </section>

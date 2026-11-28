@@ -12,13 +12,15 @@ not a hidden Salesforce org, and not a complete hosted-platform emulator.
 
 Use this overview to choose the Glade subsystem behind a local task. Each
 section names the owned behavior, the first command, and the Salesforce
-boundary. Open the linked workflow for step-by-step instructions.
+boundary. The commands show where an area starts. They are not complete
+recipes. Open the linked workflow for step-by-step instructions that run end
+to end.
 
 | Area | Use it for | Start with |
 | --- | --- | --- |
 | [Apex runtime](#apex-runtime) | Check Apex, inspect symbols, and run anonymous Apex locally. | `glade check --project .` |
 | [Test runner](#test-runner) | Run local Apex tests, affected-test loops, and warm test servers. | `glade test --project .` |
-| [Local org and data](#local-org-and-data) | Use named SQLite-backed environments and Salesforce-style local APIs. | `glade org create local-dev` |
+| [Local org and data](#local-org-and-data) | Use named SQLite-backed environments and Salesforce-style local APIs. | `glade org create refinement-local` |
 | [LWC preview](#lwc-preview) | Open local component and page preview routes. | `glade dev lwc --project . --open` |
 | [Visualforce preview](#visualforce-preview) | Serve local pages and controller flows. | `glade dev vf --project . --port 8080` |
 | [Debug and profile](#debug-and-profile) | Step through local Apex and analyze debug logs. | `glade dap --project .` |
@@ -72,9 +74,8 @@ Local org and data tools own named SQLite-backed environments, project auth to
 those local environments, SObjects, and Salesforce-style REST routes.
 
 ```bash
-glade org create local-dev
-glade org auth local-dev --project .
-glade server --project . --db .glade/local-dev.sqlite --addr 127.0.0.1:8080
+glade org create refinement-local --project .
+glade org start refinement-local --project .
 ```
 
 They do not provide live OAuth, org identity, metadata deploy or retrieve,
@@ -115,6 +116,7 @@ glade dev vf --project . --port 8080
 curl -H 'X-Glade-Client: 1' http://127.0.0.1:8080/services/data/v65.0/glade/visualforce/support
 ```
 
+Rendering a page needs a configured execution user. The workflow shows how.
 Use Salesforce for hosted chrome, exact lifecycle timing, every component
 edge, `PageReference.getContent*`, and byte-for-byte PDF output.
 
