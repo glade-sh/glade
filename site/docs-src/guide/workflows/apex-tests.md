@@ -44,10 +44,12 @@ Run one class:
 glade test --project . --class RefinementServiceTest
 ```
 
-Run one method (replace the example names with a test in your project):
+Run one method. These names are the bundled sample from the
+[Quickstart](/guide/quickstart#sample-project); use a test in your project
+otherwise:
 
 ```bash
-glade test --project . --class RefinementServiceTest --method opensFile
+glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow
 ```
 
 Split a larger suite with exact class lists or deterministic shards:
@@ -114,9 +116,10 @@ glade test --project . --junit reports/glade-junit.xml
 
 Check `total`, `passed`, `failed`, `errors`, `skipped`, and `unsupported` in
 `--json` output. An affected selection can exit `0` with zero tests; run an
-explicit relevant class or suite before claiming execution evidence. The
-`RefinementServiceTest.opensFile` example is from the editor walkthrough.
-[Quickstart](/guide/quickstart#sample-project) owns the standalone sample.
+explicit relevant class or suite before claiming execution evidence.
+`RefinementServiceTest.createsAndLabelsFileRow` is the bundled sample test; the
+[Quickstart](/guide/quickstart#sample-project) walks through running, failing,
+fixing, debugging and running it in CI.
 
 ## Expected output
 
