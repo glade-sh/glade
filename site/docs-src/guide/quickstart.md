@@ -10,8 +10,8 @@ outline: [2, 3]
   <p class="docs-intro-eyebrow">Tutorial</p>
   <p>Install Glade, initialize one Salesforce DX project, and execute one named local Apex test.</p>
   <ul>
-    <li>Try the disposable sample when you do not have a project ready.</li>
-    <li>Use the project route when you already have Apex tests.</li>
+    <li>Run one test, break it, fix it, then open it in VS Code and stop at a breakpoint.</li>
+    <li>Run the same test in an advisory CI workflow.</li>
     <li>Keep the local result separate from Salesforce validation.</li>
   </ul>
 </div>
@@ -36,47 +36,35 @@ export PATH="$HOME/.local/bin:$PATH"
 glade version
 ```
 
-Choose one route below.
+## Choose a route
+
+<div class="docs-route-grid docs-install-grid">
+  <a class="docs-route-card docs-install-card" href="#sample-project"><strong>Try the sample</strong><span>Use the bundled Refinement Service example. No project needed.</span></a>
+  <a class="docs-route-card docs-install-card" href="#existing-project"><strong>Use my project</strong><span>Run one test from your own Salesforce DX project.</span></a>
+</div>
 
 ## Route A: Try the sample {#sample-project}
+
+One sample carries the whole journey: `RefinementServiceTest.createsAndLabelsFileRow`
+in the bundled `refinement-service` example. Later guides use the same names.
 
 ### 2A. Create the sample project
 
 ```bash
-GLADE_SAMPLE_DIR="$(mktemp -d)"
-cd "$GLADE_SAMPLE_DIR"
-mkdir -p force-app/main/classes
-cat > sfdx-project.json <<'JSON'
-{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"65.0"}
-JSON
-cat > force-app/main/classes/Sample.cls <<'APEX'
-public class Sample {
-  public static Integer add(Integer a, Integer b) {
-    return a + b;
-  }
-}
-APEX
-cat > force-app/main/classes/SampleTest.cls <<'APEX'
-@isTest
-private class SampleTest {
-  @isTest static void adds() {
-    System.assertEquals(3, Sample.add(1, 2));
-  }
-}
-APEX
-GLADE_PROJECT="$GLADE_SAMPLE_DIR"
+glade playground --example refinement-service --once --data-root glade-sample
+cd glade-sample/workspaces/default
 ```
 
-Expected: a new temporary project containing `Sample.add` and
-`SampleTest.adds`. It uses Apex source API `65.0` and does not set an LWC bundle
-or local HTTP endpoint version.
+Expected: `Prepared demo project`. The project holds `RefinementService`,
+`FileRow` and `RefinementServiceTest` under `force-app/main/default/classes`.
+No server starts. `glade examples` lists the other bundled examples.
 
 ### 3A. Initialize local project configuration {#_3-initialize-local-project-configuration}
 
 ```bash
-test -f "$GLADE_PROJECT/glade.yml" || glade init --project "$GLADE_PROJECT" --yes
-glade config validate --project "$GLADE_PROJECT"
-glade doctor --project "$GLADE_PROJECT"
+test -f glade.yml || glade init --project . --yes
+glade config validate --project .
+glade doctor --project .
 ```
 
 Expected: initialization creates `glade.yml` without overwriting an existing
@@ -86,30 +74,74 @@ first failed row before continuing.
 ### 4A. Check and run one named test
 
 ```bash
-glade check --project "$GLADE_PROJECT"
-glade test --project "$GLADE_PROJECT" --class SampleTest --method adds --json --no-progress
+glade check --project .
+glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow --no-progress
 ```
 
-Expected: the check is clean. The test result names `SampleTest.adds`.
-`total` and `passed` are `1`, while `failed`, `errors`, and `unsupported` are
-`0`. Zero tests is not a successful first-run result.
+Expected:
 
-After the terminal sample, you can open the bundled Refinement Service
-example in the browser workbench. It includes `RefinementServiceTest`.
+```text
+✓ No diagnostics found
+...
+1 selected, 1 passed, 0 failed
+...
+  ✓  RefinementServiceTest.createsAndLabelsFileRow  10ms
+```
+
+Add `--json` to read `summary`: `total` and `passed` are `1`, while `failed`,
+`errors`, and `unsupported` are `0`. Zero tests is not a successful first-run
+result.
+
+### 5A. Change an assertion and see a failure
+
+Line 7 of `RefinementServiceTest.cls` expects `F-100`. Change it to `F-101`:
 
 ```bash
-GLADE_EXAMPLE_DIR="$(mktemp -d)"
-glade playground --data-root "$GLADE_EXAMPLE_DIR/playground" --db "$GLADE_EXAMPLE_DIR/org.sqlite" --example refinement-service --open
+perl -pi -e "s/'F-100', row.AccountNumber/'F-101', row.AccountNumber/" force-app/main/default/classes/RefinementServiceTest.cls
+glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow --no-progress
 ```
 
-Select **Continue** on the **Open local preview** confirmation. HTTP clients
-without browser origin metadata need `X-Glade-Client: 1` when requesting the
-local playground.
+Expected: the command exits `1`.
 
-Stop the browser workbench with Ctrl-C. The [playground CLI reference](/reference/cli#glade-playground)
-shows how to write a sample project to disk without starting a server.
+```text
+1 selected, 0 passed, 1 failed
+  ✗  RefinementServiceTest.createsAndLabelsFileRow  7ms
+  System.AssertException: Assertion Failed: Expected: F-101, Actual: F-100
+```
 
-## Route B: Use my Salesforce DX project
+### 6A. Fix it and rerun
+
+```bash
+perl -pi -e "s/'F-101', row.AccountNumber/'F-100', row.AccountNumber/" force-app/main/default/classes/RefinementServiceTest.cls
+glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow --no-progress
+```
+
+Expected: `1 selected, 1 passed, 0 failed`. `glade test failed` reruns only the last failures.
+
+### 7A. Open the same test in VS Code
+
+```bash
+glade editor install vscode --force
+code .
+```
+
+Open `RefinementServiceTest.cls` and select the CodeLens
+`Run Local Test RefinementServiceTest.createsAndLabelsFileRow`. Details:
+[Use Glade in VS Code](/guide/editor#2-run-one-local-test).
+
+### 8A. Stop at a breakpoint
+
+In `RefinementService.cls`, click the gutter beside line 4, `insert account;`.
+In `RefinementServiceTest.cls`, select `Debug Local Test
+RefinementServiceTest.createsAndLabelsFileRow`. Execution stops on that line.
+Details: [Debug Apex](/guide/workflows/debug-apex).
+
+### 9A. Run it in an advisory CI workflow
+
+Commit the sample as its own repository, then follow
+[Run the sample in CI](/guide/ci-artifacts#run-the-sample-in-ci).
+
+## Route B: Use my Salesforce DX project {#existing-project}
 
 ### 2B. Enter the project
 
@@ -143,8 +175,8 @@ glade test --project . --class <YourTestClass> --json --no-progress
 Choose an existing `@IsTest` class. A clean check exits `0`; a source diagnostic
 names its file and line and exits `1`. For the test, require at least one named
 method in the result and inspect `failed`, `errors`, and `unsupported` as well
-as the process exit code. Run the whole suite only when that is the intended
-next step:
+as the process exit code. Steps 5A to 9A work the same on your own test. Run the whole suite only when
+that is the intended next step:
 
 ```bash
 glade test --project .
@@ -178,18 +210,10 @@ final validation.
 
 ## Clean up or continue
 
-`glade init` creates only `glade.yml`. The sample route writes its files under
-the temporary evaluation directory; opening the workbench can also create a
-managed workspace and SQLite file there. Print and review the sample directory
-before moving it to Trash or deleting it:
-
-```bash
-printf '%s\n' "$GLADE_SAMPLE_DIR"
-printf '%s\n' "${GLADE_EXAMPLE_DIR:-}"
-```
-
-For a kept project, clear only Glade's project-local test startup cache after a
-branch switch or stale result:
+`glade init` creates only `glade.yml`. Remove the sample with
+`rm -r glade-sample` from the directory that holds it. For a kept project,
+clear only Glade's project-local test startup cache after a branch switch or
+stale result:
 
 ```bash
 glade test clear-cache --project .
@@ -197,5 +221,6 @@ glade test clear-cache --project .
 
 - [Run Apex tests](/guide/workflows/apex-tests)
 - [Debug Apex](/guide/workflows/debug-apex)
+- [Open the same example in the browser workbench](/guide/examples)
 - [Execute Apex and SOQL](/guide/playground)
 - [Report a reproducible issue](https://github.com/glade-sh/glade/issues)
