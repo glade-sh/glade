@@ -11,7 +11,21 @@ The `RefinementServiceTest.createsAndLabelsFileRow` selectors below are the
 bundled sample from the [quickstart](/guide/quickstart#sample-project). Your
 project must contain that class and method, or you must substitute its actual
 test names. For a first run, create the sample there.
-The terminal output below is illustrative; timings are not a benchmark.
+Timings in the output below are from one local run; they are not a benchmark.
+
+## The short loop
+
+Most days you need four commands. Everything after this section is reference.
+
+```bash
+glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow
+glade test --project .
+glade test failed --project .
+glade test changed --project . --since <base-ref>
+```
+
+Run one test, run the suite, rerun the failures, and run the tests a git diff
+affects. Replace `<base-ref>` with an existing ref such as `origin/main`.
 
 ## Run all tests
 
@@ -33,7 +47,6 @@ Runtime:  420ms
 
 Next:
   glade test --watch
-  glade test failed
 ```
 
 Machine-readable output:
@@ -285,7 +298,8 @@ mkdir -p reports
 glade test --project . --junit reports/glade-junit.xml
 ```
 
-Saved run artifacts and CI annotations are covered in [Add Glade to CI](/guide/ci-artifacts).
+Saved run artifacts, which report describes which run, and what each failure
+leaves behind are covered in [CI reports and artifacts](/guide/ci-artifacts).
 
 ## Running user and limits
 
@@ -354,15 +368,25 @@ suite if an affected selection is empty. JSON `status=partial` means at least
 one selected test was skipped without a failure; inspect the skipped cases
 before treating the run as CI evidence.
 
+This is the sample after changing the expected account number in the
+assertion from `F-100` to `F-999`. The run exits `1`:
+
 ```text
-  ✓  RefinementServiceTest.createsAndLabelsFileRow  42ms
-  ✗  RefinementServiceTest.testRejectsBlankFileRow  12ms
+1 selected, 0 passed, 1 failed
 
-  RefinementServiceTest.testRejectsBlankFileRow
-  System.AssertException: expected 1, got 0
+  ✗  RefinementServiceTest.createsAndLabelsFileRow  53ms
 
-  force-app/main/default/classes/RefinementServiceTest.cls:42
+  RefinementServiceTest.createsAndLabelsFileRow
+  System.AssertException: Assertion Failed: Expected: F-999, Actual: F-100
+
+  force-app/main/default/classes/RefinementServiceTest.cls:7
+
+Next:
+  glade test --watch
+  glade test failed
 ```
+
+The console prints the file path as an absolute path; it is shortened here.
 
 Check [what Glade runs locally](/guide/support-map) before relying on platform
 service APIs, exact hosted Visualforce behavior, live side effects, or REST

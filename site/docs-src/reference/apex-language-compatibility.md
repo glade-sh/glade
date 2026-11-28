@@ -13,6 +13,16 @@ total, 51 rows are accept controls and 349 are rejection controls.
 This is a checked compatibility set. It is not a claim that every Apex language
 or hosted platform behavior runs locally.
 
+## Scope and provenance
+
+- **Applies to:** the Glade source this site was built from. For an installed
+  binary, run `glade version`; a different release can differ.
+- **Counts:** taken from `docs/APEX_LANGUAGE_COMPATIBILITY.md` in the
+  repository.
+- **Evidence:** each row names a Salesforce comparison and the Glade commit
+  used. The catalog and the scratch-org comparator live in the first-party
+  `glade-tools` repository, not in the product. This page does not list the rows.
+
 ## Reserved identifiers
 
 Apex identifiers are case-insensitive. Glade rejects all 121 Salesforce

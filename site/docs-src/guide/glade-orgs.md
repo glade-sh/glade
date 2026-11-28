@@ -11,9 +11,11 @@ org, and Salesforce remains the validation gate.
 
 ## Before you start
 
-Use a Salesforce DX project for source and schema. Install the Salesforce CLI
-only for the sf integration steps. Choose a new local target alias; creating
-a Glade target does not provision a Salesforce org.
+Use a Salesforce DX project for source and schema. The examples use the
+bundled sample from the [Quickstart](/guide/quickstart#sample-project); run them
+from `glade-sample/workspaces/default`. Install the Salesforce CLI only for the
+sf integration steps. Choose a new local target alias; creating a Glade target
+does not provision a Salesforce org.
 
 ## Create a local org
 
@@ -41,16 +43,32 @@ server address:
 glade org create refinement-local --db .glade/orgs/refinement-local.sqlite --addr 127.0.0.1:17911
 ```
 
-## Start the local org
+## Seed and start the local org
 
-Start the local server from the saved target:
+Seed the target's own database with the `data/file-rows.json` fixture from
+[Run local Salesforce API routes](/guide/local-api-server#seed-serve-request):
+
+```bash
+glade db seed --db .glade/orgs/refinement-local.sqlite --project . data/file-rows.json
+```
+
+Start the local server from the saved target. It runs in the foreground, so keep
+it in its own terminal:
 
 ```bash
 glade org start refinement-local --project .
 ```
 
-The target uses Glade's local Salesforce API routes. Keep it on loopback unless
-an authenticating reverse proxy stands in front of it.
+In another terminal, check it and read the seeded row without `sf`:
+
+```bash
+glade org status refinement-local --project .
+glade db query --db .glade/orgs/refinement-local.sqlite --project . --json "SELECT Name FROM Account"
+```
+
+The first command prints `refinement-local  running`. The target uses Glade's
+local Salesforce API routes. Keep it on loopback unless an authenticating
+reverse proxy stands in front of it.
 
 ## Register it with sf
 
@@ -67,7 +85,7 @@ be running. Run auth and the `sf` commands that need the alias in one subshell:
 (
   export SF_CONFIG_DIR="$(mktemp -d)"
   glade org auth refinement-local --project .
-  sf data query -o refinement-local -q "SELECT Id, Name FROM FileRow__c"
+  sf data query -o refinement-local -q "SELECT Id, Name, AccountNumber FROM Account"
 )
 ```
 
@@ -80,13 +98,19 @@ until you delete it.
 project's `.glade/orgs` directory. Run them from the project root or pass
 `--project <root>`.
 
+`glade org auth` runs `sf org login access-token` against the local URL with a
+token from the local server. No Salesforce login is involved. If `sf` cannot
+complete that login, the same server still answers `curl` requests (see
+[Run local Salesforce API routes](/guide/local-api-server#seed-serve-request)),
+and `glade db query` reads the same data.
+
 ## Run sf data commands
 
 Point `sf data` at the Glade alias:
 
 ```bash
-sf data create record -o refinement-local -s FileRow__c -v "Name='Refine 01' External_Id__c='file-1'"
-sf data query -o refinement-local -q "SELECT Id, Name FROM FileRow__c WHERE External_Id__c = 'file-1'"
+sf data create record -o refinement-local -s Account -v "Name='Refine 02' AccountNumber='F-200'"
+sf data query -o refinement-local -q "SELECT Id, Name FROM Account WHERE AccountNumber = 'F-200'"
 ```
 
 Some installed `sf` versions use `-o`; some plugin commands still document
@@ -94,17 +118,18 @@ Some installed `sf` versions use `-o`; some plugin commands still document
 
 ## Run sf apex
 
-Run anonymous Apex against the local runtime:
+Run anonymous Apex against the local runtime. The sample ships `anonymous.apex`,
+which calls `RefinementService.createFileRow`:
 
 ```bash
-printf "RefinementService.run();\n" > scripts/refinement.apex
-sf apex run -o refinement-local -f scripts/refinement.apex
+sf apex run -o refinement-local -f anonymous.apex
 ```
 
 ## Run manifest-based data imports
 
 Manifest-based imports can target the same alias when their route needs stay
-inside Glade's supported local API set:
+inside Glade's supported local API set. The sample has no import plan. Point
+`-p` at your own `sf data import tree` plan file:
 
 ```bash
 sf data import tree -p ./data/fileRowsImport.json -o refinement-local

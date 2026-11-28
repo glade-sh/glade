@@ -181,8 +181,24 @@ Check its diagnostic and executed-test counts as well as its exit code.
 
 ## Still blocked
 
-Include `glade version`, `glade doctor --project .`, the exact command, stable
-error code, and the smallest reproducible project state in a [GitHub
-issue](https://github.com/glade-sh/glade/issues). Remove credentials, private
-source, and customer records first. Vulnerabilities use
+Open a [GitHub issue](https://github.com/glade-sh/glade/issues) with the
+report below. Remove credentials, private source, and customer records first.
+Vulnerabilities use
 [private reporting](/guide/security-trust#report-a-vulnerability).
+
+```text
+Glade version:    output of `glade version`
+OS and arch:      for example macOS 15 arm64
+Command:          the exact command, copied from your terminal
+Exit code:        echo $? straight after the command
+Error code:       a stable code such as GLADESEMA002, if one printed
+Expected result:  one sentence
+Actual result:    one sentence, plus the first 20 lines of output
+Doctor:           first failed row of `glade doctor --project .`
+Smallest case:    one public class, one test, one seed file if data matters
+```
+
+Look a stable error code up in the [error reference](/reference/errors#common-codes).
+Some have their own entry: [`GLADESEMA002`](/reference/errors#gladesema002),
+[`GLADESCHEMA001`](/reference/errors#gladeschema001). Run `glade explain <code>` for
+the same guidance in the terminal.

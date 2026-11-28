@@ -27,6 +27,28 @@ Inspect the current branch, commit, and working tree; preserve unrelated owner
 changes. Use Go from `go.mod` and `CGO_ENABLED=1` for declaration parsing.
 Choose the focused validation for the changed surface before a broad release gate.
 
+## First contribution
+
+1. **Find the work.** Browse the
+   [open issues](https://github.com/glade-sh/glade/issues), or file a
+   [documentation problem](https://github.com/glade-sh/glade/issues/new?template=documentation.yml)
+   or [workflow feedback](https://github.com/glade-sh/glade/issues/new?template=workflow_feedback.yml)
+   for a gap you hit. Bug reports and feature requests use the
+   [issue chooser](https://github.com/glade-sh/glade/issues/new/choose).
+
+2. **Set up.** Install the Go version in `go.mod` and a C compiler. Build with
+   `CGO_ENABLED=1 go build -o ./bin/glade ./cmd/glade`.
+3. **Run one focused test.** Run the package you will change, for example
+   `CGO_ENABLED=1 go test ./internal/playground -count=1`. Then run
+   `CGO_ENABLED=1 go test ./internal/repoguard -count=1`. Site changes use
+   `npm --prefix site test`.
+4. **Open a pull request.** Fill in the
+   [pull request template](https://github.com/glade-sh/glade/blob/main/.github/PULL_REQUEST_TEMPLATE.md):
+   change class, what changes for a user, the checks you ran, and any
+   behavior you did not verify. Read
+   [CONTRIBUTING.md](https://github.com/glade-sh/glade/blob/main/CONTRIBUTING.md)
+   for the review expectations.
+
 ## Maintainer paths
 
 <div class="docs-route-grid">

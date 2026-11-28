@@ -18,12 +18,20 @@ Stable download release: **{{ releaseManifest.version }}**
 
 ## Before you start
 
-Use a terminal on one of the supported OS and CPU pairs below. The installer
-needs `curl`, a working Python 3, `mkfifo`, and either `shasum` or
-`sha256sum`. Python 3 coordinates the installation lock. On macOS, install
-the Xcode Command Line Tools with `xcode-select --install` or put another
-Python 3 on your `PATH`. The GitHub CLI (`gh`) enables attestation verification.
-Installation does not require a Salesforce DX project or a Salesforce login.
+Required:
+
+- A supported OS and CPU pair, listed below.
+- `curl`, a working Python 3, `mkfifo`, and either `shasum` or `sha256sum`.
+  Python 3 coordinates the installation lock. On macOS, install the Xcode
+  Command Line Tools with `xcode-select --install` or put another Python 3 on
+  your `PATH`.
+
+Optional:
+
+- The GitHub CLI (`gh`) enables attestation verification.
+
+Installation does not require a Salesforce DX project, a Salesforce login, or
+an editor. Editor prerequisites are in the [VS Code guide](/guide/editor).
 
 ## Supported release archives
 
@@ -57,20 +65,32 @@ export PATH="$HOME/.local/bin:$PATH"
 glade version
 ```
 
-To keep this `PATH` in new terminals, use the line for your shell:
+To keep this `PATH` in new terminals, run the line for your shell. Pick one:
 
-```bash
-printf '%s\n' 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshrc"  # zsh
-printf '%s\n' 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc" # bash
+::: code-group
+
+```bash [zsh]
+printf '%s\n' 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshrc"
 ```
+
+```bash [bash]
+printf '%s\n' 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
+```
+
+:::
 
 For a bash login shell, use `~/.bash_profile` if it does not already load
 `~/.bashrc`.
 
-Override both destinations or pin a release when needed:
+Override both destinations:
 
 ```bash
 curl -fsSL https://glade.sh/install.sh | env GLADE_INSTALL_DIR=/usr/local/bin GLADE_HOME="$HOME/.local/share/glade" sh
+```
+
+Or pin a release instead:
+
+```bash
 curl -fsSL https://glade.sh/install.sh | env GLADE_VERSION=vX.Y.Z sh
 ```
 

@@ -21,7 +21,7 @@ illustrated steps and recovery details for this interface.
 ## Before you start
 
 - The [bundled Glade extension](/guide/editor) is installed in VS Code. Keep your existing theme and profile.
-- A local data environment is selected.
+- A local data environment is selected. See [Inspect the active environment](/help/local-data-environments#select-environment) to check or switch it.
 
 The screenshots use a clean VS Code profile with Glade, Catppuccin Mocha,
 and the Salesforce Apex extension, with unrelated extensions omitted for
@@ -52,7 +52,15 @@ Use Step Over, Variables, Watch, and Call Stack first. Open Debug Console or the
 
 ## Common wrong turn
 
-If debugging starts but does not stop, check that the breakpoint is in a supported `.cls` or `.trigger` file and that the test path executes that line.
+If debugging starts but does not stop, work down this list and stop at the first fix:
+
+1. Does the test run at all? In a terminal, run `glade test --project . --class <TestClass> --no-progress`. If it reports `0 selected`, the debugger had nothing to stop in. Fix the selection first.
+2. Does the test pass or fail before it reaches your line? Read the failure. Code after an assertion that fails earlier never runs.
+3. Is the breakpoint on a line that executes? A blank line, comment, declaration only, or a branch the test does not take will not stop. Move it to a statement the test calls.
+4. Is the file a `.cls` or `.trigger` in a package directory of `sfdx-project.json`?
+5. Is the data environment the one the test expects? A different environment can change which branch runs.
+
+Still not stopping: see [A breakpoint is not hit](/help/troubleshooting#a-breakpoint-is-not-hit).
 
 ## Next
 

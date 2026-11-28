@@ -11,12 +11,20 @@ from the maintained repository LWC support source during the site build.
 Use this page when checking whether a Lightning Web Component can run in the local shell.
 The detailed guide and checked support rows carry the route and module detail.
 
-Glade supports LWC API 59.0-67.0. Explicit bundle `apiVersion` values must be
-whole versions from 59.0 through 68.0. Unversioned bundles use compiler default 68.0;
-module availability follows the effective version.
+LWC API versions answer three separate questions:
 
-The bundled LWC toolchain pins `@lwc/compiler` 9.4.3. Its API default is
-separate from each component's explicit metadata version.
+| Question | Answer |
+| --- | --- |
+| Which versions are supported? | 59.0 through 67.0. |
+| Which explicit bundle `apiVersion` values are accepted? | Whole versions from 59.0 through 68.0. 68.0 is accepted but sits outside the supported window. |
+| What does an unversioned bundle use? | The compiler default, 68.0. |
+
+Module availability follows the bundle's effective version, so an unversioned
+bundle sees the 68.0 module set. To stay inside the supported window, set
+`apiVersion` in the bundle metadata to 67.0 or lower.
+
+The bundled LWC toolchain pins `@lwc/compiler` 9.4.3. That compiler's default
+is separate from each component's explicit metadata version.
 
 ## Start here
 

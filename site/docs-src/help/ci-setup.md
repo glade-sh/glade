@@ -63,9 +63,27 @@ jobs:
       - run: glade check --project . --format sarif --output reports/glade-check.sarif --no-progress
       - run: glade test changed --project . --since origin/main --json --no-progress > reports/glade-test-changed.json
       - run: glade test --project . --junit reports/glade-junit.xml --no-progress
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: glade-results
+          path: |
+            reports/glade-check.sarif
+            reports/glade-test-changed.json
+            reports/glade-junit.xml
 ```
 
-Expected: the workflow has `fetch-depth: 0`, creates `reports`, and writes SARIF, JSON, and JUnit outputs.
+Expected: the workflow has `fetch-depth: 0`, creates `reports`, writes SARIF, JSON, and JUnit outputs, and uploads them with `if: always()`.
+
+Each report has its own scope:
+
+| File | Scope |
+| --- | --- |
+| `reports/glade-check.sarif` | Static check of the whole project: parse and semantic diagnostics |
+| `reports/glade-test-changed.json` | Only tests selected from the diff against `origin/main` |
+| `reports/glade-junit.xml` | Every test Glade finds in the project, with no class or method filter |
+
+A step that fails stops the steps after it, so a failed `check` leaves no test reports. The upload step still runs and attaches what exists.
 
 ![Terminal showing a Glade GitHub Actions workflow](/help/screenshots/ci-setup-01-workflow.png)
 
@@ -85,22 +103,9 @@ Expected: the report files exist and have non-zero size.
 
 ![Terminal showing Glade CI artifacts](/help/screenshots/ci-setup-02-artifacts.png)
 
-### 3. Upload artifacts after failures
+### 3. Confirm the upload after a failure
 
-Add an upload step with `if: always()`:
-
-```yaml
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: glade-results
-          path: |
-            reports/glade-check.sarif
-            reports/glade-test-changed.json
-            reports/glade-junit.xml
-```
-
-Expected: failed checks still leave the report files attached to the workflow run.
+The upload step in step 1 has `if: always()`, so it runs after a failed step. Make one test fail on a branch and open the run: the `glade-results` artifact is still attached with the reports that were written.
 
 ## Common wrong turn
 

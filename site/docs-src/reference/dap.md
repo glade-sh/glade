@@ -24,6 +24,59 @@ glade dap --project . --db .glade/envs/dev.sqlite
 The VS Code extension launches the same adapter for test, CodeLens, and
 anonymous Apex debug actions.
 
+## Launch configuration
+
+The bundled extension registers the `glade` debug type. This `launch.json`
+entry debugs anonymous Apex against the sample project:
+
+```json
+{
+  "type": "glade",
+  "request": "launch",
+  "name": "Glade: Debug createFileRow",
+  "project": "${workspaceFolder}",
+  "source": "RefinementService.createFileRow('Refine 01', 'F-100');"
+}
+```
+
+Launch arguments the adapter reads:
+
+| Argument | Meaning |
+| --- | --- |
+| `project` or `projectRoot` | Project root. Falls back to `--project`. Send an absolute path. |
+| `source`, `anonymousBody`, or `program` | Anonymous Apex to run. `program` may also be a file path or a bare name, which becomes `name();`. One of the three is required. |
+| `className`, `methodName` | Run as a test context. The extension sets both when it debugs a test method. |
+| `dbPath` | SQLite local org. Falls back to `--db`. |
+
+`attach` is handled the same way as `launch`.
+
+## Protocol messages
+
+A client that speaks DAP directly sends `initialize`, `setBreakpoints`,
+`launch`, then `configurationDone`. The adapter answers `initialize` with:
+
+```json
+{"supportsConfigurationDoneRequest":true,"supportsCancelRequest":true,"supportsSetVariable":false,"supportsStepBack":false,"supportsRestartRequest":false}
+```
+
+| Request | Notes |
+| --- | --- |
+| `initialize`, `configurationDone`, `disconnect`, `cancel` | `initialized` is sent after `initialize`; `disconnect` sends `terminated`. |
+| `launch`, `attach` | See launch arguments above. |
+| `setBreakpoints` | Line breakpoints, optional column. Any line above 0 is reported `verified`; the adapter does not check the line against the source. |
+| `threads`, `stackTrace`, `scopes`, `variables` | Locals, statics, and trigger context; `variables` pages with `start` and `count`. |
+| `evaluate` | Debug-console evaluation. |
+| `continue`, `next`, `stepIn`, `stepOut`, `pause` | Live control; a `stopped` event follows a pause. |
+
+Other requests fail with `unsupported command`. Exception breakpoints,
+conditional breakpoints, and data breakpoints are not offered.
+
+A breakpoint matches a statement when the breakpoint's `source.path` and the
+statement's file path end in the same relative path. Verified on the sample:
+with an absolute `project`, a breakpoint at `RefinementService.cls` line 4
+(`insert account;`) stops the launch above with a `stopped` event whose
+reason is `breakpoint`.
+
 ## Breakpoint and state model
 
 - Breakpoints come from the normal VS Code Apex editor gutter.

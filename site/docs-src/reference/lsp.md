@@ -26,6 +26,46 @@ Run one diagnostics pass without a long-lived client:
 glade lsp --project . --diagnostics-once
 ```
 
+Both forms write `Content-Length` framed JSON-RPC to stdout. With
+`--diagnostics-once`, the process writes one `textDocument/publishDiagnostics`
+batch per file that has diagnostics and exits 0. A clean project writes nothing.
+
+## Initialize response
+
+The server reads no `initializationOptions`. It reports these capabilities and
+`serverInfo.name` of `glade`:
+
+| Capability | Value |
+| --- | --- |
+| `textDocumentSync` | Open and close, incremental changes, save without text |
+| `documentSymbolProvider` | `textDocument/documentSymbol` |
+| `workspaceSymbolProvider` | `workspace/symbol` |
+| `hoverProvider` | `textDocument/hover` |
+| `completionProvider` | `textDocument/completion`, trigger characters `.` and `_`, no resolve |
+| `definitionProvider` | `textDocument/definition` |
+| `referencesProvider` | `textDocument/references` |
+| `renameProvider` | `textDocument/prepareRename` and `textDocument/rename` |
+| `semanticTokensProvider` | `textDocument/semanticTokens/full`; token types `class`, `interface`, `enum`, `method`, `property`, `variable`, `event`; no modifiers |
+
+Not offered: code actions, formatting, signature help, code lens, folding, and
+pull diagnostics.
+
+## Notifications
+
+| Direction | Method | Behavior |
+| --- | --- | --- |
+| Client to server | `textDocument/didOpen`, `didChange`, `didSave`, `didClose` | Update the open buffer and refresh diagnostics. |
+| Client to server | `workspace/didChangeWatchedFiles` | Refresh project inputs. |
+| Client to server | `$/cancelRequest` | Cancels an in-flight request. |
+| Server to client | `textDocument/publishDiagnostics` | Parse errors, then semantic diagnostics with codes such as `GLADESEMA002`. |
+| Server to client | `client/registerCapability` | Sent after `initialized` only if the client set `workspace.didChangeWatchedFiles.dynamicRegistration`. Watches `**/*.cls`, `**/*.trigger`, `**/*-meta.xml`, `**/sfdx-project.json`, `**/glade.yml`, `**/.forceignore`, and `**/*.object`. |
+
+A diagnostic carries `severity`, `code`, `source` set to `glade`, and `message`:
+
+```json
+{"range":{"start":{"line":3,"character":4},"end":{"line":3,"character":10}},"severity":1,"code":"GLADESEMA013","source":"glade","message":"method \"createFileRow\" reads unknown variable \"acount\""}
+```
+
 ## VS Code configuration
 
 The bundled extension keeps the Glade LSP off by default so it does not take
