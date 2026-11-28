@@ -24,6 +24,34 @@ separates installation from project behavior. Then choose a Salesforce DX
 project you are authorized to evaluate and a representative local task. The installation and initialization steps are
 included below; Salesforce comparison needs a separately authorized org.
 
+## Pick your path
+
+| | Individual developer | Team advisory trial |
+| --- | --- | --- |
+| Question | Does a local loop save me time on my own work? | Can we add Glade to CI without blocking merges? |
+| Steps | 1–5, then 8 | 1–3, 6, then 8 |
+| Output | One filled worksheet | One worksheet per evaluator, plus CI artifacts |
+| Decision | Keep using it locally, or stop | Keep advisory, promote named paths, or stop |
+
+### Individual: first day
+
+- [ ] Run the [Quickstart sample](/guide/quickstart#sample-project) so installation is not the unknown.
+- [ ] Install, `glade doctor` ends with `Ready.` on your project (step 2).
+- [ ] Run one test class you already trust (step 3). Run the same test in your org (for example with `sf apex run test`) and keep both results.
+- [ ] Break the test on purpose. Confirm Glade fails it, then undo the change.
+- [ ] Fill the worksheet in step 8.
+
+Decide: keep it for the paths that matched, and keep using Salesforce for the rest.
+
+### Team: advisory trial
+
+- [ ] Each approved evaluator completes steps 1–3 on their own checkout and fill a worksheet.
+- [ ] Add the advisory workflow from step 6 on one branch. Leave it non-required.
+- [ ] Compare each evaluator's selected, passed, failed and unsupported counts with the Salesforce run of the same tests.
+- [ ] Review the CI artifacts together after about two weeks of normal merges.
+
+Decide: promote only the named paths with no unexplained mismatches. Everything else stays advisory.
+
 ## 1. Choose a representative path
 
 Pick one project and one frequent job: check Apex, run one test class, debug a
@@ -131,16 +159,41 @@ include proprietary source, private package names, credentials, customer
 records, or unredacted support bundles. Vulnerabilities belong in
 [private security reporting](/guide/security-trust), not public issues.
 
-Record a small manual table; no new telemetry is required:
+Copy this worksheet into a note or issue. No telemetry is involved. Fill it
+from your own terminal; never paste private source into it.
 
-| Evaluation | Record |
-| --- | --- |
-| Environment | Neutral project label, OS/architecture, product/plugin versions, source API version |
-| First run | Install/doctor outcome, named tests selected/executed/passed, time to first useful result |
-| First mismatch | Expected/actual behavior, support classification, issue link and owner |
-| Next step | Could the tester tell what to do next? Would they use this loop again, and for what? |
+```text
+Project label:        (neutral, e.g. "macrodata-apex")
+OS / architecture:    
+Glade version:        (glade version)
+Plugins and versions: (glade plugins list, or "none")
+Source API version:   (sfdx-project.json)
+Command:              (exact, e.g. glade test --project . --class <TestClass> --json --no-progress)
+Cold or warm run:     (first run after clear-cache = cold)
+Selected / passed / failed / unsupported:   
+Expected result:      
+Actual result:        
+Duration, Glade:      
+Duration, Salesforce: 
+Local files written:  (git status --short --ignored)
+Salesforce comparison: same / different / not comparable
+Support-map class:    runs locally / limits / needs Salesforce
+Mismatch or issue link: 
+Next step clear?      yes / no (what was unclear)
+Decision:             keep local / keep advisory / needs Salesforce / stop
+```
 
-Start with 5–10 approved evaluators and report actual n/N outcomes. Try the
+Get the counts from the JSON summary, which carries `total`, `passed`,
+`failed`, `unsupported` and `durationMs`:
+
+```bash
+glade test --project . --class <TestClass> --json --no-progress | jq -c .summary
+```
+
+Compare durations only when both runs are cold or both are warm. A first run
+after `glade test clear-cache` is cold.
+
+Start with 5–10 approved evaluators and report actual n/N outcomes per worksheet field. Try the
 sample before a focused test in a real project the tester is authorized to use.
 Fix repeated setup failures and false-success behavior before broader promotion.
 

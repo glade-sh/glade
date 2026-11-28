@@ -56,21 +56,14 @@ commit. The linked run's `salesforce-correctness-evidence` artifact contains
 the check totals. Earlier releases are listed under
 [Earlier releases](#earlier-releases).
 
-
-Start here when deciding whether Glade can run a project, a test class, or a
-local Salesforce API flow. Checked Apex/runtime reports carry the method-level
-detail. The LWC summary below links to the local shell guide and support table
-when you need route and module detail.
-
-**Stable download: Glade {{ releaseManifest.version }}.** The search results
-describe selected local behaviors. See the
-[release evidence](#release-evidence-and-scope) above for the checks that ran
-for a specific release.
-
-The generated capability catalog is incomplete: its Flow limits and Platform
-Cache entries summarize selected behavior. Check the [Apex support reference](/reference/apex-support)
-and [automation guide](/guide/automation) as well; an absent entry is not a
-support claim.
+**Stable download: Glade {{ releaseManifest.version }}.** The search results at
+the top of the page describe selected local behavior. The generated capability catalog is
+incomplete: its Flow limits and Platform Cache entries summarize selected behavior, and an absent
+entry is not a support claim. Check the [Apex support reference](/reference/apex-support)
+and [automation guide](/guide/automation) as well. Checked Apex and runtime
+reports carry the method-level detail; the [local LWC shell guide](/guide/lwc-local-shell)
+has route and module detail. The [release evidence](#release-evidence-and-scope)
+above lists the checks that ran for a specific release.
 
 ## Before you adopt Glade
 

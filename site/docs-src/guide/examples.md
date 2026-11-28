@@ -39,16 +39,38 @@ with Ctrl-C after its files load. The managed workspace is
 `$GLADE_EXAMPLE_DIR/playground/workspaces/default`; the commands above work
 there too.
 
+## Names the guides share
+
+Tutorials across this site use these names. Change them here first.
+
+| Name | Value |
+| --- | --- |
+| Example id | `refinement-service` |
+| Classes | `RefinementService`, `FileRow` |
+| Test class and method | `RefinementServiceTest.createsAndLabelsFileRow` |
+| Data root for the first run | `glade-sample` |
+| Project directory | `glade-sample/workspaces/default` |
+| Breakpoint line | `RefinementService.cls` line 4, `insert account;` |
+
 ## Other examples
 
-Useful first examples:
+`glade examples` lists every built-in id. Use `--tag <tag>` to filter.
 
-| ID | Use it for |
+| ID | Tags |
 | --- | --- |
-| `refinement-service` | Classes, SOQL, DML, and one named test |
-| `deal-desk-discount-guard` | Trigger and limit behavior |
-| `limit-counter-drill` | Governor limit counters |
-| `org-diff-review-loop` | Local state diffs after DML |
+| `refinement-service` | DML, SOQL, classes |
+| `contact-relationship-drill` | relationships, contacts, SOQL |
+| `trigger-contact-task` | triggers, DML, SOQL |
+| `bulk-trigger-rollup` | bulk, triggers, limits |
+| `collection-selector` | collections, SOQL, reports |
+| `deal-desk-discount-guard` | DML, SOQL, triggers, limits |
+| `limit-counter-drill` | limits, DML, SOQL |
+| `governor-limits-strict` | limits, strict, SOQL |
+| `map-selector-drill` | maps, SOQL, collections |
+| `org-diff-review-loop` | DML, SOQL, updates, org diff |
+| `org-diff-dml` | org diff, DML, updates |
+| `persist-mode-ledger` | persist, org diff, SOQL |
+| `renewal-health-scorecard` | DML, SOQL, contacts, limits |
 
 `glade examples run <id>` prints the browser command. It does not modify your
 Salesforce DX project. The browser command writes the example to its managed
