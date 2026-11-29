@@ -269,22 +269,29 @@ func java17Version(ctx context.Context, path, flag string) (string, error) {
 	return value, nil
 }
 
+// dataWeaveCommandOutput keeps at most 16 KiB of a command's output. The
+// buffer is a named field, not embedded, so bytes.Buffer.ReadFrom is not
+// promoted: io.Copy (used by exec.Cmd) would call it and skip the cap.
 type dataWeaveCommandOutput struct {
-	bytes.Buffer
+	buf      bytes.Buffer
 	exceeded bool
 }
 
 func (b *dataWeaveCommandOutput) Write(data []byte) (int, error) {
-	remaining := (16 << 10) - b.Len()
+	remaining := (16 << 10) - b.buf.Len()
 	if len(data) > remaining {
 		b.exceeded = true
 		if remaining > 0 {
-			b.Buffer.Write(data[:remaining])
+			b.buf.Write(data[:remaining])
 		}
 		return len(data), nil
 	}
-	return b.Buffer.Write(data)
+	return b.buf.Write(data)
 }
+
+func (b *dataWeaveCommandOutput) Len() int       { return b.buf.Len() }
+func (b *dataWeaveCommandOutput) String() string { return b.buf.String() }
+
 func dataWeaveFileHash(path string) (string, error) {
 	f, err := os.Open(path)
 	if err != nil {
