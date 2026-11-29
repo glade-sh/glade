@@ -18,6 +18,7 @@
 <p align="center">
   <a href="https://github.com/glade-sh/glade/actions/workflows/security.yml"><img alt="Security workflow" src="https://github.com/glade-sh/glade/actions/workflows/security.yml/badge.svg?branch=main"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/glade-sh/glade"><img alt="OpenSSF Scorecard" src="https://api.scorecard.dev/projects/github.com/glade-sh/glade/badge"></a>
+  <a href="https://www.bestpractices.dev/projects/17306"><img alt="OpenSSF Best Practices" src="https://www.bestpractices.dev/projects/17306/badge"></a>
 </p>
 
 Glade is an open-source, clean-room local Apex runtime and developer toolkit.
