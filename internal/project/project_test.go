@@ -1197,12 +1197,12 @@ func TestDiscoverLWCUtilityFilesInNestedPackageDirectory(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{
   "packageDirectories": [
-    {"path":"sfdx-source/vendns","default":true},
+    {"path":"sfdx-source/acme","default":true},
     {"path":"sfdx-source/unpackaged"}
   ],
   "namespace": "PKG"
 }`)
-	utilityDir := filepath.Join(root, "sfdx-source/vendns/main/component-library/lwc/bUtils")
+	utilityDir := filepath.Join(root, "sfdx-source/acme/main/component-library/lwc/bUtils")
 	writeFile(t, filepath.Join(utilityDir, "bUtils.js"), `export { classSet } from './classSet';`)
 	writeFile(t, filepath.Join(utilityDir, "classSet.js"), `export function classSet(value) { return value; }`)
 	writeFile(t, filepath.Join(utilityDir, "bUtils.js-meta.xml"), `<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata"><isExposed>false</isExposed></LightningComponentBundle>`)

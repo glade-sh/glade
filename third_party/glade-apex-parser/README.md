@@ -39,7 +39,7 @@ Vendored from:
 
 On an Apple M2 Pro, the synthetic 40-method class benchmark measured about 1.5 ms/op with roughly 136 KB/op and 2,127 allocs/op.
 
-Against `glade/example-projects`, the parser handled 3,099 Apex files with zero failures in about 3.5 seconds, or about 1.13 ms/file.
+Against a local corpus checked out at `acme/` (ignored by git), the parser handled 3,099 Apex files with zero failures in about 3.5 seconds, or about 1.13 ms/file.
 
 ## Build requirements
 
