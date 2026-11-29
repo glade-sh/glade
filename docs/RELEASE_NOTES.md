@@ -4,6 +4,17 @@
 
 - New GitHub release drafts disclose CodeQL analysis timeouts in their notes. Retries surface timeouts in the workflow warning and job summary.
 
+<a name="v0318"></a>
+
+## v0.3.18 - 2026-11-29
+
+v0.3.18 republishes v0.3.16 from the cleaned repository history. The product code is the same as v0.3.16 and v0.3.17. Only the commit IDs changed.
+
+### Upgrading
+
+- Run `glade update` to install v0.3.18.
+- v0.3.17 is no longer published on GitHub.
+
 <a name="v0317"></a>
 
 ## v0.3.17 - 2026-11-28
