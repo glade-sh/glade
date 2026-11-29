@@ -94,5 +94,36 @@ Describe the change, validation commands and results, compatibility impact, and
 any unverified behavior in the PR. Keep generated binaries, local evidence dumps,
 private logs, and screenshots with private identifiers out of commits.
 
+## How changes are reviewed
+
+Every change to `main` goes through a pull request. A maintainer reviews it in
+GitHub, leaving comments in the diff and approving or requesting changes. The
+review checks:
+
+- **Purpose.** The change is worth having and is scoped to one problem.
+- **Salesforce alignment.** New or changed behavior matches native Salesforce
+  behavior, with evidence (public docs, captured native results, or an
+  authorized comparison). A change that is faster but less faithful is not
+  accepted.
+- **Tests.** Bug fixes include a regression test that fails without the fix.
+  New functionality includes tests. Existing tests still pass.
+- **Correctness and safety.** Error paths, untrusted input, file paths, and
+  network or process calls are handled as the
+  [assurance case](docs/ASSURANCE_CASE.md) describes. No secrets, private
+  identifiers, or copied proprietary code.
+- **Compatibility.** CLI output, config, storage, and plugin interfaces stay
+  compatible, or the break is called out in the PR and the
+  [release notes](docs/RELEASE_NOTES.md).
+- **Docs.** User-visible changes update the matching docs.
+- **Style.** The coding standards above, with `gofmt` and `go vet` clean.
+
+A pull request is acceptable to merge when:
+
+1. Required CI passes on the final commit.
+2. Every commit has a DCO sign-off.
+3. A maintainer has approved it and all review comments are resolved. While
+   Glade has a single maintainer, the maintainer's own pull requests get the
+   same checklist review, often with an automated review pass, before merge.
+
 Unless explicitly stated otherwise, contributions intentionally submitted for
 inclusion in Glade are licensed under the [Apache License 2.0](LICENSE).
