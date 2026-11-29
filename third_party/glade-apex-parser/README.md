@@ -52,3 +52,20 @@ scripts/check.sh
 ```
 
 The CI workflow runs CGO tests on Linux and macOS and verifies the no-CGO fallback on Linux.
+
+## Fuzzing
+
+`FuzzParseSource` (`fuzz_parse_test.go`) feeds arbitrary bytes through the cgo parse path, the incremental re-parse path, the AST path and the declaration walk. Malformed input must produce diagnostics, never a panic or native memory fault.
+
+Run it locally on Linux with AddressSanitizer so the C parser's memory errors are detected:
+
+```sh
+cd third_party/glade-apex-parser
+CGO_ENABLED=1 CC=clang go test -asan -run '^$' -fuzz '^FuzzParseSource$' -fuzztime 5m .
+```
+
+Go does not support `-asan` on macOS; there, drop `-asan` for a plain fuzz run (no memory-safety detection).
+
+The `Parser Fuzz` workflow runs the same command weekly (Sunday 06:17 UTC) and on manual dispatch with a configurable duration (default 20 minutes). On failure it uploads `testdata/fuzz` as an artifact.
+
+To reproduce a crasher, place the downloaded file under `testdata/fuzz/FuzzParseSource/` and run `go test -run FuzzParseSource/<file-name> .` (add `-asan` on Linux). Fix the bug and commit the file as a regression seed.
