@@ -1,11 +1,11 @@
-# Standard Object Schema Baseline
+# Standard object schema baseline
 
 `glade` treats Salesforce standard object metadata as runtime data, not as
 project metadata. SFDX projects usually include only custom object metadata and
 custom-field deltas, so the local runtime has to provide the standard spread
 that Salesforce normally exposes through describe calls.
 
-## Source Of Truth
+## Source of truth
 
 The checked-in standard baseline lives in
 `internal/storage/standard_schema_generated.go`. It is generated from public
@@ -66,7 +66,7 @@ Opportunity, Task/Event, Contract, Order, Quote, and ContentVersion, including
 invalid insert/update and valid/null boundaries. All agree across APIs 62/67
 and both routes; Case.Status remains an unrestricted control.
 
-## Broad Describe Catalog Sanitization
+## Broad describe catalog sanitization
 
 The embedded `standard_describe_catalog.json.gz` is the authoritative input for
 `standard_describe_catalog_v2.pack` and its generated Go index. Before packing a
@@ -88,7 +88,12 @@ The native Account, Lead, and Order field supplement is captured in
 verified missing fields to the broad input with
 `python3 scripts/apply-standard-field-supplement.py`, then run the pack and
 field-order generators above. Rich facets are taken from the existing P0
-capture after matching the new API 62/67 rows. Picklist lists are included
+capture after matching the new API 62/67 rows. P0 to P11 and PU are the
+scratch-org capture profiles under
+`internal/apextest/testdata/conformance/standard_describe_profiles`: P0 is the
+Developer edition baseline, P1 to P10 each add one feature or settings group,
+P11 changes only the edition to Enterprise, and PU is a multi-feature union
+control. Picklist lists are included
 only when every value is in the reviewed public allowlist; a partial list is
 omitted so it cannot override a complete native compatibility overlay. The explicit policy sample for
 `Lead.LastTransferDate` is regenerated with the field-policy generator below.
@@ -198,7 +203,7 @@ an owned Apex class with the same name as a reference target. Describe and query
 boundaries for the first two names are captured in
 `internal/storage/testdata/standard_reference_targets_native`.
 
-## Stub Field Overlay
+## Stub field overlay
 
 The describe baseline is the authoritative source for rich metadata such as key
 prefixes, picklists, record types, and feature-gated fields. It does not cover
@@ -230,7 +235,7 @@ separately from the system stub corpus:
 node scripts/generate-system-stub-symbols.mjs "$GLADE_APEX_SYSTEM_STUBS" internal/typesys/system_stub_symbols_generated.go
 ```
 
-## Runtime Behavior
+## Runtime behavior
 
 `internal/storage.EnsureStandardObjectFields` merges the generated base standard
 schema and then the SObject stub field overlay into local object definitions.
@@ -252,7 +257,7 @@ also expose known standard object shape without first seeding org records. Schem
 describe, SOQL projection validation, DML validation, REST describe, and test
 execution all see the same standard baseline.
 
-## Current Baseline
+## Current baseline
 
 The describe-driven generated spread covers these standard objects:
 

@@ -243,7 +243,7 @@ Use `--json` when an editor task or script needs the structured result.
 Print references for an Apex type, member, SObject, or schema field.
 
 ```bash
-glade inspect references --project . --symbol RefinementService.total --json
+glade inspect references --project . --symbol FileRow.label --json
 glade inspect references --project . --symbol Account.Name --include-declaration
 ```
 

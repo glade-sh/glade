@@ -2,7 +2,7 @@
 
 Write `n/a: <reason>` in any field that does not apply.
 
-Ticket: <id>. Change class (one): docs | tests | tooling | behavior | performance | generated.
+Ticket: <issue number or id>. Change class (one): docs | tests | tooling | behavior | performance | generated.
 See [docs/WORKFLOW.md](../docs/WORKFLOW.md) section 4 for what each class needs.
 
 ## What changes for a user
@@ -19,7 +19,7 @@ One line per Salesforce-observable compatibility change. For Glade-specific
 behavior without a Salesforce counterpart, cite the local contract and regression
 test instead. If both apply, provide both forms of evidence.
 Fail-before: test commit `<sha>` fails on its own; fix commit `<sha>`.
-Route twins: <routes covered, or `n/a: <reason>`>.
+Route twins (the same case on each route that reaches the change, such as anonymous Apex and a test method): <routes covered, or `n/a: <reason>`>.
 
 ## Checks run
 
@@ -42,7 +42,7 @@ visible UI change, add sanitized desktop and mobile screenshots.
 - [ ] No third-party project names, paths or source; no credentials, org ids, aliases or personal paths.
 - [ ] Generated files changed through their generator or input, and both committed.
 - [ ] Every edit or deletion of an existing test cites the applicable native row or local contract.
-- [ ] ABI constant bumped when the change class requires it.
+- [ ] ABI constant bumped when the change class requires it ([docs/WORKFLOW.md](../docs/WORKFLOW.md) section 4).
 - [ ] New package or new `t.Parallel` test: `scripts/ci-package-lanes.json` and the inventory tests updated.
 - [ ] User-visible change recorded in `docs/RELEASE_NOTES.md` under Unreleased.
 - [ ] The diff touches only the owned files; unrelated work is preserved.

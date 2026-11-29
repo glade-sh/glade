@@ -29,7 +29,7 @@ Three facts shape everything below:
 | 6 | Pull request | coder | the PR with the template filled in | every field has content or `n/a: <reason>` |
 | 7 | CI | hosted | `Required CI` green | the check passes on the PR merge result for the current head and base |
 | 8 | Review | reviewer | one PR review, after CI is green | no open blocking finding, threads resolved |
-| 9 | Merge | coordinator | a squash commit on `main` | the PR check is green and the branch is up to date with `main` |
+| 9 | Merge | coordinator | a squash commit on `main` | the PR check is green on the current head |
 | 10 | Nightly | host cron | real-project suite diff against goldens | `NEW = 0`, or one ticket per NEW |
 | 11 | Release | maintainer | tag, archives, notes | the release checklist is green |
 
@@ -40,7 +40,7 @@ justify it, normally every two to three weeks. The maintainer decides.
 ## 2. Roles
 
 - Maintainer: scope, release word, and authorizations (orgs, accounts, hosts).
-- Coordinator (one session at a time): writes tickets, starts coders, assigns
+- Coordinator (one at a time): writes tickets, starts coders, assigns
   reviews, reads the nightly result, cuts releases. Does not code on coder
   branches.
 - Coder (one ticket, one branch, one PR): does stages 2 to 6, answers review
@@ -250,14 +250,14 @@ gates them.
 ### 3.9 Merge
 
 The coordinator squash merges after `Required CI` passes on the PR and review
-is done. `main` requires branches to be up to date and there is no merge queue,
-so a PR that fell behind `main` is updated and must pass `Required CI` again
-before it merges. For a train PR that run is the full suite, on the exact head
-(section 3.12). Prefer an integration train (section 3.12) when several PRs
+is done. `main` does not require a branch to be up to date and there is no
+merge queue: a PR with a green `Required CI` on its current head merges even
+when `main` has moved, and the push run on `main` is the backstop. For a train
+PR the required run is the full suite, on the exact head (section 3.12). Prefer an integration train (section 3.12) when several PRs
 are ready together. The squash
 message is the PR title plus applicable `NATIVE` lines or local contract
 citations. The branch is deleted on merge.
-The coordinator moves the ticket to Done on the project board with the PR link.
+The coordinator closes the ticket with the PR link.
 If the branch conflicts with `main`, resolve the conflict, rerun the focused
 tests and push; do not rewrite history under a running check. Do not merge a
 train or `main` into a component PR branch to refresh it; that discards its

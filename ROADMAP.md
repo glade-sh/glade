@@ -27,7 +27,7 @@ Speed never wins over alignment.
 
 ### 2027
 
-- Close the scoped items in [Known Gaps](docs/KNOWN_GAPS.md), starting with
+- Close the scoped items in [Known gaps](docs/KNOWN_GAPS.md), starting with
   the ones users report most.
 - Keep pace with new Salesforce API versions after each Salesforce release.
 - Broader LWC local preview and test coverage. See [LWC support](docs/LWC_SUPPORT.md).
@@ -48,7 +48,7 @@ Speed never wins over alignment.
   authorized black-box comparison. See [CLEAN_ROOM.md](docs/CLEAN_ROOM.md).
 - **Excluded Salesforce platforms.** DataWeave and Slack stay unsupported,
   and ConnectApi hosted services stay unimplemented. See
-  [Known Gaps](docs/KNOWN_GAPS.md#platformexclusions-excluded-platforms).
+  [Known gaps](docs/KNOWN_GAPS.md#platformexclusions-excluded-platforms).
 
 ## Suggesting changes
 

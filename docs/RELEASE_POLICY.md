@@ -103,7 +103,8 @@ services.
 
 Salesforce release support is generated from the checked Glade Tools release
 contract. Each release snapshot carries a checked source receipt for the exact
-Atlas tree, per-family hashes, normalized inventory, and current-only LWC
+Atlas tree (Atlas is the versioned Salesforce developer documentation that the
+Glade Tools exporters read), per-family hashes, normalized inventory, and current-only LWC
 source/filter decision. A promotion must pass generated-file drift checks, the
 full Glade Go suite with the real LWC compiler, exact case or product-test
 bindings, all source/endpoint/org windows, complete surface and behavior

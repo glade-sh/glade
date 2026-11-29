@@ -1,4 +1,4 @@
-# Known Gaps
+# Known gaps
 
 Generated from the first-party compat plugin capability catalog.
 

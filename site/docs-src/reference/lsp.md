@@ -77,7 +77,7 @@ Glade diagnostics are wanted in the workspace.
 ```bash
 glade inspect definition --project . --symbol RefinementService
 glade inspect definition --project . --file force-app/main/default/classes/RefinementService.cls --line 6 --column 13
-glade inspect references --project . --symbol RefinementService.total --json
+glade inspect references --project . --symbol FileRow.label --json
 glade inspect references --project . --symbol Account.Name --include-declaration
 glade refactor rename --project . --symbol RefinementService --to FileRefinementService --dry-run
 glade schema import describe --input reports/org-describe.json --project-cache .
