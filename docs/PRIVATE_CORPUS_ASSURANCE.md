@@ -31,6 +31,10 @@ historical notice was added. The notice does not change its data payload.
 | Published explorer payload SHA-256 | `754284ac05ac8dd434b55d6ee49ba8cdeb5a568d06382e5f3b1b1ec685667aca` |
 | Packet manifest SHA-256 | `f9d9593c9b09c1c062bca5abb515b79f7fc7bcbbd350b835eddf70696c3e896e` |
 
+The Glade Tools commit above predates the 2026-11-29 history rewrite. The
+same change is commit `133fa5b84391d6dd919a0bbcb444fd2acf2261a7` on the
+current history.
+
 The docs-only follow-up does not change the reviewed product candidate.
 
 ## Outcome
@@ -88,9 +92,9 @@ published v0.2.11 surface snapshot or its explorer.
 
 | Input | Identity |
 | --- | --- |
-| Glade product commit | `3a454dee3cb35c604cb1bf25e6a8972b63dd7c81` |
+| Glade product commit | `ad120f94db40387cf60672f944a6b37844a300f2` |
 | Glade binary SHA-256 | `9bd1d8efbeb53af707ec5df649103f3f462fc800410922ce54f3b89a67c5bf83` |
-| Glade Tools commit | `18dd0e23cb540fdacdaaafa51b69c35d25426436` |
+| Glade Tools commit | `3757ab26c5de5dadc460564ae316a29dbddfdfe8` |
 | Glade Tools binary SHA-256 | `b9805c4c5fadf1c8869810f685193f2f5d405bf836410059148e8c14ed565249` |
 
 - `private-corpus-001`: check exit 0/0 diagnostics; tests 12,315/12,315 with

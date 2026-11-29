@@ -60,7 +60,7 @@ keeps the downloaded files for inspection.
 ### Historical example
 
 The v0.2.15 binaries embed commit `82b8495972715a27aec8f864bc4ab39e7fa03974`
-with `vcs.modified=false`.
+with `vcs.modified=false`. The same source is commit `409b3adeba13a5541c0ce8533446c3ba3feebb61` on the current (rewritten) history.
 
 **Inventory scope:** the published v0.2.15 per-archive SBOMs inventory 128–129
 packaged components: 32–33 Go modules and 96 LWC/Babel or VSIX npm
