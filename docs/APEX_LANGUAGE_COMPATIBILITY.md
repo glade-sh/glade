@@ -1,4 +1,4 @@
-# Apex Language Compatibility
+# Apex language compatibility
 
 Glade checks Apex source against a Salesforce-backed language contract before
 local execution. This reference describes the compiler rules that are checked

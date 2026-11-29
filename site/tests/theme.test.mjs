@@ -1708,7 +1708,7 @@ test("route and content checks enforce the public documentation contract", () =>
   assert.match(installation, /href="\/guide\/workflows\/ci"/);
   assert.match(installation, /href="\/guide\/build-from-source"/);
   assert.match(installation, /\[first local check\]\(\/guide\/quickstart\)/);
-  assert.match(editor, /^## VS Code Extension/m);
+  assert.match(editor, /^## VS Code extension/m);
   assert.match(editor, /`Glade: Open Home` command/);
   assert.match(editor, /Data Browser/);
   assert.match(editor, /Apex & SOQL/);

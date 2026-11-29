@@ -1,8 +1,9 @@
-# Private-Corpus Salesforce Assurance
+# Historical assurance snapshot
 
-This is a historical v0.2.11/v0.2.12 report. Its results and identities belong
-to those versions and are not v0.3.0 qualification evidence. See the current
-[compatibility policy](COMPATIBILITY.md) for the local support boundary.
+**Historical report.** This v0.2.11/v0.2.12 snapshot is not qualification
+evidence for any later release. Every row applies only to those versions. For
+what runs locally today, see the [compatibility policy](COMPATIBILITY.md) and
+the [support map](https://glade.sh/guide/support-map).
 
 This published v0.2.11 surface snapshot records how the exact Glade candidate
 behaves against two authoritative repositories. Public artifacts identify them only as

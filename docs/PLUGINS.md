@@ -1,4 +1,6 @@
-# Glade Plugins
+# Plugins
+
+This page is the repository companion to [Plugins](https://glade.sh/guide/plugins) on the site.
 
 Glade plugins are standalone executables. The product CLI discovers installed
 plugins from `~/.glade/plugins/installed.json` and dispatches by the first
@@ -8,7 +10,7 @@ Plugins are process extensions, not Go shared libraries. Glade does not load
 plugin code into its own process. It runs the plugin executable, passes the
 original arguments, and streams stdout and stderr.
 
-## First-Party Plugins
+## First-party plugins
 
 Glade ships a small product runtime. Heavier maintenance and advisory tools
 ship as first-party plugins.
@@ -23,11 +25,13 @@ The packaged manifest and registry row are authoritative for the complete
 command-root list. The `@glade/compat` examples above show the common entry
 points rather than all of its maintainer commands.
 
-The first-party plugin source lives in the sibling `glade-tools` workspace.
+The first-party plugin source lives in the sibling Glade Tools workspace.
 Users install and run plugins through `glade plugins`. The product repository
-does not depend on `glade-tools` internals.
+does not depend on Glade Tools internals. Review the executable and the
+[Security & trust](https://glade.sh/guide/security-trust#plugins) plugin
+section before you install or link a plugin.
 
-## Install And List
+## Install and list
 
 The default public registry is `https://plugins.glade.sh/index.json`. It
 serves `@glade/compat`, `@glade/orgpackage`, and `@glade/performance`.
@@ -67,6 +71,10 @@ glade plugins info @acme/quality
 glade plugins install @acme/quality@1.2.0
 ```
 
+`@acme/quality` and its archive URLs are illustrative. Substitute a reviewed
+plugin from your own registry. Install a remote archive only with a pinned
+digest.
+
 `glade plugins available` lists every plugin in the configured marketplace.
 `glade plugins search` without a query lists the same catalog. Add a query to
 filter by name, alias, command, trust label, publisher, summary, docs URL, or
@@ -95,7 +103,7 @@ glade plugins link --exec /tmp/glade-plugin-compat
 Linked plugins are recorded in the same installed state, but Glade does not
 copy or delete their executable.
 
-## Run Plugin Commands
+## Run plugin commands
 
 Once installed or linked, the plugin command root behaves like a Glade command:
 
@@ -134,7 +142,7 @@ Remove a plugin by canonical coordinate:
 glade plugins remove @glade/compat
 ```
 
-## Lock And Restore
+## Lock and restore
 
 Write reproducible plugin state for CI:
 
@@ -156,7 +164,7 @@ and verifies the locked manifest version and archive digest.
 Linked plugins are skipped by default because local paths are not portable. Use
 `glade plugins lock --include-linked` only for local development.
 
-## Build Your Own Plugin
+## Build your own plugin
 
 Every plugin executable must support:
 
@@ -231,7 +239,7 @@ Minimal `checksums.txt`:
 <sha256>  bin/glade-plugin-quality
 ```
 
-## Marketplace Registry
+## Marketplace registry
 
 Registry installs read a JSON index. `glade plugins install @glade/compat`
 fetches the configured index, selects the current OS and architecture asset,

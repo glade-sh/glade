@@ -1,4 +1,6 @@
-# Tester Field Guide
+# Tester field guide
+
+This page is the repository companion to [Pilot Glade on a real project](https://glade.sh/guide/tester-field-guide) on the site.
 
 Use this guide when you hand Glade to Salesforce engineers for a small pilot.
 It starts from an existing Salesforce DX project and keeps the first loop local. No org
@@ -10,7 +12,7 @@ enters the path. Check the support map before treating any platform service,
 live auth flow, exact hosted Visualforce behavior, or broad API surface as
 supported.
 
-## 10-Minute Setup
+## 10-minute setup
 
 Install and verify the binary:
 
@@ -20,7 +22,22 @@ export PATH="$HOME/.local/bin:$PATH"
 glade version
 ```
 
-Open a Salesforce DX project:
+Run the bundled sample first, so installation is not the unknown. It writes a
+three-class project and starts no server:
+
+```bash
+glade playground --example refinement-service --once --data-root glade-sample
+cd glade-sample/workspaces/default
+test -f glade.yml || glade init --project . --yes
+glade doctor --project .
+glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow --no-progress
+```
+
+Expected: doctor ends with `Ready.` and the test run ends with
+`1 selected, 1 passed, 0 failed`. See the
+[Quickstart sample](https://glade.sh/guide/quickstart#sample-project).
+
+Then open the Salesforce DX project you are authorized to evaluate:
 
 ```bash
 cd path/to/sfdx-project
@@ -40,7 +57,7 @@ glade check --project .
 glade test --project . --class RefinementServiceTest --json
 ```
 
-Substitute an existing test class from your project. Confirm the executed
+Replace `RefinementServiceTest` with an existing test class from your project. Confirm the executed
 count is nonzero; a process that selects zero tests is not first-run proof.
 
 If a tester uses VS Code, install the bundled extension after the binary works:
@@ -51,12 +68,13 @@ glade editor install vscode --force
 code --list-extensions --show-versions
 ```
 
-Open the Salesforce DX project root in VS Code. The extension adds Glade Home, the Glade
+Open the Salesforce DX project root in VS Code. Diagnostics need the
+`glade.enableLsp` setting. The extension adds Glade Home, the Glade
 Activity Bar, local Apex tests in Test Explorer, local CodeLens actions, DAP
 debug launches, named SQLite-backed data environments, Apex & SOQL scratch
 buffers, and plugin actions.
 
-## Daily Local Loop
+## Daily local loop
 
 | Job | Command |
 | --- | --- |
@@ -89,7 +107,7 @@ glade test clear-cache --project .
 glade test --project . --no-cache --class RefinementServiceTest --json
 ```
 
-## AI-Assisted Work
+## AI-assisted work
 
 Glade gives AI tools small, checked work packets instead of broad guesses. The
 useful pattern is: inspect the project, run a local gate, fix the smallest
@@ -131,7 +149,7 @@ glade report refactor-proof --project . --since <base-ref> --fail-on-api-break -
 
 The proof report records the git diff, parse and semantic status, graph impact,
 affected-test selection, optional trace summary, and public or global API
-surface warnings. It does not execute tests. Run the focused and affected
+warnings. It does not execute tests. Run the focused and affected
 tests separately and retain their results with the report.
 
 ## Upgrading a test server
@@ -149,11 +167,13 @@ with Ctrl-C (or use its original binary's stop command), then start the new
 server. A newer client's stop command may only remove stale socket/PID files
 when it cannot speak the old protocol; that does not prove the old process exited.
 
-## CI Pattern
+## CI pattern
 
 Start with the canonical [advisory pilot](https://glade.sh/guide/ci-artifacts#advisory-pilot).
 It pins the release, preserves assessment failures and artifacts, and uses a
-full git fetch for affected-test selection. Setup failures still fail the job.
+full git fetch for affected-test selection. Its test step writes JSON and JUnit
+from one `glade test --changed-since origin/main --json --junit ...` command.
+`glade test changed` does not accept `--junit`. Setup failures still fail the job.
 Do not make it a required merge gate until the team chooses the separately
 documented enforcing contract and validates representative results.
 
@@ -165,7 +185,7 @@ glade report github latest --runs-dir .glade/runs
 glade report export latest --runs-dir .glade/runs --format html --output reports/glade-report.html
 ```
 
-## Useful Opportunities
+## Useful opportunities
 
 Create `reports/` before running commands that write report files.
 
@@ -193,7 +213,7 @@ glade plugins install @glade/performance
 glade performance scan --project . --json > reports/glade-performance.json
 ```
 
-## What To Send Back
+## What to send back
 
 Useful pilot feedback includes:
 
@@ -207,9 +227,10 @@ Useful pilot feedback includes:
 - which workflow the tester was trying: local loop, VS Code, AI, CI, report, or
   plugin
 
-## Next Docs
+## Next docs
 
 - Install: [INSTALL.md](INSTALL.md)
+- Quickstart: <https://glade.sh/guide/quickstart>
 - Local testing: [LOCAL_TESTING.md](LOCAL_TESTING.md)
 - VS Code: [EDITOR.md](EDITOR.md)
 - CI artifacts: [CI_ARTIFACTS.md](CI_ARTIFACTS.md)

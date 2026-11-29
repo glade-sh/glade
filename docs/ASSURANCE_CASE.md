@@ -1,10 +1,10 @@
-# Assurance Case
+# Assurance case
 
 This document argues that Glade meets its security requirements. It covers
 the threat model, the trust boundaries, how secure design principles are
 applied, and how common implementation weaknesses are countered. The facts it
 relies on are in [SECURITY.md](../SECURITY.md) and
-[Security & Trust](SECURITY_TRUST.md).
+[Security & trust](SECURITY_TRUST.md).
 
 ## Security requirements
 

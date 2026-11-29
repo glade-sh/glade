@@ -1,6 +1,6 @@
-# Compatibility Policy
+# Compatibility policy
 
-`glade` tracks compatibility at feature level. Every language, runtime,
+Glade tracks compatibility at feature level. Every language, runtime,
 metadata, SOQL, DML, library, tooling, and server feature should be classified
 with one of these statuses:
 
@@ -20,16 +20,16 @@ unsupported. ConnectApi types are passive shapes without the hosted services. Se
 for the separate endpoint and Execute Anonymous version contracts, and
 the [known limitations](https://glade.sh/guide/known-limitations).
 
-## Public Support Map
+## Public support map
 
-`glade` publishes product commands and plugin management. Maintenance scanners,
+Glade publishes product commands and plugin management. Maintenance scanners,
 compatibility fixtures, gap discovery, and generated support artifacts ship
 through plugins.
 
 Use the public support map first when deciding whether Glade can run a project
 or test path:
 
-- <https://glade.sh/guide/support-map>
+- [What Glade runs locally](https://glade.sh/guide/support-map)
 
 The checked repository artifacts are the lower layer:
 
@@ -50,7 +50,7 @@ mkdir -p reports
 glade performance scan --project . --trace reports/slow.trace.json --format markdown --top 10
 ```
 
-`glade` owns the local execution trace and profile facts. The plugin owns
+Glade owns the local execution trace and profile facts. The plugin owns
 static risk ranking, trace correlation, metadata blast-radius analysis, and
 optional org-facts snapshots.
 

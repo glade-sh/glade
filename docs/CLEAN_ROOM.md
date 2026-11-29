@@ -1,6 +1,6 @@
-# Clean-Room Policy
+# Clean-room policy
 
-`glade` is a clean-room implementation of a local Apex runtime. Contributors
+Glade is a clean-room implementation of a local Apex runtime. Contributors
 must use public documentation, public grammars, open file formats, owned test
 fixtures, and black-box behavioral tests.
 
@@ -10,7 +10,7 @@ function internals into this project. Reverse-engineering notes may describe
 public product behavior and compatibility gaps, but implementation work must be
 based on independent design and public/owned inputs.
 
-## Allowed Inputs
+## Allowed inputs
 
 - Salesforce public documentation.
 - Public Apex grammar projects with compatible licenses.
@@ -21,7 +21,7 @@ based on independent design and public/owned inputs.
   metadata.
 - Public CLI help text and public documentation from comparable tools.
 
-## Disallowed Inputs
+## Disallowed inputs
 
 - Proprietary source code.
 - Decompiled or disassembled implementation logic.
@@ -30,7 +30,7 @@ based on independent design and public/owned inputs.
 - License validation logic or bypass details from proprietary tools.
 - Non-public customer data or org metadata without explicit permission.
 
-## Compatibility Work
+## Compatibility work
 
 Compatibility fixtures should record the Apex source, metadata, seed data,
 invocation, and expected externally observable behavior. The expected behavior
@@ -38,7 +38,7 @@ should come from Salesforce itself or from a written public specification, not
 from proprietary implementation internals.
 
 When runtime behavior is ambiguous, confirm it against a scratch org before
-changing `glade`. Use only an org the ticket or maintainer explicitly
+changing Glade. Use only an org the ticket or maintainer explicitly
 authorized. Follow the capture procedure in
 [WORKFLOW.md](WORKFLOW.md#33-evidence-behavior-changes-only): write the case
 table, capture every case at the current API and the floor, scrub org ids and

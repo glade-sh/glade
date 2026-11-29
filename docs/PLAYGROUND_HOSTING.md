@@ -1,4 +1,4 @@
-# Playground Container Runbook
+# Playground container runbook
 
 Public playground publishing is paused. Do not attach a public domain or enable automatic deploys until the public isolation plan is implemented and verified.
 
@@ -42,7 +42,7 @@ This header is for the local listener guard; the public container mode above
 uses its own ingress policy.
 
 The image builds only the Go binary. The playground UI assets are embedded in
-`glade`, so no separate web build is needed. The build uses `CGO_ENABLED=1`
+the `glade` binary, so no separate web build is needed. The build uses `CGO_ENABLED=1`
 because the Apex declaration parser is a tree-sitter (C) parser; the binary links
 against glibc and runs on a glibc base image. The purpose-built image and App
 Platform spec set the required `GLADE_SERVER_PUBLIC=1` network-bind opt-in.

@@ -1,16 +1,37 @@
-# CI And Artifacts
+# CI reports and artifacts
 
-Glade can write machine-readable check results and saved test reports for CI.
+This page is the repository companion to [CI reports and artifacts](https://glade.sh/guide/ci-artifacts) on the site.
+
+Glade writes machine-readable check results and saved test reports for CI.
 
 Use the canonical [advisory pilot and enforcing gate](https://glade.sh/guide/ci-artifacts)
 for complete workflows. The pinned installer is recommended for CI. You can
 also [build from a pinned source checkout](https://glade.sh/guide/build-from-source).
-Start advisory: retain failed assessment/test
-outcomes and artifacts without making local compatibility an unexpected merge
-requirement. Install/doctor failures remain setup failures. Move to an enforcing
-gate only after the team validates its chosen scope.
+Start advisory: retain failed assessment and test outcomes and artifacts
+without making local compatibility an unexpected merge requirement. Install
+and doctor failures remain setup failures. Move to an enforcing gate only after
+the team validates its chosen scope.
 
-## Semantic Check Outputs
+## Which file is which
+
+| File | Written by | Describes |
+| --- | --- | --- |
+| `reports/glade-check.sarif` | `glade check --format sarif` | Semantic diagnostics for the whole project. |
+| `reports/glade-test.json` | `glade test --changed-since origin/main --json` | One run. Only the tests that the git diff against `origin/main` selects. |
+| `reports/glade-junit.xml` | the same `glade test` command, with `--junit` | The same run as the JSON file. Same tests, same counts. |
+
+The advisory workflow writes the JSON and JUnit files from one command, so
+their counts agree. The enforcing gate writes them from one full-suite command.
+The two workflows select different tests; do not compare counts across them.
+
+`glade test changed` is shorthand for `glade test --changed-since`, but it does
+not accept `--junit`. Use `--changed-since` when you want JUnit too:
+
+```bash
+glade test --project . --changed-since origin/main --json --junit reports/glade-junit.xml --no-progress > reports/glade-test.json
+```
+
+## Semantic checks
 
 Use SARIF for code-scanning uploads:
 
@@ -19,8 +40,9 @@ glade check --project . --format sarif --output glade-check.sarif
 ```
 
 In GitHub Actions, use `actions/checkout` with `fetch-depth: 0` before
-`glade test changed --since origin/main`. The affected-test selector needs the
-git base ref on disk.
+`glade test --changed-since origin/main`. The affected-test selector needs the
+git base ref on disk. A shallow clone fails with
+`git diff --name-status origin/main: exit status 128` and writes no JUnit file.
 
 Use GitHub annotations for inline workflow logs:
 
@@ -36,7 +58,7 @@ glade check --project . --format json --output glade-check.json --no-progress
 
 `--json` is still accepted as the short form for `--format json`.
 
-## Saved Test Runs
+## Saved test runs
 
 `glade dev test` writes a saved run directory under `.glade/runs`:
 
@@ -78,9 +100,9 @@ The default export remains a zip of the saved run directory:
 glade report export latest --runs-dir .glade/runs --output glade-report.zip
 ```
 
-## Refactor Proof Reports
+## Refactor proof reports
 
-Use the enterprise proof report when CI needs a branch-change artifact:
+Use a proof report when CI needs a branch-change artifact:
 
 ```bash
 mkdir -p reports
@@ -90,7 +112,7 @@ glade report refactor-proof --project . --since origin/main --fail-on-api-break 
 
 The report records the git diff, parse and semantic status, graph impact,
 affected-test selection, optional trace summary, and public or global API
-surface warnings. It does not execute the selected tests. Run the relevant tests
+warnings. It does not execute the selected tests. Run the relevant tests
 separately and inspect their executed counts; a successful report command is
 not proof that tests ran.
 

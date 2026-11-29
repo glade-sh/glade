@@ -1,4 +1,4 @@
-# Distribution Workflow
+# Distribution workflow
 
 Use this runbook to cut and publish a Glade release with predictable output.
 
@@ -14,7 +14,7 @@ before freezing the release commit. Run from a clean checkout of the candidate:
 ```bash
 npm ci --prefix site
 npm ci --prefix third_party/lwc
-GLADE_TOOLS_DIR=/path/to/the capture tools
+GLADE_TOOLS_DIR=/path/to/glade-tools scripts/release-check.sh
 ```
 
 The distribution build rejects tracked or untracked changes so that embedded Go
@@ -74,7 +74,7 @@ fast query configuration on the whole local tree when PR diff information is
 unavailable; it does not upload GitHub results. Local results do not replace
 the required hosted checks or release attestations.
 
-## 2. Freeze the Approved Pair, Tag and Push
+## 2. Freeze the approved pair, tag and push
 
 Merge the release changes to `main` first. Freeze the product and Tools commits,
 wait for the product's exact-SHA main-push `Required CI`, and run Salesforce
@@ -123,7 +123,7 @@ For interrupted draft publication, rerun only failed jobs so successful platform
 artifacts are reused. The aggregate bundle is deterministic; if it was already
 uploaded, its full file contents are checked and its original bytes are retained.
 Do not select "Re-run all jobs" after partial uploads.
-The notes script fails if the section is missing, empty, or
+The notes script (`scripts/release-notes.sh vX.Y.Z`) fails if the section is missing, empty, or
 contains a literal `\n` sequence.
 
 GitHub product and plugin release assets and notes are immutable on rerun.
@@ -135,7 +135,7 @@ archives are part of the release. Product CI does not check out Tools. The
 product release always binds the explicit `Glade-Tools-SHA` trailer, never a
 fallback to moving Tools `main`.
 
-## 3. Verify Artifacts
+## 3. Verify artifacts
 
 Download one archive and checksums from the GitHub Release, then verify:
 
@@ -342,7 +342,7 @@ curl -fsSL https://downloads.glade.sh/latest/release-manifest.json
 curl -fsSL https://downloads.glade.sh/vX.Y.Z/SHA256SUMS.txt
 ```
 
-## 4. Update Homebrew Tap
+## 4. Update Homebrew tap
 
 In your tap repo:
 
@@ -358,7 +358,7 @@ brew install <tap>/glade
 glade version
 ```
 
-## 5. Announce the Release
+## 5. Announce the release
 
 Use the notes already frozen in [RELEASE_NOTES.md](RELEASE_NOTES.md) and published
 by the Release workflow. Announce only after distribution verification passes.

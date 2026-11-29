@@ -1,7 +1,9 @@
 # Glade Local Apex for VS Code
 
-Glade Local Apex adds a local Apex lane inside VS Code.
-It does not replace org-backed Salesforce commands.
+Glade Local Apex adds a local Apex lane inside VS Code. It runs Apex tests,
+anonymous Apex, and SOQL on your machine and does not replace org-backed
+Salesforce commands. The full walkthrough is
+[Use Glade in VS Code](https://glade.sh/guide/editor).
 
 Glade is an independent open-source project and is not affiliated with,
 sponsored by, or endorsed by Salesforce. Salesforce and Apex are trademarks of
@@ -9,15 +11,18 @@ Salesforce, Inc.
 
 ## Install
 
-Install from a Glade release:
+The extension ships inside the Glade release archive at
+`share/glade/editor/vscode-glade.vsix`. There is no Marketplace step. You need
+an editor command on your `PATH`: `code` for VS Code, `cursor` for Cursor, or
+`windsurf` for Windsurf. Install from a Glade release:
 
 ```bash
-glade editor doctor vscode
 glade editor install vscode --force
+glade editor doctor vscode
 ```
 
-That command installs the bundled VSIX at
-`share/glade/editor/vscode-glade.vsix`. During extension development, package
+For Cursor or Windsurf, add `--editor cursor` or `--editor windsurf`. Reload
+the editor, then run **Glade: Open Home**. During extension development, package
 and install the local VSIX from the Glade repository root:
 
 ```bash
@@ -26,12 +31,14 @@ npm run package --prefix contrib/vscode-glade
 glade editor install vscode --force
 ```
 
-The extension requires a global `glade` command on `PATH`.
+The extension requires a global `glade` command on `PATH`. To try it without a
+project, create the bundled sample as in the
+[Quickstart](https://glade.sh/guide/quickstart#sample-project) and open
+`glade-sample/workspaces/default`.
 
 ## Sidebar
 
-The Activity Bar uses the Glade contour mark. Glade Home uses the same dark
-shell, green action color, and status palette as the public site.
+The Activity Bar uses the Glade contour mark.
 
 Open a normal Salesforce DX project. The Glade Activity Bar opens with a short
 Start Here panel. The other sections stay collapsed until you need them.
@@ -51,20 +58,20 @@ Salesforce, test, and plugin status.
 - Debug: local debug actions, hidden by default until needed.
 - Plugins: installed plugins, plugin actions, and plugin artifacts, hidden by default.
 
-## Local Apex Loop
+## Local Apex loop
 
 Open the Glade Activity Bar and start in **Start Here**.
 
 1. Confirm the Salesforce DX root and active local data environment.
 2. Start the local Glade org when you need the Salesforce-shaped API:
-   `glade org start my-glade-org --project .`.
+   `glade org start refinement-local --project .`.
 3. Click **Run changed tests** before pushing work to a scratch org.
 4. Use **Data Environments** to switch or create local data. Use **Data Browser** to inspect it.
 5. Use org-backed tools for deploy, retrieve, org tests, SOQL Builder, and Code Analyzer.
 
 Glade actions are local. Salesforce actions stay org-backed.
 
-## Native VS Code Surfaces
+## Native VS Code surfaces
 
 Glade uses one Activity Bar item and one Status Bar item. The sidebar shows
 Start Here, Tests, Data Environments, Data Browser, Apex & SOQL, Debug, and
@@ -80,7 +87,7 @@ The Status Bar shows short local state, such as `Glade: dev`,
 Details stay in the tooltip. Click it to switch data, inspect local data, run
 changed tests, manage plugins, or open output.
 
-## LWC, Visualforce, And Plugins
+## LWC, Visualforce, and plugins
 
 LWC and Visualforce preview are CLI preview features. They remain available
 through `glade dev lwc` and `glade dev vf`, but the VS Code extension does not
@@ -104,7 +111,7 @@ views. If an action emits `glade.findings.v1`, the extension maps
 those findings into VS Code Problems with severity, file, line, column, rule
 id, source, and message.
 
-## Local Tests
+## Local tests
 
 The Test Explorer runs local Apex tests through:
 
@@ -180,7 +187,7 @@ folding and profiling degrade when Apex Profiling is below INFO.
 Avoid setting every category to FINEST. Oversized logs lose the trail when the
 platform truncates them.
 
-## Local Data Environments
+## Local data environments
 
 The default environment is `dev` at `.glade/envs/dev.sqlite`. Configure named
 environments with:
@@ -204,7 +211,7 @@ glade exec --project <root> --db <active-db> --debug-log - <anonymous-apex>
 Successful DML persists to the active DB. Failed and dry-run executions do not
 persist.
 
-## Local And Org Boundaries
+## Local and org boundaries
 
 Glade uses its own Activity Bar, `glade.*` commands, `Glade Apex` Test Explorer
 controller, and local CodeLens labels. It does not contribute org-backed
@@ -219,6 +226,9 @@ Useful settings:
 - `glade.environments`
 - `glade.activeEnvironment`
 - `glade.changedSince`
+- `glade.apexLog.smartFeatures.enabled`
+- `glade.apexLog.maxAnalysisBytes`
+- `glade.apexLog.codeLens.enabled`
 
 ## Develop
 
@@ -230,5 +240,6 @@ npm test --prefix contrib/vscode-glade
 npm run package --prefix contrib/vscode-glade
 ```
 
+See [Develop the VS Code extension](https://glade.sh/maintainer/editor-extension).
 Open this repo in VS Code and run **Launch Glade VS Code Extension**. In the
 Extension Development Host, open a Salesforce DX project.

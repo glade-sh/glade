@@ -1,9 +1,9 @@
-# Release Policy
+# Release policy
 
-`glade` releases are tagged as `vMAJOR.MINOR.PATCH`. The release workflow builds
+Glade releases are tagged as `vMAJOR.MINOR.PATCH`. The release workflow builds
 platform archives and `SHA256SUMS.txt` from the tagged source.
 
-## Release Gate
+## Release gate
 
 A release can be promoted when:
 
@@ -53,7 +53,7 @@ smoke checks. Run those as described in [site/README.md](../site/README.md);
 they are also part of the CI site job. `Ready.` is a project-level doctor result,
 checked separately after installation and `glade init`.
 
-## Release Gate Labels
+## Release gate labels
 
 Use these labels narrowly. They are claims about checked gates from the current
 source tree, not broad promises that every Salesforce behavior is implemented.
@@ -65,7 +65,7 @@ source tree, not broad promises that every Salesforce behavior is implemented.
 - `local-test-ready`: `glade test` product JSON/JUnit output and focused
   runtime tests pass from source.
 
-## Salesforce API Versions
+## Salesforce API versions
 
 The supported window is Apex 62.0-68.0, LWC and Visualforce 59.0-67.0.
 Apex source API below 62.0, including legacy 24.0, 29.0, 36.0, 39.0, and 40.0
@@ -119,7 +119,7 @@ The correctness gate also requires both candidate binaries to embed the clean
 Git revision named by the gate and records their hashes in its provenance
 artifact.
 
-## Upgrade Policy
+## Upgrade policy
 
 Patch releases should preserve CLI flags, fixture formats, persistent database
 schemas, and documented supported behavior.
@@ -132,7 +132,7 @@ more explicitly.
 Major releases may remove deprecated flags or change persistent formats, but
 must document the migration path.
 
-## Release Notes
+## Release notes
 
 Each release note should include:
 
@@ -143,13 +143,13 @@ Each release note should include:
 
 Use [`docs/RELEASE_NOTES.md`](RELEASE_NOTES.md) as the ongoing release log.
 
-## Distribution Workflow
+## Distribution workflow
 
 Use this workflow for an easy, repeatable distribution pass.
 
 1. Prepare release changes.
    - Confirm docs reflect the current command names and setup steps.
-   - Add the version's release notes before freezing the release commit.
+   - Add the version's release notes before freezing the release commit and check them with `scripts/release-notes.sh vX.Y.Z`.
    - Commit the changes and run `scripts/release-check.sh` from a clean checkout.
    - Run the first project check from `INSTALL.md` on at least one SFDX project.
 
@@ -217,7 +217,7 @@ For a release command checklist, use
 For a real-project smoke pass, use the first project run in
 [`docs/INSTALL.md`](INSTALL.md).
 
-## Benchmark Checks
+## Benchmark checks
 
 Performance-sensitive changes should run the benchmark suite for the touched
 areas. A broad one-shot smoke pass is:

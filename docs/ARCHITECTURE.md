@@ -1,9 +1,9 @@
 # Architecture
 
-`glade` is organized as a set of narrow packages that can be tested separately
+Glade is organized as a set of narrow packages that can be tested separately
 and composed by the CLI.
 
-## Current Packages
+## Current packages
 
 - `cmd/glade`: executable entry point.
 - `internal/gladecli`: command routing and user-facing CLI behavior.
@@ -115,7 +115,7 @@ and composed by the CLI.
   feeds support ledgers, not runtime execution. Plugins
   may depend on this framework; this framework does not depend on plugins.
 
-## Runtime Pipeline
+## Runtime pipeline
 
 1. Load project configuration and Salesforce metadata into one captured source
    generation.
@@ -133,7 +133,7 @@ and composed by the CLI.
 9. Record diagnostics, traces, profiles, test reports, storage fixtures, and
    server responses in stable machine-readable formats.
 
-## Design Constraints
+## Design constraints
 
 - Keep the parser behind an adapter so grammar dependencies can change.
 - Attach source ranges early and preserve them through diagnostics and runtime
@@ -147,7 +147,7 @@ and composed by the CLI.
 - Return explicit unsupported-feature diagnostics instead of panicking.
 - Keep Salesforce behavior claims tied to compatibility fixtures.
 
-## Adding Salesforce Functionality
+## Adding Salesforce functionality
 
 When Salesforce ships something new (a class, namespace, method, or surface) or
 a gap is found, keep product runtime changes in this repository and use

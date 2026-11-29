@@ -66,4 +66,4 @@ If the command says no Salesforce DX project is open, open the project root fold
 ## Next
 
 - [Work with local data environments](/help/local-data-environments)
-- [VS Code Extension, LSP, and DAP](/guide/editor)
+- [VS Code extension, LSP, and DAP](/guide/editor)

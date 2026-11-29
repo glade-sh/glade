@@ -1,4 +1,6 @@
-# Security & Trust
+# Security & trust
+
+This page is the repository companion to [Security & trust](https://glade.sh/guide/security-trust) on the site.
 
 Glade is a local binary for Salesforce project work. The trust story is a set
 of checked facts, not one badge.
@@ -42,7 +44,7 @@ not public issues. If GitHub reporting is unavailable, use
 
 ## Release proof
 
-Use the [Security & trust guide](https://glade.sh/guide/security-trust#release-proof)
+Use the [Security & trust](https://glade.sh/guide/security-trust#release-proof) guide
 to choose a platform archive, read its SBOM, and find its CI and Salesforce
 receipts. The guide lists the assets and explains what each check verifies.
 
@@ -78,9 +80,16 @@ local Apex runtime on the machine where the command starts.
 
 ## Network access
 
-Glade uses the network for install, update, plugin registry/archive downloads,
-and optional toolchain install paths. Local check, test, parse, exec, SOQL, DML,
-and local API work do not call a hosted Glade service.
+Glade uses the network when you ask for it: install, update, plugin registry or
+archive downloads, and optional toolchain install paths. `glade update` prints
+the install command and runs its built-in installer only when
+`GLADE_UPDATE_ALLOW_SHELL=1` is set. `glade db import sf` talks to your org
+through `sf`, and `glade package capture` needs the separately installed
+`@glade/orgpackage` plugin and a target org. Local check, test, parse, exec,
+SOQL, DML, and local API work send no project source to a hosted Glade service.
+Source can leave through things you add or run: a plugin, `sf` org access, or an
+AI assistant with its own provider settings. Local test isolation is not an OS
+sandbox.
 
 ## Plugins
 
@@ -112,6 +121,8 @@ Glade can write:
   world-writable; otherwise Glade falls back to the per-user cache directory
   (see `docs/TEST_STARTUP_CACHE.md`).
 - SQLite files named by `--db`.
+- The `glade playground` managed workspace and result cache under its data root
+  (`.glade/playground` by default).
 - User-level plugin, editor, and LWC toolchain data under the OS user data
   directory.
 

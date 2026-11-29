@@ -1,4 +1,6 @@
-# Test Startup Cache
+# Test startup cache
+
+This page is the repository companion to [Test startup cache](https://glade.sh/guide/test-startup-cache) on the site.
 
 `glade test` can reuse warmed project state between runs. That saves time on
 large projects, but a stale cache can make tests pass or fail against the wrong
@@ -215,10 +217,10 @@ treat the cache as suspect.
 glade test clear-cache --project .
 
 # Bypass startup and semantic caches for one run (also skips test-server auto-connect)
-glade test --project . --no-cache --class MyTest
+glade test --project . --no-cache --class RefinementServiceTest
 
 # Force a local harness build even if a test server is running
-glade test --project . --no-serve --class MyTest
+glade test --project . --no-serve --class RefinementServiceTest
 
 # Persistent warm server (separate from the disk cache, but shares .glade/test/)
 glade test serve --project .
@@ -279,6 +281,18 @@ when it cannot speak the old protocol; that does not prove the old process exite
 one CLI process. It does not replace the startup cache, semantic cache, or test
 server. Use it for a single long watch session; use `glade test serve` when
 separate terminal invocations should stay warm.
+
+## Report a suspected stale cache
+
+Send these, so the report can be reproduced:
+
+- `glade version`
+- the exact `glade test` command
+- whether `glade test serve` or `--daemon` was running (`glade test daemon status --project .`)
+- what changed since the last good run: branch switch, pull, Glade upgrade, edited metadata
+- whether `--no-cache` changes the result, and whether it still does after `glade test clear-cache`
+
+A different result with `--no-cache` is a lead, not proof of a cache bug.
 
 ## Related docs
 
