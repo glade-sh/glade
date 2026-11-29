@@ -48,6 +48,27 @@ Include:
   a plugin archive, or a release installer path.
 - Any output that does not include private customer source.
 
+## Response process
+
+1. **Acknowledge.** The maintainer replies within 3 business days.
+2. **Assess.** Within 7 days of the report, the maintainer confirms or rejects
+   the issue, rates its severity with CVSS, and tells the reporter.
+3. **Fix.** Confirmed issues are fixed in a private fork or private advisory
+   branch. Critical and high issues are fixed and released within 30 days.
+   Others ship in the next release, and within 60 days at most.
+4. **Disclose.** The fix ships in a release with a GitHub security advisory,
+   a CVE when one applies, and an entry in the
+   [release notes](docs/RELEASE_NOTES.md).
+5. **Credit.** The advisory and release notes credit the reporter by name or
+   handle unless they ask to stay anonymous.
+
+The reporter is kept informed at each step. If a fix needs more time, the
+maintainer explains why and agrees a disclosure date with the reporter.
+
+Roles for this process are listed in [GOVERNANCE.md](GOVERNANCE.md). The
+security requirements and the argument that Glade meets them are in the
+[assurance case](docs/ASSURANCE_CASE.md).
+
 ## Local laptop behavior
 
 Glade does not require a Salesforce org login for supported local checks.

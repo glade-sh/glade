@@ -56,6 +56,40 @@ the affected Playwright checks. Use the existing parser-enabled source build
 and [release policy](docs/RELEASE_POLICY.md) for integrated validation; a raw
 build or a small local test gate is not release/Salesforce parity proof.
 
+## Add tests with new functionality
+
+Every pull request that adds major new functionality must add tests for it to
+the automated suite in the same pull request. Bug fixes add a regression test
+as described above. A pull request without the tests it needs does not merge.
+
+## Follow the coding standards
+
+- **Go:** format with `gofmt` and follow [Effective Go](https://go.dev/doc/effective_go)
+  and [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments).
+  CI fails on unformatted files (`scripts/ci-gofmt.sh`) and on `go vet`
+  findings.
+- **C:** do not hand-edit the generated parser in
+  `third_party/glade-apex-parser`. Grammar changes follow its
+  [upstream grammar](third_party/glade-apex-parser/README.md#upstream-grammar)
+  process.
+- **JavaScript (site and LWC toolchain):** match the surrounding code and
+  keep `npm --prefix site test` passing.
+
+## Sign off your commits
+
+Glade uses the [Developer Certificate of Origin](https://developercertificate.org/)
+(DCO). By signing off, you certify that you wrote the change or otherwise have
+the right to submit it under the project license. Add a `Signed-off-by` line
+to every commit with `git commit -s`:
+
+```text
+Signed-off-by: Your Name <you@example.com>
+```
+
+Use a name and email you control. A GitHub noreply address is fine.
+
+## Open the pull request
+
 Describe the change, validation commands and results, compatibility impact, and
 any unverified behavior in the PR. Keep generated binaries, local evidence dumps,
 private logs, and screenshots with private identifiers out of commits.
