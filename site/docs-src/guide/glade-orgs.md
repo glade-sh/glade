@@ -100,7 +100,7 @@ project's `.glade/orgs` directory. Run them from the project root or pass
 
 `glade org auth` runs `sf org login access-token` against the local URL with a
 token from the local server. No Salesforce login is involved. `sf` needs the
-token as `<org id>!<token>`, so Glade adds the org id. `glade org token` prints
+token as `<org-id>!<token>`, so Glade adds the org ID. `glade org token` prints
 the bare token, which `curl` accepts as a bearer token. The local server also
 accepts the prefixed form.
 
