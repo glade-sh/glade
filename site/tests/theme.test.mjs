@@ -319,9 +319,9 @@ test("release docs distinguish tagged v0.2.12 validation from the v0.2.11 snapsh
   assert.match(repoPrivateCorpusAssurance, /published v0\.2\.11 (?:surface )?snapshot/i);
   assert.match(supportMap, /\/blob\/v0\.2\.12\/docs\/PRIVATE_CORPUS_ASSURANCE\.md#tagged-v0212-product-validation/);
   for (const value of [
-    "3a454dee3cb35c604cb1bf25e6a8972b63dd7c81",
+    "ad120f94db40387cf60672f944a6b37844a300f2",
     "9bd1d8efbeb53af707ec5df649103f3f462fc800410922ce54f3b89a67c5bf83",
-    "18dd0e23cb540fdacdaaafa51b69c35d25426436",
+    "3757ab26c5de5dadc460564ae316a29dbddfdfe8",
     "b9805c4c5fadf1c8869810f685193f2f5d405bf836410059148e8c14ed565249",
     "845206007a796ffb0235a555ce879d7daa5a1d2b4cfa05a8fe36e03424ddb1e2",
     "118c8b1d5b7075ff22a90ffa5df2cd1fc1aeb445ef9f5312b2379ba9fec88335",

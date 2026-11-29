@@ -88,9 +88,9 @@ published v0.2.11 surface snapshot or its explorer.
 
 | Input | Identity |
 | --- | --- |
-| Glade product commit | `3a454dee3cb35c604cb1bf25e6a8972b63dd7c81` |
+| Glade product commit | `ad120f94db40387cf60672f944a6b37844a300f2` |
 | Glade binary SHA-256 | `9bd1d8efbeb53af707ec5df649103f3f462fc800410922ce54f3b89a67c5bf83` |
-| Glade Tools commit | `18dd0e23cb540fdacdaaafa51b69c35d25426436` |
+| Glade Tools commit | `3757ab26c5de5dadc460564ae316a29dbddfdfe8` |
 | Glade Tools binary SHA-256 | `b9805c4c5fadf1c8869810f685193f2f5d405bf836410059148e8c14ed565249` |
 
 - `private-corpus-001`: check exit 0/0 diagnostics; tests 12,315/12,315 with
