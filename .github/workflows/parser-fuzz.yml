@@ -1,0 +1,50 @@
+name: Parser Fuzz
+
+on:
+  schedule:
+    - cron: "17 6 * * 0"
+  workflow_dispatch:
+    inputs:
+      fuzztime:
+        description: "Fuzzing duration (Go duration, for example 20m)"
+        required: false
+        default: "20m"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parser-fuzz
+  cancel-in-progress: false
+
+jobs:
+  fuzz-asan:
+    name: FuzzParseSource under AddressSanitizer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      FUZZTIME: ${{ inputs.fuzztime || '20m' }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: "1.27.4"
+          cache: false
+      - name: Install clang
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang
+      - name: Fuzz the Apex parser
+        working-directory: third_party/glade-apex-parser
+        env:
+          CGO_ENABLED: "1"
+          CC: clang
+        run: go test -asan -run '^$' -fuzz '^FuzzParseSource$' -fuzztime "$FUZZTIME" .
+      - name: Upload crashers
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: parser-fuzz-crashers
+          path: third_party/glade-apex-parser/testdata/fuzz
+          if-no-files-found: ignore
