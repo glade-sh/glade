@@ -307,3 +307,26 @@ The v0.2.15 binaries embed commit `82b8495972715a27aec8f864bc4ab39e7fa03974`
 with `vcs.modified=false`. The per-archive SBOMs inventory 128–129 components,
 with 32–33 Go modules and 96 bundled LWC/Babel and VSIX npm packages. The
 macOS archives contain 33 Go modules and the Linux archives contain 32.
+
+## Reproduce a build
+
+Glade builds are reproducible. Building the same commit with the same Go
+toolchain (the version in `go.mod`), the same C compiler and the same flags
+produces a bit-for-bit identical binary, whatever the checkout path or build
+cache. `-trimpath` removes local paths, and the release archives are written
+with zeroed timestamps (`scripts/release-build.sh`).
+
+To check a release binary on the same OS and CPU as the archive:
+
+```bash
+git clone https://github.com/glade-sh/glade && cd glade
+git checkout vX.Y.Z
+CGO_ENABLED=1 go build -trimpath \
+  -ldflags "-s -w -X github.com/glade-sh/glade/internal/gladecli.Version=vX.Y.Z" \
+  -o glade ./cmd/glade
+shasum -a 256 glade
+```
+
+Compare the digest with the `glade` binary inside the release archive. A
+different C compiler or system SDK can change the cgo output, so use the
+toolchain the release workflow records in its provenance.
