@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -39,6 +40,7 @@ func TestJava17VersionAcceptsOnlyJava17Banners(t *testing.T) {
 		{"java 170", `echo 'javac 170.0.1'`, "requires Java17 tools"},
 		{"empty", `true`, "requires Java17 tools"},
 		{"failing", `exit 4`, "inspect Java17 tool"},
+		{"oversized", `echo 'javac 17.0.2'; head -c 20000 /dev/zero | tr '\0' x`, "requires Java17 tools"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -74,6 +76,19 @@ func TestDataWeaveCommandOutputCapsAtSixteenKiB(t *testing.T) {
 	}
 	if n, err := out.Write([]byte("more")); err != nil || n != 4 || out.Len() != 16<<10 {
 		t.Fatalf("write at cap n=%d err=%v len=%d", n, err, out.Len())
+	}
+}
+
+// exec.Cmd copies pipe output with io.Copy, which prefers the
+// destination's ReadFrom. The cap must hold on that path too.
+func TestDataWeaveCommandOutputCapsThroughIOCopy(t *testing.T) {
+	var out dataWeaveCommandOutput
+	src := struct{ io.Reader }{strings.NewReader(strings.Repeat("x", 20<<10))}
+	if _, err := io.Copy(&out, src); err != nil {
+		t.Fatal(err)
+	}
+	if !out.exceeded || out.Len() != 16<<10 {
+		t.Fatalf("exceeded=%v len=%d, want true and %d", out.exceeded, out.Len(), 16<<10)
 	}
 }
 
