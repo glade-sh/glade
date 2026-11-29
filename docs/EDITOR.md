@@ -1,11 +1,13 @@
-# Editor Integration
+# Editor integration
+
+This page is the repository companion to [Use Glade in VS Code](https://glade.sh/guide/editor) on the site.
 
 `glade` exposes editor-facing entry points through normal CLI commands. DAP has
 live VM pause/step primitives, LSP uses full-project indexing at startup with
 open-buffer overlays, and watch mode uses native file watching with polling
 fallback.
 
-## VS Code Extension
+## VS Code extension
 
 Glade ships a VS Code extension in release archives. Install Glade first, then
 install the bundled VSIX:
@@ -36,6 +38,13 @@ npm --prefix contrib/vscode-glade run package
 glade editor install vscode --force
 ```
 
+Glade uses the same parser, semantic checks, VM, storage, test runner, LSP, and
+DAP as the CLI. Glade actions stay local; Salesforce actions stay org-backed.
+
+The git examples assume `origin/main` is your intended base ref and is available
+locally. Substitute the correct existing ref for your repository before running
+changed-test or refactor commands.
+
 The extension adds a `Glade` Activity Bar and a `Glade: Open Home` command for
 the local Apex loop. It does not replace org-backed commands, CodeLens,
 language features, or scratch org test runs. Glade surfaces use `Glade: ...`
@@ -51,7 +60,8 @@ ready target, the data TUI passes that target to the import-from-org action.
 The sidebar shows:
 
 - Start Here: SFDX root, active local data environment, local DB state, watch
-  state, last run state, plugin action count, and a shortcut into Glade Home.
+  state, last run state, plugin action count, the **Run changed tests** row, and
+  a shortcut into Glade Home.
 - Tests: changed tests, failed tests, and warm watch controls.
 - Data Environments: named SQLite-backed local org states.
 - Data Browser: inspect the active local data environment. Seed, reset, export,
@@ -61,7 +71,7 @@ The sidebar shows:
 - Debug and Plugins: optional views for breakpoints, local debug actions,
   installed plugins, plugin actions, and plugin artifacts.
 
-## Daily Local Apex Loop
+## Daily local Apex loop
 
 Open the Glade Activity Bar and start in **Start Here**.
 Use **Glade: Open Home** when you want the task-first hub. Its first tab keeps
@@ -70,7 +80,8 @@ project root, active Glade org, active data environment, Salesforce target,
 tests, watch state, and plugin reports.
 
 1. Confirm the SFDX root and active local data environment.
-2. Click **Run local proof** before pushing work to a scratch org.
+2. Click **Run changed tests** (the command `Glade: Run Changed Local Tests`)
+   before pushing work to a scratch org.
 3. Create or start the Glade org when you need the local Salesforce-shaped
    API. It is separate from the active SQLite data environment.
 4. Use Glade Home to clone, seed, reset, inspect, and export local state.
@@ -78,7 +89,7 @@ tests, watch state, and plugin reports.
 
 Glade actions are local. Salesforce actions stay org-backed.
 
-## Native VS Code Surfaces
+## Native VS Code surfaces
 
 Glade uses one Activity Bar item and one Status Bar item. The sidebar shows
 Start Here, Tests, Data Environments, Data Browser, Apex & SOQL, and optional
@@ -91,7 +102,7 @@ normal editor gutter and debug state stays in VS Code Run and Debug.
 The Status Bar shows short local state, such as `Glade: dev`,
 `Glade: dev 18ms`, `Glade: dev no DB`, or `Glade: plugin 2 reports`.
 Details stay in the tooltip: project root, active DB, plugin report counts,
-and last command. Click it to switch data, inspect local data, run local proof,
+and last command. Click it to switch data, inspect local data, run changed tests,
 manage plugins, or open output.
 
 The default local data environment is `dev` at `.glade/envs/dev.sqlite`.
@@ -116,7 +127,7 @@ Configure more environments in workspace settings:
 }
 ```
 
-## LWC And Visualforce Preview
+## LWC and Visualforce preview
 
 LWC and Visualforce preview are CLI preview features. They remain available
 through `glade dev`, but the VS Code extension does not start, stop, list, or
@@ -143,9 +154,10 @@ factors. Page Workbench groups discovered tab, app, home, record, Flow, action,
 utility, and community routes. The debug dock records Console, Apex, LDS Cache,
 Network, Events, and Issues, including recent save and rebuild runs. Raw
 preview routes use `/lwc/preview/...`. Builder mode is `/lwc/builder`.
-Visualforce routes use `/apex/<Page>`.
+Visualforce routes use `/apex/<Page>`. Visualforce HTML preview needs
+`GLADE_VISUALFORCE_HTML_USER_ID` set to an existing local `User` Id.
 
-## Plugin Actions And Findings
+## Plugin actions and findings
 
 The extension reads installed and linked plugins through:
 
@@ -164,7 +176,7 @@ panel. Findings carry severity, message, optional file, line, column, rule id,
 and source. Plugin actions that produce artifacts can still write files or URLs
 for the user to open from the action result.
 
-## Browser Playground
+## Browser playground
 
 `glade playground` starts a local web UI for quick Apex experiments. It is useful
 when you want a DotNetFiddle-style loop: edit class files, write execute
@@ -207,7 +219,7 @@ The playground uses the same local compiler, project runtime registration, VM,
 and storage layers as CLI execution. It is a browser-first editor loop, not a
 hosted service.
 
-## Offline Debug Log Analysis
+## Offline debug log analysis
 
 `glade debug` reads local Salesforce debug logs and adds useful, offline-only
 post processing:
@@ -278,7 +290,7 @@ INFO.
 Avoid setting every category to FINEST. Oversized logs lose the trail when the
 platform truncates them.
 
-## VS Code Tasks
+## VS Code tasks
 
 Create `.vscode/tasks.json` in a Salesforce project to run the same checks that
 CI and terminal workflows use. These commands run against local source; they do
@@ -360,7 +372,7 @@ not require a Salesforce org.
 }
 ```
 
-## VS Code Debug Launch Examples
+## VS Code debug launch examples
 
 `glade dap`, `glade exec --debug`, and `glade test --debug` speak Debug Adapter
 Protocol over stdio. `glade dap --project .` starts a standalone adapter that
@@ -413,7 +425,7 @@ program or test method rather than a whole class or suite.
 }
 ```
 
-## Warm Test Service
+## Warm test service
 
 The internal `testdaemon` package keeps project load, schema, type index, and
 the affected-test **reference graph** warm for repeated editor and watch loops.
@@ -452,7 +464,7 @@ glade test serve --project .
 glade test changed --project . --since origin/main --json --no-progress
 ```
 
-## Test Startup Cache
+## Test startup cache
 
 Eligible `glade test` modes persist warmed org and compiled runtime state in
 `.glade/test/startup.meta.json` plus a hashed `startup.payload.<sha256>.gob`.
@@ -471,7 +483,7 @@ glade test --project . --no-cache --class RefinementServiceTest
 `--no-cache` bypasses both for one run. Restart `glade test serve` after
 `clear-cache` if the server was already running.
 
-## DAP Startup Cache
+## DAP startup cache
 
 `glade dap` persists startup state in `.glade/dap/startup.json`. That cache keeps
 the warmed project index and org state between launches so large projects can start
@@ -489,9 +501,11 @@ continue, pause, next, step-in, step-out, stack trace, scopes, variables,
 evaluate, watch expressions, and disconnect. Live VM pause hooks stop before
 statements at breakpoints and step through method calls.
 
-## LSP Wiring
+## LSP wiring
 
-`glade lsp --project <root>` runs an LSP server over stdio. Configure editor
+`glade lsp --project <root>` runs an LSP server over stdio. The VS Code extension
+starts it only when `glade.enableLsp` is `true`, so Problems diagnostics need that
+setting. Other clients start it themselves. Configure editor
 clients to start that command from the workspace root and treat `*.cls` and
 `*.trigger` files as Apex. The current server provides initialize/shutdown,
 incremental text document sync, open-buffer parse diagnostics, project
@@ -509,7 +523,7 @@ project index.
 }
 ```
 
-## CLI Code Intelligence
+## CLI code intelligence
 
 `glade inspect definition` and `glade inspect references` expose the same
 project code-intelligence graph for scripts, editor tasks, and quick terminal
@@ -518,8 +532,8 @@ checks.
 ```bash
 glade inspect definition --project . --symbol RefinementService
 glade inspect definition --project . --file force-app/main/default/classes/RefinementService.cls --line 6 --column 13
-glade inspect references --project . --symbol RefinementService.total --json
-glade inspect references --project . --symbol Account.Name --include-declaration
+glade inspect references --project . --symbol FileRow.label --json
+glade inspect references --project . --symbol FileRow.label --include-declaration
 glade refactor rename --project . --symbol RefinementService --to FileRefinementService --dry-run
 glade schema import describe --input reports/org-describe.json --project-cache .
 ```
@@ -537,7 +551,7 @@ run:
 glade lsp --project . --diagnostics-once
 ```
 
-## Watch And Reports
+## Watch and reports
 
 Watch mode emits newline-delimited JSON events for editor and test UI consumers.
 Every watch event includes `schemaVersion: 1`, `event`, and `time`. Run events

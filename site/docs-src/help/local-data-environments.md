@@ -104,4 +104,4 @@ project schema and stops early when the object or field shape does not match.
 ## Next
 
 - [Run changed tests before a PR](/help/changed-tests-before-pr)
-- [VS Code Extension, LSP, and DAP](/guide/editor)
+- [VS Code extension, LSP, and DAP](/guide/editor)

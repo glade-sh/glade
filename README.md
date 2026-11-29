@@ -11,8 +11,8 @@
 <p align="center">
   <a href="https://glade.sh">Site</a> ·
   <a href="https://glade.sh/guide/quickstart">Quickstart</a> ·
-  <a href="https://glade.sh/guide/support-map">Support map</a> ·
-  <a href="https://glade.sh/guide/security-trust">Security</a> ·
+  <a href="https://glade.sh/guide/support-map">What Glade runs locally</a> ·
+  <a href="https://glade.sh/guide/security-trust">Security &amp; trust</a> ·
   <a href="https://github.com/glade-sh/glade/issues/new/choose">Feedback</a>
 </p>
 <p align="center">
@@ -34,11 +34,13 @@ Glade is an independent open-source project and is not affiliated with,
 sponsored by, or endorsed by Salesforce. Salesforce and Apex are trademarks of
 Salesforce, Inc.
 
-## Start with one useful result
+## Run your first test
 
-Have `curl` and a working Python 3. Install the GitHub CLI (`gh`) to verify
-release attestations. See the [installation guide](https://glade.sh/guide/installation)
-for prerequisites and verification options.
+Packaged releases support macOS and Linux on `amd64` and `arm64`. You need
+`curl`, a working Python 3, `mkfifo`, and either `shasum` or `sha256sum`. The
+GitHub CLI (`gh`) is optional and enables attestation verification. See
+[Installation](https://glade.sh/guide/installation) for details, pinning, and
+verification. Both routes below run without a Salesforce login.
 
 ```bash
 curl -fsSL https://glade.sh/install.sh | sh
@@ -46,18 +48,21 @@ export PATH="$HOME/.local/bin:$PATH"
 glade version
 ```
 
-Continue with the [Quickstart](https://glade.sh/guide/quickstart) and
-choose the path that matches your workspace:
+**Try the sample.** Run `RefinementServiceTest.createsAndLabelsFileRow` from the
+bundled `refinement-service` example. No project is needed.
 
-- **Small terminal sample:** create a temporary Salesforce DX project and run the documented test.
-- **Your own project:** initialize an existing Salesforce DX project and run one known test class before the full suite.
-- **Optional browser example:** load Refinement Service in a fresh managed workspace, then run its named test locally.
+```bash
+glade playground --example refinement-service --once --data-root glade-sample
+cd glade-sample/workspaces/default
+glade init --project . --yes
+glade check --project .
+glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow --no-progress
+```
 
-The Quickstart covers recovery, API versions, and when to validate in
-Salesforce. The Refinement Service example includes `RefinementServiceTest`.
+Expected: `1 selected, 1 passed, 0 failed`.
 
-For an existing Salesforce DX project, replace `<YourTestClass>` with the
-name of one of its test classes.
+**Use my project.** Run these from the folder that holds `sfdx-project.json`.
+Replace `<YourTestClass>` with an `@IsTest` class in your project.
 
 ```bash
 test -f glade.yml || glade init --project . --yes
@@ -67,25 +72,26 @@ glade check --project .
 glade test --project . --class <YourTestClass> --json --no-progress
 ```
 
-A first project test result must name at least one executed test. The
-[installation guide](docs/INSTALL.md) covers macOS/Linux
-archives, pinning, and verification; source development has a
-[separate guide](https://glade.sh/guide/build-from-source). Building Glade requires
-the Go version in `go.mod` and a C compiler with CGO enabled. See
-[AGENTS.md](AGENTS.md) and [AI contributor setup](docs/AI_SETUP.md) for the
-repository workflow and validation commands.
+A first result must name at least one executed test. The
+[Quickstart](https://glade.sh/guide/quickstart) continues with a failing
+assertion, VS Code, a breakpoint, and CI, and covers recovery. To build Glade
+yourself, see [Build Glade from source](https://glade.sh/guide/build-from-source).
+Building requires the Go version in `go.mod` and a C compiler with CGO enabled.
+Contributors: read [AGENTS.md](AGENTS.md) and
+[AI contributor setup](docs/AI_SETUP.md) for the repository workflow and
+validation commands.
 
 ## Three useful loops
 
 | Job | Local result | Next step |
 | --- | --- | --- |
-| Develop and debug | Run one test, inspect a failure, set a breakpoint, fix and rerun | [Tests and debugging](https://glade.sh/guide/editor) |
-| Work with data | Seed isolated local state and exercise SOQL, DML, and triggers | [Local data](https://glade.sh/guide/workflows/local-data) |
-| Automate feedback | Use the same CLI in an editor, advisory CI, or an AI-assisted workflow | [CI](https://glade.sh/guide/ci-artifacts), [AI workflow](https://glade.sh/guide/ai-assisted-apex) |
+| Develop and debug | Run one test, inspect a failure, set a breakpoint, fix and rerun | [Use Glade in VS Code](https://glade.sh/guide/editor) |
+| Work with data | Seed isolated local state and exercise SOQL, DML, and triggers | [Work with local data](https://glade.sh/guide/workflows/local-data) |
+| Automate feedback | Use the same CLI in an editor, advisory CI, or an AI-assisted workflow | [CI reports and artifacts](https://glade.sh/guide/ci-artifacts), [AI-assisted Apex with Glade](https://glade.sh/guide/ai-assisted-apex) |
 
 LWC/Visualforce previews, local HTTP APIs, package contracts, and report tools
 are deeper workflows. Start with [How Glade works](https://glade.sh/guide/modules)
-or [Choose a workflow](https://glade.sh/guide/workflows).
+or [Choose a Glade workflow](https://glade.sh/guide/workflows).
 
 ## Know the boundary
 
@@ -104,8 +110,8 @@ or [Choose a workflow](https://glade.sh/guide/workflows).
 - Preview and deterministic harness behavior have named limits. A supported
   harness row does not implement the corresponding live hosted service.
 
-Use the [support map](https://glade.sh/guide/support-map),
-[known limitations](https://glade.sh/guide/known-limitations), [stdlib ledger](docs/STDLIB_COVERAGE.md),
+Use [What Glade runs locally](https://glade.sh/guide/support-map),
+[Known limitations](https://glade.sh/guide/known-limitations), [stdlib ledger](docs/STDLIB_COVERAGE.md),
 [compatibility policy](docs/COMPATIBILITY.md), and
 [Apex language contract](docs/APEX_LANGUAGE_COMPATIBILITY.md) for detail.
 Counts apply to their named catalogs, not all Salesforce behavior.
@@ -131,8 +137,9 @@ package names, credentials, or customer records.
 
 Use [private vulnerability reporting](https://github.com/glade-sh/glade/security/advisories/new)
 for security issues. See [SECURITY.md](SECURITY.md) and
-[CONTRIBUTING.md](CONTRIBUTING.md). The [pilot guide](https://glade.sh/guide/tester-field-guide)
-helps teams evaluate one representative path before making it a merge gate.
+[CONTRIBUTING.md](CONTRIBUTING.md). To evaluate one representative path before
+making Glade a merge gate, see
+[Pilot Glade on a real project](https://glade.sh/guide/tester-field-guide).
 
 Glade-authored source, documentation, examples, site source, and the VS Code extension
 are licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Matt Simonis.

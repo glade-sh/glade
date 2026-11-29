@@ -1,7 +1,7 @@
-# Local LWC Shell
+# Local LWC shell
 
 > Repo maintainer reference. User-facing setup lives in
-> <https://glade.sh/guide/lwc-local-shell>. Maintainer oracle capture belongs in
+> [Local LWC shell](https://glade.sh/guide/lwc-local-shell). Maintainer oracle capture belongs in
 > <https://glade.sh/maintainer/glade-tools>.
 
 The LWC local shell is a preview feature. Glade can serve Lightning Web
@@ -19,14 +19,16 @@ glade toolchain status
 ```
 
 Explicit LWC bundle versions are whole numbers; the compiler accepts 59.0–68.0
-and defaults an unversioned bundle to 68.0. The supported target is 59.0–67.0;
+and defaults an unversioned bundle to 68.0. The bundle version is independent of
+the Apex project default and the local HTTP endpoint version. Do not raise it
+merely to make local preview compile. The supported target is 59.0–67.0;
 retaining an accepted version is not a parity claim.
 
 Compilation and runtime assets use the installed toolchain or a root explicitly
 selected with `GLADE_HOME` or `GLADE_ROOT`. Set either to a reviewed checkout to
 use its scripts; a source-only checkout can use installed dependencies. Running
 `glade toolchain install --from /path/to/reviewed/checkout` explicitly installs
-that checkout; `glade toolchain install` selects a source from the current
+that checkout (a Glade source tree, not a Salesforce project); `glade toolchain install` selects a source from the current
 checkout. These actions authorize its preparation scripts.
 
 For a shared compiler dependency installation, set `GLADE_LWC_DEPS_DIR` to the
@@ -69,7 +71,8 @@ glade dev lwc --project . --db .glade/envs/lwc-preview.sqlite --open
 The printed base URL opens the Workbench Console at `/`; `/lwc` is the stable
 link. Component Lab filters exposed LWCs, reads target metadata and `@api`
 properties, edits preview properties and page context, and switches desktop,
-tablet, and phone form factors. Page Workbench groups formal tabs, app pages,
+tablet, and phone form factors. The debug dock records Console, Apex, LDS Cache,
+Network, Events, and Issues, including recent save and rebuild runs. Page Workbench groups formal tabs, app pages,
 record pages, direct components, utilities, flows, actions, and community
 routes. Use `/lwc/builder` or the **Open builder** link to compose a draft
 app, home, record, tab, URL-addressable, quick-action, or community page
@@ -101,7 +104,7 @@ The VS Code extension does not manage this server yet. Start, stop, and route
 selection stay in the terminal while this preview feature is still being
 ironed out.
 
-## Context Presets
+## Context presets
 
 Create `glade.lwc.json` at the project root when a component needs a stable
 Salesforce-like page context:
@@ -232,7 +235,7 @@ values retain the Aura host behavior. Community preview URLs also accept
 `--state key=value`. Explicit flags override preset fields for non-community
 routes.
 
-## Preview Routes
+## Preview routes
 
 Open these routes from the local server:
 
@@ -309,7 +312,7 @@ project defines one. That redirect is the main Visualforce mention in the LWC
 workflow. Use the LWC shell for LWC contexts. Use the Visualforce route only
 when the real host is a Visualforce page or a Visualforce-backed tab.
 
-## Local Context JSON
+## Local context JSON
 
 The shell exposes local state for tools and browser tests:
 
@@ -354,7 +357,7 @@ component contexts can pass the same values through `glade.lwc.json` or direct
 flags, which makes LDS and UI API probes useful without a FlexiPage wrapper.
 FlexiPage component properties are passed as component attributes.
 
-## Apex, LDS, Labels, And Resources
+## Apex, LDS, labels, and resources
 
 The local LWC runtime supports the first-mile Salesforce module paths used by
 common local development loops:
@@ -483,7 +486,7 @@ common local development loops:
 These services work in LWC shell routes. Shared runtime services also support
 Lightning Out pages where the support table names that host.
 
-## Base Components And SLDS
+## Base components and SLDS
 
 The shell resolves every public `lightning/*` name exposed by
 `lightning-base-components@1.28.19-alpha`: 118 module names checked from the
@@ -546,7 +549,7 @@ attributes, and missing SLDS assets report named `GLADELWC` diagnostics. Keep a
 Salesforce browser check for exact styling, keyboard behavior, accessibility
 edge cases, and hosted base-component details.
 
-## Local Data
+## Local data
 
 `glade dev lwc` starts with local org state inferred from the project schema and
 loads fixture files from `data/*.json` when they use the Glade storage fixture
@@ -555,7 +558,7 @@ format. Pass `--db <path>` to load and save a SQLite local org instead.
 Use fixtures for records that record-page LWCs and LDS wires should see:
 
 ```text
-apex-project/
+salesforce-dx-project/
   glade.lwc.json
   data/file-rows.json
   force-app/main/default/lwc/
@@ -576,7 +579,7 @@ and use the local API or test commands that target that database.
 Known unsupported or approximate behavior returns stable `GLADELWC` diagnostics
 instead of falling through to Salesforce. Examples include missing components,
 unsupported targets, invalid context presets, unsupported navigation
-destinations, approximated FlexiPage visibility rules (`GLADELWC034`),
+destinations, approximated FlexiPage visibility rules (`GLADELWC034`), overloaded `@AuraEnabled` controller methods (`GLADELWC013`),
 unsupported base components, unsupported local base-component attributes
 (`GLADELWC061`), missing community context (`GLADELWC100`), unsupported
 Experience Builder features (`GLADELWC101`), missing community site or network
@@ -585,7 +588,7 @@ missing SLDS assets, and Lightning Out host issues (`GLADELWC080` through
 `GLADELWC082`). The workbench context panel and
 `/lightning/local/context.json` are the first places to look.
 
-## Browser Oracle
+## Browser oracle
 
 Use the sibling `glade-tools` compatibility command when local behavior needs a
 live Salesforce browser check beside the local shell:
@@ -641,7 +644,7 @@ The project corpus scanner lives in the sibling compat plugin as
 `glade-tools compat lwc corpus`; it writes repo, target, import,
 base-component tag, and property-type counts for selected Salesforce projects.
 
-## Current Limits
+## Current limits
 
 This is local development support, not a hosted Salesforce replacement.
 

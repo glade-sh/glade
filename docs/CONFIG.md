@@ -1,4 +1,6 @@
-# Project Configuration
+# Project configuration
+
+This page is the repository companion to [Config reference](https://glade.sh/reference/config) on the site.
 
 Glade reads a `glade.yml` file from the project tree. It also reads
 `sfdx-project.json` when present. The Glade file is for local runtime choices
@@ -6,6 +8,15 @@ that Salesforce project files do not carry.
 
 The expanded source API support window needs no new setting. The keys below
 are accepted by this release.
+
+## Configuration precedence
+
+Glade resolves settings in this order:
+
+1. CLI flags
+2. `glade.yml`
+3. `sfdx-project.json`
+4. Glade defaults
 
 ## Start
 
@@ -39,7 +50,7 @@ glade init --project . --yes \
 
 Use `--force` to replace an existing `glade.yml`.
 
-## File Format
+## File format
 
 The parser accepts a small YAML subset. Most lists use inline brackets;
 `dependencies` and `managedPackageDependencies` also accept block lists of mappings.
@@ -78,7 +89,6 @@ Supported keys:
 | `project.externalNamespaces` | Inline list of installed managed-package namespaces with no local source. Each stays open; see [External namespaces](#external-namespaces). |
 | `project.schemaSnapshot` | Schema snapshot path, relative to `glade.yml`; requires `schemaSnapshotSHA256`. |
 | `project.schemaSnapshotSHA256` | Paired 64-character hexadecimal SHA-256 digest for `schemaSnapshot`. |
-
 | `project.packageShims` | Local source roots that provide test/runtime bodies for captured package artifacts. |
 | `pdf.command` | Absolute executable path for optional external HTML-to-PDF rendering; empty uses the local text writer. |
 | `duplicateRules.standard` | `on` enforces the standard Account, Contact and Lead duplicate rules that no project metadata defines; `off` (the default) leaves them unenforced. `GLADE_STANDARD_DUPLICATE_RULES=on` turns them on for one run. A project's `duplicateRules` metadata for a standard rule is always honored, active or inactive, and custom duplicate rules are always enforced. |
@@ -264,32 +274,6 @@ checkout.
 `packageAliases` does not map an alias to a local directory; a matching entry
 only enables the bounded grandparent category scan above.
 
-### Dependency paths
-
-An `sfdx-project.json` can list packages under `packageDirectories[].dependencies`.
-Glade resolves each name to a local checkout that declares that package in
-its own `sfdx-project.json`. `project.dependencyPaths` adds directories to the
-search when the checkout is not beside your project:
-
-```yaml
-project:
-  dependencyPaths: ["../../libs", "/opt/sf-libs"]
-```
-
-Each entry is a directory. Glade tests the entry itself and each of its child
-directories that holds an `sfdx-project.json`. Matching namespaced
-`managedPackageDependencies` resolve first. Remaining dependencies use the
-normal parent/grandparent and sibling-project search plus `dependencyPaths`.
-When the dependency also has a `packageAliases` entry, Glade additionally checks
-projects within category directories under the grandparent.
-
-A candidate matches only when one of its package directories declares the
-dependency's package name (case and surrounding space ignored). One match
-loads. More than one match reports `dependency_ambiguous` and lists every root;
-narrow `dependencyPaths` or remove the duplicate checkout. No match reports
-`dependency_missing`, which names the package and the key to add. Discovery is
-limited to these local workspace locations and explicit paths.
-
 A missing dependency source is an expected failure of the code that references
 it, as in Salesforce, and not of the whole project. This holds whether or not
 the package appears in `packageAliases`: tests that do not reference the package
@@ -297,12 +281,7 @@ still run, and tests that do report `dependency_missing`. `dependency_ambiguous`
 and `dependency_load_error` have no single referencing code to blame, so they
 still fail every test until fixed.
 
-The list comes from the project's own `glade.yml`, or else the nearest
-ancestor `glade.yml`. Changing it, or a dependency appearing at a listed path,
-invalidates cached project state, so the next run rebuilds. `glade config show`
-prints the configured paths.
-
-Mapping `packageAliases` entries to local directories is not part of this key.
+### Explicit dependency mappings
 
 When class source copies occur in different package directories, Glade selects
 the later lexicographic source path for checking and execution. `glade check`
@@ -381,7 +360,7 @@ runner. Network metadata does not establish a hosted request context, create
 guest users or provision a live Experience Cloud site. Additional Network
 settings and member provisioning are not modeled by this loader.
 
-## Org Features
+## Org features
 
 `org.features` and `glade init --feature` accept the same feature names. Matching
 is case-insensitive; use the canonical spellings below. Features configure specific
@@ -660,7 +639,7 @@ for the per-test wall-clock cap (default `10m`; `0` disables it).
 validation. This also applies to `@TestSetup`, daemon, watch, and `glade dev`
 test runs. It does not change CPU or governor limits.
 
-## Namespace Remaps
+## Namespace remaps
 
 Use a namespace remap when a source dependency keeps its production namespace
 in code but the consumer depends on a different local namespace. In the consumer
@@ -682,7 +661,7 @@ configured dependency namespace, Glade requires a matching namespace remap. For
 example, source namespace `BasePkg` loaded as `stagepkg` needs
 `namespaceRemaps: ["BasePkg:stagepkg"]`.
 
-## Package Artifacts
+## Package artifacts
 
 Use an artifact dependency when a local project needs package contracts but not
 the package source:
@@ -716,7 +695,7 @@ methods that would otherwise have signatures only. They do not replace the
 artifact contract; keep the artifact as the dependency and use shims only for
 local test or runtime behavior.
 
-## Test User Permissions
+## Test user permissions
 
 For a project without profile or permission-set grants, the local administrator
 has CRUD access to ordinary custom objects, but optional custom fields require

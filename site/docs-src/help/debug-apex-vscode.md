@@ -65,4 +65,4 @@ Still not stopping: see [A breakpoint is not hit](/help/troubleshooting#a-breakp
 ## Next
 
 - [Use anonymous Apex scratch in VS Code](/help/anonymous-apex-scratch)
-- [VS Code Extension, LSP, and DAP](/guide/editor)
+- [VS Code extension, LSP, and DAP](/guide/editor)

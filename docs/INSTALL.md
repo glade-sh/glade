@@ -6,7 +6,9 @@ and arm64. Each release build also publishes `SHA256SUMS.txt`.
 
 Project home: <https://glade.sh>
 
-## One-Line Install
+This page is the repository companion to [Installation](https://glade.sh/guide/installation) on the site.
+
+## One-line install
 
 The installer supports macOS and Linux on arm64 and amd64. It needs `curl`, a
 working Python 3, `mkfifo`, and either `shasum` or `sha256sum`. Python 3
@@ -107,7 +109,7 @@ For a shared installation, ask its owner to make the existing lock readable to
 the users who need it, or select a separately managed installation you can
 access. The installer and updater also require permission to acquire the lock.
 
-## Install VS Code Extension
+## Install the VS Code extension
 
 Release archives include the Glade VS Code extension at
 `share/glade/editor/vscode-glade.vsix`. After the `glade` binary is on your
@@ -120,12 +122,13 @@ glade editor doctor vscode --editor cursor
 glade editor install vscode --editor windsurf --force
 ```
 
-Open a Salesforce DX project in VS Code. The extension adds Glade Home, a Glade
+Open a Salesforce DX project in VS Code. Diagnostics need the `glade.enableLsp`
+setting. The extension adds Glade Home, a Glade
 Activity Bar, native Test Explorer entries, local CodeLens actions, DAP debug
 launches, named local data environments, Apex & SOQL scratch buffers, and a
 Plugins view for linked and installed plugin actions. See [EDITOR.md](EDITOR.md).
 
-## Shell Completion
+## Shell completion
 
 `glade` can print completion scripts for bash, zsh, and fish:
 
@@ -156,7 +159,7 @@ mkdir -p ~/.config/fish/completions
 glade completion fish > ~/.config/fish/completions/glade.fish
 ```
 
-## Build And Run From Source
+## Build and run from source
 
 Use this path for Glade development or for trying the current repository state
 before a release is cut.
@@ -177,6 +180,9 @@ cd glade
 CGO_ENABLED=1 go build -o bin/glade ./cmd/glade
 ./bin/glade version
 ```
+
+After you initialize a project, check `parserOK` in the output of `doctor --json`. A successful build or version command
+alone does not verify parser availability.
 
 The binary from a source build comes without the bundled LWC toolchain. For
 LWC previews, run `./bin/glade toolchain install --from .` from the checkout.
@@ -207,15 +213,26 @@ export PATH="$HOME/.local/bin:$PATH"
 glade version
 ```
 
-## First Project Run
+## First project run
 
-If you do not have a project ready, use the
-[Quickstart](https://glade.sh/guide/quickstart). Its disposable
-terminal sample uses commands available in the current stable release and
-executes one named test before treating the setup as successful.
+If you do not have a project ready, use the bundled sample. It writes a
+three-class project and starts no server:
 
-For an existing Salesforce DX project, run parse/check/tests without connecting
-to an org:
+```bash
+glade playground --example refinement-service --once --data-root glade-sample
+cd glade-sample/workspaces/default
+test -f glade.yml || glade init --project . --yes
+glade doctor --project .
+glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow --no-progress
+```
+
+Expected: doctor ends with `Ready.` and the test run ends with
+`1 selected, 1 passed, 0 failed`. The [Quickstart](https://glade.sh/guide/quickstart#sample-project)
+explains each step and carries the same test through a failure, a fix, VS Code,
+a breakpoint and CI.
+
+For an existing Salesforce DX project, run parse, check and tests
+without connecting to an org:
 
 ```bash
 cd path/to/sfdx-project
@@ -228,8 +245,8 @@ glade test --project . --json
 ```
 
 The project source default, per-class metadata, LWC bundle version, and local
-HTTP route version are independent. Glade supports Apex source API 62.0–68.0
-and LWC and Visualforce API 59.0–67.0. Glade preserves well-formed older source
+HTTP route version are independent. The supported window is Apex 62.0-68.0,
+LWC and Visualforce 59.0-67.0. Glade preserves well-formed older source
 versions outside that support window. Do not change Salesforce metadata only to make a local
 result green. Glade does not log in, deploy, check hosted permissions or
 services, or replace final Salesforce validation.
@@ -280,7 +297,7 @@ cache is created, how it stays fresh, and how to recover from a bad cache, see
 For a compact pilot handoff that covers VS Code, AI, CI, and report workflows,
 see [TESTER_FIELD_GUIDE.md](TESTER_FIELD_GUIDE.md).
 
-## Manual Install
+## Manual install
 
 Download `SHA256SUMS.txt` and the platform archive
 `glade_vX.Y.Z_<os>_<cpu>.tar.gz` from the [GitHub Releases page](https://github.com/glade-sh/glade/releases)
@@ -318,7 +335,7 @@ managed assets are replaced together.
 Windows has no native release archive. See the [release asset list](../SECURITY.md#release-assets)
 for the matching SBOM, Sigstore provenance bundle, and release approval files.
 
-## CI Usage
+## CI usage
 
 For hosted CI, use a pinned release with `gh` and
 `GLADE_REQUIRE_PROVENANCE=1`. Follow the [CI guide](https://glade.sh/guide/workflows/ci)
@@ -357,20 +374,20 @@ For LWC previews, see [LWC_LOCAL_SHELL.md](LWC_LOCAL_SHELL.md).
 Build from the checkout rather than `go install ...@latest`: Glade's `go.mod`
 replaces the parser dependency with its checked-in local module.
 
-## Persistent Local Server
+## Persistent local server
 
 Use `--db` when the local Salesforce-shaped API server should keep org state
 across restarts.
 
 ```bash
-glade db reset --db .glade/refinement-local.sqlite --json
-glade server --db .glade/refinement-local.sqlite --addr 127.0.0.1:8080
+glade db reset --db .glade/refinement-local.sqlite --project . --json
+glade server --project . --db .glade/refinement-local.sqlite --addr 127.0.0.1:8080
 ```
 
 Seed and inspect the same file with the DB commands:
 
 ```bash
-glade db seed --db .glade/refinement-local.sqlite data/file-rows.json --json
+glade db seed --db .glade/refinement-local.sqlite --project . data/file-rows.json --json
 glade db inspect --db .glade/refinement-local.sqlite --json
 glade db query --db .glade/refinement-local.sqlite --project . --json "SELECT Id, Name FROM FileRow__c"
 glade db describe --db .glade/refinement-local.sqlite --project . --json FileRow__c
@@ -449,7 +466,7 @@ browser origins against this list and does not trust `Forwarded` or
 `X-Forwarded-*` headers for authorization. Allowlist only origins controlled by
 the operator, and authenticate and restrict access at the proxy.
 
-## Local Apex Playground
+## Local Apex playground
 
 Use `glade playground` for a local browser workbench with a file tree, Apex class
 editor, execute-anonymous pane, cached results, logs, variables, limits, traces,

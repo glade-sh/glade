@@ -12,7 +12,7 @@ that Salesforce project files do not.
 The expanded source API support window needs no new setting. The keys below
 are accepted by this release.
 
-## Configuration Precedence
+## Configuration precedence
 
 Glade resolves settings in this order:
 
@@ -60,7 +60,10 @@ Use `--force` to replace an existing file.
 | `test.user.*` | strings | deterministic running-user defaults | Validate time zone, locale, language and currency keys. |
 | `test.clock.start` | RFC3339 string | `2026-05-13T12:00:00Z` | Use Z or an explicit UTC offset. |
 | `project.managedPackageDependencies` | dependency list | no configured dependencies | Use a source path or the documented artifact syntax. |
-| `project.dependencyPaths` | path list | normal local workspace discovery | Relative paths resolve from `glade.yml`; each entry adds a directory and its immediate child projects. |
+| `project.extraMetadataDirs` | path list | no extra directories | Relative paths resolve from `glade.yml`; a missing directory is a configuration error. |
+| `project.siblingDependencyScan` | boolean | `false` | `true` also searches directories beside the project for declared SFDX package dependencies. |
+| `org.hierarchyAccessObjects` | string list | no role-hierarchy read grants | Private custom object API names; unlisted objects do not receive the grant. |
+| `project.dependencyPaths` | path list | no extra search directories | Relative paths resolve from `glade.yml`; each entry adds a directory and its immediate child projects. |
 | `project.externalNamespaces` | namespace list | none: an undeclared namespace is `Invalid type` | Installed managed packages without local source; each stays open. |
 | `project.packageShims` | string list | no local method bodies from shims | A captured artifact still owns the contract. |
 | `project.schemaSnapshot` | path string | no imported describe snapshot | Requires `schemaSnapshotSHA256`. |
@@ -118,12 +121,15 @@ test:
 | `project.namespaceRemaps` | Namespace aliases for local source dependencies. |
 | `project.dependencies` | Declared package names or SFDX aliases mapped to local source paths. |
 | `project.managedPackageDependencies` | Managed package source or artifact references. |
+| `project.extraMetadataDirs` | Additional source and metadata directories. Leaves package directories in place. |
 | `project.dependencyPaths` | Extra local directories searched for declared SFDX package dependencies. |
+| `project.siblingDependencyScan` | Opt in to resolving declared SFDX package dependencies from directories beside the project. Default `false`. |
 | `project.externalNamespaces` | Installed managed-package namespaces with no local source. |
 | `project.packageShims` | Local source roots that provide test/runtime bodies for captured package artifacts. |
 | `project.schemaSnapshot` | Imported describe schema used by local `check` and `test`. Relative paths resolve from `glade.yml`. |
 | `project.schemaSnapshotSHA256` | Required SHA-256 of the exact snapshot file bytes. |
 | `org.features` | Scratch-org style features for local runtime behavior. |
+| `org.hierarchyAccessObjects` | Private custom object API names that get read access through the owner's role hierarchy. |
 | `org.domainUrl` | Canonical HTTP(S) org origin used by `URL.getOrgDomainUrl()`; defaults to `https://local.glade.example`. |
 | `test.permissionSets` | Project permission-set API names assigned before Apex tests run. |
 | `test.permissionSetGroups` | Project permission-set-group API names assigned before Apex tests run. |
@@ -200,10 +206,13 @@ reports a warning listing both paths and the selected copy. Set
 `project.packageDirs` to select a single directory explicitly. Duplicate
 declarations within one package still receive normal duplicate diagnostics.
 
-When an SFDX project declares a package dependency and a sibling project in the
-same source workspace declares that package in its own manifest, Glade resolves
-that sibling by package name. Use `project.dependencies` to map a dependency to
-a known local checkout or bare source directory:
+Glade does not search directories beside the project by default. A project
+resolves the same standalone and beside other checkouts. To let Glade resolve a
+declared package dependency from a sibling project that declares that package
+in its own manifest, set `project.siblingDependencyScan: true`, pass
+`--sibling-dependencies`, or set `GLADE_SIBLING_DEPENDENCIES=1`. Use
+`project.dependencies` to map a dependency to a known local checkout or bare
+source directory:
 
 ```yaml
 project:
@@ -229,7 +238,7 @@ from the mapping name. The optional `version` is recorded for the local
 dependency and does not prevent loading a checkout.
 
 An explicit `dependencies` entry takes precedence over a managed dependency or
-implicit sibling search for the same name. Duplicate names in `dependencies`
+opt-in sibling scan for the same name. Duplicate names in `dependencies`
 are configuration errors. If implicit discovery finds more than one matching
 project, Glade reports the candidate paths as an ambiguity. Use
 `managedPackageDependencies` for managed package sources or artifacts and

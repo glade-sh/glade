@@ -1,6 +1,6 @@
 # Apex parser
 
-`glade` parses Apex declarations with a tree-sitter Apex parser. The parser is a
+Glade parses Apex declarations with a tree-sitter Apex parser. The parser is a
 self-contained Go module, `github.com/glade-sh/apex-parser`, vendored into this
 repository at `third_party/glade-apex-parser` and wired in through a `replace`
 directive in `go.mod`:
@@ -52,7 +52,7 @@ enhanced-for, catch, trigger, and enum-constant declarations. Schema and API
 references such as `Invoice__c` use their own naming contract and do not receive
 source-identifier shape diagnostics.
 
-See [Apex Language Compatibility](APEX_LANGUAGE_COMPATIBILITY.md) for the full
+See [Apex language compatibility](APEX_LANGUAGE_COMPATIBILITY.md) for the full
 reserved-word table, command propagation, and the broader 400-row language-rule
 evidence boundary.
 
@@ -108,7 +108,7 @@ CGO_ENABLED=1 go test -count=1 ./...
 CGO_ENABLED=0 go test -count=1 ./...
 ```
 
-Run project-level smoke checks from `glade`:
+Run project-level smoke checks from the repository root:
 
 ```sh
 go run ./cmd/glade check --project path/to/project --json

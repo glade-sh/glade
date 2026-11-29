@@ -1,7 +1,13 @@
-# Rich Local Workflows
+# Reports and package artifacts
+
+This page is the repository companion to [Reports and package artifacts](https://glade.sh/guide/rich-local-workflows) on the site.
 
 These commands keep local work visible while it runs and easy to repeat after it
 finishes.
+
+The git examples assume `origin/main` is your intended base ref and is available
+locally. Substitute the correct existing ref for your repository before running
+changed-test or refactor commands.
 
 ## Progress
 
@@ -18,7 +24,7 @@ Use `--progress-json` when an editor or wrapper wants NDJSON progress events.
 Use `--no-progress` for silent scripts. Commands that already had `--quiet`
 keep it as an alias.
 
-## Daily Test Loop
+## Daily test loop
 
 The default `glade test` run executes methods in parallel. Until restored
 multi-worker startup caching is promoted, those runs deliberately bypass the
@@ -58,7 +64,7 @@ glade test --ui --project .
 glade db --ui --db .glade/org.sqlite --project .
 ```
 
-## DB Seed Wizard
+## DB seed wizard
 
 Use the wizard when you know the fixture and database path, but want the full
 repeatable command before mutating local data.
@@ -70,7 +76,7 @@ glade db seed --wizard --db .glade/org.sqlite --project . fixtures/dev.json
 It prints a seed command with progress enabled and an inspect command for the
 same database.
 
-## DB Import From Salesforce
+## DB import from Salesforce
 
 Use `glade db import sf` when you want a small, repeatable slice of data from an
 org already connected through the Salesforce CLI. The command queries `sf`,
@@ -82,11 +88,13 @@ glade db import sf --target-org devhub --db .glade/org.sqlite --project . --obje
 glade db import sf --target-org devhub --list-objects --category custom --json
 ```
 
-Omit `--target-org` to use the Salesforce CLI default target org. Generated
+Always confirm the intended org before import. Omitting `--target-org` uses
+the Salesforce CLI default target org; use an explicit authorized alias for
+repeatable workflows. Generated
 object imports default to 25 rows. Use `--query` instead of `--object` when you
 need a hand-written SOQL cut.
 
-## Playground Wizard
+## Playground wizard
 
 Use the playground wizard when you want a ready serve command without starting
 the server yet.
@@ -99,7 +107,11 @@ It prints a `glade playground` command with the current project, data root,
 workspace, examples, public mode, limits, and browser choice reflected in the
 flags you provided.
 
-## Package Artifacts
+When the resulting command opens the local playground in a browser, select
+**Continue** on the **Open local preview** confirmation. HTTP clients without
+browser origin metadata need `X-Glade-Client: 1`.
+
+## Package artifacts
 
 Build an artifact with progress when the package source is in the checkout:
 
@@ -165,15 +177,14 @@ project:
 The artifact remains the contract. `packageShims` supplies local source bodies
 under the package namespace.
 
-## Enterprise Workflows
+## Enterprise workflows
 
-Use enterprise reports when a large Apex project needs a map before it needs
-edits.
+Map and prove larger Apex changes with local evidence:
 
 ```bash
 glade inspect graph --project . --json
-glade inspect definition --project . --symbol Account.Name
-glade inspect references --project . --symbol RefinementService.total --json
+glade inspect definition --project . --symbol FileRow.label
+glade inspect references --project . --symbol FileRow.label --json
 glade refactor rename --project . --symbol RefinementService --to FileRefinementService --dry-run --json
 mkdir -p reports
 glade report assess --project . --format html --out reports/glade-assessment.html
@@ -185,3 +196,6 @@ Definition, reference, and rename commands use the same code-intelligence graph
 as editor-facing LSP features. Assessment and cruft reports use static evidence
 and confidence levels. Refactor proof records what Glade checked, what it did
 not run, and which public or global API surfaces need review.
+
+See [Enterprise workflows](ENTERPRISE_WORKFLOWS.md) for the report contract,
+known limits, and CI proof commands.

@@ -1,23 +1,27 @@
-# Local Apex Testing
+# Run Apex tests locally
+
+This page is the repository companion to [Run Apex tests locally](https://glade.sh/guide/local-testing) on the site.
 
 Glade runs Apex tests from local Salesforce source without a Salesforce org.
 There is no org login, scratch org, source push, or metadata deploy in the
 normal loop. Glade reads the Salesforce DX project on disk, loads supported metadata, and
 runs tests in the local VM.
 
-## Project Setup
+## Project setup
 
 Start from a Salesforce-shaped project with `sfdx-project.json` at the root:
 
 ```text
-apex-project/
+salesforce-dx-project/
   sfdx-project.json
   force-app/main/default/classes/
   force-app/main/default/triggers/
   force-app/main/default/objects/
 ```
 
-Then run from the project root:
+The bundled sample from the [Quickstart](https://glade.sh/guide/quickstart#sample-project)
+has this shape: run `glade playground --example refinement-service --once --data-root glade-sample`,
+then `cd glade-sample/workspaces/default`. Run from the project root:
 
 ```bash
 test -f glade.yml || glade init --project . --yes
@@ -45,7 +49,7 @@ the supported Apex source range of 62.0–68.0. Glade preserves older whole
 versions when loading a project. Use Salesforce to validate deployment, org
 permissions, and hosted services.
 
-## Permission-Gated Tests
+## Permission-gated tests
 
 When a project has no profile metadata, Glade keeps its local running test user
 permissive for custom-object CRUD and field-level security. Salesforce's
@@ -89,7 +93,7 @@ Use `test.permissionSetGroups: [Synthetic_Group]` for an unmuted group whose
 metadata lists the desired permission sets. See [configuration](CONFIG.md#test-user-permissions)
 for metadata requirements and error behavior.
 
-## Run LWCs Locally
+## Run LWCs locally
 
 Release installs include the local LWC toolchain. Verify it first:
 
@@ -229,7 +233,7 @@ components, routes, diagnostics, and supported services.
 Read [LWC_LOCAL_SHELL.md](LWC_LOCAL_SHELL.md) for route details and current
 limits. Read [LWC_SUPPORT.md](LWC_SUPPORT.md) for the support table.
 
-## Symbol Cache
+## Symbol cache
 
 Code intelligence cache files live under `.glade/symbols`. They are separate
 from the test and DAP startup caches. `glade schema import describe --project-cache .`
@@ -237,13 +241,13 @@ can populate schema symbols from captured describe JSON for offline definition,
 reference, and refactor queries.
 
 ```bash
-glade inspect definition --project . --symbol Account.Name
-glade inspect references --project . --symbol RefinementService.total --json
+glade inspect definition --project . --symbol FileRow.label
+glade inspect references --project . --symbol FileRow.label --json
 glade refactor rename --project . --symbol RefinementService --to FileRefinementService --dry-run --json
 glade schema import describe --input reports/org-describe.json --output schema/local.schema.json --project-cache .
 ```
 
-## Run Visualforce Pages Locally
+## Run Visualforce pages locally
 
 Visualforce local rendering is a preview feature. It gives useful local
 `/apex/<PageName>` previews, not full hosted Visualforce parity.
@@ -258,11 +262,16 @@ Startup output lists the local page routes and watched source families:
 
 ```text
 Visualforce dev server: http://127.0.0.1:8080
-Pages:
+Pages: 2 available
   /apex/Core
   /apex/CardHost
 Watching ... for .page, .component, .cls, aura, lwc, and static resource changes.
 ```
+
+Rendering HTML needs an execution user. Set `GLADE_VISUALFORCE_HTML_USER_ID`
+to the Id of an existing local `User` row. Without it, `/apex` routes return
+`Visualforce HTML execution user is not configured`. On the first browser open,
+select **Continue** on the **Open local preview** confirmation.
 
 Open the listed `/apex/<PageName>` route in a browser. Render diagnostics use a
 local HTML overlay with the page file and Visualforce expression when Glade can
@@ -294,7 +303,7 @@ dependencies before creating local LWC modules, so a missing Aura dependency or
 component name reports a local rendering diagnostic instead of a browser fetch
 failure.
 
-## Run Tests Without An Org
+## Run tests without an org
 
 Run every local Apex test:
 
@@ -361,7 +370,7 @@ subscribers do not fail the enclosing test. Writes made before the exception
 remain visible. Retry/checkpoint handling and internal VM errors have separate
 paths; this rule does not suppress every asynchronous failure.
 
-## Capture Local Run Telemetry
+## Capture local run telemetry
 
 `glade check` and local `glade test` runs can write CPU and heap profiles. A
 local one-shot run can also write opt-in performance counters. Keep each
@@ -397,7 +406,7 @@ paths and, for tests, command arguments, so review them before sharing.
 semantic cache reads, writes, and memory reuse. Immutable source-generation
 validation still runs before any cached result is published or returned.
 
-## Run a Performance Risk Scan
+## Run a performance risk scan
 
 Generate an advisory performance report from source and metadata first:
 
@@ -412,7 +421,7 @@ Add trace data from a representative local run to rank measured paths first:
 
 ```bash
 mkdir -p reports
-glade test --project . --class SlowPathTest --trace reports/slow-path.trace.json
+glade test --project . --class RefinementServiceTest --trace reports/slow-path.trace.json
 glade performance scan --project . --trace reports/slow-path.trace.json --format markdown --top 10
 ```
 
@@ -454,7 +463,7 @@ run's results. Keep completed results separate from canceled or unstarted tests;
 a capped run does not establish a verdict for those tests. Use exact class files
 or balanced shards to finish the remaining selection.
 
-## Split and Balance Test Suites
+## Split and balance test suites
 
 Use an exact class file when a wrapper already owns selection. It contains one
 class per line; blank lines and lines beginning with `#` are ignored:
@@ -599,15 +608,15 @@ glade test --project . --watch-once     # run the initial selection, then exit
 selection is not runtime evidence for the change; inspect the selected and
 executed test counts.
 
-A typical event stream after editing one helper class (`InvoiceCalculator.cls`)
-that two test classes reach:
+A typical event stream after editing one helper class (`FileRow.cls`)
+that a test class reaches:
 
 ```json
 {"event":"watch.started","time":"...","config":{...}}
-{"event":"watch.changes","time":"...","changes":[{"path":".../InvoiceCalculator.cls","op":"modified","kind":"apex_class","name":"InvoiceCalculator"}]}
-{"event":"watch.tests_selected","time":"...","selection":{"mode":"direct","testClasses":["RefinementServiceTest","RefinementSummaryTest"],"reason":"changed types reach affected tests"}}
-{"event":"watch.run_started","time":"...","runId":2,"testClasses":["RefinementServiceTest","RefinementSummaryTest"]}
-{"event":"watch.run_finished","time":"...","runId":2,"summary":{"total":9,"passed":9,"failed":0,"passedAll":true}}
+{"event":"watch.changes","time":"...","changes":[{"path":".../FileRow.cls","op":"modified","kind":"apex_class","name":"FileRow"}]}
+{"event":"watch.tests_selected","time":"...","selection":{"mode":"direct","testClasses":["RefinementServiceTest"],"reason":"changed types reach affected tests"}}
+{"event":"watch.run_started","time":"...","runId":2,"testClasses":["RefinementServiceTest"]}
+{"event":"watch.run_finished","time":"...","runId":2,"summary":{"total":1,"passed":1,"failed":0,"passedAll":true}}
 ```
 
 Editing a trigger instead falls back to the full suite:
@@ -768,7 +777,7 @@ glade profile analyze reports/trace.json
 glade profile analyze reports/trace.json --format pprof > reports/trace.pb.gz
 ```
 
-## Offline Debug Log Analysis
+## Offline debug log analysis
 
 `glade debug` runs on saved Salesforce logs without org access:
 

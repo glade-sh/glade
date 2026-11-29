@@ -1,4 +1,4 @@
-# Development Workflow
+# Development workflow
 
 How a change moves from a ticket to a release. This is the process document.
 [AGENTS.md](../AGENTS.md) holds the rules and the validation ladder,

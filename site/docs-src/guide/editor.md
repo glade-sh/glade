@@ -37,7 +37,7 @@ The steps below use the bundled sample from the
 `glade-sample/workspaces/default` in VS Code. Any Salesforce DX project works
 the same way.
 
-## VS Code Extension
+## VS Code extension
 
 Pick your editor. Cursor and Windsurf use the same bundled VSIX as VS Code.
 Install, then check:

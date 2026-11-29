@@ -1,4 +1,4 @@
-# Storage Schema Design
+# Storage schema design
 
 This document defines the storage schema used by the current runtime baseline.
 It started as the in-memory contract for SObject, SOQL, DML, trigger, test
@@ -21,7 +21,7 @@ seed data, and the SQLite persistence adapter.
   validation, trigger context, test rollback, CLI fixture commands, and the
   local API server.
 
-## Non-Goals
+## Non-goals
 
 - No claim of full Salesforce storage parity, sharing engine, validation rule
   evaluator, row-locking behavior, or permission enforcement.
@@ -31,7 +31,7 @@ seed data, and the SQLite persistence adapter.
   semantics, or object permissions beyond the validation currently implemented
   by the DML layer.
 
-## Core Model
+## Core model
 
 `OrgState` is the storage root:
 
@@ -65,7 +65,7 @@ The default current user uses `America/Los_Angeles`; Automated Process uses
 `glade.yml` `org.domainUrl` supplies the canonical org origin used by
 `URL.getOrgDomainUrl()`, independently of the incoming HTTP request origin.
 
-## Object And Field Definitions
+## Object and field definitions
 
 `ObjectDefinition` carries the storage-facing subset of object metadata:
 
@@ -84,7 +84,7 @@ Required, unique, external ID, and case sensitivity flags are stored so the DML
 and SOQL layers can enforce or inspect them. The storage model itself remains a
 logical record container; behavioral validation stays outside the model.
 
-## Records And Values
+## Records and values
 
 `Record` stores:
 
@@ -161,7 +161,7 @@ This supports rollback without tying the runtime to a specific storage engine:
 The model includes clone helpers for records, index sets, object state, and org
 state so later transaction code can take defensive snapshots.
 
-## Fixture Import And Export
+## Fixture import and export
 
 The storage fixture envelope uses `version: "glade.storage.v1"` and contains:
 
@@ -192,7 +192,7 @@ through `glade db seed`, `glade db import sf`, `glade db query`,
 `fieldRefs` can resolve fixture relationships by alias so fixtures do not need
 to hard-code generated record IDs.
 
-## Persistent Server Lifecycle
+## Persistent server lifecycle
 
 `glade server --db <path>` loads the SQLite org state at startup and saves every
 mutating request after it succeeds. If a REST create/update/delete, fixture load,
@@ -258,7 +258,7 @@ an explicit prefix. The initial custom prefix range starts at `a00`.
 The generator is intentionally deterministic, not globally unique. It is scoped
 to one fixture/org state and exists to make tests repeatable.
 
-## Current Integration Points
+## Current integration points
 
 - SObject runtime values convert to and from `Record` while preserving
   projected-field absence and explicit-null semantics.
@@ -271,7 +271,7 @@ to one fixture/org state and exists to make tests repeatable.
 - The SQLite backend uses these types as the logical schema while persisting
   object definitions, records, and ID sequences.
 
-## Describe Catalog Import
+## Describe catalog import
 
 Captured org describe JSON can be converted into a local Glade schema without
 logging in to an org:
@@ -285,14 +285,14 @@ compatibility scans, and docs mining belong to plugins. `--project-cache`
 writes schema symbols under `.glade/symbols` for offline definition, reference,
 and rename queries.
 
-## Future Integration Points
+## Future integration points
 
 - SQLite query planning and explain metadata for SOQL profiling.
 - Richer system fields, sharing, permissions, validation rules, and relationship
   constraints.
 - Large-fixture performance tuning and optional alternate backends.
 
-## Open Questions
+## Open questions
 
 - Whether to compute Salesforce-compatible 18-character checksum IDs or keep
   18-character handling validation-only until compatibility tests require it.

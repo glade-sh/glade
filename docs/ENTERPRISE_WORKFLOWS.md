@@ -1,11 +1,24 @@
-# Enterprise Workflows
+# Enterprise workflows
+
+This page is the repository companion to [Enterprise workflows](https://glade.sh/guide/enterprise-workflows) on the site.
 
 Glade can inspect a large Apex project, report architecture risk, find
 conservative cruft candidates, and collect proof for branch changes without
 waiting on an org.
 
 The enterprise commands use local evidence. They do not claim full Salesforce
-parity.
+parity. None of them runs your tests. A report that passes is not a test
+result; use `glade test` for that.
+
+The git examples assume `origin/main` is your intended base ref and is available
+locally. Substitute the correct existing ref for your repository before running
+changed-test or refactor commands.
+
+## Before you start
+
+Run from the Salesforce DX project you want to assess. Confirm project
+discovery with `glade doctor --project .`, and create the report directory
+shown by each command before writing its artifact.
 
 ## Assessment
 
@@ -16,11 +29,11 @@ mkdir -p reports
 glade report assess --project . --format html --out reports/glade-assessment.html --include-metadata --include-tests
 ```
 
-The report includes inventory, top risk signals, trigger map, SOQL/DML counts,
+The report includes inventory, top risk signals, trigger map, SOQL and DML counts,
 async and callout indicators, fflib-style inventory, test health, findings, and
 known limitations.
 
-## Cruft And Dead Code
+## Cruft and dead code
 
 Scan for conservative delete, deprecate, review, and do-not-delete candidates:
 
@@ -29,11 +42,11 @@ mkdir -p reports
 glade report cruft --project . --format html --out reports/glade-cruft.html
 ```
 
-Global and public symbols are protected by default. A global package surface is
+Global and public symbols are protected by default. A global package API is
 not a safe-delete candidate. Dynamic Apex, string dispatch, custom metadata
 routing, Aura, LWC, and invocable exposure lower confidence.
 
-## Refactor Proof
+## Refactor proof
 
 Collect proof for a branch change:
 
@@ -42,45 +55,45 @@ mkdir -p reports
 glade report refactor-proof --project . --since origin/main --format html --out reports/glade-refactor-proof.html
 ```
 
-The proof report records git diff, parse/index status, semantic status, graph
-impact, affected-test selection, optional trace summary, and public/global API
-surface warnings.
+The proof report records git diff, parse and semantic status, graph
+impact, affected-test selection, optional trace summary, and public or global API
+warnings.
 
-Use `--fail-on-api-break` when CI should fail on public or global API surface
+Use `--fail-on-api-break` when CI should fail on public or global API
 changes:
 
 ```bash
 glade report refactor-proof --project . --since origin/main --fail-on-api-break --format json
 ```
 
-## Graph And References
+## Graph and references
 
 Build the project graph directly, inspect definitions and references, or plan a
 safe rename:
 
 ```bash
 glade inspect graph --project . --json
-glade inspect definition --project . --symbol Account.Name
-glade inspect references --project . --symbol RefinementService.total --json
+glade inspect definition --project . --symbol FileRow.label
+glade inspect references --project . --symbol FileRow.label --json
 glade refactor rename --project . --symbol RefinementService --to FileRefinementService --dry-run --json
 ```
 
 Definition, reference, and rename commands use the same code-intelligence graph
 as LSP definition, references, rename, hover, and completion.
 
-## Runtime Traces
+## Runtime traces
 
 Write local test traces:
 
 ```bash
 mkdir -p reports
-glade test --project . --class MyPassingTest --trace reports/glade-trace.json --json
+glade test --project . --class RefinementServiceTest --trace reports/glade-trace.json --json
 ```
 
 Trace output uses Glade's Chrome trace-event document. The enterprise proof
 report can summarize an existing trace with `--trace`.
 
-## Service Config Validation
+## Service config validation
 
 Validate service configuration while keeping runtime behavior honest:
 
@@ -103,7 +116,7 @@ This validates the file and fixture paths. Runtime fixture injection is not
 enabled by this first packet. Create `reports/` before using
 `platformEventsOut: reports/platform-events.jsonl`.
 
-## Known Limitations
+## Known limitations
 
 - Static graph references are conservative and may over-select.
 - Dynamic Apex and metadata-driven dispatch reduce confidence.

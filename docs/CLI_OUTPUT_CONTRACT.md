@@ -1,8 +1,8 @@
-# Glade CLI Output Contract
+# CLI output contract
 
-This document is the shared contract for Glade command output.
+This document is the shared contract for Glade command output. For the user guide, see [CLI output modes](https://glade.sh/guide/cli-output) on the site.
 
-## Output Modes
+## Output modes
 
 - Default output is concise human text, except for documented machine-output commands such as `debug parse`. It leads with the user outcome.
 - `--verbose` and `--debug` may show internal detail and absolute paths.
@@ -13,7 +13,7 @@ This document is the shared contract for Glade command output.
 - `--no-progress` suppresses progress output.
 - `--color auto|always|never` is the target color contract. Current commands honor `NO_COLOR`, `TERM=dumb`, and non-TTY output. `--no-color` is reserved as an alias for `--color never`.
 
-## Exit Codes
+## Exit codes
 
 Current built-in commands use these results:
 
@@ -30,7 +30,7 @@ errors, and `130` for interruption. These are not consistent current mappings.
 Scripts should treat any nonzero exit as failure and inspect the command's
 diagnostics. See the [exit-code reference](../site/docs-src/guide/exit-codes.md).
 
-## Stdout And Stderr
+## Stdout and stderr
 
 Stdout carries primary command output, JSON, and machine-readable formats.
 
@@ -47,7 +47,7 @@ print human text.
 the priority-command envelope. Its accepted `--json` flag is a compatibility
 no-op; early failures may write only to stderr.
 
-## JSON Envelope
+## JSON envelope
 
 Priority command JSON uses this envelope at the CLI boundary:
 

@@ -1,4 +1,4 @@
-# Docs Start Here
+# Glade documentation
 
 Start with the [Quickstart](https://glade.sh/guide/quickstart) and check the
 [known limitations](https://glade.sh/guide/known-limitations) for your project.
@@ -13,7 +13,7 @@ and Platform Cache entries summarize selected behavior. Use
 [COMPATIBILITY.md](COMPATIBILITY.md) and the detailed guides alongside them;
 an absent entry is not a support claim.
 
-## If You Want To Use Glade
+## Use Glade
 
 1. Start and install: [INSTALL.md](INSTALL.md)
 2. Small pilot and day-to-day workflow: [TESTER_FIELD_GUIDE.md](TESTER_FIELD_GUIDE.md)
@@ -30,13 +30,13 @@ an absent entry is not a support claim.
 11. Enterprise workflows: [ENTERPRISE_WORKFLOWS.md](ENTERPRISE_WORKFLOWS.md)
 12. Test startup cache: [TEST_STARTUP_CACHE.md](TEST_STARTUP_CACHE.md)
 13. Install and author plugins: [PLUGINS.md](PLUGINS.md)
-14. Public site maps:
-   - Workflows: <https://glade.sh/guide/workflows>
-   - Product areas: <https://glade.sh/guide/modules>
-   - Reference: <https://glade.sh/reference/cli>
-   - Support map: <https://glade.sh/guide/support-map>
+14. Site guides:
+   - [Choose a Glade workflow](https://glade.sh/guide/workflows)
+   - [How Glade works](https://glade.sh/guide/modules)
+   - [CLI reference](https://glade.sh/reference/cli)
+   - [What Glade runs locally](https://glade.sh/guide/support-map)
 
-## Checked Support Artifacts
+## Checked support artifacts
 
 These are checked published outputs from the first-party compatibility tooling.
 Base `glade` consumes or publishes them; it does not regenerate them.
@@ -60,7 +60,7 @@ by the compat plugin. Read their scope alongside the hand-maintained
 [compatibility matrix](COMPATIBILITY.md#initial-matrix); their counts and status
 labels do not establish fresh release validation.
 
-## If You Want To Contribute
+## Contribute
 
 1. How a change moves from ticket to release: [WORKFLOW.md](WORKFLOW.md)
 2. Runtime architecture: [ARCHITECTURE.md](ARCHITECTURE.md)
