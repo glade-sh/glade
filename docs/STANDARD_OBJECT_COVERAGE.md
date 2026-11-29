@@ -1,4 +1,4 @@
-# Standard Object Coverage
+# Standard object coverage
 
 Generated from `internal/storage` standard object metadata.
 

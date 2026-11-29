@@ -1,8 +1,8 @@
-# Compatibility Dashboard
+# Compatibility dashboard
 
 Generated from the first-party compat plugin capability catalog.
 
-## Full Local Support Exit Criteria
+## Full local support exit criteria
 
 No post-MVP lane may stay `partial`. Each lane must be split into a complete local `supported` row plus exact hosted-service `unsupported` rows where needed. Local supported rows must cite deterministic tests, fixture evidence, or generated docs.
 
@@ -15,7 +15,7 @@ This checklist does not establish complete Salesforce parity.
 - Required complete: 22/22
 - Required incomplete: 0
 
-## Status Counts
+## Status counts
 
 | Status | Features |
 | --- | ---: |
@@ -25,7 +25,7 @@ This checklist does not establish complete Salesforce parity.
 | `unsupported` | 10 |
 | `unknown` | 0 |
 
-## Required MVP Capabilities
+## Required MVP capabilities
 
 | Area | ID | Status | Capability | Notes |
 | --- | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ This checklist does not establish complete Salesforce parity.
 | Tests | `tests.runner` | `supported` | Run real Apex test classes | Discovery, method dispatch, project helper classes/triggers, @TestSetup data snapshots, per-method org/VM isolation, static reset, startTest/stopTest governor windows, runAs user/profile/permission identity, Queueable/Future/Batch/Scheduled stopTest draining, durable AsyncApexJob/CronTrigger records, and statement-level assertion/runtime stack frames are covered for the supported VM subset. |
 | Tests | `tests.salesforce-semantics` | `supported` | @TestSetup, startTest/stopTest, runAs, isolation | @TestSetup runs once per test class into an org snapshot, each test method gets a fresh clone with statics reset, test mutations and async jobs stay isolated, startTest/stopTest preserve and restore outer governor counters, runAs scopes UserInfo identity and FeatureManagement permission-list checks, mixed DML is guarded with runAs escape for supported local test modes, and local tests run in pinned system-sharing mode. |
 
-## Tracked Post-MVP Capabilities
+## Tracked post-MVP capabilities
 
 | Area | ID | Status | Capability | Notes |
 | --- | --- | --- | --- | --- |

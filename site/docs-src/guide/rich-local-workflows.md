@@ -146,7 +146,7 @@ Map and prove larger Apex changes with local evidence:
 ```bash
 glade inspect graph --project . --json
 glade inspect definition --project . --symbol Account.Name
-glade inspect references --project . --symbol RefinementService.total --json
+glade inspect references --project . --symbol FileRow.label --json
 glade refactor rename --project . --symbol RefinementService --to FileRefinementService --dry-run --json
 mkdir -p reports
 glade report assess --project . --format html --out reports/glade-assessment.html

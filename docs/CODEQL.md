@@ -43,7 +43,7 @@ rejects incomplete scans as release timing evidence. Small changes complete.
 ## Required checks
 
 The default-branch ruleset requires only `Required CI`, from GitHub Actions,
-with strict up-to-date checks (read 2026-10-22). `Required CI` accepts only
+without strict up-to-date checks (read 2026-11-29). `Required CI` accepts only
 successful dependencies; CodeQL is outside the merge aggregate. A completed
 scan with alerts, or an analysis error, fails its job. Release independently
 runs the full profile on the tagged SHA and requires success before publication.

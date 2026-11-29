@@ -1631,7 +1631,7 @@ test("detailed CLI examples remain in reference and workflow pages", () => {
   assert.match(cliReference, /GLADE_UPDATE_ALLOW_SHELL=1 glade update/);
   assert.match(cliReference, /glade inspect definition --project \. --symbol RefinementService/);
   assert.match(cliReference, /glade inspect definition --project \. --file force-app\/main\/default\/classes\/RefinementService\.cls --line 6 --column 13/);
-  assert.match(cliReference, /glade inspect references --project \. --symbol RefinementService\.total --json/);
+  assert.match(cliReference, /glade inspect references --project \. --symbol FileRow\.label --json/);
   assert.match(cliReference, /glade inspect references --project \. --symbol Account\.Name --include-declaration/);
   assert.match(cliReference, /glade refactor rename --project \. --symbol RefinementService --to FileRefinementService --dry-run --json/);
   assert.match(cliReference, /glade refactor rename --project \. --file force-app\/main\/default\/classes\/RefinementService\.cls --line 5 --column 14 --to totalNet --write/);

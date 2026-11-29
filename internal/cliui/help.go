@@ -160,7 +160,7 @@ var commandReferences = []CommandHelp{
 		},
 		Flags: []FlagHelp{
 			{Name: "--project", Value: "<root>", Description: "Project root. Defaults to current directory."},
-			{Name: "--symbol", Value: "<name>", Description: "Symbol name, such as RefinementService, RefinementService.total, or Account.Name."},
+			{Name: "--symbol", Value: "<name>", Description: "Symbol name, such as RefinementService, FileRow.label, or Account.Name."},
 			{Name: "--file", Value: "<path>", Description: "Project-relative source file for location lookup."},
 			{Name: "--line", Value: "<n>", Description: "One-based source line for location lookup."},
 			{Name: "--column", Value: "<n>", Description: "One-based source column for location lookup."},
@@ -174,7 +174,7 @@ var commandReferences = []CommandHelp{
 			"glade inspect symbols --project . --kind class",
 			"glade inspect definition --project . --symbol RefinementService",
 			"glade inspect definition --project . --file force-app/main/default/classes/RefinementService.cls --line 6 --column 13",
-			"glade inspect references --project . --symbol RefinementService.total --json",
+			"glade inspect references --project . --symbol FileRow.label --json",
 			"glade inspect references --project . --symbol Account.Name --include-declaration",
 			"glade inspect graph --project . --json",
 		},
@@ -209,7 +209,7 @@ var commandReferences = []CommandHelp{
 		},
 		Flags: []FlagHelp{
 			{Name: "--project", Value: "<root>", Description: "Project root. Defaults to current directory."},
-			{Name: "--symbol", Value: "<name>", Description: "Symbol name or id, such as RefinementService, RefinementService.total, or Account.Name."},
+			{Name: "--symbol", Value: "<name>", Description: "Symbol name or id, such as RefinementService, FileRow.label, or Account.Name."},
 			{Name: "--file", Value: "<path>", Description: "Project-relative source file for location lookup."},
 			{Name: "--line", Value: "<n>", Description: "One-based source line for location lookup."},
 			{Name: "--column", Value: "<n>", Description: "One-based source column for location lookup."},

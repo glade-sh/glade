@@ -122,10 +122,11 @@ only HTTPS, and prefer horizontal instances over large single instances. In-proc
 rate limits are per instance and keyed by the direct peer. Behind a proxy, clients
 share the proxy address; configure edge rate limiting before shared public traffic.
 
-The built-in server currently has one workspace and runner per process. It does
-not isolate source or file mutations between visitors. Do not expose it to
-untrusted multi-user traffic until request or session isolation is added; public
-mode safeguards do not provide visitor isolation.
+Outside public mode the server has one workspace and runner per process and
+does not isolate source or file mutations between visitors. Public mode gives
+each session its own ephemeral workspace and in-memory org state. That
+separates visitors' files and data; it does not sandbox the Go process, so the
+container and platform limits above still apply.
 
 For server, database UI and dev listeners, `--allow-public-demo` explicitly disables
 the exposed-listener authorization gate. Anyone who can reach such a listener

@@ -1,4 +1,4 @@
-# Standard Library Coverage
+# Standard library coverage
 
 Generated from the first-party compat plugin capability catalog.
 
