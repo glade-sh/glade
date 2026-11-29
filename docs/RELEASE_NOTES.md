@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+<a name="v0317"></a>
+
+## v0.3.17 - 2026-11-28
+
+v0.3.17 republishes v0.3.16 from the cleaned repository history. The product code is the same as v0.3.16. Only the commit IDs changed.
+
+### Upgrading
+
+- Run `glade update` to install v0.3.17.
+- Earlier releases are no longer published on GitHub.
+
 <a name="v0316"></a>
 
 ## v0.3.16 - 2026-11-26
