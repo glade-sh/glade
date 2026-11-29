@@ -31,6 +31,10 @@ historical notice was added. The notice does not change its data payload.
 | Published explorer payload SHA-256 | `754284ac05ac8dd434b55d6ee49ba8cdeb5a568d06382e5f3b1b1ec685667aca` |
 | Packet manifest SHA-256 | `f9d9593c9b09c1c062bca5abb515b79f7fc7bcbbd350b835eddf70696c3e896e` |
 
+The Glade Tools commit above predates the 2026-11-29 history rewrite. The
+same change is commit `133fa5b84391d6dd919a0bbcb444fd2acf2261a7` on the
+current history.
+
 The docs-only follow-up does not change the reviewed product candidate.
 
 ## Outcome
