@@ -242,6 +242,9 @@ jobs:
           results_file: scorecard.sarif
           results_format: sarif
           publish_results: true
+          # Fine-grained token (read-only Administration, Contents, Metadata) so
+          # Scorecard can read the main branch ruleset; GITHUB_TOKEN cannot.
+          repo_token: ${{ secrets.SCORECARD_TOKEN }}
       - name: Upload Scorecard SARIF
         uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
