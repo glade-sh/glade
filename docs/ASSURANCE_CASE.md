@@ -107,13 +107,14 @@ plugin the user chose to run (see above).
   [CODEQL.md](CODEQL.md).
 - Dynamic analysis: Go fuzz tests, the race detector, and the full test suite
   on every pull request.
+- Memory safety of the vendored C parser: a weekly
+  [parser fuzz workflow](../.github/workflows/parser-fuzz.yml) runs
+  `FuzzParseSource` under AddressSanitizer.
 - Release integrity: [Verify a release archive](../SECURITY.md#verify-a-release-archive).
 - Repository posture: [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/glade-sh/glade)
   and the [OpenSSF Best Practices badge](https://www.bestpractices.dev/projects/17306).
 
 ## Known limits
 
-- The vendored C parser is not yet fuzzed under a memory-error detector such
-  as AddressSanitizer. This is planned on the [roadmap](../ROADMAP.md).
 - gosec runs with `-no-fail` while its baseline is triaged. New high findings
   block releases unless documented as false positives.
