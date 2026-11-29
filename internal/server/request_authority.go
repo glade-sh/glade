@@ -126,6 +126,12 @@ func GuardHTTPAuthorityWithOptions(next http.Handler, addr string, options Autho
 		if len(authorizations) == 1 {
 			fields := strings.Fields(authorizations[0])
 			if len(fields) == 2 && strings.EqualFold(fields[0], "Bearer") {
+				// Salesforce CLI requires "<org id>!<token>" and sends it as is.
+				if org, rest, found := strings.Cut(fields[1], "!"); found && strings.HasPrefix(rest, localIssuedTokenPrefix) && (len(org) == 15 || len(org) == 18) {
+					fields[1] = rest
+					r = r.Clone(r.Context())
+					r.Header.Set("Authorization", "Bearer "+rest)
+				}
 				userID, ok := issuedTokenUser(fields[1])
 				if !ok && strings.HasPrefix(fields[1], localIssuedTokenPrefix) {
 					http.Error(w, "invalid or expired local token", http.StatusUnauthorized)

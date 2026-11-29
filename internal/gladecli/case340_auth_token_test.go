@@ -72,7 +72,7 @@ func TestCase340OrgAuthPassesIssuedToken(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(data) != "issued-example" {
+	if string(data) != defaultOrgID+"!issued-example" {
 		t.Fatal("sf did not receive the issued token")
 	}
 }
@@ -86,7 +86,7 @@ func TestCase340OrgAuthPrintUsesIssuedToken(t *testing.T) {
 	if err := runOrgAuth(context.Background(), []string{"demo", "--project", root, "--print"}, &out); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out.String(), `SF_ACCESS_TOKEN="$(glade org token `) {
+	if !strings.Contains(out.String(), `SF_ACCESS_TOKEN="`+defaultOrgID+`!$(glade org token `) {
 		t.Fatalf("printed command does not obtain an issued token: %s", out.String())
 	}
 }

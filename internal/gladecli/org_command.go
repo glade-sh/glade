@@ -323,7 +323,7 @@ func runOrgAuth(ctx context.Context, args []string, w io.Writer) error {
 	commandArgs := []string{"sf", "org", "login", "access-token", "--instance-url", cfg.InstanceURL, "--alias", cfg.Alias, "--no-prompt"}
 	if printOnly {
 		tokenCommand := shellCommand("glade", "org", "token", alias, "--project", projectRoot)
-		env := []string{"SF_ACCESS_TOKEN=\"$(" + tokenCommand + ")\""}
+		env := []string{"SF_ACCESS_TOKEN=\"" + orgIDOrDefault(cfg) + "!$(" + tokenCommand + ")\""}
 		if sfConfigDir != "" {
 			env = append(env, shellEnvAssignment("SF_CONFIG_DIR", sfConfigDir))
 		}
@@ -341,11 +341,24 @@ func runOrgAuth(ctx context.Context, args []string, w io.Writer) error {
 	cmd := exec.CommandContext(ctx, commandArgs[0], commandArgs[1:]...)
 	cmd.Stdout = w
 	cmd.Stderr = w
-	cmd.Env = append(os.Environ(), "SF_ACCESS_TOKEN="+token)
+	cmd.Env = append(os.Environ(), "SF_ACCESS_TOKEN="+sfAccessToken(cfg, token))
 	if sfConfigDir != "" {
 		cmd.Env = append(cmd.Env, "SF_CONFIG_DIR="+sfConfigDir)
 	}
 	return cmd.Run()
+}
+
+// sfAccessToken adds the "<org id>!" prefix that sf org login access-token
+// requires. The local server accepts the prefixed form.
+func sfAccessToken(cfg orgConfig, token string) string {
+	return orgIDOrDefault(cfg) + "!" + token
+}
+
+func orgIDOrDefault(cfg orgConfig) string {
+	if cfg.OrgID == "" {
+		return defaultOrgID
+	}
+	return cfg.OrgID
 }
 
 func runOrgToken(ctx context.Context, args []string, w io.Writer) error {
