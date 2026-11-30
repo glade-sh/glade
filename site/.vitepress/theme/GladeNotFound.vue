@@ -1,8 +1,8 @@
 <template>
   <main class="glade-not-found" aria-labelledby="not-found-heading">
     <p class="glade-page-type">404</p>
-    <h1 id="not-found-heading">Page not found</h1>
-    <p>That address doesn’t point to a Glade page. Browse the documentation or return home to find your next step.</p>
+    <h1 id="not-found-heading">0 rows returned</h1>
+    <p>No page is filed at this address. Browse the documentation or return home.</p>
     <nav aria-label="Page recovery">
       <a class="VPButton medium brand" href="/guide/">Browse documentation</a>
       <a class="VPButton medium alt" href="/">Return home</a>

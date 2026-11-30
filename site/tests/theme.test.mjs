@@ -568,20 +568,20 @@ test("navigation exposes five top-level tasks and route-scoped sidebars", () => 
   assertConfigLink("Help", "/help/");
   assertConfigLink("Run Apex tests", "/guide/workflows/apex-tests");
   assertConfigLink("Debug Apex", "/guide/workflows/debug-apex");
-  assertConfigLink("Preview LWC", "/guide/workflows/lwc-preview");
-  assertConfigLink("Preview Visualforce", "/guide/workflows/visualforce-preview");
+  assertConfigLink("Preview LWC locally", "/guide/workflows/lwc-preview");
+  assertConfigLink("Preview Visualforce locally", "/guide/workflows/visualforce-preview");
   assertConfigLink("Work with local data", "/guide/workflows/local-data");
-  assertConfigLink("CI quickstart", "/guide/workflows/ci");
-  assertConfigLink("Architecture and capabilities", "/guide/modules");
-  assertConfigLink("Execute anonymous Apex and SOQL", "/guide/playground");
+  assertConfigLink("Glade CI quickstart", "/guide/workflows/ci");
+  assertConfigLink("How Glade works", "/guide/modules");
+  assertConfigLink("Use the local Playground", "/guide/playground");
   assertConfigLink("CLI reference", "/reference/cli");
-  assertConfigLink("Configuration", "/reference/config");
+  assertConfigLink("Config reference", "/reference/config");
   assertConfigLink("Error codes", "/reference/errors");
   assertConfigLink("Apex language compatibility", "/reference/apex-language-compatibility");
   assertConfigLink("Apex support map", "/reference/apex-support");
   assertConfigLink("LWC support matrix", "/reference/lwc-support");
   assertConfigLink("Visualforce support matrix", "/reference/visualforce-support");
-  assertConfigLink("Local API route reference", "/reference/local-api-routes");
+  assertConfigLink("Local API routes", "/reference/local-api-routes");
   for (const prefix of ["/guide/", "/reference/", "/help/", "/maintainer/"]) {
     assert.match(config, new RegExp(`'${prefix.replaceAll("/", "\\/")}': \\[`));
   }
@@ -688,7 +688,7 @@ test("public copy states the local Apex outcome and its Salesforce boundary", ()
   assert.match(codeMirrorWorkbench, /Type a dot after/);
   assert.match(config, /const homeDescription = 'Check, test and debug Apex, and preview LWC and Visualforce, from your Salesforce DX project\.'/);
   assert.match(config, /'index\.md': homeDescription/);
-  assert.match(config, /\{ text: 'What runs locally', link: '\/guide\/support-map' \}/);
+  assert.match(config, /\{ text: 'What Glade runs locally', link: '\/guide\/support-map' \}/);
   assert.match(supportMap, /## Area details/);
   assert.match(supportMap, /<GladeSupportExplorer \/>/);
   assert.doesNotMatch(index, /View capability map/);
@@ -825,7 +825,7 @@ test("guided help routes remain task-oriented and evidence-backed", () => {
   assert.doesNotMatch(helpLocalDataEnvironments, /Open the Glade Activity Bar/);
   assert.match(helpIndex, /Profile an Apex debug log/);
   assert.match(helpIndex, /CI walkthrough/);
-  assert.match(config, /Profile a debug log/);
+  assert.match(config, /Profile an Apex debug log/);
   assert.match(config, /CI walkthrough/);
   assert.match(helpProfileApexDebugLog, /glade debug profile --log <debug-log> --format markdown/);
   assert.match(helpProfileApexDebugLog, /glade debug profile --log <debug-log> --json/);

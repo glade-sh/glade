@@ -27,19 +27,18 @@ let copyTimer: ReturnType<typeof setTimeout> | undefined
 let toastTimer: ReturnType<typeof setTimeout> | undefined
 let alive = false
 const code = computed(() => scenario.value === 'tests' ? [
- '@IsTest', 'private class RefinementServiceTest {', '  @IsTest static void createsAccount() {',
- "    Account acc = new Account(Name = 'Refine 01');", '    insert acc;',
- `    Assert.areEqual('${state.failing ? 'Other' : 'Refine 01'}', acc.Name);`, '  }', '}'
-] : scenario.value === 'debug' ? [
- 'public class RefinementService {', '  public static Account create() {', '    Account acc = new Account(',
- "      Name = 'Refine 01');", '    insert acc;', '    return acc;', '  }', '}'
-] : [
- 'public class RefinementService {', '  public static String accountName() {', "    String name = 'Refine 01';",
- `    return ${state.fixed ? 'name' : 'acountName'};`, '  }', '}', '', '// Local feedback, before a deploy.'
+ '@IsTest', 'private class RefinementServiceTest {', '  @IsTest', '  static void createsAndLabelsFileRow() {',
+ "    Account row = RefinementService.createFileRow('Refine 01', 'F-100');", '    System.assertNotEquals(null, row.Id);',
+ `    System.assertEquals('${state.failing ? 'F-101' : 'F-100'}', row.AccountNumber);`, '  }', '}'
+] : scenario.value === 'debug' ? debugSource : [
+ 'public class RefinementService {', '  public static Account createFileRow(String name, String accountNumber) {',
+ `    Account account = new Account(Name = ${state.fixed ? 'name' : 'nme'}, AccountNumber = accountNumber);`,
+ '    insert account;', '    return [SELECT Id, Name, AccountNumber FROM Account WHERE Id = :account.Id LIMIT 1];', '  }', '}'
 ])
 const debugSource = [
- 'public class RefinementService {', '  public static Account create() {', '    Account acc = new Account(',
- "      Name = 'Refine 01');", '    insert acc;', '    return acc;', '  }', '}'
+ 'public class RefinementService {', '  public static Account createFileRow(String name, String accountNumber) {',
+ '    Account account = new Account(Name = name, AccountNumber = accountNumber);', '    insert account;',
+ '    return [SELECT Id, Name, AccountNumber FROM Account WHERE Id = :account.Id LIMIT 1];', '  }', '}'
 ]
 function cardLight(event: PointerEvent) {
  const card = (event.target as Element).closest<HTMLElement>('.extension-card')
@@ -48,20 +47,20 @@ function cardLight(event: PointerEvent) {
  card.style.setProperty('--mx', `${event.clientX - box.left}px`); card.style.setProperty('--my', `${event.clientY - box.top}px`)
 }
 function lineClass(index: number) {
- if (scenario.value === 'tests') return index === 5 && state.failing ? 'line-error' : ''
- if (scenario.value === 'debug') return index === 4 && !state.debugCompleted ? 'highlighted' : ''
- return index === 3 ? state.fixed ? 'highlighted' : 'line-error' : ''
+ if (scenario.value === 'tests') return index === 6 && state.failing ? 'line-error' : ''
+ if (scenario.value === 'debug') return index === 3 && !state.debugCompleted ? 'highlighted' : ''
+ return index === 2 ? state.fixed ? 'highlighted' : 'line-error' : ''
 }
 const output = computed(() => {
  const result = (kind: string, message: string, note: string, pill = '') => ({ kind, message, note, pill })
  if (busy.value) return result('neutral', 'Running the illustrative example…', 'This preview does not execute Apex.')
  if (scenario.value === 'tests') {
-  if (state.testsPending) return result('neutral', state.failing ? "Expected name changed to 'Other'." : "Expected name restored to 'Refine 01'.", 'Run the example to see the new test result.')
-  return state.failing ? result('failure', 'createsAccount · assertion failed', 'Line 6 — Expected: Other, Actual: Refine 01') : result('success', 'RefinementServiceTest.createsAccount', '1 test executed · 1 passed · 0 failed', 'Passed')
+  if (state.testsPending) return result('neutral', state.failing ? "Expected account number changed to 'F-101'." : "Expected account number restored to 'F-100'.", 'Run the example to see the new test result.')
+  return state.failing ? result('failure', 'RefinementServiceTest.createsAndLabelsFileRow', 'System.AssertException: Assertion Failed: Expected: F-101, Actual: F-100 (RefinementServiceTest.cls:7)') : result('success', 'RefinementServiceTest.createsAndLabelsFileRow', '1 selected, 1 passed, 0 failed', 'Passed')
  }
- if (scenario.value === 'debug') return state.debugCompleted ? result('success', 'Local debug session completed', 'RefinementService.create() returned an Account.') : result('warning', 'Paused at breakpoint · line 5', 'acc.Name = "Refine 01" · inspect before insert')
- if (state.checkPending) return result('neutral', state.fixed ? 'Source updated: return name;' : 'Sample source error restored.', 'Run the check to see the updated diagnostic.')
- return state.fixed ? result('success', 'No source diagnostics', 'The sample now returns the declared variable.') : result('failure', 'Cannot resolve variable acountName', 'RefinementService.cls:4 · 1 diagnostic')
+ if (scenario.value === 'debug') return state.debugCompleted ? result('success', 'Local debug session completed', 'RefinementService.createFileRow() returned an Account.') : result('warning', 'Paused at breakpoint · RefinementService.cls line 4', 'account.Name = "Refine 01" · inspect before insert')
+ if (state.checkPending) return result('neutral', state.fixed ? 'Source updated: Name = name.' : 'Sample source error restored.', 'Run the check to see the updated diagnostic.')
+ return state.fixed ? result('success', 'No diagnostics found', 'The sample now reads the declared parameter.') : result('failure', 'method "createFileRow" reads unknown variable "nme"', 'RefinementService.cls:3:5 · 1 diagnostic')
 })
 const runLabel = computed(() => scenario.value === 'tests' ? 'Run example' : scenario.value === 'debug' ? state.debugCompleted ? 'Restart' : 'Continue' : 'Run check')
 const editLabel = computed(() => scenario.value === 'tests' ? state.failing ? 'Restore passing test' : 'Try a failing test' : scenario.value === 'debug' ? 'Restart debugging' : state.fixed ? 'Restore the diagnostic' : 'Apply the sample fix')
@@ -183,13 +182,13 @@ onUnmounted(() => {
      <a class="button button-primary" :href="withBase('/guide/quickstart')">Run a first test <svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></a>
      <a class="button button-secondary" :href="withBase('/guide/quickstart#existing-project')"><svg class="icon " aria-hidden="true"><use href="#i-folder"/></svg> Use my project</a>
     </div>
-    <div class="hero-meta"><span><svg class="icon " aria-hidden="true"><use href="#i-monitor"/></svg> macOS &amp; Linux</span><a href="https://github.com/glade-sh/glade/blob/main/LICENSE"><svg class="icon " aria-hidden="true"><use href="#i-code"/></svg> Open source · Apache-2.0</a><a :href="withBase('/guide/support-map#release-evidence-and-scope')"><svg class="icon " aria-hidden="true"><use href="#i-check-circle"/></svg> Checked against real orgs</a></div>
+    <div class="hero-meta"><span><svg class="icon " aria-hidden="true"><use href="#i-monitor"/></svg> macOS &amp; Linux</span><a href="https://github.com/glade-sh/glade/blob/main/LICENSE"><svg class="icon " aria-hidden="true"><use href="#i-code"/></svg> Open source · Apache-2.0</a><a :href="withBase('/guide/support-map#release-evidence-and-scope')"><svg class="icon " aria-hidden="true"><use href="#i-check-circle"/></svg> Release evidence</a></div>
     <p class="hero-boundary">Use Salesforce for final validation. <a :href="withBase('/guide/support-map')">See what runs locally.</a></p>
    </div>
    <div class="demo-wrap">
     <div class="demo-prelabel"><span>Explore an illustrated workflow</span><span class="interactive-tag"><svg class="icon " aria-hidden="true"><use href="#i-cursor"/></svg> Try the workflow</span></div>
     <div class="editor" id="hero-demo">
-     <div class="editor-toolbar"><div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="editor-title">acme-salesforce / local workspace</span><svg class="icon " aria-hidden="true"><use href="#i-sliders"/></svg></div>
+     <div class="editor-toolbar"><div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="editor-title">macrodata-apex / local workspace</span><svg class="icon " aria-hidden="true"><use href="#i-sliders"/></svg></div>
      <div class="demo-tabs" @keydown="tabKey($event)" role="tablist" aria-label="Local workflow preview">
       <button class="demo-tab" id="demo-tab-tests" role="tab" :aria-selected="scenario === 'tests'" aria-controls="demo-panel" :tabindex="scenario === 'tests' ? 0 : -1" data-demo="tests" :disabled="!hydrated" @click="selectScenario('tests')"><svg class="icon " aria-hidden="true"><use href="#i-check-circle"/></svg> Run tests</button>
       <button class="demo-tab" id="demo-tab-debug" role="tab" :aria-selected="scenario === 'debug'" aria-controls="demo-panel" :tabindex="scenario === 'debug' ? 0 : -1" data-demo="debug" :disabled="!hydrated" @click="selectScenario('debug')"><svg class="icon " aria-hidden="true"><use href="#i-bug"/></svg> Debug Apex</button>
@@ -204,7 +203,7 @@ onUnmounted(() => {
        <div class="console-output" id="demo-output" aria-live="polite" aria-atomic="true"><div class="output-line" :class="output.kind"><svg class="icon" aria-hidden="true"><use :href="`#i-${output.kind === 'success' ? 'check-circle' : output.kind === 'failure' ? 'close' : output.kind === 'warning' ? 'pause' : 'code'}`"/></svg><span>{{ output.message }}</span><span v-if="output.pill" class="result-pill">{{ output.pill }}</span></div><div class="output-note">{{ output.note }}</div></div>
       </div>
      </div>
-     <div class="demo-footer"><span><svg class="icon " aria-hidden="true"><use href="#i-branch"/></svg> main</span><span><svg class="icon " aria-hidden="true"><use href="#i-monitor"/></svg> Local runtime</span><span>Salesforce DX</span></div>
+     <div class="demo-footer"><span><svg class="icon " aria-hidden="true"><use href="#i-branch"/></svg> main</span><span><svg class="icon " aria-hidden="true"><use href="#i-monitor"/></svg> Local runtime</span><span>Org: refinement-local</span><span>Salesforce DX</span></div>
     </div>
     <div class="demo-caption"><span>Scripted website preview · simulated output. No Apex runs here. <a :href="withBase('/guide/quickstart')">Run the sample test locally.</a></span><button id="demo-change" class="demo-change" :disabled="!hydrated || busy" @click="edit">{{ editLabel }} ↗</button></div>
    </div>
@@ -219,7 +218,7 @@ onUnmounted(() => {
  <section class="section container" id="workflow" tabindex="-1" aria-labelledby="workflow-title">
   <div class="workflow-layout">
    <div class="workflow-copy">
-    <p class="eyebrow">Less context switching</p>
+    <p class="eyebrow">Local workflow</p>
     <h2 class="section-title" id="workflow-title">Check a change locally.</h2>
     <p class="section-description">Keep your Salesforce DX project format. Run Glade from your editor or terminal.</p>
     <div class="workflow-list">
@@ -237,7 +236,7 @@ onUnmounted(() => {
     </div>
     <div class="workbench">
      <div class="tool-panel" id="panel-vscode" role="tabpanel" aria-labelledby="tool-vscode" tabindex="0" :hidden="tool !== 'vscode'">
-      <div class="workbench-head">acme-salesforce — Visual Studio Code</div>
+      <div class="workbench-head">macrodata-apex — Visual Studio Code</div>
       <div class="workbench-body">
        <div class="workbench-sidebar">
         <p class="sidebar-label">Explorer</p>
@@ -251,19 +250,19 @@ onUnmounted(() => {
        <div class="workbench-content">
         <div class="workbench-file"><svg class="icon " aria-hidden="true"><use href="#i-file"/></svg> RefinementService.cls</div>
         <div class="debug-code" role="region" aria-label="Illustrative debug source" tabindex="0">
-         <div v-for="(line, index) in debugSource" :key="index" class="code-line" :class="{ 'breakpoint-row': index === 4 }"><span class="line-no" aria-hidden="true"><span v-if="index === 4" class="breakpoint-dot"></span>{{ index + 1 }}</span><span class="line-code"><span v-for="(token, i) in tokenize(line)" :key="i" :class="token.kind">{{ token.text }}</span></span></div>
+         <div v-for="(line, index) in debugSource" :key="index" class="code-line" :class="{ 'breakpoint-row': index === 3 }"><span class="line-no" aria-hidden="true"><span v-if="index === 3" class="breakpoint-dot"></span>{{ index + 1 }}</span><span class="line-code"><span v-for="(token, i) in tokenize(line)" :key="i" :class="token.kind">{{ token.text }}</span></span></div>
         </div>
-        <div class="inspector"><div class="inspector-head"><svg class="icon " aria-hidden="true"><use href="#i-pause"/></svg> Paused at breakpoint · line 5</div><div class="variable">acc.Name <span>"Refine 01"</span></div></div>
+        <div class="inspector"><div class="inspector-head"><svg class="icon " aria-hidden="true"><use href="#i-pause"/></svg> Paused at breakpoint · line 4</div><div class="variable">account.Name <span>"Refine 01"</span></div></div>
        </div>
       </div>
       <div class="workbench-foot"><span><svg class="icon " aria-hidden="true"><use href="#i-branch"/></svg> main</span><span><svg class="icon " aria-hidden="true"><use href="#i-breakpoint"/></svg> Glade · local debug</span></div>
      </div>
      <div class="tool-panel" id="panel-terminal" role="tabpanel" aria-labelledby="tool-terminal" tabindex="0" :hidden="tool !== 'terminal'">
-      <div class="workbench-head">acme-salesforce — terminal</div>
+      <div class="workbench-head">macrodata-apex — terminal</div>
       <div class="terminal-body">
-       <p class="term-line"><span class="term-prompt">$</span>glade doctor --project .</p><p class="term-success">✓ Project found. Ready.</p>
-       <p class="term-line"><span class="term-prompt">$</span>glade check --project .</p><p class="term-success">✓ No source diagnostics.</p>
-       <p class="term-line"><span class="term-prompt">$</span>glade test --project .<br>&nbsp; --class RefinementServiceTest</p><p class="term-success">✓ createsAccount · 1 test passed</p>
+       <p class="term-line"><span class="term-prompt">$</span>glade doctor --project .</p><p class="term-success">✓ Parser ok (tree-sitter)</p>
+       <p class="term-line"><span class="term-prompt">$</span>glade check --project .</p><p class="term-success">✓ No diagnostics found</p>
+       <p class="term-line"><span class="term-prompt">$</span>glade test --project .<br>&nbsp; --class RefinementServiceTest</p><p class="term-success">✓ RefinementServiceTest.createsAndLabelsFileRow</p>
       </div>
       <div class="workbench-foot"><span><svg class="icon " aria-hidden="true"><use href="#i-branch"/></svg> main</span><span><svg class="icon " aria-hidden="true"><use href="#i-monitor"/></svg> Local project</span></div>
      </div>
@@ -271,7 +270,7 @@ onUnmounted(() => {
       <div class="workbench-head">An agent workflow using the Glade CLI</div>
       <div class="agent-body">
        <div class="agent-instruction">“Add a regression test. Prove it fails, fix the source, and rerun with Glade.”</div>
-       <div class="agent-step"><svg class="icon " aria-hidden="true"><use href="#i-check-circle"/></svg><div><strong>Write a focused failing test</strong><p>RefinementServiceTest.createsAccount</p></div></div>
+       <div class="agent-step"><svg class="icon " aria-hidden="true"><use href="#i-check-circle"/></svg><div><strong>Write a focused failing test</strong><p>RefinementServiceTest.createsAndLabelsFileRow</p></div></div>
        <div class="agent-step"><svg class="icon " aria-hidden="true"><use href="#i-check-circle"/></svg><div><strong>Use the local result to make the fix</strong><p>glade test --project . --class ... --json</p></div></div>
        <div class="agent-step"><svg class="icon " aria-hidden="true"><use href="#i-check-circle"/></svg><div><strong>Rerun and report the evidence</strong><p>Named test · diagnostic · exit status</p></div></div>
       </div>
@@ -284,7 +283,7 @@ onUnmounted(() => {
  </section>
  <section class="extensions" id="extend" tabindex="-1" aria-labelledby="extend-title">
   <div class="container">
-   <div class="section-heading-row"><div><p class="eyebrow">A small tool. Room to grow.</p><h2 class="section-title" id="extend-title">Make the workflow yours.</h2></div><p>Start with the local runtime. Connect it to the tools and workflows that help you build.</p></div>
+   <div class="section-heading-row"><div><p class="eyebrow">Beyond the editor</p><h2 class="section-title" id="extend-title">Use it from agents, CI, and plugins.</h2></div><p>The same local runtime runs from a coding agent, a pull request check, or an optional plugin.</p></div>
    <div class="extension-grid" @pointermove.passive="cardLight">
     <article class="extension-card">
      <div class="extension-art" aria-hidden="true"><div class="agent-flow"><div class="flow-node"><svg class="icon " aria-hidden="true"><use href="#i-spark"/></svg>Agent</div><div class="flow-arrow"></div><div class="flow-node"><svg class="icon " aria-hidden="true"><use href="#i-code"/></svg>Glade</div><div class="flow-arrow"></div><div class="flow-node"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg>Feedback</div></div></div>
@@ -303,7 +302,7 @@ onUnmounted(() => {
  </section>
  <section class="compatibility container" aria-labelledby="compat-title">
   <div class="compatibility-grid">
-   <div><p class="eyebrow">Built on clear boundaries</p><h2 class="section-title" id="compat-title">Where Glade runs</h2><p class="section-description">Glade supports Apex API 62.0–68.0 and previews LWC and Visualforce at API 59.0–67.0. The local <code>Answers.findSimilar</code> model returns an empty list. Unsupported platform services fail with stable diagnostics instead of pretending to work.</p><a class="text-link" :href="withBase('/guide/support-map')">See what runs locally<svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+   <div><p class="eyebrow">Built on clear boundaries</p><h2 class="section-title" id="compat-title">Where Glade runs</h2><p class="section-description">Glade supports Apex API 62.0–68.0 and previews LWC and Visualforce at API 59.0–67.0. Unsupported platform services fail with stable diagnostics instead of pretending to work.</p><a class="text-link" :href="withBase('/guide/support-map')">See what runs locally<svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
    <div class="compatibility-table" role="table" aria-label="Local workflow boundaries">
     <div class="compatibility-table-head" role="row"><span role="columnheader">Workflow</span><span role="columnheader">Where it runs</span></div>
     <div class="compat-row" role="row"><div role="cell"><strong>Apex checks &amp; supported tests</strong><small>Inside your Salesforce DX project</small></div><span class="status" role="cell"><svg class="icon " aria-hidden="true"><use href="#i-check-circle"/></svg>Local</span></div>

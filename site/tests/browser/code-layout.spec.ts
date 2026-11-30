@@ -24,7 +24,7 @@ test('debug source keeps its breakpoint, line numbers, and code in separate gutt
   expect(layout.marker.right + 6).toBeLessThanOrEqual(layout.digit.left)
   expect(layout.digit.right + 6).toBeLessThanOrEqual(layout.code.left)
   expect(new Set(layout.codeStarts).size).toBe(1)
-  await expect(page.locator('.inspector-head')).toContainText('Paused at breakpoint · line 5')
+  await expect(page.locator('.inspector-head')).toContainText('Paused at breakpoint · line 4')
 
   await expect(source).toHaveAttribute('aria-label', 'Illustrative debug source')
   await source.focus()
