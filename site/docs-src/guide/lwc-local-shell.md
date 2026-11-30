@@ -266,10 +266,7 @@ Put reusable contexts in `glade.lwc.json` at the project root:
       "target": "component",
       "component": "c:baseComponentHost",
       "app": "Sales",
-      "formFactor": "Large",
-      "state": {
-        "c__mode": "demo"
-      }
+      "formFactor": "Large"
     },
     "communityAccount": {
       "target": "communityPage",

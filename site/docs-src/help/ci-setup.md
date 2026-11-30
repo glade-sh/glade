@@ -62,7 +62,7 @@ jobs:
       - run: mkdir -p reports
       - run: glade check --project . --format sarif --output reports/glade-check.sarif --no-progress
       - run: glade test changed --project . --since origin/main --json --no-progress > reports/glade-test-changed.json
-      - run: glade test --project . --json --junit reports/glade-junit.xml --no-progress > reports/glade-test.json
+      - run: glade test --project . --junit reports/glade-junit.xml --no-progress
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -70,7 +70,6 @@ jobs:
           path: |
             reports/glade-check.sarif
             reports/glade-test-changed.json
-            reports/glade-test.json
             reports/glade-junit.xml
 ```
 
@@ -82,8 +81,7 @@ Each report has its own scope:
 | --- | --- |
 | `reports/glade-check.sarif` | Static check of the whole project: parse and semantic diagnostics |
 | `reports/glade-test-changed.json` | Only tests selected from the diff against `origin/main` |
-| `reports/glade-test.json` | Every test Glade finds in the project, with no class or method filter |
-| `reports/glade-junit.xml` | The same full run, in JUnit format |
+| `reports/glade-junit.xml` | Every test Glade finds in the project, with no class or method filter |
 
 A step that fails stops the steps after it, so a failed `check` leaves no test reports. The upload step still runs and attaches what exists.
 
@@ -97,8 +95,8 @@ Run the same report-producing commands in a terminal:
 mkdir -p reports
 glade check --project . --format sarif --output reports/glade-check.sarif --no-progress
 glade test changed --project . --since origin/main --json --no-progress > reports/glade-test-changed.json
-glade test --project . --json --junit reports/glade-junit.xml --no-progress > reports/glade-test.json
-wc -c reports/glade-check.sarif reports/glade-test-changed.json reports/glade-test.json reports/glade-junit.xml
+glade test --project . --junit reports/glade-junit.xml --no-progress
+wc -c reports/glade-check.sarif reports/glade-test-changed.json reports/glade-junit.xml
 ```
 
 Expected: the report files exist and have non-zero size.

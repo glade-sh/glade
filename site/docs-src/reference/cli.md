@@ -627,7 +627,7 @@ properties and context. Page Workbench groups discovered routes, and
 `/lwc/preview/community/<site>/<page>`, and
 `/lwc/preview/community/<site>/cmp/<namespace>/<component>` routes. Community
 routes come from named contexts such as `communityAccount`; named contexts such
-as `phase3BaseComponents` can also open fixture-specific service probes.
+as `baseComponents` can also open fixture-specific service probes.
 Visualforce-backed tabs redirect to `/apex/<Page>` and share the same Lightning
 Out runtime.
 

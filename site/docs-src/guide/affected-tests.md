@@ -99,7 +99,7 @@ With no edit, the same command selects nothing and still exits `0`:
 0 selected, 0 passed, 0 failed
 ```
 
-Nothing to refine. The exit code is still `0`, and no test ran.
+Nothing to refine: no test ran.
 
 Watch mode reports the selection as an event. After the same edit,
 `glade test --project . --watch --json` printed this line, then ran only that class:

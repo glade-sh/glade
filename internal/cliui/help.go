@@ -220,7 +220,7 @@ var commandReferences = []CommandHelp{
 		},
 		Examples: []string{
 			"glade refactor rename --project . --symbol RefinementService --to FileRefinementService --dry-run --json",
-			"glade refactor rename --project . --file force-app/main/default/classes/RefinementService.cls --line 5 --column 14 --to totalNet --write",
+			"glade refactor rename --project . --file force-app/main/default/classes/RefinementService.cls --line 2 --column 25 --to createRow --write",
 		},
 	},
 	{

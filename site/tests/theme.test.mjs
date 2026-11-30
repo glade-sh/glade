@@ -568,14 +568,14 @@ test("navigation exposes five top-level tasks and route-scoped sidebars", () => 
   assertConfigLink("Help", "/help/");
   assertConfigLink("Run Apex tests", "/guide/workflows/apex-tests");
   assertConfigLink("Debug Apex", "/guide/workflows/debug-apex");
-  assertConfigLink("Preview LWC locally", "/guide/workflows/lwc-preview");
-  assertConfigLink("Preview Visualforce locally", "/guide/workflows/visualforce-preview");
+  assertConfigLink("Preview LWC", "/guide/workflows/lwc-preview");
+  assertConfigLink("Preview Visualforce", "/guide/workflows/visualforce-preview");
   assertConfigLink("Work with local data", "/guide/workflows/local-data");
-  assertConfigLink("Glade CI quickstart", "/guide/workflows/ci");
+  assertConfigLink("CI quickstart", "/guide/workflows/ci");
   assertConfigLink("How Glade works", "/guide/modules");
-  assertConfigLink("Use the local Playground", "/guide/playground");
+  assertConfigLink("Execute anonymous Apex and SOQL", "/guide/playground");
   assertConfigLink("CLI reference", "/reference/cli");
-  assertConfigLink("Config reference", "/reference/config");
+  assertConfigLink("Configuration", "/reference/config");
   assertConfigLink("Error codes", "/reference/errors");
   assertConfigLink("Apex language compatibility", "/reference/apex-language-compatibility");
   assertConfigLink("Apex support map", "/reference/apex-support");
@@ -688,7 +688,7 @@ test("public copy states the local Apex outcome and its Salesforce boundary", ()
   assert.match(codeMirrorWorkbench, /Type a dot after/);
   assert.match(config, /const homeDescription = 'Check, test and debug Apex, and preview LWC and Visualforce, from your Salesforce DX project\.'/);
   assert.match(config, /'index\.md': homeDescription/);
-  assert.match(config, /\{ text: 'What Glade runs locally', link: '\/guide\/support-map' \}/);
+  assert.match(config, /\{ text: 'What runs locally', link: '\/guide\/support-map' \}/);
   assert.match(supportMap, /## Area details/);
   assert.match(supportMap, /<GladeSupportExplorer \/>/);
   assert.doesNotMatch(index, /View capability map/);
@@ -825,7 +825,7 @@ test("guided help routes remain task-oriented and evidence-backed", () => {
   assert.doesNotMatch(helpLocalDataEnvironments, /Open the Glade Activity Bar/);
   assert.match(helpIndex, /Profile an Apex debug log/);
   assert.match(helpIndex, /CI walkthrough/);
-  assert.match(config, /Profile an Apex debug log/);
+  assert.match(config, /Profile a debug log/);
   assert.match(config, /CI walkthrough/);
   assert.match(helpProfileApexDebugLog, /glade debug profile --log <debug-log> --format markdown/);
   assert.match(helpProfileApexDebugLog, /glade debug profile --log <debug-log> --json/);
@@ -833,7 +833,7 @@ test("guided help routes remain task-oriented and evidence-backed", () => {
   assert.match(helpCiSetup, /fetch-depth: 0/);
   assert.match(helpCiSetup, /glade check --project \. --format sarif --output reports\/glade-check\.sarif/);
   assert.match(helpCiSetup, /glade test changed --project \. --since origin\/main --json --no-progress/);
-  assert.match(helpCiSetup, /glade test --project \. --json --junit reports\/glade-junit\.xml --no-progress > reports\/glade-test\.json/);
+  assert.match(helpCiSetup, /glade test --project \. --junit reports\/glade-junit\.xml --no-progress/);
   assert.match(helpChangedTestsBeforePr, /glade test --project \. --junit reports\/glade-junit\.xml --no-progress/);
   assert.match(helpChangedTestsBeforePr, /\[Add Glade to CI\]\(\/help\/ci-setup\)/);
   assert.match(helpGladeOrgSfDataImport, /glade org create <local-target> --project \./);

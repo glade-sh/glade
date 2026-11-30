@@ -269,9 +269,9 @@ export default defineConfig({
         items: [
           { text: 'Documentation home', link: '/guide/' },
           { text: 'What is Glade?', link: '/guide/overview' },
-          { text: 'Installation', link: '/guide/installation' },
+          { text: 'Install', link: '/guide/installation' },
           { text: 'Quickstart', link: '/guide/quickstart' },
-          { text: 'Choose a Glade workflow', link: '/guide/workflows' }
+          { text: 'Choose a workflow', link: '/guide/workflows' }
         ]
       },
       {
@@ -279,21 +279,21 @@ export default defineConfig({
         items: [
           { text: 'Run Apex tests', link: '/guide/workflows/apex-tests' },
           { text: 'Debug Apex', link: '/guide/workflows/debug-apex' },
-          { text: 'Use the local Playground', link: '/guide/playground' },
+          { text: 'Execute anonymous Apex and SOQL', link: '/guide/playground' },
           { text: 'Work with local data', link: '/guide/workflows/local-data' },
-          { text: 'Preview LWC locally', link: '/guide/workflows/lwc-preview' },
-          { text: 'Preview Visualforce locally', link: '/guide/workflows/visualforce-preview' },
-          { text: 'Use Glade in VS Code', link: '/guide/editor' },
-          { text: 'Glade CI quickstart', link: '/guide/workflows/ci' }
+          { text: 'Preview LWC', link: '/guide/workflows/lwc-preview' },
+          { text: 'Preview Visualforce', link: '/guide/workflows/visualforce-preview' },
+          { text: 'Use VS Code', link: '/guide/editor' },
+          { text: 'CI quickstart', link: '/guide/workflows/ci' }
         ]
       },
       {
         text: 'Compatibility and trust',
         collapsed: true,
         items: [
-          { text: 'What Glade runs locally', link: '/guide/support-map' },
+          { text: 'What runs locally', link: '/guide/support-map' },
           { text: 'Known limitations', link: '/guide/known-limitations' },
-          { text: 'Website capability explorer', link: '/guide/workbench' },
+          { text: 'Capability explorer', link: '/guide/workbench' },
           { text: 'Security & trust', link: '/guide/security-trust' },
           { text: 'Pilot Glade on a real project', link: '/guide/tester-field-guide' },
           { text: 'How Glade works', link: '/guide/modules' }
@@ -303,9 +303,9 @@ export default defineConfig({
         text: 'Command line and CI',
         collapsed: true,
         items: [
-          { text: 'CLI output modes', link: '/guide/cli-output' },
+          { text: 'Output modes', link: '/guide/cli-output' },
           { text: 'Automation and JSON', link: '/guide/automation' },
-          { text: 'Run only affected tests', link: '/guide/affected-tests' },
+          { text: 'Affected tests', link: '/guide/affected-tests' },
           { text: 'Test startup cache', link: '/guide/test-startup-cache' },
           { text: 'CI reports and artifacts', link: '/guide/ci-artifacts' },
           { text: 'Reports and package artifacts', link: '/guide/rich-local-workflows' }
@@ -316,10 +316,10 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Built-in examples', link: '/guide/examples' },
-          { text: 'Run local Salesforce API routes', link: '/guide/local-api-server' },
+          { text: 'Local API server', link: '/guide/local-api-server' },
           { text: 'Use Glade as an sf target', link: '/guide/glade-orgs' },
-          { text: 'AI-assisted Apex with Glade', link: '/guide/ai-assisted-apex' },
-          { text: 'Build Glade from source', link: '/guide/build-from-source' },
+          { text: 'AI-assisted Apex', link: '/guide/ai-assisted-apex' },
+          { text: 'Build from source', link: '/guide/build-from-source' },
           { text: 'Plugins', link: '/guide/plugins' },
           { text: 'Install and manage plugins', link: '/guide/plugins/install-manage' },
           { text: 'Plugin lock files and CI', link: '/guide/plugins/lock-ci' },
@@ -332,9 +332,9 @@ export default defineConfig({
         text: 'Commands and output',
         items: [
           { text: 'CLI reference', link: '/reference/cli' },
-          { text: 'Config reference', link: '/reference/config' },
+          { text: 'Configuration', link: '/reference/config' },
           { text: 'Error codes', link: '/reference/errors' },
-          { text: 'JSON envelope reference', link: '/reference/json-schema' }
+          { text: 'JSON envelope', link: '/reference/json-schema' }
         ]
       },
       {
@@ -368,13 +368,13 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Illustrated first check', link: '/help/first-local-check' },
-          { text: 'Run one Apex test locally', link: '/help/run-one-apex-test' },
-          { text: 'Debug Apex in VS Code with breakpoints', link: '/help/debug-apex-vscode' },
-          { text: 'Use anonymous Apex scratch in VS Code', link: '/help/anonymous-apex-scratch' },
-          { text: 'Work with local data environments', link: '/help/local-data-environments' },
-          { text: 'Run changed tests before a PR', link: '/help/changed-tests-before-pr' },
-          { text: 'Set up a Glade org and import data with sf', link: '/help/glade-org-sf-data-import' },
-          { text: 'Profile an Apex debug log', link: '/help/profile-apex-debug-log' },
+          { text: 'Run one Apex test', link: '/help/run-one-apex-test' },
+          { text: 'Debug with breakpoints', link: '/help/debug-apex-vscode' },
+          { text: 'Anonymous Apex scratch', link: '/help/anonymous-apex-scratch' },
+          { text: 'Local data environments', link: '/help/local-data-environments' },
+          { text: 'Changed tests before a PR', link: '/help/changed-tests-before-pr' },
+          { text: 'Glade org data import', link: '/help/glade-org-sf-data-import' },
+          { text: 'Profile a debug log', link: '/help/profile-apex-debug-log' },
           { text: 'CI walkthrough', link: '/help/ci-setup' }
         ]
       }
@@ -386,7 +386,7 @@ export default defineConfig({
           { text: 'Contributors home', link: '/maintainer/' },
           { text: 'Extend runtime support', link: '/maintainer/extend-runtime' },
           { text: 'Release runbook', link: '/maintainer/release' },
-          { text: 'Develop and package the VS Code extension', link: '/maintainer/editor-extension' },
+          { text: 'Develop the VS Code extension', link: '/maintainer/editor-extension' },
           { text: 'glade-tools', link: '/maintainer/glade-tools' },
           { text: 'Plugin runtime', link: '/maintainer/plugin-runtime' }
         ]
