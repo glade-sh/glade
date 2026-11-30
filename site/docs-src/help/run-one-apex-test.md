@@ -23,17 +23,14 @@ illustrated steps and recovery details for this interface.
 For the terminal step (1):
 
 - `glade doctor --project .` passes.
-- The project has at least one Apex test class. Use its class name for `<TestClass>`, and a method name from it for `<testMethod>`. The [quickstart sample](/guide/quickstart#sample-project) has both if you have no project yet.
+- The project has at least one Apex test class. Use its class name for `<TestClass>`, and a method name from it for `<testMethod>`. The [Quickstart sample](/guide/quickstart#sample-project) has both if you have no project yet.
 
 For the editor steps (2 and 3):
 
 - The [bundled Glade extension](/guide/editor) is installed and the project folder, the one holding `sfdx-project.json`, is open in VS Code. Keep your existing theme and profile.
 - The CLI steps do not need VS Code.
 
-The screenshots use a clean VS Code profile with Glade, Catppuccin Mocha,
-and the Salesforce Apex extension, with unrelated extensions omitted for
-capture. That records the illustrated environment; your normal profile and
-theme can be used for this task.
+The screenshots use a clean VS Code profile with Catppuccin Mocha. Your own theme works too.
 
 ## Steps
 
@@ -76,4 +73,4 @@ If the test tree is empty, confirm the folder contains `sfdx-project.json` and r
 ## Next
 
 - [Debug Apex in VS Code with breakpoints](/help/debug-apex-vscode)
-- [Run Apex Tests Locally](/guide/local-testing)
+- [Run Apex tests locally](/guide/local-testing)

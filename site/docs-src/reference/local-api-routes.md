@@ -106,4 +106,4 @@ Errors use the Salesforce shape: an array of `errorCode` and `message`.
 
 - [Local org and data](/guide/modules#local-org-and-data)
 - [Local data workflow](/guide/workflows/local-data)
-- [Glade orgs](/guide/glade-orgs)
+- [Use Glade as an sf target](/guide/glade-orgs)

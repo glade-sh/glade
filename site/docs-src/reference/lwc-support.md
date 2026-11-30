@@ -52,7 +52,7 @@ A prepared target or download release label does not establish either result.
 
 ## Detailed source
 
-- [Local LWC Shell](/guide/lwc-local-shell)
+- [Local LWC shell](/guide/lwc-local-shell)
 - [LWC support rows](https://github.com/glade-sh/glade/blob/main/docs/LWC_SUPPORT.md)
 
 ## Related workflows

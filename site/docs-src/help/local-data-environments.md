@@ -25,10 +25,7 @@ illustrated steps and recovery details for this interface.
 - The [bundled Glade extension](/guide/editor) is installed for the editor steps; other extensions and themes can remain.
 - These environments are local SQLite files. They do not copy Salesforce org data unless you import or seed data yourself.
 
-The screenshots use a clean VS Code profile with Glade, Catppuccin Mocha,
-and the Salesforce Apex extension, with unrelated extensions omitted for
-capture. That records the illustrated environment; your normal profile and
-theme can be used for this task.
+The screenshots use a clean VS Code profile with Catppuccin Mocha. Your own theme works too.
 
 ## Steps
 
@@ -54,21 +51,21 @@ Expected: `doctor` shows the project local data environment, and `db inspect` re
 Use a named environment when you want a separate project DB:
 
 ```bash
-glade db seed --project . --env qa <seed-file>
-glade db inspect --project . --env qa
+glade db seed --project . --env refinement-review <seed-file>
+glade db inspect --project . --env refinement-review
 ```
 
 ![Terminal showing local data seed and inspect output](/help/screenshots/local-data-environments-02-terminal.png)
 
-The terminal equivalents, for an environment named `qa`:
+The terminal equivalents, for an environment named `refinement-review`:
 
 | Action | Command |
 | --- | --- |
-| Create | Any `--env qa` command creates `.glade/envs/qa.sqlite` on first use, for example `glade db inspect --project . --env qa` |
-| Switch | Add `--env qa` to each command. Without it, commands use `dev` |
-| Reset | `glade db reset --project . --env qa` clears its data. The file stays |
-| Export | `glade db export --project . --env qa > data/file-rows.json` |
-| Re-seed | `glade db seed --project . --env qa data/file-rows.json` |
+| Create | Any `--env refinement-review` command creates `.glade/envs/refinement-review.sqlite` on first use, for example `glade db inspect --project . --env refinement-review` |
+| Switch | Add `--env refinement-review` to each command. Without it, commands use `dev` |
+| Reset | `glade db reset --project . --env refinement-review` clears its data. The file stays |
+| Export | `glade db export --project . --env refinement-review > data/file-rows.json` |
+| Re-seed | `glade db seed --project . --env refinement-review data/file-rows.json` |
 
 An export is a seed file. After `reset`, `db inspect` shows `Account: 0`; after seeding the export back, it shows `Account: 1`.
 
@@ -85,7 +82,7 @@ table and drawer.
 Use a named project DB when you need a separate data set:
 
 ```bash
-glade db ui --project . --env qa
+glade db ui --project . --env refinement-review
 ```
 
 For automation or smoke tests, avoid opening a browser and wait on a ready file:
@@ -104,4 +101,4 @@ project schema and stops early when the object or field shape does not match.
 ## Next
 
 - [Run changed tests before a PR](/help/changed-tests-before-pr)
-- [VS Code extension, LSP, and DAP](/guide/editor)
+- [Use Glade in VS Code](/guide/editor)

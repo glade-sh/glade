@@ -91,4 +91,4 @@ specified ref directly; it does not calculate a merge base.
 ## Next
 
 - [Add Glade to CI](/help/ci-setup)
-- [Affected tests](/guide/affected-tests)
+- [Run only affected tests](/guide/affected-tests)
