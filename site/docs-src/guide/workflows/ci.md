@@ -21,7 +21,7 @@ commands:
 
 ## Before you start
 
-Use the [recommended pinned installer or build from a pinned source checkout](/guide/ci-artifacts#advisory-pilot).
+Use the [recommended pinned installer or a pinned source build](/guide/ci-artifacts#advisory-pilot).
 Choose the [advisory pilot](/guide/ci-artifacts#advisory-pilot) while
 evaluating Glade. Use the [enforcing gate](/guide/ci-artifacts#enforcing-gate)
 only for paths your team has validated. Neither replaces Salesforce validation.
@@ -50,7 +50,7 @@ glade check --project . --format sarif --output reports/glade-check.sarif
 Run changed tests as JSON:
 
 ```bash
-glade test changed --project . --since origin/main --json --no-progress
+glade test changed --project . --since origin/main --json --no-progress > reports/glade-test-changed.json
 ```
 
 Write JUnit:
@@ -62,7 +62,7 @@ glade test --project . --junit reports/glade-junit.xml --no-progress
 ## Expected output
 
 `glade check` writes SARIF to the report path. Changed tests write JSON to
-stdout. JUnit output lands in `reports/glade-junit.xml`. Non-zero exit codes
+`reports/glade-test-changed.json`. JUnit output lands in `reports/glade-junit.xml`. Non-zero exit codes
 mark failed gates.
 
 ## Common wrong turn

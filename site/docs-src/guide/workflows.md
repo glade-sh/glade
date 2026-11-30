@@ -46,5 +46,5 @@ canonicalTask: /guide/workflows
 </div>
 
 Use [How Glade works](/guide/modules) for subsystem boundaries, the [CLI
-reference](/reference/cli) for exact flags, and [What runs locally](/guide/support-map)
+reference](/reference/cli) for exact flags, and [What Glade runs locally](/guide/support-map)
 before relying on a hosted Salesforce edge.

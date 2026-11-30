@@ -5,11 +5,11 @@ test('debug source keeps its breakpoint, line numbers, and code in separate gutt
   await page.evaluate(() => document.fonts.ready)
   const source = page.locator('.debug-code')
   await source.scrollIntoViewIfNeeded()
-  await expect(source.locator('.line-no')).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8'])
+  await expect(source.locator('.line-no')).toHaveText(['1', '2', '3', '4', '5', '6', '7'])
 
   const layout = await page.locator('.breakpoint-row').evaluate((row) => {
     const number = row.querySelector('.line-no')!
-    const digit = Array.from(number.childNodes).find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim() === '5')!
+    const digit = Array.from(number.childNodes).find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim() === '4')!
     const range = document.createRange()
     range.selectNode(digit)
     return {
@@ -20,11 +20,11 @@ test('debug source keeps its breakpoint, line numbers, and code in separate gutt
     }
   })
   // Measure the actual glyph, not just its containing element: the old dot
-  // overlapped the 5 even though both element boxes were inside the editor.
+  // overlapped the digit even though both element boxes were inside the editor.
   expect(layout.marker.right + 6).toBeLessThanOrEqual(layout.digit.left)
   expect(layout.digit.right + 6).toBeLessThanOrEqual(layout.code.left)
   expect(new Set(layout.codeStarts).size).toBe(1)
-  await expect(page.locator('.inspector-head')).toContainText('Paused at breakpoint · line 5')
+  await expect(page.locator('.inspector-head')).toContainText('Paused at breakpoint · line 4')
 
   await expect(source).toHaveAttribute('aria-label', 'Illustrative debug source')
   await source.focus()

@@ -46,10 +46,10 @@ Salesforce validation gate for your project.
 
 <p v-if="stable !== verifiedVersion"><strong>Totals are for {{ verifiedVersion }}.</strong> The current stable release is {{ stable }}. Read its <a :href="releaseUrl">release notes</a> and authority file for its own check totals.</p>
 
-The full CodeQL scan for v0.3.16 exceeded its time budget. Its results were
-not uploaded and the alert check did not run. Required CI, the Security
-workflow, and the Salesforce Correctness check passed on the exact release commit.
-See [Security & trust](/guide/security-trust) for the scan limits.
+The full CodeQL scan for v0.3.16 did not finish, so its results were not
+uploaded. Required CI, the Security workflow, and the Salesforce Correctness
+check passed on the release commit. See [Security & trust](/guide/security-trust)
+for the scan limits.
 
 The release authority file identifies the check and links it to the tagged
 commit. The linked run's `salesforce-correctness-evidence` artifact contains
@@ -77,7 +77,8 @@ The supported window is **Apex 62.0-68.0, LWC and Visualforce 59.0-67.0**.
 Apex source API below 62.0 is unsupported, even when the loader preserves the
 version. HTTP Execute Anonymous admits source API 65.0, 66.0, 67.0, and 68.0.
 Explicit LWC bundle versions must be whole versions from 59.0 through 68.0;
-unversioned bundles use compiler default 68.0. Local HTTP endpoints
+unversioned bundles use compiler default 68.0. The supported LWC window still
+ends at 67.0. Local HTTP endpoints
 separately support 60.0, 65.0, 66.0, 67.0, and 68.0 (default 65.0).
 DataWeave and Slack are excluded and unsupported. ConnectApi types are passive
 shapes; its hosted services are not implemented. Do not change
@@ -144,7 +145,7 @@ service behavior.
 | Messaging | Local message and result objects, template rendering, attachment retrieval, send options, and invocation counts are covered. Glade does not deliver email, push, or other live messages. |
 | Visualforce controller and page rendering | Preview feature. PageReference, messages, current page, controller helpers, local `/apex/<PageName>` routes, common standard components, page lifecycle paths, signed view state with CSRF checks, transient field omission, static resources, uploads, remoting envelopes, Lightning Out/LWC dependency diagnostics, AJAX refresh paths, and local PDF fallback output are modeled for local development. Salesforce chrome, every component edge, exact lifecycle timing, Apex `PageReference.getContent*` output, and byte-for-byte PDF output remain outside the local contract. |
 | Local LWC workbench and routes | Preview feature. `/` and `/lwc` open the Workbench Console with Component Lab and Page Workbench, `/lwc/builder` opens the page composer, and preview routes cover components, record/app/home pages, tabs, actions, utility bars, Flow screens/actions, configured community pages, and direct community components. |
-| Local LWC data and services | Preview feature with local-data limits. Apex wire, selected LDS/UI API shims, local record mutations, schema/label/resource/user/community modules, bounded managed-content reads, navigation, LMS, toast/resource loading, `lightning/refresh`, Flow events, console and utility local models, practical base-component shims, and packaged SLDS 2 and classic SLDS assets run through local models. Experience Builder mutations and learning-platform APIs reject explicitly and remain hosted-only. See [Local LWC Shell](/guide/lwc-local-shell) and [`docs/LWC_SUPPORT.md`](https://github.com/glade-sh/glade/blob/main/docs/LWC_SUPPORT.md). |
+| Local LWC data and services | Preview feature with local-data limits. Apex wire, selected LDS/UI API shims, local record mutations, schema/label/resource/user/community modules, bounded managed-content reads, navigation, LMS, toast/resource loading, `lightning/refresh`, Flow events, console and utility local models, practical base-component shims, and packaged SLDS 2 and classic SLDS assets run through local models. Experience Builder mutations and learning-platform APIs reject explicitly and remain hosted-only. See [Local LWC shell](/guide/lwc-local-shell) and [`docs/LWC_SUPPORT.md`](https://github.com/glade-sh/glade/blob/main/docs/LWC_SUPPORT.md). |
 | Visualforce Lightning Out for LWCs | Preview feature with limits. Visualforce-backed tab redirects and `/apex/<PageName>` Lightning Out hosts use the shared local LWC runtime. Hosted Lightning Out lifecycle timing and exact Salesforce chrome remain Salesforce checks. |
 | Search and SOSL helpers | Local deterministic Search and SOSL rows are supported. Hosted ranking, analyzers, synonyms, and external indexes are not modeled. |
 | Test helpers | Tracked `Test.*` local helper rows are supported. Hosted service accounting, packaged-resource expansion, and live External Service execution remain explicit gaps. |
@@ -185,23 +186,23 @@ UnsupportedFeature: unsupported call "Search.unavailable local search/SOSL surfa
 These summaries highlight local implementations and named boundaries. Open the
 source report for detailed behavior notes and regression-test links.
 
-| Family | Status |
-| --- | --- |
-| `Database` | Runs locally |
-| Date, Datetime, Time, TimeZone | Runs locally |
-| String, Decimal, Boolean, Math | Supported local rows, Decimal division gap |
-| System, Assert, Limits | Supported local rows, hosted gaps |
-| Schema and SObject | Supported local rows, hosted gaps |
-| Test helpers | Supported local rows, hosted gaps |
-| JSON, Pattern, EncodingUtil, Crypto | Runs locally |
-| ApexPages and PageReference | Supported controller rows, hosted rendering gaps |
-| HTTP and WebServiceCallout | Supported mock rows, live transport gaps |
-| Messaging | Supported local rows, hosted delivery gaps |
-| Search and SOSL helpers | Supported local rows, hosted ranking gap |
-| UserInfo, URL, Label, and TrailblazerIdentity | Broad local capability |
-| Type, FeatureManagement, and Exception | Supported local rows, hosted package gap |
-| Local test harness and request context | Supported local rows, hosted and malformed-input gaps |
-| Hosted-service and platform boundary rows | Requires Salesforce, plus stable diagnostics |
+| Family | Status | Note |
+| --- | --- | --- |
+| `Database` | Runs locally | |
+| Date, Datetime, Time, TimeZone | Runs locally | |
+| String, Decimal, Boolean, Math | Runs locally with limits | Decimal division gap. |
+| System, Assert, Limits | Runs locally with limits | Hosted gaps. |
+| Schema and SObject | Runs locally with limits | Hosted gaps. |
+| Test helpers | Runs locally with limits | Hosted gaps. |
+| JSON, Pattern, EncodingUtil, Crypto | Runs locally | |
+| ApexPages and PageReference | Runs locally with limits | Controller rows run; hosted rendering gaps. |
+| HTTP and WebServiceCallout | Runs locally with limits | Mock rows run; live transport gaps. |
+| Messaging | Runs locally with limits | Hosted delivery gaps. |
+| Search and SOSL helpers | Runs locally with limits | Hosted ranking gap. |
+| UserInfo, URL, Label, and TrailblazerIdentity | Runs locally | Broad local capability. |
+| Type, FeatureManagement, and Exception | Runs locally with limits | Hosted package gap. |
+| Local test harness and request context | Runs locally with limits | Hosted and malformed-input gaps. |
+| Hosted-service and platform boundary rows | Requires Salesforce | Stable diagnostics. |
 
 The local test harness and request-context group includes Approval list
 processing, BusinessHours, QuickAction, Request, UIRequest, Sandbox,
@@ -226,11 +227,8 @@ Use this page first, then open the method-level report when you need the checked
 - [Known limitations](/guide/known-limitations)
 - Standard-object coverage: [`docs/STANDARD_OBJECT_COVERAGE.md`](https://github.com/glade-sh/glade/blob/main/docs/STANDARD_OBJECT_COVERAGE.md)
 - Standard-object schema: [`docs/STANDARD_OBJECT_SCHEMA.md`](https://github.com/glade-sh/glade/blob/main/docs/STANDARD_OBJECT_SCHEMA.md)
-- Local LWC shell guide: [Local LWC Shell](/guide/lwc-local-shell)
+- Local LWC shell guide: [Local LWC shell](/guide/lwc-local-shell)
 - Release and plugin boundaries: [Security & trust](/guide/security-trust)
-
-One rule keeps the marks honest. Do not call an API supported until the row has
-implementation and compatibility evidence.
 
 ## Earlier releases
 

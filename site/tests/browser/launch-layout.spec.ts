@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('missing pages offer a main landmark and working recovery actions', async ({ page }) => {
   await page.goto('/404.html')
   await expect(page.getByRole('main')).toHaveCount(1)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('0 rows returned')
   const recovery = page.getByRole('navigation', { name: 'Page recovery' })
   for (const action of await recovery.getByRole('link').all()) {
     expect((await action.boundingBox())!.height).toBeGreaterThanOrEqual(44)

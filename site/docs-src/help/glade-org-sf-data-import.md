@@ -109,4 +109,4 @@ If `sf` cannot find the target, make sure the same terminal window still has `HO
 ## Next
 
 - [Use Glade as an sf target](/guide/glade-orgs)
-- [Local API routes](/guide/local-api-server)
+- [Run local Salesforce API routes](/guide/local-api-server)

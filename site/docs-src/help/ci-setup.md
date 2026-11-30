@@ -23,7 +23,7 @@ import releaseManifest from '../../release-manifest.json'
 | No tests are selected | Check the changed files and base ref. Follow [changed-test recovery](/help/changed-tests-before-pr); an empty selection does not prove the whole suite passes. |
 | Reports are missing after a failed gate | Create `reports` before writing files and upload with `if: always()`. A step that never ran cannot produce its report. |
 
-For a new workflow, start with [the CI quickstart](/guide/workflows/ci).
+For a new workflow, start with the [Glade CI quickstart](/guide/workflows/ci).
 The illustrated setup below preserves the complete workflow and artifact steps.
 
 The git examples assume `origin/main` is your intended base ref and is available

@@ -68,9 +68,9 @@ failures still print human text. See [CLI output modes](/guide/cli-output).
     fetch-depth: 0
 - run: test -f glade.yml || glade init --project . --yes
 - run: glade doctor --project .
-- run: glade check --project . --format sarif --output glade-check.sarif
-- run: glade test changed --project . --since <base-ref> --json --no-progress
 - run: mkdir -p reports
+- run: glade check --project . --format sarif --output reports/glade-check.sarif
+- run: glade test changed --project . --since <base-ref> --json --no-progress > reports/glade-test-changed.json
 - run: glade test --project . --junit reports/glade-junit.xml
 ```
 

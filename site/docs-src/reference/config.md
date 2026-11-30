@@ -61,7 +61,7 @@ Use `--force` to replace an existing file.
 | `test.clock.start` | RFC3339 string | `2026-05-13T12:00:00Z` | Use Z or an explicit UTC offset. |
 | `project.managedPackageDependencies` | dependency list | no configured dependencies | Use a source path or the documented artifact syntax. |
 | `project.extraMetadataDirs` | path list | no extra directories | Relative paths resolve from `glade.yml`; a missing directory is a configuration error. |
-| `project.siblingDependencyScan` | boolean | `false` | `true` also searches directories beside the project for declared SFDX package dependencies. |
+| `project.siblingDependencyScan` | boolean | `false` | `true` also searches directories beside the project for declared Salesforce DX package dependencies. |
 | `org.hierarchyAccessObjects` | string list | no role-hierarchy read grants | Private custom object API names; unlisted objects do not receive the grant. |
 | `project.dependencyPaths` | path list | no extra search directories | Relative paths resolve from `glade.yml`; each entry adds a directory and its immediate child projects. |
 | `project.externalNamespaces` | namespace list | none: an undeclared namespace is `Invalid type` | Installed managed packages without local source; each stays open. |
@@ -109,7 +109,7 @@ project:
 org:
   features: [PersonAccounts]
 test:
-  permissionSets: [Synthetic_Access]
+  permissionSets: [Refinement_Access]
   permissionSetGroups: []
 ```
 
@@ -119,11 +119,11 @@ test:
 | `project.packageDirs` | Source package directories. Overrides `sfdx-project.json`. |
 | `project.defaultNamespace` | Default namespace for package-local code. |
 | `project.namespaceRemaps` | Namespace aliases for local source dependencies. |
-| `project.dependencies` | Declared package names or SFDX aliases mapped to local source paths. |
+| `project.dependencies` | Declared package names or Salesforce DX aliases mapped to local source paths. |
 | `project.managedPackageDependencies` | Managed package source or artifact references. |
 | `project.extraMetadataDirs` | Additional source and metadata directories. Leaves package directories in place. |
-| `project.dependencyPaths` | Extra local directories searched for declared SFDX package dependencies. |
-| `project.siblingDependencyScan` | Opt in to resolving declared SFDX package dependencies from directories beside the project. Default `false`. |
+| `project.dependencyPaths` | Extra local directories searched for declared Salesforce DX package dependencies. |
+| `project.siblingDependencyScan` | Opt in to resolving declared Salesforce DX package dependencies from directories beside the project. Default `false`. |
 | `project.externalNamespaces` | Installed managed-package namespaces with no local source. |
 | `project.packageShims` | Local source roots that provide test/runtime bodies for captured package artifacts. |
 | `project.schemaSnapshot` | Imported describe schema used by local `check` and `test`. Relative paths resolve from `glade.yml`. |
@@ -227,8 +227,8 @@ project:
 
 `name` matches the `package` value in `sfdx-project.json`, including an alias
 listed in `packageAliases`. `path` is relative to the `glade.yml` file and may
-point to an SFDX project or a bare source directory without a manifest. When
-pointing to an SFDX project, `package` optionally selects one
+point to a Salesforce DX project or a bare source directory without a manifest. When
+pointing to a Salesforce DX project, `package` optionally selects one
 `packageDirectories[].package`. If `package` is omitted and `name` is itself a
 package that the project declares, that package is selected; otherwise the
 project’s default package directories are used, or all declared package
@@ -273,7 +273,7 @@ have no `glade.yml`.
 | A test class that uses `PermissionSetAssignment` and names a project permission set | `test.permissionSets: [Name]` |
 | A SOQL literal for `RecordType.DeveloperName`/`Name`, a direct `FROM RecordType` query with literal `SObjectType` and `DeveloperName`/`Name`, a record type describe-map lookup, or a `UserRole` name lookup whose metadata file is absent | Add matching `recordType-meta.xml` or `.role-meta.xml` metadata to a package directory. |
 | A feature in `config/project-scratch-def.json` | Shows the matching `glade.yml` `org.features` line when mapped, or `not modelled` when unsupported. |
-| A `dependency_missing` diagnostic for an SFDX package dependency | Keep the package under `packageDirectories[].dependencies` and add its containing directory to `project.dependencyPaths`. |
+| A `dependency_missing` diagnostic for a Salesforce DX package dependency | Keep the package under `packageDirectories[].dependencies` and add its containing directory to `project.dependencyPaths`. |
 
 A feature already declared in `glade.yml`, a discovered scratch definition,
 or a mapped setting is not suggested. Record type and role suggestions come
@@ -303,7 +303,7 @@ features point to `org.features`; unrecognized names are marked `not modelled`.
 This reports configuration coverage only: listing a feature does not add local
 behavior or enable hosted Salesforce services. A `dependency_missing` hint is
 shown only when the project loader emits that diagnostic; it points to
-`project.dependencyPaths` for local SFDX source while keeping the package
+`project.dependencyPaths` for local Salesforce DX source while keeping the package
 declaration in `sfdx-project.json`. Existing `org.features` and
 `test.permissionSets` entries are kept in suggested config blocks. A
 permission-set name counts only when a matching `.permissionset-meta.xml` exists
@@ -488,7 +488,7 @@ methods that would otherwise have signatures only. They do not replace the
 artifact contract; keep the artifact as the dependency and use shims only for
 local test or runtime behavior.
 
-## Common Validation Errors
+## Common validation errors
 
 ```text
 unknown package directory: force-app/main/default
@@ -501,5 +501,5 @@ configuration. Declaring a feature without a local implementation does not add
 hosted behavior.
 
 ::: tip Next step
-Run local tests without an org: [Run Apex Tests Locally](/guide/local-testing).
+Run local tests without an org: [Run Apex tests locally](/guide/local-testing).
 :::

@@ -41,8 +41,10 @@ Save this fixture as `data/file-rows.json`. It holds one `Account` row:
 }
 ```
 
-Seed the database. `db reset` clears every row at that path, so use a
-disposable file:
+Seed the database. `--db` names a database file you choose. This page uses
+`.glade/refinement-local.sqlite`; a [local org](/guide/glade-orgs) made with
+`glade org create` keeps its own file under `.glade/orgs/`. `db reset` clears
+every row at that path, so use a disposable file:
 
 ```bash
 glade db reset --db .glade/refinement-local.sqlite --project . --json
@@ -88,7 +90,7 @@ Create a row, then count rows:
 
 ```bash
 curl -s -H 'X-Glade-Client: 1' -H 'Content-Type: application/json' \
-  -d '{"Name":"Refine 02","AccountNumber":"F-200"}' \
+  -d '{"Name":"Refine 02","AccountNumber":"F-101"}' \
   http://127.0.0.1:8080/services/data/v65.0/sobjects/Account
 curl -s -H 'X-Glade-Client: 1' 'http://127.0.0.1:8080/services/data/v65.0/limits/recordCount?sObjects=Account'
 ```
@@ -184,5 +186,5 @@ reverse proxy stands in front of it.
 
 ::: tip Try it
 Use the playground when you want the same local org ideas with a browser UI:
-[Use the Local Playground](/guide/playground).
+[Use the local Playground](/guide/playground).
 :::

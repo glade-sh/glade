@@ -21,13 +21,10 @@ illustrated steps and recovery details for this interface.
 ## Before you start
 
 - The [bundled Glade extension](/guide/editor) is installed in VS Code; no particular theme or profile is required.
-- The project has an Apex source version. CLI execution preserves it; supported Apex source versions are 62.0–68.0.
+- The project has an Apex source version. CLI execution preserves it; supported Apex source versions are 62.0-68.0.
 - The active Glade local data environment is the one you want to write to.
 
-The screenshots use a clean VS Code profile with Glade, Catppuccin Mocha,
-and the Salesforce Apex extension, with unrelated extensions omitted for
-capture. That records the illustrated environment; your normal profile and
-theme can be used for this task.
+The screenshots use a clean VS Code profile with Catppuccin Mocha. Your own theme works too.
 
 ## Steps
 
@@ -66,4 +63,4 @@ If the command says no Salesforce DX project is open, open the project root fold
 ## Next
 
 - [Work with local data environments](/help/local-data-environments)
-- [VS Code extension, LSP, and DAP](/guide/editor)
+- [Use Glade in VS Code](/guide/editor)

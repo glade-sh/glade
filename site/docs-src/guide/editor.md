@@ -106,6 +106,9 @@ glade test changed --project PROJECT_ROOT --since origin/main --json
 glade test --project PROJECT_ROOT --daemon --watch
 ```
 
+To run changed tests from the editor, use the
+Start Here row **Run changed tests** or the command `Glade: Run Changed Local Tests`.
+
 ## 3. Navigate a diagnostic
 
 Diagnostics reach the Problems view through the optional Glade language
@@ -113,16 +116,6 @@ server. Set `glade.enableLsp` to `true` in workspace settings, reload the
 window, and open an Apex file. Select a Glade entry in Problems to open its
 file and source location. Without the language server, run
 `glade check --project .` in the integrated terminal.
-
-To run changed tests, use the Start Here row **Run changed tests** or the
-command `Glade: Run Changed Local Tests`.
-
-## Run beside Salesforce extensions
-
-Glade does not replace Salesforce extensions, org-backed CodeLens, or
-language-server ownership. Glade CodeLens labels include `Local`, such as
-`Run Local Test`, so they stay distinct from org-backed entries. The Glade
-language server is off by default.
 
 ## 4. Start a debug session
 
@@ -142,6 +135,13 @@ stack, variables, and debug-console state. See [Debug Apex](/guide/workflows/deb
 for the task path and [DAP reference](/reference/dap) for protocol details.
 
 ![VS Code Run and Debug showing local variables at an Apex breakpoint](/help/screenshots/run-one-apex-test-03-test-explorer.png)
+
+## Run beside Salesforce extensions
+
+Glade does not replace Salesforce extensions, org-backed CodeLens, or
+language-server ownership. Glade CodeLens labels include `Local`, such as
+`Run Local Test`, so they stay distinct from org-backed entries. The Glade
+language server is off by default.
 
 ## Native VS Code surfaces
 
@@ -165,16 +165,16 @@ environments in workspace settings:
 {
   "glade.environments": [
     { "name": "dev", "dbPath": ".glade/envs/dev.sqlite" },
-    { "name": "feature", "dbPath": ".glade/envs/feature.sqlite" }
+    { "name": "refinement-review", "dbPath": ".glade/envs/refinement-review.sqlite" }
   ],
-  "glade.activeEnvironment": "feature"
+  "glade.activeEnvironment": "refinement-review"
 }
 ```
 
 Anonymous Apex persists successful DML to the active environment:
 
 ```bash
-glade exec --project PROJECT_ROOT --db ACTIVE_DB --log-out reports/exec.log "insert new Account(Name='local');"
+glade exec --project PROJECT_ROOT --db ACTIVE_DB --log-out reports/exec.log "insert new Account(Name='Refine 02', AccountNumber='F-101');"
 ```
 
 ## Plugin actions and findings
@@ -197,11 +197,11 @@ message, source location, rule id, and source.
 - **No breakpoint hit:** use a supported local test or anonymous Apex path and check the active data environment.
 - **No local diagnostics:** set `glade.enableLsp=true` only when you want the optional Glade language server.
 
-Use [Troubleshooting](/help/troubleshooting) for symptom-first recovery.
+See [Troubleshoot Glade](/help/troubleshooting) for symptom-first recovery.
 
 ## Reference and development
 
 - [LSP reference](/reference/lsp) covers invocation, capabilities, configuration, and logs.
 - [DAP reference](/reference/dap) covers launch behavior, breakpoints, and limits.
-- [Develop and package the extension](/maintainer/editor-extension) is contributor-only.
-- [Preview LWC](/guide/workflows/lwc-preview) and [Preview Visualforce](/guide/workflows/visualforce-preview) remain separate browser workflows.
+- [Develop and package the VS Code extension](/maintainer/editor-extension) is contributor-only.
+- [Preview LWC locally](/guide/workflows/lwc-preview) and [Preview Visualforce locally](/guide/workflows/visualforce-preview) remain separate browser workflows.

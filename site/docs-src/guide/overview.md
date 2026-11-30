@@ -58,8 +58,8 @@ Use your repository's base ref in place of `origin/main` if it differs.
 - You want Apex diagnostics before a deploy.
 - You want to run supported Apex tests without logging into an org.
 - You want local SOQL, DML, trigger, SObject, and limit feedback.
-- You want a Visualforce preview feature for local `/apex/<PageName>` rendering.
-- You want an LWC preview feature through `/lwc/preview/*` routes or Visualforce Lightning Out.
+- You want a Visualforce preview for local `/apex/<PageName>` rendering.
+- You want an LWC preview through `/lwc/preview/*` routes or Visualforce Lightning Out.
 - You want local Salesforce API routes for development loops.
 - You want to review a large Apex project, find cleanup work, or compare it before and after a refactor.
 - You want to test against predictable local models of selected platform services.

@@ -51,7 +51,7 @@ test('homepage keeps CTAs, exact copy, and the local boundary available', async 
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://glade.sh/social-card.png')
   await expect(page.locator('.hero-cta').getByRole('link', { name: 'Run a first test', exact: true })).toHaveAttribute('href', '/guide/quickstart')
   await expect(page.locator('.hero-cta').getByRole('link', { name: 'Use my project', exact: true })).toHaveAttribute('href', '/guide/quickstart#existing-project')
-  await expect(page.getByRole('link', { name: 'Checked against real orgs' })).toHaveAttribute('href', '/guide/support-map#release-evidence-and-scope')
+  await expect(page.getByRole('link', { name: 'Release evidence' })).toHaveAttribute('href', '/guide/support-map#release-evidence-and-scope')
   await expect(page.locator('link[rel="icon"][sizes="32x32"]')).toHaveAttribute('href', '/favicon.ico')
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/apple-touch-icon.png')
   await expect(page.getByText('Scripted website preview · simulated output. No Apex runs here.', { exact: false })).toBeVisible()
@@ -197,7 +197,7 @@ test('SPA navigation returns home without losing route-scoped behavior', async (
   await expect(page).toHaveURL(/\/$/)
   await expect(page.locator('.glade-home')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Copy Glade install command' })).toBeVisible()
-  await expect(page.locator('#demo-output')).toContainText('1 test executed · 1 passed · 0 failed')
+  await expect(page.locator('#demo-output')).toContainText('1 selected, 1 passed, 0 failed')
   expect(errors).toEqual([])
 })
 

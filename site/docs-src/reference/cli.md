@@ -19,7 +19,7 @@ import releaseManifest from '../../release-manifest.json'
   <input id="cli-reference-search" data-command-lookup type="search" placeholder="Try glade test or --json" autocomplete="off" />
 </div>
 
-Supported source checks and local execution run on your machine. Installation, updates, toolchain downloads, plugin installs, and org-backed imports or captures can use the network. Plugins execute separately with your OS user permissions. Most project commands accept `--project PROJECT_ROOT` and default to the current directory when a project is discoverable.
+Supported source checks and local execution run on your machine. Installation, updates, toolchain downloads, plugin installs, and org-backed imports or captures can use the network. Plugins execute separately with your OS user permissions.
 
 Human output is terminal text. Use `--json` or `--format` for scripts. See [CLI output modes](/guide/cli-output), [Automation and JSON](/guide/automation), and [Exit codes](/guide/exit-codes) for the stable contract.
 
@@ -254,7 +254,7 @@ the default. Use `--write` only after reviewing the planned edits.
 
 ```bash
 glade refactor rename --project . --symbol RefinementService --to FileRefinementService --dry-run --json
-glade refactor rename --project . --file force-app/main/default/classes/RefinementService.cls --line 5 --column 14 --to totalNet --write
+glade refactor rename --project . --file force-app/main/default/classes/RefinementService.cls --line 2 --column 25 --to createRow --write
 ```
 
 ## `glade schema load`
@@ -421,7 +421,7 @@ only this standard socket, even when the server uses a custom socket.
 
 Discover and run local Apex tests. The
 `RefinementServiceTest.createsAndLabelsFileRow` examples match the bundled
-[quickstart sample](/guide/quickstart#sample-project); substitute a class and
+[Quickstart sample](/guide/quickstart#sample-project); substitute a class and
 method that exist in your project. Read
 JSON counts: an empty selection can exit `0`, and an unsupported test outcome
 exits `1` as a test error.
@@ -491,7 +491,7 @@ Eligible modes cache warmed harness state on disk at
 One-shot parallel-method runs with more than one effective worker bypass this
 restored-runtime payload. Semantic results are independent and live under
 `.glade/semantic/`. See
-[Test Startup Cache](/guide/test-startup-cache) for freshness rules.
+[Test startup cache](/guide/test-startup-cache) for freshness rules.
 
 ```bash
 glade test serve --project .
@@ -627,7 +627,7 @@ properties and context. Page Workbench groups discovered routes, and
 `/lwc/preview/community/<site>/<page>`, and
 `/lwc/preview/community/<site>/cmp/<namespace>/<component>` routes. Community
 routes come from named contexts such as `communityAccount`; named contexts such
-as `phase3BaseComponents` can also open fixture-specific service probes.
+as `baseComponents` can also open fixture-specific service probes.
 Visualforce-backed tabs redirect to `/apex/<Page>` and share the same Lightning
 Out runtime.
 
@@ -787,7 +787,7 @@ the browser workbench.
 ```bash
 glade playground --db .glade/playground/org.sqlite --addr 127.0.0.1:1789 --open
 glade playground --examples --db .glade/playground/org.sqlite
-glade playground --example deal-desk-discount-guard --once
+glade playground --example refinement-service --once --data-root glade-sample
 glade playground --list-examples
 glade playground --no-db --addr 127.0.0.1:1789 --open
 glade playground --examples --reset-on-start

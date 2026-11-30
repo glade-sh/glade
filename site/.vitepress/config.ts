@@ -50,7 +50,7 @@ function routeFor(relativePath: string) {
 
 function descriptionFor(relativePath: string, title: string) {
   if (descriptions[relativePath]) return descriptions[relativePath]
-  if (relativePath === '404.md') return 'This address does not point to a Glade page. Browse the documentation or return to the home page.'
+  if (relativePath === '404.md') return 'No page is filed at this address. Browse the documentation or return home.'
   const sentence = /[.?!]$/.test(title) ? title : `${title}.`
   if (relativePath.startsWith('help/')) {
     return relativePath === 'help/troubleshooting.md'
@@ -296,7 +296,7 @@ export default defineConfig({
           { text: 'Capability explorer', link: '/guide/workbench' },
           { text: 'Security & trust', link: '/guide/security-trust' },
           { text: 'Pilot Glade on a real project', link: '/guide/tester-field-guide' },
-          { text: 'Architecture and capabilities', link: '/guide/modules' }
+          { text: 'How Glade works', link: '/guide/modules' }
         ]
       },
       {
@@ -317,11 +317,11 @@ export default defineConfig({
         items: [
           { text: 'Built-in examples', link: '/guide/examples' },
           { text: 'Local API server', link: '/guide/local-api-server' },
-          { text: 'Use Glade as a local sf target', link: '/guide/glade-orgs' },
+          { text: 'Use Glade as an sf target', link: '/guide/glade-orgs' },
           { text: 'AI-assisted Apex', link: '/guide/ai-assisted-apex' },
           { text: 'Build from source', link: '/guide/build-from-source' },
           { text: 'Plugins', link: '/guide/plugins' },
-          { text: 'Plugin install and manage', link: '/guide/plugins/install-manage' },
+          { text: 'Install and manage plugins', link: '/guide/plugins/install-manage' },
           { text: 'Plugin lock files and CI', link: '/guide/plugins/lock-ci' },
           { text: 'First-party plugins', link: '/guide/plugins/first-party' }
         ]
@@ -351,7 +351,7 @@ export default defineConfig({
         items: [
           { text: 'LSP reference', link: '/reference/lsp' },
           { text: 'DAP reference', link: '/reference/dap' },
-          { text: 'Local API route reference', link: '/reference/local-api-routes' }
+          { text: 'Local API routes', link: '/reference/local-api-routes' }
         ]
       }
       ],

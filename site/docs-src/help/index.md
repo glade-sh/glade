@@ -22,7 +22,7 @@ install directory; if you set `GLADE_INSTALL_DIR`, test that path instead.
 | A breakpoint never stops | Run the selected test without the debugger | [Breakpoint recovery](/help/troubleshooting#a-breakpoint-is-not-hit) |
 | A local target is missing | Check the same project, alias, and isolated sf configuration | [Local target setup](/help/glade-org-sf-data-import) |
 | CI loses results | Preserve nonzero exits and upload existing artifacts after failures | [CI walkthrough](/help/ci-setup) |
-| Local results differ from Salesforce | Name the capability, local result, and hosted boundary | [Compatibility](/guide/support-map) |
+| Local results differ from Salesforce | Name the capability, local result, and hosted boundary | [What Glade runs locally](/guide/support-map) |
 
 [Open all troubleshooting paths](/help/troubleshooting)
 
