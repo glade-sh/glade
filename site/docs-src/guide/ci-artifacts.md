@@ -22,12 +22,13 @@ describes. To see the files before wiring CI, run the commands on the
 | File | Written by | Describes |
 | --- | --- | --- |
 | `reports/glade-check.sarif` | `glade check --format sarif` | Semantic diagnostics for the whole project. |
-| `reports/glade-test.json` | `glade test --changed-since origin/main --json` | One run. Only the tests that the git diff against `origin/main` selects. |
-| `reports/glade-junit.xml` | the same `glade test` command, with `--junit` | The same run as the JSON file. Same tests, same counts. |
+| `reports/glade-test-changed.json` | `glade test --changed-since origin/main --json` | One run. Only the tests that the git diff against `origin/main` selects. |
+| `reports/glade-test.json` | `glade test --json` | One run. The full suite. |
+| `reports/glade-junit.xml` | the same `glade test` command, with `--junit` | The same run as the JSON file written beside it. Same tests, same counts. |
 
-In the advisory workflow the JSON and JUnit files come from one command, so
-their counts agree. In the enforcing gate they come from one full-suite
-command. The two workflows select different tests; do not compare counts
+In the advisory workflow the changed-tests JSON and the JUnit file come from one
+command, so their counts agree. In the enforcing gate the full-suite JSON and
+the JUnit file come from one command. The two workflows select different tests; do not compare counts
 across them.
 
 `glade test changed` is shorthand for `glade test --changed-since`, but it
@@ -49,7 +50,7 @@ on: [pull_request]
 permissions:
   contents: read
 jobs:
-  glade:
+  refine:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -67,7 +68,7 @@ jobs:
       - name: Run affected tests
         id: tests
         continue-on-error: true
-        run: glade test --project . --changed-since origin/main --json --junit reports/glade-junit.xml --no-progress > reports/glade-test.json
+        run: glade test --project . --changed-since origin/main --json --junit reports/glade-junit.xml --no-progress > reports/glade-test-changed.json
       - name: Record assessment outcomes
         if: always()
         run: |
@@ -91,10 +92,10 @@ Results from running each case on the bundled sample:
 
 | Case | Exit | Files written |
 | --- | ---: | --- |
-| A selected test fails an assertion | 1 | `glade-test.json` (`status` is `failed`) and `glade-junit.xml` (with a `<failure>` element) |
+| A selected test fails an assertion | 1 | `glade-test-changed.json` (`status` is `failed`) and `glade-junit.xml` (with a `<failure>` element) |
 | `glade check` reports an error | 1 | `glade-check.sarif` with the diagnostic in `results` |
-| The diff selects no test | 0 | `glade-test.json` with `status` `empty` and `total` `0` |
-| `origin/main` is missing (shallow clone) | 1 | An empty `glade-test.json`. No JUnit file. Glade prints `git diff --name-status origin/main: exit status 128`. |
+| The diff selects no test | 0 | `glade-test-changed.json` with `status` `empty` and `total` `0` |
+| `origin/main` is missing (shallow clone) | 1 | An empty `glade-test-changed.json`. No JUnit file. Glade prints `git diff --name-status origin/main: exit status 128`. |
 
 In the advisory job each of these leaves the step outcome as `failure` and the
 job green. The upload step has `if: always()`, so it uploads whatever exists. An
@@ -107,7 +108,7 @@ A zero-test run exits 0. Read `total` before you treat it as evidence.
 
 This runs the [Quickstart sample](/guide/quickstart#sample-project) test in the
 advisory workflow. From `glade-sample/workspaces/default`, commit the project
-as its own repository:
+as its own repository, for example `macrodata-apex`:
 
 ```bash
 test -f glade.yml || glade init --project . --yes
@@ -149,7 +150,7 @@ on: [pull_request]
 permissions:
   contents: read
 jobs:
-  glade:
+  refine:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -188,7 +189,7 @@ reports produced so far.
 
 Before adopting either variant, intentionally fail a public test and confirm
 that the advisory job keeps the reports and the enforcing job fails. On the
-sample, change `F-100` to `F-999` in the assertion. Expected: the enforcing job
+sample, change `F-100` to `F-101` in the assertion. Expected: the enforcing job
 fails, and `glade-results` holds `glade-test.json` with `status` `failed` and
 a JUnit file with one `<failure>`. Choose the test scope your team has
 validated; a local gate does not replace the final Salesforce validation.
@@ -221,7 +222,8 @@ needs the git base ref on disk.
 Use SARIF for code-scanning uploads:
 
 ```bash
-glade check --project . --format sarif --output glade-check.sarif
+mkdir -p reports
+glade check --project . --format sarif --output reports/glade-check.sarif
 ```
 
 Use GitHub annotations for inline workflow logs:
@@ -233,7 +235,7 @@ glade check --project . --format github
 JSON remains available:
 
 ```bash
-glade check --project . --format json --output glade-check.json --no-progress
+glade check --project . --format json --output reports/glade-check.json --no-progress
 ```
 
 `--json` is still accepted as the short form for `--format json`.

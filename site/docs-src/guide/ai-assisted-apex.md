@@ -149,9 +149,11 @@ feature, the first failing test should describe the smallest useful behavior.
 For a refactor, the first Glade pass should preserve behavior before source
 movement starts, then affected tests should run after the movement.
 
-Use the [affected tests](/guide/affected-tests), [local testing](/guide/local-testing),
-[automation and JSON](/guide/automation),
-[Apex language compatibility](/reference/apex-language-compatibility), and
-[support map](/guide/support-map) guides when the agent needs a narrower test
-selector, machine-readable evidence, the reserved-identifier contract, or a
-clear local runtime boundary.
+Use these pages when the agent needs a narrower test selector, machine-readable
+evidence, the reserved-identifier contract, or a clear local runtime boundary:
+
+- [Run only affected tests](/guide/affected-tests)
+- [Run Apex tests locally](/guide/local-testing)
+- [Automation and JSON](/guide/automation)
+- [Apex language compatibility](/reference/apex-language-compatibility)
+- [What Glade runs locally](/guide/support-map)

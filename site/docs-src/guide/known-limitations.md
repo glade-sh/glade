@@ -24,8 +24,8 @@ The sections below list the rest.
 
 ## API versions and hosted services
 
-- Apex source support covers API 62.0–68.0. The LWC and Visualforce preview
-  window is 59.0–67.0. HTTP Execute Anonymous accepts source API 65.0–68.0.
+- Apex source support covers API 62.0-68.0. The LWC and Visualforce preview
+  window is 59.0-67.0. HTTP Execute Anonymous accepts source API 65.0-68.0.
   See the [Quickstart version table](/guide/quickstart#api-versions-are-separate-contracts)
   for the HTTP endpoint versions and the LWC compiler's separate version rules.
 - Salesforce handles live OAuth, deployment and retrieval, hosted Tooling
@@ -33,7 +33,7 @@ The sections below list the rest.
   notification, and event delivery. Local event tests exercise the journal
   and subscribers. They cannot verify delivery timing in an org.
 - DataWeave and Slack are unsupported. ConnectApi types and selected test
-  behaviors are available locally. Its hosted services require Salesforce.
+  behaviors are available locally. Hosted ConnectApi services are not implemented.
 
 ## Apex and test data
 
@@ -100,12 +100,8 @@ The sections below list the rest.
 
 ## Verification limits
 
-- The Apex API 62.0 release-note inventory is missing one article. The
-  [release notes](https://github.com/glade-sh/glade/blob/main/docs/RELEASE_NOTES.md#v030)
-  record the gap.
 - Visualforce browser conformance checks require Node.js, Playwright, and
-  Chromium. An incomplete CodeQL scan leaves code unscanned. See
-  [Security & trust](/guide/security-trust) for the scan limits.
+  Chromium.
 
 For more detail, see the [catalog gap report](https://github.com/glade-sh/glade/blob/main/docs/KNOWN_GAPS.md)
 and the [release notes](https://github.com/glade-sh/glade/blob/main/docs/RELEASE_NOTES.md).

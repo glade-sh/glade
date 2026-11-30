@@ -46,7 +46,7 @@ Global and public symbols are protected by default. A global package API is
 not a safe-delete candidate. Dynamic Apex, string dispatch, custom metadata
 routing, Aura, LWC, and invocable exposure lower confidence.
 
-## Refactor Proof
+## Refactor proof
 
 Collect proof for a branch change:
 
@@ -77,7 +77,7 @@ On the three-class sample from the [Quickstart](/guide/quickstart#sample-project
 | Top risks | `RefinementService` low, score 25; `FileRow` low, score 20 | A static ranking from the graph and source indicators. It is not a measured cost. |
 | SOQL and DML | 1 query, 1 DML operation | Counts from source text. |
 | Async and callouts | 0 and 0 | Source text scan. Dynamic dispatch is not seen. |
-| Test health | 1 test class, 0.33 tests per class | A count, not coverage. |
+| Test health | 1 test class; "Tests per class" reads 0.33, which is 1 test class over 3 classes | A count, not coverage. |
 
 Every report ends with limitations such as "static graph references are
 conservative". Read them before you act on a score.
@@ -122,7 +122,7 @@ glade test --project . --class RefinementServiceTest --trace reports/glade-trace
 glade report refactor-proof --project . --since origin/main --trace reports/glade-trace.json --format html --out reports/glade-refactor-proof.html
 ```
 
-## Known Limits
+## Known limits
 
 - Static graph references are conservative and may over-select.
 - Dynamic Apex and metadata-driven dispatch reduce confidence.

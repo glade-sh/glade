@@ -464,7 +464,7 @@ test("manual archive verification selects one checksummed asset and fails closed
   for (const pointerDocs of [repoInstallDocs, repoSecurityTrust]) {
     assert.match(pointerDocs, /sh scripts\/verify-release-download\.sh/);
   }
-  assert.match(installation, /security and release trust guide[^\n]*canonical/);
+  assert.match(installation, /\[Security & trust\]\(\/guide\/security-trust\)[^\n]*canonical/);
 });
 
 test("site readme points to the real docs landing route", () => {
@@ -1454,8 +1454,8 @@ test("guide landing, quickstart, and support map explain the current product", (
   assert.match(overview, /Glade models the local paths it can prove/);
   assert.match(overview, /review a large Apex project, find cleanup work, or compare it before and after a refactor/);
   assert.match(overview, /previews LWC and Visualforce/);
-  assert.match(overview, /Visualforce preview feature/);
-  assert.match(overview, /LWC preview feature/);
+  assert.match(overview, /want a Visualforce preview for local/);
+  assert.match(overview, /want an LWC preview through/);
   assert.match(overview, /Use Salesforce when/);
   assert.match(overview, /## Capability claims/);
   assert.doesNotMatch(overview, /## Support claims/);
@@ -1491,7 +1491,7 @@ test("guide landing, quickstart, and support map explain the current product", (
   assert.match(supportMap, /Local LWC workbench and routes[\s\S]*Preview feature/);
   assert.match(supportMap, /Local LWC data and services[\s\S]*Preview feature with local-data limits/);
   assert.match(supportMap, /Visualforce Lightning Out for LWCs[\s\S]*Preview feature with limits/);
-  assert.match(supportMap, /Local LWC Shell/);
+  assert.match(supportMap, /Local LWC shell/);
   assert.match(supportMap, /docs\/LWC_SUPPORT\.md/);
   assert.match(supportMap, /Project configuration and package contracts/);
   assert.match(supportMap, /namespace remaps/);
@@ -1501,12 +1501,12 @@ test("guide landing, quickstart, and support map explain the current product", (
   assert.match(supportMap, /## Requires Salesforce/);
   assert.match(supportMap, /source report for detailed behavior notes and regression-test links/);
   for (const family of [
-    "String, Decimal, Boolean, Math | Supported local rows, Decimal division gap",
-    "ApexPages and PageReference | Supported controller rows, hosted rendering gaps",
-    "UserInfo, URL, Label, and TrailblazerIdentity | Broad local capability",
-    "Type, FeatureManagement, and Exception | Supported local rows, hosted package gap",
-    "Local test harness and request context | Supported local rows, hosted and malformed-input gaps",
-    "Hosted-service and platform boundary rows | Requires Salesforce, plus stable diagnostics"
+    "String, Decimal, Boolean, Math | Runs locally with limits | Decimal division gap.",
+    "ApexPages and PageReference | Runs locally with limits | Controller rows run; hosted rendering gaps.",
+    "UserInfo, URL, Label, and TrailblazerIdentity | Runs locally | Broad local capability.",
+    "Type, FeatureManagement, and Exception | Runs locally with limits | Hosted package gap.",
+    "Local test harness and request context | Runs locally with limits | Hosted and malformed-input gaps.",
+    "Hosted-service and platform boundary rows | Requires Salesforce | Stable diagnostics."
   ]) assert.ok(supportMap.includes(`| ${family} |`));
   assert.match(supportMap, /<GladeSupportExplorer \/>/);
   assert.match(supportMap, /## Capability claims/);
@@ -1575,7 +1575,7 @@ test("AI-assisted Apex guide gives agents a Glade validation contract", () => {
   assert.match(aiAssistedApex, /Salesforce remains the validation gate/);
   assert.match(aiAssistedApex, /Use Glade from the Salesforce DX project root/);
   assert.doesNotMatch(aiAssistedApex, /deploy-first|scratch org first|project-specific exception/i);
-  assert.match(testerFieldGuide, /\[AI-assisted Apex\]\(\/guide\/ai-assisted-apex\)/);
+  assert.match(testerFieldGuide, /\[AI-assisted Apex with Glade\]\(\/guide\/ai-assisted-apex\)/);
 });
 
 test("preview labels stay in the workflows and support reference", () => {
@@ -1587,7 +1587,7 @@ test("preview labels stay in the workflows and support reference", () => {
   assert.match(moduleVisualforcePreview, /The Visualforce server is a local preview surface/);
   assert.match(localTesting, /\[Preview LWC locally\]\(\/guide\/workflows\/lwc-preview\)/);
   assert.match(localTesting, /\[Preview Visualforce locally\]\(\/guide\/workflows\/visualforce-preview\)/);
-  assert.match(lwcLocalShell, /"phase3BaseComponents"/);
+  assert.match(lwcLocalShell, /"baseComponents"/);
   assert.match(supportMap, /`lightning\/refresh`/);
   assert.match(supportMap, /packaged SLDS 2 and classic SLDS assets/);
   assert.doesNotMatch(index, /Visualforce and LWC local shells remain preview features\./);
@@ -1707,7 +1707,7 @@ test("route and content checks enforce the public documentation contract", () =>
   assert.match(installation, /href="\/guide\/editor"/);
   assert.match(installation, /href="\/guide\/workflows\/ci"/);
   assert.match(installation, /href="\/guide\/build-from-source"/);
-  assert.match(installation, /\[first local check\]\(\/guide\/quickstart\)/);
+  assert.match(installation, /\[Quickstart\]\(\/guide\/quickstart\)/);
   assert.match(editor, /^## VS Code extension/m);
   assert.match(editor, /`Glade: Open Home` command/);
   assert.match(editor, /Data Browser/);
@@ -1718,7 +1718,7 @@ test("route and content checks enforce the public documentation contract", () =>
   assert.match(editor, /glade test --project PROJECT_ROOT --json --class CLASS_NAME --method METHOD_NAME/);
   assert.match(editor, /glade test changed --project PROJECT_ROOT --since origin\/main --json/);
   assert.match(editor, /glade test --project PROJECT_ROOT --daemon --watch/);
-  assert.match(editor, /glade exec --project PROJECT_ROOT --db ACTIVE_DB --log-out reports\/exec\.log "insert new Account\(Name='local'\);"/);
+  assert.match(editor, /glade exec --project PROJECT_ROOT --db ACTIVE_DB --log-out reports\/exec\.log "insert new Account\(Name='Refine 02', AccountNumber='F-101'\);"/);
   assert.match(editor, /glade dap --project PROJECT_ROOT --db ACTIVE_DB/);
   assert.doesNotMatch(editor, new RegExp("<" + "root>|<" + "Class>|<" + "Method>|<" + "active-db>"));
   assert.match(editor, /Glade Activity Bar/);
@@ -1730,7 +1730,7 @@ test("route and content checks enforce the public documentation contract", () =>
   assert.match(plugins, /Most Glade work does not require plugins\./);
   assert.match(plugins, /Use plugins when you need a first-party extension that stays outside the base runtime\./);
   assert.match(plugins, /@glade\/orgpackage/);
-  assert.match(plugins, /glade package capture \.\.\.[\s\S]*dispatches to `glade orgpackage capture \.\.\.`/);
+  assert.match(plugins, /glade package capture \.\.\.[\s\S]*dispatches to\s+`glade orgpackage capture \.\.\.`/);
   for (const pluginRoute of [
     "/guide/plugins/first-party",
     "/guide/plugins/install-manage",

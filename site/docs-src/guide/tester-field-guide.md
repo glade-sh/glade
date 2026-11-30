@@ -29,14 +29,14 @@ included below; Salesforce comparison needs a separately authorized org.
 | | Individual developer | Team advisory trial |
 | --- | --- | --- |
 | Question | Does a local loop save me time on my own work? | Can we add Glade to CI without blocking merges? |
-| Steps | 1–5, then 8 | 1–3, 6, then 8 |
+| Steps | 1-5, then 8 | 1-3, 6, then 8 |
 | Output | One filled worksheet | One worksheet per evaluator, plus CI artifacts |
 | Decision | Keep using it locally, or stop | Keep advisory, promote named paths, or stop |
 
 ### Individual: first day
 
 - [ ] Run the [Quickstart sample](/guide/quickstart#sample-project) so installation is not the unknown.
-- [ ] Install, `glade doctor` ends with `Ready.` on your project (step 2).
+- [ ] Install Glade. `glade doctor` ends with `Ready.` on your project (step 2).
 - [ ] Run one test class you already trust (step 3). Run the same test in your org (for example with `sf apex run test`) and keep both results.
 - [ ] Break the test on purpose. Confirm Glade fails it, then undo the change.
 - [ ] Fill the worksheet in step 8.
@@ -45,7 +45,7 @@ Decide: keep it for the paths that matched, and keep using Salesforce for the re
 
 ### Team: advisory trial
 
-- [ ] Each approved evaluator completes steps 1–3 on their own checkout and fill a worksheet.
+- [ ] Each approved evaluator completes steps 1-3 on their own checkout and fills a worksheet.
 - [ ] Add the advisory workflow from step 6 on one branch. Leave it non-required.
 - [ ] Compare each evaluator's selected, passed, failed and unsupported counts with the Salesforce run of the same tests.
 - [ ] Review the CI artifacts together after about two weeks of normal merges.
@@ -114,7 +114,7 @@ glade editor install vscode --force
 
 Confirm one diagnostic navigation, Test Explorer or CodeLens run, and—if it is
 part of the chosen path—one debug session or Apex & SOQL scratch buffer. The
-[editor guide](/guide/editor) shows each step on the sample.
+[Use Glade in VS Code](/guide/editor) shows each step on the sample.
 
 ## 6. Add a nonblocking CI trial
 
@@ -133,7 +133,7 @@ with Salesforce. Promote only the paths the team has reviewed.
 
 Choose only what the pilot needs:
 
-- [AI-assisted Apex](/guide/ai-assisted-apex) for a repeatable agent check/fix/rerun contract
+- [AI-assisted Apex with Glade](/guide/ai-assisted-apex) for a repeatable agent check/fix/rerun contract
 - `glade report refactor-proof --project . --since origin/main` for change evidence
 - `glade dev vf --project . --addr 127.0.0.1:8080` for supported local Visualforce preview
 - `glade dev lwc --project . --open` for the LWC Workbench Console
@@ -157,7 +157,7 @@ Open a reproducible [GitHub issue](https://github.com/glade-sh/glade/issues) for
 an unexplained supported-path mismatch. Use neutral project labels. Do not
 include proprietary source, private package names, credentials, customer
 records, or unredacted support bundles. Vulnerabilities belong in
-[private security reporting](/guide/security-trust), not public issues.
+[Security & trust](/guide/security-trust), not public issues.
 
 Copy this worksheet into a note or issue. No telemetry is involved. Fill it
 from your own terminal; never paste private source into it.
@@ -193,7 +193,7 @@ glade test --project . --class <TestClass> --json --no-progress | jq -c .summary
 Compare durations only when both runs are cold or both are warm. A first run
 after `glade test clear-cache` is cold.
 
-Start with 5–10 approved evaluators and report actual n/N outcomes per worksheet field. Try the
+Start with 5-10 approved evaluators and report actual n/N outcomes per worksheet field. Try the
 sample before a focused test in a real project the tester is authorized to use.
 Fix repeated setup failures and false-success behavior before broader promotion.
 

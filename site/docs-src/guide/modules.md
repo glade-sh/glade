@@ -20,7 +20,7 @@ to end.
 | --- | --- | --- |
 | [Apex runtime](#apex-runtime) | Check Apex, inspect symbols, and run anonymous Apex locally. | `glade check --project .` |
 | [Test runner](#test-runner) | Run local Apex tests, affected-test loops, and warm test servers. | `glade test --project .` |
-| [Local org and data](#local-org-and-data) | Use named SQLite-backed environments and Salesforce-style local APIs. | `glade org create refinement-local` |
+| [Local org and data](#local-org-and-data) | Use named local orgs and Salesforce-style local APIs. | `glade org create refinement-local` |
 | [LWC preview](#lwc-preview) | Open local component and page preview routes. | `glade dev lwc --project . --open` |
 | [Visualforce preview](#visualforce-preview) | Serve local pages and controller flows. | `glade dev vf --project . --port 8080` |
 | [Debug and profile](#debug-and-profile) | Step through local Apex and analyze debug logs. | `glade dap --project .` |
@@ -46,7 +46,7 @@ glade inspect symbols --project .
 Hosted platform services and exact production governor accounting remain
 Salesforce validation work.
 
-- [Apex workflow and limits](/guide/enterprise-workflows)
+- [Enterprise workflows](/guide/enterprise-workflows)
 - [Apex language compatibility](/reference/apex-language-compatibility)
 - [Apex support map](/reference/apex-support)
 
@@ -70,8 +70,8 @@ behavior that is not represented locally, or final hosted validation.
 
 ## Local org and data
 
-Local org and data tools own named SQLite-backed environments, project auth to
-those local environments, SObjects, and Salesforce-style REST routes.
+Local org and data tools own named local orgs and their SQLite databases,
+project auth to those local orgs, SObjects, and Salesforce-style REST routes.
 
 ```bash
 glade org create refinement-local --project .
@@ -139,7 +139,7 @@ Use Salesforce replay debugging and hosted logs when a run depends on org
 state, hosted services, or production governor accounting.
 
 - [Debug Apex](/guide/workflows/debug-apex)
-- [Debug Apex in VS Code](/help/debug-apex-vscode)
+- [Debug Apex in VS Code with breakpoints](/help/debug-apex-vscode)
 - [Profile an Apex debug log](/help/profile-apex-debug-log)
 
 ## Editor and workbench
@@ -156,8 +156,8 @@ glade lsp --project . --diagnostics-once
 Use org-backed Salesforce tools for deploy, retrieve, org tests, SOQL Builder,
 replay debugging, and org language-server ownership.
 
-- [Use VS Code](/guide/editor)
-- [Capability explorer](/guide/workbench)
+- [Use Glade in VS Code](/guide/editor)
+- [Website capability explorer](/guide/workbench)
 
 ## Plugins
 
@@ -174,6 +174,6 @@ glade plugins link --exec <plugin-executable>
 Some plugins may capture org facts or call Salesforce. Review plugin source,
 pin lock files in CI, and keep Salesforce validation for hosted behavior.
 
-- [Plugins guide](/guide/plugins)
+- [Plugins](/guide/plugins)
 - [Install and manage plugins](/guide/plugins/install-manage)
 - [Plugin lock files and CI](/guide/plugins/lock-ci)

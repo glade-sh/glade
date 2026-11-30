@@ -31,7 +31,7 @@ Optional:
 - The GitHub CLI (`gh`) enables attestation verification.
 
 Installation does not require a Salesforce DX project, a Salesforce login, or
-an editor. Editor prerequisites are in the [VS Code guide](/guide/editor).
+an editor. Editor prerequisites are in [Use Glade in VS Code](/guide/editor).
 
 ## Supported release archives
 
@@ -128,7 +128,7 @@ release audit bundle.
 Use the [manual install steps](https://github.com/glade-sh/glade/blob/main/docs/INSTALL.md#manual-install)
 to verify the checksum with `shasum` or `sha256sum` and install the archive.
 See the [release asset list](https://github.com/glade-sh/glade/blob/main/SECURITY.md#release-assets)
-for the SBOM, Sigstore provenance bundle, and release approval files.
+for the SBOM, the Sigstore provenance bundle, the required CI attestation, and the Salesforce release authority file.
 
 ## Update
 
@@ -146,7 +146,7 @@ The environment guard keeps self-replacement explicit.
 ## Continue in a project
 
 `glade doctor` is project-aware. Do not use it as the binary installation
-check. Follow the [first local check](/guide/quickstart) in the Quickstart. It
+check. Follow the [Quickstart](/guide/quickstart). It
 offers [the bundled sample](/guide/quickstart#sample-project) or
 [your own project](/guide/quickstart#existing-project) and carries one test
 through a failure, a fix, VS Code, a breakpoint and CI. Enter or initialize a
@@ -165,7 +165,7 @@ glade doctor --project .
   <a class="docs-route-card docs-install-card" href="/guide/build-from-source"><strong>Build from source</strong><span>Use for Glade development or unreleased repository changes.</span></a>
 </div>
 
-The [security and release trust guide](/guide/security-trust) is the canonical
+[Security & trust](/guide/security-trust) is the canonical
 manual verification path. The [verification-only script](https://github.com/glade-sh/glade/blob/main/scripts/verify-release-download.sh)
 checks the archive checksum, release-workflow provenance, and CycloneDX
 attestation without extracting or running Glade.

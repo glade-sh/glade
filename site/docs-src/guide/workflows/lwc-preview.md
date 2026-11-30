@@ -85,13 +85,14 @@ static resource files for changes.
 Everything below names things in your project, not in the sample. Replace the
 context name, object, record ID, and page with values that exist in your project.
 
-Use a seeded local DB when record-page LWCs, LDS, Apex, or builder record
-search need persisted rows. The fixture path is yours; see
+Use a seeded local database when record-page LWCs, LDS, Apex, or builder record
+search need persisted rows. The database file and fixture path are yours; this page uses
+`.glade/refinement-local.sqlite` and `data/file-rows.json`. See
 [Work with local data](/guide/workflows/local-data) for the format:
 
 ```bash
-glade db seed --db .glade/envs/lwc-preview.sqlite --project . data/lwc-preview-db.json
-glade dev lwc --project . --db .glade/envs/lwc-preview.sqlite --open
+glade db seed --db .glade/refinement-local.sqlite --project . data/file-rows.json
+glade dev lwc --project . --db .glade/refinement-local.sqlite --open
 ```
 
 Open a context you defined in `glade.lwc.json`:
@@ -103,7 +104,7 @@ glade dev lwc --project . --context accountRecord --open
 Open an explicit record page target:
 
 ```bash
-glade dev lwc --project . --target record-page --object Account --record 001000000000001AAA --page Account_Record_Page --open
+glade dev lwc --project . --target record-page --object Account --record 001000000000001 --page Account_Record_Page --open
 ```
 
 ## API versions
@@ -111,6 +112,7 @@ glade dev lwc --project . --target record-page --object Account --record 0010000
 Explicit LWC bundle API versions must be whole versions from 59.0 through 68.0.
 Unversioned bundles use compiler default 68.0; module availability follows the
 effective bundle version. The supported window is Apex 62.0-68.0, LWC and Visualforce 59.0-67.0.
+The compiler also accepts 68.0, which is outside the LWC preview window.
 Source, bundle, and HTTP endpoint versions are independent; do not
 upgrade metadata merely to hide an unsupported-version result.
 
@@ -121,7 +123,7 @@ Component Lab filters exposed LWCs, reads target metadata and `@api`
 properties, edits page context and preview properties, and switches form
 factors. Page Workbench groups discovered routes. The debug dock records
 Console, Apex, LDS Cache, Network, Events, Issues, and recent save or rebuild
-runs. Builder record pages search the active local DB, while app and home page
+runs. Builder record pages search the active local database, while app and home page
 contexts stay record-free. Startup prints at most eight routes; use a ready file
 or `/lightning/local/context.json` for the complete list.
 

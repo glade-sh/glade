@@ -18,7 +18,7 @@ outline: [2, 3]
 
 Packaged releases support macOS and Linux on `amd64` and `arm64`. Use a
 terminal with `curl` and a working Python 3. Install the GitHub CLI (`gh`) to
-verify release attestations. See the [installation guide](/guide/installation)
+verify release attestations. See [Installation](/guide/installation)
 for prerequisites. Both test routes run without a Salesforce login.
 
 ## 1. Install and verify
@@ -68,7 +68,7 @@ glade doctor --project .
 ```
 
 Expected: initialization creates `glade.yml` without overwriting an existing
-file. Doctor identifies the project and parser and ends with `Ready.`. Fix the
+file. Doctor identifies the project and parser and ends with `Ready.` Fix the
 first failed row before continuing.
 
 ### 4A. Check and run one named test
@@ -85,8 +85,10 @@ Expected:
 ...
 1 selected, 1 passed, 0 failed
 ...
-  ✓  RefinementServiceTest.createsAndLabelsFileRow  10ms
+  ✓  RefinementServiceTest.createsAndLabelsFileRow  39ms
 ```
+
+One row refined.
 
 Add `--json` to read `summary`: `total` and `passed` are `1`, while `failed`,
 `errors`, and `unsupported` are `0`. Zero tests is not a successful first-run
@@ -105,7 +107,7 @@ Expected: the command exits `1`.
 
 ```text
 1 selected, 0 passed, 1 failed
-  ✗  RefinementServiceTest.createsAndLabelsFileRow  7ms
+  ✗  RefinementServiceTest.createsAndLabelsFileRow  14ms
   System.AssertException: Assertion Failed: Expected: F-101, Actual: F-100
 ```
 

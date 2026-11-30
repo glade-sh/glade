@@ -37,7 +37,7 @@ Create `force-app/main/default/pages/FileRowPage.page`:
 
 ```html
 <apex:page controller="FileRowPageController">
-  <apex:pageBlock title="File rows">
+  <apex:pageBlock title="Refinement queue">
     <p>{!label}</p>
   </apex:pageBlock>
 </apex:page>
@@ -78,7 +78,7 @@ Pages: 1 available
 
 Open `http://127.0.0.1:8080/apex/FileRowPage`. On the first browser open,
 select **Continue** on the **Open local preview** confirmation. The page shows
-the heading `File rows` and the text `Refine 01 #F-100`. Stop the server with
+the heading `Refinement queue` and the text `Refine 01 #F-100`. Stop the server with
 `Ctrl-C`.
 
 ## More ways to start
@@ -111,4 +111,4 @@ Visualforce checks.
 - [Visualforce preview](/guide/modules#visualforce-preview)
 - [Visualforce support matrix](/reference/visualforce-support)
 - [LWC preview](/guide/modules#lwc-preview)
-- [What runs locally](/guide/support-map)
+- [What Glade runs locally](/guide/support-map)

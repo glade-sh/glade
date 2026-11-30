@@ -14,12 +14,12 @@ org, and Salesforce remains the validation gate.
 Use a Salesforce DX project for source and schema. The examples use the
 bundled sample from the [Quickstart](/guide/quickstart#sample-project); run them
 from `glade-sample/workspaces/default`. Install the Salesforce CLI only for the
-sf integration steps. Choose a new local target alias; creating a Glade target
-does not provision a Salesforce org.
+sf integration steps. Choose a new local org name. Creating a local org does not
+provision a Salesforce org.
 
 ## Create a local org
 
-Create a named local target from the project root:
+Create a local org from the project root:
 
 ```bash
 glade org create refinement-local
@@ -45,14 +45,14 @@ glade org create refinement-local --db .glade/orgs/refinement-local.sqlite --add
 
 ## Seed and start the local org
 
-Seed the target's own database with the `data/file-rows.json` fixture from
+Seed the local org's own database with the `data/file-rows.json` fixture from
 [Run local Salesforce API routes](/guide/local-api-server#seed-serve-request):
 
 ```bash
 glade db seed --db .glade/orgs/refinement-local.sqlite --project . data/file-rows.json
 ```
 
-Start the local server from the saved target. It runs in the foreground, so keep
+Start the local server from the saved local org. It runs in the foreground, so keep
 it in its own terminal:
 
 ```bash
@@ -66,19 +66,19 @@ glade org status refinement-local --project .
 glade db query --db .glade/orgs/refinement-local.sqlite --project . --json "SELECT Name FROM Account"
 ```
 
-The first command prints `refinement-local  running`. The target uses Glade's
+The first command prints `refinement-local  running`. The local org uses Glade's
 local Salesforce API routes. Keep it on loopback unless an authenticating
 reverse proxy stands in front of it.
 
 ## Register it with sf
 
-Write the target into an `sf` config directory:
+Write the local org into an `sf` config directory:
 
 ```bash
 glade org auth refinement-local --project .
 ```
 
-Use a temporary config when testing scripts. The target must already exist and
+Use a temporary config when testing scripts. The local org must already exist and
 be running. Run auth and the `sf` commands that need the alias in one subshell:
 
 ```bash
@@ -94,7 +94,7 @@ only, so a later `sf` command would not see the alias. The subshell restores
 your shell's configuration when it exits. The temporary directory stays on disk
 until you delete it.
 
-`glade org list`, `status`, `start`, and `auth` read the saved target from the
+`glade org list`, `status`, `start`, and `auth` read the saved local org from the
 project's `.glade/orgs` directory. Run them from the project root or pass
 `--project <root>`.
 
@@ -109,8 +109,8 @@ accepts the prefixed form.
 Point `sf data` at the Glade alias:
 
 ```bash
-sf data create record -o refinement-local -s Account -v "Name='Refine 02' AccountNumber='F-200'"
-sf data query -o refinement-local -q "SELECT Id, Name FROM Account WHERE AccountNumber = 'F-200'"
+sf data create record -o refinement-local -s Account -v "Name='Refine 02' AccountNumber='F-101'"
+sf data query -o refinement-local -q "SELECT Id, Name FROM Account WHERE AccountNumber = 'F-101'"
 ```
 
 Some installed `sf` versions use `-o`; some plugin commands still document
@@ -149,7 +149,7 @@ covers ordered records, external-id references, and an ApexScript cleaner.
 
 ## Not supported locally
 
-- A Glade org is not a Salesforce scratch org.
+- A local org is not a Salesforce scratch org.
 - It does not deploy, retrieve, package, or provision Salesforce metadata.
 - It does not provide full OAuth, hosted services, Streaming, Pub/Sub, GraphQL,
   or exact production governor accounting.

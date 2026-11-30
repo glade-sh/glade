@@ -55,7 +55,7 @@ test("first-run docs initialize a project before doctor and execute the bundled 
 	assert.match(quickstart, /Salesforce was not contacted|did not log in to Salesforce/);
 	assert.match(quickstart, /Report a reproducible issue/);
 	assert.match(quickstart, /rm -r glade-sample/);
-	assert.match(siteInstallation, /first local check/);
+	assert.match(siteInstallation, /\[Quickstart\]\(\/guide\/quickstart\)/);
 	assert.doesNotMatch(siteInstallation, /```bash\nglade doctor\n/);
 });
 
@@ -133,7 +133,7 @@ test("manual verification uses one fail-closed, verification-only helper", () =>
   }
   assert.match(releaseVerifier, /^set -eu$/m);
   assert.doesNotMatch(releaseVerifier, /\btar\s+-|\.\/glade\s+version/);
-  assert.match(siteInstallation, /security and release trust guide[^\n]*canonical/);
+  assert.match(siteInstallation, /\[Security & trust\]\(\/guide\/security-trust\)[^\n]*canonical/);
 });
 
 test("public trust documentation explains plugin execution boundaries", () => {
