@@ -31,7 +31,7 @@ stays on stdout.
 ```bash
 glade parse force-app --progress
 glade package build --project . --namespace pkg --output .glade/pkg.json --progress
-glade db seed --db .glade/org.sqlite --project . --progress fixtures/dev.json
+glade db seed --db .glade/refinement-local.sqlite --project . --progress data/file-rows.json
 ```
 
 Use `--progress-json` when an editor or wrapper wants NDJSON progress events.
@@ -46,15 +46,15 @@ opens boards for project checks, local tests, persistent data, and plugins.
 ```bash
 glade tui --project .
 glade tui --project . --view tests
-glade tui --project . --db .glade/org.sqlite --view data
-glade tui --project . --db .glade/org.sqlite --view data --target-org devhub --object Account
+glade tui --project . --db .glade/refinement-local.sqlite --view data
+glade tui --project . --db .glade/refinement-local.sqlite --view data --target-org devhub --object Account
 ```
 
 The test and data commands can open the same boards:
 
 ```bash
 glade test --ui --project .
-glade db --ui --db .glade/org.sqlite --project .
+glade db --ui --db .glade/refinement-local.sqlite --project .
 ```
 
 ## DB seed wizard
@@ -63,7 +63,7 @@ Use the wizard when you know the fixture and database path, but want the full
 repeatable command before mutating local data.
 
 ```bash
-glade db seed --wizard --db .glade/org.sqlite --project . fixtures/dev.json
+glade db seed --wizard --db .glade/refinement-local.sqlite --project . data/file-rows.json
 ```
 
 It prints a seed command with progress enabled and an inspect command for the
@@ -77,7 +77,7 @@ converts rows into a Glade fixture, applies it to the SQLite database, and then
 prints the normal inspect output.
 
 ```bash
-glade db import sf --target-org devhub --db .glade/org.sqlite --project . --object Account --fields Id,Name --limit 25 --json
+glade db import sf --target-org devhub --db .glade/refinement-local.sqlite --project . --object Account --fields Id,Name --limit 25 --json
 glade db import sf --target-org devhub --list-objects --category custom --json
 ```
 
@@ -159,5 +159,5 @@ as editor-facing LSP features. The reports show severity, confidence, evidence,
 recommendations, and known limitations. Public and global package APIs are
 review or deprecate candidates, not safe-delete candidates.
 
-See [Enterprise Workflows](/guide/enterprise-workflows) for the report contract,
+See [Enterprise workflows](/guide/enterprise-workflows) for the report contract,
 known limits, and CI proof commands.

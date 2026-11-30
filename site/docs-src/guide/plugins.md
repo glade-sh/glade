@@ -47,7 +47,8 @@ glade plugins install @glade/orgpackage
 
 The short aliases `performance` and `orgpackage` resolve to
 `@glade/performance` and `@glade/orgpackage`. After `@glade/orgpackage` is
-installed or linked, glade package capture ... dispatches to `glade orgpackage capture ...`.
+installed or linked, `glade package capture ...` dispatches to
+`glade orgpackage capture ...`.
 
 ## Maintainer support tools
 

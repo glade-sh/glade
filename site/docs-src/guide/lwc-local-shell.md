@@ -18,8 +18,8 @@ canonicalTask: /guide/workflows/lwc-preview
 
 Use [Preview LWC locally](/guide/workflows/lwc-preview) for the task path. This page is the deeper route, context, service, fixture, and diagnostic reference.
 
-The LWC local shell is a preview feature. Glade can render LWCs from local
-source without a deploy, but it does not replace hosted Lightning Experience.
+Glade renders LWCs from local source without a deploy. It does not replace
+hosted Lightning Experience.
 It reads LWC bundle metadata, FlexiPages, custom apps, custom tabs, quick
 actions, community contexts, Apex classes, labels, resources, and local
 fixtures from the project on disk.
@@ -28,7 +28,7 @@ fixtures from the project on disk.
 
 One component, one context, one record. It extends the
 [Quickstart sample](/guide/quickstart#sample-project) and reuses the seeded
-database from [Run local Salesforce API routes](/guide/local-api-server#seed-serve-request).
+database file from [Run local Salesforce API routes](/guide/local-api-server#seed-serve-request).
 Run from `glade-sample/workspaces/default`. The component and context file are
 yours to copy; the sample does not ship them.
 
@@ -138,7 +138,8 @@ with `glade toolchain install --from path/to/glade`. Do not run `--from .` in a
 Salesforce project; it is not a Glade source tree.
 
 Explicit LWC bundle versions must be whole versions from 59.0 through 68.0.
-Unversioned bundles use compiler default 68.0. The bundle version is independent of the Apex project default and
+Unversioned bundles use compiler default 68.0. The supported preview window is
+still LWC 59.0-67.0. The bundle version is independent of the Apex project default and
 local HTTP endpoint version. Keep the version intended for Salesforce. Do not
 raise it merely to make local preview compile.
 
@@ -148,12 +149,12 @@ Start the Workbench Console:
 glade dev lwc --project . --open
 ```
 
-Use a DB-backed local org when record-page LWCs, LDS, Apex, or the builder's
+Use a database-backed local org when record-page LWCs, LDS, Apex, or the builder's
 record picker should use persisted data:
 
 ```bash
-glade db seed --db .glade/envs/lwc-preview.sqlite --project . data/lwc-preview-db.json
-glade dev lwc --project . --db .glade/envs/lwc-preview.sqlite --open
+glade db seed --db .glade/refinement-local.sqlite --project . data/file-rows.json
+glade dev lwc --project . --db .glade/refinement-local.sqlite --open
 ```
 
 The printed base URL opens the Workbench Console at `/`; `/lwc` is the stable
@@ -163,7 +164,7 @@ tablet, and phone form factors. Page Workbench groups discovered tab, app,
 home, record, Flow, action, utility, and community routes. The debug dock
 records Console, Apex, LDS Cache, Network, Events, and Issues, including recent
 save and rebuild runs. Use **Open builder** or `/lwc/builder` to compose a local
-page, drag LWCs into canvas regions, switch layouts, and search active local DB
+page, drag LWCs into canvas regions, switch layouts, and search active local database
 objects and records for record pages.
 
 Open a named context:
@@ -175,7 +176,7 @@ glade dev lwc --project . --context accountRecord --open
 Open one route with flags:
 
 ```bash
-glade dev lwc --project . --target record-page --object Account --record 001000000000001AAA --page Account_Record_Page --open
+glade dev lwc --project . --target record-page --object Account --record 001000000000001 --page Account_Record_Page --open
 ```
 
 For scripts:
@@ -212,7 +213,7 @@ Put reusable contexts in `glade.lwc.json` at the project root:
     "accountRecord": {
       "target": "recordPage",
       "objectApiName": "Account",
-      "recordId": "001000000000001AAA",
+      "recordId": "001000000000001",
       "page": "Account_Record_Page",
       "app": "Sales",
       "tab": "Accounts",
@@ -231,14 +232,14 @@ Put reusable contexts in `glade.lwc.json` at the project root:
       "target": "component",
       "component": "c:recordProbe",
       "objectApiName": "Account",
-      "recordId": "001000000000001AAA",
+      "recordId": "001000000000001",
       "app": "Sales",
       "formFactor": "Large"
     },
     "recordAction": {
       "target": "recordAction",
       "objectApiName": "Account",
-      "recordId": "001000000000001AAA",
+      "recordId": "001000000000001",
       "action": "Update_Status",
       "app": "Sales",
       "formFactor": "Large"
@@ -257,17 +258,17 @@ Put reusable contexts in `glade.lwc.json` at the project root:
       "flow": {
         "apiName": "Membership_Flow",
         "inputVariables": {
-          "recordId": "001000000000001AAA"
+          "recordId": "001000000000001"
         }
       }
     },
-    "phase3BaseComponents": {
+    "baseComponents": {
       "target": "component",
       "component": "c:baseComponentHost",
       "app": "Sales",
       "formFactor": "Large",
       "state": {
-        "c__lane": "phase3"
+        "c__mode": "demo"
       }
     },
     "communityAccount": {
@@ -347,13 +348,13 @@ http://127.0.0.1:8080/
 http://127.0.0.1:8080/lwc
 http://127.0.0.1:8080/lwc/preview/component/c/contextProbe
 http://127.0.0.1:8080/lwc/preview/cmp/c/actionProbe?c__name=value
-http://127.0.0.1:8080/lwc/preview/record/Account/001000000000001AAA?page=Account_Record_Page
+http://127.0.0.1:8080/lwc/preview/record/Account/001000000000001?page=Account_Record_Page
 http://127.0.0.1:8080/lwc/preview/app/Sales_Dashboard
 http://127.0.0.1:8080/lwc/preview/home/Custom_Home
 http://127.0.0.1:8080/lwc/preview/tab/Lwc_Probe
 http://127.0.0.1:8080/lwc/preview/utility/Support_Utility
 http://127.0.0.1:8080/lwc/preview/flow/Membership_Flow
-http://127.0.0.1:8080/lwc/preview/action/Account/001000000000001AAA/Update_Status
+http://127.0.0.1:8080/lwc/preview/action/Account/001000000000001/Update_Status
 http://127.0.0.1:8080/lwc/preview/action/global/Global_Status
 http://127.0.0.1:8080/lwc/preview/community/Partner_Portal/Account
 http://127.0.0.1:8080/lwc/preview/community/Partner_Portal/cmp/c/communityProbe
@@ -437,7 +438,7 @@ The LWC shell supports:
 - `lightning/uiListsApi` for deterministic local list info, list rows, and list
   preferences. Local list metadata writes return a named unsupported error.
 - `lightning/graphql` and `lightning/uiGraphQLApi` for the local UI API GraphQL
-  response envelope. Deep GraphQL query semantics remain oracle-gated.
+  response envelope. Deep GraphQL query semantics remain a Salesforce check.
 - `notifyRecordUpdateAvailable`, `getRecordNotifyChange`, and `refreshApex`
   refresh matching local record wires through the browser LDS cache.
 - Deprecated `lightning/uiListApi` `getListUi` reports `GLADELWC050`; use
@@ -499,9 +500,7 @@ The LWC shell supports:
   `lightning-record-edit-form`, `lightning-record-form`,
   `lightning-record-picker`, `lightning-record-view-form`,
   `lightning-menu-subheader`, and `lightning-vertical-navigation-item`.
-- Expanded checked `lightning-*` modules used by the checked LWC fixture,
-  mounted through `c:baseComponentHost` and the `phase3BaseComponents`
-  context. The set includes modal body/header/footer, alert/prompt/toast
+- Expanded checked `lightning-*` modules. The set includes modal body/header/footer, alert/prompt/toast
   surfaces, display and formatted value helpers, name/location/address inputs,
   picklist and grouped combobox, barcode scanner, progress, tree and tree
   grid, map, carousel, vertical navigation variants, stacked tabs, and local
@@ -517,33 +516,9 @@ The LWC shell supports:
 `CurrentPageReference` reports the local route context. `NavigationMixin`
 supports local URL generation and navigation for supported page targets.
 
-Checked capture rows are generated in `docs/generated/LWC_SHELL_SUPPORT.md`.
-They record the local support matrix for the LWC shell.
-
-Maintainers can run browser oracle captures from the `glade-tools` lane. See
-[glade-tools maintainer guide](/maintainer/glade-tools).
-
-That capture stores stable local and Salesforce paths and browser evidence
-only. It does not write frontdoor login URLs or one-time tokens. When both
-sides are captured, each case includes a selector-scoped comparison block for
-normalized visible text and project LWC component counts. The current oracle lane
-proves the app page, custom tab, and URL-addressable component targets on both
-sides. The app-page and custom-tab proof deploys the fixture app, assigns the
-fixture permission set, and opens the fixture Lightning app route. Record pages,
-quick actions, and Visualforce Lightning Out need their org setup completed
-before they are strict browser-oracle targets. The historical external two-sided capture recorded 3 browser pass rows and 0
-fail rows, plus 35 prepared targets across `lightning-shell` and
-`visualforce-lightning-out`. Those historical counts do not verify the current
-checkout or every prepared target; consult the maintained support artifact
-for its recorded scope and evidence. The
-expanded base-component target has local browser proof through
-`test/base-components-expanded.test.mjs`; Salesforce DOM comparison remains a
-hosted follow-up. Community routes have local Go and Playwright runtime
-coverage in this build; a refreshed compatibility capture should add the
-external support row for the community target.
-
-Maintainers can also use that lane for local-only browser capture of community
-and expanded base-component fixture routes.
+The [LWC support matrix](/reference/lwc-support) lists what the shell supports. To maintain the shell or its fixtures, see
+[glade-tools](/maintainer/glade-tools).
+Community routes have local Go and Playwright runtime coverage.
 
 ## Fixtures
 
@@ -580,7 +555,7 @@ Events, and Issues. It includes recent save and rebuild runs, text and problem
 filters, clearing, collapse, and resize controls. The context panel, browser
 console, and `/lightning/local/context.json` expose the same local state.
 
-## Current Limits
+## Current limits
 
 Glade serves a local Lightning shell. It does not replace hosted Lightning
 Experience, live auth, permissions, full UI API, broad LDS cross-adapter

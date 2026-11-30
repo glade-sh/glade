@@ -23,7 +23,7 @@ canonicalTask: /guide/security-trust
 | When is network access used? | When you ask for it. `glade update` prints the install command. It runs its built-in installer, which downloads the release from `downloads.glade.sh`, only when `GLADE_UPDATE_ALLOW_SHELL=1` is set. `glade plugins install` fetches the plugin registry index over HTTPS (`plugins.glade.sh` by default, or the `--registry` URL), or downloads an archive from a URL you give it. `glade db import sf` talks to your org through `sf`. The release verifier below downloads from `downloads.glade.sh` and GitHub. |
 | What files are written? | Project state under `.glade/`, including caches under `.glade/test/` and `.glade/semantic/`. Also `glade.yml`, SQLite databases named by `--db`, plugin files, editor integration files, and LWC toolchain data under the OS user data directory. `glade playground` writes its managed workspace and a result cache under its data root (`.glade/playground` by default). `glade update` installs into the directory of the running binary. See [Local storage](#local-storage). |
 | What changes when a plugin is installed? | Glade stores an executable and adds its commands. When you run one, it runs as the current OS user. It receives only `HOME`, `PATH`, temp-directory and Windows system variables, and `GLADE_*` variables. Glade does not sandbox it. In CI, installing a community or unlisted plugin needs `--yes` or a lock file. The registry index is not separately signed. See [Plugins](#plugins). |
-| Which workflows connect to an org? | `glade db import sf` runs the `sf` CLI against the org you pick with `--target-org`. `glade package capture` needs the separately installed `@glade/orgpackage` plugin and a target org. `glade org` commands manage a local Glade target on `127.0.0.1` by default. They do not connect to Salesforce. Check, test, parse, and exec need no org login. |
+| Which workflows connect to an org? | `glade db import sf` runs the `sf` CLI against the org you pick with `--target-org`. `glade package capture` needs the separately installed `@glade/orgpackage` plugin and a target org. `glade org` commands manage a local org on `127.0.0.1` by default. They do not connect to Salesforce. Check, test, parse, and exec need no org login. |
 
 AI assistants are separate from Glade. Their provider and source-sharing
 settings apply, not this page's.
@@ -42,10 +42,9 @@ project. Release verification needs a POSIX shell, `curl`, `jq`, `gh`, `awk`,
 
 ## Report a vulnerability privately
 
-Use [Glade private reporting](https://github.com/glade-sh/glade/security/advisories/new)
-or [Tools private reporting](https://github.com/glade-sh/glade-tools/security/advisories/new).
-Both repositories enable private reporting. If GitHub is unavailable, email
-[security@glade.sh](mailto:security@glade.sh). Include the Glade version, OS and
+Use GitHub private vulnerability reporting for the
+[Glade repository](https://github.com/glade-sh/glade/security/advisories/new)
+or the [Glade Tools repository](https://github.com/glade-sh/glade-tools/security/advisories/new). If GitHub is unavailable, email <span v-html="'<!--email_off--><a href=&quot;mailto:security@glade.sh&quot;>security@glade.sh</a><!--/email_off-->'"></span>. Include the Glade version, OS and
 architecture, exact command, and the smallest reproduction you can share.
 Do not put vulnerability details, credentials, customer records, or private
 source in public issues. See the [security policy](https://github.com/glade-sh/glade/blob/main/SECURITY.md)
@@ -267,7 +266,7 @@ printf '\nDownload verification completed for %s.\nArchive: %s/%s\nNot extracted
 ### Historical example
 
 The v0.2.15 binaries embed commit `82b8495972715a27aec8f864bc4ab39e7fa03974`
-with `vcs.modified=false`. The same source is commit `409b3adeba13a5541c0ce8533446c3ba3feebb61` on the current (rewritten) history.
+with `vcs.modified=false`.
 
 **Inventory scope:** the published v0.2.15 per-archive SBOMs inventory 128–129
 packaged components: 32–33 Go modules and 96 LWC/Babel or VSIX npm
@@ -312,6 +311,6 @@ under the OS user data directory.
 ## Review links
 
 - [Security policy](https://github.com/glade-sh/glade/blob/main/SECURITY.md)
-- [Security & Trust repo note](https://github.com/glade-sh/glade/blob/main/docs/SECURITY_TRUST.md)
-- [Install guide](/guide/installation)
+- [Security & trust repo note](https://github.com/glade-sh/glade/blob/main/docs/SECURITY_TRUST.md)
+- [Installation](/guide/installation)
 - [Release runbook](/maintainer/release)

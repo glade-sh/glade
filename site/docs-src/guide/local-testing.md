@@ -41,9 +41,9 @@ Glade test
 Selected: 1
 Passed:   1
 Failed:   0
-Runtime:  420ms
+Runtime:  628ms
 
-  ✓  RefinementServiceTest.createsAndLabelsFileRow  42ms
+  ✓  RefinementServiceTest.createsAndLabelsFileRow  39ms
 
 Next:
   glade test --watch
@@ -268,7 +268,7 @@ exact result under `.glade/semantic/` from memory, disk, or build even when the
 restored-runtime payload is bypassed. Exact source, companion metadata, schema,
 dependency, analyzer and platform ABI, and option identity must match.
 
-**[Test Startup Cache](/guide/test-startup-cache)** explains when the cache is
+**[Test startup cache](/guide/test-startup-cache)** explains when the cache is
 created, how it stays up to date, when it can be wrong, and how to recover.
 
 ```bash
@@ -369,15 +369,15 @@ one selected test was skipped without a failure; inspect the skipped cases
 before treating the run as CI evidence.
 
 This is the sample after changing the expected account number in the
-assertion from `F-100` to `F-999`. The run exits `1`:
+assertion from `F-100` to `F-101`. The run exits `1`:
 
 ```text
 1 selected, 0 passed, 1 failed
 
-  ✗  RefinementServiceTest.createsAndLabelsFileRow  53ms
+  ✗  RefinementServiceTest.createsAndLabelsFileRow  14ms
 
   RefinementServiceTest.createsAndLabelsFileRow
-  System.AssertException: Assertion Failed: Expected: F-999, Actual: F-100
+  System.AssertException: Assertion Failed: Expected: F-101, Actual: F-100
 
   force-app/main/default/classes/RefinementServiceTest.cls:7
 

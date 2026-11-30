@@ -51,6 +51,9 @@ Tutorials across this site use these names. Change them here first.
 | Data root for the first run | `glade-sample` |
 | Project directory | `glade-sample/workspaces/default` |
 | Breakpoint line | `RefinementService.cls` line 4, `insert account;` |
+| Local org | `refinement-local` |
+| Seed record | `Refine 01` with account number `F-100` |
+| Repository for CI | `macrodata-apex` |
 
 ## Other examples
 

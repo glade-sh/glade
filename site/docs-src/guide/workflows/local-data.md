@@ -5,7 +5,7 @@ canonicalTask: /guide/workflows/local-data
 
 # Work with local data
 
-Use a local Glade org when tests, previews, or scripts need records without a
+Use a local org when tests, previews, or scripts need records without a
 scratch org. Keep Salesforce as the validation gate for live org services.
 
 This recipe seeds one record into one database. It then reads that record from
@@ -40,7 +40,7 @@ Create `data/file-rows.json` with one Account:
       "name": "Account",
       "records": [
         {
-          "alias": "refine01",
+          "id": "001000000000001",
           "fields": {
             "Name": { "kind": "string", "string": "Refine 01" },
             "AccountNumber": { "kind": "string", "string": "F-100" }
@@ -92,7 +92,7 @@ In a second terminal, run the query against its REST address. The header is
 required for requests that do not come from a browser:
 
 ```bash
-curl -H 'X-Glade-Client: 1' "http://127.0.0.1:17911/services/data/v60.0/query?q=SELECT+Id,Name,AccountNumber+FROM+Account"
+curl -H 'X-Glade-Client: 1' "http://127.0.0.1:17911/services/data/v65.0/query?q=SELECT+Id,Name,AccountNumber+FROM+Account"
 ```
 
 Expected: `"totalSize":1` and the record `Refine 01`. Stop the org with `Ctrl-C`
@@ -118,8 +118,8 @@ environment at `.glade/envs/dev.sqlite`. Use `--env <name>` for another
 project-local database. This is a separate file from the org database above.
 
 ```bash
-glade db seed --project . --env qa data/file-rows.json
-glade db inspect --project . --env qa
+glade db seed --project . --env refinement-review data/file-rows.json
+glade db inspect --project . --env refinement-review
 ```
 
 **Data board.** Open inspect, query, seed, reset, and export in one terminal
@@ -129,8 +129,10 @@ surface. In VS Code, use `Glade: Open Data TUI`.
 glade db --ui --project .
 ```
 
-**Org import.** This contacts the Salesforce org you name through `sf`. Use an
-explicitly authorized target and a small data slice:
+**Org import.** The local org and your Salesforce org share no memory. Rows in
+`refinement-local` never reach Salesforce. Rows in Salesforce reach it only when
+you run `glade db import sf`. That command contacts the Salesforce org you name
+through `sf`. Use an explicitly authorized org and a small data slice:
 
 ```bash
 glade db import sf --target-org devhub --project . --object Account --fields Id,Name --limit 25 --json

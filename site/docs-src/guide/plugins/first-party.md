@@ -80,7 +80,6 @@ Common command roots:
 - `glade surface ...`
 - `glade local-tests ...`
 - `glade post-parity ...`
-- `glade examples ...`
 - `glade dashboard ...`
 - `glade gaps ...`
 - `glade stdlib ...`

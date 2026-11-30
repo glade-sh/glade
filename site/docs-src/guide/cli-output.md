@@ -5,7 +5,7 @@ canonicalTask: /guide/automation
 
 # CLI output modes
 
-Glade writes human output first. It names the result, the file or artifact that changed, and the next command to run.
+Glade writes human output first. It names the result, the file or artifact that changed, and the next command to run. This is `glade check` on the [Quickstart sample](/guide/quickstart#sample-project):
 
 ```text
 Glade check
@@ -13,9 +13,9 @@ Glade check
 ✓ No diagnostics found
 
 Checked:
-  Apex types   19
-  Triggers     3
-  Objects      8
+  Apex types   3
+  Triggers     0
+  Objects      26
 ```
 
 ## Which command writes what
