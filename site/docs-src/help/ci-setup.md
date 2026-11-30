@@ -23,7 +23,7 @@ import releaseManifest from '../../release-manifest.json'
 | No tests are selected | Check the changed files and base ref. Follow [changed-test recovery](/help/changed-tests-before-pr); an empty selection does not prove the whole suite passes. |
 | Reports are missing after a failed gate | Create `reports` before writing files and upload with `if: always()`. A step that never ran cannot produce its report. |
 
-For a new workflow, start with [the CI quickstart](/guide/workflows/ci).
+For a new workflow, start with the [Glade CI quickstart](/guide/workflows/ci).
 The illustrated setup below preserves the complete workflow and artifact steps.
 
 The git examples assume `origin/main` is your intended base ref and is available
@@ -62,7 +62,7 @@ jobs:
       - run: mkdir -p reports
       - run: glade check --project . --format sarif --output reports/glade-check.sarif --no-progress
       - run: glade test changed --project . --since origin/main --json --no-progress > reports/glade-test-changed.json
-      - run: glade test --project . --junit reports/glade-junit.xml --no-progress
+      - run: glade test --project . --json --junit reports/glade-junit.xml --no-progress > reports/glade-test.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -70,6 +70,7 @@ jobs:
           path: |
             reports/glade-check.sarif
             reports/glade-test-changed.json
+            reports/glade-test.json
             reports/glade-junit.xml
 ```
 
@@ -81,7 +82,8 @@ Each report has its own scope:
 | --- | --- |
 | `reports/glade-check.sarif` | Static check of the whole project: parse and semantic diagnostics |
 | `reports/glade-test-changed.json` | Only tests selected from the diff against `origin/main` |
-| `reports/glade-junit.xml` | Every test Glade finds in the project, with no class or method filter |
+| `reports/glade-test.json` | Every test Glade finds in the project, with no class or method filter |
+| `reports/glade-junit.xml` | The same full run, in JUnit format |
 
 A step that fails stops the steps after it, so a failed `check` leaves no test reports. The upload step still runs and attaches what exists.
 
@@ -95,8 +97,8 @@ Run the same report-producing commands in a terminal:
 mkdir -p reports
 glade check --project . --format sarif --output reports/glade-check.sarif --no-progress
 glade test changed --project . --since origin/main --json --no-progress > reports/glade-test-changed.json
-glade test --project . --junit reports/glade-junit.xml --no-progress
-wc -c reports/glade-check.sarif reports/glade-test-changed.json reports/glade-junit.xml
+glade test --project . --json --junit reports/glade-junit.xml --no-progress > reports/glade-test.json
+wc -c reports/glade-check.sarif reports/glade-test-changed.json reports/glade-test.json reports/glade-junit.xml
 ```
 
 Expected: the report files exist and have non-zero size.

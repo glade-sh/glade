@@ -117,7 +117,7 @@ test("CLI, JSON schema, and release notes describe first-run contracts", () => {
 		assert.doesNotMatch(reference, /v0\.2\.15 stable|Unreleased (?:source|doctor)|next Glade release adds/);
 	}
 	assert.match(localTesting, /`RefinementServiceTest\.createsAndLabelsFileRow` selectors below are the\s+bundled sample from the \[quickstart\]/);
-	assert.match(cliReference, /bundled\s+\[quickstart sample\]/);
+	assert.match(cliReference, /bundled\s+\[Quickstart sample\]/);
 	for (const reference of [quickstart, localTesting, cliReference]) {
 		assert.doesNotMatch(reference, /SampleTest\.adds|opensFile/);
 	}

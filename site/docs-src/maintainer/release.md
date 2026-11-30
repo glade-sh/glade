@@ -21,8 +21,7 @@ compiler/runtime toolchain; the release summary rejects dependency-missing
 skips instead of accepting incomplete proof.
 
 That command is the local gate. It checks Go, the site, the installer, the
-release manifest, and smoke coverage. Add to the script when the release train
-gains a new rail.
+release manifest, and smoke coverage.
 
 The gate runs, in order:
 
@@ -51,7 +50,7 @@ Measure the unchanged gate when comparing resource use:
 scripts/perf-release-check.sh \
   --label release-check-warm \
   --cache-mode warm \
-  --output /tmp/glade-release-check-warm \
+  --output $TMPDIR/glade-release-check-warm \
   -- scripts/release-check.sh
 ```
 
@@ -94,7 +93,7 @@ repository. `scripts/release-check.sh` remains the correctness authority.
    postdeploy smoke against the deployed `main` commit. Then run
    `bash scripts/release-distribution-check.sh vX.Y.Z`. It verifies the channel,
    site release, and both default and pinned installs in isolated projects.
-9. Check an update from the prior release.
+9. Check the update path. In an isolated `GLADE_HOME`, install the prior version with `GLADE_VERSION=<previous>` and the installer. Run `GLADE_UPDATE_ALLOW_SHELL=1 glade update`, then run `glade version` and confirm it reports `vX.Y.Z`.
 
 Use the [distribution workflow](https://github.com/glade-sh/glade/blob/main/docs/DISTRIBUTION_WORKFLOW.md)
 for exact tagging, publication, and installation commands. Archive checks require

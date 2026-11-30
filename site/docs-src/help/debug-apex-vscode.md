@@ -23,10 +23,7 @@ illustrated steps and recovery details for this interface.
 - The [bundled Glade extension](/guide/editor) is installed in VS Code. Keep your existing theme and profile.
 - A local data environment is selected. See [Inspect the active environment](/help/local-data-environments#select-environment) to check or switch it.
 
-The screenshots use a clean VS Code profile with Glade, Catppuccin Mocha,
-and the Salesforce Apex extension, with unrelated extensions omitted for
-capture. That records the illustrated environment; your normal profile and
-theme can be used for this task.
+The screenshots use a clean VS Code profile with Catppuccin Mocha. Your own theme works too.
 
 ## Steps
 
@@ -65,4 +62,4 @@ Still not stopping: see [A breakpoint is not hit](/help/troubleshooting#a-breakp
 ## Next
 
 - [Use anonymous Apex scratch in VS Code](/help/anonymous-apex-scratch)
-- [VS Code extension, LSP, and DAP](/guide/editor)
+- [Use Glade in VS Code](/guide/editor)

@@ -833,7 +833,7 @@ test("guided help routes remain task-oriented and evidence-backed", () => {
   assert.match(helpCiSetup, /fetch-depth: 0/);
   assert.match(helpCiSetup, /glade check --project \. --format sarif --output reports\/glade-check\.sarif/);
   assert.match(helpCiSetup, /glade test changed --project \. --since origin\/main --json --no-progress/);
-  assert.match(helpCiSetup, /glade test --project \. --junit reports\/glade-junit\.xml --no-progress/);
+  assert.match(helpCiSetup, /glade test --project \. --json --junit reports\/glade-junit\.xml --no-progress > reports\/glade-test\.json/);
   assert.match(helpChangedTestsBeforePr, /glade test --project \. --junit reports\/glade-junit\.xml --no-progress/);
   assert.match(helpChangedTestsBeforePr, /\[Add Glade to CI\]\(\/help\/ci-setup\)/);
   assert.match(helpGladeOrgSfDataImport, /glade org create <local-target> --project \./);
@@ -1634,7 +1634,7 @@ test("detailed CLI examples remain in reference and workflow pages", () => {
   assert.match(cliReference, /glade inspect references --project \. --symbol FileRow\.label --json/);
   assert.match(cliReference, /glade inspect references --project \. --symbol Account\.Name --include-declaration/);
   assert.match(cliReference, /glade refactor rename --project \. --symbol RefinementService --to FileRefinementService --dry-run --json/);
-  assert.match(cliReference, /glade refactor rename --project \. --file force-app\/main\/default\/classes\/RefinementService\.cls --line 5 --column 14 --to totalNet --write/);
+  assert.match(cliReference, /glade refactor rename --project \. --file force-app\/main\/default\/classes\/RefinementService\.cls --line 2 --column 25 --to createRow --write/);
   assert.match(cliReference, /glade schema import describe --input reports\/org-describe\.json --output schema\/local\.schema\.json --project-cache \./);
   assert.match(cliReference, /writes schema symbols under `\.glade\/symbols`/);
   assert.match(cliReference, /href="#glade-tui"/);

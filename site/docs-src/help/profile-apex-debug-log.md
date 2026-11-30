@@ -75,6 +75,7 @@ CPU: 12 ms
 
 | Rank | Event | Category | Count | Rows |
 | 1 | `SELECT Id, Name FROM Account` | `apex.soql` | 1 | 200 |
+| 2 | `apex.debug` | `apex.debug` | 1 | 0 |
 | 3 | `apex.dml.update` | `apex.dml` | 1 | 200 |
 ```
 

@@ -46,11 +46,11 @@ rows with a scratch org:
 ```bash
 go run ./cmd/glade-tools apex-rules validate \
   --catalog docs/fixtures/apex-language-rules.json
-(cd ../glade && go build -o /tmp/glade-apex-rules ./cmd/glade)
+(cd ../glade && go build -o $TMPDIR/glade-apex-rules ./cmd/glade)
 go run ./cmd/glade-tools apex-rules compare \
   --catalog docs/fixtures/apex-language-rules.json \
   --target-org <scratch-alias> \
-  --glade-bin /tmp/glade-apex-rules \
+  --glade-bin $TMPDIR/glade-apex-rules \
   --json
 ```
 
@@ -68,7 +68,7 @@ glade compat local-tests compare \
   --base-bin /path/to/base/glade-plugin-compat \
   --candidate-bin /path/to/candidate/glade-plugin-compat \
   --project /path/to/project \
-  --out /private/tmp/glade-local-tests-X.Y.Z \
+  --out $TMPDIR/glade-local-tests-X.Y.Z \
   --workers 1 \
   --runs 5 \
   --manifest /path/to/targets.json \
