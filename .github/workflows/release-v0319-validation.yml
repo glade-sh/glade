@@ -51,7 +51,8 @@ jobs:
           gcc --version | head -1
           go version
           node --version
-          command -v actionlint || true
+          scripts/install-actionlint.sh "$RUNNER_TEMP/actionlint"
+          echo "$RUNNER_TEMP/actionlint" >> "$GITHUB_PATH"
           npm ci --prefix site
           npm ci --prefix third_party/lwc
           npm ci --prefix lwcruntime
@@ -72,6 +73,10 @@ jobs:
           sudo rmdir /gb/lost+found
           sudo chattr +F /gb
           sudo chmod 1777 /gb
+          # The server's different-UID test requires the same filesystem at
+          # both TMPDIR and /var/tmp. Use only this disposable runner's mount.
+          sudo mount --bind /gb /var/tmp
+          test /gb -ef /var/tmp
           probe=$(mktemp -d /gb/probe.XXXXXX)
           touch "$probe/Glade"
           test "$probe/Glade" -ef "$probe/gLADE"
@@ -110,3 +115,13 @@ jobs:
           path: ${{ runner.temp }}/release-evidence/
           if-no-files-found: ignore
           retention-days: 90
+      - name: Unmount disposable test storage
+        if: always()
+        shell: bash
+        run: |
+          if mountpoint -q /gb; then
+            if [[ /gb -ef /var/tmp ]]; then
+              sudo umount /var/tmp
+            fi
+            sudo umount /gb
+          fi
