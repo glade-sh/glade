@@ -46,9 +46,13 @@ func installFrom(src string, lock *os.File) error {
 	// Reject unprepared current assets before changing the installed toolchain.
 	// This check does not patch dependencies or make another dependency copy.
 	if err := verifyLWCToolchainPreparation(src, func(script, toolchain string) error {
+		node, err := NodeExecutable()
+		if err != nil {
+			return err
+		}
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
-		cmd := exec.CommandContext(ctx, "node", script, "--check", toolchain)
+		cmd := exec.CommandContext(ctx, node, script, "--check", toolchain)
 		output, err := cmd.CombinedOutput()
 		if err != nil {
 			return fmt.Errorf("%w: %s", err, strings.TrimSpace(string(output)))

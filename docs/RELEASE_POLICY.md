@@ -194,8 +194,9 @@ tar -xzf glade_vX.Y.Z_linux_amd64.tar.gz
 ```
 
 5. Update distribution channels.
-   - Update the Homebrew tap formula (`glade.rb`) URL and SHA256.
-   - Validate `brew install` and `glade version`.
+   - After the stable index advances, review the `glade-cli` formula PR and
+     its provenance and native install and upgrade checks. Follow the
+     [Homebrew tap runbook](DISTRIBUTION_WORKFLOW.md#4-update-homebrew-tap).
 
 6. Announce the release using the published notes.
    - Call out new supported behavior and remaining unsupported boundaries.

@@ -28,7 +28,7 @@ func TestProjectMarkersDoNotAuthorizeCompiler(t *testing.T) {
 		if roots.ScriptRoot != managed || roots.DependencyRoot != managed {
 			t.Fatalf("opt-in %q: roots = %#v", value, roots)
 		}
-		if got := lwcCompilerCommand(roots).Args[1]; got != filepath.Join(managed, "third_party/lwc/compile.mjs") {
+		if got := lwcCompilerCommand(roots, "node").Args[1]; got != filepath.Join(managed, "third_party/lwc/compile.mjs") {
 			t.Fatalf("command = %s", got)
 		}
 	}

@@ -14,10 +14,17 @@ func LeaseManagedRoot(root string) (func(), error) {
 }
 
 func leaseManagedRoot(root string, open func(string, int, os.FileMode) (*os.File, error)) (func(), error) {
+	if keg := HomebrewRoot(); keg != "" && (filepath.Clean(root) == keg || sameDirectory(root, keg)) {
+		return func() {}, nil
+	}
+	return leaseManagedRootContext(context.Background(), root, open, lockInstallFile, false)
+}
+
+func leaseManagedRootContext(ctx context.Context, root string, open func(string, int, os.FileMode) (*os.File, error), lock func(*os.File, bool) error, bounded bool) (func(), error) {
 	if !sameDirectory(root, UserShareDir()) && hasGoMod(root) {
 		return func() {}, nil
 	}
-	file, release, err := acquireReadLease(root, open, lockInstallFile)
+	file, release, err := acquireReadLeaseContext(ctx, root, open, lock, bounded)
 	if err != nil {
 		return nil, fmt.Errorf("acquire toolchain read lease: %w", err)
 	}
@@ -25,7 +32,7 @@ func leaseManagedRoot(root string, open func(string, int, os.FileMode) (*os.File
 		// The directory may have appeared after the first open. Reacquire
 		// against the selected root before allowing a managed reader through.
 		release()
-		file, release, err = acquireReadLease(root, open, lockInstallFile)
+		file, release, err = acquireReadLeaseContext(ctx, root, open, lock, bounded)
 		if err != nil {
 			return nil, fmt.Errorf("acquire toolchain read lease: %w", err)
 		}
@@ -66,6 +73,28 @@ func leaseActiveRootWith(ensure bool, open func(string, int, os.FileMode) (*os.F
 }
 
 func leaseActiveRootContext(ctx context.Context, ensure bool, open func(string, int, os.FileMode) (*os.File, error), lock func(*os.File, bool) error, bounded bool) (string, func(), error) {
+	if keg := HomebrewRoot(); keg != "" {
+		root, err := filepath.Abs(homebrewAssetRoot(keg))
+		if err != nil {
+			return "", nil, err
+		}
+		release := func() {}
+		if root == keg || sameDirectory(root, keg) {
+			// Use the concrete keg path even when GLADE_ROOT is an alias.
+			root = keg
+		} else {
+			release, err = leaseManagedRootContext(ctx, root, open, lock, bounded)
+			if err != nil {
+				return "", nil, err
+			}
+		}
+		if _, ok := validateRoot(root); !ok {
+			release()
+			return "", nil, fmt.Errorf("glade LWC toolchain is incomplete at %s", root)
+		}
+		return root, release, nil
+	}
+
 	if root, ok := explicitToolchainRoot(); ok && !selectedRootIsShare(root) && hasGoMod(root) {
 		return root, func() {}, nil
 	}

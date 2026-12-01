@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/glade-sh/glade/internal/flagparse"
+	"github.com/glade-sh/glade/internal/gladehome"
 )
 
 //go:embed update_installer.sh
@@ -21,6 +22,11 @@ func runUpdate(ctx context.Context, args []string, stdout, stderr io.Writer) err
 		Bool("dry-run", "").
 		Parse(args)
 	if err != nil {
+		return err
+	}
+
+	if gladehome.HomebrewRoot() != "" {
+		_, err := fmt.Fprintln(stdout, "brew upgrade glade-cli")
 		return err
 	}
 
