@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
-      GLADE_SHA: 4cec1de661b4eb8a31b25481a135640f6f495b17
+      GLADE_SHA: 90f49732c4f9f357c43cc7ed8fa8bc9d8276e574
       TOOLS_SHA: a2152b8492b879bec0af1884694acf35f6cc7531
       CGO_ENABLED: '1'
       GOMAXPROCS: '2'
@@ -46,7 +46,7 @@ jobs:
           mv release-tools "$RUNNER_TEMP/glade-tools"
           test "$(git -C "$RUNNER_TEMP/glade-tools" rev-parse HEAD)" = "$TOOLS_SHA"
           test "$(git rev-parse HEAD)" = "$GLADE_SHA"
-          test "$(git rev-parse 'HEAD^{tree}')" = 8af11f575cbfc7fa75488fba92f970a6d4cc2665
+          test "$(git rev-parse 'HEAD^{tree}')" = ebee6e676770707ba6f781f0b422d0266d3cab0e
           test -z "$(git status --porcelain)"
           gcc --version | head -1
           go version
