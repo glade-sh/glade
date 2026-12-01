@@ -365,6 +365,9 @@ consume_platform_payload() {
 		cd "${ROOT}"
 		if [[ "${goos}" == "darwin" ]]; then
 			export MACOSX_DEPLOYMENT_TARGET="${MACOS_RELEASE_MIN}"
+			# Include the target in cgo's cache key as well as the link environment.
+			export CGO_CFLAGS="$(go env CGO_CFLAGS) -mmacosx-version-min=${MACOS_RELEASE_MIN}"
+			export CGO_CXXFLAGS="$(go env CGO_CXXFLAGS) -mmacosx-version-min=${MACOS_RELEASE_MIN}"
 		fi
 		CGO_ENABLED=1 go build -trimpath -ldflags "${LDFLAGS}" -o "${platform_root}/${binary}" ./cmd/glade
 	)
