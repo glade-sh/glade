@@ -977,7 +977,8 @@ run_local_release() {
 	run_local_release_lane "repoguard" "guard" 30m "${artifact_root}"
 	run_local_release_lane "gladecli" "cli-ui" 30m "${artifact_root}"
 	run_local_release_lane "sema" "sema" 30m "${artifact_root}"
-	run_local_release_lane "apextest" "apex" 90m "${artifact_root}"
+	# The full package runs on one host, unlike the Apex CI shard matrix.
+	run_local_release_lane "apextest" "apex" 240m "${artifact_root}"
 	run_local_release_lane "server-and-playground" "server-playground" 30m "${artifact_root}"
 	run_local_release_lane "remaining-go" "remaining" 70m "${artifact_root}"
 }

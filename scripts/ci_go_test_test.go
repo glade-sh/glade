@@ -4241,7 +4241,7 @@ func TestCILocalReleaseExecutesExactAuthoritativeInventory(t *testing.T) {
 		{"./internal/repoguard", "-timeout=30m"},
 		{"./internal/gladecli", "-timeout=30m"},
 		{"./internal/sema", "-timeout=30m"},
-		{"./internal/apextest", "-timeout=90m"},
+		{"./internal/apextest", "-timeout=240m"},
 		{"./internal/playground", "-timeout=30m"},
 		{"./cmd/glade", "-timeout=70m"},
 	} {
