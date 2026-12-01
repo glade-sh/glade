@@ -47,7 +47,7 @@ jobs:
           - { name: remaining, kind: remaining }
           - { name: non-go, kind: nongo }
     env:
-      GLADE_SHA: 8ab617aaed841e980be48bf6715678273a35cc40
+      GLADE_SHA: 62c66168246f267bbdc27302a09df28941a3c085
       TOOLS_SHA: a2152b8492b879bec0af1884694acf35f6cc7531
       CGO_ENABLED: '1'
       GOMAXPROCS: '2'
@@ -80,7 +80,7 @@ jobs:
           mv release-tools "$RUNNER_TEMP/glade-tools"
           test "$(git -C "$RUNNER_TEMP/glade-tools" rev-parse HEAD)" = "$TOOLS_SHA"
           test "$(git rev-parse HEAD)" = "$GLADE_SHA"
-          test "$(git rev-parse 'HEAD^{tree}')" = 8544415790d84f3cd8bc3f68ca01239c3f9d9b30
+          test "$(git rev-parse 'HEAD^{tree}')" = db7e2ed869610b6176d0d2255055c97c172f256b
           test -z "$(git status --porcelain)"
           gcc --version | head -1
           go version
@@ -265,7 +265,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      GLADE_SHA: 8ab617aaed841e980be48bf6715678273a35cc40
+      GLADE_SHA: 62c66168246f267bbdc27302a09df28941a3c085
     steps:
       - name: Require every release-check job to succeed
         shell: bash
