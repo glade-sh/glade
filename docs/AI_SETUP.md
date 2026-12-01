@@ -133,9 +133,10 @@ Climb only as far as the change needs. Each step runs once per exact tree.
 | Required CI, locally | `scripts/ci-local-all` | Before opening or updating a release PR. |
 
 `local-release` runs its lanes one at a time: `vet`, `guard` (repoguard),
-`cli-ui` (gladecli), `sema`, `apex` (two apextest shards), `server-playground`
-and `remaining`. `scripts/ci-go-test.sh local-release-lane NAME` reruns one
-lane. `LOCAL_GO_TEST_JOBS` accepts `auto` or a positive integer, but lanes do
+`cli-ui` (gladecli), `sema`, `apex` (the full apextest package with a four-hour
+timeout), `server-playground` and `remaining`.
+`scripts/ci-go-test.sh local-release-lane NAME` reruns one lane or a selected
+Apex shard. `LOCAL_GO_TEST_JOBS` accepts `auto` or a positive integer, but lanes do
 not overlap. Raw events and a validated `package-summary.json` per lane go
 under `ci-artifacts/local-release/`. Avoid running it alongside another broad
 suite on the same host.
