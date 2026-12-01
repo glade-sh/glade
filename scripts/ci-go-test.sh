@@ -982,22 +982,43 @@ local_release_apex_shards() {
 	esac
 }
 
-# Parallel Apex shard processes. An explicit LOCAL_GO_TEST_JOBS is honored;
-# auto sizes to the cores, leaving each shard GOMAXPROCS of them (default 2).
-# Never more processes than shards.
-local_release_apex_jobs() {
+# Apex shard sizing for local runs. Prints "jobs gomaxprocs timeout".
+#
+# The 90m per-shard timeout is calibrated for hosted runners, where every shard
+# has its own machine with LOCAL_RELEASE_CORES_PER_SHARD cores (default 4). A
+# local run gives every shard the same CPU instead of the same wall-clock
+# pressure: jobs = max(1, cpus / cores_per_shard), each shard GOMAXPROCS =
+# cores_per_shard, and the rest queue until a slot frees up. Overrides:
+#   LOCAL_GO_TEST_JOBS            explicit job count (warns when it oversubscribes)
+#   GOMAXPROCS                    explicit per-shard value (used for sizing)
+#   CI_LOCAL_RELEASE_APEX_TIMEOUT explicit per-shard timeout, like 120m
+#   LOCAL_RELEASE_CPUS            CPU count to use instead of the host's
+# A host with fewer CPUs than cores_per_shard keeps one job and scales the
+# timeout by cores_per_shard/cpus instead of failing.
+local_release_apex_sizing() {
 	local shards="$1"
 	local requested="${LOCAL_GO_TEST_JOBS:-auto}"
-	local jobs cores per_shard
+	local base_cores="${LOCAL_RELEASE_CORES_PER_SHARD:-4}"
+	local cpus="${LOCAL_RELEASE_CPUS:-}"
+	local per_shard jobs timeout
+	if [[ -z "${cpus}" ]]; then
+		cpus="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)"
+	fi
+	if [[ ! "${cpus}" =~ ^[0-9]+$ || "${cpus}" -lt 1 ]]; then
+		cpus=1
+	fi
+	if [[ ! "${base_cores}" =~ ^[0-9]+$ || "${base_cores}" -lt 1 ]]; then
+		echo "[ci] LOCAL_RELEASE_CORES_PER_SHARD must be a positive integer" >&2
+		return 2
+	fi
+	per_shard="${GOMAXPROCS:-${base_cores}}"
+	if [[ ! "${per_shard}" =~ ^[0-9]+$ || "${per_shard}" -lt 1 ]]; then
+		echo "[ci] GOMAXPROCS must be a positive integer for local apex shards" >&2
+		return 2
+	fi
 	case "${requested}" in
 		auto)
-			cores="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)"
-			per_shard="${GOMAXPROCS:-2}"
-			if [[ ! "${cores}" =~ ^[0-9]+$ || ! "${per_shard}" =~ ^[0-9]+$ || "${per_shard}" -lt 1 ]]; then
-				cores=1
-				per_shard=1
-			fi
-			jobs=$((cores / per_shard))
+			jobs=$((cpus / per_shard))
 			;;
 		*[!0-9]*|0|'')
 			echo "[ci] LOCAL_GO_TEST_JOBS must be auto or a positive integer" >&2
@@ -1009,7 +1030,25 @@ local_release_apex_jobs() {
 	esac
 	if [[ "${jobs}" -lt 1 ]]; then jobs=1; fi
 	if [[ "${jobs}" -gt "${shards}" ]]; then jobs="${shards}"; fi
-	printf '%s\n' "${jobs}"
+	if [[ -n "${CI_LOCAL_RELEASE_APEX_TIMEOUT:-}" ]]; then
+		timeout="${CI_LOCAL_RELEASE_APEX_TIMEOUT}"
+		if [[ ! "${timeout}" =~ ^[1-9][0-9]*m$ ]]; then
+			echo "[ci] CI_LOCAL_RELEASE_APEX_TIMEOUT must look like 90m" >&2
+			return 2
+		fi
+	else
+		timeout=90
+		# Each shard gets cpus/jobs cores when the host is too small to give
+		# every shard base_cores; scale the budget by what is missing.
+		if [[ "${cpus}" -lt "${base_cores}" ]]; then
+			timeout=$(((90 * base_cores + cpus - 1) / cpus))
+		fi
+		timeout="${timeout}m"
+	fi
+	if [[ "${jobs}" -gt 1 && $((jobs * per_shard)) -gt "${cpus}" ]]; then
+		echo "[ci] warning: ${jobs} shard jobs x GOMAXPROCS=${per_shard} oversubscribe ${cpus} CPUs; shards may exceed ${timeout}" >&2
+	fi
+	printf '%s %s %s\n' "${jobs}" "${per_shard}" "${timeout}"
 }
 
 # Fail closed unless the shards together ran exactly the package's discovered
@@ -1090,9 +1129,10 @@ PY
 # its own artifacts and timeout, then checks the shard union.
 run_local_release_apex() {
 	local artifact_root="${1:-${CI_LOCAL_RELEASE_ARTIFACT_DIR:-ci-artifacts/local-release}}"
-	local shards jobs
+	local shards jobs gomaxprocs shard_timeout sizing
 	shards="$(local_release_apex_shards)" || return
-	jobs="$(local_release_apex_jobs "${shards}")" || return
+	sizing="$(local_release_apex_sizing "${shards}")" || return
+	read -r jobs gomaxprocs shard_timeout <<<"${sizing}"
 	local lane_dir="${artifact_root}/apex"
 	local summary_path="${lane_dir}/package-summary.json"
 	local next=0 index rc failed=0 idle=0
@@ -1104,11 +1144,12 @@ run_local_release_apex() {
 	done
 	# Build the renderer once; every shard child reuses it.
 	prepare_testlog_renderer || true
-	printf '[ci] local release apex: shards=%s jobs=%s artifact_dir=%s\n' "${shards}" "${jobs}" "${artifact_root}"
+	printf '[ci] local release apex: shards=%s jobs=%s gomaxprocs=%s timeout=%s artifact_dir=%s\n' "${shards}" "${jobs}" "${gomaxprocs}" "${shard_timeout}" "${artifact_root}"
 	while [[ "${next}" -lt "${shards}" || "${#active[@]}" -gt 0 ]]; do
 		while [[ "${failed}" -eq 0 && "${next}" -lt "${shards}" && "${#active[@]}" -lt "${jobs}" ]]; do
 			mkdir -p "${artifact_root}/apex-${next}"
 			CI_LOCAL_RELEASE_ARTIFACT_DIR="${artifact_root}" CI_LOCAL_RELEASE_APEX_SHARDS="${shards}" \
+				GOMAXPROCS="${gomaxprocs}" CI_LOCAL_RELEASE_APEX_TIMEOUT="${shard_timeout}" \
 				CI_TESTLOG_RENDERER="${testlog_renderer_path}" \
 				bash "${script_dir}/ci-go-test.sh" local-release-lane "apex-${next}" >"${artifact_root}/apex-${next}.log" 2>&1 &
 			pids[next]="$!"
@@ -1429,7 +1470,7 @@ run_test_matrix_shard() {
 	local -a test_args=(-timeout=30m)
 	local package_summary_path=""
 	if [[ "${mode}" == "local-release" ]]; then
-		test_args=(-count=1 -timeout=90m)
+		test_args=(-count=1 -timeout="${CI_LOCAL_RELEASE_APEX_TIMEOUT:-90m}")
 		if [[ "${shard_count}" != "2" ]]; then
 			index_pattern='^([0-9]|1[0-5])$'
 			index_description="between 0 and $((shard_count - 1))"

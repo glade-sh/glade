@@ -4041,7 +4041,7 @@ func TestCILocalReleaseModeIsExactOnceAndFailClosed(t *testing.T) {
 		"run_local_release_lane \"gladecli\" \"cli-ui\"",
 		"run_local_release_lane \"sema\" \"sema\"",
 		"run_local_release_apex \"${artifact_root}\"",
-		"local_release_apex_jobs",
+		"local_release_apex_sizing",
 		"validate_local_release_apex_coverage",
 		"tests selected by more than one shard",
 		"discovered tests in no shard",
@@ -5181,19 +5181,73 @@ func TestCILocalReleaseApexCoverageRejectsMissingAndDuplicateTests(t *testing.T)
 	}
 }
 
-func TestCILocalReleaseApexJobsAreBoundedAndShardCountsValidated(t *testing.T) {
-	for _, tc := range []struct{ jobs, shards, want string }{{"1", "6", "1"}, {"3", "6", "3"}, {"99", "6", "6"}, {"4", "2", "2"}} {
-		cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; local_release_apex_jobs "$1"`, "check", tc.shards)
-		cmd.Env = append(os.Environ(), "LOCAL_GO_TEST_JOBS="+tc.jobs)
-		out, err := cmd.CombinedOutput()
-		if err != nil || strings.TrimSpace(string(out)) != tc.want {
-			t.Fatalf("jobs %s over %s shards = %q / %v, want %s", tc.jobs, tc.shards, out, err, tc.want)
+func TestCILocalReleaseApexSizing(t *testing.T) {
+	sizing := func(shards string, env ...string) (string, error) {
+		cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; local_release_apex_sizing "$1"`, "check", shards)
+		clean := []string{}
+		for _, kv := range os.Environ() {
+			switch strings.SplitN(kv, "=", 2)[0] {
+			case "GOMAXPROCS", "LOCAL_GO_TEST_JOBS", "LOCAL_RELEASE_CPUS", "LOCAL_RELEASE_CORES_PER_SHARD", "CI_LOCAL_RELEASE_APEX_TIMEOUT":
+				continue
+			}
+			clean = append(clean, kv)
+		}
+		cmd.Env = append(clean, env...)
+		var stdout strings.Builder
+		var stderr strings.Builder
+		cmd.Stdout = &stdout
+		cmd.Stderr = &stderr
+		err := cmd.Run()
+		if err != nil {
+			return stderr.String(), err
+		}
+		return strings.TrimSpace(stdout.String()) + "|" + strings.TrimSpace(stderr.String()), nil
+	}
+	for _, tc := range []struct {
+		name   string
+		shards string
+		env    []string
+		want   string
+	}{
+		// jobs gomaxprocs timeout | warning
+		{"4 cores: one hosted-sized shard at a time", "6", []string{"LOCAL_RELEASE_CPUS=4"}, "1 4 90m|"},
+		{"8 cores: two shards of 4", "6", []string{"LOCAL_RELEASE_CPUS=8"}, "2 4 90m|"},
+		{"16 cores: four shards of 4", "6", []string{"LOCAL_RELEASE_CPUS=16"}, "4 4 90m|"},
+		{"64 cores never exceed the shard count", "6", []string{"LOCAL_RELEASE_CPUS=64"}, "6 4 90m|"},
+		{"2 shards cap jobs", "2", []string{"LOCAL_RELEASE_CPUS=16"}, "2 4 90m|"},
+		{"2 cores: one job, timeout scaled by 4/2", "6", []string{"LOCAL_RELEASE_CPUS=2"}, "1 4 180m|"},
+		{"3 cores: timeout rounds up", "6", []string{"LOCAL_RELEASE_CPUS=3"}, "1 4 120m|"},
+		{"explicit GOMAXPROCS sizes the jobs", "6", []string{"LOCAL_RELEASE_CPUS=8", "GOMAXPROCS=2"}, "4 2 90m|"},
+		{"explicit timeout wins", "6", []string{"LOCAL_RELEASE_CPUS=2", "CI_LOCAL_RELEASE_APEX_TIMEOUT=45m"}, "1 4 45m|"},
+		{"cores per shard override", "6", []string{"LOCAL_RELEASE_CPUS=12", "LOCAL_RELEASE_CORES_PER_SHARD=2"}, "6 2 90m|"},
+		{"explicit jobs within the CPUs, no warning", "6", []string{"LOCAL_RELEASE_CPUS=8", "LOCAL_GO_TEST_JOBS=2"}, "2 4 90m|"},
+		{"explicit jobs bounded by shards", "2", []string{"LOCAL_RELEASE_CPUS=8", "LOCAL_GO_TEST_JOBS=99"}, "2 4 90m|"},
+		{"oversubscribing override warns", "6", []string{"LOCAL_RELEASE_CPUS=8", "LOCAL_GO_TEST_JOBS=4"}, "4 4 90m|[ci] warning: 4 shard jobs x GOMAXPROCS=4 oversubscribe 8 CPUs; shards may exceed 90m"},
+	} {
+		got, err := sizing(tc.shards, tc.env...)
+		if err != nil || got != tc.want {
+			t.Fatalf("%s: got %q / %v, want %q", tc.name, got, err, tc.want)
 		}
 	}
-	cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; local_release_apex_jobs 6`)
-	cmd.Env = append(os.Environ(), "LOCAL_GO_TEST_JOBS=0")
-	if out, err := cmd.CombinedOutput(); err == nil || !strings.Contains(string(out), "positive integer") {
-		t.Fatalf("invalid apex jobs accepted: %v / %s", err, out)
+	for _, env := range [][]string{{"LOCAL_GO_TEST_JOBS=0"}, {"LOCAL_GO_TEST_JOBS=x"}, {"LOCAL_RELEASE_CORES_PER_SHARD=0"}, {"GOMAXPROCS=0"}, {"CI_LOCAL_RELEASE_APEX_TIMEOUT=90"}} {
+		if out, err := sizing("6", env...); err == nil {
+			t.Fatalf("invalid %v accepted: %s", env, out)
+		}
+	}
+	// Hosted runners do not use this sizing: their shards run apex-shard in
+	// apex-ci mode with the workflow's own GOMAXPROCS and the unchanged 90m.
+	body, err := os.ReadFile("ci-go-test.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	script := string(body)
+	for _, want := range []string{
+		"if [[ \"${mode}\" == \"apex-ci\" ]]; then\n\t\ttest_args=(-count=1 -timeout=90m)",
+		"if [[ \"${mode}\" == \"local-release\" ]]; then\n\t\ttest_args=(-count=1 -timeout=\"${CI_LOCAL_RELEASE_APEX_TIMEOUT:-90m}\")",
+	} {
+		if !strings.Contains(script, want) {
+			t.Fatalf("shard timeout wiring missing %q", want)
+		}
 	}
 	for _, shards := range []string{"1", "3", "8", "x"} {
 		cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; local_release_apex_shards`)

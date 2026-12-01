@@ -141,7 +141,12 @@ and deferred-test lists), `server-playground` and `remaining`.
 `scripts/ci-go-test.sh local-release-lane NAME` reruns one lane (`apex` for all
 shards, or `apex-N` for one). `LOCAL_GO_TEST_JOBS` accepts `auto` or a positive
 integer: lanes do not overlap, but it bounds the parallel Apex shard processes
-(`auto` uses the cores divided by `GOMAXPROCS`, default 2; never more than the
+(`auto` gives every shard what a hosted shard has, `LOCAL_RELEASE_CORES_PER_SHARD`
+cores, default 4: jobs are the host's CPUs divided by that, each shard runs with
+that `GOMAXPROCS`, and the rest queue. A host with fewer CPUs keeps one job and
+scales the 90-minute timeout by cores per shard over CPUs;
+`CI_LOCAL_RELEASE_APEX_TIMEOUT`, `GOMAXPROCS` and `LOCAL_GO_TEST_JOBS` override,
+with a warning when they oversubscribe. Never more than the
 shard count, which `CI_LOCAL_RELEASE_APEX_SHARDS` sets to 2, 6, 12 or 16). Raw
 events and a validated `package-summary.json` per lane go under
 `ci-artifacts/local-release/`, with the Apex shards in `apex-N/`. Avoid running
