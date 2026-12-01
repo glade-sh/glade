@@ -370,7 +370,7 @@ func compileWithoutBundles(p project.Project, cfg compileConfig, roots compileRo
 	if len(cfg.LWCFiles) > 0 || len(cfg.LWCHTMLFiles) > 0 || len(cfg.LWCMetaFiles) > 0 {
 		return compileResult{}, false, nil
 	}
-	if _, err := exec.LookPath("node"); err != nil {
+	if _, err := gladehome.NodeExecutable(); err != nil {
 		return compileResult{}, false, nil
 	}
 	toolchainDir := filepath.Join(roots.DependencyRoot, "third_party", "lwc")
@@ -396,17 +396,21 @@ func compileWithoutBundles(p project.Project, cfg compileConfig, roots compileRo
 }
 
 func runCompiler(p project.Project, cfg compileConfig, roots compileRoots) (compileResult, error) {
+	node, err := gladehome.NodeExecutable()
+	if err != nil {
+		return compileResult{}, fmt.Errorf("lwc compile: %w", err)
+	}
 	// Managed installations can contain the previous compiler script. Only use
 	// the streaming protocol when that exact script advertises support for it.
 	script, err := os.ReadFile(filepath.Join(roots.ScriptRoot, "third_party", "lwc", "compile.mjs"))
 	if err != nil || !bytes.Contains(script, []byte("// glade-compiler-protocol: two-phase-v1")) {
-		return runLegacyCompiler(p, cfg, roots)
+		return runLegacyCompiler(p, cfg, roots, node)
 	}
 	payload, err := json.Marshal(cfg)
 	if err != nil {
 		return compileResult{}, err
 	}
-	cmd := lwcCompilerCommand(roots)
+	cmd := lwcCompilerCommand(roots, node)
 	cmd.Args = append(cmd.Args, "--two-phase")
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
@@ -482,12 +486,12 @@ func runCompiler(p project.Project, cfg compileConfig, roots compileRoots) (comp
 
 // runLegacyCompiler preserves compatibility with installed scripts predating
 // the streaming protocol. New scripts advertise their protocol in the source.
-func runLegacyCompiler(p project.Project, cfg compileConfig, roots compileRoots) (compileResult, error) {
+func runLegacyCompiler(p project.Project, cfg compileConfig, roots compileRoots, node string) (compileResult, error) {
 	payload, err := json.Marshal(cfg)
 	if err != nil {
 		return compileResult{}, err
 	}
-	cmd := lwcCompilerCommand(roots)
+	cmd := lwcCompilerCommand(roots, node)
 	cmd.Args = append(cmd.Args, "--salesforce-import-references")
 	cmd.Stdin = bytes.NewReader(payload)
 	out, err := cmd.CombinedOutput()
@@ -506,7 +510,7 @@ func runLegacyCompiler(p project.Project, cfg compileConfig, roots compileRoots)
 	if err != nil {
 		return compileResult{}, err
 	}
-	cmd = lwcCompilerCommand(roots)
+	cmd = lwcCompilerCommand(roots, node)
 	cmd.Stdin = bytes.NewReader(payload)
 	out, err = cmd.CombinedOutput()
 	if err != nil {
@@ -519,9 +523,9 @@ func runLegacyCompiler(p project.Project, cfg compileConfig, roots compileRoots)
 	return result, nil
 }
 
-func lwcCompilerCommand(roots compileRoots) *exec.Cmd {
+func lwcCompilerCommand(roots compileRoots, node string) *exec.Cmd {
 	script := filepath.Join(roots.ScriptRoot, "third_party", "lwc", "compile.mjs")
-	cmd := exec.Command("node", script)
+	cmd := exec.Command(node, script)
 	toolchainDir := filepath.Join(roots.DependencyRoot, "third_party", "lwc")
 	if shared := strings.TrimSpace(os.Getenv("GLADE_LWC_DEPS_DIR")); shared != "" {
 		toolchainDir = shared

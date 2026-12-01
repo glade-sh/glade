@@ -39,7 +39,7 @@ func TestLWCCompilerSharedDependencyOverride(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv("GLADE_LWC_DEPS_DIR", tc.override)
-			cmd := lwcCompilerCommand(roots)
+			cmd := lwcCompilerCommand(roots, "node")
 			if got := cmd.Args[1]; got != filepath.Join(roots.ScriptRoot, "third_party", "lwc", "compile.mjs") {
 				t.Fatalf("compiler script = %q", got)
 			}

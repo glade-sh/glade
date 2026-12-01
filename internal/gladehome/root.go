@@ -31,6 +31,13 @@ func SourceRoot() (string, error) {
 
 // CompilerSourceRoot only discovers scripts from explicitly authorized roots.
 func CompilerSourceRoot() (string, error) {
+	if keg := HomebrewRoot(); keg != "" {
+		root, err := filepath.Abs(homebrewAssetRoot(keg))
+		if err != nil {
+			return "", err
+		}
+		return sourceRootCandidates([]string{root})
+	}
 	return sourceRootCandidates(executableCandidateRoots(false))
 }
 
@@ -68,6 +75,13 @@ func toolchainRoot() (string, string, error) {
 }
 
 func findActiveToolchainRoot() (string, string, error) {
+	if keg := HomebrewRoot(); keg != "" {
+		root := homebrewAssetRoot(keg)
+		if absolute, ok := validateRoot(root); ok {
+			return absolute, "ok (Homebrew)", nil
+		}
+		return "", "", fmt.Errorf("glade LWC toolchain is incomplete at %s", root)
+	}
 	if root, ok := explicitToolchainRoot(); ok {
 		return root, "ok (explicit)", nil
 	}
@@ -85,9 +99,12 @@ func findActiveToolchainRoot() (string, string, error) {
 // installMu excludes in-process writers while any shared reader is active.
 var installMu sync.RWMutex
 
-// EnsureRoot returns the user-global toolchain directory, installing from a discovered
-// source checkout when needed.
+// EnsureRoot returns the active toolchain root, installing a missing standalone
+// toolchain from a discovered source checkout when needed.
 func EnsureRoot() (string, error) {
+	if HomebrewRoot() != "" {
+		return Root()
+	}
 	if root, ok := explicitToolchainRoot(); ok && (requireManagedShare() != nil || !sameDirectory(root, UserShareDir())) {
 		if hasGoMod(root) {
 			return root, nil
@@ -412,6 +429,9 @@ func ToolchainStatus() (path string, ok bool, detail string) {
 	if err == nil {
 		return root, true, detail
 	}
+	if keg := HomebrewRoot(); keg != "" {
+		return homebrewAssetRoot(keg), false, err.Error()
+	}
 	if _, ok := explicitToolchainRoot(); !ok {
 		if homeErr := requireManagedShare(); homeErr != nil {
 			return "", false, homeErr.Error()
@@ -452,8 +472,16 @@ func ToolchainStatusBounded(ctx context.Context) (string, bool, string) {
 		}
 		err = findErr
 	}
+	keg := HomebrewRoot()
 	if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) {
-		return UserShareDir(), false, "busy; toolchain check skipped while installation is locked"
+		path := UserShareDir()
+		if keg != "" {
+			path = homebrewAssetRoot(keg)
+		}
+		return path, false, "busy; toolchain check skipped while installation is locked"
+	}
+	if keg != "" {
+		return homebrewAssetRoot(keg), false, err.Error()
 	}
 	if _, ok := explicitToolchainRoot(); !ok {
 		if homeErr := requireManagedShare(); homeErr != nil {

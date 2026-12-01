@@ -344,19 +344,46 @@ curl -fsSL https://downloads.glade.sh/vX.Y.Z/SHA256SUMS.txt
 
 ## 4. Update Homebrew tap
 
-In your tap repo:
+The project tap is [glade-sh/homebrew-tap](https://github.com/glade-sh/homebrew-tap).
+Its `glade-cli` formula uses the same stable archives as the shell installer.
+Both macOS release builds target macOS 15.0. The release build and tap tests
+check the deployment target recorded in the native executable.
 
-1. Update `glade.rb` URL to the `vX.Y.Z` release archive.
-2. Update `sha256` to the release checksum.
-3. Commit and push.
-
-Validate install:
+Once the static stable index names the release, the tap's hourly workflow opens
+or updates a pull request. For an immediate run:
 
 ```bash
-brew update
-brew install <tap>/glade
-glade version
+gh workflow run update-formula.yml --repo glade-sh/homebrew-tap
 ```
+
+Review the proposed release fields. Merge after `Formula provenance` and
+`Package tests` pass and a maintainer has approved. The tests cover both CPU
+architectures on macOS 15 and Ubuntu 24.04. Homebrew lists Intel macOS as Tier 3,
+and dependencies may build from source. See the tap README for the manual
+update and GitHub App setup. If GitHub pauses the schedule after 60 days of
+repository inactivity, re-enable it and dispatch a run.
+
+Verify the merged formula from a fresh user environment outside the tap checkout.
+Initialize a project and check a real Apex test and an LWC compilation. The
+upgrade command below applies once Homebrew has an earlier Glade version installed.
+
+```bash
+brew tap glade-sh/tap
+brew trust --formula glade-sh/tap/glade-cli
+brew install glade-sh/tap/glade-cli
+glade version
+brew update && brew upgrade glade-cli
+brew uninstall glade-cli
+```
+
+For launch, use v0.3.18 only as the upgrade baseline. Publish the first formula
+after a stable archive recognizes Homebrew ownership. After merging it, rerun
+the updater and confirm it finds no change.
+
+Keep a failing formula update unmerged. Fix a published packaging defect by
+incrementing the formula's Homebrew `revision` and testing the upgrade. For a
+defect in the Glade archive, publish a higher Glade patch release and retain
+the original version's immutable bytes and checksums.
 
 ## 5. Announce the release
 

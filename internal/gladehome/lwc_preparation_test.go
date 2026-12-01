@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -76,5 +77,47 @@ func TestVerifyLWCToolchainPreparation(t *testing.T) {
 				t.Fatalf("checked scripts=%v, want %v", checked, want)
 			}
 		})
+	}
+}
+
+func TestInstallFromUsesExplicitNodeForPreparation(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fixture uses a POSIX shell")
+	}
+	root := t.TempDir()
+	for _, rel := range []string{
+		"third_party/lwc/compile.mjs", "third_party/lwc/node_modules/@lwc/compiler/package.json",
+		"third_party/lwc/scripts/prepare-lwc-shared.mjs",
+		"lwcruntime/src/experience/cmsDeliveryApi.mjs", "lwcruntime/src/shims/wire-adapter.mjs",
+		"lwcruntime/src/shims/lds-cache.mjs", "lwcruntime/src/shell/app.mjs",
+		"lwcruntime/src/slds/slds-loader.mjs", "lwcruntime/src/lightning/button.mjs",
+	} {
+		writeMinimalToolchainFile(t, root, rel)
+	}
+	bin := t.TempDir()
+	node := filepath.Join(bin, "custom node")
+	marker := filepath.Join(bin, "preparation")
+	script := "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$GLADE_TEST_PREPARATION\"\n"
+	if err := os.WriteFile(node, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(bin, "node"), []byte("#!/bin/sh\nexit 99\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin)
+	t.Setenv("GLADE_NODE", node)
+	t.Setenv("GLADE_TEST_PREPARATION", marker)
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	if err := InstallFrom(root); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(marker)
+	if err != nil {
+		t.Fatal(err)
+	}
+	toolchain := filepath.Join(root, "third_party", "lwc")
+	want := filepath.Join(toolchain, "scripts", "prepare-lwc-shared.mjs") + "\n--check\n" + toolchain + "\n"
+	if string(got) != want {
+		t.Fatalf("preparation arguments = %q, want %q", got, want)
 	}
 }

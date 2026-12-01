@@ -330,15 +330,21 @@ func TestCIWorkflowPRBrowserStepsSkipApexShards(t *testing.T) {
 	found := map[string]bool{}
 	for _, step := range steps {
 		switch step.Name {
-		case "Install selected LWC test dependencies", "Install selected browser", "Enable selected browser tests":
+		case "Install the LWC compiler for selected tests":
+			found[step.Name] = true
+			const compilerRoute = "${{ matrix.browser || contains(matrix.packages, 'github.com/glade-sh/glade/internal/gladehome') }}"
+			if step.If != compilerRoute || strings.TrimSpace(step.Run) != "npm ci --prefix third_party/lwc" {
+				t.Errorf("compiler dependency step = %+v", step)
+			}
+		case "Install selected browser test dependencies", "Install selected browser", "Enable selected browser tests":
 			found[step.Name] = true
 			if step.If != want {
 				t.Errorf("%s if = %q, want %q", step.Name, step.If, want)
 			}
 		}
 	}
-	if len(found) != 3 {
-		t.Fatalf("browser steps found = %v", found)
+	if len(found) != 4 {
+		t.Fatalf("browser and toolchain dependency steps found = %v", found)
 	}
 	// The planner keeps the Apex route on shards 0-11.
 	var last string

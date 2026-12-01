@@ -231,6 +231,12 @@ func resolveBundledVSIX(deps editorCommandDeps) (string, error) {
 }
 
 func bundledVSIXCandidates(deps editorCommandDeps) []string {
+	if root := gladehome.HomebrewRoot(); root != "" {
+		if override := strings.TrimSpace(deps.getenv("GLADE_ROOT")); override != "" {
+			root = override
+		}
+		return []string{filepath.Join(root, "editor", "vscode-glade.vsix")}
+	}
 	candidates := []string{}
 	if home := strings.TrimSpace(deps.getenv("GLADE_HOME")); home != "" {
 		candidates = append(candidates, filepath.Join(home, "editor", "vscode-glade.vsix"))

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+<a name="v0319"></a>
+
+## v0.3.19 - 2026-11-30
+
+- Glade recognizes Homebrew-managed installations, uses the LWC and editor assets in the installed keg, and directs `glade update` to `brew upgrade glade-cli`. The public tap follows after its package checks and maintainer review.
+- The same stable archives serve the shell installer and Homebrew. The macOS archives target macOS 15.0 on Apple Silicon and Intel. The Linux archives cover arm64 and x86_64. Each archive has a SHA-256 checksum, build provenance, and a CycloneDX attestation.
+- `glade org auth` works with current Salesforce CLI access-token login. Glade supplies the org ID prefix and answers the User lookup route the Salesforce CLI needs.
+- Updated the installation, quickstart, and reference pages to follow the same sample project.
 - New GitHub release drafts disclose CodeQL analysis timeouts in their notes. Retries surface timeouts in the workflow warning and job summary.
 
 <a name="v0318"></a>
