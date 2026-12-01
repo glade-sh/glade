@@ -105,6 +105,7 @@ Review this exact list at every release and record the date and disposition here
 The release reviewer must also obtain a completed full-profile timing report;
 a warning-only timeout is incomplete evidence and cannot satisfy that command.
 This review carries the existing waivers forward, with no additional exclusions.
+The v0.3.19 review on 2026-11-30 retained this list without changes.
 
 | Query ID | Fast | Full | Disposition |
 | --- | --- | --- | --- |
