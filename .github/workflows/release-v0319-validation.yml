@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
-      GLADE_SHA: 90f49732c4f9f357c43cc7ed8fa8bc9d8276e574
+      GLADE_SHA: 8ab617aaed841e980be48bf6715678273a35cc40
       TOOLS_SHA: a2152b8492b879bec0af1884694acf35f6cc7531
       CGO_ENABLED: '1'
       GOMAXPROCS: '2'
@@ -46,7 +46,7 @@ jobs:
           mv release-tools "$RUNNER_TEMP/glade-tools"
           test "$(git -C "$RUNNER_TEMP/glade-tools" rev-parse HEAD)" = "$TOOLS_SHA"
           test "$(git rev-parse HEAD)" = "$GLADE_SHA"
-          test "$(git rev-parse 'HEAD^{tree}')" = ebee6e676770707ba6f781f0b422d0266d3cab0e
+          test "$(git rev-parse 'HEAD^{tree}')" = 8544415790d84f3cd8bc3f68ca01239c3f9d9b30
           test -z "$(git status --porcelain)"
           gcc --version | head -1
           go version
@@ -60,6 +60,8 @@ jobs:
           npm run release:sync --prefix site
           node site/scripts/render-brand-assets.mjs
           test -z "$(git status --porcelain)"
+      - name: Check the terminal UI race regression on Linux
+        run: go test -race ./internal/tui -count=20 -timeout=2m
       - name: Prepare disposable case-insensitive test storage
         shell: bash
         run: |
