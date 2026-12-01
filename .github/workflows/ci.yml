@@ -2240,14 +2240,12 @@ jobs:
       - name: Restore shared npm and Playwright caches
         if: ${{ matrix.browser && github.event_name != 'workflow_dispatch' }}
         uses: ./.github/actions/restore-node-browser-caches
-      - name: Install the LWC compiler for selected toolchain tests
-        if: ${{ !matrix.browser && contains(matrix.packages, 'github.com/glade-sh/glade/internal/gladehome') }}
+      - name: Install the LWC compiler for selected tests
+        if: ${{ matrix.browser || contains(matrix.packages, 'github.com/glade-sh/glade/internal/gladehome') }}
         run: npm ci --prefix third_party/lwc
-      - name: Install selected LWC test dependencies
+      - name: Install selected browser test dependencies
         if: ${{ matrix.browser }}
-        run: |
-          npm ci --prefix third_party/lwc
-          npm ci --prefix lwcruntime
+        run: npm ci --prefix lwcruntime
       - name: Install selected browser
         if: ${{ matrix.browser }}
         run: scripts/ci-install-playwright.sh ./lwcruntime/node_modules/.bin/playwright install --with-deps chromium

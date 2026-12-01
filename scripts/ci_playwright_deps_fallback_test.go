@@ -330,13 +330,13 @@ func TestCIWorkflowPRBrowserStepsSkipApexShards(t *testing.T) {
 	found := map[string]bool{}
 	for _, step := range steps {
 		switch step.Name {
-		case "Install the LWC compiler for selected toolchain tests":
+		case "Install the LWC compiler for selected tests":
 			found[step.Name] = true
-			const toolchainRoute = "${{ !matrix.browser && contains(matrix.packages, 'github.com/glade-sh/glade/internal/gladehome') }}"
-			if step.If != toolchainRoute || strings.TrimSpace(step.Run) != "npm ci --prefix third_party/lwc" {
-				t.Errorf("toolchain-only dependency step = %+v", step)
+			const compilerRoute = "${{ matrix.browser || contains(matrix.packages, 'github.com/glade-sh/glade/internal/gladehome') }}"
+			if step.If != compilerRoute || strings.TrimSpace(step.Run) != "npm ci --prefix third_party/lwc" {
+				t.Errorf("compiler dependency step = %+v", step)
 			}
-		case "Install selected LWC test dependencies", "Install selected browser", "Enable selected browser tests":
+		case "Install selected browser test dependencies", "Install selected browser", "Enable selected browser tests":
 			found[step.Name] = true
 			if step.If != want {
 				t.Errorf("%s if = %q, want %q", step.Name, step.If, want)
