@@ -133,13 +133,19 @@ Climb only as far as the change needs. Each step runs once per exact tree.
 | Required CI, locally | `scripts/ci-local-all` | Before opening or updating a release PR. |
 
 `local-release` runs its lanes one at a time: `vet`, `guard` (repoguard),
-`cli-ui` (gladecli), `sema`, `apex` (the full apextest package with a four-hour
-timeout), `server-playground` and `remaining`.
-`scripts/ci-go-test.sh local-release-lane NAME` reruns one lane or a selected
-Apex shard. `LOCAL_GO_TEST_JOBS` accepts `auto` or a positive integer, but lanes do
-not overlap. Raw events and a validated `package-summary.json` per lane go
-under `ci-artifacts/local-release/`. Avoid running it alongside another broad
-suite on the same host.
+`cli-ui` (gladecli), `sema`, `apex` (the full apextest package, run as six
+parallel `cishard` shards with the CI discovery, planning and result validation,
+each with a 90-minute timeout, then checked so the shards together ran exactly
+the discovered tests with none missing or duplicated, and the same native-gap
+and deferred-test lists), `server-playground` and `remaining`.
+`scripts/ci-go-test.sh local-release-lane NAME` reruns one lane (`apex` for all
+shards, or `apex-N` for one). `LOCAL_GO_TEST_JOBS` accepts `auto` or a positive
+integer: lanes do not overlap, but it bounds the parallel Apex shard processes
+(`auto` uses the cores divided by `GOMAXPROCS`, default 2; never more than the
+shard count, which `CI_LOCAL_RELEASE_APEX_SHARDS` sets to 2, 6, 12 or 16). Raw
+events and a validated `package-summary.json` per lane go under
+`ci-artifacts/local-release/`, with the Apex shards in `apex-N/`. Avoid running
+it alongside another broad suite on the same host.
 
 `scripts/ci-local-all` runs the jobs behind `Required CI` without GitHub
 Actions, with the same shard counts: apextest 16, vm 3, gladecli 2, sema 2,

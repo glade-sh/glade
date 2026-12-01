@@ -103,6 +103,8 @@ exit "$FIXTURE_NATIVE_RC"
 		"CI_GO_COMMAND="+filepath.Join(dir, "go"), "CI_SHARD_PLANNER="+filepath.Join(dir, "planner"),
 		"CI_TESTLOG_RENDERER="+filepath.Join(dir, "testlog"), "CI_LOCAL_RELEASE_ARTIFACT_DIR="+artifacts,
 		"CI_LOCAL_RELEASE_METRICS=0", "LOCAL_GO_TEST_JOBS=1", "CI_GO_TEST_HEARTBEAT_SECONDS=1",
+		// The single-shard lane fixtures plan two shards; the full lane defaults to six.
+		"CI_LOCAL_RELEASE_APEX_SHARDS=2",
 	)
 	cmd.Env = append(cmd.Env, fixture.env...)
 	out, cmdErr := cmd.CombinedOutput()
@@ -204,12 +206,20 @@ func TestCILocalReleaseLaneVetAndUsage(t *testing.T) {
 	if err != nil || calls != "vet -trimpath ./...\n" {
 		t.Fatalf("vet lane = %q / %v\n%s", calls, err, out)
 	}
-	for _, args := range [][]string{{"local-release-lane"}, {"local-release-lane", "unknown"}, {"local-release-lane", "apex-2"}, {"local-release-lane", "guard", "extra"}} {
+	for _, args := range [][]string{{"local-release-lane"}, {"local-release-lane", "unknown"}, {"local-release-lane", "apex-16"}, {"local-release-lane", "guard", "extra"}} {
 		out, err, calls, _ := runLocalReleaseLaneFixture(t, args, localReleaseLaneFixture{})
 		exitErr, ok := err.(*exec.ExitError)
 		if !ok || exitErr.ExitCode() != 2 || calls != "" || !strings.Contains(out, "usage: scripts/ci-go-test.sh local-release-lane") {
 			t.Fatalf("invalid args %v: %v, calls %q\n%s", args, err, calls, out)
 		}
+	}
+}
+
+func TestCILocalReleaseLaneRejectsApexShardBeyondConfiguredCount(t *testing.T) {
+	out, err, calls, _ := runLocalReleaseLaneFixture(t, []string{"local-release-lane", "apex-2"}, localReleaseLaneFixture{})
+	exitErr, ok := err.(*exec.ExitError)
+	if !ok || exitErr.ExitCode() != 2 || calls != "" || !strings.Contains(out, "shard index must be 0 or 1") {
+		t.Fatalf("apex-2 of two shards: %v, calls %q\n%s", err, calls, out)
 	}
 }
 
