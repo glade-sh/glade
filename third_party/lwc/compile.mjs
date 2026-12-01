@@ -13,6 +13,11 @@ import { validateObjectMetadataAdapters } from "./object-metadata-adapters.mjs";
 const defaultToolchainDir = path.dirname(fileURLToPath(import.meta.url));
 const toolchainDir = process.env.GLADE_LWC_TOOLCHAIN_DIR || defaultToolchainDir;
 const requireFromToolchain = createRequire(path.join(toolchainDir, "compile.mjs"));
+
+// Babel highlights code frames with ANSI colors whenever it believes the
+// environment supports color (for example when CI is set). The deployment
+// diagnostics are plain text, so strip escapes to keep output environment-independent.
+const stripAnsi = (text) => String(text).replace(/\u001b\[[0-9;]*m/g, "");
 const { parse } = requireFromToolchain("@babel/parser");
 const { default: traverse } = requireFromToolchain("@babel/traverse");
 // The Salesforce import-reference pass only parses. main() loads the compiler
@@ -223,7 +228,7 @@ function wireDeploymentDiagnostic(error, source, filename, namespace, name, apiV
     // complete message, including the code frame, supply the deployment text.
     if (reported.code === error.code && reported.location) {
       const { line, column } = reported.location;
-      const deployed = new Error(`[Line: ${line}, Col: ${column}] LWC1535: Unexpected plugin compilation error: Plugin - lwc, Hook - transform, Cause - ${reported.message}`, { cause: error });
+      const deployed = new Error(`[Line: ${line}, Col: ${column}] LWC1535: Unexpected plugin compilation error: Plugin - lwc, Hook - transform, Cause - ${stripAnsi(reported.message)}`, { cause: error });
       deployed.code = 1535;
       return deployed;
     }
@@ -559,7 +564,7 @@ function stylesheetDeploymentError(error, source, filename, namespace, name, api
     if (reported.code !== error.code || !reported.message?.startsWith("CssSyntaxError: LWC1009: ")) return error;
     const message = syntax
       ? `LWC1709: Syntax error encountered while parsing file ${path.basename(filename)}. Cause: ${reported.message.slice("CssSyntaxError: LWC1009: ".length)}`
-      : `LWC1535: Unexpected plugin compilation error: Plugin - lwc, Hook - transform, Cause - ${reported.message}`;
+      : `LWC1535: Unexpected plugin compilation error: Plugin - lwc, Hook - transform, Cause - ${stripAnsi(reported.message)}`;
     return withPositionedDeploymentEnvelope(error, message);
   }
   return error;
@@ -1213,7 +1218,7 @@ function publicAPIDeploymentError(error) {
     return wrapped;
   }
   if (message.startsWith("SyntaxError: ") && /: LWC(?:1093|1096|1103|1110):/.test(message.split("\n")[0])) {
-    return withDeploymentEnvelope(error, `LWC1535: Unexpected plugin compilation error: Plugin - lwc, Hook - transform, Cause - ${message}`);
+    return withDeploymentEnvelope(error, `LWC1535: Unexpected plugin compilation error: Plugin - lwc, Hook - transform, Cause - ${stripAnsi(message)}`);
   }
   if (["BadGetterArity", "BadSetterArity", "DecoratorConstructor", "UnexpectedToken"].includes(error.reasonCode)) {
     return withDeploymentEnvelope(error, `LWC1503: Parsing error: ${message}`);
