@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Homebrew-managed installations use their packaged LWC and editor assets and direct `glade update` to `brew upgrade glade-cli`. macOS release binaries target macOS 15.0.
 - New GitHub release drafts disclose CodeQL analysis timeouts in their notes. Retries surface timeouts in the workflow warning and job summary.
 
 <a name="v0318"></a>

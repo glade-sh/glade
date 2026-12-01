@@ -14,6 +14,7 @@ INSTALL_SCRIPT_URL="${INSTALL_SCRIPT_URL:-https://glade.sh/install.sh}"
 PLUGIN_REGISTRY_URL="${PLUGIN_REGISTRY_URL:-https://plugins.glade.sh/index.json}"
 LDFLAGS="-s -w -X github.com/glade-sh/glade/internal/gladecli.Version=${VERSION}"
 MODE="${1:-default}"
+MACOS_RELEASE_MIN="15.0"
 SHARED_PAYLOAD_NAME="glade-shared-payload.tar.gz"
 SHARED_PAYLOAD_CHECKSUM_NAME="${SHARED_PAYLOAD_NAME}.sha256"
 
@@ -362,8 +363,19 @@ consume_platform_payload() {
 	fi
 	(
 		cd "${ROOT}"
+		if [[ "${goos}" == "darwin" ]]; then
+			export MACOSX_DEPLOYMENT_TARGET="${MACOS_RELEASE_MIN}"
+		fi
 		CGO_ENABLED=1 go build -trimpath -ldflags "${LDFLAGS}" -o "${platform_root}/${binary}" ./cmd/glade
 	)
+	if [[ "${goos}" == "darwin" ]]; then
+		local macos_min
+		macos_min="$(xcrun vtool -show-build "${platform_root}/${binary}" | awk '$1 == "minos" {print $2}')"
+		if [[ "${macos_min}" != "${MACOS_RELEASE_MIN}" ]]; then
+			echo "ERROR: macOS release minimum is ${macos_min:-missing}; expected ${MACOS_RELEASE_MIN}" >&2
+			exit 1
+		fi
+	fi
 	python3 "${ROOT}/scripts/release-go-notices.py" \
 		"${platform_root}/${binary}" "${ROOT}" "${platform_root}/THIRD_PARTY_NOTICES"
 	doctor_out="$("${platform_root}/${binary}" doctor --json 2>&1 || true)"

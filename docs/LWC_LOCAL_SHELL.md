@@ -41,7 +41,9 @@ For the legacy automatic discovery workflow, set
 `GLADE_ALLOW_PROJECT_TOOLCHAIN=1` in the invoking environment only after reviewing
 the project and its surroundings. Exactly `1` permits discovery beside the
 executable and in project ancestors, including executable preparation scripts.
-Node must be available on PATH. Prefer an explicit trusted root.
+Use Node.js 22 or 24 LTS. Glade finds `node` on PATH unless `GLADE_NODE`
+names an absolute path to a Node executable. The Homebrew launcher defaults
+to its Node 24 dependency.
 
 Toolchain roots are an authority decision, not an ownership or permission
 check. Glade trusts the installed user share and explicitly selected roots;
