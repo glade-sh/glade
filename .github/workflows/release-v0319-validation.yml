@@ -19,7 +19,7 @@ jobs:
       GLADE_SHA: 54d5e77709893ff8ca4649e5ad836eab761f531b
       TOOLS_SHA: a2152b8492b879bec0af1884694acf35f6cc7531
       CGO_ENABLED: '1'
-      GOMAXPROCS: '1'
+      GOMAXPROCS: '2'
       VERSION: v0.3.19
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
