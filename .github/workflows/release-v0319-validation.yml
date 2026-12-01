@@ -1,0 +1,112 @@
+name: v0.3.19 release validation
+
+on:
+  push:
+    branches: [codex/glade-v0319-release-validation]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v0319-release-validation
+  cancel-in-progress: true
+
+jobs:
+  release-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 270
+    env:
+      GLADE_SHA: 54d5e77709893ff8ca4649e5ad836eab761f531b
+      TOOLS_SHA: a2152b8492b879bec0af1884694acf35f6cc7531
+      CGO_ENABLED: '1'
+      GOMAXPROCS: '1'
+      VERSION: v0.3.19
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ env.GLADE_SHA }}
+          persist-credentials: false
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          repository: glade-sh/glade-tools
+          ref: ${{ env.TOOLS_SHA }}
+          path: release-tools
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: '1.27.4'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '22'
+      - name: Prepare release test prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/release-evidence"
+          mv release-tools "$RUNNER_TEMP/glade-tools"
+          test "$(git -C "$RUNNER_TEMP/glade-tools" rev-parse HEAD)" = "$TOOLS_SHA"
+          test "$(git rev-parse HEAD)" = "$GLADE_SHA"
+          test "$(git rev-parse 'HEAD^{tree}')" = 4f06201221a52c5cb3d773711067ec48c372ff91
+          test -z "$(git status --porcelain)"
+          gcc --version | head -1
+          go version
+          node --version
+          command -v actionlint || true
+          npm ci --prefix site
+          npm ci --prefix third_party/lwc
+          npm ci --prefix lwcruntime
+          scripts/ci-install-playwright.sh ./lwcruntime/node_modules/.bin/playwright install --with-deps chromium
+          npm run release:sync --prefix site
+          node site/scripts/render-brand-assets.mjs
+          test -z "$(git status --porcelain)"
+      - name: Prepare disposable case-insensitive test storage
+        shell: bash
+        run: |
+          set -euo pipefail
+          df -h "$RUNNER_TEMP"
+          free -h
+          truncate -s 90G "$RUNNER_TEMP/casefold.ext4"
+          mkfs.ext4 -q -m 0 -O casefold "$RUNNER_TEMP/casefold.ext4"
+          sudo mkdir /gb
+          sudo mount -o loop,nosuid,nodev "$RUNNER_TEMP/casefold.ext4" /gb
+          sudo rmdir /gb/lost+found
+          sudo chattr +F /gb
+          sudo chmod 1777 /gb
+          probe=$(mktemp -d /gb/probe.XXXXXX)
+          touch "$probe/Glade"
+          test "$probe/Glade" -ef "$probe/gLADE"
+          python3 - "$probe/test.sock" <<'PY'
+          import socket, sys
+          with socket.socket(socket.AF_UNIX) as sock:
+              sock.bind(sys.argv[1])
+          PY
+          sudo -n -u nobody test -x /gb
+          sudo -n -u nobody python3 -c 'print("Different-UID helper available")'
+          rm -- "$probe/Glade" "$probe/test.sock"
+          rmdir -- "$probe"
+          df -h /gb
+      - name: Run unmodified release gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GLADE_TOOLS_DIR="$RUNNER_TEMP/glade-tools"
+          export GLADE_LWC_BROWSER=1 GLADE_LWC_PLAYWRIGHT_MODULE="$PWD/lwcruntime/node_modules/playwright"
+          export TMPDIR=/gb GLADE_COLD_LOCALE=en_US
+          export GLADE_FUZZY_DUMP="$RUNNER_TEMP/release-evidence/fuzzy-native.txt"
+          export CI_LOCAL_RELEASE_ARTIFACT_DIR="$RUNNER_TEMP/release-evidence/go-lanes"
+          scripts/release-check.sh 2>&1 | tee "$RUNNER_TEMP/release-evidence/release-check.log"
+      - name: Save the site proof
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f site/.vitepress/release-check.json ]]; then
+            cp site/.vitepress/release-check.json "$RUNNER_TEMP/release-evidence/"
+          fi
+      - name: Upload release gate evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: v0319-release-gate
+          path: ${{ runner.temp }}/release-evidence/
+          if-no-files-found: ignore
+          retention-days: 90
