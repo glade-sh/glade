@@ -8,7 +8,6 @@ import (
 	"os"
 	"os/exec"
 	"strings"
-	"sync"
 
 	"github.com/glade-sh/glade/internal/cliui"
 )
@@ -70,34 +69,31 @@ func (r ExecRunner) RunStreaming(ctx context.Context, args []string) (<-chan Run
 	}
 	cmd := exec.CommandContext(ctx, bin, args...)
 	cmd.Dir = r.Dir
-	stdoutPipe, err := cmd.StdoutPipe()
-	if err != nil {
-		return nil, err
-	}
-	stderrPipe, err := cmd.StderrPipe()
-	if err != nil {
-		return nil, err
-	}
+	var stdout bytes.Buffer
+	stderrPipe, stderrInput := io.Pipe()
+	cmd.Stdout = &stdout
+	cmd.Stderr = stderrInput
 	if err := cmd.Start(); err != nil {
+		stderrInput.Close()
+		stderrPipe.Close()
 		return nil, err
 	}
 	updates := make(chan RunUpdate, 128)
 	go func() {
 		defer close(updates)
 		runArgs := append([]string{}, args...)
-		var stdout bytes.Buffer
 		var stderr bytes.Buffer
-		var wg sync.WaitGroup
-		wg.Add(2)
+		stderrDone := make(chan struct{})
 		go func() {
-			defer wg.Done()
-			_, _ = io.Copy(&stdout, stdoutPipe)
-		}()
-		go func() {
-			defer wg.Done()
-			scanner := bufio.NewScanner(stderrPipe)
-			for scanner.Scan() {
-				line := scanner.Text()
+			defer close(stderrDone)
+			defer stderrPipe.Close()
+			reader := bufio.NewReader(stderrPipe)
+			for {
+				line, _ := reader.ReadString('\n')
+				if line == "" {
+					return
+				}
+				line = strings.TrimSuffix(strings.TrimSuffix(line, "\n"), "\r")
 				stderr.WriteString(line)
 				stderr.WriteByte('\n')
 				trimmed := strings.TrimSpace(line)
@@ -112,8 +108,10 @@ func (r ExecRunner) RunStreaming(ctx context.Context, args []string) (<-chan Run
 				updates <- RunUpdate{Args: runArgs, Stderr: trimmed}
 			}
 		}()
+		// Wait joins the command's output copies before closing the stderr stream.
 		err := cmd.Wait()
-		wg.Wait()
+		stderrInput.Close()
+		<-stderrDone
 		code := 0
 		if err != nil {
 			code = 1

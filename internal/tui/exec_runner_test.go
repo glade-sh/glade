@@ -103,6 +103,39 @@ func TestExecRunnerRunStreamingSuccess(t *testing.T) {
 	}
 }
 
+func TestExecRunnerRunStreamingReadsPastLongDiagnostic(t *testing.T) {
+	runner := shellRunner(t)
+	diagnostic := strings.Repeat("x", 70<<10)
+	event := `{"kind":"step","message":"working"}`
+	script := `printf '%s\n%s\r\n%s' "$1" "$2" 'final diagnostic' >&2`
+	updates, err := runner.RunStreaming(context.Background(), []string{"-c", script, "sh", diagnostic, event})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var eventCount int
+	var lines []string
+	var final *RunResult
+	for update := range updates {
+		if update.Err != nil {
+			t.Fatal(update.Err)
+		}
+		switch {
+		case update.Event != nil:
+			eventCount++
+		case update.Stderr != "":
+			lines = append(lines, update.Stderr)
+		case update.Result != nil:
+			final = update.Result
+		}
+	}
+	if eventCount != 1 || len(lines) != 2 || lines[0] != diagnostic || lines[1] != "final diagnostic" {
+		t.Fatalf("received %d progress events and %d diagnostic lines", eventCount, len(lines))
+	}
+	if final == nil || final.Stderr != diagnostic+"\n"+event+"\nfinal diagnostic\n" {
+		t.Fatal("the final result did not preserve all stderr lines")
+	}
+}
+
 func TestProgressReaders(t *testing.T) {
 	input := "{\"kind\":\"step\"}\n\nnot json\n{\"message\":\"no kind\"}\n"
 	out, err := ReadProgressOutput(strings.NewReader(input))
