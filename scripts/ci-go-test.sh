@@ -968,6 +968,230 @@ run_vet() (
 	fi
 )
 
+# Apex release shards: the count is one of the cishard routes (2, 6, 12 or 16).
+local_release_apex_shards() {
+	local requested="${CI_LOCAL_RELEASE_APEX_SHARDS:-6}"
+	case "${requested}" in
+		2|6|12|16)
+			printf '%s\n' "${requested}"
+			;;
+		*)
+			echo "[ci] CI_LOCAL_RELEASE_APEX_SHARDS must be 2, 6, 12, or 16" >&2
+			return 2
+			;;
+	esac
+}
+
+# Apex shard sizing for local runs. Prints "jobs gomaxprocs timeout".
+#
+# The 90m per-shard timeout is calibrated for hosted runners, where every shard
+# has its own machine with LOCAL_RELEASE_CORES_PER_SHARD cores (default 4). A
+# local run gives every shard the same CPU instead of the same wall-clock
+# pressure: jobs = max(1, cpus / cores_per_shard), each shard GOMAXPROCS =
+# cores_per_shard, and the rest queue until a slot frees up. Overrides:
+#   LOCAL_GO_TEST_JOBS            explicit job count (warns when it oversubscribes)
+#   GOMAXPROCS                    explicit per-shard value (used for sizing)
+#   CI_LOCAL_RELEASE_APEX_TIMEOUT explicit per-shard timeout, like 120m
+#   LOCAL_RELEASE_CPUS            CPU count to use instead of the host's
+# A host with fewer CPUs than cores_per_shard keeps one job and scales the
+# timeout by cores_per_shard/cpus instead of failing.
+local_release_apex_sizing() {
+	local shards="$1"
+	local requested="${LOCAL_GO_TEST_JOBS:-auto}"
+	local base_cores="${LOCAL_RELEASE_CORES_PER_SHARD:-4}"
+	local cpus="${LOCAL_RELEASE_CPUS:-}"
+	local per_shard jobs timeout
+	if [[ -z "${cpus}" ]]; then
+		cpus="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)"
+	fi
+	if [[ ! "${cpus}" =~ ^[0-9]+$ || "${cpus}" -lt 1 ]]; then
+		cpus=1
+	fi
+	if [[ ! "${base_cores}" =~ ^[0-9]+$ || "${base_cores}" -lt 1 ]]; then
+		echo "[ci] LOCAL_RELEASE_CORES_PER_SHARD must be a positive integer" >&2
+		return 2
+	fi
+	per_shard="${GOMAXPROCS:-${base_cores}}"
+	if [[ ! "${per_shard}" =~ ^[0-9]+$ || "${per_shard}" -lt 1 ]]; then
+		echo "[ci] GOMAXPROCS must be a positive integer for local apex shards" >&2
+		return 2
+	fi
+	case "${requested}" in
+		auto)
+			jobs=$((cpus / per_shard))
+			;;
+		*[!0-9]*|0|'')
+			echo "[ci] LOCAL_GO_TEST_JOBS must be auto or a positive integer" >&2
+			return 2
+			;;
+		*)
+			jobs="${requested}"
+			;;
+	esac
+	if [[ "${jobs}" -lt 1 ]]; then jobs=1; fi
+	if [[ "${jobs}" -gt "${shards}" ]]; then jobs="${shards}"; fi
+	if [[ -n "${CI_LOCAL_RELEASE_APEX_TIMEOUT:-}" ]]; then
+		timeout="${CI_LOCAL_RELEASE_APEX_TIMEOUT}"
+		if [[ ! "${timeout}" =~ ^[1-9][0-9]*m$ ]]; then
+			echo "[ci] CI_LOCAL_RELEASE_APEX_TIMEOUT must look like 90m" >&2
+			return 2
+		fi
+	else
+		timeout=90
+		# Each shard gets cpus/jobs cores when the host is too small to give
+		# every shard base_cores; scale the budget by what is missing.
+		if [[ "${cpus}" -lt "${base_cores}" ]]; then
+			timeout=$(((90 * base_cores + cpus - 1) / cpus))
+		fi
+		timeout="${timeout}m"
+	fi
+	if [[ "${jobs}" -gt 1 && $((jobs * per_shard)) -gt "${cpus}" ]]; then
+		echo "[ci] warning: ${jobs} shard jobs x GOMAXPROCS=${per_shard} oversubscribe ${cpus} CPUs; shards may exceed ${timeout}" >&2
+	fi
+	printf '%s %s %s\n' "${jobs}" "${per_shard}" "${timeout}"
+}
+
+# Fail closed unless the shards together ran exactly the package's discovered
+# tests: no missing, duplicated or extra test, and every shard's own result
+# and package summaries valid. Writes the combined apex package summary.
+validate_local_release_apex_coverage() {
+	local artifact_root="$1"
+	local shards="$2"
+	local summary_path="$3"
+	python3 - "${artifact_root}" "${shards}" "${summary_path}" <<'PY'
+import json
+import os
+import sys
+
+artifact_root, shard_text, summary_path = sys.argv[1:]
+count = int(shard_text)
+summary = {"version": 1, "lane": "apextest", "label": "apex", "valid": False,
+           "shards": count, "expected": [], "passed": [], "deferred": [], "errors": []}
+errors = summary["errors"]
+discovery = None
+selected_all, passed_all, deferred_all = [], [], []
+for index in range(count):
+    base = os.path.join(artifact_root, f"apex-{index}")
+    try:
+        with open(os.path.join(base, "discovery.txt"), encoding="utf-8") as source:
+            shard_discovery = sorted(line.strip() for line in source if line.strip())
+        with open(os.path.join(base, "selected-shard.json"), encoding="utf-8") as source:
+            selected = json.load(source)["tests"]
+        with open(os.path.join(base, "validation-summary.json"), encoding="utf-8") as source:
+            validation = json.load(source)
+        with open(os.path.join(base, "package-summary.json"), encoding="utf-8") as source:
+            package = json.load(source)
+    except Exception as error:
+        errors.append(f"shard {index}: unreadable result: {error}")
+        continue
+    if discovery is None:
+        discovery = shard_discovery
+    elif shard_discovery != discovery:
+        errors.append(f"shard {index}: discovery differs from shard 0")
+    if validation.get("valid") is not True or package.get("valid") is not True:
+        errors.append(f"shard {index}: result validation is not valid")
+    ran = sorted(list(validation.get("passed", [])) + list(validation.get("deferred", [])))
+    if ran != sorted(selected):
+        errors.append(f"shard {index}: tests that ran differ from the selected shard")
+    selected_all.extend(selected)
+    passed_all.extend(validation.get("passed", []))
+    deferred_all.extend(validation.get("deferred", []))
+if not discovery:
+    errors.append("no Apex discovery")
+duplicated = sorted({name for name in selected_all if selected_all.count(name) > 1}) if len(selected_all) != len(set(selected_all)) else []
+if duplicated:
+    errors.append("tests selected by more than one shard: " + ", ".join(duplicated))
+if discovery is not None:
+    missing = sorted(set(discovery) - set(selected_all))
+    extra = sorted(set(selected_all) - set(discovery))
+    if missing:
+        errors.append("discovered tests in no shard: " + ", ".join(missing))
+    if extra:
+        errors.append("shard tests not discovered: " + ", ".join(extra))
+summary["expected"] = sorted(discovery or [])
+summary["passed"] = sorted(passed_all)
+summary["deferred"] = sorted(deferred_all)
+summary["valid"] = not errors
+os.makedirs(os.path.dirname(summary_path), exist_ok=True)
+with open(summary_path, "w", encoding="utf-8") as target:
+    json.dump(summary, target, sort_keys=True, indent=2)
+    target.write("\n")
+for error in errors:
+    print(f"[ci] local-release apex coverage rejected: {error}", file=sys.stderr)
+if errors:
+    raise SystemExit(1)
+print(f"[ci] local-release apex coverage: {len(summary['expected'])} tests across {count} shards, {len(deferred_all)} deferred")
+PY
+}
+
+# Runs the Apex package as parallel cishard shards (bounded by
+# LOCAL_GO_TEST_JOBS or the cores), each a local-release-lane apex-N child with
+# its own artifacts and timeout, then checks the shard union.
+run_local_release_apex() {
+	local artifact_root="${1:-${CI_LOCAL_RELEASE_ARTIFACT_DIR:-ci-artifacts/local-release}}"
+	local shards jobs gomaxprocs shard_timeout sizing
+	shards="$(local_release_apex_shards)" || return
+	sizing="$(local_release_apex_sizing "${shards}")" || return
+	read -r jobs gomaxprocs shard_timeout <<<"${sizing}"
+	local lane_dir="${artifact_root}/apex"
+	local summary_path="${lane_dir}/package-summary.json"
+	local next=0 index rc failed=0 idle=0
+	local -a pids=() active=() still=()
+	mkdir -p "${lane_dir}"
+	printf '{"version": 1, "lane": "apextest", "label": "apex", "valid": false, "errors": ["lane did not reach result validation"]}\n' >"${summary_path}"
+	for ((index = 0; index < shards; index++)); do
+		rm -rf "${artifact_root}/apex-${index}"
+	done
+	# Build the renderer once; every shard child reuses it.
+	prepare_testlog_renderer || true
+	printf '[ci] local release apex: shards=%s jobs=%s gomaxprocs=%s timeout=%s artifact_dir=%s\n' "${shards}" "${jobs}" "${gomaxprocs}" "${shard_timeout}" "${artifact_root}"
+	while [[ "${next}" -lt "${shards}" || "${#active[@]}" -gt 0 ]]; do
+		while [[ "${failed}" -eq 0 && "${next}" -lt "${shards}" && "${#active[@]}" -lt "${jobs}" ]]; do
+			mkdir -p "${artifact_root}/apex-${next}"
+			CI_LOCAL_RELEASE_ARTIFACT_DIR="${artifact_root}" CI_LOCAL_RELEASE_APEX_SHARDS="${shards}" \
+				GOMAXPROCS="${gomaxprocs}" CI_LOCAL_RELEASE_APEX_TIMEOUT="${shard_timeout}" \
+				CI_TESTLOG_RENDERER="${testlog_renderer_path}" \
+				bash "${script_dir}/ci-go-test.sh" local-release-lane "apex-${next}" >"${artifact_root}/apex-${next}.log" 2>&1 &
+			pids[next]="$!"
+			register_owned_child "${pids[next]}"
+			active+=("${next}")
+			next=$((next + 1))
+		done
+		if [[ "${#active[@]}" -eq 0 ]]; then
+			break
+		fi
+		still=()
+		for index in "${active[@]}"; do
+			if kill -0 "${pids[index]}" 2>/dev/null; then
+				still+=("${index}")
+				continue
+			fi
+			rc=0
+			wait_local_release_lane "${pids[index]}" || rc="$?"
+			echo "::group::go test local-release apex shard ${index} (exit ${rc})"
+			cat "${artifact_root}/apex-${index}.log"
+			echo "::endgroup::"
+			if [[ "${rc}" -ne 0 ]]; then
+				failed="${rc}"
+			fi
+		done
+		active=(${still[@]+"${still[@]}"})
+		if [[ "${#active[@]}" -gt 0 ]]; then
+			sleep 1
+			idle=$((idle + 1))
+			if [[ "${idle}" -ge "${heartbeat_seconds}" ]]; then
+				idle=0
+				printf '[ci] local-release apex shards still running: %s\n' "${active[*]}"
+			fi
+		fi
+	done
+	if [[ "${failed}" -ne 0 ]]; then
+		echo "[ci] local-release apex shard failed (status ${failed}); remaining shards were not started" >&2
+		return "${failed}"
+	fi
+	validate_local_release_apex_coverage "${artifact_root}" "${shards}" "${summary_path}"
+}
+
 run_local_release() {
 	local_release_jobs >/dev/null
 	local artifact_root="${CI_LOCAL_RELEASE_ARTIFACT_DIR:-ci-artifacts/local-release}"
@@ -977,8 +1201,10 @@ run_local_release() {
 	run_local_release_lane "repoguard" "guard" 30m "${artifact_root}"
 	run_local_release_lane "gladecli" "cli-ui" 30m "${artifact_root}"
 	run_local_release_lane "sema" "sema" 30m "${artifact_root}"
-	# The full package runs on one host, unlike the Apex CI shard matrix.
-	run_local_release_lane "apextest" "apex" 240m "${artifact_root}"
+	# The full package runs on one host as parallel cishard shards, each with
+	# the Apex CI discovery, planning and result validation, and the union is
+	# checked against the package's complete discovery.
+	run_local_release_apex "${artifact_root}"
 	run_local_release_lane "server-and-playground" "server-playground" 30m "${artifact_root}"
 	run_local_release_lane "remaining-go" "remaining" 70m "${artifact_root}"
 }
@@ -1000,7 +1226,10 @@ run_selected_local_release_lane() {
 		sema)
 			run_local_release_lane "sema" "sema" 30m "${artifact_root}"
 			;;
-		apex-0|apex-1)
+		apex)
+			run_local_release_apex "${artifact_root}"
+			;;
+		apex-[0-9]|apex-1[0-5])
 			CI_APEXTEST_ARTIFACT_DIR="${artifact_root}/${lane}" run_apextest_matrix_shard "${lane#apex-}" local-release
 			;;
 		server-playground)
@@ -1010,7 +1239,7 @@ run_selected_local_release_lane() {
 			run_local_release_lane "remaining-go" "remaining" 70m "${artifact_root}"
 			;;
 		*)
-			echo "usage: scripts/ci-go-test.sh local-release-lane {vet|guard|cli-ui|sema|apex-0|apex-1|server-playground|remaining}" >&2
+			echo "usage: scripts/ci-go-test.sh local-release-lane {vet|guard|cli-ui|sema|apex|apex-N|server-playground|remaining}" >&2
 			return 2
 			;;
 	esac
@@ -1241,7 +1470,11 @@ run_test_matrix_shard() {
 	local -a test_args=(-timeout=30m)
 	local package_summary_path=""
 	if [[ "${mode}" == "local-release" ]]; then
-		test_args=(-count=1 -timeout=90m)
+		test_args=(-count=1 -timeout="${CI_LOCAL_RELEASE_APEX_TIMEOUT:-90m}")
+		if [[ "${shard_count}" != "2" ]]; then
+			index_pattern='^([0-9]|1[0-5])$'
+			index_description="between 0 and $((shard_count - 1))"
+		fi
 	fi
 	if [[ "${mode}" == "apex-ci" ]]; then
 		test_args=(-count=1 -timeout=90m)
@@ -1305,7 +1538,7 @@ run_test_matrix_shard() {
 	if [[ -n "${package_summary_path}" ]]; then
 		printf '{"valid": false, "errors": ["shard did not reach result validation"]}\n' >"${package_summary_path}"
 	fi
-	if [[ ! "${index}" =~ ${index_pattern} ]]; then
+	if [[ ! "${index}" =~ ${index_pattern} ]] || { [[ "${mode}" == "local-release" ]] && [[ "${index}" -ge "${shard_count}" ]]; }; then
 		echo "shard index must be ${index_description}" >&2
 		return 2
 	fi
@@ -1395,8 +1628,8 @@ run_apextest_matrix_shard() {
 	local index_pattern='^[01]$'
 	if [[ "${mode}" == "local-release" ]]; then
 		label="local-release Apex"
-		shard_count="2"
-		index_pattern='^[01]$'
+		shard_count="$(local_release_apex_shards)" || return
+		index_pattern='^([0-9]|1[0-5])$'
 	elif [[ "${shard_count}" == "6" || "${shard_count}" == "12" || "${shard_count}" == "16" ]]; then
 		mode="apex-ci"
 		if [[ "${shard_count}" == "16" ]]; then
@@ -1424,7 +1657,7 @@ run_apextest_matrix_shard() {
 	# About 280 measured-plan Apex minutes plus 25% test growth
 	# estimates 58 minutes per CI shard, or 87 with a 1.5x margin.
 	# Allow 90 minutes for cold history and runner variance.
-	# Local release trains retain their established two-shard partition.
+	# Local release runs use the six-shard default (CI_LOCAL_RELEASE_APEX_SHARDS).
 	run_test_matrix_shard "${index}" "github.com/glade-sh/glade/internal/apextest" "./internal/apextest" "apextest" "${label}" "${CI_APEXTEST_ARTIFACT_DIR:-ci-artifacts/apextest-${artifact_suffix}}" "${history_path}" "0" "${mode}" "${shard_count}"
 }
 
@@ -2102,7 +2335,7 @@ main() {
 			;;
 		local-release-lane)
 			if [[ "$#" -ne 2 ]]; then
-				echo "usage: scripts/ci-go-test.sh local-release-lane {vet|guard|cli-ui|sema|apex-0|apex-1|server-playground|remaining}" >&2
+				echo "usage: scripts/ci-go-test.sh local-release-lane {vet|guard|cli-ui|sema|apex|apex-N|server-playground|remaining}" >&2
 				return 2
 			fi
 			run_selected_local_release_lane "$2"

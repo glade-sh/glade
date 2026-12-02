@@ -4040,7 +4040,11 @@ func TestCILocalReleaseModeIsExactOnceAndFailClosed(t *testing.T) {
 		"run_local_release_lane \"repoguard\" \"guard\"",
 		"run_local_release_lane \"gladecli\" \"cli-ui\"",
 		"run_local_release_lane \"sema\" \"sema\"",
-		"run_local_release_lane \"apextest\" \"apex\"",
+		"run_local_release_apex \"${artifact_root}\"",
+		"local_release_apex_sizing",
+		"validate_local_release_apex_coverage",
+		"tests selected by more than one shard",
+		"discovered tests in no shard",
 		"run_local_release_lane \"server-and-playground\" \"server-playground\"",
 		"run_local_release_lane \"remaining-go\" \"remaining\"",
 		"terminate_owned_children",
@@ -4049,10 +4053,13 @@ func TestCILocalReleaseModeIsExactOnceAndFailClosed(t *testing.T) {
 			t.Errorf("local-release mode missing %q", want)
 		}
 	}
+	if strings.Contains(script, `run_local_release_lane "apextest" "apex"`) {
+		t.Fatal("local-release must run Apex through the shard lane, not one 240m process")
+	}
 	if strings.Index(script, "run_local_release_lane \"repoguard\" \"guard\"") > strings.Index(script, "run_local_release_lane \"gladecli\" \"cli-ui\"") ||
 		strings.Index(script, "run_local_release_lane \"gladecli\" \"cli-ui\"") > strings.Index(script, "run_local_release_lane \"sema\" \"sema\"") ||
-		strings.Index(script, "run_local_release_lane \"sema\" \"sema\"") > strings.Index(script, "run_local_release_lane \"apextest\" \"apex\"") ||
-		strings.Index(script, "run_local_release_lane \"apextest\" \"apex\"") > strings.Index(script, "run_local_release_lane \"server-and-playground\" \"server-playground\"") ||
+		strings.Index(script, "run_local_release_lane \"sema\" \"sema\"") > strings.Index(script, "run_local_release_apex \"${artifact_root}\"") ||
+		strings.Index(script, "run_local_release_apex \"${artifact_root}\"") > strings.Index(script, "run_local_release_lane \"server-and-playground\" \"server-playground\"") ||
 		strings.Index(script, "run_local_release_lane \"server-and-playground\" \"server-playground\"") > strings.Index(script, "run_local_release_lane \"remaining-go\" \"remaining\"") {
 		t.Fatal("local-release lane order is not fail-fast order")
 	}
@@ -4148,7 +4155,14 @@ func TestCILocalReleasePackageSummaryRejectsCoverageGaps(t *testing.T) {
 	}
 }
 
+const fixtureApexTests = "TestApexAlpha TestApexBravo TestApexCharlie TestApexDelta TestApexEcho TestApexFoxtrot TestApexGolf TestApexHotel TestApexIndia TestApexJuliet TestApexKilo TestApexLima TestApexMike TestApexNovember"
+
 func runLocalReleaseFixture(t *testing.T, jobs, failPackage string) (string, error, string, string) {
+	t.Helper()
+	return runLocalReleaseApexFixture(t, jobs, failPackage, "")
+}
+
+func runLocalReleaseApexFixture(t *testing.T, jobs, failPackage, failApexTest string) (string, error, string, string) {
 	t.Helper()
 	dir := t.TempDir()
 	calls := filepath.Join(dir, "calls")
@@ -4158,7 +4172,36 @@ func runLocalReleaseFixture(t *testing.T, jobs, failPackage string) (string, err
 	goScript := `#!/usr/bin/env bash
 printf '%s\n' "$*" >> "$FIXTURE_CALLS"
 if [[ "$1" == "vet" ]]; then exit 0; fi
+if [[ "$1" == "run" || "$1" == "list" ]]; then cd "$FIXTURE_REPO_ROOT" && exec "$CI_GO_COMMAND" "$@"; fi
 if [[ "$1" != "test" ]]; then exit 91; fi
+apex=github.com/glade-sh/glade/internal/apextest
+listing=0
+run_regex=
+previous=
+for argument in "$@"; do
+  if [[ "$argument" == "-list" ]]; then listing=1; fi
+  if [[ "$previous" == "-run" ]]; then run_regex="$argument"; fi
+  previous="$argument"
+done
+if [[ "$*" == *" ./internal/apextest"* ]]; then
+  if (( listing )); then
+    tr ' ' '\n' <<<"$FIXTURE_APEX_TESTS"
+    printf 'ok  \t%s\t0.001s\n' "$apex"
+    exit 0
+  fi
+  names="${run_regex#^(?:}"
+  names="${names%)\$}"
+  rc=0
+  IFS='|' read -ra selected <<<"$names"
+  for name in "${selected[@]}"; do
+    action=pass
+    if [[ "$name" == "$FIXTURE_FAIL_APEX_TEST" ]]; then action=fail; rc=23; fi
+    printf '{"Action":"run","Package":"%s","Test":"%s"}\n' "$apex" "$name"
+    printf '{"Action":"%s","Package":"%s","Test":"%s"}\n' "$action" "$apex" "$name"
+  done
+  if (( rc )); then printf '{"Action":"fail","Package":"%s"}\n' "$apex"; else printf '{"Action":"pass","Package":"%s"}\n' "$apex"; fi
+  exit "$rc"
+fi
 rc=0
 for argument in "$@"; do
   if [[ "$argument" == ./* ]]; then
@@ -4182,6 +4225,9 @@ exit "$rc"
 		"PATH="+dir+":"+os.Getenv("PATH"),
 		"FIXTURE_CALLS="+calls,
 		"FIXTURE_FAIL_PACKAGE="+failPackage,
+		"FIXTURE_REPO_ROOT="+filepath.Clean(".."),
+		"FIXTURE_APEX_TESTS="+fixtureApexTests,
+		"FIXTURE_FAIL_APEX_TEST="+failApexTest,
 		"CI_GO_COMMAND="+realGoCommand(t),
 		"CI_TESTLOG_RENDERER="+renderer,
 		"CI_LOCAL_RELEASE_ARTIFACT_DIR="+artifacts,
@@ -4212,8 +4258,29 @@ func TestCILocalReleaseExecutesExactAuthoritativeInventory(t *testing.T) {
 		want["./"+strings.TrimPrefix(pkg, "github.com/glade-sh/glade/")]++
 	}
 	seen := make(map[string]int)
+	apexListed := 0
+	apexRun := make(map[string]int)
 	for _, line := range strings.Split(strings.TrimSpace(calls), "\n") {
 		if !strings.HasPrefix(line, "test ") {
+			continue
+		}
+		if strings.Contains(line, " ./internal/apextest") {
+			// Apex runs as cishard shards: one discovery per shard, then exact -run chunks.
+			if strings.Contains(line, "-list") {
+				apexListed++
+				continue
+			}
+			if !strings.Contains(line, "-json") || !strings.Contains(line, "-vet=off") || !strings.Contains(line, "-count=1") || !strings.Contains(line, "-timeout=90m") || strings.Contains(line, "-skip") {
+				t.Fatalf("apex shard call is not exact-once JSON/no-vet with a per-shard timeout: %s", line)
+			}
+			start := strings.Index(line, "-run ^(?:")
+			if start < 0 {
+				t.Fatalf("apex shard call has no exact -run regex: %s", line)
+			}
+			regex := strings.Fields(line[start+len("-run "):])[0]
+			for _, name := range strings.Split(strings.TrimSuffix(strings.TrimPrefix(regex, "^(?:"), ")$"), "|") {
+				apexRun[name]++
+			}
 			continue
 		}
 		if !strings.Contains(line, "-json") || !strings.Contains(line, "-vet=off") || !strings.Contains(line, "-count=1") {
@@ -4228,8 +4295,19 @@ func TestCILocalReleaseExecutesExactAuthoritativeInventory(t *testing.T) {
 			t.Fatalf("local-release must include every test: %s", line)
 		}
 	}
+	delete(want, "./internal/apextest")
 	if !reflect.DeepEqual(seen, want) {
 		t.Fatalf("local-release package executions = %#v, want %#v", seen, want)
+	}
+	if apexListed != 6 {
+		t.Fatalf("apex shard discoveries = %d, want 6", apexListed)
+	}
+	wantApex := make(map[string]int)
+	for _, name := range strings.Fields(fixtureApexTests) {
+		wantApex[name] = 1
+	}
+	if !reflect.DeepEqual(apexRun, wantApex) {
+		t.Fatalf("apex tests run = %#v, want each of %#v exactly once", apexRun, wantApex)
 	}
 	if got := strings.Count(calls, "vet -trimpath ./..."); got != 1 {
 		t.Fatalf("go vet gates = %d, want 1; calls:\n%s", got, calls)
@@ -4241,7 +4319,6 @@ func TestCILocalReleaseExecutesExactAuthoritativeInventory(t *testing.T) {
 		{"./internal/repoguard", "-timeout=30m"},
 		{"./internal/gladecli", "-timeout=30m"},
 		{"./internal/sema", "-timeout=30m"},
-		{"./internal/apextest", "-timeout=240m"},
 		{"./internal/playground", "-timeout=30m"},
 		{"./cmd/glade", "-timeout=70m"},
 	} {
@@ -5037,5 +5114,146 @@ exit "$FIXTURE_REMAINING_RC"
 				}
 			}
 		})
+	}
+}
+
+func TestCILocalReleaseApexShardFailurePropagates(t *testing.T) {
+	out, err, _, artifacts := runLocalReleaseApexFixture(t, "2", "", "TestApexGolf")
+	if err == nil {
+		t.Fatalf("local-release passed with a failing Apex test:\n%s", out)
+	}
+	data, readErr := os.ReadFile(filepath.Join(artifacts, "apex", "package-summary.json"))
+	if readErr != nil || strings.Contains(string(data), `"valid": true`) {
+		t.Fatalf("failed Apex lane left a valid summary: %v\n%s", readErr, data)
+	}
+}
+
+func TestCILocalReleaseApexCoverageRejectsMissingAndDuplicateTests(t *testing.T) {
+	write := func(dir, name string, value any) {
+		t.Helper()
+		data, err := json.Marshal(value)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), data, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	build := func(shards [][]string, discovered []string) string {
+		root := t.TempDir()
+		for index, tests := range shards {
+			dir := filepath.Join(root, fmt.Sprintf("apex-%d", index))
+			if err := os.MkdirAll(dir, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(dir, "discovery.txt"), []byte(strings.Join(discovered, "\n")+"\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			write(dir, "selected-shard.json", map[string]any{"tests": tests})
+			write(dir, "validation-summary.json", map[string]any{"valid": true, "passed": tests})
+			write(dir, "package-summary.json", map[string]any{"valid": true})
+		}
+		return root
+	}
+	check := func(root string, count int) error {
+		cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; validate_local_release_apex_coverage "$1" "$2" "$1/apex/package-summary.json"`, "check", root, fmt.Sprint(count))
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			return fmt.Errorf("%w: %s", err, out)
+		}
+		return nil
+	}
+	all := []string{"TestA", "TestB", "TestC", "TestD"}
+	if err := check(build([][]string{{"TestA", "TestB"}, {"TestC", "TestD"}}, all), 2); err != nil {
+		t.Fatalf("complete coverage rejected: %v", err)
+	}
+	if err := check(build([][]string{{"TestA", "TestB"}, {"TestC"}}, all), 2); err == nil || !strings.Contains(err.Error(), "discovered tests in no shard: TestD") {
+		t.Fatalf("missing test accepted: %v", err)
+	}
+	if err := check(build([][]string{{"TestA", "TestB"}, {"TestB", "TestC", "TestD"}}, all), 2); err == nil || !strings.Contains(err.Error(), "more than one shard: TestB") {
+		t.Fatalf("duplicated test accepted: %v", err)
+	}
+	if err := check(build([][]string{{"TestA", "TestB"}, {"TestC", "TestD", "TestE"}}, all), 2); err == nil || !strings.Contains(err.Error(), "not discovered: TestE") {
+		t.Fatalf("extra test accepted: %v", err)
+	}
+	if err := check(build([][]string{{"TestA", "TestB"}}, all), 2); err == nil || !strings.Contains(err.Error(), "shard 1: unreadable result") {
+		t.Fatalf("missing shard accepted: %v", err)
+	}
+}
+
+func TestCILocalReleaseApexSizing(t *testing.T) {
+	sizing := func(shards string, env ...string) (string, error) {
+		cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; local_release_apex_sizing "$1"`, "check", shards)
+		clean := []string{}
+		for _, kv := range os.Environ() {
+			switch strings.SplitN(kv, "=", 2)[0] {
+			case "GOMAXPROCS", "LOCAL_GO_TEST_JOBS", "LOCAL_RELEASE_CPUS", "LOCAL_RELEASE_CORES_PER_SHARD", "CI_LOCAL_RELEASE_APEX_TIMEOUT":
+				continue
+			}
+			clean = append(clean, kv)
+		}
+		cmd.Env = append(clean, env...)
+		var stdout strings.Builder
+		var stderr strings.Builder
+		cmd.Stdout = &stdout
+		cmd.Stderr = &stderr
+		err := cmd.Run()
+		if err != nil {
+			return stderr.String(), err
+		}
+		return strings.TrimSpace(stdout.String()) + "|" + strings.TrimSpace(stderr.String()), nil
+	}
+	for _, tc := range []struct {
+		name   string
+		shards string
+		env    []string
+		want   string
+	}{
+		// jobs gomaxprocs timeout | warning
+		{"4 cores: one hosted-sized shard at a time", "6", []string{"LOCAL_RELEASE_CPUS=4"}, "1 4 90m|"},
+		{"8 cores: two shards of 4", "6", []string{"LOCAL_RELEASE_CPUS=8"}, "2 4 90m|"},
+		{"16 cores: four shards of 4", "6", []string{"LOCAL_RELEASE_CPUS=16"}, "4 4 90m|"},
+		{"64 cores never exceed the shard count", "6", []string{"LOCAL_RELEASE_CPUS=64"}, "6 4 90m|"},
+		{"2 shards cap jobs", "2", []string{"LOCAL_RELEASE_CPUS=16"}, "2 4 90m|"},
+		{"2 cores: one job, timeout scaled by 4/2", "6", []string{"LOCAL_RELEASE_CPUS=2"}, "1 4 180m|"},
+		{"3 cores: timeout rounds up", "6", []string{"LOCAL_RELEASE_CPUS=3"}, "1 4 120m|"},
+		{"explicit GOMAXPROCS sizes the jobs", "6", []string{"LOCAL_RELEASE_CPUS=8", "GOMAXPROCS=2"}, "4 2 90m|"},
+		{"explicit timeout wins", "6", []string{"LOCAL_RELEASE_CPUS=2", "CI_LOCAL_RELEASE_APEX_TIMEOUT=45m"}, "1 4 45m|"},
+		{"cores per shard override", "6", []string{"LOCAL_RELEASE_CPUS=12", "LOCAL_RELEASE_CORES_PER_SHARD=2"}, "6 2 90m|"},
+		{"explicit jobs within the CPUs, no warning", "6", []string{"LOCAL_RELEASE_CPUS=8", "LOCAL_GO_TEST_JOBS=2"}, "2 4 90m|"},
+		{"explicit jobs bounded by shards", "2", []string{"LOCAL_RELEASE_CPUS=8", "LOCAL_GO_TEST_JOBS=99"}, "2 4 90m|"},
+		{"oversubscribing override warns", "6", []string{"LOCAL_RELEASE_CPUS=8", "LOCAL_GO_TEST_JOBS=4"}, "4 4 90m|[ci] warning: 4 shard jobs x GOMAXPROCS=4 oversubscribe 8 CPUs; shards may exceed 90m"},
+	} {
+		got, err := sizing(tc.shards, tc.env...)
+		if err != nil || got != tc.want {
+			t.Fatalf("%s: got %q / %v, want %q", tc.name, got, err, tc.want)
+		}
+	}
+	for _, env := range [][]string{{"LOCAL_GO_TEST_JOBS=0"}, {"LOCAL_GO_TEST_JOBS=x"}, {"LOCAL_RELEASE_CORES_PER_SHARD=0"}, {"GOMAXPROCS=0"}, {"CI_LOCAL_RELEASE_APEX_TIMEOUT=90"}} {
+		if out, err := sizing("6", env...); err == nil {
+			t.Fatalf("invalid %v accepted: %s", env, out)
+		}
+	}
+	// Hosted runners do not use this sizing: their shards run apex-shard in
+	// apex-ci mode with the workflow's own GOMAXPROCS and the unchanged 90m.
+	body, err := os.ReadFile("ci-go-test.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	script := string(body)
+	for _, want := range []string{
+		"if [[ \"${mode}\" == \"apex-ci\" ]]; then\n\t\ttest_args=(-count=1 -timeout=90m)",
+		"if [[ \"${mode}\" == \"local-release\" ]]; then\n\t\ttest_args=(-count=1 -timeout=\"${CI_LOCAL_RELEASE_APEX_TIMEOUT:-90m}\")",
+	} {
+		if !strings.Contains(script, want) {
+			t.Fatalf("shard timeout wiring missing %q", want)
+		}
+	}
+	for _, shards := range []string{"1", "3", "8", "x"} {
+		cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; local_release_apex_shards`)
+		cmd.Env = append(os.Environ(), "CI_LOCAL_RELEASE_APEX_SHARDS="+shards)
+		if out, err := cmd.CombinedOutput(); err == nil || !strings.Contains(string(out), "must be 2, 6, 12, or 16") {
+			t.Fatalf("shard count %s accepted: %v / %s", shards, err, out)
+		}
 	}
 }
