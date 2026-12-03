@@ -45,7 +45,6 @@ type Project struct {
 	inputs                          *inputview.View
 	PlatformEventChannelMemberFiles []string `json:"platformEventChannelMemberFiles,omitempty"`
 
-	PDF       config.PDFConfig  `json:"pdf,omitempty"`
 	Test      config.TestConfig `json:"test,omitempty"`
 	Root      string            `json:"root"`
 	Namespace string            `json:"namespace,omitempty"`
@@ -655,7 +654,6 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 		if !dependency {
 			p.Test = gladeCfg.Test
 		}
-		p.PDF = gladeCfg.PDF
 		p.ExtraMetadataDirs = gladeCfg.Project.ExtraMetadataDirs
 		p.OrgDomainURL = gladeCfg.Org.DomainURL
 		p.StandardDuplicateRules = gladeCfg.DuplicateRules.Standard
@@ -671,7 +669,6 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 			if !dependency {
 				p.Test = nearestCfg.Test
 			}
-			p.PDF = nearestCfg.PDF
 			p.OrgDomainURL = nearestCfg.Org.DomainURL
 			p.StandardDuplicateRules = nearestCfg.DuplicateRules.Standard
 			p.HierarchyAccessObjects = append([]string(nil), nearestCfg.Org.HierarchyAccessObjects...)
