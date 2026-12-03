@@ -4,6 +4,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -75,5 +76,36 @@ func TestCase339PublicBoundsConcurrentRequests(t *testing.T) {
 	group.Wait()
 	if status != http.StatusServiceUnavailable {
 		t.Fatalf("extra request status = %d, want admission rejection", status)
+	}
+}
+
+func TestPublicRunAdmissionChecksSessionBeforeSharedCapacity(t *testing.T) {
+	now := time.Now()
+	busy := &publicSession{lastUsed: now, running: true, active: 1}
+	idle := &publicSession{lastUsed: now, server: &Server{}}
+	sessions := publicSessions{items: map[string]*publicSession{"busy": busy, "idle": idle}}
+	requests := make(chan struct{}, 1)
+	requests <- struct{}{}
+
+	request := func(id string) *httptest.ResponseRecorder {
+		t.Helper()
+		req := httptest.NewRequest(http.MethodPost, "/playground/api/run", nil)
+		req.AddCookie(&http.Cookie{Name: publicSessionCookie, Value: id})
+		rec := httptest.NewRecorder()
+		sessions.serve(rec, req, nil, requests)
+		return rec
+	}
+	if rec := request("busy"); rec.Code != http.StatusServiceUnavailable || !strings.Contains(rec.Body.String(), "session already has a run in progress") {
+		t.Fatalf("busy session response = %d %s", rec.Code, rec.Body)
+	}
+	if rec := request("idle"); rec.Code != http.StatusServiceUnavailable || !strings.Contains(rec.Body.String(), "public playground is busy") {
+		t.Fatalf("full capacity response = %d %s", rec.Code, rec.Body)
+	}
+	<-requests
+	if rec := request("idle"); rec.Code != http.StatusBadRequest {
+		t.Fatalf("admitted empty request response = %d %s", rec.Code, rec.Body)
+	}
+	if len(requests) != 0 || idle.running || idle.active != 0 {
+		t.Fatal("completed request still occupies a session or shared slot")
 	}
 }

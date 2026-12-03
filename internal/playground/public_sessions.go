@@ -22,6 +22,7 @@ type publicSession struct {
 	lastUsed time.Time
 	active   int
 	clientIP string
+	running  bool
 }
 
 type publicSessions struct {
@@ -32,7 +33,7 @@ type publicSessions struct {
 	creationLimiter *fixedWindowRateLimiter
 }
 
-func (p *publicSessions) serve(w http.ResponseWriter, r *http.Request, limiter *fixedWindowRateLimiter) {
+func (p *publicSessions) serve(w http.ResponseWriter, r *http.Request, limiter *fixedWindowRateLimiter, requests chan struct{}) {
 	p.mu.Lock()
 	if p.closed {
 		p.mu.Unlock()
@@ -51,6 +52,22 @@ func (p *publicSessions) serve(w http.ResponseWriter, r *http.Request, limiter *
 		id = cookie.Value
 	}
 	session := p.items[id]
+	run := isRunRequest(r)
+	if run {
+		// Check the session before taking a shared slot. Neither check waits
+		// for capacity while the request body has an active read deadline.
+		if session != nil && session.running {
+			p.mu.Unlock()
+			writeError(w, http.StatusServiceUnavailable, "public playground session already has a run in progress")
+			return
+		}
+		if !tryPublicRequestSlot(requests) {
+			p.mu.Unlock()
+			writeError(w, http.StatusServiceUnavailable, "public playground is busy")
+			return
+		}
+		defer func() { <-requests }()
+	}
 	if session == nil {
 		client := publicIngressClientIP(r, p.opts.TrustedProxy, p.opts.DigitalOceanIngress)
 		if !p.creationLimiter.allow(client, now) {
@@ -114,11 +131,17 @@ func (p *publicSessions) serve(w http.ResponseWriter, r *http.Request, limiter *
 	}
 	session.active++
 	session.lastUsed = now
+	if run {
+		session.running = true
+	}
 	p.mu.Unlock()
 	defer func() {
 		p.mu.Lock()
 		session.active--
 		session.lastUsed = time.Now()
+		if run {
+			session.running = false
+		}
 		if p.closed && session.active == 0 {
 			delete(p.items, id)
 			_ = os.RemoveAll(session.root)
