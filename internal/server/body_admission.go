@@ -10,10 +10,12 @@ import (
 	"github.com/glade-sh/glade/internal/visualforce"
 )
 
-// maxStagedRequestBytes bounds temporary disk usage for routes without a smaller limit.
-const maxStagedRequestBytes int64 = 32 << 20
+// maxRequestBodyBytes bounds every request body, including routes without a
+// smaller handler-specific limit.
+const maxRequestBodyBytes int64 = 32 << 20
 
-// stageRequestBody reads bodies before taking the org lock, within a disk budget.
+// stageRequestBody reads bodies before taking the org lock, within either the
+// route-specific limit or the global request-body limit.
 func (s *Server) stageRequestBody(w http.ResponseWriter, r *http.Request) (func(), bool) {
 	// HTTP/2 supplies a non-nil Body even when the stream ended with its
 	// headers. That request reports ContentLength 0 and has nothing to stage;
@@ -32,7 +34,12 @@ func (s *Server) stageRequestBody(w http.ResponseWriter, r *http.Request) (func(
 	limit, rejectDeclared := requestStagingLimit(r)
 	globalLimit := limit == 0
 	if globalLimit {
-		limit = maxStagedRequestBytes
+		limit = maxRequestBodyBytes
+	}
+	if globalLimit && r.ContentLength > limit {
+		releaseSlot()
+		writeRequestBodyTooLarge(w)
+		return nil, false
 	}
 	if rejectDeclared && r.ContentLength > limit {
 		// The handler checks ContentLength before reading. Keep that check and
@@ -59,8 +66,8 @@ func (s *Server) stageRequestBody(w http.ResponseWriter, r *http.Request) (func(
 	originalBody := r.Body
 	var source io.Reader = originalBody
 	if limit > 0 {
-		// Keep one extra byte so MaxBytesReader in the handler can distinguish
-		// a body exactly at its limit from an oversized body.
+		// Keep one extra byte so admission or MaxBytesReader in the handler can
+		// distinguish a body exactly at its limit from an oversized body.
 		source = io.LimitReader(source, limit+1)
 	}
 	n, err := io.Copy(body, source)
@@ -80,31 +87,12 @@ func (s *Server) stageRequestBody(w http.ResponseWriter, r *http.Request) (func(
 	}
 	clearDeadline()
 	if globalLimit && n > limit {
-		// Renew the read budget only when the handler reaches the transport tail.
-		// Waiting for the org lock and reading the staged prefix consume no budget.
-		tail := &stagedTailReader{reader: originalBody, start: func() {
-			deadlineSet = controller.SetReadDeadline(time.Now().Add(5*time.Second)) == nil
-		}}
-		r.Body = io.NopCloser(io.MultiReader(body, tail))
-	} else {
-		r.Body = body
+		cleanup()
+		writeRequestBodyTooLarge(w)
+		return nil, false
 	}
+	r.Body = body
 	return cleanup, true
-}
-
-// stagedTailReader starts the transport deadline on its first read, after the
-// caller has obtained the org lock and consumed the staged prefix.
-type stagedTailReader struct {
-	reader io.Reader
-	start  func()
-}
-
-func (r *stagedTailReader) Read(p []byte) (int, error) {
-	if r.start != nil {
-		r.start()
-		r.start = nil
-	}
-	return r.reader.Read(p)
 }
 
 // emptyStagedBody keeps Body non-nil for handlers that check it before their
@@ -114,7 +102,7 @@ type emptyStagedBody struct{}
 func (*emptyStagedBody) Read([]byte) (int, error) { return 0, io.EOF }
 
 // requestStagingLimit mirrors limits already applied by the receiving handlers.
-// Zero selects bounded prefix staging without imposing a request size limit.
+// Zero selects the global request-body limit.
 func requestStagingLimit(r *http.Request) (limit int64, rejectDeclared bool) {
 	parts := splitPath(r.URL.EscapedPath())
 	if len(parts) >= 2 && parts[0] == "services" && parts[1] == "apexrest" {

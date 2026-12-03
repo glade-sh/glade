@@ -87,7 +87,7 @@ func TestCase339ReviewRouteDeclaredOversize(t *testing.T) {
 	}
 }
 
-func TestCase339ReviewRouteBulkRemainsUnbounded(t *testing.T) {
+func TestCase339ReviewBulkBodyBelowGlobalLimit(t *testing.T) {
 	b := &case339CountBody{remaining: maxLocalRequestBodyBytes + 100}
 	req := httptest.NewRequest(http.MethodPut, "/services/data/v67.0/jobs/ingest/synthetic/batches", nil)
 	req.Body = b
@@ -157,33 +157,66 @@ func TestCase339ReviewRouteVisualforceURLEncodedLimit(t *testing.T) {
 	}
 }
 
-func TestCase339ReviewGlobalStagingPreservesLargeBodies(t *testing.T) {
-	const limit = int64(32 << 20)
-	for _, path := range []string{"/unknown", "/services/data/v62.0/composite/tree/Account", "/services/data/v67.0/composite/graph", "/services/data/v67.0/jobs/ingest/synthetic/batches", "/services/async/67.0/job/synthetic/batch", "/services/data/v67.0/sobjects/Account"} {
-		for _, known := range []bool{false, true} {
-			t.Run(fmt.Sprintf("%s/known=%t", path, known), func(t *testing.T) {
-				body := &case339CountBody{remaining: limit + 100}
-				req := httptest.NewRequest(http.MethodPost, path, nil)
-				req.Body = body
-				if known {
-					req.ContentLength = limit + 100
-				} else {
-					req.ContentLength = -1
-				}
-				rec := httptest.NewRecorder()
-				cleanup, ok := (&Server{}).stageRequestBody(rec, req)
-				if !ok {
-					t.Fatalf("staging failed: %d %s", rec.Code, rec.Body.String())
-				}
-				defer cleanup()
-				if body.read > limit+1 {
-					t.Fatalf("staged %d, want bounded prefix", body.read)
-				}
-				n, err := io.Copy(io.Discard, req.Body)
-				if err != nil || n != limit+100 {
-					t.Fatalf("read %d: %v", n, err)
-				}
-			})
-		}
+func TestGlobalRequestBodyLimitRejectsDeclaredRoutes(t *testing.T) {
+	for _, path := range []string{
+		"/unknown",
+		"/services/data/v67.0/composite/tree/Account",
+		"/services/data/v67.0/composite/graph",
+		"/services/data/v67.0/jobs/ingest/synthetic/batches",
+		"/services/async/67.0/job/synthetic/batch",
+		"/services/data/v67.0/sobjects/Account",
+		"/services/Soap/s/67.0/ignored",
+	} {
+		t.Run(path, func(t *testing.T) {
+			body := &case339CountBody{remaining: maxRequestBodyBytes + 100}
+			req := httptest.NewRequest(http.MethodPost, path, nil)
+			req.Body = body
+			req.ContentLength = maxRequestBodyBytes + 100
+			rec := httptest.NewRecorder()
+			cleanup, ok := (&Server{}).stageRequestBody(rec, req)
+			if ok {
+				cleanup()
+				t.Fatal("oversize declared body was admitted")
+			}
+			if rec.Code != http.StatusRequestEntityTooLarge || body.read != 0 {
+				t.Fatalf("status %d; read %d bytes, want 413 without reading: %s", rec.Code, body.read, rec.Body.String())
+			}
+		})
+	}
+}
+
+func TestGlobalRequestBodyLimitRejectsUnknownLength(t *testing.T) {
+	body := &case339CountBody{remaining: maxRequestBodyBytes + 100}
+	req := httptest.NewRequest(http.MethodPost, "/services/data/v67.0/composite/tree/Account", nil)
+	req.Body = body
+	req.ContentLength = -1
+	rec := httptest.NewRecorder()
+	cleanup, ok := (&Server{}).stageRequestBody(rec, req)
+	if ok {
+		cleanup()
+		t.Fatal("oversize unknown-length body was admitted")
+	}
+	if rec.Code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("status %d, want 413: %s", rec.Code, rec.Body.String())
+	}
+	if body.read != maxRequestBodyBytes+1 {
+		t.Fatalf("read %d bytes, want %d", body.read, maxRequestBodyBytes+1)
+	}
+}
+
+func TestGlobalRequestBodyLimitAllowsBoundaryBody(t *testing.T) {
+	body := &case339CountBody{remaining: maxRequestBodyBytes}
+	req := httptest.NewRequest(http.MethodPost, "/services/data/v67.0/jobs/ingest/synthetic/batches", nil)
+	req.Body = body
+	req.ContentLength = -1
+	rec := httptest.NewRecorder()
+	cleanup, ok := (&Server{}).stageRequestBody(rec, req)
+	if !ok {
+		t.Fatalf("boundary body rejected: %d %s", rec.Code, rec.Body.String())
+	}
+	defer cleanup()
+	n, err := io.Copy(io.Discard, req.Body)
+	if err != nil || n != maxRequestBodyBytes {
+		t.Fatalf("read %d: %v", n, err)
 	}
 }
