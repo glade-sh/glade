@@ -439,7 +439,7 @@ func (vm *VM) constructValueWithNamedArgOrder(typeName string, args []Value, nam
 				if len(args) != 1 || len(namedArgs) != 0 || (args[0].Kind != ValueNull && (args[0].Kind != ValueObject || !strings.EqualFold(args[0].Type, "Blob"))) {
 					return Null, fmt.Errorf("compression.ZipReader constructor expects Blob archive")
 				}
-				return newCompressionZipReader(args[0])
+				return vm.newCompressionZipReader(args[0])
 			}
 		}
 	}
