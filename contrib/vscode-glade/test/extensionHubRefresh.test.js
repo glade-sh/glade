@@ -22,10 +22,19 @@ assert(runProofCatch.includes("updateHome();"), "failed local proof must refresh
 const seed = commandBlock("glade.seedLocalOrg", "glade.resetLocalOrg");
 assert(seed.includes("startHereState.setLocalOrgSummary(undefined);"), "seed must clear stale local DB summary");
 assert(seed.includes("updateHome();"), "seed must refresh Home");
+assert(seed.includes('runGladeWithOutput("Glade data seed", dbSeedArgs('), "seed must run Glade with a list of arguments and show output");
 
 const reset = commandBlock("glade.resetLocalOrg", "glade.exportLocalOrg");
 assert(reset.includes("startHereState.setLocalOrgSummary(undefined);"), "reset must clear stale local DB summary");
 assert(reset.includes("updateHome();"), "reset must refresh Home");
+assert(reset.includes('runGladeWithOutput("Glade data reset", dbResetArgs('), "reset must run Glade with a list of arguments and show output");
+
+const exportLocalOrg = commandBlock("glade.exportLocalOrg", "glade.schemaImportDescribe");
+assert(exportLocalOrg.includes("exportLocalOrgToFile(project, environment, target.fsPath)"), "export must stream Glade output directly to the selected file");
+assert(!exportLocalOrg.includes("sendLocalOrgTerminal"), "export must not reconstruct shell redirection");
+
+const schemaImport = commandBlock("glade.schemaImportDescribe", "glade.salesforceTargetStatus");
+assert(schemaImport.includes('runGladeWithOutput("Glade schema import", schemaImportDescribeArgs('), "schema import must run Glade with a list of arguments and show output");
 
 const refreshProjectStart = source.indexOf("async function refreshProject");
 const refreshProjectEnd = source.indexOf("async function projectOrWarn", refreshProjectStart);

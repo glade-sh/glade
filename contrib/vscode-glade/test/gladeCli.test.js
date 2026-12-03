@@ -1,4 +1,7 @@
 const assert = require("assert");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
 const glade = require("../out/gladeCli");
 
 assert.deepStrictEqual(
@@ -37,3 +40,59 @@ assert.throws(
   () => glade.parseJSONRunResult({ code: 2, stdout: '{"summary":{"failed":1}}\n', stderr: "bad args" }, "glade test", [0, 1]),
   /glade test failed: bad args/,
 );
+
+function assertAbsoluteHostExecutableResolution() {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vscode-glade-executable-"));
+  const previousPath = process.env.PATH;
+  const previousDir = process.cwd();
+  const filename = process.platform === "win32" ? "glade.exe" : "glade";
+  try {
+    const trustedDir = path.join(directory, "host tools");
+    const workspaceDir = path.join(directory, "project");
+    fs.mkdirSync(trustedDir);
+    fs.mkdirSync(path.join(workspaceDir, "relative-bin"), { recursive: true });
+    fs.writeFileSync(path.join(trustedDir, filename), "host path fixture", { mode: 0o700 });
+    fs.writeFileSync(path.join(workspaceDir, filename), "workspace path fixture", { mode: 0o700 });
+    fs.writeFileSync(path.join(workspaceDir, "relative-bin", filename), "relative path fixture", { mode: 0o700 });
+    process.chdir(workspaceDir);
+    process.env.PATH = ["", "relative-bin", trustedDir].join(path.delimiter);
+    assert.strictEqual(glade.resolveGladeExecutable(), fs.realpathSync.native(path.join(trustedDir, filename)));
+    process.env.PATH = ["", "relative-bin"].join(path.delimiter);
+    assert.throws(() => glade.resolveGladeExecutable(), /extension host PATH/);
+  } finally {
+    process.chdir(previousDir);
+    if (previousPath === undefined) {
+      delete process.env.PATH;
+    } else {
+      process.env.PATH = previousPath;
+    }
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+assertAbsoluteHostExecutableResolution();
+
+async function assertDirectFileOutput() {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vscode-glade-export-"));
+  const outputPath = path.join(directory, "local data & backups.json");
+  const payload = Buffer.from([0x7b, 0x22, 0x26, 0xff, 0x22, 0x7d]);
+  const script = `process.stdout.write(Buffer.from("${payload.toString("base64")}", "base64"))`;
+  try {
+    const result = await glade.runCommandToFile(process.execPath, ["-e", script], outputPath);
+    assert.deepStrictEqual(result, { code: 0, stdout: "", stderr: "" });
+    assert.deepStrictEqual(fs.readFileSync(outputPath), payload);
+    const failed = await glade.runCommandToFile(process.execPath, [
+      "-e", "process.stdout.write('incomplete'); process.stderr.write('export stopped'); process.exitCode = 3;",
+    ], outputPath);
+    assert.deepStrictEqual(failed, { code: 3, stdout: "", stderr: "export stopped" });
+    assert.deepStrictEqual(fs.readFileSync(outputPath), payload);
+    assert.deepStrictEqual(fs.readdirSync(directory), [path.basename(outputPath)]);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+void assertDirectFileOutput().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

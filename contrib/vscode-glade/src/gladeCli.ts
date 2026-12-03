@@ -1,4 +1,7 @@
 import { spawn } from "child_process";
+import { accessSync, constants, realpathSync, statSync } from "fs";
+import { mkdtemp, open, rename, rm } from "fs/promises";
+import * as path from "path";
 
 export interface GladeRunOptions {
   cwd?: string;
@@ -16,26 +19,89 @@ export function buildGladeArgs(command: string, args: string[]): string[] {
 }
 
 export function runCommand(command: string, args: string[], options: GladeRunOptions = {}): Promise<GladeRunResult> {
+  return runProcess(command, args, options);
+}
+
+function runProcess(command: string, args: string[], options: GladeRunOptions, outputFd?: number): Promise<GladeRunResult> {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
       cwd: options.cwd,
       env: { ...process.env, ...options.env },
+      stdio: ["ignore", outputFd ?? "pipe", "pipe"],
+      shell: false,
     });
     let stdout = "";
     let stderr = "";
-    child.stdout.on("data", (chunk: Buffer) => {
-      stdout += chunk.toString();
+    child.stdout?.setEncoding("utf8").on("data", (chunk: string) => {
+      stdout += chunk;
     });
-    child.stderr.on("data", (chunk: Buffer) => {
-      stderr += chunk.toString();
+    child.stderr?.setEncoding("utf8").on("data", (chunk: string) => {
+      stderr += chunk;
     });
     child.on("error", reject);
     child.on("close", (code) => resolve({ code, stdout, stderr }));
   });
 }
 
-export function runGlade(args: string[], options: GladeRunOptions = {}): Promise<GladeRunResult> {
-  return runCommand("glade", args, options);
+export function resolveGladeExecutable(): string {
+  const windows = process.platform === "win32";
+  const filename = windows ? "glade.exe" : "glade";
+  // The extension host PATH is independent of workspace terminal settings.
+  // Skip empty, drive-relative and current-drive paths before checking files.
+  for (const entry of (process.env.PATH ?? "").split(path.delimiter)) {
+    const directory = windows && entry.startsWith('"') && entry.endsWith('"') ? entry.slice(1, -1) : entry;
+    if (!path.isAbsolute(directory) || (windows && path.parse(directory).root.length <= 1)) {
+      continue;
+    }
+    try {
+      const executable = realpathSync.native(path.join(directory, filename));
+      if ((windows && path.extname(executable).toLowerCase() !== ".exe") || !statSync(executable).isFile()) {
+        continue;
+      }
+      accessSync(executable, constants.X_OK);
+      return executable;
+    } catch {
+      // Try the next absolute host PATH entry.
+    }
+  }
+  throw new Error(`Glade could not find ${filename} on the extension host PATH.`);
+}
+
+export async function runGlade(args: string[], options: GladeRunOptions = {}): Promise<GladeRunResult> {
+  return runCommand(resolveGladeExecutable(), args, options);
+}
+
+export async function runCommandToFile(
+  command: string,
+  args: string[],
+  outputPath: string,
+  options: GladeRunOptions = {},
+): Promise<GladeRunResult> {
+  const staging = await mkdtemp(path.join(path.dirname(outputPath), ".glade-export-"));
+  const stagedFile = path.join(staging, "data");
+  try {
+    const output = await open(stagedFile, "wx", 0o600);
+    let result: GladeRunResult;
+    try {
+      result = await runProcess(command, args, options, output.fd);
+    } finally {
+      await output.close();
+    }
+    if (result.code === 0) {
+      await rename(stagedFile, outputPath);
+    }
+    return result;
+  } finally {
+    await rm(staging, { recursive: true, force: true });
+  }
+}
+
+export async function runGladeToFile(
+  args: string[],
+  outputPath: string,
+  options: GladeRunOptions = {},
+): Promise<GladeRunResult> {
+  return runCommandToFile(resolveGladeExecutable(), args, outputPath, options);
 }
 
 export function parseJSONOutput<T>(stdout: string, label: string): T {
