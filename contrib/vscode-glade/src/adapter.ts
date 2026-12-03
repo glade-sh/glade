@@ -1,5 +1,6 @@
 import { spawnSync } from "child_process";
 import * as vscode from "vscode";
+import { resolveGladeExecutable } from "./gladeCli";
 
 export interface GladeDebugConfiguration extends vscode.DebugConfiguration {
   program: string;
@@ -14,9 +15,15 @@ export function resolveGladeConfiguration(
   folder: vscode.WorkspaceFolder | undefined,
   config: GladeDebugConfiguration,
 ): vscode.ProviderResult<GladeDebugConfiguration> {
-  const probe = spawnSync("glade", ["version"], { encoding: "utf8" });
-  if (probe.error || probe.status !== 0) {
-    void vscode.window.showErrorMessage("The Glade debugger requires a global `glade` command on PATH.");
+  let available = false;
+  try {
+    const probe = spawnSync(resolveGladeExecutable(), ["version"], { encoding: "utf8" });
+    available = !probe.error && probe.status === 0;
+  } catch {
+    // The extension host PATH has no native Glade executable.
+  }
+  if (!available) {
+    void vscode.window.showErrorMessage("The Glade debugger requires the native Glade executable on the extension host PATH.");
     return undefined;
   }
   const resolved = { ...config };
@@ -28,7 +35,7 @@ export function resolveGladeConfiguration(
 }
 
 export function adapterExecutable(config: GladeDebugConfiguration): vscode.DebugAdapterExecutable {
-  return new vscode.DebugAdapterExecutable("glade", debugAdapterArgs(config));
+  return new vscode.DebugAdapterExecutable(resolveGladeExecutable(), debugAdapterArgs(config));
 }
 
 export function debugAdapterArgs(config: GladeDebugConfiguration): string[] {

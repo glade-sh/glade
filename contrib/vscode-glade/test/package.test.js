@@ -146,10 +146,10 @@ assert(workbenchView, "glade.workbench view must exist");
 assert.strictEqual(workbenchView.name, "Apex & SOQL");
 assert(readme.includes("Apex & SOQL"), "README must document the Apex & SOQL sidebar view");
 
-assert.strictEqual(manifest.capabilities.untrustedWorkspaces.supported, "limited");
-assert.deepStrictEqual(
-  manifest.capabilities.untrustedWorkspaces.restrictedConfigurations,
-  ["glade.environments", "glade.activeEnvironment"],
+assert.strictEqual(
+  manifest.capabilities.untrustedWorkspaces.supported,
+  false,
+  "Glade requires workspace trust before activation and local execution",
 );
 
 const commandPalette = manifest.contributes.menus.commandPalette || [];

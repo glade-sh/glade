@@ -72,3 +72,12 @@ assert(stopProjectOrg.includes("projectOrg ="), "stop project org must update Ho
 
 assert(source.includes("vscode.window.onDidCloseTerminal"), "closing the org terminal manually must update Home state");
 assert(source.includes("terminal === projectOrgTerminal"), "terminal close handling must only react to the owned org terminal");
+
+for (const [file, launch] of [
+  ["lsp.ts", "command: resolveGladeExecutable()"],
+  ["commands.ts", "spawn(resolveGladeExecutable(),"],
+  ["tests/watch.ts", "spawn(resolveGladeExecutable(),"],
+]) {
+  const launcher = fs.readFileSync(path.resolve(__dirname, "../src", file), "utf8");
+  assert(launcher.includes(launch), `${file} must launch Glade by its resolved absolute executable path`);
+}

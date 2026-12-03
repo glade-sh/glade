@@ -17,9 +17,8 @@
   },
   "capabilities": {
     "untrustedWorkspaces": {
-      "supported": "limited",
-      "description": "Workspace-defined local data environments require a trusted workspace.",
-      "restrictedConfigurations": ["glade.environments", "glade.activeEnvironment"]
+      "supported": false,
+      "description": "Glade runs local processes for projects and requires a trusted workspace."
     }
   },
   "categories": [
