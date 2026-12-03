@@ -234,34 +234,29 @@ func parseConfigInitOptions(args []string) (configInitOptions, error) {
 }
 
 func loadConfigShowInfo(root string) (configShowInfo, error) {
-	p, err := project.Load(root)
+	descriptor, err := project.LoadDescriptor(root)
 	if err != nil {
 		return configShowInfo{}, err
 	}
-	info := configShowInfo{
-		ProjectRoot:       p.Root,
-		Test:              p.Test,
-		Namespace:         p.Namespace,
-		SourceAPIVersion:  p.SourceAPIVersion,
-		PackageDirs:       packageDirNames(p.PackageDirectories),
-		ExtraMetadataDirs: p.ExtraMetadataDirs,
-	}
-	cfg, cfgPath, err := config.LoadNearest(p.Root)
-	if err == nil {
-		info.ConfigFound = true
-		info.ConfigPath = cfgPath
-		info.OrgFeatures = cfg.Org.Features
-		info.StandardDuplicateRules = cfg.DuplicateRules.Standard
-		info.NamespaceRemaps = cfg.Project.NamespaceRemaps
-		info.Dependencies = cfg.Project.Dependencies
-		info.ManagedPackageDependencies = cfg.Project.ManagedPackageDependencies
-		info.DependencyPaths = cfg.Project.DependencyPaths
-		info.ExternalNamespaces = cfg.Project.ExternalNamespaces
-		info.PackageShims = cfg.Project.PackageShims
-	} else if !errors.Is(err, config.ErrNotFound) {
-		return configShowInfo{}, err
-	}
-	return info, nil
+	cfg := descriptor.Config
+	return configShowInfo{
+		ProjectRoot:                descriptor.Root,
+		Test:                       cfg.Test,
+		Namespace:                  descriptor.Namespace,
+		SourceAPIVersion:           descriptor.SourceAPIVersion,
+		PackageDirs:                packageDirNames(descriptor.PackageDirectories),
+		ExtraMetadataDirs:          descriptor.ExtraMetadataDirs,
+		ConfigFound:                descriptor.ConfigPath != "",
+		ConfigPath:                 descriptor.ConfigPath,
+		OrgFeatures:                cfg.Org.Features,
+		StandardDuplicateRules:     cfg.DuplicateRules.Standard,
+		NamespaceRemaps:            cfg.Project.NamespaceRemaps,
+		Dependencies:               cfg.Project.Dependencies,
+		ManagedPackageDependencies: cfg.Project.ManagedPackageDependencies,
+		DependencyPaths:            cfg.Project.DependencyPaths,
+		ExternalNamespaces:         cfg.Project.ExternalNamespaces,
+		PackageShims:               cfg.Project.PackageShims,
+	}, nil
 }
 
 func fillConfigInitDefaults(root string, opts *configInitOptions) error {

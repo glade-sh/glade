@@ -85,7 +85,7 @@ func TestWriteArchiveFileRejectsSymlinkEscape(t *testing.T) {
 	}
 	defer root.Close()
 
-	if err := writeArchiveFile(root, "escape", bytes.NewReader([]byte("replacement")), 0o644); err == nil {
+	if err := writeArchiveFile(root, "escape", bytes.NewReader([]byte("replacement")), int64(len("replacement")), 0o644); err == nil {
 		t.Fatal("expected symlink escape to fail")
 	}
 	got, err := os.ReadFile(sentinel)
@@ -94,6 +94,119 @@ func TestWriteArchiveFileRejectsSymlinkEscape(t *testing.T) {
 	}
 	if string(got) != "original" {
 		t.Fatalf("outside sentinel changed to %q", got)
+	}
+}
+
+func TestExtractArchiveEnforcesResourceBudgets(t *testing.T) {
+	root := t.TempDir()
+	archive := filepath.Join(root, "budget.tar.gz")
+	writeTestArchive(t, archive, map[string]archiveFile{
+		"first":  {Data: []byte("1234")},
+		"second": {Data: []byte("5678")},
+	})
+
+	tests := []struct {
+		name   string
+		limits archiveLimits
+		want   string
+	}{
+		{
+			name: "compressed bytes",
+			limits: archiveLimits{
+				compressedBytes: 1, entries: 10, entryBytes: 10, expandedBytes: 1 << 20, expansionRatio: 1000,
+			},
+			want: "compressed bytes",
+		},
+		{
+			name: "entry count",
+			limits: archiveLimits{
+				compressedBytes: 1 << 20, entries: 1, entryBytes: 10, expandedBytes: 1 << 20, expansionRatio: 1000,
+			},
+			want: "entries",
+		},
+		{
+			name: "entry bytes",
+			limits: archiveLimits{
+				compressedBytes: 1 << 20, entries: 10, entryBytes: 3, expandedBytes: 1 << 20, expansionRatio: 1000,
+			},
+			want: "archive entry",
+		},
+		{
+			name: "expanded bytes",
+			limits: archiveLimits{
+				compressedBytes: 1 << 20, entries: 10, entryBytes: 10, expandedBytes: 7, expansionRatio: 1000,
+			},
+			want: "expanded bytes",
+		},
+		{
+			name: "expansion ratio",
+			limits: archiveLimits{
+				compressedBytes: 1 << 20, entries: 10, entryBytes: 10, expandedBytes: 1 << 20, expansionRatio: 1,
+			},
+			want: "expansion ratio",
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			parent := t.TempDir()
+			_, err := extractArchiveWithLimits(archive, parent, test.limits)
+			if err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Fatalf("extractArchiveWithLimits() error = %v, want %q", err, test.want)
+			}
+			entries, readErr := os.ReadDir(parent)
+			if readErr != nil {
+				t.Fatal(readErr)
+			}
+			if len(entries) != 0 {
+				t.Fatalf("failed extraction left partial state: %v", entries)
+			}
+		})
+	}
+}
+
+func TestSafeArchivePathBoundsPathBytes(t *testing.T) {
+	name := strings.Repeat("part/", maxPluginArchivePathBytes/5)
+	name += strings.Repeat("x", maxPluginArchivePathBytes-len(name))
+	if got, err := safeArchivePath(name); got != name || err != nil {
+		t.Fatalf("safeArchivePath at byte limit returned %d bytes and %v", len(got), err)
+	}
+	if _, err := safeArchivePath(name + "x"); err == nil {
+		t.Fatal("expected path above byte limit to be rejected")
+	}
+}
+
+func TestAccountArchiveNodesSharesParents(t *testing.T) {
+	nodes := map[string]struct{}{}
+	for _, name := range []string{"docs/guides/first.txt", "docs/guides/second.txt"} {
+		if err := accountArchiveNodes(nodes, name, 4); err != nil {
+			t.Fatalf("accountArchiveNodes(%q): %v", name, err)
+		}
+	}
+	if len(nodes) != 4 {
+		t.Fatalf("node count = %d, want 4", len(nodes))
+	}
+	if err := accountArchiveNodes(nodes, "docs/guides/third.txt", 4); err == nil {
+		t.Fatal("expected entry above node limit to be rejected")
+	}
+}
+
+func TestReadChecksumsBoundsLineLength(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "checksums.txt")
+	checksum := strings.Repeat("a", 64)
+	line := checksum + "  docs/guide.txt"
+	if err := os.WriteFile(path, []byte(line+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got, err := readChecksums(path)
+	if err != nil || got["docs/guide.txt"] != checksum {
+		t.Fatalf("readChecksums() = %v, %v", got, err)
+	}
+	line += strings.Repeat(" ", maxPluginChecksumLineBytes-len(line)+1)
+	if err := os.WriteFile(path, []byte(line+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readChecksums(path); err == nil {
+		t.Fatal("expected line above byte limit to be rejected")
 	}
 }
 

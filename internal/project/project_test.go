@@ -10,6 +10,27 @@ import (
 	"github.com/glade-sh/glade/internal/namespaceremap"
 )
 
+func TestLoadDescriptorBoundsRootRedirects(t *testing.T) {
+	start := t.TempDir()
+	root := start
+	for range maxDescriptorRootRedirects {
+		writeFile(t, filepath.Join(root, "glade.yml"), "project:\n  root: p\n")
+		root = filepath.Join(root, "p")
+	}
+	writeFile(t, filepath.Join(root, "glade.yml"), "project:\n  root: .\n")
+	descriptor, err := LoadDescriptor(start)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if descriptor.Root != root {
+		t.Fatalf("project root = %q, want %q", descriptor.Root, root)
+	}
+	writeFile(t, filepath.Join(root, "glade.yml"), "project:\n  root: p\n")
+	if _, err := LoadDescriptor(start); err == nil || !strings.Contains(err.Error(), "project.root redirects exceed") {
+		t.Fatalf("excess project redirects error = %v", err)
+	}
+}
+
 func TestLoadSFDXProject(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{

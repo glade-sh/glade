@@ -103,6 +103,7 @@ func runDevVF(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 		return err
 	}
 	handler := server.NewWithSource(&org, source)
+	handler.PublicDemo = publicDemo
 	defer handler.Close()
 	installDevVFRuntime(handler, index)
 	if root, err := gladehome.EnsureRoot(); err != nil {

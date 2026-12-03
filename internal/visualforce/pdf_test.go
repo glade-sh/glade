@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -131,6 +132,7 @@ func pdfInflatedText(t *testing.T, data []byte) string {
 }
 
 func TestPagePDFLocalLayoutRouteTwins(t *testing.T) {
+	t.Setenv(PDFCommandEnvironmentVariable, "")
 	for _, renderAs := range []bool{false, true} {
 		for _, asPDF := range []bool{false, true} {
 			if !renderAs && !asPDF {
@@ -168,15 +170,36 @@ func TestPagePDFLocalLayoutRouteTwins(t *testing.T) {
 	}
 }
 
-func TestPagePDFExternalCommandFromProjectConfiguration(t *testing.T) {
+func TestPagePDFProjectlessVMUsesBuiltInWriter(t *testing.T) {
+	t.Setenv(PDFCommandEnvironmentVariable, filepath.Join(t.TempDir(), "unused-renderer"))
+	restore := SetPDFRendererForTest(nil)
+	defer restore()
+
+	body, err := RenderPageURL(vm.New(nil), "/apex/Invoice", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(body.Fields["value"].Text, "%PDF-") {
+		t.Fatal("projectless VM did not produce a PDF")
+	}
+}
+
+func TestPagePDFExternalCommandFromUserEnvironment(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("external renderer fixture requires a POSIX executable script")
+	}
 	for _, renderAs := range []bool{false, true} {
 		t.Run(fmt.Sprint(renderAs), func(t *testing.T) {
-			root := t.TempDir()
-			command := filepath.Join(root, "render-pdf")
-			if err := os.WriteFile(command, []byte("#!/bin/sh\ncat >/dev/null\nprintf '%%PDF-1.4 external renderer'\n"), 0700); err != nil {
+			toolchainRoot := t.TempDir()
+			command := filepath.Join(toolchainRoot, "render-pdf")
+			if err := os.WriteFile(command, []byte("#!/bin/sh\nwhile IFS= read -r line || [ -n \"$line\" ]; do :; done\nprintf '%%PDF-1.4 external renderer'\n"), 0700); err != nil {
 				t.Fatal(err)
 			}
-			writeFile(t, filepath.Join(root, "glade.yml"), "project:\n  root: .\npdf:\n  command: '"+command+"'\n")
+			t.Setenv(PDFCommandEnvironmentVariable, command)
+			restore := SetPDFRendererForTest(nil)
+			defer restore()
+
+			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
 			attr := ""
 			if renderAs {
@@ -198,5 +221,44 @@ func TestPagePDFExternalCommandFromProjectConfiguration(t *testing.T) {
 				t.Fatal("configured command was not used")
 			}
 		})
+	}
+}
+
+func TestPDFCommandUsesControlledProcessContext(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("external renderer fixture requires a POSIX executable script")
+	}
+	toolchainRoot := t.TempDir()
+	command := filepath.Join(toolchainRoot, "render-pdf")
+	script := "#!/bin/sh\nwhile IFS= read -r line || [ -n \"$line\" ]; do :; done\nprintf '%s\\n%s\\n%s\\n%s' \"$PWD\" \"${GLADE_PDF_TEST_SECRET-unset}\" \"${LANG-unset}\" \"$1\"\n"
+	if err := os.WriteFile(command, []byte(script), 0700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("GLADE_PDF_TEST_SECRET", "must-not-be-inherited")
+
+	body, err := runPDFCommand(context.Background(), command, "<html>Invoice</html>", "/apex/Invoice")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(string(body), "\n")
+	want := []string{"unset", "C.UTF-8", "/apex/Invoice"}
+	if len(lines) != len(want)+1 {
+		t.Fatalf("renderer context = %q", body)
+	}
+	actualDir, err := os.Stat(lines[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	expectedDir, err := os.Stat(toolchainRoot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !os.SameFile(actualDir, expectedDir) {
+		t.Fatalf("renderer directory = %q, want %q", lines[0], toolchainRoot)
+	}
+	for i, got := range lines[1:] {
+		if got != want[i] {
+			t.Fatalf("renderer context[%d] = %q, want %q", i, got, want[i])
+		}
 	}
 }

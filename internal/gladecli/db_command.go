@@ -337,7 +337,9 @@ func runDBUIWithOpenURLAndListen(ctx context.Context, args []string, w io.Writer
 			return err
 		}
 	}
-	handler := dbUIRouteScopedHandler{next: server.NewWithStore(&org, store)}
+	dbServer := server.NewWithStore(&org, store)
+	dbServer.PublicDemo = opts.publicDemo
+	handler := dbUIRouteScopedHandler{next: dbServer}
 	httpServer := &http.Server{Addr: opts.addr, Handler: server.GuardHTTPAuthorityWithOptions(handler, actualAddr, server.AuthorityOptions{AllowPublicDemo: opts.publicDemo}, opts.addr), ReadHeaderTimeout: localHTTPReadHeaderTimeout, ReadTimeout: localHTTPReadTimeout}
 	renderer.Render(cliui.Event{Kind: cliui.EventPhaseEnd, Phase: "db ui", Label: "Record manager ready", Current: 2, Total: 2})
 	renderer.Finish(cliui.Result{OK: true, Label: "db ui ready"})

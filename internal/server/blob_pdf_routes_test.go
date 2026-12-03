@@ -10,26 +10,34 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/visualforce"
 )
 
 func TestVisualforcePDFLocalAndConfiguredHTTPRouteTwins(t *testing.T) {
 	for _, external := range []bool{false, true} {
 		for _, renderAs := range []bool{false, true} {
 			t.Run(fmt.Sprintf("external=%v/renderAs=%v", external, renderAs), func(t *testing.T) {
+				if external && runtime.GOOS == "windows" {
+					t.Skip("external renderer fixture requires a POSIX executable script")
+				}
+				t.Setenv(visualforce.PDFCommandEnvironmentVariable, "")
+				restore := visualforce.SetPDFRendererForTest(nil)
+				defer restore()
 				org := testOrg()
 				source := testSourceMetadata(t)
 				root := source.Project.Root
 				if external {
-					command := filepath.Join(root, "render-pdf")
-					if err := os.WriteFile(command, []byte("#!/bin/sh\ncat >/dev/null\nprintf '%%PDF-1.4 external renderer'\n"), 0700); err != nil {
+					command := filepath.Join(t.TempDir(), "render-pdf")
+					if err := os.WriteFile(command, []byte("#!/bin/sh\nwhile IFS= read -r line || [ -n \"$line\" ]; do :; done\nprintf '%%PDF-1.4 external renderer'\n"), 0700); err != nil {
 						t.Fatal(err)
 					}
-					writeServerTestFile(t, filepath.Join(root, "glade.yml"), "project:\n  root: .\npdf:\n  command: '"+command+"'\n")
+					t.Setenv(visualforce.PDFCommandEnvironmentVariable, command)
 				}
 				attr := ""
 				if renderAs {

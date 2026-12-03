@@ -90,6 +90,7 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 	if store != nil {
 		handler = server.NewWithStoreAndSource(&org, store, source)
 	}
+	handler.PublicDemo = opts.publicDemo
 	defer handler.Close()
 	installDevVFRuntime(handler, index)
 	if root, err := gladehome.EnsureRoot(); err != nil {

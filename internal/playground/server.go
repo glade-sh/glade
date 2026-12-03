@@ -141,14 +141,12 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusRequestEntityTooLarge, "public request body too large")
 		return
 	}
-	if s.requests != nil {
-		select {
-		case s.requests <- struct{}{}:
-			defer func() { <-s.requests }()
-		default:
+	if s.requests != nil && !(s.sessions != nil && usesSessionRunner(r)) {
+		if !tryPublicRequestSlot(s.requests) {
 			writeError(w, http.StatusServiceUnavailable, "public playground is busy")
 			return
 		}
+		defer func() { <-s.requests }()
 	}
 	if s.public && r.Body != nil && r.Body != http.NoBody {
 		controller := http.NewResponseController(w)
@@ -185,7 +183,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if s.sessions != nil {
-		s.sessions.serve(w, r, s.rateLimiter)
+		s.sessions.serve(w, r, s.rateLimiter, s.requests)
 		return
 	}
 	s.serveHTTP(w, r)
@@ -208,7 +206,7 @@ func (s *Server) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		s.handleSaveFile(w, r)
 	case r.Method == http.MethodDelete && r.URL.Path == "/playground/api/files":
 		s.handleDeleteFile(w, r)
-	case r.Method == http.MethodPost && r.URL.Path == "/playground/api/run":
+	case isRunRequest(r):
 		s.handleRun(w, r)
 	case r.Method == http.MethodPost && r.URL.Path == "/playground/api/reset":
 		if err := s.runner.Reset(); err != nil {
@@ -329,19 +327,21 @@ func (s *Server) listExamples() []ExampleProject {
 
 func (s *Server) projectReferenceExample(ref ProjectReference) ExampleProject {
 	tags := append([]string{"local"}, ref.Tags...)
-	description := ref.Description
-	if description == "" {
-		description = ref.Path
-	}
-	return ExampleProject{
+	example := ExampleProject{
 		ID:          ref.ID,
 		Name:        ref.Name,
-		Description: description,
+		Description: ref.Description,
 		Tags:        tags,
 		FileCount:   0,
 		Source:      "local",
-		Path:        ref.Path,
 	}
+	if !s.public {
+		example.Path = ref.Path
+		if example.Description == "" {
+			example.Description = ref.Path
+		}
+	}
+	return example
 }
 
 func (s *Server) loadSource(id string) (WorkspaceMetadata, error) {
@@ -730,6 +730,19 @@ func isPublicLimitedEndpoint(r *http.Request) bool {
 		return r.Method == http.MethodGet
 	case "/playground/api/run", "/playground/api/examples/load", "/playground/api/files", "/playground/api/reset", "/playground/api/seed":
 		return r.Method == http.MethodPost || r.Method == http.MethodPut || r.Method == http.MethodDelete
+	default:
+		return false
+	}
+}
+
+func isRunRequest(r *http.Request) bool {
+	return r.Method == http.MethodPost && r.URL.Path == "/playground/api/run"
+}
+
+func tryPublicRequestSlot(slots chan struct{}) bool {
+	select {
+	case slots <- struct{}{}:
+		return true
 	default:
 		return false
 	}

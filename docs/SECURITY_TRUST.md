@@ -101,10 +101,13 @@ source before installing them.
 `glade plugins link --exec <path>` trusts that executable immediately. Use it
 only for plugin binaries you built or reviewed.
 
-Plugin subprocesses run as the current OS user. Glade passes a minimal
-environment to plugin commands: basic process variables such as `PATH`, `HOME`,
-and temp directories, plus `GLADE_*` variables. It does not pass common ambient
-Salesforce, GitHub, AWS, or other shell tokens by default.
+Plugin subprocesses run as the current OS user. Glade passes basic process
+variables such as `PATH`, `HOME`, and temp directories, plus the documented
+`GLADE_PLUGIN_HOST` and `GLADE_PLUGIN_API_VERSION` values. The first-party
+tools also use `GLADE_SALESFORCE_DOCS_SOURCE`, `GLADE_LWC_DOCS_SOURCE`, and
+`GLADE_LWC_PLAYWRIGHT_MODULE_DIR` for local paths. Executable manifest
+discovery uses the same allowlist. The allowlist excludes ambient Salesforce,
+GitHub, AWS, and arbitrary `GLADE_*` credentials.
 
 The plugin registry index is a JSON document fetched over HTTPS. The index is
 not separately signed. Archive integrity comes from the SHA256 listed in the
