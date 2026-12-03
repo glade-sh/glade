@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Glade VS Code extension now requires Workspace Trust before it can run commands or start editor services.
+
 <a name="v0319"></a>
 
 ## v0.3.19 - 2026-12-01
