@@ -11,86 +11,55 @@ on:
 permissions:
   contents: read
 jobs:
-  prepare:
-    name: Prepare verified Git archives on Linux
-    runs-on: ubuntu-24.04
-    timeout-minutes: 8
-    steps:
-      - name: Archive exact sources without the reserved Windows fixture
-        env:
-          EDITOR_SHA: ${{ inputs.editor_sha }}
-          LOOPBACK_SHA: ${{ inputs.loopback_sha }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          bare="${RUNNER_TEMP}/daybreak.git"
-          out="${RUNNER_TEMP}/daybreak-sources"
-          mkdir -p "$out"
-          git init --bare "$bare"
-          archive_commit() {
-            local commit="$1" dest="$2"
-            shift 2
-            [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
-            git --git-dir="$bare" fetch --no-tags --depth=1 https://github.com/glade-sh/glade.git "$commit"
-            [[ "$(git --git-dir="$bare" rev-parse FETCH_HEAD)" == "$commit" ]]
-            git --git-dir="$bare" archive --format=tar.gz -o "$out/$dest.tar.gz" "$commit" -- "$@"
-            printf '%s\n' "$commit" > "$out/$dest.commit"
-            sha256sum "$out/$dest.tar.gz" | cut -d ' ' -f 1 > "$out/$dest.sha256"
-          }
-          archive_commit "$GITHUB_SHA" harness .github/daybreak-windows
-          excluded=':(exclude)internal/apextest/testdata/conformance/process_builder_review_forceignore/project/aux'
-          if [[ -n "$EDITOR_SHA" ]]; then archive_commit "$EDITOR_SHA" editor . "$excluded"; fi
-          if [[ -n "$LOOPBACK_SHA" ]]; then archive_commit "$LOOPBACK_SHA" loopback . "$excluded"; fi
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        if: inputs.editor_sha != ''
-        with:
-          name: daybreak-windows-editor-source
-          path: |
-            ${{ runner.temp }}/daybreak-sources/harness.*
-            ${{ runner.temp }}/daybreak-sources/editor.*
-          compression-level: 0
-          retention-days: 2
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        if: inputs.loopback_sha != ''
-        with:
-          name: daybreak-windows-loopback-source
-          path: |
-            ${{ runner.temp }}/daybreak-sources/harness.*
-            ${{ runner.temp }}/daybreak-sources/loopback.*
-          compression-level: 0
-          retention-days: 2
   editor:
     name: VS Code trust and native terminal
     if: inputs.editor_sha != ''
-    needs: prepare
     runs-on: windows-2025
     timeout-minutes: 22
     steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
-        with:
-          name: daybreak-windows-editor-source
-          path: source-archives
-      - name: Verify and extract the native test sources
+      - name: Download and verify the exact public GitHub source archives
         env:
           EXPECTED_SHA: ${{ inputs.editor_sha }}
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          function Extract-Source($Name, $Commit, $Destination) {
-            $record = (Get-Content "source-archives/$Name.commit" -Raw).Trim()
-            if ($record -cne $Commit) { throw "Wrong commit for $Name" }
-            $archive = "source-archives/$Name.tar.gz"
-            $expected = (Get-Content "source-archives/$Name.sha256" -Raw).Trim()
-            if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) {
-              throw "Archive digest mismatch for $Name"
-            }
-            New-Item -ItemType Directory -Force $Destination | Out-Null
-            tar.exe -xf $archive -C $Destination
-            Write-Host "Extracted verified $Name commit $Commit"
-          }
-          Extract-Source harness $env:GITHUB_SHA harness
-          Extract-Source editor $env:EXPECTED_SHA proposal
+          @'
+          import os, pathlib, re, shutil, tempfile, urllib.request, zipfile
+
+          excluded = "internal/apextest/testdata/conformance/process_builder_review_forceignore/project/aux"
+          for label, sha in [("harness", os.environ["GITHUB_SHA"]), ("proposal", os.environ["EXPECTED_SHA"])]:
+              if not re.fullmatch(r"[0-9a-f]{40}", sha):
+                  raise SystemExit("Expected a full commit SHA")
+              prefix = f"glade-{sha}/"
+              kept = 0
+              with tempfile.TemporaryFile() as source:
+                  with urllib.request.urlopen(f"https://codeload.github.com/glade-sh/glade/zip/{sha}", timeout=90) as response:
+                      shutil.copyfileobj(response, source)
+                  source.seek(0)
+                  with zipfile.ZipFile(source) as archive:
+                      for member in archive.infolist():
+                          if not member.filename.startswith(prefix):
+                              raise SystemExit(f"Unexpected archive prefix for {label}")
+                          name = member.filename[len(prefix):]
+                          path = pathlib.PurePosixPath(name)
+                          if path.is_absolute() or ".." in path.parts or any(":" in part or chr(92) in part for part in path.parts):
+                              raise SystemExit("Unexpected source archive path")
+                          if member.is_dir() or not name:
+                              continue
+                          if label == "harness" and not name.startswith(".github/daybreak-windows/"):
+                              continue
+                          if label == "proposal" and (name == excluded or name.startswith(excluded + "/")):
+                              continue
+                          destination = pathlib.Path(label, *path.parts)
+                          destination.parent.mkdir(parents=True, exist_ok=True)
+                          with archive.open(member) as stream, destination.open("wb") as output:
+                              shutil.copyfileobj(stream, output)
+                          kept += 1
+              if kept == 0:
+                  raise SystemExit(f"Empty archive for {label}")
+              print(f"Extracted {kept} source files for verified {label} commit {sha}", flush=True)
+          '@ | python -
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
         with:
           go-version-file: proposal/go.mod
@@ -143,35 +112,52 @@ jobs:
   loopback:
     name: Windows ACL and standard-user listener
     if: inputs.loopback_sha != ''
-    needs: prepare
     runs-on: windows-2025
     timeout-minutes: 35
     steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
-        with:
-          name: daybreak-windows-loopback-source
-          path: source-archives
-      - name: Verify and extract the native test sources
+      - name: Download and verify the exact public GitHub source archives
         env:
           EXPECTED_SHA: ${{ inputs.loopback_sha }}
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          function Extract-Source($Name, $Commit, $Destination) {
-            $record = (Get-Content "source-archives/$Name.commit" -Raw).Trim()
-            if ($record -cne $Commit) { throw "Wrong commit for $Name" }
-            $archive = "source-archives/$Name.tar.gz"
-            $expected = (Get-Content "source-archives/$Name.sha256" -Raw).Trim()
-            if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) {
-              throw "Archive digest mismatch for $Name"
-            }
-            New-Item -ItemType Directory -Force $Destination | Out-Null
-            tar.exe -xf $archive -C $Destination
-            Write-Host "Extracted verified $Name commit $Commit"
-          }
-          Extract-Source harness $env:GITHUB_SHA harness
-          Extract-Source loopback $env:EXPECTED_SHA proposal
+          @'
+          import os, pathlib, re, shutil, tempfile, urllib.request, zipfile
+
+          excluded = "internal/apextest/testdata/conformance/process_builder_review_forceignore/project/aux"
+          for label, sha in [("harness", os.environ["GITHUB_SHA"]), ("proposal", os.environ["EXPECTED_SHA"])]:
+              if not re.fullmatch(r"[0-9a-f]{40}", sha):
+                  raise SystemExit("Expected a full commit SHA")
+              prefix = f"glade-{sha}/"
+              kept = 0
+              with tempfile.TemporaryFile() as source:
+                  with urllib.request.urlopen(f"https://codeload.github.com/glade-sh/glade/zip/{sha}", timeout=90) as response:
+                      shutil.copyfileobj(response, source)
+                  source.seek(0)
+                  with zipfile.ZipFile(source) as archive:
+                      for member in archive.infolist():
+                          if not member.filename.startswith(prefix):
+                              raise SystemExit(f"Unexpected archive prefix for {label}")
+                          name = member.filename[len(prefix):]
+                          path = pathlib.PurePosixPath(name)
+                          if path.is_absolute() or ".." in path.parts or any(":" in part or chr(92) in part for part in path.parts):
+                              raise SystemExit("Unexpected source archive path")
+                          if member.is_dir() or not name:
+                              continue
+                          if label == "harness" and not name.startswith(".github/daybreak-windows/"):
+                              continue
+                          if label == "proposal" and (name == excluded or name.startswith(excluded + "/")):
+                              continue
+                          destination = pathlib.Path(label, *path.parts)
+                          destination.parent.mkdir(parents=True, exist_ok=True)
+                          with archive.open(member) as stream, destination.open("wb") as output:
+                              shutil.copyfileobj(stream, output)
+                          kept += 1
+              if kept == 0:
+                  raise SystemExit(f"Empty archive for {label}")
+              print(f"Extracted {kept} source files for verified {label} commit {sha}", flush=True)
+          '@ | python -
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
         with:
           go-version-file: proposal/go.mod
