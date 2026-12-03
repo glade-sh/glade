@@ -5,6 +5,7 @@ import (
 	binaryencoding "encoding/binary"
 	"errors"
 	"fmt"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -248,7 +249,7 @@ func TestCompressionZipUint32Bounds(t *testing.T) {
 
 func zipLimitException(t *testing.T, archive string) *RuntimeError {
 	t.Helper()
-	_, err := (&VM{limitCaps: LimitCaps{nativeDefaults: true}}).newCompressionZipReader(platformScalar("Blob", archive))
+	_, err := (&VM{limitMode: LimitModeStrict, limitCaps: LimitCaps{HeapSize: 6_000_000, nativeDefaults: true}}).newCompressionZipReader(platformScalar("Blob", archive))
 	var runtimeErr *RuntimeError
 	if !errors.As(err, &runtimeErr) || runtimeErr.Type != "System.LimitException" ||
 		!strings.HasPrefix(runtimeErr.Message, "Apex heap size too large: ") {
@@ -399,5 +400,86 @@ func TestCompressionZipReaderToleratesOversizedDeclaredCompressedSize(t *testing
 	}
 	if got := blobText(compressionZipEntryContent(entries.List[0])); got != "bravo" {
 		t.Fatalf("content = %q, want bravo", got)
+	}
+}
+
+// minimalDirectoryArchive is n 46-byte central directory headers plus the end
+// records, without any member data.
+func minimalDirectoryArchive(n int, zip64 bool, declaredRecords uint16) string {
+	order := binaryencoding.LittleEndian
+	header := make([]byte, 46)
+	order.PutUint32(header, 0x02014b50)
+	var b strings.Builder
+	for i := 0; i < n; i++ {
+		b.Write(header)
+	}
+	dir := b.Len()
+	end := make([]byte, 22)
+	order.PutUint32(end, 0x06054b50)
+	order.PutUint16(end[8:], declaredRecords)
+	order.PutUint16(end[10:], declaredRecords)
+	order.PutUint32(end[12:], uint32(dir))
+	if zip64 {
+		rec := make([]byte, 56+20)
+		order.PutUint32(rec, 0x06064b50)
+		order.PutUint64(rec[4:], 44)
+		order.PutUint64(rec[32:], uint64(n))
+		order.PutUint64(rec[40:], uint64(dir))
+		order.PutUint32(rec[56:], 0x07064b50)
+		order.PutUint64(rec[64:], uint64(dir))
+		order.PutUint32(rec[72:], 1)
+		b.Write(rec)
+		order.PutUint16(end[8:], 0xffff)
+		order.PutUint16(end[10:], 0xffff)
+		order.PutUint32(end[12:], 0xffffffff)
+	}
+	b.Write(end)
+	return b.String()
+}
+
+// An oversized central directory is refused from the end records alone, with
+// no per-header allocation, whether its count is honest, ZIP64 or understated.
+func TestCompressionZipOversizedDirectoryRejectedBeforeParsing(t *testing.T) {
+	const headers = 1_100_000
+	for _, test := range []struct {
+		name     string
+		zip64    bool
+		declared uint16
+	}{
+		{"zip64 count", true, 0xffff},
+		{"understated count", false, 1},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			archive := minimalDirectoryArchive(headers, test.zip64, test.declared)
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			_, _, err := readCompressionZipEntries(archive)
+			runtime.ReadMemStats(&after)
+			var overflow *compressionZipLimitError
+			if !errors.As(err, &overflow) {
+				t.Fatalf("error = %v, want a heap limit trip", err)
+			}
+			if delta := after.TotalAlloc - before.TotalAlloc; delta > 4<<20 {
+				t.Fatalf("rejection allocated %d bytes, want it refused without parsing headers", delta)
+			}
+			zipLimitException(t, archive)
+		})
+	}
+}
+
+// Outside strict mode the trip is recorded like other heap limits and the
+// archive is still refused rather than read.
+func TestCompressionZipLimitTripRecordsViolationOutsideStrict(t *testing.T) {
+	vm := &VM{limitCaps: LimitCaps{HeapSize: 6_000_000, nativeDefaults: true}}
+	_, err := vm.newCompressionZipReader(platformScalar("Blob", deflateZerosArchive(t, nativeHeapThreshold+1)))
+	if err == nil {
+		t.Fatal("bomb was read outside strict mode")
+	}
+	var runtimeErr *RuntimeError
+	if errors.As(err, &runtimeErr) {
+		t.Fatalf("non-strict trip threw %v, want a recorded violation", err)
+	}
+	if len(vm.limitViolations) != 1 || vm.limitViolations[0].Name != "heapSize" {
+		t.Fatalf("violations = %v", vm.limitViolations)
 	}
 }

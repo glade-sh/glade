@@ -826,10 +826,13 @@ func (e *compressionZipLimitError) Error() string { return "Zip archive exceeds 
 
 func (vm *VM) compressionZipHeapLimitError(used int) error {
 	used = max(used, nativeHeapThreshold+1)
-	if err := vm.heapLimitError(used, vm.limitCaps.HeapSize); err != nil {
+	// checkLimit records the violation and throws only in strict mode, like
+	// every other heap trip. Memory stays bounded either way: outside strict
+	// mode the archive is refused with a ZipException instead of read.
+	if err := vm.checkLimit("heapSize", used, vm.limitCaps.HeapSize); err != nil {
 		return err
 	}
-	return &RuntimeError{Type: "System.LimitException", Message: fmt.Sprintf("Apex heap size too large: %d", used), Stack: vm.stackFrames()}
+	return compressionZipLoadError()
 }
 
 type compressionZipReadLimits struct {
@@ -843,6 +846,9 @@ type compressionZipReadLimits struct {
 func readCompressionZipEntriesWithLimits(data string, limits compressionZipReadLimits) (Value, Value, error) {
 	if len(data) > limits.archiveBytes {
 		return Null, Null, &compressionZipLimitError{used: len(data)}
+	}
+	if err := checkCompressionZipDirectory(data, limits); err != nil {
+		return Null, Null, err
 	}
 	// Go bounds its speculative file-slice capacity by archive size divided
 	// by 30. Also cap the metadata it reads while discovering actual entries.
@@ -938,6 +944,49 @@ func readCompressionZipEntriesWithLimits(data string, limits compressionZipReadL
 		}
 	}
 	return entries, names, nil
+}
+
+// compressionZipDirectoryBytesPerEntry is the central-directory allowance per
+// permitted entry: the 46-byte header plus an average name, extra and comment.
+const compressionZipDirectoryBytesPerEntry = 256
+
+// checkCompressionZipDirectory reads only the end-of-central-directory records
+// (classic and ZIP64) and rejects an oversized directory before zip.NewReader
+// allocates a File per header. The declared count can understate the real
+// header count, so the declared directory size is bounded as well.
+func checkCompressionZipDirectory(data string, limits compressionZipReadLimits) error {
+	order := binaryencoding.LittleEndian
+	const eocdSize, locatorSize, zip64EndSize = 22, 20, 56
+	if len(data) < eocdSize {
+		return nil
+	}
+	eocd := -1
+	for i := len(data) - eocdSize; i >= 0 && i >= len(data)-eocdSize-(1<<16-1); i-- {
+		if data[i:i+4] == "PK\x05\x06" {
+			eocd = i
+			break
+		}
+	}
+	if eocd < 0 {
+		return nil // zip.NewReader rejects it.
+	}
+	records := uint64(order.Uint16([]byte(data[eocd+10:])))
+	size := uint64(order.Uint32([]byte(data[eocd+12:])))
+	if (records == 0xffff || size == 0xffffffff) && eocd >= locatorSize &&
+		order.Uint32([]byte(data[eocd-locatorSize:])) == 0x07064b50 {
+		declared := order.Uint64([]byte(data[eocd-locatorSize+8:]))
+		for _, at := range []uint64{declared, uint64(max(eocd-locatorSize-zip64EndSize, 0))} {
+			if at+zip64EndSize <= uint64(len(data)) && order.Uint32([]byte(data[at:])) == 0x06064b50 {
+				records = order.Uint64([]byte(data[at+32:]))
+				size = order.Uint64([]byte(data[at+40:]))
+				break
+			}
+		}
+	}
+	if records > uint64(limits.entries) || size > uint64(limits.entries)*compressionZipDirectoryBytesPerEntry {
+		return &compressionZipLimitError{used: limits.archiveBytes + 1}
+	}
+	return nil
 }
 
 var errCompressionZipReadLimit = errors.New("ZIP read limit exceeded")
