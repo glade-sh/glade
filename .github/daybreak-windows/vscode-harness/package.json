@@ -1,0 +1,1 @@
+{"name":"glade-native-smoke","displayName":"Glade native smoke harness","publisher":"local-test","version":"0.0.0","engines":{"vscode":"^1.92.0"},"main":"./smoke.cjs","capabilities":{"untrustedWorkspaces":{"supported":true}}}

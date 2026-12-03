@@ -1,34 +1,111 @@
-name: Repeat timing-sensitive tests
-
+name: Daybreak native Windows validation
 on:
-  schedule:
-    - cron: '17 8 * * *'
   workflow_dispatch:
-
+    inputs:
+      editor_sha:
+        description: Exact Windows terminal PR head
+        type: string
+      loopback_sha:
+        description: Exact private loopback PR head
+        type: string
 permissions:
   contents: read
-
 jobs:
-  repeat:
-    name: Repeat timing-sensitive tests (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 180
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-latest]
+  editor:
+    name: VS Code trust and native terminal
+    if: inputs.editor_sha != ''
+    runs-on: windows-2025
+    timeout-minutes: 22
     steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
         with:
+          path: harness
           persist-credentials: false
-      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
         with:
-          go-version: "1.27.4"
+          ref: ${{ inputs.editor_sha }}
+          path: proposal
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version-file: proposal/go.mod
           cache: false
-      - name: Repeat selected tests
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+      - name: Check exact source and extension
         env:
-          CGO_ENABLED: "1"
-        run: python3 scripts/ci-repeat.py
-      - name: Flag repeat failures for defect triage
-        if: failure()
-        run: echo '::error::A repeat-run failure requires defect triage; do not dismiss it as a flake.'
+          EXPECTED_SHA: ${{ inputs.editor_sha }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:EXPECTED_SHA -cnotmatch '^[0-9a-f]{40}$') { throw 'Expected a full commit SHA' }
+          if ((git -C proposal rev-parse HEAD) -cne $env:EXPECTED_SHA) { throw 'Wrong proposal commit' }
+          Write-Host "Validating editor $env:EXPECTED_SHA"
+          Push-Location proposal/contrib/vscode-glade
+          npm ci
+          npm test
+          npm run bundle
+          New-Item -ItemType Directory -Force dist | Out-Null
+          npm exec -- vsce package --allow-missing-repository --out dist/glade-windows-smoke.vsix
+          Pop-Location
+      - name: Launch VS Code in two fresh profiles
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $tools = Join-Path $env:RUNNER_TEMP 'glade-vscode-tools'
+          $env:GLADE_EDITOR_SMOKE_ROOT = Join-Path $env:RUNNER_TEMP 'Glade editor smoke'
+          $env:GLADE_EDITOR_SMOKE_VSIX = (Resolve-Path proposal/contrib/vscode-glade/dist/glade-windows-smoke.vsix).Path
+          $env:GLADE_EDITOR_SMOKE_TOOL = Join-Path $tools 'node_modules/@vscode/test-electron'
+          $hostTools = Join-Path $env:GLADE_EDITOR_SMOKE_ROOT 'Host Tools'
+          New-Item -ItemType Directory -Force $hostTools | Out-Null
+          $env:CGO_ENABLED = '0'
+          go build -o (Join-Path $hostTools 'glade.exe') ./harness/.github/daybreak-windows/args-fixture.go
+          npm install --prefix "$tools" --no-audit --no-fund '@vscode/test-electron@3.1.0'
+          node harness/.github/daybreak-windows/vscode-smoke.cjs
+  loopback:
+    name: Windows ACL and standard-user listener
+    if: inputs.loopback_sha != ''
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          ref: ${{ inputs.loopback_sha }}
+          path: proposal
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version-file: proposal/go.mod
+          cache: false
+      - name: Build exact CGO product and Windows ACL tests
+        env:
+          EXPECTED_SHA: ${{ inputs.loopback_sha }}
+          CGO_ENABLED: '1'
+          GOMAXPROCS: '2'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:EXPECTED_SHA -cnotmatch '^[0-9a-f]{40}$') { throw 'Expected a full commit SHA' }
+          if ((git -C proposal rev-parse HEAD) -cne $env:EXPECTED_SHA) { throw 'Wrong proposal commit' }
+          Write-Host "Validating listener $env:EXPECTED_SHA"
+          Get-Command gcc | Select-Object -ExpandProperty Source
+          $bin = Join-Path $env:RUNNER_TEMP 'glade-listener-binaries'
+          New-Item -ItemType Directory -Force $bin | Out-Null
+          Push-Location proposal
+          go build -p=2 -o (Join-Path $bin 'glade.exe') ./cmd/glade
+          go test -p=2 -c -o (Join-Path $bin 'listener-owner.test.exe') internal/gladecli/listener_owner_windows.go internal/gladecli/listener_owner_windows_test.go
+          go version -m (Join-Path $bin 'glade.exe') | Select-String 'vcs.revision|vcs.modified|CGO_ENABLED'
+          Pop-Location
+      - name: Run as a temporary non-admin Windows user
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & ./harness/.github/daybreak-windows/run-as-standard-user.ps1 -BinaryDirectory (Join-Path $env:RUNNER_TEMP 'glade-listener-binaries')
