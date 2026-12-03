@@ -146,6 +146,12 @@ assert(workbenchView, "glade.workbench view must exist");
 assert.strictEqual(workbenchView.name, "Apex & SOQL");
 assert(readme.includes("Apex & SOQL"), "README must document the Apex & SOQL sidebar view");
 
+assert.strictEqual(
+  manifest.capabilities.untrustedWorkspaces.supported,
+  false,
+  "Glade requires workspace trust before activation and local execution",
+);
+
 const commandPalette = manifest.contributes.menus.commandPalette || [];
 const hiddenCommands = new Set(commandPalette.filter((entry) => entry.when === "false").map((entry) => entry.command));
 const visibleCommandAllowlist = [

@@ -10,7 +10,7 @@ export interface GladeProjectContext {
   packageDirs: string[];
 }
 
-export interface ConfigShowInfo {
+interface ConfigShowInfo {
   configPath?: string;
   configFound: boolean;
   projectRoot: string;
@@ -18,6 +18,8 @@ export interface ConfigShowInfo {
   sourceApiVersion?: string;
   packageDirs?: string[];
 }
+
+export type ConfigShowResponse = ConfigShowInfo | { data: ConfigShowInfo };
 
 export function nearestSfdxRoot(startPath: string, sfdxProjectFiles: string[]): string | undefined {
   let dir = path.resolve(startPath);
@@ -38,9 +40,10 @@ export function nearestSfdxRoot(startPath: string, sfdxProjectFiles: string[]): 
 }
 
 export function parseConfigShowInfo(
-  info: ConfigShowInfo,
-  workspaceFolder: string | undefined,
+  response: ConfigShowResponse,
+  workspaceFolder?: string,
 ): GladeProjectContext {
+  const info = "data" in response ? response.data : response;
   return {
     workspaceFolder: workspaceFolder || info.projectRoot,
     projectRoot: info.projectRoot,

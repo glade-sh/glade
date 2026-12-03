@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { LanguageClient, LanguageClientOptions, ServerOptions } from "vscode-languageclient/node";
+import { resolveGladeExecutable } from "./gladeCli";
 import { GladeProjectContext } from "./projectModel";
 
 export class GladeLspClient implements vscode.Disposable {
@@ -30,7 +31,7 @@ export class GladeLspClient implements vscode.Disposable {
     this.projectRoot = project.projectRoot;
 
     const serverOptions: ServerOptions = {
-      command: "glade",
+      command: resolveGladeExecutable(),
       args: ["lsp", "--project", project.projectRoot],
       options: { cwd: project.projectRoot },
     };

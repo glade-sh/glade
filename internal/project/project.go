@@ -798,7 +798,7 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 		if !info.IsDir() {
 			return Project{}, fmt.Errorf("project.extraMetadataDirs: %q is not a directory", dir)
 		}
-		if err := collectFiles(dir, &p, nil); err != nil {
+		if err := collectBoundedExtraDir(dir, &p); err != nil {
 			return Project{}, err
 		}
 	}
@@ -2330,9 +2330,18 @@ func recordSourceNamespace(dir string, p *Project) {
 // deploy-time .forceignore rules; package directories pass it, while
 // glade-only extra metadata dirs and setup stages do not.
 func collectFiles(root string, p *Project, ignore *forceIgnoreSet) error {
+	return collectFilesWalk(root, p, ignore, nil)
+}
+
+func collectFilesWalk(root string, p *Project, ignore *forceIgnoreSet, visit func(string, os.DirEntry) error) error {
 	return p.inputs.WalkDirNonHidden(root, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
 			return err
+		}
+		if visit != nil {
+			if vErr := visit(path, d); vErr != nil {
+				return vErr
+			}
 		}
 		if path != root && strings.HasPrefix(d.Name(), ".") {
 			if d.IsDir() {
@@ -2653,4 +2662,32 @@ func isAuraSourceFile(path string) bool {
 	}
 	base := filepath.Base(path)
 	return strings.HasSuffix(base, ".js")
+}
+
+// Bounds for project.extraMetadataDirs walks. The editor extension loads the
+// project on activation, so an oversized or hostile directory must fail with a
+// clear diagnostic instead of scanning without limit. Symlinks are never
+// followed (the walk uses Lstat semantics).
+var (
+	maxExtraMetadataFiles = 200000
+	maxExtraMetadataDepth = 64
+)
+
+func collectBoundedExtraDir(dir string, p *Project) error {
+	files := 0
+	err := collectFilesWalk(dir, p, nil, func(path string, d os.DirEntry) error {
+		if d.IsDir() {
+			rel, relErr := filepath.Rel(dir, path)
+			if relErr == nil && rel != "." && strings.Count(rel, string(filepath.Separator))+1 > maxExtraMetadataDepth {
+				return fmt.Errorf("project.extraMetadataDirs: %q exceeds the maximum directory depth of %d; narrow the directory", dir, maxExtraMetadataDepth)
+			}
+			return nil
+		}
+		files++
+		if files > maxExtraMetadataFiles {
+			return fmt.Errorf("project.extraMetadataDirs: %q exceeds the maximum of %d files; narrow the directory", dir, maxExtraMetadataFiles)
+		}
+		return nil
+	})
+	return err
 }

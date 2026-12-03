@@ -1,6 +1,7 @@
-import { spawn } from "child_process";
+import { ChildProcessWithoutNullStreams, spawn } from "child_process";
 import * as vscode from "vscode";
 import { debugAnonymousConfig, debugAnonymousSessionOptions, editorAnonymousSource, execAnonymousArgs } from "./commandModel";
+import { resolveGladeExecutable } from "./gladeCli";
 import { configuredActiveEnvironment } from "./localOrg";
 import { findProjectContext } from "./projectContext";
 
@@ -23,7 +24,17 @@ export function registerGladeCommands(context: vscode.ExtensionContext): void {
       output.clear();
       output.show(true);
       output.appendLine(`> glade exec --debug-log - --project ${project.projectRoot} --db ${environment.dbPath} <anonymous apex>`);
-      const child = spawn("glade", execAnonymousArgs(source, project.projectRoot, environment.dbPath), { cwd: project.projectRoot });
+      let child: ChildProcessWithoutNullStreams;
+      try {
+        child = spawn(resolveGladeExecutable(), execAnonymousArgs(source, project.projectRoot, environment.dbPath), {
+          cwd: project.projectRoot,
+          shell: false,
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        void vscode.window.showErrorMessage(`Glade exec failed: ${message}`);
+        return;
+      }
       child.stdout.on("data", (chunk: Buffer) => output.append(chunk.toString()));
       child.stderr.on("data", (chunk: Buffer) => output.append(chunk.toString()));
       child.on("error", (error: Error) => {

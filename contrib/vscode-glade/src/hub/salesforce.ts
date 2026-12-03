@@ -1,4 +1,4 @@
-import { GladeRunResult, runCommand } from "../gladeCli";
+import { GladeRunResult, resolveSfExecutable, runCommand } from "../gladeCli";
 import { SalesforceTargetState } from "./model";
 
 interface SalesforceOrgDisplay {
@@ -22,7 +22,13 @@ export function salesforceTargetStatusArgs(): string[] {
 }
 
 export async function checkSalesforceTarget(cwd?: string): Promise<SalesforceTargetState> {
-  return salesforceTargetStateFromRun(await runCommand("sf", salesforceTargetStatusArgs(), { cwd }));
+  let executable: string;
+  try {
+    executable = resolveSfExecutable();
+  } catch (error) {
+    return { label: "no default target", state: "missing", detail: error instanceof Error ? error.message : String(error) };
+  }
+  return salesforceTargetStateFromRun(await runCommand(executable, salesforceTargetStatusArgs(), { cwd }));
 }
 
 export function salesforceTargetStateFromRun(result: GladeRunResult): SalesforceTargetState {
