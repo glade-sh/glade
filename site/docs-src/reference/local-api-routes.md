@@ -58,22 +58,19 @@ Composite orchestrator does not support returns a per-item
 
 ## Request headers
 
-A request without browser origin metadata must send `X-Glade-Client: 1`,
-`X-Glade-Capability`, or an `Authorization: Bearer` header. Without one, the
-server answers `403` with the text `capability required for requests without
-origin metadata`.
+Private API requests send the owner capability in `X-Glade-Capability` or an
+issued token in `Authorization: Bearer`. The browser can also use the
+listener's [owner credentials](/guide/local-api-server#owner-credentials).
+When a private listener binds to a network address, use the value configured
+in `GLADE_SERVER_CAPABILITY` or an issued token.
 
-`tooling/executeAnonymous` is stricter. `X-Glade-Client: 1` alone gets `403
-capability required`. Start the server with the environment variable
-`GLADE_SERVER_CAPABILITY` set and send the same value in `X-Glade-Capability`,
-or send an issued bearer token. Pass the code as the `anonymousBody` query
+For `tooling/executeAnonymous`, pass the code as the `anonymousBody` query
 parameter, or in a POST body as JSON `{"anonymousBody": "..."}` or as a form
 field of the same name.
 
 ```bash
-curl -s -H "X-Glade-Capability: $GLADE_SERVER_CAPABILITY" \
-  -G --data-urlencode "anonymousBody=System.debug(1+1);" \
-  http://127.0.0.1:8080/services/data/v67.0/tooling/executeAnonymous
+glade_curl /services/data/v67.0/tooling/executeAnonymous \
+  -G --data-urlencode "anonymousBody=System.debug(1+1);"
 ```
 
 ```json

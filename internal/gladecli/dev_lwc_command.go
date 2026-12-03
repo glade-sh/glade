@@ -108,8 +108,15 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 	actualAddr := listener.Addr().String()
 	baseURL := "http://" + actualAddr
 	selectedURL := devLWCSelectedURL(baseURL, selection.Context)
+	owner, err := newListenerOwner(actualAddr, opts.publicDemo)
+	if err != nil {
+		_ = listener.Close()
+		renderer.Finish(cliui.Result{OK: false, Label: "dev lwc failed"})
+		return err
+	}
+	defer owner.close()
 	if opts.readyFile != "" {
-		if err := writeDevLWCReadyFile(opts.readyFile, actualAddr, p, selection); err != nil {
+		if err := writeDevLWCReadyFile(opts.readyFile, actualAddr, p, selection, owner.file); err != nil {
 			_ = listener.Close()
 			renderer.Finish(cliui.Result{OK: false, Label: "dev lwc failed"})
 			return err
@@ -123,10 +130,11 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 			return err
 		}
 	}
-	httpServer := &http.Server{Addr: opts.addr, Handler: server.GuardHTTPAuthorityWithOptions(handler, actualAddr, server.AuthorityOptions{AllowPublicDemo: opts.publicDemo}, opts.addr), ReadHeaderTimeout: localHTTPReadHeaderTimeout, ReadTimeout: localHTTPReadTimeout}
+	httpServer := &http.Server{Addr: opts.addr, Handler: server.GuardHTTPAuthorityWithOptions(handler, actualAddr, owner.options, opts.addr), ReadHeaderTimeout: localHTTPReadHeaderTimeout, ReadTimeout: localHTTPReadTimeout}
 	renderer.Render(cliui.Event{Kind: cliui.EventPhaseEnd, Phase: "dev lwc", Label: "Shell ready", Current: 6, Total: 6})
 	renderer.Finish(cliui.Result{OK: true, Label: "dev lwc ready"})
 	printDevLWCStartupSummary(w, actualAddr, p, selection)
+	owner.print(w)
 	go func() {
 		<-ctx.Done()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
@@ -519,9 +527,10 @@ type devLWCReadyFile struct {
 	SelectedURL     string   `json:"selectedUrl,omitempty"`
 	SelectedContext string   `json:"selectedContext,omitempty"`
 	Routes          []string `json:"routes"`
+	CredentialsFile string   `json:"credentialsFile,omitempty"`
 }
 
-func writeDevLWCReadyFile(path, addr string, p project.Project, selection devLWCSelection) error {
+func writeDevLWCReadyFile(path, addr string, p project.Project, selection devLWCSelection, credentialsFile string) error {
 	baseURL := "http://" + addr
 	ready := devLWCReadyFile{
 		URL:             baseURL,
@@ -529,6 +538,7 @@ func writeDevLWCReadyFile(path, addr string, p project.Project, selection devLWC
 		SelectedURL:     devLWCSelectedURL(baseURL, selection.Context),
 		SelectedContext: selection.Name,
 		Routes:          devLWCPreviewRoutes(p),
+		CredentialsFile: credentialsFile,
 	}
 	data, err := json.MarshalIndent(ready, "", "  ")
 	if err != nil {

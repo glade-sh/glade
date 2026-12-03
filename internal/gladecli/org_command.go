@@ -8,6 +8,8 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/netip"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -36,6 +38,7 @@ type orgConfig struct {
 	InstanceURL string `json:"instanceUrl"`
 	OrgID       string `json:"orgId"`
 	UserID      string `json:"userId"`
+	ownerKey    *orgListenerKey
 }
 
 type orgStatus struct {
@@ -282,7 +285,7 @@ func runOrgStart(ctx context.Context, args []string, w io.Writer, progressW io.W
 			serverArgs = append(serverArgs, arg)
 		}
 	}
-	return runServer(ctx, serverArgs, w, progressW)
+	return runServerForOrg(ctx, serverArgs, w, progressW, cfg.ownerKey)
 }
 
 func runOrgAuth(ctx context.Context, args []string, w io.Writer) error {
@@ -320,21 +323,34 @@ func runOrgAuth(ctx context.Context, args []string, w io.Writer) error {
 	if err != nil {
 		return err
 	}
-	commandArgs := []string{"sf", "org", "login", "access-token", "--instance-url", cfg.InstanceURL, "--alias", cfg.Alias, "--no-prompt"}
+	endpoint, err := orgEndpointForConfig(cfg)
+	if err != nil {
+		return err
+	}
+	commandArgs := []string{"sf", "org", "login", "access-token", "--instance-url", endpoint.origin, "--alias", cfg.Alias, "--no-prompt"}
 	if printOnly {
+		if endpoint.managementOrigin != "" {
+			command := []string{"glade", "org", "auth", alias, "--project", projectRoot}
+			if sfConfigDir != "" {
+				command = append(command, "--sf-config-dir", sfConfigDir)
+			}
+			_, err := fmt.Fprintln(w, shellCommand(command...))
+			return err
+		}
 		tokenCommand := shellCommand("glade", "org", "token", alias, "--project", projectRoot)
-		env := []string{"SF_ACCESS_TOKEN=\"" + orgIDOrDefault(cfg) + "!$(" + tokenCommand + ")\""}
+		tokenEnv := shellEnvAssignment("SF_ACCESS_TOKEN", orgIDOrDefault(cfg)+"!") + "\"$(" + tokenCommand + ")\""
+		env := []string{tokenEnv}
 		if sfConfigDir != "" {
 			env = append(env, shellEnvAssignment("SF_CONFIG_DIR", sfConfigDir))
 		}
 		fmt.Fprintf(w, "%s %s\n", strings.Join(env, " "), shellCommand(commandArgs...))
 		return nil
 	}
-	status := checkOrgStatus(ctx, cfg)
+	status := endpoint.checkStatus(ctx, orgStatus{orgConfig: cfg, Status: "stopped"})
 	if status.Status != "running" {
 		return fmt.Errorf("org %q is not running", cfg.Alias)
 	}
-	token, err := requestOrgAccessToken(ctx, cfg)
+	token, err := endpoint.requestToken(ctx, cfg.UserID)
 	if err != nil {
 		return err
 	}
@@ -379,18 +395,25 @@ func runOrgToken(ctx context.Context, args []string, w io.Writer) error {
 }
 
 func requestOrgAccessToken(ctx context.Context, cfg orgConfig) (string, error) {
-	endpoint := strings.TrimRight(cfg.InstanceURL, "/") + "/services/oauth2/token"
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, strings.NewReader("grant_type=password"))
+	endpoint, err := orgEndpointForConfig(cfg)
+	if err != nil {
+		return "", err
+	}
+	return endpoint.requestToken(ctx, cfg.UserID)
+}
+
+func (e orgEndpoint) requestToken(ctx context.Context, userID string) (string, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, e.url("/services/oauth2/token"), strings.NewReader("grant_type=password"))
 	if err != nil {
 		return "", err
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("X-Glade-Client", "1")
-	req.Header.Set("X-GLADE-User-Id", cfg.UserID)
-	if capability := os.Getenv("GLADE_SERVER_CAPABILITY"); capability != "" {
-		req.Header.Set("X-Glade-Capability", capability)
+	req.Header.Set("X-GLADE-User-Id", userID)
+	if e.capability != "" {
+		req.Header.Set("X-Glade-Capability", e.capability)
 	}
-	client := http.Client{Timeout: 5 * time.Second}
+	client := e.client(5 * time.Second)
 	resp, err := client.Do(req)
 	if err != nil {
 		return "", fmt.Errorf("request local org access token: %w", err)
@@ -409,6 +432,58 @@ func requestOrgAccessToken(ctx context.Context, cfg orgConfig) (string, error) {
 		return "", errors.New("local org token response is missing an access token")
 	}
 	return payload.AccessToken, nil
+}
+
+type orgEndpoint struct {
+	origin           string
+	capability       string
+	managementOrigin string
+	transport        *http.Transport
+}
+
+func orgEndpointForConfig(cfg orgConfig) (orgEndpoint, error) {
+	if cfg.ownerKey != nil {
+		managed, found, err := readOrgManagement(*cfg.ownerKey)
+		if found || err != nil {
+			return managed, err
+		}
+	}
+	if os.Getenv("GLADE_SERVER_CAPABILITY") != "" {
+		return orgEndpoint{}, errors.New("start the org with glade org start to use owner credentials")
+	}
+	return orgEndpoint{origin: cfg.InstanceURL}, nil
+}
+
+func parseOrgCapabilityOrigin(origin string) (netip.AddrPort, error) {
+	instance, err := url.Parse(origin)
+	if err != nil || instance.Scheme != "http" || instance.Opaque != "" || instance.User != nil ||
+		instance.ForceQuery || instance.RawQuery != "" || strings.Contains(origin, "#") ||
+		(instance.EscapedPath() != "" && instance.EscapedPath() != "/") {
+		return netip.AddrPort{}, errors.New("expected a plain HTTP loopback origin")
+	}
+	address, err := netip.ParseAddrPort(instance.Host)
+	if err != nil || !address.Addr().IsLoopback() || address.Addr().Zone() != "" || address.Port() == 0 {
+		return netip.AddrPort{}, errors.New("expected a literal loopback address with a port")
+	}
+	return address, nil
+}
+
+func (e orgEndpoint) url(path string) string {
+	if e.managementOrigin != "" {
+		return e.managementOrigin + path
+	}
+	return strings.TrimRight(e.origin, "/") + path
+}
+
+func (e orgEndpoint) client(timeout time.Duration) http.Client {
+	client := http.Client{
+		Timeout:       timeout,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
+	if e.transport != nil {
+		client.Transport = e.transport
+	}
+	return client
 }
 
 func parseOrgAliasProject(command string, args []string) (string, string, error) {
@@ -506,6 +581,12 @@ func readOrgConfig(projectRoot, alias string) (orgConfig, error) {
 	if err := json.Unmarshal(data, &cfg); err != nil {
 		return orgConfig{}, err
 	}
+	if cfg.OrgID != "" {
+		if err := storage.ValidateID(storage.ID(cfg.OrgID)); err != nil {
+			return orgConfig{}, fmt.Errorf("invalid org id: %w", err)
+		}
+	}
+	cfg.ownerKey = &orgListenerKey{project: projectRoot, alias: alias}
 	return cfg, nil
 }
 
@@ -564,13 +645,29 @@ func nextOrgAddr(projectRoot string) (string, error) {
 
 func checkOrgStatus(ctx context.Context, cfg orgConfig) orgStatus {
 	status := orgStatus{orgConfig: cfg, Status: "stopped"}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(cfg.InstanceURL, "/")+"/services/oauth2/userinfo", nil)
+	endpoint, err := orgEndpointForConfig(cfg)
+	if err != nil {
+		status.Error = err.Error()
+		return status
+	}
+	return endpoint.checkStatus(ctx, status)
+}
+
+func (e orgEndpoint) checkStatus(ctx context.Context, status orgStatus) orgStatus {
+	if e.managementOrigin != "" {
+		status.InstanceURL = e.origin
+		status.Addr = strings.TrimPrefix(e.origin, "http://")
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, e.url("/services/oauth2/userinfo"), nil)
 	if err != nil {
 		status.Error = err.Error()
 		return status
 	}
 	req.Header.Set("X-Glade-Client", "1")
-	client := http.Client{Timeout: 750 * time.Millisecond}
+	if e.managementOrigin != "" {
+		req.Header.Set("X-Glade-Capability", e.capability)
+	}
+	client := e.client(750 * time.Millisecond)
 	resp, err := client.Do(req)
 	if err != nil {
 		status.Error = err.Error()

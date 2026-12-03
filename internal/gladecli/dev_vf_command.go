@@ -117,17 +117,25 @@ func runDevVF(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 		return err
 	}
 	actualAddr := listener.Addr().String()
+	owner, err := newListenerOwner(actualAddr, publicDemo)
+	if err != nil {
+		_ = listener.Close()
+		renderer.Finish(cliui.Result{OK: false, Label: "dev vf failed"})
+		return err
+	}
+	defer owner.close()
 	if readyFile != "" {
-		if err := writeDevVFReadyFile(readyFile, actualAddr, p); err != nil {
+		if err := writeDevVFReadyFile(readyFile, actualAddr, p, owner.file); err != nil {
 			_ = listener.Close()
 			renderer.Finish(cliui.Result{OK: false, Label: "dev vf failed"})
 			return err
 		}
 	}
-	httpServer := &http.Server{Addr: addr, Handler: server.GuardHTTPAuthorityWithOptions(handler, actualAddr, server.AuthorityOptions{AllowPublicDemo: publicDemo}, addr), ReadHeaderTimeout: localHTTPReadHeaderTimeout, ReadTimeout: localHTTPReadTimeout}
+	httpServer := &http.Server{Addr: addr, Handler: server.GuardHTTPAuthorityWithOptions(handler, actualAddr, owner.options, addr), ReadHeaderTimeout: localHTTPReadHeaderTimeout, ReadTimeout: localHTTPReadTimeout}
 	renderer.Render(cliui.Event{Kind: cliui.EventPhaseEnd, Phase: "dev vf", Label: "Server ready", Current: 4, Total: 4})
 	renderer.Finish(cliui.Result{OK: true, Label: "dev vf ready"})
 	printDevVFStartupSummary(w, actualAddr, p)
+	owner.print(w)
 	go func() {
 		<-ctx.Done()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
@@ -305,16 +313,18 @@ func devVFPageRoutes(p project.Project) []string {
 }
 
 type devVFReadyFile struct {
-	URL   string   `json:"url"`
-	Addr  string   `json:"addr"`
-	Pages []string `json:"pages"`
+	URL             string   `json:"url"`
+	Addr            string   `json:"addr"`
+	Pages           []string `json:"pages"`
+	CredentialsFile string   `json:"credentialsFile,omitempty"`
 }
 
-func writeDevVFReadyFile(path, addr string, p project.Project) error {
+func writeDevVFReadyFile(path, addr string, p project.Project, credentialsFile string) error {
 	ready := devVFReadyFile{
-		URL:   "http://" + addr,
-		Addr:  addr,
-		Pages: devVFPageRoutes(p),
+		URL:             "http://" + addr,
+		Addr:            addr,
+		Pages:           devVFPageRoutes(p),
+		CredentialsFile: credentialsFile,
 	}
 	data, err := json.MarshalIndent(ready, "", "  ")
 	if err != nil {

@@ -25,6 +25,7 @@ test("dev server helpers share successful builds while isolating server state", 
   const builds = [];
   const servers = [];
   const requests = [];
+  const requestOptions = [];
   t.mock.method(childProcess, "spawnSync", (command, args, options) => {
     assert.equal(command, "go");
     assert.deepEqual(args.slice(0, 2), ["build", "-o"]);
@@ -58,13 +59,20 @@ test("dev server helpers share successful builds while isolating server state", 
     assert.equal(options.env.TMP, tmpDir);
     assert.equal(options.env.TEMP, tmpDir);
     assert.notEqual(path.dirname(binary), tmpDir);
-    const url = `http://fixture.invalid/${servers.length}`;
-    fs.writeFileSync(readyFile, JSON.stringify({ url, pages: ["Fixture"], routes: ["/fixture"] }));
+    const first = servers.length === 0;
+    const url = first ? "http://127.0.0.1:41801" : `http://fixture.invalid/${servers.length}`;
+    const ready = { url, pages: ["Fixture"], routes: ["/fixture"] };
+    if (first) {
+      ready.credentialsFile = path.join(tmpDir, "credentials.json");
+      fs.writeFileSync(ready.credentialsFile, JSON.stringify({ origin: url, capability: "fixture-capability" }));
+    }
+    fs.writeFileSync(readyFile, JSON.stringify(ready));
     servers.push({ binary, child, projectRoot, tmpDir, options, url });
     return child;
   });
-  t.mock.method(globalThis, "fetch", async (url) => {
+  t.mock.method(globalThis, "fetch", async (url, options) => {
     requests.push(url);
+    requestOptions.push(options);
     return { ok: true, arrayBuffer: async () => new ArrayBuffer(0) };
   });
   syncBuiltinESMExports();
@@ -92,6 +100,14 @@ test("dev server helpers share successful builds while isolating server state", 
     assert.deepEqual(server.pages, ["Fixture"]);
     assert.equal(call.projectRoot, path.join(call.tmpDir, "project"));
     assert.equal(call.options.env.GLADE_VISUALFORCE_HTML_USER_ID, "005000000000011");
+    assert.equal(requestOptions[0].redirect, "error");
+    assert.equal(requestOptions[0].headers.get("Authorization"),
+      "Basic " + Buffer.from("glade:fixture-capability").toString("base64"));
+    assert.throws(() => server.fetch("http://127.0.0.1:41802/apex/MultiWidgetHost"), /enrolled origin/);
+    const pageOptions = server.newPage({ newPage: (options) => options });
+    assert.deepEqual(pageOptions.httpCredentials, {
+      origin: server.baseURL, username: "glade", password: "fixture-capability",
+    });
     const principal = JSON.parse(fs.readFileSync(path.join(call.projectRoot, "data/browser-principal.json"), "utf8"));
     assert.equal(principal.objects[0].records[0].id, "005000000000011");
     fs.writeFileSync(path.join(call.projectRoot, "server-only.txt"), "private state");

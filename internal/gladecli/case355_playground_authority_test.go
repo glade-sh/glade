@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/server"
 )
 
 func TestPlaygroundListenerRejectsHostileAuthority(t *testing.T) {
@@ -12,7 +14,7 @@ func TestPlaygroundListenerRejectsHostileAuthority(t *testing.T) {
 		reached = true
 		w.WriteHeader(http.StatusOK)
 	})
-	handler := playgroundListenerHandler(next, "127.0.0.1:1789", false)
+	handler := playgroundListenerHandler(next, "127.0.0.1:1789", "127.0.0.1:1789", server.AuthorityOptions{})
 
 	cases := []struct {
 		name    string
@@ -50,7 +52,7 @@ func TestPlaygroundListenerRejectsHostileAuthority(t *testing.T) {
 
 func TestPlaygroundPublicListenerKeepsOwnIngressChecks(t *testing.T) {
 	next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) })
-	handler := playgroundListenerHandler(next, "0.0.0.0:8080", true)
+	handler := playgroundListenerHandler(next, "0.0.0.0:8080", "0.0.0.0:8080", server.AuthorityOptions{AllowPublicDemo: true})
 	req := httptest.NewRequest(http.MethodGet, "http://playground.example/healthz", nil)
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)

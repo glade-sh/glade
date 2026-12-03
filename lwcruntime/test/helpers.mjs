@@ -701,9 +701,10 @@ export async function startVisualforceDevServer(t, { projectRel, pagePath = "/ap
 
   try {
     const ready = await waitForReadyFile(readyFile, child, () => stdout + stderr);
-    await waitForHTTP(`${ready.url}${pagePath}`, child, () => stdout + stderr);
+    const listener = connectLocalListener(ready);
+    await waitForHTTP(`${ready.url}${pagePath}`, child, () => stdout + stderr, listener.fetch);
     return {
-      baseURL: ready.url,
+      ...listener,
       pages: ready.pages || [],
       close,
     };
@@ -755,9 +756,10 @@ export async function startLWCDevServer(t, {
 
   try {
     const ready = await waitForReadyFile(readyFile, child, () => stdout + stderr);
-    await waitForHTTP(`${ready.url}${pagePath}`, child, () => stdout + stderr);
+    const listener = connectLocalListener(ready);
+    await waitForHTTP(`${ready.url}${pagePath}`, child, () => stdout + stderr, listener.fetch);
     return {
-      baseURL: ready.url,
+      ...listener,
       routes: ready.routes || [],
       close,
     };
@@ -800,18 +802,15 @@ function waitForReadyFile(filePath, child, readOutput) {
   });
 }
 
-// Local listeners reject headerless requests without origin metadata unless
-// the client marks itself (docs/INSTALL.md). Node fetch sends neither Origin
-// nor Sec-Fetch-Site, so test clients send the explicit local-client marker.
-export function localClientFetch(url, init = {}) {
+// Node fetch supplies no browser origin metadata. Keep the client marker for
+// fixtures that do not publish an owner credential.
+function localClientFetch(url, init = {}) {
   const headers = new Headers(init.headers);
   headers.set("X-Glade-Client", "1");
   return fetch(url, { ...init, headers });
 }
 
-// Browser navigation that the test starts (goto, reload) carries
-// Sec-Fetch-Site: none, which local listeners answer with a confirmation
-// interstitial. Test pages identify as a local client instead.
+// Mark test navigation as local for fixtures that use the confirmation page.
 export function newLocalPage(browser, options = {}) {
   return browser.newPage({
     ...options,
@@ -819,7 +818,36 @@ export function newLocalPage(browser, options = {}) {
   });
 }
 
-async function waitForHTTP(url, child, readOutput) {
+function connectLocalListener(ready) {
+  if (!ready.credentialsFile) {
+    return { baseURL: ready.url, fetch: localClientFetch, newPage: newLocalPage };
+  }
+  const { origin, capability } = JSON.parse(fs.readFileSync(ready.credentialsFile, "utf8"));
+  const listener = new URL(ready.url);
+  if (listener.protocol !== "http:" || listener.hostname !== "127.0.0.1" ||
+    listener.origin !== origin || typeof capability !== "string" || !capability) {
+    throw new Error("Glade listener credentials do not match the ready URL");
+  }
+  return {
+    baseURL: ready.url,
+    fetch(url, init = {}) {
+      if (new URL(url).origin !== origin) {
+        throw new Error("Glade listener credentials require the enrolled origin");
+      }
+      const headers = new Headers(init.headers);
+      headers.set("Authorization", "Basic " + Buffer.from(`glade:${capability}`).toString("base64"));
+      return localClientFetch(url, { ...init, headers, redirect: "error" });
+    },
+    newPage(browser, options = {}) {
+      return newLocalPage(browser, {
+        ...options,
+        httpCredentials: { origin, username: "glade", password: capability },
+      });
+    },
+  };
+}
+
+async function waitForHTTP(url, child, readOutput, fetchResource) {
   const deadline = Date.now() + 30000;
   let lastError = "";
   while (Date.now() <= deadline) {
@@ -827,7 +855,7 @@ async function waitForHTTP(url, child, readOutput) {
       throw new Error(`Visualforce dev server exited before HTTP readiness\n${readOutput()}`);
     }
     try {
-      const response = await localClientFetch(url);
+      const response = await fetchResource(url);
       if (response.ok) {
         await response.arrayBuffer();
         return;

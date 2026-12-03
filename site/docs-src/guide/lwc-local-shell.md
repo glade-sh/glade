@@ -113,13 +113,14 @@ Routes: 1 available
   /lwc/preview/component/c/refinementCard
 ```
 
-Select **Continue** on the **Open local preview** confirmation. The preview mounts
-`c:refinementCard` for that record. The component reads `Name` through
-`getRecord`, which the shell answers from the seeded database. HTTP clients without browser origin metadata need
-`X-Glade-Client: 1`. For example, this lists the seeded rows the shell reads:
+Sign in with the [owner credentials](/guide/local-api-server#owner-credentials)
+printed by the listener. The preview mounts `c:refinementCard` for that record.
+The component reads `Name` through `getRecord`, which the shell answers from
+the seeded database. Use `glade_curl` with the same credentials to list the
+seeded rows.
 
 ```bash
-curl -s -H 'X-Glade-Client: 1' 'http://127.0.0.1:8080/lightning/local/records.json?object=Account&q=Refine'
+glade_curl '/lightning/local/records.json?object=Account&q=Refine'
 ```
 
 The sections below are the reference: setup details, the full context

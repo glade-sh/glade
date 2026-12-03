@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Private local HTTP listeners require an owner credential or a server-issued token. Browser and readiness clients use a credential generated per listener, and managed local org commands verify the running listener before sending a capability.
+
 <a name="v0319"></a>
 
 ## v0.3.19 - 2026-12-01

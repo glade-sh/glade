@@ -208,15 +208,16 @@ glade db inspect --db .glade/refinement-local.sqlite --json
 glade server --db .glade/refinement-local.sqlite --addr 127.0.0.1:8080
 ```
 
-Server-side Glade endpoints mirror the fixture lifecycle:
+Server-side Glade endpoints mirror the fixture lifecycle. Use `glade_curl` from
+[Owner credentials](INSTALL.md#owner-credentials).
 
 ```bash
-curl -s -H 'X-Glade-Client: 1' -X GET  http://127.0.0.1:8080/services/data/v65.0/glade/fixture
-curl -s -H 'X-Glade-Client: 1' -X POST http://127.0.0.1:8080/services/data/v65.0/glade/fixture \
+glade_curl /services/data/v65.0/glade/fixture
+glade_curl /services/data/v65.0/glade/fixture -X POST \
   -H 'content-type: application/json' --data @fixtures/refinement-base.json
-curl -s -H 'X-Glade-Client: 1' -X POST http://127.0.0.1:8080/services/data/v65.0/glade/reset
-curl -s -H 'X-Glade-Client: 1' -X POST http://127.0.0.1:8080/services/data/v65.0/glade/reset/data
-curl -s -H 'X-Glade-Client: 1' -X POST 'http://127.0.0.1:8080/services/data/v65.0/glade/reset?scope=users,limits,async'
+glade_curl /services/data/v65.0/glade/reset -X POST
+glade_curl /services/data/v65.0/glade/reset/data -X POST
+glade_curl '/services/data/v65.0/glade/reset?scope=users,limits,async' -X POST
 ```
 
 `/glade/reset` with no scope performs the full deterministic reset. Scoped resets

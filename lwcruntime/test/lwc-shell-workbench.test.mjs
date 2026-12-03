@@ -753,7 +753,7 @@ test("Workbench Console keeps long debug output scrollable", async (t) => {
   }
   const browser = await chromium.launch({ headless: true });
   try {
-    const page = await newLocalPage(browser, { viewport: { width: 1180, height: 620 } });
+    const page = await server.newPage(browser, { viewport: { width: 1180, height: 620 } });
     await page.goto(`${server.baseURL}/lwc/preview/record/Account/001000000000001AAA?page=Account_Record_Page`, { waitUntil: "networkidle" });
     await page.locator("[data-glade-debug-filter]").waitFor({ state: "attached", timeout: 60000 });
     await expandWorkbenchConsole(page);
@@ -842,7 +842,7 @@ test("Workbench Console resizes vertically from the drag handle", async (t) => {
   }
   const browser = await chromium.launch({ headless: true });
   try {
-    const page = await newLocalPage(browser, { viewport: { width: 1280, height: 760 } });
+    const page = await server.newPage(browser, { viewport: { width: 1280, height: 760 } });
     await page.goto(`${server.baseURL}/lwc/preview/record/Account/001000000000001AAA?page=Account_Record_Page`, { waitUntil: "networkidle" });
     await page.locator("[data-glade-debug-restore]").waitFor({ state: "attached", timeout: 60000 });
 
@@ -1017,7 +1017,7 @@ test("LWC shell workbench renders routes, context, and mounted record page", asy
   const consoleErrors = [];
   const pageErrors = [];
   try {
-    const page = await newLocalPage(browser);
+    const page = await server.newPage(browser);
     page.on("console", (msg) => {
       if (msg.type() === "error") {
         consoleErrors.push(msg.text());
@@ -1178,7 +1178,7 @@ test("LWC shell defaults to Component Lab and applies API props", async (t) => {
   const consoleErrors = [];
   const pageErrors = [];
   try {
-    const page = await newLocalPage(browser, { viewport: { width: 1280, height: 760 } });
+    const page = await server.newPage(browser, { viewport: { width: 1280, height: 760 } });
     page.on("console", (msg) => {
       if (msg.type() === "error") {
         consoleErrors.push(msg.text());
@@ -1592,7 +1592,7 @@ test("LWC shell workbench lets developers compose a local page from available co
   const consoleErrors = [];
   const pageErrors = [];
   try {
-    const page = await newLocalPage(browser);
+    const page = await server.newPage(browser);
     page.on("console", (msg) => {
       if (msg.type() === "error") {
         consoleErrors.push(msg.text());
@@ -1674,7 +1674,7 @@ test("LWC shell workbench keeps the root builder dense on desktop", async (t) =>
 
   const browser = await chromium.launch({ headless: true });
   try {
-    const page = await newLocalPage(browser, { viewport: { width: 1440, height: 900 } });
+    const page = await server.newPage(browser, { viewport: { width: 1440, height: 900 } });
     await page.goto(`${server.baseURL}/lwc/builder`, { waitUntil: "networkidle" });
     await page.locator("[data-glade-workbench-builder]").waitFor({ timeout: 60000 });
 
@@ -1829,7 +1829,7 @@ test("LWC shell workbench keeps the root builder compact on mobile", async (t) =
 
   const browser = await chromium.launch({ headless: true });
   try {
-    const page = await newLocalPage(browser, { viewport: { width: 390, height: 844 } });
+    const page = await server.newPage(browser, { viewport: { width: 390, height: 844 } });
     await page.goto(`${server.baseURL}/lwc/builder`, { waitUntil: "networkidle" });
     await page.locator("[data-glade-workbench-builder]").waitFor({ timeout: 60000 });
 
@@ -1871,7 +1871,7 @@ test("LWC shell workbench builder preserves draft context across reload", async 
 
   const browser = await chromium.launch({ headless: true });
   try {
-    const page = await newLocalPage(browser, { viewport: { width: 1280, height: 820 } });
+    const page = await server.newPage(browser, { viewport: { width: 1280, height: 820 } });
     await page.goto(`${server.baseURL}/lwc/builder`, { waitUntil: "networkidle" });
     await page.locator("[data-glade-workbench-builder]").waitFor({ timeout: 60000 });
 
@@ -1916,7 +1916,7 @@ test("LWC shell workbench builder does not open object search on restored record
   const browser = await chromium.launch({ headless: true });
   let objectSearchRequests = 0;
   try {
-    const page = await newLocalPage(browser, { viewport: { width: 1280, height: 820 } });
+    const page = await server.newPage(browser, { viewport: { width: 1280, height: 820 } });
     await page.route("**/lightning/local/objects.json?*", async (route) => {
       objectSearchRequests += 1;
       await route.continue();
@@ -1970,7 +1970,7 @@ test("LWC shell workbench builder exposes context controls", async (t) => {
   const consoleErrors = [];
   const pageErrors = [];
   try {
-    const page = await newLocalPage(browser);
+    const page = await server.newPage(browser);
     page.on("console", (msg) => {
       if (msg.type() === "error") {
         consoleErrors.push(msg.text());

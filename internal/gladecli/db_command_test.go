@@ -175,6 +175,7 @@ func TestRunDBUIScopesRoutesToDBManager(t *testing.T) {
 		done <- Run(ctx, []string{"db", "ui", "--project", root, "--addr", "127.0.0.1:0", "--no-open", "--ready-file", readyPath}, &stdout, &stderr)
 	}()
 	ready := waitForDBUIReadyFile(t, readyPath)
+	credential := readTestListenerCredential(t, ready.CredentialsFile)
 	client := http.Client{Timeout: 2 * time.Second}
 
 	reset, err := http.NewRequest(http.MethodPost, "http://"+ready.Addr+"/services/data/v60.0/glade/reset", nil)
@@ -182,6 +183,7 @@ func TestRunDBUIScopesRoutesToDBManager(t *testing.T) {
 		t.Fatal(err)
 	}
 	reset.Header.Set("Sec-Fetch-Site", "same-origin")
+	reset.SetBasicAuth("glade", credential.Capability)
 	resetRes, err := client.Do(reset)
 	if err != nil {
 		t.Fatal(err)
@@ -196,6 +198,7 @@ func TestRunDBUIScopesRoutesToDBManager(t *testing.T) {
 		t.Fatal(err)
 	}
 	dbRequest.Header.Set("Sec-Fetch-Site", "same-origin")
+	dbRequest.SetBasicAuth("glade", credential.Capability)
 	dbRes, err := client.Do(dbRequest)
 	if err != nil {
 		t.Fatal(err)
@@ -216,10 +219,26 @@ func TestRunDBUIScopesRoutesToDBManager(t *testing.T) {
 	}
 }
 
+func readTestListenerCredential(t *testing.T, path string) listenerCredential {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var credential listenerCredential
+	if err := json.Unmarshal(data, &credential); err != nil {
+		t.Fatal(err)
+	}
+	if credential.Capability == "" {
+		t.Fatal("missing listener capability")
+	}
+	return credential
+}
+
 func TestWriteDBUIReadyFile(t *testing.T) {
 	readyPath := filepath.Join(t.TempDir(), "ready.json")
 	dbPath := filepath.Join(t.TempDir(), "project", ".glade", "envs", "dev.sqlite")
-	if err := writeDBUIReadyFile(readyPath, "127.0.0.1:43210", dbPath, "/tmp/project", "dev"); err != nil {
+	if err := writeDBUIReadyFile(readyPath, "127.0.0.1:43210", dbPath, "/tmp/project", "dev", ""); err != nil {
 		t.Fatal(err)
 	}
 	data, err := os.ReadFile(readyPath)

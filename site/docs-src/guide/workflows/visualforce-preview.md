@@ -76,8 +76,8 @@ Pages: 1 available
   /apex/FileRowPage
 ```
 
-Open `http://127.0.0.1:8080/apex/FileRowPage`. On the first browser open,
-select **Continue** on the **Open local preview** confirmation. The page shows
+Open `http://127.0.0.1:8080/apex/FileRowPage` and sign in with the
+[owner credentials](/guide/local-api-server#owner-credentials). The page shows
 the heading `Refinement queue` and the text `Refine 01 #F-100`. Stop the server with
 `Ctrl-C`.
 
@@ -89,10 +89,10 @@ Start on an available local port and write readiness data:
 glade dev vf --project . --addr 127.0.0.1:0 --ready-file /tmp/glade-vf-ready.json
 ```
 
-Check the local support endpoint on a running server:
+Use `glade_curl` with that listener's owner credentials to check its support endpoint.
 
 ```bash
-curl -H 'X-Glade-Client: 1' http://127.0.0.1:8080/services/data/v65.0/glade/visualforce/support
+glade_curl /services/data/v65.0/glade/visualforce/support
 ```
 
 ## Expected output
