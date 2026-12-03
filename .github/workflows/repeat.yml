@@ -21,11 +21,17 @@ jobs:
         with:
           path: harness
           persist-credentials: false
+          sparse-checkout: .github/daybreak-windows
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
         with:
           ref: ${{ inputs.editor_sha }}
           path: proposal
           persist-credentials: false
+          # AUX is a reserved Windows path in this unrelated Apex test fixture.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/internal/apextest/testdata/conformance/process_builder_review_forceignore/project/aux/
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
         with:
           go-version-file: proposal/go.mod
@@ -45,11 +51,26 @@ jobs:
           Write-Host "Validating editor $env:EXPECTED_SHA"
           Push-Location proposal/contrib/vscode-glade
           npm ci
-          npm test
+          npm run compile
+          foreach ($test in @('adapter', 'commands', 'extensionHubRefresh', 'gladeCli', 'localOrgArgs', 'package')) {
+            node "test/$test.test.js"
+          }
           npm run bundle
           New-Item -ItemType Directory -Force dist | Out-Null
           npm exec -- vsce package --allow-missing-repository --out dist/glade-windows-smoke.vsix
           Pop-Location
+      - name: Run native extension launcher from a spaced executable path
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $env:GLADE_EDITOR_SMOKE_ROOT = Join-Path $env:RUNNER_TEMP 'Glade editor smoke'
+          $hostTools = Join-Path $env:GLADE_EDITOR_SMOKE_ROOT 'Host Tools'
+          New-Item -ItemType Directory -Force $hostTools | Out-Null
+          $env:CGO_ENABLED = '0'
+          go build -o (Join-Path $hostTools 'glade.exe') ./harness/.github/daybreak-windows/args-fixture.go
+          $env:GLADE_EDITOR_SMOKE_MODULE = (Resolve-Path proposal/contrib/vscode-glade/out/gladeCli.js).Path
+          node harness/.github/daybreak-windows/native-launcher-smoke.cjs
       - name: Launch VS Code in two fresh profiles
         shell: pwsh
         run: |
@@ -59,10 +80,6 @@ jobs:
           $env:GLADE_EDITOR_SMOKE_ROOT = Join-Path $env:RUNNER_TEMP 'Glade editor smoke'
           $env:GLADE_EDITOR_SMOKE_VSIX = (Resolve-Path proposal/contrib/vscode-glade/dist/glade-windows-smoke.vsix).Path
           $env:GLADE_EDITOR_SMOKE_TOOL = Join-Path $tools 'node_modules/@vscode/test-electron'
-          $hostTools = Join-Path $env:GLADE_EDITOR_SMOKE_ROOT 'Host Tools'
-          New-Item -ItemType Directory -Force $hostTools | Out-Null
-          $env:CGO_ENABLED = '0'
-          go build -o (Join-Path $hostTools 'glade.exe') ./harness/.github/daybreak-windows/args-fixture.go
           npm install --prefix "$tools" --no-audit --no-fund '@vscode/test-electron@3.1.0'
           node harness/.github/daybreak-windows/vscode-smoke.cjs
   loopback:
@@ -75,19 +92,25 @@ jobs:
         with:
           path: harness
           persist-credentials: false
+          sparse-checkout: .github/daybreak-windows
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
         with:
           ref: ${{ inputs.loopback_sha }}
           path: proposal
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/internal/apextest/testdata/conformance/process_builder_review_forceignore/project/aux/
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
         with:
           go-version-file: proposal/go.mod
           cache: false
-      - name: Build exact CGO product and Windows ACL tests
+      - name: Compile Windows ACL policy tests
+        id: build_acl
         env:
           EXPECTED_SHA: ${{ inputs.loopback_sha }}
-          CGO_ENABLED: '1'
+          CGO_ENABLED: '0'
           GOMAXPROCS: '2'
         shell: pwsh
         run: |
@@ -96,15 +119,35 @@ jobs:
           if ($env:EXPECTED_SHA -cnotmatch '^[0-9a-f]{40}$') { throw 'Expected a full commit SHA' }
           if ((git -C proposal rev-parse HEAD) -cne $env:EXPECTED_SHA) { throw 'Wrong proposal commit' }
           Write-Host "Validating listener $env:EXPECTED_SHA"
-          Get-Command gcc | Select-Object -ExpandProperty Source
           $bin = Join-Path $env:RUNNER_TEMP 'glade-listener-binaries'
           New-Item -ItemType Directory -Force $bin | Out-Null
           Push-Location proposal
-          go build -p=2 -o (Join-Path $bin 'glade.exe') ./cmd/glade
           go test -p=2 -c -o (Join-Path $bin 'listener-owner.test.exe') internal/gladecli/listener_owner_windows.go internal/gladecli/listener_owner_windows_test.go
+          Pop-Location
+      - name: Run native Windows ACL policy tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          & (Join-Path $env:RUNNER_TEMP 'glade-listener-binaries/listener-owner.test.exe') -test.v
+      - name: Build exact CGO product
+        id: build_product
+        if: ${{ !cancelled() && steps.build_acl.outcome == 'success' }}
+        env:
+          CGO_ENABLED: '1'
+          GOMAXPROCS: '2'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          Get-Command gcc | Select-Object -ExpandProperty Source
+          $bin = Join-Path $env:RUNNER_TEMP 'glade-listener-binaries'
+          Push-Location proposal
+          go build -p=2 -o (Join-Path $bin 'glade.exe') ./cmd/glade
           go version -m (Join-Path $bin 'glade.exe') | Select-String 'vcs.revision|vcs.modified|CGO_ENABLED'
           Pop-Location
       - name: Run as a temporary non-admin Windows user
+        if: ${{ !cancelled() && steps.build_product.outcome == 'success' }}
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
