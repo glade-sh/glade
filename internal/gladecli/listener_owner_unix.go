@@ -134,3 +134,54 @@ func homeListenerDirectory(create bool) (string, error) {
 	}
 	return dir, nil
 }
+
+// listenerReadDirectories returns every existing, validated directory a writer
+// could have used, so a reader whose environment differs from the writer's
+// (XDG_RUNTIME_DIR unset, different TMPDIR) still finds the record. Each
+// candidate gets the same owner, 0700 and Lstat checks as the writer path. A
+// candidate that exists but fails validation is a hard error (fail closed);
+// one that does not exist is skipped.
+func listenerReadDirectories() ([]string, error) {
+	var dirs []string
+	home, err := homeListenerDirectory(false)
+	switch {
+	case err == nil:
+		dirs = append(dirs, home)
+	case errors.Is(err, errHomeUnusable) || errors.Is(err, os.ErrNotExist):
+	default:
+		return nil, err
+	}
+	euid := os.Geteuid()
+	var runtimes []string
+	if runtime := os.Getenv("XDG_RUNTIME_DIR"); filepath.IsAbs(runtime) {
+		runtimes = append(runtimes, runtime)
+	}
+	runtimes = append(runtimes, fmt.Sprintf("/run/user/%d", euid))
+	for _, runtime := range runtimes {
+		if checkOwnerOnlyDirectory(runtime) != nil {
+			continue
+		}
+		dirs = append(dirs, filepath.Join(runtime, "glade-listener-auth"))
+	}
+	name := fmt.Sprintf("glade-listener-%d", euid)
+	dirs = append(dirs, filepath.Join(os.TempDir(), name), filepath.Join("/tmp", name))
+	seen := map[string]bool{}
+	var found []string
+	for _, dir := range dirs {
+		if seen[dir] {
+			continue
+		}
+		seen[dir] = true
+		if err := checkOwnerOnlyDirectory(dir); err != nil {
+			if errors.Is(err, os.ErrNotExist) {
+				continue
+			}
+			return nil, fmt.Errorf("untrusted listener credentials directory: %w", err)
+		}
+		found = append(found, dir)
+	}
+	if len(found) == 0 {
+		return nil, os.ErrNotExist
+	}
+	return found, nil
+}

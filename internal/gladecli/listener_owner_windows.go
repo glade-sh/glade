@@ -172,3 +172,11 @@ func validateWindowsListenerAncestorACL(descriptor *windows.SECURITY_DESCRIPTOR,
 	}
 	return nil
 }
+
+func listenerReadDirectories() ([]string, error) {
+	dir, err := privateListenerDirectory(false)
+	if err != nil {
+		return nil, err
+	}
+	return []string{dir}, nil
+}

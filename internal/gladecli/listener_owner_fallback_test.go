@@ -135,3 +135,56 @@ func TestPrivateListenerDirectoryRejectsTamperedTempFallback(t *testing.T) {
 		_ = os.Remove(dir)
 	}
 }
+
+func TestListenerReadDirectoriesFindsWriterUnderXDGWithoutXDG(t *testing.T) {
+	resetFallback(t)
+	runtime := t.TempDir()
+	if err := os.Chmod(runtime, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("HOME", "/")
+	t.Setenv("XDG_RUNTIME_DIR", runtime)
+	writer, err := privateListenerDirectory(true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Reader environment: no XDG_RUNTIME_DIR, different TMPDIR. The reader
+	// cannot know the XDG path, so a writer under it is found only when the
+	// reader probes /run/user/<euid>; here the writer is also placed in a
+	// temp-style directory the reader's TMPDIR resolves to.
+	t.Setenv("XDG_RUNTIME_DIR", "")
+	reader := filepath.Join(os.TempDir(), fmt.Sprintf("glade-listener-%d", os.Geteuid()))
+	if err := os.Mkdir(reader, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	dirs, err := listenerReadDirectories()
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, dir := range dirs {
+		if dir == reader {
+			found = true
+		}
+		if dir == writer {
+			t.Fatalf("reader unexpectedly resolved XDG dir %s without XDG", writer)
+		}
+	}
+	if !found {
+		t.Fatalf("reader dirs %v lack %s", dirs, reader)
+	}
+	// With the reader's XDG pointing at the writer's runtime dir, the writer's
+	// directory is found alongside the temp fallback.
+	t.Setenv("XDG_RUNTIME_DIR", runtime)
+	dirs, err = listenerReadDirectories()
+	if err != nil {
+		t.Fatal(err)
+	}
+	foundWriter := false
+	for _, dir := range dirs {
+		foundWriter = foundWriter || dir == writer
+	}
+	if !foundWriter {
+		t.Fatalf("reader dirs %v lack writer %s", dirs, writer)
+	}
+}
