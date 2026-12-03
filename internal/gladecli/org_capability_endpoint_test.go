@@ -2,6 +2,7 @@ package gladecli
 
 import (
 	"context"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -50,7 +51,7 @@ func TestOrgTokenRefusesCapabilityToRemoteURL(t *testing.T) {
 }
 
 func TestOrgTokenDoesNotForwardCapabilityOnRedirect(t *testing.T) {
-	t.Setenv("GLADE_SERVER_CAPABILITY", "secret-cap")
+	t.Setenv("GLADE_SERVER_CAPABILITY", "")
 	var leaked bool
 	var hits int
 	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -61,41 +62,53 @@ func TestOrgTokenDoesNotForwardCapabilityOnRedirect(t *testing.T) {
 		w.Write([]byte(`{"access_token":"stolen"}`))
 	}))
 	defer other.Close()
-	first := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("X-Glade-Capability") != "secret-cap" {
-			t.Errorf("loopback server did not receive capability")
+	cfg, _ := startTestOrgManagement(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.TLS == nil {
+			t.Error("expected an authenticated TLS request")
 		}
 		http.Redirect(w, r, other.URL+"/services/oauth2/token", http.StatusTemporaryRedirect)
 	}))
-	defer first.Close()
-	t.Setenv("GLADE_SERVER_CAPABILITY_ADDR", first.Listener.Addr().String())
-	_, err := requestOrgAccessToken(context.Background(), orgConfig{InstanceURL: first.URL, UserID: "u"}, "")
+	_, err := requestOrgAccessToken(context.Background(), cfg, "")
 	if err == nil || !strings.Contains(err.Error(), "HTTP 307") {
 		t.Fatalf("token request to selected listener: got %v, want HTTP 307", err)
 	}
 	if hits != 0 || leaked {
 		t.Fatalf("redirect target was contacted (hits=%d, leaked=%v)", hits, leaked)
 	}
-	status := checkOrgStatus(context.Background(), orgConfig{InstanceURL: first.URL})
+	status := checkOrgStatus(context.Background(), cfg)
 	if status.Status == "running" || status.Error != "307 Temporary Redirect" || hits != 0 {
 		t.Fatalf("status followed redirect: %+v hits=%d", status, hits)
 	}
 }
 
-func TestOrgTokenSendsCapabilityToLoopback(t *testing.T) {
+func TestOrgCapabilityRefusesReplacementListener(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
 	t.Setenv("GLADE_SERVER_CAPABILITY", "secret-cap")
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("X-Glade-Capability") != "secret-cap" {
-			http.Error(w, "no cap", http.StatusForbidden)
-			return
+	selected := httptest.NewServer(http.NotFoundHandler())
+	addr := selected.Listener.Addr().String()
+	t.Setenv("GLADE_SERVER_CAPABILITY_ADDR", addr)
+	cfg := orgConfig{InstanceURL: selected.URL, ownerKey: &orgListenerKey{project: t.TempDir(), alias: "demo"}}
+	selected.Close()
+
+	listener, err := net.Listen("tcp", addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler := http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("X-Glade-Capability") != "" {
+			t.Error("replacement listener received a capability")
 		}
-		w.Write([]byte(`{"access_token":"tok"}`))
-	}))
-	defer srv.Close()
-	t.Setenv("GLADE_SERVER_CAPABILITY_ADDR", srv.Listener.Addr().String())
-	tok, err := requestOrgAccessToken(context.Background(), orgConfig{InstanceURL: srv.URL, UserID: "u"}, "")
-	if err != nil || tok != "tok" {
-		t.Fatalf("token %q err %v", tok, err)
+		t.Error("org command contacted the replacement listener")
+	})
+	replacement := &httptest.Server{Listener: listener, Config: &http.Server{Handler: handler}}
+	replacement.Start()
+	defer replacement.Close()
+
+	if token, err := requestOrgAccessToken(t.Context(), cfg, selected.URL); err == nil || !strings.Contains(err.Error(), "glade org start") || token != "" {
+		t.Fatalf("expected token refusal requiring owner enrollment, got %v", err)
+	}
+	if status := checkOrgStatus(t.Context(), cfg); status.Status != "stopped" || !strings.Contains(status.Error, "glade org start") {
+		t.Fatalf("expected stopped status requiring owner enrollment, got %+v", status)
 	}
 }
 

@@ -5,15 +5,12 @@ import (
 	"context"
 	"io"
 	"net/http"
-	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/glade-sh/glade/internal/server"
 )
 
 func TestCase340OrgAuthRequestsIssuedToken(t *testing.T) {
@@ -45,8 +42,8 @@ func TestCase340OrgAuthRequestsIssuedToken(t *testing.T) {
 	}
 }
 
-func TestManualOrgAuthRequestsIssuedToken(t *testing.T) {
-	t.Setenv("GLADE_SERVER_CAPABILITY", "test-capability")
+func TestEnrolledOrgAuthRequestsIssuedToken(t *testing.T) {
+	t.Setenv("GLADE_SERVER_CAPABILITY", "")
 	for _, tc := range []struct {
 		status    int
 		body      string
@@ -56,16 +53,15 @@ func TestManualOrgAuthRequestsIssuedToken(t *testing.T) {
 		{http.StatusForbidden, `{"error":"forbidden"}`, true},
 		{http.StatusOK, `{}`, true},
 	} {
-		listener := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if r.Method != "POST" || r.URL.Path != "/services/oauth2/token" || r.Header.Get("X-Glade-Client") != "1" || r.Header.Get("X-Glade-Capability") != "test-capability" || r.Header.Get("X-GLADE-User-Id") != "005000000000123" {
+		cfg, _ := startTestOrgManagement(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.TLS == nil || r.Method != "POST" || r.URL.Path != "/services/oauth2/token" || r.Header.Get("X-Glade-Client") != "1" || r.Header.Get("X-Glade-Capability") != "" || r.Header.Get("X-GLADE-User-Id") != "005000000000123" {
 				t.Errorf("unexpected local token request: %s %s", r.Method, r.URL.Path)
 			}
 			w.WriteHeader(tc.status)
 			_, _ = io.WriteString(w, tc.body)
 		}))
-		t.Cleanup(listener.Close)
-		t.Setenv("GLADE_SERVER_CAPABILITY_ADDR", listener.Listener.Addr().String())
-		token, err := requestOrgAccessToken(context.Background(), orgConfig{InstanceURL: listener.URL, UserID: "005000000000123"}, "")
+		cfg.UserID = "005000000000123"
+		token, err := requestOrgAccessToken(context.Background(), cfg, "")
 		if (err != nil) != tc.wantError {
 			t.Fatalf("status %d: error %v", tc.status, err)
 		}
@@ -75,19 +71,16 @@ func TestManualOrgAuthRequestsIssuedToken(t *testing.T) {
 	}
 }
 
-func TestOrgCapabilityRequiresTrustedOrigin(t *testing.T) {
+func TestOrgCapabilityRequiresOwnerEnrollment(t *testing.T) {
 	t.Setenv("GLADE_SERVER_CAPABILITY", "test-capability")
 	t.Setenv("GLADE_SERVER_CAPABILITY_ADDR", "")
 	if _, err := orgEndpointForConfig(orgConfig{InstanceURL: "http://127.0.0.1:1789"}); err == nil {
-		t.Fatal("expected an independently configured capability address")
+		t.Fatal("expected to require owner enrollment")
 	}
 
 	t.Setenv("GLADE_SERVER_CAPABILITY_ADDR", "[::1]:1789")
-	endpoint, err := orgEndpointForConfig(orgConfig{InstanceURL: "http://[0:0:0:0:0:0:0:1]:1789/"})
-	if err != nil || endpoint.origin != "http://[::1]:1789" || endpoint.managementOrigin != endpoint.origin || endpoint.capability != "test-capability" {
-		t.Fatalf("could not resolve the authorized IPv6 origin: %v", err)
-	}
 	for _, origin := range []string{
+		"http://[0:0:0:0:0:0:0:1]:1789/",
 		"http://[::1]:1790", "http://127.0.0.1:1789", "http://[::1]:1789/preview",
 		"http://[::1]:1789?view=local", "http://[::1]:1789#preview", "https://[::1]:1789",
 	} {
@@ -98,9 +91,8 @@ func TestOrgCapabilityRequiresTrustedOrigin(t *testing.T) {
 }
 
 func TestOrgCapabilityUsesDirectNonRedirectingClient(t *testing.T) {
-	t.Setenv("GLADE_SERVER_CAPABILITY", "test-capability")
-	t.Setenv("GLADE_SERVER_CAPABILITY_ADDR", "127.0.0.1:1789")
-	endpoint, err := orgEndpointForConfig(orgConfig{InstanceURL: "http://127.0.0.1:1789"})
+	cfg, _ := startTestOrgManagement(t, http.NotFoundHandler())
+	endpoint, err := orgEndpointForConfig(cfg)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -114,29 +106,18 @@ func TestOrgCapabilityUsesDirectNonRedirectingClient(t *testing.T) {
 	}
 }
 
-func TestManualOrgCapabilityAuthenticatesStatusAndLogin(t *testing.T) {
-	const capability = "manual-fixture-capability"
-	t.Setenv("HOME", t.TempDir())
+func TestEnrolledOrgCapabilityAuthenticatesStatusAndLogin(t *testing.T) {
 	t.Setenv("GLADE_SERVER_CAPABILITY", "")
 	t.Setenv("GLADE_SERVER_ALLOWED_HOSTS", "")
-	listener := httptest.NewUnstartedServer(nil)
-	addr := listener.Listener.Addr().String()
-	t.Setenv("GLADE_SERVER_CAPABILITY_ADDR", addr)
 	routes := http.NewServeMux()
 	routes.HandleFunc("GET /services/oauth2/userinfo", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	})
 	routes.HandleFunc("POST /services/oauth2/token", func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = io.WriteString(w, `{"access_token":"manual-issued-token"}`)
+		_, _ = io.WriteString(w, `{"access_token":"fixture-issued-token"}`)
 	})
-	listener.Config.Handler = server.GuardHTTPAuthorityWithOptions(routes, addr, server.AuthorityOptions{OwnerCapability: capability})
-	listener.Start()
-	t.Cleanup(listener.Close)
-	t.Setenv("GLADE_SERVER_CAPABILITY", capability)
-
-	root := t.TempDir()
-	const alias = "demo"
-	cfg := orgConfig{Alias: alias, Project: root, Addr: addr, InstanceURL: listener.URL}
+	cfg, _ := startTestOrgManagement(t, routes)
+	root, alias := cfg.Project, cfg.Alias
 	if err := writeOrgConfig(root, cfg); err != nil {
 		t.Fatal(err)
 	}
@@ -145,10 +126,8 @@ func TestManualOrgCapabilityAuthenticatesStatusAndLogin(t *testing.T) {
 		if err := runOrgAuth(t.Context(), []string{alias, "--project", root, "--print"}, &output); err != nil {
 			t.Fatal(err)
 		}
-		originArg := shellQuoteArg(listener.URL)
-		if !strings.Contains(output.String(), "--expect-instance-url "+originArg+") && ") ||
-			!strings.Contains(output.String(), "--instance-url "+originArg+" ") {
-			t.Fatalf("printed login did not pin the token and sf to the selected origin: %s", output.String())
+		if output.String() != shellCommand("glade", "org", "auth", alias, "--project", root)+"\n" {
+			t.Fatalf("printed login did not use the enrolled org: %s", output.String())
 		}
 	})
 	t.Run("status", func(t *testing.T) {
@@ -156,8 +135,8 @@ func TestManualOrgCapabilityAuthenticatesStatusAndLogin(t *testing.T) {
 		if err := runOrgStatus(t.Context(), []string{alias, "--project", root}, &output); err != nil {
 			t.Fatal(err)
 		}
-		if output.String() != "demo  running\n" {
-			t.Fatalf("manual org status = %q, want running", output.String())
+		if output.String() != alias+"  running\n" {
+			t.Fatalf("enrolled org status = %q, want running", output.String())
 		}
 	})
 	t.Run("auth", func(t *testing.T) {
@@ -173,7 +152,7 @@ func TestManualOrgCapabilityAuthenticatesStatusAndLogin(t *testing.T) {
 		if err := runOrgAuth(t.Context(), []string{alias, "--project", root}, &output); err != nil {
 			t.Fatal(err)
 		}
-		want := defaultOrgID + "!manual-issued-token\n--instance-url\n" + listener.URL + "\n"
+		want := defaultOrgID + "!fixture-issued-token\n--instance-url\n" + cfg.InstanceURL + "\n"
 		if output.String() != want {
 			t.Fatal("sf did not receive the issued token for the trusted local URL")
 		}

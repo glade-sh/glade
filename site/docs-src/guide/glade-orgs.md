@@ -115,11 +115,8 @@ resolves the running listener when you execute it. A manually started org
 prints a Salesforce CLI command that uses a token only if the instance URL
 still matches.
 
-To use `GLADE_SERVER_CAPABILITY` with a manually started local server, also
-set `GLADE_SERVER_CAPABILITY_ADDR` when running org commands. Supply the
-server's literal loopback IP and port, such as `127.0.0.1:17911` or
-`[::1]:17911`. The saved org URL must match that HTTP origin. Capability
-requests connect directly and decline redirects.
+When `GLADE_SERVER_CAPABILITY` is set, org commands require enrollment with
+`glade org start` before contacting the listener.
 
 ## Run sf data commands
 
