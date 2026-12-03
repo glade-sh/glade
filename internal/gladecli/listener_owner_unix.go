@@ -7,20 +7,14 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"sync"
 	"syscall"
-)
-
-var (
-	fallbackListenerMu  sync.Mutex
-	fallbackListenerDir string
 )
 
 // privateListenerDirectory prefers a directory under the home directory. When
 // the home directory is unusable (unset, "/", not owned by the user, or under
 // writable ancestors, as in containers, CI and systemd units), it falls back to
-// a private directory under XDG_RUNTIME_DIR, then to a fresh 0700 temp
-// directory that only this process can later find. The strict owner and mode
+// a private directory under XDG_RUNTIME_DIR, then to a per-user 0700
+// directory glade-listener-<euid> under the temp dir. The strict owner and mode
 // checks apply to whichever directory is used.
 func privateListenerDirectory(create bool) (string, error) {
 	dir, err := homeListenerDirectory(create)
@@ -34,10 +28,13 @@ func privateListenerDirectory(create bool) (string, error) {
 	}
 	if dir, ferr := fallbackListenerDirectory(create); ferr == nil {
 		return dir, nil
-	} else if !errors.Is(ferr, os.ErrNotExist) {
+	} else {
+		// A missing fallback directory for a reader means "no listener".
+		if errors.Is(ferr, os.ErrNotExist) {
+			return "", ferr
+		}
 		return "", fmt.Errorf("%w (fallback: %v)", err, ferr)
 	}
-	return "", err
 }
 
 func checkOwnerOnlyDirectory(dir string) error {
@@ -68,26 +65,21 @@ func fallbackListenerDirectory(create bool) (string, error) {
 			}
 		}
 	}
-	fallbackListenerMu.Lock()
-	defer fallbackListenerMu.Unlock()
-	if fallbackListenerDir != "" {
-		if err := checkOwnerOnlyDirectory(fallbackListenerDir); err != nil {
+	// Deterministic per-user directory shared by separate processes, like
+	// tmux and ssh-agent socket directories. An existing entry that is not a
+	// real euid-owned 0700 directory is a hard failure (squatting defense).
+	dir := filepath.Join(os.TempDir(), fmt.Sprintf("glade-listener-%d", os.Geteuid()))
+	if create {
+		if err := os.Mkdir(dir, 0o700); err != nil && !os.IsExist(err) {
 			return "", err
 		}
-		return fallbackListenerDir, nil
-	}
-	if !create {
-		return "", os.ErrNotExist
-	}
-	dir, err := os.MkdirTemp("", "glade-listener-auth-")
-	if err != nil {
-		return "", err
 	}
 	if err := checkOwnerOnlyDirectory(dir); err != nil {
-		_ = os.Remove(dir)
-		return "", err
+		if errors.Is(err, os.ErrNotExist) {
+			return "", err
+		}
+		return "", fmt.Errorf("untrusted listener credentials directory: %w", err)
 	}
-	fallbackListenerDir = dir
 	return dir, nil
 }
 
