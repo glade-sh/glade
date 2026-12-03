@@ -3,7 +3,7 @@ import * as path from "path";
 import * as vscode from "vscode";
 import { runGladeJSON } from "./gladeCli";
 import {
-  ConfigShowInfo,
+  ConfigShowResponse,
   GladeProjectContext,
   nearestSfdxRoot,
   parseConfigShowInfo,
@@ -28,12 +28,12 @@ export async function findProjectContext(): Promise<GladeProjectContext | undefi
     root = path.dirname(sfdxPaths[0]);
   }
   const folder = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(root)) || folders[0];
-  const info = await runGladeJSON<ConfigShowInfo>(
+  const response = await runGladeJSON<ConfigShowResponse>(
     ["config", "show", "--project", root, "--json"],
     { cwd: root },
     "glade config show",
   );
-  return parseConfigShowInfo(info, folder.uri.fsPath);
+  return parseConfigShowInfo(response, folder.uri.fsPath);
 }
 
 export function defaultDbPath(context: GladeProjectContext): string {

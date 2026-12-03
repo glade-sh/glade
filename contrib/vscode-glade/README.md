@@ -213,7 +213,8 @@ persist.
 
 ## Local and org boundaries
 
-Glade uses its own Activity Bar, `glade.*` commands, `Glade Apex` Test Explorer
+The Glade extension requires a trusted workspace. It uses its own Activity Bar,
+`glade.*` commands, `Glade Apex` Test Explorer
 controller, and local CodeLens labels. It does not contribute org-backed
 commands or start the Glade LSP unless `glade.enableLsp` is true.
 

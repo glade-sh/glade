@@ -11,7 +11,7 @@ import { debugAnonymousSessionOptions, debugReplayArgs, debugReplayConfig, debug
 import { registerGladeCommands } from "./commands";
 import { addEnvironment, clonedEnvironment, removeEnvironment, settingsValue } from "./environmentActions";
 import { environmentNameFromInput, GladeEnvironment } from "./environments";
-import { runGladeJSON } from "./gladeCli";
+import { runGlade, runGladeJSON } from "./gladeCli";
 import { GladeHomeController } from "./hub/controller";
 import { HubSnapshot, ProjectOrgState, SalesforceTargetState } from "./hub/model";
 import { checkSalesforceTarget } from "./hub/salesforce";
@@ -21,16 +21,16 @@ import {
   configuredActiveEnvironment,
   configuredEnvironments,
   createProjectOrg,
-  dbExportArgs,
   dbResetArgs,
   dbSeedArgs,
+  displayCommand,
+  exportLocalOrgToFile,
   inspectLocalOrg,
   orgCreateArgs,
   orgStartArgs,
   schemaImportDescribeArgs,
   sendGladeTerminal,
   sendLocalOrgTerminal,
-  terminalCommand,
   tuiArgs,
 } from "./localOrg";
 import { summaryFromInspect } from "./localOrgModel";
@@ -251,6 +251,26 @@ export function activate(context: vscode.ExtensionContext): void {
     return project;
   }
 
+  async function runGladeWithOutput(label: string, args: string[], cwd: string): Promise<void> {
+    output.logs.appendLine(`$ ${displayCommand(["glade", ...args])}`);
+    output.logs.show(true);
+    try {
+      const result = await runGlade(args, { cwd });
+      if (result.stdout) {
+        output.logs.appendLine(result.stdout.trimEnd());
+      }
+      if (result.stderr) {
+        output.logs.appendLine(result.stderr.trimEnd());
+      }
+      if (result.code !== 0) {
+        throw new Error(result.code === null ? "process ended without an exit code" : `exit code ${result.code}`);
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      void vscode.window.showErrorMessage(`${label} failed: ${message}`);
+    }
+  }
+
   async function refreshProjectOrg(project: GladeProjectContext, detail = "checking"): Promise<void> {
     projectOrg = { alias: projectOrgAlias, state: "unknown", detail };
     updateHome();
@@ -265,7 +285,7 @@ export function activate(context: vscode.ExtensionContext): void {
       updateHome();
       return;
     }
-    output.logs.appendLine(`$ ${terminalCommand(["glade", ...orgCreateArgs({ projectRoot: "." }, projectOrgAlias)])}`);
+    output.logs.appendLine(`$ ${displayCommand(["glade", ...orgCreateArgs({ projectRoot: "." }, projectOrgAlias)])}`);
     await createProjectOrg(project, projectOrgAlias);
     projectOrg = { alias: projectOrgAlias, state: "stopped", detail: "created local org" };
     updateHome();
@@ -333,7 +353,7 @@ export function activate(context: vscode.ExtensionContext): void {
     }
     const environment = configuredActiveEnvironment(project);
     const args = debugReplayArgs(logPath, project.projectRoot, entryIndex);
-    output.logs.appendLine(`$ ${terminalCommand(["glade", ...args])}`);
+    output.logs.appendLine(`$ ${displayCommand(["glade", ...args])}`);
     let replay: DebugReplayEnvelope;
     try {
       replay = await runGladeJSON<DebugReplayEnvelope>(args, { cwd: project.projectRoot }, "glade debug replay");
@@ -475,14 +495,14 @@ export function activate(context: vscode.ExtensionContext): void {
       if (!project) {
         return;
       }
-      sendGladeTerminal(terminalCommand(["glade", ...tuiArgs(project, "project")]), project.projectRoot);
+      sendGladeTerminal(tuiArgs(project, "project"), project.projectRoot);
     }),
     vscode.commands.registerCommand("glade.openTestsTui", async () => {
       const project = await projectOrWarn();
       if (!project) {
         return;
       }
-      sendGladeTerminal(terminalCommand(["glade", ...tuiArgs(project, "tests")]), project.projectRoot);
+      sendGladeTerminal(tuiArgs(project, "tests"), project.projectRoot);
     }),
     vscode.commands.registerCommand("glade.openDataTui", async () => {
       const project = await projectOrWarn();
@@ -491,14 +511,14 @@ export function activate(context: vscode.ExtensionContext): void {
       }
       const environment = configuredActiveEnvironment(project);
       const targetOrg = salesforceTarget?.state === "ready" ? salesforceTarget.label : undefined;
-      sendLocalOrgTerminal(terminalCommand(["glade", ...tuiArgs(project, "data", environment.dbPath, targetOrg)]));
+      sendLocalOrgTerminal(tuiArgs(project, "data", environment.dbPath, targetOrg), project.projectRoot);
     }),
     vscode.commands.registerCommand("glade.openPluginsTui", async () => {
       const project = await projectOrWarn();
       if (!project) {
         return;
       }
-      sendGladeTerminal(terminalCommand(["glade", ...tuiArgs(project, "plugins")]), project.projectRoot);
+      sendGladeTerminal(tuiArgs(project, "plugins"), project.projectRoot);
     }),
     vscode.commands.registerCommand("glade.runPluginAction", async (action?: PluginEditorAction) => {
       let target = action;
@@ -614,7 +634,7 @@ export function activate(context: vscode.ExtensionContext): void {
       try {
         projectOrg = { alias: projectOrgAlias, state: "unknown", detail: "creating" };
         updateHome();
-        output.logs.appendLine(`$ ${terminalCommand(["glade", ...orgCreateArgs({ projectRoot: "." }, projectOrgAlias)])}`);
+        output.logs.appendLine(`$ ${displayCommand(["glade", ...orgCreateArgs({ projectRoot: "." }, projectOrgAlias)])}`);
         await createProjectOrg(project, projectOrgAlias);
         projectOrg = { alias: projectOrgAlias, state: "stopped", detail: "created local org" };
       } catch (error) {
@@ -634,9 +654,10 @@ export function activate(context: vscode.ExtensionContext): void {
         updateHome();
         await ensureProjectOrg(project);
         projectOrgTerminal?.dispose();
-        const command = terminalCommand(["glade", ...orgStartArgs({ projectRoot: "." }, projectOrgAlias)]);
+        const args = orgStartArgs({ projectRoot: "." }, projectOrgAlias);
+        const command = displayCommand(["glade", ...args]);
         output.logs.appendLine(`$ ${command}`);
-        projectOrgTerminal = sendGladeTerminal(command, project.projectRoot);
+        projectOrgTerminal = sendGladeTerminal(args, project.projectRoot);
         projectOrg = { alias: projectOrgAlias, state: "running", detail: command };
         scheduleProjectOrgRefresh(project);
       } catch (error) {
@@ -913,12 +934,12 @@ export function activate(context: vscode.ExtensionContext): void {
         return;
       }
       const environment = configuredActiveEnvironment(project);
+      await runGladeWithOutput("Glade data seed", dbSeedArgs(project, environment, fixture), project.projectRoot);
       startHereState.setLocalOrgSummary(undefined);
       startHereState.setMissingDb(undefined);
       localOrgView.refresh();
       startHereView.refresh();
       updateHome();
-      sendLocalOrgTerminal(terminalCommand(["glade", ...dbSeedArgs(project, environment, fixture)]));
     }),
     vscode.commands.registerCommand("glade.resetLocalOrg", async () => {
       const project = await projectOrWarn();
@@ -934,13 +955,13 @@ export function activate(context: vscode.ExtensionContext): void {
       if (confirmed !== "Reset") {
         return;
       }
+      await runGladeWithOutput("Glade data reset", dbResetArgs(project, environment), project.projectRoot);
       startHereState.setLocalOrgSummary(undefined);
       startHereState.setMissingDb(undefined);
       status.setChangedRecords(undefined);
       localOrgView.refresh();
       startHereView.refresh();
       updateHome();
-      sendLocalOrgTerminal(terminalCommand(["glade", ...dbResetArgs(project, environment)]));
     }),
     vscode.commands.registerCommand("glade.exportLocalOrg", async () => {
       const project = await projectOrWarn();
@@ -955,9 +976,13 @@ export function activate(context: vscode.ExtensionContext): void {
         return;
       }
       const environment = configuredActiveEnvironment(project);
-      sendLocalOrgTerminal(
-        terminalCommand(["glade", ...dbExportArgs(project, environment)], target.fsPath),
-      );
+      try {
+        await exportLocalOrgToFile(project, environment, target.fsPath);
+        void vscode.window.showInformationMessage(`Exported ${environment.name} local data.`);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        void vscode.window.showErrorMessage(`Glade local data export failed: ${message}`);
+      }
     }),
     vscode.commands.registerCommand("glade.schemaImportDescribe", async () => {
       const project = await projectOrWarn();
@@ -973,7 +998,7 @@ export function activate(context: vscode.ExtensionContext): void {
       if (!input) {
         return;
       }
-      sendGladeTerminal(terminalCommand(["glade", ...schemaImportDescribeArgs(project, input)]));
+      await runGladeWithOutput("Glade schema import", schemaImportDescribeArgs(project, input), project.projectRoot);
     }),
     vscode.commands.registerCommand("glade.salesforceTargetStatus", async () => {
       salesforceTarget = { label: "checking target", state: "unknown", detail: "sf org display --json" };

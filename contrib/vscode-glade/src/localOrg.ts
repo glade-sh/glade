@@ -1,7 +1,7 @@
 import * as path from "path";
 import * as vscode from "vscode";
 import { activeEnvironment, GladeEnvironment, normalizeEnvironments } from "./environments";
-import { parseJSONRunResult, runGlade, runGladeJSON } from "./gladeCli";
+import { parseJSONRunResult, resolveGladeExecutable, runGlade, runGladeJSON, runGladeToFile } from "./gladeCli";
 import type { ProjectOrgState } from "./hub/model";
 import { DBInspectResult, LocalOrgObjectRow, objectRowsFromInspect } from "./localOrgModel";
 import { GladeProjectContext } from "./projectModel";
@@ -51,6 +51,17 @@ export function dbResetArgs(project: GladeProjectContext, environment: GladeEnvi
 
 export function dbExportArgs(project: GladeProjectContext, environment: GladeEnvironment): string[] {
   return ["db", "export", "--db", environment.dbPath, "--project", project.projectRoot];
+}
+
+export async function exportLocalOrgToFile(
+  project: GladeProjectContext,
+  environment: GladeEnvironment,
+  outputPath: string,
+): Promise<void> {
+  const result = await runGladeToFile(dbExportArgs(project, environment), outputPath, { cwd: project.projectRoot });
+  if (result.code !== 0) {
+    throw new Error(conciseOrgError(result.stderr || `exit code ${result.code}`));
+  }
 }
 
 export function dbInspectArgs(project: GladeProjectContext, environment: GladeEnvironment): string[] {
@@ -134,28 +145,37 @@ export function projectOrgStateFromStatus(status: ProjectOrgStatus, fallbackAlia
   return { alias, state: "unknown", detail: status.error || status.status || "not checked" };
 }
 
-export function terminalCommand(args: string[], redirectPath?: string): string {
-  const command = args.map(shellQuote).join(" ");
-  return redirectPath ? `${command} > ${shellQuote(redirectPath)}` : command;
+export function displayCommand(args: string[]): string {
+  return args.map(displayQuote).join(" ");
 }
 
-export function sendGladeTerminal(command: string, cwd?: string): vscode.Terminal {
-  const terminal = cwd
-    ? vscode.window.createTerminal({ name: "Glade", cwd })
-    : vscode.window.createTerminal("Glade");
+export function sendGladeTerminal(args: string[], cwd: string): vscode.Terminal {
+  return createGladeTerminal("Glade", args, cwd);
+}
+
+export function sendLocalOrgTerminal(args: string[], cwd: string): vscode.Terminal {
+  return createGladeTerminal("Glade Local Data", args, cwd);
+}
+
+function createGladeTerminal(name: string, args: string[], cwd: string): vscode.Terminal {
+  const executable = resolveGladeExecutable();
+  // VS Code expands variables in terminal launch paths and arguments.
+  if ([executable, cwd, ...args].some((value) => value.includes("${"))) {
+    throw new Error("Glade's integrated terminal cannot use a path or argument containing '${'.");
+  }
+  const terminal = vscode.window.createTerminal({
+    name,
+    cwd,
+    shellPath: executable,
+    shellArgs: args,
+    env: { ...process.env },
+    strictEnv: true,
+  });
   terminal.show();
-  terminal.sendText(command);
   return terminal;
 }
 
-export function sendLocalOrgTerminal(command: string): vscode.Terminal {
-  const terminal = vscode.window.createTerminal("Glade Local Data");
-  terminal.show();
-  terminal.sendText(command);
-  return terminal;
-}
-
-function shellQuote(value: string): string {
+function displayQuote(value: string): string {
   if (/^[A-Za-z0-9_./:=+-]+$/.test(value)) {
     return value;
   }
