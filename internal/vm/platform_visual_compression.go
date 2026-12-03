@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"compress/flate"
 	binaryencoding "encoding/binary"
+	"errors"
 	"fmt"
 	"hash/crc32"
 	"io"
@@ -199,11 +200,15 @@ func newCompressionZipWriter() Value {
 	return writer
 }
 
-func newCompressionZipReader(archive Value) (Value, error) {
+func (vm *VM) newCompressionZipReader(archive Value) (Value, error) {
 	reader := Object("compression.ZipReader")
 	reader.Fields["archive"] = archive
 	entries, names, err := readCompressionZipEntries(blobText(archive))
 	if err != nil {
+		var overflow *compressionZipLimitError
+		if errors.As(err, &overflow) {
+			return Null, vm.compressionZipHeapLimitError(overflow.used)
+		}
 		return Null, err
 	}
 	reader.Fields["entries"] = entries
@@ -799,15 +804,82 @@ func compressionZipFoldName(name string) string {
 }
 
 func readCompressionZipEntries(data string) (Value, Value, error) {
-	dataBytes := []byte(data)
-	reader, err := zip.NewReader(bytes.NewReader(dataBytes), int64(len(dataBytes)))
-	if err != nil {
-		return Null, Null, newExceptionError("compression.ZipException", "Could not load Zip \nError reading Zip content from SeekableInMemoryByteChannel")
+	// Salesforce bounds ZIP reading by the Apex heap, not by fixed entry or
+	// metadata caps. Derive every cap from the heap threshold: the central
+	// directory can never exceed the archive, and the entry count allows at
+	// least the 65,535 of a classic ZIP (ZIP64 may declare more; each parsed
+	// entry is budgeted at 512 heap bytes).
+	return readCompressionZipEntriesWithLimits(data, compressionZipReadLimits{
+		archiveBytes:  nativeHeapThreshold,
+		metadataBytes: nativeHeapThreshold,
+		entries:       max(1<<16-1, nativeHeapThreshold/512),
+		entryBytes:    nativeHeapThreshold,
+		expandedBytes: nativeHeapThreshold,
+	})
+}
+
+// compressionZipLimitError reports a read that would pass the heap bound. The
+// VM turns it into Salesforce's uncatchable System.LimitException.
+type compressionZipLimitError struct{ used int }
+
+func (e *compressionZipLimitError) Error() string { return "Zip archive exceeds the Apex heap limit" }
+
+func (vm *VM) compressionZipHeapLimitError(used int) error {
+	used = max(used, nativeHeapThreshold+1)
+	// checkLimit records the violation and throws only in strict mode, like
+	// every other heap trip. Memory stays bounded either way: outside strict
+	// mode the archive is refused with a ZipException instead of read.
+	if err := vm.checkLimit("heapSize", used, vm.limitCaps.HeapSize); err != nil {
+		return err
 	}
+	return compressionZipLoadError()
+}
+
+type compressionZipReadLimits struct {
+	archiveBytes  int
+	metadataBytes int
+	entries       int
+	entryBytes    int
+	expandedBytes int
+}
+
+func readCompressionZipEntriesWithLimits(data string, limits compressionZipReadLimits) (Value, Value, error) {
+	if len(data) > limits.archiveBytes {
+		return Null, Null, &compressionZipLimitError{used: len(data)}
+	}
+	// Count the central directory exactly as archive/zip will walk it, before
+	// zip.NewReader allocates a File per header.
+	directory := scanCompressionZipDirectory(data, limits.entries)
+	if directory.found && (directory.headers > limits.entries || directory.records > uint64(limits.entries)) {
+		return Null, Null, &compressionZipLimitError{used: limits.archiveBytes + 1}
+	}
+	// Defense in depth: archive/zip may read no more than the end records, one
+	// probe header and the directory bytes just walked (plus its 4KiB read
+	// ahead), so it cannot parse a larger directory than the one counted even
+	// if the two parsers ever disagree. An archive the scan rejects gets only
+	// the fixed part, enough for archive/zip to report its own error.
+	source := &compressionZipMetadataReader{
+		reader:    strings.NewReader(data),
+		remaining: min(int64(limits.metadataBytes), compressionZipInitReadSlack+directory.bytes),
+	}
+	reader, err := zip.NewReader(source, int64(len(data)))
+	if source.exhausted {
+		return Null, Null, &compressionZipLimitError{used: limits.archiveBytes + 1}
+	}
+	if err != nil {
+		return Null, Null, compressionZipLoadError()
+	}
+	if len(reader.File) > limits.entries {
+		return Null, Null, &compressionZipLimitError{used: limits.archiveBytes + 1}
+	}
+	source.opened = true
+
 	entries := typedList("List<compression.ZipEntry>")
 	names := typedList("List<String>")
 	names.nativeListMembership = true
 	seenNames := make(map[string]struct{}, len(reader.File))
+	remainingExpanded := limits.expandedBytes
+	remainingCompressed := uint64(len(data))
 	for _, file := range reader.File {
 		entryName := file.Name
 		// K001/K007-K011: only DOS names without a forward slash normalize
@@ -825,24 +897,30 @@ func readCompressionZipEntries(data string) (Value, Value, error) {
 		if err != nil {
 			return Null, Null, compressionZipLoadError() // R195/R196.
 		}
-		compressed, err := io.ReadAll(raw)
-		if err != nil {
-			return Null, Null, compressionZipLoadError()
-		}
 		var content []byte
 		var extractError string
 		unsupported := file.Method != zip.Store && file.Method != zip.Deflate
 		if file.Flags&1 != 0 {
 			extractError = "Error reading Zip achive \nUnsupported feature encryption used in entry " + file.Name // R192.
-		} else if file.Method == zip.Store {
-			content = compressed
-		} else if file.Method == zip.Deflate {
-			handle := flate.NewReader(bytes.NewReader(compressed))
-			content, err = io.ReadAll(handle)
-			_ = handle.Close()
+		} else if !unsupported {
+			// Bound the compressed work even if central entries refer to
+			// overlapping local data, and meter actual output independently.
+			// A declared compressed size past the archive end reads to EOF as
+			// before; the shared budget keeps overlapping entries bounded.
+			raw = io.LimitReader(raw, int64(remainingCompressed))
+			remainingCompressed -= min(file.CompressedSize64, remainingCompressed)
+			limit := min(limits.entryBytes, remainingExpanded)
+			content, err = readCompressionZipEntry(raw, file.Method, limit)
+			if errors.Is(err, errCompressionZipReadLimit) {
+				return Null, Null, &compressionZipLimitError{used: limits.expandedBytes - remainingExpanded + limit + 1}
+			}
 			if err != nil {
+				if file.Method == zip.Store {
+					return Null, Null, compressionZipLoadError()
+				}
 				extractError = "Error reading Zip achive \n" + err.Error()
 			}
+			remainingExpanded -= len(content)
 		}
 		method := "DEFLATED"
 		if file.Method == zip.Store {
@@ -871,6 +949,258 @@ func readCompressionZipEntries(data string) (Value, Value, error) {
 		}
 	}
 	return entries, names, nil
+}
+
+// The directory scan below mirrors archive/zip/reader.go of the Go toolchain
+// this module builds with (go 1.27.4): readDirectoryEnd, findSignatureInBlock,
+// findDirectory64End, readDirectory64End, the header loop of (*Reader).init and
+// the failure points of readDirectoryHeader. It must locate the same directory
+// and stop at the same header as zip.NewReader, so re-check it against that
+// file when the toolchain changes. It reads the archive in place and allocates
+// nothing per entry.
+const (
+	compressionZipDirectoryHeaderLen = 46 // + filename + extra + comment
+	compressionZipDirectoryEndLen    = 22 // + comment
+	compressionZipDirectory64LocLen  = 20
+	compressionZipDirectory64EndLen  = 56 // + extra
+
+	// compressionZipInitReadSlack covers what zip.NewReader reads besides the
+	// walked directory: both end-record search blocks, the ZIP64 locator and
+	// record, one base-offset probe header with maximal variable fields and
+	// bufio's read ahead, rounded up generously.
+	compressionZipInitReadSlack = 1024 + 65*1024 + compressionZipDirectory64LocLen + compressionZipDirectory64EndLen +
+		compressionZipDirectoryHeaderLen + 3*(1<<16-1) + 4096 + 64<<10
+)
+
+func compressionZipLE16(s string, i int64) uint16 {
+	return uint16(s[i]) | uint16(s[i+1])<<8
+}
+
+func compressionZipLE32(s string, i int64) uint32 {
+	return uint32(compressionZipLE16(s, i)) | uint32(compressionZipLE16(s, i+2))<<16
+}
+
+func compressionZipLE64(s string, i int64) uint64 {
+	return uint64(compressionZipLE32(s, i)) | uint64(compressionZipLE32(s, i+4))<<32
+}
+
+type compressionZipDirectoryScan struct {
+	found   bool   // archive/zip would locate a central directory
+	records uint64 // declared record count (classic or ZIP64)
+	headers int    // headers archive/zip would parse, capped at maxHeaders+1
+	bytes   int64  // directory bytes archive/zip consumes while doing so
+}
+
+// scanCompressionZipDirectory counts the central directory headers zip.NewReader
+// would turn into Files. Counting stops once it passes maxHeaders.
+func scanCompressionZipDirectory(data string, maxHeaders int) compressionZipDirectoryScan {
+	records, start, ok := locateCompressionZipDirectory(data)
+	if !ok {
+		return compressionZipDirectoryScan{}
+	}
+	scan := compressionZipDirectoryScan{found: true, records: records}
+	// (*Reader).init: read headers until a bad one; the declared count is only
+	// compared modulo 65536 afterwards.
+	position := start
+	for scan.headers <= maxHeaders {
+		end, valid := compressionZipDirectoryHeaderEnd(data, position)
+		position = end
+		if !valid {
+			break
+		}
+		scan.headers++
+	}
+	scan.bytes = position - start
+	return scan
+}
+
+// locateCompressionZipDirectory mirrors readDirectoryEnd: it returns the
+// declared record count and the absolute offset (baseOffset+directoryOffset)
+// where the header walk starts.
+func locateCompressionZipDirectory(data string) (records uint64, start int64, ok bool) {
+	size := int64(len(data))
+	// look for directoryEndSignature in the last 1k, then in the last 65k
+	var buf string
+	var directoryEndOffset int64
+	for i, bLen := range [2]int64{1024, 65 * 1024} {
+		if bLen > size {
+			bLen = size
+		}
+		buf = data[size-bLen:]
+		if p := compressionZipFindEndSignature(buf); p >= 0 {
+			buf = buf[p:]
+			directoryEndOffset = size - bLen + int64(p)
+			break
+		}
+		if i == 1 || bLen == size {
+			return 0, 0, false
+		}
+	}
+	records = uint64(compressionZipLE16(buf, 10))
+	directorySize := uint64(compressionZipLE32(buf, 12))
+	directoryOffset := uint64(compressionZipLE32(buf, 16))
+	if int(compressionZipLE16(buf, 20)) > len(buf)-compressionZipDirectoryEndLen {
+		return 0, 0, false // zip: invalid comment length
+	}
+
+	// These values mean that the file can be a zip64 file
+	if records == 0xffff || directorySize == 0xffffffff || directoryOffset == 0xffffffff {
+		// findDirectory64End: the locator sits just before the directory end.
+		if loc := directoryEndOffset - compressionZipDirectory64LocLen; loc >= 0 &&
+			compressionZipLE32(data, loc) == 0x07064b50 &&
+			compressionZipLE32(data, loc+4) == 0 && // disk with the ZIP64 end record
+			compressionZipLE32(data, loc+16) == 1 { // total number of disks
+			if p := int64(compressionZipLE64(data, loc+8)); p >= 0 {
+				// readDirectory64End
+				if p > size-compressionZipDirectory64EndLen || compressionZipLE32(data, p) != 0x06064b50 {
+					return 0, 0, false
+				}
+				directoryEndOffset = p
+				records = compressionZipLE64(data, p+32)
+				directorySize = compressionZipLE64(data, p+40)
+				directoryOffset = compressionZipLE64(data, p+48)
+			}
+		}
+	}
+
+	const maxInt64 = uint64(1<<63 - 1)
+	if directorySize > maxInt64 || directoryOffset > maxInt64 {
+		return 0, 0, false
+	}
+	baseOffset := directoryEndOffset - int64(directorySize) - int64(directoryOffset)
+	// Make sure directoryOffset points to somewhere in our file.
+	if o := baseOffset + int64(directoryOffset); o < 0 || o >= size {
+		return 0, 0, false
+	}
+	// A non-zero baseOffset is dropped when a valid directory header sits at
+	// directoryOffset itself.
+	if baseOffset > 0 {
+		if _, valid := compressionZipDirectoryHeaderEnd(data, int64(directoryOffset)); valid {
+			baseOffset = 0
+		}
+	}
+	return records, baseOffset + int64(directoryOffset), true
+}
+
+// compressionZipFindEndSignature mirrors findSignatureInBlock, including its
+// refusal of a last signature whose comment overruns the block.
+func compressionZipFindEndSignature(b string) int {
+	for i := len(b) - compressionZipDirectoryEndLen; i >= 0; i-- {
+		if b[i] == 'P' && b[i+1] == 'K' && b[i+2] == 0x05 && b[i+3] == 0x06 {
+			n := int(b[i+compressionZipDirectoryEndLen-2]) | int(b[i+compressionZipDirectoryEndLen-1])<<8
+			if n+compressionZipDirectoryEndLen+i > len(b) {
+				return -1 // Truncated comment.
+			}
+			return i
+		}
+	}
+	return -1
+}
+
+// compressionZipDirectoryHeaderEnd mirrors readDirectoryHeader's outcome for
+// the header at position: valid reports whether it parses, and end is the
+// offset up to which the archive is consumed either way.
+func compressionZipDirectoryHeaderEnd(data string, position int64) (end int64, valid bool) {
+	size := int64(len(data))
+	if position < 0 || position >= size {
+		return max(min(position, size), 0), false
+	}
+	if size-position < compressionZipDirectoryHeaderLen {
+		return size, false
+	}
+	end = position + compressionZipDirectoryHeaderLen
+	if compressionZipLE32(data, position) != 0x02014b50 {
+		return end, false
+	}
+	filenameLen := int64(compressionZipLE16(data, position+28))
+	extraLen := int64(compressionZipLE16(data, position+30))
+	commentLen := int64(compressionZipLE16(data, position+32))
+	if size-end < filenameLen+extraLen+commentLen {
+		return size, false
+	}
+	extraStart := end + filenameLen
+	extraEnd := extraStart + extraLen
+	end += filenameLen + extraLen + commentLen
+	// The only extra field that fails a header is a short ZIP64 block. Each
+	// 32-bit size is tested as stored; the header offset is tested with the
+	// value an earlier ZIP64 block may already have replaced.
+	uncompressedMaxed := compressionZipLE32(data, position+24) == 0xffffffff
+	compressedMaxed := compressionZipLE32(data, position+20) == 0xffffffff
+	headerOffset := uint64(compressionZipLE32(data, position+42))
+	for extraEnd-extraStart >= 4 { // need at least tag and size
+		fieldTag := compressionZipLE16(data, extraStart)
+		fieldSize := int64(compressionZipLE16(data, extraStart+2))
+		extraStart += 4
+		if extraEnd-extraStart < fieldSize {
+			break
+		}
+		if fieldTag == 0x0001 { // zip64ExtraID
+			field, remaining := extraStart, fieldSize
+			if uncompressedMaxed {
+				if remaining < 8 {
+					return end, false
+				}
+				field, remaining = field+8, remaining-8
+			}
+			if compressedMaxed {
+				if remaining < 8 {
+					return end, false
+				}
+				field, remaining = field+8, remaining-8
+			}
+			if headerOffset == 0xffffffff {
+				if remaining < 8 {
+					return end, false
+				}
+				headerOffset = compressionZipLE64(data, field)
+			}
+		}
+		extraStart += fieldSize
+	}
+	return end, true
+}
+
+var errCompressionZipReadLimit = errors.New("ZIP read limit exceeded")
+
+// compressionZipMetadataReader meters only archive initialization. zip.File
+// retains this reader for its local headers and bounded member reads.
+type compressionZipMetadataReader struct {
+	reader    *strings.Reader
+	remaining int64
+	exhausted bool
+	opened    bool
+}
+
+func (r *compressionZipMetadataReader) ReadAt(p []byte, offset int64) (int, error) {
+	if r.opened {
+		return r.reader.ReadAt(p, offset)
+	}
+	if r.exhausted {
+		return 0, errCompressionZipReadLimit
+	}
+	if offset >= 0 && offset < r.reader.Size() {
+		toRead := min(int64(len(p)), r.reader.Size()-offset)
+		if toRead > r.remaining {
+			r.exhausted = true
+			return 0, errCompressionZipReadLimit
+		}
+	}
+	n, err := r.reader.ReadAt(p, offset)
+	r.remaining -= int64(n)
+	return n, err
+}
+
+func readCompressionZipEntry(raw io.Reader, method uint16, limit int) ([]byte, error) {
+	if method == zip.Deflate {
+		handle := flate.NewReader(raw)
+		defer handle.Close()
+		raw = handle
+	}
+	content, err := io.ReadAll(io.LimitReader(raw, int64(limit)+1))
+	if len(content) > limit {
+		return nil, errCompressionZipReadLimit
+	}
+	return content, err
 }
 
 func blobText(value Value) string {
