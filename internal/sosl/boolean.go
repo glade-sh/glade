@@ -1,11 +1,22 @@
 package sosl
 
 import (
+	"errors"
 	"fmt"
 	"regexp"
 	"strings"
 	"unicode"
 )
+
+// Bound tokenizer work and every recursive parser, converter, and matcher path.
+// The depth limit applies both to parse calls and to the resulting expression tree.
+const (
+	maxSearchExpressionBytes  = 64 << 10
+	maxSearchExpressionTokens = 4096
+	maxSearchExpressionDepth  = 128
+)
+
+var errSearchExpressionTooComplex = errors.New("SOSL FIND expression is too complex")
 
 // SearchExpression retains Boolean structure without changing the flat Terms
 // view used by snippet generation. Nodes are immutable after parsing.
@@ -15,6 +26,8 @@ type SearchExpression struct {
 	Left, Right *SearchExpression
 	// Implicit marks a conjunction written as whitespace adjacency.
 	Implicit bool
+	// depth is retained so the parser cannot build a shallow-call, deep-match tree.
+	depth int
 }
 
 // ImplicitOr reads a search written only as whitespace-adjacent terms as a
@@ -41,7 +54,7 @@ func convertImplicit(e *SearchExpression) *SearchExpression {
 	if e.Operator != "AND" {
 		return e
 	}
-	return &SearchExpression{Operator: "OR", Left: convertImplicit(e.Left), Right: convertImplicit(e.Right)}
+	return &SearchExpression{Operator: "OR", Left: convertImplicit(e.Left), Right: convertImplicit(e.Right), depth: e.depth}
 }
 
 type searchExpressionParser struct {
@@ -53,6 +66,9 @@ type searchExpressionParser struct {
 // parseSearchExpression consumes the already decoded FIND text. Whitespace
 // adjacency is conjunction, with the same precedence as explicit AND.
 func parseSearchExpression(text string) ([]SearchTerm, *SearchExpression, error) {
+	if len(text) > maxSearchExpressionBytes {
+		return nil, nil, errSearchExpressionTooComplex
+	}
 	// Tagged escapes distinguish adjacent escaped stars from literal marker
 	// runes. Replacement is one-pass so generated tags are never re-encoded.
 	text = strings.NewReplacer(escapedSearchWildcardMarker, escapedSearchWildcardMarker+"m", `\*`, escapedSearchWildcardMarker+"w").Replace(text)
@@ -60,11 +76,15 @@ func parseSearchExpression(text string) ([]SearchTerm, *SearchExpression, error)
 	start := -1
 	quoted := false
 	escaped := false
-	flush := func(i int) {
+	flush := func(i int) bool {
 		if start >= 0 {
+			if len(tokens) >= maxSearchExpressionTokens {
+				return false
+			}
 			tokens = append(tokens, text[start:i])
 			start = -1
 		}
+		return true
 	}
 	for i, r := range text {
 		if escaped {
@@ -80,19 +100,29 @@ func parseSearchExpression(text string) ([]SearchTerm, *SearchExpression, error)
 		}
 		if quoted {
 			if r == '"' {
+				if len(tokens) >= maxSearchExpressionTokens {
+					return nil, nil, errSearchExpressionTooComplex
+				}
 				tokens = append(tokens, text[start:i+1])
 				start, quoted = -1, false
 			}
 			continue
 		}
 		if r == '"' {
-			flush(i)
+			if !flush(i) {
+				return nil, nil, errSearchExpressionTooComplex
+			}
 			start, quoted = i, true
 			continue
 		}
 		if unicode.IsSpace(r) || r == '(' || r == ')' {
-			flush(i)
+			if !flush(i) {
+				return nil, nil, errSearchExpressionTooComplex
+			}
 			if r == '(' || r == ')' {
+				if len(tokens) >= maxSearchExpressionTokens {
+					return nil, nil, errSearchExpressionTooComplex
+				}
 				tokens = append(tokens, string(r))
 			}
 		} else if start < 0 {
@@ -102,9 +132,11 @@ func parseSearchExpression(text string) ([]SearchTerm, *SearchExpression, error)
 	if quoted {
 		return nil, nil, fmt.Errorf("unclosed SOSL search phrase")
 	}
-	flush(len(text))
+	if !flush(len(text)) {
+		return nil, nil, errSearchExpressionTooComplex
+	}
 	p := searchExpressionParser{tokens: tokens}
-	node, err := p.expression(1)
+	node, err := p.expression(1, 1)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -114,8 +146,11 @@ func parseSearchExpression(text string) ([]SearchTerm, *SearchExpression, error)
 	return p.terms, node, nil
 }
 
-func (p *searchExpressionParser) expression(minPrecedence int) (*SearchExpression, error) {
-	left, err := p.primary()
+func (p *searchExpressionParser) expression(minPrecedence, depth int) (*SearchExpression, error) {
+	if depth > maxSearchExpressionDepth {
+		return nil, errSearchExpressionTooComplex
+	}
+	left, err := p.primary(depth)
 	if err != nil {
 		return nil, err
 	}
@@ -150,23 +185,27 @@ func (p *searchExpressionParser) expression(minPrecedence int) (*SearchExpressio
 			// requirement (sosl_search_matrix pr_notchain).
 			nextPrecedence = precedence
 		}
-		right, err := p.expression(nextPrecedence)
+		right, err := p.expression(nextPrecedence, depth+1)
 		if err != nil {
 			return nil, err
 		}
-		left = &SearchExpression{Operator: op, Left: left, Right: right, Implicit: !explicit}
+		nodeDepth := max(left.depth, right.depth) + 1
+		if nodeDepth > maxSearchExpressionDepth {
+			return nil, errSearchExpressionTooComplex
+		}
+		left = &SearchExpression{Operator: op, Left: left, Right: right, Implicit: !explicit, depth: nodeDepth}
 	}
 	return left, nil
 }
 
-func (p *searchExpressionParser) primary() (*SearchExpression, error) {
+func (p *searchExpressionParser) primary(depth int) (*SearchExpression, error) {
 	if p.pos >= len(p.tokens) {
 		return nil, fmt.Errorf("expected SOSL search operand")
 	}
 	item := p.tokens[p.pos]
 	p.pos++
 	if item == "(" {
-		node, err := p.expression(1)
+		node, err := p.expression(1, depth+1)
 		if err != nil {
 			return nil, err
 		}
@@ -213,7 +252,7 @@ func (p *searchExpressionParser) primary() (*SearchExpression, error) {
 		return nil, fmt.Errorf("empty SOSL search operand")
 	}
 	p.terms = append(p.terms, term)
-	return &SearchExpression{Operator: "TERM", Term: term}, nil
+	return &SearchExpression{Operator: "TERM", Term: term, depth: 1}, nil
 }
 
 func decodeSearchWildcardMarkers(text string) string {
