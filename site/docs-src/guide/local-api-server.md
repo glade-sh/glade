@@ -60,10 +60,32 @@ terminal for the request:
 glade server --project . --db .glade/refinement-local.sqlite --addr 127.0.0.1:8080
 ```
 
-Send a query:
+## Owner credentials
+
+When a private listener starts, it prints `Owner credentials` followed by the
+path to a private JSON file. Open its `origin` in a browser and sign in with
+username `glade` and the file's `capability` as the password. For command-line
+requests, define this helper in the second terminal after replacing the example
+path with the one printed by the listener. The helper requires `jq` and sends
+the capability through standard input to curl for the recorded origin.
 
 ```bash
-curl -s -H 'X-Glade-Client: 1' 'http://127.0.0.1:8080/services/data/v65.0/query?q=SELECT+Id,Name,AccountNumber+FROM+Account'
+GLADE_CREDENTIALS='/path/from/Owner credentials'
+glade_curl() {
+  local glade_route="$1"
+  shift
+  case "$glade_route" in /*) ;; *) return 2 ;; esac
+  local glade_origin
+  glade_origin="$(jq -er '.origin' "$GLADE_CREDENTIALS")" || return
+  jq -er '"X-Glade-Capability: " + .capability' "$GLADE_CREDENTIALS" |
+    curl --disable -fsS "$@" --no-location --noproxy '*' --header @- "${glade_origin}${glade_route}"
+}
+```
+
+Use one listener's credentials with that listener. To send a query:
+
+```bash
+glade_curl '/services/data/v65.0/query?q=SELECT+Id,Name,AccountNumber+FROM+Account'
 ```
 
 The response is one line of JSON. Formatted:
@@ -89,10 +111,9 @@ The response is one line of JSON. Formatted:
 Create a row, then count rows:
 
 ```bash
-curl -s -H 'X-Glade-Client: 1' -H 'Content-Type: application/json' \
-  -d '{"Name":"Refine 02","AccountNumber":"F-101"}' \
-  http://127.0.0.1:8080/services/data/v65.0/sobjects/Account
-curl -s -H 'X-Glade-Client: 1' 'http://127.0.0.1:8080/services/data/v65.0/limits/recordCount?sObjects=Account'
+glade_curl /services/data/v65.0/sobjects/Account -H 'Content-Type: application/json' \
+  -d '{"Name":"Refine 02","AccountNumber":"F-101"}'
+glade_curl '/services/data/v65.0/limits/recordCount?sObjects=Account'
 ```
 
 ```json
@@ -104,8 +125,7 @@ The `id` is a generated 15-character Account ID.
 
 Stop the server with Ctrl-C. The new row is in the file, so
 `glade db query --db .glade/refinement-local.sqlite --project . --json "SELECT Name FROM Account"`
-returns both rows. A request without `X-Glade-Client`, an
-`X-Glade-Capability` header or an `Authorization: Bearer` header gets HTTP 403.
+returns both rows.
 
 Other start options:
 
@@ -166,14 +186,13 @@ metadata baseline.
 | Metadata job status | local metadata job status routes | supported local status baseline |
 | Glade reset endpoints | `/services/data/vXX.X/glade/reset` and scoped reset routes | supported local-only baseline |
 
-Requests without browser origin metadata must send `X-Glade-Client: 1`,
-`X-Glade-Capability`, or an `Authorization: Bearer` header. Salesforce CLI sends
-a bearer header; plain clients such as curl can use the Glade client header.
-Other starter requests:
+Private API requests use the owner capability or a token issued by that
+listener. Salesforce CLI sends the issued token as a bearer token. Other
+starter requests:
 
 ```bash
-curl -s -H 'X-Glade-Client: 1' http://127.0.0.1:8080/services/data/
-curl -s -H 'X-Glade-Client: 1' http://127.0.0.1:8080/services/data/v65.0/sobjects/Account/describe
+glade_curl /services/data/
+glade_curl /services/data/v65.0/sobjects/Account/describe
 ```
 
 ::: warning Local server only

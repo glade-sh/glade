@@ -270,16 +270,16 @@ Watching ... for .page, .component, .cls, aura, lwc, and static resource changes
 
 Rendering HTML needs an execution user. Set `GLADE_VISUALFORCE_HTML_USER_ID`
 to the Id of an existing local `User` row. Without it, `/apex` routes return
-`Visualforce HTML execution user is not configured`. On the first browser open,
-select **Continue** on the **Open local preview** confirmation.
+`Visualforce HTML execution user is not configured`.
 
-Open the listed `/apex/<PageName>` route in a browser. Render diagnostics use a
-local HTML overlay with the page file and Visualforce expression when Glade can
-pin the source. The same server exposes the current standard-component support
-rows as local JSON:
+Open the listed `/apex/<PageName>` route in a browser and sign in when prompted.
+Render diagnostics use a local HTML overlay with the page file and Visualforce
+expression when Glade can pin the source. The same server exposes the current
+standard-component support rows as local JSON. Use the same credential with the
+`glade_curl` helper from [Owner credentials](https://glade.sh/guide/local-api-server#owner-credentials).
 
 ```bash
-curl -H 'X-Glade-Client: 1' http://127.0.0.1:8080/services/data/v65.0/glade/visualforce/support
+glade_curl /services/data/v65.0/glade/visualforce/support
 ```
 
 Use `--port 8080` for the common localhost shortcut. Use an ephemeral address

@@ -166,7 +166,7 @@ func TestWriteDevLWCReadyFileWritesShellRoutes(t *testing.T) {
 			PageName:      "Account_Record_Page",
 		},
 	}
-	if err := writeDevLWCReadyFile(readyPath, "127.0.0.1:39410", p, selection); err != nil {
+	if err := writeDevLWCReadyFile(readyPath, "127.0.0.1:39410", p, selection, ""); err != nil {
 		t.Fatal(err)
 	}
 	data, err := os.ReadFile(readyPath)
@@ -583,12 +583,14 @@ func TestRunDevLWCUsesDBForLocalBuilderSearch(t *testing.T) {
 	}()
 
 	ready := waitForDevLWCReadyFileOrDone(t, readyPath, done, &stdout, &stderr)
+	credential := readTestListenerCredential(t, ready.CredentialsFile)
 	client := http.Client{Timeout: devLWCReadyFileTimeout}
 	req, err := http.NewRequest(http.MethodGet, ready.URL+"/lightning/local/records.json?object=Account&q=database", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	req.Header.Set("Sec-Fetch-Site", "same-origin")
+	req.SetBasicAuth("glade", credential.Capability)
 	resp, err := client.Do(req)
 	if err != nil {
 		cancel()

@@ -33,8 +33,8 @@ GLADE_EXAMPLE_DIR="$(mktemp -d)"
 glade playground --data-root "$GLADE_EXAMPLE_DIR/playground" --db "$GLADE_EXAMPLE_DIR/org.sqlite" --example refinement-service --open
 ```
 
-Select **Continue** on the **Open local preview** confirmation. For HTTP clients
-without browser origin metadata, send `X-Glade-Client: 1`. Stop the workbench
+Sign in with the [owner credentials](/guide/local-api-server#owner-credentials)
+printed by the private listener. Stop the workbench
 with Ctrl-C after its files load. The managed workspace is
 `$GLADE_EXAMPLE_DIR/playground/workspaces/default`; the commands above work
 there too.

@@ -91,8 +91,9 @@ func TestRuntimeSmokePreservesCoverage(t *testing.T) {
 		`"${GLADE}" lsp`,
 		`grep -q 'textDocument/publishDiagnostics'`,
 		`"${GLADE}" server`,
-		`curl -fsS -H 'X-Glade-Client: 1' "http://${ADDR}/services/data"`,
-		`curl -fsS -H 'X-Glade-Client: 1' "${DB_UI_URL}"`,
+		`local_request "${SERVER_CREDENTIALS}" /services/data`,
+		`local_request "${DB_UI_CREDENTIALS}" /db`,
+		`wait_for_listener_credentials "${TMP}/playground-live.log"`,
 		`grep -q 'v65.0'`,
 		`kill "${SERVER_PID}"`,
 		`wait "${SERVER_PID}"`,
@@ -105,6 +106,9 @@ func TestRuntimeSmokePreservesCoverage(t *testing.T) {
 	}
 	if got := strings.Count(runtimeSmoke, `echo "runtime smoke: ok"`); got != 1 {
 		t.Errorf("smoke-runtime.sh success marker count = %d, want 1", got)
+	}
+	if got := strings.Count(runtimeSmoke, `--addr 127.0.0.1:0`); got != 3 {
+		t.Errorf("smoke-runtime.sh ephemeral listener count = %d, want 3", got)
 	}
 }
 

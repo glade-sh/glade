@@ -29,17 +29,15 @@ port only to loopback, as shown: this option is for local validation, not hosted
 deployments. It is ignored for configured trusted proxies and App Platform;
 HTTPS and non-loopback URL hosts still receive Secure cookies.
 
-For a non-public local `glade playground` listener, a direct browser open first
-shows **Open local preview**; select **Continue** to reach the workbench.
-Command-line clients without browser origin metadata must identify themselves.
-For example:
+For a private `glade playground` listener, sign in with the
+[owner credentials](INSTALL.md#owner-credentials) when the browser prompts.
+Use `glade_curl` from the same guide to check local HTTP readiness.
 
 ```bash
-curl -H 'X-Glade-Client: 1' http://127.0.0.1:1789/healthz
+glade_curl /healthz
 ```
 
-This header is for the local listener guard; the public container mode above
-uses its own ingress policy.
+The public container mode uses its own ingress policy.
 
 The image builds only the Go binary. The playground UI assets are embedded in
 the `glade` binary, so no separate web build is needed. The build uses `CGO_ENABLED=1`

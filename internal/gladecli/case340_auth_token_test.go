@@ -12,7 +12,7 @@ import (
 )
 
 func TestCase340OrgAuthRequestsIssuedToken(t *testing.T) {
-	t.Setenv("GLADE_SERVER_CAPABILITY", "test-capability")
+	t.Setenv("GLADE_SERVER_CAPABILITY", "")
 	previous := http.DefaultTransport
 	t.Cleanup(func() { http.DefaultTransport = previous })
 	for _, tc := range []struct {
@@ -25,8 +25,8 @@ func TestCase340OrgAuthRequestsIssuedToken(t *testing.T) {
 		{http.StatusOK, `{}`, true},
 	} {
 		http.DefaultTransport = roundTripFunc(func(r *http.Request) (*http.Response, error) {
-			if r.Method != "POST" || r.URL.Path != "/services/oauth2/token" || r.Header.Get("X-Glade-Client") != "1" || r.Header.Get("X-Glade-Capability") != "test-capability" || r.Header.Get("X-GLADE-User-Id") != "005000000000123" {
-				t.Errorf("unexpected local token request: %s %s %v", r.Method, r.URL.Path, r.Header)
+			if r.Method != "POST" || r.URL.Path != "/services/oauth2/token" || r.Header.Get("X-Glade-Client") != "1" || r.Header.Get("X-Glade-Capability") != "" || r.Header.Get("X-GLADE-User-Id") != "005000000000123" {
+				t.Errorf("unexpected local token request: %s %s", r.Method, r.URL.Path)
 			}
 			return &http.Response{StatusCode: tc.status, Status: http.StatusText(tc.status), Header: make(http.Header), Body: io.NopCloser(strings.NewReader(tc.body)), Request: r}, nil
 		})

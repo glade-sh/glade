@@ -22,7 +22,12 @@ import (
 // GuardHTTPAuthority checks the HTTP authority before routing to a local server.
 // Public wildcard listeners may specify explicit hostnames in
 // GLADE_SERVER_ALLOWED_HOSTS, separated by commas.
-type AuthorityOptions struct{ AllowPublicDemo bool }
+type AuthorityOptions struct {
+	AllowPublicDemo bool
+	// OwnerCapability authenticates one private listener. It is separate from
+	// the externally configured header credential and never reused.
+	OwnerCapability string
+}
 
 func GuardHTTPAuthority(next http.Handler, addr string, configured ...string) http.Handler {
 	return GuardHTTPAuthorityWithOptions(next, addr, AuthorityOptions{}, configured...)
@@ -57,12 +62,13 @@ func GuardHTTPAuthorityWithOptions(next http.Handler, addr string, options Autho
 		}
 	}
 	capability := os.Getenv("GLADE_SERVER_CAPABILITY")
+	ownerRequired := options.OwnerCapability != "" && !options.AllowPublicDemo
 	// A server is exposed when it can be reached beyond loopback: a capability
 	// is configured, extra hosts are allowed, or the bind address is not loopback.
 	// In that case an origin-less Bearer header is not enough; it must be a
 	// token this server issued.
 	networkExposed := false
-	exposed := capability != "" || strings.TrimSpace(os.Getenv("GLADE_SERVER_ALLOWED_HOSTS")) != ""
+	exposed := ownerRequired || capability != "" || strings.TrimSpace(os.Getenv("GLADE_SERVER_ALLOWED_HOSTS")) != ""
 	for _, configuredAddr := range configured {
 		host, _, parseErr := net.SplitHostPort(configuredAddr)
 		ip := net.ParseIP(host)
@@ -108,8 +114,12 @@ func GuardHTTPAuthorityWithOptions(next http.Handler, addr string, options Autho
 			http.Error(w, "unrecognized request origin", http.StatusForbidden)
 			return
 		}
-		provided := r.Header.Get("X-Glade-Capability")
-		hasCapability := capability != "" && subtle.ConstantTimeCompare([]byte(provided), []byte(capability)) == 1
+		requestIP := net.ParseIP(host)
+		ownerBrowser := ownerRequired && !networkExposed && !proxyAuthority && requestIP.IsLoopback()
+		provided := r.Header.Values("X-Glade-Capability")
+		hasOwnerBasic := ownerBrowser && requestHasOwnerBasic(r, options.OwnerCapability)
+		hasHeaderCapability := len(provided) == 1 && (capabilityMatches(provided[0], capability) || capabilityMatches(provided[0], options.OwnerCapability))
+		hasCapability := hasOwnerBasic || hasHeaderCapability
 		clientHeaders := r.Header.Values("X-Glade-Client")
 		explicitClient := len(clientHeaders) == 1 && clientHeaders[0] == "1"
 		site := strings.TrimSpace(r.Header.Get("Sec-Fetch-Site"))
@@ -147,6 +157,21 @@ func GuardHTTPAuthorityWithOptions(next http.Handler, addr string, options Autho
 				}
 			}
 		}
+		if ownerRequired && !hasCapability && !issuedBearer {
+			// Challenge any method, not only GET: browsers send cached Basic
+			// credentials preemptively only under the challenged path, so an
+			// in-page POST or fetch outside the selected URL's directory needs
+			// a 401 to reuse the cached realm credentials. Cross-site requests
+			// are not challenged and keep the 403.
+			if ownerBrowser && !strings.EqualFold(site, "cross-site") && !strings.EqualFold(site, "same-site") {
+				w.Header().Set("WWW-Authenticate", `Basic realm="Glade local owner", charset="UTF-8"`)
+				w.Header().Set("Cache-Control", "no-store")
+				http.Error(w, "owner credentials required (username glade)", http.StatusUnauthorized)
+				return
+			}
+			http.Error(w, "capability or issued token required", http.StatusForbidden)
+			return
+		}
 		// The exposed listener protects all routes, including page controllers.
 		// This is deliberately independent of browser and client marker headers.
 		if (networkExposed || proxyAuthority) && !options.AllowPublicDemo && !hasCapability && !issuedBearer {
@@ -160,7 +185,7 @@ func GuardHTTPAuthorityWithOptions(next http.Handler, addr string, options Autho
 			_, _ = w.Write([]byte(`<!doctype html><title>Open local preview</title><p>Continue to the requested local page?</p><a href="">Continue</a>`))
 			return
 		}
-		if (strings.EqualFold(site, "none") || (len(r.Header.Values("Origin")) == 0 && !strings.EqualFold(site, "same-origin"))) && !hasCapability && !explicitClient && !bearerClient {
+		if (strings.EqualFold(site, "none") || (len(r.Header.Values("Origin")) == 0 && !strings.EqualFold(site, "same-origin"))) && !hasHeaderCapability && !(hasOwnerBasic && ownerBasicBrowserMetadata(r, site)) && !explicitClient && !bearerClient {
 			http.Error(w, "capability required for requests without origin metadata", http.StatusForbidden)
 			return
 		}
@@ -178,8 +203,26 @@ func GuardHTTPAuthorityWithOptions(next http.Handler, addr string, options Autho
 			http.Error(w, "capability required", http.StatusForbidden)
 			return
 		}
+		// These credentials authenticate the listener. Apex and Visualforce
+		// request headers must not expose them to project code.
+		if hasOwnerBasic || len(provided) != 0 {
+			r = r.Clone(r.Context())
+			r.Header.Del("X-Glade-Capability")
+			if hasOwnerBasic {
+				r.Header.Del("Authorization")
+			}
+		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+func requestHasOwnerBasic(r *http.Request, owner string) bool {
+	username, password, ok := r.BasicAuth()
+	return ok && username == "glade" && capabilityMatches(password, owner)
+}
+
+func capabilityMatches(provided, expected string) bool {
+	return expected != "" && subtle.ConstantTimeCompare([]byte(provided), []byte(expected)) == 1
 }
 
 // issuedTokens holds the access tokens this process handed out through the
@@ -382,4 +425,16 @@ func issuedTokenUser(token string) (string, bool) {
 	}
 	issuedTokens.order.MoveToFront(el)
 	return entry.userID, true
+}
+
+// ownerBasicBrowserMetadata reports whether a request authenticated only by
+// cached owner Basic credentials carries browser metadata proving it was not
+// driven cross-site: a user-initiated navigation, a same-origin fetch, or an
+// allowed Origin header. A browser without Fetch Metadata sends none of these
+// on a cross-site GET, so cached Basic credentials alone must not authorize it.
+func ownerBasicBrowserMetadata(r *http.Request, site string) bool {
+	if strings.EqualFold(site, "none") || strings.EqualFold(site, "same-origin") {
+		return true
+	}
+	return len(r.Header.Values("Origin")) == 1 && localRequestOriginAllowed(r)
 }

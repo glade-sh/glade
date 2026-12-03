@@ -96,7 +96,7 @@ func TestWriteDevVFReadyFileWritesURLAddressAndPages(t *testing.T) {
 	}
 
 	readyPath := filepath.Join(t.TempDir(), "ready.json")
-	if err := writeDevVFReadyFile(readyPath, "127.0.0.1:48321", p); err != nil {
+	if err := writeDevVFReadyFile(readyPath, "127.0.0.1:48321", p, ""); err != nil {
 		t.Fatal(err)
 	}
 

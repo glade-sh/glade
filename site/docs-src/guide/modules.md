@@ -113,7 +113,13 @@ uploads, view state, and preview diagnostics.
 
 ```bash
 glade dev vf --project . --port 8080
-curl -H 'X-Glade-Client: 1' http://127.0.0.1:8080/services/data/v65.0/glade/visualforce/support
+```
+
+In a second terminal, set up `glade_curl` with the
+[owner credentials](/guide/local-api-server#owner-credentials).
+
+```bash
+glade_curl /services/data/v65.0/glade/visualforce/support
 ```
 
 Rendering a page needs a configured execution user. The workflow shows how.

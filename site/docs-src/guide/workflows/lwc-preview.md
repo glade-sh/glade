@@ -72,8 +72,8 @@ Routes: 1 available
   /lwc/preview/component/c/fileRowCard
 ```
 
-On the first browser open, select **Continue** on the **Open local preview**
-confirmation. Without `--open`, open the printed URL yourself. Go to
+Sign in with the [owner credentials](/guide/local-api-server#owner-credentials).
+Without `--open`, open the printed URL yourself. Go to
 `/lwc/preview/component/c/fileRowCard`. The preview shows `File row: Refine 01`.
 Stop the server with `Ctrl-C`.
 

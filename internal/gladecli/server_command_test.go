@@ -4,11 +4,41 @@ import (
 	"bytes"
 	"context"
 	"io"
+	"net/http"
+	"net/http/httptest"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glade-sh/glade/internal/server"
 )
+
+func TestPublicDemoRequestUsesReachableAuthority(t *testing.T) {
+	t.Setenv("GLADE_SERVER_ALLOWED_HOSTS", "")
+	for _, fixture := range []struct{ bound, expected string }{
+		{"0.0.0.0:1789", "127.0.0.1:1789"},
+		{"[::]:1789", "[::1]:1789"},
+		{"127.0.0.2:1789", "127.0.0.2:1789"},
+	} {
+		t.Run(fixture.bound, func(t *testing.T) {
+			addr := publicDemoRequestAddr(fixture.bound)
+			if addr != fixture.expected {
+				t.Fatalf("public demo request address = %q, want %q", addr, fixture.expected)
+			}
+			handler := server.GuardHTTPAuthorityWithOptions(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				w.WriteHeader(http.StatusNoContent)
+			}), fixture.bound, server.AuthorityOptions{AllowPublicDemo: true}, addr)
+			request := httptest.NewRequest(http.MethodGet, server.URL(addr)+"/services/data", nil)
+			request.Header.Set("X-Glade-Client", "1")
+			response := httptest.NewRecorder()
+			handler.ServeHTTP(response, request)
+			if response.Code != http.StatusNoContent {
+				t.Fatalf("public demo request status = %d", response.Code)
+			}
+		})
+	}
+}
 
 func TestDevServersGuardPublicBindsBeforeProjectLoading(t *testing.T) {
 	t.Setenv("GLADE_SERVER_PUBLIC", "")

@@ -81,18 +81,54 @@ func TestOrgTokenDoesNotForwardCapabilityOnRedirect(t *testing.T) {
 	}
 }
 
-func TestOrgTokenSendsCapabilityToLoopback(t *testing.T) {
+// Main (PR 341) sent GLADE_SERVER_CAPABILITY to any loopback org URL. PR 344
+// only sends a capability to an owner-enrolled listener started with
+// glade org start, so the combined behaviour refuses the env capability even
+// for loopback URLs and contacts nothing.
+func TestOrgTokenDoesNotSendEnvCapabilityToUnenrolledLoopback(t *testing.T) {
 	t.Setenv("GLADE_SERVER_CAPABILITY", "secret-cap")
+	var hits int
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasSuffix(r.URL.Path, "/token") && r.Header.Get("X-Glade-Capability") != "secret-cap" {
-			http.Error(w, "no cap", http.StatusForbidden)
-			return
-		}
+		hits++
 		w.Write([]byte(`{"access_token":"tok"}`))
 	}))
 	defer srv.Close()
 	tok, err := requestOrgAccessToken(context.Background(), orgConfig{InstanceURL: srv.URL, UserID: "u"})
-	if err != nil || tok != "tok" {
-		t.Fatalf("token %q err %v", tok, err)
+	if err == nil || !strings.Contains(err.Error(), "glade org start") || tok != "" || hits != 0 {
+		t.Fatalf("token %q err %v hits %d, want owner-enrollment refusal without contact", tok, err, hits)
+	}
+}
+
+func TestOrgStatusDoesNotFollowRedirectWithoutCapability(t *testing.T) {
+	t.Setenv("GLADE_SERVER_CAPABILITY", "")
+	var hits int
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { hits++ }))
+	defer other.Close()
+	first := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, other.URL+r.URL.Path, http.StatusTemporaryRedirect)
+	}))
+	defer first.Close()
+	status := checkOrgStatus(context.Background(), orgConfig{InstanceURL: first.URL})
+	if status.Status == "running" || hits != 0 {
+		t.Fatalf("status followed redirect: %+v hits=%d", status, hits)
+	}
+	if _, err := requestOrgAccessToken(context.Background(), orgConfig{InstanceURL: first.URL, UserID: "u"}); err == nil || hits != 0 {
+		t.Fatalf("token request followed redirect: err=%v hits=%d", err, hits)
+	}
+}
+
+func TestOrgEndpointCapabilityGateAppliesToManagedEndpoint(t *testing.T) {
+	for _, tc := range []struct {
+		e    orgEndpoint
+		want bool
+	}{
+		{orgEndpoint{capability: "c", managementOrigin: "https://127.0.0.1:4443"}, true},
+		{orgEndpoint{capability: "c", managementOrigin: "https://[::1]:4443"}, true},
+		{orgEndpoint{capability: "c", managementOrigin: "https://example.com:4443"}, false},
+		{orgEndpoint{capability: "c", origin: "http://10.0.0.1:8080"}, false},
+	} {
+		if got := tc.e.requireCapabilityEndpoint() == nil; got != tc.want {
+			t.Errorf("requireCapabilityEndpoint(%+v) allowed=%v, want %v", tc.e, got, tc.want)
+		}
 	}
 }

@@ -30,7 +30,7 @@ func TestCase340ListenerRejectsUntrustedAuthority(t *testing.T) {
 		t.Fatal(err)
 	}
 	cmd := exec.Command(os.Args[0], "-test.run=^TestCase340ListenerRejectsUntrustedAuthority$")
-	cmd.Env = append(os.Environ(), "CASE340_LISTENER_CHILD="+address)
+	cmd.Env = append(os.Environ(), "CASE340_LISTENER_CHILD="+address, "HOME="+t.TempDir(), "GLADE_SERVER_CAPABILITY=fixture-capability")
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
@@ -45,6 +45,7 @@ func TestCase340ListenerRejectsUntrustedAuthority(t *testing.T) {
 			t.Fatal(err)
 		}
 		req.Header.Set("Sec-Fetch-Site", "same-origin")
+		req.Header.Set("X-Glade-Capability", "fixture-capability")
 		resp, err := client.Do(req)
 		if err == nil {
 			resp.Body.Close()

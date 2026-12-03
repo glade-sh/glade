@@ -47,14 +47,14 @@ Start the built-in examples with memory-only state:
 glade playground --examples --no-db --addr 127.0.0.1:1789 --open
 ```
 
-On the first direct browser open, select **Continue** on the **Open local
-preview** confirmation. Then choose **Account + Contact Query** to load and run it in one click. Then inspect
-the Apex class, anonymous script, and result; press **Run** again after an edit.
-
-For command-line requests to the local listener, send the client header:
+Sign in with the [owner credentials](/guide/local-api-server#owner-credentials)
+printed by the private listener. Choose **Account + Contact Query** to load and
+run it in one click. Inspect the Apex class, anonymous script, and result. Press
+**Run** again after an edit. Use `glade_curl` from the same guide to check local
+HTTP readiness.
 
 ```bash
-curl -H 'X-Glade-Client: 1' http://127.0.0.1:1789/healthz
+glade_curl /healthz
 ```
 
 Expected: Status shows `pass`, DML shows `2`, Rows shows `4`, and Logs contains
