@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Public playground example listings no longer expose host filesystem paths from project references.
+
 <a name="v0319"></a>
 
 ## v0.3.19 - 2026-12-01

@@ -329,18 +329,13 @@ func (s *Server) listExamples() []ExampleProject {
 
 func (s *Server) projectReferenceExample(ref ProjectReference) ExampleProject {
 	tags := append([]string{"local"}, ref.Tags...)
-	description := ref.Description
-	if description == "" {
-		description = ref.Path
-	}
 	return ExampleProject{
 		ID:          ref.ID,
 		Name:        ref.Name,
-		Description: description,
+		Description: ref.Description,
 		Tags:        tags,
 		FileCount:   0,
 		Source:      "local",
-		Path:        ref.Path,
 	}
 }
 

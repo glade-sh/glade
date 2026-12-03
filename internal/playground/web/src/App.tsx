@@ -91,7 +91,6 @@ type ExampleProject = {
   tags?: string[]
   fileCount: number
   source?: "builtin" | "local"
-  path?: string
 }
 
 type FileSaveResponse = {

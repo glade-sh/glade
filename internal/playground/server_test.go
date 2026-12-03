@@ -675,6 +675,79 @@ func TestServerHidesBuiltInExamplesUnlessEnabled(t *testing.T) {
 	}
 }
 
+func TestPublicProjectReferenceExamplesHideHostPaths(t *testing.T) {
+	t.Cleanup(apextest.InvalidateRuntimeCaches)
+	projectRoot := t.TempDir()
+	writePlaygroundTestFile(t, filepath.Join(projectRoot, "sfdx-project.json"), sfdxProjectJSON)
+
+	ws, err := OpenWorkspace(WorkspaceOptions{DataRoot: t.TempDir(), ID: "default"})
+	if err != nil {
+		t.Fatalf("OpenWorkspace() error = %v", err)
+	}
+	handler := NewServer(ws, ServerOptions{
+		Version: "test",
+		Public:  true,
+		ProjectReferences: []ProjectReference{
+			{ID: "local-explicit", Name: "Explicit", Path: projectRoot, Description: "Public project example"},
+			{ID: "local-undescribed", Name: "Undescribed", Path: projectRoot},
+		},
+	})
+	t.Cleanup(handler.Close)
+
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(case339ResponseWriter{rec}, httptest.NewRequest(http.MethodGet, "/playground/api/examples", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("examples status = %d body=%s", rec.Code, rec.Body.String())
+	}
+	if strings.Contains(rec.Body.String(), projectRoot) || strings.Contains(rec.Body.String(), `"path"`) {
+		t.Fatalf("examples exposed a project reference path: %s", rec.Body.String())
+	}
+	var listed struct {
+		Examples []ExampleProject `json:"examples"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &listed); err != nil {
+		t.Fatalf("decode examples: %v", err)
+	}
+	if len(listed.Examples) != 2 {
+		t.Fatalf("examples = %#v", listed.Examples)
+	}
+	for _, example := range listed.Examples {
+		switch example.ID {
+		case "local-explicit":
+			if example.Description != "Public project example" {
+				t.Fatalf("explicit description = %q", example.Description)
+			}
+		case "local-undescribed":
+			if example.Description != "" {
+				t.Fatalf("undescribed reference description = %q", example.Description)
+			}
+		default:
+			t.Fatalf("unexpected example = %#v", example)
+		}
+	}
+
+	body, err := json.Marshal(map[string]string{"id": "local-explicit"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	loadReq := httptest.NewRequest(http.MethodPost, "/playground/api/examples/load", bytes.NewReader(body))
+	for _, cookie := range rec.Result().Cookies() {
+		loadReq.AddCookie(cookie)
+	}
+	loadRec := httptest.NewRecorder()
+	handler.ServeHTTP(case339ResponseWriter{loadRec}, loadReq)
+	if loadRec.Code != http.StatusOK {
+		t.Fatalf("load local ref status = %d body=%s", loadRec.Code, loadRec.Body.String())
+	}
+	var meta WorkspaceMetadata
+	if err := json.Unmarshal(loadRec.Body.Bytes(), &meta); err != nil {
+		t.Fatalf("decode workspace: %v", err)
+	}
+	if meta.ExampleID != "local-explicit" {
+		t.Fatalf("example id = %q", meta.ExampleID)
+	}
+}
+
 func TestServerListsLoadsAndRunsLocalProjectReference(t *testing.T) {
 	t.Cleanup(apextest.InvalidateRuntimeCaches)
 	projectRoot := t.TempDir()

@@ -20,7 +20,6 @@ type ExampleProject struct {
 	Tags        []string `json:"tags,omitempty"`
 	FileCount   int      `json:"fileCount"`
 	Source      string   `json:"source,omitempty"`
-	Path        string   `json:"path,omitempty"`
 }
 
 type ProjectReference struct {
