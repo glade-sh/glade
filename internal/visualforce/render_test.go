@@ -2,6 +2,8 @@ package visualforce
 
 import (
 	"archive/zip"
+	"bytes"
+	"errors"
 	"html"
 	"os"
 	"path/filepath"
@@ -235,6 +237,35 @@ func TestReadStaticResourceReadsNestedZipResourceEntry(t *testing.T) {
 	}
 }
 
+func TestReadStaticResourceAllowsDeflatedZipMemberAtExpandedSizeLimit(t *testing.T) {
+	root := t.TempDir()
+	resourcePath := filepath.Join(root, "force-app/main/default/staticresources", "Bundle.resource")
+	want := bytes.Repeat([]byte("x"), maxStaticResourceMemberBytes)
+	writeStaticResourceZipEntry(t, resourcePath, "asset.bin", want, zip.Deflate)
+
+	content, filename, err := ReadStaticResource(root, "Bundle", "asset.bin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(content, want) {
+		t.Fatalf("content length = %d, want %d", len(content), len(want))
+	}
+	if filename != "asset.bin" {
+		t.Fatalf("filename = %q", filename)
+	}
+}
+
+func TestReadStaticResourceRejectsZipMemberBeyondExpandedSizeLimit(t *testing.T) {
+	root := t.TempDir()
+	resourcePath := filepath.Join(root, "force-app/main/default/staticresources", "Bundle.resource")
+	writeStaticResourceZipEntry(t, resourcePath, "asset.bin", bytes.Repeat([]byte("x"), maxStaticResourceMemberBytes+1), zip.Store)
+
+	_, _, err := ReadStaticResource(root, "Bundle", "asset.bin")
+	if !errors.Is(err, errStaticResourceLimitExceeded) {
+		t.Fatalf("err = %v, want static resource limit error", err)
+	}
+}
+
 func TestReadStaticResourceReadsDirectoryBundleBytes(t *testing.T) {
 	root := t.TempDir()
 	resourcePath := filepath.Join(root, "force-app/main/default/staticresources", "Bundle", "css", "site.css")
@@ -379,6 +410,29 @@ func writeStaticResourceZip(t *testing.T, path string, entries map[string]string
 		if _, err := entry.Write([]byte(content)); err != nil {
 			t.Fatal(err)
 		}
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func writeStaticResourceZipEntry(t *testing.T, path, name string, content []byte, method uint16) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	file, err := os.Create(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	writer := zip.NewWriter(file)
+	entry, err := writer.CreateHeader(&zip.FileHeader{Name: name, Method: method})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := entry.Write(content); err != nil {
+		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
