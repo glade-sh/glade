@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The Glade VS Code extension now requires Workspace Trust before it can run commands or start editor services.
 - The shell installer and `glade update` verify release provenance and the SBOM through `gh` before extracting a release. `GLADE_REQUIRE_PROVENANCE=0` permits checksum-only installation when `gh` is unavailable.
 - External Visualforce PDF renderers are configured with `GLADE_PDF_COMMAND` in the process environment. Built-in rendering remains available.
 - SOSL `FIND` expressions that exceed the Boolean parser limits return a `QueryException`.
