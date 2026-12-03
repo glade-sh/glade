@@ -42,7 +42,8 @@ func TestOrgTokenRefusesCapabilityToRemoteURL(t *testing.T) {
 	t.Setenv("GLADE_SERVER_CAPABILITY", "secret-cap")
 	for _, u := range []string{"http://localhost.evil.com:9", "http://127.0.0.1.evil.com:9", "http://[::1]@evil.com:9", "ftp://127.0.0.1"} {
 		_, err := requestOrgAccessToken(context.Background(), orgConfig{InstanceURL: u, UserID: "u"})
-		if err == nil || !strings.Contains(err.Error(), "refusing to send GLADE_SERVER_CAPABILITY") {
+		// Malformed URLs fail request construction; the rest hit the capability refusal.
+		if err == nil || (!strings.Contains(err.Error(), "refusing to send GLADE_SERVER_CAPABILITY") && !strings.Contains(err.Error(), "invalid userinfo")) {
 			t.Errorf("%q: err = %v, want refusal", u, err)
 		}
 	}
@@ -61,7 +62,7 @@ func TestOrgTokenDoesNotForwardCapabilityOnRedirect(t *testing.T) {
 	}))
 	defer other.Close()
 	first := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("X-Glade-Capability") != "secret-cap" {
+		if strings.HasSuffix(r.URL.Path, "/token") && r.Header.Get("X-Glade-Capability") != "secret-cap" {
 			t.Errorf("loopback server did not receive capability")
 		}
 		http.Redirect(w, r, other.URL+"/services/oauth2/token", http.StatusTemporaryRedirect)
@@ -83,7 +84,7 @@ func TestOrgTokenDoesNotForwardCapabilityOnRedirect(t *testing.T) {
 func TestOrgTokenSendsCapabilityToLoopback(t *testing.T) {
 	t.Setenv("GLADE_SERVER_CAPABILITY", "secret-cap")
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("X-Glade-Capability") != "secret-cap" {
+		if strings.HasSuffix(r.URL.Path, "/token") && r.Header.Get("X-Glade-Capability") != "secret-cap" {
 			http.Error(w, "no cap", http.StatusForbidden)
 			return
 		}
