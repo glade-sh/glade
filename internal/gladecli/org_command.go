@@ -323,7 +323,8 @@ func runOrgAuth(ctx context.Context, args []string, w io.Writer) error {
 	commandArgs := []string{"sf", "org", "login", "access-token", "--instance-url", cfg.InstanceURL, "--alias", cfg.Alias, "--no-prompt"}
 	if printOnly {
 		tokenCommand := shellCommand("glade", "org", "token", alias, "--project", projectRoot)
-		env := []string{"SF_ACCESS_TOKEN=\"" + orgIDOrDefault(cfg) + "!$(" + tokenCommand + ")\""}
+		tokenEnv := shellEnvAssignment("SF_ACCESS_TOKEN", orgIDOrDefault(cfg)+"!") + "\"$(" + tokenCommand + ")\""
+		env := []string{tokenEnv}
 		if sfConfigDir != "" {
 			env = append(env, shellEnvAssignment("SF_CONFIG_DIR", sfConfigDir))
 		}
@@ -505,6 +506,11 @@ func readOrgConfig(projectRoot, alias string) (orgConfig, error) {
 	var cfg orgConfig
 	if err := json.Unmarshal(data, &cfg); err != nil {
 		return orgConfig{}, err
+	}
+	if cfg.OrgID != "" {
+		if err := storage.ValidateID(storage.ID(cfg.OrgID)); err != nil {
+			return orgConfig{}, fmt.Errorf("invalid org id: %w", err)
+		}
 	}
 	return cfg, nil
 }
