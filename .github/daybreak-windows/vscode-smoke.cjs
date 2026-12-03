@@ -1,8 +1,21 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
-const { downloadAndUnzipVSCode } =
+const { downloadAndUnzipVSCode, resolveCliPathFromVSCodeExecutablePath } =
   require(process.env.GLADE_EDITOR_SMOKE_TOOL);
+
+function installVSIX(cli, profileArgs, vsixPath) {
+  // Use the official Windows launcher. This SDK's test runner always disables
+  // Workspace Trust, so only use the CLI wrapper to install the local VSIX.
+  const args = [cli, ...profileArgs, "--install-extension", vsixPath, "--force"];
+  if (args.some((arg) => /["%\r\n]/.test(arg))) {
+    throw new Error("Validation CLI path contains a command-interpreter metacharacter");
+  }
+  const command = args.map((arg) => '"' + arg + '"').join(" ");
+  execFileSync(process.env.ComSpec, ["/d", "/v:off", "/s", "/c", '"' + command + '"'], {
+    stdio: "inherit", windowsVerbatimArguments: true, timeout: 90_000,
+  });
+}
 
 async function main() {
   const root = process.env.GLADE_EDITOR_SMOKE_ROOT;
@@ -16,7 +29,7 @@ async function main() {
   }));
   process.env.PATH = path.join(root, "Host Tools") + path.delimiter + process.env.PATH;
   const vscodeExecutablePath = await downloadAndUnzipVSCode("stable");
-  const cli = path.join(path.dirname(vscodeExecutablePath), "resources", "app", "out", "cli.js");
+  const cli = resolveCliPathFromVSCodeExecutablePath(vscodeExecutablePath);
   for (const mode of ["trusted", "restricted"]) {
     const userDataDir = path.join(root, mode, "profile");
     const extensionsDir = path.join(root, mode, "extensions");
@@ -33,9 +46,7 @@ async function main() {
       "telemetry.telemetryLevel": "off",
     }));
     const profileArgs = ["--user-data-dir", userDataDir, "--extensions-dir", extensionsDir];
-    execFileSync(vscodeExecutablePath, [cli, ...profileArgs, "--install-extension", process.env.GLADE_EDITOR_SMOKE_VSIX, "--force"], {
-      stdio: "inherit", env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" }, timeout: 90_000,
-    });
+    installVSIX(cli, profileArgs, process.env.GLADE_EDITOR_SMOKE_VSIX);
     execFileSync(vscodeExecutablePath, [
       ...profileArgs, "--skip-welcome", "--skip-release-notes", "--disable-updates", "--disable-gpu",
       "--disable-gpu-sandbox", "--no-sandbox", "--no-cached-data",
