@@ -60,18 +60,77 @@ func TestCompressionZipReaderPreservesOrdinaryArchives(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(entries.List) != 2 || len(names.List) != 2 {
-				t.Fatalf("entries = %d, names = %d, want two entries and names", len(entries.List), len(names.List))
-			}
-			for i, want := range []string{"alpha", "bravo"} {
-				if got := blobText(compressionZipEntryContent(entries.List[i])); got != want {
-					t.Fatalf("entry %d = %q, want %q", i, got, want)
-				}
-			}
-			if names.List[0].String() != "stored.txt" || names.List[1].String() != "deflated.txt" {
-				t.Fatalf("entry names = %v", names.List)
-			}
+			assertCompressionZipReadFixture(t, entries, names)
 		})
+	}
+}
+
+func TestCompressionZipReaderPreservesZIP64Archive(t *testing.T) {
+	const (
+		zip64EndSize     = 56
+		zip64LocatorSize = 20
+	)
+	classic := writeCompressionZipReadFixture(t, "", false)
+	endOffset := strings.LastIndex(classic, "PK\x05\x06")
+	if endOffset < 0 || len(classic)-endOffset < 22 {
+		t.Fatal("fixture is missing its classic end-of-central-directory record")
+	}
+	end := []byte(classic[endOffset:])
+	order := binaryencoding.LittleEndian
+
+	// Promote the directory metadata to ZIP64 without inflating the members.
+	// APPNOTE sections 4.3.14–4.3.16 define the three consecutive records.
+	var records [zip64EndSize + zip64LocatorSize]byte
+	zip64End := records[:zip64EndSize]
+	order.PutUint32(zip64End[0:], 0x06064b50)
+	order.PutUint64(zip64End[4:], zip64EndSize-12)
+	order.PutUint16(zip64End[12:], 45) // Version made by
+	order.PutUint16(zip64End[14:], 45) // Version needed to extract
+	order.PutUint64(zip64End[24:], uint64(order.Uint16(end[8:])))
+	order.PutUint64(zip64End[32:], uint64(order.Uint16(end[10:])))
+	order.PutUint64(zip64End[40:], uint64(order.Uint32(end[12:])))
+	order.PutUint64(zip64End[48:], uint64(order.Uint32(end[16:])))
+
+	locator := records[zip64EndSize:]
+	order.PutUint32(locator[0:], 0x07064b50)
+	order.PutUint64(locator[8:], uint64(endOffset))
+	order.PutUint32(locator[16:], 1) // Total disks
+	order.PutUint16(end[8:], 0xffff)
+	order.PutUint16(end[10:], 0xffff)
+	order.PutUint32(end[12:], 0xffffffff)
+	order.PutUint32(end[16:], 0xffffffff)
+
+	archive := classic[:endOffset] + string(records[:]) + string(end)
+	locatorOffset := endOffset + zip64EndSize
+	if order.Uint32([]byte(archive[locatorOffset:])) != 0x07064b50 ||
+		order.Uint64([]byte(archive[locatorOffset+8:])) != uint64(endOffset) ||
+		order.Uint32([]byte(archive[endOffset:])) != 0x06064b50 ||
+		order.Uint32([]byte(archive[endOffset+len(records)+16:])) != 0xffffffff {
+		t.Fatal("fixture must use ZIP64 records to locate the central directory")
+	}
+
+	entries, names, err := readCompressionZipEntries(archive)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertCompressionZipReadFixture(t, entries, names)
+}
+
+func assertCompressionZipReadFixture(t *testing.T, entries, names Value) {
+	t.Helper()
+	if len(entries.List) != 2 || len(names.List) != 2 {
+		t.Fatalf("entries = %d, names = %d, want two entries and names", len(entries.List), len(names.List))
+	}
+	for i, want := range []struct{ name, content string }{
+		{"stored.txt", "alpha"},
+		{"deflated.txt", "bravo"},
+	} {
+		if got := names.List[i].String(); got != want.name {
+			t.Fatalf("entry %d name = %q, want %q", i, got, want.name)
+		}
+		if got := blobText(compressionZipEntryContent(entries.List[i])); got != want.content {
+			t.Fatalf("entry %d content = %q, want %q", i, got, want.content)
+		}
 	}
 }
 
