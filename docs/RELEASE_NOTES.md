@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- Private local HTTP listeners require an owner credential or a server-issued token. Browser and readiness clients use a credential generated per listener, and managed local org commands verify the running listener before sending a capability.
+- The Glade VS Code extension now requires Workspace Trust before it can run commands or start editor services.
+- The shell installer and `glade update` verify release provenance and the SBOM through `gh` before extracting a release. `GLADE_REQUIRE_PROVENANCE=0` permits checksum-only installation when `gh` is unavailable.
+- External Visualforce PDF renderers are configured with `GLADE_PDF_COMMAND` in the process environment. Built-in rendering remains available.
+- SOSL `FIND` expressions that exceed the Boolean parser limits return a `QueryException`.
+- Local org configuration validates stored org IDs, and `glade org auth --print` quotes token prefixes in generated commands.
+- Public playground sessions admit one run at a time. Additional runs receive a busy response while that session has a run in progress.
+- Local previews cap the expanded size of ZIP-backed static resources.
+- `glade server --allow-public-demo` caps request bodies at 32 MiB before routing; smaller route-specific limits still apply. Local mode keeps Bulk ingest, composite and blob uploads unbounded, as Salesforce does.
+- `glade org token` sends `GLADE_SERVER_CAPABILITY` only to loopback `http(s)` org URLs without credentials, and does not follow redirects. Org status checks do not follow redirects either.
+- Plugin installs cap registry responses, archive downloads, extracted content, and archive metadata. Plugin processes receive an explicit environment allowlist that includes documented first-party local paths.
+- Test startup caches rebuild when the legacy cache files have no header.
+- `glade config show` reads project descriptors without walking source or external metadata directories.
+- Public playground example listings no longer expose host filesystem paths from project references.
+
 <a name="v0319"></a>
 
 ## v0.3.19 - 2026-12-01

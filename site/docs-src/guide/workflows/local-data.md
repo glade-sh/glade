@@ -88,11 +88,11 @@ Start the org. It keeps running in this terminal:
 glade org start refinement-local --project .
 ```
 
-In a second terminal, run the query against its REST address. The header is
-required for requests that do not come from a browser:
+In a second terminal, set up `glade_curl` from the org's
+[owner credentials](/guide/local-api-server#owner-credentials).
 
 ```bash
-curl -H 'X-Glade-Client: 1' "http://127.0.0.1:17911/services/data/v65.0/query?q=SELECT+Id,Name,AccountNumber+FROM+Account"
+glade_curl '/services/data/v65.0/query?q=SELECT+Id,Name,AccountNumber+FROM+Account'
 ```
 
 Expected: `"totalSize":1` and the record `Refine 01`. Stop the org with `Ctrl-C`
@@ -106,8 +106,9 @@ To query with the `sf` CLI, see [Use Glade as an sf target](/guide/glade-orgs).
 glade db ui --project . --db .glade/orgs/refinement-local.sqlite
 ```
 
-On the first browser open, select **Continue** on the **Open local preview**
-confirmation. Choose **Account** in the object list. It shows one record,
+Sign in with the database UI listener's
+[owner credentials](/guide/local-api-server#owner-credentials). Choose
+**Account** in the object list. It shows one record,
 `Refine 01`, with account number `F-100`. The page can browse, create, edit,
 delete, and undelete rows. Stop the server with `Ctrl-C`.
 

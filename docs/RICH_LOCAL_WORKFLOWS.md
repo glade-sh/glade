@@ -107,9 +107,8 @@ It prints a `glade playground` command with the current project, data root,
 workspace, examples, public mode, limits, and browser choice reflected in the
 flags you provided.
 
-When the resulting command opens the local playground in a browser, select
-**Continue** on the **Open local preview** confirmation. HTTP clients without
-browser origin metadata need `X-Glade-Client: 1`.
+When the private playground opens, sign in with the
+[owner credentials](INSTALL.md#owner-credentials) printed by that listener.
 
 ## Package artifacts
 

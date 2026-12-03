@@ -280,11 +280,12 @@ type dbUIOptions struct {
 }
 
 type dbUIReadyFile struct {
-	URL     string `json:"url"`
-	Addr    string `json:"addr"`
-	DB      string `json:"db"`
-	Project string `json:"project"`
-	Env     string `json:"env,omitempty"`
+	URL             string `json:"url"`
+	Addr            string `json:"addr"`
+	DB              string `json:"db"`
+	Project         string `json:"project"`
+	Env             string `json:"env,omitempty"`
+	CredentialsFile string `json:"credentialsFile,omitempty"`
 }
 
 func runDBUI(ctx context.Context, args []string, w io.Writer, progressW io.Writer) error {
@@ -323,8 +324,15 @@ func runDBUIWithOpenURLAndListen(ctx context.Context, args []string, w io.Writer
 	}
 	actualAddr := listener.Addr().String()
 	url := "http://" + actualAddr + "/db"
+	owner, err := newListenerOwner(actualAddr, opts.publicDemo)
+	if err != nil {
+		_ = listener.Close()
+		renderer.Finish(cliui.Result{OK: false, Label: "db ui failed"})
+		return err
+	}
+	defer owner.close()
 	if opts.readyFile != "" {
-		if err := writeDBUIReadyFile(opts.readyFile, actualAddr, dbPath, opts.root, opts.envName); err != nil {
+		if err := writeDBUIReadyFile(opts.readyFile, actualAddr, dbPath, opts.root, opts.envName, owner.file); err != nil {
 			_ = listener.Close()
 			renderer.Finish(cliui.Result{OK: false, Label: "db ui failed"})
 			return err
@@ -337,11 +345,16 @@ func runDBUIWithOpenURLAndListen(ctx context.Context, args []string, w io.Writer
 			return err
 		}
 	}
-	handler := dbUIRouteScopedHandler{next: server.NewWithStore(&org, store)}
-	httpServer := &http.Server{Addr: opts.addr, Handler: server.GuardHTTPAuthorityWithOptions(handler, actualAddr, server.AuthorityOptions{AllowPublicDemo: opts.publicDemo}, opts.addr), ReadHeaderTimeout: localHTTPReadHeaderTimeout, ReadTimeout: localHTTPReadTimeout}
+	dbServer := server.NewWithStore(&org, store)
+	dbServer.PublicDemo = opts.publicDemo
+	handler := dbUIRouteScopedHandler{next: dbServer}
+	// owner.options carries AllowPublicDemo (from opts.publicDemo) and the
+	// per-listener OwnerCapability.
+	httpServer := &http.Server{Addr: opts.addr, Handler: server.GuardHTTPAuthorityWithOptions(handler, actualAddr, owner.options, opts.addr), ReadHeaderTimeout: localHTTPReadHeaderTimeout, ReadTimeout: localHTTPReadTimeout}
 	renderer.Render(cliui.Event{Kind: cliui.EventPhaseEnd, Phase: "db ui", Label: "Record manager ready", Current: 2, Total: 2})
 	renderer.Finish(cliui.Result{OK: true, Label: "db ui ready"})
 	printDBUIStartupSummary(w, url, actualAddr, dbPath, opts.root)
+	owner.print(w)
 	go func() {
 		<-ctx.Done()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
@@ -439,13 +452,14 @@ func parseDBUIOptions(args []string) (dbUIOptions, error) {
 	return opts, nil
 }
 
-func writeDBUIReadyFile(path, addr, dbPath, root, envName string) error {
+func writeDBUIReadyFile(path, addr, dbPath, root, envName, credentialsFile string) error {
 	ready := dbUIReadyFile{
-		URL:     "http://" + addr + "/db",
-		Addr:    addr,
-		DB:      filepath.ToSlash(dbPath),
-		Project: root,
-		Env:     envName,
+		URL:             "http://" + addr + "/db",
+		Addr:            addr,
+		DB:              filepath.ToSlash(dbPath),
+		Project:         root,
+		Env:             envName,
+		CredentialsFile: credentialsFile,
 	}
 	data, err := json.MarshalIndent(ready, "", "  ")
 	if err != nil {

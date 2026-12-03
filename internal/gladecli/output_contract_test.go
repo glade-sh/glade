@@ -111,7 +111,7 @@ func TestCLIOutputContractDevLWCBoundsRoutesAndKeepsReadyFileComplete(t *testing
 		t.Fatalf("summary included routes beyond compact startup cap:\n%s", out.String())
 	}
 	readyPath := filepath.Join(t.TempDir(), "ready.json")
-	if err := writeDevLWCReadyFile(readyPath, "127.0.0.1:7357", p, devLWCSelection{}); err != nil {
+	if err := writeDevLWCReadyFile(readyPath, "127.0.0.1:7357", p, devLWCSelection{}, ""); err != nil {
 		t.Fatal(err)
 	}
 	data, err := os.ReadFile(readyPath)

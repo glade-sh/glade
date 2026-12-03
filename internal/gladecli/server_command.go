@@ -30,6 +30,10 @@ const localHTTPReadHeaderTimeout = 10 * time.Second
 const localHTTPReadTimeout = 5 * time.Second
 
 func runServer(ctx context.Context, args []string, w io.Writer, progressW io.Writer) error {
+	return runServerForOrg(ctx, args, w, progressW, nil)
+}
+
+func runServerForOrg(ctx context.Context, args []string, w io.Writer, progressW io.Writer, enrollment *orgListenerKey) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -136,6 +140,7 @@ func runServer(ctx context.Context, args []string, w io.Writer, progressW io.Wri
 		handler = server.NewWithSource(&org, source)
 	}
 	if srv, ok := handler.(*server.Server); ok {
+		srv.PublicDemo = publicDemo
 		defer srv.Close()
 	}
 	if limitMode != "" {
@@ -162,9 +167,30 @@ func runServer(ctx context.Context, args []string, w io.Writer, progressW io.Wri
 		renderer.Finish(cliui.Result{OK: false, Label: "server failed"})
 		return err
 	}
+	listener, err := net.Listen("tcp", addr)
+	if err != nil {
+		renderer.Finish(cliui.Result{OK: false, Label: "server failed"})
+		return err
+	}
+	defer listener.Close()
+	actualAddr := listener.Addr().String()
+	owner, err := newListenerOwner(actualAddr, publicDemo)
+	if err != nil {
+		renderer.Finish(cliui.Result{OK: false, Label: "server failed"})
+		return err
+	}
+	defer owner.close()
+	if enrollment != nil && owner.file != "" {
+		closeManagement, err := startOrgManagement(handler, *enrollment, owner, server.URL(actualAddr))
+		if err != nil {
+			renderer.Finish(cliui.Result{OK: false, Label: "server failed"})
+			return err
+		}
+		defer closeManagement()
+	}
 	renderer.Render(cliui.Event{Kind: cliui.EventPhaseEnd, Phase: "server", Label: "Starting listener", Current: 3, Total: 3})
 	renderer.Finish(cliui.Result{OK: true, Label: "server ready"})
-	url := server.URL(addr)
+	url := server.URL(actualAddr)
 	fmt.Fprintln(w, "Glade server")
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Local Salesforce-shaped REST API started")
@@ -177,10 +203,15 @@ func runServer(ctx context.Context, args []string, w io.Writer, progressW io.Wri
 	}
 	fmt.Fprintf(w, "Project   %s\n", filepath.ToSlash(root))
 	fmt.Fprintln(w, "Mode      local")
+	owner.print(w)
 	fmt.Fprintln(w)
-	fmt.Fprintln(w, "Try:")
-	fmt.Fprintf(w, "  curl %q\n", url+"/services/data/v60.0/query?q=SELECT+Name+FROM+Account")
-	fmt.Fprintln(w)
+	authorities := []string{addr}
+	if publicDemo {
+		demoAddr := publicDemoRequestAddr(actualAddr)
+		authorities = append(authorities, demoAddr)
+		query := server.URL(demoAddr) + "/services/data/v60.0/query?q=SELECT+Name+FROM+Account"
+		fmt.Fprintf(w, "Try  curl -H %q %q\n\n", "X-Glade-Client: 1", query)
+	}
 	fmt.Fprintln(w, "Stop:")
 	fmt.Fprintln(w, "  Ctrl-C")
 	if isPublicServerBind(addr) {
@@ -191,7 +222,22 @@ func runServer(ctx context.Context, args []string, w io.Writer, progressW io.Wri
 			fmt.Fprintln(w, "WARNING  Server is network-reachable. Requests require the configured capability or a server-issued token.")
 		}
 	}
-	return serveHTTPWithContext(ctx, addr, server.GuardHTTPAuthorityWithOptions(handler, addr, server.AuthorityOptions{AllowPublicDemo: publicDemo}))
+	return serveHTTPWithListener(ctx, listener, server.GuardHTTPAuthorityWithOptions(handler, actualAddr, owner.options, authorities...))
+}
+
+func publicDemoRequestAddr(boundAddr string) string {
+	host, port, err := net.SplitHostPort(boundAddr)
+	if err != nil {
+		return boundAddr
+	}
+	switch host {
+	case "0.0.0.0":
+		return net.JoinHostPort("127.0.0.1", port)
+	case "::":
+		return net.JoinHostPort("::1", port)
+	default:
+		return boundAddr
+	}
 }
 
 func runPlayground(ctx context.Context, args []string, w io.Writer, progressW io.Writer) error {
@@ -482,12 +528,24 @@ func runPlayground(ctx context.Context, args []string, w io.Writer, progressW io
 		InsecureLocalCookie: os.Getenv("GLADE_PLAYGROUND_INSECURE_LOCAL") == "1",
 	})
 	defer handler.Close()
-	url := playgroundURL(addr, exampleID)
+	listener, err := net.Listen("tcp", addr)
+	if err != nil {
+		return err
+	}
+	defer listener.Close()
+	actualAddr := listener.Addr().String()
+	owner, err := newListenerOwner(actualAddr, public)
+	if err != nil {
+		return err
+	}
+	defer owner.close()
+	url := playgroundURL(actualAddr, exampleID)
 	fmt.Fprintln(w, "Glade playground")
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Started local browser workbench")
 	fmt.Fprintln(w)
 	fmt.Fprintf(w, "URL       %s\n", url)
+	owner.print(w)
 	fmt.Fprintf(w, "Project   %s\n", filepath.ToSlash(ws.ProjectRoot))
 	if showExamples {
 		fmt.Fprintln(w, "Examples  enabled")
@@ -505,7 +563,7 @@ func runPlayground(ctx context.Context, args []string, w io.Writer, progressW io
 	if exampleID != "" {
 		fmt.Fprintf(w, "Example   %s loaded\n", exampleID)
 	}
-	if isPublicServerBind(addr) {
+	if public && isPublicServerBind(addr) {
 		fmt.Fprintln(w)
 		fmt.Fprintln(w, "WARNING  Playground is network-reachable. Local org data and mutation routes are unauthenticated.")
 	}
@@ -513,29 +571,43 @@ func runPlayground(ctx context.Context, args []string, w io.Writer, progressW io
 	if openBrowser {
 		_ = openURL(url)
 	}
-	return serveHTTPWithContext(ctx, addr, playgroundListenerHandler(handler, addr, public))
+	return serveHTTPWithListener(ctx, listener, playgroundListenerHandler(handler, actualAddr, addr, owner.options))
 }
 
 // playgroundListenerHandler returns the handler the playground listener serves.
 // Local listeners go through the shared HTTP authority guard. Public mode sits
 // behind a hosting ingress with arbitrary Host values and keeps the playground's
 // own same-origin, proxy and rate-limit checks.
-func playgroundListenerHandler(handler http.Handler, addr string, public bool) http.Handler {
-	if public {
+func playgroundListenerHandler(handler http.Handler, actualAddr, configuredAddr string, options server.AuthorityOptions) http.Handler {
+	if options.AllowPublicDemo {
 		return handler
 	}
-	return server.GuardHTTPAuthority(handler, addr)
+	return server.GuardHTTPAuthorityWithOptions(handler, actualAddr, options, configuredAddr)
 }
 
 func serveHTTPWithContext(ctx context.Context, addr string, handler http.Handler) error {
-	httpServer := &http.Server{Addr: addr, Handler: handler, ReadHeaderTimeout: localHTTPReadHeaderTimeout, ReadTimeout: localHTTPReadTimeout}
+	listener, err := net.Listen("tcp", addr)
+	if err != nil {
+		return err
+	}
+	defer listener.Close()
+	return serveHTTPWithListener(ctx, listener, handler)
+}
+
+func serveHTTPWithListener(ctx context.Context, listener net.Listener, handler http.Handler) error {
+	httpServer := &http.Server{Handler: handler, ReadHeaderTimeout: localHTTPReadHeaderTimeout, ReadTimeout: localHTTPReadTimeout}
+	done := make(chan struct{})
+	defer close(done)
 	go func() {
-		<-ctx.Done()
-		shutdownCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-		defer cancel()
-		_ = httpServer.Shutdown(shutdownCtx)
+		select {
+		case <-ctx.Done():
+			shutdownCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+			defer cancel()
+			_ = httpServer.Shutdown(shutdownCtx)
+		case <-done:
+		}
 	}()
-	return normalizeDevVFServeError(httpServer.ListenAndServe())
+	return normalizeDevVFServeError(httpServer.Serve(listener))
 }
 
 func validateServerBindAllowed(addr string) error {

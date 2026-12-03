@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chromium } from "./shared-playwright.mjs";
-import { newLocalPage, requireLWCToolchain, startVisualforceDevServer } from "./helpers.mjs";
+import { requireLWCToolchain, startVisualforceDevServer } from "./helpers.mjs";
 
 const fixture = "testdata/local-tests/lightning-out-vf";
 
@@ -21,7 +21,7 @@ test("Visualforce Lightning Out provides local LWC service shims", async (t) => 
   let browser;
   try {
     browser = await chromium.launch({ headless: true });
-    const page = await newLocalPage(browser);
+    const page = await server.newPage(browser);
     await page.goto(`${server.baseURL}/apex/MultiWidgetHost`, { waitUntil: "networkidle" });
 
     const host = page.locator("c-service-host");

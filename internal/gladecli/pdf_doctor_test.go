@@ -8,13 +8,16 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/visualforce"
 )
 
 func TestDoctorPDFRendererConfiguration(t *testing.T) {
-	for _, command := range []string{"", "/opt/tools/render-pdf"} {
+	for _, command := range []string{"", filepath.Join(t.TempDir(), "render-pdf")} {
 		t.Run(command, func(t *testing.T) {
+			t.Setenv(visualforce.PDFCommandEnvironmentVariable, command)
 			root := t.TempDir()
-			if err := os.WriteFile(filepath.Join(root, "glade.yml"), []byte("project:\n  root: .\npdf:\n  command: '"+command+"'\n"), 0600); err != nil {
+			if err := os.WriteFile(filepath.Join(root, "glade.yml"), []byte("project:\n  root: .\n"), 0600); err != nil {
 				t.Fatal(err)
 			}
 			var out bytes.Buffer

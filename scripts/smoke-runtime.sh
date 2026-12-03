@@ -94,6 +94,50 @@ grep -q '"Account": 1' "${TMP}/db-seed.json"
 grep -q 'Account: 1' "${TMP}/db-inspect.out"
 
 DB_UI_READY="${TMP}/db-ui-ready.json"
+unset GLADE_SERVER_CAPABILITY
+
+local_request() {
+  local credential_file="$1" route="$2"
+  shift 2
+  # Bind the credential to the origin in its record and pass it via stdin.
+  python3 - "${credential_file}" "${route}" <<'PY' |
+import json
+import re
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as stream:
+    record = json.load(stream)
+origin = record["origin"]
+capability = record["capability"]
+route = sys.argv[2]
+match = re.fullmatch(r"http://127\.0\.0\.1:([0-9]{1,5})", origin)
+if not match or not 1 <= int(match[1]) <= 65535 or not route.startswith("/"):
+    raise SystemExit("listener credentials must identify the bound loopback origin")
+if not re.fullmatch(r"[A-Za-z0-9_-]{43}", capability):
+    raise SystemExit("invalid listener credential")
+print("url = " + json.dumps(origin + route))
+print("header = " + json.dumps("X-Glade-Capability: " + capability))
+PY
+    curl --disable -fsS --no-location --noproxy '*' --config - "$@"
+}
+
+wait_for_listener_credentials() {
+  local log="$1" pid="$2" credentials
+  for _ in $(seq 1 300); do
+    credentials="$(sed -n 's/^Owner credentials  //p' "${log}")"
+    if [[ -n "${credentials}" && -s "${credentials}" ]]; then
+      printf '%s\n' "${credentials}"
+      return 0
+    fi
+    if ! kill -0 "${pid}" 2>/dev/null; then
+      break
+    fi
+    sleep 0.1
+  done
+  tail -c 4000 "${log}" >&2
+  return 1
+}
+
 "${GLADE}" db ui --project "${PROJECT}" --db "${DB}" --addr 127.0.0.1:0 --no-open --ready-file "${DB_UI_READY}" >"${TMP}/db-ui.log" 2>&1 &
 SERVER_PID="$!"
 db_ui_ready=0
@@ -108,13 +152,14 @@ if [[ "${db_ui_ready}" != "1" ]]; then
   tail -c 4000 "${TMP}/db-ui.log" >&2
   exit 1
 fi
-DB_UI_URL="$(python3 - "${DB_UI_READY}" <<'PY'
+DB_UI_CREDENTIALS="$(python3 - "${DB_UI_READY}" <<'PY'
 import json, sys
+
 with open(sys.argv[1], encoding="utf-8") as f:
-    print(json.load(f)["url"])
+    print(json.load(f)["credentialsFile"])
 PY
 )"
-curl -fsS -H 'X-Glade-Client: 1' "${DB_UI_URL}" >"${TMP}/db-ui.html"
+local_request "${DB_UI_CREDENTIALS}" /db >"${TMP}/db-ui.html"
 grep -q 'Glade Local Data' "${TMP}/db-ui.html"
 kill "${SERVER_PID}" 2>/dev/null || true
 wait "${SERVER_PID}" 2>/dev/null || true
@@ -186,59 +231,21 @@ APEX
 "${GLADE}" lsp --project "${LSP_PROJECT}" --diagnostics-once >"${TMP}/lsp.out"
 grep -q 'textDocument/publishDiagnostics' "${TMP}/lsp.out"
 
-ADDR="$(python3 - <<'PY'
-import socket
-s = socket.socket()
-s.bind(("127.0.0.1", 0))
-host, port = s.getsockname()
-s.close()
-print(f"{host}:{port}")
-PY
-)"
-"${GLADE}" server --addr "${ADDR}" --db "${DB}" --project "${PROJECT}" >"${TMP}/server.log" 2>&1 &
+"${GLADE}" server --addr 127.0.0.1:0 --db "${DB}" --project "${PROJECT}" >"${TMP}/server.log" 2>&1 &
 SERVER_PID="$!"
-server_ready=0
-for _ in $(seq 1 300); do
-  if curl -fsS -H 'X-Glade-Client: 1' "http://${ADDR}/services/data" >"${TMP}/server-data.json" 2>/dev/null; then
-    server_ready=1
-    break
-  fi
-  sleep 0.1
-done
-if [[ "${server_ready}" != "1" ]]; then
-  tail -c 4000 "${TMP}/server.log" >&2
-  exit 1
-fi
+SERVER_CREDENTIALS="$(wait_for_listener_credentials "${TMP}/server.log" "${SERVER_PID}")"
+local_request "${SERVER_CREDENTIALS}" /services/data >"${TMP}/server-data.json"
 grep -q 'v65.0' "${TMP}/server-data.json"
 kill "${SERVER_PID}" 2>/dev/null || true
 wait "${SERVER_PID}" 2>/dev/null || true
 SERVER_PID=""
 
-PLAYGROUND_ADDR="$(python3 - <<'PY'
-import socket
-s = socket.socket()
-s.bind(("127.0.0.1", 0))
-host, port = s.getsockname()
-s.close()
-print(f"{host}:{port}")
-PY
-)"
 PLAYGROUND_DATA_ROOT="${TMP}/playground-live"
-"${GLADE}" playground --addr "${PLAYGROUND_ADDR}" --data-root "${PLAYGROUND_DATA_ROOT}" --db "${TMP}/playground-live.sqlite" --examples --no-open >"${TMP}/playground-live.log" 2>&1 &
+"${GLADE}" playground --addr 127.0.0.1:0 --data-root "${PLAYGROUND_DATA_ROOT}" --db "${TMP}/playground-live.sqlite" --examples --no-open >"${TMP}/playground-live.log" 2>&1 &
 SERVER_PID="$!"
-playground_ready=0
-for _ in $(seq 1 300); do
-  if curl -fsS -H 'X-Glade-Client: 1' "http://${PLAYGROUND_ADDR}/playground/api/examples" >"${TMP}/playground-examples.json" 2>/dev/null; then
-    playground_ready=1
-    break
-  fi
-  sleep 0.1
-done
-if [[ "${playground_ready}" != "1" ]]; then
-  tail -c 4000 "${TMP}/playground-live.log" >&2
-  exit 1
-fi
-curl -fsS -X POST -H 'X-Glade-Client: 1' -H 'Content-Type: application/json' --data '{"id":"refinement-service"}' "http://${PLAYGROUND_ADDR}/playground/api/examples/load" >"${TMP}/refinement-meta.json"
+PLAYGROUND_CREDENTIALS="$(wait_for_listener_credentials "${TMP}/playground-live.log" "${SERVER_PID}")"
+local_request "${PLAYGROUND_CREDENTIALS}" /playground/api/examples >"${TMP}/playground-examples.json"
+local_request "${PLAYGROUND_CREDENTIALS}" /playground/api/examples/load -X POST -H 'Content-Type: application/json' --data '{"id":"refinement-service"}' >"${TMP}/refinement-meta.json"
 REFINEMENT_PROJECT="${PLAYGROUND_DATA_ROOT}/workspaces/default"
 "${GLADE}" init --project "${REFINEMENT_PROJECT}" --yes
 "${GLADE}" check --project "${REFINEMENT_PROJECT}" --json >"${TMP}/refinement-check.json"
@@ -265,7 +272,7 @@ with open(sys.argv[1], encoding="utf-8") as f:
 with open(sys.argv[2], "w", encoding="utf-8") as f:
     json.dump({"anonymousBody": meta["anonymousBody"], "mode": "scratch", "limitMode": "permissive"}, f)
 PY
-curl -fsS -X POST -H 'X-Glade-Client: 1' -H 'Content-Type: application/json' --data-binary @"${TMP}/refinement-run.json" "http://${PLAYGROUND_ADDR}/playground/api/run" >"${TMP}/refinement-run-result.json"
+local_request "${PLAYGROUND_CREDENTIALS}" /playground/api/run -X POST -H 'Content-Type: application/json' --data-binary @"${TMP}/refinement-run.json" >"${TMP}/refinement-run-result.json"
 python3 - "${TMP}/refinement-run-result.json" <<'PY'
 import json
 import sys
@@ -279,7 +286,7 @@ if "Refine 01 #F-100" not in "\n".join(result.get("logs", [])):
 if not any(diff.get("object") == "Account" and diff.get("inserted") == 1 for diff in result.get("orgDiff", [])):
     raise SystemExit(f"refinement insert missing: {result}")
 PY
-curl -fsS -H 'X-Glade-Client: 1' "http://${PLAYGROUND_ADDR}/playground/api/database" >"${TMP}/refinement-before-invalid.json"
+local_request "${PLAYGROUND_CREDENTIALS}" /playground/api/database >"${TMP}/refinement-before-invalid.json"
 python3 - "${TMP}/refinement-meta.json" "${TMP}/refinement-invalid-source.json" <<'PY'
 import json
 import sys
@@ -290,9 +297,9 @@ source = next(file for file in meta["files"] if file["path"].endswith("Refinemen
 with open(sys.argv[2], "w", encoding="utf-8") as f:
     json.dump({"path": source["path"], "version": source["version"], "content": "public class RefinementService { public static void broken( { }\n"}, f)
 PY
-curl -fsS -X PUT -H 'X-Glade-Client: 1' -H 'Content-Type: application/json' --data-binary @"${TMP}/refinement-invalid-source.json" "http://${PLAYGROUND_ADDR}/playground/api/files" >"${TMP}/refinement-invalid-save.json"
-curl -fsS -X POST -H 'X-Glade-Client: 1' -H 'Content-Type: application/json' --data-binary @"${TMP}/refinement-run.json" "http://${PLAYGROUND_ADDR}/playground/api/run" >"${TMP}/refinement-invalid-run.json"
-curl -fsS -H 'X-Glade-Client: 1' "http://${PLAYGROUND_ADDR}/playground/api/database" >"${TMP}/refinement-after-invalid.json"
+local_request "${PLAYGROUND_CREDENTIALS}" /playground/api/files -X PUT -H 'Content-Type: application/json' --data-binary @"${TMP}/refinement-invalid-source.json" >"${TMP}/refinement-invalid-save.json"
+local_request "${PLAYGROUND_CREDENTIALS}" /playground/api/run -X POST -H 'Content-Type: application/json' --data-binary @"${TMP}/refinement-run.json" >"${TMP}/refinement-invalid-run.json"
+local_request "${PLAYGROUND_CREDENTIALS}" /playground/api/database >"${TMP}/refinement-after-invalid.json"
 cmp -s "${TMP}/refinement-before-invalid.json" "${TMP}/refinement-after-invalid.json"
 python3 - "${TMP}/refinement-invalid-run.json" <<'PY'
 import json

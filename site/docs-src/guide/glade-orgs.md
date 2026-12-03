@@ -104,6 +104,15 @@ token as `<org-id>!<token>`, so Glade adds the org ID. `glade org token` prints
 the bare token, which `curl` accepts as a bearer token. The local server also
 accepts the prefixed form.
 
+`glade org start` enrolls a loopback listener for the project and alias.
+`glade org status`, `auth`, and `token` use that enrollment while the listener
+is running. Glade keeps the enrollment in owner-only files and checks the
+listener's TLS certificate before sending the capability. Salesforce CLI
+receives an issued access token and uses the enrolled local API URL.
+
+For an enrolled org, `glade org auth --print` prints a Glade command that
+resolves the running listener when you execute it.
+
 ## Run sf data commands
 
 Point `sf data` at the Glade alias:

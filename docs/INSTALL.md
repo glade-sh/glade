@@ -14,7 +14,7 @@ The installer supports macOS and Linux on arm64 and amd64. It needs `curl`, a
 working Python 3, `mkfifo`, and either `shasum` or `sha256sum`. Python 3
 coordinates the installation lock. On macOS, install the Xcode Command Line
 Tools with `xcode-select --install` or put another Python 3 on your `PATH`.
-The GitHub CLI (`gh`) enables attestation verification.
+By default, it also needs the GitHub CLI (`gh`) to authenticate the release.
 
 ```bash
 curl -fsSL https://glade.sh/install.sh | sh
@@ -53,16 +53,19 @@ Salesforce DX project, as shown in [First Project Run](#first-project-run).
 
 ## Security verification
 
-The installer checks the archive's SHA-256 checksum before extraction. With
-`gh` installed, it also checks release-workflow provenance and the CycloneDX
-attestation. A failed check stops installation. Without `gh`, the installer
-prints that provenance was not checked and continues after the checksum passes.
-
-To require both attestations, install `gh` and run:
+The installer checks the archive's SHA-256 checksum, release-workflow
+provenance, and CycloneDX attestation before extraction. Missing `gh` or a
+failed check stops installation. `GLADE_REQUIRE_PROVENANCE=1` keeps this
+fail-closed behavior explicit:
 
 ```bash
 curl -fsSL https://glade.sh/install.sh | env GLADE_REQUIRE_PROVENANCE=1 sh
 ```
+
+For compatibility where independent release authentication is deliberately
+unavailable, `GLADE_REQUIRE_PROVENANCE=0` explicitly permits an unsafe
+checksum-only installation. The checksum detects corrupted bytes but cannot
+authenticate their origin because it may come from the same download source.
 
 The installer prefers the per-archive Sigstore provenance bundle. It can use
 GitHub's public attestation API for the separate CycloneDX attestation and for
@@ -398,43 +401,66 @@ The running server exposes fixture and reset endpoints under the REST version
 path. Full reset remains `POST /services/data/v65.0/glade/reset`. Scoped resets
 can target only data or platform state:
 
+Use `glade_curl` from [Owner credentials](#owner-credentials).
+
 ```bash
-curl -s -H 'X-Glade-Client: 1' -X POST http://127.0.0.1:8080/services/data/v65.0/glade/reset/data
-curl -s -H 'X-Glade-Client: 1' -X POST 'http://127.0.0.1:8080/services/data/v65.0/glade/reset?scope=users,limits,async'
+glade_curl /services/data/v65.0/glade/reset/data -X POST
+glade_curl '/services/data/v65.0/glade/reset?scope=users,limits,async' -X POST
 ```
 
 Use `glade db inspect --json` before and after mutating server requests as the
 basic operational check. Counts should change after successful mutations and
 stay fixed after failed mutations.
 
-On loopback, the local API server accepts missing `Authorization` headers and local
-`Authorization: Bearer ...` user stubs. On an exposed listener, requests require
-the configured capability or a token issued by that server. Use the
-`X-GLADE-User-Id` header only to select an existing local `User` record for test
-requests. Direct REST DML uses that local user for system field stamping;
-Tooling `executeAnonymous` still uses the VM's local default user context. Do
-not expose `glade server` to untrusted networks without an authenticating reverse
+Private loopback requests first satisfy [owner authentication](#owner-credentials).
+After authentication, the local API can use the default user when `Authorization`
+is absent or accept a local bearer stub for user selection. On an exposed
+listener, requests require the configured capability or a token issued by that
+server. Use `X-GLADE-User-Id` only to select an existing local `User` record for
+test requests. Direct REST DML uses that local user for system field stamping.
+Tooling `executeAnonymous` still uses the VM's local default user context. Do not
+expose `glade server` to untrusted networks without an authenticating reverse
 proxy.
 
-Local server, database UI, and development listeners reject unrecognized HTTP
-Host authorities and browser requests from another origin. For a wildcard
-network listener, set `GLADE_SERVER_ALLOWED_HOSTS` to a comma-separated list of
-hostnames accepted by that listener. Tooling `executeAnonymous` over REST (all methods) and SOAP requires the
-`GLADE_SERVER_CAPABILITY` value in `X-Glade-Capability`, or a server-issued token.
-On exposed listeners the same requirement applies to all routes, including VF
-controllers, LWC actions, Apex REST, data, composite and tooling. Set the
-capability before starting the listener and use it to obtain an issued token.
-`--allow-public-demo` disables this exposed-listener gate for intentional public
-demos: anyone who can reach the listener can execute project code and read or
-change its data. Use only disposable data in an isolated environment. Requests without an
-`Origin` or trusted `Sec-Fetch-Site` metadata require the capability or an
-`X-Glade-Client: 1` header from a non-browser client. User-initiated browser
-navigation with `Sec-Fetch-Site: none` shows a confirmation before opening the
-requested page; an authenticating reverse proxy can provide the client header
-to bypass that confirmation. Treat the capability as a secret and do not expose
-it to untrusted preview code. These controls do not isolate code running in a
-preview from other content on the same origin. Lightning preview also requires a
-trusted temporary directory; if cache creation fails, set `TMPDIR` to a directory
+### Owner credentials
+
+Private local listeners print `Owner credentials` followed by the path to an
+owner-only JSON file. A ready file also provides the path in `credentialsFile`.
+Open the listener URL in a browser and sign in with username `glade` and the
+file's `capability` as the password. Use the reported URL, which includes the
+bound loopback IP and port. Starting the listener again generates a new
+credential.
+
+For automation, pass the capability in the `X-Glade-Capability` header to the
+origin recorded in the same file. Set the path below to the one the listener
+printed. The shell helper requires `jq`.
+
+```bash
+GLADE_CREDENTIALS='/path/from/Owner credentials'
+glade_curl() {
+  local glade_route="$1"
+  shift
+  case "$glade_route" in /*) ;; *) return 2 ;; esac
+  local glade_origin
+  glade_origin="$(jq -er '.origin' "$GLADE_CREDENTIALS")" || return
+  jq -er '"X-Glade-Capability: " + .capability' "$GLADE_CREDENTIALS" |
+    curl --disable -fsS "$@" --no-location --noproxy '*' --header @- "${glade_origin}${glade_route}"
+}
+```
+
+Local listeners check the HTTP host and browser origin. A private network
+listener also requires the configured `GLADE_SERVER_CAPABILITY` in
+`X-Glade-Capability` or a token it issued. Set the capability before starting the
+listener and use it to obtain a token. For a wildcard bind, set
+`GLADE_SERVER_ALLOWED_HOSTS` to a comma-separated list of accepted hostnames.
+`--allow-public-demo` permits intentional public demos where anyone who can
+reach the listener can execute project code and read or change its data. Use
+disposable data in an isolated environment. Treat the capability as a secret
+and keep it out of URLs and preview code. Rendered preview code shares the
+listener's origin with local APIs.
+
+Lightning preview also requires a trusted temporary directory. If cache
+creation fails, set `TMPDIR` to a directory
 with secure ownership and permissions and adequate free space. Use a path
 without `..` components for `TMPDIR` and test-daemon sockets.
 The default test daemon also requires a trusted project and socket-directory

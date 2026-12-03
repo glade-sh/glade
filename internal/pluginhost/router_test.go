@@ -21,11 +21,69 @@ func TestFindByCommandRoot(t *testing.T) {
 	}
 }
 
+func TestPluginSubprocessEnvUsesExplicitAllowlist(t *testing.T) {
+	home := t.TempDir()
+	got := pluginSubprocessEnv([]string{
+		"PATH=/usr/bin",
+		"HOME=" + home,
+		"TMPDIR=/tmp/plugin",
+		"GLADE_SALESFORCE_DOCS_SOURCE=/docs/salesforce",
+		"GLADE_LWC_DOCS_SOURCE=/docs/lwc",
+		"GLADE_LWC_PLAYWRIGHT_MODULE_DIR=/modules/playwright",
+		"GITHUB_TOKEN=github-secret",
+		"SF_ACCESS_TOKEN=salesforce-secret",
+		"AWS_SECRET_ACCESS_KEY=aws-secret",
+		"GLADE_GITHUB_TOKEN=glade-secret",
+		"GLADE_PLUGIN_REGISTRY_URL=https://registry.example.test",
+		"GLADE_PLUGIN_HOST=spoofed",
+		"malformed",
+	})
+	want := []string{
+		"PATH=/usr/bin",
+		"HOME=" + home,
+		"TMPDIR=/tmp/plugin",
+		"GLADE_SALESFORCE_DOCS_SOURCE=/docs/salesforce",
+		"GLADE_LWC_DOCS_SOURCE=/docs/lwc",
+		"GLADE_LWC_PLAYWRIGHT_MODULE_DIR=/modules/playwright",
+		"GLADE_PLUGIN_HOST=glade",
+		"GLADE_PLUGIN_API_VERSION=" + APIVersion,
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("plugin environment = %q, want %q", got, want)
+	}
+}
+
+func TestPluginSubprocessEnvUsesPlatformNameMatching(t *testing.T) {
+	got := pluginSubprocessEnv([]string{
+		"Path=C:\\Windows",
+		"SystemRoot=C:\\Windows",
+		"ComSpec=C:\\Windows\\System32\\cmd.exe",
+		"Glade_Plugin_Host=ignored",
+	})
+	want := []string{
+		"GLADE_PLUGIN_HOST=glade",
+		"GLADE_PLUGIN_API_VERSION=" + APIVersion,
+	}
+	if runtime.GOOS == "windows" {
+		want = append([]string{
+			"Path=C:\\Windows",
+			"SystemRoot=C:\\Windows",
+			"ComSpec=C:\\Windows\\System32\\cmd.exe",
+		}, want...)
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("plugin environment = %q, want %q", got, want)
+	}
+}
+
 func TestRunPluginStreamsOutputInputAndEnv(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("shell helper uses sh")
 	}
+	t.Setenv("GITHUB_TOKEN", "github-secret")
 	t.Setenv("SF_ACCESS_TOKEN", "00D000000000001!secret")
+	t.Setenv("AWS_SECRET_ACCESS_KEY", "aws-secret")
+	t.Setenv("GLADE_GITHUB_TOKEN", "glade-secret")
 	dir := t.TempDir()
 	exe := writeShellPlugin(t, dir, "compat", `#!/bin/sh
 printf "plugin stdout: %s\n" "$*"
@@ -33,7 +91,7 @@ printf "plugin stderr\n" >&2
 read line
 printf "stdin: %s\n" "$line"
 printf "host=%s api=%s\n" "$GLADE_PLUGIN_HOST" "$GLADE_PLUGIN_API_VERSION"
-if env | grep '^SF_ACCESS_TOKEN=' >/dev/null; then
+if [ -n "$GITHUB_TOKEN" ] || [ -n "$SF_ACCESS_TOKEN" ] || [ -n "$AWS_SECRET_ACCESS_KEY" ] || [ -n "$GLADE_GITHUB_TOKEN" ]; then
   printf "secret leaked\n"
 fi
 `)
@@ -59,7 +117,7 @@ fi
 		t.Fatalf("stderr not streamed: %q", stderr.String())
 	}
 	if strings.Contains(stdout.String(), "secret leaked") {
-		t.Fatalf("plugin inherited SF_ACCESS_TOKEN:\n%s", stdout.String())
+		t.Fatalf("plugin inherited an ambient credential:\n%s", stdout.String())
 	}
 }
 

@@ -63,7 +63,7 @@ func TestCase339PublicCannotRemoveServerConfiguration(t *testing.T) {
 func TestCase339PublicDoesNotInheritParentConfiguration(t *testing.T) {
 	parent := t.TempDir()
 	t.Setenv("TMPDIR", parent)
-	if err := os.WriteFile(filepath.Join(parent, "glade.yml"), []byte("pdf:\n  command: /bin/false\n"), 0600); err != nil {
+	if err := os.WriteFile(filepath.Join(parent, "glade.yml"), []byte("org:\n  domainUrl: https://parent.example.test\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
 	ws, err := OpenWorkspace(WorkspaceOptions{DataRoot: t.TempDir()})
@@ -78,8 +78,8 @@ func TestCase339PublicDoesNotInheritParentConfiguration(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if loaded.PDF.Command != "" {
-			t.Fatalf("public session inherited parent command %q", loaded.PDF.Command)
+		if loaded.OrgDomainURL != "" {
+			t.Fatalf("public session inherited parent org domain %q", loaded.OrgDomainURL)
 		}
 		return
 	}

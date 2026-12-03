@@ -29,7 +29,7 @@ func TestCase355PlaygroundListenerAuthority(t *testing.T) {
 		t.Fatal(err)
 	}
 	cmd := exec.Command(os.Args[0], "-test.run=^TestCase355PlaygroundListenerAuthority$")
-	cmd.Env = append(os.Environ(), "CASE355_LISTENER_CHILD="+address, "CASE355_DATA_ROOT="+t.TempDir(), "GLADE_SERVER_ALLOWED_HOSTS=", "GLADE_SERVER_PROXY_ORIGINS=", "GLADE_SERVER_CAPABILITY=")
+	cmd.Env = append(os.Environ(), "CASE355_LISTENER_CHILD="+address, "CASE355_DATA_ROOT="+t.TempDir(), "HOME="+t.TempDir(), "GLADE_SERVER_ALLOWED_HOSTS=", "GLADE_SERVER_PROXY_ORIGINS=", "GLADE_SERVER_CAPABILITY=fixture-capability")
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
@@ -44,6 +44,9 @@ func TestCase355PlaygroundListenerAuthority(t *testing.T) {
 		}
 		req.Host = host
 		req.Header.Set("Sec-Fetch-Site", "same-origin")
+		if host == address && origin == "" {
+			req.Header.Set("X-Glade-Capability", "fixture-capability")
+		}
 		if origin != "" {
 			req.Header.Set("Origin", origin)
 		}

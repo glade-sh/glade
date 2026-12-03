@@ -18,7 +18,6 @@ import (
 var ErrNotFound = errors.New("glade config not found")
 
 type Config struct {
-	PDF     PDFConfig     `json:"pdf"`
 	Project ProjectConfig `json:"project"`
 	Org     OrgConfig     `json:"org"`
 	Test    TestConfig    `json:"test"`
@@ -31,10 +30,6 @@ type Config struct {
 // it is off by default. A project's duplicateRules metadata is always honored.
 type DuplicateRulesConfig struct {
 	Standard bool `json:"standard"`
-}
-
-type PDFConfig struct {
-	Command string `json:"command"`
 }
 
 type ProjectConfig struct {
@@ -194,9 +189,8 @@ func parseYAMLSubset(src string) (Config, error) {
 
 		switch configKey {
 		case "pdf.command":
-			cfg.PDF.Command = trimScalar(value)
-			if cfg.PDF.Command != "" && !filepath.IsAbs(cfg.PDF.Command) {
-				return Config{}, fmt.Errorf("glade.yml:%d: pdf.command must be an absolute executable path", lineNo+1)
+			if trimScalar(value) != "" {
+				return Config{}, fmt.Errorf("glade.yml:%d: pdf.command cannot select an executable from project configuration; set GLADE_PDF_COMMAND in the user environment", lineNo+1)
 			}
 		case "test.user.timeZone", "test.user.locale", "test.user.language", "test.user.defaultCurrencyIsoCode", "test.clock.start":
 			scalar := trimScalar(value)
