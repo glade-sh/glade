@@ -24,12 +24,23 @@ export function runCommand(command: string, args: string[], options: GladeRunOpt
 
 function runProcess(command: string, args: string[], options: GladeRunOptions, outputFd?: number): Promise<GladeRunResult> {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, {
-      cwd: options.cwd,
-      env: { ...process.env, ...options.env },
-      stdio: ["ignore", outputFd ?? "pipe", "pipe"],
-      shell: false,
-    });
+    const shim = process.platform === "win32" && /\.(cmd|bat)$/i.test(command);
+    // Node refuses to spawn .cmd shims directly. Run them through the system
+    // cmd.exe by absolute path; callers pass only fixed, trusted arguments.
+    const child = shim
+      ? spawn(path.join(process.env.SystemRoot ?? "C:\\Windows", "System32", "cmd.exe"), ["/d", "/s", "/c", `"${[`"${command}"`, ...args].join(" ")}"`], {
+          cwd: options.cwd,
+          env: { ...process.env, ...options.env },
+          stdio: ["ignore", outputFd ?? "pipe", "pipe"],
+          shell: false,
+          windowsVerbatimArguments: true,
+        })
+      : spawn(command, args, {
+          cwd: options.cwd,
+          env: { ...process.env, ...options.env },
+          stdio: ["ignore", outputFd ?? "pipe", "pipe"],
+          shell: false,
+        });
     let stdout = "";
     let stderr = "";
     child.stdout?.setEncoding("utf8").on("data", (chunk: string) => {
@@ -44,8 +55,18 @@ function runProcess(command: string, args: string[], options: GladeRunOptions, o
 }
 
 export function resolveGladeExecutable(): string {
+  return resolveHostExecutable("glade", [".exe"]);
+}
+
+export function resolveSfExecutable(): string {
+  return resolveHostExecutable("sf", [".exe", ".cmd"]);
+}
+
+// Resolve a tool from absolute entries of the extension host PATH only: never
+// the workspace cwd, and on Windows only the listed extensions.
+export function resolveHostExecutable(name: string, windowsExtensions: string[]): string {
   const windows = process.platform === "win32";
-  const filename = windows ? "glade.exe" : "glade";
+  const candidates = windows ? windowsExtensions.map((ext) => name + ext) : [name];
   // The extension host PATH is independent of workspace terminal settings.
   // Skip empty, drive-relative and current-drive paths before checking files.
   for (const entry of (process.env.PATH ?? "").split(path.delimiter)) {
@@ -53,18 +74,20 @@ export function resolveGladeExecutable(): string {
     if (!path.isAbsolute(directory) || (windows && path.parse(directory).root.length <= 1)) {
       continue;
     }
-    try {
-      const executable = realpathSync.native(path.join(directory, filename));
-      if ((windows && path.extname(executable).toLowerCase() !== ".exe") || !statSync(executable).isFile()) {
-        continue;
+    for (const filename of candidates) {
+      try {
+        const executable = realpathSync.native(path.join(directory, filename));
+        if ((windows && !windowsExtensions.includes(path.extname(executable).toLowerCase())) || !statSync(executable).isFile()) {
+          continue;
+        }
+        accessSync(executable, constants.X_OK);
+        return executable;
+      } catch {
+        // Try the next absolute host PATH entry.
       }
-      accessSync(executable, constants.X_OK);
-      return executable;
-    } catch {
-      // Try the next absolute host PATH entry.
     }
   }
-  throw new Error(`Glade could not find ${filename} on the extension host PATH.`);
+  throw new Error(`Glade could not find ${candidates.join(" or ")} on the extension host PATH.`);
 }
 
 export async function runGlade(args: string[], options: GladeRunOptions = {}): Promise<GladeRunResult> {

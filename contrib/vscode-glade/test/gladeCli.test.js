@@ -72,6 +72,39 @@ function assertAbsoluteHostExecutableResolution() {
 
 assertAbsoluteHostExecutableResolution();
 
+function assertSfResolutionIgnoresCwd() {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vscode-glade-sf-"));
+  const previousPath = process.env.PATH;
+  const previousDir = process.cwd();
+  const names = process.platform === "win32" ? ["sf.exe", "sf.cmd"] : ["sf"];
+  try {
+    const trustedDir = path.join(directory, "host tools");
+    const workspaceDir = path.join(directory, "project");
+    fs.mkdirSync(trustedDir);
+    fs.mkdirSync(path.join(workspaceDir, "relative-bin"), { recursive: true });
+    for (const name of names) {
+      fs.writeFileSync(path.join(workspaceDir, name), "planted", { mode: 0o700 });
+      fs.writeFileSync(path.join(workspaceDir, "relative-bin", name), "planted", { mode: 0o700 });
+    }
+    process.chdir(workspaceDir);
+    process.env.PATH = ["", "relative-bin"].join(path.delimiter);
+    assert.throws(() => glade.resolveSfExecutable(), /extension host PATH/);
+    fs.writeFileSync(path.join(trustedDir, names[names.length - 1]), "host sf", { mode: 0o700 });
+    process.env.PATH = ["", "relative-bin", trustedDir].join(path.delimiter);
+    assert.strictEqual(glade.resolveSfExecutable(), fs.realpathSync.native(path.join(trustedDir, names[names.length - 1])));
+  } finally {
+    process.chdir(previousDir);
+    if (previousPath === undefined) {
+      delete process.env.PATH;
+    } else {
+      process.env.PATH = previousPath;
+    }
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+assertSfResolutionIgnoresCwd();
+
 async function assertDirectFileOutput() {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vscode-glade-export-"));
   const outputPath = path.join(directory, "local data & backups.json");
