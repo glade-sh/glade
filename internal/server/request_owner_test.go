@@ -34,6 +34,7 @@ func TestPrivateListenerOwnerAuthentication(t *testing.T) {
 			}
 			if tc.basic != "" {
 				req.SetBasicAuth("glade", tc.basic)
+				req.Header.Set("Sec-Fetch-Site", "same-origin")
 			}
 			rec := httptest.NewRecorder()
 			handler.ServeHTTP(rec, req)
