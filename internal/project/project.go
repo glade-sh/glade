@@ -557,6 +557,113 @@ type sfdxProject struct {
 	HasManifest        bool               `json:"-"`
 }
 
+// Descriptor describes the project configuration without loading its sources.
+type Descriptor struct {
+	Root               string
+	Namespace          string
+	SourceAPIVersion   string
+	PackageDirectories []PackageDirectory
+	ExtraMetadataDirs  []string
+	Config             config.Config
+	ConfigPath         string
+}
+
+const maxDescriptorRootRedirects = 16
+
+// LoadDescriptor reads project manifests and the effective Glade configuration.
+// It does not validate or walk source, dependency, or extra metadata directories.
+func LoadDescriptor(root string) (Descriptor, error) {
+	root, err := filepath.Abs(root)
+	if err != nil {
+		return Descriptor{}, err
+	}
+	visited := make(map[string]bool)
+	for redirects := 0; redirects <= maxDescriptorRootRedirects; redirects++ {
+		if visited[root] {
+			return Descriptor{}, fmt.Errorf("project.root redirect cycle at %s", root)
+		}
+		visited[root] = true
+		files, err := readProjectDescriptorFiles(root, nil)
+		if err != nil {
+			return Descriptor{}, err
+		}
+		if files.redirectRoot != "" {
+			root = files.redirectRoot
+			continue
+		}
+
+		descriptor := Descriptor{
+			Root:               root,
+			Namespace:          files.sfdx.Namespace,
+			SourceAPIVersion:   files.sfdx.SourceAPIVersion,
+			PackageDirectories: files.sfdx.PackageDirectories,
+			ExtraMetadataDirs:  files.local.Project.ExtraMetadataDirs,
+			Config:             files.local,
+			ConfigPath:         files.localPath,
+		}
+		if descriptor.ConfigPath == "" {
+			cfg, cfgPath, err := config.LoadNearest(root)
+			if err == nil {
+				descriptor.Config = cfg
+				descriptor.ConfigPath = cfgPath
+			} else if !errors.Is(err, config.ErrNotFound) {
+				return Descriptor{}, err
+			}
+		}
+		return descriptor, nil
+	}
+	return Descriptor{}, fmt.Errorf("project.root redirects exceed %d", maxDescriptorRootRedirects)
+}
+
+type projectDescriptorFiles struct {
+	sfdx         sfdxProject
+	local        config.Config
+	localPath    string
+	redirectRoot string
+}
+
+func readProjectDescriptorFiles(root string, v *inputview.View) (projectDescriptorFiles, error) {
+	sfdx, err := loadSFDXProjectWithInputs(root, v)
+	if err != nil {
+		return projectDescriptorFiles{}, err
+	}
+	sfdx.SourceAPIVersion, err = apexversion.PreserveSource(sfdx.SourceAPIVersion)
+	if err != nil {
+		return projectDescriptorFiles{}, err
+	}
+
+	localPath := filepath.Join(root, "glade.yml")
+	local, err := config.LoadFileWithInputs(localPath, v)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return projectDescriptorFiles{}, err
+	}
+	files := projectDescriptorFiles{sfdx: sfdx}
+	if err == nil {
+		files.local = local
+		files.localPath = localPath
+		if configuredRoot := local.Project.Root; configuredRoot != "" {
+			if !filepath.IsAbs(configuredRoot) {
+				configuredRoot = filepath.Join(root, filepath.FromSlash(configuredRoot))
+			}
+			if configuredRoot = filepath.Clean(configuredRoot); configuredRoot != root {
+				files.redirectRoot = configuredRoot
+				return files, nil
+			}
+		}
+		if len(local.Project.PackageDirs) > 0 {
+			files.sfdx.PackageDirectories = packageDirectoriesFromConfig(local.Project.PackageDirs, sfdx.PackageDirectories)
+			files.sfdx.HasManifest = true
+		}
+		if local.Project.DefaultNamespace != "" {
+			files.sfdx.Namespace = local.Project.DefaultNamespace
+		}
+	}
+	if len(files.sfdx.PackageDirectories) == 0 {
+		files.sfdx.PackageDirectories = []PackageDirectory{{Path: "."}}
+	}
+	return files, nil
+}
+
 func Load(root string) (Project, error) {
 	return load(root, nil, nil, false)
 }
@@ -584,54 +691,27 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 	if stack == nil {
 		stack = make(map[string]bool)
 	}
-	cfg, err := loadSFDXProjectWithInputs(absRoot, v)
+	files, err := readProjectDescriptorFiles(absRoot, v)
 	if err != nil {
 		return Project{}, err
 	}
-	cfg.SourceAPIVersion, err = apexversion.PreserveSource(cfg.SourceAPIVersion)
-	if err != nil {
-		return Project{}, err
+	if files.redirectRoot != "" {
+		redirectKey := "redirect\x00" + absRoot + "\x00" + strings.Join(requestedPackages, "\x00")
+		if stack[redirectKey] {
+			return Project{}, nil
+		}
+		stack[redirectKey] = true
+		defer delete(stack, redirectKey)
+		return load(files.redirectRoot, v, stack, dependency, requestedPackages...)
 	}
-	cfgPath := filepath.Join(absRoot, "glade.yml")
-	gladeCfg, cfgErr := config.LoadFileWithInputs(cfgPath, v)
-	if errors.Is(cfgErr, os.ErrNotExist) {
-		cfgErr = config.ErrNotFound
-	}
-	if cfgErr != nil && !errors.Is(cfgErr, config.ErrNotFound) {
-		return Project{}, cfgErr
-	}
+	cfg, gladeCfg := files.sfdx, files.local
+	hasLocalConfig := files.localPath != ""
 	var dependencyCfg config.Config
 	dependencyCfgOK := false
 	loadManagedDependenciesFromConfig := false
-	if cfgErr == nil {
+	if hasLocalConfig {
 		dependencyCfg = gladeCfg
 		dependencyCfgOK = true
-		cfgDir := filepath.Dir(cfgPath)
-		if gladeCfg.Project.Root != "" {
-			configuredRoot := gladeCfg.Project.Root
-			if !filepath.IsAbs(configuredRoot) {
-				configuredRoot = filepath.Join(cfgDir, filepath.FromSlash(configuredRoot))
-			}
-			if cleaned := filepath.Clean(configuredRoot); cleaned != absRoot {
-				redirectKey := "redirect\x00" + absRoot + "\x00" + strings.Join(requestedPackages, "\x00")
-				if stack[redirectKey] {
-					return Project{}, nil
-				}
-				stack[redirectKey] = true
-				defer delete(stack, redirectKey)
-				return load(cleaned, v, stack, dependency, requestedPackages...)
-			}
-		}
-		if len(gladeCfg.Project.PackageDirs) > 0 {
-			cfg.PackageDirectories = packageDirectoriesFromConfig(gladeCfg.Project.PackageDirs, cfg.PackageDirectories)
-			cfg.HasManifest = true
-		}
-		if gladeCfg.Project.DefaultNamespace != "" {
-			cfg.Namespace = gladeCfg.Project.DefaultNamespace
-		}
-	}
-	if len(cfg.PackageDirectories) == 0 {
-		cfg.PackageDirectories = []PackageDirectory{{Path: "."}}
 	}
 	if dependency {
 		cfg.PackageDirectories = dependencyPackageDirectories(cfg.PackageDirectories, requestedPackages...)
@@ -650,7 +730,7 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 		SourceAPIVersion:   cfg.SourceAPIVersion,
 		PackageDirectories: cfg.PackageDirectories,
 	}
-	if cfgErr == nil {
+	if hasLocalConfig {
 		if !dependency {
 			p.Test = gladeCfg.Test
 		}
@@ -664,7 +744,7 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 		p.ManagedPackageDependencies, p.DependencyDiagnostics = loadManagedPackageDependencies(gladeCfg.Project.ManagedPackageDependencies, gladeCfg.Project.NamespaceRemaps, v, stack)
 		p.PackageShims, p.DependencyDiagnostics = loadPackageShims(gladeCfg.Project.PackageShims, v, stack, p.DependencyDiagnostics)
 	}
-	if cfgErr != nil {
+	if !hasLocalConfig {
 		if nearestCfg, _, err := config.LoadNearestWithInputs(absRoot, v); err == nil {
 			if !dependency {
 				p.Test = nearestCfg.Test
@@ -680,14 +760,14 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 		}
 	}
 	var dependencyPaths []string
-	if cfgErr == nil {
+	if hasLocalConfig {
 		dependencyPaths = gladeCfg.Project.DependencyPaths
 	} else if dependencyCfgOK {
 		dependencyPaths = dependencyCfg.Project.DependencyPaths
 	}
 	p.ManagedPackageDependencies, p.DependencyDiagnostics = loadLocalSFDXPackageDependencies(absRoot, cfg, p, stack, dependencyCfg, dependencyCfgOK, loadManagedDependenciesFromConfig, dependencyPaths)
 	var externalNamespaces []string
-	if cfgErr == nil {
+	if hasLocalConfig {
 		externalNamespaces = gladeCfg.Project.ExternalNamespaces
 	} else if dependencyCfgOK {
 		externalNamespaces = dependencyCfg.Project.ExternalNamespaces
