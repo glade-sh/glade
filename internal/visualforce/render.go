@@ -3051,7 +3051,11 @@ var (
 	// ErrStaticResourceNotFound reports a missing resource or bundle entry.
 	ErrStaticResourceNotFound        = errors.New("static resource not found")
 	errStaticResourceZipEntryMissing = errors.New("static resource zip entry missing")
+	errStaticResourceLimitExceeded   = errors.New("static resource limit exceeded")
 )
+
+// maxStaticResourceMemberBytes bounds one expanded member held in memory.
+const maxStaticResourceMemberBytes = 5 * 1000 * 1000
 
 // ValidateStaticResourceName accepts one non-empty path-safe name segment.
 func ValidateStaticResourceName(resourceName string) error {
@@ -3157,10 +3161,20 @@ func readZippedStaticResource(root *os.Root, zipName, subpath string) ([]byte, s
 }
 
 func readStaticResourceZipEntry(entry *zip.File) ([]byte, error) {
+	if entry.UncompressedSize64 > maxStaticResourceMemberBytes {
+		return nil, fmt.Errorf("%w: zip entry %q expands to %d bytes; maximum is %d", errStaticResourceLimitExceeded, entry.Name, entry.UncompressedSize64, maxStaticResourceMemberBytes)
+	}
 	source, err := entry.Open()
 	if err != nil {
 		return nil, err
 	}
 	defer source.Close()
-	return io.ReadAll(source)
+	content, err := io.ReadAll(io.LimitReader(source, maxStaticResourceMemberBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(content) > maxStaticResourceMemberBytes {
+		return nil, fmt.Errorf("%w: zip entry %q exceeds %d bytes while expanding", errStaticResourceLimitExceeded, entry.Name, maxStaticResourceMemberBytes)
+	}
+	return content, nil
 }

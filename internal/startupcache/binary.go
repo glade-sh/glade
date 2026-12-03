@@ -21,8 +21,7 @@ import (
 
 const (
 	stateGobFile = "startup.gob"
-	// Keep the historical filename so an older JSON header is observed and
-	// rejected instead of accidentally enabling legacy-gob fallback.
+	// Keep the historical filename for split-cache path compatibility.
 	stateHeaderFile = "startup.meta.json"
 	// Format 4 rejects snapshots predating the v0.3.5 persisted shape changes.
 	testCacheFormatVersion = 4
@@ -122,10 +121,7 @@ func readGob(projectRoot, subdir string) (*Entry, error) {
 		return nil, err
 	}
 	root = filepath.Clean(root)
-	if subdir == SubdirTest {
-		return readSplitTestCache(root, subdir)
-	}
-	return readLegacyGob(root, subdir)
+	return readSplitTestCache(root, subdir)
 }
 
 func readSplitTestCache(projectRoot, subdir string) (*Entry, error) {
@@ -140,7 +136,7 @@ func readSplitTestCache(projectRoot, subdir string) (*Entry, error) {
 	header, err := readTestCacheHeader(cacheRoot)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return readLegacyGobInRoot(cacheRoot)
+			return nil, nil
 		}
 		if errors.Is(err, errMalformedTestCacheHeader) {
 			return nil, nil
@@ -148,7 +144,7 @@ func readSplitTestCache(projectRoot, subdir string) (*Entry, error) {
 		return nil, err
 	}
 	if header == nil {
-		return readLegacyGobInRoot(cacheRoot)
+		return nil, nil
 	}
 	if header.FormatVersion != testCacheFormatVersion {
 		return nil, nil
@@ -195,10 +191,7 @@ func readSplitTestCacheWithStats(projectRoot, subdir string) (*Entry, ReadStats,
 	if err != nil {
 		stats.ValidationNS = time.Since(validationStarted).Nanoseconds()
 		if errors.Is(err, os.ErrNotExist) {
-			decodeStarted := time.Now()
-			entry, legacyErr := readLegacyGobInRoot(cacheRoot)
-			stats.DecodeNS = time.Since(decodeStarted).Nanoseconds()
-			return entry, stats, legacyErr
+			return nil, stats, nil
 		}
 		if errors.Is(err, errMalformedTestCacheHeader) {
 			return nil, stats, nil
@@ -207,10 +200,7 @@ func readSplitTestCacheWithStats(projectRoot, subdir string) (*Entry, ReadStats,
 	}
 	if header == nil {
 		stats.ValidationNS = time.Since(validationStarted).Nanoseconds()
-		decodeStarted := time.Now()
-		entry, legacyErr := readLegacyGobInRoot(cacheRoot)
-		stats.DecodeNS = time.Since(decodeStarted).Nanoseconds()
-		return entry, stats, legacyErr
+		return nil, stats, nil
 	}
 	if header.FormatVersion != testCacheFormatVersion ||
 		!freshManifest(header.Version, header.ProjectRoot, header.PlatformABI, header.Manifest, projectRoot, Version) ||
@@ -408,44 +398,11 @@ func readTestCachePayload(cacheRoot *os.Root, name, wantHash string, wantSize in
 	return payload, nil
 }
 
-func readLegacyGob(projectRoot, subdir string) (*Entry, error) {
-	cacheRoot, err := openPrivateStartupCacheDir(projectRoot, subdir, false)
-	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return nil, nil
-		}
-		return nil, err
-	}
-	defer cacheRoot.Close()
-	return readLegacyGobInRoot(cacheRoot)
-}
-
-func readLegacyGobInRoot(cacheRoot *os.Root) (*Entry, error) {
-	file, err := cacheRoot.Open(stateGobFile)
-	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return nil, nil
-		}
-		return nil, err
-	}
-	defer file.Close()
-	var entry Entry
-	dec := gob.NewDecoder(file)
-	if err := dec.Decode(&entry); err != nil {
-		return nil, nil
-	}
-	entry.Org.RebaseDecodedSpreadSuppression()
-	return &entry, nil
-}
-
 func writeGob(entry *Entry, subdir string) error {
 	if entry == nil || entry.ProjectRoot == "" {
 		return errors.New("startup cache entry requires project root")
 	}
-	if subdir == SubdirTest {
-		return writeSplitTestCache(entry, subdir)
-	}
-	return writeLegacyGob(entry, subdir)
+	return writeSplitTestCache(entry, subdir)
 }
 
 func writeSplitTestCache(entry *Entry, subdir string) error {
@@ -685,38 +642,6 @@ func pruneInactiveTestPayloadsInRoot(cacheRoot *os.Root, activePayloadFile strin
 		if strings.HasPrefix(name, payloadFilePrefix) && strings.HasSuffix(name, payloadFileSuffix) {
 			_ = cacheRoot.Remove(name)
 		}
-	}
-	return nil
-}
-
-func writeLegacyGob(entry *Entry, subdir string) error {
-	cacheDir := filepath.Join(entry.ProjectRoot, filepath.FromSlash(subdir))
-	if err := os.MkdirAll(cacheDir, 0o755); err != nil { // #nosec G301 -- legacy project-local cache directories retain the established traversal contract.
-		return err
-	}
-	path := filepath.Join(cacheDir, stateGobFile)
-	tmp, err := os.CreateTemp(cacheDir, "startup-*.gob")
-	if err != nil {
-		return err
-	}
-	tmpPath := tmp.Name()
-	writeErr := func() error {
-		defer os.Remove(tmpPath)
-		encoded := *entry
-		encoded.Org.StandardSpreadSuppressed = entry.Org.SpreadSuppressionForGob()
-		enc := gob.NewEncoder(tmp)
-		if err := enc.Encode(&encoded); err != nil {
-			_ = tmp.Close()
-			return err
-		}
-		if err := tmp.Close(); err != nil {
-			return err
-		}
-		return os.Rename(tmpPath, path)
-	}()
-	if writeErr != nil {
-		_ = os.Remove(tmpPath)
-		return writeErr
 	}
 	return nil
 }

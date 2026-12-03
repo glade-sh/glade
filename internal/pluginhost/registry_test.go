@@ -44,6 +44,52 @@ func TestFetchRegistryAndAssetFor(t *testing.T) {
 	}
 }
 
+func TestFetchRegistryRejectsOversizedDocument(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Length", fmt.Sprint(maxPluginRegistryBytes+1))
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer server.Close()
+
+	_, err := FetchRegistry(context.Background(), server.URL)
+	if err == nil || !strings.Contains(err.Error(), "plugin registry exceeds") {
+		t.Fatalf("FetchRegistry() error = %v, want registry size rejection", err)
+	}
+}
+
+func TestCopyWithByteLimitStopsBeforeOverflow(t *testing.T) {
+	var dst strings.Builder
+	written, err := copyWithByteLimit(&dst, strings.NewReader("12345"), 4, "test input")
+	if err == nil || !strings.Contains(err.Error(), "test input exceeds 4 bytes") {
+		t.Fatalf("copyWithByteLimit() error = %v, want size rejection", err)
+	}
+	if written != 4 || dst.String() != "1234" {
+		t.Fatalf("copyWithByteLimit() wrote %d bytes %q, want 4 bytes", written, dst.String())
+	}
+	dst.Reset()
+	written, err = copyWithByteLimit(&dst, strings.NewReader("1234"), 4, "test input")
+	if err != nil || written != 4 || dst.String() != "1234" {
+		t.Fatalf("copyWithByteLimit() exact limit = (%d, %q, %v), want successful four-byte copy", written, dst.String(), err)
+	}
+}
+
+func TestDownloadRegistryAssetRejectsOversizedResponse(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Length", fmt.Sprint(maxPluginArchiveBytes+1))
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer server.Close()
+	path := filepath.Join(t.TempDir(), "plugin.tar.gz")
+
+	err := downloadRegistryAsset(context.Background(), RegistryAsset{URL: server.URL}, path)
+	if err == nil || !strings.Contains(err.Error(), "plugin archive exceeds") {
+		t.Fatalf("downloadRegistryAsset() error = %v, want archive size rejection", err)
+	}
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Fatalf("oversized response left archive at %s: %v", path, err)
+	}
+}
+
 func TestRegistryMissingPlugin(t *testing.T) {
 	index := RegistryIndex{Version: 1}
 

@@ -96,7 +96,7 @@ On each run whose effective policy allows restored-runtime disk reuse (unless
 If anything fails, Glade cold-builds and writes a new cache. Malformed,
 oversized, checksum-invalid, corrupt, or mismatched headers and payloads are
 ignored. Payload writes are streamed, content-addressed, and activated
-atomically. A legacy `startup.gob` is read only when no split header exists.
+atomically. A headerless legacy `startup.gob` is ignored and rebuilt.
 
 ## Trust and recovery
 
