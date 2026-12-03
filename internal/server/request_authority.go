@@ -158,7 +158,12 @@ func GuardHTTPAuthorityWithOptions(next http.Handler, addr string, options Autho
 			}
 		}
 		if ownerRequired && !hasCapability && !issuedBearer {
-			if ownerBrowser && r.Method == http.MethodGet {
+			// Challenge any method, not only GET: browsers send cached Basic
+			// credentials preemptively only under the challenged path, so an
+			// in-page POST or fetch outside the selected URL's directory needs
+			// a 401 to reuse the cached realm credentials. Cross-site requests
+			// are not challenged and keep the 403.
+			if ownerBrowser && !strings.EqualFold(site, "cross-site") && !strings.EqualFold(site, "same-site") {
 				w.Header().Set("WWW-Authenticate", `Basic realm="Glade local owner", charset="UTF-8"`)
 				w.Header().Set("Cache-Control", "no-store")
 				http.Error(w, "owner credentials required (username glade)", http.StatusUnauthorized)

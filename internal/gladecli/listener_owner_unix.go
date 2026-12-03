@@ -3,34 +3,118 @@
 package gladecli
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"sync"
 	"syscall"
 )
 
+var (
+	fallbackListenerMu  sync.Mutex
+	fallbackListenerDir string
+)
+
+// privateListenerDirectory prefers a directory under the home directory. When
+// the home directory is unusable (unset, "/", not owned by the user, or under
+// writable ancestors, as in containers, CI and systemd units), it falls back to
+// a private directory under XDG_RUNTIME_DIR, then to a fresh 0700 temp
+// directory that only this process can later find. The strict owner and mode
+// checks apply to whichever directory is used.
 func privateListenerDirectory(create bool) (string, error) {
-	home, err := os.UserHomeDir()
+	dir, err := homeListenerDirectory(create)
+	if err == nil {
+		return dir, nil
+	}
+	if !errors.Is(err, errHomeUnusable) {
+		// The home directory is usable but its credentials directory or ACL
+		// failed validation. Do not mask that by falling back.
+		return "", err
+	}
+	if dir, ferr := fallbackListenerDirectory(create); ferr == nil {
+		return dir, nil
+	} else if !errors.Is(ferr, os.ErrNotExist) {
+		return "", fmt.Errorf("%w (fallback: %v)", err, ferr)
+	}
+	return "", err
+}
+
+func checkOwnerOnlyDirectory(dir string) error {
+	info, err := os.Lstat(dir)
+	if err != nil {
+		return err
+	}
+	stat, ok := info.Sys().(*syscall.Stat_t)
+	if !ok || !info.IsDir() || stat.Uid != uint32(os.Geteuid()) || info.Mode().Perm() != 0o700 {
+		return fmt.Errorf("owner credentials directory %s must be owner-only", dir)
+	}
+	return validateListenerDirectoryACL(dir, true)
+}
+
+func fallbackListenerDirectory(create bool) (string, error) {
+	if runtime := os.Getenv("XDG_RUNTIME_DIR"); filepath.IsAbs(runtime) {
+		if err := checkOwnerOnlyDirectory(runtime); err == nil {
+			dir := filepath.Join(runtime, "glade-listener-auth")
+			if create {
+				if err := os.Mkdir(dir, 0o700); err != nil && !os.IsExist(err) {
+					return "", err
+				}
+			}
+			if err := checkOwnerOnlyDirectory(dir); err == nil {
+				return dir, nil
+			} else if !errors.Is(err, os.ErrNotExist) {
+				return "", err
+			}
+		}
+	}
+	fallbackListenerMu.Lock()
+	defer fallbackListenerMu.Unlock()
+	if fallbackListenerDir != "" {
+		if err := checkOwnerOnlyDirectory(fallbackListenerDir); err != nil {
+			return "", err
+		}
+		return fallbackListenerDir, nil
+	}
+	if !create {
+		return "", os.ErrNotExist
+	}
+	dir, err := os.MkdirTemp("", "glade-listener-auth-")
 	if err != nil {
 		return "", err
 	}
+	if err := checkOwnerOnlyDirectory(dir); err != nil {
+		_ = os.Remove(dir)
+		return "", err
+	}
+	fallbackListenerDir = dir
+	return dir, nil
+}
+
+var errHomeUnusable = errors.New("home directory cannot hold listener credentials")
+
+func homeListenerDirectory(create bool) (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", fmt.Errorf("%w: %v", errHomeUnusable, err)
+	}
 	if !filepath.IsAbs(home) {
-		return "", fmt.Errorf("home directory must be absolute")
+		return "", fmt.Errorf("%w: home directory must be absolute", errHomeUnusable)
 	}
 	home, err = filepath.EvalSymlinks(home)
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("%w: %v", errHomeUnusable, err)
 	}
 	uid := uint32(os.Geteuid())
 	for path := home; ; path = filepath.Dir(path) {
 		info, err := os.Lstat(path)
 		if err != nil {
-			return "", err
+			return "", fmt.Errorf("%w: %v", errHomeUnusable, err)
 		}
 		stat, ok := info.Sys().(*syscall.Stat_t)
 		if !ok || !info.IsDir() || (stat.Uid != 0 && stat.Uid != uid) || (path == home && stat.Uid != uid) ||
 			(info.Mode().Perm()&0o022 != 0 && info.Mode()&os.ModeSticky == 0) {
-			return "", fmt.Errorf("untrusted home directory ancestor %s", path)
+			return "", fmt.Errorf("%w: untrusted home directory ancestor %s", errHomeUnusable, path)
 		}
 		if err := validateListenerDirectoryACL(path, false); err != nil {
 			return "", err
