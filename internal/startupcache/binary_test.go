@@ -2,6 +2,7 @@ package startupcache
 
 import (
 	"bytes"
+	"encoding/gob"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -42,6 +43,25 @@ func readTestCacheHeaderAtPath(t testing.TB, path string) (*testCacheHeader, err
 	}
 	defer root.Close()
 	return readTestCacheHeader(root)
+}
+
+func writeLegacyTestGob(t testing.TB, entry Entry) {
+	t.Helper()
+	cacheDir := filepath.Join(entry.ProjectRoot, ".glade", "test")
+	if err := os.MkdirAll(cacheDir, 0o700); err != nil {
+		t.Fatalf("MkdirAll() legacy cache error = %v", err)
+	}
+	file, err := os.OpenFile(filepath.Join(cacheDir, stateGobFile), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		t.Fatalf("OpenFile() legacy cache error = %v", err)
+	}
+	if err := gob.NewEncoder(file).Encode(&entry); err != nil {
+		_ = file.Close()
+		t.Fatalf("Encode() legacy cache error = %v", err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("Close() legacy cache error = %v", err)
+	}
 }
 
 func TestWriteWithStatsCreatesPrivateTestCacheDirectory(t *testing.T) {
@@ -757,60 +777,6 @@ func TestWriteWithStatsRejectsPayloadSymlinkSwappedAfterCacheRootOpen(t *testing
 	}
 	if got, want := info.Mode().Perm(), os.FileMode(0o644); got != want {
 		t.Fatalf("swapped payload target permissions = %04o, want unchanged %04o", got, want)
-	}
-}
-
-func TestLegacyGobRoundTrip(t *testing.T) {
-	dir := t.TempDir()
-	entry := Entry{
-		Version:     Version,
-		ProjectRoot: dir,
-		BuiltAt:     "2026-06-09T00:00:00Z",
-		Manifest: Manifest{
-			ProjectRoot: dir,
-			Files:       []File{{Path: "classes/Foo.cls", Size: 12, ModTime: 1}},
-		},
-		Org: storage.OrgState{
-			APIVersion: "64.0",
-			Objects: map[string]storage.ObjectState{
-				"Account": {
-					Definition: storage.ObjectDefinition{
-						APIName: "Account",
-						Fields: map[string]storage.Field{
-							"Name": {APIName: "Name", Type: storage.FieldString},
-						},
-					},
-				},
-			},
-		},
-		Runtime: CompiledRuntime{
-			Methods: map[string]vm.Method{
-				"Foo.bar": {Name: "bar", ClassName: "Foo"},
-			},
-		},
-	}
-	if err := writeLegacyGob(&entry, SubdirTest); err != nil {
-		t.Fatalf("writeLegacyGob() error = %v", err)
-	}
-	gobPath := filepath.Join(dir, ".glade", "test", stateGobFile)
-	if _, err := os.Stat(gobPath); err != nil {
-		t.Fatalf("gob file missing: %v", err)
-	}
-	got, err := Read(dir, SubdirTest)
-	if err != nil {
-		t.Fatalf("Read() error = %v", err)
-	}
-	if got == nil {
-		t.Fatal("Read() = nil")
-	}
-	if got.Version != entry.Version {
-		t.Fatalf("version = %d, want %d", got.Version, entry.Version)
-	}
-	if got.Runtime.Methods["Foo.bar"].Name != "bar" {
-		t.Fatalf("method name = %q", got.Runtime.Methods["Foo.bar"].Name)
-	}
-	if got.Org.Objects["Account"].Definition.APIName != "Account" {
-		t.Fatalf("org object api name = %q", got.Org.Objects["Account"].Definition.APIName)
 	}
 }
 
@@ -1771,7 +1737,7 @@ func TestSplitCacheRejectsPayloadHashMismatch(t *testing.T) {
 	}
 }
 
-func TestLegacyGobFallbackWhenHeaderMissing(t *testing.T) {
+func TestSplitCacheHeaderlessLegacyGobIsIgnored(t *testing.T) {
 	dir := t.TempDir()
 	entry := Entry{
 		Version:     Version,
@@ -1779,15 +1745,20 @@ func TestLegacyGobFallbackWhenHeaderMissing(t *testing.T) {
 		Manifest:    Manifest{ProjectRoot: dir},
 		Runtime:     CompiledRuntime{Methods: map[string]vm.Method{"Foo.bar": {Name: "bar", ClassName: "Foo"}}},
 	}
-	if err := writeLegacyGob(&entry, SubdirTest); err != nil {
-		t.Fatalf("writeLegacyGob() error = %v", err)
-	}
+	writeLegacyTestGob(t, entry)
 	got, err := Read(dir, SubdirTest)
 	if err != nil {
 		t.Fatalf("Read() error = %v", err)
 	}
-	if got == nil || got.Runtime.Methods["Foo.bar"].Name != "bar" {
-		t.Fatalf("legacy Read() = %#v", got)
+	if got != nil {
+		t.Fatalf("Read() = %#v, want a cache miss for a headerless legacy gob", got)
+	}
+	got, stats, err := ReadWithStats(dir, SubdirTest)
+	if err != nil {
+		t.Fatalf("ReadWithStats() error = %v", err)
+	}
+	if got != nil || stats.DecodeNS != 0 {
+		t.Fatalf("ReadWithStats() = %#v, %#v; want a cache miss without decoding", got, stats)
 	}
 }
 
@@ -1809,9 +1780,7 @@ func TestSplitCacheMalformedHeaderDoesNotFallBackToLegacyGob(t *testing.T) {
 			dir := t.TempDir()
 			entry := currentStartupCacheTestEntry(t, dir)
 			entry.Runtime = CompiledRuntime{Methods: map[string]vm.Method{"Legacy.method": {Name: "method", ClassName: "Legacy"}}}
-			if err := writeLegacyGob(&entry, SubdirTest); err != nil {
-				t.Fatalf("writeLegacyGob() error = %v", err)
-			}
+			writeLegacyTestGob(t, entry)
 			header := testCacheHeader{
 				FormatVersion: testCacheFormatVersion,
 				Version:       entry.Version,
