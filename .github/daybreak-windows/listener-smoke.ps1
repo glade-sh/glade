@@ -6,6 +6,14 @@ if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))
   throw 'Listener test must run without administrator membership'
 }
 
+# The runner's inherited TEMP/TMP point into the administrator's profile.
+$env:USERPROFILE = [Environment]::GetFolderPath('UserProfile')
+$env:LOCALAPPDATA = [Environment]::GetFolderPath('LocalApplicationData')
+$env:APPDATA = [Environment]::GetFolderPath('ApplicationData')
+$env:TEMP = Join-Path $PSScriptRoot 'temp'
+$env:TMP = $env:TEMP
+New-Item -ItemType Directory -Force $env:TEMP | Out-Null
+
 & (Join-Path $PSScriptRoot 'listener-owner.test.exe') '-test.v'
 $glade = Join-Path $PSScriptRoot 'glade.exe'
 $project = Join-Path $PSScriptRoot 'project'
