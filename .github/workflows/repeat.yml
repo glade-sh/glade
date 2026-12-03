@@ -11,34 +11,86 @@ on:
 permissions:
   contents: read
 jobs:
+  prepare:
+    name: Prepare verified Git archives on Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Archive exact sources without the reserved Windows fixture
+        env:
+          EDITOR_SHA: ${{ inputs.editor_sha }}
+          LOOPBACK_SHA: ${{ inputs.loopback_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          bare="${RUNNER_TEMP}/daybreak.git"
+          out="${RUNNER_TEMP}/daybreak-sources"
+          mkdir -p "$out"
+          git init --bare "$bare"
+          archive_commit() {
+            local commit="$1" dest="$2"
+            shift 2
+            [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+            git --git-dir="$bare" fetch --no-tags --depth=1 https://github.com/glade-sh/glade.git "$commit"
+            [[ "$(git --git-dir="$bare" rev-parse FETCH_HEAD)" == "$commit" ]]
+            git --git-dir="$bare" archive --format=tar.gz -o "$out/$dest.tar.gz" "$commit" -- "$@"
+            printf '%s\n' "$commit" > "$out/$dest.commit"
+            sha256sum "$out/$dest.tar.gz" | cut -d ' ' -f 1 > "$out/$dest.sha256"
+          }
+          archive_commit "$GITHUB_SHA" harness .github/daybreak-windows
+          excluded=':(exclude)internal/apextest/testdata/conformance/process_builder_review_forceignore/project/aux'
+          if [[ -n "$EDITOR_SHA" ]]; then archive_commit "$EDITOR_SHA" editor . "$excluded"; fi
+          if [[ -n "$LOOPBACK_SHA" ]]; then archive_commit "$LOOPBACK_SHA" loopback . "$excluded"; fi
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: inputs.editor_sha != ''
+        with:
+          name: daybreak-windows-editor-source
+          path: |
+            ${{ runner.temp }}/daybreak-sources/harness.*
+            ${{ runner.temp }}/daybreak-sources/editor.*
+          compression-level: 0
+          retention-days: 2
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: inputs.loopback_sha != ''
+        with:
+          name: daybreak-windows-loopback-source
+          path: |
+            ${{ runner.temp }}/daybreak-sources/harness.*
+            ${{ runner.temp }}/daybreak-sources/loopback.*
+          compression-level: 0
+          retention-days: 2
   editor:
     name: VS Code trust and native terminal
     if: inputs.editor_sha != ''
+    needs: prepare
     runs-on: windows-2025
     timeout-minutes: 22
     steps:
-      - name: Materialize verified Git source without a Windows checkout
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: daybreak-windows-editor-source
+          path: source-archives
+      - name: Verify and extract the native test sources
         env:
           EXPECTED_SHA: ${{ inputs.editor_sha }}
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          $gitDir = Join-Path $env:RUNNER_TEMP 'daybreak-objects.git'
-          $archive = Join-Path $env:RUNNER_TEMP 'daybreak-source.tar'
-          git init --bare $gitDir
-          foreach ($sha in @($env:GITHUB_SHA, $env:EXPECTED_SHA)) {
-            if ($sha -cnotmatch '^[0-9a-f]{40}$') { throw 'Expected a full commit SHA' }
-            git "--git-dir=$gitDir" fetch --no-tags --depth=1 https://github.com/glade-sh/glade.git $sha
-            if ((git "--git-dir=$gitDir" rev-parse FETCH_HEAD) -cne $sha) { throw 'Fetched the wrong commit' }
+          function Extract-Source($Name, $Commit, $Destination) {
+            $record = (Get-Content "source-archives/$Name.commit" -Raw).Trim()
+            if ($record -cne $Commit) { throw "Wrong commit for $Name" }
+            $archive = "source-archives/$Name.tar.gz"
+            $expected = (Get-Content "source-archives/$Name.sha256" -Raw).Trim()
+            if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) {
+              throw "Archive digest mismatch for $Name"
+            }
+            New-Item -ItemType Directory -Force $Destination | Out-Null
+            tar.exe -xf $archive -C $Destination
+            Write-Host "Extracted verified $Name commit $Commit"
           }
-          New-Item -ItemType Directory -Force harness, proposal | Out-Null
-          git "--git-dir=$gitDir" archive --format=tar "--output=$archive" $env:GITHUB_SHA -- .github/daybreak-windows
-          tar.exe -xf $archive -C harness
-          # Exclude only the unrelated Apex fixture with a reserved Windows path.
-          git "--git-dir=$gitDir" archive --format=tar "--output=$archive" $env:EXPECTED_SHA -- . ':(exclude)internal/apextest/testdata/conformance/process_builder_review_forceignore/project/aux'
-          tar.exe -xf $archive -C proposal
-          Write-Host "Materialized exact proposal source $env:EXPECTED_SHA (excluding the AUX fixture)."
+          Extract-Source harness $env:GITHUB_SHA harness
+          Extract-Source editor $env:EXPECTED_SHA proposal
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
         with:
           go-version-file: proposal/go.mod
@@ -91,31 +143,35 @@ jobs:
   loopback:
     name: Windows ACL and standard-user listener
     if: inputs.loopback_sha != ''
+    needs: prepare
     runs-on: windows-2025
     timeout-minutes: 35
     steps:
-      - name: Materialize verified Git source without a Windows checkout
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: daybreak-windows-loopback-source
+          path: source-archives
+      - name: Verify and extract the native test sources
         env:
           EXPECTED_SHA: ${{ inputs.loopback_sha }}
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          $gitDir = Join-Path $env:RUNNER_TEMP 'daybreak-objects.git'
-          $archive = Join-Path $env:RUNNER_TEMP 'daybreak-source.tar'
-          git init --bare $gitDir
-          foreach ($sha in @($env:GITHUB_SHA, $env:EXPECTED_SHA)) {
-            if ($sha -cnotmatch '^[0-9a-f]{40}$') { throw 'Expected a full commit SHA' }
-            git "--git-dir=$gitDir" fetch --no-tags --depth=1 https://github.com/glade-sh/glade.git $sha
-            if ((git "--git-dir=$gitDir" rev-parse FETCH_HEAD) -cne $sha) { throw 'Fetched the wrong commit' }
+          function Extract-Source($Name, $Commit, $Destination) {
+            $record = (Get-Content "source-archives/$Name.commit" -Raw).Trim()
+            if ($record -cne $Commit) { throw "Wrong commit for $Name" }
+            $archive = "source-archives/$Name.tar.gz"
+            $expected = (Get-Content "source-archives/$Name.sha256" -Raw).Trim()
+            if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) {
+              throw "Archive digest mismatch for $Name"
+            }
+            New-Item -ItemType Directory -Force $Destination | Out-Null
+            tar.exe -xf $archive -C $Destination
+            Write-Host "Extracted verified $Name commit $Commit"
           }
-          New-Item -ItemType Directory -Force harness, proposal | Out-Null
-          git "--git-dir=$gitDir" archive --format=tar "--output=$archive" $env:GITHUB_SHA -- .github/daybreak-windows
-          tar.exe -xf $archive -C harness
-          # Exclude only the unrelated Apex fixture with a reserved Windows path.
-          git "--git-dir=$gitDir" archive --format=tar "--output=$archive" $env:EXPECTED_SHA -- . ':(exclude)internal/apextest/testdata/conformance/process_builder_review_forceignore/project/aux'
-          tar.exe -xf $archive -C proposal
-          Write-Host "Materialized exact proposal source $env:EXPECTED_SHA (excluding the AUX fixture)."
+          Extract-Source harness $env:GITHUB_SHA harness
+          Extract-Source loopback $env:EXPECTED_SHA proposal
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
         with:
           go-version-file: proposal/go.mod
