@@ -141,7 +141,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusRequestEntityTooLarge, "public request body too large")
 		return
 	}
-	if s.requests != nil && !(s.sessions != nil && isRunRequest(r)) {
+	if s.requests != nil && !(s.sessions != nil && usesSessionRunner(r)) {
 		if !tryPublicRequestSlot(s.requests) {
 			writeError(w, http.StatusServiceUnavailable, "public playground is busy")
 			return
@@ -327,7 +327,7 @@ func (s *Server) listExamples() []ExampleProject {
 
 func (s *Server) projectReferenceExample(ref ProjectReference) ExampleProject {
 	tags := append([]string{"local"}, ref.Tags...)
-	return ExampleProject{
+	example := ExampleProject{
 		ID:          ref.ID,
 		Name:        ref.Name,
 		Description: ref.Description,
@@ -335,6 +335,13 @@ func (s *Server) projectReferenceExample(ref ProjectReference) ExampleProject {
 		FileCount:   0,
 		Source:      "local",
 	}
+	if !s.public {
+		example.Path = ref.Path
+		if example.Description == "" {
+			example.Description = ref.Path
+		}
+	}
+	return example
 }
 
 func (s *Server) loadSource(id string) (WorkspaceMetadata, error) {

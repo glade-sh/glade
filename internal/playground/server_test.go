@@ -675,6 +675,40 @@ func TestServerHidesBuiltInExamplesUnlessEnabled(t *testing.T) {
 	}
 }
 
+func TestPrivateProjectReferenceExamplesKeepHostPaths(t *testing.T) {
+	projectRoot := t.TempDir()
+	writePlaygroundTestFile(t, filepath.Join(projectRoot, "sfdx-project.json"), sfdxProjectJSON)
+	ws, err := OpenWorkspace(WorkspaceOptions{DataRoot: t.TempDir(), ID: "default"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler := NewServer(ws, ServerOptions{ProjectReferences: []ProjectReference{
+		{ID: "explicit", Name: "Explicit", Path: projectRoot, Description: "Project example"},
+		{ID: "undescribed", Name: "Undescribed", Path: projectRoot},
+	}})
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/playground/api/examples", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("list examples status = %d, body = %s", rec.Code, rec.Body)
+	}
+	var listed struct {
+		Examples []ExampleProject `json:"examples"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &listed); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"explicit": "Project example", "undescribed": projectRoot}
+	for _, example := range listed.Examples {
+		if description, ok := want[example.ID]; !ok || example.Path != projectRoot || example.Description != description {
+			t.Fatalf("unexpected private example metadata: %+v", example)
+		}
+		delete(want, example.ID)
+	}
+	if len(want) != 0 {
+		t.Fatalf("missing private examples: %v", want)
+	}
+}
+
 func TestPublicProjectReferenceExamplesHideHostPaths(t *testing.T) {
 	t.Cleanup(apextest.InvalidateRuntimeCaches)
 	projectRoot := t.TempDir()

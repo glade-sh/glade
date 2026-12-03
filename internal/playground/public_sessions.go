@@ -17,12 +17,12 @@ const publicSessionsPerClient = 8
 const publicSessionIdle = 30 * time.Minute
 
 type publicSession struct {
-	server   *Server
-	root     string
-	lastUsed time.Time
-	active   int
-	clientIP string
-	running  bool
+	server     *Server
+	root       string
+	lastUsed   time.Time
+	active     int
+	clientIP   string
+	runnerBusy bool
 }
 
 type publicSessions struct {
@@ -52,13 +52,13 @@ func (p *publicSessions) serve(w http.ResponseWriter, r *http.Request, limiter *
 		id = cookie.Value
 	}
 	session := p.items[id]
-	run := isRunRequest(r)
-	if run {
+	usesRunner := usesSessionRunner(r)
+	if usesRunner {
 		// Check the session before taking a shared slot. Neither check waits
 		// for capacity while the request body has an active read deadline.
-		if session != nil && session.running {
+		if session != nil && session.runnerBusy {
 			p.mu.Unlock()
-			writeError(w, http.StatusServiceUnavailable, "public playground session already has a run in progress")
+			writeError(w, http.StatusServiceUnavailable, "public playground session already has an operation in progress")
 			return
 		}
 		if !tryPublicRequestSlot(requests) {
@@ -131,16 +131,16 @@ func (p *publicSessions) serve(w http.ResponseWriter, r *http.Request, limiter *
 	}
 	session.active++
 	session.lastUsed = now
-	if run {
-		session.running = true
+	if usesRunner {
+		session.runnerBusy = true
 	}
 	p.mu.Unlock()
 	defer func() {
 		p.mu.Lock()
 		session.active--
 		session.lastUsed = time.Now()
-		if run {
-			session.running = false
+		if usesRunner {
+			session.runnerBusy = false
 		}
 		if p.closed && session.active == 0 {
 			delete(p.items, id)
@@ -149,6 +149,21 @@ func (p *publicSessions) serve(w http.ResponseWriter, r *http.Request, limiter *
 		p.mu.Unlock()
 	}()
 	session.server.serveHTTP(w, r)
+}
+
+// These routes take the runner or workspace mutation lock. Admit them one at
+// a time per public session so requests never wait for those locks in a shared slot.
+func usesSessionRunner(r *http.Request) bool {
+	switch r.URL.Path {
+	case "/playground/api/run", "/playground/api/reset", "/playground/api/examples/load":
+		return r.Method == http.MethodPost
+	case "/playground/api/database":
+		return r.Method == http.MethodGet
+	case "/playground/api/files":
+		return r.Method == http.MethodPut || r.Method == http.MethodDelete
+	default:
+		return false
+	}
 }
 
 // Close prevents new sessions and removes idle session data. Active sessions
