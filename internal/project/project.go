@@ -602,7 +602,7 @@ func LoadDescriptor(root string) (Descriptor, error) {
 			ConfigPath:         files.localPath,
 		}
 		if descriptor.ConfigPath == "" {
-			cfg, cfgPath, err := config.LoadNearest(root)
+			cfg, cfgPath, err := config.LoadNearestWithInputs(root, nil)
 			if err == nil {
 				descriptor.Config = cfg
 				descriptor.ConfigPath = cfgPath

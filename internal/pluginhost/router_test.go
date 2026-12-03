@@ -22,9 +22,10 @@ func TestFindByCommandRoot(t *testing.T) {
 }
 
 func TestPluginSubprocessEnvUsesExplicitAllowlist(t *testing.T) {
+	home := t.TempDir()
 	got := pluginSubprocessEnv([]string{
 		"PATH=/usr/bin",
-		"HOME=/home/plugin-user",
+		"HOME=" + home,
 		"TMPDIR=/tmp/plugin",
 		"GLADE_SALESFORCE_DOCS_SOURCE=/docs/salesforce",
 		"GLADE_LWC_DOCS_SOURCE=/docs/lwc",
@@ -39,7 +40,7 @@ func TestPluginSubprocessEnvUsesExplicitAllowlist(t *testing.T) {
 	})
 	want := []string{
 		"PATH=/usr/bin",
-		"HOME=/home/plugin-user",
+		"HOME=" + home,
 		"TMPDIR=/tmp/plugin",
 		"GLADE_SALESFORCE_DOCS_SOURCE=/docs/salesforce",
 		"GLADE_LWC_DOCS_SOURCE=/docs/lwc",
