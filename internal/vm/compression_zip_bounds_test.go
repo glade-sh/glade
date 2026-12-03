@@ -153,10 +153,9 @@ func TestCompressionZipReaderEnforcesConfiguredLimits(t *testing.T) {
 			limits := initial
 			test.adjust(&limits)
 			_, _, err := readCompressionZipEntriesWithLimits(archive, limits)
-			var thrown *apexThrowError
-			if !errors.As(err, &thrown) || exceptionQualifiedTypeName(thrown.value.Type) != "compression.ZipException" ||
-				exceptionMessage(thrown.value) != "Zip archive exceeds local safety limits" {
-				t.Fatalf("error = %v, want compression.ZipException safety limit", err)
+			var overflow *compressionZipLimitError
+			if !errors.As(err, &overflow) {
+				t.Fatalf("error = %v, want a heap limit trip", err)
 			}
 		})
 	}
@@ -244,5 +243,161 @@ func TestCompressionZipUint32Bounds(t *testing.T) {
 				t.Fatalf("conversion = %d, %v; want %d, nil", got, err, tc.want)
 			}
 		})
+	}
+}
+
+func zipLimitException(t *testing.T, archive string) *RuntimeError {
+	t.Helper()
+	_, err := (&VM{}).newCompressionZipReader(platformScalar("Blob", archive))
+	var runtimeErr *RuntimeError
+	if !errors.As(err, &runtimeErr) || runtimeErr.Type != "System.LimitException" ||
+		!strings.HasPrefix(runtimeErr.Message, "Apex heap size too large: ") {
+		t.Fatalf("error = %v, want System.LimitException Apex heap size too large", err)
+	}
+	return runtimeErr
+}
+
+func deflateZerosArchive(t *testing.T, size int) string {
+	t.Helper()
+	var archive strings.Builder
+	writer := zip.NewWriter(&archive)
+	entry, err := writer.CreateHeader(&zip.FileHeader{Name: "zeros.bin", Method: zip.Deflate})
+	if err != nil {
+		t.Fatal(err)
+	}
+	chunk := make([]byte, 1<<20)
+	for remaining := size; remaining > 0; remaining -= len(chunk) {
+		if _, err := entry.Write(chunk[:min(len(chunk), remaining)]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return archive.String()
+}
+
+// A tiny deflate archive that expands past the production heap bound throws
+// Salesforce's uncatchable LimitException, with bounded memory.
+func TestCompressionZipDeflateBombThrowsHeapLimitException(t *testing.T) {
+	archive := deflateZerosArchive(t, nativeHeapThreshold+1)
+	if len(archive) > 1<<20 {
+		t.Fatalf("bomb archive is %d bytes, want a small archive", len(archive))
+	}
+	zipLimitException(t, archive)
+}
+
+func TestCompressionZipExactHeapLimitBoundary(t *testing.T) {
+	archive := deflateZerosArchive(t, nativeHeapThreshold)
+	entries, _, err := readCompressionZipEntries(archive)
+	if err != nil {
+		t.Fatalf("entry of exactly the heap threshold: %v", err)
+	}
+	if got := len(blobText(compressionZipEntryContent(entries.List[0]))); got != nativeHeapThreshold {
+		t.Fatalf("content = %d bytes, want %d", got, nativeHeapThreshold)
+	}
+	zipLimitException(t, deflateZerosArchive(t, nativeHeapThreshold+1))
+}
+
+func TestCompressionZipEntryCountLimitBoundary(t *testing.T) {
+	archive := writeCompressionZipReadFixture(t, "", false)
+	limits := compressionZipReadLimits{archiveBytes: len(archive), metadataBytes: len(archive), entries: 2, entryBytes: 5, expandedBytes: 10}
+	if _, _, err := readCompressionZipEntriesWithLimits(archive, limits); err != nil {
+		t.Fatal(err)
+	}
+	limits.entries = 1
+	var overflow *compressionZipLimitError
+	if _, _, err := readCompressionZipEntriesWithLimits(archive, limits); !errors.As(err, &overflow) {
+		t.Fatalf("one over the entry cap returned %v", err)
+	}
+}
+
+func TestCompressionZipProductionAllowsClassicEntryCount(t *testing.T) {
+	entries := make([]Value, 1<<16-1)
+	for i := range entries {
+		entry := Object("compression.ZipEntry")
+		entry.Fields["name"] = String(fmt.Sprintf("e%05d", i))
+		entry.Fields["method"] = compressionEnumValue("compression.Method", "STORED")
+		entries[i] = entry
+	}
+	archive, err := writeCompressionZipArchive(entries, Null)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, _, err := readCompressionZipEntries(archive)
+	if err != nil || len(got.List) != len(entries) {
+		t.Fatalf("read %d entries, %v; want %d", len(got.List), err, len(entries))
+	}
+}
+
+// patchedSingleEntryArchive rewrites the only central directory header: the
+// 32-bit sizes become the given values and extra is appended to its extra field.
+func patchedSingleEntryArchiveSizes(t *testing.T, compressed, uncompressed uint32, extra []byte) (string, uint64, uint64) {
+	t.Helper()
+	var archive strings.Builder
+	writer := zip.NewWriter(&archive)
+	entry, err := writer.CreateHeader(&zip.FileHeader{Name: "deflated.txt", Method: zip.Deflate})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := entry.Write([]byte("bravo")); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	raw := archive.String()
+	order := binaryencoding.LittleEndian
+	cd := strings.Index(raw, "PK\x01\x02")
+	eocd := len(raw) - 22
+	header := []byte(raw[cd:eocd])
+	nameLen := int(order.Uint16(header[28:]))
+	if order.Uint16(header[30:]) != 0 || order.Uint16(header[32:]) != 0 {
+		t.Fatal("fixture header unexpectedly has extra data or a comment")
+	}
+	realCompressed, realUncompressed := uint64(order.Uint32(header[20:])), uint64(order.Uint32(header[24:]))
+	order.PutUint32(header[20:], compressed)
+	order.PutUint32(header[24:], uncompressed)
+	order.PutUint16(header[30:], uint16(len(extra)))
+	header = append(header[:46+nameLen], extra...)
+	end := []byte(raw[eocd:])
+	order.PutUint32(end[12:], uint32(len(header)))
+	return raw[:cd] + string(header) + string(end), realCompressed, realUncompressed
+}
+
+func TestCompressionZipReaderHonorsZIP64ExtraField(t *testing.T) {
+	order := binaryencoding.LittleEndian
+	_, realCompressed, realUncompressed := patchedSingleEntryArchiveSizes(t, 0, 0, nil)
+	extra := make([]byte, 20)
+	order.PutUint16(extra[0:], 0x0001)
+	order.PutUint16(extra[2:], 16)
+	order.PutUint64(extra[4:], realUncompressed)
+	order.PutUint64(extra[12:], realCompressed)
+	archive, _, _ := patchedSingleEntryArchiveSizes(t, 0xffffffff, 0xffffffff, extra)
+	entries, names, err := readCompressionZipEntries(archive)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(names.List) != 1 || blobText(compressionZipEntryContent(entries.List[0])) != "bravo" {
+		t.Fatalf("ZIP64 extra entry read as %v", names.List)
+	}
+	if got := entries.List[0].Fields["compressedSize"].Int; uint64(got) != realCompressed {
+		t.Fatalf("compressedSize = %d, want %d", got, realCompressed)
+	}
+	if got := entries.List[0].Fields["uncompressedSize"].Int; uint64(got) != realUncompressed {
+		t.Fatalf("uncompressedSize = %d, want %d", got, realUncompressed)
+	}
+}
+
+// A declared compressed size past the end of the archive reads to EOF, as it
+// did before the hardening, rather than failing the whole archive.
+func TestCompressionZipReaderToleratesOversizedDeclaredCompressedSize(t *testing.T) {
+	archive, _, _ := patchedSingleEntryArchiveSizes(t, 1<<30, 5, nil)
+	entries, _, err := readCompressionZipEntries(archive)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := blobText(compressionZipEntryContent(entries.List[0])); got != "bravo" {
+		t.Fatalf("content = %q, want bravo", got)
 	}
 }

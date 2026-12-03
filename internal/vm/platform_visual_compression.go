@@ -200,11 +200,15 @@ func newCompressionZipWriter() Value {
 	return writer
 }
 
-func newCompressionZipReader(archive Value) (Value, error) {
+func (vm *VM) newCompressionZipReader(archive Value) (Value, error) {
 	reader := Object("compression.ZipReader")
 	reader.Fields["archive"] = archive
 	entries, names, err := readCompressionZipEntries(blobText(archive))
 	if err != nil {
+		var overflow *compressionZipLimitError
+		if errors.As(err, &overflow) {
+			return Null, vm.compressionZipHeapLimitError(overflow.used)
+		}
 		return Null, err
 	}
 	reader.Fields["entries"] = entries
@@ -800,13 +804,32 @@ func compressionZipFoldName(name string) string {
 }
 
 func readCompressionZipEntries(data string) (Value, Value, error) {
+	// Salesforce bounds ZIP reading by the Apex heap, not by fixed entry or
+	// metadata caps. Derive every cap from the heap threshold: the central
+	// directory can never exceed the archive, and the entry count allows at
+	// least the 65,535 of a classic ZIP (ZIP64 may declare more; each parsed
+	// entry is budgeted at 512 heap bytes).
 	return readCompressionZipEntriesWithLimits(data, compressionZipReadLimits{
 		archiveBytes:  nativeHeapThreshold,
-		metadataBytes: 2 << 20,
-		entries:       10_000,
+		metadataBytes: nativeHeapThreshold,
+		entries:       max(1<<16-1, nativeHeapThreshold/512),
 		entryBytes:    nativeHeapThreshold,
 		expandedBytes: nativeHeapThreshold,
 	})
+}
+
+// compressionZipLimitError reports a read that would pass the heap bound. The
+// VM turns it into Salesforce's uncatchable System.LimitException.
+type compressionZipLimitError struct{ used int }
+
+func (e *compressionZipLimitError) Error() string { return "Zip archive exceeds the Apex heap limit" }
+
+func (vm *VM) compressionZipHeapLimitError(used int) error {
+	used = max(used, nativeHeapThreshold+1)
+	if err := vm.heapLimitError(used, vm.limitCaps.HeapSize); err != nil {
+		return err
+	}
+	return &RuntimeError{Type: "System.LimitException", Message: fmt.Sprintf("Apex heap size too large: %d", used), Stack: vm.stackFrames()}
 }
 
 type compressionZipReadLimits struct {
@@ -819,7 +842,7 @@ type compressionZipReadLimits struct {
 
 func readCompressionZipEntriesWithLimits(data string, limits compressionZipReadLimits) (Value, Value, error) {
 	if len(data) > limits.archiveBytes {
-		return Null, Null, compressionZipSafetyError()
+		return Null, Null, &compressionZipLimitError{used: len(data)}
 	}
 	// Go bounds its speculative file-slice capacity by archive size divided
 	// by 30. Also cap the metadata it reads while discovering actual entries.
@@ -830,13 +853,13 @@ func readCompressionZipEntriesWithLimits(data string, limits compressionZipReadL
 	}
 	reader, err := zip.NewReader(source, int64(len(data)))
 	if source.exhausted {
-		return Null, Null, compressionZipSafetyError()
+		return Null, Null, &compressionZipLimitError{used: limits.archiveBytes + 1}
 	}
 	if err != nil {
 		return Null, Null, compressionZipLoadError()
 	}
 	if len(reader.File) > limits.entries {
-		return Null, Null, compressionZipSafetyError()
+		return Null, Null, &compressionZipLimitError{used: limits.archiveBytes + 1}
 	}
 	source.opened = true
 
@@ -871,14 +894,14 @@ func readCompressionZipEntriesWithLimits(data string, limits compressionZipReadL
 		} else if !unsupported {
 			// Bound the compressed work even if central entries refer to
 			// overlapping local data, and meter actual output independently.
-			if file.CompressedSize64 > remainingCompressed {
-				return Null, Null, compressionZipSafetyError()
-			}
-			remainingCompressed -= file.CompressedSize64
+			// A declared compressed size past the archive end reads to EOF as
+			// before; the shared budget keeps overlapping entries bounded.
+			raw = io.LimitReader(raw, int64(remainingCompressed))
+			remainingCompressed -= min(file.CompressedSize64, remainingCompressed)
 			limit := min(limits.entryBytes, remainingExpanded)
 			content, err = readCompressionZipEntry(raw, file.Method, limit)
 			if errors.Is(err, errCompressionZipReadLimit) {
-				return Null, Null, compressionZipSafetyError()
+				return Null, Null, &compressionZipLimitError{used: limits.expandedBytes - remainingExpanded + limit + 1}
 			}
 			if err != nil {
 				if file.Method == zip.Store {
@@ -986,8 +1009,4 @@ func compressionNullPointerError() error {
 
 func compressionZipLoadError() error {
 	return newExceptionError("compression.ZipException", "Could not load Zip \nError reading Zip content from SeekableInMemoryByteChannel")
-}
-
-func compressionZipSafetyError() error {
-	return newExceptionError("compression.ZipException", "Zip archive exceeds local safety limits")
 }
