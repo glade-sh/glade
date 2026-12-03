@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"compress/flate"
 	binaryencoding "encoding/binary"
+	"errors"
 	"fmt"
 	"hash/crc32"
 	"io"
@@ -799,15 +800,52 @@ func compressionZipFoldName(name string) string {
 }
 
 func readCompressionZipEntries(data string) (Value, Value, error) {
-	dataBytes := []byte(data)
-	reader, err := zip.NewReader(bytes.NewReader(dataBytes), int64(len(dataBytes)))
-	if err != nil {
-		return Null, Null, newExceptionError("compression.ZipException", "Could not load Zip \nError reading Zip content from SeekableInMemoryByteChannel")
+	return readCompressionZipEntriesWithLimits(data, compressionZipReadLimits{
+		archiveBytes:  nativeHeapThreshold,
+		metadataBytes: 2 << 20,
+		entries:       10_000,
+		entryBytes:    nativeHeapThreshold,
+		expandedBytes: nativeHeapThreshold,
+	})
+}
+
+type compressionZipReadLimits struct {
+	archiveBytes  int
+	metadataBytes int
+	entries       int
+	entryBytes    int
+	expandedBytes int
+}
+
+func readCompressionZipEntriesWithLimits(data string, limits compressionZipReadLimits) (Value, Value, error) {
+	if len(data) > limits.archiveBytes {
+		return Null, Null, compressionZipSafetyError()
 	}
+	// Go bounds its speculative file-slice capacity by archive size divided
+	// by 30. Also cap the metadata it reads while discovering actual entries.
+	// This keeps Go's ZIP64 and directory-offset compatibility handling.
+	source := &compressionZipMetadataReader{
+		reader:    strings.NewReader(data),
+		remaining: int64(limits.metadataBytes),
+	}
+	reader, err := zip.NewReader(source, int64(len(data)))
+	if source.exhausted {
+		return Null, Null, compressionZipSafetyError()
+	}
+	if err != nil {
+		return Null, Null, compressionZipLoadError()
+	}
+	if len(reader.File) > limits.entries {
+		return Null, Null, compressionZipSafetyError()
+	}
+	source.opened = true
+
 	entries := typedList("List<compression.ZipEntry>")
 	names := typedList("List<String>")
 	names.nativeListMembership = true
 	seenNames := make(map[string]struct{}, len(reader.File))
+	remainingExpanded := limits.expandedBytes
+	remainingCompressed := uint64(len(data))
 	for _, file := range reader.File {
 		entryName := file.Name
 		// K001/K007-K011: only DOS names without a forward slash normalize
@@ -825,24 +863,30 @@ func readCompressionZipEntries(data string) (Value, Value, error) {
 		if err != nil {
 			return Null, Null, compressionZipLoadError() // R195/R196.
 		}
-		compressed, err := io.ReadAll(raw)
-		if err != nil {
-			return Null, Null, compressionZipLoadError()
-		}
 		var content []byte
 		var extractError string
 		unsupported := file.Method != zip.Store && file.Method != zip.Deflate
 		if file.Flags&1 != 0 {
 			extractError = "Error reading Zip achive \nUnsupported feature encryption used in entry " + file.Name // R192.
-		} else if file.Method == zip.Store {
-			content = compressed
-		} else if file.Method == zip.Deflate {
-			handle := flate.NewReader(bytes.NewReader(compressed))
-			content, err = io.ReadAll(handle)
-			_ = handle.Close()
+		} else if !unsupported {
+			// Bound the compressed work even if central entries refer to
+			// overlapping local data, and meter actual output independently.
+			if file.CompressedSize64 > remainingCompressed {
+				return Null, Null, compressionZipSafetyError()
+			}
+			remainingCompressed -= file.CompressedSize64
+			limit := min(limits.entryBytes, remainingExpanded)
+			content, err = readCompressionZipEntry(raw, file.Method, limit)
+			if errors.Is(err, errCompressionZipReadLimit) {
+				return Null, Null, compressionZipSafetyError()
+			}
 			if err != nil {
+				if file.Method == zip.Store {
+					return Null, Null, compressionZipLoadError()
+				}
 				extractError = "Error reading Zip achive \n" + err.Error()
 			}
+			remainingExpanded -= len(content)
 		}
 		method := "DEFLATED"
 		if file.Method == zip.Store {
@@ -873,6 +917,49 @@ func readCompressionZipEntries(data string) (Value, Value, error) {
 	return entries, names, nil
 }
 
+var errCompressionZipReadLimit = errors.New("ZIP read limit exceeded")
+
+// compressionZipMetadataReader meters only archive initialization. zip.File
+// retains this reader for its local headers and bounded member reads.
+type compressionZipMetadataReader struct {
+	reader    *strings.Reader
+	remaining int64
+	exhausted bool
+	opened    bool
+}
+
+func (r *compressionZipMetadataReader) ReadAt(p []byte, offset int64) (int, error) {
+	if r.opened {
+		return r.reader.ReadAt(p, offset)
+	}
+	if r.exhausted {
+		return 0, errCompressionZipReadLimit
+	}
+	if offset >= 0 && offset < r.reader.Size() {
+		toRead := min(int64(len(p)), r.reader.Size()-offset)
+		if toRead > r.remaining {
+			r.exhausted = true
+			return 0, errCompressionZipReadLimit
+		}
+	}
+	n, err := r.reader.ReadAt(p, offset)
+	r.remaining -= int64(n)
+	return n, err
+}
+
+func readCompressionZipEntry(raw io.Reader, method uint16, limit int) ([]byte, error) {
+	if method == zip.Deflate {
+		handle := flate.NewReader(raw)
+		defer handle.Close()
+		raw = handle
+	}
+	content, err := io.ReadAll(io.LimitReader(raw, int64(limit)+1))
+	if len(content) > limit {
+		return nil, errCompressionZipReadLimit
+	}
+	return content, err
+}
+
 func blobText(value Value) string {
 	if value.Kind != ValueObject || !strings.EqualFold(value.Type, "Blob") {
 		return ""
@@ -899,4 +986,8 @@ func compressionNullPointerError() error {
 
 func compressionZipLoadError() error {
 	return newExceptionError("compression.ZipException", "Could not load Zip \nError reading Zip content from SeekableInMemoryByteChannel")
+}
+
+func compressionZipSafetyError() error {
+	return newExceptionError("compression.ZipException", "Zip archive exceeds local safety limits")
 }
