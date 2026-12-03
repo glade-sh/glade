@@ -54,6 +54,9 @@ func downloadURLWithSHA256(ctx context.Context, url, want, path string) error {
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return fmt.Errorf("download plugin archive: %s", resp.Status)
 	}
+	if resp.ContentLength > maxPluginArchiveBytes {
+		return fmt.Errorf("plugin archive exceeds %d bytes", maxPluginArchiveBytes)
+	}
 	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".tmp-*")
 	if err != nil {
 		return err
@@ -61,7 +64,7 @@ func downloadURLWithSHA256(ctx context.Context, url, want, path string) error {
 	tmpName := tmp.Name()
 	defer os.Remove(tmpName)
 	hash := sha256.New()
-	if _, err := io.Copy(io.MultiWriter(tmp, hash), resp.Body); err != nil {
+	if _, err := copyWithByteLimit(io.MultiWriter(tmp, hash), resp.Body, maxPluginArchiveBytes, "plugin archive"); err != nil {
 		tmp.Close()
 		return err
 	}
