@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Private local HTTP listeners require an owner credential or a server-issued token. Browser and readiness clients use a credential generated per listener, and managed local org commands verify the running listener before sending a capability.
+- Manual local org commands use a capability only at the loopback origin selected by `GLADE_SERVER_CAPABILITY_ADDR`. Printed login commands verify that the instance URL still matches before using the issued token.
 
 <a name="v0319"></a>
 

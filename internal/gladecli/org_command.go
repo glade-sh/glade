@@ -270,11 +270,11 @@ func runOrgStatus(ctx context.Context, args []string, w io.Writer) error {
 }
 
 func runOrgStart(ctx context.Context, args []string, w io.Writer, progressW io.Writer) error {
-	alias, projectRoot, err := parseOrgAliasProject("start", args)
+	target, err := parseOrgAliasProject("start", args)
 	if err != nil {
 		return err
 	}
-	cfg, err := readOrgConfig(projectRoot, alias)
+	cfg, err := readOrgConfig(target.project, target.alias)
 	if err != nil {
 		return err
 	}
@@ -337,14 +337,14 @@ func runOrgAuth(ctx context.Context, args []string, w io.Writer) error {
 			_, err := fmt.Fprintln(w, shellCommand(command...))
 			return err
 		}
-		tokenCommand := shellCommand("glade", "org", "token", alias, "--project", projectRoot)
-		tokenEnv := shellEnvAssignment("SF_ACCESS_TOKEN", orgIDOrDefault(cfg)+"!") + "\"$(" + tokenCommand + ")\""
+		tokenCommand := shellCommand("glade", "org", "token", alias, "--project", projectRoot, "--expect-instance-url", endpoint.origin)
+		tokenEnv := shellEnvAssignment("SF_ACCESS_TOKEN", orgIDOrDefault(cfg)+"!") + `"$token"`
 		env := []string{tokenEnv}
 		if sfConfigDir != "" {
 			env = append(env, shellEnvAssignment("SF_CONFIG_DIR", sfConfigDir))
 		}
-		fmt.Fprintf(w, "%s %s\n", strings.Join(env, " "), shellCommand(commandArgs...))
-		return nil
+		_, err := fmt.Fprintf(w, "(token=$(%s) && %s %s)\n", tokenCommand, strings.Join(env, " "), shellCommand(commandArgs...))
+		return err
 	}
 	status := endpoint.checkStatus(ctx, orgStatus{orgConfig: cfg, Status: "stopped"})
 	if status.Status != "running" {
@@ -378,15 +378,15 @@ func orgIDOrDefault(cfg orgConfig) string {
 }
 
 func runOrgToken(ctx context.Context, args []string, w io.Writer) error {
-	alias, projectRoot, err := parseOrgAliasProject("token", args)
+	target, err := parseOrgAliasProject("token", args)
 	if err != nil {
 		return err
 	}
-	cfg, err := readOrgConfig(projectRoot, alias)
+	cfg, err := readOrgConfig(target.project, target.alias)
 	if err != nil {
 		return err
 	}
-	token, err := requestOrgAccessToken(ctx, cfg)
+	token, err := requestOrgAccessToken(ctx, cfg, target.expectedInstanceURL)
 	if err != nil {
 		return err
 	}
@@ -394,10 +394,13 @@ func runOrgToken(ctx context.Context, args []string, w io.Writer) error {
 	return err
 }
 
-func requestOrgAccessToken(ctx context.Context, cfg orgConfig) (string, error) {
+func requestOrgAccessToken(ctx context.Context, cfg orgConfig, expectedInstanceURL string) (string, error) {
 	endpoint, err := orgEndpointForConfig(cfg)
 	if err != nil {
 		return "", err
+	}
+	if expectedInstanceURL != "" && endpoint.origin != expectedInstanceURL {
+		return "", errors.New("local org instance URL has changed; run glade org auth again")
 	}
 	return endpoint.requestToken(ctx, cfg.UserID)
 }
@@ -448,10 +451,24 @@ func orgEndpointForConfig(cfg orgConfig) (orgEndpoint, error) {
 			return managed, err
 		}
 	}
-	if os.Getenv("GLADE_SERVER_CAPABILITY") != "" {
-		return orgEndpoint{}, errors.New("start the org with glade org start to use owner credentials")
+	return resolveOrgEndpoint(cfg.InstanceURL)
+}
+
+func resolveOrgEndpoint(instanceURL string) (orgEndpoint, error) {
+	capability := os.Getenv("GLADE_SERVER_CAPABILITY")
+	if capability == "" {
+		return orgEndpoint{origin: instanceURL}, nil
 	}
-	return orgEndpoint{origin: cfg.InstanceURL}, nil
+	// The user must name the destination independently of project org config.
+	trusted, err := netip.ParseAddrPort(os.Getenv("GLADE_SERVER_CAPABILITY_ADDR"))
+	if err != nil || !trusted.Addr().IsLoopback() || trusted.Addr().Zone() != "" || trusted.Port() == 0 {
+		return orgEndpoint{}, errors.New("set GLADE_SERVER_CAPABILITY_ADDR to the trusted local server IP and port before using GLADE_SERVER_CAPABILITY with an org")
+	}
+	address, err := parseOrgCapabilityOrigin(instanceURL)
+	if err != nil || address != trusted {
+		return orgEndpoint{}, errors.New("org URL must match GLADE_SERVER_CAPABILITY_ADDR")
+	}
+	return orgEndpoint{origin: server.URL(trusted.String()), capability: capability}, nil
 }
 
 func parseOrgCapabilityOrigin(origin string) (netip.AddrPort, error) {
@@ -475,40 +492,61 @@ func (e orgEndpoint) url(path string) string {
 	return strings.TrimRight(e.origin, "/") + path
 }
 
+// A capability stays on the authorized loopback origin regardless of proxy
+// environment or redirect responses.
+var orgCapabilityTransport = &http.Transport{DisableKeepAlives: true}
+
 func (e orgEndpoint) client(timeout time.Duration) http.Client {
 	client := http.Client{
 		Timeout:       timeout,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
-	if e.transport != nil {
-		client.Transport = e.transport
+	if e.capability != "" {
+		client.Transport = orgCapabilityTransport
+		if e.transport != nil {
+			client.Transport = e.transport
+		}
 	}
 	return client
 }
 
-func parseOrgAliasProject(command string, args []string) (string, string, error) {
+type orgAliasProject struct {
+	alias               string
+	project             string
+	expectedInstanceURL string
+}
+
+func parseOrgAliasProject(command string, args []string) (orgAliasProject, error) {
 	if len(args) == 0 {
-		return "", "", fmt.Errorf("usage: glade org %s <alias> [--project <root>]", command)
+		return orgAliasProject{}, fmt.Errorf("usage: glade org %s <alias> [--project <root>]", command)
 	}
-	alias := args[0]
-	if err := validateOrgAlias(alias); err != nil {
-		return "", "", err
+	target := orgAliasProject{alias: args[0], project: "."}
+	if err := validateOrgAlias(target.alias); err != nil {
+		return orgAliasProject{}, err
 	}
-	projectRoot := "."
 	for i := 1; i < len(args); i++ {
 		switch args[i] {
 		case "--project":
 			value, err := takeFlagValue(args, &i, "--project requires a value")
 			if err != nil {
-				return "", "", err
+				return orgAliasProject{}, err
 			}
-			projectRoot = value
+			target.project = value
+		case "--expect-instance-url":
+			if command != "token" {
+				return orgAliasProject{}, fmt.Errorf("unknown flag %q", args[i])
+			}
+			value, err := takeFlagValue(args, &i, "--expect-instance-url requires a value")
+			if err != nil || value == "" {
+				return orgAliasProject{}, errors.New("--expect-instance-url requires a value")
+			}
+			target.expectedInstanceURL = value
 		case "--progress", "--progress-json", "--no-progress", "--quiet":
 		default:
-			return "", "", fmt.Errorf("unknown flag %q", args[i])
+			return orgAliasProject{}, fmt.Errorf("unknown flag %q", args[i])
 		}
 	}
-	return alias, projectRoot, nil
+	return target, nil
 }
 
 func parseOrgAliasProjectAndJSON(command string, args []string) (string, string, bool, error) {
@@ -664,7 +702,7 @@ func (e orgEndpoint) checkStatus(ctx context.Context, status orgStatus) orgStatu
 		return status
 	}
 	req.Header.Set("X-Glade-Client", "1")
-	if e.managementOrigin != "" {
+	if e.capability != "" {
 		req.Header.Set("X-Glade-Capability", e.capability)
 	}
 	client := e.client(750 * time.Millisecond)

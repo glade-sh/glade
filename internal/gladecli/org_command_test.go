@@ -241,7 +241,7 @@ func TestRunOrgAuthPrintsSfCommand(t *testing.T) {
 	}
 	got := stdout.String()
 	for _, want := range []string{
-		"SF_ACCESS_TOKEN='00D000000000mH2!'\"$(glade org token authme --project .)\"",
+		"(token=$(glade org token authme --project . --expect-instance-url http://127.0.0.1:17913) && SF_ACCESS_TOKEN='00D000000000mH2!'\"$token\"",
 		"sf org login access-token",
 		"--instance-url http://127.0.0.1:17913",
 		"--alias authme",
@@ -250,6 +250,51 @@ func TestRunOrgAuthPrintsSfCommand(t *testing.T) {
 		if !strings.Contains(got, want) {
 			t.Fatalf("auth print missing %q:\n%s", want, got)
 		}
+	}
+}
+
+func TestRunOrgAuthPrintRejectsInvalidOrgID(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		orgID string
+	}{
+		{name: "too short", orgID: "00D123"},
+		{name: "invalid character", orgID: "00D000000000m_2"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			cfg := orgConfig{Alias: "demo", Project: root, InstanceURL: "http://127.0.0.1:1789", OrgID: tc.orgID}
+			if err := writeOrgConfig(root, cfg); err != nil {
+				t.Fatal(err)
+			}
+			var out bytes.Buffer
+			err := runOrgAuth(context.Background(), []string{"demo", "--project", root, "--print"}, &out)
+			if err == nil || !strings.Contains(err.Error(), "invalid org id") {
+				t.Fatalf("runOrgAuth error = %v, want invalid org id", err)
+			}
+			if out.Len() != 0 {
+				t.Fatalf("runOrgAuth emitted shell source for invalid org id: %q", out.String())
+			}
+		})
+	}
+}
+
+func TestRunOrgAuthPrintAcceptsSupportedOrgIDs(t *testing.T) {
+	for _, orgID := range []string{"00D000000000mH2", "00D000000000mH2EAI"} {
+		t.Run(orgID, func(t *testing.T) {
+			root := t.TempDir()
+			cfg := orgConfig{Alias: "demo", Project: root, InstanceURL: "http://127.0.0.1:1789", OrgID: orgID}
+			if err := writeOrgConfig(root, cfg); err != nil {
+				t.Fatal(err)
+			}
+			var out bytes.Buffer
+			if err := runOrgAuth(context.Background(), []string{"demo", "--project", root, "--print"}, &out); err != nil {
+				t.Fatal(err)
+			}
+			if want := "SF_ACCESS_TOKEN='" + orgID + "!'\"$token\" sf org login access-token"; !strings.Contains(out.String(), want) {
+				t.Fatalf("printed command missing %q: %s", want, out.String())
+			}
+		})
 	}
 }
 
