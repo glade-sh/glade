@@ -1051,8 +1051,8 @@ func runDoctor(ctx context.Context, args []string, w io.Writer) (int, error) {
 		ConfigPath:         cfgPath,
 		SalesforceBoundary: "not contacted; hosted services and final validation stay in Salesforce",
 	}
-	if cfg.PDF.Command != "" {
-		info.PDFRenderer = cfg.PDF.Command
+	if command := visualforce.PDFCommandFromEnvironment(); command != "" {
+		info.PDFRenderer = command
 	}
 	if configErr != nil && !configMissing {
 		info.ConfigStatus = configErr.Error()

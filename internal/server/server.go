@@ -25,8 +25,12 @@ type Server struct {
 	}
 	Source       SourceMetadata
 	LimitProfile string
-	LimitMode    vm.LimitMode
-	LimitCaps    vm.LimitCaps
+	// PublicDemo applies the global request-body cap (maxRequestBodyBytes) to
+	// every route. Local mode leaves Bulk, composite tree/graph and blob uploads
+	// unbounded, matching Salesforce.
+	PublicDemo bool
+	LimitMode  vm.LimitMode
+	LimitCaps  vm.LimitCaps
 	// VisualforceHTMLUserID is the process-configured principal for Visualforce HTML
 	// rendering and remoting. It is resolved against Org.User; empty or unknown
 	// values fail closed, and Visualforce request headers cannot select the user.

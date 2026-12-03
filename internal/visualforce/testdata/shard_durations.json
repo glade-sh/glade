@@ -320,10 +320,6 @@
    "durationMillis": 80
   },
   {
-   "name": "TestPagePDFExternalCommandFromProjectConfiguration",
-   "durationMillis": 10
-  },
-  {
    "name": "TestPagePDFLocalLayoutRouteTwins",
    "durationMillis": 10
   },

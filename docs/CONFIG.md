@@ -90,7 +90,6 @@ Supported keys:
 | `project.schemaSnapshot` | Schema snapshot path, relative to `glade.yml`; requires `schemaSnapshotSHA256`. |
 | `project.schemaSnapshotSHA256` | Paired 64-character hexadecimal SHA-256 digest for `schemaSnapshot`. |
 | `project.packageShims` | Local source roots that provide test/runtime bodies for captured package artifacts. |
-| `pdf.command` | Absolute executable path for optional external HTML-to-PDF rendering; empty uses the local text writer. |
 | `duplicateRules.standard` | `on` enforces the standard Account, Contact and Lead duplicate rules that no project metadata defines; `off` (the default) leaves them unenforced. `GLADE_STANDARD_DUPLICATE_RULES=on` turns them on for one run. A project's `duplicateRules` metadata for a standard rule is always honored, active or inactive, and custom duplicate rules are always enforced. |
 | `org.features` | Scratch-org style features for local runtime behavior. |
 | `org.hierarchyAccessObjects` | Inline list of private custom object API names for which the source org grants read access through the owner's role hierarchy. Unlisted objects do not receive that grant. |
@@ -761,20 +760,20 @@ persisted local database or anonymous execution.
 
 ## PDF rendering
 
-Blob.toPdf, PageReference.getContent and getContentAsPDF render locally with a text-only PDF writer that follows the layout of Salesforce's renderer (PDF-1.4, Letter, Times-Roman, Flate streams). It is not Salesforce's Flying Saucer/iText engine: CSS, tables, images and embedded fonts are not rendered, and output is deterministic where Salesforce's is not. Set pdf.command to an external HTML-to-PDF program for real rendering.
+Blob.toPdf, PageReference.getContent and getContentAsPDF render locally with a text-only PDF writer that follows the layout of Salesforce's renderer (PDF-1.4, Letter, Times-Roman, Flate streams). It is not Salesforce's Flying Saucer/iText engine: CSS, tables, images and embedded fonts are not rendered, and output is deterministic where Salesforce's is not. Set `GLADE_PDF_COMMAND` in the Glade user's environment to an external HTML-to-PDF program for real rendering. Project `glade.yml` files cannot select native executables.
 
-PageReference.getContent returns HTML for pages without renderAs="pdf". The pdf.command setting applies to Visualforce page rendering; Blob.toPdf uses the local writer.
+PageReference.getContent returns HTML for pages without renderAs="pdf". The `GLADE_PDF_COMMAND` setting applies to Visualforce page rendering; Blob.toPdf uses the local writer.
 
 The page-size and page-break controls `@page { size: A4 }`,
 `@page { size: landscape }`, and `page-break-before: always` are supported.
 Other layout is approximate. Default local output uses 36 pt margins and
 12 pt Times-Roman with WinAnsi text; unsupported glyphs are omitted.
 
-```yaml
-pdf:
-  command: /absolute/path/to/html-to-pdf
+```sh
+GLADE_PDF_COMMAND=/absolute/path/to/html-to-pdf glade server
 ```
 
 The executable receives HTML on stdin and the page URL as its first argument,
-and must write PDF bytes to stdout. Glade does not install a browser renderer.
-`glade doctor` reports the selected page renderer.
+and must write PDF bytes to stdout. It starts in the executable's directory with
+only a fixed locale and, on Windows, `SystemRoot` in its environment. Glade does
+not install a browser renderer. `glade doctor` reports the selected page renderer.

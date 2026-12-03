@@ -158,7 +158,12 @@ func GuardHTTPAuthorityWithOptions(next http.Handler, addr string, options Autho
 			}
 		}
 		if ownerRequired && !hasCapability && !issuedBearer {
-			if ownerBrowser && r.Method == http.MethodGet {
+			// Challenge any method, not only GET: browsers send cached Basic
+			// credentials preemptively only under the challenged path, so an
+			// in-page POST or fetch outside the selected URL's directory needs
+			// a 401 to reuse the cached realm credentials. Cross-site requests
+			// are not challenged and keep the 403.
+			if ownerBrowser && !strings.EqualFold(site, "cross-site") && !strings.EqualFold(site, "same-site") {
 				w.Header().Set("WWW-Authenticate", `Basic realm="Glade local owner", charset="UTF-8"`)
 				w.Header().Set("Cache-Control", "no-store")
 				http.Error(w, "owner credentials required (username glade)", http.StatusUnauthorized)
@@ -180,7 +185,7 @@ func GuardHTTPAuthorityWithOptions(next http.Handler, addr string, options Autho
 			_, _ = w.Write([]byte(`<!doctype html><title>Open local preview</title><p>Continue to the requested local page?</p><a href="">Continue</a>`))
 			return
 		}
-		if (strings.EqualFold(site, "none") || (len(r.Header.Values("Origin")) == 0 && !strings.EqualFold(site, "same-origin"))) && !hasCapability && !explicitClient && !bearerClient {
+		if (strings.EqualFold(site, "none") || (len(r.Header.Values("Origin")) == 0 && !strings.EqualFold(site, "same-origin"))) && !hasHeaderCapability && !(hasOwnerBasic && ownerBasicBrowserMetadata(r, site)) && !explicitClient && !bearerClient {
 			http.Error(w, "capability required for requests without origin metadata", http.StatusForbidden)
 			return
 		}
@@ -420,4 +425,16 @@ func issuedTokenUser(token string) (string, bool) {
 	}
 	issuedTokens.order.MoveToFront(el)
 	return entry.userID, true
+}
+
+// ownerBasicBrowserMetadata reports whether a request authenticated only by
+// cached owner Basic credentials carries browser metadata proving it was not
+// driven cross-site: a user-initiated navigation, a same-origin fetch, or an
+// allowed Origin header. A browser without Fetch Metadata sends none of these
+// on a cross-site GET, so cached Basic credentials alone must not authorize it.
+func ownerBasicBrowserMetadata(r *http.Request, site string) bool {
+	if strings.EqualFold(site, "none") || strings.EqualFold(site, "same-origin") {
+		return true
+	}
+	return len(r.Header.Values("Origin")) == 1 && localRequestOriginAllowed(r)
 }

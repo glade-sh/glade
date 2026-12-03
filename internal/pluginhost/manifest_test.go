@@ -35,7 +35,23 @@ func TestLoadManifestFromExecutable(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("shell helper uses sh")
 	}
+	t.Setenv("GITHUB_TOKEN", "github-secret")
+	t.Setenv("SF_ACCESS_TOKEN", "salesforce-secret")
+	t.Setenv("AWS_SECRET_ACCESS_KEY", "aws-secret")
+	t.Setenv("GLADE_GITHUB_TOKEN", "glade-secret")
 	exe := writeShellPlugin(t, t.TempDir(), "compat", `#!/bin/sh
+if [ -n "$GITHUB_TOKEN" ] || [ -n "$SF_ACCESS_TOKEN" ] || [ -n "$AWS_SECRET_ACCESS_KEY" ] || [ -n "$GLADE_GITHUB_TOKEN" ]; then
+  printf 'ambient credential leaked\n' >&2
+  exit 8
+fi
+if [ -z "$PATH" ]; then
+  printf 'basic process environment missing\n' >&2
+  exit 9
+fi
+if [ "$GLADE_PLUGIN_HOST" != "glade" ] || [ "$GLADE_PLUGIN_API_VERSION" != "glade.plugin.v1" ]; then
+  printf 'plugin metadata missing\n' >&2
+  exit 10
+fi
 if [ "$1" = "manifest" ] && [ "$2" = "--json" ]; then
   printf '{"apiVersion":"glade.plugin.v1","name":"compat","version":"0.1.0","commands":[{"path":["compat"],"summary":"Compat commands."}]}'
   exit 0
@@ -56,21 +72,20 @@ func TestLoadManifestFromExecutableAcceptsCompleteManifestAfterPipeDelay(t *test
 	if runtime.GOOS == "windows" {
 		t.Skip("shell helper and process probe use POSIX commands")
 	}
-	pidPath := filepath.Join(t.TempDir(), "descendant.pid")
+	exe := writeShellPlugin(t, t.TempDir(), "compat", `#!/bin/sh
+sleep 30 &
+child=$!
+printf '%s\n' "$child" > "$0.pid"
+printf '{"apiVersion":"glade.plugin.v1","name":"compat","version":"0.1.0","commands":[{"path":["compat"],"summary":"Compat commands."}]}'
+exit 0
+`)
+	pidPath := exe + ".pid"
 	cleanupNeeded := true
 	t.Cleanup(func() {
 		if cleanupNeeded {
 			bestEffortKillRecordedPID(pidPath)
 		}
 	})
-	t.Setenv("GLADE_PLUGIN_TEST_PID_FILE", pidPath)
-	exe := writeShellPlugin(t, t.TempDir(), "compat", `#!/bin/sh
-sleep 30 &
-child=$!
-printf '%s\n' "$child" > "$GLADE_PLUGIN_TEST_PID_FILE"
-printf '{"apiVersion":"glade.plugin.v1","name":"compat","version":"0.1.0","commands":[{"path":["compat"],"summary":"Compat commands."}]}'
-exit 0
-`)
 
 	manifest, err := LoadManifestFromExecutable(context.Background(), exe)
 	if err != nil {
@@ -89,21 +104,20 @@ func TestLoadManifestFromExecutableRejectsTruncatedManifestAfterPipeDelay(t *tes
 	if runtime.GOOS == "windows" {
 		t.Skip("shell helper and process probe use POSIX commands")
 	}
-	pidPath := filepath.Join(t.TempDir(), "descendant.pid")
+	exe := writeShellPlugin(t, t.TempDir(), "compat", `#!/bin/sh
+sleep 30 &
+child=$!
+printf '%s\n' "$child" > "$0.pid"
+printf '{"apiVersion":"glade.plugin.v1","name":"compat"'
+exit 0
+`)
+	pidPath := exe + ".pid"
 	cleanupNeeded := true
 	t.Cleanup(func() {
 		if cleanupNeeded {
 			bestEffortKillRecordedPID(pidPath)
 		}
 	})
-	t.Setenv("GLADE_PLUGIN_TEST_PID_FILE", pidPath)
-	exe := writeShellPlugin(t, t.TempDir(), "compat", `#!/bin/sh
-sleep 30 &
-child=$!
-printf '%s\n' "$child" > "$GLADE_PLUGIN_TEST_PID_FILE"
-printf '{"apiVersion":"glade.plugin.v1","name":"compat"'
-exit 0
-`)
 
 	_, err := LoadManifestFromExecutable(context.Background(), exe)
 	if !errors.Is(err, exec.ErrWaitDelay) {
@@ -119,23 +133,22 @@ func TestLoadManifestFromExecutableCancellationCleansUpDescendant(t *testing.T) 
 	if runtime.GOOS == "windows" {
 		t.Skip("shell helper and process probe use POSIX commands")
 	}
-	pidPath := filepath.Join(t.TempDir(), "descendant.pid")
-	cleanupNeeded := true
-	t.Cleanup(func() {
-		if cleanupNeeded {
-			bestEffortKillRecordedPID(pidPath)
-		}
-	})
-	t.Setenv("GLADE_PLUGIN_TEST_PID_FILE", pidPath)
 	exe := writeShellPlugin(t, t.TempDir(), "compat", `#!/bin/sh
 if [ "$1" = "prewarm" ]; then
 	exit 0
 fi
 sleep 30 &
 child=$!
-printf '%s\n' "$child" > "$GLADE_PLUGIN_TEST_PID_FILE"
+printf '%s\n' "$child" > "$0.pid"
 wait "$child"
 `)
+	pidPath := exe + ".pid"
+	cleanupNeeded := true
+	t.Cleanup(func() {
+		if cleanupNeeded {
+			bestEffortKillRecordedPID(pidPath)
+		}
+	})
 	if err := exec.Command(exe, "prewarm").Run(); err != nil {
 		t.Fatalf("prewarm helper: %v", err)
 	}

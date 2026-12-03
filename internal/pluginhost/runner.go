@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"runtime"
 	"strings"
 	"syscall"
 	"time"
@@ -16,10 +17,7 @@ func RunPlugin(ctx context.Context, plugin InstalledPlugin, args []string, stdou
 }
 
 func RunPluginWithInput(ctx context.Context, plugin InstalledPlugin, args []string, stdin io.Reader, stdout, stderr io.Writer) (int, error) {
-	env := append(pluginSubprocessEnv(os.Environ()),
-		"GLADE_PLUGIN_HOST=glade",
-		"GLADE_PLUGIN_API_VERSION="+APIVersion,
-	)
+	env := pluginSubprocessEnv(os.Environ())
 	// Linux can briefly reject exec while another process holds the executable
 	// open for writing. Retry only a failed start; a plugin that ran is never rerun.
 	const attempts = 5
@@ -54,15 +52,18 @@ func RunPluginWithInput(ctx context.Context, plugin InstalledPlugin, args []stri
 
 func pluginSubprocessEnv(environ []string) []string {
 	allowedNames := map[string]bool{
-		"HOME":       true,
-		"PATH":       true,
-		"TMPDIR":     true,
-		"TEMP":       true,
-		"TMP":        true,
-		"SystemRoot": true,
-		"WINDIR":     true,
-		"COMSPEC":    true,
-		"PATHEXT":    true,
+		"HOME":                            true,
+		"PATH":                            true,
+		"TMPDIR":                          true,
+		"TEMP":                            true,
+		"TMP":                             true,
+		"SYSTEMROOT":                      true,
+		"WINDIR":                          true,
+		"COMSPEC":                         true,
+		"PATHEXT":                         true,
+		"GLADE_SALESFORCE_DOCS_SOURCE":    true,
+		"GLADE_LWC_DOCS_SOURCE":           true,
+		"GLADE_LWC_PLAYWRIGHT_MODULE_DIR": true,
 	}
 	out := make([]string, 0, len(environ))
 	for _, entry := range environ {
@@ -70,9 +71,16 @@ func pluginSubprocessEnv(environ []string) []string {
 		if !ok {
 			continue
 		}
-		if allowedNames[name] || strings.HasPrefix(name, "GLADE_") {
+		if runtime.GOOS == "windows" {
+			name = strings.ToUpper(name)
+		}
+		if allowedNames[name] {
 			out = append(out, entry)
 		}
 	}
-	return out
+	// Supply host identity values even when the parent defines its own.
+	return append(out,
+		"GLADE_PLUGIN_HOST=glade",
+		"GLADE_PLUGIN_API_VERSION="+APIVersion,
+	)
 }

@@ -3,14 +3,25 @@ package visualforce
 import (
 	"context"
 	"fmt"
+	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/glade-sh/glade/internal/vm"
 )
+
+// PDFCommandEnvironmentVariable names the user-owned renderer setting.
+const PDFCommandEnvironmentVariable = "GLADE_PDF_COMMAND"
+
+// PDFCommandFromEnvironment returns the renderer selected by the Glade user's
+// process environment. Project files never contribute to this value.
+func PDFCommandFromEnvironment() string {
+	return strings.TrimSpace(os.Getenv(PDFCommandEnvironmentVariable))
+}
 
 // PDFRenderer converts rendered Visualforce HTML into PDF bytes.
 type PDFRenderer interface {
@@ -35,24 +46,21 @@ func (p PDFToolchain) RenderPDF(ctx context.Context, html string, baseURL string
 
 var (
 	pdfRendererMu sync.Mutex
-	pdfRenderer   PDFRenderer = PDFToolchain{}
+	// A nil renderer selects the process-level command or the local writer.
+	pdfRenderer PDFRenderer
 )
 
+// SetPDFRenderer installs a trusted process-level renderer. Nil restores the
+// renderer selected by GLADE_PDF_COMMAND, or the local writer when it is unset.
 func SetPDFRenderer(renderer PDFRenderer) {
 	pdfRendererMu.Lock()
 	defer pdfRendererMu.Unlock()
-	if renderer == nil {
-		renderer = PDFToolchain{}
-	}
 	pdfRenderer = renderer
 }
 
 func SetPDFRendererForTest(renderer PDFRenderer) func() {
 	pdfRendererMu.Lock()
 	previous := pdfRenderer
-	if renderer == nil {
-		renderer = PDFToolchain{}
-	}
 	pdfRenderer = renderer
 	pdfRendererMu.Unlock()
 	return func() {
@@ -63,20 +71,20 @@ func SetPDFRendererForTest(renderer PDFRenderer) func() {
 }
 
 func renderPDFForVM(machine *vm.VM, ctx context.Context, html string, baseURL string) ([]byte, error) {
-	command := ""
-	if machine != nil {
-		command = renderEnvironmentFromVM(machine).Project.PDF.Command
-	}
-	return renderPDFWithToolchain(machine, ctx, html, baseURL, command)
+	return renderPDFWithToolchain(machine, ctx, html, baseURL)
 }
 
-func renderPDFWithToolchain(machine *vm.VM, ctx context.Context, html, baseURL, command string) ([]byte, error) {
+func renderPDFWithToolchain(machine *vm.VM, ctx context.Context, html, baseURL string) ([]byte, error) {
 	pdfRendererMu.Lock()
 	renderer := pdfRenderer
 	pdfRendererMu.Unlock()
 	var toolchain PDFToolchain
 	switch renderer := renderer.(type) {
 	case nil:
+		// Projectless VMs, including the public playground, use the built-in writer.
+		if machine == nil || renderEnvironmentFromVM(machine).Project.Root != "" {
+			toolchain.Command = PDFCommandFromEnvironment()
+		}
 	case PDFToolchain:
 		toolchain = renderer
 	case *PDFToolchain:
@@ -87,18 +95,11 @@ func renderPDFWithToolchain(machine *vm.VM, ctx context.Context, html, baseURL, 
 		return renderer.RenderPDF(ctx, html, baseURL)
 	}
 	toolchain.machine = machine
-	if command != "" {
-		toolchain.Command = command
-	}
 	return toolchain.RenderPDF(ctx, html, baseURL)
 }
 
-func RenderPDFContent(ctx context.Context, html string, baseURL string, command ...string) ([]byte, error) {
-	configured := ""
-	if len(command) > 0 {
-		configured = command[0]
-	}
-	return renderPDFWithToolchain(nil, ctx, html, baseURL, configured)
+func RenderPDFContent(ctx context.Context, html string, baseURL string) ([]byte, error) {
+	return renderPDFWithToolchain(nil, ctx, html, baseURL)
 }
 
 func runPDFCommand(ctx context.Context, command string, html string, baseURL string) ([]byte, error) {
@@ -107,6 +108,8 @@ func runPDFCommand(ctx context.Context, command string, html string, baseURL str
 		return nil, vm.UnsupportedFeature("PageReference.getContentAsPDF requires an absolute PDF toolchain command path")
 	}
 	cmd := exec.CommandContext(ctx, command, baseURL)
+	cmd.Dir = filepath.Dir(command)
+	cmd.Env = pdfCommandEnvironment()
 	cmd.Stdin = strings.NewReader(html)
 	out, err := cmd.Output()
 	if err != nil {
@@ -119,6 +122,18 @@ func runPDFCommand(ctx context.Context, command string, html string, baseURL str
 		return nil, fmt.Errorf("PDF toolchain produced no output")
 	}
 	return out, nil
+}
+
+func pdfCommandEnvironment() []string {
+	// Do not expose credentials, user startup settings, or project-influenced
+	// search paths. Windows requires SystemRoot to load platform libraries.
+	env := []string{"LANG=C.UTF-8"}
+	if runtime.GOOS == "windows" {
+		if root := os.Getenv("SystemRoot"); root != "" {
+			env = append(env, "SystemRoot="+root)
+		}
+	}
+	return env
 }
 
 func renderBasicPDF(rawHTML string, _ string) []byte {

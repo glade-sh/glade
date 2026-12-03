@@ -13,3 +13,11 @@ func privateListenerDirectory(create bool) (string, error) {
 	}
 	return "", errors.New("owner-only listener credentials are unavailable on this platform")
 }
+
+func listenerReadDirectories() ([]string, error) {
+	dir, err := privateListenerDirectory(false)
+	if err != nil {
+		return nil, err
+	}
+	return []string{dir}, nil
+}

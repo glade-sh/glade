@@ -1,6 +1,7 @@
 package pluginhost
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -36,8 +37,15 @@ func FetchRegistry(ctx context.Context, url string) (RegistryIndex, error) {
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return RegistryIndex{}, fmt.Errorf("fetch plugin registry: %s", resp.Status)
 	}
+	if resp.ContentLength > maxPluginRegistryBytes {
+		return RegistryIndex{}, fmt.Errorf("plugin registry exceeds %d bytes", maxPluginRegistryBytes)
+	}
+	var body bytes.Buffer
+	if _, err := copyWithByteLimit(&body, resp.Body, maxPluginRegistryBytes, "plugin registry"); err != nil {
+		return RegistryIndex{}, err
+	}
 	var index RegistryIndex
-	if err := json.NewDecoder(resp.Body).Decode(&index); err != nil {
+	if err := json.NewDecoder(&body).Decode(&index); err != nil {
 		return RegistryIndex{}, err
 	}
 	if index.Version == 0 {
@@ -225,6 +233,9 @@ func downloadRegistryAsset(ctx context.Context, asset RegistryAsset, path string
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return fmt.Errorf("download plugin asset: %s", resp.Status)
 	}
+	if resp.ContentLength > maxPluginArchiveBytes {
+		return fmt.Errorf("plugin archive exceeds %d bytes", maxPluginArchiveBytes)
+	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
@@ -235,7 +246,7 @@ func downloadRegistryAsset(ctx context.Context, asset RegistryAsset, path string
 	tmpName := tmp.Name()
 	defer os.Remove(tmpName)
 	hash := sha256.New()
-	if _, err := io.Copy(io.MultiWriter(tmp, hash), resp.Body); err != nil {
+	if _, err := copyWithByteLimit(io.MultiWriter(tmp, hash), resp.Body, maxPluginArchiveBytes, "plugin archive"); err != nil {
 		tmp.Close()
 		return err
 	}

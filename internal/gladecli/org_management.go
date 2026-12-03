@@ -132,7 +132,7 @@ func orgManagementCertificate() (tls.Certificate, string, error) {
 }
 
 func readOrgManagement(key orgListenerKey) (orgEndpoint, bool, error) {
-	dir, err := privateListenerDirectory(false)
+	dirs, err := listenerReadDirectories()
 	if errors.Is(err, os.ErrNotExist) {
 		return orgEndpoint{}, false, nil
 	}
@@ -143,12 +143,21 @@ func readOrgManagement(key orgListenerKey) (orgEndpoint, bool, error) {
 	if err != nil {
 		return orgEndpoint{}, false, err
 	}
-	data, err := os.ReadFile(filepath.Join(dir, name))
-	if errors.Is(err, os.ErrNotExist) {
-		return orgEndpoint{}, false, nil
+	var dir string
+	var data []byte
+	for _, candidate := range dirs {
+		data, err = os.ReadFile(filepath.Join(candidate, name))
+		if errors.Is(err, os.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return orgEndpoint{}, false, err
+		}
+		dir = candidate
+		break
 	}
-	if err != nil {
-		return orgEndpoint{}, false, err
+	if dir == "" {
+		return orgEndpoint{}, false, nil
 	}
 	filename := string(data)
 	if filepath.Base(filename) != filename || !strings.HasPrefix(filename, "listener-") || !strings.HasSuffix(filename, ".json") {
