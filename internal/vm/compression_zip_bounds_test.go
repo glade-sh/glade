@@ -94,9 +94,9 @@ func TestCompressionZipReaderEnforcesConfiguredLimits(t *testing.T) {
 			limits := initial
 			test.adjust(&limits)
 			_, _, err := readCompressionZipEntriesWithLimits(archive, limits)
-			var runtimeErr *RuntimeError
-			if !errors.As(err, &runtimeErr) || runtimeErr.Type != "compression.ZipException" ||
-				runtimeErr.Message != "Zip archive exceeds local safety limits" {
+			var thrown *apexThrowError
+			if !errors.As(err, &thrown) || exceptionQualifiedTypeName(thrown.value.Type) != "compression.ZipException" ||
+				exceptionMessage(thrown.value) != "Zip archive exceeds local safety limits" {
 				t.Fatalf("error = %v, want compression.ZipException safety limit", err)
 			}
 		})
