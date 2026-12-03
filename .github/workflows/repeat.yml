@@ -184,7 +184,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          & (Join-Path $env:RUNNER_TEMP 'glade-listener-binaries/listener-owner.test.exe') -test.v
+          & (Join-Path $env:RUNNER_TEMP 'glade-listener-binaries/listener-owner.test.exe') '-test.v'
       - name: Build exact CGO product
         id: build_product
         if: ${{ !cancelled() && steps.build_acl.outcome == 'success' }}

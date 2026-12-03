@@ -6,7 +6,7 @@ if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))
   throw 'Listener test must run without administrator membership'
 }
 
-& (Join-Path $PSScriptRoot 'listener-owner.test.exe') -test.v
+& (Join-Path $PSScriptRoot 'listener-owner.test.exe') '-test.v'
 $glade = Join-Path $PSScriptRoot 'glade.exe'
 $project = Join-Path $PSScriptRoot 'project'
 New-Item -ItemType Directory (Join-Path $project 'force-app') -Force | Out-Null
