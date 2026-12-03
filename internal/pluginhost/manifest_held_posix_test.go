@@ -7,7 +7,6 @@ import (
 	"errors"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"syscall"
@@ -16,18 +15,15 @@ import (
 )
 
 func TestLoadManifestFromExecutableCancellationHeldDescendant(t *testing.T) {
-	pidPath := filepath.Join(t.TempDir(), "child.pid")
-	holdPath := filepath.Join(t.TempDir(), "hold")
-	t.Setenv("GLADE_PLUGIN_TEST_PID_FILE", pidPath)
-	t.Setenv("GLADE_PLUGIN_TEST_HOLD", holdPath)
 	exe := writeShellPlugin(t, t.TempDir(), "compat", `#!/bin/sh
 if [ "$1" = "prewarm" ]; then exit 0; fi
-mkfifo "$GLADE_PLUGIN_TEST_HOLD" || exit 1
-cat "$GLADE_PLUGIN_TEST_HOLD" &
+mkfifo "$0.hold" || exit 1
+cat "$0.hold" &
 child=$!
-printf '%s\n' "$child" > "$GLADE_PLUGIN_TEST_PID_FILE"
+printf '%s\n' "$child" > "$0.pid"
 wait "$child"
 `)
+	pidPath := exe + ".pid"
 	if err := exec.Command(exe, "prewarm").Run(); err != nil {
 		t.Fatal(err)
 	}

@@ -118,10 +118,10 @@ On each run whose effective cache policy allows restored-runtime disk reuse
 6. If missing, corrupt, stale, wrong version, or hash-mismatched, performs a
    cold build and may write a new cache.
 
-Legacy `startup.gob` files are read only when no split header exists. Malformed,
-oversized, checksum-invalid, or corrupt headers and payloads are ignored and
-trigger a cold rebuild. Payload writes are streamed to a content-addressed
-temporary file and activated atomically.
+Headerless legacy `startup.gob` files are ignored and trigger a cold rebuild.
+Malformed, oversized, checksum-invalid, or corrupt headers and payloads are
+also ignored and trigger a cold rebuild. Payload writes are streamed to a
+content-addressed temporary file and activated atomically.
 
 ## Freshness: how the cache stays up to date
 

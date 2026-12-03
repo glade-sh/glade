@@ -38,7 +38,7 @@ Salesforce, Inc.
 
 Packaged releases support macOS and Linux on `amd64` and `arm64`. You need
 `curl`, a working Python 3, `mkfifo`, and either `shasum` or `sha256sum`. The
-GitHub CLI (`gh`) is optional and enables attestation verification. See
+shell installer uses the GitHub CLI (`gh`) to verify release attestations. See
 [Installation](https://glade.sh/guide/installation) for details, pinning, and
 verification. Both routes below run without a Salesforce login.
 

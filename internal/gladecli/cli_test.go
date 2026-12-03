@@ -892,6 +892,30 @@ org:
 	}
 }
 
+func TestRunConfigShowReadsProjectDescriptorsOnly(t *testing.T) {
+	workspace := t.TempDir()
+	root := filepath.Join(workspace, "project")
+	external := filepath.Join(workspace, "external-metadata")
+	writeTestFile(t, filepath.Join(workspace, "glade.yml"), "project:\n  root: project\n")
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"65.0"}`)
+	writeTestFile(t, external, "fixture file")
+	writeTestFile(t, filepath.Join(root, "glade.yml"), "project:\n  extraMetadataDirs: [../external-metadata]\n")
+
+	var stdout, stderr bytes.Buffer
+	code := Run(context.Background(), []string{"config", "show", "--project", workspace, "--json"}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0; stderr=%q", code, stderr.String())
+	}
+	var got configShowInfo
+	decodeCLIEnvelopeData(t, stdout.Bytes(), "config show", &got)
+	if got.ProjectRoot != root || got.ConfigPath != filepath.Join(root, "glade.yml") || got.SourceAPIVersion != "65.0" {
+		t.Fatalf("project descriptor = %#v", got)
+	}
+	if len(got.ExtraMetadataDirs) != 1 || got.ExtraMetadataDirs[0] != external {
+		t.Fatalf("extraMetadataDirs = %#v, want %q", got.ExtraMetadataDirs, external)
+	}
+}
+
 func TestRunConfigShowTextReportsNamespaceRemaps(t *testing.T) {
 	root := t.TempDir()
 	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"65.0"}`)

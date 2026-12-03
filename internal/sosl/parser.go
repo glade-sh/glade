@@ -368,12 +368,18 @@ func (p *parser) parseTerms() ([]SearchTerm, *SearchExpression, string, string, 
 		}
 		return nil, nil, "", "", "", &ContractError{Type: "QueryException", Message: "expecting a string literal, found '" + found + "'", InlineMessage: "Unexpected token '" + found + "'."}
 	}
+	if len(text) > maxSearchExpressionBytes {
+		return nil, nil, "", "", "", contract("QueryException", errSearchExpressionTooComplex.Error())
+	}
 	text = strings.TrimSpace(text)
 	if text == "" {
 		return nil, nil, text, "", "", nil
 	}
 	terms, expression, err := parseSearchExpression(text)
 	if err != nil {
+		if errors.Is(err, errSearchExpressionTooComplex) {
+			return nil, nil, "", "", "", contract("QueryException", err.Error())
+		}
 		if strings.Contains(err.Error(), "empty SOSL search operand") || strings.Trim(text, "() \t\r\n") == "" {
 			return nil, &SearchExpression{Operator: "INVALID_SEARCH_TERM"}, text, "", "", nil
 		}

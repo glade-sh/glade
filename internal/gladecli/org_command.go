@@ -411,6 +411,9 @@ func (e orgEndpoint) requestToken(ctx context.Context, userID string) (string, e
 	req.Header.Set("X-Glade-Client", "1")
 	req.Header.Set("X-GLADE-User-Id", userID)
 	if e.capability != "" {
+		if err := e.requireCapabilityEndpoint(); err != nil {
+			return "", err
+		}
 		req.Header.Set("X-Glade-Capability", e.capability)
 	}
 	client := e.client(5 * time.Second)
@@ -449,6 +452,9 @@ func orgEndpointForConfig(cfg orgConfig) (orgEndpoint, error) {
 		}
 	}
 	if os.Getenv("GLADE_SERVER_CAPABILITY") != "" {
+		if !orgCapabilityEndpointAllowed(cfg.InstanceURL) {
+			return orgEndpoint{}, fmt.Errorf("refusing to send GLADE_SERVER_CAPABILITY to org URL %q: only loopback http(s) URLs without credentials are allowed", cfg.InstanceURL)
+		}
 		return orgEndpoint{}, errors.New("start the org with glade org start to use owner credentials")
 	}
 	return orgEndpoint{origin: cfg.InstanceURL}, nil
@@ -478,12 +484,48 @@ func (e orgEndpoint) url(path string) string {
 func (e orgEndpoint) client(timeout time.Duration) http.Client {
 	client := http.Client{
 		Timeout:       timeout,
-		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+		CheckRedirect: orgNoRedirect,
 	}
 	if e.transport != nil {
 		client.Transport = e.transport
 	}
 	return client
+}
+
+// orgNoRedirect stops org requests from following redirects, so request headers
+// cannot be forwarded to another host.
+func orgNoRedirect(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+
+// orgCapabilityEndpointAllowed reports whether raw is a local server endpoint
+// that may receive the server capability: http(s), a loopback literal or exactly
+// "localhost", no userinfo and no fragment. Org URLs come from project-local
+// files, so they are untrusted.
+func orgCapabilityEndpointAllowed(raw string) bool {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || u.User != nil || u.Fragment != "" || u.RawFragment != "" || strings.Contains(raw, "#") {
+		return false
+	}
+	if u.Scheme != "http" && u.Scheme != "https" {
+		return false
+	}
+	host := u.Hostname()
+	if host == "" || u.Host == "" {
+		return false
+	}
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
+// requireCapabilityEndpoint applies the loopback endpoint gate to every request
+// that carries a capability, in addition to the owner-enrolled origin checks.
+func (e orgEndpoint) requireCapabilityEndpoint() error {
+	if target := e.url(""); !orgCapabilityEndpointAllowed(target) {
+		return fmt.Errorf("refusing to send capability to org URL %q: only loopback http(s) URLs without credentials are allowed", target)
+	}
+	return nil
 }
 
 func parseOrgAliasProject(command string, args []string) (string, string, error) {
@@ -665,6 +707,10 @@ func (e orgEndpoint) checkStatus(ctx context.Context, status orgStatus) orgStatu
 	}
 	req.Header.Set("X-Glade-Client", "1")
 	if e.managementOrigin != "" {
+		if err := e.requireCapabilityEndpoint(); err != nil {
+			status.Error = err.Error()
+			return status
+		}
 		req.Header.Set("X-Glade-Capability", e.capability)
 	}
 	client := e.client(750 * time.Millisecond)

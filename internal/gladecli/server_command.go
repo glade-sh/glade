@@ -140,6 +140,7 @@ func runServerForOrg(ctx context.Context, args []string, w io.Writer, progressW 
 		handler = server.NewWithSource(&org, source)
 	}
 	if srv, ok := handler.(*server.Server); ok {
+		srv.PublicDemo = publicDemo
 		defer srv.Close()
 	}
 	if limitMode != "" {

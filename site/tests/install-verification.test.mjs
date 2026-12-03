@@ -107,14 +107,24 @@ exec /usr/bin/curl "$@"
   };
 }
 
-test("installer without gh verifies the checksum and prints one provenance notice", async t => {
+test("installer without gh fails closed before downloading by default", async t => {
   const f = await fixture(t);
   const result = f.run();
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /release provenance verification requires the GitHub CLI \(gh\)/);
+  assert.match(result.stderr, /explicitly allow unsafe checksum-only installation.*GLADE_REQUIRE_PROVENANCE=0/i);
+  assert.equal(existsSync(f.curlLog), false);
+  assert.equal(existsSync(f.binary), false);
+});
+
+test("installer without gh honors the explicit checksum-only override", async t => {
+  const f = await fixture(t);
+  const result = f.run({ GLADE_REQUIRE_PROVENANCE: "0" });
   assert.equal(result.status, 0, result.stderr);
-  const notices = result.stderr.split("\n").filter(line => line.startsWith("glade install: SHA-256"));
+  const notices = result.stderr.split("\n").filter(line => line.startsWith("glade install: WARNING:"));
   assert.equal(notices.length, 1, result.stderr);
-  assert.match(notices[0], /checksum guards against corrupted downloads/i);
-  assert.match(notices[0], /provenance.*origin.*gh/i);
+  assert.match(notices[0], /GLADE_REQUIRE_PROVENANCE=0.*checksum-only installation/i);
+  assert.match(notices[0], /SHA-256.*corrupted downloads.*does not authenticate release origin/i);
   assert.match(notices[0], /https:\/\/glade\.sh\/guide\/security-trust#release-proof/);
   assert.doesNotMatch(notices[0], /scripts\/verify-release-download\.sh/);
   assert.ok(existsSync(f.binary));
@@ -126,7 +136,7 @@ test("installer without gh rejects an invalid or ambiguous checksum", async t =>
   const checksum = await readFile(f.checksums, "utf8");
   for (const invalid of [checksum.replace(/^./, "z"), checksum + checksum, `${"0".repeat(64)}  ./${archive}\n`]) {
     await writeFile(f.checksums, invalid);
-    const result = f.run();
+    const result = f.run({ GLADE_REQUIRE_PROVENANCE: "0" });
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /checksum/);
     assert.doesNotMatch(result.stderr, /glade install: SHA-256/);
@@ -138,7 +148,7 @@ test("installer checks strict provenance and required tools before downloading",
   const f = await fixture(t);
   const strict = f.run({ GLADE_REQUIRE_PROVENANCE: "1" });
   assert.notEqual(strict.status, 0);
-  assert.match(strict.stderr, /GLADE_REQUIRE_PROVENANCE=1.*gh/);
+  assert.match(strict.stderr, /release provenance verification requires the GitHub CLI \(gh\)/);
   assert.equal(existsSync(f.curlLog), false);
   for (const tool of ["python3", "mkfifo", f.checksumTool]) {
     const path = join(f.commands, tool);
@@ -151,7 +161,7 @@ test("installer checks strict provenance and required tools before downloading",
   }
   await rm(join(f.commands, "python3"));
   await writeFile(join(f.commands, "python3"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
-  const broken = f.run();
+  const broken = f.run({ GLADE_REQUIRE_PROVENANCE: "0" });
   assert.match(broken.stderr, /working Python 3/);
   assert.equal(existsSync(f.curlLog), false);
   await rm(join(f.commands, "curl"));
@@ -162,7 +172,7 @@ test("installer checks strict provenance and required tools before downloading",
 test("installer reports mirror curl status and reserves the private hint for token users", async t => {
   const f = await fixture(t);
   for (const token of ["", "test-token"]) {
-    const result = f.run({ FAIL_DOWNLOAD: "metadata", GLADE_GITHUB_TOKEN: token });
+    const result = f.run({ FAIL_DOWNLOAD: "metadata", GLADE_GITHUB_TOKEN: token, GLADE_REQUIRE_PROVENANCE: "0" });
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /downloads\.glade\.sh unavailable \(curl exit 28\); trying GitHub Releases/);
     assert.match(result.stderr, /curl: \(28\) mirror timed out/);
@@ -176,7 +186,7 @@ test("installer reports mirror curl status and reserves the private hint for tok
 test("installer reports one line of curl diagnostics for failed GitHub assets", async t => {
   const f = await fixture(t);
   for (const asset of ["archive", "checksum"]) {
-    const result = f.run({ FAIL_DOWNLOAD: asset });
+    const result = f.run({ FAIL_DOWNLOAD: asset, GLADE_REQUIRE_PROVENANCE: "0" });
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, new RegExp(`curl: \\(56\\) ${asset} connection reset`));
     assert.doesNotMatch(result.stderr, /additional \w+ details/);
@@ -188,7 +198,7 @@ test("installer reports one line of curl diagnostics for failed GitHub assets", 
 test("installer reports curl diagnostics when both mirror asset paths fail", async t => {
   const f = await fixture(t);
   for (const asset of ["mirror-archive", "mirror-checksum"]) {
-    const result = f.run({ FAIL_DOWNLOAD: asset });
+    const result = f.run({ FAIL_DOWNLOAD: asset, GLADE_REQUIRE_PROVENANCE: "0" });
     assert.notEqual(result.status, 0);
     assert.equal(result.stderr.match(/curl: \(28\) mirror asset timed out/g)?.length, 1, result.stderr);
     assert.doesNotMatch(result.stderr, /additional mirror details/);
@@ -201,7 +211,7 @@ test("installer parses strict, off, and invalid provenance settings", async t =>
   for (const value of ["1", "TrUe", "YeS"]) {
     const result = f.run({ GLADE_REQUIRE_PROVENANCE: value });
     assert.notEqual(result.status, 0, value);
-    assert.match(result.stderr, /GLADE_REQUIRE_PROVENANCE=.* requires the GitHub CLI \(gh\)/);
+    assert.match(result.stderr, /release provenance verification requires the GitHub CLI \(gh\)/);
     assert.equal(existsSync(f.curlLog), false);
   }
   for (const value of ["2", "on", " true "]) {
@@ -210,7 +220,7 @@ test("installer parses strict, off, and invalid provenance settings", async t =>
     assert.match(result.stderr, /invalid GLADE_REQUIRE_PROVENANCE value.*1, true, yes.*0, false, no/i);
     assert.equal(existsSync(f.curlLog), false);
   }
-  for (const value of ["", "0", "FaLsE", "nO"]) {
+  for (const value of ["0", "FaLsE", "nO"]) {
     const result = f.run({ GLADE_REQUIRE_PROVENANCE: value });
     assert.equal(result.status, 0, result.stderr);
     assert.ok(existsSync(f.binary));
@@ -236,7 +246,7 @@ test("installer rejects the macOS system Python stub before executing it", async
   await writeFile(script, source
     .replace("/usr/bin/python3 ]", `"${python}" ]`)
     .replace("/usr/bin/xcode-select", `"${xcodeSelect}"`));
-  const result = f.run({ PYTHON_LOG: pythonLog, XCODE_LOG: xcodeLog }, script);
+  const result = f.run({ GLADE_REQUIRE_PROVENANCE: "0", PYTHON_LOG: pythonLog, XCODE_LOG: xcodeLog }, script);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /macOS Python 3 needs the Xcode Command Line Tools.*xcode-select --install/);
   assert.equal(await readFile(xcodeLog, "utf8"), "-p\n");
@@ -257,13 +267,13 @@ case "$*:\${REJECT_PROVENANCE:-}" in
 esac
 exit 1
 `, { mode: 0o755 });
-  const bad = f.run({ GLADE_REQUIRE_PROVENANCE: "1", REJECT_PROVENANCE: "1" });
+  const bad = f.run({ REJECT_PROVENANCE: "1" });
   assert.notEqual(bad.status, 0);
   assert.match(bad.stderr, /release provenance verification failed/);
   assert.equal(existsSync(f.binary), false);
   assert.equal((await readFile(f.ghLog, "utf8")).trim().split("\n").length, 1);
   await rm(f.ghLog);
-  const good = f.run({ GLADE_REQUIRE_PROVENANCE: "1", REJECT_PROVENANCE: "0" });
+  const good = f.run({ REJECT_PROVENANCE: "0" });
   assert.equal(good.status, 0, good.stderr);
   const calls = (await readFile(f.ghLog, "utf8")).trim().split("\n");
   assert.equal(calls.length, 2);

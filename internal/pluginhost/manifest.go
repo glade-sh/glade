@@ -34,6 +34,7 @@ func LoadManifestFromExecutable(ctx context.Context, executable string) (Manifes
 func loadManifestFromExecutableOnce(ctx context.Context, executable string) (Manifest, error) {
 	cmd := exec.CommandContext(ctx, executable, "manifest", "--json")
 	configureManifestCommand(cmd)
+	cmd.Env = pluginSubprocessEnv(os.Environ())
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
