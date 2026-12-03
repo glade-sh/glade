@@ -483,3 +483,169 @@ func TestCompressionZipLimitTripRecordsViolationOutsideStrict(t *testing.T) {
 		t.Fatalf("violations = %v", vm.limitViolations)
 	}
 }
+
+// directoryOnlyArchive is n 46-byte central directory headers at offset 0 and a
+// classic end record declaring the given count, size and offset, followed by
+// tail as the archive comment.
+func directoryOnlyArchive(n int, records uint16, size, offset uint32, tail string) string {
+	order := binaryencoding.LittleEndian
+	header := make([]byte, 46)
+	order.PutUint32(header, 0x02014b50)
+	var b strings.Builder
+	b.Grow(n*46 + 22 + len(tail))
+	for i := 0; i < n; i++ {
+		b.Write(header)
+	}
+	end := make([]byte, 22)
+	order.PutUint32(end, 0x06054b50)
+	order.PutUint16(end[8:], records)
+	order.PutUint16(end[10:], records)
+	order.PutUint32(end[12:], size)
+	order.PutUint32(end[16:], offset)
+	order.PutUint16(end[20:], uint16(len(tail)))
+	b.Write(end)
+	b.WriteString(tail)
+	return b.String()
+}
+
+// decoyEndRecord is an empty end-of-central-directory record that claims
+// commentLen further bytes.
+func decoyEndRecord(commentLen uint16) string {
+	end := make([]byte, 22)
+	binaryencoding.LittleEndian.PutUint32(end, 0x06054b50)
+	binaryencoding.LittleEndian.PutUint16(end[20:], commentLen)
+	return string(end)
+}
+
+// The directory scan must find the directory archive/zip finds and stop where
+// it stops; any difference would let zip.NewReader parse uncounted headers.
+func TestCompressionZipDirectoryScanMatchesArchiveZip(t *testing.T) {
+	for _, test := range []struct {
+		name    string
+		archive string
+	}{
+		{"plain", writeCompressionZipReadFixture(t, "", false)},
+		{"prefixed relative offsets", writeCompressionZipReadFixture(t, "owned container prefix", false)},
+		{"prefixed absolute offsets", writeCompressionZipReadFixture(t, "owned container prefix", true)},
+		{"zip64", minimalDirectoryArchive(5, true, 0xffff)},
+		{"count past 16 bits", minimalDirectoryArchive(70_000, false, uint16(70_000%(1<<16)))},
+		{"understated records and size", directoryOnlyArchive(1<<16+1, 1, 46, 0, "")},
+		{"wrong count", directoryOnlyArchive(9, 4, 9*46, 0, "")},
+		{"decoy end record in comment", directoryOnlyArchive(100, 100, 100*46, 0, decoyEndRecord(0))},
+		{"decoy end record overrunning the archive", directoryOnlyArchive(100, 100, 100*46, 0, decoyEndRecord(5))},
+		{"no end record", strings.Repeat("PK\x01\x02", 64)},
+		{"empty", ""},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			scan := scanCompressionZipDirectory(test.archive, 1<<20)
+			reader, err := zip.NewReader(strings.NewReader(test.archive), int64(len(test.archive)))
+			if err != nil {
+				// archive/zip may fail after locating the directory (a wrong
+				// count); the scan only has to cover what it parsed.
+				return
+			}
+			if !scan.found || scan.headers != len(reader.File) {
+				t.Fatalf("scan = %+v, archive/zip parsed %d headers", scan, len(reader.File))
+			}
+		})
+	}
+	// archive/zip refuses an end record whose comment overruns the archive
+	// instead of falling back to an earlier one; the scan must not fall back
+	// either.
+	if scan := scanCompressionZipDirectory(directoryOnlyArchive(100, 100, 100*46, 0, decoyEndRecord(5)), 1<<20); scan.found {
+		t.Fatalf("scan = %+v, want no directory behind an overrunning end record", scan)
+	}
+	if scan := scanCompressionZipDirectory(directoryOnlyArchive(1<<16+1, 1, 46, 0, ""), 1<<20); scan.headers != 1<<16+1 {
+		t.Fatalf("scan = %+v, want every header counted despite the declared count", scan)
+	}
+}
+
+// End records that hide the real header count from a declared-count check are
+// refused from the header walk, without archive/zip building a File per header.
+func TestCompressionZipHostileDirectoriesRejectedWithoutParsing(t *testing.T) {
+	const headers = 1_100_000
+	production := compressionZipReadLimits{
+		archiveBytes: nativeHeapThreshold, metadataBytes: nativeHeapThreshold,
+		entries: max(1<<16-1, nativeHeapThreshold/512), entryBytes: nativeHeapThreshold, expandedBytes: nativeHeapThreshold,
+	}
+	classic := production
+	classic.entries = 1<<16 - 1
+	for _, test := range []struct {
+		name      string
+		archive   string
+		limits    compressionZipReadLimits
+		wantLimit bool
+	}{
+		{"understated records and size", directoryOnlyArchive(headers, 1, 46, 0, ""), production, true},
+		{"records congruent modulo 65536", directoryOnlyArchive(headers, uint16(headers%(1<<16)), 46, 0, ""), production, true},
+		{"decoy end record in comment", directoryOnlyArchive(headers, uint16(headers%(1<<16)), headers*46, 0, decoyEndRecord(0)), production, true},
+		{"decoy end record overrunning the archive", directoryOnlyArchive(headers, uint16(headers%(1<<16)), headers*46, 0, decoyEndRecord(5)), production, false},
+		{"65537 headers declared as one", directoryOnlyArchive(1<<16+1, 1, 46, 0, ""), classic, true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			_, _, err := readCompressionZipEntriesWithLimits(test.archive, test.limits)
+			runtime.ReadMemStats(&after)
+			var overflow *compressionZipLimitError
+			if err == nil || errors.As(err, &overflow) != test.wantLimit {
+				t.Fatalf("error = %v, want heap limit trip = %v", err, test.wantLimit)
+			}
+			if delta := after.TotalAlloc - before.TotalAlloc; delta > 4<<20 {
+				t.Fatalf("rejection allocated %d bytes, want it refused without parsing headers", delta)
+			}
+		})
+	}
+	// Under the production cap 65,537 headers are within bounds; the archive is
+	// still refused because its members do not exist.
+	if _, _, err := readCompressionZipEntries(directoryOnlyArchive(1<<16+1, 1, 46, 0, "")); err == nil {
+		t.Fatal("directory without members was read")
+	}
+	zipLimitException(t, directoryOnlyArchive(headers, 1, 46, 0, ""))
+}
+
+// A classic archive at the 65,535-entry maximum stays readable when its
+// directory metadata is long; only the header count and the heap bound it.
+func TestCompressionZipAllowsMaximalClassicDirectoryWithLongMetadata(t *testing.T) {
+	const count = 1<<16 - 1
+	order := binaryencoding.LittleEndian
+	extra := make([]byte, 300)
+	order.PutUint16(extra, 0x9999)
+	order.PutUint16(extra[2:], uint16(len(extra)-4))
+	comment := strings.Repeat("c", 300)
+	var locals, directory strings.Builder
+	for i := 0; i < count; i++ {
+		name := fmt.Sprintf("e%07d", i)
+		local := make([]byte, 30)
+		order.PutUint32(local, 0x04034b50)
+		order.PutUint16(local[4:], 20)
+		order.PutUint16(local[26:], uint16(len(name)))
+		central := make([]byte, 46)
+		order.PutUint32(central, 0x02014b50)
+		order.PutUint16(central[6:], 20)
+		order.PutUint16(central[28:], uint16(len(name)))
+		order.PutUint16(central[30:], uint16(len(extra)))
+		order.PutUint16(central[32:], uint16(len(comment)))
+		order.PutUint32(central[42:], uint32(locals.Len()))
+		locals.Write(local)
+		locals.WriteString(name)
+		directory.Write(central)
+		directory.WriteString(name)
+		directory.Write(extra)
+		directory.WriteString(comment)
+	}
+	end := make([]byte, 22)
+	order.PutUint32(end, 0x06054b50)
+	order.PutUint16(end[8:], count)
+	order.PutUint16(end[10:], count)
+	order.PutUint32(end[12:], uint32(directory.Len()))
+	order.PutUint32(end[16:], uint32(locals.Len()))
+	archive := locals.String() + directory.String() + string(end)
+	if directory.Len() <= count*400 || len(archive) > nativeHeapThreshold {
+		t.Fatalf("fixture directory = %d bytes, archive = %d bytes", directory.Len(), len(archive))
+	}
+	got, names, err := readCompressionZipEntries(archive)
+	if err != nil || len(got.List) != count || len(names.List) != count {
+		t.Fatalf("read %d entries, %v; want %d", len(got.List), err, count)
+	}
+}
