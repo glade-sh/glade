@@ -79,7 +79,7 @@ jobs:
           Push-Location proposal/contrib/vscode-glade
           npm ci
           npm run compile
-          foreach ($test in @('adapter', 'commands', 'extensionHubRefresh', 'gladeCli', 'localOrgArgs', 'package')) {
+          foreach ($test in @('adapter', 'commands', 'extensionHubRefresh', 'gladeCli', 'localOrgArgs', 'package', 'projectModel')) {
             node "test/$test.test.js"
           }
           npm run bundle

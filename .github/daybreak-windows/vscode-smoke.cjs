@@ -30,7 +30,7 @@ async function main() {
   process.env.PATH = path.join(root, "Host Tools") + path.delimiter + process.env.PATH;
   const vscodeExecutablePath = await downloadAndUnzipVSCode("stable");
   const cli = resolveCliPathFromVSCodeExecutablePath(vscodeExecutablePath);
-  for (const mode of ["trusted", "restricted"]) {
+  for (const mode of ["restricted", "trusted"]) {
     const userDataDir = path.join(root, mode, "profile");
     const extensionsDir = path.join(root, mode, "extensions");
     const argvPath = path.join(root, mode, "argv.json");
@@ -40,6 +40,7 @@ async function main() {
       "security.workspace.trust.startupPrompt": "never",
       "security.workspace.trust.banner": "never",
       "workbench.startupEditor": "none",
+      "glade.enableTestExplorer": false,
       "extensions.autoCheckUpdates": false,
       "extensions.autoUpdate": false,
       "update.mode": "none",
