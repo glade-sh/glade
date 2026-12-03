@@ -241,7 +241,7 @@ func TestRunOrgAuthPrintsSfCommand(t *testing.T) {
 	}
 	got := stdout.String()
 	for _, want := range []string{
-		"SF_ACCESS_TOKEN='00D000000000mH2!'\"$(glade org token authme --project .)\"",
+		"(token=$(glade org token authme --project . --expect-instance-url http://127.0.0.1:17913) && SF_ACCESS_TOKEN='" + defaultOrgID + "!'\"$token\"",
 		"sf org login access-token",
 		"--instance-url http://127.0.0.1:17913",
 		"--alias authme",
@@ -291,7 +291,7 @@ func TestRunOrgAuthPrintAcceptsSupportedOrgIDs(t *testing.T) {
 			if err := runOrgAuth(context.Background(), []string{"demo", "--project", root, "--print"}, &out); err != nil {
 				t.Fatal(err)
 			}
-			if want := "SF_ACCESS_TOKEN='" + orgID + "!'\"$(glade org token "; !strings.Contains(out.String(), want) {
+			if want := "SF_ACCESS_TOKEN='" + orgID + "!'\"$token\" sf org login access-token"; !strings.Contains(out.String(), want) {
 				t.Fatalf("printed command missing %q: %s", want, out.String())
 			}
 		})

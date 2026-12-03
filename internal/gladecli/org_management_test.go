@@ -8,13 +8,16 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 	"testing"
 )
 
-func TestOrgManagementUsesPinnedOwnerEnrollment(t *testing.T) {
+func startTestOrgManagement(t *testing.T, handler http.Handler) (orgConfig, func()) {
+	t.Helper()
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("GLADE_SERVER_CAPABILITY", "unrelated-fixture-capability")
-	owner, err := newListenerOwner("127.0.0.1:1789", false)
+	const addr = "127.0.0.1:1789"
+	owner, err := newListenerOwner(addr, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -25,8 +28,21 @@ func TestOrgManagementUsesPinnedOwnerEnrollment(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.Remove(filepath.Join(filepath.Dir(owner.file), name)) })
-	const origin = "http://127.0.0.1:1789"
-	closeManagement, err := startOrgManagement(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	cfg := orgConfig{Project: key.project, Alias: key.alias, Addr: addr, InstanceURL: "http://" + addr, ownerKey: &key}
+	closeManagement, err := startOrgManagement(handler, key, owner, cfg.InstanceURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(closeManagement)
+	return cfg, func() {
+		closeManagement()
+		owner.close()
+	}
+}
+
+func TestOrgManagementUsesPinnedOwnerEnrollment(t *testing.T) {
+	t.Setenv("GLADE_SERVER_CAPABILITY", "unrelated-fixture-capability")
+	cfg, stop := startTestOrgManagement(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.TLS == nil || r.Header.Get("X-Glade-Capability") != "" {
 			t.Error("management handlers must see TLS but not the owner credential")
 		}
@@ -38,12 +54,9 @@ func TestOrgManagementUsesPinnedOwnerEnrollment(t *testing.T) {
 		default:
 			t.Errorf("unexpected management route %s", r.URL.Path)
 		}
-	}), key, owner, origin)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(closeManagement)
-	cfg := orgConfig{InstanceURL: "http://127.0.0.1:1790", ownerKey: &key}
+	}))
+	origin := cfg.InstanceURL
+	cfg.InstanceURL = "http://127.0.0.1:1790"
 	endpoint, err := orgEndpointForConfig(cfg)
 	if err != nil || endpoint.origin != origin {
 		t.Fatalf("managed endpoint did not retain its enrolled origin: %v", err)
@@ -54,16 +67,15 @@ func TestOrgManagementUsesPinnedOwnerEnrollment(t *testing.T) {
 	if status := checkOrgStatus(context.Background(), cfg); status.Status != "running" || status.InstanceURL != origin {
 		t.Fatalf("managed status = %s (%s)", status.Status, status.Error)
 	}
-	cfg.Alias = key.alias
-	if err := writeOrgConfig(key.project, cfg); err != nil {
+	if err := writeOrgConfig(cfg.Project, cfg); err != nil {
 		t.Fatal(err)
 	}
-	sfConfig := filepath.Join(key.project, "sf config")
+	sfConfig := filepath.Join(cfg.Project, "sf config")
 	var printed bytes.Buffer
-	if err := runOrgAuth(context.Background(), []string{key.alias, "--project", key.project, "--sf-config-dir", sfConfig, "--print"}, &printed); err != nil {
+	if err := runOrgAuth(context.Background(), []string{cfg.Alias, "--project", cfg.Project, "--sf-config-dir", sfConfig, "--print"}, &printed); err != nil {
 		t.Fatal(err)
 	}
-	want := shellCommand("glade", "org", "auth", key.alias, "--project", key.project, "--sf-config-dir", sfConfig) + "\n"
+	want := shellCommand("glade", "org", "auth", cfg.Alias, "--project", cfg.Project, "--expect-instance-url", origin, "--sf-config-dir", sfConfig) + "\n"
 	if printed.String() != want {
 		t.Fatalf("managed auth command = %q, want %q", printed.String(), want)
 	}
@@ -74,9 +86,60 @@ func TestOrgManagementUsesPinnedOwnerEnrollment(t *testing.T) {
 		t.Fatal("management request must verify the live listener certificate")
 	}
 
-	closeManagement()
-	owner.close()
+	stop()
 	if _, err := orgEndpointForConfig(cfg); err == nil {
 		t.Fatal("a stopped managed org must not consult the workspace destination")
+	}
+}
+
+func TestOrgAuthPrintRejectsReenrolledOrigin(t *testing.T) {
+	cfg, stop := startTestOrgManagement(t, http.NotFoundHandler())
+	if err := writeOrgConfig(cfg.Project, cfg); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(cfg.Project)
+	var printed bytes.Buffer
+	if err := runOrgAuth(t.Context(), []string{cfg.Alias, "--print"}, &printed); err != nil {
+		t.Fatal(err)
+	}
+	stop()
+
+	const newAddr = "127.0.0.1:1790"
+	owner, err := newListenerOwner(newAddr, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(owner.close)
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Errorf("stale command contacted the new listener at %s", r.URL.Path)
+		_, _ = io.WriteString(w, `{"access_token":"fixture-issued-token"}`)
+	})
+	closeManagement, err := startOrgManagement(handler, *cfg.ownerKey, owner, "http://"+newAddr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(closeManagement)
+
+	bin := t.TempDir()
+	name, script := "sf", "#!/bin/sh\necho sf-invoked\n"
+	if runtime.GOOS == "windows" {
+		name, script = "sf.cmd", "@echo sf-invoked\r\n"
+	}
+	if err := os.WriteFile(filepath.Join(bin, name), []byte(script), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin)
+	// The fixture alias, relative project path and loopback URL need no shell quoting.
+	command, ok := strings.CutPrefix(printed.String(), "glade org ")
+	if !ok {
+		t.Fatalf("unexpected printed command %q", printed.String())
+	}
+	var output bytes.Buffer
+	err = runOrg(t.Context(), strings.Fields(command), &output, io.Discard)
+	if err == nil || !strings.Contains(err.Error(), "instance URL has changed") {
+		t.Errorf("stale command returned %v, want changed instance URL", err)
+	}
+	if output.Len() != 0 {
+		t.Errorf("stale command ran sf: %q", output.String())
 	}
 }

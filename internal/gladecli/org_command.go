@@ -270,11 +270,11 @@ func runOrgStatus(ctx context.Context, args []string, w io.Writer) error {
 }
 
 func runOrgStart(ctx context.Context, args []string, w io.Writer, progressW io.Writer) error {
-	alias, projectRoot, err := parseOrgAliasProject("start", args)
+	target, err := parseOrgAliasProject("start", args)
 	if err != nil {
 		return err
 	}
-	cfg, err := readOrgConfig(projectRoot, alias)
+	cfg, err := readOrgConfig(target.project, target.alias)
 	if err != nil {
 		return err
 	}
@@ -298,6 +298,7 @@ func runOrgAuth(ctx context.Context, args []string, w io.Writer) error {
 	}
 	projectRoot := "."
 	sfConfigDir := ""
+	expectedInstanceURL := ""
 	printOnly := false
 	for i := 1; i < len(args); i++ {
 		switch args[i] {
@@ -313,6 +314,12 @@ func runOrgAuth(ctx context.Context, args []string, w io.Writer) error {
 				return err
 			}
 			sfConfigDir = value
+		case "--expect-instance-url":
+			value, err := takeExpectedInstanceURL(args, &i)
+			if err != nil {
+				return err
+			}
+			expectedInstanceURL = value
 		case "--print":
 			printOnly = true
 		default:
@@ -323,28 +330,30 @@ func runOrgAuth(ctx context.Context, args []string, w io.Writer) error {
 	if err != nil {
 		return err
 	}
-	endpoint, err := orgEndpointForConfig(cfg)
+	endpoint, err := orgEndpointForAuth(cfg, expectedInstanceURL)
 	if err != nil {
 		return err
 	}
 	commandArgs := []string{"sf", "org", "login", "access-token", "--instance-url", endpoint.origin, "--alias", cfg.Alias, "--no-prompt"}
 	if printOnly {
+		// An enrolled listener has a separate TLS management origin. Resolve
+		// its owner record again and check the selected origin at execution.
 		if endpoint.managementOrigin != "" {
-			command := []string{"glade", "org", "auth", alias, "--project", projectRoot}
+			command := []string{"glade", "org", "auth", alias, "--project", projectRoot, "--expect-instance-url", endpoint.origin}
 			if sfConfigDir != "" {
 				command = append(command, "--sf-config-dir", sfConfigDir)
 			}
 			_, err := fmt.Fprintln(w, shellCommand(command...))
 			return err
 		}
-		tokenCommand := shellCommand("glade", "org", "token", alias, "--project", projectRoot)
-		tokenEnv := shellEnvAssignment("SF_ACCESS_TOKEN", orgIDOrDefault(cfg)+"!") + "\"$(" + tokenCommand + ")\""
+		tokenCommand := shellCommand("glade", "org", "token", alias, "--project", projectRoot, "--expect-instance-url", endpoint.origin)
+		tokenEnv := shellEnvAssignment("SF_ACCESS_TOKEN", orgIDOrDefault(cfg)+"!") + `"$token"`
 		env := []string{tokenEnv}
 		if sfConfigDir != "" {
 			env = append(env, shellEnvAssignment("SF_CONFIG_DIR", sfConfigDir))
 		}
-		fmt.Fprintf(w, "%s %s\n", strings.Join(env, " "), shellCommand(commandArgs...))
-		return nil
+		_, err := fmt.Fprintf(w, "(token=$(%s) && %s %s)\n", tokenCommand, strings.Join(env, " "), shellCommand(commandArgs...))
+		return err
 	}
 	status := endpoint.checkStatus(ctx, orgStatus{orgConfig: cfg, Status: "stopped"})
 	if status.Status != "running" {
@@ -378,15 +387,15 @@ func orgIDOrDefault(cfg orgConfig) string {
 }
 
 func runOrgToken(ctx context.Context, args []string, w io.Writer) error {
-	alias, projectRoot, err := parseOrgAliasProject("token", args)
+	target, err := parseOrgAliasProject("token", args)
 	if err != nil {
 		return err
 	}
-	cfg, err := readOrgConfig(projectRoot, alias)
+	cfg, err := readOrgConfig(target.project, target.alias)
 	if err != nil {
 		return err
 	}
-	token, err := requestOrgAccessToken(ctx, cfg)
+	token, err := requestOrgAccessToken(ctx, cfg, target.expectedInstanceURL)
 	if err != nil {
 		return err
 	}
@@ -394,12 +403,23 @@ func runOrgToken(ctx context.Context, args []string, w io.Writer) error {
 	return err
 }
 
-func requestOrgAccessToken(ctx context.Context, cfg orgConfig) (string, error) {
-	endpoint, err := orgEndpointForConfig(cfg)
+func requestOrgAccessToken(ctx context.Context, cfg orgConfig, expectedInstanceURL string) (string, error) {
+	endpoint, err := orgEndpointForAuth(cfg, expectedInstanceURL)
 	if err != nil {
 		return "", err
 	}
 	return endpoint.requestToken(ctx, cfg.UserID)
+}
+
+func orgEndpointForAuth(cfg orgConfig, expectedInstanceURL string) (orgEndpoint, error) {
+	endpoint, err := orgEndpointForConfig(cfg)
+	if err != nil {
+		return orgEndpoint{}, err
+	}
+	if expectedInstanceURL != "" && endpoint.origin != expectedInstanceURL {
+		return orgEndpoint{}, errors.New("local org instance URL has changed; run glade org auth again")
+	}
+	return endpoint, nil
 }
 
 func (e orgEndpoint) requestToken(ctx context.Context, userID string) (string, error) {
@@ -455,7 +475,7 @@ func orgEndpointForConfig(cfg orgConfig) (orgEndpoint, error) {
 		if !orgCapabilityEndpointAllowed(cfg.InstanceURL) {
 			return orgEndpoint{}, fmt.Errorf("refusing to send GLADE_SERVER_CAPABILITY to org URL %q: only loopback http(s) URLs without credentials are allowed", cfg.InstanceURL)
 		}
-		return orgEndpoint{}, errors.New("start the org with glade org start to use owner credentials")
+		return orgEndpoint{}, errors.New("start the org with glade org start to use owner credentials (GLADE_SERVER_CAPABILITY_ADDR alone cannot verify the listener)")
 	}
 	return orgEndpoint{origin: cfg.InstanceURL}, nil
 }
@@ -528,29 +548,52 @@ func (e orgEndpoint) requireCapabilityEndpoint() error {
 	return nil
 }
 
-func parseOrgAliasProject(command string, args []string) (string, string, error) {
+type orgAliasProject struct {
+	alias               string
+	project             string
+	expectedInstanceURL string
+}
+
+func takeExpectedInstanceURL(args []string, index *int) (string, error) {
+	const message = "--expect-instance-url requires a value"
+	value, err := takeFlagValue(args, index, message)
+	if err != nil || value == "" {
+		return "", errors.New(message)
+	}
+	return value, nil
+}
+
+func parseOrgAliasProject(command string, args []string) (orgAliasProject, error) {
 	if len(args) == 0 {
-		return "", "", fmt.Errorf("usage: glade org %s <alias> [--project <root>]", command)
+		return orgAliasProject{}, fmt.Errorf("usage: glade org %s <alias> [--project <root>]", command)
 	}
-	alias := args[0]
-	if err := validateOrgAlias(alias); err != nil {
-		return "", "", err
+	target := orgAliasProject{alias: args[0], project: "."}
+	if err := validateOrgAlias(target.alias); err != nil {
+		return orgAliasProject{}, err
 	}
-	projectRoot := "."
 	for i := 1; i < len(args); i++ {
 		switch args[i] {
 		case "--project":
 			value, err := takeFlagValue(args, &i, "--project requires a value")
 			if err != nil {
-				return "", "", err
+				return orgAliasProject{}, err
 			}
-			projectRoot = value
+			target.project = value
+		case "--expect-instance-url":
+			if command != "token" {
+				return orgAliasProject{}, fmt.Errorf("unknown flag %q", args[i])
+			}
+			value, err := takeExpectedInstanceURL(args, &i)
+			if err != nil {
+				return orgAliasProject{}, err
+			}
+			target.expectedInstanceURL = value
 		case "--progress", "--progress-json", "--no-progress", "--quiet":
 		default:
-			return "", "", fmt.Errorf("unknown flag %q", args[i])
+			return orgAliasProject{}, fmt.Errorf("unknown flag %q", args[i])
 		}
 	}
-	return alias, projectRoot, nil
+	return target, nil
 }
 
 func parseOrgAliasProjectAndJSON(command string, args []string) (string, string, bool, error) {
