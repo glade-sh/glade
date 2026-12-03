@@ -248,7 +248,7 @@ func TestCompressionZipUint32Bounds(t *testing.T) {
 
 func zipLimitException(t *testing.T, archive string) *RuntimeError {
 	t.Helper()
-	_, err := (&VM{}).newCompressionZipReader(platformScalar("Blob", archive))
+	_, err := (&VM{limitCaps: LimitCaps{nativeDefaults: true}}).newCompressionZipReader(platformScalar("Blob", archive))
 	var runtimeErr *RuntimeError
 	if !errors.As(err, &runtimeErr) || runtimeErr.Type != "System.LimitException" ||
 		!strings.HasPrefix(runtimeErr.Message, "Apex heap size too large: ") {
@@ -301,7 +301,7 @@ func TestCompressionZipExactHeapLimitBoundary(t *testing.T) {
 
 func TestCompressionZipEntryCountLimitBoundary(t *testing.T) {
 	archive := writeCompressionZipReadFixture(t, "", false)
-	limits := compressionZipReadLimits{archiveBytes: len(archive), metadataBytes: len(archive), entries: 2, entryBytes: 5, expandedBytes: 10}
+	limits := compressionZipReadLimits{archiveBytes: len(archive), metadataBytes: 8 << 10, entries: 2, entryBytes: 5, expandedBytes: 10}
 	if _, _, err := readCompressionZipEntriesWithLimits(archive, limits); err != nil {
 		t.Fatal(err)
 	}
