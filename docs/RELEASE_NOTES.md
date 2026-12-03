@@ -8,7 +8,8 @@
 - Local org configuration validates stored org IDs, and `glade org auth --print` quotes token prefixes in generated commands.
 - Public playground sessions admit one run at a time. Additional runs receive a busy response while that session has a run in progress.
 - Local previews cap the expanded size of ZIP-backed static resources.
-- The local server caps request bodies at 32 MiB before routing. Smaller route-specific limits still apply.
+- `glade server --allow-public-demo` caps request bodies at 32 MiB before routing; smaller route-specific limits still apply. Local mode keeps Bulk ingest, composite and blob uploads unbounded, as Salesforce does.
+- `glade org token` sends `GLADE_SERVER_CAPABILITY` only to loopback `http(s)` org URLs without credentials, and does not follow redirects. Org status checks do not follow redirects either.
 - Plugin installs cap registry responses, archive downloads, extracted content, and archive metadata. Plugin processes receive an explicit environment allowlist that includes documented first-party local paths.
 - Test startup caches rebuild when the legacy cache files have no header.
 - `glade config show` reads project descriptors without walking source or external metadata directories.

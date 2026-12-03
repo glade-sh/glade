@@ -11,7 +11,9 @@ import (
 )
 
 // maxRequestBodyBytes bounds every request body, including routes without a
-// smaller handler-specific limit.
+// smaller handler-specific limit, when the server runs in public-demo mode.
+// Local mode keeps those routes (Bulk ingest, composite tree/graph, blobs)
+// unbounded to match Salesforce; it stages only a bounded prefix.
 const maxRequestBodyBytes int64 = 32 << 20
 
 // stageRequestBody reads bodies before taking the org lock, within either the
@@ -36,7 +38,10 @@ func (s *Server) stageRequestBody(w http.ResponseWriter, r *http.Request) (func(
 	if globalLimit {
 		limit = maxRequestBodyBytes
 	}
-	if globalLimit && r.ContentLength > limit {
+	// Only public-demo mode rejects bodies over the global cap. In local mode the
+	// cap sizes the staged prefix and the remaining tail streams from the transport.
+	enforceGlobal := globalLimit && s.PublicDemo
+	if enforceGlobal && r.ContentLength > limit {
 		releaseSlot()
 		writeRequestBodyTooLarge(w)
 		return nil, false
@@ -86,13 +91,37 @@ func (s *Server) stageRequestBody(w http.ResponseWriter, r *http.Request) (func(
 		return nil, false
 	}
 	clearDeadline()
-	if globalLimit && n > limit {
+	if enforceGlobal && n > limit {
 		cleanup()
 		writeRequestBodyTooLarge(w)
 		return nil, false
 	}
-	r.Body = body
+	if globalLimit && n > limit {
+		// Renew the read budget only when the handler reaches the transport tail.
+		// Waiting for the org lock and reading the staged prefix consume no budget.
+		tail := &stagedTailReader{reader: originalBody, start: func() {
+			deadlineSet = controller.SetReadDeadline(time.Now().Add(5*time.Second)) == nil
+		}}
+		r.Body = io.NopCloser(io.MultiReader(body, tail))
+	} else {
+		r.Body = body
+	}
 	return cleanup, true
+}
+
+// stagedTailReader starts the transport deadline on its first read, after the
+// caller has obtained the org lock and consumed the staged prefix.
+type stagedTailReader struct {
+	reader io.Reader
+	start  func()
+}
+
+func (r *stagedTailReader) Read(p []byte) (int, error) {
+	if r.start != nil {
+		r.start()
+		r.start = nil
+	}
+	return r.reader.Read(p)
 }
 
 // emptyStagedBody keeps Body non-nil for handlers that check it before their
@@ -102,7 +131,8 @@ type emptyStagedBody struct{}
 func (*emptyStagedBody) Read([]byte) (int, error) { return 0, io.EOF }
 
 // requestStagingLimit mirrors limits already applied by the receiving handlers.
-// Zero selects the global request-body limit.
+// Zero selects the global limit: enforced in public-demo mode, a staged prefix
+// size in local mode.
 func requestStagingLimit(r *http.Request) (limit int64, rejectDeclared bool) {
 	parts := splitPath(r.URL.EscapedPath())
 	if len(parts) >= 2 && parts[0] == "services" && parts[1] == "apexrest" {

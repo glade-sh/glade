@@ -149,6 +149,7 @@ func TestCase339ServerBoundsConcurrentBodies(t *testing.T) {
 	t.Run("oversize_body_rejected_before_org_lock", func(t *testing.T) {
 		org := testOrg()
 		server := New(&org)
+		server.PublicDemo = true
 		server.mu.Lock()
 		w := &case339DeadlineTransport{ResponseRecorder: httptest.NewRecorder()}
 		payload := strings.Repeat("x", int(maxRequestBodyBytes+1))

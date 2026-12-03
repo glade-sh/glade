@@ -8,6 +8,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -389,9 +390,12 @@ func requestOrgAccessToken(ctx context.Context, cfg orgConfig) (string, error) {
 	req.Header.Set("X-Glade-Client", "1")
 	req.Header.Set("X-GLADE-User-Id", cfg.UserID)
 	if capability := os.Getenv("GLADE_SERVER_CAPABILITY"); capability != "" {
+		if !orgCapabilityEndpointAllowed(cfg.InstanceURL) {
+			return "", fmt.Errorf("refusing to send GLADE_SERVER_CAPABILITY to org URL %q: only loopback http(s) URLs without credentials are allowed", cfg.InstanceURL)
+		}
 		req.Header.Set("X-Glade-Capability", capability)
 	}
-	client := http.Client{Timeout: 5 * time.Second}
+	client := http.Client{Timeout: 5 * time.Second, CheckRedirect: orgNoRedirect}
 	resp, err := client.Do(req)
 	if err != nil {
 		return "", fmt.Errorf("request local org access token: %w", err)
@@ -410,6 +414,33 @@ func requestOrgAccessToken(ctx context.Context, cfg orgConfig) (string, error) {
 		return "", errors.New("local org token response is missing an access token")
 	}
 	return payload.AccessToken, nil
+}
+
+// orgNoRedirect stops org requests from following redirects, so request headers
+// cannot be forwarded to another host.
+func orgNoRedirect(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+
+// orgCapabilityEndpointAllowed reports whether raw is a local server endpoint
+// that may receive the server capability: http(s), a loopback literal or exactly
+// "localhost", no userinfo and no fragment. Org URLs come from project-local
+// files, so they are untrusted.
+func orgCapabilityEndpointAllowed(raw string) bool {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || u.User != nil || u.Fragment != "" || u.RawFragment != "" || strings.Contains(raw, "#") {
+		return false
+	}
+	if u.Scheme != "http" && u.Scheme != "https" {
+		return false
+	}
+	host := u.Hostname()
+	if host == "" || u.Host == "" {
+		return false
+	}
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }
 
 func parseOrgAliasProject(command string, args []string) (string, string, error) {
@@ -576,7 +607,7 @@ func checkOrgStatus(ctx context.Context, cfg orgConfig) orgStatus {
 		return status
 	}
 	req.Header.Set("X-Glade-Client", "1")
-	client := http.Client{Timeout: 750 * time.Millisecond}
+	client := http.Client{Timeout: 750 * time.Millisecond, CheckRedirect: orgNoRedirect}
 	resp, err := client.Do(req)
 	if err != nil {
 		status.Error = err.Error()
