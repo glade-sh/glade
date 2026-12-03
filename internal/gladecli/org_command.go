@@ -329,7 +329,9 @@ func runOrgAuth(ctx context.Context, args []string, w io.Writer) error {
 	}
 	commandArgs := []string{"sf", "org", "login", "access-token", "--instance-url", endpoint.origin, "--alias", cfg.Alias, "--no-prompt"}
 	if printOnly {
-		if endpoint.managementOrigin != "" {
+		// An enrolled listener has a separate TLS management origin. Resolve
+		// its owner record again when the printed command runs.
+		if endpoint.managementOrigin != "" && endpoint.managementOrigin != endpoint.origin {
 			command := []string{"glade", "org", "auth", alias, "--project", projectRoot}
 			if sfConfigDir != "" {
 				command = append(command, "--sf-config-dir", sfConfigDir)
@@ -454,27 +456,30 @@ func orgEndpointForConfig(cfg orgConfig) (orgEndpoint, error) {
 			return managed, err
 		}
 	}
-	return resolveOrgEndpoint(cfg.InstanceURL)
-}
-
-func resolveOrgEndpoint(instanceURL string) (orgEndpoint, error) {
 	capability := os.Getenv("GLADE_SERVER_CAPABILITY")
 	if capability == "" {
-		return orgEndpoint{origin: instanceURL}, nil
+		return orgEndpoint{origin: cfg.InstanceURL}, nil
 	}
-	if !orgCapabilityEndpointAllowed(instanceURL) {
-		return orgEndpoint{}, fmt.Errorf("refusing to send GLADE_SERVER_CAPABILITY to org URL %q: only loopback http(s) URLs without credentials are allowed", instanceURL)
+	if !orgCapabilityEndpointAllowed(cfg.InstanceURL) {
+		return orgEndpoint{}, fmt.Errorf("refusing to send GLADE_SERVER_CAPABILITY to org URL %q: only loopback http(s) URLs without credentials are allowed", cfg.InstanceURL)
 	}
-	// The user must name the destination independently of project org config.
+	// A manual listener has no owner record. Only the independently selected
+	// address may act as both its API and its management origin.
 	trusted, err := netip.ParseAddrPort(os.Getenv("GLADE_SERVER_CAPABILITY_ADDR"))
 	if err != nil || !trusted.Addr().IsLoopback() || trusted.Addr().Zone() != "" || trusted.Port() == 0 {
-		return orgEndpoint{}, errors.New("set GLADE_SERVER_CAPABILITY_ADDR to the trusted local server IP and port before using GLADE_SERVER_CAPABILITY with an org")
+		return orgEndpoint{}, errors.New("set GLADE_SERVER_CAPABILITY_ADDR to the trusted loopback IP and port, or start the org with glade org start")
 	}
-	address, err := parseOrgCapabilityOrigin(instanceURL)
+	address, err := parseOrgCapabilityOrigin(cfg.InstanceURL)
 	if err != nil || address != trusted {
 		return orgEndpoint{}, errors.New("org URL must match GLADE_SERVER_CAPABILITY_ADDR")
 	}
-	return orgEndpoint{origin: server.URL(trusted.String()), capability: capability}, nil
+	origin := server.URL(trusted.String())
+	return orgEndpoint{
+		origin:           origin,
+		managementOrigin: origin,
+		capability:       capability,
+		transport:        &http.Transport{DisableKeepAlives: true},
+	}, nil
 }
 
 func parseOrgCapabilityOrigin(origin string) (netip.AddrPort, error) {
@@ -498,20 +503,13 @@ func (e orgEndpoint) url(path string) string {
 	return strings.TrimRight(e.origin, "/") + path
 }
 
-// A capability stays on the authorized loopback origin regardless of proxy
-// environment or redirect responses.
-var orgCapabilityTransport = &http.Transport{DisableKeepAlives: true}
-
 func (e orgEndpoint) client(timeout time.Duration) http.Client {
 	client := http.Client{
 		Timeout:       timeout,
 		CheckRedirect: orgNoRedirect,
 	}
-	if e.capability != "" {
-		client.Transport = orgCapabilityTransport
-		if e.transport != nil {
-			client.Transport = e.transport
-		}
+	if e.transport != nil {
+		client.Transport = e.transport
 	}
 	return client
 }
@@ -744,7 +742,7 @@ func (e orgEndpoint) checkStatus(ctx context.Context, status orgStatus) orgStatu
 		return status
 	}
 	req.Header.Set("X-Glade-Client", "1")
-	if e.capability != "" {
+	if e.managementOrigin != "" {
 		if err := e.requireCapabilityEndpoint(); err != nil {
 			status.Error = err.Error()
 			return status

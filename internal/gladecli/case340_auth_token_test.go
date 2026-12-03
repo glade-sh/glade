@@ -17,6 +17,35 @@ import (
 )
 
 func TestCase340OrgAuthRequestsIssuedToken(t *testing.T) {
+	t.Setenv("GLADE_SERVER_CAPABILITY", "")
+	previous := http.DefaultTransport
+	t.Cleanup(func() { http.DefaultTransport = previous })
+	for _, tc := range []struct {
+		status    int
+		body      string
+		wantError bool
+	}{
+		{http.StatusOK, `{"access_token":"issued-example"}`, false},
+		{http.StatusForbidden, `{"error":"forbidden"}`, true},
+		{http.StatusOK, `{}`, true},
+	} {
+		http.DefaultTransport = roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			if r.Method != "POST" || r.URL.Path != "/services/oauth2/token" || r.Header.Get("X-Glade-Client") != "1" || r.Header.Get("X-Glade-Capability") != "" || r.Header.Get("X-GLADE-User-Id") != "005000000000123" {
+				t.Errorf("unexpected local token request: %s %s", r.Method, r.URL.Path)
+			}
+			return &http.Response{StatusCode: tc.status, Status: http.StatusText(tc.status), Header: make(http.Header), Body: io.NopCloser(strings.NewReader(tc.body)), Request: r}, nil
+		})
+		token, err := requestOrgAccessToken(context.Background(), orgConfig{InstanceURL: "http://127.0.0.1:1789", UserID: "005000000000123"}, "")
+		if (err != nil) != tc.wantError {
+			t.Fatalf("status %d: error %v", tc.status, err)
+		}
+		if !tc.wantError && token != "issued-example" {
+			t.Fatalf("token = %q", token)
+		}
+	}
+}
+
+func TestManualOrgAuthRequestsIssuedToken(t *testing.T) {
 	t.Setenv("GLADE_SERVER_CAPABILITY", "test-capability")
 	for _, tc := range []struct {
 		status    int
@@ -49,27 +78,33 @@ func TestCase340OrgAuthRequestsIssuedToken(t *testing.T) {
 func TestOrgCapabilityRequiresTrustedOrigin(t *testing.T) {
 	t.Setenv("GLADE_SERVER_CAPABILITY", "test-capability")
 	t.Setenv("GLADE_SERVER_CAPABILITY_ADDR", "")
-	if _, err := resolveOrgEndpoint("http://127.0.0.1:1789"); err == nil {
+	if _, err := orgEndpointForConfig(orgConfig{InstanceURL: "http://127.0.0.1:1789"}); err == nil {
 		t.Fatal("expected an independently configured capability address")
 	}
 
 	t.Setenv("GLADE_SERVER_CAPABILITY_ADDR", "[::1]:1789")
-	endpoint, err := resolveOrgEndpoint("http://[0:0:0:0:0:0:0:1]:1789/")
-	if err != nil || endpoint.origin != "http://[::1]:1789" || endpoint.capability == "" {
+	endpoint, err := orgEndpointForConfig(orgConfig{InstanceURL: "http://[0:0:0:0:0:0:0:1]:1789/"})
+	if err != nil || endpoint.origin != "http://[::1]:1789" || endpoint.managementOrigin != endpoint.origin || endpoint.capability != "test-capability" {
 		t.Fatalf("could not resolve the authorized IPv6 origin: %v", err)
 	}
 	for _, origin := range []string{
 		"http://[::1]:1790", "http://127.0.0.1:1789", "http://[::1]:1789/preview",
 		"http://[::1]:1789?view=local", "http://[::1]:1789#preview", "https://[::1]:1789",
 	} {
-		if _, err := resolveOrgEndpoint(origin); err == nil {
+		if _, err := orgEndpointForConfig(orgConfig{InstanceURL: origin}); err == nil {
 			t.Errorf("expected to reject origin %q", origin)
 		}
 	}
 }
 
 func TestOrgCapabilityUsesDirectNonRedirectingClient(t *testing.T) {
-	client := (orgEndpoint{capability: "test-capability"}).client(time.Second)
+	t.Setenv("GLADE_SERVER_CAPABILITY", "test-capability")
+	t.Setenv("GLADE_SERVER_CAPABILITY_ADDR", "127.0.0.1:1789")
+	endpoint, err := orgEndpointForConfig(orgConfig{InstanceURL: "http://127.0.0.1:1789"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := endpoint.client(time.Second)
 	transport, ok := client.Transport.(*http.Transport)
 	if !ok || transport.Proxy != nil {
 		t.Fatal("capability client must connect directly")
@@ -105,6 +140,17 @@ func TestManualOrgCapabilityAuthenticatesStatusAndLogin(t *testing.T) {
 	if err := writeOrgConfig(root, cfg); err != nil {
 		t.Fatal(err)
 	}
+	t.Run("print", func(t *testing.T) {
+		var output bytes.Buffer
+		if err := runOrgAuth(t.Context(), []string{alias, "--project", root, "--print"}, &output); err != nil {
+			t.Fatal(err)
+		}
+		originArg := shellQuoteArg(listener.URL)
+		if !strings.Contains(output.String(), "--expect-instance-url "+originArg+") && ") ||
+			!strings.Contains(output.String(), "--instance-url "+originArg+" ") {
+			t.Fatalf("printed login did not pin the token and sf to the selected origin: %s", output.String())
+		}
+	})
 	t.Run("status", func(t *testing.T) {
 		var output bytes.Buffer
 		if err := runOrgStatus(t.Context(), []string{alias, "--project", root}, &output); err != nil {
