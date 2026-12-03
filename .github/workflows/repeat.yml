@@ -17,21 +17,28 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 22
     steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
-        with:
-          path: harness
-          persist-credentials: false
-          sparse-checkout: .github/daybreak-windows
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
-        with:
-          ref: ${{ inputs.editor_sha }}
-          path: proposal
-          persist-credentials: false
-          # AUX is a reserved Windows path in this unrelated Apex test fixture.
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/internal/apextest/testdata/conformance/process_builder_review_forceignore/project/aux/
+      - name: Materialize verified Git source without a Windows checkout
+        env:
+          EXPECTED_SHA: ${{ inputs.editor_sha }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $gitDir = Join-Path $env:RUNNER_TEMP 'daybreak-objects.git'
+          $archive = Join-Path $env:RUNNER_TEMP 'daybreak-source.tar'
+          git init --bare $gitDir
+          foreach ($sha in @($env:GITHUB_SHA, $env:EXPECTED_SHA)) {
+            if ($sha -cnotmatch '^[0-9a-f]{40}$') { throw 'Expected a full commit SHA' }
+            git "--git-dir=$gitDir" fetch --no-tags --depth=1 https://github.com/glade-sh/glade.git $sha
+            if ((git "--git-dir=$gitDir" rev-parse FETCH_HEAD) -cne $sha) { throw 'Fetched the wrong commit' }
+          }
+          New-Item -ItemType Directory -Force harness, proposal | Out-Null
+          git "--git-dir=$gitDir" archive --format=tar "--output=$archive" $env:GITHUB_SHA -- .github/daybreak-windows
+          tar.exe -xf $archive -C harness
+          # Exclude only the unrelated Apex fixture with a reserved Windows path.
+          git "--git-dir=$gitDir" archive --format=tar "--output=$archive" $env:EXPECTED_SHA -- . ':(exclude)internal/apextest/testdata/conformance/process_builder_review_forceignore/project/aux'
+          tar.exe -xf $archive -C proposal
+          Write-Host "Materialized exact proposal source $env:EXPECTED_SHA (excluding the AUX fixture)."
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
         with:
           go-version-file: proposal/go.mod
@@ -47,7 +54,6 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           if ($env:EXPECTED_SHA -cnotmatch '^[0-9a-f]{40}$') { throw 'Expected a full commit SHA' }
-          if ((git -C proposal rev-parse HEAD) -cne $env:EXPECTED_SHA) { throw 'Wrong proposal commit' }
           Write-Host "Validating editor $env:EXPECTED_SHA"
           Push-Location proposal/contrib/vscode-glade
           npm ci
@@ -88,20 +94,28 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
-        with:
-          path: harness
-          persist-credentials: false
-          sparse-checkout: .github/daybreak-windows
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
-        with:
-          ref: ${{ inputs.loopback_sha }}
-          path: proposal
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/internal/apextest/testdata/conformance/process_builder_review_forceignore/project/aux/
+      - name: Materialize verified Git source without a Windows checkout
+        env:
+          EXPECTED_SHA: ${{ inputs.loopback_sha }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $gitDir = Join-Path $env:RUNNER_TEMP 'daybreak-objects.git'
+          $archive = Join-Path $env:RUNNER_TEMP 'daybreak-source.tar'
+          git init --bare $gitDir
+          foreach ($sha in @($env:GITHUB_SHA, $env:EXPECTED_SHA)) {
+            if ($sha -cnotmatch '^[0-9a-f]{40}$') { throw 'Expected a full commit SHA' }
+            git "--git-dir=$gitDir" fetch --no-tags --depth=1 https://github.com/glade-sh/glade.git $sha
+            if ((git "--git-dir=$gitDir" rev-parse FETCH_HEAD) -cne $sha) { throw 'Fetched the wrong commit' }
+          }
+          New-Item -ItemType Directory -Force harness, proposal | Out-Null
+          git "--git-dir=$gitDir" archive --format=tar "--output=$archive" $env:GITHUB_SHA -- .github/daybreak-windows
+          tar.exe -xf $archive -C harness
+          # Exclude only the unrelated Apex fixture with a reserved Windows path.
+          git "--git-dir=$gitDir" archive --format=tar "--output=$archive" $env:EXPECTED_SHA -- . ':(exclude)internal/apextest/testdata/conformance/process_builder_review_forceignore/project/aux'
+          tar.exe -xf $archive -C proposal
+          Write-Host "Materialized exact proposal source $env:EXPECTED_SHA (excluding the AUX fixture)."
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
         with:
           go-version-file: proposal/go.mod
@@ -117,7 +131,6 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           if ($env:EXPECTED_SHA -cnotmatch '^[0-9a-f]{40}$') { throw 'Expected a full commit SHA' }
-          if ((git -C proposal rev-parse HEAD) -cne $env:EXPECTED_SHA) { throw 'Wrong proposal commit' }
           Write-Host "Validating listener $env:EXPECTED_SHA"
           $bin = Join-Path $env:RUNNER_TEMP 'glade-listener-binaries'
           New-Item -ItemType Directory -Force $bin | Out-Null
@@ -143,8 +156,8 @@ jobs:
           Get-Command gcc | Select-Object -ExpandProperty Source
           $bin = Join-Path $env:RUNNER_TEMP 'glade-listener-binaries'
           Push-Location proposal
-          go build -p=2 -o (Join-Path $bin 'glade.exe') ./cmd/glade
-          go version -m (Join-Path $bin 'glade.exe') | Select-String 'vcs.revision|vcs.modified|CGO_ENABLED'
+          go build -buildvcs=false -p=2 -o (Join-Path $bin 'glade.exe') ./cmd/glade
+          go version -m (Join-Path $bin 'glade.exe') | Select-String 'CGO_ENABLED'
           Pop-Location
       - name: Run as a temporary non-admin Windows user
         if: ${{ !cancelled() && steps.build_product.outcome == 'success' }}
