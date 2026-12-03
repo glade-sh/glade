@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -73,7 +75,7 @@ func TestOrgManagementUsesPinnedOwnerEnrollment(t *testing.T) {
 	if err := runOrgAuth(context.Background(), []string{cfg.Alias, "--project", cfg.Project, "--sf-config-dir", sfConfig, "--print"}, &printed); err != nil {
 		t.Fatal(err)
 	}
-	want := shellCommand("glade", "org", "auth", cfg.Alias, "--project", cfg.Project, "--sf-config-dir", sfConfig) + "\n"
+	want := shellCommand("glade", "org", "auth", cfg.Alias, "--project", cfg.Project, "--expect-instance-url", origin, "--sf-config-dir", sfConfig) + "\n"
 	if printed.String() != want {
 		t.Fatalf("managed auth command = %q, want %q", printed.String(), want)
 	}
@@ -87,5 +89,57 @@ func TestOrgManagementUsesPinnedOwnerEnrollment(t *testing.T) {
 	stop()
 	if _, err := orgEndpointForConfig(cfg); err == nil {
 		t.Fatal("a stopped managed org must not consult the workspace destination")
+	}
+}
+
+func TestOrgAuthPrintRejectsReenrolledOrigin(t *testing.T) {
+	cfg, stop := startTestOrgManagement(t, http.NotFoundHandler())
+	if err := writeOrgConfig(cfg.Project, cfg); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(cfg.Project)
+	var printed bytes.Buffer
+	if err := runOrgAuth(t.Context(), []string{cfg.Alias, "--print"}, &printed); err != nil {
+		t.Fatal(err)
+	}
+	stop()
+
+	const newAddr = "127.0.0.1:1790"
+	owner, err := newListenerOwner(newAddr, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(owner.close)
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Errorf("stale command contacted the new listener at %s", r.URL.Path)
+		_, _ = io.WriteString(w, `{"access_token":"fixture-issued-token"}`)
+	})
+	closeManagement, err := startOrgManagement(handler, *cfg.ownerKey, owner, "http://"+newAddr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(closeManagement)
+
+	bin := t.TempDir()
+	name, script := "sf", "#!/bin/sh\necho sf-invoked\n"
+	if runtime.GOOS == "windows" {
+		name, script = "sf.cmd", "@echo sf-invoked\r\n"
+	}
+	if err := os.WriteFile(filepath.Join(bin, name), []byte(script), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin)
+	// The fixture alias, relative project path and loopback URL need no shell quoting.
+	command, ok := strings.CutPrefix(printed.String(), "glade org ")
+	if !ok {
+		t.Fatalf("unexpected printed command %q", printed.String())
+	}
+	var output bytes.Buffer
+	err = runOrg(t.Context(), strings.Fields(command), &output, io.Discard)
+	if err == nil || !strings.Contains(err.Error(), "instance URL has changed") {
+		t.Errorf("stale command returned %v, want changed instance URL", err)
+	}
+	if output.Len() != 0 {
+		t.Errorf("stale command ran sf: %q", output.String())
 	}
 }

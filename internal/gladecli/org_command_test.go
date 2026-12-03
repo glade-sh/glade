@@ -241,7 +241,7 @@ func TestRunOrgAuthPrintsSfCommand(t *testing.T) {
 	}
 	got := stdout.String()
 	for _, want := range []string{
-		"(token=$(glade org token authme --project . --expect-instance-url http://127.0.0.1:17913) && SF_ACCESS_TOKEN='00D000000000mH2!'\"$token\"",
+		"(token=$(glade org token authme --project . --expect-instance-url http://127.0.0.1:17913) && SF_ACCESS_TOKEN='" + defaultOrgID + "!'\"$token\"",
 		"sf org login access-token",
 		"--instance-url http://127.0.0.1:17913",
 		"--alias authme",

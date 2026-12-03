@@ -298,6 +298,7 @@ func runOrgAuth(ctx context.Context, args []string, w io.Writer) error {
 	}
 	projectRoot := "."
 	sfConfigDir := ""
+	expectedInstanceURL := ""
 	printOnly := false
 	for i := 1; i < len(args); i++ {
 		switch args[i] {
@@ -313,6 +314,12 @@ func runOrgAuth(ctx context.Context, args []string, w io.Writer) error {
 				return err
 			}
 			sfConfigDir = value
+		case "--expect-instance-url":
+			value, err := takeExpectedInstanceURL(args, &i)
+			if err != nil {
+				return err
+			}
+			expectedInstanceURL = value
 		case "--print":
 			printOnly = true
 		default:
@@ -323,16 +330,16 @@ func runOrgAuth(ctx context.Context, args []string, w io.Writer) error {
 	if err != nil {
 		return err
 	}
-	endpoint, err := orgEndpointForConfig(cfg)
+	endpoint, err := orgEndpointForAuth(cfg, expectedInstanceURL)
 	if err != nil {
 		return err
 	}
 	commandArgs := []string{"sf", "org", "login", "access-token", "--instance-url", endpoint.origin, "--alias", cfg.Alias, "--no-prompt"}
 	if printOnly {
 		// An enrolled listener has a separate TLS management origin. Resolve
-		// its owner record again when the printed command runs.
+		// its owner record again and check the selected origin at execution.
 		if endpoint.managementOrigin != "" {
-			command := []string{"glade", "org", "auth", alias, "--project", projectRoot}
+			command := []string{"glade", "org", "auth", alias, "--project", projectRoot, "--expect-instance-url", endpoint.origin}
 			if sfConfigDir != "" {
 				command = append(command, "--sf-config-dir", sfConfigDir)
 			}
@@ -397,14 +404,22 @@ func runOrgToken(ctx context.Context, args []string, w io.Writer) error {
 }
 
 func requestOrgAccessToken(ctx context.Context, cfg orgConfig, expectedInstanceURL string) (string, error) {
-	endpoint, err := orgEndpointForConfig(cfg)
+	endpoint, err := orgEndpointForAuth(cfg, expectedInstanceURL)
 	if err != nil {
 		return "", err
 	}
-	if expectedInstanceURL != "" && endpoint.origin != expectedInstanceURL {
-		return "", errors.New("local org instance URL has changed; run glade org auth again")
-	}
 	return endpoint.requestToken(ctx, cfg.UserID)
+}
+
+func orgEndpointForAuth(cfg orgConfig, expectedInstanceURL string) (orgEndpoint, error) {
+	endpoint, err := orgEndpointForConfig(cfg)
+	if err != nil {
+		return orgEndpoint{}, err
+	}
+	if expectedInstanceURL != "" && endpoint.origin != expectedInstanceURL {
+		return orgEndpoint{}, errors.New("local org instance URL has changed; run glade org auth again")
+	}
+	return endpoint, nil
 }
 
 func (e orgEndpoint) requestToken(ctx context.Context, userID string) (string, error) {
@@ -539,6 +554,15 @@ type orgAliasProject struct {
 	expectedInstanceURL string
 }
 
+func takeExpectedInstanceURL(args []string, index *int) (string, error) {
+	const message = "--expect-instance-url requires a value"
+	value, err := takeFlagValue(args, index, message)
+	if err != nil || value == "" {
+		return "", errors.New(message)
+	}
+	return value, nil
+}
+
 func parseOrgAliasProject(command string, args []string) (orgAliasProject, error) {
 	if len(args) == 0 {
 		return orgAliasProject{}, fmt.Errorf("usage: glade org %s <alias> [--project <root>]", command)
@@ -559,9 +583,9 @@ func parseOrgAliasProject(command string, args []string) (orgAliasProject, error
 			if command != "token" {
 				return orgAliasProject{}, fmt.Errorf("unknown flag %q", args[i])
 			}
-			value, err := takeFlagValue(args, &i, "--expect-instance-url requires a value")
-			if err != nil || value == "" {
-				return orgAliasProject{}, errors.New("--expect-instance-url requires a value")
+			value, err := takeExpectedInstanceURL(args, &i)
+			if err != nil {
+				return orgAliasProject{}, err
 			}
 			target.expectedInstanceURL = value
 		case "--progress", "--progress-json", "--no-progress", "--quiet":

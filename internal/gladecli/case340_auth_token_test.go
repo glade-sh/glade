@@ -126,7 +126,7 @@ func TestEnrolledOrgCapabilityAuthenticatesStatusAndLogin(t *testing.T) {
 		if err := runOrgAuth(t.Context(), []string{alias, "--project", root, "--print"}, &output); err != nil {
 			t.Fatal(err)
 		}
-		if output.String() != shellCommand("glade", "org", "auth", alias, "--project", root)+"\n" {
+		if output.String() != shellCommand("glade", "org", "auth", alias, "--project", root, "--expect-instance-url", cfg.InstanceURL)+"\n" {
 			t.Fatalf("printed login did not use the enrolled org: %s", output.String())
 		}
 	})
