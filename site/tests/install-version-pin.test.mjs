@@ -28,7 +28,7 @@ test("a pinned version rejects a manifest naming another version", async () => {
   const curl = join(bin, "curl");
   await writeFile(curl, '#!/bin/sh\ncase "$*" in *file://*) exec /usr/bin/curl "$@";; *) exit 22;; esac\n');
   await chmod(curl, 0o755);
-  const result = spawnSync("sh", [join(repo, "site/install.sh")], { encoding: "utf8", env: { ...process.env, GLADE_REQUIRE_PROVENANCE: "0", PATH: `${bin}:${process.env.PATH}`, HOME: root, XDG_DATA_HOME: join(root, "xdg"), GLADE_VERSION: requested, GLADE_DOWNLOAD_BASE: pathToFileURL(host).href, GLADE_INSTALL_DIR: join(root, "install"), GLADE_HOME: join(root, "home") } });
+  const result = spawnSync("sh", [join(repo, "site/install.sh")], { encoding: "utf8", env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, HOME: root, XDG_DATA_HOME: join(root, "xdg"), GLADE_VERSION: requested, GLADE_DOWNLOAD_BASE: pathToFileURL(host).href, GLADE_INSTALL_DIR: join(root, "install"), GLADE_HOME: join(root, "home") } });
   assert.match(result.stderr, /release manifest version does not match requested version/);
   assert.notEqual(result.status, 0, `installed mismatched version: ${result.stdout}`);
 });

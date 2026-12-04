@@ -14,7 +14,7 @@ The installer supports macOS and Linux on arm64 and amd64. It needs `curl`, a
 working Python 3, `mkfifo`, and either `shasum` or `sha256sum`. Python 3
 coordinates the installation lock. On macOS, install the Xcode Command Line
 Tools with `xcode-select --install` or put another Python 3 on your `PATH`.
-By default, it also needs the GitHub CLI (`gh`) to authenticate the release.
+The GitHub CLI (`gh`) is optional. It enables attestation verification.
 
 ```bash
 curl -fsSL https://glade.sh/install.sh | sh
@@ -53,19 +53,17 @@ Salesforce DX project, as shown in [First Project Run](#first-project-run).
 
 ## Security verification
 
-The installer checks the archive's SHA-256 checksum, release-workflow
-provenance, and CycloneDX attestation before extraction. Missing `gh` or a
-failed check stops installation. `GLADE_REQUIRE_PROVENANCE=1` keeps this
-fail-closed behavior explicit:
+The installer requires a unique, valid SHA-256 entry for the selected archive.
+It verifies the archive digest before extraction. With `gh` installed, the
+installer also verifies release-workflow provenance and the CycloneDX
+attestation. A failed check stops installation. Without `gh`, the installer
+reports that it skipped provenance verification and requires the checksum to pass.
+
+To require both attestations, install `gh` and run:
 
 ```bash
 curl -fsSL https://glade.sh/install.sh | env GLADE_REQUIRE_PROVENANCE=1 sh
 ```
-
-For compatibility where independent release authentication is deliberately
-unavailable, `GLADE_REQUIRE_PROVENANCE=0` explicitly permits an unsafe
-checksum-only installation. The checksum detects corrupted bytes but cannot
-authenticate their origin because it may come from the same download source.
 
 The installer prefers the per-archive Sigstore provenance bundle. It can use
 GitHub's public attestation API for the separate CycloneDX attestation and for

@@ -10,8 +10,8 @@ download_base="${GLADE_DOWNLOAD_BASE:-https://downloads.glade.sh}"
 require_provenance="${GLADE_REQUIRE_PROVENANCE:-}"
 
 case "$require_provenance" in
-  ''|1|[Tt][Rr][Uu][Ee]|[Yy][Ee][Ss]) strict_provenance=1 ;;
-  0|[Ff][Aa][Ll][Ss][Ee]|[Nn][Oo]) strict_provenance=0 ;;
+  1|[Tt][Rr][Uu][Ee]|[Yy][Ee][Ss]) strict_provenance=1 ;;
+  ''|0|[Ff][Aa][Ll][Ss][Ee]|[Nn][Oo]) strict_provenance=0 ;;
   *)
     echo "glade install: invalid GLADE_REQUIRE_PROVENANCE value. Use 1, true, yes, 0, false, no, or leave it empty." >&2
     exit 1
@@ -42,7 +42,7 @@ have_gh=0
 if command -v gh >/dev/null 2>&1; then
   have_gh=1
 elif [ "$strict_provenance" = 1 ]; then
-  echo "glade install: release provenance verification requires the GitHub CLI (gh); install gh and retry. To explicitly allow unsafe checksum-only installation, set GLADE_REQUIRE_PROVENANCE=0." >&2
+  echo "glade install: GLADE_REQUIRE_PROVENANCE=$require_provenance requires the GitHub CLI (gh); install gh and retry" >&2
   exit 1
 fi
 
@@ -627,7 +627,7 @@ if [ "$have_gh" = 1 ]; then
     exit 1
   fi
 else
-  echo "glade install: WARNING: GLADE_REQUIRE_PROVENANCE=$require_provenance explicitly enables checksum-only installation. SHA-256 detects corrupted downloads but does not authenticate release origin. Install gh and remove the override, or see https://glade.sh/guide/security-trust#release-proof" >&2
+  echo "glade install: SHA-256 checksum verified. The checksum guards against corrupted downloads. Provenance verification proves release origin and requires gh. Install gh and rerun, or see https://glade.sh/guide/security-trust#release-proof" >&2
 fi
 
 tar -xzf "$tmpdir/$archive" -C "$tmpdir"

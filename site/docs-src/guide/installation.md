@@ -25,7 +25,10 @@ Required:
   Python 3 coordinates the installation lock. On macOS, install the Xcode
   Command Line Tools with `xcode-select --install` or put another Python 3 on
   your `PATH`.
-- The GitHub CLI (`gh`) authenticates the release before installation.
+
+Optional:
+
+- The GitHub CLI (`gh`) enables attestation verification.
 
 Installation does not require a Salesforce DX project, a Salesforce login, or
 an editor. Editor prerequisites are in [Use Glade in VS Code](/guide/editor).
@@ -94,21 +97,19 @@ curl -fsSL https://glade.sh/install.sh | env GLADE_VERSION=vX.Y.Z sh
 Replace `vX.Y.Z` with the exact published release you reviewed. CI examples in
 this guide pin their tested release directly.
 
-### Verify release attestations
+### Require release attestations
 
-The installer checks the archive's SHA-256 checksum, release-workflow
-provenance, and CycloneDX attestation before extracting the archive. Missing
-`gh` or a failed check stops installation. `GLADE_REQUIRE_PROVENANCE=1` keeps
-this fail-closed behavior explicit:
+The installer verifies the archive's SHA-256 before extraction and stops if
+verification fails. If `gh` is available, it also verifies release-workflow
+provenance and the CycloneDX attestation before extraction. Without `gh`, the
+installer reports that it skipped provenance verification and requires the
+checksum to pass.
+
+To require both attestations, install `gh` and run:
 
 ```bash
 curl -fsSL https://glade.sh/install.sh | env GLADE_REQUIRE_PROVENANCE=1 sh
 ```
-
-For compatibility where independent release authentication is deliberately
-unavailable, `GLADE_REQUIRE_PROVENANCE=0` explicitly permits an unsafe
-checksum-only installation. The checksum detects corrupted bytes but cannot
-authenticate their origin because it may come from the same download source.
 
 The installer prefers the per-archive Sigstore provenance bundle and can fetch
 public attestations without a GitHub login. If public lookup fails, sign in
