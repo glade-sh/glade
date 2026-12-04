@@ -5,7 +5,7 @@
 - Private local HTTP listeners require an owner credential or a server-issued token. Browser and readiness clients use a credential generated per listener, and managed local org commands verify the running listener before sending a capability.
 - Printed login commands for manually started orgs verify that the instance URL still matches before using the issued token. Capability authentication requires enrollment with `glade org start`.
 - The Glade VS Code extension now requires Workspace Trust before it can run commands or start editor services.
-- The shell installer and `glade update` verify release provenance and the SBOM through `gh` before extracting a release. `GLADE_REQUIRE_PROVENANCE=0` permits checksum-only installation when `gh` is unavailable.
+- The shell installer and `glade update` verify release provenance and the SBOM through `gh`, when installed, before extracting a release. `gh` is optional: without it, they verify the SHA-256 checksum and say that release origin was not verified. `GLADE_REQUIRE_PROVENANCE=1` requires `gh`.
 - External Visualforce PDF renderers are configured with `GLADE_PDF_COMMAND` in the process environment. Built-in rendering remains available.
 - SOSL `FIND` expressions that exceed the Boolean parser limits return a `QueryException`.
 - Local org configuration validates stored org IDs, and `glade org auth --print` quotes token prefixes in generated commands.

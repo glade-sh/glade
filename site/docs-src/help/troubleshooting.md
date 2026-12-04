@@ -19,10 +19,9 @@ description: Diagnose project discovery, installation, test selection, and edito
 - **Missing or unusable Python 3.** Put a working `python3` on `PATH`. On
   macOS, run `xcode-select --install` to enable the system Python 3, or use
   another Python 3 installation.
-- **Release provenance requires `gh` by default.** Install a current GitHub
-  CLI and retry. If independent authentication is deliberately unavailable,
-  `GLADE_REQUIRE_PROVENANCE=0` explicitly allows unsafe checksum-only
-  installation; the checksum does not authenticate the release origin.
+- **Strict provenance requires `gh`.** Install a current GitHub CLI and
+  retry. Without strict mode, an install without `gh` reports that it
+  checked only the SHA-256 checksum.
 - **Could not fetch public attestations.** GitHub may rate-limit anonymous
   requests. Run `gh auth login` and try again. A failed signature check
   stops installation.

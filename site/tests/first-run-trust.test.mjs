@@ -75,8 +75,6 @@ test("installation docs disclose both destinations, shell setup, and strict veri
     assert.match(installationDoc, /\.zshrc/);
     assert.match(installationDoc, /\.bashrc/);
     assert.match(installationDoc, /GLADE_REQUIRE_PROVENANCE=1/);
-    assert.match(installationDoc, /GLADE_REQUIRE_PROVENANCE=0/);
-    assert.match(installationDoc, /unsafe[\s\S]{0,80}checksum-only installation/);
   }
 });
 

@@ -27,7 +27,7 @@ test("recovery refuses to touch a different executable directory", async () => {
   await writeFile(join(bin, ".install-txn.fixture.backup"), "old executable\n");
   await writeFile(join(bin, "glade"), "new executable\n");
   await writeFile(join(commands, "curl"), "#!/bin/sh\nexit 22\n", { mode: 0o755 });
-  const env = { ...process.env, GLADE_REQUIRE_PROVENANCE: "0", PATH: `${commands}:${process.env.PATH}`, HOME: root, XDG_DATA_HOME: xdg, GLADE_INSTALL_DIR: join(root, "other-bin"), GLADE_VERSION: "v9.9.9" };
+  const env = { ...process.env, PATH: `${commands}:${process.env.PATH}`, HOME: root, XDG_DATA_HOME: xdg, GLADE_INSTALL_DIR: join(root, "other-bin"), GLADE_VERSION: "v9.9.9" };
   delete env.GLADE_HOME;
   const result = spawnSync("sh", [installer], { env, encoding: "utf8" });
   assert.notEqual(result.status, 0);
