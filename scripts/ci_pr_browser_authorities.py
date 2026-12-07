@@ -24,6 +24,12 @@ def expected_tests():
         raise ValueError('invalid browser authority inventory')
     return expected
 
+def node_package(packages):
+    matches = {package for package in packages if package.endswith('/internal/lwcruntime')}
+    if len(matches) != 1:
+        raise ValueError('browser Node package is ambiguous')
+    return matches.pop()
+
 def browser_paths():
     workflow = WORKFLOW.read_text()
     matches = re.findall(r'(?m)^\s*(\*\.go\|go\.mod\|[^\n]+)\)\s*$', workflow)
@@ -36,9 +42,7 @@ def main():
     selected = json.loads(Path(path).read_text())
     packages = {package for package, _ in expected_tests()}
     if mode == '--has-node':
-        packages = {package for package in packages if package.endswith('/internal/lwcruntime')}
-        if len(packages) != 1:
-            raise ValueError('browser Node package is ambiguous')
+        packages = {node_package(packages)}
     elif mode != '--has-target':
         raise ValueError('unknown mode')
     sys.exit(0 if packages.intersection(selected) else 1)

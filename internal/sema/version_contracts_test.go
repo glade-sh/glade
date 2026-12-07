@@ -31,8 +31,8 @@ func TestAnalyzePreservesHistoricalPerFileSourceAPIVersions(t *testing.T) {
 	writeSemaFile(t, triggerPath, "trigger LegacyTrigger on Account (before insert) {}")
 	writeSemaFile(t, triggerPath+"-meta.xml", "<ApexTrigger><apiVersion>61.0</apiVersion></ApexTrigger>")
 	index := typesys.Build(project.Project{Root: root, SourceAPIVersion: "65.0", ApexFiles: []string{classPath, triggerPath}}, schema.Schema{})
-	if got := index.Types[0].EffectiveAPIVersion; got != "43.0" {
-		t.Fatalf("class API version = %q, want 43.0", got)
+	if got := index.Types[0].EffectiveAPIVersion; got != "50.0" {
+		t.Fatalf("class API version = %q, want 50.0", got)
 	}
 	if got := index.Triggers[0].EffectiveAPIVersion; got != "61.0" {
 		t.Fatalf("trigger API version = %q, want 61.0", got)
@@ -56,6 +56,8 @@ func TestPreviewAnnotationsRemainDisabledAtLatestAPIVersion(t *testing.T) {
 	}
 }
 
+// NATIVE site_url_historical/org.tsv:2-3: the saved public class compiles
+// at API 29.0 and its Site URL call is rejected at API 30.0.
 func TestLegacySiteURLHelpersUseEffectiveSourceAPIVersion(t *testing.T) {
 	source := `public class Probe { public void run() { String value = Site.getCurrentSiteUrl(); } }`
 	for _, test := range []struct {
@@ -72,6 +74,19 @@ func TestLegacySiteURLHelpersUseEffectiveSourceAPIVersion(t *testing.T) {
 				t.Fatalf("API %s Site.getCurrentSiteUrl error = %v, want %v: %#v", test.apiVersion, gotError, test.wantError, result.Diagnostics)
 			}
 		})
+	}
+}
+
+func TestHistoricalSiteURLAssignmentWithComments(t *testing.T) {
+	for _, assignment := range []string{
+		"String value = Site.getCurrentSiteUrl(); /* unchanged */",
+		"String/* type */value = Site /* receiver */ . getCurrentSiteUrl();",
+	} {
+		source := "public class HistProbe { public void run() { " + assignment + " } }"
+		result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"HistProbe.cls": source}, "29.0")
+		if result.HasErrors() {
+			t.Errorf("API 29 rejected %q: %v", assignment, result.Diagnostics)
+		}
 	}
 }
 
@@ -156,6 +171,8 @@ public class Probe {
 	}
 }
 
+// NATIVE historical_semantic_gates/org.tsv:readonly: API 48 rejects this
+// REST method; API 49 compiles it.
 func TestReadOnlyRESTMethodRemoteActionVersionGate(t *testing.T) {
 	source := `@RestResource(urlMapping='/probe') global class Probe { @ReadOnly @HttpGet global static void run() {} }`
 	for _, test := range []struct {
@@ -189,6 +206,30 @@ func TestAuraEnabledGlobalScopeVersionGate(t *testing.T) {
 			gotReject := hasDiagnosticCode(result.Diagnostics, "GLADESEMA032")
 			if gotReject != test.wantReject {
 				t.Fatalf("API %s AuraEnabled scope rejection = %v diagnostics=%#v", test.apiVersion, gotReject, result.Diagnostics)
+			}
+		})
+	}
+}
+
+func TestAuraEnabledScopeOnlyFieldAndPropertyVersionGate(t *testing.T) {
+	const message = "Annotation property, scope on AuraEnabled, must be in version 55 or higher"
+	for _, member := range []struct {
+		name, declaration string
+	}{
+		{"field", "public String value;"},
+		{"property", "public String value { get; set; }"},
+	} {
+		t.Run(member.name, func(t *testing.T) {
+			source := "public class Probe {\n  @AuraEnabled(scope='global') " + member.declaration + "\n}"
+			files := map[string]string{"Probe.cls": source}
+			old := analyzeDeclarationProjectWithAPIVersion(t, files, "54.0")
+			got := assertDiagnosticAt(t, old, "GLADESEMA032", message, 2, 3)
+			if got.Message != message {
+				t.Fatalf("API 54 diagnostic = %q, want %q", got.Message, message)
+			}
+			current := analyzeDeclarationProjectWithAPIVersion(t, files, "55.0")
+			if hasDiagnosticCode(current.Diagnostics, "GLADESEMA032") {
+				t.Fatalf("API 55 AuraEnabled scope rejected: %#v", current.Diagnostics)
 			}
 		})
 	}
@@ -291,5 +332,48 @@ func TestAPI67UninstallContextOrganizationIdMethodsAreAccepted(t *testing.T) {
 	result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": source}, "67.0")
 	if result.HasErrors() {
 		t.Fatalf("API 67 rejected UninstallContext organization-ID methods: %#v", result.Diagnostics)
+	}
+}
+
+// These shapes and versions have no native Site URL row and retain the base rejection.
+func TestHistoricalSiteURLUncapturedNeighbors(t *testing.T) {
+	for _, tc := range []struct{ name, api, source string }{
+		{"prior version", "28.0", `public class Probe { public void run() { String value = Site.getCurrentSiteUrl(); } }`},
+		{"different method", "29.0", `public class Probe { public void run() { String value = Site.getPrefix(); } }`},
+		{"static owner method", "29.0", `public class Probe { public static void run() { String value = Site.getCurrentSiteUrl(); } }`},
+		{"different use", "29.0", `public class Probe { public void run() { Site.getCurrentSiteUrl(); } }`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": tc.source}, tc.api)
+			if !hasDiagnosticCode(result.Diagnostics, "GLADESEMA028") {
+				t.Fatalf("uncaptured Site call changed: %#v", result.Diagnostics)
+			}
+		})
+	}
+}
+
+// No native row covers these REST neighbors; the base floor behavior accepts them.
+func TestReadOnlyRESTUncapturedNeighborsKeepFloorBehavior(t *testing.T) {
+	for _, tc := range []struct{ name, api, source string }{
+		{"earlier version", "47.0", `@RestResource(urlMapping='/probe') global class Probe { @ReadOnly @HttpGet global static void run() {} }`},
+		{"other verb", "48.0", `@RestResource(urlMapping='/probe') global class Probe { @ReadOnly @HttpPost global static void run() {} }`},
+		{"public method", "48.0", `@RestResource(urlMapping='/probe') global class Probe { @ReadOnly @HttpGet public static void run() {} }`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": tc.source}, tc.api)
+			for _, d := range result.Diagnostics {
+				if d.Code == "GLADESEMA032" && d.Message == "ReadOnly is only valid on public or global instance methods, or REST methods" {
+					t.Fatalf("uncaptured ReadOnly diagnostic changed: %#v", result.Diagnostics)
+				}
+			}
+		})
+	}
+}
+
+func TestHistoricalSiteURLWithComment(t *testing.T) {
+	source := "public class HistProbe { public void run() { String value = Site.getCurrentSiteUrl(); /* unchanged */ System.debug(value); } }"
+	r := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"HistProbe.cls": source}, "29.0")
+	if r.HasErrors() {
+		t.Fatal(r.Diagnostics)
 	}
 }

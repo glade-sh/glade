@@ -13,6 +13,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
@@ -20,15 +21,15 @@ import (
 )
 
 var (
-	personalHomePath   = regexp.MustCompile("(?m)(?:^|[\\s\"'`=(<:])(?:file://)?(?:/(?:Users|home|Volumes)/[^/\\s\"'`<>]+(?:/[^\\s\"'`<>]*)?|[A-Za-z]:[/\\\\]+Users[/\\\\]+[^/\\\\\\s\"'`<>]+)")
-	personalMailbox    = regexp.MustCompile(`(?i)[a-z0-9._%+\-]+@(?:gmail|googlemail|yahoo|hotmail|outlook|live|icloud|me|aol|protonmail|proton)\.(?:com|net|me)\b`)
+	personalHomePath   = compilePublicTextPattern("(?m)(?:^|[\\s\"'`=(<:])(?:file://)?(?:/(?:Users|home|Volumes)/[^/\\s\"'`<>]+(?:/[^\\s\"'`<>]*)?|[A-Za-z]:[/\\\\]+Users[/\\\\]+[^/\\\\\\s\"'`<>]+)", "Users", "/ho"+"me/", "/Vol"+"umes/")
+	personalMailbox    = compilePublicTextPattern(`(?i)[a-z0-9._%+\-]+@(?:gmail|googlemail|yahoo|hotmail|outlook|live|icloud|me|aol|protonmail|proton)\.(?:com|net|me)\b`, "@")
 	recordIdentifier   = regexp.MustCompile(`[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?`)
 	unicodeEscape      = regexp.MustCompile(`\\u([0-9a-fA-F]{4})`)
-	scratchHostname    = regexp.MustCompile(`(?i)\b[a-z0-9][a-z0-9-]*\.scratch\.(?:my\.salesforce|lightning\.force|my\.site|vf\.force)\.com\b`)
-	compilerFilesystem = regexp.MustCompile(`/ho` + `me/[^/\s"'<>]+/tools/[^\s"'<>]+`)
+	scratchHostname    = compilePublicTextPattern(`(?i)\b[a-z0-9][a-z0-9-]*\.scratch\.(?:my\.salesforce|lightning\.force|my\.site|vf\.force)\.com\b`, ".c", ".C")
+	compilerFilesystem = compilePublicTextPattern(`/ho`+`me/[^/\s"'<>]+/tools/[^\s"'<>]+`, "/tools/")
 	campaignReference  = regexp.MustCompile(`\b(?:RO` + `AD-\d+|TA` + `SK-\d+(?:\.\d+)?|[ALVB]\d{2}|D(?:[1-9]|1[0-9]))\b`)
 	privateCommit      = regexp.MustCompile(`\b[0-9a-fA-F]{7,40}\b`)
-	privateCapturePath = regexp.MustCompile(`(?:/|\b)family` + `probe/[^\s"'<>]+`)
+	privateCapturePath = compilePublicTextPattern(`(?:/|\b)family`+`probe/[^\s"'<>]+`, "family"+"probe/")
 	editorialMetadata  = regexp.MustCompile(`(?i)(?:^|_)(?:notes?|reason|review|oracle|basis|family|surface|owner|description|comment|provenance|decision|boundary|status|explanation|source|sources|evidence)(?:$|_)`)
 
 	// editorialFixtureCommentPattern is the fixture-file form of
@@ -45,6 +46,56 @@ var (
 // Salesforce's own LWC compiler location appears in native diagnostics, and
 // glade reproduces it for parity. Only this exact prefix is allowed.
 const salesforceLWCCompilerPrefix = "/ho" + "me/sfdc/tools/sfdc-lwc-compiler/"
+
+type publicTextRegexp interface {
+	String() string
+	MatchString(string) bool
+	FindAllStringSubmatchIndex(string, int) [][]int
+}
+
+// Each caller supplies at least one literal from every alternative of its
+// regexp. Search the original text with the original expression wherever a
+// match is possible. In particular, do not split at arbitrary byte offsets:
+// these expressions can consume a double quote only as their first byte.
+// Keeping that quote at the start of the next block preserves anchors and
+// word boundaries as well as matches starting on the quote itself.
+type publicTextPattern struct {
+	publicTextRegexp
+	literals []string
+}
+
+func compilePublicTextPattern(expression, literal string, others ...string) *publicTextPattern {
+	return &publicTextPattern{regexp.MustCompile(expression), append([]string{literal}, others...)}
+}
+
+func (pattern *publicTextPattern) matchIndexes(text string) [][]int {
+	const blockSize = 4096
+	var matches [][]int
+	for start := 0; start < len(text); {
+		end := len(text)
+		if end-start > blockSize {
+			if next := strings.IndexByte(text[start+blockSize:], '"'); next >= 0 {
+				end = start + blockSize + next
+			}
+		}
+		block := text[start:end]
+		for _, literal := range pattern.literals {
+			if strings.Contains(block, literal) {
+				for _, span := range pattern.FindAllStringSubmatchIndex(block, -1) {
+					for i, offset := range span {
+						if offset >= 0 {
+							span[i] += start
+						}
+					}
+					matches = append(matches, span)
+				}
+				break
+			}
+		}
+		start = end
+	}
+	return matches
+}
 
 type publicDataFinding struct {
 	line int
@@ -93,20 +144,52 @@ func publicFixturePath(rel string) bool {
 // against: JSON \uXXXX escapes and escaped slashes. One pass per member
 // feeds both rulesets.
 func normalizePublicText(text string) string {
-	text = unicodeEscape.ReplaceAllStringFunc(text, func(s string) string {
-		n, _ := strconv.ParseUint(s[2:], 16, 16)
-		return string(rune(n))
-	})
+	if strings.Contains(text, `\u`) {
+		text = unicodeEscape.ReplaceAllStringFunc(text, func(s string) string {
+			n, _ := strconv.ParseUint(s[2:], 16, 16)
+			return string(rune(n))
+		})
+	}
 	return strings.ReplaceAll(text, `\/`, "/")
 }
 
 func publicDataFindings(rel, text string) []publicDataFinding {
-	return publicDataFindingsNormalized(rel, normalizePublicText(text))
+	normalized := normalizePublicText(text)
+	return publicDataFindingsNormalized(rel, normalized, noticeMailboxText(rel, text, normalized))
+}
+
+// noticeMailboxText masks only the mailbox separator on the two verbatim
+// upstream copyright lines. Pin the full raw line so extra or escaped text
+// still gets scanned, and the guard itself carries no personal addresses.
+func noticeMailboxText(rel, raw, normalized string) string {
+	const playground = "third_party/licenses/playground.txt"
+	const scrollBar = "third_party/licenses/react-remove-scroll-bar-2.3.8.txt"
+	const notices = "THIRD_PARTY_NOTICES.md"
+	if rel != notices && rel != playground && rel != scrollBar {
+		return normalized
+	}
+	lines := strings.Split(raw, "\n")
+	for i, line := range lines {
+		if !strings.Contains(line, "@") {
+			continue
+		}
+		switch fmt.Sprintf("%x", sha256.Sum256([]byte(line))) {
+		case "384d17b1d79699b14c3b5573bf11ff5f4b2cf41ca7f0bd52bf8238e7edcc517d":
+			if rel == notices || rel == playground {
+				lines[i] = strings.ReplaceAll(line, "@", " ")
+			}
+		case "c7da30da2bd9914b7d132c0afff0200057da47f3e5a746d08110fa62c6764cad":
+			if rel == notices || rel == scrollBar {
+				lines[i] = strings.ReplaceAll(line, "@", " ")
+			}
+		}
+	}
+	return normalizePublicText(strings.Join(lines, "\n"))
 }
 
 // publicDataFindingsNormalized matches the release ruleset against text that
 // normalizePublicText has already decoded.
-func publicDataFindingsNormalized(rel, text string) []publicDataFinding {
+func publicDataFindingsNormalized(rel, text, mailboxText string) []publicDataFinding {
 	var findings []publicDataFinding
 	add := func(offset int, kind string) {
 		line := 1 + strings.Count(text[:offset], "\n")
@@ -117,7 +200,7 @@ func publicDataFindingsNormalized(rel, text string) []publicDataFinding {
 		}
 		findings = append(findings, publicDataFinding{line, kind})
 	}
-	for _, span := range personalHomePath.FindAllStringIndex(text, -1) {
+	for _, span := range personalHomePath.matchIndexes(text) {
 		match := text[span[0]:span[1]]
 		trimmed := strings.TrimLeft(match, " \t\r\n\"'`=(<:")
 		path := strings.TrimPrefix(trimmed, "file://")
@@ -132,7 +215,7 @@ func publicDataFindingsNormalized(rel, text string) []publicDataFinding {
 		add(span[0]+len(match)-len(trimmed), "personal absolute path")
 	}
 	for _, rule := range []struct {
-		pattern *regexp.Regexp
+		pattern *publicTextPattern
 		kind    string
 	}{
 		{personalMailbox, "personal-provider mailbox"},
@@ -140,7 +223,11 @@ func publicDataFindingsNormalized(rel, text string) []publicDataFinding {
 		{compilerFilesystem, "compiler implementation filesystem path"},
 		{privateCapturePath, "private capture provenance path"},
 	} {
-		for _, span := range rule.pattern.FindAllStringIndex(text, -1) {
+		input := text
+		if rule.pattern == personalMailbox {
+			input = mailboxText
+		}
+		for _, span := range rule.pattern.matchIndexes(input) {
 			if rule.pattern == scratchHostname && publicSyntheticScratchHost(rel, text, span) {
 				continue
 			}
@@ -294,6 +381,7 @@ func publicEditorialFindings(rel, text string, add func(int, string)) {
 	}
 	collectOwnedSources()
 	decoder = json.NewDecoder(strings.NewReader(text))
+	editorialKeys := make(map[string]bool)
 	var scan func(bool, bool, bool)
 	scan = func(editorial, revision, source bool) {
 		offset := position()
@@ -314,7 +402,14 @@ func publicEditorialFindings(rel, text string, add func(int, string)) {
 					}
 					lower := strings.ToLower(key)
 					privateRevision := strings.Contains(lower, "oracle_commit") || strings.Contains(lower, "tools_commit") || strings.Contains(lower, "tools_capture_commit") || lower == "tools_sha" || lower == "sourcecommit"
-					childEditorial := editorial || editorialMetadata.MatchString(key)
+					keyEditorial, ok := editorialKeys[key]
+					if !ok {
+						keyEditorial = editorialMetadata.MatchString(key)
+						if len(editorialKeys) < publicJSONKeyCacheLimit {
+							editorialKeys[key] = keyEditorial
+						}
+					}
+					childEditorial := editorial || keyEditorial
 					if key == "Source" || key == "code" || key == "declarations" {
 						childEditorial = false
 					}
@@ -463,6 +558,70 @@ func scanPublicAsset(rel, data string, visit func(string, string)) error {
 	return nil
 }
 
+func TestPublicPatternBlocksMatchWholeText(t *testing.T) {
+	revision := strings.Repeat("f", 9)
+	for _, rule := range []struct {
+		pattern  *publicTextPattern
+		examples []string
+	}{
+		{personalHomePath, []string{"/ho" + "me/example/file", "/Us" + "ers/" + "example", "/Vol" + "umes/" + "disk", `C:\Users` + `\example`}},
+		{personalMailbox, []string{strings.Repeat("x", 5000) + "@" + "GMAIL.COM"}},
+		{scratchHostname, []string{"example" + ".ſcratch.my.salesforce.COM"}},
+		{compilerFilesystem, []string{"/ho" + "me/example/tools/compiler"}},
+		{privateCapturePath, []string{"family" + "probe/example"}},
+		{campaignTicket, []string{"RO" + "AD-17", "TA" + "SK-5"}},
+		{campaignWorkspacePath, []string{"$HOME/" + "Dev/example", "${HOME}/" + "Dev/", "~/" + "Dev/example"}},
+		{campaignToolPath, []string{"co" + "ord/file", "sol-" + "runs/file", "/ho" + "me/cap" + "ture/file"}},
+		{campaignProseRevision, []string{"Toolſ " + revision, "TOoLS: " + revision, "ToOLS " + revision, "TOOLS " + revision, "pacKet AT " + revision, "PROBE.PY at " + revision}},
+		{campaignDatedDirectory, []string{"report-" + "20990101/"}},
+	} {
+		for _, example := range rule.examples {
+			// Force a block boundary at the quote. The second match may
+			// include that quote, and a subgroup may be empty.
+			text := example + "\n" + strings.Repeat(" ", 4100) + "\"" + example + "\""
+			want := rule.pattern.FindAllStringSubmatchIndex(text, -1)
+			if len(want) != 2 {
+				t.Fatalf("whole-text pattern %s found %d matches, want two", rule.pattern, len(want))
+			}
+			pattern := *rule.pattern
+			matcher := &recordingPublicTextRegexp{publicTextRegexp: pattern.publicTextRegexp}
+			pattern.publicTextRegexp = matcher
+			if got := pattern.matchIndexes(text); !reflect.DeepEqual(got, want) {
+				t.Fatalf("pattern %s: block offsets %v, whole-text offsets %v", rule.pattern, got, want)
+			}
+			if got := len(matcher.inputSizes); got != 2 {
+				t.Fatalf("pattern %s: regexp scanned %d blocks, want two", rule.pattern, got)
+			}
+		}
+	}
+}
+
+type recordingPublicTextRegexp struct {
+	publicTextRegexp
+	inputSizes []int
+}
+
+func (matcher *recordingPublicTextRegexp) FindAllStringSubmatchIndex(text string, limit int) [][]int {
+	matcher.inputSizes = append(matcher.inputSizes, len(text))
+	return matcher.publicTextRegexp.FindAllStringSubmatchIndex(text, limit)
+}
+
+func TestPublicPatternBlocksSkipTextWithoutLiterals(t *testing.T) {
+	pattern := *personalMailbox
+	matcher := &recordingPublicTextRegexp{publicTextRegexp: pattern.publicTextRegexp}
+	pattern.publicTextRegexp = matcher
+
+	padding := strings.Repeat("x", 8<<10)
+	matchingBlock := `"` + "example" + "@" + "gmail.com " + padding
+	text := padding + matchingBlock + `"` + padding
+	if got := pattern.matchIndexes(text); len(got) != 1 {
+		t.Fatalf("found %d matches, want one", len(got))
+	}
+	if want := []int{len(matchingBlock)}; !reflect.DeepEqual(matcher.inputSizes, want) {
+		t.Fatalf("regexp input sizes = %v, want %v", matcher.inputSizes, want)
+	}
+}
+
 func TestPublicDataMatchers(t *testing.T) {
 	ownedSource := "public class " + "A" + "99 { String input = 'owned'; }"
 	ownedDigest := fmt.Sprintf("%x", sha256.Sum256([]byte(ownedSource)))
@@ -565,6 +724,47 @@ func TestPublicDataMatchers(t *testing.T) {
 				t.Fatalf("finding count = %d, want %d (%v)", len(got), tt.count, got)
 			}
 		})
+	}
+}
+
+func TestVerbatimLicenseMailboxAllowance(t *testing.T) {
+	const playground = "third_party/licenses/playground.txt"
+	const scrollBar = "third_party/licenses/react-remove-scroll-bar-2.3.8.txt"
+	for _, license := range []string{playground, scrollBar} {
+		data, err := os.ReadFile(filepath.Join(repoRoot(t), license))
+		if err != nil {
+			t.Fatal(err)
+		}
+		line := ""
+		for row := range strings.Lines(string(data)) {
+			if personalMailbox.MatchString(row) {
+				line = strings.TrimSuffix(row, "\n")
+				break
+			}
+		}
+		if line == "" {
+			t.Fatalf("missing upstream author line in %s", license)
+		}
+		other := playground
+		if license == playground {
+			other = scrollBar
+		}
+		for _, tc := range []struct {
+			path, text string
+			count      int
+		}{
+			{license, line, 0},
+			{"THIRD_PARTY_NOTICES.md", line, 0},
+			{other, line, 1},
+			{"docs/NOTICE.md", line, 1},
+			{license, line + ".", 1},
+			{license, strings.Replace(line, "@", `\u0040`, 1), 1},
+			{license, line + "\n" + "person" + "@gmail.com", 1},
+		} {
+			if got := len(publicDataFindings(tc.path, tc.text)); got != tc.count {
+				t.Errorf("%s: got %d findings, want %d", tc.path, got, tc.count)
+			}
+		}
 	}
 }
 

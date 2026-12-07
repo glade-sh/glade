@@ -11,7 +11,7 @@ import (
 // Native single-recipient observations cover the current User and owned stored
 // Account, Contact and Lead records. Keep other address and record shapes on
 // their existing validation paths.
-func (vm *VM) singleEmailIDRecipientValidation(message, address Value) (Value, bool) {
+func (vm *VM) singleEmailIDRecipientValidation(message, address Value, singlePartialSend bool) (Value, bool) {
 	if vm == nil || vm.Org == nil || address.Kind != ValueString ||
 		len(message.Fields["toAddresses"].List) != 1 ||
 		len(message.Fields["ccAddresses"].List) != 0 ||
@@ -19,11 +19,11 @@ func (vm *VM) singleEmailIDRecipientValidation(message, address Value) (Value, b
 		emailFieldString(message, "targetObjectId") != "" {
 		return Null, false
 	}
-	version := vm.currentMethod.APIVersion
-	if version == "" {
-		version = vm.Org.APIVersion
+	major, known := apexversion.Major(vm.emailSourceVersion())
+	if !known || major < apexversion.MinSourceMajor || major >= 69 {
+		return Null, false
 	}
-	if !apexversion.AtLeast(version, 62) || apexversion.AtLeast(version, 69) {
+	if major < 62 && !vm.plainSingleEmailValidation(message) {
 		return Null, false
 	}
 	id := storage.ID(address.Text)
@@ -32,6 +32,14 @@ func (vm *VM) singleEmailIDRecipientValidation(message, address Value) (Value, b
 	}
 	objectName, known := vm.sObjectNameForID(address.Text)
 	if !known {
+		return Null, false
+	}
+	// G1-38 records the ordinary anonymous and named Account-ID outcomes
+	// before API 62 for one message and the explicit false overload.
+	if major < 62 && vm.testContext == nil &&
+		(objectName != "Account" || !singlePartialSend || vm.currentTrigger || vm.currentAsyncKind != "" ||
+			emailFieldString(message, "subject") == "" || emailFieldString(message, "plainTextBody") == "" ||
+			!emailFieldBool(message, "saveAsActivity")) {
 		return Null, false
 	}
 	currentUserID := storage.ID(vm.currentUserInfoField("Id", storage.DefaultUserID))
@@ -71,30 +79,42 @@ func (vm *VM) singleEmailIDRecipientValidation(message, address Value) (Value, b
 	return validation, true
 }
 
-func (vm *VM) plainSingleEmailTestObservation(message Value) bool {
-	if vm == nil || vm.Org == nil || vm.testContext == nil || message.Type != "Messaging.SingleEmailMessage" ||
+func (vm *VM) emailSourceVersion() string {
+	if vm.currentMethod.APIVersion != "" {
+		return vm.currentMethod.APIVersion
+	}
+	return vm.Org.APIVersion
+}
+
+// The anonymous sender probes both sent a single plain-text message with one
+// To address, no copies, and no template.
+func (vm *VM) anonymousPlainEmail(message Value) bool {
+	return vm.inTopLevelAnonymousSource() && vm.currentAsyncKind == "" &&
+		vm.plainSingleEmailValidation(message) &&
+		len(message.Fields["toAddresses"].List) == 1 && orgWideEmailBaseShape(message) && orgWideEmailPlainBody(message)
+}
+
+func (vm *VM) plainSingleEmailValidation(message Value) bool {
+	if vm == nil || vm.Org == nil || message.Type != "Messaging.SingleEmailMessage" ||
 		vm.Org.Namespace != "" || vm.currentMethod.Namespace != "" ||
 		len(message.Fields["ccAddresses"].List) != 0 || len(message.Fields["bccAddresses"].List) != 0 ||
 		emailFieldString(message, "templateId") != "" || emailFieldString(message, "whatId") != "" {
 		return false
 	}
-	version := vm.currentMethod.APIVersion
-	if version == "" {
-		version = vm.Org.APIVersion
-	}
-	major, known := apexversion.Major(version)
-	return known && (major == 62 || major == 67 || major == 68)
+	major, known := apexversion.Major(vm.emailSourceVersion())
+	return known && major >= 50 && major <= 68
 }
 
 // A current-User target with the default activity flag has a distinct native
 // error from the accepted current-User ID in toAddresses.
-func (vm *VM) currentUserTargetActivityValidation(message Value, partialSend bool) Value {
-	previouslyCovered := vm.plainSingleEmailTestObservation(message) && len(message.Fields["toAddresses"].List) == 0
+func (vm *VM) currentUserTargetActivityValidation(message Value, partialSend, singlePartialSend bool) Value {
+	previouslyCovered := vm.plainSingleEmailValidation(message) && len(message.Fields["toAddresses"].List) == 0
 	sender := emailFieldString(message, "orgWideEmailAddressId")
 	capturedSenderTarget := partialSend && strings.HasPrefix(sender, "0D2") &&
 		len(message.Fields["toAddresses"].List) == 1 && emailFieldString(message, "templateId") == "" &&
 		vm.capturedOrgWideEmailContext() && validateApexID(sender) == nil && vm.capturedOrgWideEmailShape(message)
-	if !previouslyCovered && !capturedSenderTarget {
+	withoutSender := singlePartialSend && sender == "" && vm.anonymousPlainEmail(message)
+	if !previouslyCovered && !capturedSenderTarget && !withoutSender {
 		return Null
 	}
 	if !emailFieldBool(message, "saveAsActivity") || !emailFieldBool(message, "treatTargetObjectAsRecipient") {
@@ -114,11 +134,7 @@ func (vm *VM) capturedOrgWideEmailContext() bool {
 	if vm == nil || vm.Org == nil || vm.Org.Namespace != "" || vm.currentMethod.Namespace != "" {
 		return false
 	}
-	version := vm.currentMethod.APIVersion
-	if version == "" {
-		version = vm.Org.APIVersion
-	}
-	major, known := apexversion.Major(version)
+	major, known := apexversion.Major(vm.emailSourceVersion())
 	return known && major >= 62 && major <= 67
 }
 
@@ -126,36 +142,14 @@ func (vm *VM) capturedOrgWideEmailContext() bool {
 // user target, and an active-template send to the current user. Other message
 // shapes keep their previous validation behavior.
 func (vm *VM) capturedOrgWideEmailShape(message Value) bool {
-	if message.Type != "Messaging.SingleEmailMessage" ||
-		len(message.Fields["ccAddresses"].List) != 0 || len(message.Fields["bccAddresses"].List) != 0 ||
-		emailFieldString(message, "whatId") != "" {
-		return false
-	}
-	for _, field := range []string{"replyTo", "senderDisplayName", "charset", "inReplyTo", "references", "templateName", "emailPriority", "unsubscribeComment"} {
-		if emailFieldString(message, field) != "" {
-			return false
-		}
-	}
-	for _, field := range []string{"fileAttachments", "entityAttachments", "documentAttachments", "targetObjectIds", "unsubscribeUrls"} {
-		if len(message.Fields[field].List) != 0 {
-			return false
-		}
-	}
-	for _, field := range []string{"treatBodiesAsTemplate", "bccSender", "oneClickPost", "userMail"} {
-		if emailFieldBool(message, field) {
-			return false
-		}
-	}
-	if message.Fields["customHeaders"].Kind != ValueNull || !emailFieldBool(message, "treatTargetObjectAsRecipient") ||
-		!emailFieldBool(message, "useSignature") || emailFieldString(message, "optOutPolicy") != "SEND" ||
-		emailFieldString(message, "htmlBody") != "" {
+	if len(message.Fields["ccAddresses"].List) != 0 || len(message.Fields["bccAddresses"].List) != 0 || !orgWideEmailBaseShape(message) {
 		return false
 	}
 	target := storage.ID(emailFieldString(message, "targetObjectId"))
 	template := emailFieldString(message, "templateId")
 	toCount := len(message.Fields["toAddresses"].List)
 	if toCount == 1 {
-		if emailFieldString(message, "subject") == "" || emailFieldString(message, "plainTextBody") == "" || !emailFieldBool(message, "saveAsActivity") {
+		if !orgWideEmailPlainBody(message) {
 			return false
 		}
 		if target == "" {
@@ -179,7 +173,53 @@ func (vm *VM) capturedOrgWideEmailShape(message Value) bool {
 		!emailFieldBool(message, "saveAsActivity"))
 }
 
-func (vm *VM) singleNullEmailAddressObservation(message, address Value) bool {
-	return vm.plainSingleEmailTestObservation(message) && address.Kind == ValueNull &&
-		len(message.Fields["toAddresses"].List) == 1 && emailFieldString(message, "targetObjectId") == ""
+// The empty-catalog rows cover anonymous CC or BCC and a future send
+// drained by a named test (g2p_email/org.tsv:156-269, APIs 50–68).
+func (vm *VM) capturedEmptyOrgWideEmailShape(message Value) bool {
+	if vm.Org.Namespace != "" || vm.currentMethod.Namespace != "" {
+		return false
+	}
+	major, known := apexversion.Major(vm.emailSourceVersion())
+	if !known || major < 50 || major > 68 || emailFieldString(message, "targetObjectId") != "" ||
+		emailFieldString(message, "templateId") != "" {
+		return false
+	}
+	cc := len(message.Fields["ccAddresses"].List)
+	bcc := len(message.Fields["bccAddresses"].List)
+	anonymousCopy := vm.inTopLevelAnonymousSource() && vm.currentAsyncKind == "" && cc+bcc == 1
+	testFuture := vm.testContext != nil && vm.testContext.StopDraining && vm.currentAsyncKind == "Future" &&
+		methodHasModifier(vm.currentMethod.Modifiers, "future") && !vm.currentTrigger && cc+bcc == 0
+	return (anonymousCopy || testFuture) && len(message.Fields["toAddresses"].List) == 1 && orgWideEmailBaseShape(message) && orgWideEmailPlainBody(message)
+}
+
+func orgWideEmailBaseShape(message Value) bool {
+	if message.Type != "Messaging.SingleEmailMessage" || emailFieldString(message, "whatId") != "" {
+		return false
+	}
+	for _, field := range []string{"replyTo", "senderDisplayName", "charset", "inReplyTo", "references", "templateName", "emailPriority", "unsubscribeComment"} {
+		if emailFieldString(message, field) != "" {
+			return false
+		}
+	}
+	for _, field := range []string{"fileAttachments", "entityAttachments", "documentAttachments", "targetObjectIds", "unsubscribeUrls"} {
+		if len(message.Fields[field].List) != 0 {
+			return false
+		}
+	}
+	for _, field := range []string{"treatBodiesAsTemplate", "bccSender", "oneClickPost", "userMail"} {
+		if emailFieldBool(message, field) {
+			return false
+		}
+	}
+	if message.Fields["customHeaders"].Kind != ValueNull || !emailFieldBool(message, "treatTargetObjectAsRecipient") ||
+		!emailFieldBool(message, "useSignature") || emailFieldString(message, "optOutPolicy") != "SEND" ||
+		emailFieldString(message, "htmlBody") != "" {
+		return false
+	}
+	return true
+}
+
+func orgWideEmailPlainBody(message Value) bool {
+	return emailFieldString(message, "subject") != "" && emailFieldString(message, "plainTextBody") != "" &&
+		emailFieldBool(message, "saveAsActivity")
 }

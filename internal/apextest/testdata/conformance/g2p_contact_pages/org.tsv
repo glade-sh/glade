@@ -1,0 +1,115 @@
+api	route	actor	observation
+50.0	SingleRead	owner	rendered=true,read=true,hidden=false
+50.0	SingleRead	viewer	rendered=true,read=true,hidden=false
+50.0	SingleHidden	owner	rendered=true,read=false,hidden=true
+50.0	SingleHidden	viewer	exception=System.VisualforceException/Unable to retrieve object
+50.0	List	owner	rendered=true,read=true,hidden=true
+50.0	List	viewer	rendered=true,read=true,hidden=false
+51.0	SingleRead	owner	rendered=true,read=true,hidden=false
+51.0	SingleRead	viewer	rendered=true,read=true,hidden=false
+51.0	SingleHidden	owner	rendered=true,read=false,hidden=true
+51.0	SingleHidden	viewer	exception=System.VisualforceException/Unable to retrieve object
+51.0	List	owner	rendered=true,read=true,hidden=true
+51.0	List	viewer	rendered=true,read=true,hidden=false
+52.0	SingleRead	owner	rendered=true,read=true,hidden=false
+52.0	SingleRead	viewer	rendered=true,read=true,hidden=false
+52.0	SingleHidden	owner	rendered=true,read=false,hidden=true
+52.0	SingleHidden	viewer	exception=System.VisualforceException/Unable to retrieve object
+52.0	List	owner	rendered=true,read=true,hidden=true
+52.0	List	viewer	rendered=true,read=true,hidden=false
+53.0	SingleRead	owner	rendered=true,read=true,hidden=false
+53.0	SingleRead	viewer	rendered=true,read=true,hidden=false
+53.0	SingleHidden	owner	rendered=true,read=false,hidden=true
+53.0	SingleHidden	viewer	exception=System.VisualforceException/Unable to retrieve object
+53.0	List	owner	rendered=true,read=true,hidden=true
+53.0	List	viewer	rendered=true,read=true,hidden=false
+54.0	SingleRead	owner	rendered=true,read=true,hidden=false
+54.0	SingleRead	viewer	rendered=true,read=true,hidden=false
+54.0	SingleHidden	owner	rendered=true,read=false,hidden=true
+54.0	SingleHidden	viewer	exception=System.VisualforceException/Unable to retrieve object
+54.0	List	owner	rendered=true,read=true,hidden=true
+54.0	List	viewer	rendered=true,read=true,hidden=false
+55.0	SingleRead	owner	rendered=true,read=true,hidden=false
+55.0	SingleRead	viewer	rendered=true,read=true,hidden=false
+55.0	SingleHidden	owner	rendered=true,read=false,hidden=true
+55.0	SingleHidden	viewer	exception=System.VisualforceException/Unable to retrieve object
+55.0	List	owner	rendered=true,read=true,hidden=true
+55.0	List	viewer	rendered=true,read=true,hidden=false
+56.0	SingleRead	owner	rendered=true,read=true,hidden=false
+56.0	SingleRead	viewer	rendered=true,read=true,hidden=false
+56.0	SingleHidden	owner	rendered=true,read=false,hidden=true
+56.0	SingleHidden	viewer	exception=System.VisualforceException/Unable to retrieve object
+56.0	List	owner	rendered=true,read=true,hidden=true
+56.0	List	viewer	rendered=true,read=true,hidden=false
+57.0	SingleRead	owner	rendered=true,read=true,hidden=false
+57.0	SingleRead	viewer	rendered=true,read=true,hidden=false
+57.0	SingleHidden	owner	rendered=true,read=false,hidden=true
+57.0	SingleHidden	viewer	exception=System.VisualforceException/Unable to retrieve object
+57.0	List	owner	rendered=true,read=true,hidden=true
+57.0	List	viewer	rendered=true,read=true,hidden=false
+58.0	SingleRead	owner	rendered=true,read=true,hidden=false
+58.0	SingleRead	viewer	rendered=true,read=true,hidden=false
+58.0	SingleHidden	owner	rendered=true,read=false,hidden=true
+58.0	SingleHidden	viewer	exception=System.VisualforceException/Unable to retrieve object
+58.0	List	owner	rendered=true,read=true,hidden=true
+58.0	List	viewer	rendered=true,read=true,hidden=false
+59.0	SingleRead	owner	rendered=true,read=true,hidden=false
+59.0	SingleRead	viewer	rendered=true,read=true,hidden=false
+59.0	SingleHidden	owner	rendered=true,read=false,hidden=true
+59.0	SingleHidden	viewer	exception=System.VisualforceException/Unable to retrieve object
+59.0	List	owner	rendered=true,read=true,hidden=true
+59.0	List	viewer	rendered=true,read=true,hidden=false
+60.0	SingleRead	owner	rendered=true,read=true,hidden=false
+60.0	SingleRead	viewer	rendered=true,read=true,hidden=false
+60.0	SingleHidden	owner	rendered=true,read=false,hidden=true
+60.0	SingleHidden	viewer	exception=System.VisualforceException/Unable to retrieve object
+60.0	List	owner	rendered=true,read=true,hidden=true
+60.0	List	viewer	rendered=true,read=true,hidden=false
+61.0	SingleRead	owner	rendered=true,read=true,hidden=false
+61.0	SingleRead	viewer	rendered=true,read=true,hidden=false
+61.0	SingleHidden	owner	rendered=true,read=false,hidden=true
+61.0	SingleHidden	viewer	exception=System.VisualforceException/Unable to retrieve object
+61.0	List	owner	rendered=true,read=true,hidden=true
+61.0	List	viewer	rendered=true,read=true,hidden=false
+62.0	SingleRead	owner	rendered=true,read=true,hidden=false
+62.0	SingleRead	viewer	rendered=true,read=true,hidden=false
+62.0	SingleHidden	owner	rendered=true,read=false,hidden=true
+62.0	SingleHidden	viewer	exception=System.VisualforceException/Unable to retrieve object
+62.0	List	owner	rendered=true,read=true,hidden=true
+62.0	List	viewer	rendered=true,read=true,hidden=false
+63.0	SingleRead	owner	rendered=true,read=true,hidden=false
+63.0	SingleRead	viewer	rendered=true,read=true,hidden=false
+63.0	SingleHidden	owner	rendered=true,read=false,hidden=true
+63.0	SingleHidden	viewer	exception=System.VisualforceException/Unable to retrieve object
+63.0	List	owner	rendered=true,read=true,hidden=true
+63.0	List	viewer	rendered=true,read=true,hidden=false
+64.0	SingleRead	owner	rendered=true,read=true,hidden=false
+64.0	SingleRead	viewer	rendered=true,read=true,hidden=false
+64.0	SingleHidden	owner	rendered=true,read=false,hidden=true
+64.0	SingleHidden	viewer	exception=System.VisualforceException/Unable to retrieve object
+64.0	List	owner	rendered=true,read=true,hidden=true
+64.0	List	viewer	rendered=true,read=true,hidden=false
+65.0	SingleRead	owner	rendered=true,read=true,hidden=false
+65.0	SingleRead	viewer	rendered=true,read=true,hidden=false
+65.0	SingleHidden	owner	rendered=true,read=false,hidden=true
+65.0	SingleHidden	viewer	exception=System.VisualforceException/Unable to retrieve object
+65.0	List	owner	rendered=true,read=true,hidden=true
+65.0	List	viewer	rendered=true,read=true,hidden=false
+66.0	SingleRead	owner	rendered=true,read=true,hidden=false
+66.0	SingleRead	viewer	rendered=true,read=true,hidden=false
+66.0	SingleHidden	owner	rendered=true,read=false,hidden=true
+66.0	SingleHidden	viewer	exception=System.VisualforceException/Unable to retrieve object
+66.0	List	owner	rendered=true,read=true,hidden=true
+66.0	List	viewer	rendered=true,read=true,hidden=false
+67.0	SingleRead	owner	rendered=true,read=true,hidden=false
+67.0	SingleRead	viewer	rendered=true,read=true,hidden=false
+67.0	SingleHidden	owner	rendered=true,read=false,hidden=true
+67.0	SingleHidden	viewer	exception=System.VisualforceException/Unable to retrieve object
+67.0	List	owner	rendered=true,read=true,hidden=true
+67.0	List	viewer	rendered=true,read=true,hidden=false
+68.0	SingleRead	owner	rendered=true,read=true,hidden=false
+68.0	SingleRead	viewer	rendered=true,read=true,hidden=false
+68.0	SingleHidden	owner	rendered=true,read=false,hidden=true
+68.0	SingleHidden	viewer	exception=System.VisualforceException/Unable to retrieve object
+68.0	List	owner	rendered=true,read=true,hidden=true
+68.0	List	viewer	rendered=true,read=true,hidden=false

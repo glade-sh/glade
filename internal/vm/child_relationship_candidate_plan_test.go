@@ -116,6 +116,7 @@ func TestChildRelationshipParentPlanBoundsQueryRetention(t *testing.T) {
 					clone := template.CloneOrg()
 					machine.SetRuntimeTemplateOrg(&clone)
 				}
+				wantAliases := len(machine.buildJSONSObjectChildRelationshipTypeIndex("Parent__c"))
 				for i := 0; i < 400; i++ {
 					parent := []string{"Parent__c", "parent__c", "PARENT__C"}[i%3]
 					if _, ok := machine.jsonSObjectChildRelationshipType(parent, fmt.Sprintf("Missing%d__r", i)); ok {
@@ -128,8 +129,11 @@ func TestChildRelationshipParentPlanBoundsQueryRetention(t *testing.T) {
 				cache := machine.jsonChildRelTypeCache
 				cache.mu.RLock()
 				defer cache.mu.RUnlock()
-				if len(cache.parentIndexes) != 1 || len(cache.entries) != 0 {
-					t.Fatalf("retained %d parent plans and %d redundant query entries", len(cache.parentIndexes), len(cache.entries))
+				if len(cache.parentIndexes) != 1 {
+					t.Fatalf("retained %d parent plans, want 1", len(cache.parentIndexes))
+				}
+				if got := len(cache.parentIndexes["parent__c"]); got != wantAliases {
+					t.Fatalf("retained %d aliases, want %d from schema", got, wantAliases)
 				}
 			})
 		}
@@ -245,28 +249,33 @@ func TestChildRelationshipCandidateRoutesPreserveBaselineUnicodeMisses(t *testin
 }
 
 func TestChildRelationshipParentPlanKeepsRelationBeforeFieldPrecedence(t *testing.T) {
-	for _, names := range [][2]string{{"Child__c", "CHILD__C"}, {"pkg__Child__c", "PKG__CHILD__C"}, {"Item__c", "ITEM__C"}} {
+	for _, tc := range []struct{ parent, field, relation string }{
+		{"Parent__c", "Child__c", "CHILD__C"},
+		{"Parent__c", "pkg__Child__c", "PKG__CHILD__C"},
+		{"Parent__c", "Item__c", "ITEM__C"},
+		{"Account", "Contact", "contact"},
+	} {
 		for _, reverse := range []bool{false, true} {
-			t.Run(fmt.Sprintf("%s/reverse=%v", names[0], reverse), func(t *testing.T) {
+			t.Run(fmt.Sprintf("%s/reverse=%v", tc.field, reverse), func(t *testing.T) {
 				org := storage.NewOrgState()
-				org.Objects["Parent__c"] = candidatePlanObject("Parent__c")
-				fieldOnly := candidatePlanChild(names[0], "Parent__c", "Children__r", 0)
+				org.Objects[tc.parent] = candidatePlanObject(tc.parent)
+				fieldOnly := candidatePlanChild(tc.field, tc.parent, "Children__r", 0)
 				fieldOnly.Definition.Relations = nil
-				relationOnly := candidatePlanChild(names[1], "Parent__c", "Children__r", 0)
+				relationOnly := candidatePlanChild(tc.relation, tc.parent, "Children__r", 0)
 				relationOnly.Definition.Fields = nil
-				org.Objects[names[0]], org.Objects[names[1]] = fieldOnly, relationOnly
+				org.Objects[tc.field], org.Objects[tc.relation] = fieldOnly, relationOnly
 				machine := candidatePlanMachine(&org)
 				// Pin both candidate visitation orders. The unindexed JSON builder
 				// visits every relation before any reference field in either order.
 				table := machine.childRelationshipCandidateTable()
-				order := []string{names[0], names[1]}
+				order := []string{tc.field, tc.relation}
 				if reverse {
 					order[0], order[1] = order[1], order[0]
 				}
-				table["parent__c"] = order
+				table[strings.ToLower(tc.parent)] = order
 				for _, alias := range []string{"Children__r", "Children"} {
-					if got, ok := machine.jsonSObjectChildRelationshipType("Parent__c", alias); !ok || got != "List<"+names[1]+">" {
-						t.Errorf("%s = %q, %v; want relation spelling %s", alias, got, ok, names[1])
+					if got, ok := machine.jsonSObjectChildRelationshipType(tc.parent, alias); !ok || got != "List<"+tc.relation+">" {
+						t.Errorf("%s = %q, %v; want relation spelling %s", alias, got, ok, tc.relation)
 					}
 				}
 			})

@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"fmt"
+	"path/filepath"
 	"testing"
 )
 
@@ -54,5 +55,57 @@ func TestRuntimeCacheEvictsLeastRecentlyUsedGeneration(t *testing.T) {
 	}
 	if len(runtimeCacheUse) != len(runtimeCache) {
 		t.Fatalf("use stamps = %d, entries = %d", len(runtimeCacheUse), len(runtimeCache))
+	}
+}
+
+func TestRegistryDependentRuntimeBoundsTestCompileCaches(t *testing.T) {
+	t.Cleanup(EnableDiskCacheForTesting())
+	InvalidateRuntimeCaches()
+	t.Cleanup(InvalidateRuntimeCaches)
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"64.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+	base := filepath.Join(root, "force-app/main/default")
+	writeFile(t, filepath.Join(base, "pages/Child.page"), `<apex:page><apex:slds lightningStyleMode="SLDS1"/></apex:page>`)
+	writeFile(t, filepath.Join(base, "pages/Parent.page"), `<apex:page><apex:include pageName="Child"/></apex:page>`)
+	writeFile(t, filepath.Join(base, "pages/Good.page"), `<apex:page/>`)
+	class := filepath.Join(base, "classes/PageCacheTest.cls")
+	const generationBudget = maxRuntimeCacheEntries
+	const editBudget = generationBudget + 2
+	analyses := 0
+	hooks := semanticGateHooks{afterAnalysis: func() { analyses++ }}
+	for generation := range editBudget {
+		writeFile(t, class, fmt.Sprintf(`
+            @isTest private class PageCacheTest {
+                @testSetup static void setup() { System.assertEquals(1, 1); }
+                @isTest static void checkPage() {
+                    System.assertEquals('/apex/good', Page.Good.getUrl());
+                    System.assertEquals(%[1]d, %[1]d);
+                }
+            }`, generation))
+		run := runCasesContextWithSemanticGateHooks(t.Context(), loadTestIndex(t, root), Options{}, nil, hooks)
+		if run.Summary().Passed != 1 {
+			t.Fatalf("generation %d: %s", generation, testreportRunDetails(run))
+		}
+
+		if analyses > generation+1 {
+			t.Fatalf("after %d generations, semantic gate ran %d analyses, budget one per edit", generation+1, analyses)
+		}
+
+		semaDiagnosticsCacheMu.RLock()
+		diagnostics := len(semaDiagnosticsCache)
+		semaDiagnosticsCacheMu.RUnlock()
+		if diagnostics > generationBudget {
+			t.Fatalf("after %d generations, diagnostics cache holds %d entries, budget %d", generation+1, diagnostics, generationBudget)
+		}
+
+		setupCacheMu.RLock()
+		setups := len(setupCache)
+		setupCacheMu.RUnlock()
+		testCacheMu.RLock()
+		tests := len(testCache)
+		testCacheMu.RUnlock()
+		if setups > generationBudget || tests > generationBudget {
+			t.Fatalf("after %d generations, setup/test caches hold %d/%d entries, want at most %d each", generation+1, setups, tests, generationBudget)
+		}
 	}
 }

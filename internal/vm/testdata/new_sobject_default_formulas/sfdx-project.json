@@ -1,0 +1,4 @@
+{
+    "packageDirectories": [{"path": "mdapi", "default": true}],
+    "sourceApiVersion": "67.0"
+}

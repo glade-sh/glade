@@ -45,6 +45,115 @@ func TestDistributionSmokeUsesManifestArchiveBinary(t *testing.T) {
 	}
 }
 
+func buildPrebuiltSmokeDist(t *testing.T, root string) string {
+	t.Helper()
+	dist := filepath.Join(root, "dist")
+	t.Setenv("DIST_DIR", dist)
+	t.Setenv("VERSION", "smoke")
+	build := exec.Command(filepath.Join(root, "scripts", "release-build.sh"))
+	if out, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("build fixture: %v\n%s", err, out)
+	}
+	return dist
+}
+
+func writeArchiveOnlySmokeChecksums(t *testing.T, dist, archive string) {
+	t.Helper()
+	for _, dir := range []string{dist, filepath.Join(dist, "smoke")} {
+		row := mustReadFile(t, filepath.Join(dir, archive+".sha256"))
+		writeReleaseFixtureFile(t, filepath.Join(dir, "SHA256SUMS.txt"), string(row))
+	}
+}
+
+func TestDistributionSmokeRejectsTruncatedChecksumsWithVersionedSBOM(t *testing.T) {
+	root, runtimeLog := distributionFixture(t, false)
+	dist := buildPrebuiltSmokeDist(t, root)
+	const archive = "glade_smoke_fixture.tar.gz"
+	writeArchiveOnlySmokeChecksums(t, dist, archive)
+	writeReleaseFixtureFile(t, filepath.Join(dist, "smoke", archive+".sbom.json"), `{"bomFormat":"invalid"}`)
+	requireSmokeInventoryRejection(t, root, runtimeLog)
+}
+
+func TestDistributionSmokeRejectsTruncatedChecksumsWithVersionedMetadata(t *testing.T) {
+	const archive = "glade_smoke_fixture.tar.gz"
+	const platformManifest = "release-manifest-darwin-arm64.json"
+	for _, tc := range []struct{ name, corrupt, remove string }{
+		{"index-and-platform-manifest", "index.json", ""},
+		{"index-only", "index.json", platformManifest},
+		{"platform-manifest-only", platformManifest, "index.json"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root, runtimeLog := distributionFixture(t, false)
+			dist := buildPrebuiltSmokeDist(t, root)
+			versionDir := filepath.Join(dist, "smoke")
+			if err := os.Remove(filepath.Join(versionDir, archive+".sbom.json")); err != nil {
+				t.Fatal(err)
+			}
+			if tc.remove != "" {
+				if err := os.Remove(filepath.Join(versionDir, tc.remove)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			writeArchiveOnlySmokeChecksums(t, dist, archive)
+			writeReleaseFixtureFile(t, filepath.Join(versionDir, tc.corrupt), "corrupt")
+			requireSmokeInventoryRejection(t, root, runtimeLog)
+		})
+	}
+}
+
+func requireSmokeInventoryRejection(t *testing.T, root, runtimeLog string) {
+	t.Helper()
+	out, err := exec.Command(filepath.Join(root, "scripts", "smoke-distribution.sh")).CombinedOutput()
+	if err == nil || !strings.Contains(string(out), "checksum inventory or digest mismatch") {
+		t.Fatalf("expected incomplete inventory rejection: err=%v\n%s", err, out)
+	}
+	if _, err := os.Stat(runtimeLog); !os.IsNotExist(err) {
+		t.Fatalf("unexpected runtime invocation before inventory verification: %v", err)
+	}
+}
+
+func TestDistributionSmokeAcceptsPrebuiltArchiveOnlyChecksums(t *testing.T) {
+	root, runtimeLog := distributionFixture(t, false)
+	dist := buildPrebuiltSmokeDist(t, root)
+
+	const archive = "glade_smoke_fixture.tar.gz"
+	rootSBOM := filepath.Join(dist, archive+".sbom.json")
+	sbom := mustReadFile(t, rootSBOM)
+	dirs := []string{dist, filepath.Join(dist, "smoke")}
+	for _, dir := range dirs {
+		if err := os.Remove(filepath.Join(dir, archive+".sbom.json")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	smoke := filepath.Join(root, "scripts", "smoke-distribution.sh")
+	if out, err := exec.Command(smoke).CombinedOutput(); err == nil {
+		t.Fatalf("accepted a full inventory with missing SBOM:\n%s", out)
+	}
+	if _, err := os.Stat(runtimeLog); !os.IsNotExist(err) {
+		t.Fatalf("unexpected runtime invocation before SBOM verification: %v", err)
+	}
+
+	// The previous builder mirrored only the release manifest, archive and checksums.
+	for _, name := range []string{"index.json", "release-manifest-darwin-arm64.json"} {
+		if err := os.Remove(filepath.Join(dist, "smoke", name)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeArchiveOnlySmokeChecksums(t, dist, archive)
+	if out, err := exec.Command(smoke).CombinedOutput(); err != nil {
+		t.Fatalf("smoke base-format distribution: %v\n%s", err, out)
+	}
+	if got := string(mustReadFile(t, filepath.Join(root, "calls.log"))); got != "release\nruntime\n" {
+		t.Fatalf("fixture calls = %q, want one build and one runtime smoke", got)
+	}
+
+	// The previous release workflow added the CycloneDX SBOM after the build.
+	writeReleaseFixtureFile(t, rootSBOM, string(sbom))
+	if out, err := exec.Command(smoke).CombinedOutput(); err != nil {
+		t.Fatalf("smoke archive-only checksums with a root SBOM: %v\n%s", err, out)
+	}
+}
+
 func TestDistributionSmokeRejectsCorruptChecksumBeforeRuntime(t *testing.T) {
 	root, runtimeLog := distributionFixture(t, true)
 
@@ -56,6 +165,20 @@ func TestDistributionSmokeRejectsCorruptChecksumBeforeRuntime(t *testing.T) {
 	}
 	if _, err := os.Stat(runtimeLog); !os.IsNotExist(err) {
 		t.Fatalf("runtime was invoked before checksum rejection: %v", err)
+	}
+}
+
+func TestDistributionSmokeRejectsCorruptSBOMBeforeRuntime(t *testing.T) {
+	t.Setenv("FIXTURE_CORRUPT_SBOM", "1")
+	root, runtimeLog := distributionFixture(t, false)
+	cmd := exec.Command(filepath.Join(root, "scripts", "smoke-distribution.sh"))
+	cmd.Dir = root
+	out, err := cmd.CombinedOutput()
+	if err == nil || !strings.Contains(string(out), "release checksum inventory or digest mismatch") {
+		t.Fatalf("distribution smoke did not reject the altered SBOM: err=%v output=%s", err, out)
+	}
+	if _, err := os.Stat(runtimeLog); !os.IsNotExist(err) {
+		t.Fatalf("runtime ran with altered SBOM: %v", err)
 	}
 }
 
@@ -208,6 +331,7 @@ func distributionFixtureWithOptions(t *testing.T, options distributionFixtureOpt
 		t.Fatalf("read subject: %v", err)
 	}
 	writeExecutable(t, filepath.Join(scripts, "smoke-distribution.sh"), string(subject))
+	writeReleaseFixtureFile(t, filepath.Join(scripts, "release-checksums.py"), string(mustReadFile(t, "release-checksums.py")))
 	runtimeScript := `#!/usr/bin/env bash
 set -euo pipefail
 printf 'runtime\n' >>"$(dirname "${BASH_SOURCE[0]}")/../calls.log"
@@ -347,10 +471,18 @@ i={'schemaVersion':1,'channel':'stable','latest':version,'versions':[{'version':
 (d/'index.json').write_text(json.dumps(i,sort_keys=True)+'\n')
 name=os.environ['FIXTURE_ARCHIVE']; digest=os.environ['FIXTURE_REAL_DIGEST']
 (d/(name+'.sha256')).write_text(digest+'  ./'+name+'\n')
-(d/'SHA256SUMS.txt').write_text(digest+'  ./'+name+'\n')
-for n in (name,name+'.sha256','SHA256SUMS.txt'):
- (d/version/n).write_bytes((d/n).read_bytes())
+(d/(name+'.sbom.json')).write_text('{"bomFormat":"CycloneDX","specVersion":"1.6","version":1}\n')
+for artifact in d.iterdir():
+ if artifact.is_file():
+  (d/version/artifact.name).write_bytes(artifact.read_bytes())
 PY
+python3 "$(dirname "${BASH_SOURCE[0]}")/release-checksums.py" "${DIST_DIR}"
+python3 "$(dirname "${BASH_SOURCE[0]}")/release-checksums.py" "${DIST_DIR}/${VERSION}"
+if [[ "${FIXTURE_CORRUPT_SBOM:-0}" == 1 ]]; then
+  for dir in "${DIST_DIR}" "${DIST_DIR}/${VERSION}"; do
+    printf '{"bomFormat":"CycloneDX","tampered":true}\n' >"$dir/$archive.sbom.json"
+  done
+fi
 `)
 	return root, filepath.Join(root, "runtime.log")
 }

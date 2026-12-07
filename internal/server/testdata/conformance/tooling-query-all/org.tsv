@@ -1,0 +1,31 @@
+method	api	path	batch	status	code	message	has_query	has_query_all
+GET	65.0	tooling/queryAll?q=SELECT+Id%2CName+FROM+ApexClass+ORDER+BY+Name		404	NOT_FOUND	The requested resource does not exist	-	-
+GET	65.0	tooling/queryAll?q=SELECT+Id%2CName+FROM+ApexClass+ORDER+BY+Name	200	404	NOT_FOUND	The requested resource does not exist	-	-
+GET	65.0	tooling/queryAll?q=SELECT+Id%2CName+FROM+ApexClass+ORDER+BY+Name&batchSize=200		404	NOT_FOUND	The requested resource does not exist	-	-
+GET	65.0	tooling/queryAll?q=SELECT+Id%2CName+FROM+Account		404	NOT_FOUND	The requested resource does not exist	-	-
+GET	65.0	tooling/queryAll?q=SELECT+Id%2CName+FROM+ApexTrigger		404	NOT_FOUND	The requested resource does not exist	-	-
+GET	65.0	tooling/queryAll?q=not+SOQL		404	NOT_FOUND	The requested resource does not exist	-	-
+GET	65.0	tooling/queryAll		404	NOT_FOUND	The requested resource does not exist	-	-
+GET	66.0	tooling/queryAll?q=SELECT+Id%2CName+FROM+ApexClass+ORDER+BY+Name		404	NOT_FOUND	The requested resource does not exist	-	-
+GET	66.0	tooling/queryAll?q=SELECT+Id%2CName+FROM+ApexClass+ORDER+BY+Name	200	404	NOT_FOUND	The requested resource does not exist	-	-
+GET	66.0	tooling/queryAll?q=SELECT+Id%2CName+FROM+ApexClass+ORDER+BY+Name&batchSize=200		404	NOT_FOUND	The requested resource does not exist	-	-
+GET	66.0	tooling/queryAll?q=SELECT+Id%2CName+FROM+Account		404	NOT_FOUND	The requested resource does not exist	-	-
+GET	66.0	tooling/queryAll?q=SELECT+Id%2CName+FROM+ApexTrigger		404	NOT_FOUND	The requested resource does not exist	-	-
+GET	66.0	tooling/queryAll?q=not+SOQL		404	NOT_FOUND	The requested resource does not exist	-	-
+GET	66.0	tooling/queryAll		404	NOT_FOUND	The requested resource does not exist	-	-
+GET	67.0	tooling/queryAll?q=SELECT+Id%2CName+FROM+ApexClass+ORDER+BY+Name		404	NOT_FOUND	The requested resource does not exist	-	-
+GET	67.0	tooling/queryAll?q=SELECT+Id%2CName+FROM+ApexClass+ORDER+BY+Name	200	404	NOT_FOUND	The requested resource does not exist	-	-
+GET	67.0	tooling/queryAll?q=SELECT+Id%2CName+FROM+ApexClass+ORDER+BY+Name&batchSize=200		404	NOT_FOUND	The requested resource does not exist	-	-
+GET	67.0	tooling/queryAll?q=SELECT+Id%2CName+FROM+Account		404	NOT_FOUND	The requested resource does not exist	-	-
+GET	67.0	tooling/queryAll?q=SELECT+Id%2CName+FROM+ApexTrigger		404	NOT_FOUND	The requested resource does not exist	-	-
+GET	67.0	tooling/queryAll?q=not+SOQL		404	NOT_FOUND	The requested resource does not exist	-	-
+GET	67.0	tooling/queryAll		404	NOT_FOUND	The requested resource does not exist	-	-
+POST	65.0	tooling/queryAll		404	NOT_FOUND	The requested resource does not exist	-	-
+POST	66.0	tooling/queryAll		404	NOT_FOUND	The requested resource does not exist	-	-
+POST	67.0	tooling/queryAll		404	NOT_FOUND	The requested resource does not exist	-	-
+GET	65.0	tooling		200			true	false
+GET	65.0	tooling/		200			true	false
+GET	66.0	tooling		200			true	false
+GET	66.0	tooling/		200			true	false
+GET	67.0	tooling		200			true	false
+GET	67.0	tooling/		200			true	false

@@ -76,3 +76,50 @@ func TestSpreadPrefixesAfterStampClearAndAddedObject(t *testing.T) {
 		}
 	}
 }
+
+func TestLegacySpreadKeyPrefixOwnerKeepsPlansSeparate(t *testing.T) {
+	for _, legacyFirst := range []bool{true, false} {
+		name := "empty profile first"
+		if legacyFirst {
+			name = "legacy profile first"
+		}
+		t.Run(name, func(t *testing.T) {
+			legacy := legacyFeatureSpread(standardSpreadShaped, "Quotes")
+			disabled := NewOrgState()
+			disabled.StandardSpread = standardSpreadShaped
+			disabled.Features = []string{}
+			// Keep the memo seed the same so the feature profile distinguishes
+			// the plans.
+			seed := map[string]string{"Organization": "00D"}
+			legacy.spreadPrefixSeed = seed
+			disabled.spreadPrefixSeed = seed
+			legacy.keyPrefixesValidated = true
+			disabled.keyPrefixesValidated = true
+
+			checkOrganization := func(org *OrgState) {
+				t.Helper()
+				if got := org.SpreadKeyPrefixOwner("00D"); got != "Organization" {
+					t.Errorf("00D owner = %q, want Organization", got)
+				}
+				if _, installed := org.Objects["Organization"]; installed {
+					t.Error("prefix lookup installed Organization")
+				}
+			}
+			if legacyFirst {
+				checkOrganization(&legacy)
+				checkOrganization(&disabled)
+			} else {
+				checkOrganization(&disabled)
+				checkOrganization(&legacy)
+			}
+
+			prefix := StandardKeyPrefix("Quote")
+			if got := legacy.SpreadKeyPrefixOwner(prefix); got != "Quote" {
+				t.Errorf("legacy quote prefix owner = %q, want Quote", got)
+			}
+			if _, exists := spreadKeyPrefixPlan(&disabled)["Quote"]; exists {
+				t.Error("disabled org's prefix plan contains the legacy org's Quote")
+			}
+		})
+	}
+}

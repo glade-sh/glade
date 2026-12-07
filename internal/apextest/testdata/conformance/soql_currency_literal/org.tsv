@@ -1,0 +1,16 @@
+id	api	route	compiled	outcome
+ccy62_active_currencies	62.0	istest	true	ISO=USD
+ccy62_negative_literal	62.0	istest	dynamic	ROWS=0
+ccy62_positive_literal	62.0	istest	dynamic	ROWS=1
+ccy62_raw_number_control	62.0	istest	dynamic	ROWS=1
+ccy62_static_inline	62.0	istest	false	Unexpected token 'USD'.
+ccy62x_currency_types	62.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy62x_bare_numeric	62.0	istest	dynamic	ROWS=0[]
+ccy62x_iso_threshold	62.0	istest	dynamic	ROWS=0[]
+ccy62x_signed_iso	62.0	istest	dynamic	ROWS=1[sign-usd:USD:-115]
+ccy3_currency_types	62.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_convert_direction	62.0	istest	select	USER=USD|EUR_RECORD={AnnualRevenue=1000, Id=<record>}|USD_RECORD={AnnualRevenue=1200, Id=<record>}
+ccy3_account_eur_pair	62.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500:EUR:5500]
+ccy3_account_signed_pair	62.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
+ccy3_opportunity_eur_pair	62.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
+ccy3_opportunity_signed_pair	62.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]

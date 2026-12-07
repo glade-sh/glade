@@ -1,0 +1,8 @@
+Native selected Apex test results and synthetic probe sources from
+campaign/advisor/version-oracle at 1099bcfca9d55def8d7e7a7607d30c15125c7365, in
+advisor/oracle/families/fields-dynamic-error-punctuation. Each test class was saved at the API version in the row.
+The oracle family README records verified scratch deletion.
+Tier 1, 2026-11-24. APIs 50.0–68.0, 19 rows. The caught Database.query
+message is recorded inside the probe's assertion. API 50.0 rejects
+FIELDS(STANDARD) and API 51.0 is the first successful version.
+Tier 1 plan batch a9edb3f8fff6d9fa2646.

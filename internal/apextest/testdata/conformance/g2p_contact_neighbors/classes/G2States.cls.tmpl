@@ -1,0 +1,18 @@
+@IsTest private class G2States{{.Major}} {
+ @TestSetup static void users(){G2Fixture.users();}
+ static String snap(G2Fixture f){String s;System.runAs(f.observer){s=G2Core{{.Major}}.snapshot(f.contacts[0].Id,f.contacts[1].Id);}return s;}
+ static void check(String role,String level) {
+  G2Fixture f=new G2Fixture(role);String pre=snap(f);String result;
+  try{AccountShare s=f.grant(level);String post=snap(f);delete s;result='before='+pre+';after='+post+';revoked='+snap(f);}
+  catch(DmlException e){result='before='+pre+';dml='+e.getDmlStatusCode(0)+'/'+e.getDmlMessage(0)+';after='+snap(f);}
+  catch(Exception e){result='before='+pre+';error='+e.getTypeName()+'/'+e.getMessage()+';after='+snap(f);}
+  System.assert(false,'CAP|'+result+'|END');
+ }
+@IsTest static void lifecycle(){check('junior',null);}
+@IsTest static void sameRole(){check('peer',null);}
+@IsTest static void otherRole(){check('other',null);}
+@IsTest static void roleless(){check('norole',null);}
+@IsTest static void explicitNone(){check('junior','None');}
+@IsTest static void explicitRead(){check('junior','Read');}
+@IsTest static void explicitEdit(){check('junior','Edit');}
+}

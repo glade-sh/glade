@@ -1,0 +1,3 @@
+# Native DML capture
+
+The API 62.0 and 67.0 `../nulls_order_remaining_lookup/org.tsv` rows provide the complete insert error. See `../nulls_order_duplicate_rule_boundary/org.tsv` for accepted controls and `../nulls_order_clear_update_boundary/org.tsv` for status and message on clear.

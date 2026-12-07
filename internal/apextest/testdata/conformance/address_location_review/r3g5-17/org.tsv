@@ -1,0 +1,15 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+R3G5-17-city-anonymous	62.0	anonymous	false	false	compile: Method does not exist or incorrect signature: void getCity() from the type Address	n/a	n/a	n/a
+R3G5-17-instance-distance-anonymous	62.0	anonymous	false	false	compile: Method does not exist or incorrect signature: void getDistance(System.Location, String) from the type Address	n/a	n/a	n/a
+R3G5-17-latitude-anonymous	62.0	anonymous	false	false	compile: Method does not exist or incorrect signature: void getLatitude() from the type Address	n/a	n/a	n/a
+R3G5-17-city-saved	62.0	saved	false	false	compile: Method does not exist or incorrect signature: void getCity() from the type Address	62.0	n/a	n/a
+R3G5-17-instance-distance-saved	62.0	saved	false	false	compile: Method does not exist or incorrect signature: void getDistance(System.Location, String) from the type Address	62.0	n/a	n/a
+R3G5-17-latitude-saved	62.0	saved	false	false	compile: Method does not exist or incorrect signature: void getLatitude() from the type Address	62.0	n/a	n/a
+R3G5-17-static-distance-saved	62.0	saved	false	false	compile: Method does not exist or incorrect signature: void getDistance(Address, System.Location, String) from the type System.Location	62.0	n/a	n/a
+R3G5-17-city-anonymous	67.0	anonymous	false	false	compile: Method does not exist or incorrect signature: void getCity() from the type Address	n/a	n/a	n/a
+R3G5-17-instance-distance-anonymous	67.0	anonymous	false	false	compile: Method does not exist or incorrect signature: void getDistance(System.Location, String) from the type Address	n/a	n/a	n/a
+R3G5-17-latitude-anonymous	67.0	anonymous	false	false	compile: Method does not exist or incorrect signature: void getLatitude() from the type Address	n/a	n/a	n/a
+R3G5-17-city-saved	67.0	saved	false	false	compile: Method does not exist or incorrect signature: void getCity() from the type Address	67.0	n/a	n/a
+R3G5-17-instance-distance-saved	67.0	saved	false	false	compile: Method does not exist or incorrect signature: void getDistance(System.Location, String) from the type Address	67.0	n/a	n/a
+R3G5-17-latitude-saved	67.0	saved	false	false	compile: Method does not exist or incorrect signature: void getLatitude() from the type Address	67.0	n/a	n/a
+R3G5-17-static-distance-saved	67.0	saved	false	false	compile: Method does not exist or incorrect signature: void getDistance(Address, System.Location, String) from the type System.Location	67.0	n/a	n/a

@@ -85,3 +85,34 @@ func TestDatetimeStringStaticValueOfUsesGMTText(t *testing.T) {
 		})
 	}
 }
+
+func TestResponseSObjectStringAcrossClockBoundary(t *testing.T) {
+	program, err := CompileAnonymous(`
+Datetime before = System.now();
+Event stale = new Event(Subject = 'Review', StartDateTime = before);
+
+// Work between the two reads advances the test clock across the second.
+Integer accounts = [SELECT COUNT() FROM Account];
+Datetime captured = System.now();
+Event response = new Event(Subject = 'Review', StartDateTime = captured);
+Datetime after = System.now();
+
+System.assertNotEquals(before.secondGmt(), response.StartDateTime.secondGmt());
+System.assert(response.StartDateTime >= before && response.StartDateTime <= after);
+System.assertNotEquals(String.valueOf(stale), String.valueOf(response));
+
+Event expected = new Event(Subject = 'Review', StartDateTime = captured);
+System.assertEquals(String.valueOf(expected), String.valueOf(response));
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	org := testDataOrg()
+	storage.EnsureStandardObject(&org, "Event")
+	machine := New(nil)
+	machine.SetOrg(&org)
+	machine.fakeNow = time.Date(2024, time.February, 29, 12, 34, 56, 999*int(time.Millisecond), time.UTC)
+	if _, err := machine.Execute(program); err != nil {
+		t.Fatal(err)
+	}
+}

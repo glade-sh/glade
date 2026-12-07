@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/project"
+	"io"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -98,7 +99,7 @@ func personAccountFormulaNativeAnonymousExecRoute(t *testing.T, readOnly bool, t
 				}
 				return load
 			}
-			if err := runExecWithProjectLoader(context.Background(), []string{"--project", root, "--json", "System.debug(PersonFormulaProbe.observe());"}, &stdout, loader); err != nil {
+			if err := runExecWithProjectLoader(context.Background(), []string{"--project", root, "--json", "System.debug(PersonFormulaProbe.observe());"}, &stdout, io.Discard, loader); err != nil {
 				t.Fatalf("native probe succeeded; err=%v stdout=%s", err, stdout.String())
 			}
 			var result struct{ Debug []string }

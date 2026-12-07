@@ -52,6 +52,10 @@ const (
 // markers below flag the start of a contiguous group. When adding state,
 // place it in the matching group and update New.
 type VM struct {
+	// collectionHashDepth counts active nested collectionHashCode calls.
+	collectionHashDepth int
+	// superCycleCache memoizes superClassChainCyclic per class.
+	superCycleCache   map[string]superCycleEntry
 	matcherInputCache preparedMatcherCache
 	// adminStandardFLSRoute marks the routes where the default administrator's
 	// standard-field grant rule applies (anonymous_field_policy.go).
@@ -72,6 +76,9 @@ type VM struct {
 	explicitUserModeDML bool
 	// staticSOQLQuery is set while a static [SELECT ...] expression runs.
 	staticSOQLQuery bool
+	// OrderedGroupFields enables describe-order grouping diagnostics for value
+	// queries in the API 68.0 Tooling GET anonymous body.
+	OrderedGroupFields bool
 	// userModeSingleRecord marks the field check of single-record user-mode DML.
 	userModeSingleRecord   bool
 	knowledgeIssuedParents map[storage.ID]bool
@@ -87,6 +94,7 @@ type VM struct {
 	Globals                map[string]Value
 	VarTypes               map[string]string
 	expressionTypeResolver ExpressionTypeResolver
+	validateSourceUnit     func(string) error
 	Methods                map[string]Method
 	MethodOverloads        map[string][]Method
 	MethodFolded           map[string][]Method
@@ -169,7 +177,23 @@ type VM struct {
 	heapStaticScalarTotal int
 	heapStaticContainers  []heapStaticContainerRef
 	heapStaticFlatOK      bool
-	heapSeen              map[approxVisitKey]bool
+	// Samples pre-count scalar statics with one charge per string span.
+	// The flat static cache's rebuild invalidates this lazy sample cache.
+	heapStaticSampleOK    bool
+	heapStaticSampleTotal int
+	heapStaticStrings     map[heapStringKey]struct{}
+	// heapStaticLongs holds each long string a scalar static holds, and
+	// heapStaticLongSig their summary; buildStaticHeapFlat sets both.
+	heapStaticLongs   []string
+	heapStaticLongSig heapLongSig
+	// heapFrameTotal is the heap the live call frames hold (heapFrameCost).
+	heapFrameTotal int
+	// A frame retains the initialized Integer slots of finished classic for
+	// statements for explicit sampling, keyed by the declaration itself.
+	heapForIntegers map[*ir.Instruction]struct{}
+	heapMapLiteral  *heapMapLiteral
+	heapSeen        *heapVisitSet
+	heapVerified    int
 	// heapEvalSeq counts expression evaluations; heapCheck prices strict
 	// heap checks after simple statements (see heap_strict_cache.go).
 	heapEvalSeq uint64
@@ -185,6 +209,7 @@ type VM struct {
 	// --- Org storage, triggers, and active execution frame ---
 	Org                   *storage.OrgState
 	Triggers              map[string][]Trigger
+	triggerSourceErrors   map[string]error
 	triggerMatchCache     *triggerMatchCache
 	triggerNamespaceCache map[triggerNamespaceLookupKey]string
 	Stdout                io.Writer
@@ -202,20 +227,22 @@ type VM struct {
 	anonymousLocal   *anonymousLocalScope
 	currentNamespace string
 	// assumeDeployedPermissionSets makes the administrator field policy treat
-	// every deployed permission set as assigned (glade exec has no assignment
-	// state; see anonymous_field_policy.go).
+	// a deployed permission set as assigned for field-only grants.
 	assumeDeployedPermissionSets bool
+	deployedFieldGrantExclusions map[string]map[string]bool
 	currentMethod                Method
-	currentTrigger               bool
-	beforeUpdateFrames           []beforeUpdateTriggerFrame
-	eventBusTriggerContext       *eventBusTriggerContext
-	eventBusReplaySequence       int64
-	entrySharingMode             string
-	testExecutionEntry           *testExecutionEntry
-	reflectionConstructType      string
-	testContext                  *TestContext
-	uiExceptionContext           bool
-	mixedDML                     mixedDMLState
+
+	currentTrigger         bool
+	beforeUpdateFrames     []beforeUpdateTriggerFrame
+	eventBusTriggerContext *eventBusTriggerContext
+	eventBusReplaySequence int64
+	entrySharingMode       string
+	testExecutionEntry     *testExecutionEntry
+	// anonymousEntry marks a transaction entered through an anonymous block.
+	anonymousEntry     bool
+	testContext        *TestContext
+	uiExceptionContext bool
+	mixedDML           mixedDMLState
 	// permAssignVisible holds the test-made permission set assignments that
 	// the innermost System.runAs block saw when it started; permAssignAll
 	// lifts the rule inside an asynchronous job (its own transaction), and
@@ -238,7 +265,7 @@ type VM struct {
 	localAsyncChain            bool
 	rejectAsyncActions         bool
 	isolateAsyncJobFailures    bool
-	actionAsyncSavepoints      map[string]int
+	localAsyncSavepoints       map[string]localAsyncSavepoint
 	asyncActionViolation       bool
 	executionUser              Value
 	// Captured once from the runner's initial org, before test setup inserts.
@@ -251,6 +278,7 @@ type VM struct {
 	reportInvalidSavepointOrder   int
 	testDashboardBaseline         map[storage.ID]struct{}
 	testStandardPricebookBaseline map[storage.ID]struct{}
+	testPrivateRecordBaseline     map[string]map[storage.ID]struct{}
 	// Traversals belong to this VM, independently of method frames and clones.
 	activeCollectionTraversals        map[collectionTraversalKey]int
 	enhancedCollectionTraversals      map[collectionTraversalKey]int
@@ -276,9 +304,11 @@ type VM struct {
 
 	testClockStart    time.Time
 	hasTestClockStart bool
+	blobPDFSequence   uint64
 
 	// --- Async/queueable scheduling ---
 	currentAsyncKind             string
+	futureModernOrgLimitsContext bool
 	futureBodyDepth              int
 	futureCalloutDisabled        bool
 	inBatchFinish                bool
@@ -298,7 +328,14 @@ type VM struct {
 	// eventSubscriberTriggerDepth is nonzero only inside runTriggers of a platform
 	// event delivery.
 	eventSubscriberTriggerDepth int
-	activeExceptions            []activeException
+	// Test user restored for legacy async jobs from explicit event delivery.
+	eventSubscriberLegacyUser Value
+
+	// The delivery route applies inside the event trigger and the jobs it
+	// directly enqueues. The publisher and event-triggered Flow have their own contexts.
+	platformEventSubscriberRoute platformEventSubscriberRoute
+
+	activeExceptions []activeException
 	// --- Exception / statement / trigger-depth tracking ---
 	currentStatement callFrame
 	// currentSource is the source text currentStatement's offsets index;
@@ -407,10 +444,17 @@ type VM struct {
 	// loop that cannot change the org or the current user (see
 	// beginPermissionCheckMemo). Nil outside such a loop.
 	permissionChecks *permissionCheckMemo
+	// syntheticGrantParents is scoped to the direct actor's read-only row loop.
+	syntheticGrantParents syntheticGrantParents
 	// partnerLeadShares is present only during a read-only record pass.
 	partnerLeadShares *partnerLeadShareIndex
+	caseShares        *caseShareLookup
+	// The first User.LocaleSidKey describe in a transaction fixes its source API.
+	userLocaleDescribePinned    bool
+	userLocaleDescribePinnedAPI int
 	// These map keys are lookup hints. Always recheck both current share rows.
 	partnerLeadNonOwnerKeys [2]storage.ID
+	localDescribeAliases    bool
 	// --- Describe caches ---
 	describeCache               map[describeCacheKey]Value
 	fieldDescribeCache          map[describeCacheKey]Value
@@ -427,12 +471,17 @@ type VM struct {
 	// Never cloned; exact key equality is rechecked before each reuse.
 	globalDescribeProjectionKeys map[string]globalDescribeKeyMetadata
 	// Last shared-backing map whose keys were verified; see fillGlobalDescribeProjectionKeys.
-	globalDescribeKeysVerified   globalDescribeKeysVerifiedMemo
-	describeTabsCache            *Value
-	describeDefCache             map[string]storage.ObjectDefinition
-	customDataCache              map[string]Value
-	managedFeatureParameters     map[string]storage.FeatureParameterMetadata
-	soqlExecutionCache           *soql.ExecutionCache
+	globalDescribeKeysVerified globalDescribeKeysVerifiedMemo
+	describeTabsCache          *Value
+	describeDefCache           map[string]storage.ObjectDefinition
+	customDataCache            map[string]Value
+	managedFeatureParameters   map[string]storage.FeatureParameterMetadata
+	soqlExecutionCache         *soql.ExecutionCache
+	// soqlExplicitNamespaceLocal marks the query being executed as bound with
+	// Database.QueryOptions.explicitNamespace=true: unqualified custom names
+	// resolve against the subscriber-local fields only, with no fallback to
+	// the packaged field (managed_set_options native rows).
+	soqlExplicitNamespaceLocal   bool
 	dmlSummaryByChild            *dml.SummaryRelationCache
 	summarySideEffectObjects     *summarySideEffectObjectCache
 	summarySideEffectIndex       *summarySideEffectIndexMemo
@@ -496,6 +545,7 @@ type VM struct {
 	nestedReceiverCacheRefs     int
 	flatAliasIndex              map[flatObjectAliasIndexKey]*flatObjectAliasIndex
 	flatAliasIndexSlots         int
+	rowAliases                  *listRowAliases
 	splitBackingRefs            map[uint64]struct{}
 	splitBackingAll             bool
 	mapKeySetBackings           map[uint64]mapKeySetSourceRef
@@ -567,8 +617,9 @@ type lazyChildRelationshipTarget struct {
 }
 
 type jsonRelationshipTypeLookup struct {
-	Type string
-	OK   bool
+	Type          string
+	OK            bool
+	projectLookup bool
 }
 
 type loadedChildRelationshipLookup struct {
@@ -785,19 +836,46 @@ type RuntimeError struct {
 	Type    string
 	Message string
 	Stack   []StackFrame
-	// PlatformFault marks an uncatchable platform failure whose native REST
-	// transport is UNKNOWN_EXCEPTION rather than an Apex exception.
-	PlatformFault  bool `json:"-"`
-	callStackLimit bool
+	// PlatformFault marks an uncatchable platform failure.
+	PlatformFault              bool `json:"-"`
+	exactChildAliasFault       bool
+	reportPlatformFaultType    bool
+	callStackLimit             bool
+	builtinUnexpectedException bool
 	// Preserve the Apex message before adding local diagnostic context.
-	exceptionMessage *string
+	exceptionMessage      *string
+	fromClassInstance     bool
+	projectException      bool
+	testResultMessageOnly bool
 	// An assertion records its Apex frames where it fails; a trigger boundary
-	// reports them in the DmlException text. externalEntry marks the Assert
-	// class methods that native Salesforce lists as an external entry frame.
-	stackText                string
-	externalEntry            bool
+	// reports them in the DmlException text. stackLead records the origin
+	// whose captured stack text starts with a non-Apex line.
+	stackText string
+	stackLead stackLead
+	// asyncJobFrames, when set, is the count of innermost Stack frames that
+	// ran inside the async job a named test's Test.stopTest() drained.
+	asyncJobFrames           *int
 	anonymousCallerProjected bool
+	anonymousFailureLine     int
 }
+
+// ExactChildAliasFault identifies the captured SOQL child alias failure.
+func (e *RuntimeError) ExactChildAliasFault() bool {
+	return e.exactChildAliasFault
+}
+
+// ReportsPlatformFaultType identifies platform failures whose test report
+// retains the runtime error type.
+func (e *RuntimeError) ReportsPlatformFaultType() bool {
+	return e.exactChildAliasFault || e.reportPlatformFaultType
+}
+
+// TestResultMessageOnly reports whether native named test results omit the
+// exception type for this platform fault.
+func (e *RuntimeError) TestResultMessageOnly() bool { return e.testResultMessageOnly }
+
+// BuiltinUnexpectedException reports the origin of an unqualified platform exception.
+func (e *RuntimeError) BuiltinUnexpectedException() bool { return e.builtinUnexpectedException }
 
 const maxApexCallDepth = 1000
 
@@ -816,6 +894,24 @@ func (e *RuntimeError) Error() string {
 	return e.Type + ": " + e.Message
 }
 
+// ExceptionFromClassInstance reports whether the thrown value came from a resolved class instance.
+func (e *RuntimeError) ExceptionFromClassInstance() bool {
+	return e.fromClassInstance
+}
+
+// TestExceptionType reports the exception name used for uncaught Apex test
+// failures. Keep project-defined exception identities from the thrown value.
+func (e *RuntimeError) TestExceptionType() string {
+	if e.projectException {
+		return e.Type
+	}
+	switch e.Type {
+	case "QueryException", "SObjectException":
+		return exceptionQualifiedTypeName(e.Type)
+	}
+	return e.Type
+}
+
 // ExceptionMessage returns the Apex message without local diagnostic context.
 func (e *RuntimeError) ExceptionMessage() string {
 	if e.exceptionMessage != nil {
@@ -826,10 +922,121 @@ func (e *RuntimeError) ExceptionMessage() string {
 
 // CapturedAnonymousStackTrace reports the captured anonymous-call projection.
 func (e *RuntimeError) CapturedAnonymousStackTrace() (string, bool) {
+	if e.stackLead == stackLeadHeapLimit {
+		return e.stackTraceText(false), true
+	}
 	if !e.anonymousCallerProjected {
 		return "", false
 	}
 	return apexStackTraceString(e.Stack), true
+}
+
+// DirectAnonymousFailure returns the Tooling location and trace for a failure
+// with a single statement frame in the anonymous block.
+func (e *RuntimeError) DirectAnonymousFailure() (line int, stack string) {
+	if e.stackLead != stackLeadNone || len(e.Stack) != 1 {
+		return 0, ""
+	}
+	frame := e.Stack[0]
+	if frame.File != "" || frame.Line <= 0 || strings.Contains(frame.Symbol, ".") {
+		return 0, ""
+	}
+	frame.Symbol = "AnonymousBlock"
+	return frame.Line, apexStackTraceString([]StackFrame{frame})
+}
+
+// AnonymousFailureUnlocated reports a captured anonymous failure whose
+// Tooling response carries line -1 and column -1.
+// NATIVE apextest/testdata/conformance/source_boundary/heap/org.tsv anonymous
+// rows (APIs 62.0, 67.0).
+func (e *RuntimeError) AnonymousFailureUnlocated() bool {
+	return e.stackLead == stackLeadHeapLimit
+}
+
+// CapturedAnonymousFailure returns the Tooling response for measured
+// anonymous runtime faults. A zero line leaves the ordinary error in place.
+func (e *RuntimeError) CapturedAnonymousFailure() (message string, line int) {
+	if e.anonymousFailureLine > 0 {
+		return e.Error(), e.anonymousFailureLine
+	}
+	// The typed-null transport rows omit Glade's diagnostic context and
+	// qualify the built-in type when the receiver fails in the block itself.
+	if e.Type == "NullPointerException" && !e.projectException && e.exceptionMessage != nil &&
+		len(e.Stack) == 1 && e.Stack[0].File == "" && e.Stack[0].Line > 0 {
+		return exceptionQualifiedTypeName(e.Type) + ": " + e.ExceptionMessage(), e.Stack[0].Line
+	}
+	return "", 0
+}
+
+type anonymousCollectionMutationError struct {
+	cause error
+	line  int
+}
+
+func (e *anonymousCollectionMutationError) Error() string { return e.cause.Error() }
+func (e *anonymousCollectionMutationError) Unwrap() error { return e.cause }
+
+func (vm *VM) locateAnonymousCollectionMutation(err error) error {
+	if !vm.anonymousEntry || vm.currentMethod.Name != "" || vm.currentTrigger || !vm.hasStatement {
+		return err
+	}
+	return &anonymousCollectionMutationError{cause: err, line: vm.currentStatement.Line}
+}
+
+// AnonymousCollectionMutationLine reports the failing statement for a
+// direct anonymous collection mutation measured on Tooling GET API 68.0.
+func AnonymousCollectionMutationLine(err error) int {
+	var mutation *anonymousCollectionMutationError
+	if errors.As(err, &mutation) {
+		return mutation.line
+	}
+	return 0
+}
+
+// A system method has its own reported line. Apex frames are recorded as the
+// failure leaves named methods and the outer anonymous block (Tooling API 68).
+type systemMethodFault struct {
+	cause         error
+	line          int
+	callLine      int
+	anonymousLine int
+	methodError   *RuntimeError
+	frames        []StackFrame
+}
+
+var unexpectedSystemError = errors.New("System.UnexpectedException: Salesforce System Error")
+
+func (e *systemMethodFault) Error() string { return e.Unwrap().Error() }
+
+func (e *systemMethodFault) Unwrap() error {
+	if e.methodError != nil {
+		return e.methodError
+	}
+	return e.cause
+}
+
+func (e *systemMethodFault) projectGetter(symbol, fieldName string) {
+	owner, ok := strings.CutSuffix(symbol, "."+fieldName+".get")
+	if !ok {
+		return
+	}
+	for i := range e.frames {
+		if e.frames[i].Symbol == symbol {
+			e.frames[i].Symbol = owner + ".__sfdc_" + fieldName
+		}
+	}
+}
+
+// AnonymousSystemMethodFault projects a system fault for the captured Tooling
+// GET response. Salesforce repeats the anonymous call site below named frames.
+func AnonymousSystemMethodFault(err error) (message string, line int, stack string) {
+	var fault *systemMethodFault
+	if !errors.As(err, &fault) || fault.anonymousLine == 0 {
+		return "", 0, ""
+	}
+	caller := StackFrame{Symbol: "AnonymousBlock", Line: fault.anonymousLine, Column: 1}
+	frames := append(slices.Clone(fault.frames), caller, caller)
+	return fault.cause.Error(), fault.line, "(System Code)\n" + apexStackTraceString(frames)
 }
 
 func unsupportedCallError(callee string) error {
@@ -856,6 +1063,12 @@ type callFrame struct {
 	SharingMode         string
 
 	invocableFlowOutput *invocableFlowOutputObservation
+}
+
+// Stack-limit, throw and cause-chain captures cover a narrower source window
+// than the location used by a caught IllegalArgumentException.
+func (f callFrame) hasAnonymousFaultCapture() bool {
+	return f.anonymousCallerLine > 0 && (f.APIVersion == "62.0" || f.APIVersion == "67.0" || f.APIVersion == "68.0")
 }
 
 type TestContext struct {
@@ -886,6 +1099,7 @@ type TestContext struct {
 	ReadOnlyApplication      bool
 	Draining                 bool
 	StopDraining             bool
+	completing               bool
 	HTTPMock                 Value
 	httpMockSourceUnit       string
 	httpMockDependency       bool
@@ -923,10 +1137,23 @@ type eventPublishCallback struct {
 	Fail       bool
 }
 
+type localAsyncSavepoint struct {
+	pending      []AsyncJob
+	jobsConsumed int
+}
+
 type AsyncJob struct {
-	// RunAsUser is the Automated Process user of the event trigger that
-	// enqueued the job; the job runs as that user (automated_process_deliver rows).
-	RunAsUser           Value
+	// RunAsUser holds the principal inherited from the event subscriber or runAs.
+	RunAsUser Value
+
+	// Direct legacy test jobs can inherit the principal that calls stopTest.
+	legacyStopTestCallerAPI string
+
+	platformEventSubscriberRoute platformEventSubscriberRoute
+
+	// Shared by a pending Queueable and savepoints that captured its payload.
+	replayWritesOnRollback *bool
+
 	ID                  string
 	Kind                string
 	Object              Value
@@ -940,9 +1167,10 @@ type AsyncJob struct {
 	LastProcessed       string
 	LastProcessedOffset int
 	Deferred            bool
-	// EventSeq orders a publish-after-commit event Flow job against savepoints.
-	// A rollback discards the job. Zero means the job is not rolled back.
-	EventSeq uint64
+	// EventSeq orders pending platform-event deliveries against savepoints.
+	eventRecords            []storage.Record
+	EventSeq                uint64
+	EventPublishImmediately bool
 	// Finish-created schedules remain eligible between stopTest drain passes.
 	RunAtTestStop bool
 
@@ -993,10 +1221,12 @@ type Trigger struct {
 	Timing     string
 	Operation  string
 	APIVersion string
-	Program    ir.Program
+	// SavedAPIVersion is the declared trigger version before the execution floor.
+	SavedAPIVersion string `json:",omitempty"`
+	Program         ir.Program
 	// LocalMethods are declarations separated from the executable trigger body.
-	// Calls remain unsupported until their binding and execution are modeled.
-	LocalMethods []string
+	// Keys are case-folded. An empty method reserves an unsupported declaration.
+	LocalMethods map[string]Method
 	File         string
 	Line         int
 	Column       int
@@ -1007,7 +1237,6 @@ func New(stdout io.Writer) *VM {
 }
 
 func newVM(stdout io.Writer, recorder *PerfRecorder) *VM {
-	warmGeneratedPlatformRuntimeIndexes()
 	machine := &VM{
 		Globals:                      make(map[string]Value),
 		VarTypes:                     make(map[string]string),
@@ -1106,6 +1335,7 @@ func (vm *VM) cloneRuntime(stdout io.Writer, shareFrozenStatics bool) *VM {
 	if clone.hasTestClockStart {
 		clone.fakeNow = clone.testClockStart
 	}
+	clone.localDescribeAliases = vm.localDescribeAliases
 	clone.expressionTypeResolver = vm.expressionTypeResolver
 	// Methods, MethodOverloads, MethodFolded, and Triggers are compiled
 	// artifacts that are only mutated by Register*/unregister* at setup, never
@@ -1121,6 +1351,7 @@ func (vm *VM) cloneRuntime(stdout io.Writer, shareFrozenStatics bool) *VM {
 	clone.MethodOverloads = vm.MethodOverloads
 	clone.MethodFolded = vm.MethodFolded
 	clone.Triggers = vm.Triggers
+	clone.triggerSourceErrors = vm.triggerSourceErrors
 	// Both owners must detach after publication. Concurrent cloning of a
 	// frozen source may mark it shared more than once, hence the atomic flag.
 	clone.runtimeArtifactsShared.Store(true)
@@ -1265,6 +1496,7 @@ func (vm *VM) cloneRuntime(stdout io.Writer, shareFrozenStatics bool) *VM {
 	clone.testReportSource = vm.testReportSource
 	clone.testDashboardBaseline = vm.testDashboardBaseline
 	clone.testStandardPricebookBaseline = vm.testStandardPricebookBaseline
+	clone.testPrivateRecordBaseline = vm.testPrivateRecordBaseline
 	if len(vm.sObjectCollectionAliasRefs) != 0 {
 		clone.sObjectCollectionAliasRefs = make(map[uint64]bool, len(vm.sObjectCollectionAliasRefs))
 		for ref := range vm.sObjectCollectionAliasRefs {
@@ -1649,6 +1881,7 @@ func sameClassValue(a, b Class) bool {
 		a.Name == b.Name &&
 		a.Namespace == b.Namespace &&
 		a.APIVersion == b.APIVersion &&
+		a.SavedAPIVersion == b.SavedAPIVersion &&
 		a.SuperClass == b.SuperClass &&
 		a.Access == b.Access &&
 		a.IsAbstract == b.IsAbstract &&
@@ -1921,6 +2154,14 @@ func (vm *VM) RegisterPageReference(name string) {
 		vm.pageReferences = make(map[string]string)
 	}
 	vm.pageReferences[strings.ToLower(name)] = name
+}
+
+// RequirePageRegistration makes the page registry the only source of Page
+// tokens, including when it holds no page. Clones keep the requirement.
+func (vm *VM) RequirePageRegistration() {
+	if vm.pageReferences == nil {
+		vm.pageReferences = make(map[string]string)
+	}
 }
 
 func (vm *VM) ResetApexPageState() {
@@ -2479,14 +2720,16 @@ func (vm *VM) SetDebugHooks(hooks DebugHooks) {
 	vm.hasDebugHooks = true
 }
 
-// SetAssumeDeployedPermissionSets makes the administrator optional-field policy
-// count a field grant in any deployed permission set, as if it were assigned to
-// the running administrator. glade exec has no assignment state: a deployed
-// set that grants a field is taken as assigned (native schema_reference_gate
-// and admin_optional_field_api_matrix rows: an assigned set makes the field
-// visible, an unassigned one does not). Test routes assign explicitly.
+// SetAssumeDeployedPermissionSets enables the exec compatibility fallback for
+// deployed field grants.
 func (vm *VM) SetAssumeDeployedPermissionSets(assume bool) {
 	vm.assumeDeployedPermissionSets = assume
+}
+
+// SetDeployedFieldGrantExclusions makes the fallback skip a permission set on
+// objects for which that set also grants record types.
+func (vm *VM) SetDeployedFieldGrantExclusions(setsByObject map[string]map[string]bool) {
+	vm.deployedFieldGrantExclusions = setsByObject
 }
 
 func (vm *VM) SetCurrentNamespace(namespace string) {
@@ -2503,8 +2746,11 @@ func (vm *VM) SetContext(ctx context.Context) {
 func (vm *VM) newDMLEngine(result *Result) dml.Engine {
 	vm.ensureMetadataCacheGeneration()
 	engine := dml.NewEngine(vm.Org)
+	engine.SourceAPIVersion = vm.currentSourceExecutionPolicy().APIVersion
+	engine.ToolingExecuteAnonymous = vm.toolingExecuteAnonymous && vm.testContext == nil
 	engine.DuplicateMatcher, engine.DuplicatePeerMatcher = vm.newDuplicateMatchers()
 	engine.UserHasCustomPermission = vm.currentUserHasDirectPermission
+	engine.RecordTypesForCurrentUser = vm.recordTypesForCurrentUser
 	engine.PermissionAssignmentHidden = func(assignment storage.Record) bool {
 		return vm.permissionAssignmentNotYetApplied(assignment, vm.currentUserID())
 	}
@@ -2537,6 +2783,12 @@ func (vm *VM) newDMLEngine(result *Result) dml.Engine {
 	}
 	engine.FlowFaultDetail = vm.flowApexFaultDetail
 	engine.FlowFaultInTest = func() bool { return vm.testContext != nil }
+	engine.ApexSourceVersion = vm.currentMethod.APIVersion
+	if engine.ApexSourceVersion == "" && vm.Org != nil {
+		engine.ApexSourceVersion = vm.Org.APIVersion
+	}
+	engine.AnonymousApex = vm.testContext == nil && vm.currentClass == "" && vm.currentMethod.ClassName == "" && !vm.currentTrigger
+	engine.SavedApexTest = vm.testContext != nil && !vm.currentTrigger
 	if vm.testContext != nil && !vm.testContext.SeeAllData && len(vm.testStandardPricebookBaseline) != 0 {
 		baseline := vm.testStandardPricebookBaseline
 		engine.SetFlowLookupRecordVisible(func(id storage.ID) bool {
@@ -2560,6 +2812,10 @@ func (vm *VM) newDMLEngine(result *Result) dml.Engine {
 		return vm.invokeFlowActionBatch(action, requests, result)
 	}
 	engine.FlowPathEnqueuer = vm.enqueueFlowAsyncPath
+	engine.DeleteSideEffectCheckpoint = func() func() {
+		snapshot := vm.snapshotSideEffects()
+		return func() { vm.restoreSideEffects(snapshot) }
+	}
 	if vm.currentAsyncKind == "FlowAsyncPath" {
 		vm.configureFlowAsyncPathEngine(&engine, result)
 	}
@@ -3422,6 +3678,29 @@ func (vm *VM) SetTestSeeAllData(enabled bool) {
 	vm.testContext.SeeAllDataSet = true
 }
 
+// SetTestPrivateRecordBaseline records the private custom rows present before
+// a SeeAllData test or its setup runs. Runtime clones share this read-only view.
+func (vm *VM) SetTestPrivateRecordBaseline(org *storage.OrgState) {
+	vm.testPrivateRecordBaseline = nil
+	if org == nil {
+		return
+	}
+	for name, state := range org.Objects {
+		if len(state.Records) == 0 || !strings.EqualFold(state.Definition.SharingModel, "Private") ||
+			!hasSuffixFold(name, "__c") || storage.IsCustomSettingDefinition(state.Definition) {
+			continue
+		}
+		if vm.testPrivateRecordBaseline == nil {
+			vm.testPrivateRecordBaseline = make(map[string]map[storage.ID]struct{})
+		}
+		records := make(map[storage.ID]struct{}, len(state.Records))
+		for _, record := range state.Records {
+			records[record.ID] = struct{}{}
+		}
+		vm.testPrivateRecordBaseline[name] = records
+	}
+}
+
 // SetTestDocumentBaseline captures the pre-test Document rows. The runner calls
 // it on its private base VM before static initializers or @TestSetup execute.
 // Documents subsequently inserted by tests remain visible in ordinary SOQL.
@@ -3590,6 +3869,8 @@ func (vm *VM) ResetStatics() error {
 	vm.invalidateStaticValueRefs()
 	vm.staticInitState = nil
 	vm.ResetApexPageState()
+	// Each drained callback is a new transaction with its own first describe.
+	vm.userLocaleDescribePinned = false
 	return nil
 }
 
@@ -3741,9 +4022,13 @@ func (vm *VM) executeTestInClass(program ir.Program, className, file string) (Re
 }
 
 func (vm *VM) execute(program ir.Program, className string) (result Result, err error) {
+	previousPDFSequence := vm.blobPDFSequence
+	vm.blobPDFSequence = 0
+	defer func() { vm.blobPDFSequence = previousPDFSequence }()
 	vm.matcherInputCache.reset()
 	defer vm.matcherInputCache.release()
 	vm.invalidateHeapCheckCache()
+	defer vm.beginUserLocaleDescribeTransaction()()
 	defer vm.BeginReportTransaction()()
 	// String == reads the running user's locale once, at transaction start:
 	// a DML update of the user's own LocaleSidKey before the first comparison
@@ -3773,12 +4058,18 @@ func (vm *VM) execute(program ir.Program, className string) (result Result, err 
 	finishDuplicateReports := vm.beginDuplicateReportTransaction()
 	defer func() { finishDuplicateReports(err == nil) }()
 	callerClosedLocals, callerBindRoute, callerBindFrame := vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame
+	callerHeapForIntegers := vm.heapForIntegers
 	vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame = nil, "", bindFrameState{}
+	vm.heapForIntegers = nil
 	if className == "" {
 		vm.bindFrame.anonymous, vm.bindFrame.anonymousBody = true, program.Instructions
 	}
+	callerAnonymousEntry := vm.anonymousEntry
+	vm.anonymousEntry = className == "" && vm.testExecutionEntry == nil && vm.testContext == nil
+	defer func() { vm.anonymousEntry = callerAnonymousEntry }()
 	defer func() {
 		vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame = callerClosedLocals, callerBindRoute, callerBindFrame
+		vm.heapForIntegers = callerHeapForIntegers
 	}()
 	result = Result{Vars: vm.Globals, traceEnabled: vm.traceEnabled, traceOutputLimit: vm.traceOutputLimit}
 	if vm.traceEnabled {
@@ -3829,6 +4120,18 @@ func (vm *VM) execute(program ir.Program, className string) (result Result, err 
 				thrown.stack = vm.rawStackFrames()
 			}
 			return result, runtimeError(thrown.value, thrown.stack)
+		}
+		var fault *systemMethodFault
+		if errors.As(err, &fault) {
+			if !vm.toolingExecuteAnonymous {
+				return result, fault.Unwrap()
+			}
+			if vm.anonymousEntry && vm.hasStatement && fault.anonymousLine == 0 {
+				fault.anonymousLine = fault.callLine
+				if fault.anonymousLine == 0 {
+					fault.anonymousLine = vm.currentStatement.Line
+				}
+			}
 		}
 		return result, err
 	}
@@ -3893,12 +4196,81 @@ func (vm *VM) HasPendingAsyncWork() bool {
 	return len(vm.testContext.AsyncJobs) > 0 || len(vm.testContext.PlatformEvents) > 0 || len(vm.testContext.EventPublishes) > 0
 }
 
+// HasPendingCommittedAsyncWork reports pending work that a committed drain
+// runs after the caller's own commit. Deferred futures are not part of it.
+func (vm *VM) HasPendingCommittedAsyncWork() bool {
+	if vm == nil {
+		return false
+	}
+	if vm.testContext != nil {
+		return vm.HasPendingAsyncWork()
+	}
+	for _, job := range vm.localAsyncJobs {
+		if job.Kind != "Future" {
+			return true
+		}
+	}
+	return false
+}
+
+// EnableDeferredFutures lets a transaction host defer futures to an isolated
+// drain after the caller finishes successfully.
+func (vm *VM) EnableDeferredFutures() {
+	vm.isolateAsyncJobFailures = true
+}
+
+// DrainDeferredFutures runs futures after a successful caller transaction.
+// Jobs already queued by other APIs retain their drain policy.
+func (vm *VM) DrainDeferredFutures() (ran bool, err error) {
+	defer recoverJSONConversionError(&err)
+	var futures []AsyncJob
+	for _, job := range vm.localAsyncJobs {
+		if job.Kind == "Future" {
+			futures = append(futures, job)
+		}
+	}
+	if len(futures) == 0 {
+		return false, nil
+	}
+	pending := slices.DeleteFunc(vm.localAsyncJobs, func(job AsyncJob) bool { return job.Kind == "Future" })
+	isolate := vm.isolateAsyncJobFailures
+	vm.localAsyncJobs, vm.isolateAsyncJobFailures = futures, true
+	defer func() {
+		vm.localAsyncJobs = append(pending, vm.localAsyncJobs...)
+		vm.isolateAsyncJobFailures = isolate
+	}()
+	result := &Result{}
+	if vm.testContext != nil {
+		return true, vm.drainTestAsync(result)
+	}
+	// Deferred futures have no durable worker, so their callbacks share the
+	// synchronous callback budget.
+	if err := vm.drainAsyncJobsFrom(result, &vm.localAsyncJobs, 0, &vm.localAsyncDrain, &vm.localAsyncChain, false, nil, true); err != nil {
+		return true, err
+	}
+	// The host is about to save the org and discard the VM. Run delayed
+	// batches submitted in this drain before their payloads are lost.
+	if vm.nextDrainableAsyncJobIndex(vm.localAsyncJobs, 0, true) >= 0 {
+		return true, vm.drainAsyncJobsFrom(result, &vm.localAsyncJobs, 0, &vm.localAsyncDrain, &vm.localAsyncChain, true, nil, true)
+	}
+	return true, nil
+}
+
 func (vm *VM) DrainAsync(result *Result) (err error) {
 	defer recoverJSONConversionError(&err)
 	if vm.testContext != nil {
 		return vm.drainTestAsync(result)
 	}
 	return vm.drainLocalAsync(result)
+}
+
+// DrainCommittedAsync runs local callbacks after the caller commits the
+// submitting transaction. It persists failed jobs and drains eligible siblings
+// before reporting Queueable or scheduled callback errors. Batch Apex and
+// deferred future failures are reported on their job records.
+func (vm *VM) DrainCommittedAsync(result *Result, persistFailure func() error) (err error) {
+	defer recoverJSONConversionError(&err)
+	return vm.drainAsyncJobsFrom(result, &vm.localAsyncJobs, 0, &vm.localAsyncDrain, &vm.localAsyncChain, true, persistFailure, true)
 }
 
 type controlSignal string

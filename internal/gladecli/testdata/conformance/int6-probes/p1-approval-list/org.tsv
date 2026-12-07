@@ -1,0 +1,9 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+approval-list-sobject-lock-anonymous	50.0	anonymous	true	false	System.TypeException: Unexpected list type: SObject	n/a	n/a	0
+approval-list-sobject-lock-anonymous	62.0	anonymous	true	false	System.TypeException: Unexpected list type: SObject	n/a	n/a	0
+approval-list-sobject-lock-anonymous	67.0	anonymous	true	false	System.TypeException: Unexpected list type: SObject	n/a	n/a	0
+approval-list-sobject-lock-anonymous	68.0	anonymous	true	false	System.TypeException: Unexpected list type: SObject	n/a	n/a	0
+approval-list-sobject-unlock-anonymous	50.0	anonymous	true	false	System.TypeException: Unexpected list type: SObject	n/a	n/a	0
+approval-list-sobject-unlock-anonymous	62.0	anonymous	true	false	System.TypeException: Unexpected list type: SObject	n/a	n/a	0
+approval-list-sobject-unlock-anonymous	67.0	anonymous	true	false	System.TypeException: Unexpected list type: SObject	n/a	n/a	0
+approval-list-sobject-unlock-anonymous	68.0	anonymous	true	false	System.TypeException: Unexpected list type: SObject	n/a	n/a	0

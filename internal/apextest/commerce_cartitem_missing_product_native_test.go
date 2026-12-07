@@ -55,6 +55,11 @@ func TestCommerceCartItemMissingProductNativeConformance(t *testing.T) {
 			if got := run.Suites[0].Cases[0].Problem.Message; !strings.Contains(got, want) {
 				t.Fatalf("NATIVE commerce_cartitem_missing_product/org.tsv %s istest: want %q; Glade %q", api, want, got)
 			}
+			// Local fixture control: repeat the insert with a persisted product.
+			control := Run(index, Options{SelectedClasses: []string{"R5CartProbe"}, SelectedMethod: "productLookupSaveResult", NoDiskCache: true, Parallelism: 1})
+			if got := control.Summary(); got.Total != 1 || got.Passed != 1 {
+				t.Fatalf("product lookup control: %+v %s", got, firstRunProblem(control))
+			}
 			// Anonymous route (org-anonymous.tsv): the same error.
 			anonymousWant := ""
 			for _, row := range strings.Split(strings.TrimSpace(read("org-anonymous.tsv")), "\n")[1:] {

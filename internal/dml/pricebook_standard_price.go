@@ -19,8 +19,8 @@ func (e *Engine) validateCustomPriceInsert(objectName string, record storage.Rec
 	if e.Org.HasFeature("MultiCurrency") {
 		entry, ok := record.GetField("CurrencyIsoCode")
 		def := e.Org.Objects["PricebookEntry"].Definition
-		field, found := def.Fields["CurrencyIsoCode"]
-		defaultCurrency, valid := storage.CurrencyDefaultForField(e.Org, e.systemUserID(), field)
+		name, found := storage.ResolveFieldName(def, "", "CurrencyIsoCode")
+		defaultCurrency, valid := storage.CurrencyDefaultForField(e.Org, e.systemUserID(), def.Fields[name])
 		if !ok || !found || !valid || entry.Kind != storage.ValueString || !strings.EqualFold(entry.String, defaultCurrency.String) {
 			return nil
 		}
@@ -202,12 +202,14 @@ func (e *Engine) validateInsertReferences(definition storage.ObjectDefinition, r
 	return nil
 }
 
-// indexInsertedRecord updates the insert-time indexes after a record is
-// stored, including the standard price index for a price entry.
+// indexInsertedRecord updates the insert-time indexes after a record is stored.
 //
 //go:noinline
 func (e *Engine) indexInsertedRecord(objectName string, definition storage.ObjectDefinition, record storage.Record) {
 	e.addUniqueIndexRecord(objectName, definition, record)
+	if objectName == "OrderItem" {
+		e.noteOrderItemNumberInsert(e.Org.Objects[objectName], record)
+	}
 	if len(objectName) == len("PricebookEntry") {
 		entries := e.Org.Objects[objectName]
 		e.noteEntryInsert(objectName, entries, entries.Records[record.ID])

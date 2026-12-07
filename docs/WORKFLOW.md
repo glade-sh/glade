@@ -61,11 +61,12 @@ says so and names the cases to capture. The PR links the ticket id.
 
 ```bash
 git fetch origin
-git worktree add <path> -b <prefix>/<ticket>-<slug> origin/main
+git worktree add "$worktree_path" -b "$branch" origin/main
 ```
 
-`<prefix>` is one of `fix`, `feat`, `test`, `docs`, `perf`, `ci`. `<path>` is a
-directory outside the checkout; a sibling directory works. One worktree per
+Set `branch` to the ticket branch, for example `docs/123-cli-examples`. Its
+prefix is one of `fix`, `feat`, `test`, `docs`, `perf`, or `ci`. Set
+`worktree_path` to a directory outside the checkout, such as a sibling directory. One worktree per
 coder. Never two live coders on one file. Do not rebase a branch while a
 review or a check is running on it; add commits instead.
 
@@ -84,7 +85,8 @@ For Salesforce-observable compatibility changes, fixtures live at
 reads them: `apextest` (under `testdata/conformance/`) for
 runtime behavior, `sema` for compile-time diagnostics, `visualforce`, `lwc`
 and `dml` for their surfaces. A family directory holds `cases.tsv` (or
-`cases.json`), the synthetic Apex sources, `org.tsv` and `native-run.md`.
+`cases.json`), the synthetic Apex sources and `org.tsv`. Keep the public
+provenance in the format its consumer expects.
 
 1. Write `cases.tsv`: one row per case with `id`, `api`, `route`, the source,
    and the expected result once captured. Routes are anonymous Apex, an
@@ -99,17 +101,40 @@ and `dml` for their surfaces. A family directory holds `cases.tsv` (or
 2. Capture against a fresh scratch org. The ticket names the org
    authorization; the private operations guide carries the setup for internal
    agents. With no org access, go to section 5 item 1 before writing any
-   code. Write `org.tsv` and `native-run.md` into the family directory. Scrub
-   org ids, aliases and personal paths. Delete the org afterwards.
+   code. Write `org.tsv` into the family directory and record the public
+   provenance as described below. Scrub org ids, aliases and personal paths.
+   Delete the org afterwards.
 3. Encode the rows in one data-driven Go test in that package, copying the
    pattern of an existing `*_conformance_test.go` there. The fixture,
-   `org.tsv`, `native-run.md` and the test go into the test commit of section
-   3.4. The test is the oracle from then on, and CI runs it without
+   `org.tsv`, public provenance and the test go into the test commit of
+   section 3.4. The test is the oracle from then on, and CI runs it without
    credentials.
 4. Fix only rows the test proves wrong. Cite every row you rely on, one line
    per row, in the commit message and in the PR:
    `NATIVE <behavior> <path>/org.tsv:<line> <route> <api>`. A behavior
    captured at two APIs cites both rows.
+
+Choose the public provenance file that the consumer reads.
+
+- The standard-field policy generator requires
+  `docs/native-captures/<family>/native-run.md` for its mandatory captures.
+  Mirror any fixture subdirectories in that path.
+- The Tooling anonymous system-fault conformance test reads the captured
+  Apex helper from `native-run.md` beside its TSV files. Preserve the fenced
+  Apex source verbatim so the replay retains the captured line numbers.
+- Preserve structured `RUN-FACTS.txt` formats, including the JSON read by
+  custom-metadata owner namespace conformance and the `key=value` records
+  read by Event relationship conformance. Retain all fields the consumer
+  checks and refresh the fixture manifest hashes for files that changed.
+- For a fixture that uses prose in `RUN-FACTS.txt`, run
+  `python3 scripts/write-native-run.py <family-dir> --api <version> --captured-at <date-or-UTC-timestamp>`.
+  Repeat the options for all observed values. For a follow-up to handwritten
+  prose, pass `--append-to-prose`. Add the public route, setup, row mapping
+  and cleanup details needed to replay the capture.
+
+Keep raw capture logs such as `ORG-RUN.txt` outside the checkout. Scrub
+identifiers, usernames, aliases and personal paths from the public files, then
+run `CGO_ENABLED=1 go test ./internal/repoguard` before the first commit.
 
 A row already in the repository backs a fix without a new capture when its
 route and API match the test. If the required native row is missing and cannot
@@ -117,17 +142,21 @@ be captured, stop and ask (section 5).
 
 ### 3.4 Test first, then fix
 
+Set `fixture_dir`, `test_file`, and `changed_file` to the files or directory
+for the change. Set `pkg` to the package name under `internal/` and replace
+`TestName` with the new test name.
+
 ```bash
 # 1. Commit the applicable evidence and the test, without the fix.
-git add <fixture dir> <test files>
+git add -- "$fixture_dir" "$test_file"
 git commit -m "test: <behavior> (<native row or local contract>)"
 # 2. Show the test fails at that commit (the fix is absent, so this is the
 #    "fails on its parent" proof AGENTS.md asks for).
-CGO_ENABLED=1 go test ./internal/<pkg> -run '^TestName$'   # expect FAIL
+CGO_ENABLED=1 go test "./internal/$pkg" -run '^TestName$'   # expect FAIL
 # 3. Commit the fix and show the test passes.
-git add <files>
+git add -- "$changed_file"
 git commit -m "fix: <behavior> (<native row or local contract>)"
-CGO_ENABLED=1 go test ./internal/<pkg> -run '^TestName$'   # expect ok
+CGO_ENABLED=1 go test "./internal/$pkg" -run '^TestName$'   # expect ok
 ```
 
 For new tooling or a new feature, a test that fails because the code does not
@@ -137,12 +166,15 @@ test file applied, and record the output in the PR.
 
 ### 3.5 Local checks
 
+Set `pkg` to the package under `internal/` and replace `TestA` and `TestB`
+with the focused tests.
+
 ```bash
-CGO_ENABLED=1 go test ./internal/<pkg> -run '^(TestA|TestB)$'   # while iterating: unlimited
-CGO_ENABLED=1 go test -timeout=0 ./internal/<pkg>                # once after the last code change in <pkg>
+CGO_ENABLED=1 go test "./internal/$pkg" -run '^(TestA|TestB)$'   # while iterating: unlimited
+CGO_ENABLED=1 go test -timeout=0 "./internal/$pkg"                # once after the last code change in <pkg>
 CGO_ENABLED=1 go test ./internal/repoguard                       # once
 gofmt -l .                                                        # prints nothing
-go vet ./internal/<pkg>
+go vet "./internal/$pkg"
 ```
 
 A full package run is spent once per package per code change; a new change
@@ -359,7 +391,7 @@ the bump class it needs instead of changing the constant:
   change under `internal/vm`, `apextest`, `dml`, `soql`, `sosl`, `storage`,
   `automation`, `startupcache`, `trace` or `apexlog`, and every `SemanticABI`
   bump.
-- `dapCacheVersion` in `internal/gladecli/dap_cache.go`: only when the debug
+- `DAPCacheVersion` in `internal/startupcache/cache.go`: only when the debug
   adapter cache layout changes.
 
 Raise the number by one at the cut. Tests that pin a version or a
@@ -434,14 +466,15 @@ Apex and metadata: <complete synthetic source>
 APIs: <applicable current supported version> and <floor>; 67.0 for Apex where relevant
 Routes: <anonymous | @IsTest | runner | server | Visualforce | LWC>
 Org shape: <features, settings, permission sets>
-Output: org.tsv with id, api, route, compiled, success, outcome; native-run.md with API versions
-and timestamps and no org ids
+Output: org.tsv with id, api, route, compiled, success, outcome; public provenance with
+API versions, timestamps and replay details in the file and format required by its
+consumer (see section 3.3). Scrub org ids, aliases, usernames and personal paths.
 ```
 
 ## Appendix D: glossary
 
-- Native row: one observed Salesforce result (a line of `org.tsv`) with its
-  provenance in `native-run.md`.
+- Native row: one observed Salesforce result (a line of `org.tsv`) with
+  public provenance in the file and format its consumer requires (section 3.3).
 - Route: the path by which code reaches the runtime: anonymous Apex, an
   `@IsTest` class, the project test runner, the server API, a Visualforce or
   LWC host.

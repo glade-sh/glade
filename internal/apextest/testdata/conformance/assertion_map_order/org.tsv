@@ -4,10 +4,24 @@ api	route	case	result
 62.0	anonymous	nested	{"inner":{"beta":2,"alpha":1}}
 62.0	anonymous	boundary	{"alpha":1}
 62.0	anonymous	reject	System.JSONException|Unable to serialize a map with a null key.
+62.0	anonymous	literalForward	{"stem":2,"leaf":1}
+62.0	anonymous	literalReverse	{"leaf":1,"stem":2}
+62.0	anonymous	encodedForward	%7B%22stem%22%3A2%2C%22leaf%22%3A1%7D
+62.0	anonymous	encodedReverse	%7B%22leaf%22%3A1%2C%22stem%22%3A2%7D
+62.0	anonymous	literalUpdate	{"leaf":1,"stem":3}
+62.0	anonymous	unicodeCompact	%7B%22leaf%22%3A%22%E2%80%A8%E2%80%A9%22%2C%22%5C%5Cu2028%22%3A2%2C%22%E2%80%A8%E2%80%A9%22%3A1%7D
+62.0	anonymous	unicodePretty	%7B%0A++%22leaf%22+%3A+%22%E2%80%A8%E2%80%A9%22%2C%0A++%22%5C%5Cu2028%22+%3A+2%2C%0A++%22%E2%80%A8%E2%80%A9%22+%3A+1%0A%7D
 67.0	anonymous	forward	{"beta":2,"alpha":1}
 67.0	anonymous	reverse	{"alpha":1,"beta":2}
 67.0	anonymous	nested	{"inner":{"beta":2,"alpha":1}}
 67.0	anonymous	boundary	{"alpha":1}
 67.0	anonymous	reject	System.JSONException|Unable to serialize a map with a null key.
+67.0	anonymous	literalForward	{"stem":2,"leaf":1}
+67.0	anonymous	literalReverse	{"leaf":1,"stem":2}
+67.0	anonymous	encodedForward	%7B%22stem%22%3A2%2C%22leaf%22%3A1%7D
+67.0	anonymous	encodedReverse	%7B%22leaf%22%3A1%2C%22stem%22%3A2%7D
+67.0	anonymous	literalUpdate	{"leaf":1,"stem":3}
+67.0	anonymous	unicodeCompact	%7B%22leaf%22%3A%22%E2%80%A8%E2%80%A9%22%2C%22%5C%5Cu2028%22%3A2%2C%22%E2%80%A8%E2%80%A9%22%3A1%7D
+67.0	anonymous	unicodePretty	%7B%0A++%22leaf%22+%3A+%22%E2%80%A8%E2%80%A9%22%2C%0A++%22%5C%5Cu2028%22+%3A+2%2C%0A++%22%E2%80%A8%E2%80%A9%22+%3A+1%0A%7D
 62.0	isTest	assertions	passed
 67.0	isTest	assertions	passed

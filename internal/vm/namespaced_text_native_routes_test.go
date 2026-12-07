@@ -200,6 +200,7 @@ func TestNamespacedGlobalDescribeNativeUnitLookupRoutes(t *testing.T) {
 		for _, route := range []string{"anonymous", "isTest"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
 				machine := New(nil)
+				machine.EnableLocalDescribeAliases()
 				org := storage.NewOrgState()
 				org.Namespace, org.APIVersion = "nsx", api
 				for _, name := range []string{"nsx__TypeTextItem__c", "nsx__TypeTextItem__Share", "nsx__TypeTextItem__ChangeEvent"} {

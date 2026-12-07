@@ -1,0 +1,35 @@
+Captured 2026-11-30 04:37:42 UTC through 2026-11-30 04:39:09 UTC.
+Base e15f33b0d4587649bac58b319829bd2ef8fb708f.
+API versions 62.0, 67.0, 68.0. Scratch administrator, REST and Tooling API.
+sf org list returned eight authenticated Dev Hubs. Selected a hub tied for
+least use by active slots, then daily creates (0 of 3 active, 0 of 6 daily used).
+
+Three fresh Developer scratch orgs, one day each
+  Developer         No features or settings specified.
+  MultiCurrency     MultiCurrency feature only.
+  OrderManagement   OrderManagement feature and enableOrderManagement=true.
+                    Definition from internal/apextest/testdata/conformance/
+                    standard_field_policy_combinations/order-management-definition.json.
+All three exposed FinanceTransaction and its five noncurrency probe fields.
+No Financial Services Cloud or Revenue Cloud license is inferred from these probes.
+
+Deployed DigestProbe__c (read/write, text Name) with currency Amount__c (16,2)
+to each org. Each shape and API used the following requests
+  GET /services/data/v<V>/sobjects/
+  GET /services/data/v<V>/sobjects/<object>/describe
+  GET /services/data/v<V>/tooling/query?q=<SOQL>
+  SELECT QualifiedApiName, DataType, IsNillable FROM FieldDefinition
+    WHERE EntityDefinition.QualifiedApiName = '<object>'
+
+org.tsv joins native global object membership, full per-object describe fields,
+and the complete Tooling FieldDefinition result for each object. All Tooling
+queries had done=true and returned totalSize records. A dash means the field
+was absent on that route. REST and Tooling nillability are separate columns.
+These are native inputs for a schema inventory. The SHA-256 hash over serialized
+OrgState is specific to Glade.
+
+Deletion verified on 2026-11-30 04:39:56 UTC. Each of the
+three sf org delete scratch results matched its creation identity. A fresh
+sf org list completed with zero warnings, zero scratch orgs, and none of those
+identities anywhere in the result. A Dev Hub query by each creation's
+ScratchOrgInfo record ID independently returned Status=Deleted (3 of 3).

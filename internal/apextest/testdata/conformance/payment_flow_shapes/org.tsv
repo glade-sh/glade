@@ -81,3 +81,15 @@ void	67.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOpe
 reversalInteger	67.0	istest	context-literal-integer	true	Pass		Road544Literal67.cls
 void	67.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-double-67.apex
 reversalDouble	67.0	istest	context-literal-double	true	Pass		Road544Literal67.cls
+capture	62.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-id-reference.apex
+constructsRequest	62.0	istest	capture-id-reference	true	Pass		PaymentIdCapture62.cls
+capture	67.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-id-reference.apex
+constructsRequest	67.0	istest	capture-id-reference	true	Pass		PaymentIdCapture67.cls
+refund	62.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-id-reference.apex
+constructsRequest	62.0	istest	refund-id-reference	true	Pass		PaymentIdRefund62.cls
+refund	67.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-id-reference.apex
+constructsRequest	67.0	istest	refund-id-reference	true	Pass		PaymentIdRefund67.cls
+reversal	62.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	reversal-id-reference.apex
+constructsRequest	62.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal62.cls
+reversal	67.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	reversal-id-reference.apex
+constructsRequest	67.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal67.cls

@@ -16,7 +16,13 @@ func Parse(r io.Reader) (Log, error) {
 	inLimits := false
 	var limitNamespace string
 	lastExceptionIndex := -1
+	exceptionBreaks := 0
+	// exceptionBlock holds the raw lines after an exception event in a
+	// Glade-escaped log until the next event line resolves them.
+	var exceptionBlock []string
 	headerSeen := false
+	decodeDebugEscapes := false
+	decodeExceptionEscapes := false
 	var anonymousLines []string
 	byteOffset := 0
 
@@ -44,10 +50,20 @@ func Parse(r io.Reader) (Log, error) {
 			log.APIVersion = strings.Fields(line)[0]
 			log.Header = line
 			headerSeen = true
-			if !strings.HasSuffix(line, "\n") {
-				// continue
-			}
+			// Older Glade logs could contain these escape sequences as literal text.
+			header := strings.TrimSpace(line)
+			decodeDebugEscapes = strings.HasSuffix(header, debugEscapeHeaderSuffix)
+			decodeExceptionEscapes = strings.HasSuffix(strings.TrimSuffix(header, debugEscapeHeaderSuffix), exceptionEscapeHeaderSuffix)
 			goto consume
+		}
+
+		if decodeExceptionEscapes && lastExceptionIndex >= 0 {
+			// Escaped messages and stacks carry no pipe, so every line before
+			// the next event belongs to this exception block.
+			if _, ok := parseEventLine(line, lineNum, byteStart, byteEnd, decodeDebugEscapes, decodeExceptionEscapes); !ok {
+				exceptionBlock = append(exceptionBlock, line)
+				goto consume
+			}
 		}
 
 		if source, ok := parseExecuteAnonymousLine(line); ok {
@@ -55,8 +71,16 @@ func Parse(r io.Reader) (Log, error) {
 			goto consume
 		}
 
-		if entry, ok := parseEventLine(line, lineNum, byteStart, byteEnd); ok {
+		if entry, ok := parseEventLine(line, lineNum, byteStart, byteEnd, decodeDebugEscapes, decodeExceptionEscapes); ok {
+			if decodeExceptionEscapes && lastExceptionIndex >= 0 {
+				log.Entries[lastExceptionIndex] = resolveEscapedExceptionBlock(log.Entries[lastExceptionIndex], exceptionBlock)
+				exceptionBlock = nil
+			}
+			lastExceptionIndex = -1
+			exceptionBreaks = 0
 			switch entry.Kind {
+			case EntryExceptionThrown, EntryFatalError:
+				lastExceptionIndex = len(log.Entries)
 			case EntryCumulativeLimitUsage:
 				inLimits = true
 				limitNamespace = strings.TrimSpace(entry.Data.Namespace)
@@ -64,17 +88,9 @@ func Parse(r io.Reader) (Log, error) {
 				if entry.Data.Namespace != "" {
 					limitNamespace = strings.TrimSpace(entry.Data.Namespace)
 				}
-				lastExceptionIndex = -1
 			case EntryCumulativeLimitUsageEnd:
 				inLimits = false
 				limitNamespace = ""
-				lastExceptionIndex = -1
-			default:
-				if entry.Kind == EntryExceptionThrown {
-					lastExceptionIndex = len(log.Entries)
-				} else {
-					lastExceptionIndex = -1
-				}
 			}
 			log.Entries = append(log.Entries, entry)
 			goto consume
@@ -88,11 +104,23 @@ func Parse(r io.Reader) (Log, error) {
 		}
 
 		if lastExceptionIndex >= 0 {
+			entry := log.Entries[lastExceptionIndex]
 			if frame, ok := parseStackFrame(line); ok {
-				entry := log.Entries[lastExceptionIndex]
 				entry.Data.StackFrames = append(entry.Data.StackFrames, frame)
-				log.Entries[lastExceptionIndex] = entry
+			} else if len(entry.Data.StackFrames) == 0 && entry.Data.ExceptionText != "" {
+				// A multiline exception message continues on the lines
+				// before its first stack frame.
+				if text := strings.TrimRight(line, " \t"); text == "" {
+					exceptionBreaks++
+				} else {
+					if decodeExceptionEscapes {
+						text = unescapeLogPipes(text)
+					}
+					entry.Data.ExceptionText += strings.Repeat("\n", exceptionBreaks+1) + text
+					exceptionBreaks = 0
+				}
 			}
+			log.Entries[lastExceptionIndex] = entry
 		}
 
 	consume:
@@ -104,11 +132,41 @@ func Parse(r io.Reader) (Log, error) {
 		}
 	}
 
+	if decodeExceptionEscapes && lastExceptionIndex >= 0 {
+		log.Entries[lastExceptionIndex] = resolveEscapedExceptionBlock(log.Entries[lastExceptionIndex], exceptionBlock)
+	}
+
 	if len(anonymousLines) > 0 {
 		log.AnonymousApex = strings.TrimRight(strings.Join(anonymousLines, "\n"), "\n")
 	}
 
 	return log, nil
+}
+
+// resolveEscapedExceptionBlock reads the lines that follow an exception event
+// in a Glade-escaped log. writeApexFailure writes the message continuation
+// raw after both events, then one blank line and the stack after FATAL_ERROR
+// only. The stack has no blank line, so the last blank line ends the message.
+func resolveEscapedExceptionBlock(entry Entry, block []string) Entry {
+	message := block
+	var stack []string
+	if entry.Kind == EntryFatalError {
+		for i := len(block) - 1; i >= 0; i-- {
+			if block[i] == "" {
+				message, stack = block[:i], block[i+1:]
+				break
+			}
+		}
+	}
+	for _, line := range message {
+		entry.Data.ExceptionText += "\n" + unescapeLogPipes(line)
+	}
+	for _, line := range stack {
+		if frame, ok := parseStackFrame(line); ok {
+			entry.Data.StackFrames = append(entry.Data.StackFrames, frame)
+		}
+	}
+	return entry
 }
 
 func isHeaderLine(line string) bool {
@@ -134,7 +192,7 @@ func parseExecuteAnonymousLine(line string) (string, bool) {
 	return source, true
 }
 
-func parseEventLine(raw string, lineNum, byteStart, byteEnd int) (Entry, bool) {
+func parseEventLine(raw string, lineNum, byteStart, byteEnd int, decodeDebugEscapes, decodeExceptionEscapes bool) (Entry, bool) {
 	parts := strings.SplitN(raw, "|", 3)
 	if len(parts) < 2 {
 		return Entry{}, false
@@ -219,7 +277,11 @@ func parseEventLine(raw string, lineNum, byteStart, byteEnd int) (Entry, bool) {
 			entry.Data.DebugLevel = strings.TrimSpace(tokens[1])
 		}
 		if len(tokens) > 2 {
-			entry.Data.DebugMessage = strings.TrimSpace(strings.Join(tokens[2:], "|"))
+			message := strings.TrimSpace(strings.Join(tokens[2:], "|"))
+			if decodeDebugEscapes {
+				message = unescapeLogPipes(message)
+			}
+			entry.Data.DebugMessage = message
 		}
 	case EntrySOQLExecuteBegin:
 		if len(tokens) > 0 {
@@ -269,19 +331,24 @@ func parseEventLine(raw string, lineNum, byteStart, byteEnd int) (Entry, bool) {
 			entry.Data.ValidationRule = strings.TrimSpace(strings.Join(tokens[1:], "|"))
 		}
 	case EntryExceptionThrown, EntryFatalError:
-		if len(tokens) > 0 {
-			entry.Data.SourceLine = parseSourceLine(tokens[0])
+		source, detail, hasSeparator := strings.Cut(payload, "|")
+		line := parseSourceLine(source)
+		source = strings.TrimSpace(source)
+		if line != 0 || source == "[EXTERNAL]" || source == "[0]" || (entry.Kind == EntryExceptionThrown && hasSeparator) {
+			entry.Data.SourceLine = line
+			payload = detail
 		}
-		if len(tokens) > 1 {
-			exc := strings.Join(tokens[1:], "|")
-			exc = strings.TrimSpace(exc)
-			parts := strings.SplitN(exc, ":", 2)
-			if len(parts) == 2 {
-				entry.Data.ExceptionType = strings.TrimSpace(parts[0])
-				entry.Data.ExceptionText = strings.TrimSpace(parts[1])
-			} else {
-				entry.Data.ExceptionText = strings.TrimSpace(exc)
-			}
+		kind, message, hasType := strings.Cut(payload, ":")
+		if hasType {
+			entry.Data.ExceptionType = strings.TrimSpace(kind)
+		} else {
+			message = kind
+		}
+		if decodeExceptionEscapes {
+			// The formatter writes one space between the type and message.
+			entry.Data.ExceptionText = unescapeLogPipes(strings.TrimPrefix(message, " "))
+		} else {
+			entry.Data.ExceptionText = strings.TrimSpace(message)
 		}
 	case EntryLimitUsageForNamespace:
 		entry.Data.Namespace = ""
@@ -317,6 +384,18 @@ func parseEventLine(raw string, lineNum, byteStart, byteEnd int) (Entry, bool) {
 		entry.Kind = EntryOther
 	}
 	return entry, true
+}
+
+func unescapeLogPipes(message string) string {
+	if !strings.Contains(message, "&#") {
+		return message
+	}
+	return logPipeEscape.ReplaceAllStringFunc(message, func(escape string) string {
+		if literal, ok := strings.CutPrefix(escape, escapedLogAmpersand); ok {
+			return "&" + literal
+		}
+		return "|"
+	})
 }
 
 func parseSourceLine(token string) int {
@@ -391,8 +470,10 @@ func parseLimitLine(line, namespace string) (LimitUsage, bool) {
 
 func parseStackFrame(line string) (StackFrame, bool) {
 	trimmed := strings.TrimSpace(line)
-	if trimmed == "" {
-		return StackFrame{}, false
+	// "(System Code)" leads the stack of a Test.startTest() or
+	// Test.stopTest() state error (test_runner_stacks T014-T017).
+	if trimmed == "External entry point" || trimmed == "(System Code)" {
+		return StackFrame{Raw: trimmed}, true
 	}
 
 	marker := strings.Index(trimmed, ":")
@@ -421,6 +502,9 @@ func parseStackFrame(line string) (StackFrame, bool) {
 		return StackFrame{}, false
 	}
 
+	if left == "AnonymousBlock" || left == "throw" {
+		return StackFrame{Line: frameLine, Raw: trimmed}, true
+	}
 	parts := strings.Split(left, ".")
 	if len(parts) < 2 {
 		return StackFrame{}, false

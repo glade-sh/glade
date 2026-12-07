@@ -1,0 +1,3 @@
+# Native DML capture
+
+The API 62.0 and 67.0 native errors for positive reduction quantities are recorded in `../nulls_order_reduction_item_lookup/positive-quantity.tsv`. The sibling `org.tsv` confirms the negative quantity control.

@@ -1,0 +1,1 @@
+@IsTest private class NeighborHeapClassTest_{apiMajor} { private class Empty {} @IsTest static void observe() { Integer start=Limits.getHeapSize(); Empty a=new Empty(); Integer first=Limits.getHeapSize(); Empty b=new Empty(); Integer second=Limits.getHeapSize(); System.debug(new List<Integer>{first-start,second-first}); System.debug(a===b); } }

@@ -1,0 +1,5 @@
+api	route	visibility	compiled
+50.0	istest	public	true
+50.0	istest	private	true
+50.0	anonymous	public	true
+50.0	anonymous	private	true

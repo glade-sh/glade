@@ -1,0 +1,3 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+ResumeByIdProbe	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: RESUME_ID_OBS|WAITING	50.0	n/a	n/a
+PauseResumeByNameProbe	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAUSE_RESUME_NAME_OBS|PAUSED|WAITING	50.0	n/a	n/a

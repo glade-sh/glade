@@ -130,7 +130,15 @@ func (vm *VM) convertLeadOne(convert Value, result *Result) (Value, error) {
 		}
 		if hasDMLFailures(failures) {
 			*vm.Org = *triggerBackup
-			return Null, databaseDMLException("convertLead", failures, []string{"Lead"})
+			// Lead conversion reports the first trigger error as a Lead
+			// validation error without field names (API 65 native capture).
+			first := dmlResultErrors(failures[0])[0]
+			failure := dml.Result{
+				ID:         failures[0].ID,
+				StatusCode: first.StatusCode,
+				Error:      "Validation error on Lead: " + first.Message,
+			}
+			return Null, databaseDMLException("convertLead", []dml.Result{failure}, []string{"Lead"})
 		}
 	}
 	row := Object("Database.LeadConvertResult")

@@ -1,0 +1,10 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+neighbor_042	60.0	anonymous	false	false	line=4;column=18;Operation instanceof is always true since an instance of List<ProbeChild> is always an instance of System.Iterable<ProbeBase>	n/a	n/a	n/a
+neighbor_042	61.0	anonymous	false	false	line=4;column=18;Operation instanceof is always true since an instance of List<ProbeChild> is always an instance of System.Iterable<ProbeBase>	n/a	n/a	n/a
+neighbor_042	62.0	anonymous	false	false	line=4;column=18;Operation instanceof is always true since an instance of List<ProbeChild> is always an instance of System.Iterable<ProbeBase>	n/a	n/a	n/a
+neighbor_042	63.0	anonymous	false	false	line=4;column=18;Operation instanceof is always true since an instance of List<ProbeChild> is always an instance of System.Iterable<ProbeBase>	n/a	n/a	n/a
+neighbor_042	64.0	anonymous	false	false	line=4;column=18;Operation instanceof is always true since an instance of List<ProbeChild> is always an instance of System.Iterable<ProbeBase>	n/a	n/a	n/a
+neighbor_042	65.0	anonymous	false	false	line=4;column=18;Operation instanceof is always true since an instance of List<ProbeChild> is always an instance of System.Iterable<ProbeBase>	n/a	n/a	n/a
+neighbor_042	66.0	anonymous	false	false	line=4;column=18;Operation instanceof is always true since an instance of List<ProbeChild> is always an instance of System.Iterable<ProbeBase>	n/a	n/a	n/a
+neighbor_042	67.0	anonymous	false	false	line=4;column=18;Operation instanceof is always true since an instance of List<ProbeChild> is always an instance of System.Iterable<ProbeBase>	n/a	n/a	n/a
+neighbor_042	68.0	anonymous	false	false	line=4;column=18;Operation instanceof is always true since an instance of List<ProbeChild> is always an instance of System.Iterable<ProbeBase>	n/a	n/a	n/a

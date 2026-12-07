@@ -258,6 +258,8 @@ func TestUnknownSObjectFieldNativeRows(t *testing.T) {
 		}
 		groupRows := groups[key]
 		t.Run(key.org+"/"+key.api+"/"+key.route, func(t *testing.T) {
+			// Groups read captured rows and build their own indexes and projects.
+			t.Parallel()
 			// Each named row gets its own index: an SObject literal in one
 			// class infers its fields onto the object for the whole project.
 			var anonymousIndex typesys.Index

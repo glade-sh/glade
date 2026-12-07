@@ -1,0 +1,4 @@
+method	route	source
+textarea_quoted_query	isTest	QuotedNumericProbe.observe('textarea_quoted','query')
+name_quoted_eq_query	isTest	QuotedNumericProbe.observe('name_quoted_eq','query')
+textarea_quoted_sosl	isTest	QuotedNumericProbe.observe('textarea_quoted','sosl')

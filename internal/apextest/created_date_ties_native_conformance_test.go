@@ -102,21 +102,36 @@ func TestCreatedDateTieNativeConformance(t *testing.T) {
 			if !found || json.Unmarshal([]byte(payload), &got) != nil || len(got) != len(native) {
 				t.Fatal("invalid observation: ", observed.ExceptionMessage())
 			}
-			// Timing and the relative order of equal sort keys are observations,
-			// not guarantees. Assert the stable rows and each selection's counts.
+			// Equal sort keys can select either Contact. Distinct natural
+			// timestamps must select the later insert under CreatedDate DESC.
 			for _, id := range []string{"tied_dates_equal", "tied_selected_processed", "explicit_renewal_count", "renewal_only_lines", "renewal_only_count"} {
 				if got[id] != native[id] {
 					t.Errorf("%s: native %v; Glade %v", id, native[id], got[id])
 				}
 			}
-			for _, values := range []map[string]any{native, got} {
+			for _, observation := range []struct {
+				name   string
+				values map[string]any
+			}{
+				{"native", native},
+				{"Glade", got},
+			} {
 				for _, prefix := range []string{"natural", "tied"} {
+					equal, hasEqual := observation.values[prefix+"_dates_equal"].(bool)
+					original, hasOriginal := observation.values[prefix+"_selected_original"].(bool)
+					if !hasEqual || !hasOriginal {
+						t.Errorf("%s %s observation lacks date equality or selected Contact", observation.name, prefix)
+						continue
+					}
+					if !equal && original {
+						t.Errorf("%s %s selected the original Contact with distinct CreatedDate values", observation.name, prefix)
+					}
 					want := float64(2)
-					if values[prefix+"_selected_original"] == true {
+					if original {
 						want = 0
 					}
-					if values[prefix+"_selected_count"] != want {
-						t.Errorf("%s selection/count disagree: %v", prefix, values)
+					if count := observation.values[prefix+"_selected_count"]; count != want {
+						t.Errorf("%s %s selected count = %v, want %v", observation.name, prefix, count, want)
 					}
 				}
 			}

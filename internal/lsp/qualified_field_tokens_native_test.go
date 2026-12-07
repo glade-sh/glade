@@ -10,6 +10,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
@@ -34,9 +35,15 @@ func runCapturedSemanticBodyLSP(t *testing.T, dir string) {
 	reader := csv.NewReader(strings.NewReader(string(raw)))
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 1+6*len(cases) {
-		t.Fatal("incomplete native matrix", err)
+	if err != nil {
+		t.Fatal(err)
 	}
+	var caseIDs []string
+	for _, c := range cases {
+		caseIDs = append(caseIDs, c.ID)
+	}
+	testutil.RequireBodyCaptureRows(t, rows, testutil.BodyCaptureAPIs(dir), caseIDs)
+
 	for _, row := range rows[1:] {
 		if row[1] == "anonymous" {
 			continue

@@ -1,0 +1,7 @@
+id	source
+missingAttachmentRecord	ContentRecordRequiredProbe.cls
+missingWorkspacePermission	ContentRecordRequiredProbe.cls
+clearedWorkspacePermission	ContentRecordRequiredProbe.cls
+explicitNullWorkspacePermission	ContentRecordRequiredProbe.cls
+organizationGroupWithNullPermission	ContentRecordRequiredProbe.cls
+queueWithPermission	ContentRecordRequiredProbe.cls

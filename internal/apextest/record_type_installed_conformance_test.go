@@ -1,7 +1,9 @@
 package apextest
 
 import (
+	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -21,18 +23,9 @@ var recordTypeInstalledPhases = map[string][]string{
 	"depprofile": {"extra", "profile"},
 }
 
-// recordTypeInstalledGap: with no Admin profile file listing the object,
-// Glade keeps every record type available (see
-// applyProjectProfileRecordTypeAvailability); native reports them
-// unavailable until a profile grants them. Each must still differ.
-func recordTypeInstalledGap(phase, key string) bool {
-	return (phase == "inst" && (key == "Cash" || key == "Check")) || (phase == "extra" && (key == "Cash" || key == "Check" || key == "Extra"))
-}
-
 // Native observations: testdata/conformance/record_type_installed (ORG-RUN.txt).
-// Record types an installed package declares stay available to the
-// administrator whatever the source Admin profile lists; record types the
-// project itself declares follow the profile.
+// Profile grants in the dependency and consuming project both contribute to
+// the administrator's visibility of deployed record types.
 func TestRecordTypeInstalledNativeConformance(t *testing.T) {
 	dir := filepath.Join("testdata", "conformance", "record_type_installed")
 	data, err := os.ReadFile(filepath.Join(dir, "org.tsv"))
@@ -133,12 +126,7 @@ func TestRecordTypeInstalledNativeConformance(t *testing.T) {
 				t.Fatal("no observation")
 			}
 			for key, value := range want {
-				gap := recordTypeInstalledGap(phase, key)
-				same := reflect.DeepEqual(got[key], value)
-				switch {
-				case gap && same:
-					t.Errorf("%s: stale known gap; Glade now matches native=%v", key, value)
-				case !gap && !same:
+				if !reflect.DeepEqual(got[key], value) {
 					t.Errorf("%s: native=%v; Glade=%v", key, value, got[key])
 				}
 			}
@@ -146,5 +134,84 @@ func TestRecordTypeInstalledNativeConformance(t *testing.T) {
 				t.Errorf("observation keys: native %d; Glade %d", len(want), len(got))
 			}
 		})
+	}
+}
+
+func TestConfiguredPermissionSetDefaultForInstalledRecordType(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		grants []string
+	}{
+		{"qualified", []string{"gladens004__Cash"}},
+		{"two spellings", []string{"Cash", "gladens004__Cash"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := installedRecordTypeProject(t)
+			assertCashGrantDefault(t, root, tc.grants...)
+		})
+	}
+}
+
+func TestConfiguredPermissionSetDefaultForRemappedRecordType(t *testing.T) {
+	root := installedRecordTypeProject(t)
+	writeFile(t, filepath.Join(root, "../dep/sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"namespace":"originalpkg","sourceApiVersion":"67.0"}`)
+	writeFile(t, filepath.Join(root, "glade.yml"), "project:\n  namespaceRemaps: [\"originalpkg:gladens004\"]\n  managedPackageDependencies: [\"gladens004:../dep\"]\ntest:\n  permissionSets: [CashAccess]\n")
+	assertCashGrantDefault(t, root, "originalpkg__Cash")
+}
+
+func installedRecordTypeProject(t *testing.T) string {
+	t.Helper()
+	const fixture = "testdata/conformance/record_type_installed"
+	base := t.TempDir()
+	root := filepath.Join(base, "consumer")
+	for _, dir := range []string{"dep", "project"} {
+		target := filepath.Join(base, dir)
+		if dir == "project" {
+			target = root
+		}
+		if err := os.CopyFS(target, os.DirFS(filepath.Join(fixture, dir))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeFile(t, filepath.Join(root, "glade.yml"), "project:\n  managedPackageDependencies: [\"gladens004:../dep\"]\ntest:\n  permissionSets: [CashAccess]\n")
+	return root
+}
+
+func TestConfiguredPermissionSetDefaultForPinnedRecordType(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"67.0"}`)
+	const snapshot = `{"objects":[{"name":"gladens004__V035Env__c","recordTypes":[
+		{"developerName":"Cash","label":"Cash","active":true},
+		{"developerName":"Check","label":"Check","active":true}
+	]}]}`
+	writeFile(t, filepath.Join(root, "snapshot.json"), snapshot)
+	writeFile(t, filepath.Join(root, "glade.yml"), fmt.Sprintf("project:\n  schemaSnapshot: snapshot.json\n  schemaSnapshotSHA256: %x\ntest:\n  permissionSets: [CashAccess]\n", sha256.Sum256([]byte(snapshot))))
+	assertCashGrantDefault(t, root, "gladens004__Cash")
+}
+
+func assertCashGrantDefault(t *testing.T, root string, grants ...string) {
+	t.Helper()
+	var visibilities strings.Builder
+	for _, grant := range grants {
+		fmt.Fprintf(&visibilities, `<recordTypeVisibilities><recordType>gladens004__V035Env__c.%s</recordType><visible>true</visible></recordTypeVisibilities>`, grant)
+	}
+	writeFile(t, filepath.Join(root, "force-app/main/default/permissionsets/CashAccess.permissionset-meta.xml"),
+		`<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata"><label>Cash Access</label>`+visibilities.String()+`</PermissionSet>`)
+	const class = "CashDefaultTest"
+	writeFile(t, filepath.Join(root, "force-app/main/default/classes/"+class+".cls-meta.xml"), `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>67.0</apiVersion><status>Active</status></ApexClass>`)
+	writeFile(t, filepath.Join(root, "force-app/main/default/classes/"+class+".cls"), `@IsTest private class CashDefaultTest {
+		@IsTest static void defaults() {
+			Map<String, Schema.RecordTypeInfo> infos = gladens004__V035Env__c.SObjectType.getDescribe().getRecordTypeInfosByDeveloperName();
+			System.assertEquals(true, infos.get('Cash').isAvailable(), 'Cash visibility');
+			System.assertEquals(true, infos.get('Cash').isDefaultRecordTypeMapping(), 'Cash default');
+			System.assertEquals(false, infos.get('Check').isDefaultRecordTypeMapping(), 'Check default');
+		}
+	}`)
+	run := Run(loadTestIndex(t, root), Options{SelectedClasses: []string{class}, NoDiskCache: true, Parallelism: 1})
+	if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
+		t.Fatalf("expected one test case: %+v", run.Summary())
+	}
+	if problem := run.Suites[0].Cases[0].Problem; problem != nil {
+		t.Fatal(problem.Message)
 	}
 }

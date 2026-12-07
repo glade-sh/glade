@@ -1,13 +1,88 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { link, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { arch, platform, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
+
+for (const script of ["site/install.sh", "internal/gladecli/update_installer.sh"]) {
+  test(`${script} rejects a symlinked install marker before acquiring the binary lock`, async (t) => {
+    const root = await mkdtemp(join(tmpdir(), "glade-lock-"));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const share = join(root, "share");
+    const bin = join(root, "bin");
+    await mkdir(share);
+    // A pending marker also stops older installers before recovery or download.
+    const target = join(root, "pending-marker");
+    await writeFile(target, "P");
+    await symlink(target, join(share, ".install.lock"));
+    const result = spawnSync("sh", [join(repo, script)], {
+      env: { HOME: root, PATH: process.env.PATH, GLADE_HOME: share, GLADE_INSTALL_DIR: bin },
+      encoding: "utf8",
+      timeout: 10000,
+    });
+    assert.ifError(result.error);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /could not acquire toolchain install lock/);
+    assert.equal(await readFile(target, "utf8"), "P");
+    await assert.rejects(stat(join(bin, ".glade-install.lock")), { code: "ENOENT" });
+  });
+
+  for (const existing of [false, true]) {
+    test(`${script} rejects a data home linked into a checkout (glade ${existing ? "present" : "absent"})`, async (t) => {
+      const root = await mkdtemp(join(tmpdir(), "glade-linked-parent-"));
+      t.after(() => rm(root, { recursive: true, force: true }));
+      const checkout = join(root, "checkout");
+      await mkdir(checkout);
+      await writeFile(join(checkout, "go.mod"), "module synthetic\n");
+      if (existing) await mkdir(join(checkout, "glade", "third_party", "lwc"), { recursive: true });
+      const xdg = join(root, "xdg");
+      await symlink(checkout, xdg);
+      const result = spawnSync("sh", [join(repo, script)], {
+        env: { HOME: root, PATH: process.env.PATH, XDG_DATA_HOME: xdg, GLADE_INSTALL_DIR: join(root, "bin"), GLADE_DOWNLOAD_BASE: "file:///nonexistent", GLADE_VERSION: "v9.9.9" },
+        encoding: "utf8",
+        timeout: 10000,
+      });
+      assert.ifError(result.error);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /source checkout/);
+      if (existing) {
+        await assert.rejects(stat(join(checkout, "glade", ".install.lock")), { code: "ENOENT" });
+      } else {
+        await assert.rejects(stat(join(checkout, "glade")), { code: "ENOENT" });
+      }
+    });
+  }
+
+  test(`${script} preserves a checkout file hard-linked to the install lock`, async (t) => {
+    const root = await mkdtemp(join(tmpdir(), "glade-lock-"));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const checkout = join(root, "checkout");
+    const share = join(root, "share");
+    const bin = join(root, "bin");
+    await mkdir(checkout);
+    await mkdir(share);
+    await mkdir(bin);
+    const mod = join(checkout, "go.mod");
+    const contents = "module example\n";
+    await writeFile(mod, contents);
+    await link(mod, join(share, ".install.lock"));
+    await writeFile(join(bin, "curl"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+    const result = spawnSync("sh", [join(repo, script)], {
+      env: { HOME: root, PATH: `${bin}:${process.env.PATH}`, GLADE_HOME: share, GLADE_INSTALL_DIR: bin },
+      encoding: "utf8",
+      timeout: 10000,
+    });
+    assert.ifError(result.error);
+    assert.equal(await readFile(mod, "utf8"), contents);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /install lock must have a single link/);
+  });
+}
 
 test("installer refuses to overwrite an explicitly selected source checkout", async () => {
   const root = await mkdtemp(join(tmpdir(), "glade-xdg-"));

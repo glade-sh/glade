@@ -1,0 +1,7 @@
+api	method	scalarSuccess|listSuccess|afterStop|afterPublish|afterDeliver|afterSecondDeliver
+62.0	afterCommit	true|true|1|1|3|3
+62.0	immediate	true|true|1|1|3|3
+67.0	afterCommit	true|true|1|1|3|3
+67.0	immediate	true|true|1|1|3|3
+68.0	afterCommit	true|true|1|1|3|3
+68.0	immediate	true|true|1|1|3|3

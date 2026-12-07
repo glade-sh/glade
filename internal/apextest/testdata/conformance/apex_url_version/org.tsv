@@ -1,0 +1,9 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+UrlControl	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: URL_OBS|true	58.0	n/a	n/a
+UrlControl	59.0	istest	false	false	UrlControl: Method was removed after version 58.0: getSalesforceBaseUrl	59.0	n/a	n/a
+AccessControl	64.0	istest	false	false	AccessControl: Cannot reduce the visibility of method: void AccessControl.Sub.run()	64.0	n/a	n/a
+AccessControl	65.0	istest	false	false	AccessControl: Cannot reduce the visibility of method: void AccessControl.Sub.run()	65.0	n/a	n/a
+KnowledgeControl	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	58.0	n/a	n/a
+KnowledgeControl	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	59.0	n/a	n/a
+KnowledgeControl	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	64.0	n/a	n/a
+KnowledgeControl	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	65.0	n/a	n/a

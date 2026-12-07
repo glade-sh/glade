@@ -17,7 +17,7 @@ import (
 func (a *Analyzer) checkBodyCalls(typ typesys.TypeSymbol, member typesys.MemberSymbol, body string, bodyOffset int, source string, scopes semaScopeModel, model *semaTypeMemberView) []diagnostic.Diagnostic {
 	var diagnostics []diagnostic.Diagnostic
 	ignored := newSemaIgnoredText(body)
-	for _, match := range callPattern.FindAllStringSubmatchIndex(body, -1) {
+	for _, match := range semaCallMatches(body) {
 		if ignored.contains(match[0]) {
 			continue
 		}
@@ -74,7 +74,7 @@ func (a *Analyzer) checkBodyCalls(typ typesys.TypeSymbol, member typesys.MemberS
 			diagnostics = append(diagnostics, a.diagnoseConstructorChain(typ, member, callee, args, bodyOffset+match[2], bodyOffset+match[3], source, scope, model)...)
 			continue
 		}
-		diagnostics = append(diagnostics, checkUnknownCallArgs(typ, member, args, match[3], bodyOffset, source, scopes)...)
+		diagnostics = append(diagnostics, checkUnknownCallArgs(typ, member, args, match[3], bodyOffset, source, scopes, model)...)
 		if receiverType, method, ok := semaChainedCallReceiver(body, match[0], scope, model, typ.Name); ok && semaChainedMethodMatchesCallee(callee, method) {
 			if enumDiagnostics, handled := checkSemaEnumCall(typ, member, receiverType, method, args, bodyOffset+match[2], bodyOffset+match[3], source, scope, model); handled {
 				diagnostics = append(diagnostics, enumDiagnostics...)
@@ -209,7 +209,7 @@ func (a *Analyzer) checkBodyCalls(typ typesys.TypeSymbol, member typesys.MemberS
 					continue
 				}
 				if _, scoped := scope[normalizeName(receiverExpr)]; !scoped {
-					if classMembers, lookupName, ok := semaClassMembersForReceiver(model, typ, receiverExpr); ok {
+					if classMembers, lookupName, ok := semaClassMembersForReceiver(model, typ, receiverExpr, method); ok {
 						if enumDiagnostics, handled := checkSemaEnumCall(typ, member, classMembers.name, method, args, bodyOffset+match[2], bodyOffset+match[3], source, scope, model); handled {
 							diagnostics = append(diagnostics, enumDiagnostics...)
 							continue
@@ -267,7 +267,7 @@ func (a *Analyzer) checkBodyCalls(typ typesys.TypeSymbol, member typesys.MemberS
 				}
 				continue
 			}
-			if classMembers, lookupName, ok := semaClassMembersForReceiver(model, typ, receiver); ok {
+			if classMembers, lookupName, ok := semaClassMembersForReceiver(model, typ, receiver, method); ok {
 				candidates := preferResolvedMethodsByReceiverMode(resolveMemberMethods(model, lookupName, method), "class")
 				if candidate, ok, _ := bestResolvedMemberByArgTypes(candidates, semaArgTypes(args, scope, model), model); ok && !semaResolvedMembersAllPlatformBacked(model, candidates) {
 					if staticDiagnostic, blocked := checkSemaStaticAccessWithModel(typ, member, callee, candidate, "class", bodyOffset+match[2], bodyOffset+match[3], source, model); blocked {
@@ -302,8 +302,8 @@ func (a *Analyzer) checkBodyCalls(typ typesys.TypeSymbol, member typesys.MemberS
 	return diagnostics
 }
 
-func semaClassMembersForReceiver(model *semaTypeMemberView, current typesys.TypeSymbol, receiver string) (typeMembers, string, bool) {
-	if nested := semaLexicalShadowingInner(model, current.Name, receiver); nested != "" {
+func semaClassMembersForReceiver(model *semaTypeMemberView, current typesys.TypeSymbol, receiver, method string) (typeMembers, string, bool) {
+	if nested := semaLexicalCallReceiver(model, current.Name, receiver, method); nested != "" {
 		if members, ok := model.lookupName(nested); ok {
 			return members, nested, true
 		}
@@ -351,7 +351,7 @@ func semaStaticContextTypeReceiver(
 	if !found || hasModifier(field.member.Modifiers, "static") {
 		return "", false
 	}
-	_, lookupName, ok := semaClassMembersForReceiver(model, current, receiver)
+	_, lookupName, ok := semaClassMembersForReceiver(model, current, receiver, method)
 	if !ok {
 		return "", false
 	}
@@ -589,6 +589,11 @@ func resolveImplicitMemberMethods(model *semaTypeMemberView, typeName, method st
 			}
 			seen[key] = true
 			out = append(out, candidate)
+		}
+	}
+	if len(out) == 0 && model != nil && model.state != nil && len(model.state.anonymousEnclosingMethods) != 0 {
+		if owner, ok := model.lookupName(typeName); ok && hasModifier(owner.modifiers, vm.AnonymousClassModifier) {
+			return model.state.anonymousEnclosingMethods[normalizeName(method)]
 		}
 	}
 	return out
@@ -830,7 +835,7 @@ func (a *Analyzer) diagnoseMethodCall(typ typesys.TypeSymbol, member typesys.Mem
 			}
 		}
 		if receiverExpr, method, ok := splitSemaMethodPath(callee); ok && scope[normalizeName(receiverExpr)] == "" && !strings.Contains(receiverExpr, ".") {
-			if nested := semaLexicalShadowingInner(model, typ.Name, receiverExpr); nested != "" {
+			if nested := semaLexicalCallReceiver(model, typ.Name, receiverExpr, method); nested != "" {
 				return []diagnostic.Diagnostic{semaShadowMissingMethod(typ, member, callee, method, nested, argTypes, start, end, source)}
 			}
 			if enum := semaLexicalSourceInnerEnum(model, typ.Name, receiverExpr); enum != "" && !semaEnumTypeHasMethod(model, enum, method) {
@@ -3380,7 +3385,7 @@ func inferSemaBinaryTypeWithModel(arg string, scope map[string]string, model *se
 		if !ok {
 			continue
 		}
-		return semaIntegralResultType(inferSemaArgTypeWithModel(left, scope, model), inferSemaArgTypeWithModel(right, scope, model))
+		return ir.IntegralResultType(inferSemaArgTypeWithModel(left, scope, model), inferSemaArgTypeWithModel(right, scope, model))
 	}
 	for _, op := range []string{"==", "!=", "<=", ">=", "<", ">"} {
 		if _, _, ok := splitSemaBinary(arg, op); ok {
@@ -3397,8 +3402,8 @@ func inferSemaBinaryTypeWithModel(arg string, scope map[string]string, model *se
 		if op == "+" && (strings.EqualFold(leftType, "String") || strings.EqualFold(rightType, "String")) {
 			return "String"
 		}
-		if isSemaNumericType(leftType) && isSemaNumericType(rightType) {
-			return semaNumericResultType(leftType, rightType)
+		if ir.IsNumericType(leftType) && ir.IsNumericType(rightType) {
+			return ir.NumericResultType(leftType, rightType)
 		}
 	}
 	return ""
@@ -3604,6 +3609,10 @@ func semaFieldReceiverNeedsInference(receiverExpr string) bool {
 }
 
 func semaLooksLikeSObjectDescribeFieldResultPath(expr string) bool {
+	// Both accepted shapes have four or five dot-separated parts.
+	if dots := strings.Count(expr, "."); dots != 3 && dots != 4 {
+		return false
+	}
 	parts := strings.Split(strings.TrimSpace(expr), ".")
 	if len(parts) == 5 && strings.EqualFold(parts[0], "Schema") && strings.EqualFold(parts[1], "SObjectType") && semaFieldTokenPart(parts[2]) && strings.EqualFold(parts[3], "fields") && semaFieldTokenPart(parts[4]) {
 		return true
@@ -3615,6 +3624,10 @@ func semaLooksLikeSObjectDescribeFieldResultPath(expr string) bool {
 }
 
 func semaLooksLikeSObjectFieldStringPropertyPath(expr string) bool {
+	// Fewer than five parts cannot match; skip the split.
+	if strings.Count(expr, ".") < 4 {
+		return false
+	}
 	parts := strings.Split(strings.TrimSpace(expr), ".")
 	if len(parts) < 5 || !semaDescribeFieldStringProperty(parts[len(parts)-1]) {
 		return false

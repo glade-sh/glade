@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -32,11 +33,85 @@ func (vm *VM) plainDeveloperDescribe(object string) bool {
 }
 
 func (vm *VM) plainDeveloperNamedDescribe(object string) bool {
-	if !vm.plainDeveloperDescribe(object) || vm.currentClass == "" {
+	if vm.currentClass == "" {
+		return false
+	}
+	capturedTier := strings.EqualFold(object, "Account") &&
+		apexversion.AtLeast(vm.currentMethod.APIVersion, 53) && vm.defaultDeveloperFieldTest()
+	if !vm.plainDeveloperDescribe(object) && !capturedTier {
 		return false
 	}
 	class, ok := vm.lookupClass(vm.currentClass)
 	return ok && !class.PlatformType && !methodHasModifier(class.Modifiers, AnonymousClassModifier)
+}
+
+func (vm *VM) plainDeveloperFieldOrderTest() bool {
+	return vm.currentMethod.ClassName != "" && vm.currentMethod.Namespace == "" && vm.currentAsyncKind == "" &&
+		(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion) &&
+		vm.defaultDeveloperFieldTest() && !vm.testContext.Draining && vm.Org.Namespace == ""
+}
+
+// The field availability probes ran as the administrator of a default Developer
+// scratch org, whose declaration can omit empty feature and setting overrides.
+func (vm *VM) defaultDeveloperFieldTest() bool {
+	return vm != nil && vm.testContext != nil && vm.defaultDeveloperFieldOrg()
+}
+
+func (vm *VM) defaultDeveloperFieldOrg() bool {
+	if vm.Org == nil || vm.currentTrigger ||
+		!slices.Contains(vm.Org.Features, project.PlainDeveloperObjectShape) {
+		return false
+	}
+	for _, feature := range vm.Org.Features {
+		switch feature {
+		case project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape:
+		default:
+			return false
+		}
+	}
+	return vm.currentUserProfileName(vm.fieldPermissionPrincipal()) == "System Administrator" &&
+		strings.EqualFold(vm.currentUserInfoField("LocaleSidKey", "en_US"), "en_US") &&
+		strings.EqualFold(vm.currentUserInfoField("LanguageLocaleKey", "en_US"), "en_US")
+}
+
+func (vm *VM) omitAccountPortalDescribeField(object string) bool {
+	return strings.EqualFold(object, "Account") && (vm.plainDeveloperDescribe(object) || vm.defaultDeveloperFieldTest())
+}
+
+// The saved Developer field-map observations introduce these Contact and
+// Lead identity picklists at API 57.
+func (vm *VM) omitIdentityPicklistFields(object string) bool {
+	return (strings.EqualFold(object, "Lead") ||
+		strings.EqualFold(object, "Contact") && vm.currentMethod.ClassName != "" &&
+			vm.currentAsyncKind == "" && vm.testContext != nil && !vm.testContext.Draining) &&
+		apexversion.Before(vm.currentMethod.APIVersion, 57) && vm.defaultDeveloperFieldTest()
+}
+
+// The grid int6 named default Developer field-map capture lists only Master
+// for PrivacyRTBFRequest, with no RecordTypeId field, at APIs 59–68.
+func (vm *VM) omitPrivacyRequestRecordType(object string) bool {
+	if !strings.EqualFold(object, "PrivacyRTBFRequest") {
+		return false
+	}
+	api, ok := apexversion.Major(vm.currentMethod.APIVersion)
+	return ok && api >= 59 && api <= 68 && vm.currentMethod.ClassName != "" &&
+		vm.currentAsyncKind == "" && vm.defaultDeveloperFieldTest() && !vm.testContext.Draining
+}
+
+func identityPicklistDescribeField(field string) bool {
+	return strings.EqualFold(field, "GenderIdentity") || strings.EqualFold(field, "Pronouns")
+}
+
+func (vm *VM) developerLeadDescribeRequiresGrant(object, field string) bool {
+	if !strings.EqualFold(object, "Lead") {
+		return false
+	}
+	switch strings.ToLower(field) {
+	case "donotcall", "hasoptedoutofemail", "hasoptedoutoffax", "lasttransferdate", "genderidentity", "pronouns":
+		return vm.defaultDeveloperFieldTest()
+	default:
+		return false
+	}
 }
 
 // Facets not covered by the native fixture retain synthetic-field defaults;

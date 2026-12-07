@@ -26,6 +26,7 @@ func ReadOnlyCompleted(t *testing.T, consumers []string, run func(*testing.T, st
 			sourceFixture(t, base)
 			share := filepath.Join(base, "glade")
 			sourceFixture(t, share)
+			mockCompiler(t)
 			if err := os.Remove(filepath.Join(share, "go.mod")); err != nil {
 				t.Fatal(err)
 			}

@@ -39,7 +39,7 @@ func TestFlowDBRefreshProjectOwnedSources(t *testing.T) {
 			old := filepath.Join(dir, "Tracked"+tc.suffix)
 			writeTestFile(t, old, string(source))
 			db := filepath.Join(root, "org.sqlite")
-			store, org, err := openDBStore(db, root)
+			store, org, err := openDBStore(nil, db, root)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -60,7 +60,7 @@ func TestFlowDBRefreshProjectOwnedSources(t *testing.T) {
 			}
 			for _, pass := range []string{"cold", "warm"} {
 				t.Run(pass, func(t *testing.T) {
-					s, current, err := openDBStore(db, root)
+					s, current, err := openDBStore(nil, db, root)
 					if err != nil {
 						t.Fatal(err)
 					}

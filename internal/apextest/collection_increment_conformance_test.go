@@ -161,7 +161,10 @@ func TestCollectionIncrementOrgConformance(t *testing.T) {
 						if methodErrors[key] != nil || programErrors[key] != nil {
 							t.Fatalf("named compilation: %v %v", methodErrors[key], programErrors[key])
 						}
-						org := orgFromIndex(index)
+						org, err := orgFromIndexWithError(index)
+						if err != nil {
+							t.Fatal(err)
+						}
 						org.APIVersion = api
 						runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 						machine := runner.newMachine()
@@ -203,7 +206,10 @@ func TestCollectionIncrementOrgConformance(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					org := orgFromIndex(index)
+					org, err := orgFromIndexWithError(index)
+					if err != nil {
+						t.Fatal(err)
+					}
 					org.APIVersion = api
 					runner := newConformanceRunner(t, index, conformanceRunnerOptions{RequestRuntime: &runtime, Org: &org})
 					if _, err := runner.execute(program); err != nil {
@@ -286,7 +292,10 @@ func collectionIncrementR4(t *testing.T, api, id, route, expected string, units 
 		if methodErrors[key] != nil || programErrors[key] != nil {
 			t.Fatalf("named compilation: %v %v", methodErrors[key], programErrors[key])
 		}
-		org := orgFromIndex(index)
+		org, err := orgFromIndexWithError(index)
+		if err != nil {
+			t.Fatal(err)
+		}
 		org.APIVersion = api
 		runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 		machine := runner.newMachine()
@@ -329,7 +338,10 @@ func collectionIncrementR4(t *testing.T, api, id, route, expected string, units 
 		if err != nil {
 			t.Fatal(err)
 		}
-		org := orgFromIndex(index)
+		org, err := orgFromIndexWithError(index)
+		if err != nil {
+			t.Fatal(err)
+		}
 		org.APIVersion = api
 		runner := newConformanceRunner(t, index, conformanceRunnerOptions{RequestRuntime: &runtime, Org: &org})
 		if _, err := runner.execute(program); err != nil {

@@ -1,0 +1,20 @@
+id	api	route	observation
+floor50-more-aura-scope	50.0	test-deploy	{\"column\":33,\"line\":4,\"message\":\"Annotation property, scope on AuraEnabled, must be in version 55 or higher\",\"success\":false}
+floor50-more-aura-scope	51.0	test-deploy	{\"column\":33,\"line\":4,\"message\":\"Annotation property, scope on AuraEnabled, must be in version 55 or higher\",\"success\":false}
+floor50-more-aura-scope	52.0	test-deploy	{\"column\":33,\"line\":4,\"message\":\"Annotation property, scope on AuraEnabled, must be in version 55 or higher\",\"success\":false}
+floor50-more-aura-scope	53.0	test-deploy	{\"column\":33,\"line\":4,\"message\":\"Annotation property, scope on AuraEnabled, must be in version 55 or higher\",\"success\":false}
+floor50-more-aura-scope	54.0	test-deploy	{\"column\":33,\"line\":4,\"message\":\"Annotation property, scope on AuraEnabled, must be in version 55 or higher\",\"success\":false}
+floor50-more-aura-scope	55.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: AURA_SCOPE_OBS|SCOPED\",\"method\":\"probe\",\"status\":\"fail\"}]
+floor50-more-aura-scope	56.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: AURA_SCOPE_OBS|SCOPED\",\"method\":\"probe\",\"status\":\"fail\"}]
+floor50-more-aura-scope	57.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: AURA_SCOPE_OBS|SCOPED\",\"method\":\"probe\",\"status\":\"fail\"}]
+floor50-more-aura-scope	58.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: AURA_SCOPE_OBS|SCOPED\",\"method\":\"probe\",\"status\":\"fail\"}]
+floor50-more-aura-scope	59.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: AURA_SCOPE_OBS|SCOPED\",\"method\":\"probe\",\"status\":\"fail\"}]
+floor50-more-aura-scope	60.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: AURA_SCOPE_OBS|SCOPED\",\"method\":\"probe\",\"status\":\"fail\"}]
+floor50-more-aura-scope	61.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: AURA_SCOPE_OBS|SCOPED\",\"method\":\"probe\",\"status\":\"fail\"}]
+floor50-more-aura-scope	62.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: AURA_SCOPE_OBS|SCOPED\",\"method\":\"probe\",\"status\":\"fail\"}]
+floor50-more-aura-scope	63.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: AURA_SCOPE_OBS|SCOPED\",\"method\":\"probe\",\"status\":\"fail\"}]
+floor50-more-aura-scope	64.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: AURA_SCOPE_OBS|SCOPED\",\"method\":\"probe\",\"status\":\"fail\"}]
+floor50-more-aura-scope	65.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: AURA_SCOPE_OBS|SCOPED\",\"method\":\"probe\",\"status\":\"fail\"}]
+floor50-more-aura-scope	66.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: AURA_SCOPE_OBS|SCOPED\",\"method\":\"probe\",\"status\":\"fail\"}]
+floor50-more-aura-scope	67.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: AURA_SCOPE_OBS|SCOPED\",\"method\":\"probe\",\"status\":\"fail\"}]
+floor50-more-aura-scope	68.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: AURA_SCOPE_OBS|SCOPED\",\"method\":\"probe\",\"status\":\"fail\"}]

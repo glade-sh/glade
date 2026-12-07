@@ -7,10 +7,36 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/typesys"
 )
+
+func TestQueryCustomMetadataMasterLabel(t *testing.T) {
+	declared := schema.Object{Name: "Cfg__mdt", Fields: []schema.Field{{Name: "Enabled__c", Type: "Checkbox"}}}
+	source := `public class QueryProbe {
+  public static void labels() {
+    List<Cfg__mdt> rows = [SELECT DeveloperName, MasterLabel, Label FROM Cfg__mdt WHERE MasterLabel = 'Enabled option' ORDER BY MasterLabel];
+    Cfg__mdt cached = Cfg__mdt.getAll().get('Option');
+    String label = cached.MasterLabel;
+  }
+}`
+	result := analyzeQueryProbe(t, source, schema.Schema{Objects: []schema.Object{declared}})
+	if result.HasErrors() {
+		t.Fatalf("custom metadata label access: %v", result.Diagnostics)
+	}
+	index := typesys.Index{Objects: []schema.Object{declared}, Types: []typesys.TypeSymbol{{Name: "QueryProbe"}}}
+	resolve := RuntimeExpressionTypeResolver(index)
+	expr := ir.Expr{Kind: ir.ExprVariable, Name: "cached.MasterLabel"}
+	if got := resolve(expr, map[string]string{"cached": "Cfg__mdt"}, "QueryProbe"); got != "String" {
+		t.Errorf("cached.MasterLabel type = %q, want String", got)
+	}
+	checker := newQuerySemanticsChecker(index)
+	if diagnostics := checker.checkFile("QueryProbe.cls", source); len(diagnostics) != 0 {
+		t.Fatalf("query against declared custom metadata: %v", diagnostics)
+	}
+}
 
 func TestQuerySemanticsRejectsWrongSOSLAssignmentType(t *testing.T) {
 	result := analyzeDeclarationProject(t, map[string]string{

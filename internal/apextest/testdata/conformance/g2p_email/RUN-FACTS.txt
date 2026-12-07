@@ -1,0 +1,16 @@
+Source commit dfc63f4ebeec1d9d86cab11e67414abe844f85db
+Source table advisor/oracle/NEIGHBOR-PROBES-RESULTS.tsv
+The first five columns are reproduced verbatim. Probe IDs refer to the source table.
+The 2026-11-25 capture used synthetic fixtures and verified deletion of its scratch orgs.
+The first send used the current user, one To address, and no sender setter. The second used an absent sender ID in a populated, unverified catalog. Both used the explicit false overload.
+
+2026-12-02. Runs 1 and 2 used separate native invocations for every API from 50.0 through 68.0 on the same fresh Developer scratch org. Historical rows retain their original observations.
+The current-user case ran with an empty OrgWideEmailAddress catalog. Before the missing-sender case, one unverified synthetic address was created and its ID checked against the absent sender ID. Both checked-in Apex bodies ran through versioned Tooling executeAnonymous. Each sent a single message with allOrNothing=false and rolled back. An assertion after rollback returned the original debug result.
+The Dev Hub confirmed deletion of the scratch org after capture.
+
+2026-12-02 UTC. Independent repeat capture on another fresh Developer scratch org shared across the four families.
+Runs 3 and 4 are separate Salesforce operations at each API from 50.0 through 68.0.
+The empty catalog was checked before probes 1, 4-cc, 4-bcc and 5. Probe 5 passed both assertions in its future method. Before probe 3, a synthetic unverified sender was created and the requested sender ID was confirmed absent. All email fixtures use a savepoint and rollback.
+Anonymous Apex used the matching version of the SOAP endpoint.
+Each named test ran at its deployed ApexClass.ApiVersion, verified by Tooling API.
+The Dev Hub confirmed deletion of the owned org.

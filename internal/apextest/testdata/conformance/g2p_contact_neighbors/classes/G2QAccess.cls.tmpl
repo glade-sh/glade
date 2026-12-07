@@ -1,0 +1,32 @@
+public with sharing class G2QAccess{{.Major}} {
+    private static String flags(UserRecordAccess row) {
+        if (row == null) return 'null';
+        return row.HasReadAccess + '/' + row.HasEditAccess + '/' + row.HasDeleteAccess + '/' +
+            row.HasTransferAccess + '/' + row.HasAllAccess + '/' + row.MaxAccessLevel;
+    }
+    public static String observe(Id readableContactId, Id hiddenContactId) {
+        Set<Id> targets = new Set<Id>{readableContactId, hiddenContactId};
+        String projectedRead = 'absent', projectedHidden = 'absent';
+        String directRead = 'absent', directHidden = 'absent';
+        for (Contact row : [
+            SELECT Id, UserRecordAccess.HasReadAccess, UserRecordAccess.HasEditAccess,
+                UserRecordAccess.HasDeleteAccess, UserRecordAccess.HasTransferAccess,
+                UserRecordAccess.HasAllAccess, UserRecordAccess.MaxAccessLevel
+            FROM Contact WHERE Id IN :targets
+        ]) {
+            if (row.Id == readableContactId) projectedRead = flags(row.UserRecordAccess);
+            if (row.Id == hiddenContactId) projectedHidden = flags(row.UserRecordAccess);
+        }
+        Id actorId = UserInfo.getUserId();
+        for (UserRecordAccess row : [
+            SELECT RecordId, HasReadAccess, HasEditAccess, HasDeleteAccess,
+                HasTransferAccess, HasAllAccess, MaxAccessLevel
+            FROM UserRecordAccess WHERE UserId = :actorId AND RecordId IN :targets
+        ]) {
+            if (row.RecordId == readableContactId) directRead = flags(row);
+            if (row.RecordId == hiddenContactId) directHidden = flags(row);
+        }
+        return 'projectedReadable=' + projectedRead + ',projectedHidden=' + projectedHidden +
+            ',directReadable=' + directRead + ',directHidden=' + directHidden;
+    }
+}

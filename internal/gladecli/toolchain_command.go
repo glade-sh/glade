@@ -14,9 +14,11 @@ func runToolchain(ctx context.Context, args []string, w io.Writer) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	if len(args) == 0 || args[0] == "help" || args[0] == "-h" || args[0] == "--help" {
-		_ = cliui.WriteCommandHelp(w, []string{"toolchain"})
-		return nil
+	if help, err := groupHelpRequested(args, w); err != nil || help {
+		if err == nil {
+			_ = cliui.WriteCommandHelp(w, []string{"toolchain"})
+		}
+		return err
 	}
 	switch args[0] {
 	case "install":
@@ -24,13 +26,13 @@ func runToolchain(ctx context.Context, args []string, w io.Writer) error {
 	case "status":
 		return runToolchainStatus(args[1:], w)
 	default:
-		return fmt.Errorf("unknown toolchain command %q", args[0])
+		return usageErrorf("unknown toolchain command %q", args[0])
 	}
 }
 
 func runToolchainInstall(ctx context.Context, args []string, w io.Writer) error {
 	if len(args) > 0 && args[0] == "dataweave" {
-		return fmt.Errorf("DataWeave is unsupported in Glade")
+		return unsupportedCommandError(w, args[1:], fmt.Errorf("DataWeave is unsupported in Glade"))
 	}
 	if err := ctx.Err(); err != nil {
 		return err
@@ -39,13 +41,15 @@ func runToolchainInstall(ctx context.Context, args []string, w io.Writer) error 
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--from":
-			if i+1 >= len(args) {
-				return fmt.Errorf("--from requires a path")
+			value, err := takePathFlagValue(args, &i, "--from requires a path")
+			if err != nil {
+				return err
 			}
-			from = args[i+1]
-			i++
+			from = value
+		case "--json", "-j":
+			requestJSONOutput(w, true)
 		default:
-			return fmt.Errorf("unknown flag %q", args[i])
+			return usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	var err error
@@ -69,15 +73,15 @@ type toolchainStatusJSON struct {
 
 func runToolchainStatus(args []string, w io.Writer) error {
 	if len(args) > 0 && args[0] == "dataweave" {
-		return fmt.Errorf("DataWeave is unsupported in Glade")
+		return unsupportedCommandError(w, args[1:], fmt.Errorf("DataWeave is unsupported in Glade"))
 	}
 	jsonOut := false
 	for _, arg := range args {
 		switch arg {
 		case "--json", "-j":
-			jsonOut = true
+			jsonOut = requestJSONOutput(w, true)
 		default:
-			return fmt.Errorf("unknown toolchain status argument %q", arg)
+			return usageErrorf("unknown toolchain status argument %q", arg)
 		}
 	}
 	path, ok, detail := gladehome.ToolchainStatus()

@@ -2069,6 +2069,44 @@ func TestExecuteDateLiteralPredicates(t *testing.T) {
 	}
 }
 
+func TestExecuteNegatedZeroWeekDatePredicate(t *testing.T) {
+	org := aggregateTestOrg()
+	storage.EnsureStandardObject(&org, "Contact")
+	contacts := org.Objects["Contact"]
+	const id = storage.ID("003000000000001")
+	contacts.PutRecord(id, storage.Record{
+		ID: id, Object: "Contact",
+		Fields: map[string]storage.Value{"Birthdate": storage.DateValue("1900-01-01")},
+	})
+	org.Objects["Contact"] = contacts
+
+	const predicate = "Birthdate = LAST_N_WEEKS:0"
+	for _, tc := range []struct {
+		filter string
+		rows   int
+	}{
+		{predicate, 1},
+		{"NOT (" + predicate + " AND " + predicate + ")", 0},
+		// The single comparison keeps all rows under negation in the native
+		// emptyRange capture, including the 68.0 anonymous and test rows.
+		{"NOT (" + predicate + ")", 1},
+	} {
+		t.Run(tc.filter, func(t *testing.T) {
+			query, err := Parse("SELECT Id FROM Contact WHERE " + tc.filter)
+			if err != nil {
+				t.Fatal(err)
+			}
+			result, err := ExecuteWithCacheAndContext(org, query, nil, ExecutionContext{APIVersion: "68.0"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if result.Rows != tc.rows {
+				t.Fatalf("rows = %d, want %d", result.Rows, tc.rows)
+			}
+		})
+	}
+}
+
 func TestExecuteDateLiteralInListPredicates(t *testing.T) {
 	org := aggregateTestOrg()
 	account := org.Objects["Account"]
@@ -2549,8 +2587,10 @@ func TestExecuteFiltersProjectsAndOrders(t *testing.T) {
 	}
 
 	_, err = ParseAndExecute(org, "SELECT COUNT(Id) FROM Account FOR UPDATE")
-	if err == nil || !strings.Contains(err.Error(), "FOR UPDATE is not supported with aggregate queries") {
-		t.Fatalf("expected aggregate for update error, got %v", err)
+	var aggregateLockError *QueryError
+	const wantLockMessage = `common.exception.SfdcSqlException: ERROR: column "_SAYONARA_ALIAS0.t.ID" must appear in the GROUP BY clause or be used in an aggregate function`
+	if !errors.As(err, &aggregateLockError) || !aggregateLockError.Uncatchable || aggregateLockError.Message != wantLockMessage {
+		t.Fatalf("expected an uncatchable aggregate row-locking fault, got %v", err)
 	}
 
 	result, err = ParseAndExecute(org, "SELECT Id, Name FROM Account WHERE Active = true WITH USER_MODE ORDER BY Name")
@@ -2972,6 +3012,47 @@ func TestExecuteTypeofRelationshipProjection(t *testing.T) {
 	if got := result.Records[1].Fields["What.Amount"].Decimal; got != "42" {
 		t.Fatalf("What.Amount = %q", got)
 	}
+}
+
+func TestExecuteTypeofAfterReplacingParsedWhenObject(t *testing.T) {
+	org := storage.NewOrgState()
+	for _, object := range []string{"Task", "Contact", "Lead"} {
+		storage.EnsureStandardObject(&org, object)
+	}
+	const leadID, taskID = storage.ID("00Q000000000001"), storage.ID("00T000000000001")
+	org.Objects["Lead"].Records[leadID] = storage.Record{
+		ID: leadID, Object: "Lead", Fields: map[string]storage.Value{"Company": storage.StringValue("Acme")},
+	}
+	org.Objects["Task"].Records[taskID] = storage.Record{
+		ID: taskID, Object: "Task", Fields: map[string]storage.Value{"WhoId": storage.IDValue(leadID)},
+	}
+
+	query, err := Parse("SELECT Id, TYPEOF Who WHEN Contact THEN Name END FROM Task")
+	if err != nil {
+		t.Fatal(err)
+	}
+	when := query.Typeofs[0].When
+	delete(when, "Contact")
+	t.Run("project replacement field", func(t *testing.T) {
+		when["Lead"] = []string{"Company"}
+		result, err := Execute(org, query)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(result.Records) != 1 {
+			t.Fatalf("expected one Task, got %d", len(result.Records))
+		}
+		if company := result.Records[0].Fields["Who.Company"]; company.String != "Acme" {
+			t.Fatalf("Who.Company = %+v, want Acme", company)
+		}
+	})
+	t.Run("validate replacement field", func(t *testing.T) {
+		when["Lead"] = []string{"MissingLead__c"}
+		_, err := Execute(org, query)
+		if err == nil || !strings.Contains(err.Error(), MissingColumnMessage("MissingLead__c", "Lead")) {
+			t.Fatalf("expected a missing Lead column error, got %v", err)
+		}
+	})
 }
 
 func TestExecuteSecurityModeRequiresRelationshipFieldOnAllParentTargets(t *testing.T) {

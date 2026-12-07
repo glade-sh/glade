@@ -41,8 +41,10 @@ func runTestServe(ctx context.Context, args []string, logW io.Writer) error {
 			warm = true
 		case "--no-warm":
 			warm = false
+		case "--json", "-j":
+			return jsonOutputConflict("test serve")
 		default:
-			return fmt.Errorf("unknown flag %q", args[i])
+			return usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	if logW == nil {
@@ -144,7 +146,7 @@ func tryTestServerRun(
 		}
 	}
 	if err == nil {
-		if recordErr := writeLastFailedTests(root, result); recordErr != nil {
+		if recordErr := writeLastFailedTests(root, result, nil); recordErr != nil {
 			return result, true, recordErr
 		}
 	}

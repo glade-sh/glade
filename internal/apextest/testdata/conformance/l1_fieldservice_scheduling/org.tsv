@@ -1,0 +1,9 @@
+case	api	status	message	fields	source
+shiftEndMustFollowStart	62.0	FIELD_INTEGRITY_EXCEPTION	The End Time must be later than the Start Time.	EndTime	nulls_order_required_lookup/org.tsv
+shiftEndMustFollowStart	67.0	FIELD_INTEGRITY_EXCEPTION	The End Time must be later than the Start Time.	EndTime	nulls_order_required_lookup/org.tsv
+timeSlotStartMustPrecedeEnd	62.0	FIELD_INTEGRITY_EXCEPTION	The Start Time must be earlier than the End Time.	StartTime	nulls_order_required_lookup/org.tsv
+timeSlotStartMustPrecedeEnd	67.0	FIELD_INTEGRITY_EXCEPTION	The Start Time must be earlier than the End Time.	StartTime	nulls_order_required_lookup/org.tsv
+timeSheetNeedsResource	62.0	INVALID_INPUT	Complete this field.	ServiceResourceId	nulls_order_staff_lookup/org.tsv
+timeSheetNeedsResource	67.0	INVALID_INPUT	Complete this field.	ServiceResourceId	nulls_order_staff_lookup/org.tsv
+entryNeedsTimeSheet	62.0	REQUIRED_FIELD_MISSING	Required fields are missing: [TimeSheetId]	TimeSheetId	nulls_order_required_lookup/org.tsv
+entryNeedsTimeSheet	67.0	REQUIRED_FIELD_MISSING	Required fields are missing: [TimeSheetId]	TimeSheetId	nulls_order_required_lookup/org.tsv

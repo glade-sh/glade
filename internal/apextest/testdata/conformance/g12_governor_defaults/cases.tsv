@@ -1,0 +1,15 @@
+class	method	sources
+GovernorEdgeProbeTest	C300	governor_edges/sources/GovernorEdgeProbe.cls,governor_edges/sources/GovernorEdgeProbeTest.cls
+GovernorEdgeProbeTest	C304	governor_edges/sources/GovernorEdgeProbe.cls,governor_edges/sources/GovernorEdgeProbeTest.cls
+GovernorEdgeProbeTest	Q100	governor_edges/sources/GovernorEdgeProbe.cls,governor_edges/sources/GovernorEdgeProbeTest.cls
+GovernorEdgeProbeTest	Q101	governor_edges/sources/GovernorEdgeProbe.cls,governor_edges/sources/GovernorEdgeProbeTest.cls
+GovernorEdgeProbeTest	D150	governor_edges/sources/GovernorEdgeProbe.cls,governor_edges/sources/GovernorEdgeProbeTest.cls
+GovernorEdgeProbeTest	D151	governor_edges/sources/GovernorEdgeProbe.cls,governor_edges/sources/GovernorEdgeProbeTest.cls
+GovernorEdgeProbeTest	D000	governor_edges/sources/GovernorEdgeProbe.cls,governor_edges/sources/GovernorEdgeProbeTest.cls
+HeapLimitThrowTest	listFuture	heap_throw_point/project/force-app/main/default/classes/HeapLimitProbe.cls,heap_throw_point/project/force-app/main/default/classes/HeapLimitThrowTest.cls,heap_throw_point/project/force-app/main/default/classes/HeapLimitFuture.cls,heap_throw_point/project/force-app/main/default/classes/HeapLimitQueueable.cls
+HeapLimitThrowTest	listQueueable	heap_throw_point/project/force-app/main/default/classes/HeapLimitProbe.cls,heap_throw_point/project/force-app/main/default/classes/HeapLimitThrowTest.cls,heap_throw_point/project/force-app/main/default/classes/HeapLimitFuture.cls,heap_throw_point/project/force-app/main/default/classes/HeapLimitQueueable.cls
+HeapLimitThrowTest	listSync	heap_throw_point/project/force-app/main/default/classes/HeapLimitProbe.cls,heap_throw_point/project/force-app/main/default/classes/HeapLimitThrowTest.cls,heap_throw_point/project/force-app/main/default/classes/HeapLimitFuture.cls,heap_throw_point/project/force-app/main/default/classes/HeapLimitQueueable.cls
+HeapLimitThrowTest	mapFuture	heap_throw_point/project/force-app/main/default/classes/HeapLimitProbe.cls,heap_throw_point/project/force-app/main/default/classes/HeapLimitThrowTest.cls,heap_throw_point/project/force-app/main/default/classes/HeapLimitFuture.cls,heap_throw_point/project/force-app/main/default/classes/HeapLimitQueueable.cls
+HeapLimitThrowTest	mapQueueable	heap_throw_point/project/force-app/main/default/classes/HeapLimitProbe.cls,heap_throw_point/project/force-app/main/default/classes/HeapLimitThrowTest.cls,heap_throw_point/project/force-app/main/default/classes/HeapLimitFuture.cls,heap_throw_point/project/force-app/main/default/classes/HeapLimitQueueable.cls
+HeapLimitThrowTest	mapSync	heap_throw_point/project/force-app/main/default/classes/HeapLimitProbe.cls,heap_throw_point/project/force-app/main/default/classes/HeapLimitThrowTest.cls,heap_throw_point/project/force-app/main/default/classes/HeapLimitFuture.cls,heap_throw_point/project/force-app/main/default/classes/HeapLimitQueueable.cls
+SetupLimitFail	first	../native_conformance/test_runner_coverage/fixtures/SetupLimitFail.cls

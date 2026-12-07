@@ -2,6 +2,7 @@ package vm
 
 import (
 	"encoding/csv"
+	"encoding/json"
 	"fmt"
 	"os"
 	"reflect"
@@ -97,6 +98,57 @@ func TestCustomPlatformNativeQueriedEmptyChildAccessor(t *testing.T) {
 						t.Fatalf("native queried empty child accessor returns null; Glade kind=%s handled=%t err=%v", value.Kind, handled, err)
 					}
 				})
+			}
+		})
+	}
+}
+
+func TestCustomPlatformDescribeVersionedNativeGrid(t *testing.T) {
+	const fixture = "../apextest/testdata/conformance/custom_platform_describe/versioned-describe.tsv"
+	raw, err := os.ReadFile(fixture)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
+	if len(lines) != 20 {
+		t.Fatal("expected native observations for 19 API versions")
+	}
+	// Load the newest catalog at every version to exercise visibility independently
+	// of whether a newer platform object has already been materialized.
+	catalog := customPlatformDescribeNativeRows(t)
+	for i, line := range lines[1:] {
+		api := fmt.Sprintf("%d.0", 50+i)
+		t.Run(api, func(t *testing.T) {
+			cells := strings.SplitN(line, "\t", 3)
+			if len(cells) != 3 || cells[0] != api || cells[1] != "Pass" {
+				t.Fatal("incomplete native describe observation")
+			}
+			var want []string
+			if err := json.Unmarshal([]byte(cells[2]), &want); err != nil {
+				t.Fatal(err)
+			}
+			org := storage.NewOrgState()
+			org.APIVersion = "68.0"
+			const parentName = "LinkProbe__c"
+			org.Objects[parentName] = storage.ObjectState{Definition: storage.ObjectDefinition{APIName: parentName}}
+			for _, row := range catalog {
+				if row[0] == "67.0" && row[1] == "anonymous" && row[2] == "describe" {
+					storage.EnsureStandardObject(&org, row[4])
+				}
+			}
+			machine := New(nil)
+			machine.SetOrg(&org)
+			machine.currentMethod.APIVersion = api
+			for _, route := range []string{"first", "cached"} {
+				var got []string
+				for _, value := range machine.describeChildRelationships(parentName) {
+					rel := value.Fields
+					got = append(got, fmt.Sprintf("%s|%s|%s|%t|%t", rel["relationshipName"].Text, rel["childSObject"].Fields["object"].Text, rel["field"].Fields["field"].Text, rel["cascadeDelete"].Bool, rel["restrictedDelete"].Bool))
+				}
+				sort.Strings(got)
+				if !reflect.DeepEqual(got, want) {
+					t.Fatalf("%s describe returned %v, want %v", route, got, want)
+				}
 			}
 		})
 	}

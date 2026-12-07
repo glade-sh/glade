@@ -21,6 +21,7 @@ import (
 type typeMembers struct {
 	name                              string
 	effectiveAPIVersion               string
+	requestedAPIVersion               string
 	shortKey                          string
 	namespace                         string
 	dependency                        bool
@@ -50,6 +51,7 @@ type typeMembers struct {
 }
 
 type semaTypeMemberModel struct {
+	contactSharingModel         string
 	orgShapeFeatures            []string
 	constructorDefinitions      sync.Map
 	constructorSchemaOnce       sync.Once
@@ -145,6 +147,8 @@ type semaTypeMemberState struct {
 	// later, set by an incremental run, answers semaAnyKnownField after the
 	// body pass for the history the run did not merge into the view.
 	later *semaLaterHistory
+	// The enclosing block's local methods are visible to its transient types.
+	anonymousEnclosingMethods map[string][]resolvedMember
 }
 
 type semaTypeMemberView struct {
@@ -155,6 +159,7 @@ type semaTypeMemberView struct {
 	sourceUnit                string
 	anonymous                 bool
 	anonymousLocalMethod      bool
+	savedMethodBeforeAPI62    bool
 	namedApexReferenceObjects bool
 	namedApexReferenceMembers map[string]typeMembers
 	hydrationEpoch            *uint64
@@ -696,7 +701,10 @@ func (a *Analyzer) checkMethodBodiesSpeculative(index typesys.Index, model *sema
 	started := recorder.beginPhase()
 	watch := newSemaUnknownHistory()
 	watch.seed(model)
-	probed := &semaTypeMemberState{base: model.state.base, platform: model.state.platform, unknownHistory: watch}
+	probed := &semaTypeMemberState{
+		base: model.state.base, platform: model.state.platform, unknownHistory: watch,
+		anonymousEnclosingMethods: model.state.anonymousEnclosingMethods,
+	}
 	scratch := model.cloneOnto(probed)
 	run := &semaBodyRun{seedWorkers: true}
 	diagnostics, recovered := a.checkMethodBodiesRecovering(index, scratch, workers, run)
@@ -974,7 +982,7 @@ func (a *Analyzer) checkMethodBodiesRun(index typesys.Index, model *semaTypeMemb
 			if !ok {
 				continue
 			}
-			byType[typeIndex] = append(byType[typeIndex], a.checkBodyText(itemType, member, item.body, item.bodyOffset, item.source, bodyModel, constructability)...)
+			byType[typeIndex] = append(byType[typeIndex], a.checkBodyText(&index, itemType, member, item.body, item.bodyOffset, item.source, bodyModel, constructability)...)
 		}
 	}
 	for _, typeIndex := range semaInnerFirstTypeOrder(index) {
@@ -1062,7 +1070,7 @@ func (a *Analyzer) checkTriggerBodiesWithView(index typesys.Index, model *semaTy
 			trigger := index.Triggers[item.triggerIndex]
 			typ, member := semaTriggerBodyDeclaration(trigger)
 			bodyModel := semaModelWithTriggerScope(model, trigger)
-			diagnostics = append(diagnostics, a.checkBodyText(typ, member, item.body, item.bodyOffset, item.source, bodyModel, constructability)...)
+			diagnostics = append(diagnostics, a.checkBodyText(&index, typ, member, item.body, item.bodyOffset, item.source, bodyModel, constructability)...)
 		}
 	}
 	if recorder != nil {
@@ -1075,11 +1083,13 @@ func (a *Analyzer) checkTriggerBodiesWithView(index typesys.Index, model *semaTy
 // behaves like: no owning class state, no parameters, and no return value.
 func semaTriggerBodyDeclaration(trigger typesys.TriggerSymbol) (typesys.TypeSymbol, typesys.MemberSymbol) {
 	typ := typesys.TypeSymbol{
-		Kind:      apexast.DeclarationClass,
-		Name:      trigger.Name,
-		File:      trigger.File,
-		Namespace: trigger.Namespace,
-		Range:     trigger.Range,
+		Kind:                apexast.DeclarationClass,
+		Name:                trigger.Name,
+		File:                trigger.File,
+		Namespace:           trigger.Namespace,
+		EffectiveAPIVersion: trigger.EffectiveAPIVersion,
+		RequestedAPIVersion: trigger.RequestedAPIVersion,
+		Range:               trigger.Range,
 	}
 	member := typesys.MemberSymbol{
 		Kind:      apexast.DeclarationTrigger,
@@ -1181,7 +1191,7 @@ func (a *Analyzer) checkSemaMethodBodyTask(index typesys.Index, task semaMethodB
 		if !ok {
 			continue
 		}
-		result.diagnostics = append(result.diagnostics, a.checkBodyText(itemType, member, item.body, item.bodyOffset, item.source, bodyModel, constructability)...)
+		result.diagnostics = append(result.diagnostics, a.checkBodyText(&index, itemType, member, item.body, item.bodyOffset, item.source, bodyModel, constructability)...)
 	}
 	return result
 }
@@ -1552,6 +1562,7 @@ func semaTypeMembersFromSymbol(typ typesys.TypeSymbol) typeMembers {
 	members := typeMembers{
 		name:                      semaTypeMembersName(typ),
 		effectiveAPIVersion:       typ.EffectiveAPIVersion,
+		requestedAPIVersion:       typ.RequestedAPIVersion,
 		shortKey:                  semaShortTypeKey(typ.Name),
 		namespace:                 typ.Namespace,
 		dependency:                typ.Dependency,
@@ -1623,6 +1634,7 @@ func buildTypeMemberLayerWithSources(index typesys.Index, sources *semaSources, 
 		members := typeMembers{
 			name:                      semaTypeMembersName(typ),
 			effectiveAPIVersion:       typ.EffectiveAPIVersion,
+			requestedAPIVersion:       typ.RequestedAPIVersion,
 			shortKey:                  semaShortTypeKey(typ.Name),
 			namespace:                 typ.Namespace,
 			dependency:                typ.Dependency,
@@ -1650,6 +1662,8 @@ func buildTypeMemberLayerWithSources(index typesys.Index, sources *semaSources, 
 			case apexast.DeclarationEnum:
 				nestedName := typ.Name + "." + member.Name
 				enumMembers := typeMembers{
+					effectiveAPIVersion:      typ.EffectiveAPIVersion,
+					requestedAPIVersion:      typ.RequestedAPIVersion,
 					name:                     semaQualifiedDependencyTypeName(typ.Namespace, nestedName, typ.Dependency, typ.Artifact, typ.SourceRoot),
 					shortKey:                 semaShortTypeKey(nestedName),
 					namespace:                typ.Namespace,
@@ -1739,7 +1753,11 @@ func buildTypeMemberLayerWithSources(index typesys.Index, sources *semaSources, 
 			projectObjectAliases[normalizeName(localName)] = object.Name
 		}
 	}
+	var contactSharingModel string
 	for _, object := range index.Objects {
+		if strings.EqualFold(object.Name, "Contact") && object.SharingModel != "" {
+			contactSharingModel = object.SharingModel
+		}
 		objectMemberName := semaObjectMemberStorageName(out, object.Name)
 		objectKey := normalizeName(objectMemberName)
 		objectMembers, objectOK := out[objectKey]
@@ -1904,6 +1922,7 @@ func buildTypeMemberLayerWithSources(index typesys.Index, sources *semaSources, 
 	}
 	complete, completeDeps, scopes, projects, defaultScope := semaCompleteSourceNestedInventories(index, sourceUnitByFile)
 	model := &semaTypeMemberModel{
+		contactSharingModel:           contactSharingModel,
 		orgShapeFeatures:              append([]string(nil), index.OrgShapeFeatures...),
 		customLabelNames:              customLabelNames,
 		customLabelsKnown:             index.CustomLabelsKnown,
@@ -3479,6 +3498,53 @@ func semaLexicalShadowingInner(model *semaTypeMemberView, owner, name string) st
 	}
 	model.lexicalShadows[key] = nested
 	return nested
+}
+
+// semaLexicalCallReceiver keeps direct lexical declarations ahead of
+// inherited publishers. When the enclosing scope reaches its EventBus class
+// only through inheritance, bare publish selects the one the caller inherits,
+// including a publisher declared beside a nested superclass (inner_type_scope/org.tsv).
+func semaLexicalCallReceiver(model *semaTypeMemberView, owner, receiver, method string) string {
+	if inherited := semaCompetingInheritedEventBusReceiver(model, owner, receiver, method); inherited != "" {
+		return inherited
+	}
+	return semaLexicalShadowingInner(model, owner, receiver)
+}
+
+func semaCompetingInheritedEventBusReceiver(model *semaTypeMemberView, owner, receiver, method string) string {
+	if !strings.EqualFold(receiver, "EventBus") || !strings.EqualFold(method, "publish") {
+		return ""
+	}
+	selected := semaLexicalShadowingInner(model, owner, receiver)
+	if selected == "" {
+		return ""
+	}
+	caller, ok := model.lookupName(owner)
+	if !ok || caller.kind != apexast.DeclarationClass || caller.nestingDepth == 0 {
+		return ""
+	}
+	// A declaration in the caller or an enclosing class stays ahead.
+	for owner := caller.name; owner != ""; {
+		if strings.EqualFold(owner+"."+receiver, selected) {
+			return ""
+		}
+		dot := strings.LastIndexByte(owner, '.')
+		if dot < 0 {
+			break
+		}
+		owner = owner[:dot]
+	}
+	if outer, _ := model.lookupName(selected); outer.kind != apexast.DeclarationClass {
+		return ""
+	}
+	inherited := resolveNestedProjectTypeNameFromSuperclasses(model, caller.name, receiver)
+	if inherited != "" && !strings.EqualFold(selected, inherited) {
+		if inner, ok := model.lookupName(inherited); ok && inner.kind == apexast.DeclarationClass &&
+			inner.nestingDepth > 0 && !inner.dependency {
+			return inner.name
+		}
+	}
+	return ""
 }
 
 // semaLexicalSourceInnerEnum returns the source inner enum that an undotted

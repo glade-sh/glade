@@ -5,3 +5,11 @@ metadata: Sam_Obj__c (Private; Secret__c no grant, Open__c and None__c granted),
 route: named @IsTest methods, one transaction each, one run of each class. Actors are created in the test: Standard User with Sam_Access, or Minimum Access - Salesforce for the Account rows.
 observation: text after "=>" in the assertion message. "EX <type>: <message>" is a caught exception, followed by "| n= st= f=" for DmlException and "| inacc=" for QueryException. "ok" is success, "FAIL <code>:<message>:<fields>;" a failed Database result. Record ids are written as [ID]. "RAW <message>" is an uncaught failure.
 Rows whose setup inserts Sam_Obj__c.Secret__c as the administrator at 67.0 and 68.0 fail in setup: the in-test Sam_Admin assignment does not grant the field (see sharing_access_follow f_adm_* rows).
+
+On 2026-12-02 UTC, Salesforce CLI 2.159.7 deployed the same metadata to one fresh Developer Edition scratch org. The additional class APIs were 50.0 through 61.0 and 63.0 through 65.0. All deployments used Metadata API 68.0.
+
+For each additional API, the 26 classes with names ending in 62 supplied the source. Only their class identifiers, filenames and class metadata apiVersion changed. The seven fixed helpers retained their original versions. Each SamProbe class ran once as a named Apex test, with one transaction for each of its 147 methods. All 15 classes deployed and returned all 2,205 method results. The added rows follow the original 588 rows to preserve their line citations.
+
+The Dev Hub confirmed deletion of the scratch org after the last run.
+
+An independent scratch-org run on the same date reproduced all 2,205 added observations. It verified all 397 deployed class versions and cross-checked the observations against ApexTestResult. The Dev Hub confirmed removal of the original ActiveScratchOrg record after deletion.

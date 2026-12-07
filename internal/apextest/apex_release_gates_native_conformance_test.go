@@ -11,6 +11,7 @@ import (
 
 	diagnosticpkg "github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 // Native rows for Apex release-note gates between API 62 and 67. Each probe
@@ -27,8 +28,6 @@ var parkedReleaseGateRows = map[string]string{
 	"RpProbe63/RP10":  "an explicit null put on a master-detail field is dropped before the DML layer, so the update never sees it",
 	"SjProbe62/SJ9":   "EUC-JP is a valid native spelling; Glade has no EUC-JP codec",
 	"SjProbe67/SJ9":   "same as SJ9 at API 62",
-	"OlProbe66/OL4":   "the native map holds 75 entries in a scratch Developer org; Glade lists the 17 captured for another org shape",
-	"OlProbe67/OL4":   "same as OL4 at API 66",
 	// Rows of the follow-up run that Glade does not match yet.
 	"PjIdProbe62/PI3":    "a pause by a string that is not an Id reports Invalid ID natively; Glade reports a missing job",
 	"PjIdProbe62/PI4":    "same as PI3 for resume",
@@ -145,6 +144,64 @@ func TestAPEXReleaseGatesNativeConformance(t *testing.T) {
 	}
 }
 
+// The JxFieldProbe rows in apex_release_gates/org.tsv capture an anonymous
+// call into a saved class on both sides of the 62.0/63.0 JSON boundary.
+func TestExceptionJSONSerializationAnonymousNativeConformance(t *testing.T) {
+	const fixture = "testdata/conformance/apex_release_gates"
+	rows := readReleaseGateTSV(t, filepath.Join(fixture, "org.tsv"), "case,api,route,outcome")
+	for _, api := range []string{"62.0", "63.0"} {
+		t.Run(api, func(t *testing.T) {
+			class := "JxFieldProbe" + strings.TrimSuffix(api, ".0")
+			var want []string
+			for _, row := range rows {
+				if row[1] == api && row[2] == "anonymous" && strings.HasPrefix(row[0], class+"/") {
+					want = append(want, row[3])
+				}
+			}
+			if len(want) != 7 {
+				t.Fatalf("native anonymous observations = %d, want 7", len(want))
+			}
+
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"67.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+			for _, suffix := range []string{".cls", ".cls-meta.xml"} {
+				path := filepath.Join("force-app", "main", "default", "classes", class+suffix)
+				data, err := os.ReadFile(filepath.Join(fixture, "project", path))
+				if err != nil {
+					t.Fatal(err)
+				}
+				writeFile(t, filepath.Join(root, path), string(data))
+			}
+
+			index := loadTestIndex(t, root)
+			if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
+				t.Fatalf("native class compiled; Glade diagnostics: %v %v", index.Diagnostics, analysis.Diagnostics)
+			}
+			source := "System.debug(" + class + ".run());"
+			callerAPI := index.Project.SourceAPIVersion
+			if analysis := sema.AnalyzeAnonymous(index, source, callerAPI); analysis.HasErrors() {
+				t.Fatalf("anonymous diagnostics: %v", analysis.Diagnostics)
+			}
+			program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: callerAPI})
+			if err != nil {
+				t.Fatal(err)
+			}
+			runtime, err := CompileProjectRuntimeForRequestWithSourceDigests(index, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			runner := newConformanceRunner(t, index, conformanceRunnerOptions{RequestRuntime: &runtime})
+			result, err := runner.execute(program)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if expected := strings.Join(want, " ## "); len(result.Debug) != 1 || result.Debug[0] != expected {
+				t.Fatalf("native %q; Glade %q", expected, result.Debug)
+			}
+		})
+	}
+}
+
 // Classes the platform rejects at compile time must fail in Glade's checks,
 // and classes it accepts must pass them.
 func TestAPEXReleaseGatesCompileConformance(t *testing.T) {
@@ -187,14 +244,17 @@ func TestAPEXReleaseGatesCompileConformance(t *testing.T) {
 			}
 			index := loadTestIndex(t, root)
 			rejected := false
+			var messages []string
 			for _, diagnostic := range index.Diagnostics {
 				if strings.Contains(diagnostic.File, class+".cls") {
 					rejected = true
+					messages = append(messages, diagnostic.Message, diagnostic.NativeMessage)
 				}
 			}
 			for _, diagnostic := range sema.Analyze(index).Diagnostics {
 				if strings.Contains(diagnostic.File, class+".cls") && diagnostic.Severity == diagnosticpkg.Error {
 					rejected = true
+					messages = append(messages, diagnostic.Message, diagnostic.NativeMessage)
 				}
 			}
 			if reason, parked := parkedReleaseGateCompileRows[class]; parked {
@@ -207,6 +267,20 @@ func TestAPEXReleaseGatesCompileConformance(t *testing.T) {
 			}
 			if rejected != (outcome != "OK") {
 				t.Fatalf("native %s; Glade rejected=%t", outcome, rejected)
+			}
+			// These deploy rows each record one exact property version diagnostic.
+			switch class {
+			case "ItFor65", "ItCrit65", "ItNoVal65":
+				want := strings.TrimPrefix(outcome, "REJECT|")
+				found := false
+				for _, message := range messages {
+					if message == want {
+						found = true
+					}
+				}
+				if !found {
+					t.Fatalf("native diagnostic %q; Glade messages %#v", want, messages)
+				}
 			}
 		})
 	}

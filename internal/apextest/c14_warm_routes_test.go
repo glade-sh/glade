@@ -12,7 +12,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glade-sh/glade/internal/startupcache"
 	"github.com/glade-sh/glade/internal/testreport"
+	"github.com/glade-sh/glade/internal/typesys"
 )
 
 // This compares the selected project-runner outcome before and after runtime
@@ -26,6 +28,10 @@ func TestC14WarmProjectRoutes(t *testing.T) {
 		t.Fatal(err)
 	}
 	families = append(families, filepath.Join(base, "scheduled_limit_c09", "org.tsv"), filepath.Join(base, "batch_limit_c09", "org.tsv"))
+	type fixtureKey struct{ project, api, onlyClass, clock string }
+	fixtures := make(map[fixtureKey]typesys.Index)
+	// Projects outlive their rows so each exact source shape is indexed once.
+	newRoot := t.TempDir
 	for _, path := range families {
 		name := filepath.Base(filepath.Dir(path))
 		file, err := os.Open(path)
@@ -48,14 +54,14 @@ func TestC14WarmProjectRoutes(t *testing.T) {
 		for _, row := range rows[1:] {
 			row := row
 			api, class, method, capture := "", "", "", ""
-			project := filepath.Join(filepath.Dir(path), "project")
+			sourceRoot := filepath.Join(filepath.Dir(path), "project")
 			switch name {
 			case "scheduled_limit_c09":
 				api, method = row[0], row[1]
 				code := strings.TrimSuffix(api, ".0")
 				class = "DootGT" + code + "C6C09"
 				capture = "C09_" + code + "_6_0"
-				project = filepath.Join(filepath.Dir(path), "api"+code)
+				sourceRoot = filepath.Join(filepath.Dir(path), "api"+code)
 			case "batch_limit_c09":
 				api, method = row[0], row[2]
 				code := strings.TrimSuffix(api, ".0")
@@ -65,8 +71,8 @@ func TestC14WarmProjectRoutes(t *testing.T) {
 					t.Fatal("unknown batch phase")
 				}
 				class = "DootGT" + code + "C" + phaseCode + "C09"
-				capture = "C09_" + code + "_" + phaseCode + "_0"
-				project = filepath.Join(filepath.Dir(path), code+"-"+phase)
+				capture = "C09_" + code + "_" + phaseCode + "_" + strings.TrimPrefix(method, "case")
+				sourceRoot = filepath.Join(filepath.Dir(path), code+"-"+phase)
 			case "stdlib_core_c14":
 				api, class, method, capture = row[0], "DootStdlibFollow67A1031", row[1], row[2]
 			default:
@@ -76,52 +82,13 @@ func TestC14WarmProjectRoutes(t *testing.T) {
 				api, class, method, capture = row[0], row[1], row[2], row[3]
 			}
 			t.Run(name+"/"+api+"/"+class+"/"+method, func(t *testing.T) {
-				root := t.TempDir()
-				if name == "scheduled_limit_c09" || name == "batch_limit_c09" {
-					entries, err := os.ReadDir(project)
-					if err != nil {
-						t.Fatal(err)
-					}
-					for _, entry := range entries {
-						body, err := os.ReadFile(filepath.Join(project, entry.Name()))
-						if err != nil {
-							t.Fatal(err)
-						}
-						writeFile(t, filepath.Join(root, "force-app", "main", "default", "classes", entry.Name()), string(body))
-					}
-					writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"namespace":"","sourceApiVersion":"`+api+`"}`)
-				} else {
-					err := filepath.WalkDir(project, func(p string, entry fs.DirEntry, err error) error {
-						if err != nil || entry.IsDir() {
-							return err
-						}
-						if name == "stdlib_locale_crypto_c14" && strings.Contains(p, string(filepath.Separator)+"classes"+string(filepath.Separator)) && filepath.Base(p) != class+".cls" && filepath.Base(p) != class+".cls-meta.xml" {
-							return nil
-						}
-						body, err := os.ReadFile(p)
-						if err != nil {
-							return err
-						}
-						rel, err := filepath.Rel(project, p)
-						if err != nil {
-							return err
-						}
-						if strings.HasSuffix(p, ".xml") || strings.HasSuffix(p, "sfdx-project.json") {
-							body = []byte(strings.ReplaceAll(string(body), "62.0", api))
-						}
-						writeFile(t, filepath.Join(root, rel), string(body))
-						return nil
-					})
-					if err != nil {
-						t.Fatal(err)
-					}
-				}
+				clock := ""
 				if name == "soql_clock_held_c14" {
 					var want map[string]any
 					if err := json.Unmarshal([]byte(row[4]), &want); err != nil {
 						t.Fatal(err)
 					}
-					clock := "2026-10-31T12:00:00Z"
+					clock = "2026-10-31T12:00:00Z"
 					if method == "futureToday" {
 						before, err := time.Parse(time.RFC3339Nano, want["before"].(string))
 						if err != nil {
@@ -142,12 +109,71 @@ func TestC14WarmProjectRoutes(t *testing.T) {
 						}
 						clock = instant.UTC().Format(time.RFC3339Nano)
 					}
-					writeFile(t, filepath.Join(root, "glade.yml"), fmt.Sprintf("test:\n  clock:\n    start: '%s'\n  user:\n    timeZone: America/Los_Angeles\n    locale: en_US\n    language: en_US\n", clock))
 				}
-				index := loadTestIndex(t, root)
+				key := fixtureKey{project: sourceRoot, api: api, clock: clock}
+				if name == "stdlib_locale_crypto_c14" {
+					key.onlyClass = class
+				}
+				index, ok := fixtures[key]
+				if !ok {
+					root := newRoot()
+					if name == "scheduled_limit_c09" || name == "batch_limit_c09" {
+						entries, err := os.ReadDir(sourceRoot)
+						if err != nil {
+							t.Fatal(err)
+						}
+						for _, entry := range entries {
+							body, err := os.ReadFile(filepath.Join(sourceRoot, entry.Name()))
+							if err != nil {
+								t.Fatal(err)
+							}
+							writeFile(t, filepath.Join(root, "force-app", "main", "default", "classes", entry.Name()), string(body))
+						}
+						writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"namespace":"","sourceApiVersion":"`+api+`"}`)
+					} else {
+						err := filepath.WalkDir(sourceRoot, func(p string, entry fs.DirEntry, err error) error {
+							if err != nil || entry.IsDir() {
+								return err
+							}
+							if key.onlyClass != "" && strings.Contains(p, string(filepath.Separator)+"classes"+string(filepath.Separator)) && filepath.Base(p) != key.onlyClass+".cls" && filepath.Base(p) != key.onlyClass+".cls-meta.xml" {
+								return nil
+							}
+							body, err := os.ReadFile(p)
+							if err != nil {
+								return err
+							}
+							rel, err := filepath.Rel(sourceRoot, p)
+							if err != nil {
+								return err
+							}
+							if strings.HasSuffix(p, ".xml") || strings.HasSuffix(p, "sfdx-project.json") {
+								body = []byte(strings.ReplaceAll(string(body), "62.0", api))
+							}
+							writeFile(t, filepath.Join(root, rel), string(body))
+							return nil
+						})
+						if err != nil {
+							t.Fatal(err)
+						}
+					}
+					if clock != "" {
+						writeFile(t, filepath.Join(root, "glade.yml"), fmt.Sprintf("test:\n  clock:\n    start: '%s'\n  user:\n    timeZone: America/Los_Angeles\n    locale: en_US\n    language: en_US\n", clock))
+					}
+					index = loadTestIndex(t, root)
+					fixtures[key] = index
+				} else {
+					// Keep the indexed source inputs. Each
+					// first invocation starts without a compiled runtime.
+					if err := startupcache.Clear(index.Project.Root, startupcache.SubdirTest); err != nil {
+						t.Fatal(err)
+					}
+				}
 				InvalidateRuntimeCaches()
 				opts := Options{SelectedClasses: []string{class}, SelectedMethod: method, Parallelism: 1, PerfCounters: true}
 				cold := Run(index, opts)
+				if phases := SnapshotPerfCounters().Phases; phases.MemoryCacheHits != 0 || phases.DiskCacheHits != 0 {
+					t.Fatalf("first project run used a cached runtime: %+v", phases)
+				}
 				ResetPerfCounters()
 				warm := Run(index, opts)
 				if len(cold.Suites) != 1 || len(cold.Suites[0].Cases) != 1 || len(warm.Suites) != 1 || len(warm.Suites[0].Cases) != 1 {

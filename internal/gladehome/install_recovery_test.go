@@ -1,6 +1,7 @@
 package gladehome
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
@@ -32,6 +33,10 @@ func TestRootRecoversInterruptedSourceInstall(t *testing.T) {
 	if err := os.Rename(current, backup); err != nil {
 		t.Fatal(err)
 	}
+	want, err := os.ReadFile(filepath.Join(backup, "compile.mjs"))
+	if err != nil {
+		t.Fatal(err)
+	}
 	writeMinimalToolchainFile(t, share, "third_party/lwc/compile.mjs")
 	writeMinimalToolchainFile(t, share, "third_party/lwc/node_modules/@lwc/compiler/index.js")
 	if err := os.WriteFile(filepath.Join(current, "compile.mjs"), []byte("new"), 0644); err != nil {
@@ -47,8 +52,50 @@ func TestRootRecoversInterruptedSourceInstall(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, err := os.ReadFile(filepath.Join(current, "compile.mjs"))
-	if err != nil || string(got) != "third_party/lwc/compile.mjs" {
-		t.Fatalf("recovered compiler = %q, %v", got, err)
+	if err != nil || string(got) != string(want) {
+		t.Fatalf("recovered compiler differs from the previous version: %v", err)
+	}
+}
+
+func TestSourceInstallRecoveryRestoresDirectoryMode(t *testing.T) {
+	for _, name := range []string{"before backup", "after backup"} {
+		t.Run(name, func(t *testing.T) {
+			root := t.TempDir()
+			stage := filepath.Join(root, ".toolchain-stage-fixture")
+			target := filepath.Join(root, lwcRelativeDir)
+			oldMode := os.ModeDir | 0o555
+			data, err := json.Marshal([]sourceInstallEntry{{Rel: lwcRelativeDir, HadOld: true, OldMode: &oldMode}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			writeMinimalToolchainFile(t, stage, "started")
+			if err := os.WriteFile(filepath.Join(stage, "journal.json"), data, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			old := target
+			if name == "after backup" {
+				old = filepath.Join(stage, "old", lwcRelativeDir)
+			}
+			if err := os.MkdirAll(old, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(old, "original"), nil, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { _ = os.Chmod(target, 0o755) })
+			if err := recoverSourceInstalls(root); err != nil {
+				t.Fatal(err)
+			}
+			if info, err := os.Stat(target); err != nil || info.Mode().Perm() != 0o555 {
+				t.Fatalf("recovered directory mode: %v, %v", info, err)
+			}
+			if _, err := os.Stat(filepath.Join(target, "original")); err != nil {
+				t.Fatal(err)
+			}
+		})
 	}
 }
 

@@ -4,6 +4,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/testreport"
 )
 
 // Native rows: scratch org, classes at API 59 through 67. Type.forName('Schema',
@@ -130,4 +132,18 @@ TFN|newInstance,Probe__c|System.NullPointerException`,
 			}
 		})
 	}
+}
+
+func TestTypeForNameSchemaNamespacePrecedesLegacyLocalNestedType(t *testing.T) {
+	runVMCoreSavedTest(t, "Schema.cls", []byte(`
+@IsTest
+public class Schema {
+    private class Account {}
+    @IsTest static void lookupAccount() {
+        System.Type accountType = System.Type.forName('Schema', 'Schema.Account');
+        System.assertNotEquals(null, accountType);
+        System.assertEquals('Account', accountType.getName());
+    }
+}
+`), nil, "59.0", vmCoreNativeObservation{Status: testreport.StatusPass, Method: "lookupAccount"})
 }

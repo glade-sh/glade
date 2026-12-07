@@ -67,7 +67,6 @@ of a parse result.
 Build and run with CGO enabled:
 
 ```sh
-CGO_ENABLED=1 go test ./...
 CGO_ENABLED=1 go build -o glade ./cmd/glade
 ```
 
@@ -88,10 +87,10 @@ BenchmarkBuildIndex-12    ~3.4 ms/op    ~455 KB/op    ~6,811 allocs/op
 
 ## Validation
 
-Run the parent module suite (the nested parser module needs a separate run):
+Run the parent packages that parse and index Apex:
 
 ```sh
-CGO_ENABLED=1 go test ./...
+CGO_ENABLED=1 go test ./internal/apexast ./internal/typesys
 ```
 
 Run parser and index benchmarks:
@@ -115,7 +114,7 @@ go run ./cmd/glade check --project path/to/project --json
 # Requires an installed or locally linked compat plugin.
 glade plugins install @glade/compat
 glade compat replay testdata/replay/selector-service-domain
-scripts/smoke.sh
+scripts/smoke-runtime.sh ./glade
 ```
 
 After changing the vendored parser, run its module tests above and the affected

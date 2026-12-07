@@ -457,17 +457,30 @@ func (vm *VM) extendsPluginBatchable(typeName string) bool {
 	return false
 }
 
-// pluginBatchableSuperConstructorError reports the native fault of the
-// PluginBatchable constructor for an empty row list
-// (platform_batch_runtime org.tsv:9-10,18-19).
+// The PluginBatchable superclass uses the first record ID during construction.
 func pluginBatchableSuperConstructorError(superName string, args []Value) error {
-	if !strings.EqualFold(strings.TrimSpace(superName), "UserProvisioning.PluginBatchable") {
+	if !strings.EqualFold(strings.TrimSpace(superName), "UserProvisioning.PluginBatchable") ||
+		len(args) != 1 || args[0].Kind != ValueList {
 		return nil
 	}
-	if len(args) == 1 && args[0].Kind == ValueList && len(args[0].List) == 0 {
+	rows := args[0].List
+	if len(rows) == 0 {
 		return listIndexException(0)
 	}
-	return nil
+	row := rows[0]
+	if row.Kind != ValueObject {
+		return nil
+	}
+	if _, id, _ := objectFieldValue(row, "Id"); id.Kind != ValueNull {
+		return nil
+	}
+	const message = "; nested exception is: \n" +
+		"\tcommon.exception.ApiQueryException: \n" +
+		"UserProvisioningRequest where Id = 'null'\n" +
+		"                              ^\n" +
+		"ERROR at Row:1:Column:60\n" +
+		"invalid ID field: null"
+	return &RuntimeError{Type: "System.UnexpectedException", Message: message}
 }
 
 func userProvisioningBatchableType(typeName string) bool {

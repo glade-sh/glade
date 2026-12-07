@@ -22,7 +22,7 @@ func sourceSyntaxDiagnostics(typ typesys.TypeSymbol, body string, bodyOffset int
 	diagnostics = append(diagnostics, sourceSyntaxStatementDiagnostics(typ, code, bodyOffset, source)...)
 	// R071/R072 reject direct member access on a parameterized .class literal.
 	// The standalone literals used by JSON.deserialize remain valid.
-	for _, match := range parameterizedClassMemberAccessPattern.FindAllStringSubmatchIndex(code, -1) {
+	for _, match := range semaParameterizedClassMemberAccessMatches(code) {
 		name := strings.TrimSpace(body[match[2]:match[3]])
 		diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA_SOURCE_SYNTAX", Message: "Unexpected token '" + name + "'.", File: typ.File, Range: semaRange(source, bodyOffset+match[2], bodyOffset+match[3])})
 	}

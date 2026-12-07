@@ -1,0 +1,21 @@
+capture: 2026-11-30 on a Developer scratch org, deleted and verified after the run
+sf: @salesforce/cli/2.159.7
+source APIs: 62.0, 67.0, 68.0
+anonymous: sf apex run with the matching API version
+istest: sf apex run test for returned and fresh with the matching API version
+saved class versions: Tooling API ApexClass.ApiVersion matched the source API
+returned: the Object-held Sale, AuthorizationReversal and Capture results
+retained their concrete types and all satisfied instanceof GatewayResponse
+fresh: the same interface checks passed for directly constructed responses
+guarded cast: the fresh and returned Object-held Sale, AuthorizationReversal
+and Capture responses all passed the guard and cast to GatewayResponse at
+62.0, 67.0 and 68.0 in both routes. The cast result was identical by ===.
+The guarded casts were captured in a second Developer scratch org.
+interface names: boxed tokenization request and response did not match the
+unrelated project PaymentGatewayRequest and GatewayResponse interfaces.
+The same objects matched the qualified CommercePayments interfaces. Both
+checks passed at 62.0, 67.0 and 68.0 in anonymous Apex and @IsTest in the
+same scratch org as the guarded casts. The org was deleted and verified.
+interface casts: both boxed tokenization DTOs threw System.TypeException when
+cast to the unrelated project interfaces at 62.0, 67.0 and 68.0 in anonymous
+Apex and @IsTest. The Developer scratch org was deleted after the capture.

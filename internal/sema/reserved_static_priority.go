@@ -11,9 +11,11 @@ import (
 
 // The captured rows are anonymous-local declarations. They are physically
 // top-level parser inputs, so apply the captured static priority only once
-// the anonymous context is known. Keep every original reserved diagnostic.
+// the anonymous context is known. Keep the reserved diagnostic and expose
+// the native message and caret at the compile boundary.
 func anonymousReservedStaticPriority(index typesys.Index, diagnostics []diagnostic.Diagnostic) []diagnostic.Diagnostic {
 	out := append([]diagnostic.Diagnostic(nil), diagnostics...)
+	sources := newSemaSources(nil, nil)
 	for _, typ := range index.Types {
 		if !hasModifier(typ.Modifiers, vm.AnonymousClassModifier) || typ.NestingDepth != 0 || !strings.EqualFold(typ.LocalName, "Inner") ||
 			len(typ.Members) != 1 || typ.SuperClass != "" || len(typ.Interfaces) != 0 || len(typ.TypeParameters) != 0 || len(typ.Annotations) != 0 {
@@ -37,6 +39,13 @@ func anonymousReservedStaticPriority(index typesys.Index, diagnostics []diagnost
 			if d.Severity == diagnostic.Error && d.Code == "APEXPARSE002" && d.File == typ.File && strings.EqualFold(d.Message, "Identifier name is reserved: Inner") && d.Range != nil &&
 				d.Range.Start.Offset >= typ.Range.Start.Offset && d.Range.Start.Offset < member.Range.Start.Offset {
 				d.NativeMessage = message
+				// A field's declarator range starts at its name, while a
+				// method's range includes its modifiers and return type.
+				position := member.Range.Start
+				if member.Kind == apexast.DeclarationMethod {
+					position = methodDeclarationNameRange(sources, typ, member).Start
+				}
+				d.NativePosition = &position
 			}
 		}
 	}

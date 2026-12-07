@@ -278,10 +278,16 @@ func uriFromPath(path string) DocumentURI {
 	if hasScheme(path) {
 		return DocumentURI(path)
 	}
-	if abs, err := filepath.Abs(path); err == nil {
+	abs, err := filepath.Abs(path)
+	if err == nil {
 		path = abs
 	}
-	return DocumentURI((&url.URL{Scheme: "file", Path: filepath.ToSlash(path)}).String())
+	slashPath := filepath.ToSlash(path)
+	// Only a resolved absolute path can safely be rooted in the file URI.
+	if err == nil && !strings.HasPrefix(slashPath, "/") {
+		slashPath = "/" + slashPath
+	}
+	return DocumentURI((&url.URL{Scheme: "file", Path: slashPath}).String())
 }
 
 func pathFromURI(uri DocumentURI) string {
@@ -293,7 +299,16 @@ func pathFromURI(uri DocumentURI) string {
 	if err != nil || parsed.Scheme != "file" {
 		return raw
 	}
-	return filepath.FromSlash(parsed.Path)
+	path := parsed.Path
+	// A local Windows drive path carries a leading slash in a file URI.
+	local := parsed.Host == "" || strings.EqualFold(parsed.Host, "localhost")
+	if drivePath, ok := strings.CutPrefix(path, "/"); ok && local {
+		volume := filepath.VolumeName(drivePath)
+		if len(volume) == 2 && volume[1] == ':' && filepath.IsAbs(drivePath) {
+			path = drivePath
+		}
+	}
+	return filepath.FromSlash(path)
 }
 
 func schemaURI(parts ...string) DocumentURI {
@@ -315,7 +330,9 @@ func hasScheme(value string) bool {
 		}
 		return false
 	}
-	return true
+	// A raw backslash distinguishes a Windows drive path from a single-letter URI.
+	volume := filepath.VolumeName(value)
+	return volume == "" || !strings.Contains(value, `\`) || strings.HasPrefix(value[len(volume):], "//")
 }
 
 func sameDocument(a, b string) bool {
@@ -325,7 +342,27 @@ func sameDocument(a, b string) bool {
 	if a == b {
 		return true
 	}
-	return canonicalDocumentPath(a) == canonicalDocumentPath(b)
+	return canonicalDocumentPath(a) == canonicalDocumentPath(b) ||
+		fileURIMatchesAmbiguousPath(a, b) || fileURIMatchesAmbiguousPath(b, a)
+}
+
+// A relative indexed path whose first segment holds a colon, such as
+// "pkg:branch/A.cls", reads as a URI. Only a local file URI supplies its
+// filesystem interpretation.
+func fileURIMatchesAmbiguousPath(uri, file string) bool {
+	const prefix = "file:"
+	if len(uri) < len(prefix) || !strings.EqualFold(uri[:len(prefix)], prefix) || !hasScheme(file) {
+		return false
+	}
+	if _, rest, _ := strings.Cut(file, ":"); strings.HasPrefix(rest, "//") {
+		return false
+	}
+	u, err := url.Parse(uri)
+	if err != nil || u.Path == "" || (u.Host != "" && !strings.EqualFold(u.Host, "localhost")) {
+		return false
+	}
+	absolute, err := filepath.Abs(file)
+	return err == nil && absolute == canonicalDocumentPath(uri)
 }
 
 // canonicalPaths memoizes canonicalDocumentPath for absolute inputs, whose
@@ -345,7 +382,15 @@ func canonicalDocumentPath(value string) string {
 	if ok {
 		return cached
 	}
-	path := filepath.Clean(pathFromURI(DocumentURI(value)))
+	path := value
+	if hasScheme(value) {
+		path = pathFromURI(DocumentURI(value))
+		if path == value {
+			// A virtual URI identifies its own document, including its authority.
+			return value
+		}
+	}
+	path = filepath.Clean(path)
 	absolute := filepath.IsAbs(path)
 	if abs, err := filepath.Abs(path); err == nil {
 		path = abs

@@ -22,6 +22,13 @@
  }
  public static SObject build(Schema.SObjectType t, Integer depth, String skipField){
   SObject s=t.newSObject(null,true);
+  // Provision a real feed post directly for the LastEditById replay. The
+  // catalog lists hundreds of FeedItemId targets, many without seed records.
+  if(typeName(t)=='FeedComment' && skipField=='LastEditById') {
+   FeedItem post=new FeedItem(ParentId=UserInfo.getUserId(),Body='Synthetic post',Type='TextPost');
+   insert as system post;
+   s.put('FeedItemId',post.Id);
+  }
   for(Schema.SObjectField f:t.getDescribe().fields.getMap().values()){
    Schema.DescribeFieldResult d=f.getDescribe();
    if(!d.isCreateable()||d.isNillable()||d.isDefaultedOnCreate()) continue;

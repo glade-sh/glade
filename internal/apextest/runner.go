@@ -9,11 +9,13 @@ import (
 	"errors"
 	"fmt"
 	"hash/fnv"
+	"maps"
 	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -46,8 +48,11 @@ import (
 )
 
 type Options struct {
-	testBuildHooks       *runtimeBuildHooks
-	preparedTestMachines map[string]*vm.VM
+	testBuildHooks      *runtimeBuildHooks
+	preparedTestMachine *vm.VM
+	// LocalDescribeAliases exposes local raw describe maps through Schema.getAppDescribe
+	// and Schema.getModuleDescribe. The default enforces the org access boundary.
+	LocalDescribeAliases bool
 	// RuntimeRESTAPIVersion selects the test org REST context, independently of
 	// project and component source API versions. Empty retains the default.
 	RuntimeRESTAPIVersion string
@@ -106,6 +111,10 @@ type Options struct {
 
 	// coverage collects one run's coverage events; set by runCasesGated.
 	coverage *coverageSession
+	// capturedSource returns the run generation's captured bytes of a source
+	// file. Test planning reads sources through it and never from disk, so a
+	// run plans the same bytes it compiled.
+	capturedSource func(file string) (string, bool)
 }
 
 // DiskRuntimeCachePolicyReason identifies the reason a test run will or will
@@ -151,22 +160,28 @@ type PreRunPhaseDurations struct {
 }
 
 type permissionSetMetadata struct {
-	Label                  string                           `xml:"label"`
-	UserLicense            string                           `xml:"userLicense"`
-	ClassAccesses          []permissionSetClassAccess       `xml:"classAccesses"`
-	PageAccesses           []permissionSetPageAccess        `xml:"pageAccesses"`
-	MetadataTypeAccesses   []permissionSetCustomPermission  `xml:"customMetadataTypeAccesses"`
-	TabSettings            []permissionSetTabSetting        `xml:"tabSettings"`
-	CustomPermission       []permissionSetCustomPermission  `xml:"customPermissions"`
-	FieldPermissions       []permissionSetFieldPermission   `xml:"fieldPermissions"`
-	ObjectPermission       []permissionSetObjectPermission  `xml:"objectPermissions"`
-	RecordTypeVisibilities []profileRecordTypeVisibilityXML `xml:"recordTypeVisibilities"`
-	UserPermissions        []permissionSetCustomPermission  `xml:"userPermissions"`
+	Label                   string                           `xml:"label"`
+	UserLicense             string                           `xml:"userLicense"`
+	ClassAccesses           []permissionSetClassAccess       `xml:"classAccesses"`
+	PageAccesses            []permissionSetPageAccess        `xml:"pageAccesses"`
+	MetadataTypeAccesses    []permissionSetCustomPermission  `xml:"customMetadataTypeAccesses"`
+	ApplicationVisibilities []applicationVisibilityXML       `xml:"applicationVisibilities"`
+	TabSettings             []permissionSetTabSetting        `xml:"tabSettings"`
+	CustomPermission        []permissionSetCustomPermission  `xml:"customPermissions"`
+	FieldPermissions        []permissionSetFieldPermission   `xml:"fieldPermissions"`
+	ObjectPermission        []permissionSetObjectPermission  `xml:"objectPermissions"`
+	RecordTypeVisibilities  []profileRecordTypeVisibilityXML `xml:"recordTypeVisibilities"`
+	UserPermissions         []permissionSetCustomPermission  `xml:"userPermissions"`
 }
 
 type permissionSetPageAccess struct {
 	ApexPage string `xml:"apexPage"`
 	Enabled  bool   `xml:"enabled"`
+}
+
+type applicationVisibilityXML struct {
+	Application string `xml:"application"`
+	Visible     bool   `xml:"visible"`
 }
 
 type permissionSetTabSetting struct {
@@ -491,8 +506,18 @@ func runCasesContextWithSemanticGateHooks(ctx context.Context, index typesys.Ind
 // prepareRunSources builds one run's request source cache and runtime
 // generation. A run calls it again, from a clean state, when the build
 // beside the semantic gate panicked.
-func prepareRunSources(index typesys.Index, opts Options, runState *runExecution) (*sourceCache, runtimeGeneration, *typesys.SourceDigestSet, error) {
+func prepareRunSources(index typesys.Index, opts Options, runState *runExecution, gate *compileGate) (*sourceCache, runtimeGeneration, *typesys.SourceDigestSet, error) {
 	sources := newSourceCache()
+	if gate != nil && gate.seal != nil {
+		// A compile-gate rerun continues the request its outermost run
+		// already decided. It runs a subset of that generation's bytes under
+		// the same seal, and reads no file the seal has read.
+		sources.requestDigests = gate.seal
+		sources.subsetPagePublications = []func(){}
+	} else {
+		// The run seals before it reports diagnostics or executes a test.
+		sources.requestDigests.beginSealing()
+	}
 	sources.allowVisualforceDiskDigests = runState.diskCacheEnabled
 	sources.backgroundDiskPublication = opts.BackgroundDiskPublication
 	// A matching snapshot selects the already-loaded project graph for runtime
@@ -542,15 +567,45 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 	if cases == nil {
 		cases = Discover(index, opts)
 	}
-	runtimeRESTAPIVersion, versionErr := storage.ResolveRESTAPIVersion(opts.RuntimeRESTAPIVersion)
+	// A fresh Apex test org runs on the captured platform release, even for
+	// classes saved at earlier source versions. Honor explicit replay contexts.
+	requestedRESTVersion := opts.RuntimeRESTAPIVersion
+	if strings.TrimSpace(requestedRESTVersion) == "" {
+		requestedRESTVersion = "68.0"
+	}
+	runtimeRESTAPIVersion, versionErr := storage.ResolveRESTAPIVersion(requestedRESTVersion)
 	if versionErr != nil {
 		return compileErrorRun(cases, versionErr, started, opts)
 	}
 	defer func() { report.RuntimeRESTAPIVersion = runtimeRESTAPIVersion }()
-	sources, generation, digests, generationErr := prepareRunSources(index, opts, runState)
+	sources, generation, digests, generationErr := prepareRunSources(index, opts, runState, gate)
 	if generationErr != nil {
 		return compileErrorRun(cases, generationErr, started, opts)
 	}
+	// No report and no progress event leaves this run for a generation the
+	// seal did not accept. fail seals before it reports an error; the seals
+	// below decide the run before diagnostics are reported and before a test
+	// executes. A rejected run reports the snapshot mismatch instead.
+	decided := false
+	seal := func() error {
+		decided = true
+		return sealRequestSources(sources, generation.key)
+	}
+	fail := func(err error) testreport.Run {
+		if sealErr := seal(); sealErr != nil {
+			err = sealErr
+		}
+		return compileErrorRun(cases, err, started, opts)
+	}
+	defer func() {
+		// Safety net for a return that did not seal.
+		if decided {
+			return
+		}
+		if err := seal(); err != nil {
+			report = compileErrorRun(cases, err, started, opts)
+		}
+	}()
 	opts.SourceDigests = digests
 	if emitProgress {
 		reportProgress(opts, TestProgress{Event: "compile_start"})
@@ -565,7 +620,7 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 		if result.discardErr != nil {
 			gateErr = errors.Join(gateErr, result.discardErr)
 		}
-		return compileErrorRun(cases, gateErr, started, opts)
+		return fail(gateErr)
 	}
 	generation.controllerCompilation = visualforceControllerCompilationHint(index, diagnostics)
 	diagnostics = gate.withoutScopedDependencyErrors(diagnostics)
@@ -577,18 +632,23 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 		result = early.decide(runtimeGateHint{compilation: generation.controllerCompilation, ok: true})
 	}
 	if result.discardErr != nil {
-		return compileErrorRun(cases, result.discardErr, started, opts)
+		return fail(result.discardErr)
 	}
 	if result.retry {
-		fresh, freshGeneration, _, err := prepareRunSources(index, opts, runState)
+		fresh, freshGeneration, _, err := prepareRunSources(index, opts, runState, gate)
 		if err != nil {
-			return compileErrorRun(cases, err, started, opts)
+			return fail(err)
 		}
 		freshGeneration.oneShot = generation.oneShot
 		freshGeneration.controllerCompilation = generation.controllerCompilation
 		sources, generation = fresh, freshGeneration
 	}
 	if compileErr != nil {
+		// The diagnostics describe the captured generation. Prove it is the
+		// one on disk before reporting them.
+		if err := seal(); err != nil {
+			return fail(err)
+		}
 		return runWithCompileGate(ctx, index, opts, cases, hooks, runState, gate, sources, diagnostics, compileErr, started)
 	}
 	runtimeKey, runtime, runtimeErr := result.key, result.runtime, result.err
@@ -604,6 +664,9 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 		// has no runtime to execute, but its selected cases still belong
 		// in the same cancellation report as a sequential run.
 		if early != nil && runtimeErr == ctx.Err() {
+			if sealErr := seal(); sealErr != nil {
+				return fail(sealErr)
+			}
 			run := unexecutedCaseRun(cases, started, opts, "pass", func(_ int, tc TestCase) testreport.Case {
 				return canceledCase(tc, runtimeErr)
 			})
@@ -612,21 +675,43 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 			}
 			return run
 		}
-		return compileErrorRun(cases, runtimeErr, started, opts)
+		return fail(runtimeErr)
 	}
 	var testCompileStarted time.Time
 	if runState.counters.enabled {
 		testCompileStarted = time.Now()
 	}
-	setups, setupErrors, setupInvokePrograms, setupInvokeErrors, setupSourceErr := compileTestSetupsCached(index, opts.SourceDigests, runtimeKey, testCaseClassSet(cases), sources)
+	// A runtime that depends on the accepted page registry bypasses the
+	// runtime LRU, so there is no entry to evict its companion caches.
+	cacheTestCompilation := !runtime.registryDependentPages
+	if runtime.registryDependentPages {
+		// The semantic gate already queued its diagnostics. Release them
+		// at the same seal, including for runs with a private runtime.
+		sources.publish(func() {
+			semaDiagnosticsCacheMu.Lock()
+			delete(semaDiagnosticsCache, runtimeKey)
+			semaDiagnosticsCacheMu.Unlock()
+		})
+	}
+	setups, setupErrors, setupInvokePrograms, setupInvokeErrors, setupSourceErr := compileTestSetupsCached(index, opts.SourceDigests, runtimeKey, testCaseClassSet(cases), sources, cacheTestCompilation)
 	if setupSourceErr != nil {
-		return compileErrorRun(cases, setupSourceErr, started, opts)
+		return fail(setupSourceErr)
 	}
 	triggerErrors := runtime.TriggerErrors
-	testMethods, testMethodErrors, testInvokePrograms, testInvokeErrors, testSourceErr := compileTestsCached(index, opts.SourceDigests, runtimeKey, cases, sources)
+	testMethods, testMethodErrors, testInvokePrograms, testInvokeErrors, testSourceErr := compileTestsCached(index, opts.SourceDigests, runtimeKey, cases, sources, cacheTestCompilation)
 	if testSourceErr != nil {
-		return compileErrorRun(cases, testSourceErr, started, opts)
+		return fail(testSourceErr)
 	}
+	// Every validation boundary of the run is behind it. Decide the run
+	// here, before a test executes and before anything is published.
+	if err := seal(); err != nil {
+		return fail(err)
+	}
+	for _, publish := range sources.subsetPagePublications {
+		sources.publish(publish)
+	}
+	sources.subsetPagePublications = nil
+	opts.capturedSource = generation.source.capturedSource
 	if runState.counters.enabled {
 		runState.counters.recordObservedPhaseDuration(&runState.counters.phases.testCompileNS, time.Since(testCompileStarted))
 	}
@@ -649,13 +734,16 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 	if index.Project.Root != "" {
 		p, err := sources.capturedProjectSnapshot(index.Project.Root)
 		if err != nil {
-			return compileErrorRun(cases, err, started, opts)
+			return fail(err)
 		}
+		_, hasManifest, _ := p.SFDXManifestDigest()
+		org.TestProjectHasNoPackages = hasManifest && p.Namespace == "" && len(p.SourceNamespaces) == 0 &&
+			len(p.ManagedPackageDependencies) == 0 && len(p.PackageShims) == 0 && len(p.DependencyDiagnostics) == 0
 		testSettings = p.Test
 		testSettings.User = project.ScratchCountryUserDefaults(index.Project.Root, testSettings.User)
 		applyScratchCountryOrg(&org, index.Project.Root)
 		if err := applyConfiguredTestPermissions(&org, p); err != nil {
-			return compileErrorRun(cases, err, started, opts)
+			return fail(err)
 		}
 	}
 	if runState.counters.enabled {
@@ -664,18 +752,27 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 	recordCloneReason("", "run-base", "vm-runtime", runState.counters)
 	machineCloneStarted := time.Now()
 	baseMachine := runtime.restored.CloneMachine(nil)
+	if opts.LocalDescribeAliases {
+		baseMachine.EnableLocalDescribeAliases()
+	}
 	baseMachine.SetExpressionTypeResolver(runtimeExpressionResolver(runtimeKey, index))
 	recordCloneRuntimeMachineDuration(time.Since(machineCloneStarted), runState.counters)
 	baseMachine.SetTestDocumentBaseline(&org)
 	baseMachine.SetTestReportBaseline(&org)
 	baseMachine.SetTestDashboardBaseline(&org)
 	baseMachine.SetTestStandardPricebookBaseline(&org)
+	for _, testCase := range cases {
+		if testCase.SeeAllData {
+			baseMachine.SetTestPrivateRecordBaseline(&org)
+			break
+		}
+	}
 	baseMachine.SetPerfRecorder(runState.vmPerf)
 	baseMachine.SetTraceEnabled(false)
 	if testSettings.HasEnvironment() {
 		baseMachine.SetOrg(&org)
 		if err := baseMachine.ConfigureTestEnvironment(testSettings); err != nil {
-			return compileErrorRun(cases, err, started, opts)
+			return fail(err)
 		}
 	}
 	baseMachine.EnableTestContext()
@@ -726,7 +823,6 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 	planned := make([]testCasePlan, len(cases))
 	results := make([]testreport.Case, len(cases))
 	testRuntimeMethods := indexTestRuntimeMethods(testMethods)
-	opts.preparedTestMachines = prepareTestMethodMachines(baseMachine, cases, testRuntimeMethods)
 	for i, testCase := range cases {
 		if !classSeen[testCase.ClassName] {
 			classSeen[testCase.ClassName] = true
@@ -777,7 +873,7 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 			planned[i].SetupOrg = org
 			planned[i].SetupShared = true
 		}
-		if len(baseMachine.Triggers) == 0 && allPlansSupportJournalIsolation(planned) {
+		if len(baseMachine.Triggers) == 0 && allPlansSupportJournalIsolation(planned, opts.isolationProbeReader()) {
 			runNoSetupJournalPlans(ctx, planned, results, baseMachine, baseRuntimeErr, triggerErrors, org, opts, runState.counters)
 			goto assemble
 		}
@@ -956,6 +1052,12 @@ var (
 	snapshotValidationHook   func(string)
 )
 
+// SetSnapshotValidationHookForTesting observes snapshot validation and
+// publication stages. The returned function restores the previous hook.
+func SetSnapshotValidationHookForTesting(hook func(string)) func() {
+	return setSnapshotValidationHookForTesting(hook)
+}
+
 func setSnapshotValidationHookForTesting(hook func(string)) func() {
 	snapshotValidationHookMu.Lock()
 	previous := snapshotValidationHook
@@ -1068,9 +1170,11 @@ func semanticGateDiagnostics(ctx context.Context, index typesys.Index, artifacts
 				return nil, err
 			}
 			if cacheAllowed {
-				semaDiagnosticsCacheMu.Lock()
-				semaDiagnosticsCache[key] = diagnostics
-				semaDiagnosticsCacheMu.Unlock()
+				sources.publish(func() {
+					semaDiagnosticsCacheMu.Lock()
+					semaDiagnosticsCache[key] = diagnostics
+					semaDiagnosticsCacheMu.Unlock()
+				})
 			}
 		}
 	} else {
@@ -1089,6 +1193,7 @@ func semanticGateDiagnostics(ctx context.Context, index typesys.Index, artifacts
 		if identityErr != nil {
 			return nil, identityErr
 		}
+		sources.rememberSemanticResult(identity)
 		cachePath := semanticResultCachePath(identity)
 		if cacheSlot != "" {
 			cachePath = strings.TrimSuffix(cachePath, ".json") + "-" + cacheSlot + ".json"
@@ -1099,6 +1204,7 @@ func semanticGateDiagnostics(ctx context.Context, index typesys.Index, artifacts
 			RelativePath: cachePath,
 			NoDisk:       !cacheAllowed,
 			BypassMemory: !cacheAllowed,
+			Publish:      sources.publish,
 		}, func() (sema.Result, error) {
 			if perfCounters.enabled {
 				perfCounters.phases.semanticCacheMisses.Add(1)
@@ -1134,9 +1240,12 @@ func semanticGateDiagnostics(ctx context.Context, index typesys.Index, artifacts
 		}
 		diagnostics = result.Diagnostics
 		if cacheAllowed {
-			semaDiagnosticsCacheMu.Lock()
-			semaDiagnosticsCache[key] = append([]diagnostic.Diagnostic(nil), diagnostics...)
-			semaDiagnosticsCacheMu.Unlock()
+			published := append([]diagnostic.Diagnostic(nil), diagnostics...)
+			sources.publish(func() {
+				semaDiagnosticsCacheMu.Lock()
+				semaDiagnosticsCache[key] = published
+				semaDiagnosticsCacheMu.Unlock()
+			})
 		}
 	}
 	if artifacts != nil {
@@ -1145,6 +1254,15 @@ func semanticGateDiagnostics(ctx context.Context, index typesys.Index, artifacts
 	if err := validateGeneration(); err != nil {
 		evictSnapshotCaches(key)
 		return nil, err
+	}
+	if slices.Contains(index.OrgShapeFeatures, "KnowledgeEnabled") {
+		// Group metadata comes from the same project snapshot as runtime
+		// org setup. Keep the extra diagnostics outside the Apex cache.
+		if p, err := sources.capturedProjectSnapshot(index.Project.Root); err == nil {
+			if extra := sema.CheckProjectKnowledgeDataCategories(index, p, analyzeOptions); len(extra) != 0 {
+				diagnostics = append(slices.Clone(diagnostics), extra...)
+			}
+		}
 	}
 	if perfCounters.enabled {
 		perfCounters.recordObservedPhaseDuration(&perfCounters.phases.semanticGateNS, time.Since(gateStarted))
@@ -1258,7 +1376,7 @@ func validateBuildArtifacts(index typesys.Index, artifacts *typesys.BuildArtifac
 // inputs against an artifact snapshot. It is intentionally separate from the
 // compiler source cache: callers use it immediately before cache returns and
 // publications, while compilation consumes the captured arena bytes. request
-// memoizes the physical reads across one request's validation boundaries.
+// is the generation seal that holds each file's evidence across boundaries.
 func validateCapturedBuildGeneration(index typesys.Index, artifacts *typesys.BuildArtifacts, request *requestFileDigests) error {
 	if artifacts == nil {
 		return nil
@@ -1279,7 +1397,7 @@ func validateCapturedBuildGeneration(index typesys.Index, artifacts *typesys.Bui
 		if !ok {
 			return incompleteSourceSnapshotError("missing digest for " + file)
 		}
-		actual, err := request.digest(file)
+		actual, err := request.current(file, expected)
 		if err != nil {
 			return sourceSnapshotMismatch(file, expected, nil, err)
 		}
@@ -1310,14 +1428,14 @@ func validateCapturedBuildGeneration(index typesys.Index, artifacts *typesys.Bui
 }
 
 func validateApexMetadataInput(path string, expected typesys.ApexMetadataInput, request *requestFileDigests) error {
-	actual, err := request.digest(path)
+	if !expected.Present {
+		return request.absent(path)
+	}
+	actual, err := request.current(path, expected.Digest)
 	if err != nil {
-		if os.IsNotExist(err) && !expected.Present {
-			return nil
-		}
 		return sourceSnapshotMismatch(path, expected.Digest, nil, err)
 	}
-	if !expected.Present || actual != expected.Digest {
+	if actual != expected.Digest {
 		return sourceSnapshotMismatch(path, expected.Digest, &actual, nil)
 	}
 	return nil
@@ -1413,6 +1531,7 @@ type runtimeCacheEntry struct {
 	Triggers                     []vm.Trigger
 	TriggerErrors                []error
 	PageNames                    []string
+	pageRegistry                 pageRegistryState
 	BaseErr                      error
 	restored                     vm.RestoredRuntimeTemplate
 	patchAuthority               *runtimePatchAuthority
@@ -1426,9 +1545,10 @@ type runtimeCacheEntry struct {
 // cache-owned so runner startup does not deep-clone methods, classes, triggers,
 // page names, or patch authority that it never reads.
 type runtimeExecutionView struct {
-	TriggerErrors []error
-	BaseErr       error
-	restored      vm.RestoredRuntimeTemplate
+	TriggerErrors          []error
+	BaseErr                error
+	restored               vm.RestoredRuntimeTemplate
+	registryDependentPages bool
 }
 
 type CompiledProjectRuntime struct {
@@ -1437,6 +1557,10 @@ type CompiledProjectRuntime struct {
 	Triggers        []vm.Trigger         `json:"triggers,omitempty"`
 	PageNames       []string             `json:"pageNames,omitempty"`
 	expressionTypes vm.ExpressionTypeResolver
+
+	// PagesDeclared reports that the project declares page sources, so
+	// PageNames is the whole registry even when it is empty.
+	PagesDeclared bool `json:"pagesDeclared,omitempty"`
 }
 
 type setupCompileCacheEntry struct {
@@ -1468,7 +1592,7 @@ func runtimeKey(index typesys.Index) runtimeCacheKey {
 	return runtimeContentKey(index, nil)
 }
 
-// RuntimeContentKey returns the exact key used by compiled-runtime caches.
+// RuntimeContentKey returns the compiled runtime content key.
 func RuntimeContentKey(index typesys.Index, digests *typesys.SourceDigestSet) string {
 	return string(runtimeContentKey(index, digests))
 }
@@ -1627,10 +1751,12 @@ const (
 type runtimeMetadataGeneration struct {
 	hasVisualforcePages         bool // controller fallback can launch its own index and semantic workers
 	standardDuplicateRules      bool
+	orgShapeFeatures            []string
 	authority                   runtimeMetadataAuthority
 	inputs                      map[string]typesys.ApexMetadataInput
-	apiVersions                 map[string]string
+	apiVersions                 map[string]apexFileVersions
 	visualforceInputs           map[string]bool
+	visualforceAPIFallbacks     map[string]string
 	recentVisualforce           map[string]recentVisualforceInput
 	recentVisualforceBytes      int64
 	allowVisualforceDiskDigests bool
@@ -1665,6 +1791,40 @@ func (generation runtimeMetadataGeneration) visualforceDigestLookup() *runtimeDi
 	}
 }
 
+// diskInputDigestLookup is the startup cache's view of this generation's
+// inputs. An Apex source or companion metadata file is answered by the
+// request's seal, so the cache lookup and the publication read no source a
+// boundary or the seal already accounts for; a Visualforce input keeps its
+// own trusted digest.
+func (generation runtimeGeneration) diskInputDigestLookup(request *requestFileDigests) *runtimeDigestLookup {
+	captured := func(path string) ([sha256.Size]byte, bool) {
+		if source, ok := generation.source.inputs[path]; ok {
+			return source.digest, true
+		}
+		if generation.metadata.visualforceInputs[path] {
+			return [sha256.Size]byte{}, false
+		}
+		input, ok := generation.metadata.inputs[path]
+		return input.Digest, ok && input.Present
+	}
+	return &runtimeDigestLookup{
+		eligible: func(path string) bool {
+			if _, ok := captured(path); ok {
+				return true
+			}
+			return generation.metadata.visualforceInputs[path]
+		},
+		current: func(path string) ([sha256.Size]byte, bool) {
+			expected, ok := captured(path)
+			if !ok {
+				return generation.metadata.trustedVisualforceDigest(path)
+			}
+			digest, err := request.current(path, expected)
+			return digest, err == nil
+		},
+	}
+}
+
 type runtimeSourceInput struct {
 	digest [sha256.Size]byte
 	raw    string
@@ -1687,6 +1847,8 @@ type runtimeGeneration struct {
 	// generation, offered to the Visualforce controller compile gate so page
 	// registration does not build and analyze the project a second time.
 	controllerCompilation *visualforce.ControllerCompilation
+	// A transition can capture registrations before falling back to a cached runtime.
+	cachedPagePublications []func()
 	// awaitControllerCompilation, when set, supplies controllerCompilation
 	// once the semantic gate finishes, so the project compile can start
 	// beside the gate. ok false abandons the build; see errRuntimeAbandoned.
@@ -1694,6 +1856,12 @@ type runtimeGeneration struct {
 	// oneShot is Options.OneShotProcess for the run that prepared this
 	// generation. It is not part of any cache key.
 	oneShot bool
+}
+
+func (generation runtimeGeneration) publishCachedPages(sources *sourceCache) {
+	for _, publish := range generation.cachedPagePublications {
+		sources.publish(publish)
+	}
 }
 
 func runtimeKeyWithSourceGeneration(index typesys.Index, generation runtimeSourceGeneration, view *inputview.View) runtimeCacheKey {
@@ -1717,10 +1885,17 @@ func runtimeKeyWithMetadataGeneration(base runtimeCacheKey, generation runtimeMe
 		_, _ = h.Write([]byte(value))
 		_, _ = h.Write([]byte{0})
 	}
-	write("apextest-runtime-metadata-v1")
+	write("apextest-runtime-metadata-v2")
 	write(string(base))
 	write(string(generation.authority))
 	write("standard-duplicate-rules:" + strconv.FormatBool(generation.standardDuplicateRules))
+	for _, feature := range generation.orgShapeFeatures {
+		write("org-shape-feature:" + feature)
+	}
+	for _, root := range slices.Sorted(maps.Keys(generation.visualforceAPIFallbacks)) {
+		write("visualforce-api-fallback:" + root)
+		write(generation.visualforceAPIFallbacks[root])
+	}
 	paths := make([]string, 0, len(generation.inputs))
 	for path := range generation.inputs {
 		paths = append(paths, path)
@@ -1732,7 +1907,11 @@ func runtimeKeyWithMetadataGeneration(base runtimeCacheKey, generation runtimeMe
 		write(strconv.FormatBool(input.Present))
 		_, _ = h.Write(input.Digest[:])
 		_, _ = h.Write([]byte{0})
-		write(generation.apiVersions[strings.TrimSuffix(path, "-meta.xml")])
+		versions := generation.apiVersions[strings.TrimSuffix(path, "-meta.xml")]
+		write(versions.execution)
+		if versions.saved != "" {
+			write(versions.saved)
+		}
 	}
 	return runtimeCacheKey(hex.EncodeToString(h.Sum(nil)))
 }
@@ -1768,6 +1947,10 @@ func cloneRuntimeCacheEntryChecked(in runtimeCacheEntry) (runtimeCacheEntry, boo
 		}
 		triggers[i] = trigger
 		triggers[i].Program = program
+		triggers[i].LocalMethods, ok = runtimePatchCloneMethods(trigger.LocalMethods)
+		if !ok {
+			return runtimeCacheEntry{}, false
+		}
 	}
 	var authority *runtimePatchAuthority
 	if in.patchAuthority != nil {
@@ -1787,6 +1970,7 @@ func cloneRuntimeCacheEntryChecked(in runtimeCacheEntry) (runtimeCacheEntry, boo
 		Triggers:       triggers,
 		TriggerErrors:  runtimePatchCloneSlice(in.TriggerErrors),
 		PageNames:      runtimePatchCloneSlice(in.PageNames),
+		pageRegistry:   in.pageRegistry,
 		BaseErr:        in.BaseErr,
 		restored:       in.restored,
 		patchAuthority: authority,
@@ -1801,9 +1985,10 @@ func runtimeExecutionViewFromEntry(in runtimeCacheEntry) (runtimeExecutionView, 
 		return runtimeExecutionView{}, false
 	}
 	return runtimeExecutionView{
-		TriggerErrors: runtimePatchCloneSlice(in.TriggerErrors),
-		BaseErr:       in.BaseErr,
-		restored:      in.restored,
+		TriggerErrors:          runtimePatchCloneSlice(in.TriggerErrors),
+		BaseErr:                in.BaseErr,
+		restored:               in.restored,
+		registryDependentPages: in.pageRegistry.dependent(),
 	}, true
 }
 
@@ -1967,7 +2152,7 @@ func validateRuntimeSourceDigests(index typesys.Index, digests *typesys.SourceDi
 		if !ok {
 			return incompleteSourceSnapshotError("missing digest for " + file)
 		}
-		actual, err := request.digest(file)
+		actual, err := request.current(file, expected)
 		if err != nil {
 			return sourceSnapshotMismatch(file, expected, nil, err)
 		}
@@ -2088,8 +2273,22 @@ func runtimeFromIndexForExecutionWithSourceDigests(index typesys.Index, digests 
 	return runtimeFromIndexWithSourceDigestsProjected(index, digests, sources, runtimeExecutionProjection, useDiskCache...)
 }
 
+// runtimeFromIndexWithSourceDigestsProjected prepares its own generation, so
+// this one call holds every validation boundary of its request. It seals the
+// request unless the caller already began sealing these sources.
 func runtimeFromIndexWithSourceDigestsProjected[T any](index typesys.Index, digests *typesys.SourceDigestSet, sources *sourceCache, project func(runtimeCacheEntry) (T, bool), useDiskCache ...bool) (runtimeCacheKey, T, error) {
-	return runtimeFromIndexWithPreparedGenerationProjected(index, digests, sources, nil, project, useDiskCache...)
+	if sources == nil {
+		sources = newSourceCache()
+	}
+	owner := sources.requestDigests.beginSealing()
+	key, projected, err := runtimeFromIndexWithPreparedGenerationProjected(index, digests, sources, nil, project, useDiskCache...)
+	if owner {
+		if sealErr := sealRequestSources(sources, key); sealErr != nil {
+			var zero T
+			return key, zero, sealErr
+		}
+	}
+	return key, projected, err
 }
 
 func runtimeFromIndexWithPreparedGenerationProjected[T any](index typesys.Index, digests *typesys.SourceDigestSet, sources *sourceCache, prepared *runtimeGeneration, project func(runtimeCacheEntry) (T, bool), useDiskCache ...bool) (runtimeCacheKey, T, error) {
@@ -2182,11 +2381,12 @@ func runtimeFromIndexWithPreparedGenerationProjected[T any](index typesys.Index,
 				evictSnapshotCaches(key)
 				return key, zero, err
 			}
+			generation.publishCachedPages(sources)
 			return key, cached, nil
 		}
 	}
 
-	digestLookup := generation.metadata.visualforceDigestLookup()
+	digestLookup := generation.diskInputDigestLookup(sources.requestDigests)
 	var lookupInput *startupcache.ValidatedInput
 	if diskCacheAllowed {
 		lookupInput, _ = validatedDiskRuntimeInputWithLookup(index, digests, digestLookup)
@@ -2208,8 +2408,11 @@ func runtimeFromIndexWithPreparedGenerationProjected[T any](index typesys.Index,
 					evictSnapshotCaches(key)
 					return key, zero, err
 				}
-				evicted := storeRuntimeCacheEntry(key, diskEntry)
-				dropEvictedRuntimeCacheCompanions(evicted)
+				sources.publish(func() {
+					evicted := storeRuntimeCacheEntry(key, diskEntry)
+					dropEvictedRuntimeCacheCompanions(evicted)
+				})
+				generation.publishCachedPages(sources)
 				return key, projected, nil
 			}
 		}
@@ -2243,7 +2446,7 @@ func runtimeFromIndexWithPreparedGenerationProjected[T any](index typesys.Index,
 		work.check()
 		rememberRoot()
 	}
-	pageNames := visualforcePageNamesWithSources(index, controllerCompilation, sources)
+	pageNames, pageRegistry := visualforcePageNamesWithSources(index, controllerCompilation, sources)
 	baseMachine := classRuntime.machine
 	if baseMachine == nil {
 		// Preserve cold startup's allocation order: VM construction warms the
@@ -2251,7 +2454,7 @@ func runtimeFromIndexWithPreparedGenerationProjected[T any](index typesys.Index,
 		baseMachine = vm.New(nil)
 	}
 	baseMachine.SetTraceEnabled(false)
-	registerVisualforcePages(baseMachine, pageNames)
+	registerVisualforcePages(baseMachine, pageNames, visualforcePagesDeclared(index))
 	baseErr := work.registerBaseRuntime(baseMachine, methods, classRuntime.unregistered, triggers)
 	if err := sources.sourceSnapshotError(); err != nil {
 		return key, zero, err
@@ -2262,6 +2465,7 @@ func runtimeFromIndexWithPreparedGenerationProjected[T any](index typesys.Index,
 		Triggers:                     triggers,
 		TriggerErrors:                triggerErrors,
 		PageNames:                    pageNames,
+		pageRegistry:                 pageRegistry,
 		BaseErr:                      baseErr,
 		restored:                     vm.NewRestoredRuntimeTemplate(org, baseMachine),
 		executionProjectionValidated: true,
@@ -2281,8 +2485,10 @@ func runtimeFromIndexWithPreparedGenerationProjected[T any](index typesys.Index,
 	}
 	work.check()
 	if !sources.privateRuntime {
-		evicted := storeRuntimeCacheEntry(key, entry)
-		dropEvictedRuntimeCacheCompanions(evicted)
+		sources.publish(func() {
+			evicted := storeRuntimeCacheEntry(key, entry)
+			dropEvictedRuntimeCacheCompanions(evicted)
+		})
 	}
 	if diskCacheAllowed {
 		invokeSnapshotValidationHook("runtime_before_disk_cache_publication")
@@ -2296,14 +2502,31 @@ func runtimeFromIndexWithPreparedGenerationProjected[T any](index typesys.Index,
 			}
 		}
 		root := filepath.Clean(strings.TrimSpace(index.Project.Root))
+		// The seal hands the write to its writer. A background writer never
+		// holds a write for a generation the seal can still reject.
 		switch {
 		case work != nil && strings.TrimSpace(index.Project.Root) != "":
-			orderedPublication(root, func() { work.publish(root, publish) })()
+			// The build keeps its rollback inside the root's publication
+			// lock. A write the seal queues runs later and takes the lock
+			// itself; the run joins this build before it seals.
+			locked := true
+			orderedPublication(root, func() {
+				work.publish(root, func() {
+					sources.publish(func() {
+						if locked {
+							publish()
+						} else {
+							publishSynchronously(root, publish)
+						}
+					})
+				})
+			})()
+			locked = false
 			return key, projected, nil
 		case sources.backgroundDiskPublication:
-			publishInBackground(root, publish)
+			sources.publish(func() { publishInBackground(root, publish) })
 		default:
-			publishSynchronously(root, publish)
+			sources.publish(func() { publishSynchronously(root, publish) })
 		}
 	}
 	if work != nil && work.stage != nil {
@@ -2326,7 +2549,18 @@ func runtimeFromIndexForExecutionWithSourceDigestsAndPerf(index typesys.Index, d
 }
 
 func runtimeFromIndexWithSourceDigestsAndPerfProjected[T any](index typesys.Index, digests *typesys.SourceDigestSet, sources *sourceCache, diskCacheAllowed bool, counters *runPerfCounters, project func(runtimeCacheEntry) (T, bool)) (runtimeCacheKey, T, error) {
-	return runtimeFromIndexWithPreparedGenerationAndPerfProjected(index, digests, sources, nil, diskCacheAllowed, counters, project)
+	if sources == nil {
+		sources = newSourceCache()
+	}
+	owner := sources.requestDigests.beginSealing()
+	key, projected, err := runtimeFromIndexWithPreparedGenerationAndPerfProjected(index, digests, sources, nil, diskCacheAllowed, counters, project)
+	if owner {
+		if sealErr := sealRequestSources(sources, key); sealErr != nil {
+			var zero T
+			return key, zero, sealErr
+		}
+	}
+	return key, projected, err
 }
 
 func runtimeFromIndexWithPreparedGenerationAndPerfProjected[T any](index typesys.Index, digests *typesys.SourceDigestSet, sources *sourceCache, prepared *runtimeGeneration, diskCacheAllowed bool, counters *runPerfCounters, project func(runtimeCacheEntry) (T, bool)) (runtimeCacheKey, T, error) {
@@ -2375,10 +2609,11 @@ func runtimeFromIndexWithPreparedGenerationAndPerfProjected[T any](index typesys
 			return key, zero, err
 		}
 		counters.phases.memoryCacheHits.Add(1)
+		generation.publishCachedPages(sources)
 		return key, cached, nil
 	}
 
-	digestLookup := generation.metadata.visualforceDigestLookup()
+	digestLookup := generation.diskInputDigestLookup(sources.requestDigests)
 	var lookupInput *startupcache.ValidatedInput
 	if diskCacheAllowed {
 		lookupStarted := time.Now()
@@ -2396,9 +2631,12 @@ func runtimeFromIndexWithPreparedGenerationAndPerfProjected[T any](index typesys
 					evictSnapshotCaches(key)
 					return key, zero, err
 				}
-				evicted := storeRuntimeCacheEntry(key, diskEntry)
-				dropEvictedRuntimeCacheCompanions(evicted)
+				sources.publish(func() {
+					evicted := storeRuntimeCacheEntry(key, diskEntry)
+					dropEvictedRuntimeCacheCompanions(evicted)
+				})
 				counters.phases.diskCacheHits.Add(1)
+				generation.publishCachedPages(sources)
 				return key, projected, nil
 			}
 		}
@@ -2435,13 +2673,13 @@ func runtimeFromIndexWithPreparedGenerationAndPerfProjected[T any](index typesys
 			return key, zero, errRuntimeAbandoned
 		}
 	}
-	pageNames := visualforcePageNamesWithSources(index, controllerCompilation, sources)
+	pageNames, pageRegistry := visualforcePageNamesWithSources(index, controllerCompilation, sources)
 	baseMachine := classRuntime.machine
 	if baseMachine == nil {
 		baseMachine = vm.New(nil)
 	}
 	baseMachine.SetTraceEnabled(false)
-	registerVisualforcePages(baseMachine, pageNames)
+	registerVisualforcePages(baseMachine, pageNames, visualforcePagesDeclared(index))
 	baseErr := registerBaseRuntime(baseMachine, methods, classRuntime.unregistered, triggers)
 	counters.recordObservedPhaseDuration(&counters.phases.projectCompileNS, time.Since(compileStarted))
 	restoredStarted := time.Now()
@@ -2457,6 +2695,7 @@ func runtimeFromIndexWithPreparedGenerationAndPerfProjected[T any](index typesys
 		Triggers:                     triggers,
 		TriggerErrors:                triggerErrors,
 		PageNames:                    pageNames,
+		pageRegistry:                 pageRegistry,
 		BaseErr:                      baseErr,
 		restored:                     restored,
 		executionProjectionValidated: true,
@@ -2473,8 +2712,10 @@ func runtimeFromIndexWithPreparedGenerationAndPerfProjected[T any](index typesys
 		evictSnapshotCaches(key)
 		return key, zero, err
 	}
-	evicted := storeRuntimeCacheEntry(key, entry)
-	dropEvictedRuntimeCacheCompanions(evicted)
+	sources.publish(func() {
+		evicted := storeRuntimeCacheEntry(key, entry)
+		dropEvictedRuntimeCacheCompanions(evicted)
+	})
 	if diskCacheAllowed {
 		invokeSnapshotValidationHook("runtime_before_disk_cache_publication")
 		if err := sources.validateCapturedSourceGeneration(); err != nil {
@@ -2482,13 +2723,15 @@ func runtimeFromIndexWithPreparedGenerationAndPerfProjected[T any](index typesys
 			return key, zero, err
 		}
 		root := filepath.Clean(strings.TrimSpace(index.Project.Root))
-		publishSynchronously(root, func() {
-			publicationStarted := time.Now()
-			publicationInput, ok := validatedDiskRuntimeInputForPublication(index, digests, lookupInput, digestLookup)
-			counters.recordObservedPhaseDuration(&counters.phases.cacheValidateNS, time.Since(publicationStarted))
-			if ok {
-				persistDiskRuntimeWithPerfValidatedInput(index, key, org, entry, publicationInput, counters)
-			}
+		sources.publish(func() {
+			publishSynchronously(root, func() {
+				publicationStarted := time.Now()
+				publicationInput, ok := validatedDiskRuntimeInputForPublication(index, digests, lookupInput, digestLookup)
+				counters.recordObservedPhaseDuration(&counters.phases.cacheValidateNS, time.Since(publicationStarted))
+				if ok {
+					persistDiskRuntimeWithPerfValidatedInput(index, key, org, entry, publicationInput, counters)
+				}
+			})
 		})
 	}
 	return key, projected, nil
@@ -2548,10 +2791,10 @@ func allClassesHaveSingleMethod(classIndexes map[string][]int) bool {
 	return true
 }
 
-func compileTestSetupsCached(index typesys.Index, digests *typesys.SourceDigestSet, baseKey runtimeCacheKey, selectedClasses map[string]bool, sources *sourceCache) (map[string][]vm.Method, map[string]error, map[string][]ir.Program, map[string]error, error) {
+func compileTestSetupsCached(index typesys.Index, digests *typesys.SourceDigestSet, baseKey runtimeCacheKey, selectedClasses map[string]bool, sources *sourceCache, cacheAllowed bool) (map[string][]vm.Method, map[string]error, map[string][]ir.Program, map[string]error, error) {
 	key := string(baseKey) + "|setup|" + classSetKey(selectedClasses)
 	setupCacheMu.RLock()
-	if cached, ok := setupCache[key]; ok {
+	if cached, ok := setupCache[key]; ok && cacheAllowed {
 		setupCacheMu.RUnlock()
 		invokeSnapshotValidationHook("setup_before_cache_return")
 		if err := validateRuntimeSourceDigests(index, digests, sources.requestDigests); err != nil {
@@ -2578,20 +2821,24 @@ func compileTestSetupsCached(index typesys.Index, digests *typesys.SourceDigestS
 		evictSnapshotCaches(baseKey)
 		return methods, errs, programs, programErrs, err
 	}
-	setupCacheMu.Lock()
-	setupCache[key] = setupCompileCacheEntry{Methods: methods, Errors: errs, Programs: programs, ProgramErrs: programErrs}
-	setupCacheMu.Unlock()
+	if cacheAllowed {
+		sources.publish(func() {
+			setupCacheMu.Lock()
+			setupCache[key] = setupCompileCacheEntry{Methods: methods, Errors: errs, Programs: programs, ProgramErrs: programErrs}
+			setupCacheMu.Unlock()
+		})
+	}
 	return methods, errs, programs, programErrs, nil
 }
 
-func compileTestsCached(index typesys.Index, digests *typesys.SourceDigestSet, baseKey runtimeCacheKey, cases []TestCase, sources *sourceCache) (map[string]vm.Method, map[string]error, map[string]ir.Program, map[string]error, error) {
+func compileTestsCached(index typesys.Index, digests *typesys.SourceDigestSet, baseKey runtimeCacheKey, cases []TestCase, sources *sourceCache, cacheAllowed bool) (map[string]vm.Method, map[string]error, map[string]ir.Program, map[string]error, error) {
 	// Compile all test methods in each selected class so filtered execution
 	// retains private @isTest helper methods that the selected entry may call.
 	// The invocation program remains limited to the caller-supplied cases.
 	compileCases := expandTestCasesForClasses(index, cases)
 	key := string(baseKey) + "|tests|" + caseSetKey(compileCases)
 	testCacheMu.RLock()
-	if cached, ok := testCache[key]; ok {
+	if cached, ok := testCache[key]; ok && cacheAllowed {
 		testCacheMu.RUnlock()
 		invokeSnapshotValidationHook("test_before_cache_return")
 		if err := validateRuntimeSourceDigests(index, digests, sources.requestDigests); err != nil {
@@ -2623,9 +2870,13 @@ func compileTestsCached(index typesys.Index, digests *typesys.SourceDigestSet, b
 		evictSnapshotCaches(baseKey)
 		return methods, methodErrs, programs, programErrs, err
 	}
-	testCacheMu.Lock()
-	testCache[key] = testCompileCacheEntry{Methods: methods, MethodErrs: methodErrs}
-	testCacheMu.Unlock()
+	if cacheAllowed {
+		sources.publish(func() {
+			testCacheMu.Lock()
+			testCache[key] = testCompileCacheEntry{Methods: methods, MethodErrs: methodErrs}
+			testCacheMu.Unlock()
+		})
+	}
 	return methods, methodErrs, programs, programErrs, nil
 }
 
@@ -2689,25 +2940,17 @@ func indexTestRuntimeMethods(methods map[string]vm.Method) map[string][]vm.Metho
 	return out
 }
 
-// prepareTestMethodMachines builds run-local templates for selected multi-test
-// source groups. Each template starts from the same frozen base and is never
-// executed, so later method registrations detach in the individual clones.
-func prepareTestMethodMachines(base *vm.VM, cases []TestCase, groups map[string][]vm.Method) map[string]*vm.VM {
-	prepared := make(map[string]*vm.VM)
-	active := make(map[string]int)
-	for _, testCase := range cases {
-		active[testMethodSourceKey(testCase.ClassName, testCase.File)]++
+// prepareTestMethodMachine builds a template for the active class source group.
+// Method workers clone it without executing on it or sharing runtime state.
+func prepareTestMethodMachine(base *vm.VM, selected int, methods []vm.Method) *vm.VM {
+	if selected < 2 || len(methods) < 2 {
+		return nil
 	}
-	for key, methods := range groups {
-		if active[key] < 2 || len(methods) < 2 {
-			continue
-		}
-		machine := base.CloneRuntimeFrozenShared(nil)
-		if err := registerTestRuntime(machine, methods); err == nil {
-			prepared[key] = machine
-		}
+	machine := base.CloneRuntimeFrozenShared(nil)
+	if err := registerTestRuntime(machine, methods); err != nil {
+		return nil
 	}
-	return prepared
+	return machine
 }
 
 func containsRegisteredTestMethod(methods []vm.Method, target vm.Method) bool {
@@ -3123,6 +3366,8 @@ func runTestPlansWithSetups(ctx context.Context, classOrder []string, classIndex
 		parallelism = len(classOrder)
 	}
 	if parallelism > 1 {
+		// Scheduling can reorder classes. The caller retains selection order for the report.
+		classOrder = slices.Clone(classOrder)
 		sortClassRunOrder(classOrder, classIndexes, opts.ClassDurationMS, counters)
 	}
 	// Method workers retain private orgs and journals. Budget their initial
@@ -3211,6 +3456,13 @@ func runTestPlansWithSetups(ctx context.Context, classOrder []string, classIndex
 				}
 				methodIndexes := append([]int(nil), classIndexes[groupKey]...)
 				sortMethodIndexes(methodIndexes, planned, opts.MethodDurationMS, counters)
+				// Retain the template only while this class runs. The setup-free
+				// fast path only admits classes with a single selected method.
+				classOpts := opts
+				if len(methodIndexes) > 1 && setupErr == nil {
+					methods := planned[methodIndexes[0]].TestRuntimeMethods
+					classOpts.preparedTestMachine = prepareTestMethodMachine(baseMachine, len(methodIndexes), methods)
+				}
 				if opts.ParallelMethods && len(methodIndexes) > 1 {
 					methodParallelism := methodParallelismForClassRun(opts.Parallelism, parallelism, len(methodIndexes), dispatcher.unfinishedClassCount())
 					if extra := adaptiveBudgets[groupKey]; extra > methodParallelism {
@@ -3226,12 +3478,12 @@ func runTestPlansWithSetups(ctx context.Context, classOrder []string, classIndex
 						}
 						return min(allowed, executionWidth)
 					}
-					runClassMethodIndexes(ctx, methodIndexes, planned, results, setupOrg, setupErr, setupRandom, setupLimits, setupShared, baseMachine, baseRuntimeErr, triggerErrors, opts, counters, methodParallelism, &methodWindow, grow, workerOrgs)
+					runClassMethodIndexes(ctx, methodIndexes, planned, results, setupOrg, setupErr, setupRandom, setupLimits, setupShared, baseMachine, baseRuntimeErr, triggerErrors, classOpts, counters, methodParallelism, &methodWindow, grow, workerOrgs)
 					dispatcher.recordObserved(groupKey, time.Since(classStart).Milliseconds())
 					continue
 				}
 				var journal *storage.IsolationJournal
-				if len(methodIndexes) > 1 && classSupportsJournalIsolation(methodIndexes, planned) {
+				if len(methodIndexes) > 1 && classSupportsJournalIsolation(methodIndexes, planned, opts.isolationProbeReader()) {
 					if setupShared {
 						setupOrg = cloneRuntimeOrgForClass(setupOrg, className, "setup", counters)
 						setupShared = false
@@ -3263,7 +3515,7 @@ func runTestPlansWithSetups(ctx context.Context, classOrder []string, classIndex
 					if cloneOrg {
 						recordCloneFallback(counters)
 					}
-					results[i] = runCase(caseCtx, plan.TestCase, plan.TestMethod, plan.TestRuntimeMethods, plan.TestMethodErr, plan.InvokeProgram, plan.InvokeProgErr, baseMachine, baseRuntimeErr, plan.SetupErr, triggerErrors, plan.SetupOrg, plan.SetupRandom, opts, cloneOrg, caseJournal, counters, plan.SetupLimits)
+					results[i] = runCase(caseCtx, plan.TestCase, plan.TestMethod, plan.TestRuntimeMethods, plan.TestMethodErr, plan.InvokeProgram, plan.InvokeProgErr, baseMachine, baseRuntimeErr, plan.SetupErr, triggerErrors, plan.SetupOrg, plan.SetupRandom, classOpts, cloneOrg, caseJournal, counters, plan.SetupLimits)
 					if caseJournal != nil {
 						if rollbackErr := rollbackJournal(caseJournal, mark, counters); rollbackErr != nil && results[i].Problem == nil {
 							results[i].Status = testreport.StatusFail
@@ -3306,11 +3558,36 @@ func newClassIsolationProbeCache(readFile func(string) ([]byte, error)) *classIs
 	}
 }
 
-func classSupportsJournalIsolation(indexes []int, planned []testCasePlan) bool {
-	return newClassIsolationProbeCache(os.ReadFile).supportsJournalIsolation(indexes, planned)
+// errSourceNotCaptured reports a probe of a file outside the run generation.
+var errSourceNotCaptured = errors.New("source is not part of the captured generation")
+
+// isolationProbeReader serves the journal-isolation probe the generation's
+// captured bytes. Reading the class from disk here would be a second read of
+// a source the run already compiled, and could see a later save.
+func (opts Options) isolationProbeReader() func(string) ([]byte, error) {
+	if opts.capturedSource == nil {
+		return nil
+	}
+	return func(file string) ([]byte, error) {
+		if raw, ok := opts.capturedSource(file); ok {
+			return []byte(raw), nil
+		}
+		return nil, errSourceNotCaptured
+	}
 }
 
-func allPlansSupportJournalIsolation(planned []testCasePlan) bool {
+func isolationProbeReaderFor(readers []func(string) ([]byte, error)) func(string) ([]byte, error) {
+	if len(readers) > 0 && readers[0] != nil {
+		return readers[0]
+	}
+	return os.ReadFile
+}
+
+func classSupportsJournalIsolation(indexes []int, planned []testCasePlan, readers ...func(string) ([]byte, error)) bool {
+	return newClassIsolationProbeCache(isolationProbeReaderFor(readers)).supportsJournalIsolation(indexes, planned)
+}
+
+func allPlansSupportJournalIsolation(planned []testCasePlan, readers ...func(string) ([]byte, error)) bool {
 	if len(planned) == 0 {
 		return true
 	}
@@ -3318,7 +3595,7 @@ func allPlansSupportJournalIsolation(planned []testCasePlan) bool {
 	for i := range planned {
 		indexes[i] = i
 	}
-	return newClassIsolationProbeCache(os.ReadFile).supportsJournalIsolation(indexes, planned)
+	return newClassIsolationProbeCache(isolationProbeReaderFor(readers)).supportsJournalIsolation(indexes, planned)
 }
 
 func (c *classIsolationProbeCache) supportsJournalIsolation(indexes []int, planned []testCasePlan) bool {
@@ -3460,7 +3737,7 @@ func runClassMethodIndexes(ctx context.Context, indexes []int, planned []testCas
 	if parallelism > len(indexes) {
 		parallelism = len(indexes)
 	}
-	useJournal := len(indexes) > 1 && classSupportsJournalIsolation(indexes, planned)
+	useJournal := len(indexes) > 1 && classSupportsJournalIsolation(indexes, planned, opts.isolationProbeReader())
 	jobs := make(chan int)
 	var wg sync.WaitGroup
 	startWorker := func() {
@@ -3730,7 +4007,7 @@ func runCase(ctx context.Context, testCase TestCase, testMethod vm.Method, testR
 			return preInvocationErrorCase(testCase, err)
 		}
 	}
-	prepared := opts.preparedTestMachines[testMethodSourceKey(testCase.ClassName, testCase.File)]
+	prepared := opts.preparedTestMachine
 	usePrepared := prepared != nil && containsRegisteredTestMethod(testRuntimeMethods, testMethod)
 	machineBase := baseMachine
 	if usePrepared {
@@ -3782,6 +4059,9 @@ func runCase(ctx context.Context, testCase TestCase, testMethod vm.Method, testR
 		defer opts.coverage.recordCase(testCase.ClassName, testCase.MethodName, testCase.File, recorder)
 	}
 	result, err := machine.ExecuteTestInClass(invokeProgram, testCase.ClassName)
+	if err == nil {
+		err = machine.DrainTestMethodAsync(&result)
+	}
 	if opts.debugSink != nil {
 		opts.debugSink(testCase.ClassName, testCase.MethodName, result.Debug)
 	}
@@ -3986,7 +4266,7 @@ func cloneRuntimeOrgForClass(org storage.OrgState, className, phase string, coun
 	}
 	recordCloneReason(className, phase, capability, counters...)
 	started := time.Now()
-	clone := org.CloneRuntimeFrozenShared()
+	clone := org.CloneRuntimeForApexTest()
 	recordCloneRuntimeOrgDuration(time.Since(started), counters...)
 	return clone
 }
@@ -4046,7 +4326,7 @@ func RegisterProjectRuntimeWithSourceDigests(machine *vm.VM, index typesys.Index
 	if len(triggerErrors) > 0 {
 		return triggerErrors[0]
 	}
-	registerVisualforcePages(machine, runtime.PageNames)
+	registerVisualforcePages(machine, runtime.PageNames, visualforcePagesDeclared(index))
 	machine.SetExpressionTypeResolver(runtimeExpressionResolver(key, index))
 	return registerBaseRuntime(machine, methods, classes, triggers)
 }
@@ -4083,23 +4363,49 @@ func NewProjectRuntimeForRequest(index typesys.Index) (*vm.VM, error) {
 // or retaining an unused Apex test org and its restored-runtime template.
 func RegisterUncachedProjectRuntimeForRequest(machine *vm.VM, index typesys.Index) error {
 	sources := newSourceCache()
-	if _, err := prepareRuntimeGeneration(index, nil, sources); err != nil {
+	// Registration and its final source check are part of the same decision
+	// as compilation. Keep page publication queued until both succeed.
+	sources.requestDigests.beginSealing()
+	runtime, err := compileUncachedProjectRuntime(index, sources)
+	if err != nil {
 		return err
 	}
-	if err := sources.validateCapturedSourceGeneration(); err != nil {
+	err = RegisterCompiledProjectRuntimeForRequest(machine, runtime)
+	invokeSnapshotValidationHook("uncached_runtime_before_final_validation")
+	if sourceErr := sources.validateCapturedSourceGeneration(); sourceErr != nil {
+		return sourceErr
+	}
+	if err != nil {
 		return err
+	}
+	return sealRequestSources(sources, "")
+}
+
+func compileUncachedProjectRuntime(index typesys.Index, sources *sourceCache) (result CompiledProjectRuntime, err error) {
+	if sources.requestDigests.beginSealing() {
+		defer func() {
+			if sealErr := sealRequestSources(sources, ""); sealErr != nil {
+				result, err = CompiledProjectRuntime{}, sealErr
+			}
+		}()
+	}
+	if _, err := prepareRuntimeGeneration(index, nil, sources); err != nil {
+		return CompiledProjectRuntime{}, err
+	}
+	if err := sources.validateCapturedSourceGeneration(); err != nil {
+		return CompiledProjectRuntime{}, err
 	}
 	invokeSnapshotValidationHook("runtime_after_initial_validation")
 	methods := compileProjectMethods(index, sources)
 	classes := compileProjectClasses(index, methods, sources)
 	triggers, triggerErrors := compileProjectTriggers(index, sources)
-	pageNames := visualforcePageNames(index)
+	pageNames, _ := visualforcePageNamesWithSources(index, nil, sources)
 	baseMachine := vm.New(nil)
 	baseMachine.SetTraceEnabled(false)
-	registerVisualforcePages(baseMachine, pageNames)
+	registerVisualforcePages(baseMachine, pageNames, visualforcePagesDeclared(index))
 	baseErr := registerBaseRuntime(baseMachine, methods, classes, triggers)
 	if err := sources.sourceSnapshotError(); err != nil {
-		return err
+		return CompiledProjectRuntime{}, err
 	}
 	runtime, ok := cloneRuntimeCacheEntryChecked(runtimeCacheEntry{
 		Methods:       methods,
@@ -4110,16 +4416,12 @@ func RegisterUncachedProjectRuntimeForRequest(machine *vm.VM, index typesys.Inde
 		BaseErr:       baseErr,
 	})
 	if !ok {
-		return fmt.Errorf("compiled runtime payload cannot be cloned safely")
+		return CompiledProjectRuntime{}, fmt.Errorf("compiled runtime payload cannot be cloned safely")
 	}
 	if err := sources.validateCapturedSourceGeneration(); err != nil {
-		return err
+		return CompiledProjectRuntime{}, err
 	}
-	err := RegisterCompiledProjectRuntimeForRequest(machine, compiledProjectRuntimeFromEntry(runtime, index))
-	if sourceErr := sources.validateCapturedSourceGeneration(); sourceErr != nil {
-		return sourceErr
-	}
-	return err
+	return compiledProjectRuntimeFromEntry(runtime, index), nil
 }
 
 // RegisterProjectRuntimeForRequestWithSourceDigests compiles a request-scoped
@@ -4172,7 +4474,7 @@ func CompileProjectRuntimeForProject(index typesys.Index, p project.Project, art
 }
 
 func RegisterCompiledProjectRuntimeForRequest(machine *vm.VM, runtime CompiledProjectRuntime) error {
-	registerVisualforcePages(machine, runtime.PageNames)
+	registerVisualforcePages(machine, runtime.PageNames, runtime.PagesDeclared)
 	machine.AddExpressionTypeResolver(runtime.expressionTypes)
 	return registerBaseRuntime(machine, runtime.Methods, runtime.Classes, runtime.Triggers)
 }
@@ -4194,7 +4496,16 @@ func RegisterTestMethodForRequest(machine *vm.VM, index typesys.Index, className
 	if selected == nil {
 		return fmt.Errorf("test method %s.%s not found", className, methodName)
 	}
-	methods, errs := compileTestMethodsForIndex(&index, []TestCase{*selected})
+	// A request index retains the sidecar used to build its runtime, including
+	// absence. A later save must not change the version of this entry alone.
+	sources := newSourceCache()
+	sources.bindSourceDigestLookup(index.SourceDigest)
+	if typ, _, ok := testCaseSymbols(index, *selected); ok {
+		if metadata, captured := index.ApexMetadataForType(typ); captured {
+			sources.apiVersions[selected.File] = versionsFromSidecar(metadata.SavedAPIVersion)
+		}
+	}
+	methods, errs := compileTestMethodsForIndex(&index, []TestCase{*selected}, sources)
 	key := testCaseKey(*selected)
 	if err := errs[key]; err != nil {
 		return err
@@ -4209,6 +4520,7 @@ func RegisterTestMethodForRequest(machine *vm.VM, index typesys.Index, className
 // compiledProjectRuntimeFromKeyedEntry shares the generation's resolver.
 func compiledProjectRuntimeFromKeyedEntry(key runtimeCacheKey, runtime runtimeCacheEntry, index typesys.Index) CompiledProjectRuntime {
 	compiled := compiledProjectRuntimeFromEntry(runtime)
+	compiled.PagesDeclared = visualforcePagesDeclared(index)
 	compiled.expressionTypes = runtimeExpressionResolver(key, index)
 	return compiled
 }
@@ -4221,6 +4533,7 @@ func compiledProjectRuntimeFromEntry(runtime runtimeCacheEntry, indexes ...types
 		PageNames: runtime.PageNames,
 	}
 	if len(indexes) != 0 {
+		compiled.PagesDeclared = visualforcePagesDeclared(indexes[0])
 		compiled.expressionTypes = sema.RuntimeExpressionTypeResolver(indexes[0])
 	}
 	return compiled
@@ -4253,37 +4566,64 @@ func visualforceControllerCompilationHint(index typesys.Index, diagnostics []dia
 }
 
 func visualforcePageNamesWithCompilation(index typesys.Index, compilation *visualforce.ControllerCompilation) []string {
-	return visualforcePageNamesWithSources(index, compilation, newSourceCache())
+	names, _ := collectVisualforcePageNames(index, compilation, newSourceCache(), nil)
+	return names
 }
 
-func visualforcePageNamesWithSources(index typesys.Index, compilation *visualforce.ControllerCompilation, sources *sourceCache) []string {
+func visualforcePageNamesWithSources(index typesys.Index, compilation *visualforce.ControllerCompilation, sources *sourceCache) ([]string, pageRegistryState) {
+	publish := sources.publish
+	if sources != nil && sources.subsetPagePublications != nil {
+		publish = func(write func()) {
+			sources.subsetPagePublications = append(sources.subsetPagePublications, write)
+		}
+	}
+	return collectVisualforcePageNames(index, compilation, sources, publish)
+}
+
+type pageRegistryState struct {
+	retained bool
+	// Candidate files are grouped by project root. The map is immutable after collection.
+	candidates map[string][]string
+}
+
+func (state pageRegistryState) dependent() bool {
+	return state.retained || len(state.candidates) != 0
+}
+
+func collectVisualforcePageNames(index typesys.Index, compilation *visualforce.ControllerCompilation, sources *sourceCache, publish func(func())) ([]string, pageRegistryState) {
+	var registry pageRegistryState
 	if index.Project.Root == "" {
-		return nil
+		return nil, registry
 	}
 	p, err := sources.capturedProjectSnapshot(index.Project.Root)
 	if err != nil {
-		return nil
+		return nil, registry
 	}
 	names := make([]string, 0)
 	seen := make(map[string]bool)
-	appendVisualforcePageNames(&names, seen, p, false, compilation)
-	return names
+	appendVisualforcePageNames(&names, seen, p, false, compilation, publish, &registry)
+	return names, registry
 }
 
 // Only the root project is the gate's analysis subject; dependency projects
 // compile their own pages as before.
-func appendVisualforcePageNames(names *[]string, seen map[string]bool, p project.Project, dependency bool, compilation *visualforce.ControllerCompilation) {
+func appendVisualforcePageNames(names *[]string, seen map[string]bool, p project.Project, dependency bool, compilation *visualforce.ControllerCompilation, publish func(func()), registry *pageRegistryState) {
 	for _, dep := range p.ManagedPackageDependencies {
 		if dep.Status != "loaded" || dep.Project == nil {
 			continue
 		}
-		appendVisualforcePageNames(names, seen, *dep.Project, true, nil)
+		appendVisualforcePageNames(names, seen, *dep.Project, true, nil, publish, registry)
 	}
-	var pageNames []string
-	if !dependency && compilation != nil {
-		pageNames = visualforce.PageNamesWithControllerCompilation(p, compilation)
-	} else {
-		pageNames = visualforce.PageNames(p)
+	pageNames, rejected := visualforce.PageNamesWithDeferredPublication(p, compilation, publish)
+	for _, rejection := range rejected {
+		if rejection.Retained {
+			registry.retained = true
+		} else if rejection.RegistryDependent() {
+			if registry.candidates == nil {
+				registry.candidates = make(map[string][]string)
+			}
+			registry.candidates[p.Root] = append(registry.candidates[p.Root], rejection.File)
+		}
 	}
 	if dependency {
 		// A dependency's pages are installed in the org that packaged them. Keep
@@ -4316,10 +4656,22 @@ func visualforceNamespacedPageName(namespace, name string) string {
 	return namespace + "__" + name
 }
 
-func registerVisualforcePages(machine *vm.VM, names []string) {
+// registerVisualforcePages installs the validated page names. When the
+// project declares page sources, a page that validation left out is unknown
+// even if no other page was accepted.
+func registerVisualforcePages(machine *vm.VM, names []string, declared bool) {
+	if declared {
+		machine.RequirePageRegistration()
+	}
 	for _, name := range names {
 		machine.RegisterPageReference(name)
 	}
+}
+
+// visualforcePagesDeclared reports whether the index generation discovered
+// page sources, so page validation decides every Page token.
+func visualforcePagesDeclared(index typesys.Index) bool {
+	return index.Project.Root != "" && len(index.VisualforcePageNames) != 0
 }
 
 type sourceCache struct {
@@ -4332,7 +4684,7 @@ type sourceCache struct {
 	snapshotErr                 error
 	files                       map[string]string
 	rawFiles                    map[string]string
-	apiVersions                 map[string]string
+	apiVersions                 map[string]apexFileVersions
 	fileRemaps                  map[string][]namespaceremap.Rule
 	capturedFiles               map[string][sha256.Size]byte
 	capturedMetadata            map[string]typesys.ApexMetadataInput
@@ -4340,15 +4692,23 @@ type sourceCache struct {
 	projectMetadataBodies       map[string]string
 	runtimeSourceUnits          map[string]string
 	projectMetadataPrepared     bool
+	projectOrgShapeFeatures     []string
 	capturedProject             *project.Project
 	privateRuntime              bool
 	allowVisualforceDiskDigests bool
 	recentVisualforce           map[string]recentVisualforceInput
 	generationValidator         func() error
-	// requestDigests memoizes physical source reads for the one request this
-	// cache serves, so every validation boundary of that request reuses the
-	// first read of an unchanged file.
+	// requestDigests is the seal of the generation this cache captured. Every
+	// validation boundary observes the files through it and every shared
+	// cache write goes through its publish; see requestFileDigests.
 	requestDigests *requestFileDigests
+	// A compile-gate subset reuses an accepted digest seal. Its runtime
+	// builder collects page writes here until the subset passes its own
+	// validation. A nil slice routes writes directly through the seal.
+	subsetPagePublications []func()
+	// semanticResults are the semantic results this request read or computed.
+	// A rejected seal evicts them with the request's other caches.
+	semanticResults []semanticcache.Identity
 }
 
 // SourceSnapshotMismatchError reports that an authoritative source snapshot no
@@ -4385,7 +4745,7 @@ func newSourceCache() *sourceCache {
 	return &sourceCache{
 		files:          make(map[string]string),
 		rawFiles:       make(map[string]string),
-		apiVersions:    make(map[string]string),
+		apiVersions:    make(map[string]apexFileVersions),
 		requestDigests: &requestFileDigests{},
 	}
 }
@@ -4405,7 +4765,7 @@ func (cache *sourceCache) bindSourceDigests(digests *typesys.SourceDigestSet) {
 	if cache.expectedDigests != digests || cache.expectedDigestLookup != nil {
 		cache.files = make(map[string]string)
 		cache.rawFiles = make(map[string]string)
-		cache.apiVersions = make(map[string]string)
+		cache.apiVersions = make(map[string]apexFileVersions)
 		cache.capturedFiles = nil
 		cache.capturedMetadata = nil
 		cache.recentVisualforce = nil
@@ -4417,7 +4777,7 @@ func (cache *sourceCache) bindSourceDigests(digests *typesys.SourceDigestSet) {
 	// including the empty version, so no live sidecar fallback can alter that
 	// snapshot.
 	if cache.metadataAuthority != runtimeMetadataAuthorityArtifact {
-		cache.apiVersions = make(map[string]string)
+		cache.apiVersions = make(map[string]apexFileVersions)
 	}
 	cache.expectedDigests = digests
 	cache.expectedDigestLookup = nil
@@ -4437,7 +4797,7 @@ func (cache *sourceCache) seedBuildArtifacts(index typesys.Index, artifacts *typ
 	}
 	cache.bindSourceDigests(artifacts.SourceDigests)
 	rawFiles := make(map[string]string)
-	apiVersions := make(map[string]string)
+	apiVersions := make(map[string]apexFileVersions)
 	capturedFiles := make(map[string][sha256.Size]byte)
 	capturedMetadata := make(map[string]typesys.ApexMetadataInput)
 	seedType := func(typ typesys.TypeSymbol) error {
@@ -4455,7 +4815,7 @@ func (cache *sourceCache) seedBuildArtifacts(index typesys.Index, artifacts *typ
 			return incompleteSourceSnapshotError("missing Apex metadata input " + typ.File + "-meta.xml")
 		}
 		capturedMetadata[typ.File+"-meta.xml"] = metadata
-		apiVersions[typ.File] = typ.EffectiveAPIVersion
+		apiVersions[typ.File] = apexFileVersions{saved: metadata.SavedAPIVersion, execution: typ.EffectiveAPIVersion}
 		return nil
 	}
 	for _, typ := range index.Types {
@@ -4478,8 +4838,9 @@ func (cache *sourceCache) seedBuildArtifacts(index typesys.Index, artifacts *typ
 			return incompleteSourceSnapshotError("missing Apex metadata input " + trigger.File + "-meta.xml")
 		}
 		capturedMetadata[trigger.File+"-meta.xml"] = metadata
-		apiVersions[trigger.File] = trigger.EffectiveAPIVersion
+		apiVersions[trigger.File] = apexFileVersions{saved: metadata.SavedAPIVersion, execution: trigger.EffectiveAPIVersion}
 	}
+	cache.requestDigests.expectSizes(rawFiles)
 	cache.mu.Lock()
 	if cache.rawFiles == nil {
 		cache.rawFiles = make(map[string]string)
@@ -4559,6 +4920,7 @@ func (cache *sourceCache) prepareSourceGeneration(index typesys.Index, digests *
 		capturedFiles[file] = actual
 	}
 
+	cache.requestDigests.expectSizes(rawFiles)
 	cache.mu.Lock()
 	cache.files = make(map[string]string)
 	cache.rawFiles = rawFiles
@@ -4604,7 +4966,7 @@ func (cache *sourceCache) prepareMetadataGeneration(index typesys.Index) (runtim
 	}
 
 	inputs := make(map[string]typesys.ApexMetadataInput)
-	apiVersions := make(map[string]string)
+	apiVersions := make(map[string]apexFileVersions)
 	for _, file := range sourceBackedRuntimeFiles(index) {
 		path := file + "-meta.xml"
 		data, err := os.ReadFile(path) // #nosec G304 -- fixed companion of an indexed Apex source.
@@ -4613,11 +4975,11 @@ func (cache *sourceCache) prepareMetadataGeneration(index typesys.Index) (runtim
 				return runtimeMetadataGeneration{}, &SourceSnapshotMismatchError{File: path, Cause: err}
 			}
 			inputs[path] = typesys.ApexMetadataInput{}
-			apiVersions[file] = ""
+			apiVersions[file] = apexFileVersions{}
 			continue
 		}
 		inputs[path] = typesys.ApexMetadataInput{Present: true, Digest: sha256.Sum256(data)}
-		apiVersions[file] = apiVersionFromApexMetadata(data)
+		apiVersions[file] = versionsFromSidecar(project.EffectiveSourceAPIVersionFromMetadata(data, ""))
 	}
 
 	cache.mu.Lock()
@@ -4639,7 +5001,7 @@ func (cache *sourceCache) metadataGeneration() runtimeMetadataGeneration {
 	generation := runtimeMetadataGeneration{
 		authority:   cache.metadataAuthority,
 		inputs:      make(map[string]typesys.ApexMetadataInput, len(cache.capturedMetadata)),
-		apiVersions: make(map[string]string, len(cache.apiVersions)),
+		apiVersions: make(map[string]apexFileVersions, len(cache.apiVersions)),
 	}
 	for path, input := range cache.capturedMetadata {
 		generation.inputs[path] = input
@@ -4648,6 +5010,50 @@ func (cache *sourceCache) metadataGeneration() runtimeMetadataGeneration {
 		generation.apiVersions[file] = version
 	}
 	return generation
+}
+
+// publish routes one write of generation-derived state to a shared cache
+// through the generation seal; see requestFileDigests.publish.
+func (cache *sourceCache) publish(write func()) {
+	if cache == nil {
+		write()
+		return
+	}
+	cache.requestDigests.publish(write)
+}
+
+// sealRequestSources decides a sealing request: see requestFileDigests.seal.
+// A rejected request also drops what earlier requests cached for the same
+// generation, which is no longer the one on disk. key may be empty when the
+// request failed before it had one.
+func sealRequestSources(sources *sourceCache, key runtimeCacheKey) error {
+	if sources == nil {
+		return nil
+	}
+	err := sources.requestDigests.seal()
+	if err == nil {
+		return nil
+	}
+	sources.mu.RLock()
+	identities := append([]semanticcache.Identity(nil), sources.semanticResults...)
+	private := sources.privateRuntime
+	sources.mu.RUnlock()
+	for _, identity := range identities {
+		semanticResults.Evict(identity)
+	}
+	if !private && key != "" {
+		evictSnapshotCaches(key)
+	}
+	return err
+}
+
+func (cache *sourceCache) rememberSemanticResult(identity semanticcache.Identity) {
+	if cache == nil {
+		return
+	}
+	cache.mu.Lock()
+	cache.semanticResults = append(cache.semanticResults, identity)
+	cache.mu.Unlock()
 }
 
 // validateCapturedSourceGeneration prevents an older BuildArtifacts snapshot
@@ -4677,7 +5083,7 @@ func (cache *sourceCache) validateCapturedSourceGenerationRaw() error {
 	recent := cache.recentVisualforce
 	cache.mu.RUnlock()
 	for file, expected := range files {
-		actual, err := cache.requestDigests.digest(file)
+		actual, err := cache.requestDigests.current(file, expected)
 		if err != nil {
 			return cache.recordSnapshotMismatch(file, expected, nil, err)
 		}
@@ -4703,7 +5109,7 @@ func (cache *sourceCache) bindSourceDigestLookup(lookup func(string) ([sha256.Si
 	cache.mu.Lock()
 	cache.files = make(map[string]string)
 	cache.rawFiles = make(map[string]string)
-	cache.apiVersions = make(map[string]string)
+	cache.apiVersions = make(map[string]apexFileVersions)
 	cache.capturedFiles = nil
 	cache.capturedMetadata = nil
 	cache.recentVisualforce = nil
@@ -4746,6 +5152,7 @@ func (cache *sourceCache) recordSnapshotMismatch(file string, expected [sha256.S
 	}
 	err := cache.snapshotErr
 	cache.mu.Unlock()
+	cache.requestDigests.reject(err)
 	return err
 }
 
@@ -4779,18 +5186,27 @@ func (cache *sourceCache) hasArtifactCapturedSource(file string) bool {
 	return artifact && ok
 }
 
+func (cache *sourceCache) bindMethodSource(method *vm.Method) {
+	method.SourceUnit = cache.runtimeSourceUnit(method.File)
+	method.SavedAPIVersion = cache.apexFileVersions(method.File).saved
+}
+
 func (cache *sourceCache) apexAPIVersion(file string) string {
+	return cache.apexFileVersions(file).execution
+}
+
+func (cache *sourceCache) apexFileVersions(file string) apexFileVersions {
 	if cache == nil {
-		return apiVersionForApexFile(file)
+		return versionsFromSidecar(apiVersionForApexFile(file))
 	}
 	cache.mu.Lock()
 	defer cache.mu.Unlock()
 	if version, ok := cache.apiVersions[file]; ok {
 		return version
 	}
-	version := apiVersionForApexFile(file)
+	version := versionsFromSidecar(apiVersionForApexFile(file))
 	if cache.apiVersions == nil {
-		cache.apiVersions = make(map[string]string)
+		cache.apiVersions = make(map[string]apexFileVersions)
 	}
 	cache.apiVersions[file] = version
 	return version
@@ -4901,8 +5317,10 @@ func (work *runtimeBuildWork) passiveStandardRuntimeClasses(indexTypes []typesys
 	for _, class := range existing {
 		seen[strings.ToLower(class.Name)] = true
 	}
-	var out []vm.Class
-	for _, template := range work.passiveStandardRuntimeClassTemplates() {
+	templates := work.currentPassiveStandardRuntimeClassTemplates()
+	// Each shadowing name can exclude at most one template.
+	out := slices.Grow([]vm.Class(nil), max(0, len(templates)-len(seen)))
+	for _, template := range templates {
 		work.check()
 		if seen[template.key] {
 			continue
@@ -4938,17 +5356,24 @@ func (template passiveStandardRuntimeClassTemplate) registrable() vm.Class {
 
 var passiveStandardRuntimeClassCache struct {
 	templates typesys.PlatformViewCache[[]passiveStandardRuntimeClassTemplate]
+	complete  typesys.PlatformViewCache[[]passiveStandardRuntimeClassTemplate]
 	builds    int
 }
 
-// passiveStandardRuntimeClassTemplates builds the passive platform classes once
-// per symbol view, in symbol-view order with the first spelling of each runtime
-// name. Callers filter by project names and register through registrable.
+// A restored runtime can start with fewer namespaces than the process that
+// saved its classes. The complete template catalog includes their gated stubs too.
 func passiveStandardRuntimeClassTemplates() []passiveStandardRuntimeClassTemplate {
-	return (*runtimeBuildWork)(nil).passiveStandardRuntimeClassTemplates()
+	return passiveStandardRuntimeClassCache.complete.GetWithExcluded(func(view []typesys.TypeSymbol, excluded typesys.ExcludedPlatformTypes) []passiveStandardRuntimeClassTemplate {
+		return buildPassiveStandardRuntimeClassTemplates(excluded.CompleteView(view))
+	})
 }
 
-func (work *runtimeBuildWork) passiveStandardRuntimeClassTemplates() []passiveStandardRuntimeClassTemplate {
+// New runtimes register only the current view and late-bind gated classes.
+func currentPassiveStandardRuntimeClassTemplates() []passiveStandardRuntimeClassTemplate {
+	return (*runtimeBuildWork)(nil).currentPassiveStandardRuntimeClassTemplates()
+}
+
+func (work *runtimeBuildWork) currentPassiveStandardRuntimeClassTemplates() []passiveStandardRuntimeClassTemplate {
 	return passiveStandardRuntimeClassCache.templates.Get(func(view []typesys.TypeSymbol) []passiveStandardRuntimeClassTemplate {
 		passiveStandardRuntimeClassCache.builds++
 		return work.buildPassiveStandardRuntimeClassTemplates(view)
@@ -5326,7 +5751,7 @@ func qualifyNestedTypeName(owner, name string, known map[string]bool) string {
 	}
 }
 
-func attachPropertyAccessors(field *vm.Field, className, file string, member typesys.MemberSymbol, source, apiVersion string) {
+func attachPropertyAccessors(field *vm.Field, className, file string, member typesys.MemberSymbol, source, apiVersion, savedAPIVersion string) {
 	for _, accessor := range member.Accessors {
 		if accessor.Kind == "get" {
 			field.HasGetter = true
@@ -5341,6 +5766,7 @@ func attachPropertyAccessors(field *vm.Field, className, file string, member typ
 		if err != nil {
 			continue
 		}
+		method.SavedAPIVersion = savedAPIVersion
 		switch accessor.Kind {
 		case "get":
 			field.Getter = &method
@@ -5443,7 +5869,7 @@ func compileTestSetupMethodsForClasses(index typesys.Index, selectedClasses map[
 				continue
 			}
 			method.IsStatic = true
-			method.SourceUnit = sources.runtimeSourceUnit(typ.File)
+			sources.bindMethodSource(&method)
 			program, err := vm.CompileAnonymous(method.Name + "();")
 			if err != nil {
 				programErrs[typ.Name] = err
@@ -5495,6 +5921,8 @@ func compileTestMethodsForIndex(index *typesys.Index, cases []TestCase, caches .
 				approve = namedPrefixApprovals(*index, typ, member, source)
 			}
 		}
+		// The body uses the source generation's execution API. The method
+		// descriptor retains the indexed API for the caller's source context.
 		method, err := compileProjectMethod(testCase.ClassName, testCase.MethodName, returnType, modifiers, testCase.File, testCase.Range, testCase.BodyRange, source, sources.apexAPIVersion(testCase.File), approve)
 		if err != nil {
 			errs[key] = err
@@ -5503,7 +5931,7 @@ func compileTestMethodsForIndex(index *typesys.Index, cases []TestCase, caches .
 		if testCase.APIVersion != "" {
 			method.APIVersion = testCase.APIVersion
 		}
-		method.SourceUnit = sources.runtimeSourceUnit(testCase.File)
+		sources.bindMethodSource(&method)
 		method.SourceContextBound = testCase.SourceContextBound
 		method.Namespace = testCase.Namespace
 		method.SharingMode = testCase.SharingMode
@@ -5631,28 +6059,24 @@ func releaseStandardSeedMemory() {
 	runtime.GC()
 }
 
-// unshapedCatalogReleased records the one release the unshaped route makes per
-// process. Every later unshaped build keeps what it decodes, so a long-lived
-// process (server, daemon, dev loop) pays the catalog decode once more at most.
-var unshapedCatalogReleased atomic.Bool
+// unshapedCatalogReleaseClaimed lets only the first opted-in unshaped build
+// hold the periodic release and explicitly release the catalog when done.
+var unshapedCatalogReleaseClaimed atomic.Bool
 
-// releaseStandardCatalogMemoryOnce drops the decoded describe catalogs after
-// the first unshaped org build of the process and keeps the unshaped seed.
-// Projects whose org cannot start from the shaped seed (custom objects, a
-// namespace) call it once their org is built: the seed's frozen definitions
-// are shared with that org, so keeping it costs little, and a later build
-// clones it instead of rebuilding the spread. The catalogs rebuild on demand
-// with the same bytes. No collection is forced: the dead catalog goes with the
-// next natural cycle, which then marks a smaller live heap. It does nothing
-// unless the process opted in with storage.EnableStandardCatalogRelease.
-func releaseStandardCatalogMemoryOnce() {
-	if !storage.StandardCatalogReleaseEnabled() {
-		return
+// beginUnshapedCatalogRelease claims the one-time release before acquiring a
+// hold, so overlapping builds cannot keep periodic releases suspended after
+// the owner finishes. The explicit release keeps the unshaped seed, whose
+// frozen definitions are shared with the org. Later builds reuse the seed and
+// decode catalog entries on demand.
+func beginUnshapedCatalogRelease() (finish func()) {
+	if !storage.StandardCatalogReleaseEnabled() || !unshapedCatalogReleaseClaimed.CompareAndSwap(false, true) {
+		return nil
 	}
-	if !unshapedCatalogReleased.CompareAndSwap(false, true) {
-		return
+	endHold := storage.HoldPeriodicStandardCatalogRelease()
+	return func() {
+		defer endHold()
+		storage.ReleaseStandardCatalogCaches()
 	}
-	storage.ReleaseStandardCatalogCaches()
 }
 
 // StandardOrgSeed returns a private runtime clone of the shared standard org.
@@ -5693,6 +6117,10 @@ func shapedStandardApexTestOrg(features []string, domainURL string) storage.OrgS
 		shapedStandardApexTestOrgCache.mu.Lock()
 		defer shapedStandardApexTestOrgCache.mu.Unlock()
 		if shapedStandardApexTestOrgCache.key != string(key) {
+			// The seed build ends with its own release, so a periodic
+			// release part way through would only make the rest of the
+			// build decode the catalog again.
+			defer storage.HoldPeriodicStandardCatalogRelease()()
 			org := standardApexTestOrgForRun()
 			org.APIVersion = storage.DefaultRESTAPIVersion
 			org.DomainURL = domainURL
@@ -5741,17 +6169,22 @@ func orgFromIndexWithError(index typesys.Index, caches ...*sourceCache) (storage
 	if sources.capturedProject != nil {
 		view = sources.capturedProject.Inputs()
 	}
+	features, shapePrepared := sources.projectOrgShapeFeatures, sources.projectMetadataPrepared
 	sources.mu.RUnlock()
 	domainURL, err := project.OrgDomainURLWithInputs(view, index.Project.Root)
 	if err != nil {
 		domainURL = ""
 	}
-	features := []string(nil)
+	var shapeProject *project.Project
 	if index.Project.Root != "" {
-		// The effective project's shape: the snapshot is the one loaded below.
+		// Prepared runtimes seed from the same shape captured in their key.
+		// Direct org construction resolves the shape from its project snapshot.
 		if p, err := sources.capturedProjectSnapshot(index.Project.Root); err == nil {
-			features = project.StandardFieldPolicyFeatures(p)
-		} else {
+			shapeProject = &p
+			if !shapePrepared {
+				features = project.RuntimeOrgShapeFeatures(p)
+			}
+		} else if !shapePrepared {
 			features = project.StandardFieldPolicyFeatures(project.Project{Root: index.Project.Root})
 		}
 	}
@@ -5772,7 +6205,9 @@ func orgFromIndexWithError(index typesys.Index, caches ...*sourceCache) (storage
 		// The shaped route released the catalogs when its seed was built. This
 		// route reads them while the project objects and shape apply, so it
 		// releases once the org is complete, and only once per process.
-		defer releaseStandardCatalogMemoryOnce()
+		if finish := beginUnshapedCatalogRelease(); finish != nil {
+			defer finish()
+		}
 	}
 	org.APIVersion = storage.DefaultRESTAPIVersion
 	org.Namespace = index.Project.Namespace
@@ -5782,13 +6217,14 @@ func orgFromIndexWithError(index typesys.Index, caches ...*sourceCache) (storage
 	}
 	work.check()
 	registry := sobject.BuildDescribeRegistry(schemaFromIndex(index))
-	for name, describe := range registry.Objects {
+	for _, describe := range registry.Objects {
 		work.check()
+		definition := sobject.ToObjectDefinition(describe)
+		ApplyScratchRecordTypeVisibility(shapeProject, features, &definition)
+		object := storage.ProjectObjectState(definition)
+		name := object.Definition.APIName
 		org.MarkExplicitSpreadObject(name)
-		org.Objects[name] = storage.ObjectState{
-			Definition: sobject.ToObjectDefinition(describe),
-			Records:    make(map[storage.ID]storage.Record),
-		}
+		org.Objects[name] = object
 	}
 	personLabels := personAccountRecordTypeLabels(org)
 	personAccountObject, hadPersonAccountObject := org.Objects["PersonAccount"]
@@ -5848,9 +6284,9 @@ func orgFromIndexWithError(index typesys.Index, caches ...*sourceCache) (storage
 			if err != nil {
 				return org, err
 			}
-			applyCustomApplicationRecords(&org, p.ApplicationFiles, p.ReadFile)
 			applyCustomNotificationTypeRecords(&org, p.Root, p.ReadFile)
 			rejections, err := resource.ApplyProjectTolerant(&org, p, readMetadata)
+			applyCustomApplicationRecords(&org, p, readMetadata)
 			if err != nil {
 				if len(project.EmailServiceMetadataFiles(p)) > 0 {
 					return org, err
@@ -5893,7 +6329,7 @@ func orgFromIndexWithError(index typesys.Index, caches ...*sourceCache) (storage
 		if err := resource.ApplyProjectNetworks(&org, *loadedProject, readMetadata); err != nil {
 			return org, err
 		}
-		applyProjectPermissionSetRecords(&org, *loadedProject, permissionSetMetadataCache)
+		applyProjectPermissionSetRecords(&org, *loadedProject, permissionSetMetadataCache, readMetadata)
 		applyManagedDependencyPermissionSetRecords(&org, *loadedProject, permissionSetMetadataCache)
 		work.check()
 		storage.EnsureDeterministicPlatformData(&org)
@@ -5903,6 +6339,9 @@ func orgFromIndexWithError(index typesys.Index, caches ...*sourceCache) (storage
 			return org, err
 		}
 		applyProjectPermissionSetGroupGrants(&org)
+		if err := resource.ApplyProjectSites(&org, *loadedProject, readMetadata); err != nil {
+			return org, err
+		}
 	}
 	work.check()
 	applyReferencedSyntheticFieldSets(&org, index, caches...)
@@ -6492,6 +6931,11 @@ func applyReferencedStandardFieldSet(org *storage.OrgState, fields map[string]ma
 		}
 		sort.Strings(fieldNames)
 		for _, fieldName := range fieldNames {
+			// A source reference cannot supply a packaged field absent from a
+			// complete project snapshot.
+			if state.Definition.CompleteFieldSnapshot && storage.IsNamespacedCustomFieldName(fieldName) {
+				continue
+			}
 			field := objectFields[fieldName]
 			if _, ok := storage.ResolveFieldName(state.Definition, org.Namespace, fieldName); ok {
 				continue
@@ -7671,6 +8115,9 @@ func profileRecordTypeNameMatches(candidate, name, strippedName string) bool {
 func projectProfileRecordTypeDefaults(files []string, readers ...func(string) ([]byte, error)) map[string]string {
 	defaults := make(map[string]string)
 	for _, file := range sortedProfileFilesForDefaults(files) {
+		if profileNameFromPath(file) != "System Administrator" {
+			continue
+		}
 		for objectName, developerName := range loadProfileRecordTypeDefaults(file, readers...) {
 			if _, exists := defaults[objectName]; !exists {
 				defaults[objectName] = developerName
@@ -7849,6 +8296,11 @@ func ensureProjectDataReferencedObjectField(org *storage.OrgState, objectName, q
 		return
 	}
 	if _, ok := storage.ResolveFieldName(state.Definition, org.Namespace, fieldName); ok {
+		return
+	}
+	// Permission and data references do not declare packaged fields absent
+	// from a complete project snapshot.
+	if state.Definition.CompleteFieldSnapshot && storage.IsNamespacedCustomFieldName(fieldName) {
 		return
 	}
 	state.Definition = state.Definition.Clone()
@@ -8070,11 +8522,12 @@ func apexClassBodyHiddenFromProject(projectNamespace string, typ typesys.TypeSym
 }
 
 type customApplicationMetadata struct {
-	Label string `xml:"label"`
+	UIType string `xml:"uiType"`
+	Label  string `xml:"label"`
 }
 
-func applyCustomApplicationRecords(org *storage.OrgState, applicationFiles []string, read func(string) ([]byte, error)) {
-	if org == nil || len(applicationFiles) == 0 {
+func applyCustomApplicationRecords(org *storage.OrgState, p project.Project, readMetadata func(string) ([]byte, error)) {
+	if org == nil || len(p.ApplicationFiles) == 0 {
 		return
 	}
 	storage.EnsureStandardObject(org, "CustomApplication")
@@ -8087,7 +8540,7 @@ func applyCustomApplicationRecords(org *storage.OrgState, applicationFiles []str
 	if menu.Records == nil {
 		menu.SetRecords(make(map[storage.ID]storage.Record))
 	}
-	paths := append([]string(nil), applicationFiles...)
+	paths := append([]string(nil), p.ApplicationFiles...)
 	sort.Strings(paths)
 	appSeq := len(apps.Records) + 1
 	menuSeq := len(menu.Records) + 1
@@ -8097,14 +8550,24 @@ func applyCustomApplicationRecords(org *storage.OrgState, applicationFiles []str
 			continue
 		}
 		label := developerName
-		if data, err := read(path); err == nil {
+		lightningMenu := false
+		if data, err := readMetadata(path); err == nil {
 			var meta customApplicationMetadata
-			if xml.Unmarshal(data, &meta) == nil && strings.TrimSpace(meta.Label) != "" {
-				label = strings.TrimSpace(meta.Label)
+			if xml.Unmarshal(data, &meta) == nil {
+				lightningMenu = p.Namespace == "" && strings.TrimSpace(meta.UIType) == "Lightning"
+				if name := strings.TrimSpace(meta.Label); name != "" {
+					label = name
+				}
 			}
 		}
 		appID := storage.ID(fmt.Sprintf("02u%012d", appSeq))
 		menuID := storage.ID(fmt.Sprintf("0DS%012d", menuSeq))
+		if lightningMenu {
+			if org.Metadata.ApplicationMenuGrants == nil {
+				org.Metadata.ApplicationMenuGrants = make(map[storage.ID][]storage.ID)
+			}
+			org.Metadata.ApplicationMenuGrants[storage.IDIdentityKey(appID)] = nil
+		}
 		appSeq++
 		menuSeq++
 		apps.PutRecord(appID, storage.Record{
@@ -8883,14 +9346,48 @@ func problemFromError(err error, testCase TestCase) *testreport.Problem {
 		if len(stack) == 0 {
 			stack = problem("RuntimeError", err.Error(), testCase).Stack
 		}
-		kind := runtimeErr.Type
-		if kind == "" {
+		kind := runtimeErr.TestExceptionType()
+		if runtimeErr.BuiltinUnexpectedException() {
+			kind = "System.UnexpectedException"
+		}
+		if runtimeErr.PlatformFault && !runtimeErr.ReportsPlatformFaultType() {
+			kind = ""
+		} else if kind == "" {
 			kind = "RuntimeError"
+		} else if !runtimeErr.PlatformFault && !runtimeErr.ExceptionFromClassInstance() && !strings.Contains(kind, ".") {
+			// Named test results qualify platform exceptions at the reporting boundary.
+			if canonical, builtin := typesys.StandardExceptionName(kind); builtin {
+				kind = "System." + canonical
+			}
+		}
+		message := runtimeErr.Message
+		detail := ""
+		if kind == "System.QueryException" {
+			// Keep generated SOQL context available without changing the
+			// exception message Salesforce reports for the selected test.
+			message = runtimeErr.ExceptionMessage()
+			detail = strings.TrimSpace(strings.TrimPrefix(runtimeErr.Message, message))
+		}
+		var apexStackTrace string
+		if runtimeErr.TestResultMessageOnly() {
+			kind = ""
+		} else {
+			apexStackTrace = runtimeErr.TestApexStackTraceString()
+		}
+		if kind == "System.NullPointerException" ||
+			(kind == "NullPointerException" && !runtimeErr.ExceptionFromClassInstance()) {
+			// Named test results use the Apex diagnostic for null dereferences.
+			if raw := runtimeErr.ExceptionMessage(); raw == "Attempt to de-reference a null object" {
+				kind = "System.NullPointerException"
+				message = raw
+			}
 		}
 		return &testreport.Problem{
-			Type:    kind,
-			Message: runtimeErr.Message,
-			Stack:   stack,
+			Type:           kind,
+			Message:        message,
+			Detail:         detail,
+			Stack:          stack,
+			ApexStackTrace: apexStackTrace,
 		}
 	}
 	return problem("RuntimeError", err.Error(), testCase)

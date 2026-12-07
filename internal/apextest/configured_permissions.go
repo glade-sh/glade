@@ -70,6 +70,7 @@ func applyConfiguredTestPermissions(org *storage.OrgState, p project.Project) er
 	if _, err := machine.Execute(program); err != nil {
 		return fmt.Errorf("glade.yml: test permission assignments: %w", err)
 	}
+	applyAssignedPermissionSetRecordTypes(org, p)
 	return nil
 }
 

@@ -2,6 +2,7 @@ package vm
 
 import (
 	"fmt"
+	"io"
 	"regexp"
 	"regexp/syntax"
 	"sort"
@@ -41,17 +42,39 @@ type regexp2Plan struct {
 	linearProg           *syntax.Prog   // the same pattern as a program, for the hitEnd simulation
 	linearMu             sync.Mutex
 	linearHit            string
+	linearHitLoneRunes   bool
+	nestedRepeats        bool // nested unbounded quantifiers
 	requireEndOnce       sync.Once
 	requireEndObs        *requireEndObserver
 }
 
 func buildGraphemeBoundaryTable(input string) *graphemeBoundaryTable {
+	segmentationInput := input
+	if hasLoneSurrogate(input) {
+		// uniseg reads UTF-8 scalars. Give each decoded surrogate one U+FFFD,
+		// which has the same grapheme break property and encoded width.
+		scalars := []byte(input)
+		for pos := 0; pos < len(input); {
+			r, size := decodeApexRune(input[pos:])
+			if r >= 0xD800 && r <= 0xDFFF {
+				copy(scalars[pos:pos+size], "\uFFFD")
+			}
+			pos += size
+		}
+		segmentationInput = string(scalars)
+	}
+	return graphemeBoundariesForView(input, segmentationInput)
+}
+
+// Both views have the same byte offsets. The segmentation view determines
+// the cluster boundaries and input supplies the exact bytes in each cluster.
+func graphemeBoundariesForView(input, segmentationInput string) *graphemeBoundaryTable {
 	table := &graphemeBoundaryTable{boundaryBytes: map[int]bool{0: true}}
 	pos := 0
-	g := uniseg.NewGraphemes(input)
+	g := uniseg.NewGraphemes(segmentationInput)
 	for g.Next() {
-		cluster := g.Str()
-		next := pos + len(cluster)
+		next := pos + len(g.Str())
+		cluster := input[pos:next]
 		table.clusters = append(table.clusters, graphemeCluster{text: cluster, startByte: pos, endByte: next})
 		table.boundaryBytes[next] = true
 		pos = next
@@ -68,10 +91,10 @@ func (g *graphemeBoundaryTable) isBoundaryByte(pos int) bool {
 }
 
 func compileRegexp2PlanForInput(callee, source, input string) (*regexp2Plan, error) {
-	return compileRegexp2PlanForInputWithException(callee, source, input, "StringException")
+	return compileRegexp2PlanForInputWithException(callee, source, input, "StringException", nil)
 }
 
-func compileRegexp2PlanForInputWithException(callee, source, input, exceptionType string) (*regexp2Plan, error) {
+func compileRegexp2PlanForInputWithException(callee, source, input, exceptionType string, table *graphemeBoundaryTable) (*regexp2Plan, error) {
 	traits := regexTraitsFor(source, input)
 	// A pattern without grapheme tokens compiles independently of its input:
 	// it needs no cluster table and its plan can be shared between calls.
@@ -92,15 +115,14 @@ func compileRegexp2PlanForInputWithException(callee, source, input, exceptionTyp
 	if err != nil {
 		return nil, err
 	}
-	var table *graphemeBoundaryTable
-	if !inputIndependent {
+	if !inputIndependent && table == nil {
 		table = buildGraphemeBoundaryTable(input)
 	}
 	internal := map[string]bool{}
 	for _, name := range loopNames {
 		internal[name] = true
 	}
-	regexp2Source = rewriteGraphemeTokensForRegexp2(regexp2Source, table, internal)
+	regexp2Source = escapeEncodedLoneSurrogates(rewriteGraphemeTokensForRegexp2(regexp2Source, table, internal))
 	re, err := regexp2.Compile(regexp2Source, regexp2.None)
 	if err != nil {
 		return nil, newRegexSyntaxError(exceptionType, source, err)
@@ -127,8 +149,9 @@ func compileRegexp2PlanForInputWithException(callee, source, input, exceptionTyp
 		endAssertionGroups: endGroups,
 		loopGroups:         loopNames,
 	}
-	nestSource, linearSource, linearOK := javaRegexRemoveQuoting(effective), regexp2Source, true
-	if linearOK && javaRegexNestsUnboundedRepeats(nestSource) && regexLinearAnchorsSafe(nestSource) && regexLinearAnchorsSafe(linearSource) {
+	nestSource, linearSource := javaRegexRemoveQuoting(effective), regexp2Source
+	plan.nestedRepeats = javaRegexNestsUnboundedRepeats(nestSource)
+	if plan.nestedRepeats && regexLinearAnchorsSafe(nestSource) && regexLinearAnchorsSafe(linearSource) {
 		// Java matches these in polynomial time; regexp2 backtracks exponentially
 		// when the match fails. A linear engine decides whether any match exists.
 		if linear, err := regexp.Compile(linearSource); err == nil {
@@ -300,22 +323,31 @@ func (p *regexp2Plan) findValidStartingAt(input string, startAt int) (*regexp2.M
 	match, err := searchRegexp2(p.re, input, func() (*regexp2.Match, error) {
 		return p.re.FindStringMatchStartingAt(input, startAt)
 	})
-	for match != nil && err == nil {
-		if p.validGraphemeMatch(input, match) {
-			if err := p.checkStackDepth(match); err != nil {
-				return nil, err
-			}
-			return match, nil
-		}
-		match, err = p.findNext(input, match)
+	return p.firstValidMatch(input, match, err, byteIndexForUTF8RuneIndex)
+}
+
+func (p *regexp2Plan) findValidRunesStartingAt(input string, runes []rune, startAt int) (*regexp2.Match, error) {
+	if p.linear != nil && p.noLinearMatchWithLoneRunes(input, hasLoneSurrogate(input)) {
+		return nil, nil
 	}
-	return nil, err
+	match, err := searchRegexp2(p.re, input, func() (*regexp2.Match, error) {
+		return p.re.FindRunesMatchStartingAt(runes, startAt)
+	})
+	return p.firstValidMatch(input, match, err, byteIndexForRuneIndex)
 }
 
 func (p *regexp2Plan) findNextValid(input string, prev *regexp2.Match) (*regexp2.Match, error) {
+	return p.findNextValidWithOffsets(input, prev, byteIndexForUTF8RuneIndex)
+}
+
+func (p *regexp2Plan) findNextValidWithOffsets(input string, prev *regexp2.Match, runeToByte func(string, int) (int, error)) (*regexp2.Match, error) {
 	match, err := p.findNext(input, prev)
+	return p.firstValidMatch(input, match, err, runeToByte)
+}
+
+func (p *regexp2Plan) firstValidMatch(input string, match *regexp2.Match, err error, runeToByte func(string, int) (int, error)) (*regexp2.Match, error) {
 	for match != nil && err == nil {
-		if p.validGraphemeMatch(input, match) {
+		if p.validGraphemeMatchWithOffsets(input, match, -1, runeToByte) {
 			if err := p.checkStackDepth(match); err != nil {
 				return nil, err
 			}
@@ -332,7 +364,7 @@ func (p *regexp2Plan) findNext(input string, prev *regexp2.Match) (*regexp2.Matc
 	})
 }
 
-func (p *regexp2Plan) validGraphemeMatch(input string, match *regexp2.Match) bool {
+func (p *regexp2Plan) validGraphemeMatchWithOffsets(input string, match *regexp2.Match, splitAt int, runeToByte func(string, int) (int, error)) bool {
 	if p.grapheme == nil || len(p.internalGroupNames) == 0 {
 		return true
 	}
@@ -342,11 +374,24 @@ func (p *regexp2Plan) validGraphemeMatch(input string, match *regexp2.Match) boo
 			continue
 		}
 		for _, capture := range group.Captures {
-			startByte, err := byteIndexForRuneIndex(input, capture.Index)
+			start, end := capture.Index, capture.Index+capture.Length
+			if splitAt >= 0 {
+				// The interior of a surrogate pair cannot be a grapheme boundary.
+				if start == splitAt+1 || end == splitAt+1 {
+					return false
+				}
+				if start > splitAt {
+					start--
+				}
+				if end > splitAt {
+					end--
+				}
+			}
+			startByte, err := runeToByte(input, start)
 			if err != nil {
 				return false
 			}
-			endByte, err := byteIndexForRuneIndex(input, capture.Index+capture.Length)
+			endByte, err := runeToByte(input, end)
 			if err != nil {
 				return false
 			}
@@ -371,11 +416,11 @@ func (p *regexp2Plan) matchByteIndices(input string, match *regexp2.Match, runeO
 		}
 		startRune := runeOffset + group.Index
 		endRune := startRune + group.Length
-		startByte, err := byteIndexForRuneIndex(input, startRune)
+		startByte, err := byteIndexForUTF8RuneIndex(input, startRune)
 		if err != nil {
 			return nil, err
 		}
-		endByte, err := byteIndexForRuneIndex(input, endRune)
+		endByte, err := byteIndexForUTF8RuneIndex(input, endRune)
 		if err != nil {
 			return nil, err
 		}
@@ -438,20 +483,45 @@ func regexLinearAnchorsSafe(source string) bool {
 // input, so the backtracking search can be skipped. It answers false whenever
 // the pattern is not one that nests unbounded repeats.
 func (p *regexp2Plan) noLinearMatch(input string) bool {
+	return p.noLinearMatchWithLoneRunes(input, false)
+}
+
+func (p *regexp2Plan) noLinearMatchWithLoneRunes(input string, loneRunes bool) bool {
 	if p.linear == nil || len(input) < 16 {
 		return false
 	}
 	p.linearMu.Lock()
-	known := p.linearHit == input
+	known := p.linearHit == input && p.linearHitLoneRunes == loneRunes
 	p.linearMu.Unlock()
 	if known {
 		return false
 	}
-	if p.linear.FindStringIndex(input) == nil {
+	var matched bool
+	if loneRunes {
+		// Match the same runes as regexp2; Go's string decoder would turn
+		// each encoded surrogate into three replacement characters.
+		reader := apexRegexRuneReader(input)
+		matched = p.linear.MatchReader(&reader)
+	} else {
+		matched = p.linear.MatchString(input)
+	}
+	if !matched {
 		return true
 	}
 	p.linearMu.Lock()
 	p.linearHit = input
+	p.linearHitLoneRunes = loneRunes
 	p.linearMu.Unlock()
 	return false
+}
+
+type apexRegexRuneReader string
+
+func (r *apexRegexRuneReader) ReadRune() (rune, int, error) {
+	if len(*r) == 0 {
+		return 0, 0, io.EOF
+	}
+	next, size := decodeApexRune(string(*r))
+	*r = (*r)[size:]
+	return next, size, nil
 }

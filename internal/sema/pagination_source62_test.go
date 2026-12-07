@@ -11,12 +11,15 @@ import (
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
-// hierarchy_setting_runas_pagination/ORG-RUN.txt: the HhBody project deployed
+// hierarchy_setting_runas_pagination/org.tsv: the HhBody project deployed
 // and ran Database.getPaginationCursor(String) and (String, AccessLevel) at
-// source API 62.0 and 67.0 (org.tsv rows 62.0 and 67.0, both routes).
+// source API 62.0, 67.0 and 68.0 (both routes; the anonymous rows at 62.0
+// and 68.0 and the isTest rows at each API).
+// The saved-test captures also reach the method through the ordinary nested
+// classes that call getNumRecords at APIs 61.0 and 63.0 through 65.0.
 func TestHierarchySettingRunAsPaginationProjectCompiles(t *testing.T) {
 	fixture := "../apextest/testdata/conformance/hierarchy_setting_runas_pagination/project"
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range []string{"61.0", "62.0", "63.0", "64.0", "65.0", "67.0"} {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			err := filepath.Walk(fixture, func(path string, info os.FileInfo, err error) error {

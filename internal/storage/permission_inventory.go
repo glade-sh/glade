@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"reflect"
 	"sort"
 	"strings"
 	"sync"
@@ -66,7 +67,8 @@ func seedStandardPermissionInventory(org *OrgState) map[string]ID {
 		sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
 		for _, id := range ids {
 			record := state.Records[id]
-			if !usedLicenses[id] && strings.EqualFold(record.Fields[keyField].String, license.Key) {
+			key, _ := record.GetField(keyField)
+			if !usedLicenses[id] && strings.EqualFold(key.String, license.Key) {
 				licenseIDs[i] = id
 				break
 			}
@@ -108,7 +110,7 @@ func seedStandardPermissionInventory(org *OrgState) map[string]ID {
 			sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
 			var profileID ID
 			for _, candidate := range ids {
-				if !usedProfiles[candidate] && profiles[candidate].Fields["Name"].String == seed.Profile {
+				if !usedProfiles[candidate] && ProfileName(profiles[candidate]) == seed.Profile {
 					profileID = candidate
 					break
 				}
@@ -129,14 +131,11 @@ func seedStandardPermissionInventory(org *OrgState) map[string]ID {
 					profileRecordsChanged = true
 				}
 			}
-			// Profile.UserType from the fresh-org capture (profile_usertype).
-			// putSeedRecord fills absent fields only, so a profile seeded or
-			// imported with its own UserType keeps it.
-			if seed.UserType != "" {
-				if _, exists := org.Objects["Profile"].Records[profileID].Fields["UserType"]; !exists {
-					profileRecordsChanged = true
-				}
+			// Imported profiles can supply or explicitly clear their own UserType.
+			profile := org.Objects["Profile"].Records[profileID]
+			if _, supplied := profile.GetField("UserType"); seed.UserType != "" && !supplied && !profile.HasExplicitNull("UserType") {
 				putSeedRecord(org, "Profile", Record{ID: profileID, Object: "Profile", Fields: map[string]Value{"UserType": StringValue(seed.UserType)}})
+				profileRecordsChanged = true
 			}
 			usedProfiles[profileID] = true
 			fields["ProfileId"] = IDValue(profileID)
@@ -146,6 +145,28 @@ func seedStandardPermissionInventory(org *OrgState) map[string]ID {
 			applyCapturedProfilePermissions(fields, seed.Profile)
 			if seed.Profile == "System Administrator" {
 				fields["PermissionsInstallPackaging"] = BooleanValue(true)
+				if profile, known := StandardAPI68DescribeProfile(org.Features); known && profile == "P0" {
+					profile := org.Objects["Profile"].Records[profileID]
+					if len(profile.ExplicitNulls) == 0 {
+						defaults := make(map[string]Value)
+						for _, field := range developerAdditionalAdministratorPermissions {
+							if _, present := profile.GetField(field); !present {
+								defaults[field] = BooleanValue(true)
+							}
+						}
+						if len(defaults) != 0 && matchesAdministratorSeed(profile, bootstrapProfileSeedFields(profileID)) {
+							putSeedRecord(org, "Profile", Record{ID: profileID, Object: "Profile", Fields: defaults})
+							profileRecordsChanged = true
+						}
+					}
+					set, exists := org.Objects["PermissionSet"].Records[id]
+					if !exists || matchesAdministratorSeed(set, fields) {
+						for _, field := range developerAdditionalAdministratorPermissions {
+							fields[field] = BooleanValue(true)
+						}
+					}
+				}
+				fields = administratorSeedFields(org, "PermissionSet", id, fields)
 			}
 			profileSets[seed.Profile] = id
 		}
@@ -156,6 +177,103 @@ func seedStandardPermissionInventory(org *OrgState) map[string]ID {
 		RebuildObjectIndexes(org, "Profile")
 	}
 	return profileSets
+}
+
+// Preserve stored administrator settings during permission inventory migration.
+// Permission readers use canonical keys for profile ownership. Move only a
+// unique stored alias and leave explicit nulls and ambiguous keys alone.
+func administratorSeedFields(org *OrgState, object string, id ID, defaults map[string]Value) map[string]Value {
+	stored, exists := org.Objects[object].Records[id]
+	if !exists {
+		return defaults
+	}
+	var migrated bool
+	for field := range defaults {
+		if _, exact := stored.Fields[field]; exact {
+			continue
+		}
+		if stored.HasExplicitNull(field) {
+			delete(defaults, field)
+			continue
+		}
+		alias, ambiguous := uniqueStoredFieldAlias(stored, field)
+		if ambiguous {
+			// Preserve the stored spellings. Only the reserved profile's
+			// identity has a canonical fallback independent of those values.
+			if object != "Profile" || field != "Name" {
+				delete(defaults, field)
+			}
+			continue
+		}
+		if alias != "" {
+			if !migrated {
+				stored = stored.Clone()
+				migrated = true
+			}
+			stored.Fields[field] = stored.Fields[alias]
+			delete(stored.Fields, alias)
+		}
+	}
+	if migrated {
+		state, _ := EnsureMutableObjectRecords(org, object)
+		state.PutRecord(id, stored)
+	}
+	return defaults
+}
+
+// ProfileName resolves the identity used for profile-owned permission sets and
+// user permission checks. Imported rows may have a single legacy spelling.
+func ProfileName(profile Record) string {
+	value, exact := profile.Fields["Name"]
+	if !exact {
+		key, _ := uniqueStoredFieldAlias(profile, "Name")
+		if key == "" || profile.HasExplicitNull("Name") {
+			return ""
+		}
+		value = profile.Fields[key]
+	}
+	if value.Kind == ValueString {
+		return value.String
+	}
+	return ""
+}
+
+func uniqueStoredFieldAlias(record Record, field string) (alias string, ambiguous bool) {
+	for key := range record.Fields {
+		if strings.EqualFold(key, field) {
+			if alias != "" {
+				return "", true
+			}
+			alias = key
+		}
+	}
+	return alias, false
+}
+
+// A legacy administrator can lack newer defaults. Compare the original fields
+// by Apex field name and count every stored key so ambiguous or edited records
+// cannot qualify for additional grants.
+func matchesAdministratorSeed(stored Record, defaults map[string]Value) bool {
+	if defaults == nil || len(stored.ExplicitNulls) != 0 {
+		return false
+	}
+	matched := 0
+	for field, expected := range defaults {
+		value, present := stored.GetField(field)
+		if !present && stored.Object == "PermissionSet" && field == fieldServiceAccessPermission {
+			continue
+		}
+		if !present || !reflect.DeepEqual(value, expected) {
+			return false
+		}
+		matched++
+	}
+	for _, field := range developerAdditionalAdministratorPermissions {
+		if value, present := stored.GetField(field); present && value.Kind == ValueBoolean && value.Boolean {
+			matched++
+		}
+	}
+	return matched == len(stored.Fields)
 }
 
 //go:embed seeddata/profile_field_permissions.json
@@ -513,7 +631,7 @@ func ensureInventoryUserLicense(org *OrgState, name, key string) ID {
 	}
 	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
 	for _, id := range ids {
-		if strings.EqualFold(org.Objects["UserLicense"].Records[id].Fields["LicenseDefinitionKey"].String, key) {
+		if stored, _ := org.Objects["UserLicense"].Records[id].GetField("LicenseDefinitionKey"); strings.EqualFold(stored.String, key) {
 			return id
 		}
 	}

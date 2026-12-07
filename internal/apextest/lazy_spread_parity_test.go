@@ -1,7 +1,6 @@
 package apextest
 
 import (
-	"os"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -10,6 +9,7 @@ import (
 	"time"
 
 	"github.com/glade-sh/glade/internal/testreport"
+	"github.com/glade-sh/glade/internal/typesys"
 )
 
 // Each method returns a digest of what one schema-dependent route answers and
@@ -163,10 +163,9 @@ func writeLazySpreadParityProject(t *testing.T, scratch string) string {
 	return root
 }
 
-func lazySpreadParityAnswers(t *testing.T, root string, noDisk bool) map[string]string {
+func lazySpreadParityAnswers(t *testing.T, index typesys.Index, noDisk bool, method string) map[string]string {
 	t.Helper()
-	index := loadTestIndex(t, root)
-	run := Run(index, Options{NoDiskCache: noDisk, Parallelism: 1, SelectedMethod: os.Getenv("LAZY_PARITY_METHOD")})
+	run := Run(index, Options{NoDiskCache: noDisk, Parallelism: 1, SelectedMethod: method})
 	out := make(map[string]string)
 	for _, suite := range run.Suites {
 		for _, c := range suite.Cases {
@@ -180,12 +179,12 @@ func lazySpreadParityAnswers(t *testing.T, root string, noDisk bool) map[string]
 	return out
 }
 
-func runLazySpreadParity(t *testing.T, eager bool, scratch string) map[string]string {
+func runLazySpreadParity(t *testing.T, index typesys.Index, eager bool, method string) map[string]string {
 	t.Helper()
 	prior := eagerStandardSpread.Load()
 	eagerStandardSpread.Store(eager)
 	defer eagerStandardSpread.Store(prior)
-	return lazySpreadParityAnswers(t, writeLazySpreadParityProject(t, scratch), true)
+	return lazySpreadParityAnswers(t, index, true, method)
 }
 
 // A lazy runtime written to the disk cache and restored from it answers what
@@ -195,17 +194,18 @@ func TestLazyStandardSpreadRestoredFromDiskMatchesEagerSpread(t *testing.T) {
 	if testing.Short() {
 		t.Skip("infrastructure test; full suite runs in acceptance lanes")
 	}
-	t.Setenv("LAZY_PARITY_METHOD", "soqlRelationshipsAndSubqueries")
-	eager := runLazySpreadParity(t, true, "")
+	const method = "soqlRelationshipsAndSubqueries"
+	eagerIndex := loadTestIndex(t, writeLazySpreadParityProject(t, ""))
+	eager := runLazySpreadParity(t, eagerIndex, true, method)
 	enableDiskCacheForIsolationTest(t)
 	prior := eagerStandardSpread.Load()
 	eagerStandardSpread.Store(false)
 	defer eagerStandardSpread.Store(prior)
 	root := writeLazySpreadParityProject(t, "")
 	InvalidateRuntimeCaches()
-	built := lazySpreadParityAnswers(t, root, false)
+	built := lazySpreadParityAnswers(t, loadTestIndex(t, root), false, method)
 	InvalidateRuntimeCaches()
-	restored := lazySpreadParityAnswers(t, root, false)
+	restored := lazySpreadParityAnswers(t, loadTestIndex(t, root), false, method)
 	if len(eager) != 1 || !reflect.DeepEqual(eager, built) || !reflect.DeepEqual(eager, restored) {
 		t.Fatalf("eager %v\nbuilt  %v\nrestored %v", eager, built, restored)
 	}
@@ -227,20 +227,18 @@ func lazySpreadParityMethods(chunk bool) []string {
 	return out
 }
 
-func runLazySpreadParityMethod(t *testing.T, eager bool, scratch, method string) map[string]string {
-	t.Helper()
-	t.Setenv("LAZY_PARITY_METHOD", method)
-	return runLazySpreadParity(t, eager, scratch)
-}
-
 func compareLazySpreadParity(t *testing.T, scratch string, methods []string) {
 	t.Helper()
 	if len(methods) == 0 {
 		t.Fatal("no parity methods selected")
 	}
+	// The selected method does not change the source project. Keep separate
+	// roots because eager and lazy runtime generations must stay distinct.
+	eagerIndex := loadTestIndex(t, writeLazySpreadParityProject(t, scratch))
+	lazyIndex := loadTestIndex(t, writeLazySpreadParityProject(t, scratch))
 	for _, method := range methods {
-		eager := runLazySpreadParityMethod(t, true, scratch, method)
-		lazy := runLazySpreadParityMethod(t, false, scratch, method)
+		eager := runLazySpreadParity(t, eagerIndex, true, method)
+		lazy := runLazySpreadParity(t, lazyIndex, false, method)
 		if len(eager) != 1 {
 			t.Fatalf("%s: eager run reported %d cases: %v", method, len(eager), eager)
 		}

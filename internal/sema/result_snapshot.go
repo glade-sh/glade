@@ -23,6 +23,9 @@ func EstimateResultRetainedBytes(result Result) int64 {
 		if result.Diagnostics[i].NativeLine != nil {
 			size += int64(unsafe.Sizeof(int(0)))
 		}
+		if result.Diagnostics[i].NativePosition != nil {
+			size += int64(unsafe.Sizeof(diagnostic.Position{}))
+		}
 	}
 	// Go does not expose map capacity. Two entry-widths plus a small bucket
 	// allowance per live entry conservatively covers keys, values, and buckets
@@ -42,11 +45,16 @@ type ResultSnapshot struct {
 	result Result
 }
 
+type snapshotDiagnostic struct {
+	diagnostic.Diagnostic
+	IncompatibleMethodOwner string `json:"incompatibleMethodOwner,omitempty"`
+}
+
 type resultSnapshotJSON struct {
 	ReceiverTriviaDiagnostic bool                     `json:"receiverTriviaDiagnostic,omitempty"`
 	Project                  typesys.ProjectInfo      `json:"project"`
 	Summary                  Summary                  `json:"summary"`
-	Diagnostics              []diagnostic.Diagnostic  `json:"diagnostics"`
+	Diagnostics              []snapshotDiagnostic     `json:"diagnostics"`
 	Types                    map[string]TypeReference `json:"types"`
 }
 
@@ -63,11 +71,18 @@ func (snapshot ResultSnapshot) Result() Result {
 
 func (snapshot ResultSnapshot) MarshalJSON() ([]byte, error) {
 	result := snapshot.result
+	var diagnostics []snapshotDiagnostic
+	if result.Diagnostics != nil {
+		diagnostics = make([]snapshotDiagnostic, len(result.Diagnostics))
+		for i, d := range result.Diagnostics {
+			diagnostics[i] = snapshotDiagnostic{Diagnostic: d, IncompatibleMethodOwner: d.IncompatibleMethodOwner}
+		}
+	}
 	return json.Marshal(resultSnapshotJSON{
 		ReceiverTriviaDiagnostic: result.ReceiverTriviaDiagnostic,
 		Project:                  result.Project,
 		Summary:                  result.Summary,
-		Diagnostics:              result.Diagnostics,
+		Diagnostics:              diagnostics,
 		Types:                    result.Types,
 	})
 }
@@ -77,13 +92,21 @@ func (snapshot *ResultSnapshot) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, &decoded); err != nil {
 		return err
 	}
-	snapshot.result = cloneResult(Result{
+	var diagnostics []diagnostic.Diagnostic
+	if decoded.Diagnostics != nil {
+		diagnostics = make([]diagnostic.Diagnostic, len(decoded.Diagnostics))
+		for i, d := range decoded.Diagnostics {
+			diagnostics[i] = d.Diagnostic
+			diagnostics[i].IncompatibleMethodOwner = d.IncompatibleMethodOwner
+		}
+	}
+	snapshot.result = Result{
 		ReceiverTriviaDiagnostic: decoded.ReceiverTriviaDiagnostic,
 		Project:                  decoded.Project,
 		Summary:                  decoded.Summary,
-		Diagnostics:              decoded.Diagnostics,
+		Diagnostics:              diagnostics,
 		Types:                    decoded.Types,
-	})
+	}
 	return nil
 }
 
@@ -100,6 +123,10 @@ func cloneResult(result Result) Result {
 			if result.Diagnostics[i].NativeLine != nil {
 				copiedLine := *result.Diagnostics[i].NativeLine
 				cloned.Diagnostics[i].NativeLine = &copiedLine
+			}
+			if result.Diagnostics[i].NativePosition != nil {
+				copiedPosition := *result.Diagnostics[i].NativePosition
+				cloned.Diagnostics[i].NativePosition = &copiedPosition
 			}
 			if result.Diagnostics[i].Range == nil {
 				continue

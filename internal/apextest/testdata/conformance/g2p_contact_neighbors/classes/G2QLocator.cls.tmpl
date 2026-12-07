@@ -1,0 +1,10 @@
+public with sharing class G2QLocator{{.Major}} {
+    public static String observe(Id readableContactId, Id hiddenContactId) {
+        Set<Id> targets = new Set<Id>{readableContactId, hiddenContactId};
+        List<Id> found = new List<Id>();
+        Database.QueryLocator locator = Database.getQueryLocator('SELECT Id FROM Contact WHERE Id IN :targets');
+        Database.QueryLocatorIterator rows = locator.iterator();
+        while (rows.hasNext()) found.add((Id)rows.next().get('Id'));
+        return G2QRows{{.Major}}.counts(found, readableContactId, hiddenContactId);
+    }
+}

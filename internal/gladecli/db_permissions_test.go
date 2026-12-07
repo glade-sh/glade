@@ -16,7 +16,7 @@ func TestOpenDBStoreCreatesPrivateFiles(t *testing.T) {
 		t.Run(suffix, func(t *testing.T) {
 			root := writeDBPermissionsProject(t)
 			dbPath := projectEnvDBPath(root, "dev")
-			store, _, err := openDBStore(dbPath+suffix, root)
+			store, _, err := openDBStore(nil, dbPath+suffix, root)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -40,7 +40,7 @@ func TestOpenDBStorePreservesMemoryDSNs(t *testing.T) {
 	t.Chdir(directory)
 	for _, dsn := range []string{":memory:", ":memory:?cache=shared"} {
 		t.Run(dsn, func(t *testing.T) {
-			store, _, err := openDBStore(dsn, writeDBPermissionsProject(t))
+			store, _, err := openDBStore(nil, dsn, writeDBPermissionsProject(t))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -64,7 +64,7 @@ func TestOpenDBStorePreservesExistingFiles(t *testing.T) {
 	}
 	root := writeDBPermissionsProject(t)
 	dbPath := projectEnvDBPath(root, "dev")
-	store, org, err := openDBStore(dbPath, root)
+	store, org, err := openDBStore(nil, dbPath, root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,7 +83,7 @@ func TestOpenDBStorePreservesExistingFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	store, got, err := openDBStore(dbPath, root)
+	store, got, err := openDBStore(nil, dbPath, root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -102,7 +102,7 @@ func TestOpenDBStoreDoesNotTruncateInvalidExistingFile(t *testing.T) {
 	if err := os.WriteFile(dbPath, want, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if store, _, err := openDBStore(dbPath, root); err == nil {
+	if store, _, err := openDBStore(nil, dbPath, root); err == nil {
 		_ = store.Close()
 		t.Fatal("invalid existing database was accepted")
 	}

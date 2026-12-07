@@ -40,6 +40,8 @@ func TestExtraMetadataDirsWalkIsBounded(t *testing.T) {
 			}
 		case "depth":
 			write(filepath.Join(root, "extra", "a", "b", "c", "f.txt"))
+		case "node_modules", "__tests__":
+			write(filepath.Join(root, "extra", "a", "b", extra, "nested", "f.txt"))
 		case "symlink":
 			outside := t.TempDir()
 			for _, n := range []string{"a", "b", "c", "d"} {
@@ -68,5 +70,12 @@ func TestExtraMetadataDirsWalkIsBounded(t *testing.T) {
 	}
 	if err := load("symlink"); err != nil {
 		t.Fatalf("symlink must not be followed: %v", err)
+	}
+	for _, ignored := range []string{"node_modules", "__tests__"} {
+		t.Run(ignored, func(t *testing.T) {
+			if err := load(ignored); err != nil {
+				t.Fatalf("ignored directory at depth limit: %v", err)
+			}
+		})
 	}
 }

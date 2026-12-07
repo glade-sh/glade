@@ -58,6 +58,20 @@ func TestSuggestOrgSetupSkipsDeclaredFeature(t *testing.T) {
 	}
 }
 
+func TestSuggestOrgSetupMapsLiveMessage(t *testing.T) {
+	for _, feature := range []string{"LiveMessage", "livemessage"} {
+		t.Run(feature, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app"}]}`)
+			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"features":["`+feature+`"]}`)
+			s := suggestionFor(t, SuggestOrgSetup(root), "scratchFeature")
+			if want := "org:\n  features: [" + feature + "]"; s.Feature != feature || s.YAML != want {
+				t.Fatalf("want %q, got %+v", want, s)
+			}
+		})
+	}
+}
+
 func TestSuggestOrgSetupIgnoresLookalikeNames(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app"}]}`)

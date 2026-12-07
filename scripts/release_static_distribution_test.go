@@ -1,6 +1,7 @@
 package scripts
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -160,6 +161,8 @@ func TestReleaseWorkflowDistributesStaticDownloadsAfterGitHubPublish(t *testing.
 		`cmp "$assets/index.json" dist/index.json`,
 		`cmp "$assets/release-manifest.json" dist/latest/release-manifest.json`,
 		"sha256sum --check --strict SHA256SUMS.txt",
+		"scripts/release-checksums.py --check dist",
+		`scripts/release-checksums.py --check "dist/$VERSION"`,
 		"gh attestation verify",
 		"--signer-workflow glade-sh/glade/.github/workflows/release.yml",
 		`--source-digest "$GLADE_SHA"`,
@@ -171,6 +174,12 @@ func TestReleaseWorkflowDistributesStaticDownloadsAfterGitHubPublish(t *testing.
 	}
 	if strings.Contains(bundle, "--clobber") {
 		t.Fatal("bundle download must start from an empty directory, not replace files")
+	}
+	verifyBundle := strings.Index(bundle, "sha256sum --check --strict -")
+	extractBundle := strings.Index(bundle, "tar --no-same-owner")
+	verifyContents := strings.Index(bundle, "(cd dist && sha256sum --check --strict SHA256SUMS.txt)")
+	if verifyBundle < 0 || extractBundle <= verifyBundle || verifyContents <= extractBundle {
+		t.Fatal("the bundle digest must be verified before extraction and its contents checked afterward")
 	}
 
 	install := steps["Install pinned static publisher"]
@@ -212,6 +221,81 @@ func TestReleaseWorkflowDistributesStaticDownloadsAfterGitHubPublish(t *testing.
 		if strings.HasPrefix(step.Uses, "actions/checkout@") && step.With["persist-credentials"] != "false" {
 			t.Fatal("distribute checkout must not persist credentials")
 		}
+	}
+}
+
+func TestReleaseWorkflowVerifiesLegacyBundleBeforeExtraction(t *testing.T) {
+	const version = "v0.3.16"
+	const bundle = "glade-release-artifacts-" + version + ".tar.gz"
+	document, _ := readReleaseWorkflowDocument(t)
+	job := document.Jobs["distribute"]
+	step := job.Steps[releaseWorkflowStepIndex(t, job, "Download and verify release bundle")]
+	files := map[string][]byte{"index.json": []byte("{}")}
+	for _, name := range []string{"release-manifest.json", "required-ci-attestation.json", "salesforce-release-authority.json"} {
+		files[name] = []byte("{}")
+		files[version+"/"+name] = files[name]
+	}
+	files["latest/release-manifest.json"] = files["release-manifest.json"]
+	var checksums strings.Builder
+	for _, platform := range []string{"darwin_amd64", "darwin_arm64", "linux_amd64", "linux_arm64"} {
+		name := "glade_" + version + "_" + platform + ".tar.gz"
+		archive := []byte(name)
+		row := fmt.Sprintf("%x  ./%s\n", sha256.Sum256(archive), name)
+		files[version+"/"+name] = archive
+		files[version+"/"+name+".sha256"] = []byte(row)
+		checksums.WriteString(row)
+	}
+	files["SHA256SUMS.txt"] = []byte(checksums.String())
+	files[version+"/SHA256SUMS.txt"] = files["SHA256SUMS.txt"]
+	assets := t.TempDir()
+	for _, name := range []string{"SHA256SUMS.txt", "index.json", "release-manifest.json", "required-ci-attestation.json", "salesforce-release-authority.json"} {
+		writeReleaseFixtureFile(t, filepath.Join(assets, name), string(files[name]))
+	}
+	writeReleaseBundleArchive(t, filepath.Join(assets, bundle), files)
+	digest := fmt.Sprintf("sha256:%x", sha256.Sum256(mustReadFile(t, filepath.Join(assets, bundle))))
+
+	commands := t.TempDir()
+	if _, err := exec.LookPath("sha256sum"); err != nil {
+		writeExecutable(t, filepath.Join(commands, "sha256sum"), "#!/bin/sh\nexec shasum -a 256 \"$@\"\n")
+	}
+	writeExecutable(t, filepath.Join(commands, "gh"), `#!/usr/bin/env bash
+set -euo pipefail
+case "$1 $2" in
+  "release download") cp "$FIXTURE_ASSETS"/* "$5" ;;
+  "api repos/glade-sh/glade/releases/tags/v0.3.16") echo "$FIXTURE_BUNDLE_DIGEST" ;;
+  "attestation verify") test -f "$3" ;;
+  *) exit 2 ;;
+esac
+`)
+	for _, tc := range []struct {
+		name   string
+		digest string
+		ok     bool
+	}{
+		{name: "immutable asset digest matches", digest: digest, ok: true},
+		{name: "immutable asset digest missing"},
+		{name: "immutable asset digest differs", digest: "sha256:" + strings.Repeat("0", 64)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			cmd := exec.Command("bash", "-e", "-o", "pipefail", "-c", step.Run)
+			cmd.Dir = root
+			cmd.Env = append(os.Environ(),
+				"VERSION="+version, "GITHUB_EVENT_NAME=workflow_dispatch",
+				"GH_REPO=glade-sh/glade", "GLADE_SHA="+strings.Repeat("1", 40),
+				"RUNNER_TEMP="+root, "PATH="+commands+string(os.PathListSeparator)+os.Getenv("PATH"),
+				"FIXTURE_ASSETS="+assets, "FIXTURE_BUNDLE_DIGEST="+tc.digest)
+			if out, err := cmd.CombinedOutput(); (err == nil) != tc.ok {
+				t.Fatalf("bundle verification returned %v\n%s", err, out)
+			}
+			_, err := os.Stat(filepath.Join(root, "dist", "SHA256SUMS.txt"))
+			if tc.ok && err != nil {
+				t.Fatalf("verified bundle was not extracted: %v", err)
+			}
+			if !tc.ok && !os.IsNotExist(err) {
+				t.Fatalf("bundle was extracted without a verified digest: %v", err)
+			}
+		})
 	}
 }
 

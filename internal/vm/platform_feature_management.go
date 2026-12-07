@@ -2,6 +2,7 @@ package vm
 
 import (
 	"fmt"
+	"math/rand/v2"
 	"strconv"
 	"strings"
 )
@@ -36,7 +37,12 @@ func (vm *VM) setManagedFeatureValue(kind string, args []Value) (Value, error) {
 		return Null, fmt.Errorf("FeatureManagement.setPackage%sValue expects String and %s", kind, kind)
 	}
 	if args[0].Kind == ValueNull {
-		return Null, &RuntimeError{Type: "System.UnexpectedException", Message: "Unable to set a null feature parameter name"}
+		message := "Unable to set a null feature parameter name"
+		if kind == "Integer" {
+			// Generate the incident reference locally. The repeated fault code is stable.
+			message = fmt.Sprintf("Salesforce System Error: %d-%d (1388168446) (1388168446)", rand.Int32(), 1+rand.Int32N(999_999))
+		}
+		return Null, &RuntimeError{Type: "System.UnexpectedException", Message: message}
 	}
 	validValue := false
 	switch kind {

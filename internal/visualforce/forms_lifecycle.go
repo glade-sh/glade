@@ -19,7 +19,7 @@ import (
 type formLifecycle struct {
 	allowAction     bool
 	properties      map[string]string
-	values          map[string]string
+	values          map[string]expressionText
 	submitted       map[*MarkupNode]string
 	componentValues map[string]string
 	preserveInputs  map[*MarkupNode]bool
@@ -283,7 +283,7 @@ func prepareFormLifecycle(tree *MarkupNode, req *PageRenderRequest, machine *vm.
 	if len(inputs) == 0 {
 		return nil, nil
 	}
-	state := &formLifecycle{allowAction: true, properties: map[string]string{}, values: map[string]string{}, submitted: map[*MarkupNode]string{}, preserveInputs: map[*MarkupNode]bool{}}
+	state := &formLifecycle{allowAction: true, properties: map[string]string{}, values: map[string]expressionText{}, submitted: map[*MarkupNode]string{}, preserveInputs: map[*MarkupNode]bool{}}
 	if hasPartialCommand {
 		state.componentValues = map[string]string{}
 	}
@@ -737,7 +737,7 @@ func formAddError(machine *vm.VM, summary string) {
 	machine.RestoreVisualforcePageContext(context)
 }
 
-func renderFormExpression(raw string, ctx *RenderContext) (string, error) {
+func renderFormExpression(raw string, ctx *RenderContext) (expressionText, error) {
 	state := ctx.formLifecycle
 	key := strings.TrimSpace(raw)
 	if strings.HasPrefix(key, "{!") && strings.HasSuffix(key, "}") {
@@ -745,12 +745,14 @@ func renderFormExpression(raw string, ctx *RenderContext) (string, error) {
 	}
 	key = strings.ToLower(key)
 	if state == nil || state.properties[key] == "" {
-		return RenderExpressionTemplate(raw, ctx.Expression)
+		return renderExpressionTemplate(raw, ctx.Expression, true)
 	}
 	if value, ok := state.values[key]; ok {
 		return value, nil
 	}
-	value, err := RenderExpressionTemplate(raw, ctx.Expression)
+	// The form can use the same getter for an input and a text output.
+	// Save both renderings so each uses the same evaluated value.
+	value, err := renderExpressionTemplate(raw, ctx.Expression, true)
 	if err == nil {
 		state.values[key] = value
 	}
@@ -778,7 +780,8 @@ func renderFormInputValue(node *MarkupNode, ctx *RenderContext) (value string, e
 			return value, nil
 		}
 	}
-	value, err = renderFormExpression(node.Attribute("value"), ctx)
+	text, err := renderFormExpression(node.Attribute("value"), ctx)
+	value = text.plain
 	if err != nil {
 		return "", err
 	}

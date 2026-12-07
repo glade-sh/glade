@@ -1,0 +1,24 @@
+id	api	route	source
+setup	62.0,67.0,68.0	named	TaskLinkProbe.run saves a Visit and reads the saved definition type.
+TaskType	62.0,67.0,68.0	named	Describe createability and nillability before inserting.
+implicit	62.0,67.0,68.0	named	Omit TaskType with Visit and definition.
+explicit	62.0,67.0,68.0	named	Clone the preceding candidate without Id and supply the definition type.
+visitOnly	62.0,67.0,68.0	named	Omit TaskType and definition with the same Visit.
+definitionOnly	62.0,67.0,68.0	named	Omit TaskType and Visit with the same definition.
+explicitNull	62.0,67.0,68.0	named	Supply null with the same Visit and definition.
+explicitDifferent	62.0,67.0,68.0	named	Supply a different active type with the same Visit and definition.
+alternate	62.0,67.0,68.0	named	Link a second definition whose type is InventoryCheck.
+savedTypes	62.0,67.0,68.0	test-runner	Run the named probe in shared setup and count saved tasks of each type.
+input.InventoryCheck	62.0,67.0,68.0	named	Supply InventoryCheck with the same Visit and definition.
+input.PlanogramCheck	62.0,67.0,68.0	named	Supply PlanogramCheck with the same Visit and definition.
+input.PromotionCheck	62.0,67.0,68.0	named	Supply PromotionCheck with the same Visit and definition.
+input.ConductInStoreSurveys	62.0,67.0,68.0	named	Supply ConductInStoreSurveys with the same Visit and definition.
+input.PlaceOrder	62.0,67.0,68.0	named	Supply PlaceOrder with the same Visit and definition.
+input.RecordAction	62.0,67.0,68.0	named	Supply RecordAction with the same Visit and definition.
+input.Other	62.0,67.0,68.0	named	Supply Other with the same Visit and definition.
+input.Task	62.0,67.0,68.0	named	Supply Task with the same Visit and definition.
+input.SignatureTask	62.0,67.0,68.0	named	Supply SignatureTask with the same Visit and definition.
+input.DeliveryTask	62.0,67.0,68.0	named	Supply DeliveryTask with the same Visit and definition.
+input.ComponentTask	62.0,67.0,68.0	named	Supply ComponentTask with the same Visit and definition.
+input.SyntheticInvalid	62.0,67.0,68.0	named	Supply SyntheticInvalid with the same Visit and definition.
+explicitWithoutDefinition	62.0,67.0,68.0	named	Supply InventoryCheck with only the Visit.

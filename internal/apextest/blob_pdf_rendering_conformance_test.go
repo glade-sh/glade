@@ -53,6 +53,8 @@ func TestBlobPDFRenderingNativeConformance(t *testing.T) {
 	for _, name := range []string{"plain_text", "simple_html", "css", "table", "img_data_uri", "img_external", "img_relative", "non_ascii", "empty", "whitespace", "not_html", "two_pages", "landscape_css", "a4_css", "script_tag", "malformed_html", "one_mb_text_run", "null", "toString_on_pdf"} {
 		selected[name] = true
 	}
+	// Saved-test shapes whose native size the local layout reproduces.
+	nativeSized := map[string]bool{"plain_text": true, "empty": true, "whitespace": true, "script_tag": true, "one_mb_text_run": true}
 	seen := map[string]bool{}
 	for _, api := range []string{"62.0", "67.0"} {
 		root := t.TempDir()
@@ -184,6 +186,15 @@ func TestBlobPDFRenderingNativeConformance(t *testing.T) {
 							t.Fatalf("fonts=%v native=%v", fonts, wantFonts)
 						}
 					}
+					// A render that carries the native producer claims the native
+					// layout, so its byte length must equal the captured size.
+					claimsNative := bytes.Contains(data, []byte("/Producer(iText 2.0.8 \\(by lowagie.com\\))"))
+					if row[1] == "isTest" && entry == "static" && nativeSized[row[2]] && !claimsNative {
+						t.Fatal("saved render of a native-sized shape lost the native layout")
+					}
+					if claimsNative && fmt.Sprint(len(data)) != fmt.Sprint(native["size"]) {
+						t.Fatalf("size=%d native=%v", len(data), native["size"])
+					}
 				})
 			}
 		}
@@ -273,5 +284,32 @@ func TestBlobPDFOptionSpacingProjectRouteTwins(t *testing.T) {
 				})
 			}
 		}
+	}
+}
+
+// The determinism portion of PdfProbeTest.probeB was captured at 50.0,
+// 62.0, 67.0 and 68.0. Native returns equal-sized PDFs with different bytes.
+func TestBlobPDFRepeatedRenderNativeConformance(t *testing.T) {
+	const observation = `
+Blob d1 = Blob.toPdf('<p>same</p>');
+Blob d2 = Blob.toPdf('<p>same</p>');
+System.assertEquals(false, d1 == d2);
+System.assertEquals(false, EncodingUtil.convertToHex(d1) == EncodingUtil.convertToHex(d2));
+System.assertEquals(d1.size(), d2.size());
+`
+	for _, api := range []string{"50.0", "62.0", "67.0", "68.0"} {
+		t.Run(api, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(
+				`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
+			path := filepath.Join(root, "force-app/main/default/classes/PdfProbeTest.cls")
+			writeFile(t, path, "@IsTest private class PdfProbeTest { @IsTest static void probeB() { "+observation+" } }")
+			writeFile(t, path+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion><status>Active</status></ApexClass>")
+			index := loadTestIndex(t, root)
+			result := Run(index, Options{SelectedClasses: []string{"PdfProbeTest"}, SelectedMethod: "probeB", NoDiskCache: true, Parallelism: 1})
+			if summary := result.Summary(); summary.Total != 1 || summary.Passed != 1 {
+				t.Fatalf("native assertions failed in Glade: %+v, %s", summary, firstRunProblem(result))
+			}
+		})
 	}
 }

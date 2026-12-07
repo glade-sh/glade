@@ -28,19 +28,38 @@ func TestExecCollectionEnhancedForRejectsStructuralRemoveAPI67(t *testing.T) {
 		{name: "ListAfterTraversalRemove", source: `List<Integer> values=new List<Integer>{1,2,3};Integer visited=0;for(Integer loopValue:values){visited++;}System.assertEquals(3,visited);System.assertEquals(1,values.remove(0));System.assertEquals(2,values.size());`, wantError: false},
 		{name: "SetAfterTraversalRemove", source: `Set<Integer> values=new Set<Integer>{1,2,3};Integer visited=0;Integer selected=null;for(Integer loopValue:values){visited++;if(selected==null){selected=loopValue;}}System.assertEquals(3,visited);System.assertEquals(true,values.remove(selected));System.assertEquals(2,values.size());System.assertEquals(false,values.contains(selected));`, wantError: false},
 	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			program, err := CompileAnonymousWithOptions(tc.source, CompileOptions{APIVersion: "67.0"})
-			if err != nil {
-				t.Fatal(err)
-			}
-			if program.APIVersion != "67.0" {
-				t.Fatalf("compiled API version = %q, want 67.0", program.APIVersion)
-			}
-			_, err = New(nil).Execute(program)
-			if (err != nil) != tc.wantError {
-				t.Fatalf("execution error = %v, want error existence %v", err, tc.wantError)
-			}
-		})
+	// Winter '25 release notes (API 62.0), Apex section: in API version 62.0
+	// and later, modifying elements of a set while iterating the set in a for
+	// or foreach() loop throws an exception. The 62.0 lane pins the documented
+	// set boundary; the List-active case stays 67.0-only because the 62.0 note
+	// names only sets and the 67.0 receipts cover List.
+	setOnly := []struct {
+		name      string
+		source    string
+		wantError bool
+	}{
+		cases[1],
+		cases[3],
+	}
+	for _, api := range []string{"62.0", "67.0"} {
+		apiCases := cases
+		if api == "62.0" {
+			apiCases = setOnly
+		}
+		for _, tc := range apiCases {
+			t.Run(api+"/"+tc.name, func(t *testing.T) {
+				program, err := CompileAnonymousWithOptions(tc.source, CompileOptions{APIVersion: api})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if program.APIVersion != api {
+					t.Fatalf("compiled API version = %q, want %s", program.APIVersion, api)
+				}
+				_, err = New(nil).Execute(program)
+				if (err != nil) != tc.wantError {
+					t.Fatalf("execution error = %v, want error existence %v", err, tc.wantError)
+				}
+			})
+		}
 	}
 }

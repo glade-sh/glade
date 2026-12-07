@@ -119,14 +119,20 @@ func TestCouponInheritedSObjectTypePropertyPreservesProjectClass(t *testing.T) {
 				SourceAPIVersion: test.projectAPI,
 				ApexFiles:        []string{basePath, couponPath},
 			}, schema.Schema{Objects: []schema.Object{{Name: "Coupon__c"}}})
-			versions := map[string]string{}
+			requestedVersions := map[string]string{}
+			effectiveVersions := map[string]string{}
 			for _, typ := range index.Types {
 				if typ.Name == "HistoryData" || typ.Name == "Coupon" {
-					versions[typ.Name] = typ.EffectiveAPIVersion
+					requestedVersions[typ.Name] = typ.RequestedAPIVersion
+					effectiveVersions[typ.Name] = typ.EffectiveAPIVersion
 				}
 			}
-			if versions["HistoryData"] != "36.0" || versions["Coupon"] != "41.0" {
-				t.Fatalf("source API versions were not preserved: %#v", versions)
+			if requestedVersions["HistoryData"] != "36.0" || requestedVersions["Coupon"] != "41.0" {
+				t.Fatalf("requested source API versions were not preserved: %#v", requestedVersions)
+			}
+			// The v0.4.0 Apex API floor clamps both effective versions to 50.0.
+			if effectiveVersions["HistoryData"] != "50.0" || effectiveVersions["Coupon"] != "50.0" {
+				t.Fatalf("effective source API versions were not clamped to the floor: %#v", effectiveVersions)
 			}
 			result := AnalyzeWithOptions(index, AnalyzeOptions{Diagnostics: true, BuildArtifacts: &artifacts})
 			if result.HasErrors() {

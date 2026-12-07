@@ -1,0 +1,4 @@
+Source: origin/campaign/advisor/version-oracle, commit fd22a5bb0764c4c57dd9dd3c4a7f80a080e04ad4, advisor/oracle/families/invalid-id-literal.
+Rows are transcribed native observations; cases.tsv maps routes, source files, and API versions. The upstream README records scratch-org cleanup for the follow-up captures.
+
+Follow-up 2026-11-24: direct saved-test declarations and ordinary helper calls from saved tests and anonymous Apex at APIs 50–53; all rejected the punctuation-only Id. Scratch org deleted.

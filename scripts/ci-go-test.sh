@@ -11,6 +11,7 @@ repo_root="$(cd -- "${script_dir}/.." && pwd)"
 
 testlog_renderer_path=""
 testlog_renderer_dir=""
+vet_diagnostics_temp=""
 testlog_status_files=()
 owned_child_roots=()
 package_map_temp=""
@@ -26,6 +27,9 @@ cleanup_testlog_renderer() {
 		rm -f "${testlog_renderer_dir}/testlog"
 		rmdir "${testlog_renderer_dir}" 2>/dev/null || true
 	fi
+	if [[ -n "${vet_diagnostics_temp}" ]]; then
+		rm -f "${vet_diagnostics_temp}"
+	fi
 	if [[ -n "${package_map_temp}" ]]; then
 		rm -f "${package_map_temp}"
 	fi
@@ -39,6 +43,18 @@ register_owned_child() {
 	owned_child_roots+=("$1")
 }
 
+register_dispatch_group() {
+	if [[ -n "${CI_APEXTEST_WORKER_GROUPS_DIR:-}" ]]; then
+		# Job control gives this subshell its own group. Publish its ID
+		# before doing work so the dispatcher can clean up after SIGKILL.
+		# In Bash 3, get the subshell PID from an exec'd child's PPID.
+		local group_pid="${BASHPID:-$(exec sh -c 'printf "%s" "$PPID"')}"
+		# A child scheduled after wrapper death must exit before starting work.
+		: >"${CI_APEXTEST_WORKER_GROUPS_DIR}/${group_pid}" &&
+			kill -0 "$$" 2>/dev/null
+	fi
+}
+
 unregister_owned_child() {
 	local completed_pid="$1"
 	local pid
@@ -49,24 +65,124 @@ unregister_owned_child() {
 		fi
 	done
 	owned_child_roots=(${remaining[@]+"${remaining[@]}"})
+	if [[ -n "${CI_APEXTEST_WORKER_GROUPS_DIR:-}" ]]; then
+		rm -f "${CI_APEXTEST_WORKER_GROUPS_DIR}/${completed_pid}"
+	fi
 }
 
-terminate_owned_tree() {
+terminate_owned_descendants() {
 	local root_pid="$1"
+	local reap_timer="$2"
 	local child_pid
-	local children
-	children="$(pgrep -P "${root_pid}" 2>/dev/null || true)"
+	local children status
+	if children="$(pgrep -P "${root_pid}" 2>/dev/null)"; then
+		:
+	else
+		status="$?"
+		# Only exit 1 means there are no children. Let discovery errors
+		# trigger the independent process snapshot.
+		if [[ "${status}" -eq 1 ]]; then return 0; fi
+		return "${status}"
+	fi
 	for child_pid in ${children}; do
-		terminate_owned_tree "${child_pid}"
+		terminate_owned_descendants "${child_pid}" "${reap_timer}" || return "$?"
+		kill -KILL "${child_pid}" 2>/dev/null || true
 	done
-	kill -KILL "${root_pid}" 2>/dev/null || true
+	# A killed child still has a PID until its parent reaps it. Killing
+	# the parent immediately can orphan zombies in containers without init.
+	# Keep visiting descendants after the shared reaping budget expires.
+	if [[ -n "${children}" ]]; then
+		while kill -0 "${reap_timer}" 2>/dev/null && kill -0 ${children} 2>/dev/null; do
+			sleep 0.01
+		done
+	fi
+}
+
+terminate_owned_worker_descendants() {
+	local reap_timer="$1"
+	local root_pid
+	set +m
+	for root_pid in ${owned_child_roots[@]+"${owned_child_roots[@]}"}; do
+		terminate_owned_descendants "${root_pid}" "${reap_timer}" || return "$?"
+	done
+}
+
+terminate_owned_worker_snapshot() {
+	local child_pid
+	set +m
+	# Take one independent snapshot while the worker roots still exist.
+	# Follow parent PIDs across process-group and session boundaries.
+	ps -A -o pid= -o ppid= | awk -v roots="${owned_child_roots[*]}" '
+		function descendants(pid, child, children, count, i) {
+			count = split(by_parent[pid], children)
+			for (i = 1; i <= count; i++) {
+				child = children[i]
+				descendants(child)
+				print child
+			}
+		}
+		{ by_parent[$2] = by_parent[$2] " " $1 }
+		END {
+			count = split(roots, root)
+			for (i = 1; i <= count; i++) descendants(root[i])
+		}
+	' | while read -r child_pid; do
+		kill -KILL "${child_pid}" 2>/dev/null || true
+	done
+}
+
+run_bounded_worker_discovery() {
+	local seconds="$1" discovery_pid deadline
+	shift
+	# Give each discovery attempt its own group so a blocked command cannot
+	# hold up cleanup or remain alive after the discovery deadline.
+	set -m
+	"$@" &
+	discovery_pid="$!"
+	set +m
+	deadline=$((SECONDS + seconds))
+	while (( SECONDS < deadline )) && kill -0 "${discovery_pid}" 2>/dev/null; do
+		sleep 0.05
+	done
+	kill -KILL -- "-${discovery_pid}" 2>/dev/null || true
+	wait "${discovery_pid}" 2>/dev/null
+}
+
+terminate_owned_worker_groups() {
+	local root_pid reap_timer
+	set +m
+	# Share a single reaping budget across all descendants.
+	sleep 0.25 &
+	reap_timer="$!"
+	if ! run_bounded_worker_discovery 10 terminate_owned_worker_descendants "${reap_timer}"; then
+		run_bounded_worker_discovery 2 terminate_owned_worker_snapshot || true
+	fi
+
+	for root_pid in ${owned_child_roots[@]+"${owned_child_roots[@]}"}; do
+		# Also covers incomplete discovery and children started during reaping.
+		kill -KILL -- "-${root_pid}" 2>/dev/null || true
+	done
+	kill "${reap_timer}" 2>/dev/null || true
+	wait "${reap_timer}" 2>/dev/null || true
 }
 
 terminate_owned_children() {
-	local root_pid
-	for root_pid in ${owned_child_roots[@]+"${owned_child_roots[@]}"}; do
-		terminate_owned_tree "${root_pid}"
-	done
+	local root_pid cleanup_pid shell_flags="$-"
+	if [[ -z "${owned_child_roots[0]:-}" ]]; then return 0; fi
+
+	# The Apex dispatcher can KILL the wrapper's process group one second
+	# after TERM. Run the entire cleanup in its own group so it can finish
+	# discovering detached descendants before killing their parent groups.
+	set -m
+	(
+		trap - INT TERM
+		terminate_owned_worker_groups
+	) </dev/null >/dev/null 2>&1 &
+	cleanup_pid="$!"
+	if [[ "${shell_flags}" != *m* ]]; then set +m; fi
+	wait "${cleanup_pid}"
+
+	# The wrapper owns the worker children and can reap them when it survives.
 	for root_pid in ${owned_child_roots[@]+"${owned_child_roots[@]}"}; do
 		wait "${root_pid}" 2>/dev/null || true
 	done
@@ -75,20 +191,50 @@ terminate_owned_children() {
 
 handle_wrapper_signal() {
 	local rc="$1"
-	trap - INT TERM
+	# timeout can relay a signal the wrapper already received directly.
+	trap '' INT TERM
 	terminate_owned_children
 	exit "${rc}"
 }
 
-trap 'handle_wrapper_signal 130' INT
-trap 'handle_wrapper_signal 143' TERM
+trap_wrapper_signals() {
+	trap 'handle_wrapper_signal 130' INT
+	trap 'handle_wrapper_signal 143' TERM
+}
+trap_wrapper_signals
+
+report_heartbeat() {
+	local label="$1" pid="$2"
+	local elapsed=0 stopping=0 sleep_pid=""
+	register_dispatch_group || return 1
+	trap 'stopping=1; if [[ -n "${sleep_pid}" ]]; then kill "${sleep_pid}" 2>/dev/null || true; fi' TERM INT
+	while (( !stopping )); do
+		sleep "${heartbeat_seconds}" &
+		sleep_pid="$!"
+		# A signal can arrive between starting sleep and assigning its PID.
+		if (( stopping )); then kill "${sleep_pid}" 2>/dev/null || true; fi
+		if ! wait "${sleep_pid}"; then
+			# A trap can interrupt wait before the killed sleep is reaped.
+			wait "${sleep_pid}" 2>/dev/null || true
+			return 0
+		fi
+		sleep_pid=""
+		if (( stopping )) || ! kill -0 "${pid}" 2>/dev/null; then return 0; fi
+		elapsed=$((elapsed + heartbeat_seconds))
+		printf '[ci] %s still running after %ss\n' "${label}" "${elapsed}"
+	done
+}
 
 run_with_heartbeat() {
 	local label="$1"
 	shift
-	local pid
-	local heartbeat_pid
-	local rc=0
+	local capture=""
+	if [[ "$1" == --capture-output ]]; then
+		capture="$2"
+		shift 2
+	fi
+	local pid heartbeat_pid
+	local rc=0 signal_rc=0 shell_flags="$-"
 
 	echo "::group::${label}"
 	printf '[ci] GOMAXPROCS=%s\n' "${GOMAXPROCS:-default}"
@@ -96,28 +242,24 @@ run_with_heartbeat() {
 	printf ' %q' "$@"
 	printf '\n'
 
-	"$@" &
+	# Defer cancellation until both jobs have their own groups and are registered.
+	trap 'signal_rc=130' INT
+	trap 'signal_rc=143' TERM
+	set -m
+	if [[ -n "${capture}" ]]; then
+		"$@" </dev/null >"${capture}" 2>&1 &
+	else
+		"$@" </dev/null &
+	fi
 	pid="$!"
 	register_owned_child "${pid}"
 
-	(
-		elapsed=0
-		sleep_pid=""
-		trap 'if [[ -n "${sleep_pid}" ]]; then kill "${sleep_pid}" 2>/dev/null || true; fi; exit 0' TERM INT
-		while true; do
-			sleep "${heartbeat_seconds}" &
-			sleep_pid="$!"
-			wait "${sleep_pid}" || exit 0
-			sleep_pid=""
-			if ! kill -0 "${pid}" 2>/dev/null; then
-				exit 0
-			fi
-			elapsed=$((elapsed + heartbeat_seconds))
-			printf '[ci] %s still running after %ss\n' "${label}" "${elapsed}"
-		done
-	) &
+	report_heartbeat "${label}" "${pid}" &
 	heartbeat_pid="$!"
 	register_owned_child "${heartbeat_pid}"
+	if [[ "${shell_flags}" != *m* ]]; then set +m; fi
+	trap_wrapper_signals
+	if (( signal_rc != 0 )); then handle_wrapper_signal "${signal_rc}"; fi
 
 	wait "${pid}" || rc="$?"
 	unregister_owned_child "${pid}"
@@ -163,6 +305,7 @@ run_json_with_heartbeat() {
 	local artifact="$2"
 	shift 2
 	local status_file
+	local signal_rc=0 shell_flags="$-"
 	local pid
 	local heartbeat_pid
 	local native_rc
@@ -179,7 +322,11 @@ run_json_with_heartbeat() {
 	printf ' %q' "$@"
 	printf ' | testlog -output %q\n' "${artifact}"
 
+	trap 'signal_rc=130' INT
+	trap 'signal_rc=143' TERM
+	set -m
 	(
+		register_dispatch_group || exit 1
 		set +e
 		local -a test_command=(go)
 		if [[ "${CI_LOCAL_RELEASE_METRICS:-0}" == "1" && "${label}" == "go test local-release "* ]]; then
@@ -194,27 +341,15 @@ run_json_with_heartbeat() {
 		fi | tee ${testlog_append:+-a} "${artifact}" | run_testlog_renderer
 		pipeline_status=("${PIPESTATUS[@]}")
 		printf '%s %s %s\n' "${pipeline_status[0]}" "${pipeline_status[1]}" "${pipeline_status[2]}" >"${status_file}"
-	) &
+	) </dev/null &
 	pid="$!"
 	register_owned_child "${pid}"
-	(
-		elapsed=0
-		sleep_pid=""
-		trap 'if [[ -n "${sleep_pid}" ]]; then kill "${sleep_pid}" 2>/dev/null || true; fi; exit 0' TERM INT
-		while true; do
-			sleep "${heartbeat_seconds}" &
-			sleep_pid="$!"
-			wait "${sleep_pid}" || exit 0
-			sleep_pid=""
-			if ! kill -0 "${pid}" 2>/dev/null; then
-				exit 0
-			fi
-			elapsed=$((elapsed + heartbeat_seconds))
-			printf '[ci] %s still running after %ss\n' "${label}" "${elapsed}"
-		done
-	) &
+	report_heartbeat "${label}" "${pid}" &
 	heartbeat_pid="$!"
 	register_owned_child "${heartbeat_pid}"
+	if [[ "${shell_flags}" != *m* ]]; then set +m; fi
+	trap_wrapper_signals
+	if (( signal_rc != 0 )); then handle_wrapper_signal "${signal_rc}"; fi
 	wait "${pid}" || true
 	unregister_owned_child "${pid}"
 	kill "${heartbeat_pid}" 2>/dev/null || true
@@ -322,7 +457,7 @@ run_package_lane() {
 	return "${validation_rc}"
 }
 
-node_integration_run_regex='^(?:TestBuildCompileConfigAPIVersionMatrix|TestLWCModuleAvailabilityFollowsBundleAPIVersion|TestComplexTemplateExpressionsFollowBundleAPIVersion|TestHTMLDetailsNameFollowsBundleAPIVersion|TestCompilePreservesDeclaredAPI67|TestCompileProjectLWCBundles|TestCompileRewritesTemplateStylesheetImports|TestCompileEmitsSiblingJSModules|TestCompileEmitsUtilityOnlyLWCModules|TestCompileEmitsAdditionalHTMLTemplateModules|TestCompileTransformsCustomRenderComponentWithoutSameNameTemplate|TestCompileEnablesLwcOnDirective|TestSetupBundleIncludesLabelsSibling|TestSetupImportMapIncludesLocalComponents|TestVFPageBootstrapsLightningOut|TestVFPageBootstrapsMultiWidgetLightningOut|TestLightningModulesServesCompiledJS|TestLightningModulesServesSiblingModuleWithoutJSExtension|TestLWCShellComponentRouteServesHTML|TestLWCShellRootRendersHomeWithFormalTabsAndBuilderLink|TestLWCShellBuilderRouteRendersBuilderNavigationLayoutAndSampleRecord|TestLWCShellTabRouteIncludesPreviewRouteCatalog|TestServerRootRendersLWCHomeWhenProjectHasLWCs|TestLWCShellRendersApplicationNavAndConsoleMode|TestLWCShellAppRouteFallsBackToApplicationDefaultTab|TestLWCShellUnsupportedCustomTabReturnsDiagnostic|TestLWCShellMixedPageDiagnosticsStillRendersValidComponents|TestValidateRootFindsRepoCheckout|TestInstallFromCWDSkipsGlobalShareAsSource|TestInstallFromCopiesToolchain|TestEnsureRootHonorsExplicitGladeHomeBeforeUserShare|TestRunDoctorReportsParser|TestRunDoctorJSON|TestRunDoctorShortFlags|TestRunDoctorReportsProjectLocalDataEnvironment)$'
+node_integration_run_regex='^(?:TestBuildCompileConfigAPIVersionMatrix|TestLWCCompileRoutesUseDependencyOverride|TestLWCModuleAvailabilityFollowsBundleAPIVersion|TestComplexTemplateExpressionsFollowBundleAPIVersion|TestHTMLDetailsNameAcceptedAcrossBundleAPIVersions|TestCompilePreservesDeclaredAPI67|TestCompileProjectLWCBundles|TestCompileRewritesTemplateStylesheetImports|TestCompileEmitsSiblingJSModules|TestCompileEmitsUtilityOnlyLWCModules|TestCompileEmitsAdditionalHTMLTemplateModules|TestCompileTransformsCustomRenderComponentWithoutSameNameTemplate|TestCompileEnablesLwcOnDirective|TestSetupBundleIncludesLabelsSibling|TestSetupImportMapIncludesLocalComponents|TestVFPageBootstrapsLightningOut|TestVFPageBootstrapsMultiWidgetLightningOut|TestLightningModulesServesCompiledJS|TestLightningModulesServesSiblingModuleWithoutJSExtension|TestLWCShellComponentRouteServesHTML|TestLWCShellRootRendersHomeWithFormalTabsAndBuilderLink|TestLWCShellBuilderRouteRendersBuilderNavigationLayoutAndSampleRecord|TestLWCShellTabRouteIncludesPreviewRouteCatalog|TestServerRootRendersLWCHomeWhenProjectHasLWCs|TestLWCShellRendersApplicationNavAndConsoleMode|TestLWCShellAppRouteFallsBackToApplicationDefaultTab|TestLWCShellUnsupportedCustomTabReturnsDiagnostic|TestLWCShellMixedPageDiagnosticsStillRendersValidComponents|TestValidateRootFindsRepoCheckout|TestInstallFromCWDSkipsGlobalShareAsSource|TestInstallFromCopiesToolchain|TestEnsureRootHonorsExplicitGladeHomeBeforeUserShare|TestRunDoctorReportsParser|TestRunDoctorJSON|TestRunDoctorShortFlags|TestRunDoctorReportsProjectLocalDataEnvironment)$'
 
 write_node_integration_expected() {
 	local output="$1"
@@ -345,7 +480,8 @@ github.com/glade-sh/glade/internal/lwc/compile	TestCompileProjectLWCBundles
 github.com/glade-sh/glade/internal/lwc/compile	TestCompileRewritesTemplateStylesheetImports
 github.com/glade-sh/glade/internal/lwc/compile	TestCompileTransformsCustomRenderComponentWithoutSameNameTemplate
 github.com/glade-sh/glade/internal/lwc/compile	TestComplexTemplateExpressionsFollowBundleAPIVersion
-github.com/glade-sh/glade/internal/lwc/compile	TestHTMLDetailsNameFollowsBundleAPIVersion
+github.com/glade-sh/glade/internal/lwc/compile	TestHTMLDetailsNameAcceptedAcrossBundleAPIVersions
+github.com/glade-sh/glade/internal/lwc/compile	TestLWCCompileRoutesUseDependencyOverride
 github.com/glade-sh/glade/internal/lwc/compile	TestLWCModuleAvailabilityFollowsBundleAPIVersion
 github.com/glade-sh/glade/internal/lwcbrowser	TestSetupBundleIncludesLabelsSibling
 github.com/glade-sh/glade/internal/lwcbrowser	TestSetupImportMapIncludesLocalComponents
@@ -377,7 +513,7 @@ import sys
 
 events_path, expected_path, discovery_path, summary_path = sys.argv[1:]
 expected = []
-expected_count = 35
+expected_count = 36
 with open(expected_path, encoding="utf-8") as source:
     for line_number, raw in enumerate(source, 1):
         fields = raw.rstrip("\n").split("\t")
@@ -448,6 +584,7 @@ run_node_integration() {
 	local discovery_path="${artifact_dir}/discovery.txt"
 	local summary_path="${artifact_dir}/validation-summary.json"
 	local status_file
+	local signal_rc=0 shell_flags="$-"
 	local pid heartbeat_pid
 	local native_rc tee_rc renderer_rc validator_rc=0
 	mkdir -p "${artifact_dir}"
@@ -461,30 +598,23 @@ run_node_integration() {
 	# These packages can install into the same user toolchain directory. Run
 	# their test binaries serially so installation cannot reset another's files.
 	printf '+ go test -json -vet=off -p=1 -count=1 -timeout=30m -trimpath -run %q ./internal/gladecli ./internal/gladehome ./internal/lwc/compile ./internal/lwcbrowser ./internal/server | testlog -output %q\n' "${node_integration_run_regex}" "${events_path}"
+	trap 'signal_rc=130' INT
+	trap 'signal_rc=143' TERM
+	set -m
 	(
 		set +e
 		go test -json -vet=off -p=1 -count=1 -timeout=30m -trimpath -run "${node_integration_run_regex}" ./internal/gladecli ./internal/gladehome ./internal/lwc/compile ./internal/lwcbrowser ./internal/server | tee "${events_path}" | run_testlog_renderer
 		pipeline_status=("${PIPESTATUS[@]}")
 		printf '%s %s %s\n' "${pipeline_status[0]}" "${pipeline_status[1]}" "${pipeline_status[2]}" >"${status_file}"
-	) &
+	) </dev/null &
 	pid="$!"
 	register_owned_child "${pid}"
-	(
-		elapsed=0
-		sleep_pid=""
-		trap 'if [[ -n "${sleep_pid}" ]]; then kill "${sleep_pid}" 2>/dev/null || true; fi; exit 0' TERM INT
-		while true; do
-			sleep "${heartbeat_seconds}" &
-			sleep_pid="$!"
-			wait "${sleep_pid}" || exit 0
-			sleep_pid=""
-			if ! kill -0 "${pid}" 2>/dev/null; then exit 0; fi
-			elapsed=$((elapsed + heartbeat_seconds))
-			printf '[ci] go test node-integration still running after %ss\n' "${elapsed}"
-		done
-	) &
+	report_heartbeat "go test node-integration" "${pid}" &
 	heartbeat_pid="$!"
 	register_owned_child "${heartbeat_pid}"
+	if [[ "${shell_flags}" != *m* ]]; then set +m; fi
+	trap_wrapper_signals
+	if (( signal_rc != 0 )); then handle_wrapper_signal "${signal_rc}"; fi
 	wait "${pid}" || true
 	unregister_owned_child "${pid}"
 	kill "${heartbeat_pid}" 2>/dev/null || true
@@ -544,7 +674,7 @@ run_named_package_lane() {
 }
 
 # These lane-specific skips route tests to provisioned authorities; they are not
-# known-failure waivers. The 35 excluded Node tests run in node-integration,
+# known-failure waivers. The 36 excluded Node tests run in node-integration,
 # whose validator requires every selected test to pass without skips. The five
 # browser tests run in .github/workflows/browser.yml with Node, LWC dependencies,
 # Chromium and GLADE_LWC_BROWSER=1; that workflow rejects Go and Node skip events.
@@ -576,7 +706,7 @@ run_ci_package_lane() {
 			return "${validation_rc}"
 			;;
 		remaining-go)
-			run_package_lane "${lane}" test 30m '^(?:TestBuildCompileConfigAPIVersionMatrix|TestLWCModuleAvailabilityFollowsBundleAPIVersion|TestComplexTemplateExpressionsFollowBundleAPIVersion|TestHTMLDetailsNameFollowsBundleAPIVersion|TestCompilePreservesDeclaredAPI67|TestCompileProjectLWCBundles|TestCompileRewritesTemplateStylesheetImports|TestCompileEmitsSiblingJSModules|TestCompileEmitsUtilityOnlyLWCModules|TestCompileEmitsAdditionalHTMLTemplateModules|TestCompileTransformsCustomRenderComponentWithoutSameNameTemplate|TestCompileEnablesLwcOnDirective|TestSetupBundleIncludesLabelsSibling|TestSetupImportMapIncludesLocalComponents|TestValidateRootFindsRepoCheckout|TestInstallFromCWDSkipsGlobalShareAsSource|TestInstallFromCopiesToolchain|TestEnsureRootHonorsExplicitGladeHomeBeforeUserShare|TestBrowserRuntimeSuite|TestGeneratedPhase3BaseComponentsRunInBrowser|TestLWCAPI67RegistrationRunsInBrowser|TestLWCAPI68RegistrationRunsInBrowser)$' ci-remaining
+			run_package_lane "${lane}" test 30m '^(?:TestBuildCompileConfigAPIVersionMatrix|TestLWCCompileRoutesUseDependencyOverride|TestLWCModuleAvailabilityFollowsBundleAPIVersion|TestComplexTemplateExpressionsFollowBundleAPIVersion|TestHTMLDetailsNameAcceptedAcrossBundleAPIVersions|TestCompilePreservesDeclaredAPI67|TestCompileProjectLWCBundles|TestCompileRewritesTemplateStylesheetImports|TestCompileEmitsSiblingJSModules|TestCompileEmitsUtilityOnlyLWCModules|TestCompileEmitsAdditionalHTMLTemplateModules|TestCompileTransformsCustomRenderComponentWithoutSameNameTemplate|TestCompileEnablesLwcOnDirective|TestSetupBundleIncludesLabelsSibling|TestSetupImportMapIncludesLocalComponents|TestValidateRootFindsRepoCheckout|TestInstallFromCWDSkipsGlobalShareAsSource|TestInstallFromCopiesToolchain|TestEnsureRootHonorsExplicitGladeHomeBeforeUserShare|TestBrowserRuntimeSuite|TestGeneratedPhase3BaseComponentsRunInBrowser|TestLWCAPI67RegistrationRunsInBrowser|TestLWCAPI68RegistrationRunsInBrowser)$' ci-remaining
 			;;
 		sema|repoguard)
 			run_named_package_lane "${lane}"
@@ -725,6 +855,7 @@ try:
         if expected_terminals < 1 or len(expected) != 1:
             raise ValueError("invalid shard package selection")
     skipped_tests = []
+    packages_with_unexpected_skips = set()
     test_output = {}
     failed_tests = []
     with open(events_path, encoding="utf-8") as source:
@@ -840,6 +971,7 @@ try:
                             "reason": "DataWeave is deferred; missing explicit prerequisites: " + ", ".join(missing)})
                     else:
                         skipped_tests.append(f"{package}/{test}")
+                        packages_with_unexpected_skips.add(package)
                 continue
             if not isinstance(package, str) or action not in ("pass", "fail", "skip"):
                 continue
@@ -870,7 +1002,14 @@ try:
         summary["errors"].append("failed test results: " + ", ".join(sorted(failed_tests)))
     if extra:
         summary["errors"].append("extra package results: " + ", ".join(extra))
-    summary["passed"] = sorted(package for package, actions in terminal.items() if len(actions) == expected_terminals and (all(action == "pass" for action in actions) or actions == ["skip"]) and package in expected)
+    summary["passed"] = sorted(
+        package for package, actions in terminal.items()
+        if package in expected
+        and package not in packages_with_unexpected_skips
+        and len(actions) == expected_terminals
+        and (all(action == "pass" for action in actions)
+             or (actions == ["skip"] and test_files[package] == "no-tests"))
+    )
     summary["valid"] = not summary["errors"] and summary["passed"] == sorted(expected)
     if not summary["valid"] and not summary["errors"]:
         summary["errors"].append("package summary is incomplete")
@@ -957,16 +1096,21 @@ wait_local_release_lane() {
 # Successful vet results can be shared across checkouts. Cached diagnostics can
 # retain the producing checkout's paths, so only failures pay for an untrimmed
 # rerun. The explicit false also overrides -trimpath inherited through GOFLAGS.
-run_vet() (
-	local diagnostics
-	diagnostics="$(mktemp "${TMPDIR:-/tmp}/glade-ci-vet.XXXXXX")"
-	trap 'rm -f "${diagnostics}"' EXIT
-	if go vet -trimpath ./... >"${diagnostics}" 2>&1; then
-		cat "${diagnostics}"
-	else
-		go vet -trimpath=false ./...
+run_vet() {
+	# Keep the retry decision in the shell that handles cancellation. If a
+	# signal kills the first attempt, that shell exits instead of retrying.
+	local rc=0
+	vet_diagnostics_temp="$(mktemp "${TMPDIR:-/tmp}/glade-ci-vet.XXXXXX")"
+	run_with_heartbeat "go vet ./..." --capture-output "${vet_diagnostics_temp}" go vet -trimpath ./... || rc="$?"
+	if (( rc == 0 )); then
+		cat "${vet_diagnostics_temp}"
 	fi
-)
+	rm -f "${vet_diagnostics_temp}"
+	vet_diagnostics_temp=""
+	if (( rc != 0 )); then
+		run_with_heartbeat "go vet ./... (untrimmed retry)" go vet -trimpath=false ./...
+	fi
+}
 
 # Apex release shards: the count is one of the cishard routes (2, 6, 12 or 16).
 local_release_apex_shards() {
@@ -1197,7 +1341,7 @@ run_local_release() {
 	local artifact_root="${CI_LOCAL_RELEASE_ARTIFACT_DIR:-ci-artifacts/local-release}"
 	mkdir -p "${artifact_root}"
 	printf '[ci] local release lanes: jobs=1 artifact_dir=%s\n' "${artifact_root}"
-	run_with_heartbeat "go vet ./..." run_vet
+	run_vet
 	run_local_release_lane "repoguard" "guard" 30m "${artifact_root}"
 	run_local_release_lane "gladecli" "cli-ui" 30m "${artifact_root}"
 	run_local_release_lane "sema" "sema" 30m "${artifact_root}"
@@ -1215,7 +1359,7 @@ run_selected_local_release_lane() {
 	local_release_jobs >/dev/null
 	case "${lane}" in
 		vet)
-			run_with_heartbeat "go vet ./..." run_vet
+			run_vet
 			;;
 		guard)
 			run_local_release_lane "repoguard" "guard" 30m "${artifact_root}"
@@ -1707,6 +1851,11 @@ run_gladecli_matrix_shard() {
 }
 
 refresh_test_history() {
+	local validate_available=false
+	if [[ "${1:-}" == --validate-available ]]; then
+		validate_available=true
+		shift
+	fi
 	local package_name="$1"
 	local label="$2"
 	local prefix="$3"
@@ -1720,7 +1869,7 @@ refresh_test_history() {
 	fi
 	local shard_dir
 	for shard_dir in "$@"; do
-		if [[ -z "${shard_dir}" ]]; then
+		if [[ "${validate_available}" == false && -z "${shard_dir}" ]]; then
 			echo "[ci] ${prefix} history requires nonempty shard directories" >&2
 			return 2
 		fi
@@ -1748,7 +1897,8 @@ include_deferred = ((PACKAGE == "github.com/glade-sh/glade/internal/apextest"
                     or (PACKAGE == "github.com/glade-sh/glade/internal/vm"
                         and os.environ.get("CI_VM_HISTORY_COMPLETE") == "1"))
 
-shard_dirs = sys.argv[8:]
+# Keep the planned indices even when the PR authority validator has a gap.
+available_shards = [(index, path) for index, path in enumerate(sys.argv[8:]) if path]
 output_path = sys.argv[6]
 profile_path = os.environ.get("CI_APEXTEST_SCHEDULING_PROFILE", "") if PACKAGE == "github.com/glade-sh/glade/internal/apextest" else ""
 if profile_path and os.path.abspath(profile_path) == os.path.abspath(output_path):
@@ -1838,12 +1988,14 @@ def validate_shard(shard, index, label):
     return tests
 
 try:
-    discoveries = [load_discovery(os.path.join(path, "discovery.txt")) for path in shard_dirs]
+    if not available_shards:
+        raise SystemExit(0)
+    discoveries = [load_discovery(os.path.join(path, "discovery.txt")) for _, path in available_shards]
     if any(discovery != discoveries[0] for discovery in discoveries[1:]):
         reject("shard discoveries do not match")
     discovery = discoveries[0]
 
-    plans = [load_json(os.path.join(path, "plan.json")) for path in shard_dirs]
+    plans = [load_json(os.path.join(path, "plan.json")) for _, path in available_shards]
     if any(plan != plans[0] for plan in plans[1:]):
         reject("shard plans do not match")
     plan = plans[0]
@@ -1879,7 +2031,7 @@ try:
 
     def recorded_duration(name):
         return recorded.get(name)
-    for index, shard_dir in enumerate(shard_dirs):
+    for index, shard_dir in available_shards:
         selected = load_json(os.path.join(shard_dir, "selected-shard.json"))
         validate_shard(selected, index, f"selected shard {index}")
         if selected != shards[index]:
@@ -2006,6 +2158,9 @@ try:
         shard_elapsed.append(elapsed_total)
         shard_largest.append((largest_test, largest_name))
 
+    # The checks below require the full union. Never write partial history.
+    if len(available_shards) != SHARD_COUNT:
+        raise SystemExit(0)
     if include_deferred:
         if sorted(durations) != discovery:
             reject("passing and zero-weight deferred terminal union does not exactly match all discovered tests")

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises'
+import { mkdtemp, mkdir, readFile, readdir, writeFile, rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
@@ -9,27 +9,29 @@ import { publishRelease, previewBucket, releaseR2Fetch } from './release-publish
 const version = 'v1.2.3', sha = '1'.repeat(40), toolsSHA = '2'.repeat(40)
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 
-async function fixture(t) {
+async function fixture(t, { legacy = false } = {}) {
   const root = await mkdtemp(path.join(os.tmpdir(), 'glade-publish-test-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   await mkdir(path.join(root, version))
-  const assets = [], checksums = []
+  const assets = []
   for (const os of ['darwin', 'linux']) for (const arch of ['amd64', 'arm64']) {
     const name = `glade_${version}_${os}_${arch}.tar.gz`, bytes = Buffer.from(name)
     assets.push({ os, arch, url: `https://downloads.glade.sh/${version}/${name}`, sha256: hash(bytes) })
-    checksums.push(`${hash(bytes)}  ./${name}\n`)
     await writeFile(path.join(root, version, name), bytes)
-    await writeFile(path.join(root, version, `${name}.sha256`), checksums.at(-1))
+    await writeFile(path.join(root, version, `${name}.sha256`), `${hash(bytes)}  ./${name}\n`)
     await writeFile(path.join(root, version, `${name}.sbom.json`), '{}')
   }
   const manifest = { schemaVersion: 2, channel: 'stable', version, assets }
   const files = {
     'release-manifest.json': JSON.stringify(manifest),
-    'SHA256SUMS.txt': checksums.join(''),
     'required-ci-attestation.json': JSON.stringify({ schema_version: 1, repository: 'glade-sh/glade', sha, conclusion: 'success', event: 'push', run_id: 1, required_ci_job_id: 2 }),
     'salesforce-release-authority.json': JSON.stringify({ schemaVersion: 1, repository: 'glade-sh/glade', gladeSHA: sha, toolsSHA, githubAppID: 4101915, checkName: 'Salesforce Correctness', receiptSHA256: '3'.repeat(64), checkRunID: 3, workflowRunID: 4, workflowRunAttempt: 1 }),
   }
   for (const [name, body] of Object.entries(files)) await writeFile(path.join(root, version, name), body)
+  const dir = path.join(root, version)
+  const inventory = (await readdir(dir)).filter(name => !legacy || name.endsWith('.tar.gz'))
+  const checksums = await Promise.all(inventory.map(async name => `${hash(await readFile(path.join(dir, name)))}  ./${name}\n`))
+  await writeFile(path.join(dir, 'SHA256SUMS.txt'), checksums.join(''))
   await writeFile(path.join(root, 'index.json'), JSON.stringify({ schemaVersion: 1, channel: 'stable', latest: version, versions: [{ version, manifest: `https://downloads.glade.sh/${version}/release-manifest.json` }] }))
   const objects = new Map(), calls = []
   const bucket = {
@@ -93,6 +95,37 @@ test('never overwrites a conflicting versioned object or advances pointers', asy
 test('rejects wrong approval SHA before any publication', async t => {
   const { root, bucket, calls } = await fixture(t)
   await assert.rejects(publishRelease(bucket, root, version, 'f'.repeat(40), toolsSHA, async () => {}), /approval/)
+  assert.equal(calls.length, 0)
+})
+
+test('publishes both archive-only legacy and complete inventories after verifying their authority', async t => {
+  for (const legacy of [true, false]) {
+    await t.test(legacy ? 'archive-only' : 'complete', async t => {
+      const { root, bucket, objects, calls } = await fixture(t, { legacy })
+      const key = [version, 'SHA256SUMS.txt'].join('/')
+      const original = await readFile(path.join(root, key))
+      let verified = false
+      await publishRelease(bucket, root, version, sha, toolsSHA, async ({ files }) => {
+        assert.equal(calls.length, 0)
+        assert.deepEqual(files.get(key), original)
+        assert.equal([...files.keys()].filter(name => name.endsWith('.sbom.json')).length, 4)
+        verified = true
+      })
+      assert.equal(verified, true)
+      assert.deepEqual(objects.get(key), original)
+    })
+  }
+})
+
+test('rejects an SBOM checksum mismatch before any publication', async t => {
+  const { root, bucket, calls, objects } = await fixture(t)
+  let verified = false
+  await publishRelease(bucket, root, version, sha, toolsSHA, async () => { verified = true })
+  assert.equal(verified, true)
+  calls.length = 0
+  objects.clear()
+  await writeFile(path.join(root, version, `glade_${version}_linux_amd64.tar.gz.sbom.json`), '{"changed":true}')
+  await assert.rejects(publishRelease(bucket, root, version, sha, toolsSHA, async () => assert.fail('unexpected verification')), /checksum inventory mismatch/)
   assert.equal(calls.length, 0)
 })
 

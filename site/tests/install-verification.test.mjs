@@ -54,13 +54,13 @@ esac
 case "$*" in
   *release-manifest.json*)
     case "\${FAIL_DOWNLOAD:-}" in
-      metadata|archive|checksum)
+      metadata|archive|checksum|github)
         printf '%s\\n' 'curl: (28) mirror timed out' 'additional mirror details' >&2
         exit 28 ;;
     esac ;;
   *api.github.com/repos/glade-sh/glade/releases/tags/*)
     case "\${FAIL_DOWNLOAD:-}" in
-      archive|checksum)
+      archive|checksum|github)
         while [ "$1" != -o ]; do shift; done
         printf '%s\\n' \
           '"url": "https://api.github.com/repos/glade-sh/glade/releases/assets/1",' \
@@ -72,7 +72,7 @@ case "$*" in
     printf '%s\\n' 'curl: (22) release metadata unavailable' 'additional metadata details' >&2
     exit 22 ;;
   *api.github.com/repos/glade-sh/glade/releases/assets/1*)
-    if [ "$FAIL_DOWNLOAD" = checksum ]; then
+    if [ "$FAIL_DOWNLOAD" = checksum ] || [ "$FAIL_DOWNLOAD" = github ]; then
       while [ "$1" != -o ]; do shift; done
       cp "$TEST_ARCHIVE" "$2"
       exit 0
@@ -80,6 +80,11 @@ case "$*" in
     printf '%s\\n' 'curl: (56) archive connection reset' 'additional archive details' >&2
     exit 56 ;;
   *api.github.com/repos/glade-sh/glade/releases/assets/2*)
+    if [ "$FAIL_DOWNLOAD" = github ]; then
+      while [ "$1" != -o ]; do shift; done
+      cp "$TEST_CHECKSUMS" "$2"
+      exit 0
+    fi
     printf '%s\\n' 'curl: (56) checksum connection reset' 'additional checksum details' >&2
     exit 56 ;;
   *api.github.com/repos/glade-sh/glade/attestations/*)
@@ -99,6 +104,7 @@ exec /usr/bin/curl "$@"
     CURL_LOG: curlLog,
     GH_LOG: ghLog,
     TEST_ARCHIVE: join(release, archive),
+    TEST_CHECKSUMS: checksums,
   };
   return {
     run: (overrides = {}, script = installer) => spawnSync("/bin/sh", [script], { env: { ...env, ...overrides }, encoding: "utf8", timeout: 10000 }),
@@ -130,6 +136,60 @@ test("installer without gh rejects an invalid or ambiguous checksum", async t =>
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /checksum/);
     assert.doesNotMatch(result.stderr, /glade install: SHA-256/);
+    assert.equal(existsSync(f.binary), false);
+  }
+});
+
+test("installer accepts the exact bare archive name among other release checksums", async t => {
+  const f = await fixture(t);
+  const [hash] = (await readFile(f.checksums, "utf8")).split(" ");
+  const unrelated = "0".repeat(64) + "  ./glade.sbom.cdx.json\n";
+  await writeFile(f.checksums, hash.toUpperCase() + " *" + archive + "\n" + unrelated);
+  const result = f.run({ FAIL_DOWNLOAD: "github" });
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(existsSync(f.binary));
+  const downloads = await readFile(f.curlLog, "utf8");
+  assert.match(downloads, /releases\/assets\/1/);
+  assert.match(downloads, /releases\/assets\/2/);
+});
+
+test("installer rejects a checksum mismatch before extracting or replacing assets", async t => {
+  const f = await fixture(t);
+  const extracted = join(f.root, "extracted");
+  const oldToolchain = join(f.root, ".local", "share", "glade", "lwcruntime");
+  await rm(join(f.commands, "tar"));
+  await writeFile(join(f.commands, "tar"), '#!/bin/sh\n: > "$TEST_EXTRACTED"\nexit 99\n', { mode: 0o755 });
+  await mkdir(join(f.root, "bin"));
+  await mkdir(oldToolchain, { recursive: true });
+  await writeFile(f.binary, "old executable\n");
+  await writeFile(join(oldToolchain, "old.mjs"), "old toolchain\n");
+  for (const separator of ["  ./", " *"]) {
+    await writeFile(f.checksums, "0".repeat(64) + separator + archive + "\n");
+    for (const source of ["", "github"]) {
+      await rm(f.curlLog, { force: true });
+      const result = f.run({ FAIL_DOWNLOAD: source, TEST_EXTRACTED: extracted });
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /checksum verification failed/);
+      assert.equal(existsSync(extracted), false);
+      assert.equal(await readFile(f.binary, "utf8"), "old executable\n");
+      assert.equal(await readFile(join(oldToolchain, "old.mjs"), "utf8"), "old toolchain\n");
+      assert.equal((await readFile(f.curlLog, "utf8")).includes("api.github.com"), source === "github");
+    }
+  }
+});
+
+test("installer rejects lookalike filenames, malformed rows, and duplicate bare and relative checksum rows", async t => {
+  const f = await fixture(t);
+  const checksum = await readFile(f.checksums, "utf8");
+  for (const invalid of [
+    checksum.replace(archive, archive.replace(".", "x")),
+    checksum.replace("  ./", "\t./"),
+    checksum + checksum.replace("./" + archive, archive)
+  ]) {
+    await writeFile(f.checksums, invalid);
+    const result = f.run();
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /expected exactly one valid checksum/);
     assert.equal(existsSync(f.binary), false);
   }
 });

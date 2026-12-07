@@ -1,0 +1,31 @@
+api	operation	observation
+56.0	string put	System.SObjectException: Invalid field PermissionsViewAllFields for ObjectPermissions
+56.0	field-map token get	System.NullPointerException: Argument cannot be null.
+56.0	field-map token put	System.NullPointerException: Argument cannot be null.
+56.0	StaticGet	Variable does not exist: PermissionsViewAllFields
+56.0	StaticPut	Variable does not exist: PermissionsViewAllFields
+57.0	string put	System.SObjectException: Invalid field PermissionsViewAllFields for ObjectPermissions
+57.0	field-map token get	System.NullPointerException: Argument cannot be null.
+57.0	field-map token put	System.NullPointerException: Argument cannot be null.
+57.0	StaticGet	Variable does not exist: PermissionsViewAllFields
+57.0	StaticPut	Variable does not exist: PermissionsViewAllFields
+58.0	string put	System.SObjectException: Invalid field PermissionsViewAllFields for ObjectPermissions
+58.0	field-map token get	System.NullPointerException: Argument cannot be null.
+58.0	field-map token put	System.NullPointerException: Argument cannot be null.
+58.0	StaticGet	Variable does not exist: PermissionsViewAllFields
+58.0	StaticPut	Variable does not exist: PermissionsViewAllFields
+59.0	string put	System.SObjectException: Invalid field PermissionsViewAllFields for ObjectPermissions
+59.0	field-map token get	System.NullPointerException: Argument cannot be null.
+59.0	field-map token put	System.NullPointerException: Argument cannot be null.
+59.0	StaticGet	Variable does not exist: PermissionsViewAllFields
+59.0	StaticPut	Variable does not exist: PermissionsViewAllFields
+60.0	string put	System.SObjectException: Invalid field PermissionsViewAllFields for ObjectPermissions
+60.0	field-map token get	System.NullPointerException: Argument cannot be null.
+60.0	field-map token put	System.NullPointerException: Argument cannot be null.
+60.0	StaticGet	Variable does not exist: PermissionsViewAllFields
+60.0	StaticPut	Variable does not exist: PermissionsViewAllFields
+61.0	string put	System.SObjectException: Invalid field PermissionsViewAllFields for ObjectPermissions
+61.0	field-map token get	System.NullPointerException: Argument cannot be null.
+61.0	field-map token put	System.NullPointerException: Argument cannot be null.
+61.0	StaticGet	Variable does not exist: PermissionsViewAllFields
+61.0	StaticPut	Variable does not exist: PermissionsViewAllFields

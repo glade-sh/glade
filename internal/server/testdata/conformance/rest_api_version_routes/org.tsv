@@ -1,0 +1,65 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+R3G3-16_DELETE-queryAll/{locator}_rest	62.0	rest	n/a	false	405 METHOD_NOT_ALLOWED	n/a	n/a	n/a
+R3G3-16_DELETE-queryAll/{locator}_rest	63.0	rest	n/a	false	405 METHOD_NOT_ALLOWED	n/a	n/a	n/a
+R3G3-16_DELETE-queryAll/{locator}_rest	64.0	rest	n/a	false	405 METHOD_NOT_ALLOWED	n/a	n/a	n/a
+R3G3-16_PATCH-queryAll/{locator}_rest	62.0	rest	n/a	false	405 METHOD_NOT_ALLOWED	n/a	n/a	n/a
+R3G3-16_PATCH-queryAll/{locator}_rest	63.0	rest	n/a	false	405 METHOD_NOT_ALLOWED	n/a	n/a	n/a
+R3G3-16_PATCH-queryAll/{locator}_rest	64.0	rest	n/a	false	405 METHOD_NOT_ALLOWED	n/a	n/a	n/a
+R3G3-16_POST-queryAll/{locator}_rest	62.0	rest	n/a	false	405 METHOD_NOT_ALLOWED	n/a	n/a	n/a
+R3G3-16_POST-queryAll/{locator}_rest	63.0	rest	n/a	false	405 METHOD_NOT_ALLOWED	n/a	n/a	n/a
+R3G3-16_POST-queryAll/{locator}_rest	64.0	rest	n/a	false	405 METHOD_NOT_ALLOWED	n/a	n/a	n/a
+R3G3-14_deleted-filter_rest	62.0	rest	n/a	true	[200,{"done":true,"records":[{"IsDeleted":true,"Name":"Fir Oracle Removed","attributes":{"type":"Account","url":"/services/data/v62.0/sobjects/Account/<id>"}}],"totalSize":1}]	n/a	n/a	n/a
+R3G3-14_deleted-filter_rest	63.0	rest	n/a	true	[200,{"done":true,"records":[{"IsDeleted":true,"Name":"Fir Oracle Removed","attributes":{"type":"Account","url":"/services/data/v63.0/sobjects/Account/<id>"}}],"totalSize":1}]	n/a	n/a	n/a
+R3G3-14_deleted-filter_rest	64.0	rest	n/a	true	[200,{"done":true,"records":[{"IsDeleted":true,"Name":"Fir Oracle Removed","attributes":{"type":"Account","url":"/services/data/v64.0/sobjects/Account/<id>"}}],"totalSize":1}]	n/a	n/a	n/a
+R3G3-14_deleted-flag_rest	62.0	rest	n/a	true	[200,{"done":true,"records":[{"Description":"recycle bin","IsDeleted":true,"Name":"Fir Oracle Removed","attributes":{"type":"Account","url":"/services/data/v62.0/sobjects/Account/<id>"}}],"totalSize":1}]	n/a	n/a	n/a
+R3G3-14_deleted-flag_rest	63.0	rest	n/a	true	[200,{"done":true,"records":[{"Description":"recycle bin","IsDeleted":true,"Name":"Fir Oracle Removed","attributes":{"type":"Account","url":"/services/data/v63.0/sobjects/Account/<id>"}}],"totalSize":1}]	n/a	n/a	n/a
+R3G3-14_deleted-flag_rest	64.0	rest	n/a	true	[200,{"done":true,"records":[{"Description":"recycle bin","IsDeleted":true,"Name":"Fir Oracle Removed","attributes":{"type":"Account","url":"/services/data/v64.0/sobjects/Account/<id>"}}],"totalSize":1}]	n/a	n/a	n/a
+R3G3-15_query-continuation-v62_rest	63.0	rest	n/a	true	[200, 205, true, 5, false]	n/a	n/a	n/a
+R3G3-15_query-continuation-v62_rest	64.0	rest	n/a	true	[200, 205, true, 5, false]	n/a	n/a	n/a
+R3G3-15_query-continuation-v63_rest	62.0	rest	n/a	true	[200, 205, true, 5, false]	n/a	n/a	n/a
+R3G3-15_query-continuation-v67_rest	62.0	rest	n/a	true	[200, 205, true, 5, false]	n/a	n/a	n/a
+R3G3-15_query-continuation-v67_rest	63.0	rest	n/a	true	[200, 205, true, 5, false]	n/a	n/a	n/a
+R3G3-15_query-continuation-v67_rest	64.0	rest	n/a	true	[200, 205, true, 5, false]	n/a	n/a	n/a
+R3G3-15_query-initial_rest	62.0	rest	n/a	true	[200, 205, false, 200, true]	n/a	n/a	n/a
+R3G3-15_query-initial_rest	63.0	rest	n/a	true	[200, 205, false, 200, true]	n/a	n/a	n/a
+R3G3-15_query-initial_rest	64.0	rest	n/a	true	[200, 205, false, 200, true]	n/a	n/a	n/a
+R3G3-15_queryAll-continuation-v62_rest	63.0	rest	n/a	true	[200, 207, true, 7, false]	n/a	n/a	n/a
+R3G3-15_queryAll-continuation-v62_rest	64.0	rest	n/a	true	[200, 207, true, 7, false]	n/a	n/a	n/a
+R3G3-15_queryAll-continuation-v63_rest	62.0	rest	n/a	true	[200, 207, true, 7, false]	n/a	n/a	n/a
+R3G3-15_queryAll-continuation-v67_rest	62.0	rest	n/a	true	[200, 207, true, 7, false]	n/a	n/a	n/a
+R3G3-15_queryAll-continuation-v67_rest	63.0	rest	n/a	true	[200, 207, true, 7, false]	n/a	n/a	n/a
+R3G3-15_queryAll-continuation-v67_rest	64.0	rest	n/a	true	[200, 207, true, 7, false]	n/a	n/a	n/a
+R3G3-15_queryAll-initial_rest	62.0	rest	n/a	true	[200, 207, false, 200, true]	n/a	n/a	n/a
+R3G3-15_queryAll-initial_rest	63.0	rest	n/a	true	[200, 207, false, 200, true]	n/a	n/a	n/a
+R3G3-15_queryAll-initial_rest	64.0	rest	n/a	true	[200, 207, false, 200, true]	n/a	n/a	n/a
+R3G3-13_relationship_rest	62.0	rest	n/a	true	[200,{"done":true,"records":[{"Account":{"Name":"Fir Oracle Parent","attributes":{"type":"Account","url":"/services/data/v62.0/sobjects/Account/<id>"}},"LastName":"Fir Oracle Child","attributes":{"type":"Contact","url":"/services/data/v62.0/sobjects/Contact/<id>"}}],"totalSize":1}]	n/a	n/a	n/a
+R3G3-13_relationship_rest	63.0	rest	n/a	true	[200,{"done":true,"records":[{"Account":{"Name":"Fir Oracle Parent","attributes":{"type":"Account","url":"/services/data/v63.0/sobjects/Account/<id>"}},"LastName":"Fir Oracle Child","attributes":{"type":"Contact","url":"/services/data/v63.0/sobjects/Contact/<id>"}}],"totalSize":1}]	n/a	n/a	n/a
+R3G3-13_relationship_rest	64.0	rest	n/a	true	[200,{"done":true,"records":[{"Account":{"Name":"Fir Oracle Parent","attributes":{"type":"Account","url":"/services/data/v64.0/sobjects/Account/<id>"}},"LastName":"Fir Oracle Child","attributes":{"type":"Contact","url":"/services/data/v64.0/sobjects/Contact/<id>"}}],"totalSize":1}]	n/a	n/a	n/a
+R3G3-13_semi-join_rest	62.0	rest	n/a	true	[200,{"done":true,"records":[{"Description":null,"Name":"Fir Oracle Parent","attributes":{"type":"Account","url":"/services/data/v62.0/sobjects/Account/<id>"}}],"totalSize":1}]	n/a	n/a	n/a
+R3G3-13_semi-join_rest	63.0	rest	n/a	true	[200,{"done":true,"records":[{"Description":null,"Name":"Fir Oracle Parent","attributes":{"type":"Account","url":"/services/data/v63.0/sobjects/Account/<id>"}}],"totalSize":1}]	n/a	n/a	n/a
+R3G3-13_semi-join_rest	64.0	rest	n/a	true	[200,{"done":true,"records":[{"Description":null,"Name":"Fir Oracle Parent","attributes":{"type":"Account","url":"/services/data/v64.0/sobjects/Account/<id>"}}],"totalSize":1}]	n/a	n/a	n/a
+R3G3-13-metadata-parent_rest	65.0	rest	n/a	true	{"attributes":{"type":"EntityDefinition","url":"/services/data/v65.0/sobjects/EntityDefinition/<id>"},"QualifiedApiName":"Membership__c"}	n/a	n/a	n/a
+R3G3-review-profile_query_rest	65.0	rest	n/a	true	{"totalSize":2,"done":true,"records":[{"ProfileId":"<id>","Profile":null},{"ProfileId":"<id>","Profile":null}]}	n/a	n/a	n/a
+R3G3-review-profile_queryAll_rest	65.0	rest	n/a	true	{"totalSize":2,"done":true,"records":[{"ProfileId":"<id>","Profile":null},{"ProfileId":"<id>","Profile":null}]}	n/a	n/a	n/a
+R3G3-review-lead-describe_Lead_rest	65.0	rest	n/a	true	[{"active":true,"defaultValue":true,"label":"Open - Not Contacted","value":"Open - Not Contacted"},{"active":true,"defaultValue":false,"label":"Working - Contacted","value":"Working - Contacted"},{"active":true,"defaultValue":false,"label":"Closed - Converted","value":"Closed - Converted"},{"active":true,"defaultValue":false,"label":"Closed - Not Converted","value":"Closed - Not Converted"}]	n/a	n/a	n/a
+R3G3-review-lead-insert_Lead_rest	65.0	rest	n/a	true	{"Status":"Open - Not Contacted","IsUnreadByOwner":true}	n/a	n/a	n/a
+R3G3-review-profile-lead_Apex	65.0	anonymous	true	true	{"hasProfileId":true,"profileIsNull":true,"Status":"Open - Not Contacted","IsUnreadByOwner":true,"defaultStatus":"Open - Not Contacted"}	n/a	n/a	n/a
+R3G3-review-profile-lead_ApexTest	65.0	isTest	true	true	{"hasProfileId":true,"profileIsNull":true,"IsUnreadByOwner":true,"storedStatusMatchesPicklistDefault":true}	65.0	n/a	n/a
+R4G2-review-paged_query_rest	62.0	rest	n/a	true	[{"status":200,"totalSize":407,"done":false,"count":200,"recordVersion":"v62.0","nextPath":"/services/data/v62.0/query/"},{"status":200,"totalSize":407,"done":true,"count":7,"recordVersion":"v62.0","nextPath":""}]	n/a	n/a	n/a
+R4G2-review-paged_query_rest	63.0	rest	n/a	true	[{"status":200,"totalSize":407,"done":false,"count":200,"recordVersion":"v63.0","nextPath":"/services/data/v63.0/query/"},{"status":200,"totalSize":407,"done":true,"count":7,"recordVersion":"v63.0","nextPath":""}]	n/a	n/a	n/a
+R4G2-review-paged_query_rest	64.0	rest	n/a	true	[{"status":200,"totalSize":407,"done":false,"count":200,"recordVersion":"v64.0","nextPath":"/services/data/v64.0/query/"},{"status":200,"totalSize":407,"done":true,"count":7,"recordVersion":"v64.0","nextPath":""}]	n/a	n/a	n/a
+R4G2-review-paged_queryAll_rest	62.0	rest	n/a	true	[{"status":200,"totalSize":407,"done":false,"count":200,"recordVersion":"v62.0","nextPath":"/services/data/v62.0/query/"},{"status":200,"totalSize":407,"done":true,"count":7,"recordVersion":"v62.0","nextPath":""}]	n/a	n/a	n/a
+R4G2-review-paged_queryAll_rest	63.0	rest	n/a	true	[{"status":200,"totalSize":407,"done":false,"count":200,"recordVersion":"v63.0","nextPath":"/services/data/v63.0/query/"},{"status":200,"totalSize":407,"done":true,"count":7,"recordVersion":"v63.0","nextPath":""}]	n/a	n/a	n/a
+R4G2-review-paged_queryAll_rest	64.0	rest	n/a	true	[{"status":200,"totalSize":407,"done":false,"count":200,"recordVersion":"v64.0","nextPath":"/services/data/v64.0/query/"},{"status":200,"totalSize":407,"done":true,"count":7,"recordVersion":"v64.0","nextPath":""}]	n/a	n/a	n/a
+R4G2-review-read_ordinary-query_rest	62.0	rest	n/a	true	{"status":200,"count":1,"recordVersion":"v62.0"}	n/a	n/a	n/a
+R4G2-review-read_ordinary-query_rest	63.0	rest	n/a	true	{"status":200,"count":1,"recordVersion":"v63.0"}	n/a	n/a	n/a
+R4G2-review-read_ordinary-query_rest	64.0	rest	n/a	true	{"status":200,"count":1,"recordVersion":"v64.0"}	n/a	n/a	n/a
+R4G2-review-read_ordinary-queryAll_rest	62.0	rest	n/a	true	{"status":200,"count":1,"recordVersion":"v62.0"}	n/a	n/a	n/a
+R4G2-review-read_ordinary-queryAll_rest	63.0	rest	n/a	true	{"status":200,"count":1,"recordVersion":"v63.0"}	n/a	n/a	n/a
+R4G2-review-read_ordinary-queryAll_rest	64.0	rest	n/a	true	{"status":200,"count":1,"recordVersion":"v64.0"}	n/a	n/a	n/a
+R4G2-review-read_Account-record_rest	62.0	rest	n/a	true	{"status":200,"recordVersion":"v62.0","recordType":"Account"}	n/a	n/a	n/a
+R4G2-review-read_Account-record_rest	63.0	rest	n/a	true	{"status":200,"recordVersion":"v63.0","recordType":"Account"}	n/a	n/a	n/a
+R4G2-review-read_Account-record_rest	64.0	rest	n/a	true	{"status":200,"recordVersion":"v64.0","recordType":"Account"}	n/a	n/a	n/a
+R4G2-review-read_Account-missing_rest	62.0	rest	n/a	false	{"status":404,"errorCode":"NOT_FOUND"}	n/a	n/a	n/a
+R4G2-review-read_Account-missing_rest	63.0	rest	n/a	false	{"status":404,"errorCode":"NOT_FOUND"}	n/a	n/a	n/a
+R4G2-review-read_Account-missing_rest	64.0	rest	n/a	false	{"status":404,"errorCode":"NOT_FOUND"}	n/a	n/a	n/a

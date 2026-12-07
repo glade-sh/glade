@@ -19,7 +19,7 @@ func (vm *VM) inheritedFinalConstructorWrite(object Value, field Field, owner st
 	if !ok || !baseOK || caller.Dependency || base.Dependency ||
 		caller.Namespace != "" || base.Namespace != "" || caller.IsAbstract ||
 		methodHasModifier(caller.Modifiers, "virtual") || !strings.EqualFold(object.Type, runtimeClassName(caller)) ||
-		!apexversion.AtLeast(vm.currentMethod.APIVersion, 62) || !methodHasModifier(base.Modifiers, "virtual") ||
+		!methodHasModifier(base.Modifiers, "virtual") ||
 		methodHasModifier(caller.Modifiers, AnonymousClassModifier) ||
 		!sameLexicalTopLevel(caller.Name, base.Name) ||
 		!strings.EqualFold(vm.resolvedSuperClassName(caller), runtimeClassName(base)) {
@@ -37,7 +37,7 @@ func (vm *VM) inheritedFinalConstructorWrite(object Value, field Field, owner st
 	// CD-076: named sibling constructors, absent declaration initializer,
 	// zero args or one matching field-type arg. Every measured base write is
 	// non-null; null initialization is not inferred from these rows.
-	if field.InitializerLine != 0 || field.InitialValue.Kind != "" && field.InitialValue.Kind != ValueNull ||
+	if !apexversion.AtLeast(vm.currentMethod.APIVersion, 62) || field.InitializerLine != 0 || field.InitialValue.Kind != "" && field.InitialValue.Kind != ValueNull ||
 		len(vm.currentMethod.Params) > 1 || strings.Count(caller.Name, ".") != 1 || strings.Count(base.Name, ".") != 1 ||
 		!methodHasModifier(caller.Modifiers, "public") || !vm.capturedInheritedFinalType(owner, caller.Name, field.Type) {
 		return nil

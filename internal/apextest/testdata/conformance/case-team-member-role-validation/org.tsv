@@ -1,0 +1,5 @@
+id	api	route	observation
+missingRole	62.0	istest	"{""statusCode"":""INVALID_CROSS_REFERENCE_KEY"",""message"":""invalid cross reference id"",""fields"":[]}"
+missingRole	67.0	istest	"{""statusCode"":""INVALID_CROSS_REFERENCE_KEY"",""message"":""invalid cross reference id"",""fields"":[]}"
+clearedRole	62.0	istest	"{""statusCode"":""INVALID_CROSS_REFERENCE_KEY"",""message"":""invalid cross reference id""}"
+clearedRole	67.0	istest	"{""statusCode"":""INVALID_CROSS_REFERENCE_KEY"",""message"":""invalid cross reference id""}"

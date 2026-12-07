@@ -1,0 +1,22 @@
+started: 2026-11-30T13:40:56Z
+finished: 2026-11-30T13:44:58Z
+apis: 62.0 63.0 67.0 68.0
+routes: anonymous istest
+cases: 4
+sf: @salesforce/cli/2.159.7
+cases.tsv sha256: e1ce36c7470b6d69
+mode: live
+org: fresh Developer Edition scratch org, deleted and verified
+class_api: deployed ApexClass.ApiVersion as returned by Salesforce
+transport: intentional terminal assertion for named tests, System.debug for anonymous
+records: three custom rows per anonymous execution, cleaned and verified after each run
+coverage: Id-only projection on an unfiltered ordinary custom object, one row requested
+interpretation: observed tie selection in this shape; duplicate ORDER BY keys have no general order guarantee
+sha256[assign-permsets.txt]=ce3bdd26a792a57f562960e088c0d44e8cb0777ebe9556f9e778f2e9c93ee599
+sha256[cases.tsv]=e1ce36c7470b6d69c4114353c01fa8ad57eb6dddad94b45a3f7b13d3da36ddf8
+sha256[force-app/main/default/classes/ChronologyNoteTest.cls]=ed0a488222add6f956d0a6317b9a22c4ed7bc03daa2b173b89270355a703c2b4
+sha256[force-app/main/default/classes/ChronologyNoteTest.cls-meta.xml]=543b8ef3bca67a9c1cb1bf8176d66aa3d75f700573f3d759edfb365685b2a638
+sha256[force-app/main/default/objects/Chronology_Note__c/Chronology_Note__c.object-meta.xml]=e71b4e39e4acffc9240927247dc108932c6d48cd505e7c8440c6ab5fd77585e1
+sha256[force-app/main/default/permissionsets/ChronologyNoteCapture.permissionset-meta.xml]=afd6251f7b44b3ccb5d88809f6037bbbb41a58e98c37622dce8db4c3c689b91d
+sha256[observe.apex]=4d7d855bdf310103b271c07b8cf9fccac641079039ea1d9c87623ada68bbf50c
+sha256[org.tsv]=74594e12c4ca7a3a1d1ef40db8acad775a9f5b242596b3f6205100878bbd138f

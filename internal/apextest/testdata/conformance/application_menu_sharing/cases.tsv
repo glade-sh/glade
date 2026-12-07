@@ -1,0 +1,3 @@
+case	application	profile	profile_visibility	permission_set	method
+unassigned	installed	Standard User	hidden	app-and-tab	hiddenApp
+assigned	installed	Standard User	hidden	app-and-tab	visibleApp

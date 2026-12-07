@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/diagnostic"
@@ -165,6 +166,9 @@ func TestCollectionRecordCastViewsConformance(t *testing.T) {
 			org := orgFromIndex(baseIndex)
 			org.APIVersion = api
 			base := newConformanceRunner(t, baseIndex, conformanceRunnerOptions{Org: &org})
+			var initAssignmentOrg sync.Once
+			var assignmentOrg storage.OrgState
+			var assignmentBase *conformanceRunner
 			for _, row := range data.Rows {
 				t.Run(row.ID, func(t *testing.T) {
 					for _, route := range []string{"anonymous", "isTest"} {
@@ -184,17 +188,22 @@ func TestCollectionRecordCastViewsConformance(t *testing.T) {
 							}
 							want := cell.listSObjectCastExpected
 							index := recordCastViewsIndex(t, api, source, data.Helpers, data.Objects)
-							rowOrg := org.Clone()
+							rowBase, rowOrg := base, &org
 							if route == "anonymous" && strings.HasPrefix(row.ID, "ASSIGN_") {
 								// Native anonymous assignment controls observed one
 								// ambient Account; their owned Id filter excludes it.
-								account := rowOrg.Objects["Account"]
-								if len(account.Records) != 0 {
+								if len(org.Objects["Account"].Records) != 0 {
 									t.Fatal("assignment fixture already has ambient records")
 								}
-								id := storage.ID("001000000000099")
-								account.Records = map[storage.ID]storage.Record{id: {ID: id, Object: "Account", Fields: map[string]storage.Value{"Name": storage.StringValue("Ambient assignment control")}}}
-								rowOrg.Objects["Account"] = account
+								initAssignmentOrg.Do(func() {
+									assignmentOrg = org.Clone()
+									account := assignmentOrg.Objects["Account"]
+									id := storage.ID("001000000000099")
+									account.Records = map[storage.ID]storage.Record{id: {ID: id, Object: "Account", Fields: map[string]storage.Value{"Name": storage.StringValue("Ambient assignment control")}}}
+									assignmentOrg.Objects["Account"] = account
+									assignmentBase = newConformanceRunner(t, baseIndex, conformanceRunnerOptions{Org: &assignmentOrg})
+								})
+								rowBase, rowOrg = assignmentBase, &assignmentOrg
 							}
 							analysis := sema.Analyze(index)
 							diagnostics := append(append([]diagnostic.Diagnostic{}, index.Diagnostics...), analysis.Diagnostics...)
@@ -211,7 +220,7 @@ func TestCollectionRecordCastViewsConformance(t *testing.T) {
 								if err != nil {
 									t.Fatal(err)
 								}
-								runner := newConformanceRunner(t, index, conformanceRunnerOptions{Base: base, RequestRuntime: &runtime, Org: &rowOrg})
+								runner := newConformanceRunner(t, index, conformanceRunnerOptions{Base: rowBase, RequestRuntime: &runtime, Org: rowOrg})
 								_, execErr = runner.execute(program)
 							} else {
 								listSObjectCastCompile(t, want, diagnostics, nil)
@@ -231,7 +240,7 @@ func TestCollectionRecordCastViewsConformance(t *testing.T) {
 								if methodErrors[key] != nil || programErrors[key] != nil {
 									t.Fatalf("named compile: %v %v", methodErrors[key], programErrors[key])
 								}
-								runner := newConformanceRunner(t, index, conformanceRunnerOptions{Base: base, LinkProject: true, Org: &rowOrg})
+								runner := newConformanceRunner(t, index, conformanceRunnerOptions{Base: rowBase, LinkProject: true, Org: rowOrg})
 								machine := runner.newMachine()
 								if err := machine.RegisterMethod(methods[key]); err != nil {
 									t.Fatal(err)

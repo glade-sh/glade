@@ -1,0 +1,1 @@
+@IsTest private class OverrideProbe { virtual class Base { public virtual void run() {} } class Sub extends Base { override void run() {} } @IsTest static void probe() { new Sub().run(); System.assert(false, 'OVERRIDE_OBS|ran'); } }

@@ -1,0 +1,45 @@
+Blob.toPdf trailer IDs
+
+The owned PdfProbeTest.probeB test calls Blob.toPdf('<p>same</p>') twice in one execution. Its assertion records both PDF trailer ID pairs in determinism.info1.id and determinism.info2.id. The table preserves those two fields verbatim at each class API version. All 76 observed 128-bit values are distinct across the 19 executions.
+
+The full Salesforce assertion messages are in commit 5c5dde830e4d1d12ff5f9bb42af1484f826b1e01, file grid-retriage-int6/chunks/chunk-11.jsonl, lines 364–382. The fixture is fixture-0188bdf085d34d12e8ba. The PDF creation dates in those messages are from 2026-11-25 UTC. No scratch org was created for this extraction.
+
+Full assertion comparison before the layout repair
+
+The base CLI at 481bd978734143cf23a5b74ae4d25d65e2d151eb and the trailer-ID-only CLI at f2f64bb35dd5dd652d24b2583d13be69604b5e05 both ran the owned blob_pdf_rendering/project fixture. Copies of the two Apex classes had matching numeric name suffixes and class metadata versions from 50.0 through 68.0. Their method bodies and assertions were preserved. The CLI selected .probeB with one worker and the caches disabled. Each run returned the expected System.AssertException in all 19 methods.
+
+The table below records the Salesforce archive line and the number of distinct IDs across the four trailer slots. It also records exact assertion-message equality and the number of differing JSON leaf values. The trailer-ID-only CLI produced 76 distinct IDs across the 19 executions, matching the native count. All 19 full messages differed at that stage. The same fields accounted for every difference.
+
+| Assertion fields | Salesforce | Glade |
+| --- | --- | --- |
+| Both IDs in each of info1.id and info2.id | Four distinct 128-bit IDs generated for these documents | Four fresh 128-bit IDs generated for the saved Apex test renders |
+| creationDate and modDate in both documents | Capture time in UTC | VM clock in UTC |
+| producer in both documents and p in both large-input cases | iText 2.0.8 | glade 0.0.0-dev |
+| size1 and size2 for the repeated render | 956 bytes each | 945 bytes each |
+| one_mb_text_run.size | 1,946 bytes | 2,902 bytes |
+| one_mb_paras.size | 147,764 bytes | 125,511 bytes |
+| one_mb_paras.n (object count) | 467 | 422 |
+| one_mb_paras.pc (first PDF page-tree count through the next closing angle bracket) | 10/Parent 462 0 R | 209 |
+
+At that revision the saved Apex route still used Glade's producer, text wrapping, page tree and compression. The native byte capture and completed assertion comparisons are in ../saved_blob_pdf_layout/RUN-FACTS.txt. The table below records the earlier trailer-ID-only result.
+
+api_version	archive_line	native_unique_ids	base_unique_ids	fixed_unique_ids	exact_assertion_match	differing_leaf_fields
+50.0	364	4	2	4	false	16
+51.0	365	4	2	4	false	16
+52.0	366	4	2	4	false	16
+53.0	367	4	2	4	false	16
+54.0	368	4	2	4	false	16
+55.0	369	4	2	4	false	16
+56.0	370	4	2	4	false	16
+57.0	371	4	2	4	false	16
+58.0	372	4	2	4	false	16
+59.0	373	4	2	4	false	16
+60.0	374	4	2	4	false	16
+61.0	375	4	2	4	false	16
+62.0	376	4	2	4	false	16
+63.0	377	4	2	4	false	16
+64.0	378	4	2	4	false	16
+65.0	379	4	2	4	false	16
+66.0	380	4	2	4	false	16
+67.0	381	4	2	4	false	16
+68.0	382	4	2	4	false	16

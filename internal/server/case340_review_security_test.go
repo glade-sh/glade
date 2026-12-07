@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -51,7 +52,7 @@ func TestCase340ConfiguredLoopbackAddressAccepted(t *testing.T) {
 
 func TestCase340EmptyLightningCacheRevalidatedAndRemoved(t *testing.T) {
 	previous := ensureLightningRoot
-	ensureLightningRoot = func() (string, error) { return "", errors.New("toolchain rechecked") }
+	ensureLightningRoot = func(context.Context) (string, error) { return "", errors.New("toolchain rechecked") }
 	t.Cleanup(func() { ensureLightningRoot = previous })
 	for _, reset := range []bool{false, true} {
 		root := filepath.Join(t.TempDir(), "cache")
@@ -61,7 +62,7 @@ func TestCase340EmptyLightningCacheRevalidatedAndRemoved(t *testing.T) {
 		org := storage.NewOrgState()
 		handler := New(&org)
 		handler.lightning = lightningState{cacheRoot: root, cacheDir: filepath.Join(root, "lwc")}
-		if err := handler.ensureLightningLocked(); err == nil || err.Error() != "toolchain rechecked" {
+		if err := handler.ensureLightningLocked(context.Background()); err == nil || err.Error() != "toolchain rechecked" {
 			t.Errorf("reset=%v: empty cache did not revalidate: %v", reset, err)
 		}
 

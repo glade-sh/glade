@@ -1,0 +1,14 @@
+origin_branch=campaign/advisor/version-oracle
+origin_commit=1099bcfca9d55def8d7e7a7607d30c15125c7365
+origin_directory=advisor/oracle/families/pagination-cursor-fetch-surface
+native_platform=Salesforce scratch org
+source_api_binding=ApexClass metadata
+cleanup=verified in the source family README
+route=saved Apex class deployment and selected @IsTest method
+api_versions=50.0-68.0 for gate-cursor cases, with the independent Tier 2 samples in cases.tsv
+native_boundary=none observed
+projection=Account IDs labeled by source, JSON object order ignored
+477cceba6a196c1e95917a1c0d02a33eeab82731a77d190813de3e49e9e8304f  cases.tsv
+57394f4a476444e3f79475f0e734202e70cf9b13c3892b7bfc8950900952bcc1  org.tsv
+405c61e1d32c10b6975f2245502a2467e173b230799d4d5efc9546d82f5ada7f  ./MinePaginationTest.cls
+695d3e0ebddf5967806a8d254bf8336efdf9a7f2830aa61ced500eb3066176a6  ./PaginationCursorFetchTest.cls

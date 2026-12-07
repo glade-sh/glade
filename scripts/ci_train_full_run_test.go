@@ -63,6 +63,7 @@ func ciIfApplies(t *testing.T, expr string, sc ciScenario) bool {
 	expr = strings.ReplaceAll(expr, "needs.tree-reuse-gate.outputs.reuse != 'true'", "T")
 	expr = strings.ReplaceAll(expr, "needs.tree-reuse-gate.outputs.reuse == 'true'", "F")
 	expr = regexp.MustCompile(`needs\.[a-zA-Z0-9_-]+\.result == 'success'`).ReplaceAllString(expr, "T")
+	expr = strings.ReplaceAll(expr, "needs.pr-tests.result == 'cancelled'", "F")
 	// A scenario is not a cancelled run.
 	expr = strings.ReplaceAll(expr, "!cancelled()", "T")
 	expr = ciIfStatusCall.ReplaceAllString(expr, "T")

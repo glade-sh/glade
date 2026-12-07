@@ -1,0 +1,13 @@
+id	api	route	observation
+emptyList	62.0	istest	"[{""status"":""fail"",""method"":""emptyList"",""exception_type"":""System.AssertException"",""message"":""Assertion Failed: OBS|1|true|true|true|0[]|0[]|0[]|0[]""}]"
+nullElement	62.0	istest	"[{""status"":""fail"",""method"":""nullElement"",""exception_type"":""System.AssertException"",""message"":""Assertion Failed: OBS|1|true|true|true|1[null]|1[null]|1[null]|1[null]""}]"
+nullReturn	62.0	istest	"[{""status"":""fail"",""method"":""nullReturn"",""exception_type"":""System.AssertException"",""message"":""Assertion Failed: OBS|1|true|true|null|null|0 visits, System.NullPointerException: Attempt to de-reference a null object|0[]|0[]""}]"
+oneContact	62.0	istest	"[{""status"":""fail"",""method"":""oneContact"",""exception_type"":""System.AssertException"",""message"":""Assertion Failed: OBS|1|true|true|true|1[Sample]|1[Sample]|1[Sample]|1[Sample]""}]"
+emptyList	67.0	istest	"[{""status"":""fail"",""method"":""emptyList"",""exception_type"":""System.AssertException"",""message"":""Assertion Failed: OBS|1|true|true|true|0[]|0[]|0[]|0[]""}]"
+nullElement	67.0	istest	"[{""status"":""fail"",""method"":""nullElement"",""exception_type"":""System.AssertException"",""message"":""Assertion Failed: OBS|1|true|true|true|1[null]|1[null]|1[null]|1[null]""}]"
+nullReturn	67.0	istest	"[{""status"":""fail"",""method"":""nullReturn"",""exception_type"":""System.AssertException"",""message"":""Assertion Failed: OBS|1|true|true|null|null|0 visits, System.NullPointerException: Attempt to de-reference a null object|0[]|0[]""}]"
+oneContact	67.0	istest	"[{""status"":""fail"",""method"":""oneContact"",""exception_type"":""System.AssertException"",""message"":""Assertion Failed: OBS|1|true|true|true|1[Sample]|1[Sample]|1[Sample]|1[Sample]""}]"
+emptyList	68.0	istest	"[{""status"":""fail"",""method"":""emptyList"",""exception_type"":""System.AssertException"",""message"":""Assertion Failed: OBS|1|true|true|true|0[]|0[]|0[]|0[]""}]"
+nullElement	68.0	istest	"[{""status"":""fail"",""method"":""nullElement"",""exception_type"":""System.AssertException"",""message"":""Assertion Failed: OBS|1|true|true|true|1[null]|1[null]|1[null]|1[null]""}]"
+nullReturn	68.0	istest	"[{""status"":""fail"",""method"":""nullReturn"",""exception_type"":""System.AssertException"",""message"":""Assertion Failed: OBS|1|true|true|null|null|0 visits, System.NullPointerException: Attempt to de-reference a null object|0[]|0[]""}]"
+oneContact	68.0	istest	"[{""status"":""fail"",""method"":""oneContact"",""exception_type"":""System.AssertException"",""message"":""Assertion Failed: OBS|1|true|true|true|1[Sample]|1[Sample]|1[Sample]|1[Sample]""}]"

@@ -35,3 +35,309 @@ api	route	case	accepted	observation
 67.0	istest	helper_insert	true	compiled and test passed
 67.0	istest	date_now	false	Illegal assignment from Datetime to Date
 67.0	istest	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+50.0	anonymous	date_now	false	Illegal assignment from Datetime to Date
+50.0	anonymous	date_today	true	compiled and executed
+50.0	anonymous	date_null	true	compiled and executed
+50.0	anonymous	list_insert	true	compiled and executed
+50.0	anonymous	helper_insert	true	compiled and executed
+50.0	anonymous	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+50.0	named	date_today	true	compiled
+50.0	named	date_null	true	compiled
+50.0	named	list_insert	true	compiled
+50.0	named	helper_insert	true	compiled
+50.0	named	date_now	false	Illegal assignment from Datetime to Date
+50.0	named	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+50.0	istest	date_today	true	compiled and test passed
+50.0	istest	date_null	true	compiled and test passed
+50.0	istest	list_insert	true	compiled and test passed
+50.0	istest	helper_insert	true	compiled and test passed
+50.0	istest	date_now	false	Illegal assignment from Datetime to Date
+50.0	istest	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+51.0	anonymous	date_now	false	Illegal assignment from Datetime to Date
+51.0	anonymous	date_today	true	compiled and executed
+51.0	anonymous	date_null	true	compiled and executed
+51.0	anonymous	list_insert	true	compiled and executed
+51.0	anonymous	helper_insert	true	compiled and executed
+51.0	anonymous	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+51.0	named	date_today	true	compiled
+51.0	named	date_null	true	compiled
+51.0	named	list_insert	true	compiled
+51.0	named	helper_insert	true	compiled
+51.0	named	date_now	false	Illegal assignment from Datetime to Date
+51.0	named	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+51.0	istest	date_today	true	compiled and test passed
+51.0	istest	date_null	true	compiled and test passed
+51.0	istest	list_insert	true	compiled and test passed
+51.0	istest	helper_insert	true	compiled and test passed
+51.0	istest	date_now	false	Illegal assignment from Datetime to Date
+51.0	istest	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+52.0	anonymous	date_now	false	Illegal assignment from Datetime to Date
+52.0	anonymous	date_today	true	compiled and executed
+52.0	anonymous	date_null	true	compiled and executed
+52.0	anonymous	list_insert	true	compiled and executed
+52.0	anonymous	helper_insert	true	compiled and executed
+52.0	anonymous	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+52.0	named	date_today	true	compiled
+52.0	named	date_null	true	compiled
+52.0	named	list_insert	true	compiled
+52.0	named	helper_insert	true	compiled
+52.0	named	date_now	false	Illegal assignment from Datetime to Date
+52.0	named	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+52.0	istest	date_today	true	compiled and test passed
+52.0	istest	date_null	true	compiled and test passed
+52.0	istest	list_insert	true	compiled and test passed
+52.0	istest	helper_insert	true	compiled and test passed
+52.0	istest	date_now	false	Illegal assignment from Datetime to Date
+52.0	istest	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+53.0	anonymous	date_now	false	Illegal assignment from Datetime to Date
+53.0	anonymous	date_today	true	compiled and executed
+53.0	anonymous	date_null	true	compiled and executed
+53.0	anonymous	list_insert	true	compiled and executed
+53.0	anonymous	helper_insert	true	compiled and executed
+53.0	anonymous	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+53.0	named	date_today	true	compiled
+53.0	named	date_null	true	compiled
+53.0	named	list_insert	true	compiled
+53.0	named	helper_insert	true	compiled
+53.0	named	date_now	false	Illegal assignment from Datetime to Date
+53.0	named	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+53.0	istest	date_today	true	compiled and test passed
+53.0	istest	date_null	true	compiled and test passed
+53.0	istest	list_insert	true	compiled and test passed
+53.0	istest	helper_insert	true	compiled and test passed
+53.0	istest	date_now	false	Illegal assignment from Datetime to Date
+53.0	istest	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+54.0	anonymous	date_now	false	Illegal assignment from Datetime to Date
+54.0	anonymous	date_today	true	compiled and executed
+54.0	anonymous	date_null	true	compiled and executed
+54.0	anonymous	list_insert	true	compiled and executed
+54.0	anonymous	helper_insert	true	compiled and executed
+54.0	anonymous	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+54.0	named	date_today	true	compiled
+54.0	named	date_null	true	compiled
+54.0	named	list_insert	true	compiled
+54.0	named	helper_insert	true	compiled
+54.0	named	date_now	false	Illegal assignment from Datetime to Date
+54.0	named	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+54.0	istest	date_today	true	compiled and test passed
+54.0	istest	date_null	true	compiled and test passed
+54.0	istest	list_insert	true	compiled and test passed
+54.0	istest	helper_insert	true	compiled and test passed
+54.0	istest	date_now	false	Illegal assignment from Datetime to Date
+54.0	istest	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+55.0	anonymous	date_now	false	Illegal assignment from Datetime to Date
+55.0	anonymous	date_today	true	compiled and executed
+55.0	anonymous	date_null	true	compiled and executed
+55.0	anonymous	list_insert	true	compiled and executed
+55.0	anonymous	helper_insert	true	compiled and executed
+55.0	anonymous	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+55.0	named	date_today	true	compiled
+55.0	named	date_null	true	compiled
+55.0	named	list_insert	true	compiled
+55.0	named	helper_insert	true	compiled
+55.0	named	date_now	false	Illegal assignment from Datetime to Date
+55.0	named	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+55.0	istest	date_today	true	compiled and test passed
+55.0	istest	date_null	true	compiled and test passed
+55.0	istest	list_insert	true	compiled and test passed
+55.0	istest	helper_insert	true	compiled and test passed
+55.0	istest	date_now	false	Illegal assignment from Datetime to Date
+55.0	istest	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+56.0	anonymous	date_now	false	Illegal assignment from Datetime to Date
+56.0	anonymous	date_today	true	compiled and executed
+56.0	anonymous	date_null	true	compiled and executed
+56.0	anonymous	list_insert	true	compiled and executed
+56.0	anonymous	helper_insert	true	compiled and executed
+56.0	anonymous	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+56.0	named	date_today	true	compiled
+56.0	named	date_null	true	compiled
+56.0	named	list_insert	true	compiled
+56.0	named	helper_insert	true	compiled
+56.0	named	date_now	false	Illegal assignment from Datetime to Date
+56.0	named	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+56.0	istest	date_today	true	compiled and test passed
+56.0	istest	date_null	true	compiled and test passed
+56.0	istest	list_insert	true	compiled and test passed
+56.0	istest	helper_insert	true	compiled and test passed
+56.0	istest	date_now	false	Illegal assignment from Datetime to Date
+56.0	istest	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+57.0	anonymous	date_now	false	Illegal assignment from Datetime to Date
+57.0	anonymous	date_today	true	compiled and executed
+57.0	anonymous	date_null	true	compiled and executed
+57.0	anonymous	list_insert	true	compiled and executed
+57.0	anonymous	helper_insert	true	compiled and executed
+57.0	anonymous	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+57.0	named	date_today	true	compiled
+57.0	named	date_null	true	compiled
+57.0	named	list_insert	true	compiled
+57.0	named	helper_insert	true	compiled
+57.0	named	date_now	false	Illegal assignment from Datetime to Date
+57.0	named	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+57.0	istest	date_today	true	compiled and test passed
+57.0	istest	date_null	true	compiled and test passed
+57.0	istest	list_insert	true	compiled and test passed
+57.0	istest	helper_insert	true	compiled and test passed
+57.0	istest	date_now	false	Illegal assignment from Datetime to Date
+57.0	istest	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+58.0	anonymous	date_now	false	Illegal assignment from Datetime to Date
+58.0	anonymous	date_today	true	compiled and executed
+58.0	anonymous	date_null	true	compiled and executed
+58.0	anonymous	list_insert	true	compiled and executed
+58.0	anonymous	helper_insert	true	compiled and executed
+58.0	anonymous	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+58.0	named	date_today	true	compiled
+58.0	named	date_null	true	compiled
+58.0	named	list_insert	true	compiled
+58.0	named	helper_insert	true	compiled
+58.0	named	date_now	false	Illegal assignment from Datetime to Date
+58.0	named	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+58.0	istest	date_today	true	compiled and test passed
+58.0	istest	date_null	true	compiled and test passed
+58.0	istest	list_insert	true	compiled and test passed
+58.0	istest	helper_insert	true	compiled and test passed
+58.0	istest	date_now	false	Illegal assignment from Datetime to Date
+58.0	istest	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+59.0	anonymous	date_now	false	Illegal assignment from Datetime to Date
+59.0	anonymous	date_today	true	compiled and executed
+59.0	anonymous	date_null	true	compiled and executed
+59.0	anonymous	list_insert	true	compiled and executed
+59.0	anonymous	helper_insert	true	compiled and executed
+59.0	anonymous	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+59.0	named	date_today	true	compiled
+59.0	named	date_null	true	compiled
+59.0	named	list_insert	true	compiled
+59.0	named	helper_insert	true	compiled
+59.0	named	date_now	false	Illegal assignment from Datetime to Date
+59.0	named	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+59.0	istest	date_today	true	compiled and test passed
+59.0	istest	date_null	true	compiled and test passed
+59.0	istest	list_insert	true	compiled and test passed
+59.0	istest	helper_insert	true	compiled and test passed
+59.0	istest	date_now	false	Illegal assignment from Datetime to Date
+59.0	istest	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+60.0	anonymous	date_now	false	Illegal assignment from Datetime to Date
+60.0	anonymous	date_today	true	compiled and executed
+60.0	anonymous	date_null	true	compiled and executed
+60.0	anonymous	list_insert	true	compiled and executed
+60.0	anonymous	helper_insert	true	compiled and executed
+60.0	anonymous	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+60.0	named	date_today	true	compiled
+60.0	named	date_null	true	compiled
+60.0	named	list_insert	true	compiled
+60.0	named	helper_insert	true	compiled
+60.0	named	date_now	false	Illegal assignment from Datetime to Date
+60.0	named	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+60.0	istest	date_today	true	compiled and test passed
+60.0	istest	date_null	true	compiled and test passed
+60.0	istest	list_insert	true	compiled and test passed
+60.0	istest	helper_insert	true	compiled and test passed
+60.0	istest	date_now	false	Illegal assignment from Datetime to Date
+60.0	istest	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+61.0	anonymous	date_now	false	Illegal assignment from Datetime to Date
+61.0	anonymous	date_today	true	compiled and executed
+61.0	anonymous	date_null	true	compiled and executed
+61.0	anonymous	list_insert	true	compiled and executed
+61.0	anonymous	helper_insert	true	compiled and executed
+61.0	anonymous	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+61.0	named	date_today	true	compiled
+61.0	named	date_null	true	compiled
+61.0	named	list_insert	true	compiled
+61.0	named	helper_insert	true	compiled
+61.0	named	date_now	false	Illegal assignment from Datetime to Date
+61.0	named	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+61.0	istest	date_today	true	compiled and test passed
+61.0	istest	date_null	true	compiled and test passed
+61.0	istest	list_insert	true	compiled and test passed
+61.0	istest	helper_insert	true	compiled and test passed
+61.0	istest	date_now	false	Illegal assignment from Datetime to Date
+61.0	istest	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+63.0	anonymous	date_now	false	Illegal assignment from Datetime to Date
+63.0	anonymous	date_today	true	compiled and executed
+63.0	anonymous	date_null	true	compiled and executed
+63.0	anonymous	list_insert	true	compiled and executed
+63.0	anonymous	helper_insert	true	compiled and executed
+63.0	anonymous	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+63.0	named	date_today	true	compiled
+63.0	named	date_null	true	compiled
+63.0	named	list_insert	true	compiled
+63.0	named	helper_insert	true	compiled
+63.0	named	date_now	false	Illegal assignment from Datetime to Date
+63.0	named	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+63.0	istest	date_today	true	compiled and test passed
+63.0	istest	date_null	true	compiled and test passed
+63.0	istest	list_insert	true	compiled and test passed
+63.0	istest	helper_insert	true	compiled and test passed
+63.0	istest	date_now	false	Illegal assignment from Datetime to Date
+63.0	istest	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+64.0	anonymous	date_now	false	Illegal assignment from Datetime to Date
+64.0	anonymous	date_today	true	compiled and executed
+64.0	anonymous	date_null	true	compiled and executed
+64.0	anonymous	list_insert	true	compiled and executed
+64.0	anonymous	helper_insert	true	compiled and executed
+64.0	anonymous	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+64.0	named	date_today	true	compiled
+64.0	named	date_null	true	compiled
+64.0	named	list_insert	true	compiled
+64.0	named	helper_insert	true	compiled
+64.0	named	date_now	false	Illegal assignment from Datetime to Date
+64.0	named	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+64.0	istest	date_today	true	compiled and test passed
+64.0	istest	date_null	true	compiled and test passed
+64.0	istest	list_insert	true	compiled and test passed
+64.0	istest	helper_insert	true	compiled and test passed
+64.0	istest	date_now	false	Illegal assignment from Datetime to Date
+64.0	istest	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+65.0	anonymous	date_now	false	Illegal assignment from Datetime to Date
+65.0	anonymous	date_today	true	compiled and executed
+65.0	anonymous	date_null	true	compiled and executed
+65.0	anonymous	list_insert	true	compiled and executed
+65.0	anonymous	helper_insert	true	compiled and executed
+65.0	anonymous	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+65.0	named	date_today	true	compiled
+65.0	named	date_null	true	compiled
+65.0	named	list_insert	true	compiled
+65.0	named	helper_insert	true	compiled
+65.0	named	date_now	false	Illegal assignment from Datetime to Date
+65.0	named	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+65.0	istest	date_today	true	compiled and test passed
+65.0	istest	date_null	true	compiled and test passed
+65.0	istest	list_insert	true	compiled and test passed
+65.0	istest	helper_insert	true	compiled and test passed
+65.0	istest	date_now	false	Illegal assignment from Datetime to Date
+65.0	istest	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+66.0	anonymous	date_now	false	Illegal assignment from Datetime to Date
+66.0	anonymous	date_today	true	compiled and executed
+66.0	anonymous	date_null	true	compiled and executed
+66.0	anonymous	list_insert	true	compiled and executed
+66.0	anonymous	helper_insert	true	compiled and executed
+66.0	anonymous	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+66.0	named	date_today	true	compiled
+66.0	named	date_null	true	compiled
+66.0	named	list_insert	true	compiled
+66.0	named	helper_insert	true	compiled
+66.0	named	date_now	false	Illegal assignment from Datetime to Date
+66.0	named	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+66.0	istest	date_today	true	compiled and test passed
+66.0	istest	date_null	true	compiled and test passed
+66.0	istest	list_insert	true	compiled and test passed
+66.0	istest	helper_insert	true	compiled and test passed
+66.0	istest	date_now	false	Illegal assignment from Datetime to Date
+66.0	istest	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+68.0	anonymous	date_now	false	Illegal assignment from Datetime to Date
+68.0	anonymous	date_today	true	compiled and executed
+68.0	anonymous	date_null	true	compiled and executed
+68.0	anonymous	list_insert	true	compiled and executed
+68.0	anonymous	helper_insert	true	compiled and executed
+68.0	anonymous	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+68.0	named	date_today	true	compiled
+68.0	named	date_null	true	compiled
+68.0	named	list_insert	true	compiled
+68.0	named	helper_insert	true	compiled
+68.0	named	date_now	false	Illegal assignment from Datetime to Date
+68.0	named	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult
+68.0	istest	date_today	true	compiled and test passed
+68.0	istest	date_null	true	compiled and test passed
+68.0	istest	list_insert	true	compiled and test passed
+68.0	istest	helper_insert	true	compiled and test passed
+68.0	istest	date_now	false	Illegal assignment from Datetime to Date
+68.0	istest	scalar_result	false	Illegal assignment from List<Database.SaveResult> to Database.SaveResult

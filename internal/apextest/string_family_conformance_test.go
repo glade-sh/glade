@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"bufio"
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
@@ -30,7 +31,8 @@ type stringFamilyCase struct {
 
 func loadStringFamilyCases(t *testing.T) []stringFamilyCase {
 	t.Helper()
-	raw, err := os.ReadFile("../../testdata/conformance/string/cases.json")
+	const fixture = "../../testdata/conformance/string"
+	raw, err := os.ReadFile(filepath.Join(fixture, "cases.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,8 +43,38 @@ func loadStringFamilyCases(t *testing.T) []stringFamilyCase {
 	if len(cases) != 300 {
 		t.Fatalf("cases=%d want=300", len(cases))
 	}
+	org, err := os.Open(filepath.Join(fixture, "org.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer org.Close()
+	native := make(map[string]string, len(cases))
+	rows := bufio.NewScanner(org)
+	for lineNumber := 1; rows.Scan(); lineNumber++ {
+		id, outcome, ok := strings.Cut(rows.Text(), "\t")
+		if !ok || id == "" {
+			t.Fatalf("malformed String capture at org.tsv:%d", lineNumber)
+		}
+		if _, duplicate := native[id]; duplicate {
+			t.Fatalf("duplicate String capture for %s", id)
+		}
+		native[id] = outcome
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatal(err)
+	}
 	blocked := 0
 	for _, tc := range cases {
+		// Expected projects the API67 observation. FloorExpected comes from
+		// the separate API62 export.
+		outcome, ok := native[tc.ID]
+		if !ok {
+			t.Fatalf("missing String capture for %s", tc.ID)
+		}
+		if outcome != tc.Expected {
+			t.Errorf("%s projected String expectation differs from org.tsv", tc.ID)
+		}
+		delete(native, tc.ID)
 		if tc.NativeBlocker == "" {
 			continue
 		}
@@ -59,6 +91,9 @@ func loadStringFamilyCases(t *testing.T) []stringFamilyCase {
 	}
 	if blocked != 1 {
 		t.Fatalf("native blockers=%d want=1 (R291)", blocked)
+	}
+	if len(native) != 0 {
+		t.Fatalf("String captures without projected cases: %d", len(native))
 	}
 	return cases
 }

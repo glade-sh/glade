@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/glade-sh/glade/internal/stablemath"
 	"github.com/glade-sh/glade/internal/storage"
@@ -28,6 +29,14 @@ func (p *formulaParser) formulaFailure(kind, message string) {
 // rather than executing a sample record. Both IF branches are checked, and
 // domain errors such as SQRT(-1) remain evaluation concerns (R028/R031/R044/R097).
 func ValidateFormulaInstance(formula string, org *storage.OrgState, definition storage.ObjectDefinition, returnType string, template bool) string {
+	return ValidateFormulaInstanceWithGlobals(formula, org, definition, returnType, template, nil)
+}
+
+// ValidateFormulaInstanceWithGlobals additionally carries the FormulaEval
+// globals the caller enabled (upper-cased enum names, e.g. "USER"). $User.Id
+// resolves only when USER is enabled (62.0/66.0 formula_globals rows); every
+// other caller keeps ValidateFormulaInstance's behavior.
+func ValidateFormulaInstanceWithGlobals(formula string, org *storage.OrgState, definition storage.ObjectDefinition, returnType string, template bool, globals map[string]bool) string {
 	if template {
 		for {
 			start := strings.Index(formula, "{!")
@@ -39,16 +48,36 @@ func ValidateFormulaInstance(formula string, org *storage.OrgState, definition s
 			if end < 0 {
 				return "Syntax error.  Found 'end of formula'"
 			}
-			if message := validateFormulaInstanceExpression(formula[:end], org, definition, ""); message != "" {
+			if message := validateFormulaInstanceExpression(formula[:end], org, definition, "", nil); message != "" {
 				return message
 			}
 			formula = formula[end+1:]
 		}
 	}
-	return validateFormulaInstanceExpression(formula, org, definition, returnType)
+	// The captured ASCII build cap fires before syntax parsing: 3,900
+	// characters build and 3,901 fails with the length diagnostic
+	// (62.0/66.0 formula_expression_length rows). Template formulas keep
+	// their own validation, which has no captured cap.
+	if length := utf8.RuneCountInString(formula); length > formulaInstanceMaxLength {
+		return fmt.Sprintf("Formula is too long (%s characters).  Maximum length is 3,900 characters", commaGroupedFormulaLength(length))
+	}
+	return validateFormulaInstanceExpression(formula, org, definition, returnType, globals)
 }
 
-func validateFormulaInstanceExpression(formula string, org *storage.OrgState, definition storage.ObjectDefinition, returnType string) string {
+// formulaInstanceMaxLength is the captured FormulaEval expression build cap.
+const formulaInstanceMaxLength = 3900
+
+// commaGroupedFormulaLength formats an expression length with the captured
+// thousands grouping ("3,901 characters").
+func commaGroupedFormulaLength(length int) string {
+	text := strconv.Itoa(length)
+	for start := len(text) - 3; start > 0; start -= 3 {
+		text = text[:start] + "," + text[start:]
+	}
+	return text
+}
+
+func validateFormulaInstanceExpression(formula string, org *storage.OrgState, definition storage.ObjectDefinition, returnType string, globals map[string]bool) string {
 	// Non-template merge syntax still exposes the field types to operator checks
 	// (R211). Template literals are handled by the template path above.
 	tokens := tokenizeFormula(html.UnescapeString(formula))
@@ -64,9 +93,14 @@ func validateFormulaInstanceExpression(formula string, org *storage.OrgState, de
 			merge = false
 			continue
 		}
+		if tokens[i].typ == formulaTokenString && tokens[i].unterminated {
+			// The captured unterminated literal fails the build with a
+			// syntax diagnostic (62.0/66.0 formula_expression_length rows).
+			return "Syntax error"
+		}
 		expression = append(expression, tokens[i])
 	}
-	p := formulaParser{tokens: expression, org: org, definition: definition, validating: true, formulaSurface: true}
+	p := formulaParser{tokens: expression, org: org, definition: definition, validating: true, formulaSurface: true, globals: globals}
 	value, ok := p.parseExpression()
 	if p.validationMessage != "" {
 		return p.validationMessage
@@ -127,6 +161,11 @@ func formulaValueTypeName(v formulaValue) string {
 func (p *formulaParser) formulaFieldType(name string) formulaValue {
 	if len(name) > len("$Permission.") && strings.EqualFold(name[:len("$Permission.")], "$Permission.") {
 		return formulaValue{kind: formulaBool}
+	}
+	// Enabled FormulaEval globals resolve $User.Id at build validation
+	// (62.0/66.0 formula_globals rows); evaluation keeps its own path.
+	if p.globals["USER"] && strings.EqualFold(name, "$User.Id") {
+		return formulaValue{kind: formulaString}
 	}
 	fieldName, ok := storage.ResolveFieldName(p.definition, "", name)
 	field := p.definition.Fields[fieldName]

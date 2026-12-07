@@ -1,0 +1,36 @@
+capture: knowledge-version-fields (round 10b provisioning capture, minting G-57-58-06 and G-59-60-09)
+started: 2026-11-23T21:38Z
+finished: 2026-11-23T22:05Z
+apis: 57.0 58.0 59.0 60.0 61.0 62.0
+routes: rest-describe rest-soql
+cases: 5 fields on 3 objects, plus 2 soql rows
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run and verified gone)
+shape: features ["Knowledge"] + settings knowledgeSettings.enableKnowledge (project-scratch-def.json in this directory)
+mode: live
+script: sf api request rest /services/data/v{api}/sobjects/{object}/describe and sf data query --api-version {api}; the raw sf json receipts live in the round-10b packet (wave-3/round10b-packets/knowledge), cache-local, never committed
+residue: the org held no Knowledge records; every query answer (accept or reject) is membership only, no data rows were read or written
+residue: the four 61->62 Knowledge__kav external fields (ExternalRef, ExternalSourceId, ExternalUrl, IsExternalData) were also probed and are IDENTICAL sides (absent from describe and SOQL at BOTH 61.0 and 62.0); they are not part of this fixture (not-gated org state, per the captured object-fields-sample precedent)
+
+## Answer (G-57-58-06, B=58.0; G-59-60-09, B=59.0)
+
+- Knowledge__kav.NextReviewDate and KnowledgeArticleVersion.NextReviewDate:
+  REAL BOUNDARY, B=58.0 exactly. The describe field lists hold 39 fields at
+  57.0 without NextReviewDate and 40 with it at 58.0 (41 fields once the
+  LargeLanguageModel pair joins at 59.0), on BOTH objects; the REST SOQL
+  probe `SELECT NextReviewDate FROM Knowledge__kav LIMIT 1` rejects at 57.0
+  with "No such column 'NextReviewDate' on entity 'Knowledge__kav'. ..." and
+  runs at 58.0 (totalSize 0). Census rows C-object-57-58-125/126 (Object
+  Reference pp.2317, 2331: the field is documented as added in API 58).
+- Knowledge__kav.LargeLanguageModel and KnowledgeArticleVersion.LargeLanguageModel,
+  plus KnowledgeArticle.IsGeneratedByLlm: REAL BOUNDARY, B=59.0 exactly.
+  Absent from the describes at 57.0 and 58.0, present at 59.0 and 60.0 (the
+  KnowledgeArticle describes hold 17 fields without it and 18 with it).
+  The Object Reference documents the pair as the 59->60 addition
+  (C-object-59-60-183/184, pp.2482, 2485); the first native version with
+  the fields is 59.0, so the every-version boundary is B=59.0.
+- KnowledgeArticle describes are captured at 57.0-60.0 only; the two objects
+  above are captured at 57.0-62.0. Membership on each side of both
+  boundaries is constant (absent below B, present at B and above) in every
+  captured row, which is the shape the window sweep asserts at every
+  version 50..68.

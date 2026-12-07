@@ -83,6 +83,7 @@ func validateAlternativeRenderingSource(source, sourceName string, p project.Pro
 	z := html.NewTokenizer(strings.NewReader(source))
 	z.AllowCDATA(true)
 	offset := 0
+	var noTerminator bool
 	var flow *embeddingFlow
 	lightningChildren := false
 	var emailAttributes map[string]string
@@ -96,6 +97,10 @@ func validateAlternativeRenderingSource(source, sourceName string, p project.Pro
 				return z.Err()
 			}
 			break
+		}
+		if kind == html.CommentToken {
+			offset = skipMarkupProcessingInstruction(&z, source, offset, &noTerminator)
+			continue
 		}
 		if kind == html.EndTagToken {
 			name, _ := z.TagName()

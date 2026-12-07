@@ -1,9 +1,12 @@
 package sema
 
 import (
+	"path/filepath"
 	"strconv"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
@@ -112,8 +115,8 @@ func TestPaginationScopeAvailabilityKeepsOtherResultSurfaces(t *testing.T) {
 }
 
 // pagination_cursor_versions rows: each factory call compiles natively at class
-// API 61.0 through 67.0 (result held as Object). API 60.0 has no oracle and
-// keeps the generated gate.
+// API 61.0 through 67.0 (result held as Object). The API 60.0 native
+// success for the single String argument was in a saved test.
 func TestPaginationCursorFactoryCapturedVersions(t *testing.T) {
 	calls := []string{
 		`Database.getPaginationCursor('SELECT Id FROM Account')`,
@@ -126,7 +129,7 @@ func TestPaginationCursorFactoryCapturedVersions(t *testing.T) {
 				result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"OwnedCursorProbe.cls": "public class OwnedCursorProbe { public static Object read() { Object c = " + call + "; return c; } }"}, api)
 				if api == "60.0" {
 					if !hasDiagnosticCode(result.Diagnostics, "GLADESEMA028") {
-						t.Fatalf("uncaptured API 60.0 lost its gate: %v", result.Diagnostics)
+						t.Fatalf("ordinary class at API 60.0 lost its gate: %v", result.Diagnostics)
 					}
 					return
 				}
@@ -135,5 +138,130 @@ func TestPaginationCursorFactoryCapturedVersions(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+// Ordinary classes outside the captured early saved-test route retain their gate.
+func TestPaginationCursorFactoryPreservesBaseBelow61(t *testing.T) {
+	for _, api := range []string{"50.0", "51.0", "59.0", "60.0"} {
+		t.Run(api, func(t *testing.T) {
+			result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{
+				"Probe.cls": `public class Probe { public static Object read() { return Database.getPaginationCursor('SELECT Id FROM Account'); } }`,
+			}, api)
+			if !hasDiagnosticCode(result.Diagnostics, "GLADESEMA028") {
+				t.Fatalf("base pagination gate lost at API %s: %v", api, result.Diagnostics)
+			}
+		})
+	}
+}
+
+func TestPaginationCursorEarlySavedTestKeepsUncapturedOverloads(t *testing.T) {
+	for _, api := range []string{"50.0", "60.0"} {
+		for _, call := range []string{
+			`Database.getPaginationCursor('SELECT Id FROM Account', AccessLevel.USER_MODE)`,
+			`Database.getPaginationCursorWithBinds('SELECT Id FROM Account', new Map<Id,Account>(), AccessLevel.USER_MODE)`,
+		} {
+			result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{
+				"Probe.cls": "@IsTest private class Probe { @IsTest static void run() { Object cursor = " + call + "; } }",
+			}, api)
+			if !hasDiagnosticCode(result.Diagnostics, "GLADESEMA028") {
+				t.Fatalf("API %s %s: %v", api, call, result.Diagnostics)
+			}
+		}
+	}
+}
+
+// pagination-cursor-fetch-surface/org.tsv admits the typed bound factory
+// inside a saved test class starting at the floor.
+func TestPaginationCursorEarlySavedTestAcceptsBoundFactory(t *testing.T) {
+	for _, api := range []string{"50.0", "60.0"} {
+		result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{
+			"Probe.cls": `@IsTest private class Probe { @IsTest static void run() { Object cursor = Database.getPaginationCursorWithBinds('SELECT Id FROM Account', new Map<String,Object>(), AccessLevel.USER_MODE); } }`,
+		}, api)
+		if result.HasErrors() {
+			t.Fatalf("API %s: %v", api, result.Diagnostics)
+		}
+	}
+}
+
+func TestPaginationAvailabilityKeepsUncapturedAnonymousProfiles(t *testing.T) {
+	for _, tc := range []struct {
+		name, api, body string
+		wantError       bool
+	}{
+		{"one-argument factory", "50.0", `Object cursor = Database.getPaginationCursor('SELECT Id FROM Account');`, false},
+		{"bind factory", "50.0", `Object cursor = Database.getPaginationCursorWithBinds('SELECT Id FROM Account', new Map<String,Object>(), AccessLevel.SYSTEM_MODE);`, false},
+		{"pagination cursor", "50.0", `Database.PaginationCursor cursor;`, true},
+		{"fetch result", "62.0", `Database.CursorFetchResult result;`, true},
+		{"chained fetch", "63.0", observedScopePaginationBody, false},
+		{"pagination counter", "50.0", `Integer count = Limits.getApexPaginationCursors();`, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			result := AnalyzeAnonymous(typesys.Index{}, tc.body, tc.api)
+			if result.HasErrors() != tc.wantError {
+				t.Fatalf("anonymous API %s errors = %t, want %t: %v", tc.api, result.HasErrors(), tc.wantError, result.Diagnostics)
+			}
+		})
+	}
+}
+
+func TestPaginationAvailabilityKeepsTransientDeclarationGates(t *testing.T) {
+	for _, tc := range []struct{ name, members, diagnostic string }{
+		{"type reference", `Database.CursorFetchResult result;`, "Invalid type: Database.CursorFetchResult"},
+		{"factory", `void read() { Object cursor = Database.getPaginationCursor('SELECT Id FROM Account'); }`, "Database.getPaginationCursor"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			path := filepath.Join(root, "TransientCursor.cls")
+			writeSemaFile(t, path, "class TransientCursor { "+tc.members+" }")
+			index := typesys.Build(project.Project{Root: root, SourceAPIVersion: "50.0", ApexFiles: []string{path}}, schema.Schema{})
+			result := AnalyzeAnonymousDeclarations(WithAnonymousDeclarationContext(index))
+			for _, item := range result.Diagnostics {
+				if item.NativeMessage == tc.diagnostic || item.Code == "GLADESEMA028" && resultDiagnosticsContain(result, tc.diagnostic) {
+					return
+				}
+			}
+			t.Fatalf("transient API 50.0 diagnostic %q missing: %v", tc.diagnostic, result.Diagnostics)
+		})
+	}
+}
+
+func TestSavedPaginationCursorFactoryCallsBeforeAPI61(t *testing.T) {
+	for _, api := range []string{"50.0", "60.0"} {
+		t.Run(api, func(t *testing.T) {
+			root := t.TempDir()
+			files := map[string]string{
+				"CursorTest.cls": `@IsTest private class CursorTest {
+					@IsTest static void run() {
+						Object cursor = Database.getPaginationCursor('SELECT Id FROM Account', AccessLevel.USER_MODE);
+						new CursorHelper.Reader().count();
+						CursorHelper.bound('SELECT Id FROM Account', new Map<String,Object>());
+					}
+				}`,
+				"CursorHelper.cls": `public class CursorHelper {
+					public class Reader {
+						public Integer count() {
+							String q = 'SELECT Id FROM Account';
+							return Database.getPaginationCursor(q, AccessLevel.SYSTEM_MODE).getNumRecords()
+								+ Database.getPaginationCursor(q).getNumRecords();
+						}
+					}
+					public static Object bound(String q, Map<String,Object> binds) {
+						return Database.getPaginationCursorWithBinds(q, binds, AccessLevel.USER_MODE);
+					}
+				}`,
+			}
+			var paths []string
+			for name, source := range files {
+				path := filepath.Join(root, name)
+				writeSemaFile(t, path, source)
+				writeSemaFile(t, path+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion></ApexClass>")
+				paths = append(paths, path)
+			}
+			index := typesys.Build(project.Project{Root: root, ApexFiles: paths, SourceAPIVersion: api}, schema.Schema{})
+			if result := Analyze(index); result.HasErrors() {
+				t.Fatalf("saved cursor calls at API %s: %v", api, result.Diagnostics)
+			}
+		})
 	}
 }

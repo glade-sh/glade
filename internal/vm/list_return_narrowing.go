@@ -9,6 +9,9 @@ import "strings"
 // custom object and custom metadata directions. The returned list keeps its
 // runtime type. Assignment, explicit casts and arguments keep their paths.
 func (vm *VM) coerceMethodReturn(typeName string, value Value) (Value, error) {
+	if value.Kind == ValueObject && vm.paymentGatewayResponseInterfaceMatch(value.Type, typeName) {
+		return value, nil
+	}
 	// Returning through a typed interface view preserves a user iterator's
 	// concrete identity even when its implemented element argument differs.
 	if collectionBase(value.Static) == "Iterator" && vm.iteratorObjectImplementationCast(typeName, value) {

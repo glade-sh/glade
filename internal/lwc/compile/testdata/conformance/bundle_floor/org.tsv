@@ -1,0 +1,5 @@
+variant	api	route	deploy_status
+floor49	49.0	deploy	Succeeded
+floor50	50.0	deploy	Succeeded
+floor53	53.0	deploy	Succeeded
+floor54	54.0	deploy	Succeeded

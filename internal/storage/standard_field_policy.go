@@ -62,9 +62,15 @@ type standardFieldPolicyObject struct {
 	unspecifiedShapeFields map[string]bool
 	constructorFieldSet    map[string]bool
 	featureEnabledFields   map[string][][]string
-	plainDeveloperAbsent   map[string]bool
-	constructorDefaults    map[string]string
-	gates                  map[string]standardFieldPolicyGate
+	// featureOnly marks a policy that exists only for feature_enabled_fields.
+	// Such an object records configured-field provenance only when its
+	// definition already holds one of those fields.
+	featureOnly          bool
+	catalogOnlyOnce      sync.Once
+	catalogOnly          map[string]bool
+	plainDeveloperAbsent map[string]bool
+	constructorDefaults  map[string]string
+	gates                map[string]standardFieldPolicyGate
 }
 
 type standardFieldPolicyBundle struct {
@@ -150,6 +156,7 @@ func applyStandardFieldSurfaces(policies map[string]*standardFieldPolicyObject) 
 			GateAlternatives     map[string][][]string `json:"gate_alternatives"`
 			UnspecifiedShape     []string              `json:"unspecified_shape_fields"`
 			FeatureEnabled       map[string][][]string `json:"feature_enabled_fields"`
+			PlainDeveloperAbsent []string              `json:"plain_developer_absent"`
 		}
 	}
 	if err := json.Unmarshal(standardFieldSurfaceData, &bundle); err != nil {
@@ -163,6 +170,8 @@ func applyStandardFieldSurfaces(policies map[string]*standardFieldPolicyObject) 
 		policy := policies[key]
 		if policy == nil {
 			policy = &standardFieldPolicyObject{fields: map[string]Field{}, absent: map[string]bool{}, gates: map[string]standardFieldPolicyGate{}}
+			policy.featureOnly = len(surface.FeatureEnabled) > 0 && len(surface.ConstructorFields) == 0 && len(surface.AddConstructorFields) == 0 &&
+				len(surface.GateAlternatives) == 0 && len(surface.UnspecifiedShape) == 0
 			policies[key] = policy
 		}
 		if len(surface.ConstructorFields) > 0 && len(policy.ConstructorFields) == 0 {
@@ -177,8 +186,20 @@ func applyStandardFieldSurfaces(policies map[string]*standardFieldPolicyObject) 
 		if len(surface.FeatureEnabled) > 0 && policy.featureEnabledFields == nil {
 			policy.featureEnabledFields = map[string][][]string{}
 		}
+		if len(surface.PlainDeveloperAbsent) > 0 && policy.plainDeveloperAbsent == nil {
+			policy.plainDeveloperAbsent = map[string]bool{}
+		}
+		for _, field := range surface.PlainDeveloperAbsent {
+			policy.plainDeveloperAbsent[strings.ToLower(field)] = true
+		}
 		for field, groups := range surface.FeatureEnabled {
 			policy.featureEnabledFields[strings.ToLower(field)] = groups
+			// A feature-enabled field is absent from every org shape that has
+			// none of its feature groups.
+			if policy.absent == nil {
+				policy.absent = map[string]bool{}
+			}
+			policy.absent[strings.ToLower(field)] = true
 		}
 		for field, groups := range surface.GateAlternatives {
 			if gate, ok := policy.gates[strings.ToLower(field)]; ok {
@@ -225,6 +246,19 @@ func CapturedStandardConstructorDefault(definition ObjectDefinition, field Field
 	}
 	field.DefaultValue = raw
 	return DefaultValueForField(field)
+}
+
+// CapturedStandardReadOnlyConstructorDefault returns values loaded by
+// newSObject(null, true) even though describe reports no field default.
+func CapturedStandardReadOnlyConstructorDefault(objectName, fieldName string) (Value, bool) {
+	switch {
+	case strings.EqualFold(objectName, "FinanceTransaction") && strings.EqualFold(fieldName, "CreationMode"):
+		return StringValue("External"), true
+	case strings.EqualFold(objectName, "Order") && strings.EqualFold(fieldName, "TotalAmount"):
+		return DecimalValue("0.00"), true
+	default:
+		return Value{}, false
+	}
 }
 
 // CapturedStandardConstructorHiddenRemoved returns native hidden field names
@@ -294,7 +328,9 @@ func standardOptionalFieldEnabledForDefinition(definition ObjectDefinition, fiel
 					}
 				}
 			}
-			return featureSignatureHas(signature, project.UnspecifiedStandardFieldShape) || standardFieldPolicyPreservesConfiguredField(definition, field)
+			// An unknown org shape keeps the earlier field list, so it does not
+			// gain a feature-enabled field that only the describe catalog holds.
+			return (featureSignatureHas(signature, project.UnspecifiedStandardFieldShape) && !policy.catalogOnlyFeatureField(definition.APIName, field)) || standardFieldPolicyPreservesConfiguredField(definition, field)
 		}
 	}
 	return true
@@ -424,11 +460,25 @@ func applyStandardFieldPolicy(definition *ObjectDefinition, signature string) {
 			definition.Fields[field.APIName] = field
 		}
 	}
+	// A feature-enabled field that the stub overlay lacks comes from the
+	// describe catalog once its feature group is on.
+	addedFeatureField := false
+	for name, groups := range policy.featureEnabledFields {
+		if field, add := standardFeatureEnabledFieldToAdd(*definition, name, groups, signature); add {
+			definition.Fields[field.APIName] = field
+			addedFeatureField = true
+		}
+	}
+	if addedFeatureField {
+		// Compatibility overlays ran before these fields existed.
+		applyPermissionSetCheckboxSchema(definition)
+	}
 	// Only the catalog's generated candidates are subject to removal. The
 	// pre-overlay snapshot is authoritative for configured field provenance.
+	var lookup standardFieldLookup
 	removeGenerated := func(name string) {
 		if !standardOptionalFieldEnabledForDefinition(*definition, name, signature) {
-			if resolved, exists := ResolveFieldName(*definition, "", name); exists {
+			if resolved, exists := lookup.resolve(definition, name); exists {
 				delete(definition.Fields, resolved)
 			}
 		}
@@ -586,13 +636,31 @@ func standardPolicyLookup[V any](entries map[string]V, name string) (V, bool) {
 const standardConfiguredPolicyFields = "__glade_standard_configured_policy_fields"
 const standardConfiguredPolicyFieldsLabelProvenance = "__glade_standard_configured_policy_fields_label_provenance"
 
+// standardConfiguredSnapshotNeeded reports whether the pre-overlay snapshot of
+// configured fields would be written for definition.
+func standardConfiguredSnapshotNeeded(definition ObjectDefinition) bool {
+	policy := standardFieldPolicyFor(definition.APIName)
+	api68 := standardAPI68CapturedNewObject(definition.APIName)
+	if policy == nil && !api68 {
+		return false
+	}
+	if _, recorded := definition.Metadata[standardConfiguredPolicyFields]; recorded {
+		return false
+	}
+	if policy != nil && policy.featureOnly && !api68 {
+		// An applied overlay already holds generated fields, so only a
+		// definition that has not been overlaid can show configured ones.
+		if _, overlaid := definition.Metadata[standardFieldsOverlayMarker]; overlaid || !standardFeatureOnlyPolicyConfigured(policy, definition) {
+			return false
+		}
+	}
+	return true
+}
+
 // The native baseline catalog is a delta over project schema. Preserve fields
 // supplied by that schema before adding the catalog's own compatibility fields.
 func snapshotConfiguredStandardPolicyFields(definition *ObjectDefinition) {
-	if standardFieldPolicyFor(definition.APIName) == nil && !standardAPI68CapturedNewObject(definition.APIName) {
-		return
-	}
-	if _, recorded := definition.Metadata[standardConfiguredPolicyFields]; recorded {
+	if !standardConfiguredSnapshotNeeded(*definition) {
 		return
 	}
 	// Older persisted schemas have an overlay marker but no provenance. That

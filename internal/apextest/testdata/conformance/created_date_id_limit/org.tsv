@@ -1,0 +1,17 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+named-a	62.0	istest	true	Failed	compareTies=Fail System.AssertException: Assertion Failed: ORDER_OBSERVATION|three=high|two=high	62.0	n/a	n/a
+named-a	63.0	istest	true	Failed	compareTies=Fail System.AssertException: Assertion Failed: ORDER_OBSERVATION|three=high|two=high	63.0	n/a	n/a
+named-a	67.0	istest	true	Failed	compareTies=Fail System.AssertException: Assertion Failed: ORDER_OBSERVATION|three=high|two=high	67.0	n/a	n/a
+named-a	68.0	istest	true	Failed	compareTies=Fail System.AssertException: Assertion Failed: ORDER_OBSERVATION|three=high|two=high	68.0	n/a	n/a
+named-b	62.0	istest	true	Failed	compareTies=Fail System.AssertException: Assertion Failed: ORDER_OBSERVATION|three=high|two=high	62.0	n/a	n/a
+named-b	63.0	istest	true	Failed	compareTies=Fail System.AssertException: Assertion Failed: ORDER_OBSERVATION|three=high|two=high	63.0	n/a	n/a
+named-b	67.0	istest	true	Failed	compareTies=Fail System.AssertException: Assertion Failed: ORDER_OBSERVATION|three=high|two=high	67.0	n/a	n/a
+named-b	68.0	istest	true	Failed	compareTies=Fail System.AssertException: Assertion Failed: ORDER_OBSERVATION|three=high|two=high	68.0	n/a	n/a
+anonymous-a	62.0	anonymous	True	True	ORDER_OBSERVATION&#124;three=high	n/a	n/a	cleaned:3
+anonymous-a	63.0	anonymous	True	True	ORDER_OBSERVATION&#124;three=high	n/a	n/a	cleaned:3
+anonymous-a	67.0	anonymous	True	True	ORDER_OBSERVATION&#124;three=high	n/a	n/a	cleaned:3
+anonymous-a	68.0	anonymous	True	True	ORDER_OBSERVATION&#124;three=high	n/a	n/a	cleaned:3
+anonymous-b	62.0	anonymous	True	True	ORDER_OBSERVATION&#124;three=high	n/a	n/a	cleaned:3
+anonymous-b	63.0	anonymous	True	True	ORDER_OBSERVATION&#124;three=high	n/a	n/a	cleaned:3
+anonymous-b	67.0	anonymous	True	True	ORDER_OBSERVATION&#124;three=high	n/a	n/a	cleaned:3
+anonymous-b	68.0	anonymous	True	True	ORDER_OBSERVATION&#124;three=high	n/a	n/a	cleaned:3

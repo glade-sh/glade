@@ -11,7 +11,6 @@ import (
 	"strings"
 
 	"github.com/glade-sh/glade/internal/flagparse"
-	"github.com/glade-sh/glade/internal/gladehome"
 )
 
 //go:embed update_installer.sh
@@ -20,21 +19,23 @@ var updateInstaller string
 func runUpdate(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	parsed, err := flagparse.New("glade update").
 		Bool("dry-run", "").
+		Bool("json", "j").
 		Parse(args)
 	if err != nil {
 		return err
 	}
+	requestJSONOutput(stdout, parsed.Bool("json"))
 
-	if gladehome.HomebrewRoot() != "" {
+	executable, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	if isHomebrewUpdateExecutable(executable) {
 		_, err := fmt.Fprintln(stdout, "brew upgrade glade-cli")
 		return err
 	}
 
-	installCommand, err := updateInstallCommand()
-	if err != nil {
-		return err
-	}
-
+	installCommand := updateInstallCommandForExecutable(executable)
 	fmt.Fprintf(stdout, "glade %s\n", Version)
 	fmt.Fprintln(stdout, "update command:")
 	fmt.Fprintf(stdout, "  %s\n", installCommand)
@@ -47,10 +48,6 @@ func runUpdate(ctx context.Context, args []string, stdout, stderr io.Writer) err
 		return nil
 	}
 
-	executable, err := os.Executable()
-	if err != nil {
-		return err
-	}
 	cmd := exec.CommandContext(ctx, "sh", "-c", updateInstaller)
 	cmd.Env = append(os.Environ(), "GLADE_INSTALL_DIR="+filepath.Dir(executable))
 	cmd.Stdout = stdout
@@ -58,12 +55,22 @@ func runUpdate(ctx context.Context, args []string, stdout, stderr io.Writer) err
 	return cmd.Run()
 }
 
-func updateInstallCommand() (string, error) {
-	executable, err := os.Executable()
-	if err != nil {
-		return "", err
+func isHomebrewUpdateExecutable(executable string) bool {
+	resolved, err := filepath.EvalSymlinks(executable)
+	if err != nil || filepath.Base(resolved) != "glade" {
+		return false
 	}
-	return updateInstallCommandForExecutable(executable), nil
+	bin := filepath.Dir(resolved)
+	if filepath.Base(bin) != "bin" || filepath.Base(filepath.Dir(bin)) != "libexec" {
+		return false
+	}
+	marker := filepath.Join(bin, "install-method")
+	info, err := os.Stat(marker)
+	if err != nil || !info.Mode().IsRegular() || info.Size() > int64(len("homebrew\n")) {
+		return false
+	}
+	data, err := os.ReadFile(marker)
+	return err == nil && strings.TrimSuffix(string(data), "\n") == "homebrew"
 }
 
 func updateInstallCommandForExecutable(executable string) string {

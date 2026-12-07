@@ -1,0 +1,5 @@
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customSettingsType>Hierarchy</customSettingsType>
+    <label>Inbound Route</label>
+    <visibility>Public</visibility>
+</CustomObject>

@@ -106,6 +106,7 @@ func TestClosedExternalParseDiagnosticsAndRecovery(t *testing.T) {
 	c.waitAfter("cleared saved parse diagnostics", 10*time.Second, start, matches(false))
 	c.send(map[string]any{"id": 4, "method": "shutdown"})
 	c.wait("shutdown", 30*time.Second, response(4))
+	c.send(map[string]any{"method": "exit"})
 	if err := <-done; err != nil {
 		t.Fatal(err)
 	}

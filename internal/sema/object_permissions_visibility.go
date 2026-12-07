@@ -6,10 +6,11 @@ import (
 	"github.com/glade-sh/glade/internal/apexversion"
 )
 
-// The static field is absent at source API 62 and present from 63 onward.
-// Native observations: case289_followups ST1-ST4 and static-boundary.tsv.
-func objectPermissionsFieldHidden(version, object, field string) bool {
-	return apexversion.AtLeast(version, 62) && !apexversion.AtLeast(version, 63) &&
+// Saved Apex gains the field at API 63. Case289 ST1-ST4 also compile in
+// execute-anonymous at APIs 50 through 55.
+func objectPermissionsFieldHidden(version, object, field string, anonymous bool) bool {
+	major, ok := apexversion.Major(version)
+	return ok && major < 63 && !(anonymous && major >= 50 && major <= 55) &&
 		strings.EqualFold(object, "ObjectPermissions") && strings.EqualFold(field, "PermissionsViewAllFields")
 }
 
@@ -52,7 +53,7 @@ func semaObjectPermissionsHiddenFieldPath(version, path string, chained bool, sc
 				break
 			}
 		}
-		if !matched || !objectPermissionsFieldHidden(version, "ObjectPermissions", "PermissionsViewAllFields") {
+		if !matched || !objectPermissionsFieldHidden(version, "ObjectPermissions", "PermissionsViewAllFields", scope.anonymous) {
 			continue
 		}
 		root := strings.TrimSpace(parts[0])

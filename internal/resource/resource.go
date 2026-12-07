@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"unicode"
 
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/namespaceremap"
@@ -403,7 +404,7 @@ func applyProject(org *storage.OrgState, p project.Project, tolerant bool, metad
 	if err := applyProjectFolderItems(org, p, readMetadata); err != nil {
 		return nil, err
 	}
-	if err := ensureApexPageObject(p, org, p.VisualforcePageFiles, p.Namespace, p.SourceAPIVersion); err != nil {
+	if err := ensureApexPageObject(p, org, p.VisualforcePageFiles, p.Namespace, p.RequestedSourceVersion()); err != nil {
 		return nil, err
 	}
 	if err := LoadLayoutMetadata(org, LayoutMetadataFiles(p), readMetadata); err != nil {
@@ -419,8 +420,8 @@ func applyProject(org *storage.OrgState, p project.Project, tolerant bool, metad
 	} else if services, err = project.LoadEmailServices(p, readMetadata); err != nil {
 		return nil, err
 	}
-	if len(services) > 0 && len(org.Objects["User"].Records) == 0 {
-		storage.EnsureDeterministicPlatformData(org)
+	if len(services) > 0 {
+		ensureEmailServiceRunAsUser(org)
 	}
 	if !tolerant {
 		return nil, storage.ApplyEmailServices(org, services)
@@ -433,6 +434,16 @@ func applyProject(org *storage.OrgState, p project.Project, tolerant bool, metad
 		}
 	}
 	return rejections, nil
+}
+
+func ensureEmailServiceRunAsUser(org *storage.OrgState) {
+	// Sites can seed a guest before the users needed by email service metadata.
+	for _, user := range org.Objects["User"].Records {
+		if user.Fields["UserType"].String != "Guest" {
+			return
+		}
+	}
+	storage.EnsureDeterministicPlatformData(org)
 }
 
 // ApplyHierarchyAccessObjects applies the explicit org-level hierarchy setting.
@@ -1128,7 +1139,7 @@ func loadLabels(in inputs, path, namespace string) ([]storage.LabelMetadata, err
 			Name:             name,
 			Namespace:        namespace,
 			Language:         strings.TrimSpace(label.Language),
-			Value:            strings.TrimSpace(label.Value),
+			Value:            strings.TrimFunc(label.Value, isCustomLabelValueSpace),
 			Protected:        label.Protected,
 			ShortDescription: strings.TrimSpace(label.ShortDescription),
 			Categories:       strings.TrimSpace(label.Categories),
@@ -1136,6 +1147,16 @@ func loadLabels(in inputs, path, namespace string) ([]storage.LabelMetadata, err
 		})
 	}
 	return labels, nil
+}
+
+// Custom label values retain next-line and nonbreaking spaces at their edges.
+func isCustomLabelValueSpace(r rune) bool {
+	switch r {
+	case '\u0085', '\u00a0', '\u2007', '\u202f':
+		return false
+	default:
+		return unicode.IsSpace(r)
+	}
 }
 
 func loadTranslations(in inputs, path, namespace string) ([]storage.LabelMetadata, error) {
@@ -1458,7 +1479,7 @@ func ensureApexPageObject(in inputs, org *storage.OrgState, pageFiles []string, 
 		if err != nil {
 			return err
 		}
-		apiVersion, err := effectiveVisualforceAPIVersion(in, path, projectAPIVersion)
+		apiVersion, err := visualforceAPIVersion(in, path, projectAPIVersion, apexversion.NormalizeSource)
 		if err != nil {
 			return err
 		}
@@ -1488,21 +1509,20 @@ func ensureApexPageObject(in inputs, org *storage.OrgState, pageFiles []string, 
 	return nil
 }
 
-// EffectiveVisualforceAPIVersion returns the source API version declared by a
-// Visualforce page or component sidecar, falling back to the project version
-// when the sidecar is absent or does not declare one. Versions are normalized
-// and validated without deriving them from the resource name.
-func EffectiveVisualforceAPIVersion(path, fallback string) (string, error) {
-	return effectiveVisualforceAPIVersion(project.Project{}, path, fallback)
+// ReportedVisualforceAPIVersion returns the declared page or component API
+// version for Tooling, falling back to the project version when absent.
+func ReportedVisualforceAPIVersion(path, fallback string) (string, error) {
+	return visualforceAPIVersion(project.Project{}, path, fallback, apexversion.NormalizeSource)
 }
 
-// EffectiveVisualforceAPIVersionForProject reads the sidecar through p.
+// EffectiveVisualforceAPIVersionForProject reads the sidecar through p and
+// applies the runtime API version floor.
 func EffectiveVisualforceAPIVersionForProject(p project.Project, path, fallback string) (string, error) {
-	return effectiveVisualforceAPIVersion(p, path, fallback)
+	return visualforceAPIVersion(p, path, fallback, apexversion.PreserveSource)
 }
 
-func effectiveVisualforceAPIVersion(in inputs, path, fallback string) (string, error) {
-	projectVersion, err := apexversion.PreserveSource(fallback)
+func visualforceAPIVersion(in inputs, path, fallback string, normalize func(string) (string, error)) (string, error) {
+	projectVersion, err := normalize(fallback)
 	if err != nil {
 		return "", fmt.Errorf("invalid project source API version %q: %w", strings.TrimSpace(fallback), err)
 	}
@@ -1524,7 +1544,7 @@ func effectiveVisualforceAPIVersion(in inputs, path, fallback string) (string, e
 	if strings.TrimSpace(metadata.APIVersion) == "" {
 		return projectVersion, nil
 	}
-	version, err := apexversion.PreserveSource(metadata.APIVersion)
+	version, err := normalize(metadata.APIVersion)
 	if err != nil {
 		return "", fmt.Errorf("unsupported Visualforce source API version %q in %s: %w", strings.TrimSpace(metadata.APIVersion), metaPath, err)
 	}

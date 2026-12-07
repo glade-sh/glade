@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ProbeRelation__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Probe Relation</label>
+    <referenceTo>ProbeEntity__c</referenceTo>
+    <relationshipLabel>Accounts</relationshipLabel>
+    <relationshipName>ProbeAccounts</relationshipName>
+    <type>Lookup</type>
+</CustomField>

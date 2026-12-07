@@ -1,0 +1,4 @@
+api	observation
+62.0	"{""control"":""SUCCESS:QuantityReturned=2"",""parent_omitted"":""INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY[]"",""quantity_omitted"":""FIELD_INTEGRITY_EXCEPTION[QuantityReturned]""}"
+67.0	"{""control"":""SUCCESS:QuantityReturned=2"",""parent_omitted"":""INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY[]"",""quantity_omitted"":""FIELD_INTEGRITY_EXCEPTION[QuantityReturned]""}"
+68.0	"{""control"":""SUCCESS:QuantityReturned=2"",""parent_omitted"":""INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY[]"",""quantity_omitted"":""FIELD_INTEGRITY_EXCEPTION[QuantityReturned]""}"

@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"encoding/csv"
 	"errors"
 	"net/http"
@@ -62,7 +63,7 @@ func TestDynamicImportNativeLightningCache(t *testing.T) {
 			org := storage.NewOrgState()
 			handler := newLightningTestServer(t, &org, SourceMetadata{Project: p})
 			t.Cleanup(func() { _ = handler.Close() })
-			err = handler.ensureLightningLocked()
+			err = handler.ensureLightningLocked(context.Background())
 			if row[3] == "rejected" {
 				if err == nil || !strings.Contains(err.Error(), "LWC1503") {
 					t.Fatalf("native rejection = %q, cold preparation error = %v", row[4], err)
@@ -91,7 +92,7 @@ func TestDynamicImportNativeLightningCache(t *testing.T) {
 			}
 			previous := ensureLightningRoot
 			t.Cleanup(func() { ensureLightningRoot = previous })
-			ensureLightningRoot = func() (string, error) { return "", errors.New("unexpected warm compiler check") }
+			ensureLightningRoot = func(context.Context) (string, error) { return "", errors.New("unexpected warm compiler check") }
 			status, warm := request()
 			ensureLightningRoot = previous
 			if status != http.StatusOK || warm != cold || handler.lightning.cacheRoot != coldRoot {
@@ -101,7 +102,7 @@ func TestDynamicImportNativeLightningCache(t *testing.T) {
 			if _, err := os.Stat(coldRoot); !os.IsNotExist(err) {
 				t.Fatalf("reset did not remove cold cache: %v", err)
 			}
-			if err := handler.ensureLightningLocked(); err != nil {
+			if err := handler.ensureLightningLocked(context.Background()); err != nil {
 				t.Fatalf("rebuild after reset: %v", err)
 			}
 			status, rebuilt := request()

@@ -3,6 +3,7 @@ package apextest
 import (
 	"context"
 	"errors"
+	"os"
 	"path/filepath"
 	"reflect"
 	"sort"
@@ -334,5 +335,64 @@ func TestCompileGateRerunScopesTriggerDependency(t *testing.T) {
 	sort.Strings(events)
 	if got := strings.Join(events, ","); got != "compile_done:,test_done:GateBTest,test_done:GateOkTest" {
 		t.Fatalf("events = %s", got)
+	}
+}
+
+func TestCompileGatePrivateInstanceHelperInStaticTest(t *testing.T) {
+	fixture := filepath.Join("testdata", "compile_gate_static_helper")
+	for _, tc := range []struct {
+		name           string
+		removeReceiver bool
+		want           testreport.Status
+	}{
+		{name: "unqualified", removeReceiver: true, want: testreport.StatusCompileError},
+		{name: "explicit receiver", want: testreport.StatusPass},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			if err := os.CopyFS(root, os.DirFS(fixture)); err != nil {
+				t.Fatal(err)
+			}
+			if tc.removeReceiver {
+				path := filepath.Join(root, "force-app", "main", "default", "classes", "SampleStaticScope.cls")
+				source, err := os.ReadFile(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				const qualified = "Id result = new SampleStaticScope().makeRecord();"
+				const unqualified = "Id result = makeRecord();"
+				writeFile(t, path, strings.Replace(string(source), qualified, unqualified, 1))
+			}
+			p, err := project.Load(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			index := typesys.Build(p, gladeschema.Schema{})
+			run := Run(index, Options{NoDiskCache: true})
+			// A single invalid call prevents both methods in that class from running.
+			want := map[string]testreport.Status{
+				"SampleStaticScope.callsHelper":          tc.want,
+				"SampleStaticScope.callsThroughInstance": tc.want,
+				"OtherStaticScope.callsStaticHelper":     testreport.StatusPass,
+			}
+			for _, suite := range run.Suites {
+				for _, c := range suite.Cases {
+					name := c.ClassName + "." + c.MethodName
+					if c.Status != want[name] {
+						t.Errorf("%s status = %s, want %s (problem %v)", name, c.Status, want[name], c.Problem)
+					}
+					delete(want, name)
+					if c.Status == testreport.StatusCompileError {
+						const reason = `method "callsHelper" has invalid static access for "makeRecord": instance method called from a static context`
+						if c.Problem == nil || !strings.Contains(c.Problem.Message, "GLADESEMA027") || !strings.Contains(c.Problem.Message, reason) {
+							t.Errorf("%s compile diagnostic = %v, want GLADESEMA027 for the unqualified instance call", name, c.Problem)
+						}
+					}
+				}
+			}
+			if len(want) != 0 {
+				t.Errorf("missing test results: %v", want)
+			}
+		})
 	}
 }

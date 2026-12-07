@@ -1,0 +1,14 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+CoalesceProbe	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: COAL_OBS|fallback	59.0	n/a	n/a
+CoalesceProbe	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: COAL_OBS|fallback	60.0	n/a	n/a
+UuidProbe	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UUID_OBS|true	59.0	n/a	n/a
+UuidProbe	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UUID_OBS|true	60.0	n/a	n/a
+ComparatorProbe	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CMP_OBS|a,b	58.0	n/a	n/a
+ComparatorProbe	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CMP_OBS|a,b	59.0	n/a	n/a
+ZipProbe	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ZIP_OBS|616c706861	62.0	n/a	n/a
+ZipProbe	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ZIP_OBS|616c706861	63.0	n/a	n/a
+FormulaProbe	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FORM_OBS|A / B	63.0	n/a	n/a
+FormulaProbe	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FORM_OBS|A / B	64.0	n/a	n/a
+PauseProbe	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAUSE_OBS|PAUSED	50.0	n/a	n/a
+OverrideProbe	64.0	istest	false	false	OverrideProbe: Cannot reduce the visibility of method: void OverrideProbe.Sub.run()	64.0	n/a	n/a
+OverrideProbe	65.0	istest	false	false	OverrideProbe: Cannot reduce the visibility of method: void OverrideProbe.Sub.run()	65.0	n/a	n/a

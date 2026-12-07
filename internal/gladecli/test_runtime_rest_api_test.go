@@ -20,7 +20,8 @@ func TestRuntimeRESTAPICLIContext(t *testing.T) {
   System.assert(stored.Description.contains('/services/data/v'+version+'/sobjects/Account/'),stored.Description);
   System.assert(initial.contains('/services/data/v'+version+'/sobjects/Account/'),initial);
  }
- @IsTest static void defaultContext(){verify('65.0');}
+ @IsTest static void defaultContext(){verify('68.0');}
+ @IsTest static void explicit65Context(){verify('65.0');}
  @IsTest static void explicitContext(){verify('67.0');}
 }`,
 			}})
@@ -30,18 +31,16 @@ func TestRuntimeRESTAPICLIContext(t *testing.T) {
 				stop := startDaemonEquivalenceServer(t, fixture.projectRoot)
 				defer stop()
 			}
-			for _, version := range []string{"", "67.0", ""} {
-				method := "defaultContext"
-				effective := "65.0"
-				args := []string{mode, "--class", "RuntimeContext", "--parallelism", "1"}
-				if version != "" {
-					method = "explicitContext"
-					effective = version
-					args = append(args, "--runtime-rest-api-version", version)
+			for _, tc := range []struct{ version, method, effective string }{
+				{"", "defaultContext", "68.0"}, {"65.0", "explicit65Context", "65.0"},
+				{"67.0", "explicitContext", "67.0"}, {"", "defaultContext", "68.0"},
+			} {
+				args := []string{mode, "--class", "RuntimeContext", "--parallelism", "1", "--method", tc.method}
+				if tc.version != "" {
+					args = append(args, "--runtime-rest-api-version", tc.version)
 				}
-				args = append(args, "--method", method)
 				run := runNoCacheRoutingInvocation(t, fixture.projectRoot, args...)
-				if run.RuntimeRESTAPIVersion != effective || run.Summary().Total != 1 || run.Summary().Passed != 1 {
+				if run.RuntimeRESTAPIVersion != tc.effective || run.Summary().Total != 1 || run.Summary().Passed != 1 {
 					t.Fatalf("context lost: %#v", run)
 				}
 			}

@@ -9,6 +9,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -43,7 +44,7 @@ func canonicalizeRecord(namespace string, definition storage.ObjectDefinition, o
 	record.Object = objectName
 	fields := make(map[string]storage.Value, len(record.Fields))
 	for field, value := range record.Fields {
-		if strings.EqualFold(field, "OwnerId") {
+		if isSystemOwnerField(field) {
 			if ownerID := idFromStorageValue(value); ownerID != "" {
 				record.System.OwnerID = ownerID
 			}
@@ -226,7 +227,7 @@ func validateFieldsForOperation(definition storage.ObjectDefinition, namespace s
 		if isCustomAddressStateCode(definition, canonical) {
 			continue
 		}
-		if err := validateRestrictedPicklistField(record.Object, canonical, definition.Fields[canonical], record.Fields[field]); err != nil {
+		if err := validateRestrictedPicklistField(&record, canonical, definition.Fields[canonical], record.Fields[field]); err != nil {
 			return err
 		}
 		if err := validateDependentPicklistField(definition, namespace, record, existing, canonical, record.Fields[field]); err != nil {
@@ -339,16 +340,16 @@ func validateScaleZeroNumberField(fieldName string, field storage.Field, value s
 	return dmlErrorf("NUMBER_OUTSIDE_VALID_RANGE", []string{fieldName}, "%s: value outside of valid range on numeric field: the number %s is too large; please enter a value with no more than %d digits and 0 decimal places", label, text, field.Precision)
 }
 
-func validateRestrictedPicklistField(objectName, fieldName string, field storage.Field, value storage.Value) error {
+func validateRestrictedPicklistField(record *storage.Record, fieldName string, field storage.Field, value storage.Value) error {
 	if field.RestrictedPicklist {
-		if handled, err := validateCapturedUserLocale(objectName, fieldName, field, value); handled {
+		if handled, err := validateCapturedUserLocale(record, fieldName, field, value); handled {
 			return err
 		}
 	}
 	if !field.RestrictedPicklist || (field.Type != storage.FieldPicklist && field.Type != storage.FieldMultiPicklist) {
 		return nil
 	}
-	if field.RestrictedPicklistFromCatalog && storage.StandardPicklistCatalogValidationExcluded(objectName, fieldName) {
+	if field.RestrictedPicklistFromCatalog && storage.StandardPicklistCatalogValidationExcluded(record.Object, fieldName) {
 		return nil
 	}
 	if value.Kind == storage.ValueNull {
@@ -361,7 +362,7 @@ func validateRestrictedPicklistField(objectName, fieldName string, field storage
 		for remaining := value.String; ; {
 			part, rest, found := strings.Cut(remaining, ";")
 			part = strings.TrimSpace(part)
-			if part != "" && !restrictedPicklistValueAllowed(objectName, fieldName, field, part) {
+			if part != "" && !restrictedPicklistValueAllowed(record.Object, fieldName, field, part) {
 				return labeledRestrictedPicklistValueError(fieldName, field, part)
 			}
 			if !found {
@@ -370,7 +371,7 @@ func validateRestrictedPicklistField(objectName, fieldName string, field storage
 			remaining = rest
 		}
 	}
-	if strings.TrimSpace(value.String) == "" || restrictedPicklistValueAllowed(objectName, fieldName, field, value.String) {
+	if strings.TrimSpace(value.String) == "" || restrictedPicklistValueAllowed(record.Object, fieldName, field, value.String) {
 		return nil
 	}
 	return labeledRestrictedPicklistValueError(fieldName, field, value.String)
@@ -593,6 +594,11 @@ func (e Engine) applyStringLengthRules(definition storage.ObjectDefinition, reco
 			continue
 		}
 		field := definition.Fields[canonical]
+		if definition.APIName == "WorkOrderLineItem" && canonical == "Description" && field.Type == storage.FieldString {
+			// A sparse standard-object definition can omit the native textarea traits.
+			field.Length = 32000
+			field.DisplayType = "TEXTAREA"
+		}
 		// Textarea length limits
 		// apply independently of single-line whitespace normalization.
 		textArea := field.Type == storage.FieldString && strings.EqualFold(strings.TrimSpace(field.DisplayType), "TEXTAREA")
@@ -843,6 +849,10 @@ func fieldByName(definition storage.ObjectDefinition, name string) (storage.Fiel
 	return storage.Field{}, false
 }
 
+func isSystemOwnerField(field string) bool {
+	return strings.EqualFold(field, "OwnerId")
+}
+
 func isSystemManagedReadonlyField(field string) bool {
 	switch strings.ToLower(field) {
 	case "id", "isdeleted", "createddate", "createdbyid", "lastmodifieddate", "lastmodifiedbyid", "systemmodstamp", "lastvieweddate", "lastreferenceddate":
@@ -853,15 +863,295 @@ func isSystemManagedReadonlyField(field string) bool {
 }
 
 func validateRequired(definition storage.ObjectDefinition, record storage.Record) error {
-	return validateRequiredWithInsertDefaults(definition, record, false)
+	return validateRequiredWithInsertDefaults(definition, record, nil, false)
 }
 
-func validateRequiredInsert(definition storage.ObjectDefinition, record storage.Record) error {
-	return validateRequiredWithInsertDefaults(definition, record, true)
+const (
+	scorecardObject materializedDMLObject = "Scorecard"
+	workTypeObject  materializedDMLObject = "WorkType"
+)
+
+func (e *Engine) validateRequiredInsert(definition storage.ObjectDefinition, record storage.Record, duplicateReportSet bool) error {
+	// Service appointments require their parent independently of the
+	// scheduling window. The dates may be omitted or explicitly null.
+	if strings.EqualFold(definition.APIName, "ServiceAppointment") && missingInsertField(record, "ParentRecordId") {
+		return dmlErrorf("REQUIRED_FIELD_MISSING", []string{"ParentRecordId"}, "Required fields are missing: [ParentRecordId]")
+	}
+	if strings.EqualFold(definition.APIName, "ReturnOrderLineItem") {
+		if missingInsertField(record, "ReturnOrderId") {
+			return dmlErrorf("INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY", nil, "insufficient access rights on cross-reference id")
+		}
+		if missingInsertField(record, "QuantityReturned") {
+			return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{"QuantityReturned"}, "Quantity Returned is required")
+		}
+	}
+	if strings.EqualFold(definition.APIName, "Shift") {
+		var faults recordDMLErrors
+		for _, field := range []string{"StartTime", "EndTime"} {
+			if err := missingStandardInsertFields(record, field); err != nil {
+				faults = append(faults, err)
+			}
+		}
+		if len(faults) > 0 {
+			return faults
+		}
+	}
+	if strings.EqualFold(definition.APIName, "QuoteLineItem") {
+		if err := e.validateQuoteLineItemInsert(record); err != nil {
+			return err
+		}
+	}
+	if strings.EqualFold(definition.APIName, string(scorecardObject)) {
+		if err := missingStandardInsertFields(record, "Name"); err != nil {
+			return err
+		}
+	}
+	if strings.EqualFold(definition.APIName, string(workTypeObject)) {
+		if record.HasExplicitNull("ShouldAutoCreateSvcAppt") {
+			return dmlErrorf("INVALID_TYPE_ON_FIELD_IN_RECORD", []string{"ShouldAutoCreateSvcAppt"}, "Auto-Create Service Appointment: value not of required type: ")
+		}
+		if err := missingStandardInsertFields(record, "EstimatedDuration"); err != nil {
+			return err
+		}
+	}
+	if strings.EqualFold(definition.APIName, "WorkPlan") {
+		if err := missingStandardInsertFields(record, "ParentRecordId"); err != nil {
+			return err
+		}
+		if err := missingStandardInsertFields(record, "Name"); err != nil {
+			return err
+		}
+	}
+	if strings.EqualFold(definition.APIName, "MessagingEndUser") {
+		if err := missingStandardInsertFields(record, "Name", "MessagingChannelId", "MessageType", "MessagingPlatformKey"); err != nil {
+			return err
+		}
+	}
+	if strings.EqualFold(definition.APIName, "MessagingSession") {
+		version := e.SourceAPIVersion
+		if version == "" {
+			version = e.Org.APIVersion
+		}
+		fields := []string{"MessagingChannelId", "MessagingEndUserId"}
+		if (apexversion.Range{Since: 68, Until: 69}).Allows(version) {
+			fields = append(fields, "Status")
+		}
+		if err := missingStandardInsertFields(record, fields...); err != nil {
+			return err
+		}
+	}
+	// A gateway requires a provider even though describe marks it nullable.
+	if definition.APIName == "PaymentGateway" {
+		if err := e.validatePaymentGatewayInsert(record); err != nil {
+			return err
+		}
+	}
+	if definition.APIName == "FinanceTransaction" {
+		if err := e.validateFinanceTransactionInsert(definition, record); err != nil {
+			return err
+		}
+	}
+	if definition.APIName == "EmailMessageRelation" && idFromStorageValue(record.Fields["EmailMessageId"]) == "" {
+		return dmlErrorf("REQUIRED_FIELD_MISSING", []string{"EmailMessageId"}, "Required fields are missing: [EmailMessageId]")
+	}
+	if err := e.validateStandardInsertInputs(record, duplicateReportSet); err != nil {
+		return err
+	}
+	// The captured empty and populated controls establish the precedence of
+	// omitted Name and AccountId on Entitlement insertion. Explicit null and
+	// other reference combinations remain on their existing paths.
+	if strings.EqualFold(definition.APIName, "Entitlement") {
+		name, hasName := record.GetField("Name")
+		if !hasName && !record.HasExplicitNull("Name") {
+			message := "You must enter a name for your entitlement."
+			if e.FlowFaultInTest == nil || !e.FlowFaultInTest() {
+				message += ": Entitlement Name"
+			}
+			return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{"Name"}, "%s", message)
+		}
+		if hasName && name.Kind == storage.ValueString && name.String != "" {
+			_, hasAccount := record.GetField("AccountId")
+			if !hasAccount && !record.HasExplicitNull("AccountId") {
+				return dmlErrorf("REQUIRED_FIELD_MISSING", []string{"AccountId"}, "Required fields are missing: [AccountId]")
+			}
+		}
+	}
+	// The captured Idea controls all omit CommunityId, including controls
+	// that supply Title, Body and Status. Supplied or explicit-null values
+	// keep their existing behavior until separately captured.
+	if strings.EqualFold(definition.APIName, "Idea") {
+		_, supplied := record.GetField("CommunityId")
+		if !supplied && !record.HasExplicitNull("CommunityId") {
+			return dmlErrorf("REQUIRED_FIELD_MISSING", []string{"CommunityId"}, "Required fields are missing: [CommunityId]")
+		}
+	}
+	if strings.EqualFold(definition.APIName, "MessagingChannel") && !e.Org.HasFeature("LiveMessageEnabled") {
+		version, _ := apexversion.Major(e.Org.APIVersion)
+		if version >= 62 && version <= 68 {
+			return validateDisabledMessagingChannelInsert(definition, record)
+		}
+		return dmlErrorf("UNKNOWN_EXCEPTION", []string{"MessageType"}, "MessagingDisabled")
+	}
+	if err := validateRequiredWithInsertDefaults(definition, record, e.Org, e.Options.ApexMultirowInput); err != nil {
+		return err
+	}
+	if definition.APIName == "WorkPlan" {
+		return e.validateWorkPlanParent(record)
+	}
+	if definition.APIName == "ProductServiceCampaignItem" &&
+		idFromStorageValue(record.Fields["AssetId"]) == "" &&
+		idFromStorageValue(record.Fields["SerializedProductId"]) == "" &&
+		idFromStorageValue(record.Fields["Product2Id"]) == "" {
+		message := "Select an Asset, Serialized Product, or Product."
+		allTargetsNull := record.HasExplicitNull("AssetId") && record.HasExplicitNull("SerializedProductId") && record.HasExplicitNull("Product2Id")
+		if apexversion.AtLeast(e.ApexSourceVersion, 51) && (allTargetsNull || e.ApexSourceVersion != "62.0" && e.ApexSourceVersion != "67.0") {
+			message = e.productIntegrityMessage(record, "AssetId", message)
+		}
+		return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{"AssetId"}, "%s", message)
+	}
+	return nil
 }
 
-func validateRequiredWithInsertDefaults(definition storage.ObjectDefinition, record storage.Record, inserting bool) error {
+// Disabled channels validate the message kind and the queue ID's type before
+// reporting MessagingDisabled. A correctly typed queue ID need not resolve.
+func validateDisabledMessagingChannelInsert(definition storage.ObjectDefinition, record storage.Record) error {
+	messageType, supplied := record.GetField("MessageType")
+	if !supplied || messageType.Kind == storage.ValueNull {
+		return dmlError{code: "UNKNOWN_EXCEPTION", message: "An unexpected error occurred", platformFault: true}
+	}
+	field, _ := fieldByName(definition, "MessageType")
+	if _, known := storage.StandardPicklistValue(definition.APIName, "MessageType", messageType.String); !known &&
+		!restrictedPicklistValueAllowed(definition.APIName, "MessageType", field, messageType.String) {
+		return labeledRestrictedPicklistValueError("MessageType", field, messageType.String)
+	}
+	if queue, exists := record.GetField("TargetQueueId"); exists && queue.Kind != storage.ValueNull {
+		id := idFromStorageValue(queue)
+		if storage.ValidateID(id) != nil || !strings.HasPrefix(string(id), storage.StandardKeyPrefix("Group")) {
+			return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{"TargetQueueId"}, "id value of incorrect type: %s", id)
+		}
+	}
+	return dmlErrorf("UNKNOWN_EXCEPTION", []string{"MessageType"}, "MessagingDisabled")
+}
+
+func (e *Engine) validateWorkPlanParent(record storage.Record) error {
+	parentID := idFromStorageValue(record.Fields["ParentRecordId"])
+	if parentID == "" {
+		return dmlErrorf("REQUIRED_FIELD_MISSING", []string{"ParentRecordId"}, "Required fields are missing: [ParentRecordId]")
+	}
+	_, line, lineParent := storage.LookupRecordByID(e.Org.Objects["WorkOrderLineItem"].Records, parentID)
+	lineID := idFromStorageValue(record.Fields["WorkOrderLineItemId"])
+	orderID := idFromStorageValue(record.Fields["WorkOrderId"])
+	if lineID != "" && !lineParent {
+		message := "Leave the Work Order Line Item field blank"
+		if e.ToolingExecuteAnonymous {
+			message += anonymousFieldServiceSuffix[message]
+		}
+		lineErr := dmlError{code: "FIELD_INTEGRITY_EXCEPTION", fields: []string{"WorkOrderLineItemId"}, message: message}
+		// A work order parent with a different order also reports the order
+		// link, first (R5G3-13).
+		if _, parentOrder, isOrder := storage.LookupRecordByID(e.Org.Objects["WorkOrder"].Records, parentID); isOrder &&
+			!parentOrder.System.IsDeleted && orderID != "" && !storage.IDsEqual(orderID, parentID) {
+			orderMessage := "Select the same work order in the Parent Record and Work Order fields"
+			if e.ToolingExecuteAnonymous {
+				orderMessage += ": Work Order ID"
+			}
+			return dmlError{code: "FIELD_INTEGRITY_EXCEPTION", fields: []string{"WorkOrderId"}, message: orderMessage,
+				additionalErrors: []Error{{StatusCode: lineErr.code, Message: lineErr.message, Fields: lineErr.fields}}}
+		}
+		return lineErr
+	}
+	if orderID == "" {
+		return nil
+	}
+	parentOrderID := parentID
+	if lineParent {
+		value, _ := line.GetField("WorkOrderId")
+		parentOrderID = idFromStorageValue(value)
+	}
+	matches := canonicalWorkOrderID(orderID) == canonicalWorkOrderID(parentOrderID)
+	if _, exact := e.Org.Objects["WorkOrder"].Records[orderID]; !exact {
+		// An alias that is not itself a stored key names the resolved parent
+		// when it shares its prefix, instead of any other imported order.
+		matches = storage.IDsEqual(orderID, parentOrderID)
+	}
+	if !matches {
+		message := "Select the same work order in the Parent Record and Work Order fields"
+		if e.ToolingExecuteAnonymous {
+			message += ": Work Order ID"
+		}
+		return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{"WorkOrderId"}, "%s", message)
+	}
+	return nil
+}
+
+// R5G2-17 captures the relationship between DataType and PicklistId.
+func validateAttributeDefinitionPicklist(record storage.Record) error {
+	if record.Object != "AttributeDefinition" {
+		return nil
+	}
+	dataType, _ := record.GetField("DataType")
+	picklist, _ := record.GetField("PicklistId")
+	requiresPicklist := strings.EqualFold(dataType.String, "Picklist")
+	hasPicklist := idFromStorageValue(picklist) != ""
+	switch {
+	case requiresPicklist && !hasPicklist:
+		return dmlErrorf("INVALID_INPUT", []string{"PicklistId"}, "Select a picklist.")
+	case !requiresPicklist && hasPicklist:
+		return dmlErrorf("INVALID_INPUT", []string{"PicklistId"}, "Select a picklist only if you selected the picklist data type.")
+	}
+	return nil
+}
+
+// Two spellings of one native key compare equal, but distinct stored keys that
+// share a 15-character prefix are different orders (imported fixtures only;
+// native rejects the second with MALFORMED_ID).
+func canonicalWorkOrderID(id storage.ID) storage.ID {
+	if len(id) == 15 {
+		return storage.ID(storage.ID18(string(id)))
+	}
+	return id
+}
+
+// Native Messaging insert captures report missing channel and conversation
+// references before other requirements inferred from the standard schema.
+var nativeRequiredInsertReferences = map[string][]string{
+	"conversationentry": {"ConversationId"},
+	"messagingenduser":  {"MessagingChannelId"},
+	"messagingsession":  {"MessagingChannelId", "MessagingEndUserId"},
+}
+
+func missingStandardInsertFields(record storage.Record, fields ...string) error {
 	var missing []string
+	for _, field := range fields {
+		if missingInsertField(record, field) {
+			missing = append(missing, field)
+		}
+	}
+	if len(missing) == 0 {
+		return nil
+	}
+	return dmlErrorf("REQUIRED_FIELD_MISSING", missing, "Required fields are missing: [%s]", strings.Join(missing, ", "))
+}
+
+func missingInsertField(record storage.Record, name string) bool {
+	value, present := record.GetField(name)
+	return !present || value.Kind == storage.ValueNull || record.HasExplicitNull(name)
+}
+
+func validateRequiredWithInsertDefaults(definition storage.ObjectDefinition, record storage.Record, insertOrg *storage.OrgState, multirow bool) error {
+	inserting := insertOrg != nil
+	var missing []string
+	if inserting {
+		for _, field := range nativeRequiredInsertReferences[strings.ToLower(definition.APIName)] {
+			if value, _ := record.GetField(field); idFromStorageValue(value) == "" {
+				missing = append(missing, field)
+			}
+		}
+		if len(missing) > 0 {
+			sortRequiredFields(definition, missing)
+			return dmlErrorf("REQUIRED_FIELD_MISSING", missing, "%s", requiredFieldsMessage(definition, missing))
+		}
+	}
 	for name, field := range definition.Fields {
 		if !isDMLRequiredFieldForRecord(definition, name, field, record) {
 			continue
@@ -884,7 +1174,26 @@ func validateRequiredWithInsertDefaults(definition storage.ObjectDefinition, rec
 		}
 		missing = append(missing, name)
 	}
+	if inserting {
+		missing = appendMissingStandardStubInsertFields(insertOrg, definition, record, missing)
+	}
 	missing = appendMissingListCustomSettingName(definition, record, missing)
+	// R5G2-16 distinguishes omission from explicit null in multirow
+	// insert and upsert-insert. Scalar calls name the field in both cases.
+	const pricebookField = "PricebookEntryId"
+	if inserting && definition.APIName == "OpportunityLineItem" &&
+		(len(missing) == 0 || len(missing) == 1 && missing[0] == pricebookField) {
+		_, supplied := record.GetField(pricebookField)
+		explicitNull := record.HasExplicitNull(pricebookField)
+		if explicitNull || !supplied && len(missing) == 1 {
+			field := pricebookField
+			if multirow && explicitNull {
+				field = "unknown"
+			}
+			return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{field, "unknown"},
+				"field integrity exception: %s, unknown (versions 3.0 and higher must specify pricebook entry id, others must specify product id)", field)
+		}
+	}
 	if len(missing) > 0 {
 		sortRequiredFields(definition, missing)
 		return dmlErrorf("REQUIRED_FIELD_MISSING", missing, "%s", requiredFieldsMessage(definition, missing))
@@ -894,6 +1203,70 @@ func validateRequiredWithInsertDefaults(definition storage.ObjectDefinition, rec
 		return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{"AccountId", "ContactId"}, "Every asset needs an account, a contact, or both.")
 	}
 	return nil
+}
+
+func appendMissingStandardStubInsertFields(org *storage.OrgState, definition storage.ObjectDefinition, record storage.Record, missing []string) []string {
+	var unscheduledAppointment bool
+	if definition.APIName == "ServiceAppointment" {
+		_, hasEarliestStart := record.GetField("EarliestStartTime")
+		_, hasDueDate := record.GetField("DueDate")
+		unscheduledAppointment = !hasEarliestStart && !hasDueDate &&
+			!record.HasExplicitNull("EarliestStartTime") && !record.HasExplicitNull("DueDate")
+		hasSchedulingWindow := hasEarliestStart && hasDueDate
+		// Native captures require a parent for unscheduled inserts and complete
+		// scheduling windows. Explicit-null parents also fail validation.
+		if unscheduledAppointment || hasSchedulingWindow || record.HasExplicitNull("ParentRecordId") {
+			parent, defined := storage.ResolveFieldName(definition, "", "ParentRecordId")
+			if _, supplied := record.GetField(parent); defined && !supplied && !requiredFieldsContain(missing, parent) {
+				missing = append(missing, parent)
+			}
+		}
+	}
+	storage.VisitStandardStubRequiredInsertFields(definition.APIName, func(name string) {
+		name, present := storage.ResolveFieldName(definition, "", name)
+		if !present || requiredFieldsContain(missing, name) {
+			return
+		}
+		// The insert cross-reference check handles missing ObjectPermissions parents (OPV4, OPV7).
+		if strings.EqualFold(definition.APIName, "ObjectPermissions") && strings.EqualFold(name, "ParentId") {
+			return
+		}
+		field := definition.Fields[name]
+		// Respect the runtime schema's explicit facets. The existing required
+		// pass already checked fields carrying their own requirement.
+		// Ownership lives in Record.System and defaults after this check.
+		if field.Required || isSystemOwnerField(name) || !storage.FieldFlagValue(field.Createable, true) ||
+			storage.FieldFlagValue(field.Nillable, false) || storage.FieldFlagValue(field.DefaultedOnCreate, false) ||
+			field.DefaultValue != "" || field.AutoNumber || isCalculatedOrSummaryField(field) {
+			return
+		}
+		// appointment-null-windows captures show a supplied parent succeeds
+		// with any omitted, null or partial scheduling window.
+		if definition.APIName == "ServiceAppointment" && (name == "EarliestStartTime" || name == "DueDate") {
+			return
+		}
+		// A quote line can identify its product through a price book entry
+		// when the caller omits Product2Id.
+		if definition.APIName == "QuoteLineItem" && name == "Product2Id" && insertFieldOmitted(record, name) {
+			entryID := idFromStorageValue(record.Fields["PricebookEntryId"])
+			if _, entry, found := storage.LookupRecordByID(org.Objects["PricebookEntry"].Records, entryID); found && !entry.System.IsDeleted {
+				return
+			}
+		}
+		// Omitted checkboxes have an implicit false on insert.
+		if field.Type == storage.FieldBoolean && !record.HasExplicitNull(name) {
+			return
+		}
+		if value, ok := record.GetField(name); !ok || requiredFieldValueIsBlankForObject(definition, name, field, value) {
+			missing = append(missing, name)
+		}
+	})
+	return missing
+}
+
+func insertFieldOmitted(record storage.Record, name string) bool {
+	_, supplied := record.GetField(name)
+	return !supplied && !record.HasExplicitNull(name)
 }
 
 // Preserve the canonical explicit-null-only contract for incomplete schemas.
@@ -924,10 +1297,16 @@ func customTextNameUsesRecordID(definition storage.ObjectDefinition, record stor
 
 // final is the merged record; it classifies a Person Account update whose
 // input omits IsPersonAccount.
-func validateRequiredUpdate(definition storage.ObjectDefinition, record, final storage.Record) error {
+func (e *Engine) validateRequiredUpdate(definition storage.ObjectDefinition, record, final storage.Record) error {
+	if err := validateStandardInputRequirement(definition.APIName, final, &record); err != nil {
+		return err
+	}
 	var missing []string
 	for name, field := range definition.Fields {
-		if !isDMLRequiredFieldForRecord(definition, name, field, final) {
+		// R5G3-19 rejects clearing a saved return quantity as a missing
+		// required field, even when the loaded definition marks it optional.
+		requiredReturnQuantity := definition.APIName == "ReturnOrderLineItem" && name == "QuantityReturned" && e.productValidationSavedRoute()
+		if !requiredReturnQuantity && !isDMLRequiredFieldForRecord(definition, name, field, final) {
 			continue
 		}
 		if value, ok := record.GetField(name); ok {
@@ -1097,17 +1476,27 @@ func requiredFieldOrder(field string) int {
 // Person Account records only. Native rows: person_account_pc_required_formula
 // biz_insert, pa_no_pc_insert and pa_pc_insert.
 func isDMLRequiredFieldForRecord(definition storage.ObjectDefinition, name string, field storage.Field, record storage.Record) bool {
+	if definition.APIName == "ServiceResource" && name == "RelatedRecordId" {
+		resourceType, _ := record.GetField("ResourceType")
+		if resourceType.String == "C" && fieldServiceReference(record, "ServiceCrewId") != "" {
+			return false
+		}
+	}
 	if !isDMLRequiredField(definition, name, field) {
 		return false
 	}
 	if strings.EqualFold(definition.APIName, "Account") && (hasSuffixFold(name, "__pc") || hasSuffixFold(field.APIName, "__pc")) {
 		return isPersonAccountRecord(record)
 	}
+	if materializedDMLObject(definition.APIName) == serviceResourceObject && name == "RelatedRecordId" {
+		resourceType, _ := record.GetField("ResourceType")
+		return resourceType.String != "C" || fieldServiceReference(record, "ServiceCrewId") == ""
+	}
 	return true
 }
 
 func isDMLRequiredField(definition storage.ObjectDefinition, name string, field storage.Field) bool {
-	if field.Required {
+	if field.Required || fieldServiceRequiredFields[materializedDMLObject(definition.APIName)] == name {
 		return true
 	}
 	// Insert defaults supply omitted permission checkboxes before validation.
@@ -1273,6 +1662,66 @@ func isGeneratedPlaceholderInsertID(id storage.ID) bool {
 	return storage.ValidateID(id) != nil
 }
 
+// Pin a reference to its stored key before validation and insert-side effects
+// can independently resolve it. A short reference may use a legacy suffix
+// only when there is one candidate and neither native spelling is present.
+func (e *Engine) resolveInsertReference(record *storage.Record, field string, targets ...string) bool {
+	id := idFromStorageValue(record.Fields[field])
+	if len(id) != 15 && len(id) != 18 {
+		return true
+	}
+	short := id[:15]
+	full := storage.ID(storage.ID18(string(short)))
+	if len(id) == 18 && id != full {
+		return true
+	}
+	var candidateObjects []string
+	for _, target := range targets {
+		name, ok := storage.ResolveObjectName(*e.Org, target)
+		if !ok {
+			continue
+		}
+		rows := e.Org.Objects[name].Records
+		if len(id) == 18 {
+			if _, exact := rows[id]; exact {
+				return true
+			}
+			if _, exists := rows[short]; exists {
+				record.Fields[field] = storage.IDValue(short)
+				return true
+			}
+			continue
+		}
+		if _, ok := rows[short]; ok {
+			return true
+		}
+		if _, ok := rows[full]; ok {
+			record.Fields[field] = storage.IDValue(full)
+			return true
+		}
+		if len(rows) != 0 {
+			candidateObjects = append(candidateObjects, name)
+		}
+	}
+
+	var legacy storage.ID
+	for _, name := range candidateObjects {
+		for id := range e.Org.Objects[name].Records {
+			if !storage.IDsEqual(id, short) {
+				continue
+			}
+			if legacy != "" {
+				return false
+			}
+			legacy = id
+		}
+	}
+	if legacy != "" {
+		record.Fields[field] = storage.IDValue(legacy)
+	}
+	return true
+}
+
 type referenceValidationOperation uint8
 
 const (
@@ -1287,6 +1736,14 @@ func (e *Engine) validateReferences(definition storage.ObjectDefinition, record 
 
 func (e *Engine) validateUpdateReferences(definition storage.ObjectDefinition, record storage.Record) error {
 	return e.validateReferencesWithLoadedView(definition, record, referenceValidationUpdate)
+}
+
+func validateAssetContactParent(contact storage.Record) error {
+	accountID, _ := contact.GetField("AccountId")
+	if !contact.System.IsDeleted && idFromStorageValue(accountID) == "" {
+		return dmlErrorf("PRIVATE_CONTACT_ON_ASSET", nil, "Cannot parent an asset to an unparented contact")
+	}
+	return nil
 }
 
 func (e *Engine) validateReferencesWithLoadedView(definition storage.ObjectDefinition, record storage.Record, operation referenceValidationOperation) error {
@@ -1346,6 +1803,12 @@ func (e *Engine) validateReferencesWithLoadedView(definition storage.ObjectDefin
 						return dmlErrorf("INVALID_CROSS_REFERENCE_KEY", []string{name}, "Record Type ID: this ID value isn't valid for the user: %s", id)
 					}
 				}
+				if update && e.AnonymousApex && (e.ApexSourceVersion == "50.0" || e.ApexSourceVersion == "62.0" || e.ApexSourceVersion == "68.0") &&
+					strings.EqualFold(name, "ContactId") && strings.EqualFold(definition.APIName, "Asset") && strings.EqualFold(canonical, "Contact") {
+					if err := validateAssetContactParent(parent); err != nil {
+						return err
+					}
+				}
 				if !parent.System.IsDeleted || (update && record.ID != "" && loaded && setNull) || (update && e.canRestoreClearedLookup(definition, record, name, id)) {
 					found = true
 					break
@@ -1378,13 +1841,20 @@ func (e *Engine) validateReferencesWithLoadedView(definition storage.ObjectDefin
 		}
 		if !found && !update && !isPolymorphicReference(definition, name) {
 			if requiresSelfLookupInsertTarget(definition, field, id) {
-				return dmlErrorf("INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY", nil, "insufficient access rights on cross-reference id: %s", id)
+				return inaccessibleLookupIDError(id)
 			}
 			if operation == referenceValidationInsert {
 				if err := e.validateUnmatchedLookupInsertTarget(definition, name, field, id); err != nil {
 					return err
 				}
 			}
+		}
+		if !found && !update && definition.APIName == "PaymentGateway" && name == "PaymentGatewayProviderId" && storage.ValidateID(id) == nil {
+			// Validate the provider before checking for a merchant credential.
+			if strings.HasPrefix(string(id), storage.StandardKeyPrefix("PaymentGatewayProvider")) {
+				return dmlErrorf("INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY", nil, "insufficient access rights on cross-reference id: %s", id[:15])
+			}
+			return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{name}, "Payment Gateway Provider ID: id value of incorrect type: %s", storage.ID18(string(id)))
 		}
 		if !found && allowMissingLocalReference(definition, name, id) {
 			continue
@@ -1437,18 +1907,17 @@ func missingReferenceError(record storage.Record, field string, id storage.ID) e
 // Optional self lookups still require an existing target on insert. Keep the
 // compatibility policy for other reference shapes and placeholder IDs separate.
 func requiresSelfLookupInsertTarget(definition storage.ObjectDefinition, field storage.Field, id storage.ID) bool {
-	return hasSuffixFold(definition.APIName, "__c") && !storage.IsCustomSettingDefinition(definition) &&
-		!field.MasterDetail && !field.Required && len(field.ReferenceTo) == 1 &&
+	return !storage.IsCustomSettingDefinition(definition) && !field.MasterDetail && !field.Required && len(field.ReferenceTo) == 1 &&
 		strings.EqualFold(field.ReferenceTo[0], definition.APIName) &&
 		definition.KeyPrefix != "" && strings.HasPrefix(string(id), definition.KeyPrefix) && storage.ValidateID(id) == nil
 }
 
-// API 62.0 and 67.0 require a valid target for an optional cross-object
-// lookup configured to clear on delete. Existing and deleted records have
-// already been handled by the caller.
+// Optional cross-object lookups require a matching target when a custom
+// relationship clears on delete or a standard relationship cascades on delete.
+// The caller has already resolved any live or deleted record.
 func (e *Engine) validateUnmatchedLookupInsertTarget(definition storage.ObjectDefinition, name string, field storage.Field, id storage.ID) error {
-	if !hasSuffixFold(definition.APIName, "__c") || storage.IsCustomSettingDefinition(definition) ||
-		field.MasterDetail || field.Required || len(field.ReferenceTo) != 1 || storage.ValidateID(id) != nil {
+	if storage.IsCustomSettingDefinition(definition) ||
+		field.MasterDetail || field.Required || len(field.ReferenceTo) != 1 {
 		return nil
 	}
 	target, ok := storage.ResolveObjectName(*e.Org, field.ReferenceTo[0])
@@ -1459,37 +1928,51 @@ func (e *Engine) validateUnmatchedLookupInsertTarget(definition storage.ObjectDe
 	if parent.KeyPrefix == "" {
 		return nil
 	}
-	clearOnDelete := false
+	customChild := hasSuffixFold(definition.APIName, "__c")
+	requiresTarget := false
 	for _, relation := range definition.Relations {
-		if relation.SetNullOnDelete {
+		if (customChild && relation.SetNullOnDelete) || (!customChild && relation.CascadeDelete && !relation.RestrictedDelete) {
 			canonical, ok := storage.ResolveFieldName(definition, e.Org.Namespace, relation.Field)
 			if ok && canonical == name {
-				clearOnDelete = true
+				requiresTarget = true
 				break
 			}
 		}
 	}
-	if !clearOnDelete {
+	if !requiresTarget {
+		return nil
+	}
+	if e.Options.ValidateLookupInsertIDs && customChild && strings.HasPrefix(string(id), parent.KeyPrefix) {
+		// Salesforce's seventh ID character is reserved. The preceding
+		// three characters can contain a server identifier.
+		invalid := storage.ValidateID(id) != nil || id[6] != '0'
+		if invalid {
+			return dmlErrorf("MALFORMED_ID", []string{name}, "%s: id value of incorrect type: %s", name, id)
+		}
+	}
+	if storage.ValidateID(id) != nil {
 		return nil
 	}
 	if strings.HasPrefix(string(id), parent.KeyPrefix) {
-		return dmlErrorf("INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY", nil, "insufficient access rights on cross-reference id: %s", id[:15])
+		return inaccessibleLookupIDError(id)
 	}
 	// The wrong-type probe covers a declared custom parent in Apex.
-	if !e.Options.ApexValidateCustomLookupInsert || !hasSuffixFold(target, "__c") || storage.IsCustomSettingDefinition(parent) {
+	if !customChild || !e.Options.ApexValidateCustomLookupInsert || !hasSuffixFold(target, "__c") || storage.IsCustomSettingDefinition(parent) {
 		return nil
 	}
-	prefix := string(id[:3])
-	for _, object := range e.Org.Objects {
-		if object.Definition.KeyPrefix == prefix {
-			label := field.Label
-			if label == "" {
-				label = name
-			}
-			return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{name}, "%s: id value of incorrect type: %s", label, id)
+	if e.Org.HasDMLKeyPrefix(string(id[:3])) {
+		label := field.Label
+		if label == "" {
+			label = name
 		}
+		return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{name}, "%s: id value of incorrect type: %s", label, storage.ID18(string(id)))
 	}
 	return nil
+}
+
+// Both lookup checks validate the ID before reporting it.
+func inaccessibleLookupIDError(id storage.ID) error {
+	return dmlErrorf("INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY", nil, "insufficient access rights on cross-reference id: %s", id[:15])
 }
 
 func allowDescribeOnlyMasterRecordTypeReference(fieldName string, field storage.Field, id storage.ID) bool {

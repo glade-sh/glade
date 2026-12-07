@@ -43,7 +43,7 @@ func TestStandardRestrictedPicklistConfigurationScope(t *testing.T) {
 						t.Fatalf("describe restriction was cleared: type=%s restricted=%v", field.Type, field.RestrictedPicklist)
 					}
 					for _, names := range [][2]string{{row.object, name}, {strings.ToLower(row.object), strings.ToLower(name)}} {
-						if err := validateRestrictedPicklistField(names[0], names[1], field, storage.StringValue("NotInCapturedCatalog")); err != nil {
+						if err := validateRestrictedPicklistField(&storage.Record{Object: names[0]}, names[1], field, storage.StringValue("NotInCapturedCatalog")); err != nil {
 							t.Errorf("configuration field %s.%s enforced captured values: %v", names[0], names[1], err)
 						}
 					}
@@ -72,7 +72,7 @@ func TestStandardRestrictedPicklistPreservesUserTimezoneValidation(t *testing.T)
 	} {
 		t.Run(row.value, func(t *testing.T) {
 			for _, names := range [][2]string{{"User", "TimeZoneSidKey"}, {"user", "timezonesidkey"}} {
-				err := validateRestrictedPicklistField(names[0], names[1], field, storage.StringValue(row.value))
+				err := validateRestrictedPicklistField(&storage.Record{Object: names[0]}, names[1], field, storage.StringValue(row.value))
 				if row.valid {
 					if err != nil {
 						t.Errorf("native accepted %s: %v", row.value, err)
@@ -115,10 +115,10 @@ func TestStandardRestrictedPicklistConfigurationScopeControls(t *testing.T) {
 				RestrictedPicklist: true,
 				PicklistValues:     []storage.PicklistValue{{Value: "Allowed", Active: true}},
 			}
-			if err := validateRestrictedPicklistField(row.object, row.field, field, storage.StringValue("Allowed")); err != nil {
+			if err := validateRestrictedPicklistField(&storage.Record{Object: row.object}, row.field, field, storage.StringValue("Allowed")); err != nil {
 				t.Fatalf("declared value rejected: %v", err)
 			}
-			err := validateRestrictedPicklistField(row.object, row.field, field, storage.StringValue("NotInCapturedCatalog"))
+			err := validateRestrictedPicklistField(&storage.Record{Object: row.object}, row.field, field, storage.StringValue("NotInCapturedCatalog"))
 			if err == nil {
 				t.Fatal("restricted control accepted an undeclared value")
 			}
@@ -148,7 +148,7 @@ func TestStandardRestrictedPicklistEvidenceScope(t *testing.T) {
 			field := storage.Field{APIName: row.name, Label: row.name, Type: storage.FieldPicklist,
 				RestrictedPicklist: true, RestrictedPicklistFromCatalog: row.catalog,
 				PicklistValues: []storage.PicklistValue{{Value: "Other", Active: true}}}
-			err := validateRestrictedPicklistField(row.object, row.name, field, storage.StringValue(row.value))
+			err := validateRestrictedPicklistField(&storage.Record{Object: row.object}, row.name, field, storage.StringValue(row.value))
 			if (err != nil) != row.rejected {
 				t.Fatalf("rejected=%v, want %v: %v", err != nil, row.rejected, err)
 			}
@@ -162,11 +162,11 @@ func TestOrderStatusDeployedValueSetRetainsDraft(t *testing.T) {
 		RestrictedPicklistFromCatalog: true, StandardValueSetApplied: true, PicklistValues: []storage.PicklistValue{
 			{Value: "CustomOrder", Active: true}, {Value: "Activated", Active: true},
 		}}
-	if err := validateRestrictedPicklistField("Order", "Status", field, storage.StringValue("Draft")); err != nil {
+	if err := validateRestrictedPicklistField(&storage.Record{Object: "Order"}, "Status", field, storage.StringValue("Draft")); err != nil {
 		t.Fatal(err)
 	}
 	field.RestrictedPicklistFromCatalog = false
-	if err := validateRestrictedPicklistField("Order", "Status", field, storage.StringValue("Draft")); err == nil {
+	if err := validateRestrictedPicklistField(&storage.Record{Object: "Order"}, "Status", field, storage.StringValue("Draft")); err == nil {
 		t.Fatal("explicit project restriction accepted undeclared Draft")
 	}
 }
@@ -185,7 +185,7 @@ func TestUserLocaleSidKeyCapturedValues(t *testing.T) {
 		{"en-GB", false}, {"en_FOO", false}, {"en_XY", false}, {"xx_XX", false}, {"zz_US", false},
 	} {
 		t.Run(row.value, func(t *testing.T) {
-			err := validateRestrictedPicklistField("User", "LocaleSidKey", field, storage.StringValue(row.value))
+			err := validateRestrictedPicklistField(&storage.Record{Object: "User"}, "LocaleSidKey", field, storage.StringValue(row.value))
 			if row.valid && err != nil {
 				t.Fatalf("valid value: %v", err)
 			}
@@ -241,7 +241,7 @@ func TestUserLocaleSidKeyUnprobedValuesAreNotRejected(t *testing.T) {
 	storage.EnsureStandardObjectFields(&definition)
 	field := definition.Fields["LocaleSidKey"]
 	for _, value := range []string{"unprobed_locale", "zz_ZZ", "es_XY"} {
-		if err := validateRestrictedPicklistField("User", "LocaleSidKey", field, storage.StringValue(value)); err != nil {
+		if err := validateRestrictedPicklistField(&storage.Record{Object: "User"}, "LocaleSidKey", field, storage.StringValue(value)); err != nil {
 			t.Errorf("unprobed value %q was rejected: %v", value, err)
 		}
 	}

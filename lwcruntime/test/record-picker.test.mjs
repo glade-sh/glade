@@ -33,6 +33,11 @@ function startRecordPickerServer({ preselected = true } = {}) {
   const recordCalls = [];
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, "http://localhost");
+    if (url.pathname === "/favicon.ico") {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
     if (url.pathname === "/lightning/wire/recordPickerSearch" && req.method === "POST") {
       let body = "";
       req.on("data", (chunk) => { body += String(chunk); });

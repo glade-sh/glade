@@ -198,6 +198,7 @@ jobs:
           import json
           import os
           import re
+          import sys
           from pathlib import Path
 
           artifact_dir = Path(os.environ["GITHUB_WORKSPACE"]) / "ci-artifacts" / "browser"
@@ -211,6 +212,8 @@ jobs:
               ("github.com/glade-sh/glade/internal/lwcbrowser", "TestLWCAPI68RegistrationRunsInBrowser"),
               ("github.com/glade-sh/glade/internal/server", "TestL08SalesforceConformance"),
           }
+          # The PR evidence merger can supply coverage gaps for absent workers.
+          missing_packages, allow_missing_node = json.loads(sys.argv[1]) if len(sys.argv) > 1 else ([], False)
           terminals = {}
           errors = []
           go_skips = []
@@ -233,7 +236,8 @@ jobs:
           for key in sorted(expected):
               actions = terminals.get(key, [])
               if not actions:
-                  errors.append(f"missing terminal: {key[0]} {key[1]}")
+                  if key[0] not in missing_packages:
+                      errors.append(f"missing terminal: {key[0]} {key[1]}")
               elif len(actions) != 1:
                   errors.append(f"duplicate terminal: {key[0]} {key[1]} {actions}")
               elif actions[0] != "pass":
@@ -244,33 +248,36 @@ jobs:
           if go_skips:
               errors.append(f"Go test stream reported skip events: {go_skips}")
 
-          node_text = node_events_path.read_text()
-          if node_text.startswith("not run\n"):
-              errors.append("Node evidence retained pre-run sentinel")
-          node_skips = re.findall(r"(?im)^[ \t]*(?:ok|not ok)[ \t]+[0-9]+\b.*(?<!\\)#[ \t]*SKIP\b.*$", node_text)
-          if node_skips:
-              errors.append(f"Node TAP reported numbered skip points: {node_skips}")
-          node_failures = re.findall(r"(?im)^[ \t]*not ok[ \t]+[0-9]+\b.*$", node_text)
-          if node_failures:
-              errors.append(f"Node TAP reported numbered failing points: {node_failures}")
-          if "cannot launch chromium" in node_text.lower():
-              errors.append("Node TAP reported cannot-launch text")
-
+          node_skips = []
+          node_failures = []
           tap = {}
-          for field in ("tests", "pass", "fail", "skipped"):
-              matches = re.findall(rf"(?m)^# {field} ([0-9]+)\s*$", node_text)
-              if len(matches) != 1:
-                  errors.append(f"Node TAP {field} summary count={len(matches)}, want 1")
-              else:
-                  tap[field] = int(matches[0])
-          if "tests" in tap and tap["tests"] <= 0:
-              errors.append(f"Node TAP tests must be nonzero: {tap['tests']}")
-          if "pass" in tap and "tests" in tap and tap["pass"] != tap["tests"]:
-              errors.append(f"Node TAP pass must equal tests: {tap}")
-          if "fail" in tap and tap["fail"] != 0:
-              errors.append(f"Node TAP fail must be zero: {tap}")
-          if "skipped" in tap and tap["skipped"] != 0:
-              errors.append(f"Node TAP skipped must be zero: {tap}")
+          if node_events_path.exists() or not allow_missing_node:
+              node_text = node_events_path.read_text()
+              if node_text.startswith("not run\n"):
+                  errors.append("Node evidence retained pre-run sentinel")
+              node_skips = re.findall(r"(?im)^[ \t]*(?:ok|not ok)[ \t]+[0-9]+\b.*(?<!\\)#[ \t]*SKIP\b.*$", node_text)
+              if node_skips:
+                  errors.append(f"Node TAP reported numbered skip points: {node_skips}")
+              node_failures = re.findall(r"(?im)^[ \t]*not ok[ \t]+[0-9]+\b.*$", node_text)
+              if node_failures:
+                  errors.append(f"Node TAP reported numbered failing points: {node_failures}")
+              if "cannot launch chromium" in node_text.lower():
+                  errors.append("Node TAP reported cannot-launch text")
+
+              for field in ("tests", "pass", "fail", "skipped"):
+                  matches = re.findall(rf"(?m)^# {field} ([0-9]+)\s*$", node_text)
+                  if len(matches) != 1:
+                      errors.append(f"Node TAP {field} summary count={len(matches)}, want 1")
+                  else:
+                      tap[field] = int(matches[0])
+              if "tests" in tap and tap["tests"] <= 0:
+                  errors.append(f"Node TAP tests must be nonzero: {tap['tests']}")
+              if "pass" in tap and "tests" in tap and tap["pass"] != tap["tests"]:
+                  errors.append(f"Node TAP pass must equal tests: {tap}")
+              if "fail" in tap and tap["fail"] != 0:
+                  errors.append(f"Node TAP fail must be zero: {tap}")
+              if "skipped" in tap and tap["skipped"] != 0:
+                  errors.append(f"Node TAP skipped must be zero: {tap}")
 
           summary = {
               "valid": not errors,

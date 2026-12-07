@@ -335,7 +335,7 @@ configuration; the warning means it has no local mapping in Glade.
 
 ## Experience Cloud metadata
 
-Communities is off by default. Enable the existing feature and include any
+Communities is off by default. Enable the feature and list any existing
 supplemental deployment directories used by your project:
 
 ```yaml
@@ -379,6 +379,7 @@ service.
 | `Quotes` | `Opportunity.SyncedQuoteId` field availability. |
 | `HealthCloud` | Writable `Account.IsActive` Boolean field, defaulting to `false`; accepts names beginning with `HealthCloud`, including `HealthCloudAddOn`. |
 | `OrderManagement` | `WebStore` standard object availability. |
+| `LiveMessage` | Local Text messaging channel creation and feature-dependent messaging fields. |
 | `ApexUserModeWithPermset` | Custom `AccessLevel` usage in scratch org execution. |
 | `OpportunitySplits` | `OpportunitySplit` and `OpportunitySplitType` object availability. Natively these appear only after the Opportunity Splits Setup wizard runs (Opportunity Teams first); no deployable setting does it, so only this feature enables them. |
 | `B2BCommerce`, `CommerceEnabled` | `WebStore` availability and fields (with `Communities` and `OrderManagement`). |
@@ -554,10 +555,11 @@ the project.
 `glade doctor` scans project source (`.cls`, `.trigger`, flows, field and
 permission-set metadata, Visualforce, and LWC `.html`/`.js`) and prints the
 `glade.yml` lines for setup the source uses but the project does not declare.
-`glade doctor --json` returns the same data as `orgSetup`. When tests fail,
-Glade prints a short setup hint on stderr and points to doctor for evidence.
-Suggestions only advise. They change no runtime behavior, and doctor also scans projects that
-have no `glade.yml`.
+`glade doctor --json` includes the suggestions under `orgSetup`. To see just
+these suggestions, run `glade org suggest --project .` and add `--json` for
+structured output. When tests fail, Glade prints a short setup hint on stderr
+and points to doctor for evidence. Doctor also scans projects without a
+`glade.yml`.
 
 | Evidence in source | Suggestion |
 | --- | --- |
@@ -699,9 +701,11 @@ local test or runtime behavior.
 For a project without profile or permission-set grants, the local administrator
 has CRUD access to ordinary custom objects, but optional custom fields require
 an effective field grant. This matches the captured deploying-administrator
-context at APIs 62 through 68. Explicit system-mode operations can access those
-fields without the user-mode field check. A Standard User can have no access to
-a new custom object; use `System.runAs` to test that user's access.
+context at APIs 62 through 68. In Apex tests at source APIs 50–61, the default
+System Administrator also needs the grant for user-mode reads and writes.
+Explicit system-mode operations can access those fields without the user-mode
+field check. A Standard User can have no access to a new custom object. Use
+`System.runAs` to test that user's access.
 
 Profile files map to the profile they deploy to. `Admin.profile-meta.xml` is
 the System Administrator profile, so its field grants apply to the local

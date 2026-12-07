@@ -42,6 +42,9 @@ func TestCase339ReviewRouteStagingLimits(t *testing.T) {
 			{"POST", prefix + "/glade/fixture", "", maxLocalRequestBodyBytes},
 			{"POST", prefix + "/glade/reset", "", maxLocalRequestBodyBytes},
 			{"POST", prefix + "/tooling/executeAnonymous", "", maxLocalRequestBodyBytes},
+			{"PUT", prefix + "/jobs/ingest/synthetic/batches", "text/csv", 32 << 20},
+			{"POST", prefix + "/jobs/ingest", "application/json", 64 << 10},
+			{"PATCH", prefix + "/jobs/ingest/synthetic", "application/json", 64 << 10},
 			{"POST", "/services/apexrest/Synthetic", "", maxLocalRequestBodyBytes},
 			{"POST", "/apex/Synthetic/remoting", "", visualforce.MaxVisualforceRemotingRequestBytes},
 			{"POST", "/apex/Synthetic/remoteObjects", "", visualforce.MaxVisualforceRemotingRequestBytes},
@@ -153,13 +156,6 @@ func TestCase339ReviewGenericCompositePreservesLargeBody(t *testing.T) {
 				}
 				rec := httptest.NewRecorder()
 				server.ServeHTTP(rec, req)
-				// REST API 62 is outside the locally supported version window.
-				if version == "62.0" {
-					if rec.Code != http.StatusNotFound || !strings.Contains(rec.Body.String(), "unsupported API version v62.0") {
-						t.Fatalf("API 62 routing: got %d: %s", rec.Code, rec.Body.String())
-					}
-					return
-				}
 				if known {
 					if rec.Code != http.StatusRequestEntityTooLarge {
 						t.Fatalf("declared length: got %d: %s", rec.Code, rec.Body.String())

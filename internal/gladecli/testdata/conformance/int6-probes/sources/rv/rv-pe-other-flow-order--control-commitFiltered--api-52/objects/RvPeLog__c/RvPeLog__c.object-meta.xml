@@ -1,0 +1,10 @@
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <label>RV PE Log</label>
+    <nameField>
+        <label>Log key</label>
+        <type>Text</type>
+    </nameField>
+    <pluralLabel>RV PE Logs</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>

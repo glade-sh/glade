@@ -106,12 +106,6 @@ Account qw=new Account(Name='Pending wrong',Decimal_Key__c=3.75); Account qright
 			if tc.route == "tooling" {
 				query := url.Values{"anonymousBody": []string{source}}
 				handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/services/data/v"+tc.api+"/tooling/executeAnonymous?"+query.Encode(), nil))
-				if tc.api == "62.0" {
-					if rec.Code != http.StatusNotFound || !strings.Contains(rec.Body.String(), "unsupported API version") {
-						t.Fatalf("version boundary: %d %s", rec.Code, rec.Body.String())
-					}
-					return
-				}
 				var result struct {
 					Compiled         bool   `json:"compiled"`
 					Success          bool   `json:"success"`

@@ -252,9 +252,8 @@ func (vm *VM) approvalProcessDefinitionForRequest(request Value, objectName stri
 	skip, skipSpecified := approvalRequestBool(request, "SkipEntryCriteria")
 	var selected storage.Record
 	found := false
-	foreignMatch := false
 	for _, record := range sortedStorageRecords(object.Records) {
-		if !approvalProcessDefinitionActive(record) {
+		if !approvalProcessDefinitionActive(record) || !strings.EqualFold(storageStringField(record, "TableEnumOrId"), objectName) {
 			continue
 		}
 		if nameOrID != "" {
@@ -263,12 +262,6 @@ func (vm *VM) approvalProcessDefinitionForRequest(request Value, objectName stri
 			if !idMatch && !strings.EqualFold(storageStringField(record, "DeveloperName"), nameOrID) {
 				continue
 			}
-		} else if !strings.EqualFold(storageStringField(record, "TableEnumOrId"), objectName) {
-			continue
-		}
-		if nameOrID != "" && !strings.EqualFold(storageStringField(record, "TableEnumOrId"), objectName) {
-			foreignMatch = true
-			continue
 		}
 		if routing := storageStringField(record, "GladeApprovalRouting"); routing == "" && skipSpecified && !skip {
 			return storage.Record{}, false, unsupportedCallError("Approval.process hosted approval engine routing")
@@ -290,9 +283,6 @@ func (vm *VM) approvalProcessDefinitionForRequest(request Value, objectName stri
 			return storage.Record{}, false, unsupportedCallError("Approval.process hosted approval engine routing")
 		}
 		selected, found = record, true
-	}
-	if !found && foreignMatch {
-		return storage.Record{}, false, unsupportedCallError("Approval.process hosted approval engine routing")
 	}
 	return selected, found, nil
 }

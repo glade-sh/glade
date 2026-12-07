@@ -1,0 +1,3 @@
+2026-12-02 UTC. Metadata deployment to one fresh Developer scratch org.
+Each autolaunched flow declared the indicated source API and explicit UserMode and used Get Records on Contact.
+The API 68 saved Apex invocation is in g2p_contact_neighbors/org.tsv.

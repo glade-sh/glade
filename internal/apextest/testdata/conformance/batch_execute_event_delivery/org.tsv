@@ -1,0 +1,37 @@
+api	publishBehavior	case	route	testUserType	immediate	beforeStop	afterStop	afterDeliver	dto	firstVisible	compileDiagnostic
+62.0	PublishImmediately	accountQueryLocator	metadata deployment	n/a	n/a	n/a	n/a	n/a	n/a	n/a	Class ProbePublishBatch must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)
+62.0	PublishImmediately	batchExecute	named @IsTest	Standard	absent	absent	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	stopTest	n/a
+62.0	PublishImmediately	directDelivery	named @IsTest	Standard	absent	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	earlyDeliver	n/a
+62.0	PublishImmediately	directPublish	named @IsTest	Standard	absent	absent	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	stopTest	n/a
+62.0	PublishImmediately	directSubscriber	named @IsTest	Standard	Standard/seed-user	Standard/seed-user	Standard/seed-user	Standard/seed-user	Standard/seed-user	immediate	n/a
+62.0	PublishImmediately	noPublication	named @IsTest	Standard	absent	absent	absent	absent	System.NullPointerException	never	n/a
+62.0	PublishAfterCommit	accountQueryLocator	metadata deployment	n/a	n/a	n/a	n/a	n/a	n/a	n/a	Class ProbePublishBatch must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)
+62.0	PublishAfterCommit	batchExecute	named @IsTest	Standard	absent	absent	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	stopTest	n/a
+62.0	PublishAfterCommit	directDelivery	named @IsTest	Standard	absent	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	earlyDeliver	n/a
+62.0	PublishAfterCommit	directPublish	named @IsTest	Standard	absent	absent	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	stopTest	n/a
+62.0	PublishAfterCommit	directSubscriber	named @IsTest	Standard	Standard/seed-user	Standard/seed-user	Standard/seed-user	Standard/seed-user	Standard/seed-user	immediate	n/a
+62.0	PublishAfterCommit	noPublication	named @IsTest	Standard	absent	absent	absent	absent	System.NullPointerException	never	n/a
+67.0	PublishImmediately	accountQueryLocator	metadata deployment	n/a	n/a	n/a	n/a	n/a	n/a	n/a	Class ProbePublishBatch must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)
+67.0	PublishImmediately	batchExecute	named @IsTest	Standard	absent	absent	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	stopTest	n/a
+67.0	PublishImmediately	directDelivery	named @IsTest	Standard	absent	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	earlyDeliver	n/a
+67.0	PublishImmediately	directPublish	named @IsTest	Standard	absent	absent	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	stopTest	n/a
+67.0	PublishImmediately	directSubscriber	named @IsTest	Standard	Standard/seed-user	Standard/seed-user	Standard/seed-user	Standard/seed-user	Standard/seed-user	immediate	n/a
+67.0	PublishImmediately	noPublication	named @IsTest	Standard	absent	absent	absent	absent	System.NullPointerException	never	n/a
+67.0	PublishAfterCommit	accountQueryLocator	metadata deployment	n/a	n/a	n/a	n/a	n/a	n/a	n/a	Class ProbePublishBatch must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)
+67.0	PublishAfterCommit	batchExecute	named @IsTest	Standard	absent	absent	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	stopTest	n/a
+67.0	PublishAfterCommit	directDelivery	named @IsTest	Standard	absent	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	earlyDeliver	n/a
+67.0	PublishAfterCommit	directPublish	named @IsTest	Standard	absent	absent	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	stopTest	n/a
+67.0	PublishAfterCommit	directSubscriber	named @IsTest	Standard	Standard/seed-user	Standard/seed-user	Standard/seed-user	Standard/seed-user	Standard/seed-user	immediate	n/a
+67.0	PublishAfterCommit	noPublication	named @IsTest	Standard	absent	absent	absent	absent	System.NullPointerException	never	n/a
+68.0	PublishImmediately	accountQueryLocator	metadata deployment	n/a	n/a	n/a	n/a	n/a	n/a	n/a	Class ProbePublishBatch must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)
+68.0	PublishImmediately	batchExecute	named @IsTest	Standard	absent	absent	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	stopTest	n/a
+68.0	PublishImmediately	directDelivery	named @IsTest	Standard	absent	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	earlyDeliver	n/a
+68.0	PublishImmediately	directPublish	named @IsTest	Standard	absent	absent	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	stopTest	n/a
+68.0	PublishImmediately	directSubscriber	named @IsTest	Standard	Standard/seed-user	Standard/seed-user	Standard/seed-user	Standard/seed-user	Standard/seed-user	immediate	n/a
+68.0	PublishImmediately	noPublication	named @IsTest	Standard	absent	absent	absent	absent	System.NullPointerException	never	n/a
+68.0	PublishAfterCommit	accountQueryLocator	metadata deployment	n/a	n/a	n/a	n/a	n/a	n/a	n/a	Class ProbePublishBatch must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)
+68.0	PublishAfterCommit	batchExecute	named @IsTest	Standard	absent	absent	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	stopTest	n/a
+68.0	PublishAfterCommit	directDelivery	named @IsTest	Standard	absent	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	earlyDeliver	n/a
+68.0	PublishAfterCommit	directPublish	named @IsTest	Standard	absent	absent	AutomatedProcess/other-user	AutomatedProcess/other-user	AutomatedProcess/other-user	stopTest	n/a
+68.0	PublishAfterCommit	directSubscriber	named @IsTest	Standard	Standard/seed-user	Standard/seed-user	Standard/seed-user	Standard/seed-user	Standard/seed-user	immediate	n/a
+68.0	PublishAfterCommit	noPublication	named @IsTest	Standard	absent	absent	absent	absent	System.NullPointerException	never	n/a

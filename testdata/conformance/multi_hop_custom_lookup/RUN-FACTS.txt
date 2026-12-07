@@ -1,0 +1,28 @@
+Captured UTC 2026-12-01T04:36:54.559452+00:00 through 2026-12-01T04:37:34.690825+00:00.
+Salesforce Developer scratch org, default release, features [], settings {}.
+ProbeEntity__c used a text Name. Account.ProbeRelation__c was an optional
+lookup to ProbeEntity__c with SetNull and child relationship ProbeAccounts.
+ProbeAccess granted object CRUD and lookup read/edit to the executing user.
+APIs 62.0 and 67.0 used sf apex run --api-version for anonymous Apex and
+versioned @IsTest classes run with sf apex run test --api-version.
+Each probe executed probe.apex verbatim. Read the two projections and
+filtered count from USER_DEBUG in execution order. Cleared the synthetic
+records before each anonymous probe. Named tests used default data isolation.
+misspelled.apex used the same two-hop dynamic projection with the second
+relationship misspelled. Captured the uncaught exception type and message
+from executeAnonymous and ApexTestResult for each version.
+Scratch org deletion verified after capture.
+
+Pinned-build comparison
+The static projection, dynamic projection and filtered count matched all
+four native rows. These are guards. The misspelled projection was rejected
+in all four executions. At 62.0 the diagnostic named an unknown field and
+included the generated query. At 67.0 it named a missing Case column in
+USER_MODE. Salesforce identified the missing second relationship in both.
+
+First-hop review capture, 2026-12-01 UTC
+A separate Developer scratch org used Plain__c with a text Name and no
+record types. ProbeAccess granted object CRUD. At APIs 62.0 and 67.0,
+Execute Anonymous and versioned @IsTest methods executed missing-first-hop.apex
+verbatim. All four uncaught exceptions identified RecordType. Scratch org
+deletion succeeded after the capture.

@@ -30,3 +30,26 @@ func TestStatWithInfoUsesSameFileObservation(t *testing.T) {
 		t.Fatalf("missing: info=%v trusted=%t", info, ok)
 	}
 }
+
+func TestFstatWithInfoMatchesStat(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "f")
+	if err := os.WriteFile(path, []byte("content"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	file, err := os.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	info, stamp, ok := FstatWithInfo(file)
+	pathInfo, pathStamp, pathOK := StatWithInfo(path)
+	if info == nil || pathInfo == nil || !os.SameFile(info, pathInfo) || info.Size() != 7 {
+		t.Fatalf("info = %v, path info = %v", info, pathInfo)
+	}
+	if ok != pathOK || (ok && stamp != pathStamp) {
+		t.Fatalf("fstat stamp %+v (%t), stat stamp %+v (%t)", stamp, ok, pathStamp, pathOK)
+	}
+	if again, againOK := Fstat(file); againOK != ok || again != stamp {
+		t.Fatalf("Fstat = %+v (%t), want %+v (%t)", again, againOK, stamp, ok)
+	}
+}

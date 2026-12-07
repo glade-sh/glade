@@ -1,0 +1,5 @@
+api	shape	status	message	fields
+62.0	disabled	UNKNOWN_EXCEPTION	MessagingDisabled	MessageType
+62.0	enabled	OK	-	-
+67.0	disabled	UNKNOWN_EXCEPTION	MessagingDisabled	MessageType
+67.0	enabled	OK	-	-

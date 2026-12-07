@@ -62,17 +62,17 @@ func TestScheduleDrainAdmissionAndDueNativeRoutes(t *testing.T) {
 			machine.currentAsyncKind = ""
 			machine.testContext.Draining = true
 			jobs := machine.testContext.AsyncJobs
-			if count := machine.drainableAsyncJobCount(jobs, 0); count != native.Scheduled {
+			if count := machine.drainableAsyncJobCount(jobs, 0, false); count != native.Scheduled {
 				t.Errorf("native scheduled=%d; drain count=%d", native.Scheduled, count)
 			}
-			if ready := machine.nextDrainableAsyncJobIndex(jobs, 0) >= 0; ready != (native.Scheduled == 1) {
+			if ready := machine.nextDrainableAsyncJobIndex(jobs, 0, false) >= 0; ready != (native.Scheduled == 1) {
 				t.Errorf("native scheduled=%d; ready=%t", native.Scheduled, ready)
 			}
 			// The settle check runs outside Draining. Callback-created top-level
 			// schedules must keep it running; skipped inner jobs must not.
 			machine.testContext.Draining = false
 			if !strings.HasPrefix(row[1], "direct") || native.Scheduled == 0 {
-				if ready := machine.nextDrainableAsyncJobIndex(jobs, 0) >= 0; ready != (native.Scheduled == 1) {
+				if ready := machine.nextDrainableAsyncJobIndex(jobs, 0, false) >= 0; ready != (native.Scheduled == 1) {
 					t.Errorf("native scheduled=%d; settle ready=%t", native.Scheduled, ready)
 				}
 			}

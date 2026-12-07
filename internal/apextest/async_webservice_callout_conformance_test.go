@@ -309,3 +309,32 @@ func copyAsyncWebserviceCalloutProject(t *testing.T, api, subdir string) string 
 	}
 	return targetRoot
 }
+
+// R017 and R018 cover the generated callback. Exercise the same response
+// precondition when project tests call endInvoke on the future directly.
+func TestAsyncSoapRegisteredFutureResponse(t *testing.T) {
+	const class = "ProbeContinuationTest"
+	source, err := os.ReadFile(filepath.Join(asyncWebserviceCalloutFixture, "local", class+".cls"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, api := range []string{"62.0", "67.0"} {
+		t.Run(api, func(t *testing.T) {
+			root := gapNeighborProject(t, api, map[string]string{
+				"classes/" + class + ".cls":          string(source),
+				"classes/" + class + ".cls-meta.xml": gapClassMeta(api),
+			})
+			run := Run(loadTestIndex(t, root), Options{SelectedClasses: []string{class}, NoDiskCache: true})
+			for _, suite := range run.Suites {
+				for _, entry := range suite.Cases {
+					if entry.Problem != nil {
+						t.Errorf("%s: %s", entry.MethodName, entry.Problem.Message)
+					}
+				}
+			}
+			if got := run.Summary(); got.Total != 2 || got.Passed != 2 {
+				t.Fatalf("expected both response conditions to pass: %+v", got)
+			}
+		})
+	}
+}

@@ -11,3 +11,17 @@ index readiness: sole Account seeded in a separate committed request. Two consec
 observations: named methods deliberately assert OBS|value|END; bare anonymous echoes decoded USER_DEBUG events. UNCATCHED marks an actual platform exception that escaped the Apex catch block. Both routes measure SOSL governor deltas around each case except where the transaction terminated.
 cleanup: scratch deletion succeeded and the owned alias no longer resolved.
 case table sha256: 443f5955487a81027e37e88db0a50ddefa7b5eed8ef1fd744fbc999e05713cca
+
+Additional scratch capture
+started: 2026-12-02T01:02:09Z
+finished: 2026-12-02T01:11:11Z
+apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 63.0 64.0 65.0 66.0 68.0
+rows: 1122 (41 named test methods and 25 bare anonymous requests per API)
+capture: verified metadata-versioned Apex classes and synchronous test results; SOAP executeAnonymous with USER_DEBUG at each request API. The case table, Account seed, fixed search controls and two consecutive indexed matches follow the original run. See readiness.tsv.
+Cleanup for the 2026-12-02 capture: the Dev Hub reported Deleted and returned no matching ActiveScratchOrg.
+
+Independent native recapture, 2026-12-02 05:18:57 UTC through 2026-12-02 05:46:42 UTC.
+One fresh Developer Edition scratch org served all 13 fixtures. The Dev Hub confirmed deletion after capture. Salesforce CLI 2.159.7 and its installed SDK.
+APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Each requested API returned two consecutive index-readiness counts of one. Anonymous debug or uncaught exception results and synchronous test methods reproduced the saved SOSL observations.
+All 1122 observations matched the corresponding org.tsv rows.

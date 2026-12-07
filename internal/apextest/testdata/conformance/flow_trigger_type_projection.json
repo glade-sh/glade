@@ -31,12 +31,6 @@
         "force-app/main/default/objects/QuietCatalogRecord__c/QuietCatalogRecord__c.object-meta.xml": "f429fc3c0e183f46d7f28c59bdbb16414a6a521e1122845e2855464fd16b5c26",
         "force-app/main/default/objects/QuietCatalogRecord__c/fields/Fired__c.field-meta.xml": "735464317dfd8112c0536b7a4699be750bca1586f385962a05312712b6cff2a8"
       },
-      "classes": {
-        "FlowViewObservation": "@IsTest private class FlowViewObservation {\n @IsTest static void observe() {\n  FlowDefinitionView idle=[SELECT TriggerType,ProcessType FROM FlowDefinitionView WHERE ApiName='QuietCatalogIdleFlow' AND IsActive=true];\n  CatalogNote__c copied=new CatalogNote__c(Kind__c=idle.TriggerType);\n  CatalogNote__c control=new CatalogNote__c(Kind__c='RecordBeforeSave');\n  CatalogNote__c emptyValue=new CatalogNote__c(Kind__c='');\n  CatalogNote__c nullValue=new CatalogNote__c(Kind__c=null);\n  insert new List<CatalogNote__c>{copied,control,emptyValue,nullValue};\n  Set<Id> keys=new Set<Id>{copied.Id,control.Id,emptyValue.Id,nullValue.Id};\n  Map<Id,CatalogNote__c> saved=new Map<Id,CatalogNote__c>([SELECT Kind__c FROM CatalogNote__c WHERE Id IN :keys]);\n  Map<String,Object> out=new Map<String,Object>{'view'=>idle.TriggerType,'process'=>idle.ProcessType,'caller'=>copied.Kind__c,'stored'=>saved.get(copied.Id).Kind__c,'controlStored'=>saved.get(control.Id).Kind__c,'emptyCaller'=>emptyValue.Kind__c,'nullCaller'=>nullValue.Kind__c,'emptyStored'=>saved.get(emptyValue.Id).Kind__c,'nullStored'=>saved.get(nullValue.Id).Kind__c};\n  System.assertEquals('FLOW_VIEW_NATIVE',JSON.serialize(out));\n }\n}\n"
-      },
-      "sourceSHA256": {
-        "FlowViewObservation": "f3183a9eedbe6c2041f0d1c67e00519538816f2bc87c65ac5efb38dc6bee7184"
-      },
       "classMetadata": "<ApexClass xmlns=\"http://soap.sforce.com/2006/04/metadata\"><apiVersion>62.0</apiVersion><status>Active</status></ApexClass>",
       "classMetadataSHA256": "2be5e8f4a55f95bd0f4c8fe6515c22875d773a18afbbd5a43ba94d6beb54a0aa"
     },
@@ -63,12 +57,6 @@
         "force-app/main/default/objects/QuietCatalogRecord__c/QuietCatalogRecord__c.object-meta.xml": "f429fc3c0e183f46d7f28c59bdbb16414a6a521e1122845e2855464fd16b5c26",
         "force-app/main/default/objects/QuietCatalogRecord__c/fields/Fired__c.field-meta.xml": "735464317dfd8112c0536b7a4699be750bca1586f385962a05312712b6cff2a8"
       },
-      "classes": {
-        "FlowViewObservation": "@IsTest private class FlowViewObservation {\n @IsTest static void observe() {\n  FlowDefinitionView idle=[SELECT TriggerType,ProcessType FROM FlowDefinitionView WHERE ApiName='QuietCatalogIdleFlow' AND IsActive=true];\n  CatalogNote__c copied=new CatalogNote__c(Kind__c=idle.TriggerType);\n  CatalogNote__c control=new CatalogNote__c(Kind__c='RecordBeforeSave');\n  CatalogNote__c emptyValue=new CatalogNote__c(Kind__c='');\n  CatalogNote__c nullValue=new CatalogNote__c(Kind__c=null);\n  insert new List<CatalogNote__c>{copied,control,emptyValue,nullValue};\n  Set<Id> keys=new Set<Id>{copied.Id,control.Id,emptyValue.Id,nullValue.Id};\n  Map<Id,CatalogNote__c> saved=new Map<Id,CatalogNote__c>([SELECT Kind__c FROM CatalogNote__c WHERE Id IN :keys]);\n  Map<String,Object> out=new Map<String,Object>{'view'=>idle.TriggerType,'process'=>idle.ProcessType,'caller'=>copied.Kind__c,'stored'=>saved.get(copied.Id).Kind__c,'controlStored'=>saved.get(control.Id).Kind__c,'emptyCaller'=>emptyValue.Kind__c,'nullCaller'=>nullValue.Kind__c,'emptyStored'=>saved.get(emptyValue.Id).Kind__c,'nullStored'=>saved.get(nullValue.Id).Kind__c};\n  System.assertEquals('FLOW_VIEW_NATIVE',JSON.serialize(out));\n }\n}\n"
-      },
-      "sourceSHA256": {
-        "FlowViewObservation": "f3183a9eedbe6c2041f0d1c67e00519538816f2bc87c65ac5efb38dc6bee7184"
-      },
       "classMetadata": "<ApexClass xmlns=\"http://soap.sforce.com/2006/04/metadata\"><apiVersion>65.0</apiVersion><status>Active</status></ApexClass>",
       "classMetadataSHA256": "62c496b4c1c6fd12d9773fcd11ea6ffcc9c9794dbbd053439950cbdd5eb1e241"
     },
@@ -90,12 +78,6 @@
         "force-app/main/default/flows/QuietCatalogRecordFlow.flow-meta.xml": "3948cb14285dd61500ac74d627553ec5b57ccf5c054f554b2abca18e3a262e00",
         "force-app/main/default/objects/QuietCatalogRecord__c/QuietCatalogRecord__c.object-meta.xml": "f429fc3c0e183f46d7f28c59bdbb16414a6a521e1122845e2855464fd16b5c26",
         "force-app/main/default/objects/QuietCatalogRecord__c/fields/Fired__c.field-meta.xml": "735464317dfd8112c0536b7a4699be750bca1586f385962a05312712b6cff2a8"
-      },
-      "classes": {
-        "FlowViewObservation": "@IsTest private class FlowViewObservation {\n @IsTest static void observe() {\n  FlowDefinitionView idle=[SELECT TriggerType,ProcessType FROM FlowDefinitionView WHERE ApiName='QuietCatalogIdleFlow' AND IsActive=true];\n  System.assertEquals('FLOW_VIEW_NATIVE',JSON.serialize(new Map<String,Object>{'view'=>idle.TriggerType,'process'=>idle.ProcessType}));\n }\n}\n"
-      },
-      "sourceSHA256": {
-        "FlowViewObservation": "547d6430c8d1584c1f686d514c40a49aac12c9fc8cf7a0da4c39cab6d24c8f62"
       },
       "classMetadata": "<ApexClass xmlns=\"http://soap.sforce.com/2006/04/metadata\"><apiVersion>67.0</apiVersion><status>Active</status></ApexClass>",
       "classMetadataSHA256": "490d62ecfd7a0b715fb004a7629e76ef50158140203b42aac81fc48ec906bb5d"
@@ -183,8 +165,7 @@
     "anonymous": "Not captured by this bounded request.",
     "api68": "Not captured by this bounded request.",
     "otherMetadata": "Other FlowDefinitionView fields, other process types and omitted versus explicit-empty XML twins are outside this observation.",
-    "emptyCaller": "Native API62/65 retains literal empty Picklist on the caller after insert; the unchanged local path yields null. This existing caller-mutation mismatch is outside catalog projection; raw value stays captured and is logged rather than asserted as matched.",
-    "recordTriggeredDiscovery": "The existing catalog omits record-bound FlowRules. Local source projection removes only that discovery query and uses the native observed nonempty value as a literal Picklist control. triggered stays native-only; controlStored checks literal nonempty persistence, not triggered-catalog copying."
+    "emptyCaller": "Native API62/65 retains literal empty Picklist on the caller after insert; the unchanged local path yields null. This existing caller-mutation mismatch is outside catalog projection; raw value stays captured and is logged rather than asserted as matched."
   },
   "partial": {
     "api": "67.0",

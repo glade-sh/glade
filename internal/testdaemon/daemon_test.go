@@ -834,6 +834,7 @@ private class NewServiceTest {
 func TestDaemonReloadAndUpdateChangesSerializeWriters(t *testing.T) {
 	t.Cleanup(apextest.InvalidateRuntimeCaches)
 	root := t.TempDir()
+	makePackageDirectory(t, root, "force-app")
 	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
 	d, err := New(root)
 	if err != nil {
@@ -930,6 +931,7 @@ func TestDaemonReloadAndUpdateChangesSerializeWriters(t *testing.T) {
 func TestDaemonReloadPreparedStableUsesOneProjectForScopeBuildAndPublication(t *testing.T) {
 	t.Cleanup(apextest.InvalidateRuntimeCaches)
 	root := t.TempDir()
+	makePackageDirectory(t, root, "force-app")
 	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
 	d, err := New(root)
 	if err != nil {
@@ -1330,6 +1332,13 @@ func writeFile(t *testing.T, path, content string) {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func makePackageDirectory(t *testing.T, root, name string) {
+	t.Helper()
+	if err := os.Mkdir(filepath.Join(root, name), 0755); err != nil {
 		t.Fatal(err)
 	}
 }

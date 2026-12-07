@@ -1,0 +1,4 @@
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sharingModel>Read</sharingModel>
+    <externalSharingModel>Private</externalSharingModel>
+</CustomObject>

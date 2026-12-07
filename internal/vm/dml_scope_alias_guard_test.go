@@ -505,3 +505,28 @@ func TestDMLScopeAliasNestedPreparationBound(t *testing.T) {
 		})
 	}
 }
+
+func TestDMLScopePerRowListSlotsMatchLegacy(t *testing.T) {
+	rows, mutations := dmlIndependentRows(40)
+	target := &rows[17]
+	rows[0].Fields["Id"] = platformScalar("Id", "001000000000001")
+	list := List(rows...)
+	scope := map[string]Value{"rows": list, "alias": list, "direct": *target}
+	index := prepareDMLListAliases(scope, []*Value{target, &rows[18]})
+	if index == nil {
+		t.Fatal("flat list not indexed")
+	}
+	previous, updated := mutations[17].previous, mutations[17].updated
+	legacy := cloneDMLScopeAliasBatchScope(scope)
+	m := New(nil)
+	m.propagateAliasSnapshotToScope(legacy, previous, updated)
+	m.propagateScopeAlias(scope, previous, updated, nil, index)
+	if !reflect.DeepEqual(scope, legacy) {
+		t.Fatal("per-row publication changed caller views")
+	}
+	// A second, nested occurrence must reach the ordinary recursive walk.
+	list.List[0].Fields["Child"] = *target
+	if prepareDMLListAliases(scope, []*Value{target, &rows[18]}) != nil {
+		t.Fatal("nested occurrence was indexed as direct-only")
+	}
+}

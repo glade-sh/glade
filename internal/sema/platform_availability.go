@@ -2,6 +2,7 @@ package sema
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexast"
@@ -22,12 +23,15 @@ var observedPlatformSourceTypeAvailability = map[string]apexversion.Range{
 }
 
 // Observed visibility failures do not establish release introduction dates.
-// commerce_extension_shapes/org.tsv:31-32,46-47,92-93,107-108 captures these
-// declaration and anonymous rejections in a Commerce-enabled scratch org.
 // Leave unprobed source versions and other names in the partial catalog alone.
 var observedPlatformSourceTypeRejections = map[string]map[string]bool{
+	// commerce_extension_shapes/org.tsv captures these declaration and anonymous
+	// rejections in a Commerce-enabled scratch org.
 	"commercestorepricing.contractresolutionrequest":  {"62.0": true, "67.0": true},
 	"commercestorepricing.contractresolutionresponse": {"62.0": true, "67.0": true},
+	// NATIVE symbol_reference_65_66/org.tsv:2-3 reject this saved-class type.
+	// Other source versions keep the base availability range.
+	"database.deletefilter": {"65.0": true, "66.0": true},
 }
 
 // Messaging C019 compiles this callback at API 65 as well as 66/67.
@@ -61,17 +65,21 @@ var observedPlatformSourceMemberAvailability = map[string]apexversion.Range{
 	// although the release notes date them to 66 and 67.
 	"system.eventbus.publishwithaccesslevel": {Since: 62},
 	"invocable.action.getversion":            {Since: 62},
-	"system.system.pausejobbyid":             {Since: 62},
-	"system.system.pausejobbyname":           {Since: 62},
-	"system.system.resumejobbyid":            {Since: 62},
-	"system.system.resumejobbyname":          {Since: 62},
-	"invocable.action.getdescribe":           {Since: 62},
+	// NATIVE apex_version_boundary_capture/org.tsv:12 and
+	// scheduled_job_pause_resume/org.tsv:2-3: the four scheduled-job
+	// pause and resume methods compile and run in saved Apex at 50.0.
+	// apex_release_gates/org.tsv PjProbe rows also exercise them at 62/63.
+	"system.system.pausejobbyid":    {Since: 50},
+	"system.system.pausejobbyname":  {Since: 50},
+	"system.system.resumejobbyid":   {Since: 50},
+	"system.system.resumejobbyname": {Since: 50},
+	"invocable.action.getdescribe":  {Since: 62},
 }
 
 var observedPlatformSourceExactAvailability = map[string]apexversion.Range{
 	"apex:richmessaging.processformhandler.processformrequest(richmessaging.processformresponse)": {Since: 65},
-	// stdlib_locale_crypto_c14 location Address parked (API 62.0): the authenticated-data overload ran natively although the docs date it to 64.
-	"apex:system.crypto.encryptwithmanagediv(string,blob,blob,blob)":                                       {Since: 62},
+	// Saved Apex tests invoke the authenticated-data overload at every source API from 50 through 61.
+	"apex:system.crypto.encryptwithmanagediv(string,blob,blob,blob)":                                       {Since: 50},
 	"apex:system.limits.getapexcursors()":                                                                  {Since: 62},
 	"apex:system.limits.getlimitapexcursors()":                                                             {Since: 62},
 	"apex:system.limits.getapexpaginationcursors()":                                                        {Since: 62},
@@ -93,11 +101,29 @@ var observedPlatformSourceExactAvailability = map[string]apexversion.Range{
 	"apex:system.system.purgeoldasyncjobs(date,integer)":                                                   {Since: 62},
 	"apex:invocable.action.createcustomaction(string,string,string,string)":                                {Since: 62},
 	"apex:invocable.action.getversion()":                                                                   {Since: 62},
-	"apex:system.system.pausejobbyid(string)":                                                              {Since: 62},
-	"apex:system.system.pausejobbyname(string)":                                                            {Since: 62},
-	"apex:system.system.resumejobbyid(string)":                                                             {Since: 62},
-	"apex:system.system.resumejobbyname(string)":                                                           {Since: 62},
-	"apex:invocable.action.getdescribe()":                                                                  {Since: 62},
+	// Scheduled-job pause/resume, captured in saved Apex at 50.0.
+	"apex:system.system.pausejobbyid(string)":    {Since: 50},
+	"apex:system.system.pausejobbyname(string)":  {Since: 50},
+	"apex:system.system.resumejobbyid(string)":   {Since: 50},
+	"apex:system.system.resumejobbyname(string)": {Since: 50},
+	"apex:invocable.action.getdescribe()":        {Since: 62},
+}
+
+const salesforceBaseURLLastAPIVersion = 58
+
+func semaSalesforceBaseURLRemoved(version, receiver, method string) bool {
+	return strings.EqualFold(method, "getSalesforceBaseUrl") &&
+		strings.EqualFold(semaCanonicalPlatformAlias(receiver), "URL") &&
+		apexversion.AtLeast(version, salesforceBaseURLLastAPIVersion+1)
+}
+
+func semaSalesforceBaseURLRemovalDiagnostic(typ typesys.TypeSymbol, start int, source string) diagnostic.Diagnostic {
+	const method = "getSalesforceBaseUrl"
+	message := fmt.Sprintf("Method was removed after version %d.0: %s", salesforceBaseURLLastAPIVersion, method)
+	return diagnostic.Diagnostic{
+		Severity: diagnostic.Error, Code: "GLADESEMA028", File: typ.File,
+		Message: message, NativeMessage: message, Range: semaRange(source, start, start+len(method)),
+	}
 }
 
 func semaPlatformTypeUnavailable(version, typeName string) bool {
@@ -110,7 +136,7 @@ func semaPlatformTypeUnavailableInModel(version, typeName string, model *semaTyp
 			return true
 		}
 		if versions, ok := observedPlatformSourceTypeRejections[key]; ok {
-			if resolved, err := apexversion.PreserveSource(version); err == nil && (versions[resolved] || resolved == "68.0" && semaCommercePricingDisabled(model)) {
+			if resolved, err := apexversion.PreserveSource(version); err == nil && (versions[resolved] || resolved == "68.0" && strings.HasPrefix(key, "commercestorepricing.") && semaCommercePricingDisabled(model)) {
 				// A declared source or dependency type can have the same
 				// qualified name. Only skip this platform observation; ordinary
 				// source constructor and method checks still apply.
@@ -126,6 +152,11 @@ func semaPlatformTypeUnavailableInModel(version, typeName string, model *semaTyp
 		}
 		if rng, ok := observedPlatformSourceTypeAvailability[key]; ok {
 			return !semaVersionAllows(version, rng)
+		}
+		// This range was in the generated catalog on origin/main. The
+		// current catalog omits the symbol, so preserve its prior availability.
+		if key == "database.deletefilter" {
+			return !semaVersionAllows(version, apexversion.Range{Since: 62, Until: 67})
 		}
 		if rng, ok := generatedPlatformTypeAvailability[key]; ok {
 			return !semaVersionAllows(version, rng)
@@ -280,16 +311,58 @@ const (
 	retiringClassAPIVersionMessage = "Apex API version 19.0 is scheduled for retirement. Update to the latest API version to avoid compilation errors."
 )
 
+// NATIVE api68_native/versioning/org.tsv VERSION-DEPLOY-19 and -20:
+// a saved public class with one public static String method warns at 19.
+func capturedRetiringClass19(typ typesys.TypeSymbol) bool {
+	if typ.RequestedAPIVersion != retiringClassAPIVersion || typ.Kind != apexast.DeclarationClass || typ.NestingDepth != 0 || !typ.SourceBacked || typ.Dependency || strings.TrimSpace(typ.Namespace) != "" || len(typ.Modifiers) != 1 || !hasModifier(typ.Modifiers, "public") || len(typ.Annotations) != 0 || typ.SuperClass != "" || len(typ.Interfaces) != 0 || len(typ.Members) != 1 {
+		return false
+	}
+	method := typ.Members[0]
+	return method.Kind == apexast.DeclarationMethod && len(method.Modifiers) == 2 && hasModifier(method.Modifiers, "public") && hasModifier(method.Modifiers, "static") && strings.EqualFold(method.Type, "String") && len(method.Parameters) == 0 && len(method.Annotations) == 0 && method.HasBody
+}
+
+// withSourceDiagnosticAPIVersions applies the diagnostic fallback without
+// changing the API version used by runtime compilation of the same index.
+func withSourceDiagnosticAPIVersions(index typesys.Index) typesys.Index {
+	typesCloned := false
+	for i, typ := range index.Types {
+		if typ.DiagnosticAPIVersion == nil {
+			continue
+		}
+		if !typesCloned {
+			index.Types = slices.Clone(index.Types)
+			typesCloned = true
+		}
+		index.Types[i].EffectiveAPIVersion = *typ.DiagnosticAPIVersion
+	}
+	triggersCloned := false
+	for i, trigger := range index.Triggers {
+		if trigger.DiagnosticAPIVersion == nil {
+			continue
+		}
+		if !triggersCloned {
+			index.Triggers = slices.Clone(index.Triggers)
+			triggersCloned = true
+		}
+		index.Triggers[i].EffectiveAPIVersion = *trigger.DiagnosticAPIVersion
+	}
+	return index
+}
+
 func sourceAPIVersionDiagnostics(index typesys.Index) []diagnostic.Diagnostic {
 	var diagnostics []diagnostic.Diagnostic
 	for _, typ := range index.Types {
 		if typ.Dependency || !typ.HasSourceSnapshot() {
 			continue
 		}
-		version, err := apexversion.PreserveSource(typ.EffectiveAPIVersion)
+		version := typ.RequestedAPIVersion
+		if version == "" {
+			version = typ.EffectiveAPIVersion
+		}
+		_, err := apexversion.PreserveSource(version)
 		if err != nil {
-			diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA_VERSION", NativeMessage: "Invalid api version:" + typ.EffectiveAPIVersion, Message: fmt.Sprintf("%s %q: %v", typ.Kind, typ.Name, err), File: typ.File, Range: &typ.Range})
-		} else if version == retiringClassAPIVersion && typ.Kind == apexast.DeclarationClass && !strings.Contains(typ.Name, ".") {
+			diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA_VERSION", NativeMessage: "Invalid api version:" + version, Message: fmt.Sprintf("%s %q: %v", typ.Kind, typ.Name, err), File: typ.File, Range: &typ.Range})
+		} else if capturedRetiringClass19(typ) {
 			diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Warning, Code: "GLADESEMA_VERSION_RETIRING", NativeMessage: retiringClassAPIVersionMessage, Message: retiringClassAPIVersionMessage, File: typ.File, Range: &typ.Range})
 		}
 	}
@@ -297,26 +370,26 @@ func sourceAPIVersionDiagnostics(index typesys.Index) []diagnostic.Diagnostic {
 		if trigger.Dependency || !trigger.HasSourceSnapshot() {
 			continue
 		}
-		if _, err := apexversion.PreserveSource(trigger.EffectiveAPIVersion); err != nil {
-			diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA_VERSION", NativeMessage: "Invalid api version:" + trigger.EffectiveAPIVersion, Message: fmt.Sprintf("trigger %q: %v", trigger.Name, err), File: trigger.File, Range: &trigger.Range})
+		version := trigger.RequestedAPIVersion
+		if version == "" {
+			version = trigger.EffectiveAPIVersion
+		}
+		if _, err := apexversion.PreserveSource(version); err != nil {
+			diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA_VERSION", NativeMessage: "Invalid api version:" + version, Message: fmt.Sprintf("trigger %q: %v", trigger.Name, err), File: trigger.File, Range: &trigger.Range})
 		}
 	}
 	return diagnostics
 }
 
-// semaObjectPermissionsViewAllFieldsHidden reports ObjectPermissions.
-// PermissionsViewAllFields at source API 62.x. Native case289_followups ST1-ST4
-// (anonymous, static) reject the member at 62.0 and compile it at 67.0; the
-// describe map and dynamic routes expose it from 63 (OPV rows). The storage
-// catalog keeps the field; only the source API gates it.
-func semaObjectPermissionsViewAllFieldsHidden(version, object, field string) bool {
-	if !strings.EqualFold(strings.TrimSpace(field), "PermissionsViewAllFields") {
-		return false
+// semaObjectPermissionsViewAllFieldsHidden recognizes schema-qualified object
+// names and object-qualified query fields before applying the source API gate.
+func semaObjectPermissionsViewAllFieldsHidden(version, object, field string, anonymous bool) bool {
+	object = strings.TrimSpace(object)
+	field = objectPermissionsQueryField(object, strings.TrimSpace(field))
+	if strings.EqualFold(object, "Schema.ObjectPermissions") {
+		object = "ObjectPermissions"
 	}
-	if !strings.EqualFold(strings.TrimSpace(object), "ObjectPermissions") && !strings.EqualFold(strings.TrimSpace(object), "Schema.ObjectPermissions") {
-		return false
-	}
-	return apexversion.AtLeast(version, 62) && !apexversion.AtLeast(version, 63)
+	return objectPermissionsFieldHidden(version, object, field, anonymous)
 }
 
 // semaConnectAPICallUnavailable applies the captured per-overload ConnectApi

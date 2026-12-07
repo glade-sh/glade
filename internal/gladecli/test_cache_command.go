@@ -19,8 +19,10 @@ func runTestClearCache(args []string, w io.Writer) error {
 				return err
 			}
 			root = value
+		case "--json", "-j":
+			requestJSONOutput(w, true)
 		default:
-			return fmt.Errorf("unknown flag %q", args[i])
+			return usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	// Fence in-process publications before deleting persistent entries. A

@@ -24,7 +24,7 @@ func TestStandardCustomFieldPolicyNativeConformance(t *testing.T) {
 }
 
 func TestStandardCustomFieldFollowupNativeConformance(t *testing.T) {
-	runStandardCustomFieldPolicy(t, "standard_custom_field_followup", "FlsTest", 8)
+	runStandardCustomFieldGrid(t, "standard_custom_field_followup", 4)
 }
 
 func TestStandardRequiredCustomFieldNativeConformance(t *testing.T) {
@@ -35,6 +35,58 @@ func TestStandardCustomFieldScopedNativeConformance(t *testing.T) {
 	runStandardCustomFieldPolicy(t, "standard_custom_field_scoped", "Probe", 15)
 }
 
+// Replay the six administrator entry points at each additional captured class API.
+func TestStandardCustomFieldAdminPartialInsertVersions(t *testing.T) {
+	family := filepath.Join("testdata", "conformance", "standard_custom_field_scoped")
+	rows := readScopeRunnerTSV(t, filepath.Join(family, "admin_partial", "org.tsv"),
+		[]string{"api", "entry", "status", "exception_type", "message"})
+	if len(rows) != 96 {
+		t.Fatalf("expected 96 native observations, got %d", len(rows))
+	}
+	for version := 50; version <= 66; version++ {
+		if version == 62 { // Covered by TestStandardCustomFieldScopedNativeConformance.
+			continue
+		}
+		api := fmt.Sprintf("%d.0", version)
+		t.Run(api, func(t *testing.T) {
+			root := t.TempDir()
+			if err := os.CopyFS(root, os.DirFS(filepath.Join(family, "project"))); err != nil {
+				t.Fatal(err)
+			}
+			for _, class := range []string{"Probe62", "Probe67", "Probe68"} {
+				meta := filepath.Join(root, "force-app/main/default/classes", class+".cls-meta.xml")
+				writeFile(t, meta, fmt.Sprintf(`<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>%s</apiVersion><status>Active</status></ApexClass>`, api))
+			}
+			want := map[string][]string{}
+			for _, row := range rows {
+				if row[0] == api {
+					want[row[1]] = row
+				}
+			}
+			if len(want) != 6 {
+				t.Fatalf("expected six native entry points, got %d", len(want))
+			}
+			run := Run(loadTestIndex(t, root), Options{Filter: ".admin", NoDiskCache: true, Parallelism: 1})
+			for _, suite := range run.Suites {
+				for _, result := range suite.Cases {
+					entry := result.ClassName + "." + result.MethodName
+					row, ok := want[entry]
+					if !ok {
+						t.Fatalf("unexpected entry point %s", entry)
+					}
+					if string(result.Status) != row[2] || result.Problem == nil || result.Problem.Type != row[3] || result.Problem.Message != row[4] {
+						t.Errorf("%s: got %s %+v, want %s", entry, result.Status, result.Problem, row[2:])
+					}
+					delete(want, entry)
+				}
+			}
+			if len(want) != 0 {
+				t.Fatalf("missing results for %v", want)
+			}
+		})
+	}
+}
+
 // The default test-runner administrator, without System.runAs, writes and
 // queries a custom field of a standard object that no permission metadata
 // grants (Probe_B__c). Native rows: API 62.0 saves and reads in system mode;
@@ -43,15 +95,120 @@ func TestStandardCustomFieldScopedNativeConformance(t *testing.T) {
 //
 // Both fields are checked with and without an in-test assignment at each API.
 func TestStandardCustomFieldAdminNativeConformance(t *testing.T) {
-	runStandardCustomFieldPolicy(t, "standard_custom_field_admin", "FlsTest", 48)
+	runStandardCustomFieldGrid(t, "standard_custom_field_admin", 24)
+}
+
+// The qualified API 68 grid replay reproduced these exact API 67 native
+// observations for default-mode administrator writes and dynamic reads.
+func TestStandardCustomFieldAdminAPI68NativeConformance(t *testing.T) {
+	methods := map[string]bool{
+		"aA_dbif": true, "aB_dbif": true, "aA_dbu": true, "aB_dbu": true,
+		"aA_sel": true, "aB_sel": true, "pA_sel": true, "pB_sel": true,
+	}
+	runStandardCustomFieldPolicyRows(t, "standard_custom_field_admin", "FlsTest", 19*24, "68.0", func(api, method string) bool {
+		return api == "67.0" && methods[method]
+	})
+}
+
+// Saved API 68 tests return the same failed rows as API 67 for denied
+// default-mode partial inserts, including the successful row in the list.
+func TestStandardCustomFieldPolicyAPI68NativeConformance(t *testing.T) {
+	methods := map[string]bool{
+		"Anops_dbi_f_def": true, "Anops_dbi_f_list2": true,
+		"B_dbi_f_def": true, "B_dbi_f_list2": true,
+	}
+	runStandardCustomFieldPolicyRows(t, "standard_custom_field_policy", "PolicyProbe", 72, "68.0", func(api, method string) bool {
+		return api == "67.0" && methods[method]
+	})
+}
+
+// The two FlsTest fixture projects have identical class bodies at 62 and 67
+// apart from the class name. Keep the deployment project at 67 and select
+// the source API on the class, as in the native missing-version sweep.
+func runStandardCustomFieldGrid(t *testing.T, name string, methodCount int) {
+	t.Helper()
+	family := filepath.Join("testdata/conformance", name)
+	rows := readScopeRunnerTSV(t, filepath.Join(family, "org.tsv"), []string{"api", "method", "observation"})
+	if len(rows) != 19*methodCount {
+		t.Fatalf("got %d native rows, want %d", len(rows), 19*methodCount)
+	}
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		t.Run(api, func(t *testing.T) {
+			// A row's line number identifies both the method and the exact oracle.
+			lines := map[string]int{}
+			for i, row := range rows {
+				if row[0] == api {
+					if lines[row[1]] != 0 {
+						t.Fatalf("duplicate %s at org.tsv:%d", row[1], i+2)
+					}
+					lines[row[1]] = i + 2
+				}
+			}
+			if len(lines) != methodCount {
+				t.Fatalf("got %d methods, want %d", len(lines), methodCount)
+			}
+			root := t.TempDir()
+			project := filepath.Join(family, "project")
+			if err := os.CopyFS(root, os.DirFS(project)); err != nil {
+				t.Fatal(err)
+			}
+			class := "FlsTest67"
+			if major == 62 {
+				class = "FlsTest62"
+			} else {
+				meta := filepath.Join("force-app/main/default/classes", class+".cls-meta.xml")
+				copyTree(t, filepath.Join(project, meta), filepath.Join(root, meta), api)
+			}
+			index := loadTestIndex(t, root)
+			opts := Options{SelectedClasses: []string{class}, NoDiskCache: true, Parallelism: 1}
+			var selected []TestCase
+			for _, tc := range Discover(index, opts) {
+				if lines[tc.MethodName] != 0 {
+					if tc.APIVersion != api {
+						t.Fatalf("%s source API %s, want %s", tc.MethodName, tc.APIVersion, api)
+					}
+					selected = append(selected, tc)
+				}
+			}
+			if len(selected) != methodCount {
+				t.Fatalf("discovered %d of %d captured methods", len(selected), methodCount)
+			}
+			run := RunCasesContext(t.Context(), index, opts, selected)
+			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != methodCount {
+				t.Fatalf("unexpected runner observations: %+v", run.Summary())
+			}
+			for _, tc := range run.Suites[0].Cases {
+				line := lines[tc.MethodName]
+				if line == 0 || tc.Problem == nil {
+					t.Fatalf("missing observation for %s at org.tsv:%d", tc.MethodName, line)
+				}
+				delete(lines, tc.MethodName)
+				t.Run(tc.MethodName, func(t *testing.T) {
+					checkStandardCustomFieldObservation(t, tc.MethodName, api, line, rows[line-2][2], tc.Problem.Message)
+				})
+			}
+		})
+	}
+}
+
+func checkStandardCustomFieldObservation(t *testing.T, method, api string, line int, want, message string) {
+	t.Helper()
+	_, got, ok := strings.Cut(message, " => ")
+	if !ok {
+		_, got, ok = strings.Cut(message, "Assertion Failed: ")
+	}
+	if !ok || strings.TrimSpace(got) != strings.TrimSpace(want) {
+		t.Fatalf("NATIVE %s org.tsv:%d istest %s\nnative=%q\nglade =%q", method, line, api, want, message)
+	}
 }
 
 func runStandardCustomFieldPolicy(t *testing.T, name, prefix string, count int) {
 	t.Helper()
-	runStandardCustomFieldPolicyRows(t, name, prefix, count, func(string, string, string) bool { return true })
+	runStandardCustomFieldPolicyRows(t, name, prefix, count, "", nil)
 }
 
-func runStandardCustomFieldPolicyRows(t *testing.T, name, prefix string, count int, asserted func(api, method, want string) bool) {
+func runStandardCustomFieldPolicyRows(t *testing.T, name, prefix string, count int, replayAPI string, selected func(api, method string) bool) {
 	t.Helper()
 	family := filepath.Join("testdata/conformance", name)
 	raw, err := os.Open(filepath.Join(family, "org.tsv"))
@@ -83,6 +240,9 @@ func runStandardCustomFieldPolicyRows(t *testing.T, name, prefix string, count i
 		if err != nil {
 			return err
 		}
+		if replayAPI != "" && strings.HasSuffix(rel, ".cls-meta.xml") {
+			body = []byte(strings.ReplaceAll(string(body), "<apiVersion>67.0</apiVersion>", "<apiVersion>"+replayAPI+"</apiVersion>"))
+		}
 		writeFile(t, filepath.Join(root, rel), string(body))
 		return nil
 	})
@@ -92,24 +252,20 @@ func runStandardCustomFieldPolicyRows(t *testing.T, name, prefix string, count i
 	index := loadTestIndex(t, root)
 	for i, row := range rows[1:] {
 		api, method, want := row[0], row[1], row[2]
-		if !asserted(api, method, want) {
+		if selected != nil && !selected(api, method) {
 			continue
 		}
 		class := prefix + strings.TrimSuffix(api, ".0")
+		if replayAPI != "" {
+			api = replayAPI
+		}
 		line := i + 2
 		t.Run(api+"/"+method, func(t *testing.T) {
 			run := Run(index, Options{SelectedClasses: []string{class}, SelectedMethod: method, NoDiskCache: true, Parallelism: 1})
 			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 || run.Suites[0].Cases[0].Problem == nil {
 				t.Fatalf("missing runner observation %+v", run.Summary())
 			}
-			message := run.Suites[0].Cases[0].Problem.Message
-			_, got, ok := strings.Cut(message, " => ")
-			if !ok {
-				_, got, ok = strings.Cut(message, "Assertion Failed: ")
-			}
-			if !ok || strings.TrimSpace(got) != strings.TrimSpace(want) {
-				t.Fatalf("NATIVE %s org.tsv:%d istest %s\nnative=%q\nglade =%q", method, line, api, want, message)
-			}
+			checkStandardCustomFieldObservation(t, method, api, line, want, run.Suites[0].Cases[0].Problem.Message)
 		})
 	}
 }
@@ -123,8 +279,8 @@ func runStandardCustomFieldPolicyRows(t *testing.T, name, prefix string, count i
 // save or read as before, and a Standard User's ungranted Case custom field
 // keeps its SecurityException, as do its scoped partial insert, a Standard
 // User's ungranted Account Number field, explicit "upsert as user", explicit
-// USER_MODE list inserts, a scoped partial list insert and an explicit USER_MODE insert at API 66.0; a scoped
-// partial insert of a custom object field the scope grants still saves. Only
+// USER_MODE list inserts, and a scoped partial list insert. A scoped partial
+// insert of a custom object field the scope grants still saves. Only
 // the captured shapes change. A set that a test assigns to the running
 // administrator does not apply outside runAs whatever else it grants; those
 // shapes moved to permset_in_test_account, which has the native rows.
@@ -166,7 +322,8 @@ func TestStandardCustomFieldAdminUncapturedNeighbors(t *testing.T) {
 		{"standard_user_explicit_list_partial", "67.0", ``, `Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User']; User u = new User(Alias='su8', Email='su@example.invalid', EmailEncodingKey='UTF-8', LastName='T', LanguageLocaleKey='en_US', LocaleSidKey='en_US', ProfileId=p.Id, TimeZoneSidKey='America/Los_Angeles', UserName='su8@example.invalid.glade'); insert u; String got = 'none'; System.runAs(u) { try { Database.insert(new List<Account>{new Account(Name='x', Probe_B__c='v')}, false, AccessLevel.USER_MODE); got = 'returned'; } catch (Exception e) { got = e.getTypeName(); } } System.assertEquals('System.SecurityException', got);`},
 		{"standard_user_explicit_list_all_or_none", "62.0", ``, `Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User']; User u = new User(Alias='su8', Email='su@example.invalid', EmailEncodingKey='UTF-8', LastName='T', LanguageLocaleKey='en_US', LocaleSidKey='en_US', ProfileId=p.Id, TimeZoneSidKey='America/Los_Angeles', UserName='su8@example.invalid.glade'); insert u; String got = 'none'; System.runAs(u) { try { Database.insert(new List<Account>{new Account(Name='x', Probe_B__c='v')}, true, AccessLevel.USER_MODE); got = 'returned'; } catch (Exception e) { got = e.getTypeName(); } } System.assertEquals('System.SecurityException', got);`},
 		{"standard_user_explicit_list_statement", "67.0", ``, `Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User']; User u = new User(Alias='su8', Email='su@example.invalid', EmailEncodingKey='UTF-8', LastName='T', LanguageLocaleKey='en_US', LocaleSidKey='en_US', ProfileId=p.Id, TimeZoneSidKey='America/Los_Angeles', UserName='su8@example.invalid.glade'); insert u; String got = 'none'; System.runAs(u) { try { insert as user new List<Account>{new Account(Name='x', Probe_B__c='v')}; got = 'returned'; } catch (Exception e) { got = e.getTypeName(); } } System.assertEquals('System.SecurityException', got);`},
-		{"standard_user_api66", "66.0", ``, `Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User']; User u = new User(Alias='su4', Email='su@example.invalid', EmailEncodingKey='UTF-8', LastName='T', LanguageLocaleKey='en_US', LocaleSidKey='en_US', ProfileId=p.Id, TimeZoneSidKey='America/Los_Angeles', UserName='su4@example.invalid.glade'); insert u; String got = 'none'; System.runAs(u) { Account a = new Account(Name='x', Probe_B__c='v'); try { Database.insert(a, true, AccessLevel.USER_MODE); } catch (Exception e) { got = e.getTypeName(); } } System.assertEquals('System.SecurityException', got);`},
+		// The API 66 constructor control has a native named-test result in native-run.md.
+		{"standard_user_api66", "66.0", ``, `Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User']; User u = new User(Alias='su4', Email='su@example.invalid', EmailEncodingKey='UTF-8', LastName='T', LanguageLocaleKey='en_US', LocaleSidKey='en_US', ProfileId=p.Id, TimeZoneSidKey='America/Los_Angeles', UserName='su4@example.invalid.glade'); insert u; String got = 'none'; System.runAs(u) { Account a = new Account(Name='x', Probe_B__c='v'); try { Database.insert(a, true, AccessLevel.USER_MODE); } catch (Exception e) { got = e.getTypeName() + ':' + e.getMessage(); } } System.assertEquals('System.DmlException:Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result!', got.trim());`},
 		{"scoped_custom_object_row", "67.0", `,"features":["ApexUserModeWithPermset"]`, `Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User']; User u = new User(Alias='su4', Email='su@example.invalid', EmailEncodingKey='UTF-8', LastName='T', LanguageLocaleKey='en_US', LocaleSidKey='en_US', ProfileId=p.Id, TimeZoneSidKey='America/Los_Angeles', UserName='su4@example.invalid.glade'); insert u; String got = 'none'; Id ps = [SELECT Id FROM PermissionSet WHERE Name = 'Probe_Object'].Id; System.runAs(u) { SObject o = Schema.getGlobalDescribe().get('Probe_Obj__c').newSObject(); o.put('Name', 'x'); o.put('Probe_F__c', 'v'); try { got = String.valueOf(Database.insert(o, false, AccessLevel.USER_MODE.withPermissionSetId(ps)).isSuccess()); } catch (Exception e) { got = e.getTypeName(); } } System.assertEquals('true', got);`},
 		{"standard_user_person_account_org", "67.0", `,"features":["PersonAccounts"]`, `Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User']; User u = new User(Alias='su6', Email='su@example.invalid', EmailEncodingKey='UTF-8', LastName='T', LanguageLocaleKey='en_US', LocaleSidKey='en_US', ProfileId=p.Id, TimeZoneSidKey='America/Los_Angeles', UserName='su6@example.invalid.glade'); insert u; String got = 'none'; System.runAs(u) { Account a = new Account(Name='x', Probe_B__c='v'); try { insert a; } catch (Exception e) { got = e.getTypeName(); } } System.assertEquals('System.SecurityException', got);`},
 		{"person_account_org", "67.0", `,"features":["PersonAccounts"]`, `Account a = new Account(Name='x', Probe_B__c='v'); insert a; a.Probe_B__c='w'; update a; System.assertEquals('w', (String) Database.query('SELECT Probe_B__c FROM Account')[0].get('Probe_B__c'));`},

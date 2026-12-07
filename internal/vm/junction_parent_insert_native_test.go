@@ -39,7 +39,7 @@ func TestJunctionControlledParentNativeInsert(t *testing.T) {
 			record.Fields["Name"] = String("inserted")
 			record.Fields["First__c"] = String("a11000000000001")
 			record.Fields["Second__c"] = String("a12000000000001")
-			got, err := machine.applyDMLWithRecordAccess("insert", record, false, "", dml.Options{}, &Result{}, "USER_MODE")
+			got, err := machine.applyDMLWithRecordAccess("insert", record, false, "", dml.Options{}, &Result{}, "USER_MODE", "", 0)
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -163,7 +163,8 @@ func ownedThisDispatchRejection(t *testing.T, api string, capture ownedThisDispa
 		root := ownedThisDispatchAnonymousProject(t, api)
 		var stdout, stderr bytes.Buffer
 		code := Run(context.Background(), []string{"exec", "--project", root, "--json", source}, &stdout, &stderr)
-		if code != 1 || stdout.Len() != 0 || !strings.Contains(stderr.String(), "GLADESEMA009:") {
+		requireCommandJSONFailure(t, stdout.Bytes(), "exec", stderr.String())
+		if code != 1 || !strings.Contains(stderr.String(), "GLADESEMA009:") {
 			t.Fatalf("want lexical-this rejection before execution; exit=%d stderr=%s stdout=%s", code, stderr.String(), stdout.String())
 		}
 		// C001 is rejected while preparing its transient declarations. Build
@@ -197,7 +198,7 @@ func ownedThisDispatchRejection(t *testing.T, api string, capture ownedThisDispa
 		analysis := sema.AnalyzeAnonymousDeclarationsInContext(index, index)
 		got := ownedOverloadCompileObservation(t, analysis.Diagnostics, "GLADESEMA009", true)
 		for _, item := range analysis.Diagnostics {
-			if item.Severity == diagnostic.Error && stderr.String() != "glade: "+item.Code+": "+anonymousNativeMessage(item)+"\n" {
+			if item.Severity == diagnostic.Error && stderr.String() != "glade: "+item.Code+": "+anonymousDiagnosticMessage(item)+"\n" {
 				t.Fatalf("anonymous CLI differs from exact native declaration diagnostic: %q", stderr.String())
 			}
 		}

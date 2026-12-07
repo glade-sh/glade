@@ -1,6 +1,55 @@
 package vm
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
+
+func TestCollatorSortUncapturedValuesKeepBaselineFailure(t *testing.T) {
+	// origin/main rejects these uncaptured argument shapes before platform dispatch.
+	for _, pair := range [][2]Value{{Int(1), Int(2)}, {Null, String("a")}} {
+		machine := New(nil)
+		_, err := machine.compareValuesWithComparator(Object("Collator"), "Collator", pair[0], pair[1], &Result{})
+		if err == nil || !strings.Contains(err.Error(), "List.sort comparator without compare method") {
+			t.Fatalf("uncaptured values returned %v", err)
+		}
+	}
+}
+
+// The two saved-class rows at API 58 and 59 both accept this call, so they
+// do not establish a boundary. Keep the baseline behavior until one is captured.
+func TestCollatorSortStringListKeepsBaselineFailure(t *testing.T) {
+	for _, api := range []string{"", "57.0", "58.0", "59.0", "60.0", "67.0"} {
+		machine := New(nil)
+		machine.currentMethod.APIVersion = api
+		_, err := machine.compareValuesWithComparator(Object("Collator"), "Collator", String("b"), String("a"), &Result{})
+		if err == nil || !strings.Contains(err.Error(), "List.sort comparator without compare method") {
+			t.Fatalf("API %q returned %v", api, err)
+		}
+	}
+}
+
+func TestCollatorSortObjectListKeepsBaselineFailure(t *testing.T) {
+	// origin/main rejects a List<Object> even when both values are strings.
+	program, err := CompileAnonymousWithOptions(`List<Object> values = new List<Object>{'b', 'a'}; values.sort(Collator.getInstance());`, CompileOptions{APIVersion: "58.0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = New(nil).Execute(program)
+	if err == nil || !strings.Contains(err.Error(), "List.sort comparator without compare method") {
+		t.Fatalf("uncaptured object list returned %v", err)
+	}
+	// No comparison occurs for an empty or singleton list on origin/main.
+	for _, values := range []string{"", "'a'"} {
+		program, err = CompileAnonymousWithOptions(`List<Object> values = new List<Object>{`+values+`}; values.sort(Collator.getInstance());`, CompileOptions{APIVersion: "58.0"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = New(nil).Execute(program); err != nil {
+			t.Fatalf("object list %q returned %v", values, err)
+		}
+	}
+}
 
 // API67 List.sort(comparator) requires a class implementing Comparator. Source:
 // catalog SHA256 9d96c8f2472acb64d9d2860ab22ebb1e526edccf137b659c2bca441b1ce86a7b,

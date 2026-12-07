@@ -1,0 +1,98 @@
+[
+  {
+    "id": "all-id",
+    "api": "57.0",
+    "status": 400,
+    "body": [
+      {
+        "message": "SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.",
+        "errorCode": "MALFORMED_QUERY"
+      }
+    ],
+    "query": "SELECT Id,(SELECT Id,(SELECT Id,(SELECT Id,(SELECT Id FROM WorkOrderLineItems) FROM WorkOrders) FROM Assets) FROM Contacts) FROM Account LIMIT 1"
+  },
+  {
+    "id": "all-id",
+    "api": "58.0",
+    "status": 200,
+    "body": {
+      "totalSize": 1,
+      "done": true,
+      "records": [
+        {
+          "attributes": {
+            "type": "Account",
+            "url": "/services/data/v58.0/sobjects/Account/<id>"
+          },
+          "Id": "<id>",
+          "Contacts": null
+        }
+      ]
+    },
+    "query": "SELECT Id,(SELECT Id,(SELECT Id,(SELECT Id,(SELECT Id FROM WorkOrderLineItems) FROM WorkOrders) FROM Assets) FROM Contacts) FROM Account LIMIT 1"
+  },
+  {
+    "id": "case-workorder",
+    "api": "57.0",
+    "status": 400,
+    "body": [
+      {
+        "message": "SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.",
+        "errorCode": "MALFORMED_QUERY"
+      }
+    ],
+    "query": "SELECT Name,(SELECT LastName,(SELECT Subject,(SELECT Description,(SELECT LineItemNumber FROM WorkOrderLineItems) FROM WorkOrders) FROM Cases) FROM Contacts) FROM Account LIMIT 1"
+  },
+  {
+    "id": "case-workorder",
+    "api": "58.0",
+    "status": 200,
+    "body": {
+      "totalSize": 1,
+      "done": true,
+      "records": [
+        {
+          "attributes": {
+            "type": "Account",
+            "url": "/services/data/v58.0/sobjects/Account/<id>"
+          },
+          "Name": "Sample Account for Entitlements",
+          "Contacts": null
+        }
+      ]
+    },
+    "query": "SELECT Name,(SELECT LastName,(SELECT Subject,(SELECT Description,(SELECT LineItemNumber FROM WorkOrderLineItems) FROM WorkOrders) FROM Cases) FROM Contacts) FROM Account LIMIT 1"
+  },
+  {
+    "id": "case-email",
+    "api": "57.0",
+    "status": 400,
+    "body": [
+      {
+        "message": "SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.",
+        "errorCode": "MALFORMED_QUERY"
+      }
+    ],
+    "query": "SELECT Name,(SELECT LastName,(SELECT Subject,(SELECT Subject,(SELECT RelationType FROM EmailMessageRelations) FROM EmailMessages) FROM Cases) FROM Contacts) FROM Account LIMIT 1"
+  },
+  {
+    "id": "case-email",
+    "api": "58.0",
+    "status": 200,
+    "body": {
+      "totalSize": 1,
+      "done": true,
+      "records": [
+        {
+          "attributes": {
+            "type": "Account",
+            "url": "/services/data/v58.0/sobjects/Account/<id>"
+          },
+          "Name": "Sample Account for Entitlements",
+          "Contacts": null
+        }
+      ]
+    },
+    "query": "SELECT Name,(SELECT LastName,(SELECT Subject,(SELECT Subject,(SELECT RelationType FROM EmailMessageRelations) FROM EmailMessages) FROM Cases) FROM Contacts) FROM Account LIMIT 1"
+  }
+]

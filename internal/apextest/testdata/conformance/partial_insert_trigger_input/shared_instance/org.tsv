@@ -1,0 +1,3 @@
+id	api	route	observation
+shared_instance	67.0	istest	threw=System.ListException|message=Before Insert or Upsert list must not have two identically equal elements|before=()|after=()|statements=1|rows=3
+shared_instance	67.0	anonymous	threw=System.ListException|message=Before Insert or Upsert list must not have two identically equal elements|before=()|after=()|statements=1|rows=3

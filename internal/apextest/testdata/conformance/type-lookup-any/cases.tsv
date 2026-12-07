@@ -1,0 +1,5 @@
+id	route	file	method	api
+json-1ef77c88d8d933b2581204ed	istest	VersionProbe857ff96f6c87.cls	VersionProbe857ff96f6c87.probe	50.0 58.0 62.0 68.0
+json-3a9f4c90233b2d649af4ccfd	istest	VersionProbee5af3da941be.cls	VersionProbee5af3da941be.probe	50.0 58.0 62.0 68.0
+json-90a7a6a0529323c85d3734a0	istest	ObsTYPEANYTest.cls	ObsTYPEANYTest.observe	50.0 58.0 62.0 68.0
+json-c78af1cf12d27d73eb9bb3ba	istest	ObsLISTANYREFLECTTest.cls	ObsLISTANYREFLECTTest.observe	50.0 58.0 62.0 68.0

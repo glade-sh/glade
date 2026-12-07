@@ -1,0 +1,10 @@
+Nested DTO runtime types
+
+Unpackaged Apex ran in a Salesforce Developer scratch org at source APIs
+59.0, 62.0, 63.0, and 67.0. Execute Anonymous logged the JSON returned by
+NestedDtoProbe.observations(). A failing assertion in NestedDtoProbeTest
+reported the same JSON through the saved test route.
+
+Each deployed probe class had an API suffix so the versions could coexist.
+The rows in org.tsv omit those suffixes and preserve the remaining
+diagnostic text verbatim.

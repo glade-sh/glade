@@ -9,8 +9,14 @@ import (
 // ExecutionContext contains actor state that must not be stored in parsed query
 // or schema caches. An omitted actor keeps owned-record Mine queries unsupported.
 type ExecutionContext struct {
-	APIVersion string
-	Language   string
+	// OrderedGroupFields validates expanded standard fields in describe order.
+	OrderedGroupFields bool
+	APIVersion         string
+	Language           string
+	// RESTProjection builds nested parent records and retains selected nulls.
+	RESTProjection bool
+	// SeparateRelationshipIDs keeps parent identity out of projected fields.
+	SeparateRelationshipIDs bool
 	// Locale is the user's LocaleSidKey for collation and field case rules.
 	Locale         string
 	textComparator *textComparator
@@ -26,7 +32,14 @@ type ExecutionContext struct {
 	NestedUserRecordAccess func(objectName string, record storage.Record) storage.Record
 	ChildRecordVisible     func(objectName string, record storage.Record) bool
 	ChildFieldReadable     func(objectName, field string) bool
-	WindowRecordVisible    func(objectName string, record storage.Record) bool
+	// CatalogFieldReadable checks the underlying field when projecting calculated
+	// custom fields through EntityDefinition.Fields under Apex secure defaults.
+	CatalogFieldReadable func(objectName, fieldName string) bool
+	// AdditionalChildLookup enables implicit lookup projection on other query routes.
+	AdditionalChildLookup func(objectName, field string, hasCasingVariant bool) (readable, writable bool)
+	WindowRecordVisible   func(objectName string, record storage.Record) bool
+	// AttachmentViewSourceVisible applies backing record privacy even to system-mode views.
+	AttachmentViewSourceVisible func(objectName string, record storage.Record) bool
 }
 
 func (c ExecutionContext) formulaUserID() storage.ID {

@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 // Replays native compile-time visibility and overload controls. Runtime values
@@ -23,9 +25,7 @@ func TestCapturedEnclosingStaticVisibility(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 31 || strings.Join(rows[0], ",") != "case,api,route,outcome" {
-		t.Fatalf("incomplete native matrix: %d rows", len(rows))
-	}
+	testutil.RequireVisibilityCaptureRows(t, fixture, rows, testutil.ApexCaptureAPIs())
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
 		if len(row) != 4 {
@@ -36,23 +36,12 @@ func TestCapturedEnclosingStaticVisibility(t *testing.T) {
 		}
 		name, api, outcome := row[0], row[1], row[3]
 		key := name + "/" + api
-		if seen[key] || (api != "62.0" && api != "67.0") || strings.Contains(outcome, "CAPTURE_ERROR") {
+		if seen[key] || strings.Contains(outcome, "CAPTURE_ERROR") {
 			t.Fatalf("invalid native observation: %v", row)
 		}
 		seen[key] = true
 		t.Run(key, func(t *testing.T) {
-			paths, err := filepath.Glob(filepath.Join(fixture, "cases", name, api, "*.cls"))
-			if err != nil || len(paths) == 0 {
-				t.Fatalf("missing sources: %v", err)
-			}
-			files := map[string]string{}
-			for _, path := range paths {
-				body, err := os.ReadFile(path)
-				if err != nil {
-					t.Fatal(err)
-				}
-				files[filepath.Base(path)] = string(body)
-			}
+			files, _ := testutil.VisibilitySources(t, fixture, name, api)
 			analysis := analyzeDeclarationProjectWithAPIVersion(t, files, api)
 			rejected := outcome != "accepted"
 			if analysis.HasErrors() != rejected {
@@ -85,7 +74,7 @@ func TestCapturedEnclosingStaticVisibility(t *testing.T) {
 			}
 		})
 	}
-	if len(seen) != 24 {
-		t.Fatalf("native deployments covered %d cells, want 24", len(seen))
+	if len(seen) != 12*19 {
+		t.Fatalf("native deployments covered %d cells, want 228", len(seen))
 	}
 }

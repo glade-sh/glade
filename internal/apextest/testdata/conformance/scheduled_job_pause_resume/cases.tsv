@@ -1,0 +1,3 @@
+id	route	file	api
+ResumeByIdProbe	istest	ResumeByIdProbe	50.0
+PauseResumeByNameProbe	istest	PauseResumeByNameProbe	50.0

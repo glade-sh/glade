@@ -1,6 +1,12 @@
 package project
 
-import "path/filepath"
+import (
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"github.com/glade-sh/glade/internal/config"
+)
 
 // EffectiveOrgShapeFeatures reports the org shape of the effective project:
 // the project root plus every loaded dependency view (dependencyPaths and SFDX
@@ -26,6 +32,37 @@ func EffectiveOrgShapeInputFiles(p Project) []string {
 		paths = append(paths, OrgShapeInputFiles(root)...)
 	}
 	return dedupeStrings(paths)
+}
+
+// SiteCapabilityOnly is a runtime seed instruction. It is consumed before
+// the scratch capabilities are installed in the org's feature profile.
+const SiteCapabilityOnly = "__glade_site_capability_only"
+
+// RuntimeOrgShapeFeatures includes seed policy in the project org cache key.
+func RuntimeOrgShapeFeatures(p Project) []string {
+	features := StandardFieldPolicyFeatures(p)
+	if !slices.ContainsFunc(features, enablesSiteShape) || len(p.SiteFiles) > 0 || len(p.NetworkFiles) > 0 {
+		return features
+	}
+	// A standalone project's inventory can establish that no Site was deployed.
+	// A package dependency or shim can supply metadata outside that inventory.
+	if len(p.ManagedPackageDependencies) > 0 || len(p.PackageShims) > 0 {
+		return features
+	}
+	cfg, _, err := config.LoadNearestWithInputs(p.Root, p.inputs)
+	if (err != nil && err != config.ErrNotFound) || slices.ContainsFunc(cfg.Org.Features, enablesSiteShape) {
+		return features
+	}
+	return append(features, SiteCapabilityOnly)
+}
+
+func enablesSiteShape(feature string) bool {
+	name, _, _ := strings.Cut(strings.TrimSpace(feature), ":")
+	switch strings.ToLower(name) {
+	case "sites", "communities", "flowsites", "networksenabled":
+		return true
+	}
+	return false
 }
 
 func effectiveOrgShapeRoots(p Project) []string {

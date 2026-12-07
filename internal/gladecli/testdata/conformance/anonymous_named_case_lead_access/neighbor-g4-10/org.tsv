@@ -1,0 +1,5 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G4-10/undeclared/roleless-admin/anonymous/62	62.0	anonymous	true	true	Case:static:1:true/true,Lead:static:1:true/true	n/a	n/a	n/a
+G4-10/undeclared/roleless-admin/anonymous/67	67.0	anonymous	true	true	Case:static:1:true/true,Lead:static:1:true/true	n/a	n/a	n/a
+G4-10/mixed/standard/anonymous/62	62.0	anonymous	true	true	Case:static:1:true/true,Lead:static:1:true/false	n/a	n/a	n/a
+G4-10/mixed/standard/anonymous/67	67.0	anonymous	true	true	Case:static:1:true/true,Lead:static:1:true/false	n/a	n/a	n/a

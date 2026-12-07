@@ -1,0 +1,5 @@
+# Zero-width regex replacement across a supplementary character
+
+The saved test uses empty and `x*` patterns with `Matcher.replaceAll` on text containing a supplementary Unicode character. At APIs 50, 58, 62 and 68, native advances a zero-width match by UTF-16 code unit and produces the same observed lengths and replacement text. Glade matches at 62 but differs at 50, 58 and 68. The original debug rows and encoding-safe controls are both retained; decoding the corrected Glade output reproduces the original Glade output, and the corrected native versus Glade captures isolate the behavior. Scratch deletion was verified and Glade used the bound Tier 1 binary.
+
+No native boundary B is established: no change is observed at the four samples, and intermediate versions and anonymous execution have not been measured. The pinned `internal/vm/stdlib_regex.go` `matcherReplaceRegexp2WithPolicy` has a captured UTF-16 midpoint path controlled through `regexDateCapturedAPI`, which admits APIs 62 and 67. These rows cover only the displayed patterns and inputs; they do not establish other regular expressions or replacement forms.

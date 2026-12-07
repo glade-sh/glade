@@ -1,0 +1,8 @@
+cluster	status	api_versions	evidence
+U0202	FIXED	50.0-68.0	internal/apextest/testdata/conformance/assignment_save_no_default/org.tsv:2
+U0207	FIXED	50.0-68.0	internal/apextest/testdata/conformance/assignment_save_no_default/org.tsv:21
+U0248	FIXED	50.0-56.0	internal/apextest/testdata/conformance/assignment_save_no_default/org.tsv:40; internal/apextest/testdata/conformance/assignment_save_no_default/org.tsv:59
+U0252	FIXED	56.0-68.0	internal/apextest/testdata/conformance/assignment_save_no_default/org.tsv:84
+U0293	FIXED	50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,60.0,63.0,67.0,68.0	internal/apextest/testdata/conformance/assignment_save_no_default/org.tsv:97
+U0330	FIXED	50.0-55.0	internal/apextest/testdata/conformance/assignment_save_no_default/org.tsv:78
+U0335	FIXED	50.0-54.0	internal/apextest/testdata/conformance/assignment_save_no_default/org.tsv:116

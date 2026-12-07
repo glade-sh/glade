@@ -1,0 +1,6 @@
+api	method	observation
+54.0	n_field_user_dml	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+54.0	n_hidden_upd_user	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: []
+54.0	n_missing_name_user_dml	EX System.SecurityException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name]
+58.0	n_hidden_upd_user	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=()
+61.0	n_hidden_upd_user	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=()

@@ -1,0 +1,17 @@
+shape	api	route	compile	execution
+original	24.0	saved	pass	pass
+debug	24.0	saved	pass	pass
+debug	24.0	isTest	pass	pass
+original	40.0	saved	pass	pass
+debug	40.0	saved	pass	pass
+debug	40.0	isTest	pass	pass
+original	41.0	saved	pass	pass
+debug	41.0	saved	pass	pass
+debug	41.0	isTest	pass	pass
+original	42.0	saved	variable-not-visible	-
+debug	42.0	saved	variable-not-visible	-
+debug	42.0	isTest	variable-not-visible	-
+original	24.0	anonymous	unsupported-api	-
+original	40.0	anonymous	illegal-static	-
+original	41.0	anonymous	illegal-static	-
+original	42.0	anonymous	illegal-static	-

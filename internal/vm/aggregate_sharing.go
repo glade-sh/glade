@@ -13,7 +13,7 @@ import (
 // Keep the existing COUNT recount and live query-handle paths separate.
 // Record queries with LIMIT or OFFSET get the same treatment: native applies
 // sharing before the row window, so a hidden first row cannot consume LIMIT 1.
-func (vm *VM) orgWithVisibleAggregateInputs(org *storage.OrgState, query soql.Query) *storage.OrgState {
+func (vm *VM) orgWithVisibleAggregateInputs(org *storage.OrgState, query soql.Query, links *contentDocumentLinkLookup) *storage.OrgState {
 	if org == nil || len(query.Aggregates) == 0 && len(query.GroupBy) == 0 && !soqlHasRowWindow(query) || soqlSharingCountQuery(query) {
 		return org
 	}
@@ -29,9 +29,10 @@ func (vm *VM) orgWithVisibleAggregateInputs(org *storage.OrgState, query soql.Qu
 		return org
 	}
 	state := org.Objects[objectName]
+	allowRecordFileLinks := contentDocumentQueryAllowsRecordLinks(query)
 	visible := make(map[storage.ID]storage.Record, len(state.Records))
 	for id, record := range state.Records {
-		if vm.userModeRecordVisible(objectName, record, userID) {
+		if vm.userModeRecordVisibleWithFileLinks(objectName, record, userID, allowRecordFileLinks, links) {
 			visible[id] = record
 		}
 	}

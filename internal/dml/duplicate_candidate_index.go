@@ -22,10 +22,16 @@ type duplicateIndexFieldKey struct {
 }
 
 type duplicateIndexedField struct {
-	entries  map[storage.ID]duplicateIndexedValue
-	groups   map[string]map[storage.ID]struct{}
-	unknown  map[storage.ID]struct{}
-	disabled bool
+	lastNames map[string]duplicateLastNameKey
+	entries   map[storage.ID]duplicateIndexedValue
+	groups    map[string]map[storage.ID]struct{}
+	unknown   map[storage.ID]struct{}
+	disabled  bool
+}
+
+type duplicateLastNameKey struct {
+	key    string
+	usable bool
 }
 
 type duplicateIndexedValue struct {
@@ -61,10 +67,10 @@ func (scan *DuplicateMatchScan) Find(org *storage.OrgState, rule storage.Duplica
 	return findDuplicateMatchesAmong(org, rule, record, exclude, access, among, index)
 }
 
-// readIndexedDuplicateCandidates uses the necessary key in fuzzyLastName, or groups other
-// required terms by their actual values and asks the existing scorer about
-// each group. Values that are not directly readable as nonblank strings always
-// reach the normal scan. The groups are refreshed on every call.
+// readIndexedDuplicateCandidates uses the necessary key in fuzzyLastName or
+// asks the existing scorer about each distinct value of another required term.
+// Values that are not directly readable as nonblank strings always reach the
+// normal scorer. Candidate membership is checked against current rows.
 func (index *duplicateCandidateIndex) readIndexedDuplicateCandidates(object string, prepared *preparedCustomMatch, term int, nameKey bool, records map[storage.ID]storage.Record) []storage.ID {
 	if index.fields == nil {
 		index.fields = make(map[duplicateIndexFieldKey]*duplicateIndexedField)
@@ -80,21 +86,21 @@ func (index *duplicateCandidateIndex) readIndexedDuplicateCandidates(object stri
 			index.fields[fieldKey] = &duplicateIndexedField{disabled: true}
 			return nil
 		}
-		// A value index can be disabled after its first distinct values, so
-		// it grows on demand; the name-key index always covers every record.
-		hint := 0
+		indexed = &duplicateIndexedField{}
 		if nameKey {
-			hint = len(records)
-		}
-		indexed = &duplicateIndexedField{
-			entries: make(map[storage.ID]duplicateIndexedValue, hint),
-			groups:  make(map[string]map[storage.ID]struct{}),
-			unknown: make(map[storage.ID]struct{}),
+			indexed.lastNames = make(map[string]duplicateLastNameKey)
+		} else {
+			indexed.entries = make(map[storage.ID]duplicateIndexedValue)
+			indexed.groups = make(map[string]map[storage.ID]struct{})
+			indexed.unknown = make(map[storage.ID]struct{})
 		}
 		index.fields[fieldKey] = indexed
 	}
 	if indexed.disabled {
 		return nil
+	}
+	if nameKey {
+		return index.readLastNameCandidates(indexed, item, records)
 	}
 	for id, record := range records {
 		// The normal scan sorts by Record.ID. A malformed map can contain
@@ -128,14 +134,11 @@ func (index *duplicateCandidateIndex) readIndexedDuplicateCandidates(object stri
 		if usable {
 			current.raw = value.String
 			current.key = value.String
-			if nameKey {
-				current.key = lastNameWordKey(foldText(capFuzzyInput(strings.TrimSpace(value.String))))
-			}
 			group := indexed.groups[current.key]
 			if group == nil {
 				// Highly distinct values make a per-value index more expensive
 				// than the existing scan; keep that scan for this operation.
-				if !nameKey && len(indexed.groups) >= maxDuplicateTermMemoValues {
+				if len(indexed.groups) >= maxDuplicateTermMemoValues {
 					indexed.disabled = true
 					indexed.entries = nil
 					indexed.groups = nil
@@ -165,19 +168,60 @@ func (index *duplicateCandidateIndex) readIndexedDuplicateCandidates(object stri
 			}
 		}
 	}
-	if nameKey {
-		appendLive(indexed.groups[lastNameWordKey(foldText(item.scored))])
-	} else {
-		for value, ids := range indexed.groups {
-			sample := storage.Record{Fields: map[string]storage.Value{field: storage.StringValue(value)}}
-			if matches, _ := prepared.verdict(term, sample); matches {
-				appendLive(ids)
-			}
+	for value, ids := range indexed.groups {
+		sample := storage.Record{Fields: map[string]storage.Value{field: storage.StringValue(value)}}
+		if matches, _ := prepared.verdict(term, sample); matches {
+			appendLive(ids)
 		}
 	}
 	appendLive(indexed.unknown)
 	index.selected = selected
 	return selected
+}
+
+// readLastNameCandidates indexes the normalized key by raw field text. A
+// repeated value shares its normalization, even across record map replacements.
+// Read current rows to catch mutations to shared Fields maps and fill the same
+// candidate buffer on each lookup.
+func (index *duplicateCandidateIndex) readLastNameCandidates(indexed *duplicateIndexedField, item preparedCustomItem, records map[storage.ID]storage.Record) []storage.ID {
+	wanted := indexed.lastNameKey(item.text, len(records)).key
+	selected := index.selected[:0]
+	if selected == nil {
+		selected = make([]storage.ID, 0)
+	}
+	for id, record := range records {
+		if id != record.ID {
+			indexed.disabled = true
+			indexed.lastNames = nil
+			return nil
+		}
+		value, ok := record.Fields[item.field]
+		if ok && value.Kind == storage.ValueString {
+			key := indexed.lastNameKey(value.String, len(records))
+			if key.usable && key.key != wanted {
+				continue
+			}
+		}
+		selected = append(selected, id)
+	}
+	index.selected = selected
+	return selected
+}
+
+func (indexed *duplicateIndexedField) lastNameKey(raw string, limit int) duplicateLastNameKey {
+	if key, ok := indexed.lastNames[raw]; ok {
+		return key
+	}
+	text := strings.TrimSpace(raw)
+	key := duplicateLastNameKey{usable: text != ""}
+	if key.usable {
+		key.key = lastNameWordKey(foldText(capFuzzyInput(text)))
+	}
+	// Keep the memo bounded even when a scan outlives the record map.
+	if len(indexed.lastNames) < limit {
+		indexed.lastNames[raw] = key
+	}
+	return key
 }
 
 // duplicateValueIndexFits reports whether a value index over the field would

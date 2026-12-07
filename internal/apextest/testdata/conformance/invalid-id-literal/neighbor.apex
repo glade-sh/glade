@@ -1,0 +1,1 @@
+String result; try { Id x='###############'; result='value='+x; } catch(Exception e) { result='exception='+e.getTypeName()+'|'+e.getMessage(); } System.debug('ORACLE|'+result);

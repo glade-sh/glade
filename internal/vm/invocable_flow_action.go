@@ -2,7 +2,6 @@ package vm
 
 import (
 	"fmt"
-	"strconv"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexversion"
@@ -351,9 +350,7 @@ func (vm *VM) invokeInvocableFlowAction(action, invocation Value, executionResul
 			}
 			value = vmValueFromStorage(scalar)
 			if strings.EqualFold(variable.DataType, "Number") && scalar.Kind != storage.ValueNull {
-				if number, err := strconv.ParseFloat(value.String(), 64); err == nil {
-					value = decimalAsDouble(Decimal(number))
-				}
+				value = flowNumberOutputValue(value)
 			}
 		}
 		set(variable.Name, value)

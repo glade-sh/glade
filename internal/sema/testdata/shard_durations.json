@@ -1356,10 +1356,6 @@
    "durationMillis": 20
   },
   {
-   "name": "TestAnalyzePreservesHistoricalPerFileSourceAPIVersions",
-   "durationMillis": 20
-  },
-  {
    "name": "TestAnalyzeProductNamespaceGeneratedDeclarations",
    "durationMillis": 60
   },
@@ -2270,10 +2266,6 @@
   {
    "name": "TestAnnotationContractsAllowZeroParameterInvocableMethod",
    "durationMillis": 20
-  },
-  {
-   "name": "TestAnnotationContractsGateMethodIsTestSeeAllDataAtAPIVersion24",
-   "durationMillis": 40
   },
   {
    "name": "TestAnnotationContractsRejectInvalidOwnersAndSignatures",
@@ -5113,6 +5105,10 @@
   },
   {
    "name": "TestStaticGetterExternalAssignmentComponentBoundary",
+   "durationMillis": 130
+  },
+  {
+   "name": "TestStaticGetterExternalAssignmentInWindowControl",
    "durationMillis": 130
   },
   {

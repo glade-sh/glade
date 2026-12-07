@@ -56,14 +56,14 @@ func TestManualReadCommittedNativeConformance(t *testing.T) {
 			}
 			observe := func() string {
 				t.Helper()
-				store, org, err := openDBStore(db, root)
+				store, org, err := openDBStore(nil, db, root)
 				if err != nil {
 					t.Fatal(err)
 				}
 				if err := store.Close(); err != nil {
 					t.Fatal(err)
 				}
-				state, err := awaitDAPStartup(context.Background(), root)
+				state, err := awaitDAPStartup(context.Background(), root, false)
 				if err != nil {
 					t.Fatal(err)
 				}

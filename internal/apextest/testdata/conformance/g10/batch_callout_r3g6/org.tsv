@@ -1,0 +1,20 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+review-batch-batch	50.0	istest	true	Fail	"{""error"":""System.LimitException: Too many callouts: 1""}"	50.0	n/a	n/a
+review-batch-batch	51.0	istest	true	Fail	"{""error"":""System.LimitException: Too many callouts: 1""}"	51.0	n/a	n/a
+review-batch-batch	52.0	istest	true	Fail	"{""error"":""System.LimitException: Too many callouts: 1""}"	52.0	n/a	n/a
+review-batch-batch	53.0	istest	true	Fail	"{""error"":""System.LimitException: Too many callouts: 1""}"	53.0	n/a	n/a
+review-batch-batch	54.0	istest	true	Fail	"{""error"":""System.LimitException: Too many callouts: 1""}"	54.0	n/a	n/a
+review-batch-batch	55.0	istest	true	Fail	"{""error"":""System.LimitException: Too many callouts: 1""}"	55.0	n/a	n/a
+review-batch-batch	56.0	istest	true	Fail	"{""error"":""System.LimitException: Too many callouts: 1""}"	56.0	n/a	n/a
+review-batch-batch	57.0	istest	true	Fail	"{""error"":""System.LimitException: Too many callouts: 1""}"	57.0	n/a	n/a
+review-batch-batch	58.0	istest	true	Fail	"{""error"":""System.LimitException: Too many callouts: 1""}"	58.0	n/a	n/a
+review-batch-batch	59.0	istest	true	Fail	"{""error"":""System.LimitException: Too many callouts: 1""}"	59.0	n/a	n/a
+review-batch-batch	60.0	istest	true	Fail	"{""error"":""System.LimitException: Too many callouts: 1""}"	60.0	n/a	n/a
+review-batch-batch	61.0	istest	true	Fail	"{""error"":""System.LimitException: Too many callouts: 1""}"	61.0	n/a	n/a
+review-batch-batch	62.0	istest	true	Fail	"{""error"":""System.LimitException: Too many callouts: 1""}"	62.0	n/a	n/a
+review-batch-batch	63.0	istest	true	Fail	"{""error"":""System.LimitException: Too many callouts: 1""}"	63.0	n/a	n/a
+review-batch-batch	64.0	istest	true	Fail	"{""error"":""System.LimitException: Too many callouts: 1""}"	64.0	n/a	n/a
+review-batch-batch	65.0	istest	true	Fail	"{""error"":""System.LimitException: Too many callouts: 1""}"	65.0	n/a	n/a
+review-batch-batch	66.0	istest	true	Fail	"{""error"":""System.LimitException: Too many callouts: 1""}"	66.0	n/a	n/a
+review-batch-batch	67.0	istest	true	Fail	"{""error"":""System.LimitException: Too many callouts: 1""}"	67.0	n/a	n/a
+review-batch-batch	68.0	istest	true	Fail	"{""error"":""System.LimitException: Too many callouts: 1""}"	68.0	n/a	n/a

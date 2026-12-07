@@ -4,8 +4,8 @@
     "67.0",
     "68.0"
   ],
-  "assertedCases": 257,
-  "assertedAnonymousCases": 256,
+  "assertedCases": 260,
+  "assertedAnonymousCases": 259,
   "metadataFiles": {
     "force-app/main/default/customPermissions/A26ExecutionContextPermission.customPermission-meta.xml": "<CustomPermission xmlns=\"http://soap.sforce.com/2006/04/metadata\"><label>A26 Execution Context Permission</label><isLicensed>false</isLicensed></CustomPermission>\n",
     "force-app/main/default/labels/CustomLabels.labels-meta.xml": "<CustomLabels xmlns=\"http://soap.sforce.com/2006/04/metadata\"><labels><fullName>A26ExecutionContextLabel</fullName><language>en_US</language><protected>false</protected><shortDescription>A26 controlled oracle label</shortDescription><value>A26 &amp; locale</value></labels></CustomLabels>\n",
@@ -672,7 +672,7 @@
       "expected": "UNCAUGHT|System.UnexpectedException: Salesforce System Error",
       "compile": false,
       "rawNull": false,
-      "remainingReason": "A26: uncaught Salesforce internal error with generated diagnostics is an explicit hosted-system boundary; not simulated as deterministic behavior."
+      "remainingReason": "Replayed separately by TestFeatureManagementEmptyPermissionNativeConformance on both routes."
     },
     {
       "id": "R090",
@@ -1143,7 +1143,7 @@
       "expected": "EXC|System.NullPointerException|Argument cannot be null.",
       "compile": false,
       "rawNull": false,
-      "remainingReason": "A12: Datetime.format(null) pattern argument validation still emits an uncaught local error; temporal member section is outside A26."
+      "namedFallbackLegacy": true
     },
     {
       "id": "R157",
@@ -1193,7 +1193,7 @@
       "expected": "EXC|System.NullPointerException|Argument cannot be null.",
       "compile": false,
       "rawNull": false,
-      "remainingReason": "A12: Datetime.format(pattern,null) zone argument validation still uses the context zone; temporal member section is outside A26."
+      "namedFallbackLegacy": true
     },
     {
       "id": "R164",
@@ -1783,7 +1783,7 @@
       "expected": "COMPILE_ERROR\tline 6: Method does not exist or incorrect signature: void format(String) from the type Date",
       "compile": true,
       "rawNull": false,
-      "remainingReason": "A12: Date.format(pattern) signature rejection belongs to temporal source contracts outside A26."
+      "namedFallbackLegacy": true
     },
     {
       "id": "C018",
@@ -2020,7 +2020,7 @@
       "rows": [
         "R089"
       ],
-      "result": "R089 compiled, success=false, uncaught System.UnexpectedException: Salesforce System Error with generated error IDs. The IDs are not deterministic, so R089 stays carried.",
+      "result": "R089 compiled, success=false, uncaught System.UnexpectedException: Salesforce System Error with generated error IDs. The empty-permission replay asserts the stable exception text.",
       "source": "native-capture",
       "sha256": "17ecb87bcf62b9d5989bb4fb3b8c0a50e8c939c140a3559894b0ba38ccdb49d4"
     },

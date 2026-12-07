@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -142,11 +143,11 @@ func TestCase340UnsafeTempHasActionableError(t *testing.T) {
 	}
 	t.Setenv("TMPDIR", tmp)
 	previous := ensureLightningRoot
-	ensureLightningRoot = func() (string, error) { return tmp, nil }
+	ensureLightningRoot = func(context.Context) (string, error) { return tmp, nil }
 	t.Cleanup(func() { ensureLightningRoot = previous })
 	org := storage.NewOrgState()
 	handler := New(&org)
-	err := handler.ensureLightningLocked()
+	err := handler.ensureLightningLocked(context.Background())
 	if err == nil || !strings.Contains(err.Error(), "TMPDIR") {
 		t.Fatalf("missing temp-directory guidance: %v", err)
 	}

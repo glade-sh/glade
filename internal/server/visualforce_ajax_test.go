@@ -77,6 +77,59 @@ func TestHandleVisualforceAjaxPartialRefresh(t *testing.T) {
 	}
 }
 
+func TestHandleVisualforceAjaxDynamicPDFKeepsHTMLDate(t *testing.T) {
+	srv := newVisualforceFixtureServer(t, "Ajax.page", `<apex:page controller="AjaxController" renderAs="{!renderMode}">
+<apex:form id="f">
+  <apex:outputPanel id="report">
+    <apex:outputText value="Mode:{!renderMode}"/>
+    <apex:outputText value="Day:{!day}"/>
+  </apex:outputPanel>
+  <apex:commandButton value="PDF" action="{!switchToPDF}" reRender="report"/>
+</apex:form>
+</apex:page>`, `public class AjaxController {
+  public String renderMode { get; set; }
+  public Date getDay() { return Date.newInstance(2025, 2, 3); }
+  public PageReference switchToPDF() {
+    renderMode = 'pdf';
+    return null;
+  }
+}`)
+
+	first := httptest.NewRecorder()
+	srv.ServeHTTP(first, httptest.NewRequest(http.MethodGet, "/apex/Ajax", nil))
+	if first.Code != http.StatusOK {
+		t.Fatalf("initial status = %d body=%s", first.Code, first.Body.String())
+	}
+	if !strings.Contains(first.Body.String(), "Day:2025-02-03") {
+		t.Fatalf("initial HTML date missing: %s", first.Body.String())
+	}
+
+	form := url.Values{
+		visualforce.ViewStateFormFieldName():   {extractHTMLInput(first.Body.String(), visualforce.ViewStateFormFieldName())},
+		visualforce.ViewStateActionFieldName(): {"{!switchToPDF}"},
+		"__vf_csrf":                            {extractHTMLInput(first.Body.String(), "__vf_csrf")},
+		"__vf_ajax":                            {"1"},
+		"__vf_rerender":                        {"f:report"},
+	}
+	req := httptest.NewRequest(http.MethodPost, "/apex/Ajax", strings.NewReader(form.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	second := httptest.NewRecorder()
+	srv.ServeHTTP(second, req)
+	if got := second.Header().Get("Content-Type"); second.Code != http.StatusOK || !strings.HasPrefix(got, "application/json") {
+		t.Fatalf("status = %d content type = %q body=%s", second.Code, got, second.Body.String())
+	}
+	var payload visualforce.PartialResponse
+	if err := json.Unmarshal(second.Body.Bytes(), &payload); err != nil {
+		t.Fatalf("partial response json: %v body=%s", err, second.Body.String())
+	}
+	target := payload.Targets["f:report"]
+	for _, want := range []string{"Mode:pdf", "Day:2025-02-03"} {
+		if !strings.Contains(target, want) {
+			t.Fatalf("target HTML = %q, want %q", target, want)
+		}
+	}
+}
+
 func TestHandleVisualforceGetRendersActionFunctionParamsStatusAndRegionHooks(t *testing.T) {
 	srv := newVisualforceFixtureServer(t, "Ajax.page", `<apex:page controller="AjaxController">
 <apex:form id="f">

@@ -1,0 +1,7 @@
+api	method	route	source
+62.0	afterCommit	istest	files.json:classes/PostStopPublishTest.cls
+62.0	immediate	istest	files.json:classes/PostStopPublishTest.cls
+67.0	afterCommit	istest	files.json:classes/PostStopPublishTest.cls
+67.0	immediate	istest	files.json:classes/PostStopPublishTest.cls
+68.0	afterCommit	istest	files.json:classes/PostStopPublishTest.cls
+68.0	immediate	istest	files.json:classes/PostStopPublishTest.cls

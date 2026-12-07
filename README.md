@@ -49,7 +49,8 @@ glade version
 ```
 
 **Try the sample.** Run `RefinementServiceTest.createsAndLabelsFileRow` from the
-bundled `refinement-service` example. No project is needed.
+bundled `refinement-service` example. No project is needed. Start in an empty
+directory.
 
 ```bash
 glade playground --example refinement-service --once --data-root glade-sample
@@ -62,24 +63,28 @@ glade test --project . --class RefinementServiceTest --method createsAndLabelsFi
 Expected: `1 selected, 1 passed, 0 failed`.
 
 **Use my project.** Run these from the folder that holds `sfdx-project.json`.
-Replace `<YourTestClass>` with an `@IsTest` class in your project.
+Set `test_class` to an `@IsTest` class in your project.
 
 ```bash
+test_class=RefinementServiceTest
 test -f glade.yml || glade init --project . --yes
 glade config validate --project .
 glade doctor --project .
 glade check --project .
-glade test --project . --class <YourTestClass> --json --no-progress
+glade test --project . --class "$test_class" --json --no-progress
 ```
 
 A first result must name at least one executed test. The
 [Quickstart](https://glade.sh/guide/quickstart) continues with a failing
-assertion, VS Code, a breakpoint, and CI, and covers recovery. To build Glade
-yourself, see [Build Glade from source](https://glade.sh/guide/build-from-source).
+assertion, VS Code, a breakpoint, and CI, and covers recovery. The
+[installation guide](docs/INSTALL.md) covers macOS/Linux archives, pinning, and
+verification. To build Glade yourself, see
+[Build Glade from source](https://glade.sh/guide/build-from-source).
 Building requires the Go version in `go.mod` and a C compiler with CGO enabled.
 Contributors: read [AGENTS.md](AGENTS.md) and
 [AI contributor setup](docs/AI_SETUP.md) for the repository workflow and
-validation commands.
+validation commands. The [CLI reference](docs/CLI_REFERENCE.md) lists built-in
+commands, options, and usage examples.
 
 ## Three useful loops
 
@@ -111,6 +116,7 @@ or [Choose a Glade workflow](https://glade.sh/guide/workflows).
   harness row does not implement the corresponding live hosted service.
 
 Use [What Glade runs locally](https://glade.sh/guide/support-map),
+[v0.4.0 known issues](docs/KNOWN-ISSUES.md),
 [Known limitations](https://glade.sh/guide/known-limitations), [stdlib ledger](docs/STDLIB_COVERAGE.md),
 [compatibility policy](docs/COMPATIBILITY.md), and
 [Apex language contract](docs/APEX_LANGUAGE_COMPATIBILITY.md) for detail.

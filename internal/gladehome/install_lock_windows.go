@@ -6,6 +6,14 @@ import (
 	"golang.org/x/sys/windows"
 )
 
+const installLockNoFollow = windows.FILE_FLAG_OPEN_REPARSE_POINT
+
+func installLockLinkCount(file *os.File) (uint64, error) {
+	var info windows.ByHandleFileInformation
+	err := windows.GetFileInformationByHandle(windows.Handle(file.Fd()), &info)
+	return uint64(info.NumberOfLinks), err
+}
+
 func lockInstallFile(file *os.File, exclusive bool) error {
 	var flags uint32
 	if exclusive {

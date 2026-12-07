@@ -24,7 +24,7 @@ func TestEventSubscriberDBTriggerTransitions(t *testing.T) {
 				count  int
 			}{{"Active", 1}, {"Inactive", 0}, {"Active", 1}} {
 				writeTestFile(t, trigger+"-meta.xml", `<ApexTrigger xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+api+`</apiVersion><status>`+step.status+`</status></ApexTrigger>`)
-				store, org, err := openDBStore(db, root)
+				store, org, err := openDBStore(nil, db, root)
 				if err != nil {
 					t.Fatal(err)
 				}

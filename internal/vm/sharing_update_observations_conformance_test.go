@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -28,8 +29,8 @@ type sharingUpdateObservation struct {
 }
 
 // Replay the captured record-update shape, keeping transport and source APIs
-// distinct. Per-run IDs and full native DML wrapper wording remain explicit
-// carries; the stored effect, exception type and status are asserted.
+// distinct. Compare the native DML message after substituting the local
+// record ID for the per-run native ID.
 func TestSharingUpdateObservationsConformance(t *testing.T) {
 	var data struct {
 		Cells      []sharingUpdateObservation `json:"cells"`
@@ -53,7 +54,8 @@ func TestSharingUpdateObservationsConformance(t *testing.T) {
 	if len(data.Cells) != 136 || len(data.Unanswered) != 30 {
 		t.Fatal("incomplete native sharing observation matrix")
 	}
-	matched, partial := 0, 0
+	messageCount := 0
+	messageIDs := regexp.MustCompile(` with id ([[:alnum:]]{18});.*cross-reference id: ([[:alnum:]]{15}): \[\]$`)
 	seen := map[string]bool{}
 	for _, cell := range data.Cells {
 		key := cell.Capture + "/" + cell.TransportAPI + "/" + cell.Label
@@ -61,10 +63,8 @@ func TestSharingUpdateObservationsConformance(t *testing.T) {
 			t.Fatalf("invalid or repeated observation %s", key)
 		}
 		seen[key] = true
-		if len(cell.CarryFields) == 0 {
-			matched++
-		} else {
-			partial++
+		if _, carried := cell.CarryFields["exceptionMessage"]; carried && cell.Native["exceptionMessage"] != nil {
+			messageCount++
 		}
 		t.Run(key, func(t *testing.T) {
 			machine, record := sharingUpdateObservationMachine(cell)
@@ -132,6 +132,7 @@ func TestSharingUpdateObservationsConformance(t *testing.T) {
 				}
 				observed["exceptionType"] = exceptionQualifiedTypeName(runtimeErr.Type)
 				observed["dmlStatus"] = status
+				observed["exceptionMessage"] = runtimeErr.ExceptionMessage()
 				observed["readBackComplete"] = false
 			} else {
 				if execErr != nil {
@@ -144,11 +145,16 @@ func TestSharingUpdateObservationsConformance(t *testing.T) {
 			observed["stage"] = "effect"
 			for name, native := range cell.Native {
 				if reason, carried := cell.CarryFields[name]; carried {
-					if reason == "" || native == nil {
-						t.Fatal("carry requires a reason and native value")
+					message, ok := native.(string)
+					if name != "exceptionMessage" || reason == "" || !ok {
+						t.Fatal("invalid native message provenance")
 					}
-					t.Logf("CARRIED %s: %s; native=%v", name, reason, native)
-					continue
+					ids := messageIDs.FindStringSubmatch(message)
+					if len(ids) != 3 || ids[1][:15] != ids[2] {
+						t.Fatal("expected both forms of the native record ID")
+					}
+					local := apexIDTo18(string(record.ID))
+					native = strings.NewReplacer(ids[1], local, ids[2], local[:15]).Replace(message)
 				}
 				if !reflect.DeepEqual(observed[name], native) {
 					t.Fatalf("%s: Glade=%v native=%v", name, observed[name], native)
@@ -156,8 +162,8 @@ func TestSharingUpdateObservationsConformance(t *testing.T) {
 			}
 		})
 	}
-	if matched != 84 || partial != 52 {
-		t.Fatalf("unexpected matched/partial counts %d/%d", matched, partial)
+	if messageCount != 52 {
+		t.Fatalf("fixture has %d native exception messages, want 52", messageCount)
 	}
 	for _, cell := range data.Unanswered {
 		t.Run("unanswered/"+cell.TransportAPI+"/"+cell.Model+"/"+cell.Sharing, func(t *testing.T) {
@@ -167,7 +173,7 @@ func TestSharingUpdateObservationsConformance(t *testing.T) {
 			t.Logf("UNANSWERED: %s; evidence=%s", cell.Reason, cell.NativeEvidence)
 		})
 	}
-	t.Logf("native observations: matched=%d partial=%d unanswered=%d", matched, partial, len(data.Unanswered))
+	t.Logf("native observations: replayed=%d unanswered=%d", len(data.Cells), len(data.Unanswered))
 }
 
 func sharingUpdateKeyword(sharing string) string {

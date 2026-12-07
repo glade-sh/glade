@@ -24,6 +24,36 @@ func quoteRollupField(objectName, fieldName string) bool {
 	return false
 }
 
+// The insert derives Product2Id from the active entry when the caller leaves
+// the product unset, including an explicit null.
+func (e *Engine) applyQuoteLineItemInsertProduct(record *storage.Record) {
+	if !strings.EqualFold(record.Object, "QuoteLineItem") || !missingInsertField(*record, "Product2Id") {
+		return
+	}
+	entryID := idFromStorageValue(record.Fields["PricebookEntryId"])
+	_, entry, ok := storage.LookupRecordByID(e.Org.Objects["PricebookEntry"].Records, entryID)
+	if !ok || entry.System.IsDeleted {
+		return
+	}
+	if product, ok := entry.GetField("Product2Id"); ok && product.Kind != storage.ValueNull {
+		deleteExplicitNull(record.ExplicitNulls, "Product2Id")
+		record.Fields["Product2Id"] = product
+	}
+}
+
+func (e *Engine) validateQuoteLineItemInsert(record storage.Record) error {
+	if missingInsertField(record, "PricebookEntryId") {
+		return missingStandardInsertFields(record, "PricebookEntryId", "Product2Id")
+	}
+	entryID := idFromStorageValue(record.Fields["PricebookEntryId"])
+	_, entry, ok := storage.LookupRecordByID(e.Org.Objects["PricebookEntry"].Records, entryID)
+	if ok && entry.System.IsDeleted {
+		err := dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{"PricebookEntryId"}, "Price book entry is deleted")
+		return recordDMLErrors{err, err}
+	}
+	return nil
+}
+
 func (e *Engine) applyQuoteLineItemDerivedFields(record *storage.Record) {
 	if e == nil || e.Org == nil || record == nil || !strings.EqualFold(record.Object, "QuoteLineItem") {
 		return

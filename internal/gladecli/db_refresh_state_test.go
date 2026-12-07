@@ -1,0 +1,367 @@
+package gladecli
+
+import (
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/glade-sh/glade/internal/storage"
+)
+
+func TestDBSchemaRefreshPreservesRuntimeFlowAndEmptyStandardObject(t *testing.T) {
+	root := t.TempDir()
+	writeProjectWithWidgetField(t, root, "Original__c")
+	path := filepath.Join(root, "org.sqlite")
+	run := dbUpgradeRunner(t, root, path)
+	seed := filepath.Join(root, "seed.json")
+	writeTestFile(t, seed, `{"objects":[
+		{"name":"FixtureLocal__c","records":[{"id":"a99000000000001"}]},
+		{"name":"ContentNote","records":[]}
+	]}`)
+	run("seed", seed)
+
+	store, org, err := openDBStore(nil, path, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	user := org.Objects["User"]
+	user.Definition.FlowRules = append(user.Definition.FlowRules, storage.FlowRule{Name: "RuntimeOnly", Active: true})
+	org.Objects["User"] = user
+	if err := store.Save(org); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	writeProjectWithWidgetField(t, root, "Added__c")
+	run("inspect")
+	store, err = storage.OpenSQLite(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	refreshed, err := store.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := refreshed.Objects["Widget__c"].Definition.Fields["Added__c"]; !ok {
+		t.Error("refresh omitted the new project field")
+	}
+	if _, ok := refreshed.Objects["FixtureLocal__c"].Records["a99000000000001"]; !ok {
+		t.Error("refresh dropped the fixture-only row")
+	}
+	if note, ok := refreshed.Objects["ContentNote"]; !ok || len(note.Records) != 0 || len(note.Definition.Fields) == 0 {
+		t.Error("refresh dropped the empty ContentNote definition")
+	}
+	if !slices.ContainsFunc(refreshed.Objects["User"].Definition.FlowRules, func(rule storage.FlowRule) bool {
+		return rule.Name == "RuntimeOnly" && rule.Active
+	}) {
+		t.Error("refresh dropped the runtime User Flow")
+	}
+}
+
+func TestDBRefreshRetainsSavedCustomAppWith18CharacterID(t *testing.T) {
+	for _, mode := range []string{"capability", "schema"} {
+		t.Run(mode, func(t *testing.T) {
+			root := t.TempDir()
+			writeProjectWithWidgetField(t, root, "Original__c")
+			config := filepath.Join(root, "glade.yml")
+			writeTestFile(t, config, "org:\n  features: [AddCustomApps:1]\n")
+			run := dbUpgradeRunner(t, root, filepath.Join(root, "org.sqlite"))
+			seed := filepath.Join(root, "seed.json")
+			appID := storage.ID18("02u000000000002")
+			menuID := storage.ID18("0DS000000000002")
+			writeTestFile(t, seed, `{"objects":[
+				{"name":"CustomApplication","records":[{"id":"`+appID+`","fields":{"Label":{"kind":"string","string":"Saved application"}}}]},
+				{"name":"AppMenuItem","records":[{"id":"`+menuID+`","fields":{"Label":{"kind":"string","string":"Saved menu"}}}]}
+			]}`)
+			run("seed", seed)
+
+			writeTestFile(t, config, "org:\n  features: [AddCustomApps:3]\n")
+			if mode == "schema" {
+				writeProjectWithWidgetField(t, root, "Added__c")
+			}
+			for _, tc := range []struct{ object, id, label string }{
+				{"CustomApplication", appID, "Saved application"},
+				{"AppMenuItem", menuID, "Saved menu"},
+			} {
+				var query struct {
+					Records []struct {
+						ID, Label string
+					}
+				}
+				decodeCLIEnvelopeData(t, run("query", "--json", "SELECT Id, Label FROM "+tc.object), "db query", &query)
+				if n := len(query.Records); n != 3 {
+					t.Errorf("%s has %d rows for three configured slots", tc.object, n)
+				}
+				if !slices.ContainsFunc(query.Records, func(record struct{ ID, Label string }) bool {
+					return record.ID == tc.id && record.Label == tc.label
+				}) {
+					t.Errorf("%s lost the saved slot or label", tc.object)
+				}
+			}
+		})
+	}
+}
+
+func TestDBSchemaRefreshPreservesBusinessLicenseApplicationRuntimeFlow(t *testing.T) {
+	const name = "BusinessLicenseApplication"
+	root := execStandardOrgProject(t, "org:\n  features: [PublicSectorAccess]\n")
+	path := filepath.Join(root, "org.sqlite")
+	store, org, err := openDBStore(nil, path, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	object := org.Objects[name]
+	object.Definition.FlowRules = []storage.FlowRule{{Name: "ApplicationRuntimeFlow", Active: true}}
+	org.Objects[name] = object
+	if err := store.Save(org); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	writeTestFile(t, filepath.Join(root, "glade.yml"), "org:\n  features: [HealthCloudAddOn]\n")
+	dbUpgradeRunner(t, root, path)("inspect")
+
+	store, err = storage.OpenSQLite(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	refreshed, err := store.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rules := refreshed.Objects[name].Definition.FlowRules
+	if len(rules) != 1 || rules[0].Name != "ApplicationRuntimeFlow" || !rules[0].Active || rules[0].ProjectSourceOwned {
+		t.Fatalf("refresh lost the database-owned Flow: %+v", rules)
+	}
+	if refreshed.AllowsStandardObject(name) {
+		t.Fatal("database-owned Flow made the application available")
+	}
+}
+
+func TestDBSchemaRefreshPreservesBusinessLicenseApplicationRuntimeDuplicateRule(t *testing.T) {
+	const name = "BusinessLicenseApplication"
+	const id = "0f0000000000001"
+	for _, withRow := range []bool{false, true} {
+		label := "rule only"
+		if withRow {
+			label = "rule and row"
+		}
+		t.Run(label, func(t *testing.T) {
+			root := execStandardOrgProject(t, "org:\n  features: [PublicSectorAccess]\n")
+			path := filepath.Join(root, "org.sqlite")
+			run := dbUpgradeRunner(t, root, path)
+			projectRule := filepath.Join(root, "force-app/main/default/duplicateRules", name+".ProjectRule.duplicateRule-meta.xml")
+			writeTestFile(t, projectRule, `<DuplicateRule xmlns="http://soap.sforce.com/2006/04/metadata"><isActive>true</isActive><actionOnInsert>Block</actionOnInsert></DuplicateRule>`)
+			if withRow {
+				seed := filepath.Join(root, "seed.json")
+				writeTestFile(t, seed, `{"objects":[{"name":"`+name+`","records":[{"id":"`+id+`"}]}]}`)
+				run("seed", seed)
+			}
+			store, org, err := openDBStore(nil, path, root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			object := org.Objects[name]
+			if len(object.Definition.DuplicateRules) != 1 || object.Definition.DuplicateRules[0].Name != "ProjectRule" {
+				t.Fatalf("expected the project rule, got %+v", object.Definition.DuplicateRules)
+			}
+			object.Definition.DuplicateRules = append(object.Definition.DuplicateRules, storage.DuplicateRule{
+				Object: name, Name: "ApplicationRuntimeDuplicate", Active: true, ActionOnInsert: "Block",
+			})
+			org.Objects[name] = object
+			if err := store.Save(org); err != nil {
+				store.Close()
+				t.Fatal(err)
+			}
+			if err := store.Close(); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Remove(projectRule); err != nil {
+				t.Fatal(err)
+			}
+
+			writeTestFile(t, filepath.Join(root, "glade.yml"), "org:\n  features: [HealthCloudAddOn]\n")
+			run("inspect")
+
+			store, err = storage.OpenSQLite(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer store.Close()
+			refreshed, err := store.Load()
+			if err != nil {
+				t.Fatal(err)
+			}
+			carrier := refreshed.Objects[name]
+			if _, hasRow := carrier.Records[id]; hasRow != withRow {
+				t.Fatalf("saved application row present = %t, want %t", hasRow, withRow)
+			}
+			rules := carrier.Definition.DuplicateRules
+			if len(rules) != 1 || rules[0].Name != "ApplicationRuntimeDuplicate" ||
+				!rules[0].Active || rules[0].ActionOnInsert != "Block" {
+				t.Fatalf("refresh did not retain just the database-owned duplicate rule: %+v", rules)
+			}
+			if refreshed.AllowsStandardObject(name) {
+				t.Fatal("database-owned duplicate rule made the application available")
+			}
+		})
+	}
+}
+
+func TestDBPublicSectorStoresBusinessLicenseApplicationUnderCanonicalKey(t *testing.T) {
+	const name = "BusinessLicenseApplication"
+	const projectName = "businesslicenseapplication"
+	const id = "0f0000000000001"
+	for _, route := range []string{"project field", "duplicate rule", "seed"} {
+		t.Run(route, func(t *testing.T) {
+			root := execStandardOrgProject(t, "org:\n  features: [PublicSectorAccess]\n")
+			writeTestFile(t, filepath.Join(root, "force-app/main/default/objects", projectName, "fields/ProjectNote__c.field-meta.xml"),
+				`<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>ProjectNote__c</fullName><label>Project Note</label><type>Text</type><length>80</length></CustomField>`)
+			db := filepath.Join(root, "org.sqlite")
+			run := dbUpgradeRunner(t, root, db)
+			switch route {
+			case "duplicate rule":
+				writeTestFile(t, filepath.Join(root, "force-app/main/default/duplicateRules", name+".ApplicationRule.duplicateRule-meta.xml"),
+					`<DuplicateRule xmlns="http://soap.sforce.com/2006/04/metadata"><isActive>true</isActive><actionOnInsert>Block</actionOnInsert></DuplicateRule>`)
+			case "seed":
+				seed := filepath.Join(root, "seed.json")
+				writeTestFile(t, seed, `{"objects":[{"name":"`+name+`","records":[
+					{"id":"`+id+`","fields":{"ProjectNote__c":{"kind":"string","string":"Saved note"}}}
+				]}]}`)
+				run("seed", seed)
+			}
+			for range 2 {
+				var result struct {
+					Records []struct {
+						ID   string
+						Note string `json:"ProjectNote__c"`
+					}
+				}
+				decodeCLIEnvelopeData(t, run("query", "--json", "SELECT Id, ProjectNote__c FROM "+name), "db query", &result)
+				if route == "seed" && (len(result.Records) != 1 || result.Records[0].ID != id || result.Records[0].Note != "Saved note") {
+					t.Fatalf("query lost the seeded project field: %+v", result)
+				}
+			}
+			store, err := storage.OpenSQLite(db)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer store.Close()
+			org, err := store.Load()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, exists := org.Objects[projectName]; exists {
+				t.Fatal("database keeps a second key for the installed application")
+			}
+			if _, installed := org.Objects[name].Definition.Fields["ProjectNote__c"]; !installed {
+				t.Fatal("database lost the installed application schema")
+			}
+			if route == "duplicate rule" {
+				rules := org.Objects[name].Definition.DuplicateRules
+				if len(rules) != 1 || rules[0].Name != "ApplicationRule" || !rules[0].Active {
+					t.Fatalf("project rule was not attached to the installed application: %+v", rules)
+				}
+			}
+		})
+	}
+}
+
+func TestDBSchemaRefreshDropsDeletedLegacyBusinessLicenseApplicationDuplicateRule(t *testing.T) {
+	const name = "BusinessLicenseApplication"
+	root := execStandardOrgProject(t, "org:\n  features: [PublicSectorAccess]\n")
+	projectRule := filepath.Join(root, "force-app/main/default/duplicateRules", name+".LegacyRule.duplicateRule-meta.xml")
+	writeTestFile(t, projectRule, `<DuplicateRule xmlns="http://soap.sforce.com/2006/04/metadata"><isActive>true</isActive><actionOnInsert>Block</actionOnInsert></DuplicateRule>`)
+	path := filepath.Join(root, "org.sqlite")
+	store, org, err := openDBStore(nil, path, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	application := org.Objects[name]
+	rules := application.Definition.DuplicateRules
+	if len(rules) != 1 || rules[0].ID == "" {
+		t.Fatalf("project rule must have its setup record ID: %+v", rules)
+	}
+	rules[0].ProjectSourceOwned = false
+	org.Objects[name] = application
+	if err := store.Save(org); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(projectRule); err != nil {
+		t.Fatal(err)
+	}
+	writeTestFile(t, filepath.Join(root, "force-app/main/default/objects/Account/fields/Added__c.field-meta.xml"),
+		`<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Added__c</fullName><label>Added</label><type>Text</type><length>80</length></CustomField>`)
+
+	store, org, err = openDBStore(nil, path, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if rules := org.Objects[name].Definition.DuplicateRules; len(rules) != 0 {
+		t.Fatalf("refresh retained the deleted legacy rule: %+v", rules)
+	}
+}
+
+func TestDBRefreshCatalogEquivalentBusinessLicenseApplicationDeclaration(t *testing.T) {
+	const name = "BusinessLicenseApplication"
+	root := execStandardOrgProject(t, "org:\n  features: [HealthCloudAddOn]\n")
+	source, err := os.ReadFile("../automation/testdata/flow_merge_format/Format_constant.flow-meta.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	flow := strings.Replace(string(source), "<object>Account</object>", "<object>"+name+"</object>", 1)
+	writeTestFile(t, filepath.Join(root, "force-app/main/default/flows/Application_Check.flow-meta.xml"), flow)
+	path := filepath.Join(root, "org.sqlite")
+	checkVisibility := func(want bool) {
+		t.Helper()
+		store, org, err := openDBStore(nil, path, root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer store.Close()
+		if got := org.AllowsStandardObject(name); got != want {
+			t.Fatalf("reopened application availability = %t, want %t", got, want)
+		}
+		saved, err := store.Load()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := saved.AllowsStandardObject(name); got != want {
+			t.Fatalf("persisted application availability = %t, want %t", got, want)
+		}
+		if len(saved.Objects[name].Definition.FlowRules) == 0 {
+			t.Fatal("refresh discarded the Flow on the application")
+		}
+	}
+	checkVisibility(false)
+	_, before, _, err := projectOrgAndDBBinding(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	declaration := filepath.Join(root, "force-app/main/default/objects", name, name+".object-meta.xml")
+	writeTestFile(t, declaration, `<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"/>`)
+	_, after, _, err := projectOrgAndDBBinding(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if before.SchemaFingerprint != after.SchemaFingerprint {
+		t.Fatal("fixture declaration changed the structural schema fingerprint")
+	}
+	checkVisibility(true)
+	if err := os.Remove(declaration); err != nil {
+		t.Fatal(err)
+	}
+	checkVisibility(false)
+}

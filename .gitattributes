@@ -9,3 +9,15 @@ internal/apextest/testdata/conformance/profile_field_inventory/org.tsv -whitespa
 internal/apextest/testdata/conformance/profile_object_inventory/org.tsv -whitespace
 # These native observations include a final space in the captured value.
 internal/apextest/testdata/conformance/process_builder_shapes/org.tsv -whitespace
+
+# Empty observations and native exception messages retain their trailing whitespace.
+internal/apextest/testdata/conformance/sosl_search_matrix/org.tsv whitespace=-blank-at-eol
+
+# Release payloads and platform builds must hash the same LWC inputs.
+lwcruntime/src/lightning/graphql-document.mjs text eol=lf
+third_party/lwc/compile.mjs text eol=lf
+third_party/lwc/graphql-validation.mjs text eol=lf
+third_party/lwc/object-metadata-adapters.mjs text eol=lf
+third_party/lwc/salesforce-imports.mjs text eol=lf
+third_party/lwc/patches/** text eol=lf
+third_party/lwc/package-lock.json text eol=lf

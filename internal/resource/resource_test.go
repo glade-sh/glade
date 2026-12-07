@@ -321,6 +321,60 @@ func TestLoadStaticResourceExtensionFileUsesMetaName(t *testing.T) {
 	t.Fatalf("resetcss StaticResource body was not created; records=%#v", org.Objects["StaticResource"].Records)
 }
 
+func TestLoadResourceMemberUnderXMLNamedPackageDirectory(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"staticresources/Assets","default":true},{"path":"staticresources/Assets/templates.xml"}]}`)
+	bundle := filepath.Join(root, "staticresources/Assets")
+	member := filepath.Join(bundle, "templates.xml/logo.js")
+	writeFile(t, member, "console.log('logo');")
+
+	p, err := project.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry, err := LoadProject(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(registry.StaticResources) != 1 {
+		t.Fatalf("static resources = %#v, want Assets", registry.StaticResources)
+	}
+	got := registry.StaticResources[0]
+	if got.Name != "Assets" || got.ContentPath != bundle || len(got.Files) != 1 || got.Files["templates.xml/logo.js"] != member {
+		t.Fatalf("resource = %#v, want Assets with member templates.xml/logo.js", got)
+	}
+}
+
+func TestInstallNetworkFromExternalPackageBelowResourceDirectory(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "app")
+	const dir = "../staticresources/shared/main/default"
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"`+dir+`","default":true}]}`)
+	network := filepath.Join(root, dir, "networks/Demo.network-meta.xml")
+	writeFile(t, network, "<Network/>")
+
+	p, err := project.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p.NetworkFiles) != 1 || p.NetworkFiles[0] != network || len(p.StaticResourceFiles) != 0 {
+		t.Fatalf("networks = %v, resource content = %v, want only Network %s", p.NetworkFiles, p.StaticResourceFiles, network)
+	}
+	org := storage.NewOrgState()
+	storage.ApplyOrgShape(&org, []string{"NetworksEnabled"})
+	if err := ApplyProjectNetworks(&org, p); err != nil {
+		t.Fatal(err)
+	}
+	records := org.Objects["Network"].Records
+	if len(records) != 1 {
+		t.Fatalf("installed %d networks, want Demo", len(records))
+	}
+	for _, record := range records {
+		if got := record.Fields["Name"].String; got != "Demo" {
+			t.Fatalf("installed Network name = %q, want Demo", got)
+		}
+	}
+}
+
 func TestLoadStaticResourcesKeepsDirectoryContentPath(t *testing.T) {
 	root := t.TempDir()
 	content := filepath.Join(root, "force-app/fixture-app/main/staticresources/Bundle/css/main.css")
@@ -476,5 +530,32 @@ func TestFieldSetDisplayedMembersPreserveOrderAndRequiredness(t *testing.T) {
 	raw.DisplayedFields = nil
 	if fields := fieldSetFromXML(raw, "Contact", "Empty", "pkg", "source.xml").Fields; len(fields) != 0 {
 		t.Fatalf("available-only fields = %#v", fields)
+	}
+}
+
+func TestApplyProjectStoresHistoricalVisualforceAPIVersions(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"48.0"}`)
+	sidecarPath := filepath.Join(root, "force-app/main/default/pages/Sidecar.page")
+	writeFile(t, sidecarPath, `<apex:page/>`)
+	writeFile(t, sidecarPath+"-meta.xml", `<ApexPage><apiVersion>49.0</apiVersion></ApexPage>`)
+	writeFile(t, filepath.Join(root, "force-app/main/default/pages/Fallback.page"), `<apex:page/>`)
+
+	p, err := project.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	org := storage.NewOrgState()
+	if err := ApplyProject(&org, p); err != nil {
+		t.Fatal(err)
+	}
+	versions := make(map[string]string)
+	for _, record := range org.Objects["ApexPage"].Records {
+		versions[record.Fields["Name"].String] = record.Fields["ApiVersion"].Decimal
+	}
+	for name, want := range map[string]string{"Sidecar": "49.0", "Fallback": "48.0"} {
+		if got := versions[name]; got != want {
+			t.Errorf("%s API version = %q, want %s", name, got, want)
+		}
 	}
 }

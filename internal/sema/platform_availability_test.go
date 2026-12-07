@@ -43,7 +43,13 @@ func TestGeneratedPlatformAvailabilitySurface(t *testing.T) {
 				return
 			}
 			for _, version := range []string{"62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
-				if unavailable(version) != generatedPlatformSurfaceUnavailable(id, owner, member, version) {
+				want := generatedPlatformSurfaceUnavailable(id, owner, member, version)
+				// Captured native rejections (for example symbol_reference_65_66)
+				// override the generated range at their observed versions.
+				if observedPlatformSourceTypeRejections[strings.TrimPrefix(id, "apex:")][version] {
+					want = true
+				}
+				if unavailable(version) != want {
 					t.Fatalf("API %s availability lookup disagrees with generated range", version)
 				}
 			}

@@ -1,0 +1,5 @@
+case	source
+binds-empty	List<Account> rows = Database.queryWithBinds('SELECT Id FROM Account', new Map<String,Object>());
+binds-pairs	List<Account> rows = Database.queryWithBinds('SELECT Id FROM Account WHERE Name = :needle', new Map<String,Object>{'needle'=>'Alpha','other'=>'Beta'});
+binds-variable-entry	Integer amount=7; List<Account> rows = Database.queryWithBinds('SELECT Id FROM Account WHERE Name = :needle', new Map<String,Object>{'needle'=>amount});
+binds-variable-map	String query = 'SELECT Id FROM Account'; Map<String,Object> binds = new Map<String,Object>(); List<Account> rows = Database.queryWithBinds(query, binds);

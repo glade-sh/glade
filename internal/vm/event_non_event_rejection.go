@@ -16,7 +16,7 @@ func (vm *VM) capturedNonEventAccountList(list Value) bool {
 	if version == "" {
 		version = vm.Org.APIVersion
 	}
-	if !apexversion.AtLeast(version, 62) || apexversion.AtLeast(version, 69) {
+	if !apexversion.AtLeast(version, 50) || apexversion.AtLeast(version, 69) {
 		return false
 	}
 	element, _ := collectionElementType(runtimeObjectType(list))

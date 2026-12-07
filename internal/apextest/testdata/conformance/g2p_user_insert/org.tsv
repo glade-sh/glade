@@ -1,0 +1,6 @@
+ledger_row	route	api	native_observation
+296	istest	51.0-57.0, 59.0-61.0, 63.0-67.0	One-element List<User> insert returned a successful SaveResult
+297	anonymous	50.0-68.0	one User 50.0-68.0 ok
+298	saved class,trigger,queueable	50.0-68.0	ordinary method 50.0-68.0 ok | trigger 50.0-68.0 ok | queueable 50.0-68.0 ok
+299	saved test	50.0-68.0	three valid 50.0-68.0 ok,ok,ok | mixed validity 50.0-68.0 ok,REQUIRED_FIELD_MISSING,ok
+300	saved test,saved class	50.0-68.0	partial 50.0-68.0 ok,REQUIRED_FIELD_MISSING,ok | atomic 50.0-68.0 DmlException/REQUIRED_FIELD_MISSING | third flag false 50.0-68.0 ok,REQUIRED_FIELD_MISSING,ok | per-record SYSTEM_MODE 50.0-68.0 ok | per-record USER_MODE 50.0-68.0 ok | combined options and mode overload 50.0-68.0 compiles | options plus SYSTEM_MODE 50.0-68.0 ok | options plus USER_MODE 50.0-68.0 ok

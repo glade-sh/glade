@@ -8,16 +8,16 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
-func (vm *VM) allowsReflectionClassConstruction(typeName string, class Class) bool {
-	if vm == nil || strings.TrimSpace(vm.reflectionConstructType) == "" {
+func (vm *VM) allowsReflectionClassConstruction(target, typeName string, class Class) bool {
+	if target == "" {
 		return false
 	}
-	target := strings.TrimSpace(vm.reflectionConstructType)
 	return strings.EqualFold(target, typeName) ||
 		strings.EqualFold(target, class.Name) ||
 		strings.EqualFold(target, runtimeClassName(class)) ||
@@ -141,7 +141,8 @@ func (vm *VM) constructCollectionValue(typeName string, args []Value, namedArgs 
 				}
 			}
 		}
-		if !literalArgs && len(args) == 1 && (args[0].Kind == ValueList || args[0].Kind == ValueSet) {
+		// A typed null list supplies zero members to the copy constructor.
+		if !literalArgs && len(args) == 1 && (args[0].Kind == ValueList || args[0].Kind == ValueSet || typedNullCollectionBase(args[0]) == "List") {
 			value := List(append([]Value(nil), collectionMembers(args[0])...)...)
 			// Copying native Id slots preserves their membership.
 			if element, ok := collectionElementType(typeName); ok && strings.EqualFold(canonicalRuntimePlatformType(element), "Id") && args[0].Kind == ValueList {
@@ -303,10 +304,16 @@ func (vm *VM) copySObjectFieldMapEntries(source Value) Value {
 }
 
 func (vm *VM) constructValueWithLiteral(typeName string, args []Value, namedArgs map[string]Value, result *Result, literalArgs bool) (Value, error) {
-	return vm.constructValueWithNamedArgOrder(typeName, args, namedArgs, nil, result, literalArgs)
+	return vm.constructValueWithOptions(typeName, args, namedArgs, result, constructionOptions{literalArgs: literalArgs})
 }
 
-func (vm *VM) constructValueWithNamedArgOrder(typeName string, args []Value, namedArgs map[string]Value, namedArgOrder []string, result *Result, literalArgs bool) (Value, error) {
+type constructionOptions struct {
+	namedArgOrder    []string
+	literalArgs      bool
+	reflectionTarget string
+}
+
+func (vm *VM) constructValueWithOptions(typeName string, args []Value, namedArgs map[string]Value, result *Result, opts constructionOptions) (Value, error) {
 	explicitSystemRuntimeType := len(typeName) > len("System.") &&
 		strings.EqualFold(typeName[:len("System.")], "System.") &&
 		isCanonicalRuntimeTypeName(typeName[len("System."):])
@@ -344,7 +351,7 @@ func (vm *VM) constructValueWithNamedArgOrder(typeName string, args []Value, nam
 	if scalarConstructorForbidden(typeName) {
 		return Null, fmt.Errorf("Type cannot be constructed: %s", strings.TrimPrefix(typeName, "System."))
 	}
-	if value, handled, err := vm.constructCollectionValue(typeName, args, namedArgs, literalArgs); handled || err != nil {
+	if value, handled, err := vm.constructCollectionValue(typeName, args, namedArgs, opts.literalArgs); handled || err != nil {
 		if err == nil && value.Kind == ValueList {
 			element, _ := collectionElementType(typeName)
 			value.genericSObjectList = strings.EqualFold(element, "SObject")
@@ -456,7 +463,7 @@ func (vm *VM) constructValueWithNamedArgOrder(typeName string, args []Value, nam
 		if class.IsInterface {
 			return Null, fmt.Errorf("cannot instantiate interface %s", typeName)
 		}
-		reflectionConstruction := vm.allowsReflectionClassConstruction(typeName, class)
+		reflectionConstruction := vm.allowsReflectionClassConstruction(opts.reflectionTarget, typeName, class)
 		if !reflectionConstruction {
 			if err := vm.checkClassAccess(typeName, typeName); err != nil {
 				return Null, err
@@ -489,6 +496,9 @@ func (vm *VM) constructValueWithNamedArgOrder(typeName string, args []Value, nam
 		// Only an exception reads the frames; capturing them qualifies every
 		// frame's symbol, which every other `new` would pay for nothing.
 		if isExceptionType(typeName) {
+			if class.PlatformType {
+				object.exceptionFlags |= exceptionPlatformClass
+			}
 			// The uncaught anonymous rows in exception_rhs_call_frames/org.tsv
 			// cover an empty nested exception owned by the throwing class.
 			if len(vm.callStack) == 1 && vm.callStack[0].anonymousDirectCandidate {
@@ -524,12 +534,26 @@ func (vm *VM) constructValueWithNamedArgOrder(typeName string, args []Value, nam
 				object.Fields[field] = value
 			}
 		}
-		if err := vm.runInstanceInitializers(class, object, result); err != nil {
+		ctorArgs := args
+		ctor, matchedCtor, ambiguous := vm.matchConstructor(class, args)
+		if passiveDTO && len(namedArgs) != 0 {
+			ctor, ctorArgs, matchedCtor, ambiguous = vm.matchConstructorWithNamedArgs(class, args, namedArgs)
+		}
+		legacyCaller := vm.currentMethod.usesLegacyHierarchyOrgDefaults()
+		if reflectionConstruction {
+			legacyCaller = class.usesLegacyHierarchyOrgDefaults()
+		}
+		if matchedCtor && explicitConstructorChain(ctor) == "this" {
+			// A delegating constructor supplies the constructing frame for
+			// its own class's initializers.
+			legacyCaller = ctor.usesLegacyHierarchyOrgDefaults()
+		}
+		if err := vm.runInstanceInitializers(class, object, result, legacyCaller); err != nil {
 			return Null, err
 		}
 		if !passiveDTO {
 			delete(object.Fields, sobjectExplicitFieldsField)
-			for _, field := range sObjectConstructorNamedArgFields(typeName, isSObjectCtor, namedArgs, namedArgOrder) {
+			for _, field := range sObjectConstructorNamedArgFields(typeName, isSObjectCtor, namedArgs, opts.namedArgOrder) {
 				value := namedArgs[field]
 				if isSObjectCtor {
 					vm.setExplicitSObjectFieldValue(&object, field, value)
@@ -538,12 +562,7 @@ func (vm *VM) constructValueWithNamedArgOrder(typeName string, args []Value, nam
 				}
 			}
 		}
-		ctorArgs := args
-		ctor, ok, ambiguous := vm.matchConstructor(class, args)
-		if passiveDTO && len(namedArgs) != 0 {
-			ctor, ctorArgs, ok, ambiguous = vm.matchConstructorWithNamedArgs(class, args, namedArgs)
-		}
-		if ok {
+		if matchedCtor {
 			if err := vm.commerceInventoryOutsideTestError(typeName); err != nil {
 				return Null, err
 			}
@@ -577,7 +596,7 @@ func (vm *VM) constructValueWithNamedArgOrder(typeName string, args []Value, nam
 				bindPassiveConstructorArgs(&object, ctor, ctorArgs)
 				vm.bindPassivePaymentConstructor(&object, ctor, ctorArgs)
 				bindCartValidationOutputRelatedEntity(&object, ctorArgs)
-				bindCommerceInventoryConstructorAliases(&object)
+				bindCommerceConstructorAliases(&object)
 			}
 		} else if ambiguous {
 			return Null, fmt.Errorf("ambiguous %s constructor with %d argument(s)", typeName, len(args))
@@ -600,7 +619,7 @@ func (vm *VM) constructValueWithNamedArgOrder(typeName string, args []Value, nam
 		}
 		if !passiveDTO {
 			delete(object.Fields, sobjectExplicitFieldsField)
-			for _, field := range sObjectConstructorNamedArgFields(typeName, isSObjectCtor, namedArgs, namedArgOrder) {
+			for _, field := range sObjectConstructorNamedArgFields(typeName, isSObjectCtor, namedArgs, opts.namedArgOrder) {
 				value := namedArgs[field]
 				if isSObjectCtor {
 					vm.setExplicitSObjectFieldValue(&object, field, value)
@@ -855,7 +874,7 @@ func (vm *VM) constructValueWithNamedArgOrder(typeName string, args []Value, nam
 				return Null, fmt.Errorf("PageReference constructor expects URL String or ApexPage record")
 			}
 		}
-		return vm.newPageReference(rawURL), nil
+		return vm.rememberHeapPageReference(vm.newPageReference(rawURL)), nil
 	case "Cookie", "System.Cookie":
 		if len(namedArgs) != 0 {
 			return Null, fmt.Errorf("Cookie constructor does not support named arguments")
@@ -1159,6 +1178,9 @@ func (vm *VM) constructValueWithNamedArgOrder(typeName string, args []Value, nam
 		if len(args) != 1 || len(namedArgs) != 0 || (args[0].Kind != ValueList && !(args[0].Kind == ValueObject && args[0].Type == "Database.QueryLocator")) {
 			return Null, fmt.Errorf("ApexPages.StandardSetController constructor expects List or QueryLocator")
 		}
+		if args[0].Kind == ValueList && vm.testContext == nil && vm.CurrentPage().Fields["url"].Text == "" {
+			return Null, NewUncatchablePlatformFault("No Visualforce context has been established!")
+		}
 		return newStandardSetController(args[0])
 	case "ApexPages.Message":
 		return newApexPagesMessage(args)
@@ -1335,7 +1357,7 @@ func (vm *VM) constructValueWithNamedArgOrder(typeName string, args []Value, nam
 	if definition.APIName != "" {
 		vm.initializeConstructedSObjectSchemaDefaults(&object, objectType)
 	}
-	for _, field := range sObjectConstructorNamedArgFields(objectType, definition.APIName != "", namedArgs, namedArgOrder) {
+	for _, field := range sObjectConstructorNamedArgFields(objectType, definition.APIName != "", namedArgs, opts.namedArgOrder) {
 		value := namedArgs[field]
 		if strings.EqualFold(field, "Id") && definition.KeyPrefix != "" {
 			if id, ok := sObjectIDFromValue(value); ok && validateApexIDShape(string(id)) == nil && !strings.HasPrefix(string(id), definition.KeyPrefix) {
@@ -1577,9 +1599,13 @@ func applyExceptionConstructorArgs(object *Value, args []Value) (bool, error) {
 			return true, nil
 		}
 		setExceptionMessage(object, args[0])
-		object.exceptionMessageConstructor = args[0].Kind == ValueString &&
+		if args[0].Kind == ValueString &&
 			(args[0].Type == "" || strings.EqualFold(args[0].Type, "String")) &&
-			(args[0].Static == "" || strings.EqualFold(args[0].Static, "String"))
+			(args[0].Static == "" || strings.EqualFold(args[0].Static, "String")) {
+			object.exceptionFlags |= exceptionMessageConstructor
+		} else {
+			object.exceptionFlags &^= exceptionMessageConstructor
+		}
 		return true, nil
 	case 2:
 		if strings.EqualFold(exceptionTypeName(object.Type), "InvalidParameterValueException") &&
@@ -1749,7 +1775,11 @@ func urlHostValue(parsed *url.URL) string {
 	return host
 }
 
-func (vm *VM) runInstanceInitializers(class Class, object Value, result *Result) error {
+func (class Class) usesLegacyHierarchyOrgDefaults() bool {
+	return apexversion.Before(savedSourceAPIVersion(class.SavedAPIVersion, class.APIVersion), 22)
+}
+
+func (vm *VM) runInstanceInitializers(class Class, object Value, result *Result, legacyCaller bool) error {
 	if vm.coverage != nil {
 		vm.coverage.CoverClassInit(runtimeClassName(class), false)
 	}
@@ -1809,13 +1839,19 @@ func (vm *VM) runInstanceInitializers(class Class, object Value, result *Result)
 		if owner := runtimeClassName(class); owner != "" {
 			initializer.ClassName = owner
 		}
+		// Through API 24 an initializer resolves the missing-row lookup in
+		// its constructing frame. From API 25 it always gets a placeholder.
+		initializer.isInstanceInitializer = true
+		initializer.instanceInitializerLegacyOrgDefaults = legacyCaller &&
+			apexversion.Before(savedSourceAPIVersion(initializer.SavedAPIVersion, initializer.APIVersion), 25)
 		if _, err := vm.callMethodWithReceiver(initializer, object, nil, result); err != nil {
 			return err
 		}
 	}
 	if superName := vm.resolvedSuperClassName(class); superName != "" {
 		if superClass, ok := vm.lookupClass(superName); ok {
-			return vm.runInstanceInitializers(superClass, object, result)
+			// The derived class is the constructing frame for its base class.
+			return vm.runInstanceInitializers(superClass, object, result, class.usesLegacyHierarchyOrgDefaults())
 		}
 	}
 	return nil
@@ -1853,16 +1889,13 @@ func isExceptionType(typeName string) bool {
 	return isBuiltinExceptionType(typeName) || hasSuffixFold(typeName, "Exception")
 }
 
-func isThrownAuraHandledException(value Value) bool {
-	if !strings.EqualFold(value.Type, "AuraHandledException") && !strings.EqualFold(value.Type, "System.AuraHandledException") {
+// Aura constructor text is the Lightning error payload. Apex sees the default
+// exception message until setMessage supplies an explicit message.
+func auraHandledExceptionUsesDefaultMessage(value Value) bool {
+	if value.Kind != ValueObject || (value.classInstance && value.exceptionFlags&exceptionPlatformClass == 0) {
 		return false
 	}
-	thrown, ok := value.Fields["__thrown"]
-	return ok && thrown.Kind == ValueBool && thrown.Bool
-}
-
-func isThrownAuraHandledExceptionWithoutExplicitMessage(value Value) bool {
-	if !isThrownAuraHandledException(value) {
+	if !strings.EqualFold(value.Type, "AuraHandledException") && !strings.EqualFold(value.Type, "System.AuraHandledException") {
 		return false
 	}
 	explicit, ok := value.Fields["__messageSet"]
@@ -2251,7 +2284,7 @@ func constructProcessPluginDescribeResultParameter(typeName string, args []Value
 
 func (vm *VM) callImplicitSuperConstructor(class Class, ctor Method, object Value, result *Result) error {
 	superName := vm.resolvedSuperClassName(class)
-	if superName == "" || constructorHasExplicitChain(ctor) {
+	if superName == "" || explicitConstructorChain(ctor) != "" {
 		return nil
 	}
 	superClass, ok := vm.lookupClass(superName)
@@ -2272,12 +2305,19 @@ func (vm *VM) callImplicitSuperConstructor(class Class, ctor Method, object Valu
 	return err
 }
 
-func constructorHasExplicitChain(ctor Method) bool {
+// An explicit constructor invocation is the first statement of the constructor.
+func explicitConstructorChain(ctor Method) string {
 	if len(ctor.Program.Instructions) == 0 {
-		return false
+		return ""
 	}
 	first := ctor.Program.Instructions[0]
-	return first.Op == ir.OpExpr && first.Expr.Kind == ir.ExprCall && (first.Expr.Callee == "this" || first.Expr.Callee == "super")
+	if first.Op == ir.OpExpr && first.Expr.Kind == ir.ExprCall {
+		switch first.Expr.Callee {
+		case "this", "super":
+			return first.Expr.Callee
+		}
+	}
+	return ""
 }
 
 func (vm *VM) callChainedConstructor(callee string, args []Value, result *Result) (Value, error) {
@@ -2476,8 +2516,9 @@ func (vm *VM) resolveInstanceMethodSeen(typeName, method string, seen map[string
 
 func (vm *VM) resolveInstanceMethodForArgs(typeName, method string, args []Value) (Method, bool, bool) {
 	typeName = vm.resolveRuntimeTypeName(typeName)
-	cacheKey := vm.methodResolveCacheKey("i", typeName, method, args)
-	if cached, ok := vm.methodResolveCache[cacheKey]; ok {
+	var keyStorage [128]byte
+	cacheKey := vm.appendMethodResolveCacheKey(keyStorage[:0], 'i', []string{typeName}, method, args)
+	if cached, ok := vm.methodResolveCache[string(cacheKey)]; ok {
 		return cached.Method, cached.OK, false
 	}
 	if class, ok := vm.lookupClass(typeName); ok && class.IsInterface {
@@ -2489,7 +2530,7 @@ func (vm *VM) resolveInstanceMethodForArgs(typeName, method string, args []Value
 			if vm.methodResolveCache == nil {
 				vm.methodResolveCache = make(map[string]methodResolution)
 			}
-			vm.methodResolveCache[cacheKey] = methodResolution{Method: target, OK: ok}
+			vm.methodResolveCache[string(cacheKey)] = methodResolution{Method: target, OK: ok}
 		}
 		return target, ok, ambiguous
 	}
@@ -2507,7 +2548,7 @@ func (vm *VM) resolveInstanceMethodForArgs(typeName, method string, args []Value
 				if vm.methodResolveCache == nil {
 					vm.methodResolveCache = make(map[string]methodResolution)
 				}
-				vm.methodResolveCache[cacheKey] = methodResolution{Method: target, OK: ok}
+				vm.methodResolveCache[string(cacheKey)] = methodResolution{Method: target, OK: ok}
 			}
 			return target, ok, ambiguous
 		}
@@ -2517,7 +2558,7 @@ func (vm *VM) resolveInstanceMethodForArgs(typeName, method string, args []Value
 		if vm.methodResolveCache == nil {
 			vm.methodResolveCache = make(map[string]methodResolution)
 		}
-		vm.methodResolveCache[cacheKey] = methodResolution{Method: target, OK: ok}
+		vm.methodResolveCache[string(cacheKey)] = methodResolution{Method: target, OK: ok}
 	}
 	return target, ok, ambiguous
 }
@@ -3033,8 +3074,9 @@ func (vm *VM) resolveStaticMethodForArgs(typeName, method string, args []Value) 
 // resolveStaticMethodForArgsWithOrigin records whether resolution used the lexical enclosing-class fallback.
 func (vm *VM) resolveStaticMethodForArgsWithOrigin(typeName, method string, args []Value) (Method, bool, bool, bool) {
 	candidates := vm.staticTypeNameCandidates(typeName)
-	cacheKey := vm.methodResolveCacheKey("s", strings.Join(candidates, "|"), method, args)
-	if cached, ok := vm.methodResolveCache[cacheKey]; ok {
+	var keyStorage [128]byte
+	cacheKey := vm.appendMethodResolveCacheKey(keyStorage[:0], 's', candidates, method, args)
+	if cached, ok := vm.methodResolveCache[string(cacheKey)]; ok {
 		return cached.Method, cached.OK, false, cached.Enclosing
 	}
 	// A project caller resolves an unqualified static call against the local
@@ -3050,7 +3092,7 @@ func (vm *VM) resolveStaticMethodForArgsWithOrigin(typeName, method string, args
 				if vm.methodResolveCache == nil {
 					vm.methodResolveCache = make(map[string]methodResolution)
 				}
-				vm.methodResolveCache[cacheKey] = methodResolution{Method: target, OK: ok}
+				vm.methodResolveCache[string(cacheKey)] = methodResolution{Method: target, OK: ok}
 			}
 			return target, ok, ambiguous, false
 		}
@@ -3065,7 +3107,7 @@ func (vm *VM) resolveStaticMethodForArgsWithOrigin(typeName, method string, args
 				if vm.methodResolveCache == nil {
 					vm.methodResolveCache = make(map[string]methodResolution)
 				}
-				vm.methodResolveCache[cacheKey] = methodResolution{Method: target, OK: true}
+				vm.methodResolveCache[string(cacheKey)] = methodResolution{Method: target, OK: true}
 				return target, true, false, false
 			}
 			class, ok := vm.lookupClass(searchType)
@@ -3096,7 +3138,7 @@ func (vm *VM) resolveStaticMethodForArgsWithOrigin(typeName, method string, args
 				if vm.methodResolveCache == nil {
 					vm.methodResolveCache = make(map[string]methodResolution)
 				}
-				vm.methodResolveCache[cacheKey] = methodResolution{Method: target, OK: true, Enclosing: true}
+				vm.methodResolveCache[string(cacheKey)] = methodResolution{Method: target, OK: true, Enclosing: true}
 				return target, true, false, true
 			}
 			ownerClass, ok := vm.lookupClass(owner)
@@ -3109,7 +3151,7 @@ func (vm *VM) resolveStaticMethodForArgsWithOrigin(typeName, method string, args
 	if vm.methodResolveCache == nil {
 		vm.methodResolveCache = make(map[string]methodResolution)
 	}
-	vm.methodResolveCache[cacheKey] = methodResolution{}
+	vm.methodResolveCache[string(cacheKey)] = methodResolution{}
 	return Method{}, false, false, false
 }
 
@@ -3348,40 +3390,57 @@ func (vm *VM) registeredMethodCandidates(name string) []Method {
 	return out
 }
 
-func (vm *VM) methodResolveCacheKey(kind, typeName, method string, args []Value) string {
-	var b strings.Builder
-	b.WriteString(kind)
+// Keep the lookup key in caller-provided storage. A cache hit uses Go's
+// allocation-free byte slice to string conversion for map lookups.
+func (vm *VM) appendMethodResolveCacheKey(key []byte, kind byte, types []string, method string, args []Value) []byte {
+	key = append(key, kind)
 	if vm.currentMethod.Dependency {
-		b.WriteString(":dependency")
+		key = append(key, ":dependency|"...)
 	} else {
-		b.WriteString(":project")
-	}
-	b.WriteByte('|')
-	if !vm.currentMethod.Dependency {
-		b.WriteString(vm.currentMethod.SourceUnit)
-		b.WriteByte('|')
+		key = append(key, ":project|"...)
+		key = append(key, vm.currentMethod.SourceUnit...)
+		key = append(key, '|')
 	}
 	if entry := vm.testSourceEntry(); entry != nil {
-		b.WriteString("test-entry|")
-		b.WriteString(entry.className)
-		b.WriteByte('|')
-		b.WriteString(entry.file)
-		b.WriteByte('|')
+		key = append(key, "test-entry|"...)
+		key = append(key, entry.className...)
+		key = append(key, '|')
+		key = append(key, entry.file...)
+		key = append(key, '|')
 	} else if entry := vm.testSourceCaller(); entry != nil {
-		b.WriteString("test-source|")
-		b.WriteString(entry.className)
-		b.WriteByte('|')
-		b.WriteString(entry.file)
-		b.WriteByte('|')
+		key = append(key, "test-source|"...)
+		key = append(key, entry.className...)
+		key = append(key, '|')
+		key = append(key, entry.file...)
+		key = append(key, '|')
 	}
-	b.WriteString(strings.ToLower(typeName))
-	b.WriteByte('|')
-	b.WriteString(strings.ToLower(method))
-	for _, arg := range args {
-		b.WriteByte('|')
-		b.WriteString(valueShape(arg))
+	for i, typeName := range types {
+		if i > 0 {
+			key = append(key, '|')
+		}
+		key = append(key, strings.ToLower(typeName)...)
 	}
-	return b.String()
+	key = append(key, '|')
+	key = append(key, strings.ToLower(method)...)
+	// Keep the argument encoding consistent with valueShape.
+	for i := range args {
+		arg := &args[i]
+		key = append(key, '|')
+		key = append(key, string(arg.Kind)...)
+		if arg.Type != "" {
+			key = append(key, ':')
+			key = append(key, arg.Type...)
+		}
+		if arg.Static != "" {
+			key = append(key, ":static="...)
+			key = append(key, arg.Static...)
+		}
+		if arg.Runtime != "" {
+			key = append(key, ":runtime="...)
+			key = append(key, arg.Runtime...)
+		}
+	}
+	return key
 }
 
 func (vm *VM) testSourceEntry() *testExecutionEntry {
@@ -3425,9 +3484,20 @@ func (vm *VM) matchMethodByArgs(candidates []Method, args []Value) (Method, bool
 		return target, true, false
 	}
 	applicable := make([]Method, 0, len(candidates))
-	seen := make(map[string]int, len(candidates))
+	// seen maps a source alias key to its slot in applicable. Keys only
+	// matter once a second candidate applies, so the first applicable
+	// candidate is keyed when that happens. Most calls have one.
+	var seen map[string]int
 	for _, candidate := range candidates {
 		if vm.methodApplicable(candidate, args) {
+			if len(applicable) == 0 {
+				applicable = append(applicable, candidate)
+				continue
+			}
+			if seen == nil {
+				seen = make(map[string]int, len(candidates))
+				seen[registeredMethodSourceAliasKey(applicable[0])] = 0
+			}
 			signature := registeredMethodSourceAliasKey(candidate)
 			if index, exists := seen[signature]; exists {
 				if vm.preferMethodCandidate(candidate, applicable[index]) {
@@ -3840,14 +3910,91 @@ func fillLexicalOwnerCandidates(owner string, buf *[2]string) int {
 }
 
 func (vm *VM) superClassName(className string) string {
+	return vm.superClassNameDuringResolution(className, nil)
+}
+
+func (vm *VM) superClassNameDuringResolution(className string, resolving map[string]bool) string {
 	class, ok := vm.lookupClass(className)
 	if !ok {
 		return ""
 	}
-	return vm.resolvedSuperClassName(class)
+	return vm.resolveSuperClass(class, resolving)
 }
 
 func (vm *VM) resolvedSuperClassName(class Class) string {
+	return vm.resolveSuperClass(class, nil)
+}
+
+type superCycleEntry struct {
+	generation uint64
+	cyclic     bool
+}
+
+func superCycleKey(class Class) string {
+	return strings.ToLower(class.Namespace + "|" + class.Name)
+}
+
+func (vm *VM) resolveSuperClass(class Class, resolving map[string]bool) string {
+	if strings.TrimSpace(class.SuperClass) == "" {
+		return ""
+	}
+	key := superCycleKey(class)
+	if resolving[key] {
+		// Inherited inner-type lookup can seek a superclass whose
+		// resolution already depends on this lookup.
+		return ""
+	}
+	outermost := resolving == nil
+	if outermost {
+		resolving = make(map[string]bool)
+	}
+	resolving[key] = true
+	defer delete(resolving, key)
+
+	name := vm.resolvedSuperClassNameUnchecked(class, resolving)
+	if name == "" {
+		return ""
+	}
+	if entry, ok := vm.superCycleCache[key]; outermost && ok && entry.generation == vm.classLookupGeneration {
+		if entry.cyclic {
+			return ""
+		}
+		return name
+	}
+
+	cyclic := vm.superClassChainCyclic(key, name, resolving)
+	// A nested check may have skipped an active superclass lookup. Its
+	// verdict is valid only in this resolution, so leave the cache alone.
+	if outermost {
+		if vm.superCycleCache == nil {
+			vm.superCycleCache = make(map[string]superCycleEntry)
+		}
+		vm.superCycleCache[key] = superCycleEntry{generation: vm.classLookupGeneration, cyclic: cyclic}
+	}
+	if cyclic {
+		return ""
+	}
+	return name
+}
+
+func (vm *VM) superClassChainCyclic(key, name string, resolving map[string]bool) bool {
+	seen := map[string]bool{key: true}
+	for name != "" {
+		superClass, ok := vm.lookupClass(name)
+		if !ok {
+			break
+		}
+		nextKey := superCycleKey(superClass)
+		if seen[nextKey] {
+			return true
+		}
+		seen[nextKey] = true
+		name = vm.resolvedSuperClassNameUnchecked(superClass, resolving)
+	}
+	return false
+}
+
+func (vm *VM) resolvedSuperClassNameUnchecked(class Class, resolving map[string]bool) string {
 	superName := strings.TrimSpace(class.SuperClass)
 	if superName == "" {
 		return ""
@@ -3875,7 +4022,7 @@ func (vm *VM) resolvedSuperClassName(class Class) string {
 	for enclosing := class.Name; strings.Contains(enclosing, "."); {
 		enclosing = enclosing[:strings.LastIndexByte(enclosing, '.')]
 		seen := make(map[string]bool)
-		for super := vm.superClassName(enclosing); super != ""; super = vm.superClassName(super) {
+		for super := vm.superClassNameDuringResolution(enclosing, resolving); super != ""; super = vm.superClassNameDuringResolution(super, resolving) {
 			key := strings.ToLower(super)
 			if seen[key] {
 				break
@@ -3950,13 +4097,13 @@ func (vm *VM) compareTypeSpecificity(left, right string) int {
 func (vm *VM) typeHasShortAncestor(typeName, target string, seen map[string]bool) bool {
 	typeName = strings.TrimSpace(systemInterfaceAlias(typeName))
 	target = strings.TrimSpace(systemInterfaceAlias(target))
-	if typeName == "" || target == "" || strings.Contains(target, ".") || seen[typeName] {
+	if typeName == "" || target == "" || seen[typeName] {
 		return false
 	}
 	if resolved, ok := vm.resolveClassName(typeName); ok {
 		typeName = resolved
 	}
-	if strings.EqualFold(shortTypeName(typeName), target) {
+	if vm.assignableShortTypeMatch(typeName, target) {
 		return true
 	}
 	seen[typeName] = true
@@ -4129,7 +4276,7 @@ func newNullDereferenceError(context string) error {
 }
 
 func listIndexException(index int) error {
-	return newExceptionError("ListException", fmt.Sprintf("List index out of bounds: %d", index))
+	return newExceptionError("System.ListException", fmt.Sprintf("List index out of bounds: %d", index))
 }
 
 func annotateException(value Value, stack []callFrame) Value {
@@ -4158,7 +4305,7 @@ func annotateExceptionContext(value Value, stack []callFrame) Value {
 	value.Fields["__stackTrace"] = String(stackTraceString(stack))
 	// An exception raised below an anonymous caller carries that caller's
 	// line. How many AnonymousBlock frames follow depends on the type.
-	if len(stack) >= 2 && stack[0].anonymousCallerLine > 0 && stack[len(stack)-1].statement {
+	if len(stack) >= 2 && stack[len(stack)-1].statement && stack[0].anonymousCallerLine > 0 {
 		triggerBoundary := false
 		for _, frame := range stack {
 			if hasSuffixFold(frame.File, ".trigger") {
@@ -4167,7 +4314,17 @@ func annotateExceptionContext(value Value, stack []callFrame) Value {
 			}
 		}
 		if !triggerBoundary {
-			value.exceptionAnonymousCallerLine = stack[0].anonymousCallerLine
+			caller := stack[0]
+			// NATIVE apextest/testdata/trigger_assert_wrap/org.tsv:554-555.
+			// Caught DML errors retain the anonymous caller at matching APIs 50–68.
+			if caller.hasAnonymousFaultCapture() || exceptionTypeName(value.Type) == "DmlException" {
+				value.exceptionAnonymousCallerLine = caller.anonymousCallerLine
+			} else if exceptionTypeName(value.Type) == "IllegalArgumentException" {
+				// NATIVE apextest/testdata/conformance/source_boundary/observations/org.tsv
+				// anonymous/trace at APIs 50.0–68.0 (rows 3, 10, …, 129).
+				value.exceptionAnonymousCallerLine = caller.anonymousCallerLine
+				value.exceptionFlags |= exceptionOwnTraceCaller
+			}
 		}
 	}
 	return value
@@ -4267,7 +4424,8 @@ func (vm *VM) exceptionMatches(catchType string, thrown Value) bool {
 	typeName := exceptionTypeName(thrown.Type)
 	if strings.EqualFold(typeName, "AssertException") || strings.EqualFold(typeName, "EventObjectException") ||
 		strings.EqualFold(typeName, "FinalException") || strings.EqualFold(typeName, "LimitException") ||
-		strings.EqualFold(typeName, "ProcedureException") || strings.EqualFold(typeName, "UnexpectedException") {
+		strings.EqualFold(typeName, "ProcedureException") ||
+		(strings.EqualFold(typeName, "UnexpectedException") && thrown.exceptionFlags&exceptionCatchableUnexpected == 0) {
 		if class, source := vm.lookupClass(thrown.Type); !source || class.PlatformType {
 			return false
 		}
@@ -4534,7 +4692,9 @@ func (vm *VM) evalInstanceOf(value Value, target string) Value {
 		if vm.genericInterfaceComparatorInstanceOf(value, target) {
 			return Bool(true)
 		}
-		return Bool(vm.typeMatches(runtimeObjectType(value), target, make(map[string]bool)))
+		concreteType := runtimeObjectType(value)
+		return Bool(vm.paymentGatewayResponseInterfaceMatch(concreteType, target) ||
+			vm.typeMatches(concreteType, target, make(map[string]bool)))
 	}
 	if vm.source37RecordListScalarInstance(value, target) {
 		return Bool(true)
@@ -4781,7 +4941,7 @@ func exceptionToString(value Value) string {
 	// E-F01-3/4/5: an unthrown IllegalArgumentException(String) has the
 	// empty-field display in direct, scalar and list conversions. Other
 	// constructors, thrown faults and builtin exception types are uncaptured.
-	if typeName == "IllegalArgumentException" && value.exceptionMessageConstructor &&
+	if typeName == "IllegalArgumentException" && value.exceptionFlags&exceptionMessageConstructor != 0 &&
 		!value.Fields["__thrown"].Bool && !value.Fields["__messageSet"].Bool {
 		if message := value.Fields["message"]; message.Kind == ValueString && message.Text != "" {
 			return typeName + ":[]: " + message.Text
@@ -4808,7 +4968,7 @@ func exceptionToString(value Value) string {
 		return typeName + ":[" + strings.Join(parts, ", ") + "]: " + message
 	}
 	message := ""
-	if raw, ok := value.Fields["message"]; ok && raw.Kind == ValueString {
+	if raw, ok := value.Fields["message"]; ok && raw.Kind == ValueString && !auraHandledExceptionUsesDefaultMessage(value) {
 		message = raw.Text
 	}
 	if message == "" && isBuiltinExceptionType(typeName) {

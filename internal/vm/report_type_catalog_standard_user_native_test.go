@@ -2,6 +2,7 @@ package vm
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -28,6 +29,44 @@ func TestProjectReportStandardUserCatalogNative(t *testing.T) {
 	if e = json.Unmarshal(flagsRaw, &flags); e != nil {
 		t.Fatal(e)
 	}
+	// Each new catalog matched its historical companion except for relative date filters.
+	// Each row records the clock used to reproduce its relative date filters.
+	runFacts, e := os.ReadFile(filepath.Join(dir, "RUN-FACTS.txt"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	type observation struct {
+		companion   string
+		dateFilters string
+		clock       time.Time
+	}
+	dateFilters := map[string][]byte{}
+	observations := map[string]observation{}
+	for _, line := range strings.Split(string(runFacts), "\n") {
+		fields := strings.Split(line, "\t")
+		switch fields[0] {
+		case "catalog-date-filters":
+			if len(fields) != 3 || dateFilters[fields[1]] != nil || !json.Valid([]byte(fields[2])) {
+				t.Fatal("invalid or repeated native date filters")
+			}
+			dateFilters[fields[1]] = []byte(fields[2])
+		case "catalog-observation":
+			if len(fields) != 7 {
+				t.Fatal("invalid catalog observation")
+			}
+			clock, err := time.Parse(time.RFC3339, fields[4])
+			if err != nil {
+				t.Fatal(err)
+			}
+			key := strings.Join(fields[1:4], "/")
+			if _, exists := observations[key]; exists {
+				t.Fatalf("duplicate catalog observation %s", key)
+			}
+			observations[key] = observation{fields[5], fields[6], clock}
+		}
+	}
+	seen := map[string]bool{}
+	byVersion := map[string]int{}
 	n := 0
 	for _, line := range strings.Split(strings.TrimSpace(string(b)), "\n")[1:] {
 		p := strings.SplitN(line, "\t", 4)
@@ -39,6 +78,12 @@ func TestProjectReportStandardUserCatalogNative(t *testing.T) {
 			t.Fatal("invalid case")
 		}
 		actor, name := parts[0], parts[1]
+		key := strings.Join(p[:3], "/")
+		if seen[key] {
+			t.Fatalf("duplicate native row %s", key)
+		}
+		seen[key] = true
+		byVersion[p[0]]++
 		n++
 		modes := []string{"explicit"}
 		if actor == "standard" {
@@ -105,6 +150,10 @@ func TestProjectReportStandardUserCatalogNative(t *testing.T) {
 				m.SetOrg(&org)
 				m.SetCurrentUser(user)
 				m.fakeNow = time.Date(2026, 11, 4, 4, 0, 0, 0, time.UTC)
+				observation, found := observations[strings.Join(p[:3], "/")]
+				if found {
+					m.fakeNow = observation.clock
+				}
 				if p[1] == "seealldata" || p[1] == "isolated" {
 					m.EnableTestContext()
 					m.SetTestSeeAllData(p[1] == "seealldata")
@@ -148,16 +197,49 @@ func TestProjectReportStandardUserCatalogNative(t *testing.T) {
 				if p[1] == "isolated" {
 					fileActor = "isolated"
 				}
-				expected, e := os.ReadFile(filepath.Join(dir, fileActor+"-"+name+"-"+strings.TrimSuffix(p[0], ".0")+".json"))
+				companion := fileActor + "-" + name + "-" + strings.TrimSuffix(p[0], ".0") + ".json"
+				if p[0] != "62.0" && p[0] != "67.0" {
+					if !found || observation.companion != fileActor+"-"+name+"-67.json" {
+						t.Fatalf("missing native catalog observation for %s", strings.Join(p[:3], "/"))
+					}
+					companion = observation.companion
+				}
+				expected, e := os.ReadFile(filepath.Join(dir, companion))
 				if e != nil {
 					t.Fatal(e)
 				}
-				var got, want any
+				var got any
+				var want map[string]any
 				if e = json.Unmarshal([]byte(strings.TrimPrefix(out.Debug[0], "B6CAT|")), &got); e != nil {
 					t.Fatal(e)
 				}
 				if e = json.Unmarshal(expected, &want); e != nil {
 					t.Fatal(e)
+				}
+				if found {
+					var groups []any
+					if e = json.Unmarshal(dateFilters[observation.dateFilters], &groups); e != nil {
+						t.Fatalf("invalid native date filters %q: %v", observation.dateFilters, e)
+					}
+					want["standardDateFilterDurationGroups"] = groups
+				}
+				var summary struct {
+					Categories []struct{ Label string }
+					ScopeInfo  struct {
+						DefaultValue string
+						Values       []json.RawMessage
+					}
+				}
+				if e = json.Unmarshal([]byte(strings.TrimPrefix(out.Debug[0], "B6CAT|")), &summary); e != nil || len(summary.Categories) == 0 {
+					t.Fatal("invalid catalog summary", e)
+				}
+				label := summary.Categories[0].Label
+				gotSummary := fmt.Sprintf("%d~%s~%s~%d", len(summary.Categories), label, summary.ScopeInfo.DefaultValue, len(summary.ScopeInfo.Values))
+				if p[1] == "isolated" {
+					gotSummary = fmt.Sprintf("ok~%d~%s", len(summary.Categories), label)
+				}
+				if gotSummary != p[3] {
+					t.Fatalf("catalog summary %q, native %q", gotSummary, p[3])
 				}
 				if !reflect.DeepEqual(got, want) {
 					t.Fatalf("catalog differs from native %s %s", p[1], name)
@@ -165,7 +247,12 @@ func TestProjectReportStandardUserCatalogNative(t *testing.T) {
 			})
 		}
 	}
-	if n != 24 {
+	for api := 50; api <= 68; api++ {
+		if byVersion[fmt.Sprintf("%d.0", api)] != 12 {
+			t.Fatalf("API %d missing catalog cases", api)
+		}
+	}
+	if n != 19*12 {
 		t.Fatalf("got %d native rows", n)
 	}
 }

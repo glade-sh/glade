@@ -1,0 +1,37 @@
+api	publishBehavior	case	route	source
+62.0	PublishImmediately	accountQueryLocator	metadata deployment	ProbePublishBatch with Database.Batchable<Account>
+62.0	PublishImmediately	batchExecute	named @IsTest	ProbeDeliveryTest.batchExecute
+62.0	PublishImmediately	directDelivery	named @IsTest	ProbeDeliveryTest.directDelivery
+62.0	PublishImmediately	directPublish	named @IsTest	ProbeDeliveryTest.directPublish
+62.0	PublishImmediately	directSubscriber	named @IsTest	ProbeDeliveryTest.directSubscriber
+62.0	PublishImmediately	noPublication	named @IsTest	ProbeDeliveryTest.noPublication
+62.0	PublishAfterCommit	accountQueryLocator	metadata deployment	ProbePublishBatch with Database.Batchable<Account>
+62.0	PublishAfterCommit	batchExecute	named @IsTest	ProbeDeliveryTest.batchExecute
+62.0	PublishAfterCommit	directDelivery	named @IsTest	ProbeDeliveryTest.directDelivery
+62.0	PublishAfterCommit	directPublish	named @IsTest	ProbeDeliveryTest.directPublish
+62.0	PublishAfterCommit	directSubscriber	named @IsTest	ProbeDeliveryTest.directSubscriber
+62.0	PublishAfterCommit	noPublication	named @IsTest	ProbeDeliveryTest.noPublication
+67.0	PublishImmediately	accountQueryLocator	metadata deployment	ProbePublishBatch with Database.Batchable<Account>
+67.0	PublishImmediately	batchExecute	named @IsTest	ProbeDeliveryTest.batchExecute
+67.0	PublishImmediately	directDelivery	named @IsTest	ProbeDeliveryTest.directDelivery
+67.0	PublishImmediately	directPublish	named @IsTest	ProbeDeliveryTest.directPublish
+67.0	PublishImmediately	directSubscriber	named @IsTest	ProbeDeliveryTest.directSubscriber
+67.0	PublishImmediately	noPublication	named @IsTest	ProbeDeliveryTest.noPublication
+67.0	PublishAfterCommit	accountQueryLocator	metadata deployment	ProbePublishBatch with Database.Batchable<Account>
+67.0	PublishAfterCommit	batchExecute	named @IsTest	ProbeDeliveryTest.batchExecute
+67.0	PublishAfterCommit	directDelivery	named @IsTest	ProbeDeliveryTest.directDelivery
+67.0	PublishAfterCommit	directPublish	named @IsTest	ProbeDeliveryTest.directPublish
+67.0	PublishAfterCommit	directSubscriber	named @IsTest	ProbeDeliveryTest.directSubscriber
+67.0	PublishAfterCommit	noPublication	named @IsTest	ProbeDeliveryTest.noPublication
+68.0	PublishImmediately	accountQueryLocator	metadata deployment	ProbePublishBatch with Database.Batchable<Account>
+68.0	PublishImmediately	batchExecute	named @IsTest	ProbeDeliveryTest.batchExecute
+68.0	PublishImmediately	directDelivery	named @IsTest	ProbeDeliveryTest.directDelivery
+68.0	PublishImmediately	directPublish	named @IsTest	ProbeDeliveryTest.directPublish
+68.0	PublishImmediately	directSubscriber	named @IsTest	ProbeDeliveryTest.directSubscriber
+68.0	PublishImmediately	noPublication	named @IsTest	ProbeDeliveryTest.noPublication
+68.0	PublishAfterCommit	accountQueryLocator	metadata deployment	ProbePublishBatch with Database.Batchable<Account>
+68.0	PublishAfterCommit	batchExecute	named @IsTest	ProbeDeliveryTest.batchExecute
+68.0	PublishAfterCommit	directDelivery	named @IsTest	ProbeDeliveryTest.directDelivery
+68.0	PublishAfterCommit	directPublish	named @IsTest	ProbeDeliveryTest.directPublish
+68.0	PublishAfterCommit	directSubscriber	named @IsTest	ProbeDeliveryTest.directSubscriber
+68.0	PublishAfterCommit	noPublication	named @IsTest	ProbeDeliveryTest.noPublication

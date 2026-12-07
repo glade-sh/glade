@@ -3,16 +3,20 @@ package gladecli
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net"
 	"net/http"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/testutil"
 )
@@ -144,6 +148,11 @@ func TestRunDBUIReadyFileUsesDefaultProjectEnv(t *testing.T) {
 		done <- Run(ctx, []string{"db", "ui", "--project", root, "--addr", "127.0.0.1:0", "--no-open", "--ready-file", readyPath}, &stdout, &stderr)
 	}()
 	got := waitForDBUIReadyFile(t, readyPath)
+	credential := readTestListenerCredential(t, got.CredentialsFile)
+	readyData, err := os.ReadFile(readyPath)
+	if err != nil {
+		t.Fatal(err)
+	}
 	cancel()
 	select {
 	case code := <-done:
@@ -152,6 +161,17 @@ func TestRunDBUIReadyFileUsesDefaultProjectEnv(t *testing.T) {
 		}
 	case <-time.After(testutil.Deadline(5 * time.Second)):
 		t.Fatalf("db ui did not stop after cancel; stdout=%s stderr=%s", stdout.String(), stderr.String())
+	}
+	for _, output := range [][]byte{stdout.Bytes(), stderr.Bytes(), readyData} {
+		if bytes.Contains(output, []byte(credential.Capability)) {
+			t.Fatal("startup output exposed the listener credential")
+		}
+	}
+	if !strings.Contains(stdout.String(), got.CredentialsFile) {
+		t.Fatal("startup output omitted the owner credentials file path")
+	}
+	if _, err := os.Stat(got.CredentialsFile); !os.IsNotExist(err) {
+		t.Fatalf("owner credentials file after shutdown: %v", err)
 	}
 	wantDB := filepath.Join(root, ".glade", "envs", "dev.sqlite")
 	if got.URL == "" || !strings.HasSuffix(got.URL, "/db") || filepath.Clean(got.DB) != filepath.Clean(wantDB) || got.Project != root || got.Env != "dev" {
@@ -279,7 +299,7 @@ func TestDBCanonicalOrgOriginSeedAndStoredPrecedence(t *testing.T) {
 	writeProjectWithWidgetField(t, root, "Name__c")
 	writeTestFile(t, filepath.Join(root, "glade.yml"), "org:\n  domainUrl: https://seed.example.test/\n")
 	dbPath := filepath.Join(root, "org.sqlite")
-	store, org, err := openDBStore(dbPath, root)
+	store, org, err := openDBStore(nil, dbPath, root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -301,7 +321,7 @@ func TestDBCanonicalOrgOriginSeedAndStoredPrecedence(t *testing.T) {
 	writeTestFile(t, filepath.Join(root, "glade.yml"), "org:\n  domainUrl: https://changed-seed.example.test\n")
 	// A schema refresh must also preserve the saved org origin.
 	writeProjectWithWidgetField(t, root, "Extra__c")
-	store, org, err = openDBStore(dbPath, root)
+	store, org, err = openDBStore(nil, dbPath, root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -315,7 +335,7 @@ func TestDBCanonicalOrgOriginSeedsLegacyMetadataAndRejectsInvalidConfig(t *testi
 	root := t.TempDir()
 	writeProjectWithWidgetField(t, root, "Name__c")
 	dbPath := filepath.Join(root, "org.sqlite")
-	store, org, err := openDBStore(dbPath, root)
+	store, org, err := openDBStore(nil, dbPath, root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -327,7 +347,7 @@ func TestDBCanonicalOrgOriginSeedsLegacyMetadataAndRejectsInvalidConfig(t *testi
 		t.Fatal(err)
 	}
 	writeTestFile(t, filepath.Join(root, "glade.yml"), "org:\n  domainUrl: https://legacy-seed.example.test/\n")
-	store, org, err = openDBStore(dbPath, root)
+	store, org, err = openDBStore(nil, dbPath, root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -339,8 +359,147 @@ func TestDBCanonicalOrgOriginSeedsLegacyMetadataAndRejectsInvalidConfig(t *testi
 		t.Fatal(err)
 	}
 	writeTestFile(t, filepath.Join(root, "glade.yml"), "org:\n  domainUrl: https://invalid.example.test/path\n")
-	if store, _, err := openDBStore(dbPath, root); err == nil {
+	if store, _, err := openDBStore(nil, dbPath, root); err == nil {
 		store.Close()
 		t.Fatal("invalid org.domainUrl config was accepted")
+	}
+}
+
+func TestOpenDBStoreRefreshesSOQLFieldSnapshotCompleteness(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
+	dbPath := filepath.Join(root, "org.sqlite")
+	const query = "SELECT pkgone__Absent__c FROM Account"
+	for _, complete := range []bool{false, true, false} {
+		raw := fmt.Sprintf(`{"objects":[{"name":"Account","fieldsComplete":%t,"fields":[{"name":"Name","type":"Text"}]}]}`, complete)
+		writeTestFile(t, filepath.Join(root, "snapshot.json"), raw)
+		writeTestFile(t, filepath.Join(root, "glade.yml"), fmt.Sprintf("project:\n  schemaSnapshot: snapshot.json\n  schemaSnapshotSHA256: %x\n", sha256.Sum256([]byte(raw))))
+		store, org, err := openDBStore(nil, dbPath, root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, queryErr := soql.ParseAndExecute(org, query)
+		if err := store.SaveIfChanged(org); err != nil {
+			store.Close()
+			t.Fatal(err)
+		}
+		if err := store.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if complete {
+			var missing *soql.QueryError
+			if !errors.As(queryErr, &missing) || missing.Message != soql.MissingColumnMessage("pkgone__Absent__c", "Account") {
+				t.Fatalf("complete snapshot returned %v", queryErr)
+			}
+		} else if queryErr != nil {
+			t.Fatalf("open snapshot returned %v", queryErr)
+		}
+	}
+}
+
+func TestDBSchemaUpgradePreservesLegacyCustomShareRows(t *testing.T) {
+	testDBSchemaUpgradePreservesLegacyCustomShare(t, false)
+}
+
+func TestDBSchemaUpgradePreservesLegacyCustomShareFlow(t *testing.T) {
+	testDBSchemaUpgradePreservesLegacyCustomShare(t, true)
+}
+
+func testDBSchemaUpgradePreservesLegacyCustomShare(t *testing.T, flowOnly bool) {
+	t.Helper()
+	t.Run("current-default", func(t *testing.T) {
+		testDBSchemaUpgradeWithLegacySharingDefaults(t, flowOnly, "ReadWrite", "ReadWrite")
+	})
+	t.Run("stale-external-default", func(t *testing.T) {
+		testDBSchemaUpgradeWithLegacySharingDefaults(t, flowOnly, "ReadWrite", "")
+	})
+	t.Run("stale-internal-and-external-defaults", func(t *testing.T) {
+		testDBSchemaUpgradeWithLegacySharingDefaults(t, flowOnly, "Private", "Private")
+	})
+}
+
+func testDBSchemaUpgradeWithLegacySharingDefaults(t *testing.T, flowOnly bool, savedInternalDefault, savedExternalDefault string) {
+	t.Helper()
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
+	objectPath := filepath.Join(root, "force-app/main/default/objects/Probe__c/Probe__c.object-meta.xml")
+	const objectXML = `<CustomObject><label>Probe</label><pluralLabel>Probes</pluralLabel><nameField><label>Name</label><type>Text</type></nameField><sharingModel>ReadWrite</sharingModel>%s</CustomObject>`
+	// The old release generated this table regardless of external OWD.
+	// An OWD-only edit could also leave the saved default stale.
+	writeTestFile(t, objectPath, fmt.Sprintf(objectXML, ""))
+	legacy, binding, ok, err := projectOrgAndDBBinding(root)
+	if err != nil || !ok {
+		t.Fatalf("build legacy project org: %v", err)
+	}
+	markProjectFlowSources(&legacy)
+	parent := legacy.Objects["Probe__c"]
+	parent.Definition.SharingModel = savedInternalDefault
+	parent.Definition.ExternalSharingModel = savedExternalDefault
+	parentID := storage.ID(parent.Definition.KeyPrefix + "000000000001")
+	parent.PutRecord(parentID, storage.Record{ID: parentID, Object: "Probe__c", Fields: map[string]storage.Value{"Name": storage.StringValue("Existing probe")}})
+	legacy.Objects["Probe__c"] = parent
+	share := legacy.Objects["Probe__Share"]
+	if !storage.IsGeneratedShareObject(share.Definition) {
+		t.Fatal("legacy share table missing")
+	}
+	shareID := storage.ID(share.Definition.KeyPrefix + "000000000001")
+	runtimeFlow := storage.FlowRule{Name: "RuntimeOnly", Active: true}
+	if flowOnly {
+		share.Definition.FlowRules = append(share.Definition.FlowRules, runtimeFlow)
+	} else {
+		share.PutRecord(shareID, storage.Record{ID: shareID, Object: "Probe__Share", Fields: map[string]storage.Value{
+			"ParentId": storage.IDValue(parentID), "RowCause": storage.StringValue("Manual"), "AccessLevel": storage.StringValue("Edit"),
+		}})
+	}
+	legacy.Objects["Probe__Share"] = share
+	binding.SchemaFingerprint, err = storage.SchemaFingerprint(legacy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dbPath := filepath.Join(root, "legacy.sqlite")
+	store, err := storage.OpenSQLite(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Save(legacy); err != nil {
+		store.Close()
+		t.Fatal(err)
+	}
+	if err := store.SetProjectBinding(binding); err != nil {
+		store.Close()
+		t.Fatal(err)
+	}
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	writeTestFile(t, objectPath, fmt.Sprintf(objectXML, "<externalSharingModel>ReadWrite</externalSharingModel>"))
+	for range 2 {
+		var stdout, stderr bytes.Buffer
+		code := Run(context.Background(), []string{"db", "query", "--project", root, "--db", dbPath, "--json", "SELECT Name FROM Probe__c"}, &stdout, &stderr)
+		if code != 0 || !strings.Contains(stdout.String(), "Existing probe") {
+			t.Fatalf("query saved project database: exit=%d stdout=%s stderr=%s", code, &stdout, &stderr)
+		}
+	}
+	store, err = storage.OpenSQLite(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	org, err := store.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	saved := org.Objects["Probe__Share"]
+	if flowOnly {
+		if len(saved.Records) != 0 || saved.OccupiedIDSequence != 0 ||
+			!reflect.DeepEqual(saved.Definition.FlowRules, []storage.FlowRule{runtimeFlow}) {
+			t.Fatalf("empty share table did not retain its saved Flow: %+v", saved)
+		}
+		return
+	}
+	savedShare := saved.Records[shareID]
+	if savedShare.Fields["RowCause"].String != "Manual" || savedShare.Fields["ParentId"].ID != parentID {
+		t.Fatalf("manual share row did not survive refresh: %+v", savedShare)
 	}
 }

@@ -1,0 +1,5 @@
+api	class	compilation	insert
+68.0	EmailTxTypedIds	OK	FIELD_INTEGRITY_EXCEPTION
+68.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
+68.0	EmailTxTypedStrings	OK	FIELD_INTEGRITY_EXCEPTION
+68.0	EmailTxTypedNull	OK	OK

@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -50,7 +51,16 @@ func TestOrgObjectAvailabilityPublicNativeRoutes(t *testing.T) {
 		t.Fatal("incomplete native route matrix")
 	}
 	routes := availabilityNativeRows(t, "full-cases.tsv")
+	// Only the feature phase changes the initial org. Each native row still
+	// executes with its own records, schema, class context and VM.
+	seeds := make(map[string]func() storage.OrgState)
 	for _, row := range rows[1:] {
+		phase := row[1]
+		seed := seeds[phase]
+		if seed == nil {
+			seed = sync.OnceValue(func() storage.OrgState { return availabilityRouteOrg(phase) })
+			seeds[phase] = seed
+		}
 		var observed map[string]map[string]any
 		if err := json.Unmarshal([]byte(row[3]), &observed); err != nil {
 			t.Fatal(err)
@@ -68,7 +78,7 @@ func TestOrgObjectAvailabilityPublicNativeRoutes(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					org := availabilityRouteOrg(row[1])
+					org := seed().Clone()
 					machine := New(nil)
 					machine.SetOrg(&org)
 					machine.SetCurrentUser(org.Objects["User"].Records[storage.ID(storage.DefaultUserID)])
@@ -102,6 +112,7 @@ func TestOrgObjectAvailabilityDescribeAliases(t *testing.T) {
 					t.Parallel()
 					org := availabilityRouteOrg(phase)
 					machine := New(nil)
+					machine.EnableLocalDescribeAliases()
 					machine.SetOrg(&org)
 					if named {
 						machine.EnableTestContext()

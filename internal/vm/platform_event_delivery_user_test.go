@@ -97,7 +97,7 @@ func testPlatformEventSubscriberUserRoutes(t *testing.T, withFlow bool) {
 					machine.Org.Objects["OwnedSignal__e"] = event
 					records := []storage.Record{{Object: "OwnedSignal__e", Fields: map[string]storage.Value{"Token__c": storage.StringValue("unit")}}}
 					if route == "anonymous" {
-						err = machine.deliverPlatformEventSubscribers(records, &Result{})
+						err = machine.deliverPlatformEventSubscribers(records, &Result{}, false)
 					} else {
 						machine.testContext.PlatformEvents = records
 						err = machine.drainTestPlatformEventsFrom(&Result{}, 0, route == "stop")

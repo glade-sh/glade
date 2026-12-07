@@ -2,6 +2,16 @@ package storage
 
 import "strings"
 
+// ChangeEventAPIName returns the event name for a base object, preserving its
+// name stem and treating the custom suffix case-insensitively.
+func ChangeEventAPIName(baseName string) string {
+	const customSuffix = "__c"
+	if hasSuffixFold(baseName, customSuffix) {
+		return baseName[:len(baseName)-len(customSuffix)] + "__ChangeEvent"
+	}
+	return baseName + "ChangeEvent"
+}
+
 // EnsureChangeEventObject installs a change event's field schema from its base
 // object. It returns true only when it adds an object; existing records and
 // definitions are retained. This does not enable or deliver change events.
@@ -27,10 +37,7 @@ func EnsureChangeEventObject(org *OrgState, objectName string) bool {
 			return false
 		}
 	}
-	objectName = base.APIName + suffix
-	if strings.HasSuffix(base.APIName, "__c") {
-		objectName = strings.TrimSuffix(base.APIName, "__c") + "__ChangeEvent"
-	}
+	objectName = ChangeEventAPIName(base.APIName)
 	if _, exists := ResolveObjectName(*org, objectName); exists {
 		return false
 	}

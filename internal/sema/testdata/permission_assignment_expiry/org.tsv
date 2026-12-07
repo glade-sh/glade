@@ -1,0 +1,26 @@
+api	component	line	column	problem
+50.0	R6ExpiryTest	5	24	Variable does not exist: ExpirationDate
+50.0	R6ExpiryTest	6	22	Variable does not exist: ExpirationDate
+50.0	R6ExpiryTest	7	39	Variable does not exist: IsRevoked
+50.0	R6ExpiryTest	7	54	DML operation Update not allowed on PermissionSetAssignment
+51.0	R6ExpiryTest	5	24	Variable does not exist: ExpirationDate
+51.0	R6ExpiryTest	6	22	Variable does not exist: ExpirationDate
+51.0	R6ExpiryTest	7	39	Variable does not exist: IsRevoked
+51.0	R6ExpiryTest	7	54	DML operation Update not allowed on PermissionSetAssignment
+52.0	R6ExpiryTest	7	39	Variable does not exist: IsRevoked
+53.0	R6ExpiryTest	7	39	Variable does not exist: IsRevoked
+54.0	R6ExpiryTest	7	39	Variable does not exist: IsRevoked
+55.0	R6ExpiryTest	7	39	Variable does not exist: IsRevoked
+56.0	R6ExpiryTest	7	39	Variable does not exist: IsRevoked
+57.0				""
+58.0				""
+59.0				""
+60.0				""
+61.0				""
+62.0				""
+63.0				""
+64.0				""
+65.0				""
+66.0				""
+67.0				""
+68.0				""

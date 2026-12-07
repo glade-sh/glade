@@ -1,0 +1,11 @@
+variant	deploy_status	first_error
+css58	Succeeded
+css59	Succeeded
+gcb61	Succeeded
+gcb62	Succeeded
+hs61	Succeeded
+hs62	Succeeded
+ih58	Failed	[Line: 1, Col: 16] LWC1078: <span> has no matching closing tag.
+ih59	Failed	[Line: 1, Col: 16] LWC1078: <span> has no matching closing tag.
+sp59	Succeeded
+sp60	Succeeded

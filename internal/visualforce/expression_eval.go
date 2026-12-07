@@ -174,6 +174,13 @@ func (expr indexExpr) Eval(ctx *ExpressionContext) *vm.Value {
 	if key.Kind == vm.ValueNull {
 		return &vm.Null
 	}
+	// A dynamic $Label reference names a label when its text key is evaluated.
+	if key.Kind == vm.ValueString {
+		if parts, ok := standardStaticFieldPath(expr.target); ok && len(parts) == 1 && strings.EqualFold(parts[0], "$Label") {
+			label := resolveLabel([]string{parts[0], key.Text}, ctx)
+			return &label
+		}
+	}
 	value, ok := readIndexValue(ctx, target, key)
 	if !ok {
 		if target.Kind == vm.ValueList || target.Kind == vm.ValueMap {

@@ -131,7 +131,8 @@ func saveVisualforceDigestCache(root string, paths []string) error {
 	pathBytes := 0
 	fileDigestTrustMu.Lock()
 	for _, path := range paths {
-		if entry, ok := fileDigestTrust[path]; ok {
+		// A process-local clock epoch cannot be checked after a reload.
+		if entry, ok := fileDigestTrust[path]; ok && entry.proof == nil {
 			pathBytes += len(path)
 			if len(entries) >= 1<<16 || pathBytes > visualforceDigestCacheLimit/2 {
 				fileDigestTrustMu.Unlock()

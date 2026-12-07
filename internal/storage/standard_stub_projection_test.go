@@ -78,7 +78,8 @@ func legacyStubWriteFlags(definition *ObjectDefinition) {
 			field.RelationshipName = captured.RelationshipName
 			field.Aggregatable = cloneBoolFlag(captured.Aggregatable)
 		}
-		if standardStubScaleFromDescribe(definition.APIName) && field.Precision == 0 && field.Scale == 0 {
+		if standardStubScaleFromDescribe(definition.APIName, captured.Name) && field.Precision == 0 && field.Scale == 0 &&
+			(!field.ScaleSpecified || stringsEqualFold(definition.APIName, "QuoteLineItem")) {
 			field.Precision, field.Scale, field.ScaleSpecified = captured.Precision, captured.Scale, true
 		}
 		if field.Createable == nil {
@@ -228,4 +229,78 @@ func TestStandardFieldFacetLookupAvoidsFullDescribe(t *testing.T) {
 	if got := standardDescribeFullDecodes.Load() - before; got != 0 {
 		t.Fatalf("field facet lookups caused %d full decodes", got)
 	}
+}
+
+func TestStandardDescribeFieldEnrichmentMatchesEagerProjection(t *testing.T) {
+	for _, objectName := range []string{"Account", "AccountBrand", "Case"} {
+		t.Run(objectName, func(t *testing.T) {
+			captured, found, err := lookupStandardDescribeFieldsV2(objectName)
+			if err != nil || !found {
+				t.Fatalf("lookupStandardDescribeFieldsV2 found=%v, err=%v", found, err)
+			}
+			captureFields := describeFieldMap(captured.Fields)
+			input := ObjectDefinition{
+				APIName: objectName,
+				Fields: map[string]Field{
+					"name":      {APIName: "name", Label: "Configured name"},
+					"Type":      {APIName: "Type", PicklistValues: []PicklistValue{{Value: "Explicit"}}},
+					"Status":    {APIName: "Status", PicklistValuesConfigured: true},
+					"Custom__c": {APIName: "Custom__c", Type: FieldString},
+				},
+			}
+			for fieldName, field := range captureFields {
+				if field.Type != FieldPicklist {
+					continue
+				}
+				if _, configured := input.Fields[fieldName]; !configured {
+					input.Fields[fieldName] = Field{APIName: fieldName}
+				}
+			}
+			want := input.Clone()
+			for _, capturedField := range captureFields {
+				if name, ok := ResolveFieldName(want, "", capturedField.APIName); ok {
+					field := want.Fields[name]
+					enrichStandardField(&field, capturedField)
+					want.Fields[name] = field
+				}
+			}
+			enrichStandardDescribeMetadata(&want, captured)
+
+			got := input.Clone()
+			enrichStandardFieldsFromV2Describe(&got)
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("field enrichment differs from eager projection")
+			}
+		})
+	}
+
+	t.Run("sparse allocation budget", func(t *testing.T) {
+		captured, found, err := lookupStandardDescribeFieldsV2("Account")
+		if err != nil || !found {
+			t.Fatalf("lookupStandardDescribeFieldsV2 found=%v, err=%v", found, err)
+		}
+		var eager map[string]Field
+		eagerAllocs := testing.AllocsPerRun(100, func() {
+			eager = describeFieldMap(captured.Fields)
+		})
+		if len(eager["Type"].PicklistValues) == 0 {
+			t.Fatal("Account.Type capture has no picklist values")
+		}
+
+		fields := make(map[string]Field, 2)
+		enrichmentAllocs := testing.AllocsPerRun(100, func() {
+			fields["Name"] = Field{APIName: "Name"}
+			fields["Type"] = Field{APIName: "Type", PicklistValuesConfigured: true}
+			definition := ObjectDefinition{APIName: "Account", Fields: fields}
+			enrichStandardFieldsFromV2Describe(&definition)
+		})
+		if fields["Name"].Label == "" || fields["Type"].Type != FieldPicklist || len(fields["Type"].PicklistValues) != 0 {
+			t.Fatal("sparse field enrichment did not fill describe facets while preserving configured picklist values")
+		}
+		// Most captured fields are absent from the definition. Leave room
+		// for the index and the two matching fields while rejecting eager conversion.
+		if enrichmentAllocs > eagerAllocs/2 {
+			t.Fatalf("sparse enrichment allocated %g times, want at most half of eager projection (%g)", enrichmentAllocs, eagerAllocs)
+		}
+	})
 }

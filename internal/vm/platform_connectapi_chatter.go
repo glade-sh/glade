@@ -48,7 +48,12 @@ func (vm *VM) connectAPIChatterPostFeedElement(args []Value) (Value, error) {
 	if feedItem, ok, err := vm.insertConnectAPIChatterFeedItem(args[1]); err != nil {
 		return Null, err
 	} else if ok {
-		result := Object("ConnectApi.FeedElement")
+		resultType := "ConnectApi.FeedElement"
+		elementType, _ := objectFieldFold(args[1], "feedElementType")
+		if len(args) == 2 && strings.EqualFold(args[1].Type, "ConnectApi.FeedItemInput") && strings.EqualFold(elementType.Text, "FeedItem") {
+			resultType = "ConnectApi.FeedItem"
+		}
+		result := Object(resultType)
 		result.Fields["id"] = String(string(feedItem.ID))
 		result.Fields["url"] = String("/services/data/vXX.X/connect/feed-elements/" + string(feedItem.ID))
 		result.Fields["body"] = connectAPIChatterOutputBody(args[1])

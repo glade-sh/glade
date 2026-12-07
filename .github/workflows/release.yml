@@ -188,6 +188,7 @@ jobs:
           path: |
             dist/glade-shared-payload.tar.gz
             dist/glade-shared-payload.tar.gz.sha256
+            dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 1
 
@@ -246,6 +247,7 @@ jobs:
         shell: bash
         run: |
           shared_dir="${RUNNER_TEMP}/glade-release-shared"
+          python3 scripts/release-checksums.py --check "$shared_dir"
           expected="$(awk 'NR == 1 {print $1}' "${shared_dir}/glade-shared-payload.tar.gz.sha256")"
           actual="$(shasum -a 256 "${shared_dir}/glade-shared-payload.tar.gz" | awk '{print $1}')"
           test -n "$expected"
@@ -281,7 +283,7 @@ jobs:
           tar -xzf "$archive" -C "$extract_dir" glade
           export PATH="${{ runner.temp }}/cyclonedx-bin:$PATH"
           cyclonedx-gomod bin -json -version "$VERSION" -output "$sbom" "$extract_dir/glade"
-          python3 scripts/release-bundle.py sbom "$archive" "$sbom"
+          python3 scripts/release-bundle.py sbom "$archive" "$sbom" --source-root "$GITHUB_WORKSPACE" --version "$VERSION"
           test -s "$sbom"
           python3 - "$sbom" <<'PY'
           import json
@@ -292,6 +294,8 @@ jobs:
           if not isinstance(document, dict) or not document:
               raise SystemExit("empty CycloneDX document")
           PY
+          python3 scripts/release-checksums.py dist
+          cp "$sbom" dist/SHA256SUMS.txt "dist/$VERSION/"
       - name: Upload platform workflow artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -403,6 +407,7 @@ jobs:
             --pattern 'glade_*.tar.gz' \
             --pattern 'glade_*.tar.gz.sha256' \
             --pattern 'glade_*.tar.gz.sbom.json' \
+            --pattern 'glade_*.tar.gz.sigstore.json' \
             --pattern 'release-manifest-*.json' \
             --clobber
       - name: Download Required CI approval
@@ -426,7 +431,7 @@ jobs:
           VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
         run: |
           cd dist
-          cat *.sha256 > SHA256SUMS.txt
+          shasum -a 256 -c -- *.sha256
           python3 <<'PY'
           import glob
           import json
@@ -445,7 +450,12 @@ jobs:
           manifests = []
           for path in sorted(glob.glob("release-manifest-*.json")):
               with open(path, "r", encoding="utf-8") as f:
-                  manifests.append(json.load(f))
+                  manifest = json.load(f)
+              if not isinstance(manifest, dict) or manifest.get("schemaVersion") != 2:
+                  raise SystemExit(f"unsupported platform manifest schema: {path}")
+              if manifest.get("version") != version or manifest.get("channel") != "stable":
+                  raise SystemExit(f"platform manifest release identity mismatch: {path}")
+              manifests.append(manifest)
           if not manifests:
               raise SystemExit("no platform manifests found")
 
@@ -475,19 +485,23 @@ jobs:
           os.makedirs(version, exist_ok=True)
           shutil.copyfile("release-manifest.json", os.path.join(version, "release-manifest.json"))
           for path in glob.glob("glade_*"):
-              if os.path.isfile(path):
+              if os.path.isfile(path) and not path.endswith(".sigstore.json"):
                   shutil.copyfile(path, os.path.join(version, os.path.basename(path)))
-          shutil.copyfile("SHA256SUMS.txt", os.path.join(version, "SHA256SUMS.txt"))
           for approval in ("required-ci-attestation.json", "salesforce-release-authority.json"):
               shutil.copyfile(approval, os.path.join(version, approval))
           PY
           python3 ../scripts/release-index.py --version "$VERSION" --output index.json
+          python3 ../scripts/release-checksums.py "$VERSION"
+          # The bundle contains a manifest for its own contents. Add the
+          # bundle's digest to the outer manifest once its bytes are final.
+          python3 ../scripts/release-checksums.py .
           bundle="glade-release-artifacts-$VERSION.tar.gz"
           if gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' | grep -Fxq "$bundle"; then
             gh release download "$GITHUB_REF_NAME" --pattern "$bundle" --output "../$bundle"
           fi
           python3 ../scripts/release-bundle.py . "../$bundle"
           mv "../$bundle" .
+          python3 ../scripts/release-checksums.py .
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -629,8 +643,31 @@ jobs:
             --pattern release-manifest.json \
             --pattern required-ci-attestation.json \
             --pattern salesforce-release-authority.json
+          legacy_checksums=false
+          bundle_row="$(awk -v name="./$bundle" '$2 == name { print }' "$assets/SHA256SUMS.txt")"
+          if [[ -z "$bundle_row" && "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            # Older immutable releases list only the four platform archives.
+            legacy_checksums=true
+            digest="$(gh api "repos/$GH_REPO/releases/tags/$VERSION" \
+              --jq ".assets[] | select(.name == \"$bundle\") | .digest")"
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            bundle_row="${digest#sha256:}  ./$bundle"
+          fi
+          [[ -n "$bundle_row" && "$bundle_row" != *$'\n'* ]]
+          (cd "$assets" && printf '%s\n' "$bundle_row" | sha256sum --check --strict -)
           tar --no-same-owner --no-same-permissions -C dist -xzf "$assets/$bundle"
-          for name in SHA256SUMS.txt release-manifest.json required-ci-attestation.json salesforce-release-authority.json; do
+          if [[ "$legacy_checksums" == true ]]; then
+            cmp "$assets/SHA256SUMS.txt" dist/SHA256SUMS.txt
+            cmp "$assets/SHA256SUMS.txt" "dist/$VERSION/SHA256SUMS.txt"
+            (cd "dist/$VERSION" && cat glade_"${VERSION}"_{darwin_amd64,darwin_arm64,linux_amd64,linux_arm64}.tar.gz.sha256) \
+              | cmp - "$assets/SHA256SUMS.txt"
+          else
+            awk -v name="./$bundle" '$2 != name' "$assets/SHA256SUMS.txt" | cmp - dist/SHA256SUMS.txt
+            (cd dist && sha256sum --check --strict SHA256SUMS.txt)
+            python3 scripts/release-checksums.py --check dist
+            python3 scripts/release-checksums.py --check "dist/$VERSION"
+          fi
+          for name in release-manifest.json required-ci-attestation.json salesforce-release-authority.json; do
             cmp "$assets/$name" "dist/$VERSION/$name"
           done
           cmp "$assets/index.json" dist/index.json

@@ -125,30 +125,40 @@ func (vm *VM) currentUserHasCriteriaRuleRead(objectName string, record storage.R
 	if canonical, ok := vm.resolveObjectName(objectName); !ok || canonical != "Case" {
 		return false
 	}
-	shares := vm.Org.Objects["CaseShare"].Records
-	if len(shares) == 0 {
+	user := storage.ID(userID)
+	if lookup := vm.caseSharesForPass(); lookup != nil {
+		for _, target := range lookup.ruleTargets[storedRecordIDKey(record.ID)] {
+			if storage.IDsEqual(target, user) || vm.userIsDirectGroupMember(target, user) {
+				return true
+			}
+		}
 		return false
 	}
-	for _, share := range shares {
-		if share.System.IsDeleted {
-			continue
-		}
-		cause, _ := share.GetField("RowCause")
-		parent, _ := share.GetField("CaseId")
-		recipient, _ := share.GetField("UserOrGroupId")
-		access, _ := share.GetField("CaseAccessLevel")
-		if cause.String != "Rule" || !storage.IDsEqual(storage.ID(storageValueIDText(parent)), record.ID) {
-			continue
-		}
-		if !strings.EqualFold(access.String, "Read") && !strings.EqualFold(access.String, "Edit") && !strings.EqualFold(access.String, "All") {
-			continue
-		}
-		target := storage.ID(storageValueIDText(recipient))
-		if storage.IDsEqual(target, storage.ID(userID)) || vm.userIsDirectGroupMember(target, storage.ID(userID)) {
+	for _, share := range vm.Org.Objects["CaseShare"].Records {
+		parent, target, ok := caseCriteriaShareRecipient(share)
+		if ok && storage.IDsEqual(parent, record.ID) &&
+			(storage.IDsEqual(target, user) || vm.userIsDirectGroupMember(target, user)) {
 			return true
 		}
 	}
 	return false
+}
+
+func caseCriteriaShareRecipient(share storage.Record) (storage.ID, storage.ID, bool) {
+	if share.System.IsDeleted {
+		return "", "", false
+	}
+	cause, _ := share.GetField("RowCause")
+	if cause.String != "Rule" {
+		return "", "", false
+	}
+	access, _ := share.GetField("CaseAccessLevel")
+	if !strings.EqualFold(access.String, "Read") && !strings.EqualFold(access.String, "Edit") && !strings.EqualFold(access.String, "All") {
+		return "", "", false
+	}
+	parent, _ := share.GetField("CaseId")
+	recipient, _ := share.GetField("UserOrGroupId")
+	return storageIDFromValue(parent), storageIDFromValue(recipient), true
 }
 
 func (vm *VM) userIsDirectGroupMember(group, user storage.ID) bool {

@@ -1,0 +1,115 @@
+api	permission_set	method	observation
+50.0	assigned	name_quoted_eq_query	true
+50.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+50.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+50.0	unassigned	name_quoted_eq_query	true
+50.0	unassigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+50.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+51.0	assigned	name_quoted_eq_query	true
+51.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+51.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+51.0	unassigned	name_quoted_eq_query	true
+51.0	unassigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+51.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+52.0	assigned	name_quoted_eq_query	true
+52.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+52.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+52.0	unassigned	name_quoted_eq_query	true
+52.0	unassigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+52.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+53.0	assigned	name_quoted_eq_query	true
+53.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+53.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+53.0	unassigned	name_quoted_eq_query	true
+53.0	unassigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+53.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+54.0	assigned	name_quoted_eq_query	true
+54.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+54.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+54.0	unassigned	name_quoted_eq_query	true
+54.0	unassigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+54.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+55.0	assigned	name_quoted_eq_query	true
+55.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+55.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+55.0	unassigned	name_quoted_eq_query	true
+55.0	unassigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+55.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+56.0	assigned	name_quoted_eq_query	true
+56.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+56.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+56.0	unassigned	name_quoted_eq_query	true
+56.0	unassigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+56.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+57.0	assigned	name_quoted_eq_query	true
+57.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+57.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+57.0	unassigned	name_quoted_eq_query	true
+57.0	unassigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+57.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+58.0	assigned	name_quoted_eq_query	true
+58.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+58.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+58.0	unassigned	name_quoted_eq_query	true
+58.0	unassigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+58.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+59.0	assigned	name_quoted_eq_query	true
+59.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+59.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+59.0	unassigned	name_quoted_eq_query	true
+59.0	unassigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+59.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+60.0	assigned	name_quoted_eq_query	true
+60.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+60.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+60.0	unassigned	name_quoted_eq_query	true
+60.0	unassigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+60.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+61.0	assigned	name_quoted_eq_query	true
+61.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+61.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+61.0	unassigned	name_quoted_eq_query	true
+61.0	unassigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+61.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+62.0	assigned	name_quoted_eq_query	true
+62.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+62.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+62.0	unassigned	name_quoted_eq_query	true
+62.0	unassigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+62.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+63.0	assigned	name_quoted_eq_query	true
+63.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+63.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+63.0	unassigned	name_quoted_eq_query	true
+63.0	unassigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+63.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+64.0	assigned	name_quoted_eq_query	true
+64.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+64.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+64.0	unassigned	name_quoted_eq_query	true
+64.0	unassigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+64.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+65.0	assigned	name_quoted_eq_query	true
+65.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+65.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+65.0	unassigned	name_quoted_eq_query	true
+65.0	unassigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+65.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+66.0	assigned	name_quoted_eq_query	true
+66.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+66.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+66.0	unassigned	name_quoted_eq_query	true
+66.0	unassigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+66.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+67.0	assigned	name_quoted_eq_query	true
+67.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+67.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+67.0	unassigned	name_quoted_eq_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	textarea_quoted_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+68.0	assigned	name_quoted_eq_query	true
+68.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+68.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+68.0	unassigned	name_quoted_eq_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	textarea_quoted_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}

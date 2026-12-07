@@ -1,0 +1,7 @@
+id	api	http_status	body
+tooling-compile_results	50.0	404	"[{""errorCode"":""NOT_FOUND"",""message"":""The requested resource does not exist""}]"
+tooling-compile_results	67.0	404	"[{""errorCode"":""NOT_FOUND"",""message"":""The requested resource does not exist""}]"
+tooling-compile_results	68.0	200	"{""results"":[],""status"":""OK""}"
+tooling-compile_results-lwc	50.0	404	"[{""errorCode"":""NOT_FOUND"",""message"":""The requested resource does not exist""}]"
+tooling-compile_results-lwc	67.0	404	"[{""errorCode"":""NOT_FOUND"",""message"":""The requested resource does not exist""}]"
+tooling-compile_results-lwc	68.0	200	"{""results"":[],""status"":""OK""}"

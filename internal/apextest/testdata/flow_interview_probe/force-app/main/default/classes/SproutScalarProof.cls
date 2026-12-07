@@ -14,4 +14,9 @@
         i.start();
         System.assertEquals(null, i.getVariableValue('absent'));
     }
+    @IsTest static void exactNumberOutput() {
+        Flow.Interview i = Flow.Interview.createInterview('SproutExactNumber', new Map<String,Object>());
+        i.start();
+        System.assertEquals('9007199254740993', JSON.serialize(i.getVariableValue('Result')));
+    }
 }

@@ -77,7 +77,7 @@ func renderRepetitionColumn(col dataTableColumn, ctx *RenderContext, rowVariable
 	defer func() { ctx.Expression.repetitionFieldAccess = previousFieldAccess }()
 	var out strings.Builder
 	if value, exists := node.Attributes["value"]; exists {
-		value, err := RenderExpressionTemplate(value, ctx.Expression)
+		value, err := renderDisplayTemplate(value, ctx.Expression)
 		if err != nil {
 			return "", err
 		}
@@ -108,7 +108,7 @@ func renderRepetitionChildren(node *MarkupNode, ctx *RenderContext, variable str
 // literals, other value types, controller getters and non-row Date paths retain
 // their existing conversion.
 func renderRepetitionOutputTemplate(raw string, ctx *RenderContext) (string, error) {
-	rendered, err := RenderExpressionTemplate(raw, ctx.Expression)
+	rendered, err := renderDisplayTemplate(raw, ctx.Expression)
 	if err != nil || ctx.Scope == nil || len(ctx.repetitionVariables) == 0 {
 		return rendered, err
 	}

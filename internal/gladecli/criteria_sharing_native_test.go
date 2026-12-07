@@ -132,6 +132,30 @@ func readCriteriaTSV(t *testing.T, path string) []map[string]string {
 	return rows
 }
 
+func TestCommittedQueueableSeesCriteriaShareFromPreviousCallback(t *testing.T) {
+	root, db, _ := criteriaSharingProject(t, "67.0")
+	class := filepath.Join(root, "force-app/main/default/classes/CriteriaQueue.cls")
+	writeTestFile(t, class, `public class CriteriaQueue implements Queueable {
+		private Boolean writer;
+		public CriteriaQueue(Boolean writer) { this.writer = writer; }
+		public void execute(QueueableContext c) {
+			if (writer) {
+				insert new Case(Subject='NATIVE_CASE_SHARE_PROBE', Status='New', Origin='Web');
+			} else {
+				System.debug('OBS|' + [SELECT COUNT() FROM CaseShare WHERE RowCause = 'Rule']);
+			}
+		}
+	}`)
+	writeTestFile(t, class+"-meta.xml", "<ApexClass><apiVersion>67.0</apiVersion><status>Active</status></ApexClass>")
+	got := runCriteriaExec(t, root, db, `
+		System.enqueueJob(new CriteriaQueue(true));
+		System.enqueueJob(new CriteriaQueue(false));
+	`)
+	if got != "1" {
+		t.Fatalf("Rule shares visible to second Queueable = %s, want 1", got)
+	}
+}
+
 // criteriaSharingProject copies the case_phase project (Private Case, one
 // criteria rule to a public group), seeds one Standard User reader as a direct
 // group member, and returns the project root, the database path and the reader.
@@ -213,8 +237,8 @@ func runCriteriaExec(t *testing.T, root, db, script string, extra ...string) str
 		t.Fatal(err)
 	}
 	for _, line := range strings.Split(string(log), "\n") {
-		if _, after, ok := strings.Cut(line, "|DEBUG|OBS|"); ok {
-			return after
+		if _, after, ok := strings.Cut(strings.Replace(line, "|DEBUG|OBS&#124;", "|DEBUG|OBS|", 1), "|DEBUG|OBS|"); ok {
+			return strings.ReplaceAll(after, "&#124;", "|")
 		}
 	}
 	t.Fatalf("no OBS line in log:\n%s", log)

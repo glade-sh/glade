@@ -1,0 +1,20 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G1-20_caseList_istest	50.0	istest	false	Failed	compile: Argument must be a Platform Event sObject type.	50.0	n/a	n/a
+G1-20_caseList_istest	51.0	istest	false	Failed	compile: Argument must be a Platform Event sObject type.	51.0	n/a	n/a
+G1-20_caseList_istest	52.0	istest	false	Failed	compile: Argument must be a Platform Event sObject type.	52.0	n/a	n/a
+G1-20_caseList_istest	53.0	istest	false	Failed	compile: Argument must be a Platform Event sObject type.	53.0	n/a	n/a
+G1-20_caseList_istest	54.0	istest	false	Failed	compile: Argument must be a Platform Event sObject type.	54.0	n/a	n/a
+G1-20_caseList_istest	55.0	istest	false	Failed	compile: Argument must be a Platform Event sObject type.	55.0	n/a	n/a
+G1-20_caseList_istest	56.0	istest	false	Failed	compile: Argument must be a Platform Event sObject type.	56.0	n/a	n/a
+G1-20_caseList_istest	57.0	istest	false	Failed	compile: Argument must be a Platform Event sObject type.	57.0	n/a	n/a
+G1-20_caseList_istest	58.0	istest	false	Failed	compile: Argument must be a Platform Event sObject type.	58.0	n/a	n/a
+G1-20_caseList_istest	59.0	istest	false	Failed	compile: Argument must be a Platform Event sObject type.	59.0	n/a	n/a
+G1-20_caseList_istest	60.0	istest	false	Failed	compile: Argument must be a Platform Event sObject type.	60.0	n/a	n/a
+G1-20_caseList_istest	61.0	istest	false	Failed	compile: Argument must be a Platform Event sObject type.	61.0	n/a	n/a
+G1-20_caseList_istest	62.0	istest	false	Failed	compile: Argument must be a Platform Event sObject type.	62.0	n/a	n/a
+G1-20_caseList_istest	63.0	istest	false	Failed	compile: Argument must be a Platform Event sObject type.	63.0	n/a	n/a
+G1-20_caseList_istest	64.0	istest	false	Failed	compile: Argument must be a Platform Event sObject type.	64.0	n/a	n/a
+G1-20_caseList_istest	65.0	istest	false	Failed	compile: Argument must be a Platform Event sObject type.	65.0	n/a	n/a
+G1-20_caseList_istest	66.0	istest	false	Failed	compile: Argument must be a Platform Event sObject type.	66.0	n/a	n/a
+G1-20_caseList_istest	67.0	istest	false	Failed	compile: Argument must be a Platform Event sObject type.	67.0	n/a	n/a
+G1-20_caseList_istest	68.0	istest	false	Failed	compile: Argument must be a Platform Event sObject type.	68.0	n/a	n/a

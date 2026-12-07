@@ -31,8 +31,8 @@ func releaseProbeIndex(t *testing.T) typesys.Index {
 // of a process again.
 func resetUnshapedCatalogRelease(t *testing.T) {
 	t.Helper()
-	was := unshapedCatalogReleased.Swap(false)
-	t.Cleanup(func() { unshapedCatalogReleased.Store(was) })
+	was := unshapedCatalogReleaseClaimed.Swap(false)
+	t.Cleanup(func() { unshapedCatalogReleaseClaimed.Store(was) })
 }
 
 // A project with a custom object cannot start from the shaped seed. Its org

@@ -1,0 +1,39 @@
+source_api	permission_set	observation
+50.0	unassigned	{"combined":"0","filter":"0","projection":"0","visible":"0"}
+51.0	unassigned	{"combined":"0","filter":"0","projection":"0","visible":"0"}
+52.0	unassigned	{"combined":"0","filter":"0","projection":"0","visible":"0"}
+53.0	unassigned	{"combined":"0","filter":"0","projection":"0","visible":"0"}
+54.0	unassigned	{"combined":"0","filter":"0","projection":"0","visible":"0"}
+55.0	unassigned	{"combined":"0","filter":"0","projection":"0","visible":"0"}
+56.0	unassigned	{"combined":"0","filter":"0","projection":"0","visible":"0"}
+57.0	unassigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"System.QueryException|No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","visible":"0"}
+58.0	unassigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"System.QueryException|No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","visible":"0"}
+59.0	unassigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"System.QueryException|No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","visible":"0"}
+60.0	unassigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"System.QueryException|No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","visible":"0"}
+61.0	unassigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"System.QueryException|No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","visible":"0"}
+62.0	unassigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"System.QueryException|No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","visible":"0"}
+63.0	unassigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"System.QueryException|No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","visible":"0"}
+64.0	unassigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"System.QueryException|No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","visible":"0"}
+65.0	unassigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"System.QueryException|No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","visible":"0"}
+66.0	unassigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"System.QueryException|No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","visible":"0"}
+67.0	unassigned	{"combined":"System.QueryException|No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","filter":"System.QueryException|No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","projection":"0","system":"0","user":"System.QueryException|No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","visible":"0"}
+68.0	unassigned	{"combined":"System.QueryException|No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","filter":"System.QueryException|No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","projection":"0","system":"0","user":"System.QueryException|No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","visible":"0"}
+50.0	assigned	{"combined":"0","filter":"0","projection":"0","visible":"0"}
+51.0	assigned	{"combined":"0","filter":"0","projection":"0","visible":"0"}
+52.0	assigned	{"combined":"0","filter":"0","projection":"0","visible":"0"}
+53.0	assigned	{"combined":"0","filter":"0","projection":"0","visible":"0"}
+54.0	assigned	{"combined":"0","filter":"0","projection":"0","visible":"0"}
+55.0	assigned	{"combined":"0","filter":"0","projection":"0","visible":"0"}
+56.0	assigned	{"combined":"0","filter":"0","projection":"0","visible":"0"}
+57.0	assigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"0","visible":"0"}
+58.0	assigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"0","visible":"0"}
+59.0	assigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"0","visible":"0"}
+60.0	assigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"0","visible":"0"}
+61.0	assigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"0","visible":"0"}
+62.0	assigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"0","visible":"0"}
+63.0	assigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"0","visible":"0"}
+64.0	assigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"0","visible":"0"}
+65.0	assigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"0","visible":"0"}
+66.0	assigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"0","visible":"0"}
+67.0	assigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"0","visible":"0"}
+68.0	assigned	{"combined":"0","filter":"0","projection":"0","system":"0","user":"0","visible":"0"}

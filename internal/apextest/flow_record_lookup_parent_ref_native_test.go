@@ -51,8 +51,8 @@ func TestFlowRecordLookupParentRefNativeConformance(t *testing.T) {
 	}
 	forms := map[string]string{}
 	formRows := strings.Split(strings.TrimSpace(string(formsData)), "\n")
-	if len(formRows) != 25 {
-		t.Fatalf("native ID-form row count = %d, want 24", len(formRows)-1)
+	if len(formRows) != 31 {
+		t.Fatalf("native ID-form row count = %d, want 30", len(formRows)-1)
 	}
 	for _, row := range formRows[1:] {
 		cols := strings.Split(row, "\t")
@@ -65,15 +65,33 @@ func TestFlowRecordLookupParentRefNativeConformance(t *testing.T) {
 		}
 		forms[key] = cols[5]
 	}
-	for _, api := range []string{"62.0", "63.0", "64.0", "65.0", "66.0", "67.0"} {
-		for _, digits := range []int{15, 18} {
-			t.Run(fmt.Sprintf("%s/id%d", api, digits), func(t *testing.T) {
+	type lookupCase struct {
+		digits          int
+		omitVersionFrom string
+	}
+	for _, api := range []string{"62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
+		cases := []lookupCase{{15, ""}, {18, ""}}
+		switch api {
+		case "65.0":
+			cases = append(cases, lookupCase{18, "FlowT.flow-meta.xml"})
+		case "68.0":
+			cases = []lookupCase{{18, ""}, {18, "*"}}
+		}
+		for _, tc := range cases {
+			digits := tc.digits
+			name := fmt.Sprintf("%s/id%d", api, digits)
+			rowKey := fmt.Sprintf("%s/lookup_%d", api, digits)
+			if tc.omitVersionFrom != "" {
+				name += "/omitted-flow-version"
+				rowKey += "_omitted"
+			}
+			t.Run(name, func(t *testing.T) {
 				legacy, hasLegacy := wantByAPI[api]
-				want, ok := forms[fmt.Sprintf("%s/lookup_%d_istest", api, digits)]
+				want, ok := forms[rowKey+"_istest"]
 				if !ok {
 					t.Fatalf("missing test-route ID-form row")
 				}
-				wantAnonymous, ok := forms[fmt.Sprintf("%s/lookup_%d_anonymous", api, digits)]
+				wantAnonymous, ok := forms[rowKey+"_anonymous"]
 				if !ok || wantAnonymous != want || (hasLegacy && want != legacy) {
 					t.Fatalf("ID-form native rows disagree with the original observation")
 				}
@@ -88,7 +106,11 @@ func TestFlowRecordLookupParentRefNativeConformance(t *testing.T) {
 					if err != nil {
 						return err
 					}
-					writeFile(t, filepath.Join(root, name), strings.ReplaceAll(read(filepath.Join("project", name)), "__API__", api))
+					body := read(filepath.Join("project", name))
+					if tc.omitVersionFrom == "*" || tc.omitVersionFrom == filepath.Base(name) {
+						body = strings.ReplaceAll(body, "<apiVersion>__API__</apiVersion>", "")
+					}
+					writeFile(t, filepath.Join(root, name), strings.ReplaceAll(body, "__API__", api))
 					return nil
 				})
 				if err != nil {
@@ -116,7 +138,7 @@ func TestFlowRecordLookupParentRefNativeConformance(t *testing.T) {
 				}
 				got := observation.Problem.Message
 				if !strings.Contains(got, want) {
-					t.Fatalf("NATIVE flow_record_lookup_parent_ref/org.tsv %s anonymous: want %q; Glade %q", api, want, got)
+					t.Fatalf("NATIVE %s/org.tsv %s: want %q; Glade %q", formsFixture, rowKey+"_istest", want, got)
 				}
 
 				// Replay the anonymous route without the reporting assertion so the

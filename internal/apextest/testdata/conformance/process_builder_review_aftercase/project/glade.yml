@@ -1,0 +1,3 @@
+# The original native Case captures assigned the project's field permission set.
+test:
+  permissionSets: [Fern_CaseAccess]

@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -18,6 +19,7 @@ var (
 type SourceIndex struct {
 	methodsByFile       map[string][]sourceMethod
 	methodsBySymbol     map[string][]sourceMethod
+	methodsByAlias      map[string][]sourceMethod
 	methods             []sourceMethod
 	debugLiteralsByKey  map[string][]sourceDebugLiteral
 	soqlByKey           map[string][]sourceSoqlQuery
@@ -33,8 +35,10 @@ type sourceMethod struct {
 	Name           string
 	File           string
 	StartLine      int
+	StartColumn    int
 	EndLine        int
-	Static         bool
+	PublicStatic   bool
+	TestOnly       bool
 	ParameterCount int
 }
 
@@ -69,6 +73,7 @@ func BuildSourceIndex(index typesys.Index) SourceIndex {
 	sourceIndex := SourceIndex{
 		methodsByFile:       make(map[string][]sourceMethod),
 		methodsBySymbol:     make(map[string][]sourceMethod),
+		methodsByAlias:      make(map[string][]sourceMethod),
 		debugLiteralsByKey:  make(map[string][]sourceDebugLiteral),
 		soqlByKey:           make(map[string][]sourceSoqlQuery),
 		dmlByKey:            make(map[string][]sourceDML),
@@ -83,6 +88,11 @@ func BuildSourceIndex(index typesys.Index) SourceIndex {
 			continue
 		}
 		file := filepath.Clean(typ.File)
+		// A legacy class can declare testMethod alongside production helpers.
+		// Only an @IsTest declaration makes every member test-only.
+		testClass := slices.ContainsFunc(typ.Annotations, func(annotation apexast.Annotation) bool {
+			return strings.EqualFold(annotation.Name, "IsTest")
+		})
 		hasConstructor := false
 		for _, member := range typ.Members {
 			if member.Kind != apexast.DeclarationMethod && member.Kind != apexast.DeclarationConstructor {
@@ -97,8 +107,10 @@ func BuildSourceIndex(index typesys.Index) SourceIndex {
 				Name:           member.Name,
 				File:           file,
 				StartLine:      member.Range.Start.Line,
+				StartColumn:    member.Range.Start.Column,
 				EndLine:        member.Range.End.Line,
-				Static:         declarationHasModifier(member.Modifiers, "static"),
+				PublicStatic:   isPublicStaticMethod(member.Modifiers),
+				TestOnly:       testClass || member.IsTest,
 				ParameterCount: len(member.Parameters),
 			}
 			if method.StartLine == 0 {
@@ -118,6 +130,7 @@ func BuildSourceIndex(index typesys.Index) SourceIndex {
 				Name:           constructorNameForType(typ.Name),
 				File:           file,
 				StartLine:      typ.Range.Start.Line,
+				StartColumn:    typ.Range.Start.Column,
 				EndLine:        typ.Range.Start.Line,
 				ParameterCount: 0,
 			}
@@ -151,8 +164,12 @@ func BuildSourceIndex(index typesys.Index) SourceIndex {
 }
 
 func addMethodLookup(target *SourceIndex, method sourceMethod) {
-	for _, key := range methodLookupKeys(method.Namespace, method.TypeName, method.Name) {
-		target.methodsBySymbol[key] = append(target.methodsBySymbol[key], method)
+	for i, key := range methodLookupKeys(method.Namespace, method.TypeName, method.Name) {
+		lookup := target.methodsBySymbol
+		if i > 0 {
+			lookup = target.methodsByAlias
+		}
+		lookup[key] = append(lookup[key], method)
 	}
 }
 
@@ -232,7 +249,7 @@ func collectByAST(
 			}
 			text := strings.TrimSpace(nodeText(source, node))
 			op, targetExpr := parseDMLExpression(text)
-			objectType := inferDMLObject(method.Namespace, method.TypeName, method.Name, targetExpr, varTypes)
+			objectType := inferDMLObject(method, targetExpr, varTypes)
 			for _, key := range methodLookupKeys(method.Namespace, method.TypeName, method.Name) {
 				target.dmlByKey[key] = append(target.dmlByKey[key], sourceDML{
 					File:       file,
@@ -305,7 +322,8 @@ func variableTypesByMethod(lines []string, methods []sourceMethod, byLine func(i
 		if typeName == "" || varName == "" {
 			continue
 		}
-		key := methodLookupKey(method.Namespace, method.TypeName, method.Name)
+		// Overloads share a name; each declaration keeps its own locals.
+		key := methodKey(method)
 		vars := out[key]
 		if vars == nil {
 			vars = make(map[string]string)
@@ -338,7 +356,7 @@ func methodLookupKeys(namespace, typeName, methodName string) []string {
 
 func methodLookupKey(namespace, typeName, methodName string) string {
 	ns := strings.ToLower(strings.TrimSpace(namespace))
-	t := normalizeType(typeName)
+	t := strings.ToLower(strings.TrimSpace(typeName))
 	m := strings.ToLower(strings.TrimSpace(methodName))
 	if t == "" || m == "" {
 		return ""
@@ -346,47 +364,43 @@ func methodLookupKey(namespace, typeName, methodName string) string {
 	if ns == "" {
 		return t + "|" + m
 	}
-	return ns + "|" + t + "|" + m
+	// Logs split pkg.Outer.Inner at the final type component, while the
+	// source index stores namespace pkg and type Outer.Inner.
+	return ns + "." + t + "|" + m
 }
 
 func methodBySymbol(index SourceIndex, namespace, typeName, methodName string) []sourceMethod {
-	seen := make(map[string]struct{})
-	methods := append([]sourceMethod{}, index.methodsBySymbol[methodLookupKey(namespace, typeName, methodName)]...)
-	if namespace == "" {
-		return dedupeMethods(methods)
+	// A namespace-omitted nested type can spell the exact symbol of a
+	// different class. Prefer declarations with the full recorded name.
+	key := methodLookupKey(namespace, typeName, methodName)
+	methods := index.methodsBySymbol[key]
+	if len(methods) == 0 {
+		methods = index.methodsByAlias[key]
 	}
-	for _, fallback := range []string{
-		methodLookupKey("", typeName, methodName),
-		methodLookupKey("", normalizeType(typeName), methodName),
-	} {
-		for _, method := range index.methodsBySymbol[fallback] {
-			key := methodKey(method)
-			if _, ok := seen[key]; ok {
-				continue
-			}
-			seen[key] = struct{}{}
-			methods = append(methods, method)
-		}
-	}
-	return dedupeMethods(methods)
+	return dedupeMethods(append([]sourceMethod(nil), methods...))
 }
 
 func methodSymbol(namespace, typeName, methodName string) string {
 	ns := strings.TrimSpace(namespace)
-	typeText := normalizeType(typeName)
+	typeText := strings.ToLower(strings.TrimSpace(typeName))
 	if ns == "" {
 		return typeText + "." + methodName
 	}
 	return ns + "." + typeText + "." + methodName
 }
 
-func declarationHasModifier(modifiers []string, expected string) bool {
+// Public, global and webservice methods are accessible to a separate Apex caller.
+func isPublicStaticMethod(modifiers []string) bool {
+	var static, visible bool
 	for _, modifier := range modifiers {
-		if strings.EqualFold(strings.TrimSpace(modifier), expected) {
-			return true
+		switch strings.ToLower(strings.TrimSpace(modifier)) {
+		case "static":
+			static = true
+		case "public", "global", "webservice":
+			visible = true
 		}
 	}
-	return false
+	return static && visible
 }
 
 func dedupeMethods(methods []sourceMethod) []sourceMethod {
@@ -403,8 +417,9 @@ func dedupeMethods(methods []sourceMethod) []sourceMethod {
 	return out
 }
 
+// methodKey uses the declaration's start position to distinguish overloads.
 func methodKey(method sourceMethod) string {
-	return strings.ToLower(strings.TrimSpace(method.Namespace)) + "|" + normalizeType(method.TypeName) + "|" + strings.ToLower(strings.TrimSpace(method.Name)) + "|" + filepath.Clean(method.File)
+	return strings.ToLower(strings.TrimSpace(method.Namespace)) + "|" + normalizeType(method.TypeName) + "|" + strings.ToLower(strings.TrimSpace(method.Name)) + "|" + filepath.Clean(method.File) + "|" + strconv.Itoa(method.StartLine) + ":" + strconv.Itoa(method.StartColumn)
 }
 
 func parseDMLExpression(text string) (string, string) {
@@ -420,18 +435,12 @@ func parseDMLExpression(text string) (string, string) {
 	return op, target
 }
 
-func inferDMLObject(namespace, typeName, methodName, target string, byMethod map[string]map[string]string) string {
+func inferDMLObject(method sourceMethod, target string, byMethod map[string]map[string]string) string {
 	target = strings.TrimSpace(target)
 	if target == "" {
 		return ""
 	}
-	key := methodLookupKey(namespace, typeName, methodName)
-	if vars, ok := byMethod[key]; ok {
-		if value, found := vars[strings.ToLower(target)]; found && value != "" {
-			return value
-		}
-	}
-	if vars, ok := byMethod[methodLookupKey("", typeName, methodName)]; ok {
+	if vars, ok := byMethod[methodKey(method)]; ok {
 		if value, found := vars[strings.ToLower(target)]; found && value != "" {
 			return value
 		}

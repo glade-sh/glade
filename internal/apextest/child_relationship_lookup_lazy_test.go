@@ -197,6 +197,22 @@ func TestChildRelationshipLookupMatchesMaterializedSpread(t *testing.T) {
 	}
 }
 
+func TestChildRelationshipLookupLeavesLegacyOrganizationPending(t *testing.T) {
+	org := childRelationshipLookupOrg([]string{"StateAndCountryPicklist"}, "")
+	delete(org.Objects, "Organization")
+	org.Features = nil
+	before := len(org.Objects)
+
+	projectReferencedNameIsChildRelationship(org, "Organization", "UnrelatedNeighbor", nil)
+
+	if _, installed := org.Objects["Organization"]; installed {
+		t.Error("child relationship lookup installed Organization in the caller's org")
+	}
+	if after := len(org.Objects); after != before {
+		t.Errorf("child relationship lookup changed the object count from %d to %d", before, after)
+	}
+}
+
 // These answers are also produced by origin/main for an installed child and
 // an unrelated field name. They guard a neighboring, uncaptured shape.
 func TestChildRelationshipLookupInstalledNeighbor(t *testing.T) {

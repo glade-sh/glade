@@ -7,6 +7,8 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/project"
+
+	"github.com/glade-sh/glade/internal/testutil/toolchaininstall"
 )
 
 // This supplemental test records every attempted Node script without running it.
@@ -14,7 +16,8 @@ func TestProjectCompilerNeverExecutedAcrossRoutes(t *testing.T) {
 	managed := filepath.Join(t.TempDir(), "glade")
 	projectRoot := t.TempDir()
 	for _, root := range []string{managed, projectRoot} {
-		for _, rel := range []string{"third_party/lwc/compile.mjs", "third_party/lwc/node_modules/@lwc/compiler/package.json", "lwcruntime/src/shims/wire-adapter.mjs", "lwcruntime/src/shims/lds-cache.mjs", "lwcruntime/src/shell/app.mjs", "lwcruntime/src/slds/slds-loader.mjs", "lwcruntime/src/lightning/button.mjs"} {
+		toolchaininstall.WriteLWCPinFixture(t, root)
+		for _, rel := range []string{"third_party/lwc/node_modules/@lwc/compiler/package.json", "lwcruntime/src/shims/wire-adapter.mjs", "lwcruntime/src/shims/lds-cache.mjs", "lwcruntime/src/shell/app.mjs", "lwcruntime/src/slds/slds-loader.mjs", "lwcruntime/src/lightning/button.mjs"} {
 			writeCompileFixtureFile(t, filepath.Join(root, rel), "// glade-compiler-protocol: two-phase-v1")
 		}
 	}

@@ -5,7 +5,11 @@ public class PdfRenderingProbe {
             Blob b;
             if (shape == 'page') b = new PageReference('/apex/CapturePdfPage').getContentAsPDF();
             else if (shape == 'missingPage') b = new PageReference('/apex/CaptureAbsentPage').getContentAsPDF();
-            else {
+            else if (shape == 'mergeForced' || shape == 'mergeDeclared') {
+                b = shape == 'mergeForced' ? Page.PdfMergeHtml.getContentAsPDF() : Page.PdfMergePdf.getContent();
+                out.put('pdf', EncodingUtil.base64Encode(b));
+                return out;
+            } else {
                 String input;
                 if (shape == 'text') input = '<p>x</p>';
                 else if (shape == 'emptyInput') input = '';

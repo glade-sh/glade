@@ -85,6 +85,7 @@ var systemAdministratorPermissionDefaults = []string{
 	"PermissionsExternalClientAppAdmin",
 	"PermissionsExternalClientAppDeveloper",
 	"PermissionsExternalClientAppViewer",
+	fieldServiceAccessPermission,
 	"PermissionsFlowUFLRequired",
 	"PermissionsFreezeUsers",
 	"PermissionsGiveRecognitionBadge",
@@ -211,4 +212,28 @@ var systemAdministratorPermissionDefaults = []string{
 	"PermissionsViewRoles",
 	"PermissionsViewSetup",
 	"PermissionsViewUserPII",
+}
+
+// These additional defaults were observed on both records in the plain
+// Developer versioned inventories. The seed carries them independently of
+// source API because the versioned schema controls their visibility.
+var developerAdditionalAdministratorPermissions = []string{
+	"PermissionsAcceptInboundBundling",
+	"PermissionsCreateSalesforcePages",
+	"PermissionsCreateWorkBadgeDefinition",
+	"PermissionsDeploySalesforcePages",
+	"PermissionsGrantOutboundBundling",
+	"PermissionsManageDataMaskPolicies",
+	"PermissionsManagePackageLicenses",
+	"PermissionsPlatformWebIdeUser",
+	"PermissionsRunGlobalOptimization",
+	"PermissionsRunInDayOptimization",
+	"PermissionsSendExternalEmailAvailable",
+	"PermissionsSetAdvancedOptimizationFilters",
+	"PermissionsUseOrderManagementSetupAPIs",
+	"PermissionsViewSALifecycle",
+	"PermissionsViewFlowUsageAndFlowEventData",
+	"PermissionsViewSalesforcePages",
+	"PermissionsViewSetupAuditTrail",
+	"PermissionsWorkCalibrationUser",
 }

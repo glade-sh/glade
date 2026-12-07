@@ -22,31 +22,6 @@ var recordTypeVisibilityPhases = map[string][]string{
 	"mode":       {"account_rt", "profile", "mode"},
 }
 
-// recordTypeVisibilityNoProfileGaps: without the System Administrator
-// profile in the project, Glade keeps every deployed record type available
-// (applyProjectProfileRecordTypeAvailability). A fresh scratch org reports
-// them unavailable until a profile grants them, so describe availability,
-// the omitted Account default, and USER_MODE DML with those record types
-// differ in the plain and account_rt phases. Each must still differ.
-func recordTypeVisibilityNoProfileGap(api, phase, route, key string) bool {
-	if phase != "plain" && phase != "account_rt" {
-		return false
-	}
-	if key == "V35Rt__c.infos" || (phase == "account_rt" && (key == "Account.infos" || key == "Account.dml.omit")) {
-		return true
-	}
-	userMode := route == "anonymous" || api == "67.0"
-	if !userMode {
-		return false
-	}
-	for _, name := range []string{"Alpha", "Beta", "Gamma"} {
-		if key == "V35Rt__c.dml.rt:"+name || key == "V35Rt__c.update."+name {
-			return true
-		}
-	}
-	return phase == "account_rt" && (key == "Account.dml.rt:LgAcct" || key == "Account.update.LgAcct")
-}
-
 var recordTypeVisibilityRecordID = regexp.MustCompile(`with id [a-zA-Z0-9]{15,18};`)
 
 // Native observations: testdata/conformance/record_type_visibility (ORG-RUN.txt).
@@ -160,12 +135,7 @@ func TestRecordTypeVisibilityNativeConformance(t *testing.T) {
 			}
 			sort.Strings(keys)
 			for _, key := range keys {
-				gap := recordTypeVisibilityNoProfileGap(api, phase, route, key)
-				same := reflect.DeepEqual(got[key], want[key])
-				switch {
-				case gap && same:
-					t.Errorf("%s: stale known gap; Glade now matches native=%v", key, want[key])
-				case !gap && !same:
+				if !reflect.DeepEqual(got[key], want[key]) {
 					t.Errorf("%s: native=%v; Glade=%v", key, want[key], got[key])
 				}
 			}

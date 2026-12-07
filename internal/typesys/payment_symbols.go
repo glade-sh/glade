@@ -7,8 +7,8 @@ import (
 	"github.com/glade-sh/glade/internal/apexversion"
 )
 
-// Owned named Apex observations at APIs 61, 62 and 67 establish these payment
-// DTO inheritance and interface edges. The request interface's native delegate
+// Payment DTO inheritance and interfaces from the named Apex observations
+// and the documented gateway adapter request/response types. The native delegate
 // is opaque; this catalog does not provide a local payment service.
 var paymentPlatformSymbolOverlays = []StandardSymbolSpec{
 	{Name: "commercepayments.PaymentGatewayAdapter", Kind: apexast.DeclarationInterface, ReplaceConstructors: true},
@@ -17,6 +17,9 @@ var paymentPlatformSymbolOverlays = []StandardSymbolSpec{
 	{Name: "commercepayments.BaseRequest", Interfaces: []string{"commercepayments.PaymentGatewayRequest"}},
 	{Name: "commercepayments.AuthorizationRequest", SuperClass: "commercepayments.BaseRequest"},
 	{Name: "commercepayments.CaptureRequest", SuperClass: "commercepayments.BaseRequest"},
+	{Name: "commercepayments.PostAuthorizationRequest", Interfaces: []string{"commercepayments.PaymentGatewayRequest"}},
+	{Name: "commercepayments.PaymentMethodTokenizationRequest", Interfaces: []string{"commercepayments.PaymentGatewayRequest"}},
+	{Name: "commercepayments.PaymentMethodTokenizationResponse", Interfaces: []string{"commercepayments.GatewayResponse"}},
 	{Name: "commercepayments.RefundRequest", SuperClass: "commercepayments.BaseRequest"},
 	{Name: "commercepayments.ReferencedRefundRequest", SuperClass: "commercepayments.RefundRequest"},
 	{Name: "commercepayments.AuthorizationResponse", Interfaces: []string{"commercepayments.GatewayResponse"}},
@@ -44,6 +47,13 @@ func PaymentFlowCapturedInterface(typeName, apiVersion string) string {
 	if !PaymentFlowCapturedVersion(apiVersion) {
 		return ""
 	}
+	return PaymentAdapterInterface(typeName)
+}
+
+// PaymentAdapterInterface gives the sale and reversal types used by the
+// Salesforce reference adapter their interface view during dispatch. Other
+// operations on these types have separately captured compatibility rules.
+func PaymentAdapterInterface(typeName string) string {
 	switch strings.ToLower(strings.TrimSpace(typeName)) {
 	case "commercepayments.salerequest", "commercepayments.authorizationreversalrequest":
 		return "commercepayments.PaymentGatewayRequest"

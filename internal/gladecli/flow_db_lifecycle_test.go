@@ -26,7 +26,7 @@ func TestFlowDBRefreshLifecycle(t *testing.T) {
 			writeTestFile(t, path, string(source))
 			writeTestFile(t, anchor, strings.Replace(string(source), "<object>Account</object>", "<object>Contact</object>", 1))
 			db := filepath.Join(root, "org.sqlite")
-			store, org, err := openDBStore(db, root)
+			store, org, err := openDBStore(nil, db, root)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -58,7 +58,7 @@ func TestFlowDBRefreshLifecycle(t *testing.T) {
 			}
 			for _, pass := range []string{"cold", "warm"} {
 				t.Run(pass, func(t *testing.T) {
-					s, current, err := openDBStore(db, root)
+					s, current, err := openDBStore(nil, db, root)
 					if err != nil {
 						if mode == "invalidated" {
 							return

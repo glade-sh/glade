@@ -1,0 +1,13 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+fmt_quotes	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FMT_OBS|lone=[its {0}]|quoted=[a {0} tail]|ctl=[plain Z]	50.0	n/a	n/a
+fmt_quotes	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]	51.0	n/a	n/a
+id_hash	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: IDHASH_OBS|eq=true|h_full=-658881558|h_short=-658881558|hashEq=true	50.0	n/a	n/a
+id_hash	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: IDHASH_OBS|eq=true|h_full=-2140030523|h_short=-2140030523|hashEq=true	51.0	n/a	n/a
+fn_callback	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FN_OBS|isFunctionCallback=false	50.0	n/a	n/a
+fn_callback	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FN_OBS|isFunctionCallback=false	51.0	n/a	n/a
+fields_all	50.0	istest	false	false	FieldsAll: SELECT FIELDS(ALL) FROM Account LIMIT 200\n       ^\nERROR at Row:1:Column:8\nThe SOQL FIELDS function is not supported in this version of the API	50.0	n/a	n/a
+fields_all	51.0	istest	false	false	FieldsAll: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	51.0	n/a	n/a
+fields_std	50.0	istest	false	false	FieldsStd: SELECT FIELDS(STANDARD) FROM Account LIMIT\n       ^\nERROR at Row:1:Column:8\nThe SOQL FIELDS function is not supported in this version of the API	50.0	n/a	n/a
+fields_std	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FIELDS_OBS|standard|ROWS=0	51.0	n/a	n/a
+fields_custom	50.0	istest	false	false	FieldsCustom: SELECT FIELDS(CUSTOM) FROM Account LIMIT\n       ^\nERROR at Row:1:Column:8\nThe SOQL FIELDS function is not supported in this version of the API	50.0	n/a	n/a
+fields_custom	51.0	istest	false	false	FieldsCustom: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	51.0	n/a	n/a

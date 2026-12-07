@@ -5,22 +5,20 @@ canonicalTask: /guide/automation
 
 # Exit codes
 
-Glade uses exit status for automation. Scripts should trust the process status first, then read JSON fields when they need detail.
+Use the process status to decide whether a Glade command succeeded. Read the
+JSON document for diagnostics and details.
 
-Implemented in built-in commands:
+| Code | Meaning |
+| ---: | --- |
+| 0 | Success |
+| 1 | Command failure, including compile diagnostics, runtime or internal errors, and stopped test runs |
+| 2 | Invalid command, arguments, flags, or output mode |
+| 3 | Missing Glade configuration reported by config commands |
+| 100 | Apex test failure, including a selected test invalidated by a dependency signature |
 
-| Code | Meaning | Example |
-| ---: | --- | --- |
-| 0 | Success | `glade test` with every selected test passing. |
-| 1 | Command failure, including diagnostics, test failures, and most usage errors | `glade check` with an error diagnostic; `glade test` with a failed assertion; `glade doctor` in a project with no `glade.yml`. |
-| 2 | Unknown top-level command | `glade bogus` |
-| 3 | Config discovery failure where explicitly reported by config commands | `glade config validate --project .` with no `glade.yml`. |
-
-`glade test` returns `1` for unsupported test outcomes: those outcomes count
-as test errors. Inspect the JSON summary and per-test status. A zero-test run
-can return `0`, so success does not by itself establish test coverage.
-
-Plugins may return their own process status.
+Other compile-only test runs and unsupported test runs return `1`. An empty test selection
+can return `0`. Inspect the summary and the per-test outcomes. Installed
+plugins can report their own status codes.
 
 ## Reserved codes
 
@@ -45,14 +43,20 @@ glade test --project . --json --no-progress > glade-test.json
 echo $?
 ```
 
-Commands using a result envelope repeat the exit code. Early failures may
-produce no JSON, so check the process status before parsing stdout:
+With `--json`, stdout contains one JSON document even when setup fails.
+Versioned result envelopes carry the process status in `exitCode`.
 
 ```json
 {
   "schemaVersion": "1.0",
-  "command": "test",
+  "command": "version",
   "status": "failed",
-  "exitCode": 1
+  "exitCode": 2,
+  "diagnostics": [{"severity": "error", "message": "unknown flag \"--bad-flag\""}]
 }
+```
+
+```bash
+glade test --project . --json --no-progress > glade-test.json
+echo $?
 ```

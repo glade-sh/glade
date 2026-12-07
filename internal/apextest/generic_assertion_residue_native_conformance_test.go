@@ -199,6 +199,15 @@ func TestNorwegianLocaleNamedProjectIsTestNativeRoutes(t *testing.T) {
 			if err := json.Unmarshal([]byte(payload), &got); err != nil {
 				t.Fatal(err)
 			}
+			for _, entry := range strings.Split(columns[9], ",") {
+				locale, status, ok := strings.Cut(entry, "=")
+				if !ok {
+					t.Fatalf("invalid native locale status %q", entry)
+				}
+				if status == "rejected" && string(got[locale]) != `"rejected"` {
+					t.Errorf("locale %s native=%s; Glade=%s", locale, status, got[locale])
+				}
+			}
 			for _, locale := range []struct {
 				name                       string
 				dateColumn, datetimeColumn int

@@ -13,6 +13,8 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testreport"
+	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -67,6 +69,8 @@ type gapFamily struct {
 	// cleanBetween empties the custom objects after each anonymous case, as
 	// the capture's per-case residue cleanup did.
 	cleanBetween bool
+	// runNamed provides the pre-existing org data used by a captured test.
+	runNamed func(t *testing.T, index typesys.Index, c gapCase) []testreport.Case
 }
 
 var gapIDPattern = regexp.MustCompile(`\b(?:001|003|005|006|00D|00G|00Q|00e|01p|01q|0Hp|0HM|707|a0[0-9A-Za-z])[0-9A-Za-z]{12}(?:[0-9A-Za-z]{3})?\b`)
@@ -248,18 +252,24 @@ func (f gapFamily) replay(t *testing.T) {
 				if c.route == "istest" {
 					c := c
 					t.Run(c.id, func(t *testing.T) {
-						run := Run(index, Options{SelectedClasses: []string{c.file}, NoDiskCache: true, Parallelism: 1})
-						var got []string
-						for _, suite := range run.Suites {
-							for _, entry := range suite.Cases {
-								outcome := "Pass"
-								text := ""
-								if entry.Problem != nil {
-									outcome = "Fail"
-									text = entry.Problem.Type + ": " + entry.Problem.Message
-								}
-								got = append(got, entry.MethodName+"|"+outcome+"|"+maskGapIDs(text))
+						var entries []testreport.Case
+						if f.runNamed != nil {
+							entries = f.runNamed(t, index, c)
+						} else {
+							run := Run(index, Options{SelectedClasses: []string{c.file}, NoDiskCache: true, Parallelism: 1})
+							for _, suite := range run.Suites {
+								entries = append(entries, suite.Cases...)
 							}
+						}
+						var got []string
+						for _, entry := range entries {
+							outcome := "Pass"
+							text := ""
+							if entry.Problem != nil {
+								outcome = "Fail"
+								text = entry.Problem.Type + ": " + entry.Problem.Message
+							}
+							got = append(got, entry.MethodName+"|"+outcome+"|"+maskGapIDs(text))
 						}
 						sort.Strings(got)
 						check(t, c, got, "")

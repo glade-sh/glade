@@ -10,7 +10,7 @@ import sys
 
 
 PARSER_MODULE = "github.com/glade-sh/apex-parser"
-NOTICE_NAME = re.compile(r"^(license|notice|copying|attrib)([._-].*)?$", re.IGNORECASE)
+NOTICE_NAME = re.compile(r"^(license|licence|notice|copying|copyright|patents|attrib)([._-].*)?$", re.IGNORECASE)
 
 
 def command(*args):
@@ -24,7 +24,7 @@ def module_cache_path(module, version):
     return Path(command("go", "env", "GOMODCACHE")) / (escape(module) + "@" + escape(version))
 
 
-def go_distribution_license():
+def copy_go_distribution_notices(destination):
     go_root = Path(command("go", "env", "GOROOT"))
     candidates = [go_root / "LICENSE"]
     # Homebrew packages the standard Go tree under libexec and keeps the
@@ -33,8 +33,31 @@ def go_distribution_license():
         candidates.append(go_root.parent / "LICENSE")
     for candidate in candidates:
         if candidate.is_file() and not candidate.is_symlink() and candidate.stat().st_size > 0:
-            return candidate
-    raise SystemExit("Go distribution LICENSE is missing")
+            destination.mkdir()
+            shutil.copyfile(candidate, destination / "LICENSE")
+            break
+    else:
+        raise SystemExit("Go distribution LICENSE is missing")
+
+    # The standard library imports vendored x/* packages without build-info deps.
+    vendor = go_root / "src/vendor"
+    notices = ["go/LICENSE"]
+    for license_file in sorted(vendor.rglob("LICENSE")):
+        relative = license_file.parent.relative_to(vendor)
+        names = copy_notices(license_file.parent, destination / "vendor" / relative)
+        notices.extend((Path("go/vendor") / relative / name).as_posix() for name in names)
+    return notices
+
+
+def recorded_licenses(source_root):
+    records = {}
+    for line in (source_root / "third_party/licenses/go.tsv").read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        module, version, replacement, license_id, scope = line.split("\t")
+        if scope != "Outside release matrix" and license_id and license_id != "UNKNOWN":
+            records[module, version, replacement] = license_id
+    return records
 
 
 def sha256_file(path):
@@ -106,10 +129,8 @@ def main(binary_arg, source_root_arg, output_arg):
         raise SystemExit("binary and source root must exist; notice destination must be new")
     output.mkdir(parents=True)
 
-    go_license = go_distribution_license()
-    go_destination = output / "go"
-    go_destination.mkdir()
-    shutil.copyfile(go_license, go_destination / "LICENSE")
+    go_notice_files = copy_go_distribution_notices(output / "go")
+    licenses = recorded_licenses(source_root)
 
     linked = linked_modules(binary)
     if not any(item["module"] == PARSER_MODULE for item in linked):
@@ -119,13 +140,23 @@ def main(binary_arg, source_root_arg, output_arg):
         module, version, replacement = linked["module"], linked["version"], linked["replacement"]
         relative = safe_component_path(module, version)
         source, replacement_detail = replacement_source(replacement, source_root)
+        effective = "-"
+        if replacement_detail:
+            effective = replacement_detail.get("path")
+            if effective:
+                effective = "./" + effective
+            else:
+                effective = replacement_detail["module"] + "@" + replacement_detail["version"]
+        license_id = licenses.get((module, version, effective))
+        if not license_id:
+            raise SystemExit(f"linked module has no recorded release license: {module}@{version} ({effective})")
         if module == PARSER_MODULE:
             files = copy_notices(source or module_cache_path(module, version), output / relative, required=("LICENSE", "NOTICE.md"))
             kind = "vendored" if replacement_detail and "path" in replacement_detail else ("replacement" if replacement_detail else "module-cache")
         else:
             files = copy_notices(source or module_cache_path(module, version), output / relative)
             kind = "replacement" if replacement_detail else "module-cache"
-        component = {"module": module, "version": version, "kind": kind, "noticeFiles": [str(relative / name) for name in files]}
+        component = {"module": module, "version": version, "kind": kind, "license": license_id, "noticeFiles": [str(relative / name) for name in files]}
         if replacement_detail:
             component["replacement"] = replacement_detail
         components.append(component)
@@ -165,6 +196,7 @@ def main(binary_arg, source_root_arg, output_arg):
         "schemaVersion": 1,
         "binarySHA256": sha256_file(binary),
         "goLicense": "go/LICENSE",
+        "goNoticeFiles": go_notice_files,
         "components": components,
     }
     (output / "NOTICE-MANIFEST.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")

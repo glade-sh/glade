@@ -16,3 +16,13 @@ sf: @salesforce/cli/2.156.8
 hub: campaign Dev Hub (scratch org, 1 days, deleted after the run)
 mode: live
 case table sha256: 84818974a3a3c94fbb003216cf09e055ab298cf2abe7fce1fde7c15a99bb7fe5
+
+Supplemental live capture (a_enq1_f and a_enq2_f)
+date: 2026-11-28
+apis: 62.0 67.0 (saved callback and test metadata, executeAnonymous and test requests)
+routes: anonymous istest
+sf: @salesforce/cli/2.159.7
+hub: cloud Dev Hub (30-day scratch org, deleted after capture)
+method: submit each future separately, then query its terminal AsyncApexJob
+        status and count parent and child records. Test methods submit within
+        Test.startTest and Test.stopTest and report the same record effects.

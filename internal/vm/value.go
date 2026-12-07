@@ -14,6 +14,28 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
+type exceptionValueFlags uint8
+
+const (
+	// The String constructor affects the display of an unthrown exception.
+	exceptionMessageConstructor exceptionValueFlags = 1 << iota
+	// Native named test reporting projects this platform fault as a message alone.
+	exceptionTestResultMessageOnly
+	// Some platform operations throw an UnexpectedException that Apex can catch.
+	exceptionCatchableUnexpected
+	// The constructor resolved a registered platform class.
+	exceptionPlatformClass
+	// Only the receiver's own stack was captured at this version.
+	exceptionOwnTraceCaller
+)
+
+// schemaConstructorOrigin distinguishes Schema.SObjectType.newSObject overloads
+// from ordinary constructors when applying field defaults and Id rules.
+type schemaConstructorOrigin struct {
+	schemaIDConstructor    bool
+	schemaBlankConstructor bool
+}
+
 // Value groups its byte-sized flags around aligned fields. Its exported fields retain their wire order.
 type Value struct {
 	// C10: a recovered Number(18,0) Double token read rejects boxed Long casts.
@@ -25,6 +47,8 @@ type Value struct {
 	// never zero, so zero means unset. It sits in the padding after the bool
 	// above; TestValueSizeGuard keeps Value from growing.
 	datetimeWeekTerm uint8
+	// A null currency FORMAT projection carries String data in a numeric slot.
+	soqlEmptyCurrencyDisplay bool
 	// Display ownership is retained when the constructor resolves its symbol;
 	// source classes may share a platform DTO's short name.
 	platformHTTPDTO bool
@@ -40,15 +64,20 @@ type Value struct {
 	lexicalClassLiteral bool
 	// Preserve class-literal origin for the legacy dependency construction path.
 	dependencyClassLiteral bool
-	// Keep the observed String-constructor display separate from runtime faults,
-	// cause constructors and default exception construction.
-	exceptionMessageConstructor bool
+	// Bare Address.class can target the compound value in JSON.deserialize.
+	jsonCompoundAddressClassLiteral bool
+	// Exception provenance belongs to the VM and is absent from Apex fields.
+	exceptionFlags exceptionValueFlags
+	schemaConstructorOrigin
 
 	// Loaded SOQL reference authority cannot be authored by Apex JSON fields.
 	loadedReferenceSnapshot *sobjectLoadedReferenceSnapshot
 	jsonGeneratorBuffer     *jsonGeneratorBuffer
 	// Projection-only anonymous callers for captured exception text boundaries.
 	exceptionAnonymousCallerLine int
+	// Immutable after query projection. getPopulatedFieldsAsMap omits these
+	// null toLabel aliases, while AggregateResult.get retains the null values.
+	aggregateNullLabelAliases map[string]struct{}
 
 	Kind    ValueKind `json:"kind"`
 	Int     int64     `json:"int,omitempty"`
@@ -91,9 +120,6 @@ type Value struct {
 	// Explicit List<SObject> allocations are distinct from framework lists
 	// whose Runtime is also generic.
 	genericSObjectList bool
-	// Retain constructor provenance so the captured newSObject(Id) fix does
-	// not change unobserved ordinary-constructor twins.
-	schemaIDConstructor bool
 	// JSON-deserialized PluginBatchable subclasses skip the platform
 	// constructor (platform_batch_runtime org.tsv:4-8,13-17).
 	pluginBatchableDetached bool
@@ -103,6 +129,8 @@ type Value struct {
 	fieldsShared                   bool
 	globalDescribeEntriesCanonical bool
 	nativeListElement              bool
+	// The field map keeps the omission from the source API that built it.
+	omitMetadataSystemModstamp bool
 
 	// Set history belongs to this collection, not to its mutable elements.
 	setInsertionHashes []setInsertionHash
@@ -613,15 +641,23 @@ func writeObjectFieldsText(w *textWriter, v Value, seen map[uint64]bool) bool {
 	var less func(a, b string) bool
 	if selected, queried := v.Fields[sobjectQueriedFieldsField]; isSObject && queried && len(selected.MapOrder) > 0 {
 		// Queried fields come first in query order, then the rest in byte
-		// order; equal positions keep byte order.
+		// order; equal positions keep byte order. Exact names distinguish
+		// selected aliases from fields with a different casing.
+		position := func(order map[string]int, key string) (int, bool) {
+			if index, ok := order[key]; ok {
+				return index, true
+			}
+			index, ok := order[strings.ToLower(key)]
+			return index, ok
+		}
 		queryOrder := func(names []string) (map[string]int, func(a, b string) bool) {
 			order := make(map[string]int, len(names))
 			for i, encoded := range names {
 				order[mapStoredKey(selected, encoded).String()] = i
 			}
 			return order, func(a, b string) bool {
-				left, leftSelected := order[strings.ToLower(a)]
-				right, rightSelected := order[strings.ToLower(b)]
+				left, leftSelected := position(order, a)
+				right, rightSelected := position(order, b)
 				if leftSelected != rightSelected {
 					return leftSelected
 				}
@@ -644,7 +680,7 @@ func writeObjectFieldsText(w *textWriter, v Value, seen map[uint64]bool) bool {
 				delete(leading, mapStoredKey(selected, encoded).String())
 			}
 			isLeading := func(key string) bool {
-				_, ok := leading[strings.ToLower(key)]
+				_, ok := position(leading, key)
 				return ok
 			}
 			forEachTextKey(w, v.Fields, func(key string) bool { return isLeading(key) && keep(key) }, leadingLess, write)
@@ -1630,7 +1666,7 @@ func looksLikeComparableIDText(value string) bool {
 	if !looksLikeID(value) || len(value) < 3 {
 		return false
 	}
-	_, ok := standardSObjectPrefixes[value[:3]]
+	_, ok := standardSObjectPrefixes()[value[:3]]
 	return ok
 }
 

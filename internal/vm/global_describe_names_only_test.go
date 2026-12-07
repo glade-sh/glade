@@ -157,6 +157,7 @@ func runNamesOnlyProbe(t testing.TB, org *storage.OrgState, eager bool, api stri
 		t.Fatal(err)
 	}
 	machine := New(nil)
+	machine.EnableLocalDescribeAliases()
 	machine.SetOrg(org)
 	machine.eagerGlobalDescribe = eager
 	machine.SetCurrentUser(org.Objects["User"].Records[storage.ID(storage.DefaultUserID)])

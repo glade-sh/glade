@@ -1,0 +1,8 @@
+Source: origin/campaign/advisor/version-oracle, advisor/oracle/families/entitlement-empty-insert.
+The oracle README records the native scratch cleanup and sampled saved-test API versions.
+Original org.tsv and probes are preserved without recapture.
+Oracle commit: 3297c1028a8a34d415942a848d10ece4c87ace71.
+
+Additional controls captured 2026-11-24 in a disposable Developer scratch org, with saved Apex class metadata or anonymous Tooling API route at 50.0, 58.0, 62.0 and 68.0.
+Saved test replaces the final debug transport with an assertion containing the same Base64 JSON; anonymous uses the captured debug transport and rolls back its inserts. Field tokens were converted to API names before JSON serialization.
+Disposable scratch org deletion was verified after capture.

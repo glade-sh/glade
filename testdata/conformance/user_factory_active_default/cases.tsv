@@ -1,0 +1,13 @@
+case	observation
+blank.before	Read new User().IsActive
+blank.returned	Return the blank user after assigning only ProfileId
+blank.profileMatches	Compare returned ProfileId with the running user profile
+blank.missingContact	Check returned ContactId for null
+explicit.before	Construct a separate user with IsActive = true
+explicit.returned	Return the explicit user after assigning only ProfileId
+assignment.before	Construct a separate user with IsActive = false
+assignment.returned	Return that user after assigning IsActive = true
+insert.new	Construct a separate user for insert
+insert.before	Read after assigning required fields, with IsActive omitted
+insert.after	Read the caller immediately after successful insert
+insert.queried	Read IsActive from a fresh SOQL projection by inserted Id

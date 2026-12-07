@@ -313,7 +313,10 @@ test("navigation services generate URLs and stable unsupported errors", async ()
       app: "/lwc/preview/app/standard__Sales",
       nestedApp: "/lwc/preview/record/Account/001000000000001AAA?c__mode=demo&app=standard__Sales",
       named: "/lwc/preview/home",
-      component: "/lwc/preview/cmp/c/helloWorld",
+      // NATIVE generate_urls org.tsv:navProbe60 cmp row: a standard__component
+      // GenerateUrl emits the native route /lightning/cmp/c__<Component>
+      // (url_addressable_navigation rows).
+      component: "/lightning/cmp/c__helloWorld",
       quickAction: "/lwc/preview/action/Account/001000000000001AAA/NewTask",
       webPage: "/apex/AccountHost",
       communityNamed: "/lwc/preview/community/Partner_Portal/Account?c__view=summary",

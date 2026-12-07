@@ -1,0 +1,3 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G4-16/public-case-no-def/istest/62	62.0	istest	true	Failed	communityDML=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; communityLoginDML=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; communityLoginRelationship=0; communityLoginSOQL=0; communityRelationship=0; communitySOQL=0	62.0	n/a	n/a
+G4-16/public-case-no-def/istest/67	67.0	istest	true	Failed	communityDML=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; communityLoginDML=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; communityLoginRelationship=0; communityLoginSOQL=0; communityRelationship=0; communitySOQL=0	67.0	n/a	n/a

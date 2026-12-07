@@ -49,8 +49,9 @@ var nodeIntegrationTests = map[string][]string{
 		"TestCompileTransformsCustomRenderComponentWithoutSameNameTemplate",
 		"TestCompileEnablesLwcOnDirective",
 		"TestComplexTemplateExpressionsFollowBundleAPIVersion",
-		"TestHTMLDetailsNameFollowsBundleAPIVersion",
+		"TestHTMLDetailsNameAcceptedAcrossBundleAPIVersions",
 		"TestLWCModuleAvailabilityFollowsBundleAPIVersion",
+		"TestLWCCompileRoutesUseDependencyOverride",
 		"TestCompilePreservesDeclaredAPI67",
 	},
 	"github.com/glade-sh/glade/internal/lwcbrowser": {
@@ -75,8 +76,8 @@ var nodeIntegrationTests = map[string][]string{
 }
 
 var nodeIntegrationRunNames = []string{
-	"TestBuildCompileConfigAPIVersionMatrix", "TestLWCModuleAvailabilityFollowsBundleAPIVersion",
-	"TestComplexTemplateExpressionsFollowBundleAPIVersion", "TestHTMLDetailsNameFollowsBundleAPIVersion",
+	"TestBuildCompileConfigAPIVersionMatrix", "TestLWCCompileRoutesUseDependencyOverride", "TestLWCModuleAvailabilityFollowsBundleAPIVersion",
+	"TestComplexTemplateExpressionsFollowBundleAPIVersion", "TestHTMLDetailsNameAcceptedAcrossBundleAPIVersions",
 	"TestCompilePreservesDeclaredAPI67",
 	"TestCompileProjectLWCBundles", "TestCompileRewritesTemplateStylesheetImports", "TestCompileEmitsSiblingJSModules",
 	"TestCompileEmitsUtilityOnlyLWCModules", "TestCompileEmitsAdditionalHTMLTemplateModules",
@@ -219,8 +220,8 @@ func TestLWCCompileShardsPartitionDiscoveryAndNodeAuthority(t *testing.T) {
 			t.Errorf("planner args = %q", args)
 		}
 		full, filtered := strings.Fields(read("discovery-full.txt")), strings.Fields(read("discovery.txt"))
-		if len(full) != 24 || len(filtered) != 12 {
-			t.Fatalf("full/filtered counts = %d/%d, want 24/12", len(full), len(filtered))
+		if len(full) != 25 || len(filtered) != 12 {
+			t.Fatalf("full/filtered counts = %d/%d, want 25/12", len(full), len(filtered))
 		}
 		for _, authority := range nodeIntegrationTests[lwcCompileFixturePackage] {
 			if !strings.Contains(read("node-integration-expected.tsv"), lwcCompileFixturePackage+"\t"+authority+"\n") {
@@ -316,14 +317,18 @@ func realGoCommand(t *testing.T) string {
 	return path
 }
 
-func writeJSONFixture(t *testing.T, path string, value any) {
+func marshalJSONFixture(t *testing.T, value any) []byte {
 	t.Helper()
 	data, err := json.MarshalIndent(value, "", "  ")
 	if err != nil {
 		t.Fatal(err)
 	}
-	data = append(data, '\n')
-	if err := os.WriteFile(path, data, 0o600); err != nil {
+	return append(data, '\n')
+}
+
+func writeJSONFixture(t *testing.T, path string, value any) {
+	t.Helper()
+	if err := os.WriteFile(path, marshalJSONFixture(t, value), 0o600); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -2936,8 +2941,8 @@ exit "$FIXTURE_NATIVE_RC"
 }
 
 func TestCINodeIntegrationCommandExactSelectionAndEvidence(t *testing.T) {
-	if got := len(nodeIntegrationExpectedPairs()); got != 35 {
-		t.Fatalf("node integration expected pair count = %d, want 35", got)
+	if got := len(nodeIntegrationExpectedPairs()); got != 36 {
+		t.Fatalf("node integration expected pair count = %d, want 36", got)
 	}
 	out, err, artifacts, calls := runNodeIntegrationFixture(t, nodeIntegrationEvents("pass"), 0, nil)
 	if err != nil {
@@ -2969,7 +2974,7 @@ func TestCINodeIntegrationCommandExactSelectionAndEvidence(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read validation summary: %v", err)
 	}
-	for _, marker := range []string{`"tests": 35`, `"passed": 35`, `"skipped": 0`, `"failed": 0`, `"valid": true`} {
+	for _, marker := range []string{`"tests": 36`, `"passed": 36`, `"skipped": 0`, `"failed": 0`, `"valid": true`} {
 		if !strings.Contains(string(summary), marker) {
 			t.Errorf("validation summary missing %s: %s", marker, summary)
 		}
@@ -3033,15 +3038,15 @@ func TestCINodeIntegrationValidatorBodyControls(t *testing.T) {
 	expected := extract("write_node_integration_expected", "EOF")
 	validator := extract("validate_node_integration_events", "PY")
 	pairs := nodeIntegrationExpectedPairs()
-	if len(pairs) != 35 {
-		t.Fatalf("expected pairs = %d, want 35", len(pairs))
+	if len(pairs) != 36 {
+		t.Fatalf("expected pairs = %d, want 36", len(pairs))
 	}
 	var want strings.Builder
 	for _, pair := range pairs {
 		fmt.Fprintf(&want, "%s\t%s\n", pair[0], pair[1])
 	}
 	if expected != want.String() {
-		t.Fatal("actual expected set does not match 35 sorted fixture pairs")
+		t.Fatal("actual expected set does not match 36 sorted fixture pairs")
 	}
 	valid := nodeIntegrationEvents("pass")
 	first := pairs[0]
@@ -3050,9 +3055,9 @@ func TestCINodeIntegrationValidatorBodyControls(t *testing.T) {
 		name, events, rejection string
 		pass                    bool
 	}{
-		{"complete35", valid, "", true},
-		{"missing", strings.Replace(valid, terminal, "", 1), "terminal count is 34, want 35", false},
-		{"duplicate", valid + terminal, "terminal count is 36, want 35", false},
+		{"complete36", valid, "", true},
+		{"missing", strings.Replace(valid, terminal, "", 1), "terminal count is 35, want 36", false},
+		{"duplicate", valid + terminal, "terminal count is 37, want 36", false},
 		{"skipped", strings.Replace(valid, `"Action":"pass"`, `"Action":"skip"`, 1), "skip event for selected test", false},
 		{"failed", strings.Replace(valid, `"Action":"pass"`, `"Action":"fail"`, 1), "non-pass terminal results:", false},
 	} {
@@ -3086,7 +3091,7 @@ func TestCINodeIntegrationValidatorBodyControls(t *testing.T) {
 				Valid                          bool
 				Tests, Passed, Skipped, Failed int
 			}
-			if err != nil || json.Unmarshal(body, &summary) != nil || !summary.Valid || summary.Tests != 35 || summary.Passed != 35 || summary.Skipped != 0 || summary.Failed != 0 {
+			if err != nil || json.Unmarshal(body, &summary) != nil || !summary.Valid || summary.Tests != 36 || summary.Passed != 36 || summary.Skipped != 0 || summary.Failed != 0 {
 				t.Fatalf("invalid complete35 summary: %v %s", err, body)
 			}
 			discovery, err := os.ReadFile(discoveryPath)
@@ -3282,7 +3287,7 @@ func TestCINodeIntegrationPureLaneSkipSelectors(t *testing.T) {
 		"gladecli":              "^(?:TestRunDoctorReportsParser|TestRunDoctorJSON|TestRunDoctorShortFlags|TestRunDoctorReportsProjectLocalDataEnvironment)$",
 		"server-and-playground": "^(?:TestVFPageBootstrapsLightningOut|TestVFPageBootstrapsMultiWidgetLightningOut|TestLightningModulesServesCompiledJS|TestLightningModulesServesSiblingModuleWithoutJSExtension|TestLWCShellComponentRouteServesHTML|TestLWCShellRootRendersHomeWithFormalTabsAndBuilderLink|TestLWCShellBuilderRouteRendersBuilderNavigationLayoutAndSampleRecord|TestLWCShellTabRouteIncludesPreviewRouteCatalog|TestServerRootRendersLWCHomeWhenProjectHasLWCs|TestLWCShellRendersApplicationNavAndConsoleMode|TestLWCShellAppRouteFallsBackToApplicationDefaultTab|TestLWCShellUnsupportedCustomTabReturnsDiagnostic|TestLWCShellMixedPageDiagnosticsStillRendersValidComponents|TestL08SalesforceConformance|TestProcessBuilder.*Hosts)$",
 		"repoguard":             "",
-		"remaining-go":          "^(?:TestBuildCompileConfigAPIVersionMatrix|TestLWCModuleAvailabilityFollowsBundleAPIVersion|TestComplexTemplateExpressionsFollowBundleAPIVersion|TestHTMLDetailsNameFollowsBundleAPIVersion|TestCompilePreservesDeclaredAPI67|TestCompileProjectLWCBundles|TestCompileRewritesTemplateStylesheetImports|TestCompileEmitsSiblingJSModules|TestCompileEmitsUtilityOnlyLWCModules|TestCompileEmitsAdditionalHTMLTemplateModules|TestCompileTransformsCustomRenderComponentWithoutSameNameTemplate|TestCompileEnablesLwcOnDirective|TestSetupBundleIncludesLabelsSibling|TestSetupImportMapIncludesLocalComponents|TestValidateRootFindsRepoCheckout|TestInstallFromCWDSkipsGlobalShareAsSource|TestInstallFromCopiesToolchain|TestEnsureRootHonorsExplicitGladeHomeBeforeUserShare|TestBrowserRuntimeSuite|TestGeneratedPhase3BaseComponentsRunInBrowser|TestLWCAPI67RegistrationRunsInBrowser|TestLWCAPI68RegistrationRunsInBrowser)$",
+		"remaining-go":          "^(?:TestBuildCompileConfigAPIVersionMatrix|TestLWCCompileRoutesUseDependencyOverride|TestLWCModuleAvailabilityFollowsBundleAPIVersion|TestComplexTemplateExpressionsFollowBundleAPIVersion|TestHTMLDetailsNameAcceptedAcrossBundleAPIVersions|TestCompilePreservesDeclaredAPI67|TestCompileProjectLWCBundles|TestCompileRewritesTemplateStylesheetImports|TestCompileEmitsSiblingJSModules|TestCompileEmitsUtilityOnlyLWCModules|TestCompileEmitsAdditionalHTMLTemplateModules|TestCompileTransformsCustomRenderComponentWithoutSameNameTemplate|TestCompileEnablesLwcOnDirective|TestSetupBundleIncludesLabelsSibling|TestSetupImportMapIncludesLocalComponents|TestValidateRootFindsRepoCheckout|TestInstallFromCWDSkipsGlobalShareAsSource|TestInstallFromCopiesToolchain|TestEnsureRootHonorsExplicitGladeHomeBeforeUserShare|TestBrowserRuntimeSuite|TestGeneratedPhase3BaseComponentsRunInBrowser|TestLWCAPI67RegistrationRunsInBrowser|TestLWCAPI68RegistrationRunsInBrowser)$",
 	}
 	for lane, skip := range wantSkip {
 		t.Run(lane, func(t *testing.T) {
@@ -3620,7 +3625,7 @@ func TestCIGoTestLogWrapperIsWired(t *testing.T) {
 		"CI_VERBOSE",
 		"testlog_status_files",
 		"owned_child_roots",
-		"terminate_owned_tree",
+		"terminate_owned_descendants",
 		`trap 'handle_wrapper_signal 143' TERM`,
 		`if [[ "${BASH_SOURCE[0]}" == "$0" ]]`,
 	} {
@@ -4151,6 +4156,9 @@ func TestCILocalReleasePackageSummaryRejectsCoverageGaps(t *testing.T) {
 			if tc.wantError == "" && !reflect.DeepEqual(got.Passed, []string{first, second}) {
 				t.Fatalf("summary passed=%v", got.Passed)
 			}
+			if strings.HasPrefix(tc.wantError, "skipped ") && !reflect.DeepEqual(got.Passed, []string{second}) {
+				t.Fatalf("summary credited an unexpected skip: passed=%v", got.Passed)
+			}
 		})
 	}
 }
@@ -4376,25 +4384,41 @@ func TestCILocalReleasePropagatesLaneFailureAndValidatesJobs(t *testing.T) {
 	}
 }
 
+// Prepare real package discovery outside the five-second worker startup window.
+// A cold go list or cishard build can otherwise consume that window before
+// the wrapper has an owned test process to signal.
+func signalFixturePackageCommand(t *testing.T, dir string) string {
+	t.Helper()
+	cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh
+load_package_lanes
+cp "${package_test_metadata_temp}" "$1/packages"
+printf '%s\n' "${package_lane_rows}" > "$1/lanes"`, "signal-fixture", dir)
+	cmd.Env = append(os.Environ(), "CI_GO_COMMAND="+realGoCommand(t))
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("prepare signal fixture packages: %v\n%s", err, out)
+	}
+	command := filepath.Join(dir, "package-command")
+	writeExecutable(t, command, `#!/bin/sh
+case "$1" in
+  list) exec cat "${0%/*}/packages" ;;
+  run) exec cat "${0%/*}/lanes" ;;
+  *) exit 2 ;;
+esac
+`)
+	return command
+}
+
 func TestCILocalReleaseSignalTerminatesOnlyOwnedChildren(t *testing.T) {
 	dir := t.TempDir()
 	started := filepath.Join(dir, "started")
 	fakeGo := filepath.Join(dir, "go")
 	renderer := filepath.Join(dir, "testlog")
 	artifacts := filepath.Join(dir, "artifacts")
-	unrelated := exec.Command("sleep", "30")
-	if err := unrelated.Start(); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() {
-		_ = unrelated.Process.Kill()
-		_ = unrelated.Wait()
-	})
 	goScript := `#!/usr/bin/env bash
 if [[ "$1" == "vet" ]]; then exit 0; fi
 if [[ "$1" == "test" ]]; then
-  printf '%s\n' "$BASHPID" > "$FIXTURE_STARTED"
   sleep 30 &
+  : > "$FIXTURE_STARTED"
   wait
 fi
 `
@@ -4408,7 +4432,7 @@ fi
 	cmd.Env = append(os.Environ(),
 		"PATH="+dir+":"+os.Getenv("PATH"),
 		"FIXTURE_STARTED="+started,
-		"CI_GO_COMMAND="+realGoCommand(t),
+		"CI_GO_COMMAND="+signalFixturePackageCommand(t, dir),
 		"CI_TESTLOG_RENDERER="+renderer,
 		"CI_LOCAL_RELEASE_ARTIFACT_DIR="+artifacts,
 		"CI_GO_TEST_HEARTBEAT_SECONDS=30",
@@ -4417,6 +4441,14 @@ fi
 	var output bytes.Buffer
 	cmd.Stdout = &output
 	cmd.Stderr = &output
+	unrelated := exec.Command("sleep", "30")
+	if err := unrelated.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_ = unrelated.Process.Kill()
+		_ = unrelated.Wait()
+	})
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
@@ -4717,25 +4749,13 @@ func TestCIGoTestLogSignalsTerminateOwnedChildren(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
-			unrelated := exec.Command("sleep", "30")
-			if err := unrelated.Start(); err != nil {
-				t.Fatal(err)
-			}
-			t.Cleanup(func() {
-				_ = unrelated.Process.Kill()
-				_ = unrelated.Wait()
-			})
 			worker := filepath.Join(dir, "worker")
 			fakeGo := filepath.Join(dir, "go")
 			fakeRenderer := filepath.Join(dir, "renderer")
-			workerScript := "#!/usr/bin/env bash\nsleep 30 &\nwait\n"
-			goScript := `#!/usr/bin/env bash
-if [[ "$1" == "list" ]]; then exit 0; fi
-sleep 30 &
-wait
-`
+			started := filepath.Join(dir, "started")
+			workerScript := "#!/usr/bin/env bash\nsleep 30 &\n: > \"$FIXTURE_STARTED\"\nwait\n"
 			rendererScript := "#!/usr/bin/env bash\nsleep 30 &\nwait\n"
-			for path, body := range map[string]string{worker: workerScript, fakeGo: goScript, fakeRenderer: rendererScript} {
+			for path, body := range map[string]string{worker: workerScript, fakeGo: workerScript, fakeRenderer: rendererScript} {
 				if err := os.WriteFile(path, []byte(body), 0o700); err != nil {
 					t.Fatal(err)
 				}
@@ -4744,12 +4764,14 @@ wait
 			var cmd *exec.Cmd
 			if tc.jsonRunner {
 				cmd = exec.Command("bash", "ci-go-test.sh", "core")
+				cmd.Env = append(os.Environ(), "CI_GO_COMMAND="+signalFixturePackageCommand(t, dir))
 			} else {
 				cmd = exec.Command("bash", "-c", `source ./ci-go-test.sh; run_with_heartbeat "fixture heartbeat" "$1"`, "signal-fixture", worker)
+				cmd.Env = os.Environ()
 			}
-			cmd.Env = append(os.Environ(),
+			cmd.Env = append(cmd.Env,
 				"PATH="+dir+":"+os.Getenv("PATH"),
-				"CI_GO_COMMAND="+realGoCommand(t),
+				"FIXTURE_STARTED="+started,
 				"CI_TESTLOG_RENDERER="+fakeRenderer,
 				"CI_GO_TEST_ARTIFACT_DIR="+filepath.Join(dir, "artifacts"),
 				"CI_GO_TEST_HEARTBEAT_SECONDS=30",
@@ -4757,10 +4779,18 @@ wait
 			var output bytes.Buffer
 			cmd.Stdout = &output
 			cmd.Stderr = &output
+			unrelated := exec.Command("sleep", "30")
+			if err := unrelated.Start(); err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() {
+				_ = unrelated.Process.Kill()
+				_ = unrelated.Wait()
+			})
 			if err := cmd.Start(); err != nil {
 				t.Fatal(err)
 			}
-			descendants := waitForDescendants(t, cmd.Process.Pid, 4)
+			descendants := waitForDescendants(t, cmd.Process.Pid, 4, started)
 			if err := cmd.Process.Signal(tc.signal); err != nil {
 				t.Fatal(err)
 			}
@@ -4777,13 +4807,93 @@ wait
 	}
 }
 
-func waitForDescendants(t *testing.T, root, minimum int) []int {
+func TestCIGoTestLogCancellationKillsReplacementChild(t *testing.T) {
+	dir := t.TempDir()
+	worker := filepath.Join(dir, "worker.py")
+	pgrep := filepath.Join(dir, "pgrep")
+	realPgrep, err := exec.LookPath("pgrep")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const workerScript = `from pathlib import Path
+import os
+import subprocess
+import time
+
+state = Path(__file__).parent
+first = subprocess.Popen(['/bin/sleep', '30'])
+(state / 'worker.pid').write_text(str(os.getpid()))
+(state / 'started').touch()
+while not (state / 'snapshot').exists():
+    time.sleep(0.01)
+replacement = subprocess.Popen(['/bin/sleep', '30'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+(state / 'replacement.tmp').write_text(str(replacement.pid))
+(state / 'replacement.tmp').rename(state / 'replacement')
+first.wait()
+replacement.wait()
+`
+	const pgrepScript = `#!/usr/bin/env bash
+children=$("$FIXTURE_REAL_PGREP" "$@") || exit "$?"
+state=${0%/*}
+# Start the replacement after capturing the worker's children, before
+# discovery receives the old list. Both wrapper versions reach this point.
+if [[ "$2" == "$(cat "$state/worker.pid")" ]]; then
+	: > "$state/snapshot"
+	for ((attempt=0; attempt<100; attempt++)); do
+		if [[ -s "$state/replacement" ]]; then break; fi
+		/bin/sleep 0.01
+	done
+fi
+printf '%s\n' "$children"
+`
+	for path, body := range map[string]string{worker: workerScript, pgrep: pgrepScript} {
+		if err := os.WriteFile(path, []byte(body), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; run_with_heartbeat "replacement fixture" python3 "$1"`, "signal-fixture", worker)
+	cmd.Env = append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "FIXTURE_REAL_PGREP="+realPgrep, "CI_GO_TEST_HEARTBEAT_SECONDS=30")
+	var output bytes.Buffer
+	cmd.Stdout = &output
+	cmd.Stderr = &output
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = cmd.Process.Kill() })
+	waitForDescendants(t, cmd.Process.Pid, 4, filepath.Join(dir, "started"))
+	if err := cmd.Process.Signal(syscall.SIGTERM); err != nil {
+		t.Fatal(err)
+	}
+	var exitErr *exec.ExitError
+	if err := cmd.Wait(); !errors.As(err, &exitErr) || exitErr.ExitCode() != 143 {
+		t.Fatalf("wrapper exit = %v, want 143\n%s", err, output.String())
+	}
+	data, err := os.ReadFile(filepath.Join(dir, "replacement"))
+	if err != nil {
+		t.Fatalf("fixture did not start a replacement child: %v\n%s", err, output.String())
+	}
+	pid, err := strconv.Atoi(string(data))
+	if err != nil || pid <= 0 {
+		t.Fatalf("invalid replacement PID %q", data)
+	}
+	t.Cleanup(func() { _ = syscall.Kill(pid, syscall.SIGKILL) })
+	status, err := exec.Command("ps", "-o", "stat=", "-p", strconv.Itoa(pid)).Output()
+	if err != nil && (!errors.As(err, &exitErr) || exitErr.ExitCode() != 1) {
+		t.Fatalf("check replacement child %d: %v", pid, err)
+	}
+	if err == nil && !strings.HasPrefix(strings.TrimSpace(string(status)), "Z") {
+		t.Fatalf("replacement child %d survived wrapper cancellation with state %s", pid, status)
+	}
+}
+
+func waitForDescendants(t *testing.T, root, minimum int, started string) []int {
 	t.Helper()
 	deadline := time.Now().Add(5 * time.Second)
 	for time.Now().Before(deadline) {
-		pids := descendantPIDs(t, root)
-		if len(pids) >= minimum {
-			return pids
+		if _, err := os.Stat(started); err == nil {
+			if pids := descendantPIDs(t, root); len(pids) >= minimum {
+				return pids
+			}
 		}
 		time.Sleep(20 * time.Millisecond)
 	}

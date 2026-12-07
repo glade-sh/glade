@@ -1,0 +1,11 @@
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <enableSharing>true</enableSharing>
+    <label>Child</label>
+    <nameField>
+        <label>Name</label>
+        <type>Text</type>
+    </nameField>
+    <pluralLabel>Child Records</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>

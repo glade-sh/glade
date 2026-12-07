@@ -1,0 +1,22 @@
+window	50	68
+G-50-51-07	50	50	run	soql/fields_dynamic.apex		EXC|System.QueryException|The SOQL FIELDS function is not supported in this version of the API
+G-50-51-07	51	68	run	soql/fields_dynamic.apex		FIELDS_OK|ROWS=0
+G-50-51-07	50	50	compile	compile/fields_std/		The SOQL FIELDS function is not supported in this version of the API
+G-50-51-07	51	68	compile	compile/fields_std/		ok
+G-50-51-07	50	50	compile	compile/fields_unbounded/		The SOQL FIELDS function is not supported in this version of the API
+G-50-51-07	51	68	compile	compile/fields_unbounded/		The SOQL FIELDS function is not supported with an unbounded set of fields in this API.
+G-50-51-08-main-fallback	50	50	compile	compile/fields_std/		The SOQL FIELDS function is not supported in this version of the API
+G-50-51-08-main-fallback	51	68	compile	compile/fields_std/		ok
+G-60-61-01-main-fallback	50	60	compile	compile/child_depth/		cannot query aggregate relationships more than 1 level
+G-60-61-01-main-fallback	61	68	compile	compile/child_depth/		ok
+G-60-61-01	61	68	run	soql/child_depth.apex		DEPTH_OK levels=5
+G-65-66-02	61	68	run	soql/cursor.apex		ok nonnull PaginationCursor:[numRecords=null, queryId=<empty>]
+G-66-67-03	50	66	compile	compile/security_enforced/		ok
+G-66-67-03	67	68	compile	compile/security_enforced/		WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.
+G-56-57-02	50	68	run	soql/query_with_binds.apex		QWB_OK|user|ROWS=0
+G-56-57-04	50	68	run	soql/query_with_binds.apex		QWB_OK|user|ROWS=0
+G-61-62-02	50	68	run	soql/currency_literal.apex		CCY_OBS|negative_literal|ROWS=0
+G-65-66-05	50	68	run	soql/automated_user_mode.apex		USER_MODE|ROWS=0
+G-67-68-07	62	62	run	soql/query_options.apex		EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+G-67-68-07	66	67	run	soql/query_options.apex		EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+G-67-68-07	68	68	run	soql/query_options.apex		OPTIONS_OK|ROWS=1

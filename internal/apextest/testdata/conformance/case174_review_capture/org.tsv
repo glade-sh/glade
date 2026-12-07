@@ -61,3 +61,530 @@ source_api	route	case	subject	outcome	value
 67.0	istest	static-member	OpportunityLineItem	ok	-
 67.0	istest	nested-member	Opportunity.Campaign	ok	-
 67.0	istest	nested-member	Asset.Product2	ok	-
+50.0	anonymous	projection	Lead	ok	"[true,true,true,true,true,""All""]"
+50.0	anonymous	direct	Lead	ok	"[true,true,true,true,true,""All""]"
+50.0	anonymous	projection	Campaign	ok	"[true,true,true,true,true,""All""]"
+50.0	anonymous	direct	Campaign	ok	"[true,true,true,true,true,""All""]"
+50.0	anonymous	projection	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+50.0	anonymous	direct	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+50.0	anonymous	projection	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+50.0	anonymous	direct	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+50.0	anonymous	projection	Product2	ok	"[true,true,true,true,true,""All""]"
+50.0	anonymous	direct	Product2	ok	"[true,true,true,true,true,""All""]"
+50.0	anonymous	projection	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+50.0	anonymous	direct	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+50.0	anonymous	projection	Order	ok	"[true,true,true,true,false,""All""]"
+50.0	anonymous	direct	Order	ok	"[true,true,true,true,true,""All""]"
+50.0	anonymous	projection	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+50.0	anonymous	direct	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+50.0	anonymous	nested	SELECT Campaign.UserRecordAccess.HasReadAccess,Campaign.UserRecordAccess.HasEditAccess FROM Opportunity LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+50.0	anonymous	nested	SELECT Product2.UserRecordAccess.HasReadAccess,Product2.UserRecordAccess.HasEditAccess FROM Asset LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+50.0	anonymous	nested	SELECT PricebookEntry.Product2.UserRecordAccess.HasReadAccess FROM OpportunityLineItem LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true}]"
+50.0	anonymous	rejection	SELECT UserRecordAccess.UserId FROM Lead LIMIT 1	reject	-
+50.0	anonymous	rejection	SELECT UserRecordAccess.HasReadAccess FROM User LIMIT 1	reject	-
+50.0	istest	static-member	Lead	ok	-
+50.0	istest	static-member	Campaign	ok	-
+50.0	istest	static-member	Contract	ok	-
+50.0	istest	static-member	Asset	ok	-
+50.0	istest	static-member	Product2	ok	-
+50.0	istest	static-member	Pricebook2	ok	-
+50.0	istest	static-member	Order	ok	-
+50.0	istest	static-member	OpportunityLineItem	ok	-
+50.0	istest	nested-member	Opportunity.Campaign	ok	-
+50.0	istest	nested-member	Asset.Product2	ok	-
+51.0	anonymous	projection	Lead	ok	"[true,true,true,true,true,""All""]"
+51.0	anonymous	direct	Lead	ok	"[true,true,true,true,true,""All""]"
+51.0	anonymous	projection	Campaign	ok	"[true,true,true,true,true,""All""]"
+51.0	anonymous	direct	Campaign	ok	"[true,true,true,true,true,""All""]"
+51.0	anonymous	projection	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+51.0	anonymous	direct	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+51.0	anonymous	projection	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+51.0	anonymous	direct	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+51.0	anonymous	projection	Product2	ok	"[true,true,true,true,true,""All""]"
+51.0	anonymous	direct	Product2	ok	"[true,true,true,true,true,""All""]"
+51.0	anonymous	projection	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+51.0	anonymous	direct	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+51.0	anonymous	projection	Order	ok	"[true,true,true,true,false,""All""]"
+51.0	anonymous	direct	Order	ok	"[true,true,true,true,true,""All""]"
+51.0	anonymous	projection	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+51.0	anonymous	direct	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+51.0	anonymous	nested	SELECT Campaign.UserRecordAccess.HasReadAccess,Campaign.UserRecordAccess.HasEditAccess FROM Opportunity LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+51.0	anonymous	nested	SELECT Product2.UserRecordAccess.HasReadAccess,Product2.UserRecordAccess.HasEditAccess FROM Asset LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+51.0	anonymous	nested	SELECT PricebookEntry.Product2.UserRecordAccess.HasReadAccess FROM OpportunityLineItem LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true}]"
+51.0	anonymous	rejection	SELECT UserRecordAccess.UserId FROM Lead LIMIT 1	reject	-
+51.0	anonymous	rejection	SELECT UserRecordAccess.HasReadAccess FROM User LIMIT 1	reject	-
+51.0	istest	static-member	Lead	ok	-
+51.0	istest	static-member	Campaign	ok	-
+51.0	istest	static-member	Contract	ok	-
+51.0	istest	static-member	Asset	ok	-
+51.0	istest	static-member	Product2	ok	-
+51.0	istest	static-member	Pricebook2	ok	-
+51.0	istest	static-member	Order	ok	-
+51.0	istest	static-member	OpportunityLineItem	ok	-
+51.0	istest	nested-member	Opportunity.Campaign	ok	-
+51.0	istest	nested-member	Asset.Product2	ok	-
+52.0	anonymous	projection	Lead	ok	"[true,true,true,true,true,""All""]"
+52.0	anonymous	direct	Lead	ok	"[true,true,true,true,true,""All""]"
+52.0	anonymous	projection	Campaign	ok	"[true,true,true,true,true,""All""]"
+52.0	anonymous	direct	Campaign	ok	"[true,true,true,true,true,""All""]"
+52.0	anonymous	projection	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+52.0	anonymous	direct	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+52.0	anonymous	projection	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+52.0	anonymous	direct	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+52.0	anonymous	projection	Product2	ok	"[true,true,true,true,true,""All""]"
+52.0	anonymous	direct	Product2	ok	"[true,true,true,true,true,""All""]"
+52.0	anonymous	projection	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+52.0	anonymous	direct	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+52.0	anonymous	projection	Order	ok	"[true,true,true,true,false,""All""]"
+52.0	anonymous	direct	Order	ok	"[true,true,true,true,true,""All""]"
+52.0	anonymous	projection	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+52.0	anonymous	direct	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+52.0	anonymous	nested	SELECT Campaign.UserRecordAccess.HasReadAccess,Campaign.UserRecordAccess.HasEditAccess FROM Opportunity LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+52.0	anonymous	nested	SELECT Product2.UserRecordAccess.HasReadAccess,Product2.UserRecordAccess.HasEditAccess FROM Asset LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+52.0	anonymous	nested	SELECT PricebookEntry.Product2.UserRecordAccess.HasReadAccess FROM OpportunityLineItem LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true}]"
+52.0	anonymous	rejection	SELECT UserRecordAccess.UserId FROM Lead LIMIT 1	reject	-
+52.0	anonymous	rejection	SELECT UserRecordAccess.HasReadAccess FROM User LIMIT 1	reject	-
+52.0	istest	static-member	Lead	ok	-
+52.0	istest	static-member	Campaign	ok	-
+52.0	istest	static-member	Contract	ok	-
+52.0	istest	static-member	Asset	ok	-
+52.0	istest	static-member	Product2	ok	-
+52.0	istest	static-member	Pricebook2	ok	-
+52.0	istest	static-member	Order	ok	-
+52.0	istest	static-member	OpportunityLineItem	ok	-
+52.0	istest	nested-member	Opportunity.Campaign	ok	-
+52.0	istest	nested-member	Asset.Product2	ok	-
+53.0	anonymous	projection	Lead	ok	"[true,true,true,true,true,""All""]"
+53.0	anonymous	direct	Lead	ok	"[true,true,true,true,true,""All""]"
+53.0	anonymous	projection	Campaign	ok	"[true,true,true,true,true,""All""]"
+53.0	anonymous	direct	Campaign	ok	"[true,true,true,true,true,""All""]"
+53.0	anonymous	projection	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+53.0	anonymous	direct	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+53.0	anonymous	projection	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+53.0	anonymous	direct	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+53.0	anonymous	projection	Product2	ok	"[true,true,true,true,true,""All""]"
+53.0	anonymous	direct	Product2	ok	"[true,true,true,true,true,""All""]"
+53.0	anonymous	projection	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+53.0	anonymous	direct	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+53.0	anonymous	projection	Order	ok	"[true,true,true,true,false,""All""]"
+53.0	anonymous	direct	Order	ok	"[true,true,true,true,true,""All""]"
+53.0	anonymous	projection	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+53.0	anonymous	direct	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+53.0	anonymous	nested	SELECT Campaign.UserRecordAccess.HasReadAccess,Campaign.UserRecordAccess.HasEditAccess FROM Opportunity LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+53.0	anonymous	nested	SELECT Product2.UserRecordAccess.HasReadAccess,Product2.UserRecordAccess.HasEditAccess FROM Asset LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+53.0	anonymous	nested	SELECT PricebookEntry.Product2.UserRecordAccess.HasReadAccess FROM OpportunityLineItem LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true}]"
+53.0	anonymous	rejection	SELECT UserRecordAccess.UserId FROM Lead LIMIT 1	reject	-
+53.0	anonymous	rejection	SELECT UserRecordAccess.HasReadAccess FROM User LIMIT 1	reject	-
+53.0	istest	static-member	Lead	ok	-
+53.0	istest	static-member	Campaign	ok	-
+53.0	istest	static-member	Contract	ok	-
+53.0	istest	static-member	Asset	ok	-
+53.0	istest	static-member	Product2	ok	-
+53.0	istest	static-member	Pricebook2	ok	-
+53.0	istest	static-member	Order	ok	-
+53.0	istest	static-member	OpportunityLineItem	ok	-
+53.0	istest	nested-member	Opportunity.Campaign	ok	-
+53.0	istest	nested-member	Asset.Product2	ok	-
+54.0	anonymous	projection	Lead	ok	"[true,true,true,true,true,""All""]"
+54.0	anonymous	direct	Lead	ok	"[true,true,true,true,true,""All""]"
+54.0	anonymous	projection	Campaign	ok	"[true,true,true,true,true,""All""]"
+54.0	anonymous	direct	Campaign	ok	"[true,true,true,true,true,""All""]"
+54.0	anonymous	projection	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+54.0	anonymous	direct	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+54.0	anonymous	projection	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+54.0	anonymous	direct	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+54.0	anonymous	projection	Product2	ok	"[true,true,true,true,true,""All""]"
+54.0	anonymous	direct	Product2	ok	"[true,true,true,true,true,""All""]"
+54.0	anonymous	projection	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+54.0	anonymous	direct	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+54.0	anonymous	projection	Order	ok	"[true,true,true,true,false,""All""]"
+54.0	anonymous	direct	Order	ok	"[true,true,true,true,true,""All""]"
+54.0	anonymous	projection	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+54.0	anonymous	direct	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+54.0	anonymous	nested	SELECT Campaign.UserRecordAccess.HasReadAccess,Campaign.UserRecordAccess.HasEditAccess FROM Opportunity LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+54.0	anonymous	nested	SELECT Product2.UserRecordAccess.HasReadAccess,Product2.UserRecordAccess.HasEditAccess FROM Asset LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+54.0	anonymous	nested	SELECT PricebookEntry.Product2.UserRecordAccess.HasReadAccess FROM OpportunityLineItem LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true}]"
+54.0	anonymous	rejection	SELECT UserRecordAccess.UserId FROM Lead LIMIT 1	reject	-
+54.0	anonymous	rejection	SELECT UserRecordAccess.HasReadAccess FROM User LIMIT 1	reject	-
+54.0	istest	static-member	Lead	ok	-
+54.0	istest	static-member	Campaign	ok	-
+54.0	istest	static-member	Contract	ok	-
+54.0	istest	static-member	Asset	ok	-
+54.0	istest	static-member	Product2	ok	-
+54.0	istest	static-member	Pricebook2	ok	-
+54.0	istest	static-member	Order	ok	-
+54.0	istest	static-member	OpportunityLineItem	ok	-
+54.0	istest	nested-member	Opportunity.Campaign	ok	-
+54.0	istest	nested-member	Asset.Product2	ok	-
+55.0	anonymous	projection	Lead	ok	"[true,true,true,true,true,""All""]"
+55.0	anonymous	direct	Lead	ok	"[true,true,true,true,true,""All""]"
+55.0	anonymous	projection	Campaign	ok	"[true,true,true,true,true,""All""]"
+55.0	anonymous	direct	Campaign	ok	"[true,true,true,true,true,""All""]"
+55.0	anonymous	projection	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+55.0	anonymous	direct	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+55.0	anonymous	projection	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+55.0	anonymous	direct	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+55.0	anonymous	projection	Product2	ok	"[true,true,true,true,true,""All""]"
+55.0	anonymous	direct	Product2	ok	"[true,true,true,true,true,""All""]"
+55.0	anonymous	projection	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+55.0	anonymous	direct	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+55.0	anonymous	projection	Order	ok	"[true,true,true,true,false,""All""]"
+55.0	anonymous	direct	Order	ok	"[true,true,true,true,true,""All""]"
+55.0	anonymous	projection	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+55.0	anonymous	direct	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+55.0	anonymous	nested	SELECT Campaign.UserRecordAccess.HasReadAccess,Campaign.UserRecordAccess.HasEditAccess FROM Opportunity LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+55.0	anonymous	nested	SELECT Product2.UserRecordAccess.HasReadAccess,Product2.UserRecordAccess.HasEditAccess FROM Asset LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+55.0	anonymous	nested	SELECT PricebookEntry.Product2.UserRecordAccess.HasReadAccess FROM OpportunityLineItem LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true}]"
+55.0	anonymous	rejection	SELECT UserRecordAccess.UserId FROM Lead LIMIT 1	reject	-
+55.0	anonymous	rejection	SELECT UserRecordAccess.HasReadAccess FROM User LIMIT 1	reject	-
+55.0	istest	static-member	Lead	ok	-
+55.0	istest	static-member	Campaign	ok	-
+55.0	istest	static-member	Contract	ok	-
+55.0	istest	static-member	Asset	ok	-
+55.0	istest	static-member	Product2	ok	-
+55.0	istest	static-member	Pricebook2	ok	-
+55.0	istest	static-member	Order	ok	-
+55.0	istest	static-member	OpportunityLineItem	ok	-
+55.0	istest	nested-member	Opportunity.Campaign	ok	-
+55.0	istest	nested-member	Asset.Product2	ok	-
+56.0	anonymous	projection	Lead	ok	"[true,true,true,true,true,""All""]"
+56.0	anonymous	direct	Lead	ok	"[true,true,true,true,true,""All""]"
+56.0	anonymous	projection	Campaign	ok	"[true,true,true,true,true,""All""]"
+56.0	anonymous	direct	Campaign	ok	"[true,true,true,true,true,""All""]"
+56.0	anonymous	projection	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+56.0	anonymous	direct	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+56.0	anonymous	projection	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+56.0	anonymous	direct	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+56.0	anonymous	projection	Product2	ok	"[true,true,true,true,true,""All""]"
+56.0	anonymous	direct	Product2	ok	"[true,true,true,true,true,""All""]"
+56.0	anonymous	projection	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+56.0	anonymous	direct	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+56.0	anonymous	projection	Order	ok	"[true,true,true,true,false,""All""]"
+56.0	anonymous	direct	Order	ok	"[true,true,true,true,true,""All""]"
+56.0	anonymous	projection	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+56.0	anonymous	direct	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+56.0	anonymous	nested	SELECT Campaign.UserRecordAccess.HasReadAccess,Campaign.UserRecordAccess.HasEditAccess FROM Opportunity LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+56.0	anonymous	nested	SELECT Product2.UserRecordAccess.HasReadAccess,Product2.UserRecordAccess.HasEditAccess FROM Asset LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+56.0	anonymous	nested	SELECT PricebookEntry.Product2.UserRecordAccess.HasReadAccess FROM OpportunityLineItem LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true}]"
+56.0	anonymous	rejection	SELECT UserRecordAccess.UserId FROM Lead LIMIT 1	reject	-
+56.0	anonymous	rejection	SELECT UserRecordAccess.HasReadAccess FROM User LIMIT 1	reject	-
+56.0	istest	static-member	Lead	ok	-
+56.0	istest	static-member	Campaign	ok	-
+56.0	istest	static-member	Contract	ok	-
+56.0	istest	static-member	Asset	ok	-
+56.0	istest	static-member	Product2	ok	-
+56.0	istest	static-member	Pricebook2	ok	-
+56.0	istest	static-member	Order	ok	-
+56.0	istest	static-member	OpportunityLineItem	ok	-
+56.0	istest	nested-member	Opportunity.Campaign	ok	-
+56.0	istest	nested-member	Asset.Product2	ok	-
+57.0	anonymous	projection	Lead	ok	"[true,true,true,true,true,""All""]"
+57.0	anonymous	direct	Lead	ok	"[true,true,true,true,true,""All""]"
+57.0	anonymous	projection	Campaign	ok	"[true,true,true,true,true,""All""]"
+57.0	anonymous	direct	Campaign	ok	"[true,true,true,true,true,""All""]"
+57.0	anonymous	projection	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+57.0	anonymous	direct	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+57.0	anonymous	projection	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+57.0	anonymous	direct	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+57.0	anonymous	projection	Product2	ok	"[true,true,true,true,true,""All""]"
+57.0	anonymous	direct	Product2	ok	"[true,true,true,true,true,""All""]"
+57.0	anonymous	projection	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+57.0	anonymous	direct	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+57.0	anonymous	projection	Order	ok	"[true,true,true,true,false,""All""]"
+57.0	anonymous	direct	Order	ok	"[true,true,true,true,true,""All""]"
+57.0	anonymous	projection	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+57.0	anonymous	direct	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+57.0	anonymous	nested	SELECT Campaign.UserRecordAccess.HasReadAccess,Campaign.UserRecordAccess.HasEditAccess FROM Opportunity LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+57.0	anonymous	nested	SELECT Product2.UserRecordAccess.HasReadAccess,Product2.UserRecordAccess.HasEditAccess FROM Asset LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+57.0	anonymous	nested	SELECT PricebookEntry.Product2.UserRecordAccess.HasReadAccess FROM OpportunityLineItem LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true}]"
+57.0	anonymous	rejection	SELECT UserRecordAccess.UserId FROM Lead LIMIT 1	reject	-
+57.0	anonymous	rejection	SELECT UserRecordAccess.HasReadAccess FROM User LIMIT 1	reject	-
+57.0	istest	static-member	Lead	ok	-
+57.0	istest	static-member	Campaign	ok	-
+57.0	istest	static-member	Contract	ok	-
+57.0	istest	static-member	Asset	ok	-
+57.0	istest	static-member	Product2	ok	-
+57.0	istest	static-member	Pricebook2	ok	-
+57.0	istest	static-member	Order	ok	-
+57.0	istest	static-member	OpportunityLineItem	ok	-
+57.0	istest	nested-member	Opportunity.Campaign	ok	-
+57.0	istest	nested-member	Asset.Product2	ok	-
+58.0	anonymous	projection	Lead	ok	"[true,true,true,true,true,""All""]"
+58.0	anonymous	direct	Lead	ok	"[true,true,true,true,true,""All""]"
+58.0	anonymous	projection	Campaign	ok	"[true,true,true,true,true,""All""]"
+58.0	anonymous	direct	Campaign	ok	"[true,true,true,true,true,""All""]"
+58.0	anonymous	projection	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+58.0	anonymous	direct	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+58.0	anonymous	projection	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+58.0	anonymous	direct	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+58.0	anonymous	projection	Product2	ok	"[true,true,true,true,true,""All""]"
+58.0	anonymous	direct	Product2	ok	"[true,true,true,true,true,""All""]"
+58.0	anonymous	projection	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+58.0	anonymous	direct	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+58.0	anonymous	projection	Order	ok	"[true,true,true,true,false,""All""]"
+58.0	anonymous	direct	Order	ok	"[true,true,true,true,true,""All""]"
+58.0	anonymous	projection	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+58.0	anonymous	direct	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+58.0	anonymous	nested	SELECT Campaign.UserRecordAccess.HasReadAccess,Campaign.UserRecordAccess.HasEditAccess FROM Opportunity LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+58.0	anonymous	nested	SELECT Product2.UserRecordAccess.HasReadAccess,Product2.UserRecordAccess.HasEditAccess FROM Asset LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+58.0	anonymous	nested	SELECT PricebookEntry.Product2.UserRecordAccess.HasReadAccess FROM OpportunityLineItem LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true}]"
+58.0	anonymous	rejection	SELECT UserRecordAccess.UserId FROM Lead LIMIT 1	reject	-
+58.0	anonymous	rejection	SELECT UserRecordAccess.HasReadAccess FROM User LIMIT 1	reject	-
+58.0	istest	static-member	Lead	ok	-
+58.0	istest	static-member	Campaign	ok	-
+58.0	istest	static-member	Contract	ok	-
+58.0	istest	static-member	Asset	ok	-
+58.0	istest	static-member	Product2	ok	-
+58.0	istest	static-member	Pricebook2	ok	-
+58.0	istest	static-member	Order	ok	-
+58.0	istest	static-member	OpportunityLineItem	ok	-
+58.0	istest	nested-member	Opportunity.Campaign	ok	-
+58.0	istest	nested-member	Asset.Product2	ok	-
+59.0	anonymous	projection	Lead	ok	"[true,true,true,true,true,""All""]"
+59.0	anonymous	direct	Lead	ok	"[true,true,true,true,true,""All""]"
+59.0	anonymous	projection	Campaign	ok	"[true,true,true,true,true,""All""]"
+59.0	anonymous	direct	Campaign	ok	"[true,true,true,true,true,""All""]"
+59.0	anonymous	projection	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+59.0	anonymous	direct	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+59.0	anonymous	projection	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+59.0	anonymous	direct	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+59.0	anonymous	projection	Product2	ok	"[true,true,true,true,true,""All""]"
+59.0	anonymous	direct	Product2	ok	"[true,true,true,true,true,""All""]"
+59.0	anonymous	projection	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+59.0	anonymous	direct	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+59.0	anonymous	projection	Order	ok	"[true,true,true,true,false,""All""]"
+59.0	anonymous	direct	Order	ok	"[true,true,true,true,true,""All""]"
+59.0	anonymous	projection	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+59.0	anonymous	direct	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+59.0	anonymous	nested	SELECT Campaign.UserRecordAccess.HasReadAccess,Campaign.UserRecordAccess.HasEditAccess FROM Opportunity LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+59.0	anonymous	nested	SELECT Product2.UserRecordAccess.HasReadAccess,Product2.UserRecordAccess.HasEditAccess FROM Asset LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+59.0	anonymous	nested	SELECT PricebookEntry.Product2.UserRecordAccess.HasReadAccess FROM OpportunityLineItem LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true}]"
+59.0	anonymous	rejection	SELECT UserRecordAccess.UserId FROM Lead LIMIT 1	reject	-
+59.0	anonymous	rejection	SELECT UserRecordAccess.HasReadAccess FROM User LIMIT 1	reject	-
+59.0	istest	static-member	Lead	ok	-
+59.0	istest	static-member	Campaign	ok	-
+59.0	istest	static-member	Contract	ok	-
+59.0	istest	static-member	Asset	ok	-
+59.0	istest	static-member	Product2	ok	-
+59.0	istest	static-member	Pricebook2	ok	-
+59.0	istest	static-member	Order	ok	-
+59.0	istest	static-member	OpportunityLineItem	ok	-
+59.0	istest	nested-member	Opportunity.Campaign	ok	-
+59.0	istest	nested-member	Asset.Product2	ok	-
+60.0	anonymous	projection	Lead	ok	"[true,true,true,true,true,""All""]"
+60.0	anonymous	direct	Lead	ok	"[true,true,true,true,true,""All""]"
+60.0	anonymous	projection	Campaign	ok	"[true,true,true,true,true,""All""]"
+60.0	anonymous	direct	Campaign	ok	"[true,true,true,true,true,""All""]"
+60.0	anonymous	projection	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+60.0	anonymous	direct	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+60.0	anonymous	projection	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+60.0	anonymous	direct	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+60.0	anonymous	projection	Product2	ok	"[true,true,true,true,true,""All""]"
+60.0	anonymous	direct	Product2	ok	"[true,true,true,true,true,""All""]"
+60.0	anonymous	projection	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+60.0	anonymous	direct	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+60.0	anonymous	projection	Order	ok	"[true,true,true,true,false,""All""]"
+60.0	anonymous	direct	Order	ok	"[true,true,true,true,true,""All""]"
+60.0	anonymous	projection	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+60.0	anonymous	direct	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+60.0	anonymous	nested	SELECT Campaign.UserRecordAccess.HasReadAccess,Campaign.UserRecordAccess.HasEditAccess FROM Opportunity LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+60.0	anonymous	nested	SELECT Product2.UserRecordAccess.HasReadAccess,Product2.UserRecordAccess.HasEditAccess FROM Asset LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+60.0	anonymous	nested	SELECT PricebookEntry.Product2.UserRecordAccess.HasReadAccess FROM OpportunityLineItem LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true}]"
+60.0	anonymous	rejection	SELECT UserRecordAccess.UserId FROM Lead LIMIT 1	reject	-
+60.0	anonymous	rejection	SELECT UserRecordAccess.HasReadAccess FROM User LIMIT 1	reject	-
+60.0	istest	static-member	Lead	ok	-
+60.0	istest	static-member	Campaign	ok	-
+60.0	istest	static-member	Contract	ok	-
+60.0	istest	static-member	Asset	ok	-
+60.0	istest	static-member	Product2	ok	-
+60.0	istest	static-member	Pricebook2	ok	-
+60.0	istest	static-member	Order	ok	-
+60.0	istest	static-member	OpportunityLineItem	ok	-
+60.0	istest	nested-member	Opportunity.Campaign	ok	-
+60.0	istest	nested-member	Asset.Product2	ok	-
+61.0	anonymous	projection	Lead	ok	"[true,true,true,true,true,""All""]"
+61.0	anonymous	direct	Lead	ok	"[true,true,true,true,true,""All""]"
+61.0	anonymous	projection	Campaign	ok	"[true,true,true,true,true,""All""]"
+61.0	anonymous	direct	Campaign	ok	"[true,true,true,true,true,""All""]"
+61.0	anonymous	projection	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+61.0	anonymous	direct	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+61.0	anonymous	projection	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+61.0	anonymous	direct	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+61.0	anonymous	projection	Product2	ok	"[true,true,true,true,true,""All""]"
+61.0	anonymous	direct	Product2	ok	"[true,true,true,true,true,""All""]"
+61.0	anonymous	projection	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+61.0	anonymous	direct	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+61.0	anonymous	projection	Order	ok	"[true,true,true,true,false,""All""]"
+61.0	anonymous	direct	Order	ok	"[true,true,true,true,true,""All""]"
+61.0	anonymous	projection	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+61.0	anonymous	direct	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+61.0	anonymous	nested	SELECT Campaign.UserRecordAccess.HasReadAccess,Campaign.UserRecordAccess.HasEditAccess FROM Opportunity LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+61.0	anonymous	nested	SELECT Product2.UserRecordAccess.HasReadAccess,Product2.UserRecordAccess.HasEditAccess FROM Asset LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+61.0	anonymous	nested	SELECT PricebookEntry.Product2.UserRecordAccess.HasReadAccess FROM OpportunityLineItem LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true}]"
+61.0	anonymous	rejection	SELECT UserRecordAccess.UserId FROM Lead LIMIT 1	reject	-
+61.0	anonymous	rejection	SELECT UserRecordAccess.HasReadAccess FROM User LIMIT 1	reject	-
+61.0	istest	static-member	Lead	ok	-
+61.0	istest	static-member	Campaign	ok	-
+61.0	istest	static-member	Contract	ok	-
+61.0	istest	static-member	Asset	ok	-
+61.0	istest	static-member	Product2	ok	-
+61.0	istest	static-member	Pricebook2	ok	-
+61.0	istest	static-member	Order	ok	-
+61.0	istest	static-member	OpportunityLineItem	ok	-
+61.0	istest	nested-member	Opportunity.Campaign	ok	-
+61.0	istest	nested-member	Asset.Product2	ok	-
+63.0	anonymous	projection	Lead	ok	"[true,true,true,true,true,""All""]"
+63.0	anonymous	direct	Lead	ok	"[true,true,true,true,true,""All""]"
+63.0	anonymous	projection	Campaign	ok	"[true,true,true,true,true,""All""]"
+63.0	anonymous	direct	Campaign	ok	"[true,true,true,true,true,""All""]"
+63.0	anonymous	projection	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+63.0	anonymous	direct	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+63.0	anonymous	projection	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+63.0	anonymous	direct	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+63.0	anonymous	projection	Product2	ok	"[true,true,true,true,true,""All""]"
+63.0	anonymous	direct	Product2	ok	"[true,true,true,true,true,""All""]"
+63.0	anonymous	projection	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+63.0	anonymous	direct	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+63.0	anonymous	projection	Order	ok	"[true,true,true,true,false,""All""]"
+63.0	anonymous	direct	Order	ok	"[true,true,true,true,true,""All""]"
+63.0	anonymous	projection	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+63.0	anonymous	direct	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+63.0	anonymous	nested	SELECT Campaign.UserRecordAccess.HasReadAccess,Campaign.UserRecordAccess.HasEditAccess FROM Opportunity LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+63.0	anonymous	nested	SELECT Product2.UserRecordAccess.HasReadAccess,Product2.UserRecordAccess.HasEditAccess FROM Asset LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+63.0	anonymous	nested	SELECT PricebookEntry.Product2.UserRecordAccess.HasReadAccess FROM OpportunityLineItem LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true}]"
+63.0	anonymous	rejection	SELECT UserRecordAccess.UserId FROM Lead LIMIT 1	reject	-
+63.0	anonymous	rejection	SELECT UserRecordAccess.HasReadAccess FROM User LIMIT 1	reject	-
+63.0	istest	static-member	Lead	ok	-
+63.0	istest	static-member	Campaign	ok	-
+63.0	istest	static-member	Contract	ok	-
+63.0	istest	static-member	Asset	ok	-
+63.0	istest	static-member	Product2	ok	-
+63.0	istest	static-member	Pricebook2	ok	-
+63.0	istest	static-member	Order	ok	-
+63.0	istest	static-member	OpportunityLineItem	ok	-
+63.0	istest	nested-member	Opportunity.Campaign	ok	-
+63.0	istest	nested-member	Asset.Product2	ok	-
+64.0	anonymous	projection	Lead	ok	"[true,true,true,true,true,""All""]"
+64.0	anonymous	direct	Lead	ok	"[true,true,true,true,true,""All""]"
+64.0	anonymous	projection	Campaign	ok	"[true,true,true,true,true,""All""]"
+64.0	anonymous	direct	Campaign	ok	"[true,true,true,true,true,""All""]"
+64.0	anonymous	projection	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+64.0	anonymous	direct	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+64.0	anonymous	projection	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+64.0	anonymous	direct	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+64.0	anonymous	projection	Product2	ok	"[true,true,true,true,true,""All""]"
+64.0	anonymous	direct	Product2	ok	"[true,true,true,true,true,""All""]"
+64.0	anonymous	projection	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+64.0	anonymous	direct	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+64.0	anonymous	projection	Order	ok	"[true,true,true,true,false,""All""]"
+64.0	anonymous	direct	Order	ok	"[true,true,true,true,true,""All""]"
+64.0	anonymous	projection	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+64.0	anonymous	direct	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+64.0	anonymous	nested	SELECT Campaign.UserRecordAccess.HasReadAccess,Campaign.UserRecordAccess.HasEditAccess FROM Opportunity LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+64.0	anonymous	nested	SELECT Product2.UserRecordAccess.HasReadAccess,Product2.UserRecordAccess.HasEditAccess FROM Asset LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+64.0	anonymous	nested	SELECT PricebookEntry.Product2.UserRecordAccess.HasReadAccess FROM OpportunityLineItem LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true}]"
+64.0	anonymous	rejection	SELECT UserRecordAccess.UserId FROM Lead LIMIT 1	reject	-
+64.0	anonymous	rejection	SELECT UserRecordAccess.HasReadAccess FROM User LIMIT 1	reject	-
+64.0	istest	static-member	Lead	ok	-
+64.0	istest	static-member	Campaign	ok	-
+64.0	istest	static-member	Contract	ok	-
+64.0	istest	static-member	Asset	ok	-
+64.0	istest	static-member	Product2	ok	-
+64.0	istest	static-member	Pricebook2	ok	-
+64.0	istest	static-member	Order	ok	-
+64.0	istest	static-member	OpportunityLineItem	ok	-
+64.0	istest	nested-member	Opportunity.Campaign	ok	-
+64.0	istest	nested-member	Asset.Product2	ok	-
+65.0	anonymous	projection	Lead	ok	"[true,true,true,true,true,""All""]"
+65.0	anonymous	direct	Lead	ok	"[true,true,true,true,true,""All""]"
+65.0	anonymous	projection	Campaign	ok	"[true,true,true,true,true,""All""]"
+65.0	anonymous	direct	Campaign	ok	"[true,true,true,true,true,""All""]"
+65.0	anonymous	projection	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+65.0	anonymous	direct	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+65.0	anonymous	projection	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+65.0	anonymous	direct	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+65.0	anonymous	projection	Product2	ok	"[true,true,true,true,true,""All""]"
+65.0	anonymous	direct	Product2	ok	"[true,true,true,true,true,""All""]"
+65.0	anonymous	projection	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+65.0	anonymous	direct	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+65.0	anonymous	projection	Order	ok	"[true,true,true,true,false,""All""]"
+65.0	anonymous	direct	Order	ok	"[true,true,true,true,true,""All""]"
+65.0	anonymous	projection	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+65.0	anonymous	direct	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+65.0	anonymous	nested	SELECT Campaign.UserRecordAccess.HasReadAccess,Campaign.UserRecordAccess.HasEditAccess FROM Opportunity LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+65.0	anonymous	nested	SELECT Product2.UserRecordAccess.HasReadAccess,Product2.UserRecordAccess.HasEditAccess FROM Asset LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+65.0	anonymous	nested	SELECT PricebookEntry.Product2.UserRecordAccess.HasReadAccess FROM OpportunityLineItem LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true}]"
+65.0	anonymous	rejection	SELECT UserRecordAccess.UserId FROM Lead LIMIT 1	reject	-
+65.0	anonymous	rejection	SELECT UserRecordAccess.HasReadAccess FROM User LIMIT 1	reject	-
+65.0	istest	static-member	Lead	ok	-
+65.0	istest	static-member	Campaign	ok	-
+65.0	istest	static-member	Contract	ok	-
+65.0	istest	static-member	Asset	ok	-
+65.0	istest	static-member	Product2	ok	-
+65.0	istest	static-member	Pricebook2	ok	-
+65.0	istest	static-member	Order	ok	-
+65.0	istest	static-member	OpportunityLineItem	ok	-
+65.0	istest	nested-member	Opportunity.Campaign	ok	-
+65.0	istest	nested-member	Asset.Product2	ok	-
+66.0	anonymous	projection	Lead	ok	"[true,true,true,true,true,""All""]"
+66.0	anonymous	direct	Lead	ok	"[true,true,true,true,true,""All""]"
+66.0	anonymous	projection	Campaign	ok	"[true,true,true,true,true,""All""]"
+66.0	anonymous	direct	Campaign	ok	"[true,true,true,true,true,""All""]"
+66.0	anonymous	projection	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+66.0	anonymous	direct	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+66.0	anonymous	projection	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+66.0	anonymous	direct	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+66.0	anonymous	projection	Product2	ok	"[true,true,true,true,true,""All""]"
+66.0	anonymous	direct	Product2	ok	"[true,true,true,true,true,""All""]"
+66.0	anonymous	projection	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+66.0	anonymous	direct	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+66.0	anonymous	projection	Order	ok	"[true,true,true,true,false,""All""]"
+66.0	anonymous	direct	Order	ok	"[true,true,true,true,true,""All""]"
+66.0	anonymous	projection	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+66.0	anonymous	direct	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+66.0	anonymous	nested	SELECT Campaign.UserRecordAccess.HasReadAccess,Campaign.UserRecordAccess.HasEditAccess FROM Opportunity LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+66.0	anonymous	nested	SELECT Product2.UserRecordAccess.HasReadAccess,Product2.UserRecordAccess.HasEditAccess FROM Asset LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+66.0	anonymous	nested	SELECT PricebookEntry.Product2.UserRecordAccess.HasReadAccess FROM OpportunityLineItem LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true}]"
+66.0	anonymous	rejection	SELECT UserRecordAccess.UserId FROM Lead LIMIT 1	reject	-
+66.0	anonymous	rejection	SELECT UserRecordAccess.HasReadAccess FROM User LIMIT 1	reject	-
+66.0	istest	static-member	Lead	ok	-
+66.0	istest	static-member	Campaign	ok	-
+66.0	istest	static-member	Contract	ok	-
+66.0	istest	static-member	Asset	ok	-
+66.0	istest	static-member	Product2	ok	-
+66.0	istest	static-member	Pricebook2	ok	-
+66.0	istest	static-member	Order	ok	-
+66.0	istest	static-member	OpportunityLineItem	ok	-
+66.0	istest	nested-member	Opportunity.Campaign	ok	-
+66.0	istest	nested-member	Asset.Product2	ok	-
+68.0	anonymous	projection	Lead	ok	"[true,true,true,true,true,""All""]"
+68.0	anonymous	direct	Lead	ok	"[true,true,true,true,true,""All""]"
+68.0	anonymous	projection	Campaign	ok	"[true,true,true,true,true,""All""]"
+68.0	anonymous	direct	Campaign	ok	"[true,true,true,true,true,""All""]"
+68.0	anonymous	projection	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+68.0	anonymous	direct	Contract	ok	"[true,true,true,true,false,""Transfer""]"
+68.0	anonymous	projection	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+68.0	anonymous	direct	Asset	ok	"[true,true,true,true,false,""Transfer""]"
+68.0	anonymous	projection	Product2	ok	"[true,true,true,true,true,""All""]"
+68.0	anonymous	direct	Product2	ok	"[true,true,true,true,true,""All""]"
+68.0	anonymous	projection	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+68.0	anonymous	direct	Pricebook2	ok	"[true,true,true,false,false,""Delete""]"
+68.0	anonymous	projection	Order	ok	"[true,true,true,true,false,""All""]"
+68.0	anonymous	direct	Order	ok	"[true,true,true,true,true,""All""]"
+68.0	anonymous	projection	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+68.0	anonymous	direct	OpportunityLineItem	ok	"[true,true,true,true,true,""All""]"
+68.0	anonymous	nested	SELECT Campaign.UserRecordAccess.HasReadAccess,Campaign.UserRecordAccess.HasEditAccess FROM Opportunity LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+68.0	anonymous	nested	SELECT Product2.UserRecordAccess.HasReadAccess,Product2.UserRecordAccess.HasEditAccess FROM Asset LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true,""HasEditAccess"":true}]"
+68.0	anonymous	nested	SELECT PricebookEntry.Product2.UserRecordAccess.HasReadAccess FROM OpportunityLineItem LIMIT 1	ok	"[{""attributes"":{""type"":""UserRecordAccess""},""HasReadAccess"":true}]"
+68.0	anonymous	rejection	SELECT UserRecordAccess.UserId FROM Lead LIMIT 1	reject	-
+68.0	anonymous	rejection	SELECT UserRecordAccess.HasReadAccess FROM User LIMIT 1	reject	-
+68.0	istest	static-member	Lead	ok	-
+68.0	istest	static-member	Campaign	ok	-
+68.0	istest	static-member	Contract	ok	-
+68.0	istest	static-member	Asset	ok	-
+68.0	istest	static-member	Product2	ok	-
+68.0	istest	static-member	Pricebook2	ok	-
+68.0	istest	static-member	Order	ok	-
+68.0	istest	static-member	OpportunityLineItem	ok	-
+68.0	istest	nested-member	Opportunity.Campaign	ok	-
+68.0	istest	nested-member	Asset.Product2	ok	-

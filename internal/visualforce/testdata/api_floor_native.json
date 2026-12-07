@@ -1,0 +1,649 @@
+{
+  "capture": "Metadata API deploy; Apex synchronous test in scratch org, 2026-11-24; supplemental render via anonymous Apex getContent with boolean marker (render output withheld)",
+  "controller": "public class VfFloorController { public String getText() { return '<b>A&B</b>'; } public Integer getNumber() { return 2; } public PageReference act() { return null; } @RemoteAction public static String remoteEcho(String value) { return value; } }",
+  "component": "<apex:component><apex:attribute name=\"value\" type=\"String\" description=\"value\"/><div id=\"literal\">{!value}</div><apex:outputText value=\"{!value}\"/></apex:component>",
+  "page": "<apex:page controller=\"VfFloorController\" showHeader=\"false\" sidebar=\"false\" standardStylesheets=\"false\"><div id=\"expr\">{!number + 1}</div><div id=\"literal\">{!text}</div><div id=\"escaped\"><apex:outputText value=\"{!text}\"/></div><div id=\"raw\"><apex:outputText value=\"{!text}\" escape=\"false\"/></div><c:VfFloorComponent value=\"{!text}\"/><apex:form><apex:commandButton value=\"Act\" action=\"{!act}\"/></apex:form></apex:page>",
+  "rows": [
+    {
+      "api": "49.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "api": "50.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "api": "51.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "api": "52.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "api": "53.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "api": "54.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "api": "55.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "api": "56.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "api": "57.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "api": "58.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "api": "59.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "api": "60.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "api": "61.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "api": "62.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "api": "63.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "api": "64.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "api": "65.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "api": "66.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "api": "67.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "api": "68.0",
+      "controllerAccepted": true,
+      "componentAccepted": true,
+      "pageAccepted": true,
+      "renderError": "Methods defined as TestMethod do not support getContent call",
+      "anonymousRenderMarker": "VFPROBE:true:true:true"
+    }
+  ],
+  "slds": [
+    {
+      "api": "64.0",
+      "value": "scoped",
+      "accepted": false,
+      "diagnostics": [
+        {
+          "type": "Error",
+          "problem": "Attribute 'lightningStyleMode' on component <apex:slds> requires API version 65 or higher in VfFloorPage at line 1 column 447"
+        }
+      ]
+    },
+    {
+      "api": "65.0",
+      "value": "scoped",
+      "accepted": false,
+      "diagnostics": [
+        {
+          "type": "Error",
+          "problem": "Invalid value for attribute lightningStyleMode. Valid values are Auto or SLDS1."
+        }
+      ]
+    },
+    {
+      "api": "64.0",
+      "value": "SLDS1",
+      "accepted": false,
+      "diagnostics": [
+        {
+          "type": "Error",
+          "problem": "Attribute 'lightningStyleMode' on component <apex:slds> requires API version 65 or higher in VfFloorPage at line 1 column 446"
+        }
+      ]
+    },
+    {
+      "api": "65.0",
+      "value": "SLDS1",
+      "accepted": true,
+      "diagnostics": []
+    },
+    {
+      "api": "65.0",
+      "value": "Auto",
+      "accepted": true,
+      "diagnostics": []
+    },
+    {
+      "api": "65.0",
+      "value": "auto",
+      "accepted": true,
+      "diagnostics": []
+    },
+    {
+      "api": "65.0",
+      "value": "slds1",
+      "accepted": true,
+      "diagnostics": []
+    },
+    {
+      "api": "65.0",
+      "value": "",
+      "accepted": false,
+      "diagnostics": [
+        {
+          "type": "Error",
+          "problem": "Invalid value for attribute lightningStyleMode. Valid values are Auto or SLDS1."
+        }
+      ]
+    },
+    {
+      "api": "65.0",
+      "value": "{!text}",
+      "accepted": false,
+      "diagnostics": [
+        {
+          "type": "Error",
+          "problem": "Invalid value for attribute lightningStyleMode. Valid values are Auto or SLDS1."
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    {
+      "family": "csp",
+      "api": "54.0",
+      "value": "true",
+      "accepted": true,
+      "renderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "family": "csp",
+      "api": "54.0",
+      "value": "false",
+      "accepted": true,
+      "renderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "family": "csp",
+      "api": "54.0",
+      "value": "omitted",
+      "accepted": true,
+      "renderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "family": "csp",
+      "api": "55.0",
+      "value": "true",
+      "accepted": true,
+      "renderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "family": "csp",
+      "api": "55.0",
+      "value": "false",
+      "accepted": true,
+      "renderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "family": "csp",
+      "api": "55.0",
+      "value": "omitted",
+      "accepted": true,
+      "renderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "family": "page-escape",
+      "api": "56.0",
+      "value": "true",
+      "accepted": true,
+      "renderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "family": "page-escape",
+      "api": "56.0",
+      "value": "false",
+      "accepted": true,
+      "renderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "family": "page-escape",
+      "api": "56.0",
+      "value": "omitted",
+      "accepted": true,
+      "renderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "family": "page-escape",
+      "api": "57.0",
+      "value": "true",
+      "accepted": true,
+      "renderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "family": "page-escape",
+      "api": "57.0",
+      "value": "false",
+      "accepted": true,
+      "renderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "family": "page-escape",
+      "api": "57.0",
+      "value": "omitted",
+      "accepted": true,
+      "renderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "family": "component-escape",
+      "api": "56.0",
+      "value": "true",
+      "accepted": true,
+      "renderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "family": "component-escape",
+      "api": "56.0",
+      "value": "false",
+      "accepted": true,
+      "renderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "family": "component-escape",
+      "api": "56.0",
+      "value": "omitted",
+      "accepted": true,
+      "renderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "family": "component-escape",
+      "api": "57.0",
+      "value": "true",
+      "accepted": true,
+      "renderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "family": "component-escape",
+      "api": "57.0",
+      "value": "false",
+      "accepted": true,
+      "renderMarker": "VFPROBE:true:true:true"
+    },
+    {
+      "family": "component-escape",
+      "api": "57.0",
+      "value": "omitted",
+      "accepted": true,
+      "renderMarker": "VFPROBE:true:true:true"
+    }
+  ],
+  "extensionSource": "public class VfFloorExtension { public VfFloorExtension(VfFloorController controller) {} public String getExtensionText() { return 'extension-ok'; } }",
+  "extensions": [
+    {
+      "api": "49.0",
+      "extensionAccepted": true,
+      "pageAccepted": true,
+      "renderMarker": "VFEXT:true"
+    },
+    {
+      "api": "50.0",
+      "extensionAccepted": true,
+      "pageAccepted": true,
+      "renderMarker": "VFEXT:true"
+    },
+    {
+      "api": "54.0",
+      "extensionAccepted": true,
+      "pageAccepted": true,
+      "renderMarker": "VFEXT:true"
+    },
+    {
+      "api": "55.0",
+      "extensionAccepted": true,
+      "pageAccepted": true,
+      "renderMarker": "VFEXT:true"
+    },
+    {
+      "api": "56.0",
+      "extensionAccepted": true,
+      "pageAccepted": true,
+      "renderMarker": "VFEXT:true"
+    },
+    {
+      "api": "57.0",
+      "extensionAccepted": true,
+      "pageAccepted": true,
+      "renderMarker": "VFEXT:true"
+    },
+    {
+      "api": "64.0",
+      "extensionAccepted": true,
+      "pageAccepted": true,
+      "renderMarker": "VFEXT:true"
+    },
+    {
+      "api": "65.0",
+      "extensionAccepted": true,
+      "pageAccepted": true,
+      "renderMarker": "VFEXT:true"
+    },
+    {
+      "api": "68.0",
+      "extensionAccepted": true,
+      "pageAccepted": true,
+      "renderMarker": "VFEXT:true"
+    }
+  ],
+  "escapeDetail": [
+    {
+      "family": "page",
+      "api": "56.0",
+      "value": "true",
+      "accepted": true,
+      "renderMarker": "VFESC:true:false:true:false"
+    },
+    {
+      "family": "page",
+      "api": "56.0",
+      "value": "false",
+      "accepted": true,
+      "renderMarker": "VFESC:true:false:true:false"
+    },
+    {
+      "family": "page",
+      "api": "56.0",
+      "value": "omitted",
+      "accepted": true,
+      "renderMarker": "VFESC:true:false:true:false"
+    },
+    {
+      "family": "page",
+      "api": "57.0",
+      "value": "true",
+      "accepted": true,
+      "renderMarker": "VFESC:true:false:true:false"
+    },
+    {
+      "family": "page",
+      "api": "57.0",
+      "value": "false",
+      "accepted": true,
+      "renderMarker": "VFESC:true:false:true:false"
+    },
+    {
+      "family": "page",
+      "api": "57.0",
+      "value": "omitted",
+      "accepted": true,
+      "renderMarker": "VFESC:true:false:true:false"
+    },
+    {
+      "family": "component",
+      "api": "56.0",
+      "value": "true",
+      "accepted": true,
+      "renderMarker": "VFESC:true:false:true:false"
+    },
+    {
+      "family": "component",
+      "api": "56.0",
+      "value": "false",
+      "accepted": true,
+      "renderMarker": "VFESC:true:false:true:false"
+    },
+    {
+      "family": "component",
+      "api": "56.0",
+      "value": "omitted",
+      "accepted": true,
+      "renderMarker": "VFESC:true:false:true:false"
+    },
+    {
+      "family": "component",
+      "api": "57.0",
+      "value": "true",
+      "accepted": true,
+      "renderMarker": "VFESC:true:false:true:false"
+    },
+    {
+      "family": "component",
+      "api": "57.0",
+      "value": "false",
+      "accepted": true,
+      "renderMarker": "VFESC:true:false:true:false"
+    },
+    {
+      "family": "component",
+      "api": "57.0",
+      "value": "omitted",
+      "accepted": true,
+      "renderMarker": "VFESC:true:false:true:false"
+    }
+  ],
+  "renderTestSource": "@IsTest private class VfFloorRenderTest { @IsTest static void render() { String s=Page.VfFloorPage.getContent().toString(); System.assert(false, 'VFPROBE:' + s.contains('>3</div>') + ':' + s.contains('&lt;b&gt;A&amp;B&lt;/b&gt;') + ':' + s.contains('<b>A&B</b>')); } }",
+  "renderObserverSource": "String html = Page.VfFloorPage.getContent().toString();\nSystem.debug(LoggingLevel.ERROR, 'VFPROBE:' + html.contains('>3</div>') + ':' + html.contains('&lt;b&gt;A&amp;B&lt;/b&gt;') + ':' + html.contains('<b>A&B</b>'));\n",
+  "inputField49": [
+    {
+      "api": "48.0",
+      "value": "true",
+      "source": "<apex:page standardController=\"Account\" showHeader=\"false\" sidebar=\"false\" standardStylesheets=\"false\"><apex:form><apex:inputField ignoreEditPermissionForRendering=\"true\" value=\"{!Account.Name}\"/></apex:form></apex:page>",
+      "accepted": false,
+      "diagnostics": [
+        {
+          "type": "Error",
+          "problem": "Attribute 'ignoreEditPermissionForRendering' on component <apex:inputField> requires API version 49 or higher in VfFloorPage at line 1 column 197"
+        }
+      ],
+      "renderMarker": null,
+      "testRestriction": null
+    },
+    {
+      "api": "48.0",
+      "value": "false",
+      "source": "<apex:page standardController=\"Account\" showHeader=\"false\" sidebar=\"false\" standardStylesheets=\"false\"><apex:form><apex:inputField ignoreEditPermissionForRendering=\"false\" value=\"{!Account.Name}\"/></apex:form></apex:page>",
+      "accepted": false,
+      "diagnostics": [
+        {
+          "type": "Error",
+          "problem": "Attribute 'ignoreEditPermissionForRendering' on component <apex:inputField> requires API version 49 or higher in VfFloorPage at line 1 column 198"
+        }
+      ],
+      "renderMarker": null,
+      "testRestriction": null
+    },
+    {
+      "api": "48.0",
+      "value": "omitted",
+      "source": "<apex:page standardController=\"Account\" showHeader=\"false\" sidebar=\"false\" standardStylesheets=\"false\"><apex:form><apex:inputField value=\"{!Account.Name}\"/></apex:form></apex:page>",
+      "accepted": true,
+      "diagnostics": [],
+      "renderMarker": "VFEDIT:true:true",
+      "testRestriction": true
+    },
+    {
+      "api": "49.0",
+      "value": "true",
+      "source": "<apex:page standardController=\"Account\" showHeader=\"false\" sidebar=\"false\" standardStylesheets=\"false\"><apex:form><apex:inputField ignoreEditPermissionForRendering=\"true\" value=\"{!Account.Name}\"/></apex:form></apex:page>",
+      "accepted": true,
+      "diagnostics": [],
+      "renderMarker": "VFEDIT:true:true",
+      "testRestriction": true
+    },
+    {
+      "api": "49.0",
+      "value": "false",
+      "source": "<apex:page standardController=\"Account\" showHeader=\"false\" sidebar=\"false\" standardStylesheets=\"false\"><apex:form><apex:inputField ignoreEditPermissionForRendering=\"false\" value=\"{!Account.Name}\"/></apex:form></apex:page>",
+      "accepted": true,
+      "diagnostics": [],
+      "renderMarker": "VFEDIT:true:true",
+      "testRestriction": true
+    },
+    {
+      "api": "49.0",
+      "value": "omitted",
+      "source": "<apex:page standardController=\"Account\" showHeader=\"false\" sidebar=\"false\" standardStylesheets=\"false\"><apex:form><apex:inputField value=\"{!Account.Name}\"/></apex:form></apex:page>",
+      "accepted": true,
+      "diagnostics": [],
+      "renderMarker": "VFEDIT:true:true",
+      "testRestriction": true
+    },
+    {
+      "api": "50.0",
+      "value": "true",
+      "source": "<apex:page standardController=\"Account\" showHeader=\"false\" sidebar=\"false\" standardStylesheets=\"false\"><apex:form><apex:inputField ignoreEditPermissionForRendering=\"true\" value=\"{!Account.Name}\"/></apex:form></apex:page>",
+      "accepted": true,
+      "diagnostics": [],
+      "renderMarker": "VFEDIT:true:true",
+      "testRestriction": true
+    },
+    {
+      "api": "50.0",
+      "value": "false",
+      "source": "<apex:page standardController=\"Account\" showHeader=\"false\" sidebar=\"false\" standardStylesheets=\"false\"><apex:form><apex:inputField ignoreEditPermissionForRendering=\"false\" value=\"{!Account.Name}\"/></apex:form></apex:page>",
+      "accepted": true,
+      "diagnostics": [],
+      "renderMarker": "VFEDIT:true:true",
+      "testRestriction": true
+    },
+    {
+      "api": "50.0",
+      "value": "omitted",
+      "source": "<apex:page standardController=\"Account\" showHeader=\"false\" sidebar=\"false\" standardStylesheets=\"false\"><apex:form><apex:inputField value=\"{!Account.Name}\"/></apex:form></apex:page>",
+      "accepted": true,
+      "diagnostics": [],
+      "renderMarker": "VFEDIT:true:true",
+      "testRestriction": true
+    }
+  ],
+  "escapeContexts": [
+    {
+      "api": "56.0",
+      "value": "omitted",
+      "marker": "VFESC:true:false:false:true"
+    },
+    {
+      "api": "56.0",
+      "value": "true",
+      "marker": "VFESC:true:false:false:true"
+    },
+    {
+      "api": "56.0",
+      "value": "false",
+      "marker": "VFESC:true:false:false:true"
+    },
+    {
+      "api": "57.0",
+      "value": "omitted",
+      "marker": "VFESC:true:false:false:true"
+    },
+    {
+      "api": "57.0",
+      "value": "true",
+      "marker": "VFESC:true:false:false:true"
+    },
+    {
+      "api": "57.0",
+      "value": "false",
+      "marker": "VFESC:true:false:false:true"
+    }
+  ],
+  "escapeContextPageAddition": "<div id=\"vfAttr\" title=\"{!text}\"></div><script>var vfProbe = '{!text}';</script>",
+  "escapeContextCapture": "Metadata API deploy of fixture page and component with shouldAlwaysEscapeExpressionLanguage omitted, true, or false on each at 56.0 and 57.0; anonymous Apex Page.VfFloorPage.getContent() compared the two attribute and two script fragments in order: escaped attribute, raw attribute, escaped script, raw script."
+}

@@ -1,8 +1,10 @@
 package server
 
 import (
+	"context"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -22,15 +24,19 @@ type lightningState struct {
 	pageCfg   lwcbrowser.PageConfig
 }
 
-var ensureLightningRoot = gladehome.EnsureRoot
+var ensureLightningRoot = gladehome.EnsureRootContext
 
-// Close releases the server's compiled Lightning cache.
+// Close stops cursor expiry and releases the server's compiled Lightning cache.
 func (s *Server) Close() error {
 	if s == nil {
 		return nil
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.queryExpiryTimer != nil {
+		s.queryExpiryTimer.Stop()
+		s.queryExpiryTimer = nil
+	}
 	if s.lightning.cacheRoot != "" {
 		if err := os.RemoveAll(s.lightning.cacheRoot); err != nil {
 			return err
@@ -56,28 +62,36 @@ func (s *Server) resetLightningCacheLocked() {
 	s.lightning = lightningState{}
 }
 
-func (s *Server) ensureLightningLocked() error {
+func (s *Server) ensureLightningLocked(ctx context.Context) error {
+	ctx = lightningCompilationContext(ctx)
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	if s == nil {
 		return nil
 	}
 	if s.lightning.cacheDir != "" && len(s.lightning.manifest.Modules) > 0 {
 		return nil
 	}
-	if _, err := ensureLightningRoot(); err != nil {
+	if _, err := ensureLightningRoot(ctx); err != nil {
 		return err
 	}
 	cacheRoot := lightningCacheRoot(s.Source.Project)
 	if cacheRoot == "" {
 		return fmt.Errorf("cannot create private Lightning cache; check TMPDIR ownership, permissions, and free space")
 	}
-	cfg, compiled, err := lwcbrowser.PreparePageConfig(s.Source.Project, cacheRoot)
+	keepCache := false
+	defer func() {
+		if !keepCache {
+			_ = os.RemoveAll(cacheRoot)
+		}
+	}()
+	cfg, compiled, err := lwcbrowser.PreparePageConfigContext(ctx, s.Source.Project, cacheRoot)
 	if err != nil {
-		_ = os.RemoveAll(cacheRoot)
 		return err
 	}
 	if oldRoot := s.lightning.cacheRoot; oldRoot != "" {
 		if err := os.RemoveAll(oldRoot); err != nil {
-			_ = os.RemoveAll(cacheRoot)
 			return err
 		}
 	}
@@ -88,6 +102,7 @@ func (s *Server) ensureLightningLocked() error {
 		manifest:  cfg.Manifest,
 		pageCfg:   cfg,
 	}
+	keepCache = true
 	return nil
 }
 
@@ -102,8 +117,8 @@ func lightningCacheRoot(_ project.Project) string {
 	return root
 }
 
-func (s *Server) lightningBootstrapConfigLocked() (*lwcbrowser.PageConfig, bool, error) {
-	if err := s.ensureLightningLocked(); err != nil {
+func (s *Server) lightningBootstrapConfigLocked(ctx context.Context) (*lwcbrowser.PageConfig, bool, error) {
+	if err := s.ensureLightningLocked(ctx); err != nil {
 		return nil, false, err
 	}
 	if len(s.lightning.manifest.Modules) == 0 {
@@ -122,6 +137,12 @@ func (s *Server) handleLightning(w http.ResponseWriter, r *http.Request, parts [
 	case "n":
 		// The native custom-tab path uses the same metadata and host as preview.
 		s.handleLWCShell(w, r, append([]string{"preview", "tab"}, parts[1:]...))
+	case "cmp":
+		// The native URL-addressable component route
+		// /lightning/cmp/<namespace>__<Component> serves the component at
+		// both bundle API 60.0 and 61.0 (url_addressable_navigation rows);
+		// it shares the preview cmp validation and host.
+		s.handleLightningCMP(w, r, parts[1:])
 	case "glade.out.js":
 		if r.Method != http.MethodGet {
 			writeMethodNotAllowed(w, http.MethodGet)
@@ -147,6 +168,63 @@ func (s *Server) handleLightning(w http.ResponseWriter, r *http.Request, parts [
 	default:
 		writeSalesforceError(w, errUnknownEndpoint, "unknown lightning endpoint")
 	}
+}
+
+func (s *Server) handleLightningCMP(w http.ResponseWriter, r *http.Request, parts []string) {
+	if len(parts) != 1 {
+		writeSalesforceError(w, errUnknownEndpoint, "unknown lightning endpoint")
+		return
+	}
+	namespace, component, ok := splitURLAddressableComponentName(parts[0])
+	if !ok {
+		writeSalesforceError(w, errUnknownEndpoint, "unknown lightning endpoint")
+		return
+	}
+	// Canonicalize the browser location before the component shell loads.
+	// The native route carries only namespaced query keys as page state.
+	if r.Method == http.MethodGet {
+		query := r.URL.Query()
+		if state := urlAddressableStateQuery(query); state != query.Encode() {
+			location := *r.URL
+			location.RawQuery = state
+			location.ForceQuery = false
+			setDevNoStore(w)
+			http.Redirect(w, r, location.RequestURI(), http.StatusFound)
+			return
+		}
+	}
+	s.handleLWCShell(w, r, []string{"preview", "cmp", namespace, component})
+}
+
+// splitURLAddressableComponentName splits a /lightning/cmp path segment.
+// The canonical LWC shape is namespace__Component; the legacy colon shape
+// arrives percent-encoded and is the documented standard__component input
+// (the org.tsv generate_urls rows: the c__ shape stays canonical, the colon
+// shape percent-encodes).
+func splitURLAddressableComponentName(segment string) (namespace, component string, ok bool) {
+	segment = strings.TrimSpace(segment)
+	if ns, name, cut := strings.Cut(segment, "__"); cut && ns != "" && name != "" {
+		return ns, name, true
+	}
+	if ns, name, cut := strings.Cut(segment, ":"); cut && ns != "" && name != "" {
+		return ns, name, true
+	}
+	return "", "", false
+}
+
+// urlAddressableStateQuery keeps only the namespaced (`__`) query keys the
+// native cmp route carries as state.
+func urlAddressableStateQuery(q url.Values) string {
+	kept := url.Values{}
+	for key, values := range q {
+		if !strings.Contains(key, "__") {
+			continue
+		}
+		for _, value := range values {
+			kept.Add(key, value)
+		}
+	}
+	return kept.Encode()
 }
 
 func (s *Server) handleLightningVendor(w http.ResponseWriter, r *http.Request, parts []string) {
@@ -201,12 +279,29 @@ func (s *Server) handleLightningVendor(w http.ResponseWriter, r *http.Request, p
 	_, _ = w.Write(content)
 }
 
+type serverLifetimeContextKey struct{}
+
+// WithServerLifetime marks the context supplied to http.Server.BaseContext.
+// Shared Lightning module compilation uses it to stop on server shutdown.
+func WithServerLifetime(ctx context.Context) context.Context {
+	return context.WithValue(ctx, serverLifetimeContextKey{}, ctx)
+}
+
+func lightningCompilationContext(ctx context.Context) context.Context {
+	// net/http cancels a request on TCP read EOF while the client may still
+	// be reading the response. Compilation belongs to the server lifetime.
+	if lifetime, ok := ctx.Value(serverLifetimeContextKey{}).(context.Context); ok {
+		return lifetime
+	}
+	return context.WithoutCancel(ctx)
+}
+
 func (s *Server) handleLightningModules(w http.ResponseWriter, r *http.Request, parts []string) {
 	if r.Method != http.MethodGet {
 		writeMethodNotAllowed(w, http.MethodGet)
 		return
 	}
-	if err := s.ensureLightningLocked(); err != nil {
+	if err := s.ensureLightningLocked(r.Context()); err != nil {
 		writeSalesforceError(w, errUnsupportedFeature, err.Error())
 		return
 	}

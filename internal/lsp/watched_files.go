@@ -45,7 +45,7 @@ func registerWatchersRequest() map[string]any {
 		watchers = append(watchers, map[string]any{"globPattern": glob})
 	}
 	return map[string]any{
-		"jsonrpc": "2.0",
+		"jsonrpc": jsonRPCVersion,
 		"id":      watchRegistrationID,
 		"method":  "client/registerCapability",
 		"params": map[string]any{"registrations": []map[string]any{{
@@ -74,7 +74,7 @@ func (h *Handler) watchedFileEvents(params DidChangeWatchedFilesParams) RefreshR
 	for _, event := range params.Changes {
 		path := pathFromURI(event.URI)
 		h.docMu.RLock()
-		_, failedParse := h.diskParse[path]
+		_, failedParse := h.diskParse[canonicalDocumentPath(path)]
 		h.docMu.RUnlock()
 		if path == "" || ignoredWatchedPath(path) || (!failedParse && h.matchesBase(path)) {
 			continue

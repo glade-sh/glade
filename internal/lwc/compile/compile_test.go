@@ -17,6 +17,14 @@ func TestBuildCompileConfigAPIVersionMatrix(t *testing.T) {
 		want           int
 		wantError      string
 	}{
+		// bundle_floor/org.tsv: quick-action bundles deploy at 49, 50, 53 and 54.
+		{projectVersion: "68.0", bundleVersion: "49.0", want: 58},
+		{projectVersion: "68.0", bundleVersion: "50.0", want: 58},
+		{projectVersion: "68.0", bundleVersion: "53.0", want: 58},
+		{projectVersion: "68.0", bundleVersion: "54.0", want: 58},
+		// bundle_release_availability/org.tsv: qa51 and qa52 deploy successfully.
+		{projectVersion: "62.0", bundleVersion: "51.0", want: 58},
+		{projectVersion: "62.0", bundleVersion: "52.0", want: 58},
 		{projectVersion: "65.0", bundleVersion: "59.0", want: 59},
 		{projectVersion: "65.0", bundleVersion: "60.0", want: 60},
 		{projectVersion: "65.0", bundleVersion: "61.0", want: 61},
@@ -35,7 +43,9 @@ func TestBuildCompileConfigAPIVersionMatrix(t *testing.T) {
 		{projectVersion: "67.0", bundleVersion: "66.0", want: 66},
 		{projectVersion: "67.0", bundleVersion: "67.0", want: 67},
 		{projectVersion: "66.0", bundleVersion: "67.0", want: 67},
-		{projectVersion: "67.0", bundleVersion: "58.0", wantError: "unsupported LWC source API version"},
+		{projectVersion: "67.0", bundleVersion: "58.0", want: 58},
+		// Captured API 58 examples do not establish an admission boundary.
+		{projectVersion: "62.0", bundleVersion: "58.0", want: 58},
 		{projectVersion: "65.0", bundleVersion: "68.0", want: 68},
 		{projectVersion: "67.0", bundleVersion: "68.0", want: 68},
 		{projectVersion: "68.0", bundleVersion: "68.0", want: 68},
@@ -119,12 +129,12 @@ func TestLWCModuleAvailabilityFollowsBundleAPIVersion(t *testing.T) {
 	for _, test := range []struct {
 		version   string
 		wantError bool
-	}{{"65.0", true}, {"66.0", false}, {"67.0", false}} {
+	}{{"50.0", true}, {"57.0", true}, {"65.0", true}, {"66.0", false}, {"67.0", false}, {"68.0", false}} {
 		t.Run(test.version, func(t *testing.T) {
 			root := t.TempDir()
 			bundle := filepath.Join(root, "force-app", "main", "default", "lwc", "probe")
 			writeCompileFixtureFile(t, filepath.Join(bundle, "probe.js"), `import api from 'experience/blockBuilderApi';
-export default class Probe { async load() { return import('experience/blockBuilderApi'); } }`)
+export default class Probe { value = api; }`)
 			writeCompileFixtureFile(t, filepath.Join(bundle, "probe.html"), "<template></template>")
 			writeCompileFixtureFile(t, filepath.Join(bundle, "probe.js-meta.xml"), `<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+test.version+`</apiVersion></LightningComponentBundle>`)
 			p, err := project.Load(root)
@@ -133,7 +143,7 @@ export default class Probe { async load() { return import('experience/blockBuild
 			}
 			_, err = Compile(p, Options{OutDir: filepath.Join(root, "dist"), Namespace: "c"})
 			if test.wantError {
-				want := `LWC module "experience/blockBuilderApi" requires API version 66.0 or later; bundle uses 65.0`
+				want := "The API version of this bundle must be set to '66' or later to use component 'markup://experience:blockBuilderApi'"
 				if err == nil || !strings.Contains(err.Error(), want) {
 					t.Fatalf("Compile error = %v", err)
 				}
@@ -161,12 +171,12 @@ func TestComplexTemplateExpressionsFollowBundleAPIVersion(t *testing.T) {
 	}
 }
 
-func TestHTMLDetailsNameFollowsBundleAPIVersion(t *testing.T) {
+func TestHTMLDetailsNameAcceptedAcrossBundleAPIVersions(t *testing.T) {
 	requireLWCCompilerToolchain(t)
 	for _, test := range []struct {
 		version   string
 		wantError bool
-	}{{"65.0", true}, {"66.0", true}, {"67.0", false}} {
+	}{{"65.0", false}, {"66.0", false}, {"67.0", false}} {
 		t.Run(test.version, func(t *testing.T) {
 			err := compileTemplateAtAPIVersion(t, test.version, `<template><details name="group"><summary>One</summary></details></template>`)
 			if (err != nil) != test.wantError {
@@ -611,5 +621,14 @@ func writeCompileFixtureFile(t *testing.T, path, content string) {
 	}
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestLWCSourceBelowWindowRetainsAdmissionDiagnostic(t *testing.T) {
+	// Versions below the supported window report the current range.
+	_, err := resolveLWCSourceAPIVersion("48.0")
+	const want = `unsupported LWC source API version "48.0"; supported versions: 49.0 through 68.0`
+	if err == nil || err.Error() != want {
+		t.Fatalf("resolveLWCSourceAPIVersion(48.0) = %v, want %q", err, want)
 	}
 }

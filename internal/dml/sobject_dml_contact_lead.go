@@ -11,7 +11,7 @@ func normalizeNameFields(objectName string, definition storage.ObjectDefinition,
 		return
 	}
 	if strings.EqualFold(objectName, "Contact") || strings.EqualFold(objectName, "Lead") {
-		normalizeFirstLastName(definition, record)
+		normalizeCompoundName(definition, record, "")
 		return
 	}
 	normalizePersonAccountFields(objectName, definition, record)
@@ -21,10 +21,10 @@ func normalizeUserNameFields(objectName string, definition storage.ObjectDefinit
 	if !strings.EqualFold(objectName, "User") {
 		return
 	}
-	normalizeFirstLastName(definition, record)
+	normalizeCompoundName(definition, record, "")
 }
 
-func normalizeFirstLastName(definition storage.ObjectDefinition, record *storage.Record) {
+func normalizeCompoundName(definition storage.ObjectDefinition, record *storage.Record, middleName string) {
 	if record.Fields == nil {
 		record.Fields = make(map[string]storage.Value)
 	}
@@ -34,11 +34,14 @@ func normalizeFirstLastName(definition storage.ObjectDefinition, record *storage
 	if _, ok := record.Fields["Name"]; ok && !hasNameComponentField(record.Fields) {
 		return
 	}
-	firstName := stringField(record.Fields, "FirstName")
+	givenNames := stringField(record.Fields, "FirstName")
+	if middleName != "" {
+		givenNames = strings.TrimSpace(givenNames + " " + middleName)
+	}
 	lastName := stringField(record.Fields, "LastName")
 	switch {
-	case firstName != "" && lastName != "":
-		record.Fields["Name"] = storage.StringValue(firstName + " " + lastName)
+	case givenNames != "" && lastName != "":
+		record.Fields["Name"] = storage.StringValue(givenNames + " " + lastName)
 	case lastName != "":
 		record.Fields["Name"] = storage.StringValue(lastName)
 	}

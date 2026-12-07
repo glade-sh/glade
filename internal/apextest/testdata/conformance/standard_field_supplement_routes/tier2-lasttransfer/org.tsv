@@ -1,0 +1,2 @@
+id	api	route	channel	entry	observation_json
+anonfixture-3271aeab8c62b23078db4fbd	68.0	istest	debug	VersionProbef291caaf83c0.probe	[{"debug":[],"exception_type":"System.QueryException","message":"No such column 'LastTransferDate' on entity 'Lead'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","method":"probe","status":"fail"}]

@@ -1,0 +1,33 @@
+apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0
+recaptured_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,63.0,64.0,65.0,66.0,68.0
+retained_apis=62.0,67.0
+routes=anonymous,seealldata
+states=modifyall,plain,probe,viewall
+principals=administrator,standard-user
+rows=304
+recaptured_rows=272
+recapture_date_utc=2026-12-02
+org=disposable Developer Edition scratch org, shared by the report families
+anonymous=versioned Apex SOAP executeAnonymous, submitted independently as each principal
+seealldata=versioned fixture classes; observed assertion message from administrator test invocation
+report=B6_Reports/B6_Account from security-effective-permissions/reports
+versioning=62.0 class templates, substituted class name suffix and metadata apiVersion
+effective_permissions=verified profile and assigned permission-set boolean flag unions against stored fixtures
+native_complete=true
+folder_access_readback=Hidden
+folder_direct_standard_user_view_shares=1
+folder_source=catalog-standard-user/reports/B6_Reports.reportFolder-meta.xml (direct View share from citing Go test)
+metadata_label=B6ViewAll display label disambiguated from B6ModifyAll after native duplicate-label rejection
+plain=standard profile
+probe=standard profile+B6Probe
+viewall=standard profile+B6Probe+B6ViewAll
+modifyall=standard profile+B6Probe+B6ViewAll+B6ModifyAll
+source_sha256 security.apex 029f04c75a430452fc23158bc8632a42b0838abd7252656fe7f6f56cc5e67696
+source_sha256 classes/B6BoundaryAdmin62.cls ec2702617488b8c9a06f476ccd7b258c686744e7909aa49cd0b09177c8a08233
+source_sha256 classes/B6BoundaryAdmin62.cls-meta.xml 2be5e8f4a55f95bd0f4c8fe6515c22875d773a18afbbd5a43ba94d6beb54a0aa
+source_sha256 classes/B6BoundaryStandard62.cls 3755960b89a73644a0a5af08e08156d9074259f359deb4272d668af4e9129e85
+source_sha256 classes/B6BoundaryStandard62.cls-meta.xml 2be5e8f4a55f95bd0f4c8fe6515c22875d773a18afbbd5a43ba94d6beb54a0aa
+source_sha256 permissionsets/B6ModifyAll.permissionset-meta.xml 03fe6577e67a5c76812e25c9ffef02acb116b1d30bdf3afdb2f729b8a8b394c1
+source_sha256 permissionsets/B6Probe.permissionset-meta.xml 31bfbd80ed5d424dde06663441431d7209c26ac97d9a93ebb6d780ae7b4c000b
+source_sha256 permissionsets/B6ViewAll.permissionset-meta.xml 7727f3ca7f7fe14bd032dda70d59e772c9a13718a07e1313bc5e2a04c2fcfd4c
+Scratch cleanup verified by the Dev Hub: ScratchOrgInfo.Status=Deleted and zero matching ActiveScratchOrg rows.

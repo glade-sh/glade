@@ -1,0 +1,10 @@
+id	api	route	observation
+missingSource	50.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""One of these fields must be set: PathOnClient, ContentUrl."",""fields"":[]}"
+missingSource	58.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""One of these fields must be set: PathOnClient, ContentUrl."",""fields"":[]}"
+missingSource	62.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""One of these fields must be set: PathOnClient, ContentUrl."",""fields"":[]}"
+missingSource	67.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""One of these fields must be set: PathOnClient, ContentUrl."",""fields"":[]}"
+missingSource	68.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""One of these fields must be set: PathOnClient, ContentUrl."",""fields"":[]}"
+missingVersion	62.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""The content delivery must be related to a document."",""fields"":[""ContentVersionId""]}"
+missingVersion	67.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""The content delivery must be related to a document."",""fields"":[""ContentVersionId""]}"
+missingImageNameAndTitle	62.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""Specify the name, title, or both."",""fields"":[]}"
+missingImageNameAndTitle	67.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""Specify the name, title, or both."",""fields"":[]}"

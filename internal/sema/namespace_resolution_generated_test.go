@@ -141,6 +141,12 @@ func TestAnalyzeAllowsEveryDocumentedSystemQualifiedTypeSpelling(t *testing.T) {
 		if name == "String" || name == "Integer" || name == "List" {
 			continue
 		}
+		// qualified-scalar-lists (R3G4-28) rejects System-qualified scalar
+		// list declarations at APIs 50-68; the generated source declares them.
+		switch name {
+		case "Id", "Decimal", "Date", "Datetime", "Boolean":
+			continue
+		}
 		// GI012 rejects the raw System.Comparator cast on both routes at
 		// API 62/67/68. The catalog spelling still resolves; it cannot
 		// generate a raw value round-trip. Keep the qualified Iterable

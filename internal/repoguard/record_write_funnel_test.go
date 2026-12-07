@@ -163,7 +163,14 @@ var recordsReadOnlyCallees = map[string]bool{
 	"next": true, "revokeChangedUsers": true,
 	// duplicateCandidateIndex.readIndexedDuplicateCandidates ranges over the map and checks membership only.
 	"readIndexedDuplicateCandidates": true,
-	"Sprintf":                        true, "Fprintf": true, "Printf": true, "Errorf": true, "Marshal": true,
+	// emailRecipientMessageID does map lookups and a range only.
+	"emailRecipientMessageID": true,
+	// ObjectState.SetRecords clones its argument (maps.Clone) and never writes it.
+	"SetRecords":     true,
+	"maps.EqualFunc": true, "sameRecordMap": true,
+	// mergeSQLiteMap only reads its map arguments and writes through callbacks.
+	"mergeSQLiteMap": true,
+	"Sprintf":        true, "Fprintf": true, "Printf": true, "Errorf": true, "Marshal": true,
 }
 
 func calleeName(fun ast.Expr) string {
@@ -305,7 +312,7 @@ func scanRecordWritesIn(fset *token.FileSet, body *ast.BlockStmt) []recordWriteF
 				switch {
 				case (name == "delete" || name == "clear") && i == 0:
 					out = append(out, recordWriteFinding{line(n), what + ": " + name, recv})
-				case recordsReadOnlyCallees[name]:
+				case recordsReadOnlyCallees[name], recordsReadOnlyCallees[exprText(fset, x.Fun)]:
 				default:
 					out = append(out, recordWriteFinding{line(n), what + " passed to " + name + "; it may mutate the map", recv})
 				}

@@ -43,10 +43,15 @@ func TestBuiltHelpMatchesAuthoritativeCheckedCommandCatalog(t *testing.T) {
 			continue
 		}
 
-		help := runBuiltGlade(t, bin, append([]string{"help"}, parts...)...)
-		if !containsSortedString(parseBuiltHelpCommandPaths(t, help), command) {
-			t.Errorf("site CLI reference heading %q is not an exact command path in its live structured help", command)
-		}
+		t.Run(command, func(t *testing.T) {
+			// Each help invocation reads the same finished binary and owns
+			// its argument list and captured output.
+			t.Parallel()
+			help := runBuiltGlade(t, bin, append([]string{"help"}, parts...)...)
+			if !containsSortedString(parseBuiltHelpCommandPaths(t, help), command) {
+				t.Errorf("site CLI reference heading %q is not an exact command path in its live structured help", command)
+			}
+		})
 	}
 }
 

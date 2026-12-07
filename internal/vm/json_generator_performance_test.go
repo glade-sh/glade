@@ -117,9 +117,9 @@ func TestJSONGeneratorObservationIdentity(t *testing.T) {
 			}
 			copyOut := jsonGeneratorStringField(snapshot, "out").Text
 			t.Logf("result=%q copy=%q closed=%t err=%q heap=%d debug=%q", got.Text, copyOut, jsonGeneratorBoolField(closed, "closed").Bool, closeErr.Error(), machine.heapTreeSize(closed), closed.String())
-			wantOutput, wantCopy, wantHeapBefore, wantHeapAfter := `["first <β>","original"]`, `["first <β>","copy"]`, 244, 149
+			wantOutput, wantCopy, wantHeapBefore, wantHeapAfter := `["first <β>","original"]`, `["first <β>","copy"]`, 164, 99
 			if pretty {
-				wantOutput, wantCopy, wantHeapBefore, wantHeapAfter = `[ "first <β>", "original" ]`, `[ "first <β>", "copy" ]`, 245, 152
+				wantOutput, wantCopy, wantHeapBefore, wantHeapAfter = `[ "first <β>", "original" ]`, `[ "first <β>", "copy" ]`, 165, 102
 			}
 			if got.Text != wantOutput || copyOut != wantCopy || heapBefore != wantHeapBefore || machine.heapTreeSize(closed) != wantHeapAfter || closeErr.Error() != "System.UnexpectedException: Salesforce System Error" {
 				t.Fatalf("outputs or diagnostics changed: %q / %q; heap %d / %d; error %v", got.Text, copyOut, heapBefore, machine.heapTreeSize(closed), closeErr)

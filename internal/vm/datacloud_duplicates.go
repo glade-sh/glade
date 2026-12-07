@@ -420,16 +420,12 @@ func (vm *VM) commitDuplicateReports(reports []dml.DuplicateReport) {
 		if len(items) < 2 {
 			continue
 		}
-		set := storage.Record{Object: "DuplicateRecordSet", Fields: map[string]storage.Value{}}
-		if ruleID != "" {
-			set.Fields["DuplicateRuleId"] = storage.IDValue(ruleID)
-		}
-		sets := engine.Insert([]storage.Record{set})
-		if len(sets) != 1 || !sets[0].Success {
+		set := engine.InsertDuplicateReportSet(ruleID)
+		if !set.Success {
 			continue
 		}
 		for i := range items {
-			items[i].Fields["DuplicateRecordSetId"] = storage.IDValue(sets[0].ID)
+			items[i].Fields["DuplicateRecordSetId"] = storage.IDValue(set.ID)
 		}
 		engine.Insert(items)
 	}
@@ -531,7 +527,7 @@ func (vm *VM) findDuplicateMatches(rule storage.DuplicateRule, record storage.Re
 		if vm.guestUserReadsOnlySelf(existing.Object) {
 			visible = storage.IDsEqual(existing.ID, storage.ID(userID))
 		} else if !visible {
-			visible = vm.userModeRestrictedRecordVisible(existing.Object, existing, userID)
+			visible = vm.userModeRestrictedRecordVisible(existing.Object, existing, userID, false, nil)
 		}
 		if !bypass {
 			return visible, visible

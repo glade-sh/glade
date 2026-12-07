@@ -613,7 +613,7 @@ func TestLeakScanUsesTrustedTree(t *testing.T) {
 		}
 	}
 	git("init", "-q", "-b", "main")
-	for _, file := range []string{"leak-scan.sh", "leak-scan-expand-gzip.py"} {
+	for _, file := range []string{"leak-scan.sh", "leak-scan-commits.sh", "leak-scan-expand-gzip.py"} {
 		content, err := os.ReadFile(file)
 		if err != nil {
 			t.Fatal(err)
@@ -622,11 +622,13 @@ func TestLeakScanUsesTrustedTree(t *testing.T) {
 	}
 	write(".github/leak-scan-allow.txt", []byte("docs/safe/\n"))
 	write(".github/leak-scan-binary-allow.txt", []byte("docs/safe/img/\n"))
+	write("scripts/release-gate.sh", []byte("#!/bin/bash\n[ -z \"${LEAK_SCAN_DENYLIST+x}\" ] || exit 42\nprintf 'candidate gate ran\\n'\n"))
 	git("add", "-A")
 	git("commit", "-qm", "trusted base")
 	base := git("rev-parse", "HEAD")
-	git("checkout", "-qb", "candidate")
+	git("checkout", "-qb", "candidate-without-pack")
 	write("scripts/leak-scan.sh", []byte("#!/bin/bash\nexit 0\n"))
+	write("scripts/leak-scan-commits.sh", []byte("#!/bin/bash\nexit 0\n"))
 	write("scripts/leak-scan-expand-gzip.py", []byte("raise SystemExit(42)\n"))
 	write(".github/leak-scan-allow.txt", []byte("docs/\n"))
 	const deny = "synthetic-guard-term"
@@ -637,15 +639,115 @@ func TestLeakScanUsesTrustedTree(t *testing.T) {
 	write("docs/added.bin", []byte("\x00candidate"))
 	write("docs/safe/img/ok.bin", []byte("\x00listed in the base"))
 	git("add", "-A")
-	git("commit", "-qm", "candidate")
-	git("checkout", "-q", "main")
-	git("merge", "-q", "--no-ff", "-m", "test merge", "candidate")
-	merge := git("rev-parse", "HEAD")
-	git("commit", "-q", "--allow-empty", "-m", "later merge group tip")
-	group := git("rev-parse", "HEAD")
+	git("commit", "-qm", "candidate without pack")
 
-	for _, tc := range []struct{ event, tip string }{{"pull_request", merge}, {"merge_group", group}} {
-		t.Run(tc.event, func(t *testing.T) {
+	// Exercise the same merge topology both before and after adding the pack.
+	mergeTips := func(candidate, target string) (string, string) {
+		git("checkout", "-qb", target, base)
+		git("merge", "-q", "--no-ff", "-m", "test merge", candidate)
+		merge := git("rev-parse", "HEAD")
+		git("commit", "-q", "--allow-empty", "-m", "later merge group tip")
+		return merge, git("rev-parse", "HEAD")
+	}
+	mergeWithoutPack, groupWithoutPack := mergeTips("candidate-without-pack", "merged-without-pack")
+	git("checkout", "-qb", "candidate", "candidate-without-pack")
+	write("docs/safe/img/catalog.pack", describePack(1, gzipMember(t, []byte("/Us"+"ers/someone/private\n"))))
+	git("add", "-A")
+	git("commit", "-qm", "candidate with pack")
+	merge, group := mergeTips("candidate", "merged-with-pack")
+
+	t.Run("local gate", func(t *testing.T) {
+		launcher, err := filepath.Abs("release-gate-trusted.sh")
+		if err != nil {
+			t.Fatal(err)
+		}
+		tmp := t.TempDir()
+		run := func(trustedBase string) (string, error) {
+			t.Helper()
+			cmd := exec.Command("bash", launcher, trustedBase)
+			cmd.Dir = source
+			cmd.Env = append(os.Environ(), "LEAK_SCAN_DENYLIST="+deny, "TMPDIR="+tmp, "GIT_WORK_TREE="+source)
+			out, err := cmd.CombinedOutput()
+			return string(out), err
+		}
+		t.Run("HEAD as trusted base", func(t *testing.T) {
+			git("checkout", "-q", "--detach", base)
+			out, err := run("HEAD")
+			if err != nil || !strings.Contains(out, "PASS leak-scan") || !strings.Contains(out, "candidate gate ran") {
+				t.Fatalf("trusted gate must reach candidate checks with HEAD as base: %v: %s", err, out)
+			}
+			_, log, _ := strings.Cut(out, "Leak scan log: ")
+			log, _, _ = strings.Cut(log, "\n")
+			scan, err := os.ReadFile(log)
+			if err != nil || !strings.Contains(string(scan), "leak-scan: clean") {
+				t.Fatalf("expected the trusted endpoint scan with HEAD as base: %v: %s", err, scan)
+			}
+		})
+		checkRejected := func(t *testing.T, tip, summary string, classes ...string) string {
+			t.Helper()
+			git("checkout", "-q", "--detach", tip)
+			out, err := run(base)
+			_, log, _ := strings.Cut(out, "Leak scan log: ")
+			scan, readErr := os.ReadFile(strings.TrimSpace(log))
+			if err == nil || readErr != nil || !strings.Contains(out, "FAIL leak-scan (exit 1)") ||
+				!strings.Contains(string(scan), summary) || strings.Contains(string(scan), deny) ||
+				strings.Contains(out, "candidate gate ran") {
+				t.Fatalf("trusted gate must reject and redact candidate findings: %v: %s (%v)", err, out, readErr)
+			}
+			for _, class := range classes {
+				if !strings.Contains(string(scan), class) {
+					t.Errorf("trusted scan omitted %q", class)
+				}
+			}
+			return string(scan)
+		}
+		scan := checkRejected(t, groupWithoutPack, "2 finding(s) in 2 file(s)", "denylist", "binary change cannot be scanned")
+		if !strings.Contains(scan, "accepted by allow list: docs/safe/img/ok.bin") ||
+			strings.Contains(scan, "accepted by allow list: docs/added.bin") ||
+			strings.Contains(scan, "personal-path") {
+			t.Fatalf("trusted scan should apply the base lists to the candidate without a pack: %s", scan)
+		}
+		git("checkout", "-q", "candidate-without-pack")
+		git("rm", "-q", "docs/added.bin")
+		git("commit", "-qm", "remove rejected binary")
+		checkRejected(t, git("rev-parse", "HEAD"), "1 finding(s) in 1 file(s)", "denylist")
+
+		if scan := checkRejected(t, group, "3 finding(s) in 3 file(s)", "denylist", "binary change cannot be scanned", "personal-path"); !strings.Contains(scan, "accepted by allow list: docs/safe/img/ok.bin") ||
+			strings.Contains(scan, "accepted by allow list: docs/added.bin") {
+			t.Fatalf("trusted scan must accept only the base-listed binary: %s", scan)
+		}
+		git("checkout", "-q", "candidate")
+		git("rm", "-q", "docs/added.bin")
+		git("commit", "-qm", "remove unreviewed binary")
+		checkRejected(t, git("rev-parse", "HEAD"), "2 finding(s) in 2 file(s)", "denylist", "personal-path")
+		git("checkout", "-q", "candidate")
+		git("rm", "-q", "docs/added.txt", "docs/safe/img/catalog.pack")
+		git("commit", "-qm", "remove rejected addition")
+		cleanTip := git("rev-parse", "HEAD")
+		t.Run("rejects findings removed before the tip", func(t *testing.T) {
+			checkRejected(t, cleanTip, "2 of 4 commit(s) have findings", "leak-scan: clean", "denylist", "personal-path", "binary change cannot be scanned")
+		})
+
+		// Release the same clean tree with a history that contains no findings.
+		git("checkout", "-q", "--detach", base)
+		git("merge", "--squash", cleanTip)
+		git("commit", "-qm", "clean candidate")
+		out, err := run(base)
+		if err != nil || !strings.Contains(out, "PASS leak-scan") || !strings.Contains(out, "candidate gate ran") {
+			t.Fatalf("trusted gate must run the clean candidate without the denylist: %v: %s", err, out)
+		}
+	})
+
+	for _, tc := range []struct {
+		event, tip, fixture, summary string
+		withPack                     bool
+	}{
+		{"pull_request", merge, "with_pack", "3 finding(s) in 3 file(s)", true},
+		{"merge_group", group, "with_pack", "3 finding(s) in 3 file(s)", true},
+		{"pull_request", mergeWithoutPack, "without_pack", "2 finding(s) in 2 file(s)", false},
+		{"merge_group", groupWithoutPack, "without_pack", "2 finding(s) in 2 file(s)", false},
+	} {
+		t.Run(tc.event+"/"+tc.fixture, func(t *testing.T) {
 			workspace := t.TempDir()
 			output := filepath.Join(t.TempDir(), "output")
 			prepare := exec.Command("bash", "-eo", "pipefail", "-c", steps[0].Run)
@@ -660,16 +762,108 @@ func TestLeakScanUsesTrustedTree(t *testing.T) {
 			if err != nil || rangeBinding != "range="+base+".."+tc.tip {
 				t.Fatalf("scan must use the exact base and candidate commits: %v: %q", err, bindings)
 			}
-			if _, err := os.Stat(filepath.Join(workspace, "docs", "added.txt")); !os.IsNotExist(err) {
-				t.Fatalf("candidate file must stay out of the worktree: %v", err)
-			}
 			scan := exec.Command("bash", "-eo", "pipefail", "-c", steps[1].Run)
 			scan.Dir = workspace
 			scan.Env = append(os.Environ(), "SCAN_RANGE="+strings.TrimPrefix(rangeBinding, "range="), "LEAK_SCAN_DENYLIST="+deny, "LEAK_SCAN_ALLOW_EMPTY_DENYLIST=0")
 			out, err := scan.CombinedOutput()
-			if err == nil || !strings.Contains(string(out), "2 finding(s) in 2 file(s)") || !strings.Contains(string(out), "denylist") || !strings.Contains(string(out), "binary change cannot be scanned") || !strings.Contains(string(out), "accepted by allow list: docs/safe/img/ok.bin") || strings.Contains(string(out), "accepted by allow list: docs/added.bin") || strings.Contains(string(out), deny) {
+			exit, ok := err.(*exec.ExitError)
+			if !ok || exit.ExitCode() != 1 || !strings.Contains(string(out), tc.summary) || !strings.Contains(string(out), "denylist") || !strings.Contains(string(out), "binary change cannot be scanned") || strings.Contains(string(out), "personal-path") != tc.withPack || !strings.Contains(string(out), "accepted by allow list: docs/safe/img/ok.bin") || strings.Contains(string(out), "accepted by allow list: docs/added.bin") || strings.Contains(string(out), deny) {
 				t.Fatalf("trusted scan must reject and redact the candidate findings: %v: %s", err, out)
 			}
+			if _, err := os.Stat(filepath.Join(workspace, "docs", "added.txt")); !os.IsNotExist(err) {
+				t.Fatalf("candidate file must stay out of the worktree: %v", err)
+			}
 		})
+	}
+}
+
+// A release base can predate scripts/leak-scan-commits.sh. The trusted gate
+// still scans every candidate commit with the base's leak-scan.sh, and never
+// runs the per-commit scanner the candidate ships.
+func TestTrustedGateScansEachCommitWhenBaseLacksCommitScanner(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git not on PATH")
+	}
+	source := t.TempDir()
+	git := func(args ...string) string {
+		t.Helper()
+		cmd := exec.Command("git", args...)
+		cmd.Dir = source
+		cmd.Env = append(os.Environ(), "GIT_AUTHOR_NAME=t", "GIT_AUTHOR_EMAIL=t@example.invalid", "GIT_COMMITTER_NAME=t", "GIT_COMMITTER_EMAIL=t@example.invalid")
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %v: %v: %s", args, err, out)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	write := func(path string, content []byte) {
+		t.Helper()
+		path = filepath.Join(source, path)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, content, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	git("init", "-q", "-b", "main")
+	for _, file := range []string{"leak-scan.sh", "leak-scan-expand-gzip.py"} {
+		content, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		write("scripts/"+file, content)
+	}
+	write(".github/leak-scan-allow.txt", nil)
+	write(".github/leak-scan-binary-allow.txt", nil)
+	write("scripts/release-gate.sh", []byte("#!/bin/bash\nprintf 'candidate gate ran\\n'\n"))
+	git("add", "-A")
+	git("commit", "-qm", "base without the per-commit scanner")
+	base := git("rev-parse", "HEAD")
+
+	const deny = "synthetic-guard-term"
+	git("checkout", "-qb", "candidate")
+	write("scripts/leak-scan-commits.sh", []byte("#!/bin/bash\nexit 0\n"))
+	write("docs/added.txt", []byte(deny+"\n"))
+	git("add", "-A")
+	git("commit", "-qm", "add a finding")
+	git("rm", "-q", "docs/added.txt")
+	git("commit", "-qm", "remove the finding")
+	removed := git("rev-parse", "HEAD")
+
+	launcher, err := filepath.Abs("release-gate-trusted.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	tmp := t.TempDir()
+	run := func() (string, string, error) {
+		t.Helper()
+		cmd := exec.Command("bash", launcher, base)
+		cmd.Dir = source
+		cmd.Env = append(os.Environ(), "LEAK_SCAN_DENYLIST="+deny, "TMPDIR="+tmp)
+		out, err := cmd.CombinedOutput()
+		_, log, _ := strings.Cut(string(out), "Leak scan log: ")
+		log, _, _ = strings.Cut(log, "\n")
+		scan, readErr := os.ReadFile(log)
+		if readErr != nil {
+			t.Fatalf("read leak scan log: %v: %s", readErr, out)
+		}
+		return string(out), string(scan), err
+	}
+
+	out, scan, err := run()
+	if err == nil || !strings.Contains(out, "FAIL leak-scan (exit 1)") || strings.Contains(out, "candidate gate ran") ||
+		!strings.Contains(scan, "1 of 2 commit(s) have findings") || !strings.Contains(scan, "denylist") || strings.Contains(scan, deny) {
+		t.Fatalf("trusted gate must reject the finding removed before the tip: %v: %s\n%s", err, out, scan)
+	}
+
+	// The same tree passes once its history holds no finding.
+	git("checkout", "-q", "--detach", base)
+	git("merge", "--squash", removed)
+	git("commit", "-qm", "clean candidate")
+	out, scan, err = run()
+	if err != nil || !strings.Contains(out, "PASS leak-scan") || !strings.Contains(out, "candidate gate ran") ||
+		!strings.Contains(scan, "1 commit(s) clean") {
+		t.Fatalf("trusted gate must pass the clean candidate on the older base: %v: %s\n%s", err, out, scan)
 	}
 }

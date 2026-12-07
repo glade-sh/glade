@@ -149,10 +149,8 @@ func TestCollectionConformanceAPI67(t *testing.T) {
 				if strings.HasPrefix(row.Expected, "UNCAUGHT|") {
 					expectedErrors[row.ID] = strings.TrimPrefix(row.Expected, "UNCAUGHT|")
 				} else {
-					body = "String observed; try {" + body + " observed=''+String.valueOf(r); } catch(Exception e) { observed='EXC|'+e.getTypeName()+'|'+e.getMessage(); } System.assertEquals(" + quote(row.Expected) + ",observed);"
-					if api == "62.0" {
-						body = strings.TrimSuffix(body, "System.assertEquals("+quote(row.Expected)+",observed);") + "String expectedText=" + quote(row.Expected) + "; System.assert(expectedText.equals(observed), " + quote(row.ID) + "+' expected <'+expectedText+'> actual <'+observed+'>');"
-					}
+					body = "String observed; try {" + body + " observed=''+String.valueOf(r); } catch(Exception e) { observed='EXC|'+e.getTypeName()+'|'+e.getMessage(); } " +
+						"String expectedText=" + quote(row.Expected) + "; System.assert(expectedText.equals(observed), " + quote(row.ID) + "+' expected <'+expectedText+'> actual <'+observed+'>');"
 				}
 				kind := "exact"
 				if api != "62.0" && !strings.HasPrefix(row.Expected, "UNCAUGHT|") {

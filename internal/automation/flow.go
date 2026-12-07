@@ -2361,7 +2361,11 @@ func modeledFlowDecisionBranches(path, flowName string, raw flowXML, formulas ma
 					}
 					right := strings.TrimSpace(condition.RightValue.ElementReference)
 					const recordPrefix = "$Record."
-					flowMajor, flowVersionKnown := apexversion.Major(raw.APIVersion)
+					object := strings.TrimSpace(raw.Start.Object)
+					accountName := strings.EqualFold(object, "Contact") && strings.EqualFold(right, "$Record.Account.Name") &&
+						(apexversion.Range{Since: 49, Until: 69}).Allows(raw.APIVersion)
+					contactTitle := strings.EqualFold(object, "Case") && strings.EqualFold(right, "$Record.Contact.Title") &&
+						(apexversion.Range{Since: 62, Until: 68}).Allows(raw.APIVersion)
 					profileRecordOperand := strings.EqualFold(field, "$Profile.Name") &&
 						strings.EqualFold(strings.TrimSpace(raw.ProcessType), "AutoLaunchedFlow") &&
 						(strings.EqualFold(strings.TrimSpace(condition.Operator), "EqualTo") || strings.EqualFold(strings.TrimSpace(condition.Operator), "NotEqualTo")) &&
@@ -2370,10 +2374,8 @@ func modeledFlowDecisionBranches(path, flowName string, raw flowXML, formulas ma
 						len(right) > len(recordPrefix) && strings.EqualFold(right[:len(recordPrefix)], recordPrefix) &&
 						(!strings.Contains(right[len(recordPrefix):], ".") ||
 							(strings.EqualFold(strings.TrimSpace(raw.Start.RecordTriggerType), "Create") &&
-								flowVersionKnown && flowMajor >= 62 && flowMajor <= 67 &&
-								strings.EqualFold(strings.TrimSpace(condition.Operator), "EqualTo") &&
-								strings.EqualFold(strings.TrimSpace(raw.Start.Object), "Contact") &&
-								strings.EqualFold(right, "$Record.Account.Name")))
+								(accountName || contactTitle) &&
+								strings.EqualFold(strings.TrimSpace(condition.Operator), "EqualTo")))
 					if strings.EqualFold(field, "$User.Id") || profileRecordOperand {
 						item.Value = flowDecisionRightValue(condition.RightValue)
 					}
@@ -2562,7 +2564,7 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 					continue
 				}
 				if flowAssignment.Formula == "" {
-					flowAssignment.SourceField = flowParentTextAssignmentSource(raw, item, variables, flowAssignment.SourceField)
+					flowAssignment.SourceField = flowRecordAssignmentSource(raw, item, variables, flowAssignment.SourceField)
 				}
 				branch.Steps = append(branch.Steps, storage.FlowStep{Kind: "assignment", FaultTarget: fault, Assignment: flowAssignment})
 			}
@@ -3010,6 +3012,24 @@ func flowRecordStringConstantOperand(raw flowXML, condition flowConditionXML) (s
 	return "", false
 }
 
+// A before-save date comparison reads the value of the formula resource on
+// the right. Keeping its expression lets the interview evaluate the cutoff
+// on the same calendar as a direct $Flow.CurrentDate assignment.
+func flowDecisionDateOperand(raw flowXML, condition flowConditionXML, formulas map[string]string) string {
+	name := strings.TrimSpace(condition.RightValue.ElementReference)
+	field := flowRecordSourceFieldReference(condition.LeftValueReference)
+	if name == "" || field == "" || strings.Contains(field, ".") || !strings.EqualFold(condition.Operator, "GreaterThan") ||
+		!strings.EqualFold(raw.Start.TriggerType, "RecordBeforeSave") || !strings.EqualFold(raw.Start.RecordTriggerType, "CreateAndUpdate") {
+		return ""
+	}
+	for _, resource := range raw.Formulas {
+		if strings.EqualFold(resource.Name, name) && strings.EqualFold(resource.DataType, "Date") {
+			return formulas[strings.ToLower(name)]
+		}
+	}
+	return ""
+}
+
 func modeledFlowStepDecisionBranches(decision flowDecisionXML, raw flowXML, formulas map[string]string, variables map[string]flowVariableXML, visited map[string]bool) ([]storage.FlowBranch, []diagnostic.Diagnostic) {
 	var branches []storage.FlowBranch
 	var diagnostics []diagnostic.Diagnostic
@@ -3052,6 +3072,7 @@ func modeledFlowStepDecisionBranches(decision flowDecisionXML, raw flowXML, form
 						Field:     left,
 						Operation: flowOperator(strings.TrimSpace(condition.Operator)),
 						Value:     flowDecisionRightValue(condition.RightValue),
+						Formula:   flowDecisionDateOperand(raw, condition, decisionFormulas),
 					}
 					if value, ok := flowRecordStringConstantOperand(raw, condition); ok {
 						item.Value = value

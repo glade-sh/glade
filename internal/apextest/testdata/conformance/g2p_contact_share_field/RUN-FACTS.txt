@@ -1,0 +1,5 @@
+An owned Developer scratch org deployed the same saved Apex assignment at class API versions 50.0 through 68.0. Account, Case and Opportunity sharing were private. The two phases set internal and external Contact sharing to the same model.
+
+The Metadata API deployment for parent-controlled Contacts completed on 2026-12-02 at 11:03:21 UTC. Its per-component failures supplied the compiler message and field token location. After Contact sharing changed to Private, the deployment completed at 11:07:00 UTC. Each ApexClass entry in the component successes confirmed acceptance.
+
+Each class and assignment are retained in g2p_contact_neighbors/classes/G2ShareField.cls.tmpl. The Major parameter is the captured Apex class version.

@@ -1,0 +1,5 @@
+cluster	status	api_versions	evidence
+U0277	FIXED	50.0-61.0	internal/apextest/testdata/conformance/secured_query_field_access/org.tsv:2
+U0282	FIXED	50.0-61.0	internal/apextest/testdata/conformance/secured_query_field_access/org.tsv:21
+U0284	FIXED	50.0-61.0	internal/apextest/testdata/conformance/secured_query_field_access/org.tsv:40
+U0292	FIXED	50.0-61.0	internal/apextest/testdata/conformance/secured_query_field_access/org.tsv:59

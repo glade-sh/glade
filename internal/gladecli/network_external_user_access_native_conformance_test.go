@@ -71,7 +71,7 @@ func TestNetworkExternalUserAccessNativeProjectRoutes(t *testing.T) {
 					} else {
 						code := Run(context.Background(), []string{"test", "--project", root, "--class", name + "Test", "--method", "observe", "--no-cache", "--no-serve", "--no-progress", "--parallelism", "1", "--json"}, &stdout, &stderr)
 						run, err := decodeTestRunJSON(stdout.Bytes())
-						if err != nil || code != 1 || len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
+						if err != nil || code != 100 || len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
 							t.Fatalf("expected one test observation: exit=%d stdout=%s stderr=%s error=%v", code, stdout.String(), stderr.String(), err)
 						}
 						problem := run.Suites[0].Cases[0].Problem

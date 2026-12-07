@@ -25,11 +25,11 @@ func TestCase174ReviewPopulatedProjection(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, row := range rows[1:] {
-		if row[1] != "anonymous" || row[2] != "projection" {
+		if row[1] != "anonymous" || (row[2] != "projection" && row[2] != "direct") {
 			continue
 		}
 		row := row
-		t.Run(row[0]+"/"+row[3], func(t *testing.T) {
+		t.Run(strings.Join([]string{row[0], row[2], row[3]}, "/"), func(t *testing.T) {
 			var want []any
 			if err := json.Unmarshal([]byte(row[5]), &want); err != nil {
 				t.Fatal(err)
@@ -48,10 +48,16 @@ func TestCase174ReviewPopulatedProjection(t *testing.T) {
 			machine := New(nil)
 			machine.SetOrg(&org)
 			machine.SetCurrentUser(org.Objects["User"].Records[storage.DefaultUserID])
-			machine.EnableTestContext()
+			if row[2] == "projection" {
+				machine.EnableTestContext()
+			}
 			fields := []string{"HasReadAccess", "HasEditAccess", "HasDeleteAccess", "HasTransferAccess", "HasAllAccess", "MaxAccessLevel"}
 			var src strings.Builder
 			fmt.Fprintf(&src, "List<SObject> rows=Database.query('SELECT %s FROM %s WHERE Id=\\'%s\\'');System.assertEquals(1,rows.size());SObject access=rows[0].getSObject('UserRecordAccess');", "UserRecordAccess."+strings.Join(fields, ",UserRecordAccess."), row[3], id)
+			if row[2] == "direct" {
+				// compare.apex selects a projection before asking for the same user's direct row.
+				fmt.Fprintf(&src, "Id uid=UserInfo.getUserId();Id rid='%s';List<UserRecordAccess> direct=[SELECT RecordId,%s FROM UserRecordAccess WHERE UserId=:uid AND RecordId=:rid];System.assertEquals(1,direct.size());access=direct[0];", id, strings.Join(fields, ","))
+			}
 			for i, field := range fields {
 				var value string
 				if b, ok := want[i].(bool); ok {

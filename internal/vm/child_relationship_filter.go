@@ -47,7 +47,7 @@ var childRelFilterFeatureNames = []string{
 	"OpportunitySplits", "OmniChannel", "Surveys", "CampaignInfluence2Enabled", "KnowledgeEnabled",
 	"NetworksEnabled", "Sites", "Communities", "StateAndCountryPicklist", "ContactsToMultipleAccounts",
 	"PlatformCache", "EnableSetPasswordInApi", "AddCustomApps", "AnalyticsAdminPerms", "HealthCloud",
-	"LightningExperience", "Chatter", "Fundraising", "FundraisingEnabled", "DocGen", "PublicSectorAccess",
+	"LightningExperience", "LiveMessage", "LiveMessageEnabled", "Chatter", "Fundraising", "FundraisingEnabled", "DocGen", "EinsteinVisits", "PublicSectorAccess", "FieldService",
 }
 
 // childRelFilterShapeTokens are the internal shape markers that only add to a
@@ -278,10 +278,4 @@ func ChildRelationshipFilterRulesOut(org *storage.OrgState, parentObject, relati
 		}
 	}
 	return true, true
-}
-
-// childRelFilterDeclinedKey marks, in the generation's lookup cache, a parent
-// whose index was built without completing the spread.
-func childRelFilterDeclinedKey(parentKey string) string {
-	return "\x00childrel-filter\x00" + parentKey
 }

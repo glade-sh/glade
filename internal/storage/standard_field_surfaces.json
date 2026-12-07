@@ -308,6 +308,1287 @@
    "add_constructor_fields": [
     "SupportedCurrencies"
    ]
+  },
+  "Account": {
+   "feature_enabled_fields": {
+    "ActionVisibilityId": [["HealthCloud"]],
+    "EffectiveDate": [["HealthCloud"]],
+    "EndDate": [["HealthCloud"]],
+    "MiddleName": [["PersonAccounts", "MiddleNameEnabled"]],
+    "SourceSystemIdentifier": [["HealthCloud"], ["PublicSectorAccess"]],
+    "SourceSystemModifiedDate": [["HealthCloud"]],
+    "Suffix": [["PersonAccounts", "NameSuffixEnabled"]]
+   }
+  },
+  "AgentWork": {
+   "feature_enabled_fields": {
+    "ScheduledRoutingDateTime": [["OmniChannel"]]
+   }
+  },
+  "ApexTestResult": {
+   "feature_enabled_fields": {
+    "TestCategory": [[]]
+   }
+  },
+  "ApiEvent": {
+   "feature_enabled_fields": {
+    "ProfileId": [["EventLogFile"]],
+    "RoleId": [["EventLogFile"]]
+   }
+  },
+  "ApprovalSubmission": {
+   "feature_enabled_fields": {
+    "LastReferencedDate": [[]],
+    "LastViewedDate": [[]]
+   }
+  },
+  "ApprovalSubmissionDetail": {
+   "feature_enabled_fields": {
+    "LastReferencedDate": [[]],
+    "LastViewedDate": [[]]
+   }
+  },
+  "ApprovalWorkItem": {
+   "feature_enabled_fields": {
+    "LastReferencedDate": [[]],
+    "LastViewedDate": [[]],
+    "OwnerId": [[]],
+    "ParentWorkItemId": [[]]
+   }
+  },
+  "Asset": {
+   "feature_enabled_fields": {
+    "ConsequenceOfFailure": [["DigitalLending"]],
+    "DigitalAssetStatus": [["DigitalLending"]],
+    "ManufactureDate": [["DigitalLending"]],
+    "ProductDescription": [["DigitalLending"]],
+    "ProductFamily": [["DigitalLending"]]
+   }
+  },
+  "AsyncOperationLog": {
+   "feature_enabled_fields": {
+    "CompletedWorkUnits": [["B2BCommerce", "Communities"], ["OrderManagement"]],
+    "ParentAsyncOperationLogId": [["B2BCommerce", "Communities"], ["OrderManagement"]],
+    "TotalWorkUnits": [["B2BCommerce", "Communities"], ["OrderManagement"]]
+   }
+  },
+  "AuthSession": {
+   "feature_enabled_fields": {
+    "LoginSubType": [[]]
+   }
+  },
+  "AuthorizationFormConsent": {
+   "feature_enabled_fields": {
+    "InfoAuthRequestFormId": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]]
+   }
+  },
+  "BatchCalcJobDefinitionView": {
+   "feature_enabled_fields": {
+    "CurrencyConversion": [["CommunicationsCloud"], ["DigitalLending"], ["HealthCloud"]],
+    "TargetCurrencyIsoCode": [["CommunicationsCloud"], ["DigitalLending"], ["HealthCloud"]]
+   }
+  },
+  "BatchJobPart": {
+   "feature_enabled_fields": {
+    "AdditionalInformation": [["CommunicationsCloud"], ["DigitalLending"], ["HealthCloud"], ["IndustriesActionPlan"], ["PublicSectorAccess"]]
+   }
+  },
+  "BatchJobPartFailedRecord": {
+   "feature_enabled_fields": {
+    "RecordName": [["CommunicationsCloud"], ["DigitalLending"], ["HealthCloud"], ["IndustriesActionPlan"], ["PublicSectorAccess"]]
+   }
+  },
+  "BulkApiResultEventStore": {
+   "feature_enabled_fields": {
+    "ProfileId": [["EventLogFile"]],
+    "RoleId": [["EventLogFile"]]
+   }
+  },
+  "CartDeliveryGroup": {
+   "feature_enabled_fields": {
+    "TotalCartItemQuantity": [["OrderManagement"]]
+   }
+  },
+  "CartItemPriceAdjustment": {
+   "feature_enabled_fields": {
+    "AdjustmentTierId": [["OrderManagement"]]
+   }
+  },
+  "Contact": {
+   "feature_enabled_fields": {
+    "ActionVisibilityId": [["HealthCloud"]]
+   }
+  },
+  "ContactPointAddress": {
+   "feature_enabled_fields": {
+    "IsActive": [["HealthCloud"]],
+    "SourceSystemIdentifier": [["HealthCloud"]]
+   }
+  },
+  "DataUsePurpose": {
+   "feature_enabled_fields": {
+    "PurposeId": [["HealthCloud"]]
+   }
+  },
+  "DecisionTable": {
+   "feature_enabled_fields": {
+    "IsVersioned": [["DigitalLending"], ["HealthCloud"]]
+   }
+  },
+  "DeliveryEstimationSetup": {
+   "feature_enabled_fields": {
+    "FridayPickUpTime": [["OrderManagement"]],
+    "MondayPickUpTime": [["OrderManagement"]],
+    "SaturdayPickUpTime": [["OrderManagement"]],
+    "SundayPickUpTime": [["OrderManagement"]],
+    "ThursdayPickUpTime": [["OrderManagement"]],
+    "TuesdayPickUpTime": [["OrderManagement"]],
+    "WednesdayPickUpTime": [["OrderManagement"]]
+   }
+  },
+  "DocumentGenerationProcess": {
+   "feature_enabled_fields": {
+    "CurrencyIsoCode": [["DigitalLending", "MultiCurrency"]]
+   }
+  },
+  "DocumentTemplate": {
+   "feature_enabled_fields": {
+    "CurrencyIsoCode": [["DigitalLending", "MultiCurrency"]]
+   }
+  },
+  "DocumentTemplateSection": {
+   "feature_enabled_fields": {
+    "CurrencyIsoCode": [["DigitalLending", "MultiCurrency"]]
+   }
+  },
+  "EmailDomainKey": {
+   "feature_enabled_fields": {
+    "IsDnsDelegated": [[]],
+    "IsMceShared": [[]]
+   }
+  },
+  "EmailServicesAddress": {
+   "feature_enabled_fields": {
+    "DkimRequiredDomains": [[]]
+   }
+  },
+  "EmailTemplate": {
+   "feature_enabled_fields": {
+    "HasSalesforceFiles": [["Pardot"]]
+   }
+  },
+  "ExtlClntAppOauthSettings": {
+   "feature_enabled_fields": {
+    "OauthScopesA2A_API": [[]],
+    "OauthScopesCMDB_DISCOVERY_API": [[]],
+    "OauthScopesSEMANTIC_LAYER_API": [[]]
+   }
+  },
+  "ExtlClntAppPlcyCnfg": {
+   "feature_enabled_fields": {
+    "AttestPluginStatus": [[]]
+   }
+  },
+  "FileEventStore": {
+   "feature_enabled_fields": {
+    "ProfileId": [["EventLogFile"]],
+    "RoleId": [["EventLogFile"]]
+   }
+  },
+  "FlowOrchestrationWorkItem": {
+   "feature_enabled_fields": {
+    "ParentWorkItemId": [[]]
+   }
+  },
+  "FlowRecord": {
+   "feature_enabled_fields": {
+    "ElementEntries": [[]],
+    "ElementErrors": [[]],
+    "Health": [[]],
+    "ListId": [[]]
+   }
+  },
+  "FlowRecordVersion": {
+   "feature_enabled_fields": {
+    "AccessType": [[]]
+   }
+  },
+  "FlowTestResult": {
+   "feature_enabled_fields": {
+    "Error": [[]],
+    "FailedAssertions": [[]]
+   }
+  },
+  "ForecastingAdjustment": {
+   "feature_enabled_fields": {
+    "Territory2Id": [["AccountTeams", "Forecasts", "OpportunityTeam", "Territory2"]]
+   }
+  },
+  "ForecastingCustomData": {
+   "feature_enabled_fields": {
+    "Territory2Id": [["AccountTeams", "Forecasts", "OpportunityTeam", "Territory2"]]
+   }
+  },
+  "ForecastingFact": {
+   "feature_enabled_fields": {
+    "Territory2Id": [["AccountTeams", "Forecasts", "OpportunityTeam", "Territory2"]]
+   }
+  },
+  "ForecastingItem": {
+   "feature_enabled_fields": {
+    "Territory2Id": [["AccountTeams", "Forecasts", "OpportunityTeam", "Territory2"]]
+   }
+  },
+  "ForecastingOwnerAdjustment": {
+   "feature_enabled_fields": {
+    "Territory2Id": [["AccountTeams", "Forecasts", "OpportunityTeam", "Territory2"]]
+   }
+  },
+  "ForecastingQuota": {
+   "feature_enabled_fields": {
+    "Territory2Id": [["AccountTeams", "Forecasts", "OpportunityTeam", "Territory2"]]
+   }
+  },
+  "ForecastingType": {
+   "feature_enabled_fields": {
+    "Territory2ModelId": [["AccountTeams", "Forecasts", "OpportunityTeam", "Territory2"]]
+   }
+  },
+  "FulfillmentOrder": {
+   "feature_enabled_fields": {
+    "RoutingReference": [["OrderManagement"]]
+   }
+  },
+  "IdentityProviderEventStore": {
+   "feature_enabled_fields": {
+    "ProfileId": [["EventLogFile"]],
+    "RoleId": [["EventLogFile"]]
+   }
+  },
+  "IdentityVerificationEvent": {
+   "feature_enabled_fields": {
+    "ProfileId": [["EventLogFile"]],
+    "RoleId": [["EventLogFile"]]
+   }
+  },
+  "LightningUriEvent": {
+   "feature_enabled_fields": {
+    "ProfileId": [["EventLogFile"]],
+    "RoleId": [["EventLogFile"]]
+   }
+  },
+  "ListEmail": {
+   "feature_enabled_fields": {
+    "CcAddress": [[]],
+    "IsEmailArchiveRequired": [[]],
+    "IsSyntheticCcEnabled": [[]],
+    "ReplyToAddress": [["Pardot"]],
+    "ReplyToName": [[]],
+    "SentVia": [["Pardot"]]
+   }
+  },
+  "ListViewEvent": {
+   "feature_enabled_fields": {
+    "ProfileId": [["EventLogFile"]],
+    "RoleId": [["EventLogFile"]]
+   }
+  },
+  "LocationShippingCarrierMethod": {
+   "feature_enabled_fields": {
+    "FridayPickUpTime": [["OrderManagement"]],
+    "MondayPickUpTime": [["OrderManagement"]],
+    "ProcessingTime": [["OrderManagement"]],
+    "ProcessingTimeUnit": [["OrderManagement"]],
+    "SaturdayPickUpTime": [["OrderManagement"]],
+    "SundayPickUpTime": [["OrderManagement"]],
+    "ThursdayPickUpTime": [["OrderManagement"]],
+    "TuesdayPickUpTime": [["OrderManagement"]],
+    "WednesdayPickUpTime": [["OrderManagement"]]
+   }
+  },
+  "LoginAsEvent": {
+   "feature_enabled_fields": {
+    "EvaluationTime": [["EventLogFile"]],
+    "PolicyId": [["EventLogFile"]],
+    "PolicyOutcome": [["EventLogFile"]],
+    "ProfileId": [["EventLogFile"]],
+    "RoleId": [["EventLogFile"]]
+   }
+  },
+  "LoginEvent": {
+   "feature_enabled_fields": {
+    "AuthContextClassRef": [["EventLogFile"]],
+    "ProfileId": [["EventLogFile"]],
+    "RoleId": [["EventLogFile"]]
+   }
+  },
+  "LoginEventStream": {
+   "feature_enabled_fields": {
+    "AuthContextClassRef": [[]],
+    "ProfileId": [[]],
+    "RoleId": [[]]
+   }
+  },
+  "LoginHistory": {
+   "feature_enabled_fields": {
+    "AuthContextClassRef": [[]]
+   }
+  },
+  "LogoutEvent": {
+   "feature_enabled_fields": {
+    "ProfileId": [["EventLogFile"]],
+    "RoleId": [["EventLogFile"]]
+   }
+  },
+  "LogoutEventStream": {
+   "feature_enabled_fields": {
+    "ProfileId": [[]],
+    "RoleId": [[]]
+   }
+  },
+  "MessagingChannel": {
+   "feature_enabled_fields": {
+    "IsLinkedRecordOpenedAsSubTab": [["LiveMessage"]],
+    "LinkingPreference": [["LiveMessage"]]
+   }
+  },
+  "MessagingSession": {
+   "feature_enabled_fields": {
+    "SuspendedByType": [["LiveMessage"]]
+   }
+  },
+  "MutingPermissionSet": {
+   "feature_enabled_fields": {
+    "PermissionsAcceptInboundBundling": [[]],
+    "PermissionsAccessApplicationFormObjects": [["DigitalLending"], ["PublicSectorAccess"]],
+    "PermissionsAccessCommandCenter": [[]],
+    "PermissionsAccessEinsteinAutofill": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsAccessEpidemiologistDshbrd": [["HealthCloud"]],
+    "PermissionsAccessFinancialAccounts": [["DigitalLending"]],
+    "PermissionsAccessPSPasCaseAgents": [["HealthCloud"]],
+    "PermissionsAccessPSPasProgramLead": [["HealthCloud"]],
+    "PermissionsAccessProgramManagementAsGuest": [["PublicSectorAccess"]],
+    "PermissionsAccsPtntSuptPgmUseEinstein": [["HealthCloud"]],
+    "PermissionsActionableListCompUser": [["HealthCloud"]],
+    "PermissionsActionableListConfigUser": [["HealthCloud"]],
+    "PermissionsActionableListCreator": [["HealthCloud"]],
+    "PermissionsActionableListUser": [["HealthCloud"]],
+    "PermissionsAnalyticsQueryServiceConsumer": [["HealthCloud"]],
+    "PermissionsAssessmentSummaryGenAiUserAccess": [["HealthCloud"]],
+    "PermissionsAutomateEmailContent": [["Pardot"]],
+    "PermissionsBREAlertsUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsBVCommunityAccess": [["HealthCloud"]],
+    "PermissionsBatchManagementUser": [["DigitalLending"], ["HealthCloud"], ["IndustriesActionPlan"], ["PublicSectorAccess"]],
+    "PermissionsBehavioralHealthAppUserAccess": [["HealthCloud"]],
+    "PermissionsBillingInvoiceSuperUser": [["OrderManagement"]],
+    "PermissionsBreakGlassLoginAllowed": [[]],
+    "PermissionsCanQueryForeignTables": [[]],
+    "PermissionsChainOfCustodyUser": [["HealthCloud"]],
+    "PermissionsClauseDEUser": [["DigitalLending"]],
+    "PermissionsClauseDesigner": [["DigitalLending"]],
+    "PermissionsClauseUser": [["DigitalLending"]],
+    "PermissionsComplaintsManagementAccess": [["PublicSectorAccess"]],
+    "PermissionsConfigCompliantDataSharing": [["DigitalLending"]],
+    "PermissionsContactCenterAgentUserAccess": [["HealthCloud"]],
+    "PermissionsContactCenterUserAccess": [["HealthCloud"]],
+    "PermissionsContentHubUploadAWSS3User": [["HealthCloud"]],
+    "PermissionsCrisisCenterUserAccess": [["HealthCloud"]],
+    "PermissionsDecimalQuantityDesigntime": [["DigitalLending"]],
+    "PermissionsDecimalQuantityRuntime": [["DigitalLending"]],
+    "PermissionsDesignContextRule": [["DigitalLending"]],
+    "PermissionsDigitalHealthInsUser": [["HealthCloud"]],
+    "PermissionsDigitalLendingIndiaAdminUser": [["DigitalLending"]],
+    "PermissionsDiseaseSurveillance": [["HealthCloud"]],
+    "PermissionsDiseaseSurveillanceCmtyAccess": [["HealthCloud"]],
+    "PermissionsDocGenDesigner": [["DigitalLending"]],
+    "PermissionsDocGenRuntimeCCUser": [["DigitalLending"]],
+    "PermissionsDocGenRuntimeUser": [["DigitalLending"]],
+    "PermissionsDocumentAutomationUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsDocumentChecklistUserAccess": [["DigitalLending"], ["DocumentChecklist"], ["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "PermissionsDocumentWorkspaceCmtyAccess": [["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "PermissionsDocumentWorkspaceUserAccess": [["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "PermissionsDownloadMaliciousFiles": [[]],
+    "PermissionsEmployee2Access": [["PublicSectorAccess"]],
+    "PermissionsEmployeeAccess": [["PublicSectorAccess"]],
+    "PermissionsEmployeeExperience": [["EmployeeExperience"]],
+    "PermissionsEntityAccessHealthCloudCommunity": [["HealthCloud"]],
+    "PermissionsExplainabilityCmtyAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsExplainabilityUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsFHIRCmtyAccess": [["HealthCloud"]],
+    "PermissionsFSCAlertFrameworkUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsFinancialServices2UserAccess": [["DigitalLending"], ["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "PermissionsGrantOutboundBundling": [[]],
+    "PermissionsHCMedTherapyMgmtUser": [["HealthCloud"]],
+    "PermissionsHcAdvancedTherapyUser": [["HealthCloud"]],
+    "PermissionsHcMedReconciliationUser": [["HealthCloud"]],
+    "PermissionsHealthAgent": [["HealthCloud"]],
+    "PermissionsHealthCloudUtilizationMgmtUser": [["HealthCloud"]],
+    "PermissionsIcmCmtyAccess": [["HealthCloud"]],
+    "PermissionsIdentityVerificationUserAccess": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsIndustriesEpcNextPilot": [["DigitalLending"]],
+    "PermissionsIndustryMilestonePlatformUser": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsInteractionCalcAdminPerm": [["DigitalLending"]],
+    "PermissionsInteractionCalcUserPerm": [["DigitalLending"]],
+    "PermissionsInteractionObjStateDefUserPerm": [["DigitalLending"]],
+    "PermissionsInterestTaggingUserAccess": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsKycPlatformUser": [["DigitalLending"]],
+    "PermissionsManageClinicalDecisionSupt": [["HealthCloud"]],
+    "PermissionsManageContentLinks": [["DigitalLending"]],
+    "PermissionsManageCoreGovernance": [[]],
+    "PermissionsManageEmailContent": [["Pardot"]],
+    "PermissionsManageFhirSubscription": [["HealthCloud"]],
+    "PermissionsManageHcProviderRelMgmt": [["HealthCloud"]],
+    "PermissionsManageHealthAssessments": [[]],
+    "PermissionsManageHealthCloud": [["HealthCloud"]],
+    "PermissionsManageHealthCloudFinancialData": [["HealthCloud"]],
+    "PermissionsManageIntegrationPortals": [[]],
+    "PermissionsManageMaliciousFiles": [[]],
+    "PermissionsManageOutcomeManagement": [["HealthCloud"]],
+    "PermissionsManagePackageLicenses": [[]],
+    "PermissionsManagePatientProgramOutcomes": [["HealthCloud"]],
+    "PermissionsManagePharmacyBenefitsVerf": [["HealthCloud"]],
+    "PermissionsManageProductCatalog": [["DigitalLending"]],
+    "PermissionsManageProductDiscovery": [["DigitalLending"]],
+    "PermissionsManageProgramManagement": [["PublicSectorAccess"]],
+    "PermissionsManageProviderSearch": [["HealthCloud"]],
+    "PermissionsManageSharedListViews": [[]],
+    "PermissionsManageSiteManagement": [["HealthCloud"]],
+    "PermissionsManageSiteProfile": [["HealthCloud"]],
+    "PermissionsManageTerritories": [["AccountTeams", "Forecasts", "OpportunityTeam", "Territory2"]],
+    "PermissionsMarketingAdmin": [["Pardot"]],
+    "PermissionsMedMgmtExperienceCloudUser": [["HealthCloud"]],
+    "PermissionsMediaBase": [["MediaCloud"]],
+    "PermissionsMeetingEngagementUser": [[]],
+    "PermissionsMemberSelfServiceAgentAccess": [["HealthCloud"]],
+    "PermissionsMemberSelfServiceProviderDirAccess": [["HealthCloud"]],
+    "PermissionsMngFinancialAssistanceProgram": [["HealthCloud"]],
+    "PermissionsModifyTransactionSecurityPolicies": [["EventLogFile"]],
+    "PermissionsMultiStepSchedulingUser": [["HealthCloud"]],
+    "PermissionsMustUseSso": [[]],
+    "PermissionsOmniStudioDesigner": [["DigitalLending"], ["PublicSectorAccess"]],
+    "PermissionsOmniStudioRuntime": [["DigitalLending"], ["PublicSectorAccess"]],
+    "PermissionsOmniStudioRuntimeCC": [["DigitalLending"], ["PublicSectorAccess"]],
+    "PermissionsOnbrdDataGrpMDDsgnr": [["DigitalLending"]],
+    "PermissionsOnbrdDataGrpMDReader": [["DigitalLending"]],
+    "PermissionsPardotUser": [["Pardot"]],
+    "PermissionsPreviewExperienceUser": [["DigitalLending"]],
+    "PermissionsProductCatalogApiAccess": [["DigitalLending"]],
+    "PermissionsProductCatalogMgmtApiCCAccess": [["DigitalLending"]],
+    "PermissionsProductCatalogMgmtApiPCAccess": [["DigitalLending"]],
+    "PermissionsProductCatalogMgmtBaseCCUser": [["DigitalLending"]],
+    "PermissionsProductCatalogMgmtBasePCUser": [["DigitalLending"]],
+    "PermissionsProductConfigurationRuleAccess": [["DigitalLending"]],
+    "PermissionsProductDiscoveryUser": [["DigitalLending"]],
+    "PermissionsProviderSearchUserAccess": [["HealthCloud"]],
+    "PermissionsPublicSectorPlatformUserAccess": [["PublicSectorAccess"]],
+    "PermissionsRunContextRule": [["DigitalLending"]],
+    "PermissionsRunDecisionMatrix": [["DigitalLending"]],
+    "PermissionsRunExpressionSet": [["DigitalLending"]],
+    "PermissionsRunMyDayUser": [[]],
+    "PermissionsSDCommunityAccess": [["HealthCloud"]],
+    "PermissionsServiceExcellencePlatformUser": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsSlackbotUi": [[]],
+    "PermissionsSuggestedAssessmentGenAIUserAccess": [["HealthCloud"]],
+    "PermissionsSuggestedAssessmentRespGenAIUserAccess": [["HealthCloud"]],
+    "PermissionsSuitesAgentEscalationPerm": [[]],
+    "PermissionsUnifiedHealthScoringUser": [["HealthCloud"]],
+    "PermissionsUseAnyApiAuth": [[]],
+    "PermissionsUseCompliantDataSharing": [["DigitalLending"]],
+    "PermissionsUseFulfillmentRoutingAPIs": [["OrderManagement"]],
+    "PermissionsUseOMSDROInteropAPIs": [["OrderManagement"]],
+    "PermissionsUseOrderSummaryChangeAPIs": [["OrderManagement"]],
+    "PermissionsUtilMgmtExperienceCloudUser": [["HealthCloud"]],
+    "PermissionsUtilMgmtProviderExprcCloudUser": [["HealthCloud"]],
+    "PermissionsUtilizationMgmtProviderUser": [["HealthCloud"]],
+    "PermissionsViewCoreGovernance": [[]],
+    "PermissionsViewHealthAssessments": [[]],
+    "PermissionsViewProductCatalogObjects": [["DigitalLending"]],
+    "PermissionsViewProductLimits": [[]],
+    "PermissionsViewSecurityCommandCenter": [[]],
+    "PermissionsViewSetupAuditTrail": [[]]
+   },
+   "plain_developer_absent": [
+    "PermissionsViewProductLimits"
+   ]
+  },
+  "Opportunity": {
+   "feature_enabled_fields": {
+    "IsExcludedFromTerritory2Filter": [["AccountTeams", "Forecasts", "OpportunityTeam", "Territory2"]],
+    "Territory2Id": [["AccountTeams", "Forecasts", "OpportunityTeam", "Territory2"]]
+   }
+  },
+  "PendingServiceRouting": {
+   "feature_enabled_fields": {
+    "ScheduledRoutingDateTime": [["OmniChannel"]]
+   }
+  },
+  "PermissionSet": {
+   "feature_enabled_fields": {
+    "PermissionsAcceptInboundBundling": [[]],
+    "PermissionsAccessApplicationFormObjects": [["DigitalLending"], ["PublicSectorAccess"]],
+    "PermissionsAccessCommandCenter": [[]],
+    "PermissionsAccessEinsteinAutofill": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsAccessEpidemiologistDshbrd": [["HealthCloud"]],
+    "PermissionsAccessFinancialAccounts": [["DigitalLending"]],
+    "PermissionsAccessPSPasCaseAgents": [["HealthCloud"]],
+    "PermissionsAccessPSPasProgramLead": [["HealthCloud"]],
+    "PermissionsAccessProgramManagementAsGuest": [["PublicSectorAccess"]],
+    "PermissionsAccsPtntSuptPgmUseEinstein": [["HealthCloud"]],
+    "PermissionsActionableListCompUser": [["HealthCloud"]],
+    "PermissionsActionableListConfigUser": [["HealthCloud"]],
+    "PermissionsActionableListCreator": [["HealthCloud"]],
+    "PermissionsActionableListUser": [["HealthCloud"]],
+    "PermissionsAnalyticsQueryServiceConsumer": [["HealthCloud"]],
+    "PermissionsAssessmentSummaryGenAiUserAccess": [["HealthCloud"]],
+    "PermissionsAutomateEmailContent": [["Pardot"]],
+    "PermissionsBREAlertsUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsBVCommunityAccess": [["HealthCloud"]],
+    "PermissionsBatchManagementUser": [["DigitalLending"], ["HealthCloud"], ["IndustriesActionPlan"], ["PublicSectorAccess"]],
+    "PermissionsBehavioralHealthAppUserAccess": [["HealthCloud"]],
+    "PermissionsBillingInvoiceSuperUser": [["OrderManagement"]],
+    "PermissionsBreakGlassLoginAllowed": [[]],
+    "PermissionsCanQueryForeignTables": [[]],
+    "PermissionsChainOfCustodyUser": [["HealthCloud"]],
+    "PermissionsClauseDEUser": [["DigitalLending"]],
+    "PermissionsClauseDesigner": [["DigitalLending"]],
+    "PermissionsClauseUser": [["DigitalLending"]],
+    "PermissionsComplaintsManagementAccess": [["PublicSectorAccess"]],
+    "PermissionsConfigCompliantDataSharing": [["DigitalLending"]],
+    "PermissionsContactCenterAgentUserAccess": [["HealthCloud"]],
+    "PermissionsContactCenterUserAccess": [["HealthCloud"]],
+    "PermissionsContentHubUploadAWSS3User": [["HealthCloud"]],
+    "PermissionsCrisisCenterUserAccess": [["HealthCloud"]],
+    "PermissionsDecimalQuantityDesigntime": [["DigitalLending"]],
+    "PermissionsDecimalQuantityRuntime": [["DigitalLending"]],
+    "PermissionsDesignContextRule": [["DigitalLending"]],
+    "PermissionsDigitalHealthInsUser": [["HealthCloud"]],
+    "PermissionsDigitalLendingIndiaAdminUser": [["DigitalLending"]],
+    "PermissionsDiseaseSurveillance": [["HealthCloud"]],
+    "PermissionsDiseaseSurveillanceCmtyAccess": [["HealthCloud"]],
+    "PermissionsDocGenDesigner": [["DigitalLending"]],
+    "PermissionsDocGenRuntimeCCUser": [["DigitalLending"]],
+    "PermissionsDocGenRuntimeUser": [["DigitalLending"]],
+    "PermissionsDocumentAutomationUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsDocumentChecklistUserAccess": [["DigitalLending"], ["DocumentChecklist"], ["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "PermissionsDocumentWorkspaceCmtyAccess": [["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "PermissionsDocumentWorkspaceUserAccess": [["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "PermissionsDownloadMaliciousFiles": [[]],
+    "PermissionsEmployee2Access": [["PublicSectorAccess"]],
+    "PermissionsEmployeeAccess": [["PublicSectorAccess"]],
+    "PermissionsEmployeeExperience": [["EmployeeExperience"]],
+    "PermissionsEntityAccessHealthCloudCommunity": [["HealthCloud"]],
+    "PermissionsExplainabilityCmtyAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsExplainabilityUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsFHIRCmtyAccess": [["HealthCloud"]],
+    "PermissionsFSCAlertFrameworkUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsFinancialServices2UserAccess": [["DigitalLending"], ["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "PermissionsGrantOutboundBundling": [[]],
+    "PermissionsHCMedTherapyMgmtUser": [["HealthCloud"]],
+    "PermissionsHcAdvancedTherapyUser": [["HealthCloud"]],
+    "PermissionsHcMedReconciliationUser": [["HealthCloud"]],
+    "PermissionsHealthAgent": [["HealthCloud"]],
+    "PermissionsHealthCloudUtilizationMgmtUser": [["HealthCloud"]],
+    "PermissionsIcmCmtyAccess": [["HealthCloud"]],
+    "PermissionsIdentityVerificationUserAccess": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsIndustriesEpcNextPilot": [["DigitalLending"]],
+    "PermissionsIndustryMilestonePlatformUser": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsInteractionCalcAdminPerm": [["DigitalLending"]],
+    "PermissionsInteractionCalcUserPerm": [["DigitalLending"]],
+    "PermissionsInteractionObjStateDefUserPerm": [["DigitalLending"]],
+    "PermissionsInterestTaggingUserAccess": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsKycPlatformUser": [["DigitalLending"]],
+    "PermissionsManageClinicalDecisionSupt": [["HealthCloud"]],
+    "PermissionsManageContentLinks": [["DigitalLending"]],
+    "PermissionsManageCoreGovernance": [[]],
+    "PermissionsManageEmailContent": [["Pardot"]],
+    "PermissionsManageFhirSubscription": [["HealthCloud"]],
+    "PermissionsManageHcProviderRelMgmt": [["HealthCloud"]],
+    "PermissionsManageHealthAssessments": [[]],
+    "PermissionsManageHealthCloud": [["HealthCloud"]],
+    "PermissionsManageHealthCloudFinancialData": [["HealthCloud"]],
+    "PermissionsManageIntegrationPortals": [[]],
+    "PermissionsManageMaliciousFiles": [[]],
+    "PermissionsManageOutcomeManagement": [["HealthCloud"]],
+    "PermissionsManagePackageLicenses": [[]],
+    "PermissionsManagePatientProgramOutcomes": [["HealthCloud"]],
+    "PermissionsManagePharmacyBenefitsVerf": [["HealthCloud"]],
+    "PermissionsManageProductCatalog": [["DigitalLending"]],
+    "PermissionsManageProductDiscovery": [["DigitalLending"]],
+    "PermissionsManageProgramManagement": [["PublicSectorAccess"]],
+    "PermissionsManageProviderSearch": [["HealthCloud"]],
+    "PermissionsManageSharedListViews": [[]],
+    "PermissionsManageSiteManagement": [["HealthCloud"]],
+    "PermissionsManageSiteProfile": [["HealthCloud"]],
+    "PermissionsManageTerritories": [["AccountTeams", "Forecasts", "OpportunityTeam", "Territory2"]],
+    "PermissionsMarketingAdmin": [["Pardot"]],
+    "PermissionsMedMgmtExperienceCloudUser": [["HealthCloud"]],
+    "PermissionsMediaBase": [["MediaCloud"]],
+    "PermissionsMeetingEngagementUser": [[]],
+    "PermissionsMemberSelfServiceAgentAccess": [["HealthCloud"]],
+    "PermissionsMemberSelfServiceProviderDirAccess": [["HealthCloud"]],
+    "PermissionsMngFinancialAssistanceProgram": [["HealthCloud"]],
+    "PermissionsModifyTransactionSecurityPolicies": [["EventLogFile"]],
+    "PermissionsMultiStepSchedulingUser": [["HealthCloud"]],
+    "PermissionsMustUseSso": [[]],
+    "PermissionsOmniStudioDesigner": [["DigitalLending"], ["PublicSectorAccess"]],
+    "PermissionsOmniStudioRuntime": [["DigitalLending"], ["PublicSectorAccess"]],
+    "PermissionsOmniStudioRuntimeCC": [["DigitalLending"], ["PublicSectorAccess"]],
+    "PermissionsOnbrdDataGrpMDDsgnr": [["DigitalLending"]],
+    "PermissionsOnbrdDataGrpMDReader": [["DigitalLending"]],
+    "PermissionsPardotUser": [["Pardot"]],
+    "PermissionsPreviewExperienceUser": [["DigitalLending"]],
+    "PermissionsProductCatalogApiAccess": [["DigitalLending"]],
+    "PermissionsProductCatalogMgmtApiCCAccess": [["DigitalLending"]],
+    "PermissionsProductCatalogMgmtApiPCAccess": [["DigitalLending"]],
+    "PermissionsProductCatalogMgmtBaseCCUser": [["DigitalLending"]],
+    "PermissionsProductCatalogMgmtBasePCUser": [["DigitalLending"]],
+    "PermissionsProductConfigurationRuleAccess": [["DigitalLending"]],
+    "PermissionsProductDiscoveryUser": [["DigitalLending"]],
+    "PermissionsProviderSearchUserAccess": [["HealthCloud"]],
+    "PermissionsPublicSectorPlatformUserAccess": [["PublicSectorAccess"]],
+    "PermissionsRunContextRule": [["DigitalLending"]],
+    "PermissionsRunDecisionMatrix": [["DigitalLending"]],
+    "PermissionsRunExpressionSet": [["DigitalLending"]],
+    "PermissionsRunMyDayUser": [[]],
+    "PermissionsSDCommunityAccess": [["HealthCloud"]],
+    "PermissionsServiceExcellencePlatformUser": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsSlackbotUi": [[]],
+    "PermissionsSuggestedAssessmentGenAIUserAccess": [["HealthCloud"]],
+    "PermissionsSuggestedAssessmentRespGenAIUserAccess": [["HealthCloud"]],
+    "PermissionsSuitesAgentEscalationPerm": [[]],
+    "PermissionsUnifiedHealthScoringUser": [["HealthCloud"]],
+    "PermissionsUseAnyApiAuth": [[]],
+    "PermissionsUseCompliantDataSharing": [["DigitalLending"]],
+    "PermissionsUseFulfillmentRoutingAPIs": [["OrderManagement"]],
+    "PermissionsUseOMSDROInteropAPIs": [["OrderManagement"]],
+    "PermissionsUseOrderSummaryChangeAPIs": [["OrderManagement"]],
+    "PermissionsUtilMgmtExperienceCloudUser": [["HealthCloud"]],
+    "PermissionsUtilMgmtProviderExprcCloudUser": [["HealthCloud"]],
+    "PermissionsUtilizationMgmtProviderUser": [["HealthCloud"]],
+    "PermissionsViewCoreGovernance": [[]],
+    "PermissionsViewHealthAssessments": [[]],
+    "PermissionsViewProductCatalogObjects": [["DigitalLending"]],
+    "PermissionsViewProductLimits": [[]],
+    "PermissionsViewSecurityCommandCenter": [[]],
+    "PermissionsViewSetupAuditTrail": [[]]
+   },
+   "plain_developer_absent": [
+    "PermissionsViewProductLimits"
+   ]
+  },
+  "PermissionSetLicense": {
+   "feature_enabled_fields": {
+    "MaximumPermissionsAcceptInboundBundling": [[]],
+    "MaximumPermissionsAccessApplicationFormObjects": [["DigitalLending"], ["PublicSectorAccess"]],
+    "MaximumPermissionsAccessCommandCenter": [[]],
+    "MaximumPermissionsAccessEinsteinAutofill": [["HealthCloud"], ["PublicSectorAccess"]],
+    "MaximumPermissionsAccessEpidemiologistDshbrd": [["HealthCloud"]],
+    "MaximumPermissionsAccessFinancialAccounts": [["DigitalLending"]],
+    "MaximumPermissionsAccessPSPasCaseAgents": [["HealthCloud"]],
+    "MaximumPermissionsAccessPSPasProgramLead": [["HealthCloud"]],
+    "MaximumPermissionsAccessProgramManagementAsGuest": [["PublicSectorAccess"]],
+    "MaximumPermissionsAccsPtntSuptPgmUseEinstein": [["HealthCloud"]],
+    "MaximumPermissionsActionableListCompUser": [["HealthCloud"]],
+    "MaximumPermissionsActionableListConfigUser": [["HealthCloud"]],
+    "MaximumPermissionsActionableListCreator": [["HealthCloud"]],
+    "MaximumPermissionsActionableListUser": [["HealthCloud"]],
+    "MaximumPermissionsAnalyticsQueryServiceConsumer": [["HealthCloud"]],
+    "MaximumPermissionsAssessmentSummaryGenAiUserAccess": [["HealthCloud"]],
+    "MaximumPermissionsAutomateEmailContent": [["Pardot"]],
+    "MaximumPermissionsBREAlertsUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "MaximumPermissionsBVCommunityAccess": [["HealthCloud"]],
+    "MaximumPermissionsBatchManagementUser": [["DigitalLending"], ["HealthCloud"], ["IndustriesActionPlan"], ["PublicSectorAccess"]],
+    "MaximumPermissionsBehavioralHealthAppUserAccess": [["HealthCloud"]],
+    "MaximumPermissionsBillingInvoiceSuperUser": [["OrderManagement"]],
+    "MaximumPermissionsBreakGlassLoginAllowed": [[]],
+    "MaximumPermissionsCanQueryForeignTables": [[]],
+    "MaximumPermissionsChainOfCustodyUser": [["HealthCloud"]],
+    "MaximumPermissionsClauseDEUser": [["DigitalLending"]],
+    "MaximumPermissionsClauseDesigner": [["DigitalLending"]],
+    "MaximumPermissionsClauseUser": [["DigitalLending"]],
+    "MaximumPermissionsComplaintsManagementAccess": [["PublicSectorAccess"]],
+    "MaximumPermissionsConfigCompliantDataSharing": [["DigitalLending"]],
+    "MaximumPermissionsContactCenterAgentUserAccess": [["HealthCloud"]],
+    "MaximumPermissionsContactCenterUserAccess": [["HealthCloud"]],
+    "MaximumPermissionsContentHubUploadAWSS3User": [["HealthCloud"]],
+    "MaximumPermissionsCrisisCenterUserAccess": [["HealthCloud"]],
+    "MaximumPermissionsDecimalQuantityDesigntime": [["DigitalLending"]],
+    "MaximumPermissionsDecimalQuantityRuntime": [["DigitalLending"]],
+    "MaximumPermissionsDesignContextRule": [["DigitalLending"]],
+    "MaximumPermissionsDigitalHealthInsUser": [["HealthCloud"]],
+    "MaximumPermissionsDigitalLendingIndiaAdminUser": [["DigitalLending"]],
+    "MaximumPermissionsDiseaseSurveillance": [["HealthCloud"]],
+    "MaximumPermissionsDiseaseSurveillanceCmtyAccess": [["HealthCloud"]],
+    "MaximumPermissionsDocGenDesigner": [["DigitalLending"]],
+    "MaximumPermissionsDocGenRuntimeCCUser": [["DigitalLending"]],
+    "MaximumPermissionsDocGenRuntimeUser": [["DigitalLending"]],
+    "MaximumPermissionsDocumentAutomationUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "MaximumPermissionsDocumentChecklistUserAccess": [["DigitalLending"], ["DocumentChecklist"], ["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "MaximumPermissionsDocumentWorkspaceCmtyAccess": [["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "MaximumPermissionsDocumentWorkspaceUserAccess": [["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "MaximumPermissionsDownloadMaliciousFiles": [[]],
+    "MaximumPermissionsEmployee2Access": [["PublicSectorAccess"]],
+    "MaximumPermissionsEmployeeAccess": [["PublicSectorAccess"]],
+    "MaximumPermissionsEmployeeExperience": [["EmployeeExperience"]],
+    "MaximumPermissionsEntityAccessHealthCloudCommunity": [["HealthCloud"]],
+    "MaximumPermissionsExplainabilityCmtyAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "MaximumPermissionsExplainabilityUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "MaximumPermissionsFHIRCmtyAccess": [["HealthCloud"]],
+    "MaximumPermissionsFSCAlertFrameworkUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "MaximumPermissionsFinancialServices2UserAccess": [["DigitalLending"], ["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "MaximumPermissionsGrantOutboundBundling": [[]],
+    "MaximumPermissionsHCMedTherapyMgmtUser": [["HealthCloud"]],
+    "MaximumPermissionsHcAdvancedTherapyUser": [["HealthCloud"]],
+    "MaximumPermissionsHcMedReconciliationUser": [["HealthCloud"]],
+    "MaximumPermissionsHealthAgent": [["HealthCloud"]],
+    "MaximumPermissionsHealthCloudUtilizationMgmtUser": [["HealthCloud"]],
+    "MaximumPermissionsIcmCmtyAccess": [["HealthCloud"]],
+    "MaximumPermissionsIdentityVerificationUserAccess": [["HealthCloud"], ["PublicSectorAccess"]],
+    "MaximumPermissionsIndustriesEpcNextPilot": [["DigitalLending"]],
+    "MaximumPermissionsIndustryMilestonePlatformUser": [["HealthCloud"], ["PublicSectorAccess"]],
+    "MaximumPermissionsInteractionCalcAdminPerm": [["DigitalLending"]],
+    "MaximumPermissionsInteractionCalcUserPerm": [["DigitalLending"]],
+    "MaximumPermissionsInteractionObjStateDefUserPerm": [["DigitalLending"]],
+    "MaximumPermissionsInterestTaggingUserAccess": [["HealthCloud"], ["PublicSectorAccess"]],
+    "MaximumPermissionsKycPlatformUser": [["DigitalLending"]],
+    "MaximumPermissionsManageClinicalDecisionSupt": [["HealthCloud"]],
+    "MaximumPermissionsManageContentLinks": [["DigitalLending"]],
+    "MaximumPermissionsManageCoreGovernance": [[]],
+    "MaximumPermissionsManageEmailContent": [["Pardot"]],
+    "MaximumPermissionsManageFhirSubscription": [["HealthCloud"]],
+    "MaximumPermissionsManageHcProviderRelMgmt": [["HealthCloud"]],
+    "MaximumPermissionsManageHealthAssessments": [[]],
+    "MaximumPermissionsManageHealthCloud": [["HealthCloud"]],
+    "MaximumPermissionsManageHealthCloudFinancialData": [["HealthCloud"]],
+    "MaximumPermissionsManageIntegrationPortals": [[]],
+    "MaximumPermissionsManageMaliciousFiles": [[]],
+    "MaximumPermissionsManageOutcomeManagement": [["HealthCloud"]],
+    "MaximumPermissionsManagePackageLicenses": [[]],
+    "MaximumPermissionsManagePatientProgramOutcomes": [["HealthCloud"]],
+    "MaximumPermissionsManagePharmacyBenefitsVerf": [["HealthCloud"]],
+    "MaximumPermissionsManageProductCatalog": [["DigitalLending"]],
+    "MaximumPermissionsManageProductDiscovery": [["DigitalLending"]],
+    "MaximumPermissionsManageProgramManagement": [["PublicSectorAccess"]],
+    "MaximumPermissionsManageProviderSearch": [["HealthCloud"]],
+    "MaximumPermissionsManageSharedListViews": [[]],
+    "MaximumPermissionsManageSiteManagement": [["HealthCloud"]],
+    "MaximumPermissionsManageSiteProfile": [["HealthCloud"]],
+    "MaximumPermissionsManageTerritories": [["AccountTeams", "Forecasts", "OpportunityTeam", "Territory2"]],
+    "MaximumPermissionsMarketingAdmin": [["Pardot"]],
+    "MaximumPermissionsMedMgmtExperienceCloudUser": [["HealthCloud"]],
+    "MaximumPermissionsMediaBase": [["MediaCloud"]],
+    "MaximumPermissionsMeetingEngagementUser": [[]],
+    "MaximumPermissionsMemberSelfServiceAgentAccess": [["HealthCloud"]],
+    "MaximumPermissionsMemberSelfServiceProviderDirAccess": [["HealthCloud"]],
+    "MaximumPermissionsMngFinancialAssistanceProgram": [["HealthCloud"]],
+    "MaximumPermissionsModifyTransactionSecurityPolicies": [["EventLogFile"]],
+    "MaximumPermissionsMultiStepSchedulingUser": [["HealthCloud"]],
+    "MaximumPermissionsMustUseSso": [[]],
+    "MaximumPermissionsOmniStudioDesigner": [["DigitalLending"], ["PublicSectorAccess"]],
+    "MaximumPermissionsOmniStudioRuntime": [["DigitalLending"], ["PublicSectorAccess"]],
+    "MaximumPermissionsOmniStudioRuntimeCC": [["DigitalLending"], ["PublicSectorAccess"]],
+    "MaximumPermissionsOnbrdDataGrpMDDsgnr": [["DigitalLending"]],
+    "MaximumPermissionsOnbrdDataGrpMDReader": [["DigitalLending"]],
+    "MaximumPermissionsPardotUser": [["Pardot"]],
+    "MaximumPermissionsPreviewExperienceUser": [["DigitalLending"]],
+    "MaximumPermissionsProductCatalogApiAccess": [["DigitalLending"]],
+    "MaximumPermissionsProductCatalogMgmtApiCCAccess": [["DigitalLending"]],
+    "MaximumPermissionsProductCatalogMgmtApiPCAccess": [["DigitalLending"]],
+    "MaximumPermissionsProductCatalogMgmtBaseCCUser": [["DigitalLending"]],
+    "MaximumPermissionsProductCatalogMgmtBasePCUser": [["DigitalLending"]],
+    "MaximumPermissionsProductConfigurationRuleAccess": [["DigitalLending"]],
+    "MaximumPermissionsProductDiscoveryUser": [["DigitalLending"]],
+    "MaximumPermissionsProviderSearchUserAccess": [["HealthCloud"]],
+    "MaximumPermissionsPublicSectorPlatformUserAccess": [["PublicSectorAccess"]],
+    "MaximumPermissionsRunContextRule": [["DigitalLending"]],
+    "MaximumPermissionsRunDecisionMatrix": [["DigitalLending"]],
+    "MaximumPermissionsRunExpressionSet": [["DigitalLending"]],
+    "MaximumPermissionsRunMyDayUser": [[]],
+    "MaximumPermissionsSDCommunityAccess": [["HealthCloud"]],
+    "MaximumPermissionsServiceExcellencePlatformUser": [["HealthCloud"], ["PublicSectorAccess"]],
+    "MaximumPermissionsSlackbotUi": [[]],
+    "MaximumPermissionsSuggestedAssessmentGenAIUserAccess": [["HealthCloud"]],
+    "MaximumPermissionsSuggestedAssessmentRespGenAIUserAccess": [["HealthCloud"]],
+    "MaximumPermissionsSuitesAgentEscalationPerm": [[]],
+    "MaximumPermissionsUnifiedHealthScoringUser": [["HealthCloud"]],
+    "MaximumPermissionsUseAnyApiAuth": [[]],
+    "MaximumPermissionsUseCompliantDataSharing": [["DigitalLending"]],
+    "MaximumPermissionsUseFulfillmentRoutingAPIs": [["OrderManagement"]],
+    "MaximumPermissionsUseOMSDROInteropAPIs": [["OrderManagement"]],
+    "MaximumPermissionsUseOrderSummaryChangeAPIs": [["OrderManagement"]],
+    "MaximumPermissionsUtilMgmtExperienceCloudUser": [["HealthCloud"]],
+    "MaximumPermissionsUtilMgmtProviderExprcCloudUser": [["HealthCloud"]],
+    "MaximumPermissionsUtilizationMgmtProviderUser": [["HealthCloud"]],
+    "MaximumPermissionsViewCoreGovernance": [[]],
+    "MaximumPermissionsViewHealthAssessments": [[]],
+    "MaximumPermissionsViewProductCatalogObjects": [["DigitalLending"]],
+    "MaximumPermissionsViewProductLimits": [[]],
+    "MaximumPermissionsViewSecurityCommandCenter": [[]],
+    "MaximumPermissionsViewSetupAuditTrail": [[]]
+   },
+   "plain_developer_absent": [
+    "MaximumPermissionsViewProductLimits"
+   ]
+  },
+  "Pricebook2": {
+   "feature_enabled_fields": {
+    "CostBookId": [["HealthCloud"]],
+    "ValidFrom": [["PublicSectorAccess"]],
+    "ValidTo": [["PublicSectorAccess"]]
+   }
+  },
+  "ProcessException": {
+   "feature_enabled_fields": {
+    "GroupById": [["DigitalLending"], ["HealthCloud"]]
+   }
+  },
+  "Product2": {
+   "feature_enabled_fields": {
+    "AvailabilityDate": [["DigitalLending"]],
+    "BasedOnId": [["DigitalLending"]],
+    "ConfigureDuringSale": [["DigitalLending"]],
+    "DiscontinuedDate": [["DigitalLending"]],
+    "EndOfLifeDate": [["DigitalLending"]],
+    "HelpText": [["DigitalLending"]],
+    "IsAssetizable": [["DigitalLending"]],
+    "IsSoldOnlyWithOtherProds": [["DigitalLending"]],
+    "SpecificationType": [["DigitalLending"]]
+   }
+  },
+  "ProductCatalog": {
+   "feature_enabled_fields": {
+    "CatalogType": [["DigitalLending"]],
+    "Code": [["DigitalLending"]],
+    "Description": [["DigitalLending"]],
+    "EffectiveEndDate": [["DigitalLending"]],
+    "EffectiveStartDate": [["DigitalLending"]]
+   }
+  },
+  "ProductCategory": {
+   "feature_enabled_fields": {
+    "Code": [["DigitalLending"]]
+   }
+  },
+  "ProductRelatedComponent": {
+   "feature_enabled_fields": {
+    "ChildProductClassificationId": [["DigitalLending"]],
+    "ChildSellingModelId": [["DigitalLending"]],
+    "IsComponentRequired": [["DigitalLending"]],
+    "IsDefaultComponent": [["DigitalLending"]],
+    "IsQuantityEditable": [["DigitalLending"]],
+    "MaxQuantity": [["DigitalLending"]],
+    "MinQuantity": [["DigitalLending"]],
+    "ParentSellingModelId": [["DigitalLending"]],
+    "ProductComponentGroupId": [["DigitalLending"]]
+   }
+  },
+  "Profile": {
+   "feature_enabled_fields": {
+    "IsMustUseSso": [[]],
+    "PermissionsAcceptInboundBundling": [[]],
+    "PermissionsAccessApplicationFormObjects": [["DigitalLending"], ["PublicSectorAccess"]],
+    "PermissionsAccessCommandCenter": [[]],
+    "PermissionsAccessEinsteinAutofill": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsAccessEpidemiologistDshbrd": [["HealthCloud"]],
+    "PermissionsAccessFinancialAccounts": [["DigitalLending"]],
+    "PermissionsAccessPSPasCaseAgents": [["HealthCloud"]],
+    "PermissionsAccessPSPasProgramLead": [["HealthCloud"]],
+    "PermissionsAccessProgramManagementAsGuest": [["PublicSectorAccess"]],
+    "PermissionsAccsPtntSuptPgmUseEinstein": [["HealthCloud"]],
+    "PermissionsActionableListCompUser": [["HealthCloud"]],
+    "PermissionsActionableListConfigUser": [["HealthCloud"]],
+    "PermissionsActionableListCreator": [["HealthCloud"]],
+    "PermissionsActionableListUser": [["HealthCloud"]],
+    "PermissionsAnalyticsQueryServiceConsumer": [["HealthCloud"]],
+    "PermissionsAssessmentSummaryGenAiUserAccess": [["HealthCloud"]],
+    "PermissionsAutomateEmailContent": [["Pardot"]],
+    "PermissionsBREAlertsUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsBVCommunityAccess": [["HealthCloud"]],
+    "PermissionsBatchManagementUser": [["DigitalLending"], ["HealthCloud"], ["IndustriesActionPlan"], ["PublicSectorAccess"]],
+    "PermissionsBehavioralHealthAppUserAccess": [["HealthCloud"]],
+    "PermissionsBillingInvoiceSuperUser": [["OrderManagement"]],
+    "PermissionsBreakGlassLoginAllowed": [[]],
+    "PermissionsCanQueryForeignTables": [[]],
+    "PermissionsChainOfCustodyUser": [["HealthCloud"]],
+    "PermissionsClauseDEUser": [["DigitalLending"]],
+    "PermissionsClauseDesigner": [["DigitalLending"]],
+    "PermissionsClauseUser": [["DigitalLending"]],
+    "PermissionsComplaintsManagementAccess": [["PublicSectorAccess"]],
+    "PermissionsConfigCompliantDataSharing": [["DigitalLending"]],
+    "PermissionsContactCenterAgentUserAccess": [["HealthCloud"]],
+    "PermissionsContactCenterUserAccess": [["HealthCloud"]],
+    "PermissionsContentHubUploadAWSS3User": [["HealthCloud"]],
+    "PermissionsCrisisCenterUserAccess": [["HealthCloud"]],
+    "PermissionsDecimalQuantityDesigntime": [["DigitalLending"]],
+    "PermissionsDecimalQuantityRuntime": [["DigitalLending"]],
+    "PermissionsDesignContextRule": [["DigitalLending"]],
+    "PermissionsDigitalHealthInsUser": [["HealthCloud"]],
+    "PermissionsDigitalLendingIndiaAdminUser": [["DigitalLending"]],
+    "PermissionsDiseaseSurveillance": [["HealthCloud"]],
+    "PermissionsDiseaseSurveillanceCmtyAccess": [["HealthCloud"]],
+    "PermissionsDocGenDesigner": [["DigitalLending"]],
+    "PermissionsDocGenRuntimeCCUser": [["DigitalLending"]],
+    "PermissionsDocGenRuntimeUser": [["DigitalLending"]],
+    "PermissionsDocumentAutomationUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsDocumentChecklistUserAccess": [["DigitalLending"], ["DocumentChecklist"], ["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "PermissionsDocumentWorkspaceCmtyAccess": [["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "PermissionsDocumentWorkspaceUserAccess": [["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "PermissionsDownloadMaliciousFiles": [[]],
+    "PermissionsEmployee2Access": [["PublicSectorAccess"]],
+    "PermissionsEmployeeAccess": [["PublicSectorAccess"]],
+    "PermissionsEmployeeExperience": [["EmployeeExperience"]],
+    "PermissionsEntityAccessHealthCloudCommunity": [["HealthCloud"]],
+    "PermissionsExplainabilityCmtyAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsExplainabilityUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsFHIRCmtyAccess": [["HealthCloud"]],
+    "PermissionsFSCAlertFrameworkUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsFinancialServices2UserAccess": [["DigitalLending"], ["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "PermissionsGrantOutboundBundling": [[]],
+    "PermissionsHCMedTherapyMgmtUser": [["HealthCloud"]],
+    "PermissionsHcAdvancedTherapyUser": [["HealthCloud"]],
+    "PermissionsHcMedReconciliationUser": [["HealthCloud"]],
+    "PermissionsHealthAgent": [["HealthCloud"]],
+    "PermissionsHealthCloudUtilizationMgmtUser": [["HealthCloud"]],
+    "PermissionsIcmCmtyAccess": [["HealthCloud"]],
+    "PermissionsIdentityVerificationUserAccess": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsIndustriesEpcNextPilot": [["DigitalLending"]],
+    "PermissionsIndustryMilestonePlatformUser": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsInteractionCalcAdminPerm": [["DigitalLending"]],
+    "PermissionsInteractionCalcUserPerm": [["DigitalLending"]],
+    "PermissionsInteractionObjStateDefUserPerm": [["DigitalLending"]],
+    "PermissionsInterestTaggingUserAccess": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsKycPlatformUser": [["DigitalLending"]],
+    "PermissionsManageClinicalDecisionSupt": [["HealthCloud"]],
+    "PermissionsManageContentLinks": [["DigitalLending"]],
+    "PermissionsManageCoreGovernance": [[]],
+    "PermissionsManageEmailContent": [["Pardot"]],
+    "PermissionsManageFhirSubscription": [["HealthCloud"]],
+    "PermissionsManageHcProviderRelMgmt": [["HealthCloud"]],
+    "PermissionsManageHealthAssessments": [[]],
+    "PermissionsManageHealthCloud": [["HealthCloud"]],
+    "PermissionsManageHealthCloudFinancialData": [["HealthCloud"]],
+    "PermissionsManageIntegrationPortals": [[]],
+    "PermissionsManageMaliciousFiles": [[]],
+    "PermissionsManageOutcomeManagement": [["HealthCloud"]],
+    "PermissionsManagePackageLicenses": [[]],
+    "PermissionsManagePatientProgramOutcomes": [["HealthCloud"]],
+    "PermissionsManagePharmacyBenefitsVerf": [["HealthCloud"]],
+    "PermissionsManageProductCatalog": [["DigitalLending"]],
+    "PermissionsManageProductDiscovery": [["DigitalLending"]],
+    "PermissionsManageProgramManagement": [["PublicSectorAccess"]],
+    "PermissionsManageProviderSearch": [["HealthCloud"]],
+    "PermissionsManageSharedListViews": [[]],
+    "PermissionsManageSiteManagement": [["HealthCloud"]],
+    "PermissionsManageSiteProfile": [["HealthCloud"]],
+    "PermissionsManageTerritories": [["AccountTeams", "Forecasts", "OpportunityTeam", "Territory2"]],
+    "PermissionsMarketingAdmin": [["Pardot"]],
+    "PermissionsMedMgmtExperienceCloudUser": [["HealthCloud"]],
+    "PermissionsMediaBase": [["MediaCloud"]],
+    "PermissionsMeetingEngagementUser": [[]],
+    "PermissionsMemberSelfServiceAgentAccess": [["HealthCloud"]],
+    "PermissionsMemberSelfServiceProviderDirAccess": [["HealthCloud"]],
+    "PermissionsMngFinancialAssistanceProgram": [["HealthCloud"]],
+    "PermissionsModifyTransactionSecurityPolicies": [["EventLogFile"]],
+    "PermissionsMultiStepSchedulingUser": [["HealthCloud"]],
+    "PermissionsMustUseSso": [[]],
+    "PermissionsOmniStudioDesigner": [["DigitalLending"], ["PublicSectorAccess"]],
+    "PermissionsOmniStudioRuntime": [["DigitalLending"], ["PublicSectorAccess"]],
+    "PermissionsOmniStudioRuntimeCC": [["DigitalLending"], ["PublicSectorAccess"]],
+    "PermissionsOnbrdDataGrpMDDsgnr": [["DigitalLending"]],
+    "PermissionsOnbrdDataGrpMDReader": [["DigitalLending"]],
+    "PermissionsPardotUser": [["Pardot"]],
+    "PermissionsPreviewExperienceUser": [["DigitalLending"]],
+    "PermissionsProductCatalogApiAccess": [["DigitalLending"]],
+    "PermissionsProductCatalogMgmtApiCCAccess": [["DigitalLending"]],
+    "PermissionsProductCatalogMgmtApiPCAccess": [["DigitalLending"]],
+    "PermissionsProductCatalogMgmtBaseCCUser": [["DigitalLending"]],
+    "PermissionsProductCatalogMgmtBasePCUser": [["DigitalLending"]],
+    "PermissionsProductConfigurationRuleAccess": [["DigitalLending"]],
+    "PermissionsProductDiscoveryUser": [["DigitalLending"]],
+    "PermissionsProviderSearchUserAccess": [["HealthCloud"]],
+    "PermissionsPublicSectorPlatformUserAccess": [["PublicSectorAccess"]],
+    "PermissionsRunContextRule": [["DigitalLending"]],
+    "PermissionsRunDecisionMatrix": [["DigitalLending"]],
+    "PermissionsRunExpressionSet": [["DigitalLending"]],
+    "PermissionsRunMyDayUser": [[]],
+    "PermissionsSDCommunityAccess": [["HealthCloud"]],
+    "PermissionsServiceExcellencePlatformUser": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsSlackbotUi": [[]],
+    "PermissionsSuggestedAssessmentGenAIUserAccess": [["HealthCloud"]],
+    "PermissionsSuggestedAssessmentRespGenAIUserAccess": [["HealthCloud"]],
+    "PermissionsSuitesAgentEscalationPerm": [[]],
+    "PermissionsUnifiedHealthScoringUser": [["HealthCloud"]],
+    "PermissionsUseAnyApiAuth": [[]],
+    "PermissionsUseCompliantDataSharing": [["DigitalLending"]],
+    "PermissionsUseFulfillmentRoutingAPIs": [["OrderManagement"]],
+    "PermissionsUseOMSDROInteropAPIs": [["OrderManagement"]],
+    "PermissionsUseOrderSummaryChangeAPIs": [["OrderManagement"]],
+    "PermissionsUtilMgmtExperienceCloudUser": [["HealthCloud"]],
+    "PermissionsUtilMgmtProviderExprcCloudUser": [["HealthCloud"]],
+    "PermissionsUtilizationMgmtProviderUser": [["HealthCloud"]],
+    "PermissionsViewCoreGovernance": [[]],
+    "PermissionsViewHealthAssessments": [[]],
+    "PermissionsViewProductCatalogObjects": [["DigitalLending"]],
+    "PermissionsViewProductLimits": [[]],
+    "PermissionsViewSecurityCommandCenter": [[]],
+    "PermissionsViewSetupAuditTrail": [[]]
+   },
+   "plain_developer_absent": [
+    "PermissionsViewProductLimits"
+   ]
+  },
+  "PromotionLineItemRule": {
+   "feature_enabled_fields": {
+    "AreSubcategoriesIncluded": [["OrderManagement"]]
+   }
+  },
+  "PromotionQualifier": {
+   "feature_enabled_fields": {
+    "AreSubcategoriesIncluded": [["OrderManagement"]]
+   }
+  },
+  "PromotionTarget": {
+   "feature_enabled_fields": {
+    "AreSubcategoriesIncluded": [["OrderManagement"]]
+   }
+  },
+  "PromotionTier": {
+   "feature_enabled_fields": {
+    "TierLabel": [["OrderManagement"]]
+   }
+  },
+  "RecordAction": {
+   "feature_enabled_fields": {
+    "ParticipantRoleId": [["HealthCloud"]]
+   }
+  },
+  "Report": {
+   "feature_enabled_fields": {
+    "ReportTypeApiName": [[]]
+   }
+  },
+  "ReportEvent": {
+   "feature_enabled_fields": {
+    "ProfileId": [["EventLogFile"]],
+    "RoleId": [["EventLogFile"]]
+   }
+  },
+  "ServiceAppointment": {
+   "feature_enabled_fields": {
+    "IsBundle": [["FieldService"], ["__glade_unspecified_standard_field_shape"]],
+    "IsBundleMember": [["FieldService"], ["__glade_unspecified_standard_field_shape"]]
+   }
+  },
+  "ServiceTerritoryWorkType": {
+   "feature_enabled_fields": {
+    "IsSlotPublished": [["HealthCloud"]],
+    "TeamId": [["HealthCloud"]]
+   }
+  },
+  "ShippingCarrierMethod": {
+   "feature_enabled_fields": {
+    "FridayPickUpTime": [["OrderManagement"]],
+    "MondayPickUpTime": [["OrderManagement"]],
+    "ProcessingTime": [["OrderManagement"]],
+    "ProcessingTimeUnit": [["OrderManagement"]],
+    "SaturdayPickUpTime": [["OrderManagement"]],
+    "SundayPickUpTime": [["OrderManagement"]],
+    "ThursdayPickUpTime": [["OrderManagement"]],
+    "TuesdayPickUpTime": [["OrderManagement"]],
+    "WednesdayPickUpTime": [["OrderManagement"]]
+   }
+  },
+  "Site": {
+   "feature_enabled_fields": {
+    "OptionsRtlEnabled": [[]]
+   }
+  },
+  "UriEvent": {
+   "feature_enabled_fields": {
+    "ProfileId": [["EventLogFile"]],
+    "RoleId": [["EventLogFile"]]
+   }
+  },
+  "UserPermissionAccess": {
+   "feature_enabled_fields": {
+    "PermissionsAcceptInboundBundling": [[]],
+    "PermissionsAccessApplicationFormObjects": [["DigitalLending"], ["PublicSectorAccess"]],
+    "PermissionsAccessCommandCenter": [[]],
+    "PermissionsAccessEinsteinAutofill": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsAccessEpidemiologistDshbrd": [["HealthCloud"]],
+    "PermissionsAccessFinancialAccounts": [["DigitalLending"]],
+    "PermissionsAccessPSPasCaseAgents": [["HealthCloud"]],
+    "PermissionsAccessPSPasProgramLead": [["HealthCloud"]],
+    "PermissionsAccessProgramManagementAsGuest": [["PublicSectorAccess"]],
+    "PermissionsAccsPtntSuptPgmUseEinstein": [["HealthCloud"]],
+    "PermissionsActionableListCompUser": [["HealthCloud"]],
+    "PermissionsActionableListConfigUser": [["HealthCloud"]],
+    "PermissionsActionableListCreator": [["HealthCloud"]],
+    "PermissionsActionableListUser": [["HealthCloud"]],
+    "PermissionsAnalyticsQueryServiceConsumer": [["HealthCloud"]],
+    "PermissionsAssessmentSummaryGenAiUserAccess": [["HealthCloud"]],
+    "PermissionsAutomateEmailContent": [["Pardot"]],
+    "PermissionsBREAlertsUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsBVCommunityAccess": [["HealthCloud"]],
+    "PermissionsBatchManagementUser": [["DigitalLending"], ["HealthCloud"], ["IndustriesActionPlan"], ["PublicSectorAccess"]],
+    "PermissionsBehavioralHealthAppUserAccess": [["HealthCloud"]],
+    "PermissionsBillingInvoiceSuperUser": [["OrderManagement"]],
+    "PermissionsBreakGlassLoginAllowed": [[]],
+    "PermissionsCanQueryForeignTables": [[]],
+    "PermissionsChainOfCustodyUser": [["HealthCloud"]],
+    "PermissionsClauseDEUser": [["DigitalLending"]],
+    "PermissionsClauseDesigner": [["DigitalLending"]],
+    "PermissionsClauseUser": [["DigitalLending"]],
+    "PermissionsComplaintsManagementAccess": [["PublicSectorAccess"]],
+    "PermissionsConfigCompliantDataSharing": [["DigitalLending"]],
+    "PermissionsContactCenterAgentUserAccess": [["HealthCloud"]],
+    "PermissionsContactCenterUserAccess": [["HealthCloud"]],
+    "PermissionsContentHubUploadAWSS3User": [["HealthCloud"]],
+    "PermissionsCrisisCenterUserAccess": [["HealthCloud"]],
+    "PermissionsDecimalQuantityDesigntime": [["DigitalLending"]],
+    "PermissionsDecimalQuantityRuntime": [["DigitalLending"]],
+    "PermissionsDesignContextRule": [["DigitalLending"]],
+    "PermissionsDigitalHealthInsUser": [["HealthCloud"]],
+    "PermissionsDigitalLendingIndiaAdminUser": [["DigitalLending"]],
+    "PermissionsDiseaseSurveillance": [["HealthCloud"]],
+    "PermissionsDiseaseSurveillanceCmtyAccess": [["HealthCloud"]],
+    "PermissionsDocGenDesigner": [["DigitalLending"]],
+    "PermissionsDocGenRuntimeCCUser": [["DigitalLending"]],
+    "PermissionsDocGenRuntimeUser": [["DigitalLending"]],
+    "PermissionsDocumentAutomationUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsDocumentChecklistUserAccess": [["DigitalLending"], ["DocumentChecklist"], ["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "PermissionsDocumentWorkspaceCmtyAccess": [["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "PermissionsDocumentWorkspaceUserAccess": [["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "PermissionsDownloadMaliciousFiles": [[]],
+    "PermissionsEmployee2Access": [["PublicSectorAccess"]],
+    "PermissionsEmployeeAccess": [["PublicSectorAccess"]],
+    "PermissionsEmployeeExperience": [["EmployeeExperience"]],
+    "PermissionsEntityAccessHealthCloudCommunity": [["HealthCloud"]],
+    "PermissionsExplainabilityCmtyAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsExplainabilityUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsFHIRCmtyAccess": [["HealthCloud"]],
+    "PermissionsFSCAlertFrameworkUserAccess": [["DigitalLending"], ["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsFinancialServices2UserAccess": [["DigitalLending"], ["HealthCloud"], ["MediaCloud"], ["PublicSectorAccess"]],
+    "PermissionsGrantOutboundBundling": [[]],
+    "PermissionsHCMedTherapyMgmtUser": [["HealthCloud"]],
+    "PermissionsHcAdvancedTherapyUser": [["HealthCloud"]],
+    "PermissionsHcMedReconciliationUser": [["HealthCloud"]],
+    "PermissionsHealthAgent": [["HealthCloud"]],
+    "PermissionsHealthCloudUtilizationMgmtUser": [["HealthCloud"]],
+    "PermissionsIcmCmtyAccess": [["HealthCloud"]],
+    "PermissionsIdentityVerificationUserAccess": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsIndustriesEpcNextPilot": [["DigitalLending"]],
+    "PermissionsIndustryMilestonePlatformUser": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsInteractionCalcAdminPerm": [["DigitalLending"]],
+    "PermissionsInteractionCalcUserPerm": [["DigitalLending"]],
+    "PermissionsInteractionObjStateDefUserPerm": [["DigitalLending"]],
+    "PermissionsInterestTaggingUserAccess": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsKycPlatformUser": [["DigitalLending"]],
+    "PermissionsManageClinicalDecisionSupt": [["HealthCloud"]],
+    "PermissionsManageContentLinks": [["DigitalLending"]],
+    "PermissionsManageCoreGovernance": [[]],
+    "PermissionsManageEmailContent": [["Pardot"]],
+    "PermissionsManageFhirSubscription": [["HealthCloud"]],
+    "PermissionsManageHcProviderRelMgmt": [["HealthCloud"]],
+    "PermissionsManageHealthAssessments": [[]],
+    "PermissionsManageHealthCloud": [["HealthCloud"]],
+    "PermissionsManageHealthCloudFinancialData": [["HealthCloud"]],
+    "PermissionsManageIntegrationPortals": [[]],
+    "PermissionsManageMaliciousFiles": [[]],
+    "PermissionsManageOutcomeManagement": [["HealthCloud"]],
+    "PermissionsManagePackageLicenses": [[]],
+    "PermissionsManagePatientProgramOutcomes": [["HealthCloud"]],
+    "PermissionsManagePharmacyBenefitsVerf": [["HealthCloud"]],
+    "PermissionsManageProductCatalog": [["DigitalLending"]],
+    "PermissionsManageProductDiscovery": [["DigitalLending"]],
+    "PermissionsManageProgramManagement": [["PublicSectorAccess"]],
+    "PermissionsManageProviderSearch": [["HealthCloud"]],
+    "PermissionsManageSharedListViews": [[]],
+    "PermissionsManageSiteManagement": [["HealthCloud"]],
+    "PermissionsManageSiteProfile": [["HealthCloud"]],
+    "PermissionsManageTerritories": [["AccountTeams", "Forecasts", "OpportunityTeam", "Territory2"]],
+    "PermissionsMarketingAdmin": [["Pardot"]],
+    "PermissionsMedMgmtExperienceCloudUser": [["HealthCloud"]],
+    "PermissionsMediaBase": [["MediaCloud"]],
+    "PermissionsMeetingEngagementUser": [[]],
+    "PermissionsMemberSelfServiceAgentAccess": [["HealthCloud"]],
+    "PermissionsMemberSelfServiceProviderDirAccess": [["HealthCloud"]],
+    "PermissionsMngFinancialAssistanceProgram": [["HealthCloud"]],
+    "PermissionsModifyTransactionSecurityPolicies": [["EventLogFile"]],
+    "PermissionsMultiStepSchedulingUser": [["HealthCloud"]],
+    "PermissionsMustUseSso": [[]],
+    "PermissionsOmniStudioDesigner": [["DigitalLending"], ["PublicSectorAccess"]],
+    "PermissionsOmniStudioRuntime": [["DigitalLending"], ["PublicSectorAccess"]],
+    "PermissionsOmniStudioRuntimeCC": [["DigitalLending"], ["PublicSectorAccess"]],
+    "PermissionsOnbrdDataGrpMDDsgnr": [["DigitalLending"]],
+    "PermissionsOnbrdDataGrpMDReader": [["DigitalLending"]],
+    "PermissionsPardotUser": [["Pardot"]],
+    "PermissionsPreviewExperienceUser": [["DigitalLending"]],
+    "PermissionsProductCatalogApiAccess": [["DigitalLending"]],
+    "PermissionsProductCatalogMgmtApiCCAccess": [["DigitalLending"]],
+    "PermissionsProductCatalogMgmtApiPCAccess": [["DigitalLending"]],
+    "PermissionsProductCatalogMgmtBaseCCUser": [["DigitalLending"]],
+    "PermissionsProductCatalogMgmtBasePCUser": [["DigitalLending"]],
+    "PermissionsProductConfigurationRuleAccess": [["DigitalLending"]],
+    "PermissionsProductDiscoveryUser": [["DigitalLending"]],
+    "PermissionsProviderSearchUserAccess": [["HealthCloud"]],
+    "PermissionsPublicSectorPlatformUserAccess": [["PublicSectorAccess"]],
+    "PermissionsRunContextRule": [["DigitalLending"]],
+    "PermissionsRunDecisionMatrix": [["DigitalLending"]],
+    "PermissionsRunExpressionSet": [["DigitalLending"]],
+    "PermissionsRunMyDayUser": [[]],
+    "PermissionsSDCommunityAccess": [["HealthCloud"]],
+    "PermissionsServiceExcellencePlatformUser": [["HealthCloud"], ["PublicSectorAccess"]],
+    "PermissionsSlackbotUi": [[]],
+    "PermissionsSuggestedAssessmentGenAIUserAccess": [["HealthCloud"]],
+    "PermissionsSuggestedAssessmentRespGenAIUserAccess": [["HealthCloud"]],
+    "PermissionsSuitesAgentEscalationPerm": [[]],
+    "PermissionsUnifiedHealthScoringUser": [["HealthCloud"]],
+    "PermissionsUseAnyApiAuth": [[]],
+    "PermissionsUseCompliantDataSharing": [["DigitalLending"]],
+    "PermissionsUseFulfillmentRoutingAPIs": [["OrderManagement"]],
+    "PermissionsUseOMSDROInteropAPIs": [["OrderManagement"]],
+    "PermissionsUseOrderSummaryChangeAPIs": [["OrderManagement"]],
+    "PermissionsUtilMgmtExperienceCloudUser": [["HealthCloud"]],
+    "PermissionsUtilMgmtProviderExprcCloudUser": [["HealthCloud"]],
+    "PermissionsUtilizationMgmtProviderUser": [["HealthCloud"]],
+    "PermissionsViewCoreGovernance": [[]],
+    "PermissionsViewHealthAssessments": [[]],
+    "PermissionsViewProductCatalogObjects": [["DigitalLending"]],
+    "PermissionsViewProductLimits": [[]],
+    "PermissionsViewSecurityCommandCenter": [[]],
+    "PermissionsViewSetupAuditTrail": [[]]
+   },
+   "plain_developer_absent": [
+    "PermissionsViewProductLimits"
+   ]
+  },
+  "Waitlist": {
+   "feature_enabled_fields": {
+    "Type": [["HealthCloud"]]
+   }
+  },
+  "WebCart": {
+   "feature_enabled_fields": {
+    "Description": [["OrderManagement"]],
+    "LastOperationJobId": [["OrderManagement"]],
+    "QuoteLineItemCount": [["OrderManagement"]]
+   }
+  },
+  "WebCartAdjustmentGroup": {
+   "feature_enabled_fields": {
+    "AdjustmentTierId": [["OrderManagement"]]
+   }
+  },
+  "WorkOrder": {
+   "feature_enabled_fields": {
+    "SuggestedMaintenanceDate": [["__glade_edition_developer"], ["__glade_edition_enterprise", "FieldService"]]
+   }
+  },
+  "WorkOrderLineItem": {
+   "feature_enabled_fields": {
+    "SuggestedMaintenanceDate": [["__glade_edition_developer"], ["__glade_edition_enterprise", "FieldService"]]
+   }
   }
  },
  "provenance": "Closed constructor surfaces for Case, User and WebStore: the union over API 62.0 and 67.0 of the REST describe fields, the generated catalog, the field names the surface orgs compiled (unknown_sobject_field/org.tsv, orgs case-user-surface and webstore-surface, native-run.md in internal/sema/testdata/unknown_sobject_field) and the gated names of the captured portal, partner and S2S configurations. WebStore adds SupportedCurrencies (MultiCurrency) to the sidecar surface."

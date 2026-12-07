@@ -1,0 +1,6 @@
+# Standard insert capture
+
+The saved Apex test probe reports each DML outcome through a terminal
+assertion. The API versions of the saved class are listed in org.tsv.
+
+Source: advisor commit 470754e2193c3a6d96cd64b3d24f52e1e54bf8c7, probe R3G4-42.

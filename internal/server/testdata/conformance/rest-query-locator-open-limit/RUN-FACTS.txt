@@ -1,0 +1,10 @@
+First observation UTC 2026-11-30T05:19:33.028418+00:00
+Last observation UTC 2026-11-30T05:21:21.040849+00:00
+APIs 62.0, 67.0
+Route anonymous Apex, Tooling executeAnonymous at the row's API.
+Runner oracle-native.py from 078544a0d52d6fb6f4b9651b9893bb1608329ab0, exception channel.
+The final assertion records the observation and rolls back the anonymous transaction.
+A platform exception preceding the assertion is recorded with its type and message.
+dev = fresh Developer without additional features scratch org. Verified absent from the active list and ScratchOrgInfo.Status = Deleted.
+The REST cases ran as anonymous Apex callouts to the same scratch org, with a temporary remote site setting for its own domain. Run project/seed_rest.apex once before the REST cases. Page size 200, 201 matching rows, 34 distinct open continuations. Both independent runs retrieved the oldest continuation. The 400 result is for the malformed control. No forced expiry was observed.
+Salesforce API Query Cursor Limits documents the two-day lifetime and unlimited open cursor count. https://developer.salesforce.com/docs/platform/salesforce-app-limits-cheatsheet/guide/salesforce-app-limits-platform-apicursors.html

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/glade-sh/glade/internal/apextest"
+	"github.com/glade-sh/glade/internal/flagparse"
 )
 
 const defaultTestTimeout = 10 * time.Minute
@@ -22,10 +23,15 @@ func resolveTestTimeout(flagValue string, flagSet bool) (time.Duration, string, 
 	}
 	duration, err := time.ParseDuration(value)
 	if err != nil {
-		return 0, "", fmt.Errorf("%s: %w", setting, err)
+		err = fmt.Errorf("%s: %w", setting, err)
+	} else if duration < 0 {
+		err = fmt.Errorf("%s must be non-negative", setting)
 	}
-	if duration < 0 {
-		return 0, "", fmt.Errorf("%s must be non-negative", setting)
+	if err != nil {
+		if flagSet {
+			return 0, "", flagparse.UsageError(err.Error())
+		}
+		return 0, "", err
 	}
 	return duration, source, nil
 }

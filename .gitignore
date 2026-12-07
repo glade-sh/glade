@@ -36,3 +36,7 @@ contrib/vscode-glade/out/
 .worktrees/
 .tmp_count/
 /scripts/ci-artifacts/
+
+# Python bytecode
+__pycache__/
+*.pyc

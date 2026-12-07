@@ -10,7 +10,7 @@ func TestRunFlowInterviewScalarContracts(t *testing.T) {
 	run := Run(loadTestIndex(t, root), Options{
 		SelectedClasses: []string{"SproutScalarProof"}, NoDiskCache: true,
 	})
-	if got := run.Summary(); got.Total != 3 || got.Passed != 3 {
+	if got := run.Summary(); got.Total != 4 || got.Passed != 4 {
 		t.Fatalf("summary = %#v; problem = %s", got, firstRunProblem(run))
 	}
 }

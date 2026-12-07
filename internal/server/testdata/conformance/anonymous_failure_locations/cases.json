@@ -1,0 +1,20 @@
+{
+  "A04-M001": {
+    "api": "68.0",
+    "route": "GET tooling/executeAnonymous",
+    "source": "enum-add.apex",
+    "sha256": "5130108d2637db23e87af00eeeaaf7b67ea915a199e0077f3679bf3d6af612ac"
+  },
+  "A01-C094": {
+    "api": "68.0",
+    "route": "GET tooling/executeAnonymous",
+    "source": "final-local.apex",
+    "sha256": "2548df22f23aabb3292ec369d721c17c42b231475fc80f4672d96217db10ab64"
+  },
+  "A11-R231": {
+    "api": "68.0",
+    "route": "GET tooling/executeAnonymous",
+    "source": "iterator-mutation.apex",
+    "sha256": "128fa8309d2b871b447b7733f5d8dd79087c181bfdc7e19889698aae27d7231a"
+  }
+}

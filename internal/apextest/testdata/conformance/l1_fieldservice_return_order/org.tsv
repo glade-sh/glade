@@ -1,0 +1,3 @@
+case	api	status	message	fields	source
+quantityMustBePositive	62.0	FIELD_INTEGRITY_EXCEPTION	Enter a number greater than zero.	QuantityReturned	nulls_order_required_lookup/org.tsv
+quantityMustBePositive	67.0	FIELD_INTEGRITY_EXCEPTION	Enter a number greater than zero.	QuantityReturned	nulls_order_required_lookup/org.tsv

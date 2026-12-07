@@ -33,6 +33,7 @@ func TestAbsentRecordTypeReferenceMessages(t *testing.T) {
 		"SELECT Id FROM Plain__c WHERE RecordTypeId = null LIMIT 1":            column,
 		"SELECT Id FROM Plain__c ORDER BY RecordTypeId LIMIT 1":                column,
 		"SELECT RecordType.Name FROM Plain__c LIMIT 1":                         relationship,
+		"SELECT RecordType.Typo__r.Name FROM Plain__c":                         relationship,
 		"SELECT Id FROM Plain__c WHERE RecordType.Name = 'x' LIMIT 1":          relationship,
 		"SELECT Id FROM Plain__c ORDER BY RecordType.Name LIMIT 1":             relationship,
 		"SELECT RecordTypeId, COUNT(Id) n FROM Plain__c GROUP BY RecordTypeId": "Invalid field: 'RecordTypeId'",
@@ -43,8 +44,10 @@ func TestAbsentRecordTypeReferenceMessages(t *testing.T) {
 		switch {
 		case want == "" && err != nil:
 			t.Errorf("%s: %v", query, err)
-		case want != "" && (!errors.As(err, &queryErr) || !strings.HasPrefix(queryErr.Message, want)):
-			t.Errorf("%s: got %v; want %q", query, err, want)
+		case want != "" && !errors.As(err, &queryErr):
+			t.Errorf("%s: got %v; want query error %q", query, err, want)
+		case want != "" && !strings.HasPrefix(queryErr.Message, want):
+			t.Errorf("%s: got %q; want %q", query, queryErr.Message, want)
 		}
 	}
 }

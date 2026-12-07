@@ -587,3 +587,2208 @@ api	method	observation
 68.0	u4_08c_wo_child_om_parent	child sys=2 def=1 usr=1 parent sys=1 def=1 usr=1
 68.0	u9_pb_W	sys=1 def=1
 68.0	u9_pb_Wo	sys=1 def=1
+50.0	d1_01_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+50.0	d1_02_upd_user	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+50.0	d1_03_del_user	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c left=1
+50.0	d1_04_ups_user_new	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name)
+50.0	d1_04b_ups_user_old	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name, OwnerId)
+50.0	d1_05_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:(); n=0
+50.0	d1_05b_dbins_t	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+50.0	d1_05c_dbins_one_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+50.0	d1_06_dbupd_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();
+50.0	d1_06b_dbupd_t	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+50.0	d1_07_dbdel_f	FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:();FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:(); left=2
+50.0	d1_07b_dbdel_t	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+50.0	d1_07c_dbups_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+50.0	d1_08_create_only_upd	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+50.0	d1_08b_create_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+50.0	d1_08c_create_only_ins	ok
+50.0	d1_09_edit_only_ins	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+50.0	d1_09b_edit_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+50.0	d1_09c_edit_only_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+50.0	d1_10_none_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();
+50.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+50.0	d1_11_ro_ins_def	ok
+50.0	d1_12_ro_ins_sys	ok
+50.0	d1_13_ro_list_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+50.0	d1_14_ro_ins_user_outside	ok
+50.0	d2_cnt_W	sys=1 def=1 usr=1
+50.0	d2_cnt_Wo	sys=2 def=2 usr=1
+50.0	d2_del_W_dbsf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+50.0	d2_del_W_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+50.0	d2_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+50.0	d2_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+50.0	d2_del_W_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+50.0	d2_del_Wo_dbsf	ok; left=1
+50.0	d2_del_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+50.0	d2_del_Wo_def	ok left=1
+50.0	d2_del_Wo_sys	ok left=1
+50.0	d2_del_Wo_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+50.0	d2_upd_W_dbdf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+50.0	d2_upd_W_dbsf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+50.0	d2_upd_W_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+50.0	d2_upd_W_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+50.0	d2_upd_W_def	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+50.0	d2_upd_W_sys	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+50.0	d2_upd_W_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+50.0	d2_upd_Wo_dbdf	ok; name=u
+50.0	d2_upd_Wo_dbsf	ok; name=u
+50.0	d2_upd_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+50.0	d2_upd_Wo_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+50.0	d2_upd_Wo_def	ok name=u
+50.0	d2_upd_Wo_sys	ok name=u
+50.0	d2_upd_Wo_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+50.0	d2_upd_own_W_usr	ok
+50.0	d2_upd_own_Wo_usr	ok
+50.0	d3_b_Inh	b sys=2 def=2 usr=1 ;;
+50.0	d3_b_None	b sys=2 def=2 usr=1 ;;
+50.0	d3_b_W	b sys=1 def=1 usr=1 ;;
+50.0	d3_b_Wo	b sys=2 def=2 usr=1 ;;
+50.0	d3_chain	c_enqueue EX System.AsyncException: Maximum stack depth has been reached. ;; c_outer sys=2 def=2 usr=1 ;;
+50.0	d3_f_Inh	f sys=2 def=2 usr=1 ;;
+50.0	d3_f_None	f sys=2 def=2 usr=1 ;;
+50.0	d3_f_W	f sys=1 def=1 usr=1 ;;
+50.0	d3_f_Wo	f sys=2 def=2 usr=1 ;;
+50.0	d3_fin_Inh	fin sys=1 def=1 usr=1 ;;
+50.0	d3_fin_None	fin sys=1 def=1 usr=1 ;;
+50.0	d3_fin_W	fin sys=1 def=1 usr=1 ;;
+50.0	d3_fin_Wo	fin sys=2 def=2 usr=1 ;;
+50.0	d3_q_Inh_enqW	q sys=2 def=2 usr=1 ;;
+50.0	d3_q_Inh_enqWo	q sys=2 def=2 usr=1 ;;
+50.0	d3_q_None_admin	q sys=2 def=2 usr=2 ;;
+50.0	d3_q_None_enqW	q sys=2 def=2 usr=1 ;;
+50.0	d3_q_None_enqWo	q sys=2 def=2 usr=1 ;;
+50.0	d3_q_W_enqW	q sys=1 def=1 usr=1 ;;
+50.0	d3_q_W_enqWo	q sys=1 def=1 usr=1 ;;
+50.0	d3_q_Wo_enqW	q sys=2 def=2 usr=1 ;;
+50.0	d3_q_Wo_enqWo	q sys=2 def=2 usr=1 ;;
+50.0	d4_01_empty	in=1 after=1
+50.0	d4_02_two	after=2
+50.0	d4_03_getrunas	one=1 two=2 dml=2 limit=150 dmlLimit=150 alias=true
+50.0	d4_04_insert	in=2 after=2
+50.0	d4_05_nested	outer=1 inner=2 after=2
+50.0	d4_06_limit149	ran at=150 after=150
+50.0	d4_06b_limit150	RAW System.LimitException: Too many DML statements: 151
+50.0	d4_08_startTest	d=1
+50.0	d6_07_none_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+50.0	d6_07_none_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+50.0	d6_07_none_del_W_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+50.0	d6_07_none_del_Wo_def	ok
+50.0	d6_07_none_del_Wo_sys	ok
+50.0	d6_07_none_del_Wo_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+50.0	d6_acct_cnt	n=1
+50.0	d6_acct_cntid	n=1
+50.0	d6_acct_cntu	EX System.SecurityException: Access to entity 'Account' denied
+50.0	d6_acct_cntw	n=1
+50.0	d6_acct_dyn	n=1
+50.0	d6_acct_lim	n=1
+50.0	d6_acct_ord	n=1
+50.0	d6_none_cnt	n=1
+50.0	d6_none_cntid	n=1
+50.0	d6_none_cntu	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+50.0	d6_none_cntw	n=1
+50.0	d6_none_dyn	n=1
+50.0	d6_none_lim	n=1
+50.0	d6_none_ord	n=1
+50.0	u1_01_none_true	EX System.NoAccessException: No access to entity
+50.0	u1_01b_none_default	EX System.NoAccessException: No access to entity
+50.0	u1_01c_none_admin	rm= recs=Name; mod={}
+50.0	u1_02_none_false	rm=Sam_None__c=Name; recs=; mod={0}
+50.0	u1_03_ro_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+50.0	u1_03_ro_readable	rm= recs=Name; mod={}
+50.0	u1_03_ro_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+50.0	u1_03_ro_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+50.0	u1_04_sam_ro_c_creatable	rm= recs=Name; mod={}
+50.0	u1_04_sam_ro_c_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+50.0	u1_04_sam_ro_c_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+50.0	u1_04_sam_ro_e_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+50.0	u1_04_sam_ro_e_updatable	rm= recs=Name; mod={}
+50.0	u1_04_sam_ro_e_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+50.0	u1_04c_obj_upsertable	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+50.0	u1_05_aggregate	EX System.InvalidParameterValueException: AggregateResult SObject types are not supported
+50.0	u1_06_null_list	EX System.NullPointerException: Argument cannot be null.
+50.0	u1_06b_null_type	EX System.NullPointerException: Argument cannot be null.
+50.0	u1_06c_empty	rm= recs= mod={}
+50.0	u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+50.0	u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+50.0	u1_09_mixed_types	rm=Sam_Obj__c=Secret__c; recs=Name;Name; mod={0}
+50.0	u1_10_field_denied	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+50.0	u2_01_inactive	EX System.TypeException: System.runAs can only be used with an active user
+50.0	u2_02_null	EX System.NullPointerException: Attempt to de-reference a null object
+50.0	u2_03_nested	a=true b=true c=true d=true
+50.0	u2_05_start_inside	started stopped
+50.0	u2_05b_runas_inside_start	inside stopped
+50.0	u2_06_queue_user	qu same=true ;;
+50.0	u2_06b_queue_stop_outside	qu same=false ;;
+50.0	u2_07_fresh_grant	ins=ok n=1
+50.0	u3_01_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+50.0	u3_02_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+50.0	u3_03_binds_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+50.0	u3_03b_binds_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+50.0	u3_03c_count_sys_clause_user_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+50.0	u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+50.0	u3_04b_null_level_dml	EX System.NullPointerException: Argument 3 cannot be null
+50.0	u4_07_inner	inner sys=1 def=1 usr=1 innerW sys=1 def=1 usr=1 outer sys=2 def=2 usr=1
+50.0	u4_08_mixed_wo_parent	child sys=2 def=1 usr=1 parent sys=2 def=2 usr=1
+50.0	u4_08b_mixed_om_parent	child sys=1 def=1 usr=1 parent sys=1 def=1 usr=1 direct sys=1 def=1 usr=1
+50.0	u4_08c_wo_child_om_parent	child sys=2 def=1 usr=1 parent sys=1 def=1 usr=1
+50.0	u9_pb_W	sys=1 def=1
+50.0	u9_pb_Wo	sys=1 def=1
+51.0	d1_01_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+51.0	d1_02_upd_user	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+51.0	d1_03_del_user	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c left=1
+51.0	d1_04_ups_user_new	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name)
+51.0	d1_04b_ups_user_old	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name, OwnerId)
+51.0	d1_05_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:(); n=0
+51.0	d1_05b_dbins_t	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+51.0	d1_05c_dbins_one_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+51.0	d1_06_dbupd_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();
+51.0	d1_06b_dbupd_t	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+51.0	d1_07_dbdel_f	FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:();FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:(); left=2
+51.0	d1_07b_dbdel_t	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+51.0	d1_07c_dbups_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+51.0	d1_08_create_only_upd	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+51.0	d1_08b_create_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+51.0	d1_08c_create_only_ins	ok
+51.0	d1_09_edit_only_ins	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+51.0	d1_09b_edit_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+51.0	d1_09c_edit_only_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+51.0	d1_10_none_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();
+51.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+51.0	d1_11_ro_ins_def	ok
+51.0	d1_12_ro_ins_sys	ok
+51.0	d1_13_ro_list_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+51.0	d1_14_ro_ins_user_outside	ok
+51.0	d2_cnt_W	sys=1 def=1 usr=1
+51.0	d2_cnt_Wo	sys=2 def=2 usr=1
+51.0	d2_del_W_dbsf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+51.0	d2_del_W_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+51.0	d2_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+51.0	d2_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+51.0	d2_del_W_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+51.0	d2_del_Wo_dbsf	ok; left=1
+51.0	d2_del_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+51.0	d2_del_Wo_def	ok left=1
+51.0	d2_del_Wo_sys	ok left=1
+51.0	d2_del_Wo_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+51.0	d2_upd_W_dbdf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+51.0	d2_upd_W_dbsf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+51.0	d2_upd_W_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+51.0	d2_upd_W_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+51.0	d2_upd_W_def	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+51.0	d2_upd_W_sys	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+51.0	d2_upd_W_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+51.0	d2_upd_Wo_dbdf	ok; name=u
+51.0	d2_upd_Wo_dbsf	ok; name=u
+51.0	d2_upd_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+51.0	d2_upd_Wo_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+51.0	d2_upd_Wo_def	ok name=u
+51.0	d2_upd_Wo_sys	ok name=u
+51.0	d2_upd_Wo_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+51.0	d2_upd_own_W_usr	ok
+51.0	d2_upd_own_Wo_usr	ok
+51.0	d3_b_Inh	b sys=2 def=2 usr=1 ;;
+51.0	d3_b_None	b sys=2 def=2 usr=1 ;;
+51.0	d3_b_W	b sys=1 def=1 usr=1 ;;
+51.0	d3_b_Wo	b sys=2 def=2 usr=1 ;;
+51.0	d3_chain	c_enqueue EX System.AsyncException: Maximum stack depth has been reached. ;; c_outer sys=2 def=2 usr=1 ;;
+51.0	d3_f_Inh	f sys=2 def=2 usr=1 ;;
+51.0	d3_f_None	f sys=2 def=2 usr=1 ;;
+51.0	d3_f_W	f sys=1 def=1 usr=1 ;;
+51.0	d3_f_Wo	f sys=2 def=2 usr=1 ;;
+51.0	d3_fin_Inh	fin sys=1 def=1 usr=1 ;;
+51.0	d3_fin_None	fin sys=1 def=1 usr=1 ;;
+51.0	d3_fin_W	fin sys=1 def=1 usr=1 ;;
+51.0	d3_fin_Wo	fin sys=2 def=2 usr=1 ;;
+51.0	d3_q_Inh_enqW	q sys=2 def=2 usr=1 ;;
+51.0	d3_q_Inh_enqWo	q sys=2 def=2 usr=1 ;;
+51.0	d3_q_None_admin	q sys=2 def=2 usr=2 ;;
+51.0	d3_q_None_enqW	q sys=2 def=2 usr=1 ;;
+51.0	d3_q_None_enqWo	q sys=2 def=2 usr=1 ;;
+51.0	d3_q_W_enqW	q sys=1 def=1 usr=1 ;;
+51.0	d3_q_W_enqWo	q sys=1 def=1 usr=1 ;;
+51.0	d3_q_Wo_enqW	q sys=2 def=2 usr=1 ;;
+51.0	d3_q_Wo_enqWo	q sys=2 def=2 usr=1 ;;
+51.0	d4_01_empty	in=1 after=1
+51.0	d4_02_two	after=2
+51.0	d4_03_getrunas	one=1 two=2 dml=2 limit=150 dmlLimit=150 alias=true
+51.0	d4_04_insert	in=2 after=2
+51.0	d4_05_nested	outer=1 inner=2 after=2
+51.0	d4_06_limit149	ran at=150 after=150
+51.0	d4_06b_limit150	RAW System.LimitException: Too many DML statements: 151
+51.0	d4_08_startTest	d=1
+51.0	d6_07_none_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+51.0	d6_07_none_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+51.0	d6_07_none_del_W_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+51.0	d6_07_none_del_Wo_def	ok
+51.0	d6_07_none_del_Wo_sys	ok
+51.0	d6_07_none_del_Wo_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+51.0	d6_acct_cnt	n=1
+51.0	d6_acct_cntid	n=1
+51.0	d6_acct_cntu	EX System.SecurityException: Access to entity 'Account' denied
+51.0	d6_acct_cntw	n=1
+51.0	d6_acct_dyn	n=1
+51.0	d6_acct_lim	n=1
+51.0	d6_acct_ord	n=1
+51.0	d6_none_cnt	n=1
+51.0	d6_none_cntid	n=1
+51.0	d6_none_cntu	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+51.0	d6_none_cntw	n=1
+51.0	d6_none_dyn	n=1
+51.0	d6_none_lim	n=1
+51.0	d6_none_ord	n=1
+51.0	u1_01_none_true	EX System.NoAccessException: No access to entity
+51.0	u1_01b_none_default	EX System.NoAccessException: No access to entity
+51.0	u1_01c_none_admin	rm= recs=Name; mod={}
+51.0	u1_02_none_false	rm=Sam_None__c=Name; recs=; mod={0}
+51.0	u1_03_ro_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+51.0	u1_03_ro_readable	rm= recs=Name; mod={}
+51.0	u1_03_ro_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+51.0	u1_03_ro_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+51.0	u1_04_sam_ro_c_creatable	rm= recs=Name; mod={}
+51.0	u1_04_sam_ro_c_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+51.0	u1_04_sam_ro_c_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+51.0	u1_04_sam_ro_e_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+51.0	u1_04_sam_ro_e_updatable	rm= recs=Name; mod={}
+51.0	u1_04_sam_ro_e_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+51.0	u1_04c_obj_upsertable	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+51.0	u1_05_aggregate	EX System.InvalidParameterValueException: AggregateResult SObject types are not supported
+51.0	u1_06_null_list	EX System.NullPointerException: Argument cannot be null.
+51.0	u1_06b_null_type	EX System.NullPointerException: Argument cannot be null.
+51.0	u1_06c_empty	rm= recs= mod={}
+51.0	u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+51.0	u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+51.0	u1_09_mixed_types	rm=Sam_Obj__c=Secret__c; recs=Name;Name; mod={0}
+51.0	u1_10_field_denied	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+51.0	u2_01_inactive	EX System.TypeException: System.runAs can only be used with an active user
+51.0	u2_02_null	EX System.NullPointerException: Attempt to de-reference a null object
+51.0	u2_03_nested	a=true b=true c=true d=true
+51.0	u2_05_start_inside	started stopped
+51.0	u2_05b_runas_inside_start	inside stopped
+51.0	u2_06_queue_user	qu same=true ;;
+51.0	u2_06b_queue_stop_outside	qu same=false ;;
+51.0	u2_07_fresh_grant	ins=ok n=1
+51.0	u3_01_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+51.0	u3_02_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+51.0	u3_03_binds_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+51.0	u3_03b_binds_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+51.0	u3_03c_count_sys_clause_user_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+51.0	u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+51.0	u3_04b_null_level_dml	EX System.NullPointerException: Argument 3 cannot be null
+51.0	u4_07_inner	inner sys=1 def=1 usr=1 innerW sys=1 def=1 usr=1 outer sys=2 def=2 usr=1
+51.0	u4_08_mixed_wo_parent	child sys=2 def=1 usr=1 parent sys=2 def=2 usr=1
+51.0	u4_08b_mixed_om_parent	child sys=1 def=1 usr=1 parent sys=1 def=1 usr=1 direct sys=1 def=1 usr=1
+51.0	u4_08c_wo_child_om_parent	child sys=2 def=1 usr=1 parent sys=1 def=1 usr=1
+51.0	u9_pb_W	sys=1 def=1
+51.0	u9_pb_Wo	sys=1 def=1
+52.0	d1_01_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+52.0	d1_02_upd_user	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+52.0	d1_03_del_user	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c left=1
+52.0	d1_04_ups_user_new	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name)
+52.0	d1_04b_ups_user_old	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name, OwnerId)
+52.0	d1_05_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:(); n=0
+52.0	d1_05b_dbins_t	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+52.0	d1_05c_dbins_one_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+52.0	d1_06_dbupd_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();
+52.0	d1_06b_dbupd_t	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+52.0	d1_07_dbdel_f	FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:();FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:(); left=2
+52.0	d1_07b_dbdel_t	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+52.0	d1_07c_dbups_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+52.0	d1_08_create_only_upd	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+52.0	d1_08b_create_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+52.0	d1_08c_create_only_ins	ok
+52.0	d1_09_edit_only_ins	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+52.0	d1_09b_edit_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+52.0	d1_09c_edit_only_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+52.0	d1_10_none_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();
+52.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+52.0	d1_11_ro_ins_def	ok
+52.0	d1_12_ro_ins_sys	ok
+52.0	d1_13_ro_list_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+52.0	d1_14_ro_ins_user_outside	ok
+52.0	d2_cnt_W	sys=1 def=1 usr=1
+52.0	d2_cnt_Wo	sys=2 def=2 usr=1
+52.0	d2_del_W_dbsf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+52.0	d2_del_W_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+52.0	d2_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+52.0	d2_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+52.0	d2_del_W_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+52.0	d2_del_Wo_dbsf	ok; left=1
+52.0	d2_del_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+52.0	d2_del_Wo_def	ok left=1
+52.0	d2_del_Wo_sys	ok left=1
+52.0	d2_del_Wo_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+52.0	d2_upd_W_dbdf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+52.0	d2_upd_W_dbsf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+52.0	d2_upd_W_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+52.0	d2_upd_W_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+52.0	d2_upd_W_def	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+52.0	d2_upd_W_sys	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+52.0	d2_upd_W_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+52.0	d2_upd_Wo_dbdf	ok; name=u
+52.0	d2_upd_Wo_dbsf	ok; name=u
+52.0	d2_upd_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+52.0	d2_upd_Wo_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+52.0	d2_upd_Wo_def	ok name=u
+52.0	d2_upd_Wo_sys	ok name=u
+52.0	d2_upd_Wo_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+52.0	d2_upd_own_W_usr	ok
+52.0	d2_upd_own_Wo_usr	ok
+52.0	d3_b_Inh	b sys=2 def=2 usr=1 ;;
+52.0	d3_b_None	b sys=2 def=2 usr=1 ;;
+52.0	d3_b_W	b sys=1 def=1 usr=1 ;;
+52.0	d3_b_Wo	b sys=2 def=2 usr=1 ;;
+52.0	d3_chain	c_enqueue EX System.AsyncException: Maximum stack depth has been reached. ;; c_outer sys=2 def=2 usr=1 ;;
+52.0	d3_f_Inh	f sys=2 def=2 usr=1 ;;
+52.0	d3_f_None	f sys=2 def=2 usr=1 ;;
+52.0	d3_f_W	f sys=1 def=1 usr=1 ;;
+52.0	d3_f_Wo	f sys=2 def=2 usr=1 ;;
+52.0	d3_fin_Inh	fin sys=1 def=1 usr=1 ;;
+52.0	d3_fin_None	fin sys=1 def=1 usr=1 ;;
+52.0	d3_fin_W	fin sys=1 def=1 usr=1 ;;
+52.0	d3_fin_Wo	fin sys=2 def=2 usr=1 ;;
+52.0	d3_q_Inh_enqW	q sys=2 def=2 usr=1 ;;
+52.0	d3_q_Inh_enqWo	q sys=2 def=2 usr=1 ;;
+52.0	d3_q_None_admin	q sys=2 def=2 usr=2 ;;
+52.0	d3_q_None_enqW	q sys=2 def=2 usr=1 ;;
+52.0	d3_q_None_enqWo	q sys=2 def=2 usr=1 ;;
+52.0	d3_q_W_enqW	q sys=1 def=1 usr=1 ;;
+52.0	d3_q_W_enqWo	q sys=1 def=1 usr=1 ;;
+52.0	d3_q_Wo_enqW	q sys=2 def=2 usr=1 ;;
+52.0	d3_q_Wo_enqWo	q sys=2 def=2 usr=1 ;;
+52.0	d4_01_empty	in=1 after=1
+52.0	d4_02_two	after=2
+52.0	d4_03_getrunas	one=1 two=2 dml=2 limit=150 dmlLimit=150 alias=true
+52.0	d4_04_insert	in=2 after=2
+52.0	d4_05_nested	outer=1 inner=2 after=2
+52.0	d4_06_limit149	ran at=150 after=150
+52.0	d4_06b_limit150	RAW System.LimitException: Too many DML statements: 151
+52.0	d4_08_startTest	d=1
+52.0	d6_07_none_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+52.0	d6_07_none_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+52.0	d6_07_none_del_W_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+52.0	d6_07_none_del_Wo_def	ok
+52.0	d6_07_none_del_Wo_sys	ok
+52.0	d6_07_none_del_Wo_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+52.0	d6_acct_cnt	n=1
+52.0	d6_acct_cntid	n=1
+52.0	d6_acct_cntu	EX System.SecurityException: Access to entity 'Account' denied
+52.0	d6_acct_cntw	n=1
+52.0	d6_acct_dyn	n=1
+52.0	d6_acct_lim	n=1
+52.0	d6_acct_ord	n=1
+52.0	d6_none_cnt	n=1
+52.0	d6_none_cntid	n=1
+52.0	d6_none_cntu	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+52.0	d6_none_cntw	n=1
+52.0	d6_none_dyn	n=1
+52.0	d6_none_lim	n=1
+52.0	d6_none_ord	n=1
+52.0	u1_01_none_true	EX System.NoAccessException: No access to entity
+52.0	u1_01b_none_default	EX System.NoAccessException: No access to entity
+52.0	u1_01c_none_admin	rm= recs=Name; mod={}
+52.0	u1_02_none_false	rm=Sam_None__c=Name; recs=; mod={0}
+52.0	u1_03_ro_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+52.0	u1_03_ro_readable	rm= recs=Name; mod={}
+52.0	u1_03_ro_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+52.0	u1_03_ro_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+52.0	u1_04_sam_ro_c_creatable	rm= recs=Name; mod={}
+52.0	u1_04_sam_ro_c_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+52.0	u1_04_sam_ro_c_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+52.0	u1_04_sam_ro_e_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+52.0	u1_04_sam_ro_e_updatable	rm= recs=Name; mod={}
+52.0	u1_04_sam_ro_e_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+52.0	u1_04c_obj_upsertable	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+52.0	u1_05_aggregate	EX System.InvalidParameterValueException: AggregateResult SObject types are not supported
+52.0	u1_06_null_list	EX System.NullPointerException: Argument cannot be null.
+52.0	u1_06b_null_type	EX System.NullPointerException: Argument cannot be null.
+52.0	u1_06c_empty	rm= recs= mod={}
+52.0	u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+52.0	u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+52.0	u1_09_mixed_types	rm=Sam_Obj__c=Secret__c; recs=Name;Name; mod={0}
+52.0	u1_10_field_denied	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+52.0	u2_01_inactive	EX System.TypeException: System.runAs can only be used with an active user
+52.0	u2_02_null	EX System.NullPointerException: Attempt to de-reference a null object
+52.0	u2_03_nested	a=true b=true c=true d=true
+52.0	u2_05_start_inside	started stopped
+52.0	u2_05b_runas_inside_start	inside stopped
+52.0	u2_06_queue_user	qu same=true ;;
+52.0	u2_06b_queue_stop_outside	qu same=false ;;
+52.0	u2_07_fresh_grant	ins=ok n=1
+52.0	u3_01_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+52.0	u3_02_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+52.0	u3_03_binds_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+52.0	u3_03b_binds_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+52.0	u3_03c_count_sys_clause_user_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+52.0	u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+52.0	u3_04b_null_level_dml	EX System.NullPointerException: Argument 3 cannot be null
+52.0	u4_07_inner	inner sys=1 def=1 usr=1 innerW sys=1 def=1 usr=1 outer sys=2 def=2 usr=1
+52.0	u4_08_mixed_wo_parent	child sys=2 def=1 usr=1 parent sys=2 def=2 usr=1
+52.0	u4_08b_mixed_om_parent	child sys=1 def=1 usr=1 parent sys=1 def=1 usr=1 direct sys=1 def=1 usr=1
+52.0	u4_08c_wo_child_om_parent	child sys=2 def=1 usr=1 parent sys=1 def=1 usr=1
+52.0	u9_pb_W	sys=1 def=1
+52.0	u9_pb_Wo	sys=1 def=1
+53.0	d1_01_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+53.0	d1_02_upd_user	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+53.0	d1_03_del_user	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c left=1
+53.0	d1_04_ups_user_new	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name)
+53.0	d1_04b_ups_user_old	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name, OwnerId)
+53.0	d1_05_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:(); n=0
+53.0	d1_05b_dbins_t	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+53.0	d1_05c_dbins_one_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+53.0	d1_06_dbupd_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();
+53.0	d1_06b_dbupd_t	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+53.0	d1_07_dbdel_f	FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:();FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:(); left=2
+53.0	d1_07b_dbdel_t	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+53.0	d1_07c_dbups_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+53.0	d1_08_create_only_upd	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+53.0	d1_08b_create_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+53.0	d1_08c_create_only_ins	ok
+53.0	d1_09_edit_only_ins	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+53.0	d1_09b_edit_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+53.0	d1_09c_edit_only_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+53.0	d1_10_none_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();
+53.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+53.0	d1_11_ro_ins_def	ok
+53.0	d1_12_ro_ins_sys	ok
+53.0	d1_13_ro_list_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+53.0	d1_14_ro_ins_user_outside	ok
+53.0	d2_cnt_W	sys=1 def=1 usr=1
+53.0	d2_cnt_Wo	sys=2 def=2 usr=1
+53.0	d2_del_W_dbsf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+53.0	d2_del_W_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+53.0	d2_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+53.0	d2_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+53.0	d2_del_W_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+53.0	d2_del_Wo_dbsf	ok; left=1
+53.0	d2_del_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+53.0	d2_del_Wo_def	ok left=1
+53.0	d2_del_Wo_sys	ok left=1
+53.0	d2_del_Wo_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+53.0	d2_upd_W_dbdf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+53.0	d2_upd_W_dbsf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+53.0	d2_upd_W_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+53.0	d2_upd_W_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+53.0	d2_upd_W_def	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+53.0	d2_upd_W_sys	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+53.0	d2_upd_W_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+53.0	d2_upd_Wo_dbdf	ok; name=u
+53.0	d2_upd_Wo_dbsf	ok; name=u
+53.0	d2_upd_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+53.0	d2_upd_Wo_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+53.0	d2_upd_Wo_def	ok name=u
+53.0	d2_upd_Wo_sys	ok name=u
+53.0	d2_upd_Wo_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+53.0	d2_upd_own_W_usr	ok
+53.0	d2_upd_own_Wo_usr	ok
+53.0	d3_b_Inh	b sys=2 def=2 usr=1 ;;
+53.0	d3_b_None	b sys=2 def=2 usr=1 ;;
+53.0	d3_b_W	b sys=1 def=1 usr=1 ;;
+53.0	d3_b_Wo	b sys=2 def=2 usr=1 ;;
+53.0	d3_chain	c_enqueue EX System.AsyncException: Maximum stack depth has been reached. ;; c_outer sys=2 def=2 usr=1 ;;
+53.0	d3_f_Inh	f sys=2 def=2 usr=1 ;;
+53.0	d3_f_None	f sys=2 def=2 usr=1 ;;
+53.0	d3_f_W	f sys=1 def=1 usr=1 ;;
+53.0	d3_f_Wo	f sys=2 def=2 usr=1 ;;
+53.0	d3_fin_Inh	fin sys=1 def=1 usr=1 ;;
+53.0	d3_fin_None	fin sys=1 def=1 usr=1 ;;
+53.0	d3_fin_W	fin sys=1 def=1 usr=1 ;;
+53.0	d3_fin_Wo	fin sys=2 def=2 usr=1 ;;
+53.0	d3_q_Inh_enqW	q sys=2 def=2 usr=1 ;;
+53.0	d3_q_Inh_enqWo	q sys=2 def=2 usr=1 ;;
+53.0	d3_q_None_admin	q sys=2 def=2 usr=2 ;;
+53.0	d3_q_None_enqW	q sys=2 def=2 usr=1 ;;
+53.0	d3_q_None_enqWo	q sys=2 def=2 usr=1 ;;
+53.0	d3_q_W_enqW	q sys=1 def=1 usr=1 ;;
+53.0	d3_q_W_enqWo	q sys=1 def=1 usr=1 ;;
+53.0	d3_q_Wo_enqW	q sys=2 def=2 usr=1 ;;
+53.0	d3_q_Wo_enqWo	q sys=2 def=2 usr=1 ;;
+53.0	d4_01_empty	in=1 after=1
+53.0	d4_02_two	after=2
+53.0	d4_03_getrunas	one=1 two=2 dml=2 limit=150 dmlLimit=150 alias=true
+53.0	d4_04_insert	in=2 after=2
+53.0	d4_05_nested	outer=1 inner=2 after=2
+53.0	d4_06_limit149	ran at=150 after=150
+53.0	d4_06b_limit150	RAW System.LimitException: Too many DML statements: 151
+53.0	d4_08_startTest	d=1
+53.0	d6_07_none_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+53.0	d6_07_none_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+53.0	d6_07_none_del_W_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+53.0	d6_07_none_del_Wo_def	ok
+53.0	d6_07_none_del_Wo_sys	ok
+53.0	d6_07_none_del_Wo_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+53.0	d6_acct_cnt	n=1
+53.0	d6_acct_cntid	n=1
+53.0	d6_acct_cntu	EX System.SecurityException: Access to entity 'Account' denied
+53.0	d6_acct_cntw	n=1
+53.0	d6_acct_dyn	n=1
+53.0	d6_acct_lim	n=1
+53.0	d6_acct_ord	n=1
+53.0	d6_none_cnt	n=1
+53.0	d6_none_cntid	n=1
+53.0	d6_none_cntu	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+53.0	d6_none_cntw	n=1
+53.0	d6_none_dyn	n=1
+53.0	d6_none_lim	n=1
+53.0	d6_none_ord	n=1
+53.0	u1_01_none_true	EX System.NoAccessException: No access to entity
+53.0	u1_01b_none_default	EX System.NoAccessException: No access to entity
+53.0	u1_01c_none_admin	rm= recs=Name; mod={}
+53.0	u1_02_none_false	rm=Sam_None__c=Name; recs=; mod={0}
+53.0	u1_03_ro_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+53.0	u1_03_ro_readable	rm= recs=Name; mod={}
+53.0	u1_03_ro_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+53.0	u1_03_ro_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+53.0	u1_04_sam_ro_c_creatable	rm= recs=Name; mod={}
+53.0	u1_04_sam_ro_c_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+53.0	u1_04_sam_ro_c_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+53.0	u1_04_sam_ro_e_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+53.0	u1_04_sam_ro_e_updatable	rm= recs=Name; mod={}
+53.0	u1_04_sam_ro_e_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+53.0	u1_04c_obj_upsertable	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+53.0	u1_05_aggregate	EX System.InvalidParameterValueException: AggregateResult SObject types are not supported
+53.0	u1_06_null_list	EX System.NullPointerException: Argument cannot be null.
+53.0	u1_06b_null_type	EX System.NullPointerException: Argument cannot be null.
+53.0	u1_06c_empty	rm= recs= mod={}
+53.0	u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+53.0	u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+53.0	u1_09_mixed_types	rm=Sam_Obj__c=Secret__c; recs=Name;Name; mod={0}
+53.0	u1_10_field_denied	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+53.0	u2_01_inactive	EX System.TypeException: System.runAs can only be used with an active user
+53.0	u2_02_null	EX System.NullPointerException: Attempt to de-reference a null object
+53.0	u2_03_nested	a=true b=true c=true d=true
+53.0	u2_05_start_inside	started stopped
+53.0	u2_05b_runas_inside_start	inside stopped
+53.0	u2_06_queue_user	qu same=true ;;
+53.0	u2_06b_queue_stop_outside	qu same=false ;;
+53.0	u2_07_fresh_grant	ins=ok n=1
+53.0	u3_01_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+53.0	u3_02_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+53.0	u3_03_binds_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+53.0	u3_03b_binds_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+53.0	u3_03c_count_sys_clause_user_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+53.0	u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+53.0	u3_04b_null_level_dml	EX System.NullPointerException: Argument 3 cannot be null
+53.0	u4_07_inner	inner sys=1 def=1 usr=1 innerW sys=1 def=1 usr=1 outer sys=2 def=2 usr=1
+53.0	u4_08_mixed_wo_parent	child sys=2 def=1 usr=1 parent sys=2 def=2 usr=1
+53.0	u4_08b_mixed_om_parent	child sys=1 def=1 usr=1 parent sys=1 def=1 usr=1 direct sys=1 def=1 usr=1
+53.0	u4_08c_wo_child_om_parent	child sys=2 def=1 usr=1 parent sys=1 def=1 usr=1
+53.0	u9_pb_W	sys=1 def=1
+53.0	u9_pb_Wo	sys=1 def=1
+54.0	d1_01_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+54.0	d1_02_upd_user	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+54.0	d1_03_del_user	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c left=1
+54.0	d1_04_ups_user_new	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name)
+54.0	d1_04b_ups_user_old	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name, OwnerId)
+54.0	d1_05_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:(); n=0
+54.0	d1_05b_dbins_t	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+54.0	d1_05c_dbins_one_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+54.0	d1_06_dbupd_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();
+54.0	d1_06b_dbupd_t	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+54.0	d1_07_dbdel_f	FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:();FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:(); left=2
+54.0	d1_07b_dbdel_t	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+54.0	d1_07c_dbups_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+54.0	d1_08_create_only_upd	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+54.0	d1_08b_create_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+54.0	d1_08c_create_only_ins	ok
+54.0	d1_09_edit_only_ins	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+54.0	d1_09b_edit_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+54.0	d1_09c_edit_only_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+54.0	d1_10_none_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();
+54.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+54.0	d1_11_ro_ins_def	ok
+54.0	d1_12_ro_ins_sys	ok
+54.0	d1_13_ro_list_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+54.0	d1_14_ro_ins_user_outside	ok
+54.0	d2_cnt_W	sys=1 def=1 usr=1
+54.0	d2_cnt_Wo	sys=2 def=2 usr=1
+54.0	d2_del_W_dbsf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+54.0	d2_del_W_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+54.0	d2_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+54.0	d2_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+54.0	d2_del_W_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+54.0	d2_del_Wo_dbsf	ok; left=1
+54.0	d2_del_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+54.0	d2_del_Wo_def	ok left=1
+54.0	d2_del_Wo_sys	ok left=1
+54.0	d2_del_Wo_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+54.0	d2_upd_W_dbdf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+54.0	d2_upd_W_dbsf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+54.0	d2_upd_W_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+54.0	d2_upd_W_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+54.0	d2_upd_W_def	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+54.0	d2_upd_W_sys	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+54.0	d2_upd_W_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+54.0	d2_upd_Wo_dbdf	ok; name=u
+54.0	d2_upd_Wo_dbsf	ok; name=u
+54.0	d2_upd_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+54.0	d2_upd_Wo_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+54.0	d2_upd_Wo_def	ok name=u
+54.0	d2_upd_Wo_sys	ok name=u
+54.0	d2_upd_Wo_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+54.0	d2_upd_own_W_usr	ok
+54.0	d2_upd_own_Wo_usr	ok
+54.0	d3_b_Inh	b sys=2 def=2 usr=1 ;;
+54.0	d3_b_None	b sys=2 def=2 usr=1 ;;
+54.0	d3_b_W	b sys=1 def=1 usr=1 ;;
+54.0	d3_b_Wo	b sys=2 def=2 usr=1 ;;
+54.0	d3_chain	c_enqueue EX System.AsyncException: Maximum stack depth has been reached. ;; c_outer sys=2 def=2 usr=1 ;;
+54.0	d3_f_Inh	f sys=2 def=2 usr=1 ;;
+54.0	d3_f_None	f sys=2 def=2 usr=1 ;;
+54.0	d3_f_W	f sys=1 def=1 usr=1 ;;
+54.0	d3_f_Wo	f sys=2 def=2 usr=1 ;;
+54.0	d3_fin_Inh	fin sys=1 def=1 usr=1 ;;
+54.0	d3_fin_None	fin sys=1 def=1 usr=1 ;;
+54.0	d3_fin_W	fin sys=1 def=1 usr=1 ;;
+54.0	d3_fin_Wo	fin sys=2 def=2 usr=1 ;;
+54.0	d3_q_Inh_enqW	q sys=2 def=2 usr=1 ;;
+54.0	d3_q_Inh_enqWo	q sys=2 def=2 usr=1 ;;
+54.0	d3_q_None_admin	q sys=2 def=2 usr=2 ;;
+54.0	d3_q_None_enqW	q sys=2 def=2 usr=1 ;;
+54.0	d3_q_None_enqWo	q sys=2 def=2 usr=1 ;;
+54.0	d3_q_W_enqW	q sys=1 def=1 usr=1 ;;
+54.0	d3_q_W_enqWo	q sys=1 def=1 usr=1 ;;
+54.0	d3_q_Wo_enqW	q sys=2 def=2 usr=1 ;;
+54.0	d3_q_Wo_enqWo	q sys=2 def=2 usr=1 ;;
+54.0	d4_01_empty	in=1 after=1
+54.0	d4_02_two	after=2
+54.0	d4_03_getrunas	one=1 two=2 dml=2 limit=150 dmlLimit=150 alias=true
+54.0	d4_04_insert	in=2 after=2
+54.0	d4_05_nested	outer=1 inner=2 after=2
+54.0	d4_06_limit149	ran at=150 after=150
+54.0	d4_06b_limit150	RAW System.LimitException: Too many DML statements: 151
+54.0	d4_08_startTest	d=1
+54.0	d6_07_none_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+54.0	d6_07_none_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+54.0	d6_07_none_del_W_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+54.0	d6_07_none_del_Wo_def	ok
+54.0	d6_07_none_del_Wo_sys	ok
+54.0	d6_07_none_del_Wo_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+54.0	d6_acct_cnt	n=1
+54.0	d6_acct_cntid	n=1
+54.0	d6_acct_cntu	EX System.SecurityException: Access to entity 'Account' denied
+54.0	d6_acct_cntw	n=1
+54.0	d6_acct_dyn	n=1
+54.0	d6_acct_lim	n=1
+54.0	d6_acct_ord	n=1
+54.0	d6_none_cnt	n=1
+54.0	d6_none_cntid	n=1
+54.0	d6_none_cntu	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+54.0	d6_none_cntw	n=1
+54.0	d6_none_dyn	n=1
+54.0	d6_none_lim	n=1
+54.0	d6_none_ord	n=1
+54.0	u1_01_none_true	EX System.NoAccessException: No access to entity
+54.0	u1_01b_none_default	EX System.NoAccessException: No access to entity
+54.0	u1_01c_none_admin	rm= recs=Name; mod={}
+54.0	u1_02_none_false	rm=Sam_None__c=Name; recs=; mod={0}
+54.0	u1_03_ro_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+54.0	u1_03_ro_readable	rm= recs=Name; mod={}
+54.0	u1_03_ro_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+54.0	u1_03_ro_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+54.0	u1_04_sam_ro_c_creatable	rm= recs=Name; mod={}
+54.0	u1_04_sam_ro_c_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+54.0	u1_04_sam_ro_c_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+54.0	u1_04_sam_ro_e_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+54.0	u1_04_sam_ro_e_updatable	rm= recs=Name; mod={}
+54.0	u1_04_sam_ro_e_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+54.0	u1_04c_obj_upsertable	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+54.0	u1_05_aggregate	EX System.InvalidParameterValueException: AggregateResult SObject types are not supported
+54.0	u1_06_null_list	EX System.NullPointerException: Argument cannot be null.
+54.0	u1_06b_null_type	EX System.NullPointerException: Argument cannot be null.
+54.0	u1_06c_empty	rm= recs= mod={}
+54.0	u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+54.0	u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+54.0	u1_09_mixed_types	rm=Sam_Obj__c=Secret__c; recs=Name;Name; mod={0}
+54.0	u1_10_field_denied	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+54.0	u2_01_inactive	EX System.TypeException: System.runAs can only be used with an active user
+54.0	u2_02_null	EX System.NullPointerException: Attempt to de-reference a null object
+54.0	u2_03_nested	a=true b=true c=true d=true
+54.0	u2_05_start_inside	started stopped
+54.0	u2_05b_runas_inside_start	inside stopped
+54.0	u2_06_queue_user	qu same=true ;;
+54.0	u2_06b_queue_stop_outside	qu same=false ;;
+54.0	u2_07_fresh_grant	ins=ok n=1
+54.0	u3_01_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+54.0	u3_02_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+54.0	u3_03_binds_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+54.0	u3_03b_binds_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+54.0	u3_03c_count_sys_clause_user_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+54.0	u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+54.0	u3_04b_null_level_dml	EX System.NullPointerException: Argument 3 cannot be null
+54.0	u4_07_inner	inner sys=1 def=1 usr=1 innerW sys=1 def=1 usr=1 outer sys=2 def=2 usr=1
+54.0	u4_08_mixed_wo_parent	child sys=2 def=1 usr=1 parent sys=2 def=2 usr=1
+54.0	u4_08b_mixed_om_parent	child sys=1 def=1 usr=1 parent sys=1 def=1 usr=1 direct sys=1 def=1 usr=1
+54.0	u4_08c_wo_child_om_parent	child sys=2 def=1 usr=1 parent sys=1 def=1 usr=1
+54.0	u9_pb_W	sys=1 def=1
+54.0	u9_pb_Wo	sys=1 def=1
+55.0	d1_01_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+55.0	d1_02_upd_user	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+55.0	d1_03_del_user	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c left=1
+55.0	d1_04_ups_user_new	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name)
+55.0	d1_04b_ups_user_old	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name, OwnerId)
+55.0	d1_05_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:(); n=0
+55.0	d1_05b_dbins_t	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+55.0	d1_05c_dbins_one_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+55.0	d1_06_dbupd_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();
+55.0	d1_06b_dbupd_t	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+55.0	d1_07_dbdel_f	FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:();FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:(); left=2
+55.0	d1_07b_dbdel_t	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+55.0	d1_07c_dbups_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+55.0	d1_08_create_only_upd	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+55.0	d1_08b_create_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+55.0	d1_08c_create_only_ins	ok
+55.0	d1_09_edit_only_ins	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+55.0	d1_09b_edit_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+55.0	d1_09c_edit_only_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+55.0	d1_10_none_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();
+55.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+55.0	d1_11_ro_ins_def	ok
+55.0	d1_12_ro_ins_sys	ok
+55.0	d1_13_ro_list_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+55.0	d1_14_ro_ins_user_outside	ok
+55.0	d2_cnt_W	sys=1 def=1 usr=1
+55.0	d2_cnt_Wo	sys=2 def=2 usr=1
+55.0	d2_del_W_dbsf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+55.0	d2_del_W_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+55.0	d2_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+55.0	d2_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+55.0	d2_del_W_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+55.0	d2_del_Wo_dbsf	ok; left=1
+55.0	d2_del_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+55.0	d2_del_Wo_def	ok left=1
+55.0	d2_del_Wo_sys	ok left=1
+55.0	d2_del_Wo_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+55.0	d2_upd_W_dbdf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+55.0	d2_upd_W_dbsf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+55.0	d2_upd_W_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+55.0	d2_upd_W_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+55.0	d2_upd_W_def	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+55.0	d2_upd_W_sys	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+55.0	d2_upd_W_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+55.0	d2_upd_Wo_dbdf	ok; name=u
+55.0	d2_upd_Wo_dbsf	ok; name=u
+55.0	d2_upd_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+55.0	d2_upd_Wo_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+55.0	d2_upd_Wo_def	ok name=u
+55.0	d2_upd_Wo_sys	ok name=u
+55.0	d2_upd_Wo_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+55.0	d2_upd_own_W_usr	ok
+55.0	d2_upd_own_Wo_usr	ok
+55.0	d3_b_Inh	b sys=2 def=2 usr=1 ;;
+55.0	d3_b_None	b sys=2 def=2 usr=1 ;;
+55.0	d3_b_W	b sys=1 def=1 usr=1 ;;
+55.0	d3_b_Wo	b sys=2 def=2 usr=1 ;;
+55.0	d3_chain	c_enqueue EX System.AsyncException: Maximum stack depth has been reached. ;; c_outer sys=2 def=2 usr=1 ;;
+55.0	d3_f_Inh	f sys=2 def=2 usr=1 ;;
+55.0	d3_f_None	f sys=2 def=2 usr=1 ;;
+55.0	d3_f_W	f sys=1 def=1 usr=1 ;;
+55.0	d3_f_Wo	f sys=2 def=2 usr=1 ;;
+55.0	d3_fin_Inh	fin sys=1 def=1 usr=1 ;;
+55.0	d3_fin_None	fin sys=1 def=1 usr=1 ;;
+55.0	d3_fin_W	fin sys=1 def=1 usr=1 ;;
+55.0	d3_fin_Wo	fin sys=2 def=2 usr=1 ;;
+55.0	d3_q_Inh_enqW	q sys=2 def=2 usr=1 ;;
+55.0	d3_q_Inh_enqWo	q sys=2 def=2 usr=1 ;;
+55.0	d3_q_None_admin	q sys=2 def=2 usr=2 ;;
+55.0	d3_q_None_enqW	q sys=2 def=2 usr=1 ;;
+55.0	d3_q_None_enqWo	q sys=2 def=2 usr=1 ;;
+55.0	d3_q_W_enqW	q sys=1 def=1 usr=1 ;;
+55.0	d3_q_W_enqWo	q sys=1 def=1 usr=1 ;;
+55.0	d3_q_Wo_enqW	q sys=2 def=2 usr=1 ;;
+55.0	d3_q_Wo_enqWo	q sys=2 def=2 usr=1 ;;
+55.0	d4_01_empty	in=1 after=1
+55.0	d4_02_two	after=2
+55.0	d4_03_getrunas	one=1 two=2 dml=2 limit=150 dmlLimit=150 alias=true
+55.0	d4_04_insert	in=2 after=2
+55.0	d4_05_nested	outer=1 inner=2 after=2
+55.0	d4_06_limit149	ran at=150 after=150
+55.0	d4_06b_limit150	RAW System.LimitException: Too many DML statements: 151
+55.0	d4_08_startTest	d=1
+55.0	d6_07_none_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+55.0	d6_07_none_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+55.0	d6_07_none_del_W_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+55.0	d6_07_none_del_Wo_def	ok
+55.0	d6_07_none_del_Wo_sys	ok
+55.0	d6_07_none_del_Wo_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+55.0	d6_acct_cnt	n=1
+55.0	d6_acct_cntid	n=1
+55.0	d6_acct_cntu	EX System.SecurityException: Access to entity 'Account' denied
+55.0	d6_acct_cntw	n=1
+55.0	d6_acct_dyn	n=1
+55.0	d6_acct_lim	n=1
+55.0	d6_acct_ord	n=1
+55.0	d6_none_cnt	n=1
+55.0	d6_none_cntid	n=1
+55.0	d6_none_cntu	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+55.0	d6_none_cntw	n=1
+55.0	d6_none_dyn	n=1
+55.0	d6_none_lim	n=1
+55.0	d6_none_ord	n=1
+55.0	u1_01_none_true	EX System.NoAccessException: No access to entity
+55.0	u1_01b_none_default	EX System.NoAccessException: No access to entity
+55.0	u1_01c_none_admin	rm= recs=Name; mod={}
+55.0	u1_02_none_false	rm=Sam_None__c=Name; recs=; mod={0}
+55.0	u1_03_ro_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+55.0	u1_03_ro_readable	rm= recs=Name; mod={}
+55.0	u1_03_ro_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+55.0	u1_03_ro_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+55.0	u1_04_sam_ro_c_creatable	rm= recs=Name; mod={}
+55.0	u1_04_sam_ro_c_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+55.0	u1_04_sam_ro_c_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+55.0	u1_04_sam_ro_e_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+55.0	u1_04_sam_ro_e_updatable	rm= recs=Name; mod={}
+55.0	u1_04_sam_ro_e_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+55.0	u1_04c_obj_upsertable	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+55.0	u1_05_aggregate	EX System.InvalidParameterValueException: AggregateResult SObject types are not supported
+55.0	u1_06_null_list	EX System.NullPointerException: Argument cannot be null.
+55.0	u1_06b_null_type	EX System.NullPointerException: Argument cannot be null.
+55.0	u1_06c_empty	rm= recs= mod={}
+55.0	u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+55.0	u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+55.0	u1_09_mixed_types	rm=Sam_Obj__c=Secret__c; recs=Name;Name; mod={0}
+55.0	u1_10_field_denied	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+55.0	u2_01_inactive	EX System.TypeException: System.runAs can only be used with an active user
+55.0	u2_02_null	EX System.NullPointerException: Attempt to de-reference a null object
+55.0	u2_03_nested	a=true b=true c=true d=true
+55.0	u2_05_start_inside	started stopped
+55.0	u2_05b_runas_inside_start	inside stopped
+55.0	u2_06_queue_user	qu same=true ;;
+55.0	u2_06b_queue_stop_outside	qu same=false ;;
+55.0	u2_07_fresh_grant	ins=ok n=1
+55.0	u3_01_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+55.0	u3_02_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+55.0	u3_03_binds_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+55.0	u3_03b_binds_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+55.0	u3_03c_count_sys_clause_user_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+55.0	u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+55.0	u3_04b_null_level_dml	EX System.NullPointerException: Argument 3 cannot be null
+55.0	u4_07_inner	inner sys=1 def=1 usr=1 innerW sys=1 def=1 usr=1 outer sys=2 def=2 usr=1
+55.0	u4_08_mixed_wo_parent	child sys=2 def=1 usr=1 parent sys=2 def=2 usr=1
+55.0	u4_08b_mixed_om_parent	child sys=1 def=1 usr=1 parent sys=1 def=1 usr=1 direct sys=1 def=1 usr=1
+55.0	u4_08c_wo_child_om_parent	child sys=2 def=1 usr=1 parent sys=1 def=1 usr=1
+55.0	u9_pb_W	sys=1 def=1
+55.0	u9_pb_Wo	sys=1 def=1
+56.0	d1_01_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+56.0	d1_02_upd_user	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+56.0	d1_03_del_user	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c left=1
+56.0	d1_04_ups_user_new	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name)
+56.0	d1_04b_ups_user_old	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name, OwnerId)
+56.0	d1_05_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:(); n=0
+56.0	d1_05b_dbins_t	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+56.0	d1_05c_dbins_one_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+56.0	d1_06_dbupd_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();
+56.0	d1_06b_dbupd_t	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+56.0	d1_07_dbdel_f	FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:();FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:(); left=2
+56.0	d1_07b_dbdel_t	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+56.0	d1_07c_dbups_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+56.0	d1_08_create_only_upd	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+56.0	d1_08b_create_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+56.0	d1_08c_create_only_ins	ok
+56.0	d1_09_edit_only_ins	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+56.0	d1_09b_edit_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+56.0	d1_09c_edit_only_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+56.0	d1_10_none_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();
+56.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+56.0	d1_11_ro_ins_def	ok
+56.0	d1_12_ro_ins_sys	ok
+56.0	d1_13_ro_list_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+56.0	d1_14_ro_ins_user_outside	ok
+56.0	d2_cnt_W	sys=1 def=1 usr=1
+56.0	d2_cnt_Wo	sys=2 def=2 usr=1
+56.0	d2_del_W_dbsf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+56.0	d2_del_W_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+56.0	d2_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+56.0	d2_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+56.0	d2_del_W_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+56.0	d2_del_Wo_dbsf	ok; left=1
+56.0	d2_del_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+56.0	d2_del_Wo_def	ok left=1
+56.0	d2_del_Wo_sys	ok left=1
+56.0	d2_del_Wo_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+56.0	d2_upd_W_dbdf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+56.0	d2_upd_W_dbsf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+56.0	d2_upd_W_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+56.0	d2_upd_W_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+56.0	d2_upd_W_def	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+56.0	d2_upd_W_sys	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+56.0	d2_upd_W_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+56.0	d2_upd_Wo_dbdf	ok; name=u
+56.0	d2_upd_Wo_dbsf	ok; name=u
+56.0	d2_upd_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+56.0	d2_upd_Wo_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+56.0	d2_upd_Wo_def	ok name=u
+56.0	d2_upd_Wo_sys	ok name=u
+56.0	d2_upd_Wo_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+56.0	d2_upd_own_W_usr	ok
+56.0	d2_upd_own_Wo_usr	ok
+56.0	d3_b_Inh	b sys=2 def=2 usr=1 ;;
+56.0	d3_b_None	b sys=2 def=2 usr=1 ;;
+56.0	d3_b_W	b sys=1 def=1 usr=1 ;;
+56.0	d3_b_Wo	b sys=2 def=2 usr=1 ;;
+56.0	d3_chain	c_enqueue EX System.AsyncException: Maximum stack depth has been reached. ;; c_outer sys=2 def=2 usr=1 ;;
+56.0	d3_f_Inh	f sys=2 def=2 usr=1 ;;
+56.0	d3_f_None	f sys=2 def=2 usr=1 ;;
+56.0	d3_f_W	f sys=1 def=1 usr=1 ;;
+56.0	d3_f_Wo	f sys=2 def=2 usr=1 ;;
+56.0	d3_fin_Inh	fin sys=1 def=1 usr=1 ;;
+56.0	d3_fin_None	fin sys=1 def=1 usr=1 ;;
+56.0	d3_fin_W	fin sys=1 def=1 usr=1 ;;
+56.0	d3_fin_Wo	fin sys=2 def=2 usr=1 ;;
+56.0	d3_q_Inh_enqW	q sys=2 def=2 usr=1 ;;
+56.0	d3_q_Inh_enqWo	q sys=2 def=2 usr=1 ;;
+56.0	d3_q_None_admin	q sys=2 def=2 usr=2 ;;
+56.0	d3_q_None_enqW	q sys=2 def=2 usr=1 ;;
+56.0	d3_q_None_enqWo	q sys=2 def=2 usr=1 ;;
+56.0	d3_q_W_enqW	q sys=1 def=1 usr=1 ;;
+56.0	d3_q_W_enqWo	q sys=1 def=1 usr=1 ;;
+56.0	d3_q_Wo_enqW	q sys=2 def=2 usr=1 ;;
+56.0	d3_q_Wo_enqWo	q sys=2 def=2 usr=1 ;;
+56.0	d4_01_empty	in=1 after=1
+56.0	d4_02_two	after=2
+56.0	d4_03_getrunas	one=1 two=2 dml=2 limit=150 dmlLimit=150 alias=true
+56.0	d4_04_insert	in=2 after=2
+56.0	d4_05_nested	outer=1 inner=2 after=2
+56.0	d4_06_limit149	ran at=150 after=150
+56.0	d4_06b_limit150	RAW System.LimitException: Too many DML statements: 151
+56.0	d4_08_startTest	d=1
+56.0	d6_07_none_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+56.0	d6_07_none_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+56.0	d6_07_none_del_W_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+56.0	d6_07_none_del_Wo_def	ok
+56.0	d6_07_none_del_Wo_sys	ok
+56.0	d6_07_none_del_Wo_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+56.0	d6_acct_cnt	n=1
+56.0	d6_acct_cntid	n=1
+56.0	d6_acct_cntu	EX System.SecurityException: Access to entity 'Account' denied
+56.0	d6_acct_cntw	n=1
+56.0	d6_acct_dyn	n=1
+56.0	d6_acct_lim	n=1
+56.0	d6_acct_ord	n=1
+56.0	d6_none_cnt	n=1
+56.0	d6_none_cntid	n=1
+56.0	d6_none_cntu	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+56.0	d6_none_cntw	n=1
+56.0	d6_none_dyn	n=1
+56.0	d6_none_lim	n=1
+56.0	d6_none_ord	n=1
+56.0	u1_01_none_true	EX System.NoAccessException: No access to entity
+56.0	u1_01b_none_default	EX System.NoAccessException: No access to entity
+56.0	u1_01c_none_admin	rm= recs=Name; mod={}
+56.0	u1_02_none_false	rm=Sam_None__c=Name; recs=; mod={0}
+56.0	u1_03_ro_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+56.0	u1_03_ro_readable	rm= recs=Name; mod={}
+56.0	u1_03_ro_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+56.0	u1_03_ro_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+56.0	u1_04_sam_ro_c_creatable	rm= recs=Name; mod={}
+56.0	u1_04_sam_ro_c_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+56.0	u1_04_sam_ro_c_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+56.0	u1_04_sam_ro_e_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+56.0	u1_04_sam_ro_e_updatable	rm= recs=Name; mod={}
+56.0	u1_04_sam_ro_e_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+56.0	u1_04c_obj_upsertable	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+56.0	u1_05_aggregate	EX System.InvalidParameterValueException: AggregateResult SObject types are not supported
+56.0	u1_06_null_list	EX System.NullPointerException: Argument cannot be null.
+56.0	u1_06b_null_type	EX System.NullPointerException: Argument cannot be null.
+56.0	u1_06c_empty	rm= recs= mod={}
+56.0	u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+56.0	u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+56.0	u1_09_mixed_types	rm=Sam_Obj__c=Secret__c; recs=Name;Name; mod={0}
+56.0	u1_10_field_denied	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+56.0	u2_01_inactive	EX System.TypeException: System.runAs can only be used with an active user
+56.0	u2_02_null	EX System.NullPointerException: Attempt to de-reference a null object
+56.0	u2_03_nested	a=true b=true c=true d=true
+56.0	u2_05_start_inside	started stopped
+56.0	u2_05b_runas_inside_start	inside stopped
+56.0	u2_06_queue_user	qu same=true ;;
+56.0	u2_06b_queue_stop_outside	qu same=false ;;
+56.0	u2_07_fresh_grant	ins=ok n=1
+56.0	u3_01_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+56.0	u3_02_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+56.0	u3_03_binds_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+56.0	u3_03b_binds_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+56.0	u3_03c_count_sys_clause_user_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+56.0	u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+56.0	u3_04b_null_level_dml	EX System.NullPointerException: Argument 3 cannot be null
+56.0	u4_07_inner	inner sys=1 def=1 usr=1 innerW sys=1 def=1 usr=1 outer sys=2 def=2 usr=1
+56.0	u4_08_mixed_wo_parent	child sys=2 def=1 usr=1 parent sys=2 def=2 usr=1
+56.0	u4_08b_mixed_om_parent	child sys=1 def=1 usr=1 parent sys=1 def=1 usr=1 direct sys=1 def=1 usr=1
+56.0	u4_08c_wo_child_om_parent	child sys=2 def=1 usr=1 parent sys=1 def=1 usr=1
+56.0	u9_pb_W	sys=1 def=1
+56.0	u9_pb_Wo	sys=1 def=1
+57.0	d1_01_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+57.0	d1_02_upd_user	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+57.0	d1_03_del_user	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c left=1
+57.0	d1_04_ups_user_new	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name)
+57.0	d1_04b_ups_user_old	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name, OwnerId)
+57.0	d1_05_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:(); n=0
+57.0	d1_05b_dbins_t	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+57.0	d1_05c_dbins_one_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+57.0	d1_06_dbupd_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();
+57.0	d1_06b_dbupd_t	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+57.0	d1_07_dbdel_f	FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:();FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:(); left=2
+57.0	d1_07b_dbdel_t	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+57.0	d1_07c_dbups_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+57.0	d1_08_create_only_upd	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+57.0	d1_08b_create_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+57.0	d1_08c_create_only_ins	ok
+57.0	d1_09_edit_only_ins	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+57.0	d1_09b_edit_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+57.0	d1_09c_edit_only_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+57.0	d1_10_none_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();
+57.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+57.0	d1_11_ro_ins_def	ok
+57.0	d1_12_ro_ins_sys	ok
+57.0	d1_13_ro_list_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+57.0	d1_14_ro_ins_user_outside	ok
+57.0	d2_cnt_W	sys=1 def=1 usr=1
+57.0	d2_cnt_Wo	sys=2 def=2 usr=1
+57.0	d2_del_W_dbsf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+57.0	d2_del_W_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+57.0	d2_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+57.0	d2_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+57.0	d2_del_W_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+57.0	d2_del_Wo_dbsf	ok; left=1
+57.0	d2_del_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+57.0	d2_del_Wo_def	ok left=1
+57.0	d2_del_Wo_sys	ok left=1
+57.0	d2_del_Wo_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+57.0	d2_upd_W_dbdf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+57.0	d2_upd_W_dbsf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+57.0	d2_upd_W_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+57.0	d2_upd_W_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+57.0	d2_upd_W_def	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+57.0	d2_upd_W_sys	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+57.0	d2_upd_W_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+57.0	d2_upd_Wo_dbdf	ok; name=u
+57.0	d2_upd_Wo_dbsf	ok; name=u
+57.0	d2_upd_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+57.0	d2_upd_Wo_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+57.0	d2_upd_Wo_def	ok name=u
+57.0	d2_upd_Wo_sys	ok name=u
+57.0	d2_upd_Wo_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+57.0	d2_upd_own_W_usr	ok
+57.0	d2_upd_own_Wo_usr	ok
+57.0	d3_b_Inh	b sys=2 def=2 usr=1 ;;
+57.0	d3_b_None	b sys=2 def=2 usr=1 ;;
+57.0	d3_b_W	b sys=1 def=1 usr=1 ;;
+57.0	d3_b_Wo	b sys=2 def=2 usr=1 ;;
+57.0	d3_chain	c_enqueue EX System.AsyncException: Maximum stack depth has been reached. ;; c_outer sys=2 def=2 usr=1 ;;
+57.0	d3_f_Inh	f sys=2 def=2 usr=1 ;;
+57.0	d3_f_None	f sys=2 def=2 usr=1 ;;
+57.0	d3_f_W	f sys=1 def=1 usr=1 ;;
+57.0	d3_f_Wo	f sys=2 def=2 usr=1 ;;
+57.0	d3_fin_Inh	fin sys=1 def=1 usr=1 ;;
+57.0	d3_fin_None	fin sys=1 def=1 usr=1 ;;
+57.0	d3_fin_W	fin sys=1 def=1 usr=1 ;;
+57.0	d3_fin_Wo	fin sys=2 def=2 usr=1 ;;
+57.0	d3_q_Inh_enqW	q sys=2 def=2 usr=1 ;;
+57.0	d3_q_Inh_enqWo	q sys=2 def=2 usr=1 ;;
+57.0	d3_q_None_admin	q sys=2 def=2 usr=2 ;;
+57.0	d3_q_None_enqW	q sys=2 def=2 usr=1 ;;
+57.0	d3_q_None_enqWo	q sys=2 def=2 usr=1 ;;
+57.0	d3_q_W_enqW	q sys=1 def=1 usr=1 ;;
+57.0	d3_q_W_enqWo	q sys=1 def=1 usr=1 ;;
+57.0	d3_q_Wo_enqW	q sys=2 def=2 usr=1 ;;
+57.0	d3_q_Wo_enqWo	q sys=2 def=2 usr=1 ;;
+57.0	d4_01_empty	in=1 after=1
+57.0	d4_02_two	after=2
+57.0	d4_03_getrunas	one=1 two=2 dml=2 limit=150 dmlLimit=150 alias=true
+57.0	d4_04_insert	in=2 after=2
+57.0	d4_05_nested	outer=1 inner=2 after=2
+57.0	d4_06_limit149	ran at=150 after=150
+57.0	d4_06b_limit150	RAW System.LimitException: Too many DML statements: 151
+57.0	d4_08_startTest	d=1
+57.0	d6_07_none_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+57.0	d6_07_none_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+57.0	d6_07_none_del_W_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+57.0	d6_07_none_del_Wo_def	ok
+57.0	d6_07_none_del_Wo_sys	ok
+57.0	d6_07_none_del_Wo_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+57.0	d6_acct_cnt	n=1
+57.0	d6_acct_cntid	n=1
+57.0	d6_acct_cntu	EX System.SecurityException: Access to entity 'Account' denied
+57.0	d6_acct_cntw	n=1
+57.0	d6_acct_dyn	n=1
+57.0	d6_acct_lim	n=1
+57.0	d6_acct_ord	n=1
+57.0	d6_none_cnt	n=1
+57.0	d6_none_cntid	n=1
+57.0	d6_none_cntu	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+57.0	d6_none_cntw	n=1
+57.0	d6_none_dyn	n=1
+57.0	d6_none_lim	n=1
+57.0	d6_none_ord	n=1
+57.0	u1_01_none_true	EX System.NoAccessException: No access to entity
+57.0	u1_01b_none_default	EX System.NoAccessException: No access to entity
+57.0	u1_01c_none_admin	rm= recs=Name; mod={}
+57.0	u1_02_none_false	rm=Sam_None__c=Name; recs=; mod={0}
+57.0	u1_03_ro_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+57.0	u1_03_ro_readable	rm= recs=Name; mod={}
+57.0	u1_03_ro_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+57.0	u1_03_ro_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+57.0	u1_04_sam_ro_c_creatable	rm= recs=Name; mod={}
+57.0	u1_04_sam_ro_c_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+57.0	u1_04_sam_ro_c_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+57.0	u1_04_sam_ro_e_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+57.0	u1_04_sam_ro_e_updatable	rm= recs=Name; mod={}
+57.0	u1_04_sam_ro_e_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+57.0	u1_04c_obj_upsertable	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+57.0	u1_05_aggregate	EX System.InvalidParameterValueException: AggregateResult SObject types are not supported
+57.0	u1_06_null_list	EX System.NullPointerException: Argument cannot be null.
+57.0	u1_06b_null_type	EX System.NullPointerException: Argument cannot be null.
+57.0	u1_06c_empty	rm= recs= mod={}
+57.0	u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+57.0	u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+57.0	u1_09_mixed_types	rm=Sam_Obj__c=Secret__c; recs=Name;Name; mod={0}
+57.0	u1_10_field_denied	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+57.0	u2_01_inactive	EX System.TypeException: System.runAs can only be used with an active user
+57.0	u2_02_null	EX System.NullPointerException: Attempt to de-reference a null object
+57.0	u2_03_nested	a=true b=true c=true d=true
+57.0	u2_05_start_inside	started stopped
+57.0	u2_05b_runas_inside_start	inside stopped
+57.0	u2_06_queue_user	qu same=true ;;
+57.0	u2_06b_queue_stop_outside	qu same=false ;;
+57.0	u2_07_fresh_grant	ins=ok n=1
+57.0	u3_01_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+57.0	u3_02_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+57.0	u3_03_binds_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+57.0	u3_03b_binds_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+57.0	u3_03c_count_sys_clause_user_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+57.0	u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+57.0	u3_04b_null_level_dml	EX System.NullPointerException: Argument 3 cannot be null
+57.0	u4_07_inner	inner sys=1 def=1 usr=1 innerW sys=1 def=1 usr=1 outer sys=2 def=2 usr=1
+57.0	u4_08_mixed_wo_parent	child sys=2 def=1 usr=1 parent sys=2 def=2 usr=1
+57.0	u4_08b_mixed_om_parent	child sys=1 def=1 usr=1 parent sys=1 def=1 usr=1 direct sys=1 def=1 usr=1
+57.0	u4_08c_wo_child_om_parent	child sys=2 def=1 usr=1 parent sys=1 def=1 usr=1
+57.0	u9_pb_W	sys=1 def=1
+57.0	u9_pb_Wo	sys=1 def=1
+58.0	d1_01_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+58.0	d1_02_upd_user	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+58.0	d1_03_del_user	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c left=1
+58.0	d1_04_ups_user_new	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name)
+58.0	d1_04b_ups_user_old	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name, OwnerId)
+58.0	d1_05_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:(); n=0
+58.0	d1_05b_dbins_t	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+58.0	d1_05c_dbins_one_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+58.0	d1_06_dbupd_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();
+58.0	d1_06b_dbupd_t	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+58.0	d1_07_dbdel_f	FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:();FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:(); left=2
+58.0	d1_07b_dbdel_t	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+58.0	d1_07c_dbups_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+58.0	d1_08_create_only_upd	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+58.0	d1_08b_create_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+58.0	d1_08c_create_only_ins	ok
+58.0	d1_09_edit_only_ins	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+58.0	d1_09b_edit_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+58.0	d1_09c_edit_only_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+58.0	d1_10_none_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();
+58.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+58.0	d1_11_ro_ins_def	ok
+58.0	d1_12_ro_ins_sys	ok
+58.0	d1_13_ro_list_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+58.0	d1_14_ro_ins_user_outside	ok
+58.0	d2_cnt_W	sys=1 def=1 usr=1
+58.0	d2_cnt_Wo	sys=2 def=2 usr=1
+58.0	d2_del_W_dbsf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+58.0	d2_del_W_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+58.0	d2_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+58.0	d2_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+58.0	d2_del_W_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+58.0	d2_del_Wo_dbsf	ok; left=1
+58.0	d2_del_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+58.0	d2_del_Wo_def	ok left=1
+58.0	d2_del_Wo_sys	ok left=1
+58.0	d2_del_Wo_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+58.0	d2_upd_W_dbdf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+58.0	d2_upd_W_dbsf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+58.0	d2_upd_W_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+58.0	d2_upd_W_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+58.0	d2_upd_W_def	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+58.0	d2_upd_W_sys	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+58.0	d2_upd_W_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+58.0	d2_upd_Wo_dbdf	ok; name=u
+58.0	d2_upd_Wo_dbsf	ok; name=u
+58.0	d2_upd_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+58.0	d2_upd_Wo_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+58.0	d2_upd_Wo_def	ok name=u
+58.0	d2_upd_Wo_sys	ok name=u
+58.0	d2_upd_Wo_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+58.0	d2_upd_own_W_usr	ok
+58.0	d2_upd_own_Wo_usr	ok
+58.0	d3_b_Inh	b sys=2 def=2 usr=1 ;;
+58.0	d3_b_None	b sys=2 def=2 usr=1 ;;
+58.0	d3_b_W	b sys=1 def=1 usr=1 ;;
+58.0	d3_b_Wo	b sys=2 def=2 usr=1 ;;
+58.0	d3_chain	c_enqueue EX System.AsyncException: Maximum stack depth has been reached. ;; c_outer sys=2 def=2 usr=1 ;;
+58.0	d3_f_Inh	f sys=2 def=2 usr=1 ;;
+58.0	d3_f_None	f sys=2 def=2 usr=1 ;;
+58.0	d3_f_W	f sys=1 def=1 usr=1 ;;
+58.0	d3_f_Wo	f sys=2 def=2 usr=1 ;;
+58.0	d3_fin_Inh	fin sys=1 def=1 usr=1 ;;
+58.0	d3_fin_None	fin sys=1 def=1 usr=1 ;;
+58.0	d3_fin_W	fin sys=1 def=1 usr=1 ;;
+58.0	d3_fin_Wo	fin sys=2 def=2 usr=1 ;;
+58.0	d3_q_Inh_enqW	q sys=2 def=2 usr=1 ;;
+58.0	d3_q_Inh_enqWo	q sys=2 def=2 usr=1 ;;
+58.0	d3_q_None_admin	q sys=2 def=2 usr=2 ;;
+58.0	d3_q_None_enqW	q sys=2 def=2 usr=1 ;;
+58.0	d3_q_None_enqWo	q sys=2 def=2 usr=1 ;;
+58.0	d3_q_W_enqW	q sys=1 def=1 usr=1 ;;
+58.0	d3_q_W_enqWo	q sys=1 def=1 usr=1 ;;
+58.0	d3_q_Wo_enqW	q sys=2 def=2 usr=1 ;;
+58.0	d3_q_Wo_enqWo	q sys=2 def=2 usr=1 ;;
+58.0	d4_01_empty	in=1 after=1
+58.0	d4_02_two	after=2
+58.0	d4_03_getrunas	one=1 two=2 dml=2 limit=150 dmlLimit=150 alias=true
+58.0	d4_04_insert	in=2 after=2
+58.0	d4_05_nested	outer=1 inner=2 after=2
+58.0	d4_06_limit149	ran at=150 after=150
+58.0	d4_06b_limit150	RAW System.LimitException: Too many DML statements: 151
+58.0	d4_08_startTest	d=1
+58.0	d6_07_none_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+58.0	d6_07_none_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+58.0	d6_07_none_del_W_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+58.0	d6_07_none_del_Wo_def	ok
+58.0	d6_07_none_del_Wo_sys	ok
+58.0	d6_07_none_del_Wo_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+58.0	d6_acct_cnt	n=1
+58.0	d6_acct_cntid	n=1
+58.0	d6_acct_cntu	EX System.SecurityException: Access to entity 'Account' denied
+58.0	d6_acct_cntw	n=1
+58.0	d6_acct_dyn	n=1
+58.0	d6_acct_lim	n=1
+58.0	d6_acct_ord	n=1
+58.0	d6_none_cnt	n=1
+58.0	d6_none_cntid	n=1
+58.0	d6_none_cntu	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+58.0	d6_none_cntw	n=1
+58.0	d6_none_dyn	n=1
+58.0	d6_none_lim	n=1
+58.0	d6_none_ord	n=1
+58.0	u1_01_none_true	EX System.NoAccessException: No access to entity
+58.0	u1_01b_none_default	EX System.NoAccessException: No access to entity
+58.0	u1_01c_none_admin	rm= recs=Name; mod={}
+58.0	u1_02_none_false	rm=Sam_None__c=Name; recs=; mod={0}
+58.0	u1_03_ro_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+58.0	u1_03_ro_readable	rm= recs=Name; mod={}
+58.0	u1_03_ro_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+58.0	u1_03_ro_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+58.0	u1_04_sam_ro_c_creatable	rm= recs=Name; mod={}
+58.0	u1_04_sam_ro_c_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+58.0	u1_04_sam_ro_c_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+58.0	u1_04_sam_ro_e_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+58.0	u1_04_sam_ro_e_updatable	rm= recs=Name; mod={}
+58.0	u1_04_sam_ro_e_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+58.0	u1_04c_obj_upsertable	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+58.0	u1_05_aggregate	EX System.InvalidParameterValueException: AggregateResult SObject types are not supported
+58.0	u1_06_null_list	EX System.NullPointerException: Argument cannot be null.
+58.0	u1_06b_null_type	EX System.NullPointerException: Argument cannot be null.
+58.0	u1_06c_empty	rm= recs= mod={}
+58.0	u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+58.0	u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+58.0	u1_09_mixed_types	rm=Sam_Obj__c=Secret__c; recs=Name;Name; mod={0}
+58.0	u1_10_field_denied	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+58.0	u2_01_inactive	EX System.TypeException: System.runAs can only be used with an active user
+58.0	u2_02_null	EX System.NullPointerException: Attempt to de-reference a null object
+58.0	u2_03_nested	a=true b=true c=true d=true
+58.0	u2_05_start_inside	started stopped
+58.0	u2_05b_runas_inside_start	inside stopped
+58.0	u2_06_queue_user	qu same=true ;;
+58.0	u2_06b_queue_stop_outside	qu same=false ;;
+58.0	u2_07_fresh_grant	ins=ok n=1
+58.0	u3_01_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+58.0	u3_02_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+58.0	u3_03_binds_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+58.0	u3_03b_binds_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+58.0	u3_03c_count_sys_clause_user_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+58.0	u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+58.0	u3_04b_null_level_dml	EX System.NullPointerException: Argument 3 cannot be null
+58.0	u4_07_inner	inner sys=1 def=1 usr=1 innerW sys=1 def=1 usr=1 outer sys=2 def=2 usr=1
+58.0	u4_08_mixed_wo_parent	child sys=2 def=1 usr=1 parent sys=2 def=2 usr=1
+58.0	u4_08b_mixed_om_parent	child sys=1 def=1 usr=1 parent sys=1 def=1 usr=1 direct sys=1 def=1 usr=1
+58.0	u4_08c_wo_child_om_parent	child sys=2 def=1 usr=1 parent sys=1 def=1 usr=1
+58.0	u9_pb_W	sys=1 def=1
+58.0	u9_pb_Wo	sys=1 def=1
+59.0	d1_01_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+59.0	d1_02_upd_user	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+59.0	d1_03_del_user	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c left=1
+59.0	d1_04_ups_user_new	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name)
+59.0	d1_04b_ups_user_old	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name, OwnerId)
+59.0	d1_05_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:(); n=0
+59.0	d1_05b_dbins_t	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+59.0	d1_05c_dbins_one_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+59.0	d1_06_dbupd_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();
+59.0	d1_06b_dbupd_t	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+59.0	d1_07_dbdel_f	FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:();FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:(); left=2
+59.0	d1_07b_dbdel_t	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+59.0	d1_07c_dbups_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+59.0	d1_08_create_only_upd	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+59.0	d1_08b_create_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+59.0	d1_08c_create_only_ins	ok
+59.0	d1_09_edit_only_ins	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+59.0	d1_09b_edit_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+59.0	d1_09c_edit_only_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+59.0	d1_10_none_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();
+59.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+59.0	d1_11_ro_ins_def	ok
+59.0	d1_12_ro_ins_sys	ok
+59.0	d1_13_ro_list_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+59.0	d1_14_ro_ins_user_outside	ok
+59.0	d2_cnt_W	sys=1 def=1 usr=1
+59.0	d2_cnt_Wo	sys=2 def=2 usr=1
+59.0	d2_del_W_dbsf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+59.0	d2_del_W_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+59.0	d2_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+59.0	d2_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+59.0	d2_del_W_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+59.0	d2_del_Wo_dbsf	ok; left=1
+59.0	d2_del_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+59.0	d2_del_Wo_def	ok left=1
+59.0	d2_del_Wo_sys	ok left=1
+59.0	d2_del_Wo_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+59.0	d2_upd_W_dbdf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+59.0	d2_upd_W_dbsf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+59.0	d2_upd_W_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+59.0	d2_upd_W_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+59.0	d2_upd_W_def	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+59.0	d2_upd_W_sys	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+59.0	d2_upd_W_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+59.0	d2_upd_Wo_dbdf	ok; name=u
+59.0	d2_upd_Wo_dbsf	ok; name=u
+59.0	d2_upd_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+59.0	d2_upd_Wo_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+59.0	d2_upd_Wo_def	ok name=u
+59.0	d2_upd_Wo_sys	ok name=u
+59.0	d2_upd_Wo_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+59.0	d2_upd_own_W_usr	ok
+59.0	d2_upd_own_Wo_usr	ok
+59.0	d3_b_Inh	b sys=2 def=2 usr=1 ;;
+59.0	d3_b_None	b sys=2 def=2 usr=1 ;;
+59.0	d3_b_W	b sys=1 def=1 usr=1 ;;
+59.0	d3_b_Wo	b sys=2 def=2 usr=1 ;;
+59.0	d3_chain	c_enqueue EX System.AsyncException: Maximum stack depth has been reached. ;; c_outer sys=2 def=2 usr=1 ;;
+59.0	d3_f_Inh	f sys=2 def=2 usr=1 ;;
+59.0	d3_f_None	f sys=2 def=2 usr=1 ;;
+59.0	d3_f_W	f sys=1 def=1 usr=1 ;;
+59.0	d3_f_Wo	f sys=2 def=2 usr=1 ;;
+59.0	d3_fin_Inh	fin sys=1 def=1 usr=1 ;;
+59.0	d3_fin_None	fin sys=1 def=1 usr=1 ;;
+59.0	d3_fin_W	fin sys=1 def=1 usr=1 ;;
+59.0	d3_fin_Wo	fin sys=2 def=2 usr=1 ;;
+59.0	d3_q_Inh_enqW	q sys=2 def=2 usr=1 ;;
+59.0	d3_q_Inh_enqWo	q sys=2 def=2 usr=1 ;;
+59.0	d3_q_None_admin	q sys=2 def=2 usr=2 ;;
+59.0	d3_q_None_enqW	q sys=2 def=2 usr=1 ;;
+59.0	d3_q_None_enqWo	q sys=2 def=2 usr=1 ;;
+59.0	d3_q_W_enqW	q sys=1 def=1 usr=1 ;;
+59.0	d3_q_W_enqWo	q sys=1 def=1 usr=1 ;;
+59.0	d3_q_Wo_enqW	q sys=2 def=2 usr=1 ;;
+59.0	d3_q_Wo_enqWo	q sys=2 def=2 usr=1 ;;
+59.0	d4_01_empty	in=1 after=1
+59.0	d4_02_two	after=2
+59.0	d4_03_getrunas	one=1 two=2 dml=2 limit=150 dmlLimit=150 alias=true
+59.0	d4_04_insert	in=2 after=2
+59.0	d4_05_nested	outer=1 inner=2 after=2
+59.0	d4_06_limit149	ran at=150 after=150
+59.0	d4_06b_limit150	RAW System.LimitException: Too many DML statements: 151
+59.0	d4_08_startTest	d=1
+59.0	d6_07_none_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+59.0	d6_07_none_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+59.0	d6_07_none_del_W_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+59.0	d6_07_none_del_Wo_def	ok
+59.0	d6_07_none_del_Wo_sys	ok
+59.0	d6_07_none_del_Wo_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+59.0	d6_acct_cnt	n=1
+59.0	d6_acct_cntid	n=1
+59.0	d6_acct_cntu	EX System.SecurityException: Access to entity 'Account' denied
+59.0	d6_acct_cntw	n=1
+59.0	d6_acct_dyn	n=1
+59.0	d6_acct_lim	n=1
+59.0	d6_acct_ord	n=1
+59.0	d6_none_cnt	n=1
+59.0	d6_none_cntid	n=1
+59.0	d6_none_cntu	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+59.0	d6_none_cntw	n=1
+59.0	d6_none_dyn	n=1
+59.0	d6_none_lim	n=1
+59.0	d6_none_ord	n=1
+59.0	u1_01_none_true	EX System.NoAccessException: No access to entity
+59.0	u1_01b_none_default	EX System.NoAccessException: No access to entity
+59.0	u1_01c_none_admin	rm= recs=Name; mod={}
+59.0	u1_02_none_false	rm=Sam_None__c=Name; recs=; mod={0}
+59.0	u1_03_ro_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+59.0	u1_03_ro_readable	rm= recs=Name; mod={}
+59.0	u1_03_ro_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+59.0	u1_03_ro_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+59.0	u1_04_sam_ro_c_creatable	rm= recs=Name; mod={}
+59.0	u1_04_sam_ro_c_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+59.0	u1_04_sam_ro_c_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+59.0	u1_04_sam_ro_e_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+59.0	u1_04_sam_ro_e_updatable	rm= recs=Name; mod={}
+59.0	u1_04_sam_ro_e_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+59.0	u1_04c_obj_upsertable	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+59.0	u1_05_aggregate	EX System.InvalidParameterValueException: AggregateResult SObject types are not supported
+59.0	u1_06_null_list	EX System.NullPointerException: Argument cannot be null.
+59.0	u1_06b_null_type	EX System.NullPointerException: Argument cannot be null.
+59.0	u1_06c_empty	rm= recs= mod={}
+59.0	u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+59.0	u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+59.0	u1_09_mixed_types	rm=Sam_Obj__c=Secret__c; recs=Name;Name; mod={0}
+59.0	u1_10_field_denied	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+59.0	u2_01_inactive	EX System.TypeException: System.runAs can only be used with an active user
+59.0	u2_02_null	EX System.NullPointerException: Attempt to de-reference a null object
+59.0	u2_03_nested	a=true b=true c=true d=true
+59.0	u2_05_start_inside	started stopped
+59.0	u2_05b_runas_inside_start	inside stopped
+59.0	u2_06_queue_user	qu same=true ;;
+59.0	u2_06b_queue_stop_outside	qu same=true ;;
+59.0	u2_07_fresh_grant	ins=ok n=1
+59.0	u3_01_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+59.0	u3_02_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+59.0	u3_03_binds_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+59.0	u3_03b_binds_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+59.0	u3_03c_count_sys_clause_user_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+59.0	u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+59.0	u3_04b_null_level_dml	EX System.NullPointerException: Argument 3 cannot be null
+59.0	u4_07_inner	inner sys=1 def=1 usr=1 innerW sys=1 def=1 usr=1 outer sys=2 def=2 usr=1
+59.0	u4_08_mixed_wo_parent	child sys=2 def=1 usr=1 parent sys=2 def=2 usr=1
+59.0	u4_08b_mixed_om_parent	child sys=1 def=1 usr=1 parent sys=1 def=1 usr=1 direct sys=1 def=1 usr=1
+59.0	u4_08c_wo_child_om_parent	child sys=2 def=1 usr=1 parent sys=1 def=1 usr=1
+59.0	u9_pb_W	sys=1 def=1
+59.0	u9_pb_Wo	sys=1 def=1
+60.0	d1_01_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+60.0	d1_02_upd_user	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+60.0	d1_03_del_user	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c left=1
+60.0	d1_04_ups_user_new	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name)
+60.0	d1_04b_ups_user_old	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name, OwnerId)
+60.0	d1_05_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:(); n=0
+60.0	d1_05b_dbins_t	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+60.0	d1_05c_dbins_one_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+60.0	d1_06_dbupd_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();
+60.0	d1_06b_dbupd_t	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+60.0	d1_07_dbdel_f	FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:();FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:(); left=2
+60.0	d1_07b_dbdel_t	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+60.0	d1_07c_dbups_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+60.0	d1_08_create_only_upd	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+60.0	d1_08b_create_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+60.0	d1_08c_create_only_ins	ok
+60.0	d1_09_edit_only_ins	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+60.0	d1_09b_edit_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+60.0	d1_09c_edit_only_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+60.0	d1_10_none_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();
+60.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+60.0	d1_11_ro_ins_def	ok
+60.0	d1_12_ro_ins_sys	ok
+60.0	d1_13_ro_list_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+60.0	d1_14_ro_ins_user_outside	ok
+60.0	d2_cnt_W	sys=1 def=1 usr=1
+60.0	d2_cnt_Wo	sys=2 def=2 usr=1
+60.0	d2_del_W_dbsf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+60.0	d2_del_W_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+60.0	d2_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+60.0	d2_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+60.0	d2_del_W_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+60.0	d2_del_Wo_dbsf	ok; left=1
+60.0	d2_del_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+60.0	d2_del_Wo_def	ok left=1
+60.0	d2_del_Wo_sys	ok left=1
+60.0	d2_del_Wo_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+60.0	d2_upd_W_dbdf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+60.0	d2_upd_W_dbsf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+60.0	d2_upd_W_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+60.0	d2_upd_W_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+60.0	d2_upd_W_def	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+60.0	d2_upd_W_sys	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+60.0	d2_upd_W_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+60.0	d2_upd_Wo_dbdf	ok; name=u
+60.0	d2_upd_Wo_dbsf	ok; name=u
+60.0	d2_upd_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+60.0	d2_upd_Wo_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+60.0	d2_upd_Wo_def	ok name=u
+60.0	d2_upd_Wo_sys	ok name=u
+60.0	d2_upd_Wo_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+60.0	d2_upd_own_W_usr	ok
+60.0	d2_upd_own_Wo_usr	ok
+60.0	d3_b_Inh	b sys=2 def=2 usr=1 ;;
+60.0	d3_b_None	b sys=2 def=2 usr=1 ;;
+60.0	d3_b_W	b sys=1 def=1 usr=1 ;;
+60.0	d3_b_Wo	b sys=2 def=2 usr=1 ;;
+60.0	d3_chain	c_enqueue EX System.AsyncException: Maximum stack depth has been reached. ;; c_outer sys=2 def=2 usr=1 ;;
+60.0	d3_f_Inh	f sys=2 def=2 usr=1 ;;
+60.0	d3_f_None	f sys=2 def=2 usr=1 ;;
+60.0	d3_f_W	f sys=1 def=1 usr=1 ;;
+60.0	d3_f_Wo	f sys=2 def=2 usr=1 ;;
+60.0	d3_fin_Inh	fin sys=1 def=1 usr=1 ;;
+60.0	d3_fin_None	fin sys=1 def=1 usr=1 ;;
+60.0	d3_fin_W	fin sys=1 def=1 usr=1 ;;
+60.0	d3_fin_Wo	fin sys=2 def=2 usr=1 ;;
+60.0	d3_q_Inh_enqW	q sys=2 def=2 usr=1 ;;
+60.0	d3_q_Inh_enqWo	q sys=2 def=2 usr=1 ;;
+60.0	d3_q_None_admin	q sys=2 def=2 usr=2 ;;
+60.0	d3_q_None_enqW	q sys=2 def=2 usr=1 ;;
+60.0	d3_q_None_enqWo	q sys=2 def=2 usr=1 ;;
+60.0	d3_q_W_enqW	q sys=1 def=1 usr=1 ;;
+60.0	d3_q_W_enqWo	q sys=1 def=1 usr=1 ;;
+60.0	d3_q_Wo_enqW	q sys=2 def=2 usr=1 ;;
+60.0	d3_q_Wo_enqWo	q sys=2 def=2 usr=1 ;;
+60.0	d4_01_empty	in=1 after=1
+60.0	d4_02_two	after=2
+60.0	d4_03_getrunas	one=1 two=2 dml=2 limit=150 dmlLimit=150 alias=true
+60.0	d4_04_insert	in=2 after=2
+60.0	d4_05_nested	outer=1 inner=2 after=2
+60.0	d4_06_limit149	ran at=150 after=150
+60.0	d4_06b_limit150	RAW System.LimitException: Too many DML statements: 151
+60.0	d4_08_startTest	d=1
+60.0	d6_07_none_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+60.0	d6_07_none_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+60.0	d6_07_none_del_W_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+60.0	d6_07_none_del_Wo_def	ok
+60.0	d6_07_none_del_Wo_sys	ok
+60.0	d6_07_none_del_Wo_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+60.0	d6_acct_cnt	n=1
+60.0	d6_acct_cntid	n=1
+60.0	d6_acct_cntu	EX System.SecurityException: Access to entity 'Account' denied
+60.0	d6_acct_cntw	n=1
+60.0	d6_acct_dyn	n=1
+60.0	d6_acct_lim	n=1
+60.0	d6_acct_ord	n=1
+60.0	d6_none_cnt	n=1
+60.0	d6_none_cntid	n=1
+60.0	d6_none_cntu	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+60.0	d6_none_cntw	n=1
+60.0	d6_none_dyn	n=1
+60.0	d6_none_lim	n=1
+60.0	d6_none_ord	n=1
+60.0	u1_01_none_true	EX System.NoAccessException: No access to entity
+60.0	u1_01b_none_default	EX System.NoAccessException: No access to entity
+60.0	u1_01c_none_admin	rm= recs=Name; mod={}
+60.0	u1_02_none_false	rm=Sam_None__c=Name; recs=; mod={0}
+60.0	u1_03_ro_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+60.0	u1_03_ro_readable	rm= recs=Name; mod={}
+60.0	u1_03_ro_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+60.0	u1_03_ro_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+60.0	u1_04_sam_ro_c_creatable	rm= recs=Name; mod={}
+60.0	u1_04_sam_ro_c_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+60.0	u1_04_sam_ro_c_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+60.0	u1_04_sam_ro_e_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+60.0	u1_04_sam_ro_e_updatable	rm= recs=Name; mod={}
+60.0	u1_04_sam_ro_e_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+60.0	u1_04c_obj_upsertable	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+60.0	u1_05_aggregate	EX System.InvalidParameterValueException: AggregateResult SObject types are not supported
+60.0	u1_06_null_list	EX System.NullPointerException: Argument cannot be null.
+60.0	u1_06b_null_type	EX System.NullPointerException: Argument cannot be null.
+60.0	u1_06c_empty	rm= recs= mod={}
+60.0	u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+60.0	u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+60.0	u1_09_mixed_types	rm=Sam_Obj__c=Secret__c; recs=Name;Name; mod={0}
+60.0	u1_10_field_denied	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+60.0	u2_01_inactive	EX System.TypeException: System.runAs can only be used with an active user
+60.0	u2_02_null	EX System.NullPointerException: Attempt to de-reference a null object
+60.0	u2_03_nested	a=true b=true c=true d=true
+60.0	u2_05_start_inside	started stopped
+60.0	u2_05b_runas_inside_start	inside stopped
+60.0	u2_06_queue_user	qu same=true ;;
+60.0	u2_06b_queue_stop_outside	qu same=true ;;
+60.0	u2_07_fresh_grant	ins=ok n=1
+60.0	u3_01_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+60.0	u3_02_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+60.0	u3_03_binds_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+60.0	u3_03b_binds_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+60.0	u3_03c_count_sys_clause_user_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+60.0	u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+60.0	u3_04b_null_level_dml	EX System.NullPointerException: Argument 3 cannot be null
+60.0	u4_07_inner	inner sys=1 def=1 usr=1 innerW sys=1 def=1 usr=1 outer sys=2 def=2 usr=1
+60.0	u4_08_mixed_wo_parent	child sys=2 def=1 usr=1 parent sys=2 def=2 usr=1
+60.0	u4_08b_mixed_om_parent	child sys=1 def=1 usr=1 parent sys=1 def=1 usr=1 direct sys=1 def=1 usr=1
+60.0	u4_08c_wo_child_om_parent	child sys=2 def=1 usr=1 parent sys=1 def=1 usr=1
+60.0	u9_pb_W	sys=1 def=1
+60.0	u9_pb_Wo	sys=1 def=1
+61.0	d1_01_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+61.0	d1_02_upd_user	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+61.0	d1_03_del_user	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c left=1
+61.0	d1_04_ups_user_new	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name)
+61.0	d1_04b_ups_user_old	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name, OwnerId)
+61.0	d1_05_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:(); n=0
+61.0	d1_05b_dbins_t	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+61.0	d1_05c_dbins_one_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+61.0	d1_06_dbupd_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();
+61.0	d1_06b_dbupd_t	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+61.0	d1_07_dbdel_f	FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:();FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:(); left=2
+61.0	d1_07b_dbdel_t	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+61.0	d1_07c_dbups_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+61.0	d1_08_create_only_upd	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+61.0	d1_08b_create_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+61.0	d1_08c_create_only_ins	ok
+61.0	d1_09_edit_only_ins	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+61.0	d1_09b_edit_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+61.0	d1_09c_edit_only_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+61.0	d1_10_none_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();
+61.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+61.0	d1_11_ro_ins_def	ok
+61.0	d1_12_ro_ins_sys	ok
+61.0	d1_13_ro_list_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+61.0	d1_14_ro_ins_user_outside	ok
+61.0	d2_cnt_W	sys=1 def=1 usr=1
+61.0	d2_cnt_Wo	sys=2 def=2 usr=1
+61.0	d2_del_W_dbsf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+61.0	d2_del_W_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+61.0	d2_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+61.0	d2_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+61.0	d2_del_W_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+61.0	d2_del_Wo_dbsf	ok; left=1
+61.0	d2_del_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+61.0	d2_del_Wo_def	ok left=1
+61.0	d2_del_Wo_sys	ok left=1
+61.0	d2_del_Wo_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+61.0	d2_upd_W_dbdf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+61.0	d2_upd_W_dbsf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+61.0	d2_upd_W_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+61.0	d2_upd_W_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+61.0	d2_upd_W_def	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+61.0	d2_upd_W_sys	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+61.0	d2_upd_W_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+61.0	d2_upd_Wo_dbdf	ok; name=u
+61.0	d2_upd_Wo_dbsf	ok; name=u
+61.0	d2_upd_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+61.0	d2_upd_Wo_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+61.0	d2_upd_Wo_def	ok name=u
+61.0	d2_upd_Wo_sys	ok name=u
+61.0	d2_upd_Wo_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+61.0	d2_upd_own_W_usr	ok
+61.0	d2_upd_own_Wo_usr	ok
+61.0	d3_b_Inh	b sys=2 def=2 usr=1 ;;
+61.0	d3_b_None	b sys=2 def=2 usr=1 ;;
+61.0	d3_b_W	b sys=1 def=1 usr=1 ;;
+61.0	d3_b_Wo	b sys=2 def=2 usr=1 ;;
+61.0	d3_chain	c_enqueue EX System.AsyncException: Maximum stack depth has been reached. ;; c_outer sys=2 def=2 usr=1 ;;
+61.0	d3_f_Inh	f sys=2 def=2 usr=1 ;;
+61.0	d3_f_None	f sys=2 def=2 usr=1 ;;
+61.0	d3_f_W	f sys=1 def=1 usr=1 ;;
+61.0	d3_f_Wo	f sys=2 def=2 usr=1 ;;
+61.0	d3_fin_Inh	fin sys=1 def=1 usr=1 ;;
+61.0	d3_fin_None	fin sys=1 def=1 usr=1 ;;
+61.0	d3_fin_W	fin sys=1 def=1 usr=1 ;;
+61.0	d3_fin_Wo	fin sys=2 def=2 usr=1 ;;
+61.0	d3_q_Inh_enqW	q sys=2 def=2 usr=1 ;;
+61.0	d3_q_Inh_enqWo	q sys=2 def=2 usr=1 ;;
+61.0	d3_q_None_admin	q sys=2 def=2 usr=2 ;;
+61.0	d3_q_None_enqW	q sys=2 def=2 usr=1 ;;
+61.0	d3_q_None_enqWo	q sys=2 def=2 usr=1 ;;
+61.0	d3_q_W_enqW	q sys=1 def=1 usr=1 ;;
+61.0	d3_q_W_enqWo	q sys=1 def=1 usr=1 ;;
+61.0	d3_q_Wo_enqW	q sys=2 def=2 usr=1 ;;
+61.0	d3_q_Wo_enqWo	q sys=2 def=2 usr=1 ;;
+61.0	d4_01_empty	in=1 after=1
+61.0	d4_02_two	after=2
+61.0	d4_03_getrunas	one=1 two=2 dml=2 limit=150 dmlLimit=150 alias=true
+61.0	d4_04_insert	in=2 after=2
+61.0	d4_05_nested	outer=1 inner=2 after=2
+61.0	d4_06_limit149	ran at=150 after=150
+61.0	d4_06b_limit150	RAW System.LimitException: Too many DML statements: 151
+61.0	d4_08_startTest	d=1
+61.0	d6_07_none_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+61.0	d6_07_none_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+61.0	d6_07_none_del_W_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+61.0	d6_07_none_del_Wo_def	ok
+61.0	d6_07_none_del_Wo_sys	ok
+61.0	d6_07_none_del_Wo_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+61.0	d6_acct_cnt	n=1
+61.0	d6_acct_cntid	n=1
+61.0	d6_acct_cntu	EX System.SecurityException: Access to entity 'Account' denied
+61.0	d6_acct_cntw	n=1
+61.0	d6_acct_dyn	n=1
+61.0	d6_acct_lim	n=1
+61.0	d6_acct_ord	n=1
+61.0	d6_none_cnt	n=1
+61.0	d6_none_cntid	n=1
+61.0	d6_none_cntu	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+61.0	d6_none_cntw	n=1
+61.0	d6_none_dyn	n=1
+61.0	d6_none_lim	n=1
+61.0	d6_none_ord	n=1
+61.0	u1_01_none_true	EX System.NoAccessException: No access to entity
+61.0	u1_01b_none_default	EX System.NoAccessException: No access to entity
+61.0	u1_01c_none_admin	rm= recs=Name; mod={}
+61.0	u1_02_none_false	rm=Sam_None__c=Name; recs=; mod={0}
+61.0	u1_03_ro_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+61.0	u1_03_ro_readable	rm= recs=Name; mod={}
+61.0	u1_03_ro_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+61.0	u1_03_ro_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+61.0	u1_04_sam_ro_c_creatable	rm= recs=Name; mod={}
+61.0	u1_04_sam_ro_c_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+61.0	u1_04_sam_ro_c_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+61.0	u1_04_sam_ro_e_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+61.0	u1_04_sam_ro_e_updatable	rm= recs=Name; mod={}
+61.0	u1_04_sam_ro_e_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+61.0	u1_04c_obj_upsertable	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+61.0	u1_05_aggregate	EX System.InvalidParameterValueException: AggregateResult SObject types are not supported
+61.0	u1_06_null_list	EX System.NullPointerException: Argument cannot be null.
+61.0	u1_06b_null_type	EX System.NullPointerException: Argument cannot be null.
+61.0	u1_06c_empty	rm= recs= mod={}
+61.0	u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+61.0	u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+61.0	u1_09_mixed_types	rm=Sam_Obj__c=Secret__c; recs=Name;Name; mod={0}
+61.0	u1_10_field_denied	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+61.0	u2_01_inactive	EX System.TypeException: System.runAs can only be used with an active user
+61.0	u2_02_null	EX System.NullPointerException: Attempt to de-reference a null object
+61.0	u2_03_nested	a=true b=true c=true d=true
+61.0	u2_05_start_inside	started stopped
+61.0	u2_05b_runas_inside_start	inside stopped
+61.0	u2_06_queue_user	qu same=true ;;
+61.0	u2_06b_queue_stop_outside	qu same=true ;;
+61.0	u2_07_fresh_grant	ins=ok n=1
+61.0	u3_01_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+61.0	u3_02_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+61.0	u3_03_binds_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+61.0	u3_03b_binds_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+61.0	u3_03c_count_sys_clause_user_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+61.0	u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+61.0	u3_04b_null_level_dml	EX System.NullPointerException: Argument 3 cannot be null
+61.0	u4_07_inner	inner sys=1 def=1 usr=1 innerW sys=1 def=1 usr=1 outer sys=2 def=2 usr=1
+61.0	u4_08_mixed_wo_parent	child sys=2 def=1 usr=1 parent sys=2 def=2 usr=1
+61.0	u4_08b_mixed_om_parent	child sys=1 def=1 usr=1 parent sys=1 def=1 usr=1 direct sys=1 def=1 usr=1
+61.0	u4_08c_wo_child_om_parent	child sys=2 def=1 usr=1 parent sys=1 def=1 usr=1
+61.0	u9_pb_W	sys=1 def=1
+61.0	u9_pb_Wo	sys=1 def=1
+63.0	d1_01_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+63.0	d1_02_upd_user	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+63.0	d1_03_del_user	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c left=1
+63.0	d1_04_ups_user_new	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name)
+63.0	d1_04b_ups_user_old	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name, OwnerId)
+63.0	d1_05_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:(); n=0
+63.0	d1_05b_dbins_t	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+63.0	d1_05c_dbins_one_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+63.0	d1_06_dbupd_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();
+63.0	d1_06b_dbupd_t	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+63.0	d1_07_dbdel_f	FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:();FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:(); left=2
+63.0	d1_07b_dbdel_t	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+63.0	d1_07c_dbups_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+63.0	d1_08_create_only_upd	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+63.0	d1_08b_create_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+63.0	d1_08c_create_only_ins	ok
+63.0	d1_09_edit_only_ins	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+63.0	d1_09b_edit_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+63.0	d1_09c_edit_only_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+63.0	d1_10_none_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();
+63.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+63.0	d1_11_ro_ins_def	ok
+63.0	d1_12_ro_ins_sys	ok
+63.0	d1_13_ro_list_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+63.0	d1_14_ro_ins_user_outside	ok
+63.0	d2_cnt_W	sys=1 def=1 usr=1
+63.0	d2_cnt_Wo	sys=2 def=2 usr=1
+63.0	d2_del_W_dbsf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+63.0	d2_del_W_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+63.0	d2_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+63.0	d2_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+63.0	d2_del_W_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+63.0	d2_del_Wo_dbsf	ok; left=1
+63.0	d2_del_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+63.0	d2_del_Wo_def	ok left=1
+63.0	d2_del_Wo_sys	ok left=1
+63.0	d2_del_Wo_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+63.0	d2_upd_W_dbdf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+63.0	d2_upd_W_dbsf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+63.0	d2_upd_W_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+63.0	d2_upd_W_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+63.0	d2_upd_W_def	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+63.0	d2_upd_W_sys	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+63.0	d2_upd_W_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+63.0	d2_upd_Wo_dbdf	ok; name=u
+63.0	d2_upd_Wo_dbsf	ok; name=u
+63.0	d2_upd_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+63.0	d2_upd_Wo_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+63.0	d2_upd_Wo_def	ok name=u
+63.0	d2_upd_Wo_sys	ok name=u
+63.0	d2_upd_Wo_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+63.0	d2_upd_own_W_usr	ok
+63.0	d2_upd_own_Wo_usr	ok
+63.0	d3_b_Inh	b sys=2 def=2 usr=1 ;;
+63.0	d3_b_None	b sys=2 def=2 usr=1 ;;
+63.0	d3_b_W	b sys=1 def=1 usr=1 ;;
+63.0	d3_b_Wo	b sys=2 def=2 usr=1 ;;
+63.0	d3_chain	c_enqueue EX System.AsyncException: Maximum stack depth has been reached. ;; c_outer sys=2 def=2 usr=1 ;;
+63.0	d3_f_Inh	f sys=2 def=2 usr=1 ;;
+63.0	d3_f_None	f sys=2 def=2 usr=1 ;;
+63.0	d3_f_W	f sys=1 def=1 usr=1 ;;
+63.0	d3_f_Wo	f sys=2 def=2 usr=1 ;;
+63.0	d3_fin_Inh	fin sys=1 def=1 usr=1 ;;
+63.0	d3_fin_None	fin sys=1 def=1 usr=1 ;;
+63.0	d3_fin_W	fin sys=1 def=1 usr=1 ;;
+63.0	d3_fin_Wo	fin sys=2 def=2 usr=1 ;;
+63.0	d3_q_Inh_enqW	q sys=2 def=2 usr=1 ;;
+63.0	d3_q_Inh_enqWo	q sys=2 def=2 usr=1 ;;
+63.0	d3_q_None_admin	q sys=2 def=2 usr=2 ;;
+63.0	d3_q_None_enqW	q sys=2 def=2 usr=1 ;;
+63.0	d3_q_None_enqWo	q sys=2 def=2 usr=1 ;;
+63.0	d3_q_W_enqW	q sys=1 def=1 usr=1 ;;
+63.0	d3_q_W_enqWo	q sys=1 def=1 usr=1 ;;
+63.0	d3_q_Wo_enqW	q sys=2 def=2 usr=1 ;;
+63.0	d3_q_Wo_enqWo	q sys=2 def=2 usr=1 ;;
+63.0	d4_01_empty	in=1 after=1
+63.0	d4_02_two	after=2
+63.0	d4_03_getrunas	one=1 two=2 dml=2 limit=150 dmlLimit=150 alias=true
+63.0	d4_04_insert	in=2 after=2
+63.0	d4_05_nested	outer=1 inner=2 after=2
+63.0	d4_06_limit149	ran at=150 after=150
+63.0	d4_06b_limit150	RAW System.LimitException: Too many DML statements: 151
+63.0	d4_08_startTest	d=1
+63.0	d6_07_none_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+63.0	d6_07_none_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+63.0	d6_07_none_del_W_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+63.0	d6_07_none_del_Wo_def	ok
+63.0	d6_07_none_del_Wo_sys	ok
+63.0	d6_07_none_del_Wo_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+63.0	d6_acct_cnt	n=1
+63.0	d6_acct_cntid	n=1
+63.0	d6_acct_cntu	EX System.SecurityException: Access to entity 'Account' denied
+63.0	d6_acct_cntw	n=1
+63.0	d6_acct_dyn	n=1
+63.0	d6_acct_lim	n=1
+63.0	d6_acct_ord	n=1
+63.0	d6_none_cnt	n=1
+63.0	d6_none_cntid	n=1
+63.0	d6_none_cntu	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+63.0	d6_none_cntw	n=1
+63.0	d6_none_dyn	n=1
+63.0	d6_none_lim	n=1
+63.0	d6_none_ord	n=1
+63.0	u1_01_none_true	EX System.NoAccessException: No access to entity
+63.0	u1_01b_none_default	EX System.NoAccessException: No access to entity
+63.0	u1_01c_none_admin	rm= recs=Name; mod={}
+63.0	u1_02_none_false	rm=Sam_None__c=Name; recs=; mod={0}
+63.0	u1_03_ro_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+63.0	u1_03_ro_readable	rm= recs=Name; mod={}
+63.0	u1_03_ro_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+63.0	u1_03_ro_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+63.0	u1_04_sam_ro_c_creatable	rm= recs=Name; mod={}
+63.0	u1_04_sam_ro_c_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+63.0	u1_04_sam_ro_c_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+63.0	u1_04_sam_ro_e_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+63.0	u1_04_sam_ro_e_updatable	rm= recs=Name; mod={}
+63.0	u1_04_sam_ro_e_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+63.0	u1_04c_obj_upsertable	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+63.0	u1_05_aggregate	EX System.InvalidParameterValueException: AggregateResult SObject types are not supported
+63.0	u1_06_null_list	EX System.NullPointerException: Argument cannot be null.
+63.0	u1_06b_null_type	EX System.NullPointerException: Argument cannot be null.
+63.0	u1_06c_empty	rm= recs= mod={}
+63.0	u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+63.0	u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+63.0	u1_09_mixed_types	rm=Sam_Obj__c=Secret__c; recs=Name;Name; mod={0}
+63.0	u1_10_field_denied	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+63.0	u2_01_inactive	EX System.TypeException: System.runAs can only be used with an active user
+63.0	u2_02_null	EX System.NullPointerException: Attempt to de-reference a null object
+63.0	u2_03_nested	a=true b=true c=true d=true
+63.0	u2_05_start_inside	started stopped
+63.0	u2_05b_runas_inside_start	inside stopped
+63.0	u2_06_queue_user	qu same=true ;;
+63.0	u2_06b_queue_stop_outside	qu same=true ;;
+63.0	u2_07_fresh_grant	ins=ok n=1
+63.0	u3_01_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+63.0	u3_02_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+63.0	u3_03_binds_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+63.0	u3_03b_binds_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+63.0	u3_03c_count_sys_clause_user_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+63.0	u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+63.0	u3_04b_null_level_dml	EX System.NullPointerException: Argument 3 cannot be null
+63.0	u4_07_inner	inner sys=1 def=1 usr=1 innerW sys=1 def=1 usr=1 outer sys=2 def=2 usr=1
+63.0	u4_08_mixed_wo_parent	child sys=2 def=1 usr=1 parent sys=2 def=2 usr=1
+63.0	u4_08b_mixed_om_parent	child sys=1 def=1 usr=1 parent sys=1 def=1 usr=1 direct sys=1 def=1 usr=1
+63.0	u4_08c_wo_child_om_parent	child sys=2 def=1 usr=1 parent sys=1 def=1 usr=1
+63.0	u9_pb_W	sys=1 def=1
+63.0	u9_pb_Wo	sys=1 def=1
+64.0	d1_01_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+64.0	d1_02_upd_user	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+64.0	d1_03_del_user	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c left=1
+64.0	d1_04_ups_user_new	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name)
+64.0	d1_04b_ups_user_old	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name, OwnerId)
+64.0	d1_05_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:(); n=0
+64.0	d1_05b_dbins_t	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+64.0	d1_05c_dbins_one_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+64.0	d1_06_dbupd_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();
+64.0	d1_06b_dbupd_t	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+64.0	d1_07_dbdel_f	FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:();FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:(); left=2
+64.0	d1_07b_dbdel_t	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+64.0	d1_07c_dbups_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+64.0	d1_08_create_only_upd	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+64.0	d1_08b_create_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+64.0	d1_08c_create_only_ins	ok
+64.0	d1_09_edit_only_ins	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+64.0	d1_09b_edit_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+64.0	d1_09c_edit_only_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+64.0	d1_10_none_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();
+64.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+64.0	d1_11_ro_ins_def	ok
+64.0	d1_12_ro_ins_sys	ok
+64.0	d1_13_ro_list_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+64.0	d1_14_ro_ins_user_outside	ok
+64.0	d2_cnt_W	sys=1 def=1 usr=1
+64.0	d2_cnt_Wo	sys=2 def=2 usr=1
+64.0	d2_del_W_dbsf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+64.0	d2_del_W_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+64.0	d2_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+64.0	d2_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+64.0	d2_del_W_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+64.0	d2_del_Wo_dbsf	ok; left=1
+64.0	d2_del_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+64.0	d2_del_Wo_def	ok left=1
+64.0	d2_del_Wo_sys	ok left=1
+64.0	d2_del_Wo_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+64.0	d2_upd_W_dbdf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+64.0	d2_upd_W_dbsf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+64.0	d2_upd_W_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+64.0	d2_upd_W_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+64.0	d2_upd_W_def	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+64.0	d2_upd_W_sys	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+64.0	d2_upd_W_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+64.0	d2_upd_Wo_dbdf	ok; name=u
+64.0	d2_upd_Wo_dbsf	ok; name=u
+64.0	d2_upd_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+64.0	d2_upd_Wo_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+64.0	d2_upd_Wo_def	ok name=u
+64.0	d2_upd_Wo_sys	ok name=u
+64.0	d2_upd_Wo_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+64.0	d2_upd_own_W_usr	ok
+64.0	d2_upd_own_Wo_usr	ok
+64.0	d3_b_Inh	b sys=2 def=2 usr=1 ;;
+64.0	d3_b_None	b sys=2 def=2 usr=1 ;;
+64.0	d3_b_W	b sys=1 def=1 usr=1 ;;
+64.0	d3_b_Wo	b sys=2 def=2 usr=1 ;;
+64.0	d3_chain	c_enqueue EX System.AsyncException: Maximum stack depth has been reached. ;; c_outer sys=2 def=2 usr=1 ;;
+64.0	d3_f_Inh	f sys=2 def=2 usr=1 ;;
+64.0	d3_f_None	f sys=2 def=2 usr=1 ;;
+64.0	d3_f_W	f sys=1 def=1 usr=1 ;;
+64.0	d3_f_Wo	f sys=2 def=2 usr=1 ;;
+64.0	d3_fin_Inh	fin sys=1 def=1 usr=1 ;;
+64.0	d3_fin_None	fin sys=1 def=1 usr=1 ;;
+64.0	d3_fin_W	fin sys=1 def=1 usr=1 ;;
+64.0	d3_fin_Wo	fin sys=2 def=2 usr=1 ;;
+64.0	d3_q_Inh_enqW	q sys=2 def=2 usr=1 ;;
+64.0	d3_q_Inh_enqWo	q sys=2 def=2 usr=1 ;;
+64.0	d3_q_None_admin	q sys=2 def=2 usr=2 ;;
+64.0	d3_q_None_enqW	q sys=2 def=2 usr=1 ;;
+64.0	d3_q_None_enqWo	q sys=2 def=2 usr=1 ;;
+64.0	d3_q_W_enqW	q sys=1 def=1 usr=1 ;;
+64.0	d3_q_W_enqWo	q sys=1 def=1 usr=1 ;;
+64.0	d3_q_Wo_enqW	q sys=2 def=2 usr=1 ;;
+64.0	d3_q_Wo_enqWo	q sys=2 def=2 usr=1 ;;
+64.0	d4_01_empty	in=1 after=1
+64.0	d4_02_two	after=2
+64.0	d4_03_getrunas	one=1 two=2 dml=2 limit=150 dmlLimit=150 alias=true
+64.0	d4_04_insert	in=2 after=2
+64.0	d4_05_nested	outer=1 inner=2 after=2
+64.0	d4_06_limit149	ran at=150 after=150
+64.0	d4_06b_limit150	RAW System.LimitException: Too many DML statements: 151
+64.0	d4_08_startTest	d=1
+64.0	d6_07_none_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+64.0	d6_07_none_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+64.0	d6_07_none_del_W_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+64.0	d6_07_none_del_Wo_def	ok
+64.0	d6_07_none_del_Wo_sys	ok
+64.0	d6_07_none_del_Wo_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+64.0	d6_acct_cnt	n=1
+64.0	d6_acct_cntid	n=1
+64.0	d6_acct_cntu	EX System.SecurityException: Access to entity 'Account' denied
+64.0	d6_acct_cntw	n=1
+64.0	d6_acct_dyn	n=1
+64.0	d6_acct_lim	n=1
+64.0	d6_acct_ord	n=1
+64.0	d6_none_cnt	n=1
+64.0	d6_none_cntid	n=1
+64.0	d6_none_cntu	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+64.0	d6_none_cntw	n=1
+64.0	d6_none_dyn	n=1
+64.0	d6_none_lim	n=1
+64.0	d6_none_ord	n=1
+64.0	u1_01_none_true	EX System.NoAccessException: No access to entity
+64.0	u1_01b_none_default	EX System.NoAccessException: No access to entity
+64.0	u1_01c_none_admin	rm= recs=Name; mod={}
+64.0	u1_02_none_false	rm=Sam_None__c=Name; recs=; mod={0}
+64.0	u1_03_ro_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+64.0	u1_03_ro_readable	rm= recs=Name; mod={}
+64.0	u1_03_ro_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+64.0	u1_03_ro_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+64.0	u1_04_sam_ro_c_creatable	rm= recs=Name; mod={}
+64.0	u1_04_sam_ro_c_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+64.0	u1_04_sam_ro_c_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+64.0	u1_04_sam_ro_e_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+64.0	u1_04_sam_ro_e_updatable	rm= recs=Name; mod={}
+64.0	u1_04_sam_ro_e_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+64.0	u1_04c_obj_upsertable	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+64.0	u1_05_aggregate	EX System.InvalidParameterValueException: AggregateResult SObject types are not supported
+64.0	u1_06_null_list	EX System.NullPointerException: Argument cannot be null.
+64.0	u1_06b_null_type	EX System.NullPointerException: Argument cannot be null.
+64.0	u1_06c_empty	rm= recs= mod={}
+64.0	u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+64.0	u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+64.0	u1_09_mixed_types	rm=Sam_Obj__c=Secret__c; recs=Name;Name; mod={0}
+64.0	u1_10_field_denied	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+64.0	u2_01_inactive	EX System.TypeException: System.runAs can only be used with an active user
+64.0	u2_02_null	EX System.NullPointerException: Attempt to de-reference a null object
+64.0	u2_03_nested	a=true b=true c=true d=true
+64.0	u2_05_start_inside	started stopped
+64.0	u2_05b_runas_inside_start	inside stopped
+64.0	u2_06_queue_user	qu same=true ;;
+64.0	u2_06b_queue_stop_outside	qu same=true ;;
+64.0	u2_07_fresh_grant	ins=ok n=1
+64.0	u3_01_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+64.0	u3_02_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+64.0	u3_03_binds_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+64.0	u3_03b_binds_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+64.0	u3_03c_count_sys_clause_user_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+64.0	u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+64.0	u3_04b_null_level_dml	EX System.NullPointerException: Argument 3 cannot be null
+64.0	u4_07_inner	inner sys=1 def=1 usr=1 innerW sys=1 def=1 usr=1 outer sys=2 def=2 usr=1
+64.0	u4_08_mixed_wo_parent	child sys=2 def=1 usr=1 parent sys=2 def=2 usr=1
+64.0	u4_08b_mixed_om_parent	child sys=1 def=1 usr=1 parent sys=1 def=1 usr=1 direct sys=1 def=1 usr=1
+64.0	u4_08c_wo_child_om_parent	child sys=2 def=1 usr=1 parent sys=1 def=1 usr=1
+64.0	u9_pb_W	sys=1 def=1
+64.0	u9_pb_Wo	sys=1 def=1
+65.0	d1_01_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+65.0	d1_02_upd_user	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+65.0	d1_03_del_user	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c left=1
+65.0	d1_04_ups_user_new	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name)
+65.0	d1_04b_ups_user_old	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Name, OwnerId)
+65.0	d1_05_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:(); n=0
+65.0	d1_05b_dbins_t	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+65.0	d1_05c_dbins_one_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+65.0	d1_06_dbupd_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation UPDATE not allowed on Sam_RO__c:();
+65.0	d1_06b_dbupd_t	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+65.0	d1_07_dbdel_f	FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:();FAIL DELETE_FAILED:DML operation DELETE not allowed on Sam_RO__c:(); left=2
+65.0	d1_07b_dbdel_t	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+65.0	d1_07c_dbups_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+65.0	d1_08_create_only_upd	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+65.0	d1_08b_create_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+65.0	d1_08c_create_only_ins	ok
+65.0	d1_09_edit_only_ins	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+65.0	d1_09b_edit_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+65.0	d1_09c_edit_only_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML operation INSERT not allowed on Sam_RO__c:();
+65.0	d1_10_none_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Access to entity 'Sam_None__c' denied:();
+65.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+65.0	d1_11_ro_ins_def	ok
+65.0	d1_12_ro_ins_sys	ok
+65.0	d1_13_ro_list_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+65.0	d1_14_ro_ins_user_outside	ok
+65.0	d2_cnt_W	sys=1 def=1 usr=1
+65.0	d2_cnt_Wo	sys=2 def=2 usr=1
+65.0	d2_del_W_dbsf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+65.0	d2_del_W_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+65.0	d2_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+65.0	d2_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+65.0	d2_del_W_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+65.0	d2_del_Wo_dbsf	ok; left=1
+65.0	d2_del_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_OR_READONLY:insufficient access rights on object id:(); left=2
+65.0	d2_del_Wo_def	ok left=1
+65.0	d2_del_Wo_sys	ok left=1
+65.0	d2_del_Wo_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+65.0	d2_upd_W_dbdf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+65.0	d2_upd_W_dbsf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+65.0	d2_upd_W_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+65.0	d2_upd_W_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+65.0	d2_upd_W_def	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+65.0	d2_upd_W_sys	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+65.0	d2_upd_W_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+65.0	d2_upd_Wo_dbdf	ok; name=u
+65.0	d2_upd_Wo_dbsf	ok; name=u
+65.0	d2_upd_Wo_dbuf	FAIL INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY:insufficient access rights on cross-reference id: [ID]:(); name=adm
+65.0	d2_upd_Wo_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+65.0	d2_upd_Wo_def	ok name=u
+65.0	d2_upd_Wo_sys	ok name=u
+65.0	d2_upd_Wo_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+65.0	d2_upd_own_W_usr	ok
+65.0	d2_upd_own_Wo_usr	ok
+65.0	d3_b_Inh	b sys=2 def=2 usr=1 ;;
+65.0	d3_b_None	b sys=2 def=2 usr=1 ;;
+65.0	d3_b_W	b sys=1 def=1 usr=1 ;;
+65.0	d3_b_Wo	b sys=2 def=2 usr=1 ;;
+65.0	d3_chain	c_enqueue EX System.AsyncException: Maximum stack depth has been reached. ;; c_outer sys=2 def=2 usr=1 ;;
+65.0	d3_f_Inh	f sys=2 def=2 usr=1 ;;
+65.0	d3_f_None	f sys=2 def=2 usr=1 ;;
+65.0	d3_f_W	f sys=1 def=1 usr=1 ;;
+65.0	d3_f_Wo	f sys=2 def=2 usr=1 ;;
+65.0	d3_fin_Inh	fin sys=1 def=1 usr=1 ;;
+65.0	d3_fin_None	fin sys=1 def=1 usr=1 ;;
+65.0	d3_fin_W	fin sys=1 def=1 usr=1 ;;
+65.0	d3_fin_Wo	fin sys=2 def=2 usr=1 ;;
+65.0	d3_q_Inh_enqW	q sys=2 def=2 usr=1 ;;
+65.0	d3_q_Inh_enqWo	q sys=2 def=2 usr=1 ;;
+65.0	d3_q_None_admin	q sys=2 def=2 usr=2 ;;
+65.0	d3_q_None_enqW	q sys=2 def=2 usr=1 ;;
+65.0	d3_q_None_enqWo	q sys=2 def=2 usr=1 ;;
+65.0	d3_q_W_enqW	q sys=1 def=1 usr=1 ;;
+65.0	d3_q_W_enqWo	q sys=1 def=1 usr=1 ;;
+65.0	d3_q_Wo_enqW	q sys=2 def=2 usr=1 ;;
+65.0	d3_q_Wo_enqWo	q sys=2 def=2 usr=1 ;;
+65.0	d4_01_empty	in=1 after=1
+65.0	d4_02_two	after=2
+65.0	d4_03_getrunas	one=1 two=2 dml=2 limit=150 dmlLimit=150 alias=true
+65.0	d4_04_insert	in=2 after=2
+65.0	d4_05_nested	outer=1 inner=2 after=2
+65.0	d4_06_limit149	ran at=150 after=150
+65.0	d4_06b_limit150	RAW System.LimitException: Too many DML statements: 151
+65.0	d4_08_startTest	d=1
+65.0	d6_07_none_del_W_def	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+65.0	d6_07_none_del_W_sys	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+65.0	d6_07_none_del_W_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+65.0	d6_07_none_del_Wo_def	ok
+65.0	d6_07_none_del_Wo_sys	ok
+65.0	d6_07_none_del_Wo_usr	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+65.0	d6_acct_cnt	n=1
+65.0	d6_acct_cntid	n=1
+65.0	d6_acct_cntu	EX System.SecurityException: Access to entity 'Account' denied
+65.0	d6_acct_cntw	n=1
+65.0	d6_acct_dyn	n=1
+65.0	d6_acct_lim	n=1
+65.0	d6_acct_ord	n=1
+65.0	d6_none_cnt	n=1
+65.0	d6_none_cntid	n=1
+65.0	d6_none_cntu	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+65.0	d6_none_cntw	n=1
+65.0	d6_none_dyn	n=1
+65.0	d6_none_lim	n=1
+65.0	d6_none_ord	n=1
+65.0	u1_01_none_true	EX System.NoAccessException: No access to entity
+65.0	u1_01b_none_default	EX System.NoAccessException: No access to entity
+65.0	u1_01c_none_admin	rm= recs=Name; mod={}
+65.0	u1_02_none_false	rm=Sam_None__c=Name; recs=; mod={0}
+65.0	u1_03_ro_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+65.0	u1_03_ro_readable	rm= recs=Name; mod={}
+65.0	u1_03_ro_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+65.0	u1_03_ro_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+65.0	u1_04_sam_ro_c_creatable	rm= recs=Name; mod={}
+65.0	u1_04_sam_ro_c_updatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+65.0	u1_04_sam_ro_c_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+65.0	u1_04_sam_ro_e_creatable	EX System.NoAccessException: No access to entity: Sam_RO__c
+65.0	u1_04_sam_ro_e_updatable	rm= recs=Name; mod={}
+65.0	u1_04_sam_ro_e_upsertable	EX System.NoAccessException: No access to entity: Sam_RO__c
+65.0	u1_04c_obj_upsertable	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+65.0	u1_05_aggregate	EX System.InvalidParameterValueException: AggregateResult SObject types are not supported
+65.0	u1_06_null_list	EX System.NullPointerException: Argument cannot be null.
+65.0	u1_06b_null_type	EX System.NullPointerException: Argument cannot be null.
+65.0	u1_06c_empty	rm= recs= mod={}
+65.0	u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+65.0	u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+65.0	u1_09_mixed_types	rm=Sam_Obj__c=Secret__c; recs=Name;Name; mod={0}
+65.0	u1_10_field_denied	rm=Sam_Obj__c=Secret__c; recs=Name,Open__c; mod={0}
+65.0	u2_01_inactive	EX System.TypeException: System.runAs can only be used with an active user
+65.0	u2_02_null	EX System.NullPointerException: Attempt to de-reference a null object
+65.0	u2_03_nested	a=true b=true c=true d=true
+65.0	u2_05_start_inside	started stopped
+65.0	u2_05b_runas_inside_start	inside stopped
+65.0	u2_06_queue_user	qu same=true ;;
+65.0	u2_06b_queue_stop_outside	qu same=true ;;
+65.0	u2_07_fresh_grant	ins=ok n=1
+65.0	u3_01_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+65.0	u3_02_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+65.0	u3_03_binds_sys_clause_user_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+65.0	u3_03b_binds_user_clause_sys_arg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+65.0	u3_03c_count_sys_clause_user_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+65.0	u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+65.0	u3_04b_null_level_dml	EX System.NullPointerException: Argument 3 cannot be null
+65.0	u4_07_inner	inner sys=1 def=1 usr=1 innerW sys=1 def=1 usr=1 outer sys=2 def=2 usr=1
+65.0	u4_08_mixed_wo_parent	child sys=2 def=1 usr=1 parent sys=2 def=2 usr=1
+65.0	u4_08b_mixed_om_parent	child sys=1 def=1 usr=1 parent sys=1 def=1 usr=1 direct sys=1 def=1 usr=1
+65.0	u4_08c_wo_child_om_parent	child sys=2 def=1 usr=1 parent sys=1 def=1 usr=1
+65.0	u9_pb_W	sys=1 def=1
+65.0	u9_pb_Wo	sys=1 def=1

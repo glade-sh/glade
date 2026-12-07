@@ -9,11 +9,12 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
 // The rows in testdata/conformance/stdlib_string_equality_c6267 (captured
-// 2026-11-07 at API 62.0 and 67.0 under en_US and tr_TR users): String ==
+// at APIs 50.0 through 68.0 under en_US and tr_TR users): String ==
 // compares the texts upper-cased with the full Unicode mapping in the running
 // user's locale, so 'Straße' == 'STRASSE' and 'ﬁ' == 'FI' hold everywhere,
 // while under Turkish dotting 'I' == 'i' and 'ﬁ' == 'fi' are false. Each row
@@ -30,11 +31,17 @@ func TestExecNativeStringEqualityRows(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 137 {
+	if err != nil || len(rows) != 1+19*2*34 {
 		t.Fatalf("invalid native observations: %v (%d rows)", err, len(rows))
 	}
+	seen := make(map[[3]string]bool)
 	for _, row := range rows[1:] {
 		api, locale, name, observation := row[0], row[1], row[2], row[3]
+		key := [3]string{api, locale, name}
+		if seen[key] || !(apexversion.Range{Since: 50, Until: 69}).Allows(api) || locale != "en" && locale != "tr" {
+			t.Fatalf("invalid or duplicate native case %v", key)
+		}
+		seen[key] = true
 		expr, ok := exprs[name]
 		if !ok {
 			t.Fatalf("row %s has no probe expression", name)

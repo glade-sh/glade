@@ -1,0 +1,73 @@
+api	route	case	input_utf16	output_or_uncaught_fault
+62.0	anonymous	trailing	65,92	[65]
+62.0	@IsTest	ptrailing	65,92	[65]
+62.0	anonymous	repeatedU	92,117,117,48,48,52,49	[65]
+62.0	@IsTest	prepeatedU	92,117,117,48,48,52,49	[65]
+62.0	anonymous	unicodePlus	92,117,43,48,48,52,49	[65]
+62.0	@IsTest	punicodePlus	92,117,43,48,48,52,49	[65]
+62.0	anonymous	unicodePlusShort	92,117,43,48,52,49	System.UnexpectedException: Salesforce System Error
+62.0	@IsTest	punicodePlusShort	92,117,43,48,52,49	System.UnexpectedException: Salesforce System Error
+62.0	anonymous	unknownUnicode	92,233,92,55357,56832	[233,55357,56832]
+62.0	@IsTest	punknownUnicode	92,233,92,55357,56832	[233,55357,56832]
+62.0	anonymous	malformed	92,117,48,48,90,90	System.UnexpectedException: Salesforce System Error
+62.0	@IsTest	pmalformed	92,117,48,48,90,90	System.UnexpectedException: Salesforce System Error
+62.0	anonymous	newline	92,110	[10]
+62.0	@IsTest	pnewline	92,110	[10]
+62.0	anonymous	unicode	92,117,48,48,52,49	[65]
+62.0	@IsTest	punicode	92,117,48,48,52,49	[65]
+62.0	anonymous	backslash	92,92	[92]
+62.0	@IsTest	pbackslash	92,92	[92]
+62.0	anonymous	unknown	92,120,52,49	[120,52,49]
+62.0	@IsTest	punknown	92,120,52,49	[120,52,49]
+62.0	anonymous	octal	92,51,55,55,92,55,55,55,92,48	[255,63,55,0]
+62.0	@IsTest	poctal	92,51,55,55,92,55,55,55,92,48	[255,63,55,0]
+62.0	anonymous	once	92,117,48,48,53,67,110	[92,110]
+62.0	@IsTest	ponce	92,117,48,48,53,67,110	[92,110]
+67.0	anonymous	trailing	65,92	[65]
+67.0	@IsTest	ptrailing	65,92	[65]
+67.0	anonymous	repeatedU	92,117,117,48,48,52,49	[65]
+67.0	@IsTest	prepeatedU	92,117,117,48,48,52,49	[65]
+67.0	anonymous	unicodePlus	92,117,43,48,48,52,49	[65]
+67.0	@IsTest	punicodePlus	92,117,43,48,48,52,49	[65]
+67.0	anonymous	unicodePlusShort	92,117,43,48,52,49	System.UnexpectedException: Salesforce System Error
+67.0	@IsTest	punicodePlusShort	92,117,43,48,52,49	System.UnexpectedException: Salesforce System Error
+67.0	anonymous	unknownUnicode	92,233,92,55357,56832	[233,55357,56832]
+67.0	@IsTest	punknownUnicode	92,233,92,55357,56832	[233,55357,56832]
+67.0	anonymous	malformed	92,117,48,48,90,90	System.UnexpectedException: Salesforce System Error
+67.0	@IsTest	pmalformed	92,117,48,48,90,90	System.UnexpectedException: Salesforce System Error
+67.0	anonymous	newline	92,110	[10]
+67.0	@IsTest	pnewline	92,110	[10]
+67.0	anonymous	unicode	92,117,48,48,52,49	[65]
+67.0	@IsTest	punicode	92,117,48,48,52,49	[65]
+67.0	anonymous	backslash	92,92	[92]
+67.0	@IsTest	pbackslash	92,92	[92]
+67.0	anonymous	unknown	92,120,52,49	[120,52,49]
+67.0	@IsTest	punknown	92,120,52,49	[120,52,49]
+67.0	anonymous	octal	92,51,55,55,92,55,55,55,92,48	[255,63,55,0]
+67.0	@IsTest	poctal	92,51,55,55,92,55,55,55,92,48	[255,63,55,0]
+67.0	anonymous	once	92,117,48,48,53,67,110	[92,110]
+67.0	@IsTest	ponce	92,117,48,48,53,67,110	[92,110]
+68.0	anonymous	trailing	65,92	[65]
+68.0	@IsTest	ptrailing	65,92	[65]
+68.0	anonymous	repeatedU	92,117,117,48,48,52,49	[65]
+68.0	@IsTest	prepeatedU	92,117,117,48,48,52,49	[65]
+68.0	anonymous	unicodePlus	92,117,43,48,48,52,49	[65]
+68.0	@IsTest	punicodePlus	92,117,43,48,48,52,49	[65]
+68.0	anonymous	unicodePlusShort	92,117,43,48,52,49	System.UnexpectedException: Salesforce System Error
+68.0	@IsTest	punicodePlusShort	92,117,43,48,52,49	System.UnexpectedException: Salesforce System Error
+68.0	anonymous	unknownUnicode	92,233,92,55357,56832	[233,55357,56832]
+68.0	@IsTest	punknownUnicode	92,233,92,55357,56832	[233,55357,56832]
+68.0	anonymous	malformed	92,117,48,48,90,90	System.UnexpectedException: Salesforce System Error
+68.0	@IsTest	pmalformed	92,117,48,48,90,90	System.UnexpectedException: Salesforce System Error
+68.0	anonymous	newline	92,110	[10]
+68.0	@IsTest	pnewline	92,110	[10]
+68.0	anonymous	unicode	92,117,48,48,52,49	[65]
+68.0	@IsTest	punicode	92,117,48,48,52,49	[65]
+68.0	anonymous	backslash	92,92	[92]
+68.0	@IsTest	pbackslash	92,92	[92]
+68.0	anonymous	unknown	92,120,52,49	[120,52,49]
+68.0	@IsTest	punknown	92,120,52,49	[120,52,49]
+68.0	anonymous	octal	92,51,55,55,92,55,55,55,92,48	[255,63,55,0]
+68.0	@IsTest	poctal	92,51,55,55,92,55,55,55,92,48	[255,63,55,0]
+68.0	anonymous	once	92,117,48,48,53,67,110	[92,110]
+68.0	@IsTest	ponce	92,117,48,48,53,67,110	[92,110]

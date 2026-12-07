@@ -49,7 +49,7 @@ func TestProgressSeparatesSetupFailuresFromMethodErrors(t *testing.T) {
 	for i := 0; i < 288; i++ {
 		reporter.enqueue(apextest.TestProgress{Event: "test_done", ClassName: "Cancelled", MethodName: fmt.Sprintf("method%d", i), Status: "unsupported"})
 	}
-	reporter.finish()
+	reporter.finish(exitTestFailed)
 	events := decodeSetupProgress(t, output.String())
 	setups, methods, assertions := 0, 0, 0
 	for _, event := range events {
@@ -67,7 +67,7 @@ func TestProgressSeparatesSetupFailuresFromMethodErrors(t *testing.T) {
 		t.Fatalf("lost events: setup=%d method=%d assertion=%d", setups, methods, assertions)
 	}
 	final := events[len(events)-1]
-	if final.Kind != "done" || final.OK || final.ExitCode != 1 || !strings.HasPrefix(final.Label, "15 passed, 1 failed, 288 errors · 22 setup failures · ") {
+	if final.Kind != "done" || final.OK || final.ExitCode != 100 || !strings.HasPrefix(final.Label, "15 passed, 1 failed, 288 errors · 22 setup failures · ") {
 		t.Fatalf("mixed method/setup counts: %#v", final)
 	}
 	completion := events[len(events)-2]
@@ -80,7 +80,7 @@ func TestProgressSetupFailureWithoutMethodCompletionStaysUnsuccessful(t *testing
 	var output bytes.Buffer
 	reporter := newCLITestProgressReporter(cliui.NewRenderer(cliui.RendererOptions{Stderr: &output, Mode: cliui.ProgressJSON}))
 	reporter.enqueue(apextest.TestProgress{Event: "setup_done", ClassName: "OwnedSetup", Status: "fail"})
-	reporter.finish()
+	reporter.finish(1)
 	events := decodeSetupProgress(t, output.String())
 	final := events[len(events)-1]
 	if final.OK || final.ExitCode != 1 || !strings.HasPrefix(final.Label, "0 passed, 0 failed, 0 errors · 1 setup failure · ") {
@@ -100,7 +100,7 @@ func TestProgressFailingSetupCLIHasSeparateCounts(t *testing.T) {
 			}})
 			var stdout, stderr bytes.Buffer
 			exit := Run(context.Background(), []string{"test", "--project", fixture.projectRoot, mode, "--json", "--progress-json", "--parallelism", "1"}, &stdout, &stderr)
-			if exit != 1 {
+			if exit != 100 {
 				t.Fatalf("exit=%d stdout=%s stderr=%s", exit, stdout.String(), stderr.String())
 			}
 			var envelope struct {
@@ -136,7 +136,7 @@ func TestProgressFailingSetupCLIHasSeparateCounts(t *testing.T) {
 			}
 			final := events[len(events)-1]
 			want := fmt.Sprintf("0 passed, %d failed, %d errors · 1 setup failure · ", envelope.Summary.Failed, envelope.Summary.Errors)
-			if setups != 1 || final.OK || final.ExitCode != 1 || !strings.HasPrefix(final.Label, want) {
+			if setups != 1 || final.OK || final.ExitCode != 100 || !strings.HasPrefix(final.Label, want) {
 				t.Fatalf("setup/method summary mismatch: setups=%d want=%q final=%#v", setups, want, final)
 			}
 		})

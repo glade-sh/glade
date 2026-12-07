@@ -160,6 +160,69 @@ func TestTestWizardReportsFreshCacheAndOneShotParallelBypass(t *testing.T) {
 	}
 }
 
+func TestStartupCacheStatusReportsOldRuntimeABIAsStale(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
+	writeFreshTestStartupCache(t, root)
+	entry, err := startupcache.Read(root, startupcache.SubdirTest)
+	if err != nil || entry == nil {
+		t.Fatalf("read fresh cache: found=%t err=%v", entry != nil, err)
+	}
+	entry.RuntimeABI = "apextest-runtime-v59"
+	if err := startupcache.Write(entry, startupcache.SubdirTest); err != nil {
+		t.Fatal(err)
+	}
+	if got := testStartupCacheStatus(root); !strings.HasPrefix(got, "stale;") {
+		t.Fatalf("cache status = %q, want stale", got)
+	}
+}
+
+func TestStartupCacheStatusRejectsCacheFromBeforeUsedLicensesSeed(t *testing.T) {
+	t.Cleanup(apextest.EnableDiskCacheForTesting())
+	t.Cleanup(apextest.InvalidateRuntimeCaches)
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"68.0"}`)
+	writeTestFile(t, filepath.Join(root, "force-app/main/default/classes/CacheHintTest.cls"), `
+@IsTest
+private class CacheHintTest {
+    @IsTest static void seats() {
+        UserLicense license = [SELECT TotalLicenses, UsedLicenses FROM UserLicense WHERE Name = 'Salesforce'];
+        Assert.areEqual(2, license.TotalLicenses);
+        Assert.areEqual(1, license.UsedLicenses);
+    }
+}
+`)
+	ctx := context.Background()
+	runTest := func(wantFresh bool) {
+		t.Helper()
+		apextest.InvalidateRuntimeCaches()
+		var stdout, stderr bytes.Buffer
+		args := []string{"test", "--project", root, "--progress", "--no-serve", "--parallelism", "1"}
+		if code := Run(ctx, args, &stdout, &stderr); code != 0 {
+			t.Fatalf("glade test exit code = %d, stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+		}
+		if fresh := strings.Contains(stderr.String(), "startup cache: fresh"); fresh != wantFresh {
+			t.Errorf("progress reported a fresh startup cache = %t, want %t:\n%s", fresh, wantFresh, stderr.String())
+		}
+	}
+	runTest(false)
+	runTest(true)
+	entry, err := startupcache.Read(root, startupcache.SubdirTest)
+	if err != nil || entry == nil {
+		t.Fatalf("read fresh cache: found=%t err=%v", entry != nil, err)
+	}
+	// Version 16 predates the used-seat seed.
+	entry.Version = 16
+	if err := startupcache.Write(entry, startupcache.SubdirTest); err != nil {
+		t.Fatal(err)
+	}
+	if status := testStartupCacheStatus(root); status == "fresh" {
+		t.Error("status accepted a version 16 startup cache")
+	}
+	runTest(false)
+	runTest(true)
+}
+
 func writeFreshTestStartupCache(t *testing.T, root string) {
 	t.Helper()
 	p, err := project.Load(root)
@@ -167,6 +230,7 @@ func writeFreshTestStartupCache(t *testing.T, root string) {
 		t.Fatalf("project.Load() error = %v", err)
 	}
 	entry := startupcache.NewEntry(root, p, typesys.Build(p, gladeschema.Schema{}), storage.NewOrgState(), startupcache.CompiledRuntime{})
+	entry.RuntimeABI = apextest.TestRuntimeCacheABI
 	if err := startupcache.Write(&entry, startupcache.SubdirTest); err != nil {
 		t.Fatalf("startupcache.Write() error = %v", err)
 	}

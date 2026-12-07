@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testreport"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
 )
@@ -104,19 +105,24 @@ func TestRoad547NativeConformance(t *testing.T) {
 			if row[1] != "istest" {
 				t.Fatal("unknown route")
 			}
+			// Each captured test class deployed successfully, including those whose DML failed at runtime.
+			if analysis := sema.Analyze(index); analysis.HasErrors() {
+				t.Fatalf("native test class compiled; diagnostics=%v", analysis.Diagnostics)
+			}
 			run := Run(index, Options{SelectedClasses: []string{"Road547Test"}, SelectedMethod: "probe", NoDiskCache: true, Parallelism: 1})
 			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
 				t.Fatalf("test runner: %+v", run.Summary())
 			}
-			problem := run.Suites[0].Cases[0].Problem
+			observed := run.Suites[0].Cases[0]
+			problem := observed.Problem
 			if row[3] == "passed" {
-				if problem != nil {
-					t.Fatalf("native passed: %+v", problem)
+				if observed.Status != testreport.StatusPass || problem != nil {
+					t.Fatalf("native passed: %+v", observed)
 				}
 				return
 			}
 			wantType, wantMessage, ok := strings.Cut(row[4], ": ")
-			if !ok || problem == nil || strings.TrimPrefix(problem.Type, "System.") != strings.TrimPrefix(wantType, "System.") || problem.Message != wantMessage {
+			if !ok || observed.Status != testreport.StatusFail || problem == nil || strings.TrimPrefix(problem.Type, "System.") != strings.TrimPrefix(wantType, "System.") || problem.Message != wantMessage {
 				t.Fatalf("native=%q, Glade=%+v", row[4], problem)
 			}
 		})

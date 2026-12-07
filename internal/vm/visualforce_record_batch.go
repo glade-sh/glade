@@ -15,10 +15,9 @@ import (
 // partial list with misleading pagination or count values.
 const visualforceSetRecordLimit = 10000
 
-// ReadVisualforceRecords returns only the Id/Name projection that the MVP
-// Visualforce set controller may render. It performs one USER_MODE query and
-// applies the same sharing filter as Apex SOQL before exposing any row.
-func (vm *VM) ReadVisualforceRecords(objectName string) ([]storage.Record, error) {
+// ReadVisualforceRecords loads the Id, Name and authorized page bindings with
+// one USER_MODE query. The same sharing filter applies before pagination.
+func (vm *VM) ReadVisualforceRecords(objectName string, pageFields ...string) ([]storage.Record, error) {
 	if vm == nil || vm.Org == nil {
 		return nil, fmt.Errorf("Visualforce set record read requires an org")
 	}
@@ -36,7 +35,17 @@ func (vm *VM) ReadVisualforceRecords(objectName string) ([]storage.Record, error
 	if !ok {
 		return nil, fmt.Errorf("Visualforce set record object is unavailable")
 	}
-	query := soql.Query{Object: resolved, Fields: []string{"Id", "Name"}, SecurityMode: "USER_MODE"}
+	fields := []string{"Id", "Name"}
+	for _, name := range pageFields {
+		if strings.EqualFold(name, "Id") || strings.EqualFold(name, "Name") {
+			continue
+		}
+		field, err := vm.AuthorizeVisualforceRecordFields(resolved, []string{name})
+		if err == nil {
+			fields = append(fields, field...)
+		}
+	}
+	query := soql.Query{Object: resolved, Fields: fields, SecurityMode: "USER_MODE"}
 	if err := vm.enforceSOQLSecurity(query, ""); err != nil {
 		return nil, err
 	}
@@ -107,9 +116,13 @@ func (vm *VM) ReadVisualforceRecords(objectName string) ([]storage.Record, error
 			continue
 		}
 		selected := storage.Record{ID: row.ID, Object: resolved,
-			Fields: map[string]storage.Value{"Name": storage.NullValue()}}
-		if name, ok := row.GetField("Name"); ok {
-			selected.Fields["Name"] = name
+			Fields: make(map[string]storage.Value, len(fields)-1)}
+		for _, field := range fields[1:] {
+			value, ok := row.GetField(field)
+			if !ok {
+				value = storage.NullValue()
+			}
+			selected.Fields[field] = value
 		}
 		visible = append(visible, selected)
 	}

@@ -85,6 +85,7 @@ type incrementalSnapshot struct {
 	indexDigest [sha256.Size]byte
 	typeDigests [][sha256.Size]byte
 	typeDiags   [][]diagnostic.Diagnostic
+	sourceFacts map[typesys.SourceOccurrenceKey]*sourceFacts
 	// typeHydration holds each type's body-pass hydration record, and ever
 	// every hydrated field any generation so far saw made visible.
 	typeHydration []*semaTypeHydration

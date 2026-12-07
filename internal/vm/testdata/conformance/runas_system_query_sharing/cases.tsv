@@ -1,0 +1,3 @@
+id	context	class	method	source
+local_runas	istest	RunAsSystemQueryTest	observe	-
+anonymous_runas	anonymous	-	-	anonymous.apex

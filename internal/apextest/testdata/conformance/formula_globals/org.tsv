@@ -1,0 +1,9 @@
+api	route	id	observation
+62.0	istest	on	{"v":true}
+62.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+62.0	istest	ton	{"v":true}
+62.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+66.0	istest	on	{"v":true}
+66.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+66.0	istest	ton	{"v":true}
+66.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}

@@ -139,8 +139,63 @@ func (vm *VM) shouldUseBuiltinStaticPrecedence(original, canonical string) bool 
 		if _, _, ok := vm.lookupStaticField(vm.currentClass, root); ok {
 			return false
 		}
+		// inner_type_scope: bare publish uses a lexically visible EventBus,
+		// including an inherited inner class. Let splitClassMember resolve it.
+		if canonical == "EventBus.publish" {
+			if _, visible := vm.resolveScopedEventBusPublisher(); visible {
+				return false
+			}
+		}
 	}
 	return true
+}
+
+// Bare EventBus.publish prefers lexical declarations to inherited types.
+// An inner caller's short name can also name an unrelated top-level class.
+// Only nested declarations of the actual owners can override the platform.
+func (vm *VM) resolveScopedEventBusPublisher() (string, bool) {
+	// In a trigger body and in the methods it declares, currentClass carries
+	// the trigger name, which a class may share.
+	if vm.currentClass == "" || vm.currentMethod.isTrigger || len(vm.currentMethod.triggerLocalMethods) != 0 {
+		return "", false
+	}
+	caller, ok := vm.lookupClassRaw(vm.currentClass)
+	if !ok {
+		return "", false
+	}
+	owner := runtimeClassName(caller)
+	if resolved, ok := findLexicalNestedType(owner, "EventBus", vm.lookupDeclaredNestedType, vm.declaredOuterName); ok {
+		return resolved, true
+	}
+	// Each owner's superclass scope includes declarations beside a nested
+	// superclass. Exhaust the caller's scope before visiting its enclosing class.
+	for ; owner != ""; owner = vm.declaredOuterName(owner) {
+		if resolved, ok := vm.findTypeInSuperclasses(owner, "EventBus", vm.lookupDeclaredNestedType); ok {
+			return resolved, true
+		}
+		if resolved, ok := vm.findTypeBesideSuperclass(owner, "EventBus", vm.lookupDeclaredNestedType, vm.declaredOuterName); ok {
+			return resolved, true
+		}
+	}
+	return "", false
+}
+
+// A package qualifier alone does not identify an enclosing class.
+func (vm *VM) declaredOuterName(name string) string {
+	class, ok := vm.lookupClassRaw(name)
+	if !ok || !class.Nested || !strings.EqualFold(runtimeClassName(class), name) {
+		return ""
+	}
+	return dottedOuterName(name)
+}
+
+func (vm *VM) lookupDeclaredNestedType(owner, name string) (string, bool) {
+	candidate := owner + "." + name
+	class, ok := vm.lookupClassRaw(candidate)
+	if ok && class.Nested && strings.EqualFold(runtimeClassName(class), candidate) {
+		return runtimeClassName(class), true
+	}
+	return "", false
 }
 
 // PENDING-ROWS: keep the test-context predicate beside an inherited automatic

@@ -39,6 +39,11 @@ type runtimeBoundaryFixture struct {
 // read from their captureSeed record, without changing the measured Apex body.
 func runRuntimeBoundaryNativeConformance(t *testing.T, group string) {
 	t.Helper()
+	runRuntimeBoundaryCells(t, group, (*testing.T).Run)
+}
+
+func runRuntimeBoundaryCells(t *testing.T, group string, runNamed func(*testing.T, string, func(*testing.T)) bool) {
+	t.Helper()
 	t.Run(group, func(t *testing.T) {
 		var data struct {
 			Group               string
@@ -65,6 +70,10 @@ func runRuntimeBoundaryNativeConformance(t *testing.T, group string) {
 				}
 			}
 		}
+		projects := newConformanceProjectCache(t)
+		// Anonymous bodies execute after linking and do not change the project.
+		// A root identifies one exact file set and API in this family cache.
+		anonymousRunners := map[string]*conformanceRunner{}
 		counts := map[string]int{}
 		seen := map[string]bool{}
 		for _, cell := range data.Cells {
@@ -74,7 +83,13 @@ func runRuntimeBoundaryNativeConformance(t *testing.T, group string) {
 			}
 			seen[key] = true
 			counts[cell.Stage]++
-			t.Run(key, func(t *testing.T) {
+			// Named cells own their project and machine. Anonymous cells populate
+			// the family cache serially and execute on a fresh clone for each row.
+			runRow := (*testing.T).Run
+			if cell.Route == "istest" {
+				runRow = runNamed
+			}
+			runRow(t, key, func(t *testing.T) {
 				if cell.Stage == "carried" || cell.Stage == "pending" {
 					if cell.CarryReason == "" || string(cell.Native) != "null" {
 						t.Fatal("carry needs its reason and no fabricated native value")
@@ -101,7 +116,7 @@ func runRuntimeBoundaryNativeConformance(t *testing.T, group string) {
 					cell.Sources = cell.BoundSources
 				}
 				fixture := data.Fixtures[cell.API]
-				index := runtimeBoundaryProject(t, cell.API, fixture, cell)
+				index := runtimeBoundaryProject(t, projects, cell.API, fixture, cell)
 				analysis := sema.Analyze(index)
 				if cell.Status == "compile-rejected" {
 					if cell.Stage != "partial" || cell.CarryReason == "" {
@@ -118,13 +133,19 @@ func runRuntimeBoundaryNativeConformance(t *testing.T, group string) {
 				if index.HasErrors() || analysis.HasErrors() {
 					t.Fatalf("native accepted; diagnostics %v %v", index.Diagnostics, analysis.Diagnostics)
 				}
-				runtime, err := CompileProjectRuntimeForRequestWithSourceDigests(index, nil)
-				if err != nil {
-					t.Fatal(err)
+				runner := anonymousRunners[index.Project.Root]
+				if runner == nil {
+					runtime, err := CompileProjectRuntimeForRequestWithSourceDigests(index, nil)
+					if err != nil {
+						t.Fatal(err)
+					}
+					org := orgFromIndex(index)
+					org.APIVersion = cell.API
+					runner = newConformanceRunner(t, index, conformanceRunnerOptions{Org: &org, RequestRuntime: &runtime})
+					if cell.Route == "anonymous" {
+						anonymousRunners[index.Project.Root] = runner
+					}
 				}
-				org := orgFromIndex(index)
-				org.APIVersion = cell.API
-				runner := newConformanceRunner(t, index, conformanceRunnerOptions{Org: &org, RequestRuntime: &runtime})
 				machine := runner.newMachine()
 				execute := func(source string) error {
 					t.Helper()
@@ -243,40 +264,39 @@ func runtimeBoundaryHash(t *testing.T, source, want string) {
 		t.Fatal("captured source bytes changed")
 	}
 }
-func runtimeBoundaryProject(t *testing.T, api string, fixture runtimeBoundaryFixture, cell runtimeBoundaryCell) typesys.Index {
+func runtimeBoundaryProject(t *testing.T, projects *conformanceProjectCache, api string, fixture runtimeBoundaryFixture, cell runtimeBoundaryCell) typesys.Index {
 	t.Helper()
-	root := t.TempDir()
-	writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
+	files := map[string]string{}
 	for kind, sources := range fixture.Sources {
 		for name, source := range sources {
 			var path string
 			switch kind {
 			case "classes":
-				path = filepath.Join(root, "force-app/main/default/classes", name+".cls")
+				path = filepath.Join("force-app/main/default/classes", name+".cls")
 			case "objects":
-				path = filepath.Join(root, "force-app/main/default/objects", name, name+".object-meta.xml")
+				path = filepath.Join("force-app/main/default/objects", name, name+".object-meta.xml")
 			case "triggers":
-				path = filepath.Join(root, "force-app/main/default/triggers", name+".trigger")
+				path = filepath.Join("force-app/main/default/triggers", name+".trigger")
 			default:
 				t.Fatal("unknown fixture source kind", kind)
 			}
-			writeFile(t, path, source)
+			files[path] = source
 			if kind == "classes" {
-				writeFile(t, path+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion></ApexClass>")
+				files[path+"-meta.xml"] = "<ApexClass><apiVersion>" + api + "</apiVersion></ApexClass>"
 			}
 			if kind == "triggers" {
-				writeFile(t, path+"-meta.xml", "<ApexTrigger><apiVersion>"+api+"</apiVersion><status>Active</status></ApexTrigger>")
+				files[path+"-meta.xml"] = "<ApexTrigger><apiVersion>" + api + "</apiVersion><status>Active</status></ApexTrigger>"
 			}
 		}
 	}
 	if cell.Route == "istest" {
 		for name, source := range cell.Sources {
-			path := filepath.Join(root, "force-app/main/default/classes", name+".cls")
-			writeFile(t, path, source)
-			writeFile(t, path+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion></ApexClass>")
+			path := filepath.Join("force-app/main/default/classes", name+".cls")
+			files[path] = source
+			files[path+"-meta.xml"] = "<ApexClass><apiVersion>" + api + "</apiVersion></ApexClass>"
 		}
 	}
-	return loadTestIndex(t, root)
+	return projects.index(t, api, files)
 }
 func runtimeBoundaryPayload(t *testing.T, id string, err error) string {
 	t.Helper()
@@ -422,10 +442,14 @@ func runtimeBoundaryCompileRejection(t *testing.T, cell runtimeBoundaryCell, dia
 		if message != problem || got.Range == nil || got.Range.Start.Line != want.Line {
 			t.Fatalf("native compile %s at %d:%d; Glade %+v", problem, want.Line, want.Column, got)
 		}
-		// Native compiler columns are retained as evidence. The local diagnostic
-		// highlights an expression span; that editor range is not Apex frame text.
-		if got.Range.Start.Column != want.Column {
-			t.Logf("carried compiler coordinate: native %d:%d, local expression span starts %d:%d; exact rejection text and line asserted", want.Line, want.Column, got.Range.Start.Line, got.Range.Start.Column)
+		position := got.Range.Start
+		if got.NativePosition != nil {
+			position = *got.NativePosition
+		}
+		if cell.ID == "CTRL_COMPILE" && (position.Line != want.Line || position.Column != want.Column) {
+			t.Errorf("native compile position %d:%d, Glade %d:%d", want.Line, want.Column, position.Line, position.Column)
+		} else if position.Column != want.Column {
+			t.Logf("carried compiler coordinate: native %d:%d, local position %d:%d; exact rejection text and line asserted", want.Line, want.Column, position.Line, position.Column)
 		}
 		return
 	}

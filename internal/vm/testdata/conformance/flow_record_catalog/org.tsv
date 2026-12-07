@@ -1,0 +1,10 @@
+api	route	case	outcome
+62.0	metadata	RecordAfterDelete	rejected: invalid FlowTriggerType enum value
+65.0	metadata	RecordAfterDelete	rejected: invalid FlowTriggerType enum value
+67.0	metadata	RecordAfterDelete	rejected: invalid FlowTriggerType enum value
+62.0	anonymous	RecordBeforeSave variables	InputValue:true:false,OutputValue:false:true
+62.0	istest	RecordBeforeSave variables	InputValue:true:false,OutputValue:false:true
+65.0	anonymous	RecordBeforeSave variables	InputValue:true:false,OutputValue:false:true
+65.0	istest	RecordBeforeSave variables	InputValue:true:false,OutputValue:false:true
+67.0	anonymous	RecordBeforeSave variables	InputValue:true:false,OutputValue:false:true
+67.0	istest	RecordBeforeSave variables	InputValue:true:false,OutputValue:false:true

@@ -2,6 +2,7 @@ package vm
 
 import (
 	"archive/zip"
+	"bufio"
 	"bytes"
 	"compress/flate"
 	binaryencoding "encoding/binary"
@@ -853,14 +854,19 @@ func readCompressionZipEntriesWithLimits(data string, limits compressionZipReadL
 	if directory.found && (directory.headers > limits.entries || directory.records > uint64(limits.entries)) {
 		return Null, Null, &compressionZipLimitError{used: limits.archiveBytes + 1}
 	}
+	if directory.bytes > int64(limits.metadataBytes) {
+		return Null, Null, &compressionZipLimitError{used: limits.archiveBytes + 1}
+	}
 	// Defense in depth: archive/zip may read no more than the end records, one
 	// probe header and the directory bytes just walked (plus its 4KiB read
 	// ahead), so it cannot parse a larger directory than the one counted even
 	// if the two parsers ever disagree. An archive the scan rejects gets only
-	// the fixed part, enough for archive/zip to report its own error.
+	// the fixed part, enough for archive/zip to report its own error. The fixed
+	// part is on top of the metadata cap: the end-record search rereads
+	// directory bytes, so a well-formed archive can need more than its length.
 	source := &compressionZipMetadataReader{
 		reader:    strings.NewReader(data),
-		remaining: min(int64(limits.metadataBytes), compressionZipInitReadSlack+directory.bytes),
+		remaining: compressionZipInitReadSlack + directory.bytes,
 	}
 	reader, err := zip.NewReader(source, int64(len(data)))
 	if source.exhausted {
@@ -879,7 +885,7 @@ func readCompressionZipEntriesWithLimits(data string, limits compressionZipReadL
 	names.nativeListMembership = true
 	seenNames := make(map[string]struct{}, len(reader.File))
 	remainingExpanded := limits.expandedBytes
-	remainingCompressed := uint64(len(data))
+	inflateInput := &compressionZipInflateInput{reader: bufio.NewReader(nil), remaining: limits.archiveBytes}
 	for _, file := range reader.File {
 		entryName := file.Name
 		// K001/K007-K011: only DOS names without a forward slash normalize
@@ -903,12 +909,14 @@ func readCompressionZipEntriesWithLimits(data string, limits compressionZipReadL
 		if file.Flags&1 != 0 {
 			extractError = "Error reading Zip achive \nUnsupported feature encryption used in entry " + file.Name // R192.
 		} else if !unsupported {
-			// Bound the compressed work even if central entries refer to
-			// overlapping local data, and meter actual output independently.
-			// A declared compressed size past the archive end reads to EOF as
-			// before; the shared budget keeps overlapping entries bounded.
-			raw = io.LimitReader(raw, int64(remainingCompressed))
-			remainingCompressed -= min(file.CompressedSize64, remainingCompressed)
+			// Output is metered for every member. Deflated input is metered as
+			// well, because overlapping members can consume much input for no
+			// output. Both count actual bytes: a declared compressed size may
+			// overstate the stream or pass the archive end.
+			if file.Method == zip.Deflate {
+				inflateInput.reader.Reset(raw)
+				raw = inflateInput
+			}
 			limit := min(limits.entryBytes, remainingExpanded)
 			content, err = readCompressionZipEntry(raw, file.Method, limit)
 			if errors.Is(err, errCompressionZipReadLimit) {
@@ -1188,6 +1196,45 @@ func (r *compressionZipMetadataReader) ReadAt(p []byte, offset int64) (int, erro
 	n, err := r.reader.ReadAt(p, offset)
 	r.remaining -= int64(n)
 	return n, err
+}
+
+// compressionZipInflateInput feeds flate from one member at a time and charges
+// the bytes flate consumes to a budget all members share. It implements
+// io.ByteReader so flate never consumes input past the end of its stream.
+type compressionZipInflateInput struct {
+	reader    *bufio.Reader
+	remaining int
+}
+
+func (r *compressionZipInflateInput) ReadByte() (byte, error) {
+	if r.remaining <= 0 {
+		return 0, r.exhausted()
+	}
+	b, err := r.reader.ReadByte()
+	if err == nil {
+		r.remaining--
+	}
+	return b, err
+}
+
+func (r *compressionZipInflateInput) Read(p []byte) (int, error) {
+	if len(p) == 0 {
+		return 0, nil
+	}
+	if r.remaining <= 0 {
+		return 0, r.exhausted()
+	}
+	n, err := r.reader.Read(p[:min(len(p), r.remaining)])
+	r.remaining -= n
+	return n, err
+}
+
+// exhausted keeps a member that ends exactly at the budget an ordinary EOF.
+func (r *compressionZipInflateInput) exhausted() error {
+	if _, err := r.reader.Peek(1); err != nil {
+		return err
+	}
+	return errCompressionZipReadLimit
 }
 
 func readCompressionZipEntry(raw io.Reader, method uint16, limit int) ([]byte, error) {

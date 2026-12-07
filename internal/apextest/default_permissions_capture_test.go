@@ -31,14 +31,16 @@ func TestDefaultPermissionsCapturedRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 85 || strings.Join(rows[0], ",") != "source_api,method,observation" {
+	const namedMethods, anonymousMethods = 12, 2
+	apis := nativeAPIs50Through68()
+	if len(rows) != 1+len(apis)*(namedMethods+anonymousMethods) || strings.Join(rows[0], ",") != "source_api,method,observation" {
 		t.Fatal("incomplete native matrix")
 	}
 	anonymous, err := os.ReadFile(filepath.Join(family, "anonymous.apex"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "63.0", "64.0", "65.0", "66.0", "67.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(family, "project")
@@ -78,9 +80,12 @@ func TestDefaultPermissionsCapturedRoutes(t *testing.T) {
 			programs, programErrors := compileTestInvokePrograms(cases)
 			byName := map[string]TestCase{}
 			for _, c := range cases {
+				if _, found := byName[c.MethodName]; found || c.APIVersion != api {
+					t.Fatalf("unexpected method %s.%s at source API %s", c.ClassName, c.MethodName, c.APIVersion)
+				}
 				byName[c.MethodName] = c
 			}
-			if len(byName) != 12 {
+			if len(byName) != namedMethods {
 				t.Fatalf("discovered %d methods", len(byName))
 			}
 			seen := map[string]bool{}
@@ -189,8 +194,8 @@ func TestDefaultPermissionsCapturedRoutes(t *testing.T) {
 					}
 				})
 			}
-			if len(seen) != 14 {
-				t.Fatal("missing source API observations")
+			if len(seen) != namedMethods+anonymousMethods {
+				t.Fatalf("API %s has %d native observations, want %d", api, len(seen), namedMethods+anonymousMethods)
 			}
 		})
 	}

@@ -50,6 +50,7 @@ test("first-run docs initialize a project before doctor and execute the bundled 
 	assert.match(examplesGuide, /--data-root "\$GLADE_EXAMPLE_DIR\/playground"/);
 	assert.doesNotMatch(quickstart, /GLADE_EXAMPLE_DIR/);
 	assert.match(quickstart, /`total` and `passed` are `1`/);
+	assert.match(quickstart.split("### 5A. Break an assertion")[1].split("### 6A.")[0], /exits `100`/);
 	assert.match(quickstart, /--class <YourTestClass>/);
 	assert.match(quickstart, /API versions are separate contracts/);
 	assert.match(quickstart, /Salesforce was not contacted|did not log in to Salesforce/);

@@ -1,31 +1,157 @@
 package storage
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/project"
 )
 
-// Digests that touch standard objects with a native relationship order include
-// those orders (relationship_order_standard/org.tsv), and whole-org digests
-// include the captured MessagingSession.CampaignId supplement
-// (messaging_campaign_presence/facets.tsv). Apart from those entries they equal
-// the origin/main serialization; TestStandardRelationshipOrderIsTheOnlySpreadDifference
-// checks the order entries.
-func TestStandardSpreadUncapturedShapeSnapshot(t *testing.T) {
-	org := sourceSpreadEagerOrg([]string{project.UnspecifiedStandardFieldShape})
-	data, err := json.Marshal(org)
+// Include the FinanceTransaction fields present in the shaped org in the snapshot.
+func marshalSpreadBaseline(t *testing.T, org OrgState) ([]byte, error) {
+	t.Helper()
+	const field = "ReferenceEntityType"
+	finance := org.Objects["FinanceTransaction"]
+	if got := finance.Definition.Fields[field]; got.Type != FieldPicklist || len(got.PicklistValues) != 27 {
+		t.Fatalf("FinanceTransaction.%s is missing its captured picklist", field)
+	}
+	const creationMode = "CreationMode"
+	if got := finance.Definition.Fields[creationMode]; got.Type != FieldPicklist || FieldFlagValue(got.Createable, true) {
+		t.Fatalf("FinanceTransaction.%s is missing its captured read-only picklist", creationMode)
+	}
+	// The remaining captured facets (TotalAmountWithTax, TransactionDate,
+	// EffectiveDate) are checked by TestFinanceTransactionSupplementedDescribeFacets.
+	for _, name := range []string{"TotalAmountWithTax", "TransactionDate", "EffectiveDate"} {
+		if got := finance.Definition.Fields[name]; FieldFlagValue(got.Nillable, true) || FieldFlagValue(got.Updateable, true) {
+			t.Fatalf("FinanceTransaction.%s is missing its captured describe facets", name)
+		}
+	}
+	return json.Marshal(org)
+}
+
+// Check the complete digest before returning the separately pinned historical bytes
+// from before FinanceTransaction's six fields were included. Keeping both
+// comparisons catches changes outside the captured fields during migration.
+func marshalHistoricalSpreadBaseline(t *testing.T, org OrgState, completeSHA string) ([]byte, error) {
+	t.Helper()
+	complete, err := marshalSpreadBaseline(t, org)
+	if err != nil {
+		return nil, err
+	}
+	if got := fmt.Sprintf("%x", sha256.Sum256(complete)); got != completeSHA {
+		t.Fatalf("whole-org digest %s, want %s", got, completeSHA)
+	}
+
+	org.Objects = maps.Clone(org.Objects)
+	finance := org.Objects["FinanceTransaction"]
+	finance.Definition.Fields = maps.Clone(finance.Definition.Fields)
+	for _, name := range []string{"ReferenceEntityType", "CreationMode", "TotalAmountWithTax", "TransactionDate", "EffectiveDate", "CurrencyIsoCode"} {
+		delete(finance.Definition.Fields, name)
+	}
+	org.Objects["FinanceTransaction"] = finance
+	return json.Marshal(org)
+}
+
+// The source spread digests predate VoiceCall in the spread core, the
+// OutboundEngmtContentRsrc catalog capture and the WorkType insert defaults.
+// Check those supplements separately. The source digests include the two
+// catalog-marked Name.Type Knowledge entries (knowledge_entity_picklists/
+// catalog-baseline.tsv) and the captured currency scale for OpportunityLineItem
+// UnitPrice and TotalPrice (TestOpportunityLineItemPriceScaleNativeConformance).
+func marshalHistoricalSourceSpreadBaseline(t *testing.T, org OrgState, completeSHA string) ([]byte, error) {
+	t.Helper()
+	org.Objects = maps.Clone(org.Objects)
+	delete(org.Objects, "VoiceCall")
+
+	// The outbound_user_child_gate capture reports the new object from API 63.
+	// Build its native-backed definition directly under the final shape, and
+	// compare the entire source object state, including its empty record set.
+	const outbound = "OutboundEngmtContentRsrc"
+	outboundState, exists := org.Objects[outbound]
+	if !exists || len(outboundState.Records) != 0 {
+		t.Fatalf("want %s with an empty record set", outbound)
+	}
+	catalog := NewOrgState()
+	EnsureStandardObject(&catalog, outbound)
+	ApplyProjectOrgShape(&catalog, org.Features)
+	checkSpreadSupplement(t, outbound, outboundState, catalog.Objects[outbound])
+	delete(org.Objects, outbound)
+
+	// The standard_insert_validation/work-type-defaults captures show false
+	// and Hours on insert. Keep every other DurationType facet in the digest.
+	const checkbox = "ShouldAutoCreateSvcAppt"
+	workType := org.Objects["WorkType"]
+	workType.Definition.Fields = maps.Clone(workType.Definition.Fields)
+	checkSpreadSupplement(t, "WorkType."+checkbox, workType.Definition.Fields[checkbox], Field{
+		APIName: checkbox, Label: "Auto-Create Service Appointment",
+		Type: FieldBoolean, DisplayType: "BOOLEAN", DefaultValue: "false",
+		DefaultedOnCreate: BoolFlag(true), Createable: BoolFlag(true), Updateable: BoolFlag(true),
+	})
+	delete(workType.Definition.Fields, checkbox)
+
+	duration := workType.Definition.Fields["DurationType"]
+	if duration.DefaultValue != "Hours" {
+		t.Fatalf("WorkType.DurationType default = %q, want Hours", duration.DefaultValue)
+	}
+	duration.DefaultValue = ""
+	workType.Definition.Fields["DurationType"] = duration
+	org.Objects["WorkType"] = workType
+
+	return marshalHistoricalSpreadBaseline(t, org, completeSHA)
+}
+
+func checkSpreadSupplement(t *testing.T, name string, got, want any) {
+	t.Helper()
+	actual, err := json.Marshal(got)
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Serialized eager org from origin/main with the same test and inputs,
-	// plus the captured MessagingSession.CampaignId supplement.
-	const base = "7c7cfdc2d67cf3c6c60afba764a2d2f83b333ef15569e4e1893e5d1c16f811b4"
+	expected, err := json.Marshal(want)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(actual, expected) {
+		t.Fatalf("%s does not match its expected spread state", name)
+	}
+}
+
+// Digests that touch standard objects with a native relationship order include
+// those orders (relationship_order_standard/org.tsv), and whole-org digests
+// include the captured MessagingSession.CampaignId supplement
+// (messaging_campaign_presence/facets.tsv), FinanceTransaction fields and
+// currency metadata (whole_org_digest_facets/org.tsv). The eager unmarked
+// and source restoration digests also include the captured MessagingChannel,
+// MessagingEndUser and MessagingSession field facets and the Field Service
+// access fields on Profile and PermissionSet. Their evidence is in
+// messaging-session-required-fields/org.tsv, messaging_message_type/org.tsv
+// and profile_permissions_system_administrator/tier2/fieldservice.tsv.
+// The baseline also includes the 153 fields of
+// testdata/standard_feature_fields (rows with the "-" group). A plain
+// Developer-edition capture (every API 50.0 to 68.0) describes 148 of them, so
+// every shape holds those and the per-API gate hides them below their first
+// version. The other five (PermissionsViewProductLimits on five objects) are
+// Enterprise-only and stay out of the plain Developer shape;
+// TestStandardRelationshipOrderIsTheOnlySpreadDifference
+// checks the order entries.
+func TestStandardSpreadUncapturedShapeSnapshot(t *testing.T) {
+	org := sourceSpreadEagerOrg([]string{project.UnspecifiedStandardFieldShape})
+	data, err := marshalHistoricalSpreadBaseline(t, org, "d700a693b187c46fedc31b85bd172dfa5f24c2337c5e384ae9a62e2ba4e65f12")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Includes the independently checked Messaging and permission field facets
+	// and the catalog's Name.Type Knowledge__ka and Knowledge__kav entries
+	// (knowledge_entity_picklists/catalog-baseline.tsv), which the REST and Apex
+	// routes project per shape. Those two entries carry the catalogSynthesized
+	// provenance marker. The eager baselines also include precision 18 and
+	// scale 2 for OpportunityLineItem.UnitPrice and TotalPrice.
+	const base = "c31e3257d6948bf219fe6b628450cedd844e2f8c6489ab38bc0c7ac245de3096"
 	if got := fmt.Sprintf("%x", sha256.Sum256(data)); got != base {
-		t.Fatalf("uncaptured shape sha256 %s, want origin/main %s", got, base)
+		t.Fatalf("uncaptured shape sha256 %s, want captured baseline %s", got, base)
 	}
 }
 
@@ -126,23 +252,23 @@ func TestPlainDeveloperUnmarkedShapeTransitionMatchesBaseline(t *testing.T) {
 func TestUncapturedPlainDeveloperShapesMatchBaseline(t *testing.T) {
 	initial := []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape}
 	tests := []struct {
-		name, digest string
-		build        func() OrgState
+		name, digest, completeSHA string
+		build                     func() OrgState
 	}{
-		{"direct", "836a7851773043ca02a090bad6458dbca32b5998430cbf94d12dab4d07a9b599", func() OrgState {
+		{"direct", "de5fae2580f09b85adb6a366e390e955b7e7a06f4985e1611e16e4eb838a0d8a", "cb5536203ee7bda5f2bacb8a78a149a539a55f35da42cde423202278b7fd0972", func() OrgState {
 			return sourceSpreadEagerOrg([]string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, "EnableSetPasswordInApi"})
 		}},
-		{"project-transition", "53c83fdbab13e1c19649202715a6705a9360be8545375252f5f4969828c53ebf", func() OrgState {
+		{"project-transition", "e0f06a348bde79e8874edb772041bfae8b13703fb52e2c31e715e8b21957145e", "8f8aad9ab9a5cab50d7e5a4af997fe69aa2819eea1caa9f599d443b51c79aafc", func() OrgState {
 			org := sourceSpreadEagerOrg(initial)
 			ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, "EnableSetPasswordInApi"})
 			return org
 		}},
-		{"additive-transition", "53c83fdbab13e1c19649202715a6705a9360be8545375252f5f4969828c53ebf", func() OrgState {
+		{"additive-transition", "e0f06a348bde79e8874edb772041bfae8b13703fb52e2c31e715e8b21957145e", "8f8aad9ab9a5cab50d7e5a4af997fe69aa2819eea1caa9f599d443b51c79aafc", func() OrgState {
 			org := sourceSpreadEagerOrg(initial)
 			ApplyOrgShape(&org, []string{"EnableSetPasswordInApi"})
 			return org
 		}},
-		{"unmarked-transition", "2552b3ec0823d9829d1c0fbb4e25b3dc82f7ba7cac3f00ffa0d5fdc3b7f53af5", func() OrgState {
+		{"unmarked-transition", "1130fde64ebf77f07969402ad1d96e81685e51fcdb5661cbd2ce2a5d0704df5c", "308272359f00c9b7425aaaece70e2f840b58ee0ec07aa5c4b33adc4e502e3bca", func() OrgState {
 			org := sourceSpreadEagerOrg(initial)
 			ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape})
 			return org
@@ -151,12 +277,12 @@ func TestUncapturedPlainDeveloperShapesMatchBaseline(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			org := tc.build()
-			data, err := json.Marshal(org)
+			data, err := marshalHistoricalSpreadBaseline(t, org, tc.completeSHA)
 			if err != nil {
 				t.Fatal(err)
 			}
 			if got := fmt.Sprintf("%x", sha256.Sum256(data)); got != tc.digest {
-				t.Fatalf("org digest %s, want origin/main %s", got, tc.digest)
+				t.Fatalf("org digest %s, want captured baseline %s", got, tc.digest)
 			}
 		})
 	}
@@ -165,14 +291,14 @@ func TestUncapturedPlainDeveloperShapesMatchBaseline(t *testing.T) {
 func TestUncapturedSourceSpreadTransitionsMatchBaseline(t *testing.T) {
 	initial := []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape}
 	tests := []struct {
-		name, digest string
-		apply        func(*OrgState)
+		name, digest, completeSHA string
+		apply                     func(*OrgState)
 	}{
-		{"project", "63f541fb934d6dd13379ceeca1236191bb6b65accec0146f5f59e9826d85ee64", func(org *OrgState) {
+		{"project", "690d53761a298f35c2a626258ddcb8b67e0081809eff8c42d54470d94f08cb74", "9ac7042b834b76600f418ae1c27f454419e57271bae72929e0cd664db6b8f58d", func(org *OrgState) {
 			ApplyProjectOrgShape(org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, "EnableSetPasswordInApi"})
 		}},
-		{"additive", "63f541fb934d6dd13379ceeca1236191bb6b65accec0146f5f59e9826d85ee64", func(org *OrgState) { ApplyOrgShape(org, []string{"EnableSetPasswordInApi"}) }},
-		{"unmarked", "b51c0664ef697b236d66c2eadc502c532698bbda12aa8335695fe475b2ab98df", func(org *OrgState) {
+		{"additive", "690d53761a298f35c2a626258ddcb8b67e0081809eff8c42d54470d94f08cb74", "9ac7042b834b76600f418ae1c27f454419e57271bae72929e0cd664db6b8f58d", func(org *OrgState) { ApplyOrgShape(org, []string{"EnableSetPasswordInApi"}) }},
+		{"unmarked", "4fe7033d7430f49ba9c56b061470d22a04dd97f420513efa49b7ba5366ed2a86", "0e2bde570f07f02dcc7303c0f1ff0c387ec7d3e829f1bdb239e46985e5948ba3", func(org *OrgState) {
 			ApplyProjectOrgShape(org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape})
 		}},
 	}
@@ -181,12 +307,12 @@ func TestUncapturedSourceSpreadTransitionsMatchBaseline(t *testing.T) {
 			org := sourceSpreadLazyOrg(initial)
 			MaterializeStandardObjectSpread(&org)
 			tc.apply(&org)
-			data, err := json.Marshal(org)
+			data, err := marshalHistoricalSourceSpreadBaseline(t, org, tc.completeSHA)
 			if err != nil {
 				t.Fatal(err)
 			}
 			if got := fmt.Sprintf("%x", sha256.Sum256(data)); got != tc.digest {
-				t.Fatalf("org digest %s, want origin/main %s", got, tc.digest)
+				t.Fatalf("org digest %s, want captured baseline %s", got, tc.digest)
 			}
 		})
 	}
@@ -201,15 +327,13 @@ func TestSourceSpreadRestoresPreviouslyMaterializedObjectOnShapeTransition(t *te
 	ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape})
 	MaterializeStandardObjectSpread(&org)
 	ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, "EnableSetPasswordInApi"})
-	data, err := json.Marshal(org)
+	data, err := marshalHistoricalSourceSpreadBaseline(t, org, "341003933a6d8d047466a08e67ba6c42abcd423818e4c881353c963c7916cc5a")
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Serialized source-backed org from origin/main with the same operations,
-	// plus the captured MessagingSession.CampaignId supplement.
-	const baseline = "1d9a86b1f418c0212f4d4747d2510970a8726492b7854d918d16d082f6591b38"
+	const baseline = "f6d934860ac3204ec4c1ab2ad868fcf0c056dac571990198a92be659d94a2afe"
 	if got := fmt.Sprintf("%x", sha256.Sum256(data)); got != baseline {
-		t.Fatalf("org digest %s, want origin/main %s", got, baseline)
+		t.Fatalf("org digest %s, want captured baseline %s", got, baseline)
 	}
 }
 
@@ -230,13 +354,13 @@ func TestSourceSpreadRestoresRemovedObjectAfterSerialization(t *testing.T) {
 		t.Fatal(err)
 	}
 	ApplyProjectOrgShape(&restored, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, "EnableSetPasswordInApi"})
-	data, err = json.Marshal(restored)
+	data, err = marshalHistoricalSourceSpreadBaseline(t, restored, "341003933a6d8d047466a08e67ba6c42abcd423818e4c881353c963c7916cc5a")
 	if err != nil {
 		t.Fatal(err)
 	}
-	const baseline = "1d9a86b1f418c0212f4d4747d2510970a8726492b7854d918d16d082f6591b38"
+	const baseline = "f6d934860ac3204ec4c1ab2ad868fcf0c056dac571990198a92be659d94a2afe"
 	if got := fmt.Sprintf("%x", sha256.Sum256(data)); got != baseline {
-		t.Fatalf("org digest %s, want origin/main %s", got, baseline)
+		t.Fatalf("org digest %s, want captured baseline %s", got, baseline)
 	}
 }
 

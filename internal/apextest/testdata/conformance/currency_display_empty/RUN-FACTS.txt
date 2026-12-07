@@ -1,0 +1,11 @@
+Empty currency display
+
+A Salesforce Developer scratch org used the default en_US locale and a single
+currency. At APIs 62.0 and 67.0, the debug rows from capture/anonymous.apex
+and the assertion payload from CurrencyDisplayEmptyCaptureTest agreed.
+
+After setting and then clearing AnnualRevenue with an update, both query
+shapes returned empty text for FORMAT and null for the raw field. Updating
+only Name on the unaliased FORMAT(AnnualRevenue) result preserved the stored
+null. An explicit AnnualRevenue assignment on a fresh formatted result was
+saved.

@@ -2,11 +2,15 @@ package startupcache
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/gob"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -45,6 +49,27 @@ func readTestCacheHeaderAtPath(t testing.TB, path string) (*testCacheHeader, err
 	return readTestCacheHeader(root)
 }
 
+// InstallTestCachePayload swaps only the content-addressed payload of a fresh
+// cache so integration tests can exercise decoding past all freshness checks.
+func InstallTestCachePayload(t *testing.T, projectRoot string, data []byte) {
+	t.Helper()
+	dir := filepath.Join(projectRoot, SubdirTest)
+	path := filepath.Join(dir, stateHeaderFile)
+	header, err := readTestCacheHeaderAtPath(t, path)
+	if err != nil || header == nil {
+		t.Fatalf("read cache header: %v", err)
+	}
+	header.PayloadSHA256 = fmt.Sprintf("%x", sha256.Sum256(data))
+	header.PayloadFile = payloadFilePrefix + header.PayloadSHA256 + payloadFileSuffix
+	header.PayloadSize = int64(len(data))
+	if err := os.WriteFile(filepath.Join(dir, header.PayloadFile), data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, mustMarshalTestCacheHeader(t, *header), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func writeLegacyTestGob(t testing.TB, entry Entry) {
 	t.Helper()
 	cacheDir := filepath.Join(entry.ProjectRoot, ".glade", "test")
@@ -61,6 +86,85 @@ func writeLegacyTestGob(t testing.TB, entry Entry) {
 	}
 	if err := file.Close(); err != nil {
 		t.Fatalf("Close() legacy cache error = %v", err)
+	}
+}
+
+// Both historical writers must restore the same compiled program and empty org.
+// The named VM byte tests pin the output of the current writer.
+func TestHistoricalVMCachePayloads(t *testing.T) {
+	const valueSource = `List<Object> values = new List<Object>{'text', 42, null}; System.debug(JSON.serialize(values));`
+	const parserSource = `JSONParser p=JSON.createParser('{"a":[1,true,null]}'); while(p.nextToken()!=null) { p.getText(); }`
+	for _, tc := range []struct {
+		name, source, digest string
+		size                 int
+	}{
+		{"JSONParser", parserSource, "b6ab6ed5cb7cd5bc102cdad1ee6a3676d8ca438fbb709fc213b723a501770cad", 20981},
+		{"Value", valueSource, "ce3c49ff1c1608829cd8aa837e5bc1d9d825cb7826f40206d5945d66c823b559", 20971},
+		{"fold27/JSONParser", parserSource, "5d07dab95dcc7d995245a869596353059d575cce1613a65bf953e94985bb60c5", 21025},
+		{"fold27/Value", valueSource, "48c168e34148cca8eca54533a8af79dad840f11c314b8ef3468bb6b30daf1712", 21015},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			text, err := os.ReadFile(filepath.Join("testdata", "historical-vm-cache", tc.name+".txt"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var historical bytes.Buffer
+			for line := range strings.Lines(string(text)) {
+				message, err := strconv.Unquote(strings.TrimSpace(line))
+				if err != nil {
+					t.Fatal(err)
+				}
+				historical.WriteString(message)
+			}
+			if size, digest := historical.Len(), fmt.Sprintf("%x", sha256.Sum256(historical.Bytes())); size != tc.size || digest != tc.digest {
+				t.Fatalf("historical fixture size = %d, digest = %s (want %d, %s)", size, digest, tc.size, tc.digest)
+			}
+			root := t.TempDir()
+			writeStartupCacheTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[],"sourceApiVersion":"67.0"}`)
+			input, err := ValidateInputWithSourceDigests(root, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			entry, err := NewEntryWithValidatedInput(input, storage.NewOrgState(), CompiledRuntime{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			entry.RuntimeABI, entry.RuntimeKey = "historical-payload", tc.name
+			if err := Write(&entry, SubdirTest); err != nil {
+				t.Fatal(err)
+			}
+			InstallTestCachePayload(t, root, historical.Bytes())
+			loaded, err := Read(root, SubdirTest)
+			if err != nil || loaded == nil {
+				t.Fatalf("read historical cache: entry present=%t, error=%v", loaded != nil, err)
+			}
+			restored, err := ReadFreshRuntimeWithValidatedInput(root, SubdirTest, Version, entry.RuntimeABI, entry.RuntimeKey, input)
+			if err != nil || restored == nil {
+				t.Fatalf("historical payload cache hit = %t, err = %v", restored != nil, err)
+			}
+			miss, err := ReadFreshRuntimeWithValidatedInput(root, SubdirTest, Version, entry.RuntimeABI, entry.RuntimeKey+"-mismatch", input)
+			if err != nil || miss != nil {
+				t.Fatalf("mismatched runtime key cache hit = %t, err = %v", miss != nil, err)
+			}
+			program, err := vm.CompileAnonymous(tc.source)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := CompiledRuntime{Methods: map[string]vm.Method{"exercise": {Name: "exercise", Program: program}}}
+			wantJSON, err := json.Marshal(want)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, result := range []*Entry{loaded, restored} {
+				gotJSON, err := json.Marshal(result.Runtime)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if !bytes.Equal(gotJSON, wantJSON) || !result.Org.PersistedFieldsIdentical(storage.OrgState{}) {
+					t.Fatal("historical payload did not restore the compiled runtime and empty org")
+				}
+			}
+		})
 	}
 }
 
@@ -135,6 +239,145 @@ func TestBuildManifestWithSourceDigestsUsesAllOrNothingApexOverlay(t *testing.T)
 	}
 }
 
+// The racy regression: a same-size edit that keeps the mtime must not let a
+// source digest snapshot stand in for the file. A snapshot says what was
+// compiled, not what is on disk, so a freshness decision without a caller's
+// current-digest lookup reads the file.
+func TestFreshManifestRejectsRacySourceDigest(t *testing.T) {
+	for _, coarse := range []bool{false, true} {
+		t.Run(fmt.Sprintf("coarse=%t", coarse), func(t *testing.T) {
+			root := t.TempDir()
+			path := filepath.Join(root, "force-app", "main", "default", "classes", "First.cls")
+			writeStartupCacheTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
+			writeStartupCacheTestFile(t, path, "public class First {}\n")
+			if coarse {
+				stamp := time.Now().Truncate(time.Second)
+				if err := os.Chtimes(path, stamp, stamp); err != nil {
+					t.Fatal(err)
+				}
+			}
+			p, err := project.Load(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			index, artifacts := typesys.BuildWithArtifacts(p, schema.Schema{})
+			manifest := BuildManifestWithSourceDigests(root, p, index, artifacts.SourceDigests)
+			proofBefore, err := ValidateInputWithSourceDigests(root, artifacts.SourceDigests)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !freshManifestWithSourceDigests(Version, root, currentPlatformABI(), manifest, root, Version, artifacts.SourceDigests, nil) ||
+				!freshManifestWithValidatedInput(Version, root, currentPlatformABI(), manifest, root, Version, proofBefore) {
+				t.Fatal("unchanged source is not fresh")
+			}
+			info, err := os.Stat(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			writeStartupCacheTestFile(t, path, "public class Other {}\n")
+			if err := os.Chtimes(path, info.ModTime(), info.ModTime()); err != nil {
+				t.Fatal(err)
+			}
+			if freshManifestWithSourceDigests(Version, root, currentPlatformABI(), manifest, root, Version, artifacts.SourceDigests, nil) {
+				t.Fatal("stale source digest accepted after same-size edit with unchanged mtime")
+			}
+			if freshManifestWithValidatedInput(Version, root, currentPlatformABI(), manifest, root, Version, proofBefore) {
+				t.Fatal("proof built before the edit accepted the stale source digest")
+			}
+			proof, err := ValidateInputWithSourceDigests(root, artifacts.SourceDigests)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if freshManifestWithValidatedInput(Version, root, currentPlatformABI(), manifest, root, Version, proof) {
+				t.Fatal("validated input accepted stale source digest")
+			}
+		})
+	}
+}
+
+// The age of the file at the freshness check proves nothing about a write
+// that followed the snapshot.
+func TestFreshManifestRejectsDelayedRacySourceDigest(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "force-app", "main", "default", "classes", "First.cls")
+	writeStartupCacheTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
+	writeStartupCacheTestFile(t, path, "public class First {}\n")
+	p, err := project.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	index, artifacts := typesys.BuildWithArtifacts(p, schema.Schema{})
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeStartupCacheTestFile(t, path, "public class Other {}\n")
+	old := info.ModTime().Add(-time.Hour)
+	if err := os.Chtimes(path, old, old); err != nil {
+		t.Fatal(err)
+	}
+	manifest := BuildManifestWithSourceDigests(root, p, index, artifacts.SourceDigests)
+	if freshManifestWithSourceDigests(Version, root, currentPlatformABI(), manifest, root, Version, artifacts.SourceDigests, nil) {
+		t.Fatal("stale source digest accepted for a file that looks old")
+	}
+	proof, err := ValidateInputWithSourceDigests(root, artifacts.SourceDigests)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if freshManifestWithValidatedInput(Version, root, currentPlatformABI(), manifest, root, Version, proof) {
+		t.Fatal("validated input accepted stale source digest for a file that looks old")
+	}
+}
+
+// A caller's current-digest lookup is the only thing that spares a read.
+func TestValidatedInputWithCurrentDigestLookupReadsNoApexSource(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "force-app", "main", "default", "classes", "First.cls")
+	writeStartupCacheTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
+	writeStartupCacheTestFile(t, path, "public class First {}\n")
+	p, err := project.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	index, artifacts := typesys.BuildWithArtifacts(p, schema.Schema{})
+	manifest := BuildManifestWithSourceDigests(root, p, index, artifacts.SourceDigests)
+	reads := 0
+	t.Cleanup(SetInputReadHookForTesting(func(read string) {
+		if read == path {
+			reads++
+		}
+	}))
+	current := sha256.Sum256([]byte("public class First {}\n"))
+	lookups := 0
+	vouched, err := ValidateInputWithSourceDigestsAndScopedLookup(root, artifacts.SourceDigests,
+		func(candidate string) bool { return candidate == path },
+		func(string) ([sha256.Size]byte, bool) { lookups++; return current, true })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !freshManifestWithValidatedInput(Version, root, currentPlatformABI(), manifest, root, Version, vouched) || reads != 0 || lookups == 0 {
+		t.Fatalf("vouched proof: reads=%d lookups=%d", reads, lookups)
+	}
+	unvouched, err := ValidateInputWithSourceDigests(root, artifacts.SourceDigests)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !freshManifestWithValidatedInput(Version, root, currentPlatformABI(), manifest, root, Version, unvouched) || reads != 1 {
+		t.Fatalf("snapshot-only proof read the source %d times, want 1", reads)
+	}
+	// The lookup now reports other bytes: the proof no longer matches.
+	current = sha256.Sum256([]byte("public class Other {}\n"))
+	changed, err := ValidateInputWithSourceDigestsAndScopedLookup(root, artifacts.SourceDigests,
+		func(candidate string) bool { return candidate == path },
+		func(string) ([sha256.Size]byte, bool) { return current, true })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if freshManifestWithValidatedInput(Version, root, currentPlatformABI(), manifest, root, Version, changed) {
+		t.Fatal("proof with a changed current digest matched the saved manifest")
+	}
+}
+
 func TestFreshManifestWithSourceDigestsUsesExactApexReadCounts(t *testing.T) {
 	root := t.TempDir()
 	first := filepath.Join(root, "force-app", "main", "default", "classes", "First.cls")
@@ -155,11 +398,27 @@ func TestFreshManifestWithSourceDigestsUsesExactApexReadCounts(t *testing.T) {
 		reads[filepath.Clean(path)]++
 		return os.ReadFile(path)
 	}
+	// A snapshot alone never spares a read: it says what was compiled, not
+	// what the files hold.
 	if !freshManifestWithSourceDigests(Version, root, currentPlatformABI(), manifest, root, Version, complete.SourceDigests, readFile) {
 		t.Fatal("complete snapshot manifest is stale")
 	}
-	if reads[first] != 0 || reads[second] != 0 {
-		t.Fatalf("complete snapshot Apex reads = %d/%d, want 0/0", reads[first], reads[second])
+	if reads[first] != 1 || reads[second] != 1 {
+		t.Fatalf("complete snapshot Apex reads = %d/%d, want 1/1", reads[first], reads[second])
+	}
+
+	// A current-digest lookup spares exactly the files it vouches for.
+	clear(reads)
+	firstDigest := sha256.Sum256([]byte("public class First {}\n"))
+	vouched := currentDigests{
+		eligible: func(path string) bool { return path == first },
+		lookup:   func(string) ([sha256.Size]byte, bool) { return firstDigest, true },
+	}
+	if !freshManifestWithSourceDigests(Version, root, currentPlatformABI(), manifest, root, Version, complete.SourceDigests, readFile, vouched) {
+		t.Fatal("vouched manifest is stale")
+	}
+	if reads[first] != 0 || reads[second] != 1 {
+		t.Fatalf("vouched Apex reads = %d/%d, want 0/1", reads[first], reads[second])
 	}
 
 	clear(reads)
@@ -239,8 +498,9 @@ func TestReadFreshRuntimeWithSourceDigestsValidatesKeyBeforePayload(t *testing.T
 	if err != nil || got == nil {
 		t.Fatalf("fresh read = %#v, %v", got, err)
 	}
-	if apexReads != 0 {
-		t.Fatalf("fresh read Apex reads = %d, want 0", apexReads)
+	// The snapshot only rejects early; the freshness decision reads the file.
+	if apexReads != 1 {
+		t.Fatalf("fresh read Apex reads = %d, want 1", apexReads)
 	}
 	if manifestReads == 0 {
 		t.Fatal("eligible header did not validate non-Apex manifest inputs")

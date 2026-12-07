@@ -1314,9 +1314,11 @@ func (vm *VM) invokeCustomApexAction(action Value, invocation Value, result *Res
 	if !ok {
 		return typedMap("Map<String,Object>"), false, fmt.Errorf("custom Apex action %s parameter is not a list", name)
 	}
+	if result == nil {
+		result = &Result{}
+	}
 	request := Object(elementType)
-	primitiveInput := invocablePrimitiveElement(elementType)
-	if primitiveInput {
+	if invocablePrimitiveElement(elementType) {
 		request = Null
 		if invocation.Kind == ValueMap {
 			for _, key := range invocation.MapOrder {
@@ -1327,26 +1329,43 @@ func (vm *VM) invokeCustomApexAction(action Value, invocation Value, result *Res
 				request = invocation.Map[key]
 			}
 		}
-	} else if invocation.Kind == ValueMap {
+	} else {
+		requestType := vm.qualifyFlowActionElementType(method, elementType)
+		if class, ok := vm.lookupClass(requestType); ok && !class.PlatformType {
+			// The action constructs each request before applying named inputs.
+			// Omitted fields keep their initialized values, including null.
+			request, err = vm.constructValueWithLiteral(requestType, nil, nil, result, false)
+			if err != nil {
+				return Null, false, err
+			}
+		}
 		for _, encoded := range invocation.MapOrder {
 			keyValue, found := invocation.MapKeys[encoded]
 			if !found || keyValue.Kind != ValueString {
 				continue
 			}
+			value := invocation.Map[encoded]
 			if len(invocation.Map) == 1 {
-				if recordInput, ok := vm.invocableRecordInput(elementType, method.Params[0].Name, keyValue.Text, invocation.Map[encoded]); ok {
+				if recordInput, ok := vm.invocableRecordInput(elementType, method.Params[0].Name, keyValue.Text, value); ok {
 					request = recordInput
 					break
 				}
+				if value.Kind == ValueList && keyValue.Text == method.Params[0].Name {
+					if _, record := vm.invocableRecordInputType(elementType); record {
+						return Null, false, fmt.Errorf("Unable to convert value of type %s to Apex type %s for Apex action %s Parameter %s",
+							runtimeValueTypeName(value), elementType, name, keyValue.Text)
+					}
+				}
 			}
-			request.Fields[keyValue.Text] = invocation.Map[encoded]
+			value, err = vm.invocableRequestRecordListInput(requestType, keyValue.Text, value)
+			if err != nil {
+				return Null, false, err
+			}
+			vm.setObjectFieldValue(&request, keyValue.Text, value)
 		}
 	}
 	input := typedList(method.Params[0].Type)
 	input.List = append(input.List, request)
-	if result == nil {
-		result = &Result{}
-	}
 	output, err := vm.callMethod(method, []Value{input}, result)
 	if err != nil {
 		return typedMap("Map<String,Object>"), false, err

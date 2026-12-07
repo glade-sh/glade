@@ -1,8 +1,9 @@
 package dml
 
 import (
-	"github.com/glade-sh/glade/internal/storage"
 	"strings"
+
+	"github.com/glade-sh/glade/internal/storage"
 )
 
 // These test-context 56.0 endpoints are the paths captured in flow_api_merge.
@@ -24,7 +25,8 @@ func (e *Engine) flowAPIReference(reference string) (storage.Value, bool) {
 		return storage.Value{}, false
 	}
 	if origin == "" {
-		origin = "https://local.glade.example"
+		// Formulas can inspect and substitute the Salesforce SOAP hostname.
+		origin = "https://offline.my.salesforce.com"
 	}
 	orgID := strings.TrimSpace(e.Org.OrgID)
 	if orgID == "" {

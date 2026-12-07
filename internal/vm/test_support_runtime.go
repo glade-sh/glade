@@ -16,6 +16,7 @@ import (
 // outer budget. Preserve only the counters captured by these native controls.
 func (vm *VM) RestoreTestSetupLimits(used Limits) {
 	vm.limits.Queries = used.Queries
+	vm.limits.AggregateQueries = used.AggregateQueries
 	vm.limits.QueryRows = used.QueryRows
 	vm.limits.DMLStatements = used.DMLStatements
 	vm.limits.DMLRows = used.DMLRows

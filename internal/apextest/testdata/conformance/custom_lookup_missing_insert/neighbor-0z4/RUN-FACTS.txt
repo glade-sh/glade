@@ -1,0 +1,30 @@
+Live Salesforce capture, 2026-12-01 UTC, @salesforce/cli/2.159.7
+
+The retail and visits shapes used separate Enterprise scratch orgs with
+EinsteinVisits. Retail used project/config/project-scratch-def.json. Visits used
+project/config/visits-scratch-def.json, which omits the retail execution setting.
+AssessmentTaskDefinition described with keyPrefix 0Z4 in both. Both scratch orgs
+were deleted after capture.
+
+Deploy project/force-app and assign ColdLookupCapture to the executing user.
+Parent__c is optional, uses SetNull, references JuniperParent__c and has the
+label Parent. The 0Z4 ID is synthetic and points to an uninserted record.
+
+At each API version 62.0 through 68.0, the three routes ran the same DML body.
+
+  anonymous   Run probe.apex with sf apex run --api-version at that version.
+  named       Wrap the body in public static String capture() of ColdLookupNN
+              where NN is the API major. Replace the last debug statement with
+              return JSON.serialize(results); deploy with that class API version.
+              Execute System.debug('F22='+ColdLookupNN.capture()+'=END'); from
+              anonymous Apex at the matching endpoint version.
+  istest      Wrap the body in @IsTest static void capture() of a separate
+              @IsTest class at the same class API. Replace the last debug
+              statement with System.assert(false,'F22='+JSON.serialize(results)+'=END');
+              Run sf apex run test. Read the intentional assertion's message.
+
+Scalar observations join the status code, JSON field-name list and diagnostic.
+The numbers in the case names are the input ID widths. Partial DML records
+each SaveResult in input order. All-or-none records the exception's first
+failing index and status. Both record the change in the child row count before
+the savepoint rollback. No query touches AssessmentTaskDefinition in the probe.

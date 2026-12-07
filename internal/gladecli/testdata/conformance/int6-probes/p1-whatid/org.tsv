@@ -1,0 +1,7 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+privacy-whatid-direct	58.0	anonymous	True	True	INT6|whatid|[false,false]	n/a	n/a	0
+privacy-whatid-direct	59.0	anonymous	True	True	INT6|whatid|[true,true]	n/a	n/a	0
+privacy-whatid-saved	58.0	anonymous	True	True	INT6|whatid|[[false,false],[true,true]]	58.0,59.0	n/a	0
+privacy-whatid-saved	59.0	anonymous	True	True	INT6|whatid|[[true,true],[false,false]]	58.0,59.0	n/a	0
+privacy-whatid-istest	58.0	istest	True	True	coldAndMixed=Pass	58.0,59.0	n/a	0
+privacy-whatid-istest	59.0	istest	True	True	coldAndMixed=Pass	58.0,59.0	n/a	0

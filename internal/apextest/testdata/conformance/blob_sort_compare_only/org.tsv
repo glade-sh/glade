@@ -1,0 +1,5 @@
+api	route	case	exception	message	finally	unchanged
+67.0	anonymous	blobFirst	System.ListException	One or more of the items in this list is not Comparable.	true	true
+67.0	isTest	blobFirst	System.ListException	One or more of the items in this list is not Comparable.	true	true
+67.0	anonymous	classFirst	System.ListException	One or more of the items in this list is not Comparable.	true	true
+67.0	isTest	classFirst	System.ListException	One or more of the items in this list is not Comparable.	true	true

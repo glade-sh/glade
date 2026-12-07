@@ -202,7 +202,11 @@ func (vm *VM) setListElement(list Value, index int, child Value) {
 }
 
 func (vm *VM) prepareFlatObjectAliasReplacement(previous aliasSnapshot, updated Value) {
-	if vm == nil || len(vm.flatAliasIndex) == 0 {
+	if vm == nil {
+		return
+	}
+	vm.rowAliases = nil
+	if len(vm.flatAliasIndex) == 0 {
 		return
 	}
 	var probe scopeAliasProbe
@@ -219,7 +223,11 @@ func (vm *VM) prepareFlatObjectAliasReplacement(previous aliasSnapshot, updated 
 }
 
 func (vm *VM) clearFlatObjectAliasIndexes() {
-	if vm == nil || len(vm.flatAliasIndex) == 0 {
+	if vm == nil {
+		return
+	}
+	vm.rowAliases = nil
+	if len(vm.flatAliasIndex) == 0 {
 		return
 	}
 	visits := uint64(len(vm.flatAliasIndex) + vm.flatAliasIndexSlots)

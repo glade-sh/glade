@@ -1,0 +1,6 @@
+probe_id	route	configuration_or_test	fixture
+1	anonymous	empty	current_user_to.apex
+3	anonymous	populated	missing_sender.apex
+4-cc	anonymous	empty	../absent_org_wide_email/neighbor_004_cc.apex
+4-bcc	anonymous	empty	../absent_org_wide_email/neighbor_004_bcc.apex
+5	future via istest	NeighborFutureTest	../absent_org_wide_email/future-sender/force-app/main/default/classes

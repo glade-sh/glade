@@ -31,6 +31,11 @@ type Request struct {
 	RelativePath string
 	NoDisk       bool
 	BypassMemory bool
+	// Publish, when set, receives the write that stores a computed or loaded
+	// result in the shared memory cache and on disk. The caller runs it once
+	// its source generation is proven current, or drops it. The requester
+	// already holds the result either way.
+	Publish func(write func())
 }
 
 type Access struct {
@@ -200,7 +205,8 @@ func (manager *Manager) resolveLeader(request Request, key string, epoch uint64,
 		snapshot, encodedSize, err := loadSnapshot(request.ProjectRoot, request.RelativePath, request.Identity)
 		if err == nil {
 			result := snapshot.Result()
-			manager.publish(epoch, key, snapshot, int64(encodedSize)+sema.EstimateResultRetainedBytes(result), nil)
+			retained := int64(encodedSize) + sema.EstimateResultRetainedBytes(result)
+			request.admit(func() { manager.publish(epoch, key, snapshot, retained, nil) })
 			access = manager.access(SourceDisk)
 			return snapshot, access, nil
 		}
@@ -225,10 +231,19 @@ func (manager *Manager) resolveLeader(request Request, key string, epoch uint64,
 			_ = storeEncodedSnapshot(request.ProjectRoot, request.RelativePath, request.Identity, encoded)
 		}
 	}
-	manager.publish(epoch, key, snapshot, int64(len(encoded))+sema.EstimateResultRetainedBytes(result), persist)
+	retained := int64(len(encoded)) + sema.EstimateResultRetainedBytes(result)
+	request.admit(func() { manager.publish(epoch, key, snapshot, retained, persist) })
 	access = manager.access(SourceBuild)
 	access.DiskMissReason = missReason
 	return snapshot, access, nil
+}
+
+func (request Request) admit(write func()) {
+	if request.Publish != nil {
+		request.Publish(write)
+		return
+	}
+	write()
 }
 
 func (manager *Manager) publish(epoch uint64, key string, snapshot sema.ResultSnapshot, retainedBytes int64, persist func()) {

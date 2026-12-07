@@ -1,15 +1,20 @@
 package server
 
 import (
+	"container/heap"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"net/http"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
+	"weak"
 
 	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/soql"
@@ -46,19 +51,22 @@ func (s *Server) objectNameForRecordID(id storage.ID) string {
 }
 
 func (s *Server) commitOrg(org storage.OrgState) error {
+	return s.commitOrgWithPersistence(org, s.persistOrg)
+}
+
+func (s *Server) commitOrgWithPersistence(org storage.OrgState, persist func(storage.OrgState) error) error {
 	// Criteria sharing rules take effect when the transaction commits.
 	if err := dml.ReconcileCriteriaSharing(&org); err != nil {
 		return err
 	}
-	if err := s.persistOrg(org); err != nil {
+	if err := persist(org); err != nil {
 		return err
 	}
-	if hasIssuedTokens() {
-		if s.Org.OrgID != org.OrgID {
-			revokeServerTokens(s)
-		} else {
-			revokeChangedUsers(s, s.Org.Objects["User"].Records, org.Objects["User"].Records)
-		}
+	if s.Org.OrgID != org.OrgID {
+		s.clearBulkIngestJobs()
+		revokeServerTokens(s)
+	} else if hasIssuedTokens() {
+		revokeChangedUsers(s, s.Org.Objects["User"].Records, org.Objects["User"].Records)
 	}
 	*s.Org = org
 	return nil
@@ -66,6 +74,7 @@ func (s *Server) commitOrg(org storage.OrgState) error {
 
 func (s *Server) newDMLEngine(r *http.Request, org *storage.OrgState) dml.Engine {
 	engine := dml.NewEngine(org)
+	engine.Options.ValidateLookupInsertIDs = true
 	// A journal lets each row's rollback point undo its own changes. Without
 	// one the engine snapshots the org per row, which shares every record map
 	// and copies the written object's records again on the next row.
@@ -95,99 +104,289 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request, version str
 	queryText := r.URL.Query().Get("q")
 	query, err := soql.ParseAtWithFiscalYearStartMonth(queryText, time.Now().UTC(), soql.FiscalYearStartMonth(*s.Org))
 	if err != nil {
+		if !allRows && nextPath == "query" && (version == "v62.0" || version == "v68.0") {
+			if message, ok := mixedDateListRESTMessage(queryText, err); ok {
+				writeJSON(w, http.StatusBadRequest, []salesforceError{{ErrorCode: "INVALID_QUERY_FILTER_OPERATOR", Message: message}})
+				return
+			}
+		}
 		writeSalesforceError(w, errMalformedQuery, err.Error())
 		return
+	}
+	capturedDepth := nextPath == "query" && !allRows && capturedFourDeepRESTQuery(query, version, r.Header.Get("Content-Type") == "application/json") && capturedRESTQueryParameters(r, version)
+	if capturedDepth {
+		if major := capturedRESTMajor(version); major >= 50 && major < 58 {
+			writeSalesforceError(w, errMalformedQuery, "SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.")
+			return
+		}
 	}
 	if allRows {
 		query.AllRows = true
 	}
+	api := strings.TrimPrefix(version, "v")
+	for _, field := range query.Fields {
+		// Salesforce reserves the lowercase expr prefix for generated result keys.
+		if alias := queryFieldOutputName(field); alias != field && strings.HasPrefix(alias, "expr") &&
+			capturedRESTMajor(version) >= 65 && capturedRESTMajor(version) <= 68 {
+			writeSalesforceError(w, errMalformedQuery, "alias is reserved: "+alias)
+			return
+		}
+	}
 	user := s.currentUser(r, "")
-	result, err := soql.ExecuteWithCacheAndContext(*s.Org, query, nil, soql.ExecutionContext{SetupUserID: user.ID, Locale: userString(user, "LocaleSidKey", "")})
+	context := soql.ExecutionContext{
+		APIVersion: api, SetupUserID: user.ID, Locale: userString(user, "LocaleSidKey", ""),
+		RESTProjection: capturedRESTDataProjection(query, version),
+	}
+	context.SeparateRelationshipIDs = context.RESTProjection
+	org := s.restQueryOrg(query, version, nextPath)
+	org.RESTQueryVersion = api
+	result, err := soql.ExecuteWithCacheAndContext(org, query, nil, context)
 	if err != nil {
-		writeSalesforceError(w, errMalformedQuery, err.Error())
+		writeQueryExecutionError(w, queryText, err, errInvalidField)
 		return
 	}
-	batchSize, paginated, ok := queryBatchSize(r)
-	if !ok {
-		writeSalesforceError(w, errMalformedQuery, "batchSize must be a positive integer no greater than 2000")
+	batchSize, usesURLBatchSize, errorKind, message := queryBatchSize(r, version, nextPath == "query")
+	if errorKind != "" {
+		writeSalesforceError(w, errorKind, message)
 		return
 	}
-	if !paginated || result.Rows <= batchSize {
-		payload := queryResultPayload(result.Rows, true, result.Records, version, "")
+	if result.Rows <= batchSize {
+		totalSize := result.Rows
+		if nextPath == "query" && query.Count && len(query.GroupBy) == 0 && query.Having == nil {
+			// A bare COUNT() produces one aggregate internally. REST returns its
+			// value in totalSize with an empty records array.
+			totalSize = int(result.Records[0].Fields["expr0"].Integer)
+			result.Records = nil
+		}
+		payload := s.queryResultPayload(totalSize, true, result.Records, version, "", &query)
+		if capturedDepth && capturedRESTMajor(version) >= 58 && capturedRESTMajor(version) <= 68 {
+			capturedRESTQueryProjection(payload["records"].([]map[string]any), query)
+		}
 		addQueryColumnMetadata(payload, r, query)
 		writeJSON(w, http.StatusOK, payload)
 		return
 	}
+	stateBatchSize := batchSize
+	if nextPath == "query" && capturedRESTMajor(version) >= 62 && r.Header.Get("Sforce-Query-Options") != "" {
+		bare := r.Clone(r.Context())
+		bare.Header.Del("Sforce-Query-Options")
+		size, fromURL, errKind, _ := queryBatchSize(bare, version, true)
+		// A valid URL value can still control the headerless continuation.
+		usesURLBatchSize = fromURL
+		if errKind == "" {
+			stateBatchSize = size
+		} else {
+			// The initial header overrides an invalid URL size. A headerless
+			// continuation uses the usual default when the URL has no usable size.
+			stateBatchSize = maxQueryBatchSize
+		}
+	}
 	locator := s.storeQueryLocator(queryLocatorState{
+		expiresAt: restQueryLocatorDeadline(version, usesURLBatchSize),
 		totalSize: result.Rows,
 		records:   cloneQueryRecords(result.Records),
-		batchSize: batchSize,
+		query:     &query,
+		batchSize: stateBatchSize,
 		version:   version,
 		nextPath:  nextPath,
 	})
-	payload := queryResultPayload(result.Rows, false, result.Records[:batchSize], version, queryNextURL(version, nextPath, locator, batchSize))
+	payload := s.queryResultPayload(result.Rows, false, result.Records[:batchSize], version, queryNextURL(version, nextPath, locator, batchSize), &query)
 	addQueryColumnMetadata(payload, r, query)
 	writeJSON(w, http.StatusOK, payload)
 }
 
-func (s *Server) handleQueryMore(w http.ResponseWriter, r *http.Request, token string) {
+func restQueryErrorAt(query string, offset int, message string) string {
+	lineStart := strings.LastIndexByte(query[:offset], '\n') + 1
+	line, _, _ := strings.Cut(query[lineStart:], "\n")
+	row := strings.Count(query[:lineStart], "\n") + 1
+	position := offset - lineStart
+	start, end := max(0, position-30), min(len(line), position+31)
+	for start > 0 && line[start-1] != ' ' && line[start-1] != '\t' {
+		start--
+	}
+	for end < len(line) && line[end] != ' ' && line[end] != '\t' {
+		end++
+	}
+	return fmt.Sprintf("\n%s\n%s^\nERROR at Row:%d:Column:%d\n%s",
+		line[start:end], strings.Repeat(" ", utf8.RuneCountInString(line[start:position])),
+		row, utf8.RuneCountInString(line[:position])+1, message)
+}
+
+func writeQueryExecutionError(w http.ResponseWriter, queryText string, err error, invalidField serverErrorKind) {
+	var issue *soql.QueryError
+	if !errors.As(err, &issue) || issue.MissingColumn == "" {
+		writeSalesforceError(w, errMalformedQuery, err.Error())
+		return
+	}
+	if issue.RESTVersionHidden {
+		writeSalesforceError(w, invalidField, issue.Message)
+		return
+	}
+	message := issue.Message
+	if line, column, ok := soql.QueryFieldPosition(queryText, issue.MissingColumn); ok {
+		queryLine := strings.Split(queryText, "\n")[line-1]
+		message = fmt.Sprintf("\n%s\n%s^\nERROR at Row:%d:Column:%d\n%s",
+			queryLine, strings.Repeat(" ", column-1), line, column, message)
+	}
+	writeSalesforceError(w, invalidField, message)
+}
+
+func (s *Server) handleQueryMore(w http.ResponseWriter, r *http.Request, token, requestVersion string) {
 	if r.Method != http.MethodGet {
 		writeMethodNotAllowed(w, http.MethodGet)
 		return
 	}
-	locator, offset, ok := parseQueryLocatorToken(token)
-	if !ok {
-		writeSalesforceError(w, errUnknownEndpoint, "query locator not found or expired")
+	s.writeQueryLocatorPage(w, r, token, requestVersion)
+}
+
+func (s *Server) writeQueryLocatorPage(w http.ResponseWriter, r *http.Request, token, requestVersion string) {
+	locator, offset, parsed := parseQueryLocatorToken(token)
+	s.expireQueryLocators(time.Now())
+	state, present := s.queryLocators[locator]
+	olderDataWindow := capturedRESTDataVersion(requestVersion)
+	errorLocator := capturedRESTMajor(requestVersion) >= 62
+	if !parsed || !present || offset >= len(state.records) {
+		if r.Method == http.MethodHead {
+			w.WriteHeader(http.StatusNotFound)
+		} else if errorLocator {
+			writeRESTQueryLocatorError(w, token, locator, present, !present && s.wasIssuedQueryLocator(locator))
+		} else {
+			writeSalesforceError(w, errUnknownEndpoint, "query locator not found or expired")
+		}
 		return
 	}
-	state, ok := s.queryLocators[locator]
-	if !ok {
-		writeSalesforceError(w, errUnknownEndpoint, "query locator not found or expired")
+	if r.Method == http.MethodHead {
+		w.WriteHeader(http.StatusOK)
 		return
 	}
-	if offset < 0 || offset >= len(state.records) {
-		writeSalesforceError(w, errUnknownEndpoint, "query locator not found or expired")
-		return
+	batchSize := state.batchSize
+	if state.nextPath == "query" && capturedRESTMajor(requestVersion) >= 62 {
+		var errorKind serverErrorKind
+		var message string
+		if batchSize, errorKind, message = restQueryContinuationBatchSize(r, batchSize); errorKind != "" {
+			writeSalesforceError(w, errorKind, message)
+			return
+		}
 	}
-	end := offset + state.batchSize
+	end := offset + batchSize
 	if end > len(state.records) {
 		end = len(state.records)
 	}
 	done := end >= len(state.records)
+	version := state.version
+	// REST v62–64 accepts Tooling cursors issued at v65–68. The successful
+	// continuations are captured in testdata/conformance/rest-query-locator/org.tsv.
+	if state.nextPath == "query" && olderDataWindow && requestVersion != state.version {
+		switch {
+		case state.version == "v67.0", state.version == "v62.0", state.version == "v63.0" && requestVersion == "v62.0":
+			version = requestVersion
+		case !capturedRESTDataVersion(state.version):
+			writeSalesforceError(w, errUnknownEndpoint, "query locator not found or expired")
+			return
+		}
+	}
 	nextURL := ""
 	if done {
-		s.deleteQueryLocator(locator)
+		if olderDataWindow {
+			if !state.completed {
+				s.completeQueryLocator(locator, state)
+			}
+		} else {
+			s.deleteQueryLocator(locator)
+		}
 	} else {
-		nextPath := state.nextPath
+		nextVersion, nextPath := version, state.nextPath
 		if nextPath == "" {
 			nextPath = "query"
 		}
-		nextURL = queryNextURL(state.version, nextPath, locator, end)
+		if capturedRESTMajor(requestVersion) >= 62 {
+			nextVersion, nextPath = requestVersion, "query"
+		}
+		nextURL = queryNextURL(nextVersion, nextPath, locator, end)
 	}
-	writeJSON(w, http.StatusOK, queryResultPayload(state.totalSize, done, state.records[offset:end], state.version, nextURL))
+	records := state.records[offset:end]
+	if state.modeledTooling {
+		// REST record routes read the org store, so these rows keep the Tooling URLs that resolve to them.
+		writeJSON(w, http.StatusOK, toolingQueryResultPayload(state.totalSize, done, records, state.version, nextURL))
+		return
+	}
+	writeJSON(w, http.StatusOK, s.queryResultPayload(state.totalSize, done, records, version, nextURL, state.query))
 }
 
-func queryBatchSize(r *http.Request) (int, bool, bool) {
-	values, exists := r.URL.Query()["batchSize"]
-	if !exists {
-		return maxQueryBatchSize, true, true
+func queryBatchSize(r *http.Request, version string, restQuery bool) (int, bool, serverErrorKind, string) {
+	values := r.URL.Query()["batchSize"]
+	capturedVersion := capturedRESTMajor(version) >= 62
+	nativeRESTBatch := restQuery && capturedVersion
+	if nativeRESTBatch {
+		if name, unsupported := restQueryUnsupportedOption(r); unsupported {
+			return 0, false, errInvalidArgumentType, name + " is not supported in: Sforce-Query-Options"
+		}
 	}
-	raw := ""
-	if len(values) > 0 {
-		raw = values[0]
+	if raw, present := restQueryBatchOption(r); present && capturedVersion && (restQuery || len(values) == 0) {
+		size, err := strconv.Atoi(raw)
+		if nativeRESTBatch {
+			if err != nil {
+				return 0, false, errInvalidBatchSize, "invalid batch size: " + raw + " in: Sforce-Query-Options"
+			}
+			if size < 1 || size > maxQueryBatchSize {
+				return 0, false, errInvalidBatchSize, "invalid batch size: " + raw
+			}
+			return max(size, minQueryHeaderBatchSize), false, "", ""
+		}
+		if err == nil && size >= minQueryHeaderBatchSize && size <= maxQueryBatchSize {
+			return size, false, "", ""
+		}
 	}
-	size, err := strconv.Atoi(raw)
+	if len(values) == 0 || (nativeRESTBatch && len(values) > 1) {
+		return maxQueryBatchSize, false, "", ""
+	}
+	size, err := strconv.Atoi(values[0])
 	if err != nil || size <= 0 || size > maxQueryBatchSize {
-		return 0, true, false
+		return 0, false, errMalformedQuery, "batchSize must be a positive integer no greater than 2000"
 	}
-	return size, true, true
+	return size, true, "", ""
 }
 
-func queryResultPayload(totalSize int, done bool, records []storage.Record, version string, nextURL string) map[string]any {
+// Salesforce rejects a Sforce-Query-Options name other than batchSize.
+func restQueryUnsupportedOption(r *http.Request) (string, bool) {
+	options := r.Header.Get("Sforce-Query-Options")
+	if options == "" {
+		return "", false
+	}
+	name, _, _ := strings.Cut(options, "=")
+	name = strings.TrimSpace(name)
+	return name, !strings.EqualFold(name, "batchSize")
+}
+
+// Unlike the batchSize URL parameter, the REST header applies only to the
+// request that carries it, including a continuation request.
+func restQueryContinuationBatchSize(r *http.Request, fallback int) (int, serverErrorKind, string) {
+	if r.Header.Get("Sforce-Query-Options") == "" {
+		return fallback, "", ""
+	}
+	if name, unsupported := restQueryUnsupportedOption(r); unsupported {
+		return 0, errInvalidArgumentType, name + " is not supported in: Sforce-Query-Options"
+	}
+	raw, _ := restQueryBatchOption(r)
+	size, err := strconv.Atoi(raw)
+	if err != nil {
+		return 0, errInvalidBatchSize, "invalid batch size: " + raw + " in: Sforce-Query-Options"
+	}
+	if size < 1 || size > maxQueryBatchSize {
+		return 0, errInvalidBatchSize, "invalid batch size: " + raw
+	}
+	return max(size, minQueryHeaderBatchSize), "", ""
+}
+
+func (s *Server) queryResultPayload(totalSize int, done bool, records []storage.Record, version string, nextURL string, query *soql.Query) map[string]any {
+	return queryResultEnvelope(totalSize, done, s.queryRecordsPayload(records, version, query), nextURL)
+}
+
+func queryResultEnvelope(totalSize int, done bool, records []map[string]any, nextURL string) map[string]any {
 	payload := map[string]any{
 		"totalSize": totalSize,
 		"done":      done,
-		"records":   queryRecordsPayload(records, version),
+		"records":   records,
 	}
 	if nextURL != "" {
 		payload["nextRecordsUrl"] = nextURL
@@ -216,8 +415,8 @@ func queryColumnMetadata(query soql.Query) []map[string]any {
 	}
 	for _, spec := range query.Typeofs {
 		seen := make(map[string]bool)
-		for _, fields := range spec.When {
-			for _, field := range fields {
+		for _, object := range spec.WhenObjects() {
+			for _, field := range spec.When[object] {
 				name := spec.Relationship + "." + queryFieldOutputName(field)
 				if !seen[strings.ToLower(name)] {
 					columns = append(columns, map[string]any{"columnName": name})
@@ -274,16 +473,184 @@ func queryFieldIsAggregate(field string) bool {
 	}
 }
 
-func queryRecordsPayload(records []storage.Record, version string) []map[string]any {
+func (s *Server) queryRecordsPayload(records []storage.Record, version string, query *soql.Query) []map[string]any {
 	out := make([]map[string]any, 0, len(records))
 	for _, record := range records {
-		row := recordPayload(record, version, record.Object, record.ID)
-		for relationship, children := range record.Children {
-			row[relationship] = queryResultPayload(len(children), true, children, version, "")
-		}
-		out = append(out, row)
+		out = append(out, s.queryRecordPayload(record, version, query))
 	}
 	return out
+}
+
+func typeofs(query *soql.Query) []soql.TypeofSpec {
+	if query == nil {
+		return nil
+	}
+	return query.Typeofs
+}
+
+func (s *Server) queryRecordPayload(record storage.Record, version string, query *soql.Query) map[string]any {
+	row := recordPayload(record, version, record.Object, record.ID)
+	if _, selected := record.Fields["Id"]; record.RESTProjection && !selected {
+		delete(row, "Id")
+	}
+	if query != nil && record.Object == "AggregateResult" && capturedRESTMajor(version) >= 62 {
+		if _, selected := record.Fields["Id"]; !selected {
+			delete(row, "Id")
+		}
+		delete(row["attributes"].(map[string]any), "url")
+		unaliased := 0
+		for i, aggregate := range query.Aggregates {
+			key := fmt.Sprintf("expr%d", i)
+			// The record envelope reserves Id and attributes. Keep the
+			// generated key when the alias cannot carry the aggregate value.
+			if aggregate.Alias != "" && aggregate.Alias != "Id" && aggregate.Alias != "attributes" {
+				delete(row, key)
+				continue
+			}
+			if unaliased != i {
+				if value, ok := row[key]; ok {
+					delete(row, key)
+					row[fmt.Sprintf("expr%d", unaliased)] = value
+				}
+			}
+			unaliased++
+		}
+		return row
+	}
+	for relationship, parent := range record.ParentRelationships {
+		if record.RESTProjection {
+			row[relationship] = s.queryRecordPayload(parent, version, nil)
+			if nested, ok := row[relationship].(map[string]any); ok && restPolymorphicRelationship(s.Org.Objects[record.Object].Definition, relationship) &&
+				!restTypeofRelationship(query, relationship) {
+				if attributes, ok := nested["attributes"].(map[string]any); ok {
+					attributes["type"] = "Name"
+				}
+			}
+		}
+	}
+	if record.RESTProjection {
+		var paths []string
+		for field := range row {
+			if strings.Contains(field, ".") {
+				paths = append(paths, field)
+			}
+		}
+		sort.Strings(paths)
+		for _, path := range paths {
+			value := row[path]
+			if s.addRESTRelationshipField(row, record, version, query, strings.Split(path, "."), value) {
+				delete(row, path)
+			}
+		}
+	}
+	for relationship, children := range record.Children {
+		row[relationship] = s.queryResultPayload(len(children), true, children, version, "", nil)
+	}
+	return row
+}
+
+func restTypeofRelationship(query *soql.Query, relationship string) bool {
+	for _, spec := range typeofs(query) {
+		if strings.EqualFold(spec.Relationship, relationship) {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *Server) addRESTRelationshipField(row map[string]any, record storage.Record, version string, query *soql.Query, parts []string, value any) bool {
+	parent := row
+	var container map[string]any
+	object := record.Object
+	for i, relationship := range parts[:len(parts)-1] {
+		container = parent
+		path := strings.Join(parts[:i+1], ".")
+		id := record.QueryRelationshipIDs[strings.ToLower(path)]
+		if projected, selected := record.GetField(path + ".Id"); selected {
+			id = projected.ID
+			if projected.Kind != storage.ValueID {
+				// REST uses the projected Id as the relationship identity.
+				// A label aliased to Id may prevent the parent from resolving.
+				id = storage.ID(projected.String)
+				if storage.ValidateID(id) != nil {
+					parent[relationship] = nil
+					return true
+				}
+			}
+		}
+		target := s.objectNameForRecordID(id)
+		if child, exists := parent[relationship]; exists {
+			switch nested := child.(type) {
+			case map[string]any:
+				parent = nested
+			case restRelationshipWithAttributesAlias:
+				parent = nested.fields
+			default:
+				return child == nil
+			}
+			object = target
+			continue
+		}
+		if id == "" || target == "" {
+			return false
+		}
+		responseType := target
+		if restPolymorphicRelationship(s.Org.Objects[object].Definition, relationship) {
+			responseType = "Name"
+			for _, spec := range typeofs(query) {
+				if i == 0 && strings.EqualFold(spec.Relationship, relationship) {
+					responseType = target
+					break
+				}
+			}
+		}
+		nested := map[string]any{
+			"attributes": map[string]any{
+				"type": responseType,
+				"url":  "/services/data/" + version + "/sobjects/" + target + "/" + string(id),
+			},
+		}
+		parent[relationship] = nested
+		parent, object = nested, target
+	}
+	field := parts[len(parts)-1]
+	if field == "attributes" {
+		relationship := parts[len(parts)-2]
+		container[relationship] = restRelationshipWithAttributesAlias{fields: parent, aliasValue: value}
+	} else {
+		parent[field] = value
+	}
+	return true
+}
+
+// Salesforce writes both attributes members when a relationship projection
+// uses that alias. The selected value follows the relationship metadata.
+type restRelationshipWithAttributesAlias struct {
+	fields     map[string]any
+	aliasValue any
+}
+
+func (p restRelationshipWithAttributesAlias) MarshalJSON() ([]byte, error) {
+	fields, err := json.Marshal(p.fields)
+	if err != nil {
+		return nil, err
+	}
+	alias, err := json.Marshal(p.aliasValue)
+	if err != nil {
+		return nil, err
+	}
+	fields = append(fields[:len(fields)-1], `,"attributes":`...)
+	fields = append(fields, alias...)
+	return append(fields, '}'), nil
+}
+
+func restPolymorphicRelationship(definition storage.ObjectDefinition, name string) bool {
+	for _, relation := range definition.Relations {
+		if strings.EqualFold(relation.ParentRelationship, name) && (relation.Polymorphic || len(relation.ParentObjects) > 1) {
+			return true
+		}
+	}
+	return false
 }
 
 func cloneQueryRecords(records []storage.Record) []storage.Record {
@@ -300,6 +667,13 @@ func cloneQueryRecords(records []storage.Record) []storage.Record {
 func cloneQueryRecord(record storage.Record) storage.Record {
 	record.Fields = cloneStorageValues(record.Fields)
 	record.ExplicitNulls = cloneBoolMap(record.ExplicitNulls)
+	if record.ParentRelationships != nil {
+		parents := make(map[string]storage.Record, len(record.ParentRelationships))
+		for relationship, parent := range record.ParentRelationships {
+			parents[relationship] = cloneQueryRecord(parent)
+		}
+		record.ParentRelationships = parents
+	}
 	if record.Children != nil {
 		children := make(map[string][]storage.Record, len(record.Children))
 		for relationship, records := range record.Children {
@@ -342,29 +716,124 @@ func cloneBoolMap(values map[string]bool) map[string]bool {
 	return cloned
 }
 
+// Standard REST cursors from API 56 have a two-day lifetime. Glade's
+// batchSize URL option retains its separate, bounded paging contract.
+func restQueryLocatorDeadline(version string, usesURLBatchSize bool) time.Time {
+	if capturedRESTMajor(version) < 56 || usesURLBatchSize {
+		return time.Time{}
+	}
+	return time.Now().Add(48 * time.Hour)
+}
+
 func (s *Server) storeQueryLocator(state queryLocatorState) string {
+	s.expireQueryLocators(time.Now())
 	if s.queryLocators == nil {
 		s.queryLocators = make(map[string]queryLocatorState)
 	}
 	s.nextQueryID++
-	locator := fmt.Sprintf("gladeql%06d", s.nextQueryID)
+	locator := localQueryLocatorID(s.nextQueryID)
+	state.records = cloneQueryRecords(state.records)
 	s.queryLocators[locator] = state
-	s.queryOrder = append(s.queryOrder, locator)
-	for len(s.queryOrder) > maxQueryLocators {
-		oldest := s.queryOrder[0]
-		s.queryOrder = s.queryOrder[1:]
-		delete(s.queryLocators, oldest)
+	if state.expiresAt.IsZero() {
+		s.queryOrder.active = s.retainQueryLocator(s.queryOrder.active, locator)
+	} else {
+		heap.Push(&s.queryOrder.expiries, &queryExpiry{locator: locator, deadline: state.expiresAt})
 	}
 	return locator
 }
 
-func (s *Server) deleteQueryLocator(locator string) {
-	delete(s.queryLocators, locator)
-	for i, id := range s.queryOrder {
-		if id == locator {
-			s.queryOrder = append(s.queryOrder[:i], s.queryOrder[i+1:]...)
+func (s *Server) expireQueryLocators(now time.Time) {
+	for len(s.queryOrder.expiries.entries) > 0 {
+		first := s.queryOrder.expiries.entries[0]
+		if now.Before(first.deadline) {
 			return
 		}
+		s.deleteQueryLocator(first.locator)
+	}
+}
+
+// Only the root server owns a timer. Schedule it after the request has
+// committed any composite child state and while the server lock is held.
+func (s *Server) scheduleQueryLocatorExpiry() {
+	var deadline time.Time
+	if entries := s.queryOrder.expiries.entries; len(entries) > 0 {
+		deadline = entries[0].deadline
+	}
+	if s.queryExpiryTimer != nil {
+		if s.queryTimerDeadline.Equal(deadline) {
+			return
+		}
+		s.queryExpiryTimer.Stop()
+		s.queryExpiryTimer = nil
+	}
+	if deadline.IsZero() {
+		return
+	}
+	server := weak.Make(s)
+	var timer *time.Timer
+	timer = time.AfterFunc(time.Until(deadline), func() {
+		s := server.Value()
+		if s == nil {
+			return
+		}
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if s.queryExpiryTimer == timer {
+			s.queryExpiryTimer = nil
+			s.expireQueryLocators(time.Now())
+			s.scheduleQueryLocatorExpiry()
+		}
+	})
+	s.queryExpiryTimer = timer
+	s.queryTimerDeadline = deadline
+}
+
+func (s *Server) completeQueryLocator(locator string, state queryLocatorState) {
+	state.completed = true
+	s.queryLocators[locator] = state
+	if i := slices.Index(s.queryOrder.active, locator); i >= 0 {
+		s.queryOrder.active = slices.Delete(s.queryOrder.active, i, i+1)
+	}
+	// Keep replayable pages in a separate FIFO so they use no active slots.
+	s.queryOrder.completed = s.retainQueryLocator(s.queryOrder.completed, locator)
+}
+
+func (s *Server) retainQueryLocator(order []string, locator string) []string {
+	if len(order) == maxQueryLocators {
+		s.removeStoredQueryLocator(order[0])
+		order = slices.Delete(order, 0, 1)
+	}
+	return append(order, locator)
+}
+
+const localQueryLocatorPrefix = "gladeql"
+
+func localQueryLocatorID(id int) string {
+	return fmt.Sprintf("%s%06d", localQueryLocatorPrefix, id)
+}
+
+func (s *Server) wasIssuedQueryLocator(locator string) bool {
+	serial, ok := strings.CutPrefix(locator, localQueryLocatorPrefix)
+	if !ok {
+		return false
+	}
+	id, err := strconv.Atoi(serial)
+	return err == nil && id > 0 && id <= s.nextQueryID && locator == localQueryLocatorID(id)
+}
+
+func (s *Server) removeStoredQueryLocator(locator string) {
+	if index, ok := s.queryOrder.expiries.positions[locator]; ok {
+		heap.Remove(&s.queryOrder.expiries, index)
+	}
+	delete(s.queryLocators, locator)
+}
+
+func (s *Server) deleteQueryLocator(locator string) {
+	s.removeStoredQueryLocator(locator)
+	if i := slices.Index(s.queryOrder.active, locator); i >= 0 {
+		s.queryOrder.active = slices.Delete(s.queryOrder.active, i, i+1)
+	} else if i := slices.Index(s.queryOrder.completed, locator); i >= 0 {
+		s.queryOrder.completed = slices.Delete(s.queryOrder.completed, i, i+1)
 	}
 }
 
@@ -389,7 +858,7 @@ func parseQueryLocatorToken(token string) (string, int, bool) {
 
 func decodeRecord(r *http.Request, objectName string, id storage.ID) (storage.Record, error) {
 	var raw map[string]json.RawMessage
-	if err := json.NewDecoder(r.Body).Decode(&raw); err != nil {
+	if err := decodeJSONDocument(json.NewDecoder(r.Body), &raw); err != nil {
 		return storage.Record{}, err
 	}
 	return recordFromRawFields(objectName, id, raw)
@@ -481,15 +950,20 @@ func writeExternalIDUpsertResult(w http.ResponseWriter, result dml.Result) {
 
 var restUnknownDMLField = regexp.MustCompile(`^dml: unknown field ([^ .]+)\.([^ .]+)$`)
 
-// restDMLFieldError: a field the object lacks is a column error on REST and
-// collections, with no fields (record_type_null_routes org.tsv and
-// unknown_field.tsv). Other errors pass through.
-func restDMLFieldError(code, message string, fields []string) (string, string, []string) {
+// restDMLFieldError translates unknown-column errors. Single-record REST omits
+// their fields property, while collections include an empty array (unknown_field.tsv).
+func restDMLFieldError(code, message string, fields, unknownColumnFields []string) (string, string, []string) {
 	match := restUnknownDMLField.FindStringSubmatch(message)
 	if match == nil {
 		return code, message, fields
 	}
-	return "INVALID_FIELD", fmt.Sprintf("No such column '%s' on sobject of type %s", match[2], match[1]), []string{}
+	return "INVALID_FIELD", fmt.Sprintf("No such column '%s' on sobject of type %s", match[2], match[1]), unknownColumnFields
+}
+
+type salesforceRecordError struct {
+	ErrorCode string   `json:"errorCode"`
+	Message   string   `json:"message"`
+	Fields    []string `json:"fields"`
 }
 
 func writeDMLFailure(w http.ResponseWriter, result dml.Result) {
@@ -497,7 +971,7 @@ func writeDMLFailure(w http.ResponseWriter, result dml.Result) {
 		writeSalesforceError(w, errDMLFailure, result.Error)
 		return
 	}
-	errors := make([]salesforceError, 0, len(result.Errors))
+	errors := make([]any, 0, len(result.Errors))
 	for _, err := range result.Errors {
 		code := err.StatusCode
 		if code == "" {
@@ -507,8 +981,14 @@ func writeDMLFailure(w http.ResponseWriter, result dml.Result) {
 		if message == "" {
 			message = result.Error
 		}
-		code, message, fields := restDMLFieldError(code, message, append([]string(nil), err.Fields...))
-		errors = append(errors, salesforceError{ErrorCode: code, Message: message, Fields: fields})
+		if restUnknownDMLField.MatchString(message) {
+			// Unknown-column errors keep the captured fields shape of restDMLFieldError.
+			code, message, fields := restDMLFieldError(code, message, nil, nil)
+			errors = append(errors, salesforceError{ErrorCode: code, Message: message, Fields: fields})
+			continue
+		}
+		code, message, fields := restDMLFieldError(code, message, append([]string{}, err.Fields...), nil)
+		errors = append(errors, salesforceRecordError{ErrorCode: code, Message: message, Fields: fields})
 	}
 	writeJSON(w, http.StatusBadRequest, errors)
 }

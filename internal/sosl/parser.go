@@ -54,6 +54,7 @@ type SelectExpr struct {
 }
 
 type Condition struct {
+	Subquery *soql.Query
 	Field    string
 	Operator string
 	Value    string
@@ -446,7 +447,7 @@ func (p *parser) parseReturningObject(object string) (ReturningObject, error) {
 		case p.accept(tokenRParen):
 			return returning, nil
 		case p.acceptKeyword("WHERE"):
-			condition, err := p.parseCondition()
+			condition, err := p.parseReturningWhere()
 			if err != nil {
 				return ReturningObject{}, err
 			}
@@ -521,6 +522,29 @@ func isReturningClauseKeyword(text string) bool {
 	default:
 		return false
 	}
+}
+
+// The native dc_nested case uses an unfiltered lookup as the entire predicate.
+func (p *parser) parseReturningWhere() (Condition, error) {
+	start := p.pos
+	if !(p.acceptKeyword("Id") && p.acceptKeyword("IN") && p.accept(tokenLParen) && p.acceptKeyword("SELECT")) {
+		p.pos = start
+		return p.parseCondition()
+	}
+	selected := p.next()
+	if selected.kind != tokenWord || !p.acceptKeyword("FROM") {
+		return Condition{}, p.errorf("expected one field in SOSL semi-join")
+	}
+	object := p.next()
+	if object.kind != tokenWord || !p.accept(tokenRParen) {
+		return Condition{}, p.errorf("expected an unfiltered SOSL semi-join")
+	}
+	if p.acceptKeyword("AND") || p.acceptKeyword("OR") {
+		return Condition{}, p.errorf("unsupported compound SOSL semi-join")
+	}
+	return Condition{Field: "Id", Operator: "IN", Subquery: &soql.Query{
+		Object: object.text, Fields: []string{selected.text},
+	}}, nil
 }
 
 func (p *parser) parseCondition() (Condition, error) {

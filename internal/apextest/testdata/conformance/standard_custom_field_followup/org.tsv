@@ -1,9 +1,77 @@
 api	method	observation
+50.0	capturedNameControl	ok:0
+50.0	failedSetupThenQuery	ok:0
+50.0	otherAssignment	ok:0
+50.0	queryOtherName	ok:0
+51.0	capturedNameControl	ok:0
+51.0	failedSetupThenQuery	ok:0
+51.0	otherAssignment	ok:0
+51.0	queryOtherName	ok:0
+52.0	capturedNameControl	ok:0
+52.0	failedSetupThenQuery	ok:0
+52.0	otherAssignment	ok:0
+52.0	queryOtherName	ok:0
+53.0	capturedNameControl	ok:0
+53.0	failedSetupThenQuery	ok:0
+53.0	otherAssignment	ok:0
+53.0	queryOtherName	ok:0
+54.0	capturedNameControl	ok:0
+54.0	failedSetupThenQuery	ok:0
+54.0	otherAssignment	ok:0
+54.0	queryOtherName	ok:0
+55.0	capturedNameControl	ok:0
+55.0	failedSetupThenQuery	ok:0
+55.0	otherAssignment	ok:0
+55.0	queryOtherName	ok:0
+56.0	capturedNameControl	ok:0
+56.0	failedSetupThenQuery	ok:0
+56.0	otherAssignment	ok:0
+56.0	queryOtherName	ok:0
+57.0	capturedNameControl	ok:0
+57.0	failedSetupThenQuery	ok:0
+57.0	otherAssignment	ok:0
+57.0	queryOtherName	ok:0
+58.0	capturedNameControl	ok:0
+58.0	failedSetupThenQuery	ok:0
+58.0	otherAssignment	ok:0
+58.0	queryOtherName	ok:0
+59.0	capturedNameControl	ok:0
+59.0	failedSetupThenQuery	ok:0
+59.0	otherAssignment	ok:0
+59.0	queryOtherName	ok:0
+60.0	capturedNameControl	ok:0
+60.0	failedSetupThenQuery	ok:0
+60.0	otherAssignment	ok:0
+60.0	queryOtherName	ok:0
+61.0	capturedNameControl	ok:0
+61.0	failedSetupThenQuery	ok:0
+61.0	otherAssignment	ok:0
+61.0	queryOtherName	ok:0
 62.0	capturedNameControl	ok:0
 62.0	failedSetupThenQuery	ok:0
 62.0	otherAssignment	ok:0
 62.0	queryOtherName	ok:0
+63.0	capturedNameControl	ok:0
+63.0	failedSetupThenQuery	ok:0
+63.0	otherAssignment	ok:0
+63.0	queryOtherName	ok:0
+64.0	capturedNameControl	ok:0
+64.0	failedSetupThenQuery	ok:0
+64.0	otherAssignment	ok:0
+64.0	queryOtherName	ok:0
+65.0	capturedNameControl	ok:0
+65.0	failedSetupThenQuery	ok:0
+65.0	otherAssignment	ok:0
+65.0	queryOtherName	ok:0
+66.0	capturedNameControl	ok:0
+66.0	failedSetupThenQuery	ok:0
+66.0	otherAssignment	ok:0
+66.0	queryOtherName	ok:0
 67.0	capturedNameControl	System.QueryException:No such column 'Probe_B__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
 67.0	failedSetupThenQuery	System.QueryException:No such column 'Probe_A__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
 67.0	otherAssignment	System.QueryException:No such column 'Probe_A__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
 67.0	queryOtherName	System.QueryException:No such column 'Probe_B__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	capturedNameControl	System.QueryException:No such column 'Probe_B__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	failedSetupThenQuery	System.QueryException:No such column 'Probe_A__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	otherAssignment	System.QueryException:No such column 'Probe_A__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	queryOtherName	System.QueryException:No such column 'Probe_B__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.

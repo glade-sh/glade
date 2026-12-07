@@ -3,6 +3,7 @@ package dml
 import (
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -58,8 +59,8 @@ func (e *Engine) flowGlobalDecisionCriterion(item storage.WorkflowCriteriaItem) 
 // flow_profile_record_normalization and flow_criteria_shapes (org.tsv). Other
 // operators, non-ASCII or padded text and other operands are not handled.
 // After-create equality also handles a one-parent text reference, captured in
-// flow_profile_parent_rhs at APIs 62.0 through 67.0 on both routes.
-func (e *Engine) flowAfterCreateProfileRecordCriterion(item storage.WorkflowCriteriaItem, record storage.Record, definition storage.ObjectDefinition, allowParent bool) (bool, bool, bool) {
+// flow_profile_parent_rhs and g2p_flow_parent at APIs 49.0 through 68.0.
+func (e *Engine) flowAfterCreateProfileRecordCriterion(item storage.WorkflowCriteriaItem, record storage.Record, definition storage.ObjectDefinition, allowParent bool, flowVersion string) (bool, bool, bool) {
 	if e.Org == nil || !strings.EqualFold(strings.TrimSpace(item.Field), "$Profile.Name") {
 		return false, false, false
 	}
@@ -80,11 +81,12 @@ func (e *Engine) flowAfterCreateProfileRecordCriterion(item storage.WorkflowCrit
 		field := reference[len(prefix):]
 		if strings.Contains(field, ".") {
 			parts := strings.Split(field, ".")
-			// The native rows cover a Contact's Account.Name. Other parent
-			// fields and object relationships retain their prior behavior.
-			if !allowParent || !equals || len(parts) != 2 ||
-				!strings.EqualFold(definition.APIName, "Contact") ||
-				!strings.EqualFold(parts[0], "Account") || !strings.EqualFold(parts[1], "Name") {
+			// Ordered decisions can reach the evaluator without the flat branch
+			// loader. Use the Flow version for the Contact.Title comparison here too.
+			accountName := strings.EqualFold(definition.APIName, "Contact") && strings.EqualFold(field, "Account.Name")
+			contactTitle := strings.EqualFold(definition.APIName, "Case") && strings.EqualFold(field, "Contact.Title") &&
+				(apexversion.Range{Since: 62, Until: 68}).Allows(flowVersion)
+			if !allowParent || !equals || len(parts) != 2 || !(accountName || contactTitle) {
 				return false, false, false
 			}
 			lookup, ok := relationshipLookupField(definition, e.Org.Namespace, parts[0])

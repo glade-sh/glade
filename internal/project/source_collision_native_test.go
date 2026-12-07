@@ -157,3 +157,39 @@ func TestSelectedApexFilesKeepsInventoryAndSamePackageDiagnostics(t *testing.T) 
 		t.Fatalf("same-package duplicates must remain diagnosable: %v", got)
 	}
 }
+
+func TestSelectPackagedAndUnpackagedClassSources(t *testing.T) {
+	workspace := t.TempDir()
+	root := filepath.Join(workspace, "library")
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"alpha"},{"path":"zulu"}]}`)
+	writeFile(t, filepath.Join(root, "alpha/sfdx-project.json"), `{"namespace":"demo"}`)
+	packaged := filepath.Join(root, "alpha/classes/Parcel.cls")
+	unpackaged := filepath.Join(root, "zulu/classes/Parcel.cls")
+	for _, path := range []string{packaged, unpackaged} {
+		writeFile(t, path, "global class Parcel {}")
+	}
+	p, err := Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := p.SelectedApexFiles(); !reflect.DeepEqual(got, []string{packaged, unpackaged}) || len(p.SourceWarnings) != 0 {
+		t.Fatalf("project selected %v, warnings %v", got, p.SourceWarnings)
+	}
+
+	// A managed dependency gives both directories the same namespace.
+	consumer := filepath.Join(workspace, "consumer")
+	writeFile(t, filepath.Join(consumer, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app"}]}`)
+	writeFile(t, filepath.Join(consumer, "glade.yml"), "project:\n  managedPackageDependencies: [\"demo:../library\"]\n")
+	p, err = Load(consumer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p.ManagedPackageDependencies) != 1 || p.ManagedPackageDependencies[0].Project == nil {
+		t.Fatal("expected one loaded source dependency")
+	}
+	dep := p.ManagedPackageDependencies[0].Project
+	if got := dep.SelectedApexFiles(); !reflect.DeepEqual(got, []string{unpackaged}) ||
+		len(dep.SourceWarnings) != 1 || !strings.Contains(dep.SourceWarnings[0], "selected zulu/classes/Parcel.cls") {
+		t.Fatalf("dependency selected %v, warnings %v", got, dep.SourceWarnings)
+	}
+}

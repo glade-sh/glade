@@ -1,0 +1,5 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G4-23/authorizationreversal-return/istest/62	62.0	istest	false	false	compile: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	62.0	n/a	n/a
+G4-23/authorizationreversal-return/istest/67	67.0	istest	false	false	compile: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	67.0	n/a	n/a
+G4-23/sale-return/istest/62	62.0	istest	false	false	compile: Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	62.0	n/a	n/a
+G4-23/sale-return/istest/67	67.0	istest	false	false	compile: Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	67.0	n/a	n/a

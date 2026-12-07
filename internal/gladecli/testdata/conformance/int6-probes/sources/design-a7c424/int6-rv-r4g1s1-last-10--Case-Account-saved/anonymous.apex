@@ -1,0 +1,1 @@
+Int6OwnerJsonSaved.observe();

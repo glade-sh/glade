@@ -2,6 +2,8 @@ source_api	configuration	route	case_id	observation
 62.0	plain	anonymous	emptyInput	{"base64_8":"JVBERi0x","first5":"%PDF-","positive":true}
 62.0	plain	anonymous	megabyte	{"base64_8":"JVBERi0x","first5":"%PDF-","positive":true}
 62.0	plain	anonymous	megabytePlus	{"base64_8":"JVBERi0x","first5":"%PDF-","positive":true}
+62.0	plain	anonymous	mergeDeclared	{"text":["TextRaw:(A & B)","TextOut:(A & B)","TrueRaw:(true)","TrueOut:(true)","FalseRaw:(false)","FalseOut:(false)","IntRaw:(12345)","IntOut:(12345)","LongRaw:(9876543210)","LongOut:(9876543210)","DecimalRaw:(1234.500)","DecimalOut:(1234.500)","DoubleRaw:(1234.5)","DoubleOut:(1234.5)","DateRaw:(Mon Feb 03 00:00:00 GMT 2025)","DateOut:(Mon Feb 03 00:00:00 GMT 2025)","DatetimeRaw:(Mon Feb 03 12:34:56 GMT 2025)","DatetimeOut:(Mon Feb 03 12:34:56 GMT 2025)","NullRaw:()","NullOut:()","LiteralBool:(true)","LiteralDecimal:(1234.500)"]}
+62.0	plain	anonymous	mergeForced	{"text":["TextRaw:(A & B)","TextOut:(A & B)","TrueRaw:(true)","TrueOut:(true)","FalseRaw:(false)","FalseOut:(false)","IntRaw:(12345)","IntOut:(12345)","LongRaw:(9876543210)","LongOut:(9876543210)","DecimalRaw:(1234.500)","DecimalOut:(1234.500)","DoubleRaw:(1234.5)","DoubleOut:(1234.5)","DateRaw:(Mon Feb 03 00:00:00 GMT 2025)","DateOut:(Mon Feb 03 00:00:00 GMT 2025)","DatetimeRaw:(Mon Feb 03 12:34:56 GMT 2025)","DatetimeOut:(Mon Feb 03 12:34:56 GMT 2025)","NullRaw:()","NullOut:()","LiteralBool:(true)","LiteralDecimal:(1234.500)"]}
 62.0	plain	anonymous	missingPage	{"message":"Page CaptureAbsentPage does not exist","outcome":"uncaught-runtime"}
 62.0	plain	anonymous	nullInput	{"exceptionMessage":"Argument cannot be null.","exceptionType":"System.NullPointerException"}
 62.0	plain	anonymous	page	{"base64_8":"JVBERi0x","first5":"%PDF-","positive":true}
@@ -9,6 +11,8 @@ source_api	configuration	route	case_id	observation
 62.0	plain	isTest	emptyInput	{"base64_8":"JVBERi0x","first5":"%PDF-","positive":true}
 62.0	plain	isTest	megabyte	{"base64_8":"JVBERi0x","first5":"%PDF-","positive":true}
 62.0	plain	isTest	megabytePlus	{"base64_8":"JVBERi0x","first5":"%PDF-","positive":true}
+62.0	plain	isTest	mergeDeclared	{"exceptionType":"System.VisualforceException","exceptionMessage":"Methods defined as TestMethod do not support getContent call"}
+62.0	plain	isTest	mergeForced	{"exceptionType":"System.VisualforceException","exceptionMessage":"Methods defined as TestMethod do not support getContent call"}
 62.0	plain	isTest	missingPage	{"exceptionMessage":"Methods defined as TestMethod do not support getContent call","exceptionType":"System.VisualforceException"}
 62.0	plain	isTest	nullInput	{"exceptionMessage":"Argument cannot be null.","exceptionType":"System.NullPointerException"}
 62.0	plain	isTest	page	{"exceptionMessage":"Methods defined as TestMethod do not support getContent call","exceptionType":"System.VisualforceException"}
@@ -16,6 +20,8 @@ source_api	configuration	route	case_id	observation
 67.0	plain	anonymous	emptyInput	{"base64_8":"JVBERi0x","first5":"%PDF-","positive":true}
 67.0	plain	anonymous	megabyte	{"base64_8":"JVBERi0x","first5":"%PDF-","positive":true}
 67.0	plain	anonymous	megabytePlus	{"base64_8":"JVBERi0x","first5":"%PDF-","positive":true}
+67.0	plain	anonymous	mergeDeclared	{"text":["TextRaw:(A & B)","TextOut:(A & B)","TrueRaw:(true)","TrueOut:(true)","FalseRaw:(false)","FalseOut:(false)","IntRaw:(12345)","IntOut:(12345)","LongRaw:(9876543210)","LongOut:(9876543210)","DecimalRaw:(1234.500)","DecimalOut:(1234.500)","DoubleRaw:(1234.5)","DoubleOut:(1234.5)","DateRaw:(Mon Feb 03 00:00:00 GMT 2025)","DateOut:(Mon Feb 03 00:00:00 GMT 2025)","DatetimeRaw:(Mon Feb 03 12:34:56 GMT 2025)","DatetimeOut:(Mon Feb 03 12:34:56 GMT 2025)","NullRaw:()","NullOut:()","LiteralBool:(true)","LiteralDecimal:(1234.500)"]}
+67.0	plain	anonymous	mergeForced	{"text":["TextRaw:(A & B)","TextOut:(A & B)","TrueRaw:(true)","TrueOut:(true)","FalseRaw:(false)","FalseOut:(false)","IntRaw:(12345)","IntOut:(12345)","LongRaw:(9876543210)","LongOut:(9876543210)","DecimalRaw:(1234.500)","DecimalOut:(1234.500)","DoubleRaw:(1234.5)","DoubleOut:(1234.5)","DateRaw:(Mon Feb 03 00:00:00 GMT 2025)","DateOut:(Mon Feb 03 00:00:00 GMT 2025)","DatetimeRaw:(Mon Feb 03 12:34:56 GMT 2025)","DatetimeOut:(Mon Feb 03 12:34:56 GMT 2025)","NullRaw:()","NullOut:()","LiteralBool:(true)","LiteralDecimal:(1234.500)"]}
 67.0	plain	anonymous	missingPage	{"message":"Page CaptureAbsentPage does not exist","outcome":"uncaught-runtime"}
 67.0	plain	anonymous	nullInput	{"exceptionMessage":"Argument cannot be null.","exceptionType":"System.NullPointerException"}
 67.0	plain	anonymous	page	{"base64_8":"JVBERi0x","first5":"%PDF-","positive":true}
@@ -23,6 +29,8 @@ source_api	configuration	route	case_id	observation
 67.0	plain	isTest	emptyInput	{"base64_8":"JVBERi0x","first5":"%PDF-","positive":true}
 67.0	plain	isTest	megabyte	{"base64_8":"JVBERi0x","first5":"%PDF-","positive":true}
 67.0	plain	isTest	megabytePlus	{"base64_8":"JVBERi0x","first5":"%PDF-","positive":true}
+67.0	plain	isTest	mergeDeclared	{"exceptionType":"System.VisualforceException","exceptionMessage":"Methods defined as TestMethod do not support getContent call"}
+67.0	plain	isTest	mergeForced	{"exceptionType":"System.VisualforceException","exceptionMessage":"Methods defined as TestMethod do not support getContent call"}
 67.0	plain	isTest	missingPage	{"exceptionMessage":"Methods defined as TestMethod do not support getContent call","exceptionType":"System.VisualforceException"}
 67.0	plain	isTest	nullInput	{"exceptionMessage":"Argument cannot be null.","exceptionType":"System.NullPointerException"}
 67.0	plain	isTest	page	{"exceptionMessage":"Methods defined as TestMethod do not support getContent call","exceptionType":"System.VisualforceException"}

@@ -101,3 +101,10 @@ func TestParserRejectsSingleDashLongFlagTypo(t *testing.T) {
 		t.Fatalf("error = %v", err)
 	}
 }
+
+func TestParserRejectsUnexpectedOperandAfterSeparator(t *testing.T) {
+	_, err := New("version").Parse([]string{"--", "extra"})
+	if usage, ok := err.(UsageError); !ok || usage.Error() != `unexpected argument "extra"` {
+		t.Fatalf("expected a usage error for an unexpected operand, got %v", err)
+	}
+}

@@ -35,7 +35,7 @@ func TestStaticObjectChainLSPNamedTestAndTriggerRoutes(t *testing.T) {
 		statements[row[0]] = row[2]
 	}
 	rows := read("org.tsv")
-	if len(rows) != 49 {
+	if len(rows) != 1+19*4*6 {
 		t.Fatalf("native rows: %d", len(rows))
 	}
 	for _, row := range rows[1:] {
@@ -94,10 +94,6 @@ func TestStaticObjectChainLSPNamedTestAndTriggerRoutes(t *testing.T) {
 					}
 				} else {
 					for _, d := range ds {
-						if row[2] == "missing_instance_field" && d.Severity == diagnostic.Error && strings.Contains(d.Message, ".Missing") {
-							t.Log("missing-field rejection status matches; diagnostic wording carried in LOCAL-CARRIES.txt")
-							return
-						}
 						if d.Severity == diagnostic.Error && d.NativeMessage == message {
 							return
 						}

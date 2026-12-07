@@ -1,0 +1,8 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+KnowledgeNext	57.0	istest	false	false	KnowledgeNext: SELECT NextReviewDate FROM KnowledgeArticleVersion\n       ^\nERROR at Row:1:Column:8\nNo such column 'NextReviewDate' on entity 'KnowledgeArticleVersion'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	57.0	n/a	n/a
+KnowledgeNext	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: NEXT_OBS|true|rows=0	58.0	n/a	n/a
+KnowledgeLlm	58.0	istest	false	false	KnowledgeLlm: SELECT LargeLanguageModel FROM KnowledgeArticleVersion\n       ^\nERROR at Row:1:Column:8\nNo such column 'LargeLanguageModel' on entity 'KnowledgeArticleVersion'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	58.0	n/a	n/a
+KnowledgeLlm	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: LLM_OBS|true|rows=0	59.0	n/a	n/a
+KnowledgeControl	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	57.0	n/a	n/a
+KnowledgeControl	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	58.0	n/a	n/a
+KnowledgeControl	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	59.0	n/a	n/a

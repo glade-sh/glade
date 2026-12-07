@@ -1,0 +1,10 @@
+id	api	route	source	field default	record type default or variation
+rt-only	62.0,67.0,68.0	anonymous,istest	observe.apex	none	FirstChoice or SecondChoice
+field-only	62.0,67.0,68.0	anonymous,istest	observe.apex	FieldChoice	none
+conflict	62.0,67.0,68.0	anonymous,istest	observe.apex	FieldChoice	FirstChoice or SecondChoice
+restricted	62.0,67.0,68.0	anonymous,istest	observe.apex	FieldChoice	restricted local picklist
+global	62.0,67.0,68.0	anonymous,istest	observe.apex	FieldChoice	global value set
+multi	62.0,67.0,68.0	anonymous,istest	observe.apex	FieldChoice	multi-select with one per-type default
+multi-many	62.0,67.0,68.0	metadata-deploy,anonymous,istest	observe.apex	FieldChoice	multi-select with an additional per-type default
+inactive	62.0,67.0,68.0	metadata-deploy,anonymous,istest	observe.apex	FieldChoice	inactive FirstChoice submitted as FirstKind default
+master	62.0,67.0,68.0	anonymous,istest	observe.apex	FieldChoice	Standard profile without a custom mapping

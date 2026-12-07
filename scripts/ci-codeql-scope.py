@@ -14,9 +14,14 @@ data = sys.stdin.buffer.read()
 if data and not data.endswith(b'\0'):
     raise ValueError('incomplete NUL-delimited diff')
 paths = [os.fsdecode(path) for path in data.split(b'\0') if path]
+# These go:embed inputs affect the binary even when a file has been deleted.
+embedded_notice = 'internal/dataweave/THIRD-PARTY-NOTICES.md'
+embedded_asset_dirs = ('internal/playground/static/assets/', 'internal/dbmanager/web/')
 docs_only = bool(paths) and all(
-    (path.endswith('.md') and 'testdata' not in path.split('/')[:-1])
-    or selector.docs_only([path], root)
+    path != embedded_notice and not path.startswith(embedded_asset_dirs) and (
+        (path.endswith('.md') and 'testdata' not in path.split('/')[:-1])
+        or selector.docs_only([path], root)
+    )
     for path in paths
 )
 print(str(not docs_only).lower())

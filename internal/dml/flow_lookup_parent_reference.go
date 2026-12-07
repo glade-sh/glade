@@ -44,7 +44,8 @@ func (e *Engine) flowLookupParentReferenceValue(sourceField string, source stora
 		parentID := idFromStorageValue(id)
 		record, found := parent.Records[parentID]
 		// The captured 18-character input can refer to a 15-character key
-		// at APIs 62.0 through 67.0 (flow_parent_reference_id_forms).
+		// at APIs 49.0 through 68.0 (flow_parent_reference_id_forms and
+		// g2p_flow_parent).
 		// Keep exact-key behavior for all other, uncaptured storage forms.
 		// A soft-deleted parent resolves under either spelling, as it does
 		// under its exact key: the Flow completes and the save is then
@@ -56,7 +57,7 @@ func (e *Engine) flowLookupParentReferenceValue(sourceField string, source stora
 				version = flowVersion[0]
 			}
 			major, known := apexversion.Major(version)
-			if short := parentID[:15]; known && major >= 62 && major <= 67 && storage.ID18(string(short)) == string(parentID) {
+			if short := parentID[:15]; known && major >= 49 && major <= 68 && storage.ID18(string(short)) == string(parentID) {
 				record, found = parent.Records[short]
 			}
 		}

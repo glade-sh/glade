@@ -1,0 +1,10 @@
+api	object	status	message	fields
+50.0	MessagingSession	-	-	-
+58.0	MessagingSession	-	-	-
+62.0	MessagingSession	REQUIRED_FIELD_MISSING	Required fields are missing: [MessagingChannelId, MessagingEndUserId]	MessagingChannelId,MessagingEndUserId
+67.0	MessagingSession	REQUIRED_FIELD_MISSING	Required fields are missing: [MessagingChannelId, MessagingEndUserId]	MessagingChannelId,MessagingEndUserId
+68.0	MessagingSession	REQUIRED_FIELD_MISSING	Required fields are missing: [MessagingChannelId, MessagingEndUserId, Status]	MessagingChannelId,MessagingEndUserId,Status
+62.0	MessagingEndUser	REQUIRED_FIELD_MISSING	Required fields are missing: [Name, MessagingChannelId, MessageType, MessagingPlatformKey]	Name,MessagingChannelId,MessageType,MessagingPlatformKey
+67.0	MessagingEndUser	REQUIRED_FIELD_MISSING	Required fields are missing: [Name, MessagingChannelId, MessageType, MessagingPlatformKey]	Name,MessagingChannelId,MessageType,MessagingPlatformKey
+62.0	ConversationEntry	REQUIRED_FIELD_MISSING	Required fields are missing: [ConversationId]	ConversationId
+67.0	ConversationEntry	REQUIRED_FIELD_MISSING	Required fields are missing: [ConversationId]	ConversationId

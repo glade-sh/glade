@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
@@ -118,7 +119,7 @@ func TestDocumentSourceLoadingOrgConformance(t *testing.T) {
 			org := orgFromIndex(index)
 			org.APIVersion = capture.APIVersion
 			runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-			registerVisualforcePages(runner.base, visualforcePageNames(index))
+			registerVisualforcePages(runner.base, visualforcePageNames(index), visualforcePagesDeclared(index))
 			runAnonymous := func(t *testing.T, cases []familyCase, required []string) {
 				seen := make(map[string]bool)
 				for _, row := range cases {
@@ -226,7 +227,7 @@ func documentSourceNamedConformance(t *testing.T, api, projectPath string, captu
 		t.Fatalf("named capture has %d sources and %d hashes, want %d and %d", len(sources), len(capture.SHA256), len(ids)+1, len(ids)+6)
 	}
 	var nativeResults []struct {
-		FullName, MethodName, Outcome, Message string
+		FullName, MethodName, Outcome, Message, StackTrace string
 	}
 	if err := json.Unmarshal([]byte(read("native-test-results.json")), &nativeResults); err != nil {
 		t.Fatal(err)
@@ -235,11 +236,16 @@ func documentSourceNamedConformance(t *testing.T, api, projectPath string, captu
 		t.Fatalf("native test results = %d, want %d", len(nativeResults), len(ids))
 	}
 	nativeMessages := make(map[string]string)
+	nativeStacks := make(map[string]string)
 	for _, result := range nativeResults {
 		if result.Outcome != "Fail" || result.Message != "System.AssertException: Assertion Failed: P|"+result.MethodName+"|"+nativeRows[result.MethodName] || nativeMessages[result.FullName] != "" {
 			t.Fatalf("invalid native terminal assertion: %+v", result)
 		}
 		nativeMessages[result.FullName] = result.Message
+		if result.StackTrace == "" {
+			t.Fatal("missing captured test failure stack")
+		}
+		nativeStacks[result.FullName] = result.StackTrace
 	}
 	p, err := project.Load(filepath.Join("testdata/conformance", projectPath))
 	if err != nil {
@@ -306,6 +312,15 @@ func documentSourceNamedConformance(t *testing.T, api, projectPath string, captu
 				}
 				if got := result.Problem.Type + ": " + result.Problem.Message; got != message {
 					t.Fatalf("named observation <%s>, native <%s>", got, message)
+				}
+				var console bytes.Buffer
+				single := testreport.Run{Suites: []testreport.Suite{{Name: suite.Name, Cases: []testreport.Case{result}}}}
+				if err := testreport.WriteConsole(&console, single); err != nil {
+					t.Fatal(err)
+				}
+				stack := strings.ReplaceAll(nativeStacks[fullName], "\n", "\n  ")
+				if !strings.Contains(console.String(), "\n  "+message+"\n") || !strings.Contains(console.String(), "\n  "+stack+"\n") {
+					t.Fatal("test reporter differs from captured failure message or stack text")
 				}
 			})
 		}

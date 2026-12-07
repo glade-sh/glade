@@ -64,6 +64,7 @@ func cloneQuery(query Query) Query {
 	query.Typeofs = append([]TypeofSpec(nil), query.Typeofs...)
 	for i := range query.Typeofs {
 		query.Typeofs[i].When = cloneStringSliceMap(query.Typeofs[i].When)
+		query.Typeofs[i].whenOrder = append([]string(nil), query.Typeofs[i].whenOrder...)
 		query.Typeofs[i].Else = append([]string(nil), query.Typeofs[i].Else...)
 	}
 	query.Order = append([]OrderSpec(nil), query.Order...)
@@ -90,6 +91,7 @@ func cloneQueryForCacheHit(query Query) Query {
 	query.Typeofs = append([]TypeofSpec(nil), query.Typeofs...)
 	for i := range query.Typeofs {
 		query.Typeofs[i].When = cloneStringSliceMap(query.Typeofs[i].When)
+		query.Typeofs[i].whenOrder = append([]string(nil), query.Typeofs[i].whenOrder...)
 		query.Typeofs[i].Else = append([]string(nil), query.Typeofs[i].Else...)
 	}
 	query.Order = append([]OrderSpec(nil), query.Order...)
@@ -304,13 +306,17 @@ func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *Execut
 	}
 	org = orgWithTypeofActivityTargets(org, objectName, query)
 	object := org.Objects[objectName]
+	if err := ValidateScalarCountRowLocking(query); err != nil {
+		return Result{}, err
+	}
 	if err := validateSemiAntiJoinReferences(org, objectName, query, object.Definition); err != nil {
 		return Result{}, err
 	}
 	if len(query.Fields) == 0 && len(query.ChildQueries) == 0 && len(query.Typeofs) == 0 {
 		return Result{}, fmt.Errorf("soql: SELECT requires at least one field")
 	}
-	fields, err := ExpandFieldsFunctions(object.Definition, query.Fields)
+	selected := query.Fields
+	fields, err := expandFieldsFunctions(&org, object.Definition, selected, query.ExplicitOnlyField)
 	if err != nil {
 		return Result{}, err
 	}
@@ -318,8 +324,17 @@ func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *Execut
 	if err := validateAggregateQuery(query); err != nil {
 		return Result{}, err
 	}
+	if err := validateCurrencyLiteralRates(org, object.Definition, query); err != nil {
+		return Result{}, err
+	}
 	if len(query.GroupBy) > 0 && len(query.Aggregates) == 0 && len(query.HavingAggregates) == 0 {
-		if err := validateGroupedSelectedFields(query, false); err != nil {
+		validation := query
+		// Only the sole standard expansion has a captured diagnostic order.
+		if context.OrderedGroupFields && query.GroupMode == "" && len(query.ChildQueries) == 0 && len(query.Typeofs) == 0 &&
+			len(selected) == 1 && strings.EqualFold(selected[0], "FIELDS(STANDARD)") {
+			validation.Fields = storage.AppendOrderedStandardFields(nil, objectName, fields)
+		}
+		if err := validateGroupedSelectedFields(validation, false); err != nil {
 			return Result{}, err
 		}
 	}
@@ -334,7 +349,10 @@ func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *Execut
 		return Result{}, unsupportedSOQLErrorf("child relationship subqueries are not supported in aggregate queries")
 	}
 	if query.ForUpdate && queryHasAggregates(query) {
-		return Result{}, unsupportedSOQLErrorf("FOR UPDATE is not supported with aggregate queries")
+		// Aggregate row locking fails with the backend's uncatchable fault.
+		// Keep the stable message; position and connection details vary.
+		const message = `common.exception.SfdcSqlException: ERROR: column "_SAYONARA_ALIAS0.t.ID" must appear in the GROUP BY clause or be used in an aggregate function`
+		return Result{}, unexpectedQueryError(message, message)
 	}
 	scopeOwnerField, scopeUserID, err := usingScopeOwnerFilter(object.Definition, query.UsingScope, context)
 	if err != nil {
@@ -360,7 +378,9 @@ func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *Execut
 	sort.Strings(ids)
 	filterKnowledgeHistory := knowledgeArchivedLatestFilter(objectName, query.Where)
 
-	predicateScratch := &predicateScratch{}
+	predicateScratch := &predicateScratch{
+		cacheFields: len(ids) >= minFieldPlanRows && context.WindowRecordVisible == nil,
+	}
 	matchedRecords := make([]storage.Record, 0, len(ids))
 	// The default order sorts by the text the lone LIKE already read; keep it
 	// per matched row so the sort need not read it again.
@@ -444,31 +464,36 @@ func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *Execut
 		top := 0
 		if len(query.Order) == 0 && query.HasLimit && query.Limit > 0 {
 			top = query.Offset + query.Limit
+		} else if latestCustomRecordIDQuery(query, object.Definition) {
+			order = []OrderSpec{order[0], {Field: "Id", Desc: true}}
 		}
 		sortRecordsByOrderTop(org, object.Definition, matchedRecords, collateOrder(order, query.textComparator), query.LegacyPicklistNullOrder, query.LegacyRestrictedPicklistNullOrder, top, likeTexts, context.formulaActor())
 	}
 	matchedRecords = applyWindow(matchedRecords, query.Offset, query.Limit, query.HasLimit)
-	if query.ForUpdate {
-		for i := range matchedRecords {
-			matchedRecords[i].System.Locked = true
-		}
+	// A dense result can replace its matched rows in place. Use a separate
+	// slice for sparse or offset results so the result retains only its rows.
+	records := matchedRecords
+	if len(matchedRecords) != len(ids) || len(matchedRecords) == 0 {
+		records = make([]storage.Record, len(matchedRecords))
 	}
-	records := make([]storage.Record, 0, len(matchedRecords))
+	projectSubscriber := strings.EqualFold(object.Definition.APIName, "EventBusSubscriber")
 	var projection []projectionField
 	if len(matchedRecords) > 0 {
 		projection = prepareProjectionFields(query.Fields)
 	}
-	for _, record := range matchedRecords {
+	for i, record := range matchedRecords {
+		if query.ForUpdate {
+			record.System.Locked = true
+		}
 		projected, err := projectRecord(org, object.Definition, record, projection, query.ChildQueries, query.Typeofs, childCache, context)
 		if err != nil {
 			return Result{}, err
 		}
-		if query.ForUpdate {
-			projected.System.Locked = true
+		if projectSubscriber {
+			projectEventSubscriberRow(record, &projected)
 		}
-		records = append(records, projected)
+		records[i] = projected
 	}
-	projectEventSubscriberRows(object.Definition.APIName, matchedRecords, records)
 	return Result{Records: records, Rows: len(records)}, nil
 }
 
@@ -918,7 +943,7 @@ func hydrateVirtualSchemaTables(org *storage.OrgState, want map[string]bool) {
 	// do not participate in ordinary field and access-record hydration.
 	selfID := storage.ID(entityDefinitions.Definition.APIName)
 	if _, exists := entityDefinitions.Records[selfID]; wantEntity && !exists {
-		entityDefinitions.PutRecord(selfID, virtualEntityDefinitionRecord(entityDefinitions.Definition))
+		entityDefinitions.PutRecord(selfID, VirtualEntityDefinitionRecord(entityDefinitions.Definition))
 	}
 	for objectName, object := range org.Objects {
 		if isVirtualSchemaObjectName(objectName) {
@@ -932,7 +957,7 @@ func hydrateVirtualSchemaTables(org *storage.OrgState, want map[string]bool) {
 		}
 		entityID := storage.ID(object.Definition.APIName)
 		if _, exists := entityDefinitions.Records[entityID]; wantEntity && !exists {
-			entityDefinitions.PutRecord(entityID, virtualEntityDefinitionRecord(object.Definition))
+			entityDefinitions.PutRecord(entityID, VirtualEntityDefinitionRecord(object.Definition))
 		}
 		if _, exists := userEntityAccess.Records[entityID]; wantEntityAccess && !exists {
 			userEntityAccess.PutRecord(entityID, virtualUserEntityAccessRecord(object.Definition.APIName))
@@ -947,7 +972,7 @@ func hydrateVirtualSchemaTables(org *storage.OrgState, want map[string]bool) {
 					entityParticles.PutRecord(particleID, virtualEntityParticleRecord(object.Definition, field))
 				}
 				if _, exists := fieldDefinitions.Records[particleID]; wantField && !exists {
-					fieldDefinitions.PutRecord(particleID, virtualFieldDefinitionRecord(object.Definition, field))
+					fieldDefinitions.PutRecord(particleID, VirtualFieldDefinitionRecord(object.Definition, field))
 				}
 				if _, exists := userFieldAccess.Records[particleID]; wantFieldAccess && !exists {
 					userFieldAccess.PutRecord(particleID, virtualUserFieldAccessRecord(particleID, object.Definition.APIName))
@@ -1022,6 +1047,9 @@ func virtualSchemaHydrationStamp(org storage.OrgState) string {
 	}
 	sort.Strings(sharingModels)
 	stamp := strconv.Itoa(objectCount) + ":" + strconv.Itoa(fieldCount) + ":" + strings.Join(sharingModels, "\x00")
+	if usesDeveloperSharingDefaults(org) {
+		stamp = "developer-sharing-defaults:" + stamp
+	}
 	if capturedCaseLeadSharingDefaults(org) {
 		stamp = "case-lead-sharing-defaults:" + stamp
 	}
@@ -1049,6 +1077,7 @@ func syncVirtualEntitySharingModels(org *storage.OrgState) {
 		return
 	}
 	scratchDefaults := capturedCaseLeadSharingDefaults(*org)
+	developerDefaults := usesDeveloperSharingDefaults(*org)
 	dirty := false
 	for objectName, object := range org.Objects {
 		if isVirtualSchemaObjectName(objectName) || isUserAccessVirtualSchemaObjectName(objectName) || object.Definition.APIName == "" {
@@ -1060,6 +1089,18 @@ func syncVirtualEntitySharingModels(org *storage.OrgState) {
 			continue
 		}
 		internal, external := capturedEntitySharingModels(object.Definition, scratchDefaults)
+		// The Developer capture covers omitted internal models. It supplies
+		// no external model and takes precedence only over a missing value.
+		if developerDefaults && object.Definition.SharingModel == "" && internal == "" {
+			switch object.Definition.APIName {
+			case "Account", "Order":
+				internal = "ReadWrite"
+			case "Case":
+				internal = "ReadWriteTransfer"
+			case "User":
+				internal = "Read"
+			}
+		}
 		models := [...]struct{ field, key, value string }{
 			{"InternalSharingModel", virtualEntitySharingKeyPrefix + object.Definition.APIName, internal},
 			{"ExternalSharingModel", virtualEntityExternalSharingKeyPrefix + object.Definition.APIName, external},
@@ -1114,6 +1155,13 @@ func capturedEntitySharingModel(model string) string {
 	default:
 		return ""
 	}
+}
+
+// Source-only projects use the same baseline as a plain Developer project.
+func usesDeveloperSharingDefaults(org storage.OrgState) bool {
+	features := org.ResolvedFeaturesReadOnly()
+	return slices.Contains(features, project.PlainDeveloperObjectShape) ||
+		slices.Contains(features, project.UnspecifiedStandardFieldShape)
 }
 
 func capturedCaseLeadSharingDefaults(org storage.OrgState) bool {
@@ -1178,7 +1226,9 @@ func isUserAccessVirtualSchemaObjectName(objectName string) bool {
 		strings.EqualFold(objectName, "UserFieldAccess")
 }
 
-func virtualEntityDefinitionRecord(definition storage.ObjectDefinition) storage.Record {
+// VirtualEntityDefinitionRecord projects an object definition onto the schema
+// row used by SOQL and by metadata-backed SOSL.
+func VirtualEntityDefinitionRecord(definition storage.ObjectDefinition) storage.Record {
 	label := definition.Label
 	if label == "" {
 		label = definition.APIName
@@ -1278,7 +1328,8 @@ func virtualEntityParticleRecord(definition storage.ObjectDefinition, field stor
 	}}
 }
 
-func virtualFieldDefinitionRecord(definition storage.ObjectDefinition, field storage.Field) storage.Record {
+// VirtualFieldDefinitionRecord builds the common schema row for SOQL and Tooling.
+func VirtualFieldDefinitionRecord(definition storage.ObjectDefinition, field storage.Field) storage.Record {
 	label := field.Label
 	if label == "" {
 		label = field.APIName
@@ -1408,6 +1459,9 @@ func indexedCandidateIDs(object storage.ObjectState, where *Condition, allRows b
 		}
 		return nil, false
 	}
+	if guarded, ok := where.withBareIDLiteral(storage.OrgState{}, object.Definition); ok {
+		where = guarded
+	}
 	if where.Range || where.Subquery != nil || where.Op != "=" {
 		if where.Range || where.Subquery != nil || where.Op != "IN" {
 			return nil, false
@@ -1501,10 +1555,10 @@ func aggregateRecords(org storage.OrgState, definition storage.ObjectDefinition,
 	}
 
 	type group struct {
-		key      string
-		values   map[string]storage.Value
-		grouping map[string]bool
-		records  []storage.Record
+		key       string
+		values    map[string]storage.Value
+		grouping  map[string]bool
+		positions []int
 	}
 	groups := map[string]*group{}
 	var order []string
@@ -1516,7 +1570,7 @@ func aggregateRecords(org storage.OrgState, definition storage.ObjectDefinition,
 	for i, field := range query.GroupBy {
 		kinds[i] = declaredGroupFieldKind(org, definition, field)
 	}
-	for _, record := range records {
+	for position, record := range records {
 		for setIndex, active := range sets {
 			parts := []string{strconv.Itoa(setIndex)}
 			for i, field := range query.GroupBy {
@@ -1572,13 +1626,26 @@ func aggregateRecords(org storage.OrgState, definition storage.ObjectDefinition,
 					}
 				}
 			}
-			current.records = append(current.records, record)
+			current.positions = append(current.positions, position)
 		}
 	}
 	sort.Strings(order)
 	out := make([]storage.Record, 0, len(order))
+	// Positions were appended in scan order. Consecutive groups can read a
+	// slice of the input directly. Gather interleaved groups into a buffer
+	// reused only after all aggregates for the preceding group have finished.
+	var buffer []storage.Record
 	for _, key := range order {
 		group := groups[key]
+		positions := group.positions
+		members := records[positions[0] : positions[len(positions)-1]+1]
+		if len(members) != len(positions) {
+			buffer = slices.Grow(buffer[:0], len(positions))[:len(positions)]
+			for i, position := range positions {
+				buffer[i] = records[position]
+			}
+			members = buffer
+		}
 		fields := make(map[string]storage.Value, len(group.values)+len(query.Aggregates))
 		for _, field := range query.GroupBy {
 			value := group.values[field].Clone()
@@ -1589,20 +1656,20 @@ func aggregateRecords(org storage.OrgState, definition storage.ObjectDefinition,
 				}
 			}
 		}
-		if err := addAggregateToLabelFields(fields, org, definition, group.records, query, userIDs...); err != nil {
+		if err := addAggregateToLabelFields(fields, org, definition, members, query, userIDs...); err != nil {
 			return nil, err
 		}
 		for _, field := range query.Fields {
-			if _, _, toLabel := aggregateToLabelField(field); toLabel {
+			if _, _, toLabel := AggregateToLabelField(field); toLabel {
 				continue
 			}
 			if expr, ok := parseSelectFieldExpression(field); ok && expr.Alias != "" {
 				if value, ok := fields[expr.Raw]; ok {
 					fields[expr.Alias] = value.Clone()
-				} else if len(group.records) > 0 {
+				} else if len(members) > 0 {
 					// Native Q8 rollover: a date function over a grouped Date
 					// field is exposed under its alias for each group.
-					if value, ok := convertedSelectFieldExpressionValue(org, definition, group.records[0], expr, query.TimeZoneID, userIDs...); ok {
+					if value, ok := convertedSelectFieldExpressionValue(org, definition, members[0], expr, query.TimeZoneID, userIDs...); ok {
 						fields[expr.Alias] = value
 					}
 				}
@@ -1618,17 +1685,17 @@ func aggregateRecords(org storage.OrgState, definition storage.ObjectDefinition,
 				}
 			}
 		}
-		aggregateFields, err := aggregateFields(org, definition, group.records, query.Aggregates, group.grouping, userIDs...)
+		aggregateFields, err := aggregateFields(org, definition, members, query.Aggregates, group.grouping, userIDs...)
 		if err != nil {
 			return nil, err
 		}
 		for field, value := range aggregateFields {
 			fields[field] = value
 		}
-		if err := addHiddenAggregateFields(fields, org, definition, group.records, query.HavingAggregates, group.grouping, userIDs...); err != nil {
+		if err := addHiddenAggregateFields(fields, org, definition, members, query.HavingAggregates, group.grouping, userIDs...); err != nil {
 			return nil, err
 		}
-		if err := addHiddenAggregateFields(fields, org, definition, group.records, query.orderAggregates, group.grouping, userIDs...); err != nil {
+		if err := addHiddenAggregateFields(fields, org, definition, members, query.orderAggregates, group.grouping, userIDs...); err != nil {
 			return nil, err
 		}
 		record := storage.Record{Object: "AggregateResult", Fields: fields}
@@ -1648,7 +1715,7 @@ func aggregateRecords(org storage.OrgState, definition storage.ObjectDefinition,
 // replaces its grouped field's value under the grouped field's key.
 func addAggregateToLabelFields(fields map[string]storage.Value, org storage.OrgState, definition storage.ObjectDefinition, records []storage.Record, query Query, userIDs ...storage.ID) error {
 	for _, field := range query.Fields {
-		arg, alias, ok := aggregateToLabelField(field)
+		arg, alias, ok := AggregateToLabelField(field)
 		if !ok {
 			continue
 		}
@@ -2015,9 +2082,12 @@ type literalBounds struct {
 	ok         bool
 }
 type predicateScratch struct {
-	bounds    map[literalBoundsKey]literalBounds
-	patterns  map[string]*compiledLikePattern
-	textKinds map[textEqualityKindKey]textEqualityKind
+	bounds      map[literalBoundsKey]literalBounds
+	patterns    map[string]*compiledLikePattern
+	textKinds   map[predicateFieldKey]textEqualityKind
+	dateFields  map[predicateFieldKey]bool
+	cacheFields bool
+	scanFields  scanFieldCache
 	// captureLike asks the LIKE case to keep the operand it read in like. It
 	// is set only for the default-order shape (a lone prefix LIKE).
 	captureLike bool
@@ -2032,7 +2102,7 @@ type textEqualityKind struct {
 	exact bool
 }
 
-type textEqualityKindKey struct {
+type predicateFieldKey struct {
 	object string
 	field  string
 }
@@ -2059,13 +2129,13 @@ func (s *predicateScratch) textEqualityKind(org storage.OrgState, definition sto
 	if s == nil {
 		return declaredTextEqualityKind(org, definition, field)
 	}
-	key := textEqualityKindKey{object: definition.APIName, field: field}
+	key := predicateFieldKey{object: definition.APIName, field: field}
 	if kind, ok := s.textKinds[key]; ok {
 		return kind
 	}
 	kind := declaredTextEqualityKind(org, definition, field)
 	if s.textKinds == nil {
-		s.textKinds = make(map[textEqualityKindKey]textEqualityKind)
+		s.textKinds = make(map[predicateFieldKey]textEqualityKind)
 	}
 	s.textKinds[key] = kind
 	return kind
@@ -2075,32 +2145,72 @@ func matchesWithContext(org storage.OrgState, definition storage.ObjectDefinitio
 	return matchesWithScratch(org, definition, record, condition, context, nil)
 }
 
+// A comparison against a zero-width relative range on a Date field keeps
+// every row, including null dates. Salesforce also keeps every row when
+// the comparison itself is negated. Datetime fields use the range bounds.
+func (s *predicateScratch) matchesEmptyDateLiteralRange(org storage.OrgState, definition storage.ObjectDefinition, condition *Condition) bool {
+	if !condition.Range || condition.Value.Kind != storage.ValueDate || condition.Value2.Kind != storage.ValueDate ||
+		condition.Value.String != condition.Value2.String {
+		return false
+	}
+	switch condition.Op {
+	case "=", "!=", "<", "<=", ">", ">=":
+		return s.declaredDateField(org, definition, condition.Field)
+	default:
+		return false
+	}
+}
+
+// Resolve the declaration once per scan, including paths that are not Date fields.
+func (s *predicateScratch) declaredDateField(org storage.OrgState, definition storage.ObjectDefinition, field string) bool {
+	key := predicateFieldKey{object: definition.APIName, field: field}
+	if s != nil {
+		if date, ok := s.dateFields[key]; ok {
+			return date
+		}
+	}
+	// System Datetime fields cannot qualify for the Date comparison.
+	// Resolve their shared declaration before loading a relationship schema.
+	leaf := field[strings.LastIndexByte(field, '.')+1:]
+	systemField, knownSystem := systemFieldDefinition(leaf)
+	date := false
+	if !knownSystem || systemField.Type != storage.FieldDateTime {
+		if base, qualified := stripQualifiedCurrentObjectField(org, definition, field); qualified {
+			field = base
+		}
+		fields, known := fieldDefinitionsForReference(org, definition, field)
+		date = known && len(fields) == 1 && fields[0].Type == storage.FieldDate
+	}
+	if s != nil {
+		if s.dateFields == nil {
+			s.dateFields = make(map[predicateFieldKey]bool)
+		}
+		s.dateFields[key] = date
+	}
+	return date
+}
+
 func matchesWithScratch(org storage.OrgState, definition storage.ObjectDefinition, record storage.Record, condition *Condition, context ExecutionContext, scratch *predicateScratch) bool {
-	comparator := context.textComparatorForQuery()
-	if condition == nil {
+	if condition == nil || scratch.matchesEmptyDateLiteralRange(org, definition, condition) {
 		return true
 	}
+	comparator := context.textComparatorForQuery()
 	if condition.Not {
-		return !matchesWithScratch(org, definition, record, &Condition{
-			RewrittenAggregate: condition.RewrittenAggregate,
-			And:                condition.And, Or: condition.Or,
-			Field: condition.Field, Formula: condition.Formula, Op: condition.Op,
-			Value: condition.Value, Value2: condition.Value2, Range: condition.Range,
-			DateLiteralTimeZoneID: condition.DateLiteralTimeZoneID,
-			Values:                condition.Values, Subquery: condition.Subquery, semiJoinIDs: condition.semiJoinIDs,
-		}, context, scratch)
+		positive := *condition
+		positive.Not = false
+		return !matchesWithScratch(org, definition, record, &positive, context, scratch)
 	}
 	if len(condition.And) > 0 {
-		for _, c := range condition.And {
-			if !matchesWithScratch(org, definition, record, &c, context, scratch) {
+		for i := range condition.And {
+			if !matchesWithScratch(org, definition, record, &condition.And[i], context, scratch) {
 				return false
 			}
 		}
 		return true
 	}
 	if len(condition.Or) > 0 {
-		for _, c := range condition.Or {
-			if matchesWithScratch(org, definition, record, &c, context, scratch) {
+		for i := range condition.Or {
+			if matchesWithScratch(org, definition, record, &condition.Or[i], context, scratch) {
 				return true
 			}
 		}
@@ -2110,6 +2220,9 @@ func matchesWithScratch(org storage.OrgState, definition storage.ObjectDefinitio
 	var ok bool
 	if condition.Formula != nil {
 		left, ok = whereFormulaValue(org, definition, record, condition.Formula, context.formulaActor()), true
+	} else if scratch != nil && scratch.cacheFields {
+		field := scratch.scanFields.lookup(org, definition, condition.Field)
+		left, ok = field.value(org, definition, record, condition.Field, context.formulaActor())
 	} else {
 		left, ok = recordValue(org, definition, record, condition.Field, context.formulaActor())
 	}
@@ -2130,6 +2243,14 @@ func matchesWithScratch(org storage.OrgState, definition storage.ObjectDefinitio
 		switch condition.Op {
 		case ">", ">=", "<", "<=":
 			return true
+		}
+	}
+	if guarded, ok := condition.withBareIDLiteral(org, definition); ok {
+		condition = guarded
+	}
+	if condition.CurrencyISO != "" {
+		if matched, handled := currencyLiteralComparison(org, definition, record, condition, left); handled {
+			return matched
 		}
 	}
 	switch condition.Op {
@@ -2472,31 +2593,90 @@ func prepareProjectionFields(fields []string) []projectionField {
 }
 
 // Subscriber rows have a local storage identity and a distinct visible Id.
-// Test the object once per result set so ordinary record projection stays on
-// its original path, including projects without platform-event subscribers.
-func projectEventSubscriberRows(objectName string, source, projected []storage.Record) {
-	if !strings.EqualFold(objectName, "EventBusSubscriber") {
+func projectEventSubscriberRow(source storage.Record, projected *storage.Record) {
+	if !storage.IsProjectEventSubscriber(source) {
 		return
 	}
-	for i, record := range source {
-		if !storage.IsProjectEventSubscriber(record) {
-			continue
+	projected.MetadataSourceUnit = source.MetadataSourceUnit
+	if _, selected := projected.Fields["Id"]; selected {
+		projected.Fields["Id"] = storage.IDValue(storage.EventSubscriberVisibleID)
+	}
+}
+
+// CanReadParentProjection checks the lookup fields and terminal field using
+// the same relationship and namespace resolution as ProjectParentFields.
+// Every possible target must pass because the path is authorized before rows
+// are projected.
+func CanReadParentProjection(org storage.OrgState, objectName, path string, canReadField func(objectName, field string) bool) bool {
+	return canReadParentProjection(org, objectName, strings.Split(path, "."), canReadField)
+}
+
+func canReadParentProjection(org storage.OrgState, objectName string, parts []string, canReadField func(objectName, field string) bool) bool {
+	canonical, ok := storage.ResolveObjectName(org, objectName)
+	if !ok {
+		return false
+	}
+	definition := org.Objects[canonical].Definition
+	if len(parts) == 1 {
+		field, ok := resolveSOQLFieldName(definition, org.Namespace, parts[0])
+		return ok && canReadField(canonical, field)
+	}
+	relations := matchingParentRelations(org.Namespace, definition, parts[0])
+	for _, relation := range relations {
+		field, ok := resolveSOQLFieldName(definition, org.Namespace, relation.Field)
+		if !ok || !canReadField(canonical, field) || len(relation.ParentObjects) == 0 {
+			return false
 		}
-		projected[i].MetadataSourceUnit = record.MetadataSourceUnit
-		if _, selected := projected[i].Fields["Id"]; selected {
-			projected[i].Fields["Id"] = storage.IDValue(storage.EventSubscriberVisibleID)
+		remaining := parts[1:]
+		if relation.Polymorphic && len(remaining) == 1 && strings.EqualFold(remaining[0], "Type") {
+			// A polymorphic Type reads the target's identity.
+			remaining = []string{"Id"}
 		}
+		for _, target := range relation.ParentObjects {
+			if !canReadParentProjection(org, target, remaining, canReadField) {
+				return false
+			}
+		}
+	}
+	return len(relations) > 0
+}
+
+// ProjectParentFields applies relationship projections to an already selected
+// row, allowing SOSL to use the same lookup and null handling as SOQL.
+func ProjectParentFields(org storage.OrgState, record storage.Record, fields []string, actor storage.ID) storage.Record {
+	if len(fields) == 0 {
+		return record
+	}
+	projected := make(map[string]storage.Value, len(record.Fields)+len(fields))
+	for field, value := range record.Fields {
+		projected[field] = value
+	}
+	for _, field := range fields {
+		projectParentField(org, record, field, actor, projected)
+	}
+	record.Fields = projected
+	return record
+}
+
+func projectParentField(org storage.OrgState, record storage.Record, field string, actor storage.ID, projected map[string]storage.Value) {
+	if relationship, missing := relationshipLookupMissing(org, record, field); missing {
+		projected[relationship] = storage.NullValue()
+		return
+	}
+	if value, ok := relationshipValue(org, record, field, actor); ok {
+		projected[field] = value
+		projectRelationshipIDs(org, record, field, projected)
 	}
 }
 
 func projectRecord(org storage.OrgState, definition storage.ObjectDefinition, record storage.Record, fields []projectionField, childQueries []ChildQuery, typeofs []TypeofSpec, childCache *childRelationshipQueryCache, context ExecutionContext) (storage.Record, error) {
 	out := storage.Record{
-		ID:            record.ID,
-		Object:        record.Object,
-		Fields:        make(map[string]storage.Value),
-		Children:      make(map[string][]storage.Record),
-		ExplicitNulls: make(map[string]bool),
-		System:        record.System,
+		ID:             record.ID,
+		Object:         record.Object,
+		Fields:         make(map[string]storage.Value),
+		ExplicitNulls:  make(map[string]bool),
+		System:         record.System,
+		RESTProjection: context.RESTProjection,
 	}
 	for _, selected := range fields {
 		field := selected.raw
@@ -2521,7 +2701,11 @@ func projectRecord(org storage.OrgState, definition storage.ObjectDefinition, re
 								continue
 							}
 							output = source[:dot+1] + expr.Alias
-							projectRelationshipIDs(org, record, source, out.Fields)
+							if context.SeparateRelationshipIDs {
+								projectQueryRelationshipIDs(org, record, source, &out)
+							} else {
+								projectRelationshipIDs(org, record, source, out.Fields)
+							}
 						}
 					}
 				}
@@ -2542,10 +2726,29 @@ func projectRecord(org storage.OrgState, definition storage.ObjectDefinition, re
 			out.Fields[canonicalField] = storage.IDValue(record.ID)
 			continue
 		}
+		if context.RESTProjection && ok && canonicalField == "IsDeleted" {
+			out.Fields[canonicalField] = storage.BooleanValue(record.System.IsDeleted)
+			continue
+		}
 		if strings.Contains(field, ".") {
 			if key, value, handled := userRecordAccessProjectionValue(org, record, field, context); handled {
 				out.Fields[key] = value
 				projectRelationshipIDs(org, record, field, out.Fields)
+				continue
+			}
+			if context.APIVersion == "65.0" || context.RESTProjection {
+				relationship, _, _ := strings.Cut(field, ".")
+				if automatedProcessProfileRelationshipIsNull(record.Object, record, relationship) {
+					out.Fields[relationship] = storage.NullValue()
+					continue
+				}
+			}
+			if context.RESTProjection {
+				value, found := relationshipValue(org, record, field, context.formulaActor())
+				if !found {
+					value = storage.NullValue()
+				}
+				projectRESTParentField(org, record, &out, field, value, false)
 				continue
 			}
 			if relationship, missing := relationshipLookupMissing(org, record, field); missing {
@@ -2575,7 +2778,12 @@ func projectRecord(org storage.OrgState, definition storage.ObjectDefinition, re
 		}
 		if value, ok := recordValue(org, definition, record, field, context.formulaActor()); ok {
 			out.Fields[canonicalField] = value.Clone()
+		} else if context.RESTProjection {
+			out.ExplicitNulls[canonicalField] = true
 		}
+	}
+	if len(childQueries) != 0 {
+		out.Children = make(map[string][]storage.Record, len(childQueries))
 	}
 	for _, childQuery := range childQueries {
 		records, err := executeChildRelationshipQuery(org, definition, record, childQuery, childCache, context)
@@ -2590,10 +2798,10 @@ func projectRecord(org storage.OrgState, definition storage.ObjectDefinition, re
 			continue
 		}
 		var selected []string
-		for name, fields := range spec.When {
+		for _, name := range spec.WhenObjects() {
 			// Native Q6 lowercase: WHEN operands match object names case-insensitively.
 			if resolved, ok := storage.ResolveObjectName(org, name); strings.EqualFold(name, typeName) || (ok && resolved == typeName) {
-				selected = fields
+				selected = spec.When[name]
 				break
 			}
 		}
@@ -2602,14 +2810,16 @@ func projectRecord(org storage.OrgState, definition storage.ObjectDefinition, re
 		}
 		for _, field := range selected {
 			value, ok := relationshipValue(org, record, spec.Relationship+"."+field, context.formulaActor())
-			if ok {
+			if context.RESTProjection {
+				if !ok {
+					value = storage.NullValue()
+				}
+				projectRESTParentField(org, record, &out, spec.Relationship+"."+field, value, false)
+			} else if ok {
 				out.Fields[spec.Relationship+"."+field] = value.Clone()
 				projectRelationshipIDs(org, record, spec.Relationship+"."+field, out.Fields)
 			}
 		}
-	}
-	if len(out.Children) == 0 {
-		out.Children = nil
 	}
 	return out, nil
 }
@@ -2640,17 +2850,25 @@ func executeChildRelationshipRows(org storage.OrgState, parentDefinition storage
 		for _, id := range indexed {
 			ids = append(ids, string(id))
 		}
+		sort.Strings(ids)
 	} else if !isSystemRelationshipField(relation.Field) {
 		index := childRelationshipIndex(org, childObjectName, childObject, relation.Field, childCache)
-		ids = append([]string(nil), index[storage.IDIndexKey(parent.ID)]...)
+		// The relationship index publishes buckets in record-key order.
+		ids = index[storage.IDIndexKey(parent.ID)]
 	} else {
 		ids = make([]string, 0, len(childObject.Records))
 		for id := range childObject.Records {
 			ids = append(ids, string(id))
 		}
+		sort.Strings(ids)
 	}
-	sort.Strings(ids)
-	predicateScratch := &predicateScratch{}
+	scratch := &predicateScratch{}
+	if childCache != nil {
+		scratch = &childCache.predicates
+	}
+	checkCatalogAccess := context.CatalogFieldReadable != nil &&
+		strings.EqualFold(parentDefinition.APIName, "EntityDefinition") && strings.EqualFold(childObjectName, "FieldDefinition") &&
+		strings.EqualFold(childQuery.Relationship, "Fields")
 	matched := make([]storage.Record, 0, len(ids))
 	for _, idText := range ids {
 		child := childObject.Records[storage.ID(idText)]
@@ -2662,7 +2880,13 @@ func executeChildRelationshipRows(org storage.OrgState, parentDefinition storage
 		if !ok || !equalValues(parentID, storage.IDValue(parent.ID)) {
 			continue
 		}
-		if matchesWithScratch(org, childObject.Definition, child, query.Where, context, predicateScratch) {
+		if matchesWithScratch(org, childObject.Definition, child, query.Where, context, scratch) {
+			if checkCatalogAccess && child.Fields["IsCalculated"].Boolean {
+				fieldName := child.Fields["QualifiedApiName"].String
+				if isCustomFieldName(fieldName) && !context.CatalogFieldReadable(parent.Fields["QualifiedApiName"].String, fieldName) {
+					continue
+				}
+			}
 			if context.ChildRecordVisible != nil && !query.HasLimit && !query.HasOffset && !context.ChildRecordVisible(childObjectName, callbackRecord(childObjectName, child)) {
 				continue
 			}
@@ -2681,21 +2905,42 @@ func executeChildRelationshipRows(org storage.OrgState, parentDefinition storage
 			childCache.prepared[key] = prepared
 		}
 	}
+	// The additional lookup policy describes the outer query's child rows.
+	childContext := context
+	childContext.AdditionalChildLookup = nil
+	projectSubscriber := strings.EqualFold(childObject.Definition.APIName, "EventBusSubscriber")
 	for _, child := range matched {
-		projected, err := projectRecord(org, childObject.Definition, child, prepared.projection, query.ChildQueries, query.Typeofs, childCache, context)
+		projected, err := projectRecord(org, childObject.Definition, child, prepared.projection, query.ChildQueries, query.Typeofs, childCache, childContext)
 		if err != nil {
 			return nil, err
 		}
 		// Native child projections expose the readable parent lookup in the
 		// populated-field map even when the child SELECT omits it.
-		if context.ChildFieldReadable != nil && !query.HasLimit && !query.HasOffset && context.ChildFieldReadable(childObjectName, relation.Field) {
-			if value, found := recordValue(org, childObject.Definition, child, relation.Field); found {
-				projected.Fields[relation.Field] = value.Clone()
+		if !query.HasLimit && !query.HasOffset {
+			readable := context.ChildFieldReadable != nil && context.ChildFieldReadable(childObjectName, relation.Field)
+			writable := true
+			if !readable && context.AdditionalChildLookup != nil {
+				// Keep explicit outputs. A casing-variant alias is a distinct slot.
+				_, selected := projected.Fields[relation.Field]
+				if !selected && !projected.ExplicitNulls[relation.Field] {
+					_, hasCasingVariant := projected.GetField(relation.Field)
+					readable, writable = context.AdditionalChildLookup(childObjectName, relation.Field, hasCasingVariant)
+				}
 			}
+			if readable {
+				if value, found := recordValue(org, childObject.Definition, child, relation.Field); found {
+					projected.Fields[relation.Field] = value.Clone()
+					if !writable {
+						projected.ReadOnlyChildLookup = relation.Field
+					}
+				}
+			}
+		}
+		if projectSubscriber {
+			projectEventSubscriberRow(child, &projected)
 		}
 		out = append(out, projected)
 	}
-	projectEventSubscriberRows(childObject.Definition.APIName, matched, out)
 	return out, nil
 }
 
@@ -2728,7 +2973,7 @@ func prepareChildRelationshipQuery(org storage.OrgState, parentDefinition storag
 		return preparedChildRelationshipQuery{}, fmt.Errorf("soql: aggregate child relationship subqueries are not supported")
 	}
 	query.Fields = normalizeChildRelationshipSelectFields(org, childObjectName, childObject.Definition, query.Fields, childCache)
-	fields, err := ExpandFieldsFunctions(childObject.Definition, query.Fields)
+	fields, err := expandFieldsFunctions(&org, childObject.Definition, query.Fields, query.ExplicitOnlyField)
 	if err != nil {
 		return preparedChildRelationshipQuery{}, err
 	}
@@ -2841,7 +3086,7 @@ func childRelationshipIndex(org storage.OrgState, childObjectName string, childO
 			cache.mu.RLock()
 			cached := cache.childIndex
 			cache.mu.RUnlock()
-			if cached != nil && cached.key == cacheKey && cached.token == token && childIndexMatches(org, childObject, plainField, cached) {
+			if cached != nil && cached.key == cacheKey && cached.token == token && childIndexMatches(childObject, plainField, cached) {
 				childCache.indexes[key] = cached.index
 				return cached.index
 			}
@@ -2887,26 +3132,22 @@ func childRelationshipIndex(org storage.OrgState, childObjectName string, childO
 
 // Tokens alone cannot validate row fields because records can share field maps.
 // Only exact field keys are reused: case-folded fallback may be ambiguous.
-func childIndexMatches(org storage.OrgState, object storage.ObjectState, field string, cached *sharedChildIndex) bool {
+func childIndexMatches(object storage.ObjectState, field string, cached *sharedChildIndex) bool {
 	count := 0
 	for id, record := range object.Records {
-		if record.System.IsDeleted {
+		if record.System.IsDeleted || record.HasExplicitNull(field) {
 			continue
 		}
-		if _, exact := record.Fields[field]; !exact && !record.HasExplicitNull(field) {
+		value, exact := record.Fields[field]
+		if !exact {
 			return false
-		}
-		value, ok := childRelationshipPlainReferenceValue(org, record, field)
-		if !ok {
-			continue
 		}
 		parent := idFromValue(value)
 		if parent == "" {
 			continue
 		}
 		ids := cached.index[storage.IDIndexKey(parent)]
-		position := sort.SearchStrings(ids, string(id))
-		if position == len(ids) || ids[position] != string(id) {
+		if _, found := slices.BinarySearch(ids, string(id)); !found {
 			return false
 		}
 		count++
@@ -3384,9 +3625,47 @@ func normalizeDerivedChildRelationshipName(name string) string {
 	return name + "s"
 }
 
+// ValidateDirectProjectionDuplicates detects repeated schema fields before a
+// caller applies access checks. Qualified paths, aliases and FIELDS
+// expansions remain the executor's responsibility.
+func ValidateDirectProjectionDuplicates(definition storage.ObjectDefinition, namespace string, fields []string) *QueryError {
+	seen := make(map[string]bool, len(fields))
+	for _, field := range fields {
+		name, resolved := directProjectionFieldName(definition, namespace, field)
+		if !resolved {
+			continue
+		}
+		key := strings.ToLower(name)
+		if seen[key] {
+			return duplicateSelectedFieldError(name)
+		}
+		seen[key] = true
+	}
+	return nil
+}
+
+func directProjectionFieldName(definition storage.ObjectDefinition, namespace, field string) (string, bool) {
+	if strings.ContainsAny(field, ".() \t") {
+		return "", false
+	}
+	if canonical, known := storage.ResolveFieldName(definition, namespace, field); known {
+		return canonical, true
+	}
+	return canonicalSystemFieldName(field)
+}
+
+func duplicateSelectedFieldError(field string) *QueryError {
+	message := "duplicate field selected: " + field
+	return &QueryError{Message: message, Err: fmt.Errorf("soql: %s", message)}
+}
+
 // ExpandFieldsFunctions resolves FIELDS projections from the schema, including
 // selected fields whose values are absent from a returned record.
-func ExpandFieldsFunctions(definition storage.ObjectDefinition, fields []string) ([]string, error) {
+func (query Query) ExpandFieldsFunctions(definition storage.ObjectDefinition, fields []string) ([]string, error) {
+	return expandFieldsFunctions(nil, definition, fields, query.ExplicitOnlyField)
+}
+
+func expandFieldsFunctions(org *storage.OrgState, definition storage.ObjectDefinition, fields []string, explicitOnlyField string) ([]string, error) {
 	out := make([]string, 0, len(fields))
 	seen := make(map[string]bool, len(fields))
 	hasExpansion := false
@@ -3396,10 +3675,21 @@ func ExpandFieldsFunctions(definition storage.ObjectDefinition, fields []string)
 		}
 	}
 	appendField := func(field string) error {
-		key := strings.ToLower(field)
+		name := field
+		resolved := false
+		if org != nil {
+			if base, qualified := stripQualifiedCurrentObjectField(*org, definition, field); qualified {
+				name = base
+			}
+			name, resolved = directProjectionFieldName(definition, org.Namespace, name)
+		}
+		if !resolved {
+			name = field
+		}
+		key := strings.ToLower(name)
 		if seen[key] {
-			if hasExpansion {
-				return queryError("duplicate field selected: "+field, "duplicate field selected: "+field)
+			if hasExpansion || resolved {
+				return duplicateSelectedFieldError(name)
 			}
 			return nil
 		}
@@ -3409,7 +3699,10 @@ func ExpandFieldsFunctions(definition storage.ObjectDefinition, fields []string)
 	}
 	names := make([]string, 0, len(definition.Fields))
 	for name := range definition.Fields {
-		if strings.EqualFold(name, "Id") {
+		if strings.EqualFold(name, "Id") || (explicitOnlyField != "" && strings.EqualFold(name, explicitOnlyField)) {
+			continue
+		}
+		if hasExpansion && org != nil && !restQueryFieldVisible(org, definition.APIName, name) {
 			continue
 		}
 		names = append(names, name)
@@ -3471,6 +3764,39 @@ func validateQueryReferences(org storage.OrgState, definition storage.ObjectDefi
 	return validateQueryReferencesWithChildCache(org, definition, query, mode, nil)
 }
 
+// InvalidFromRelationship returns the first unresolved root FROM relationship
+// and its source offset. An unknown root object is handled by query execution.
+func InvalidFromRelationship(org storage.OrgState, query Query) (string, int, bool) {
+	if len(query.fromRelationships) == 0 {
+		return "", 0, false
+	}
+	// Object resolution can install standard objects. Isolate the inventory
+	// and its lookup state. Reference validation only reads existing records.
+	org = org.CloneObjectsShallow(1)
+	name, ok := storage.ResolveVisibleObjectName(org, query.Object)
+	if !ok {
+		return "", 0, false
+	}
+	definition := org.Objects[name].Definition
+	for _, relationship := range query.fromRelationships {
+		// Every valid parent relationship supports an Id projection.
+		if !fieldKnown(org, definition, relationship.path+".Id") {
+			return relationship.written, relationship.offset, true
+		}
+	}
+	return "", 0, false
+}
+
+// ValidateScalarCountRowLocking checks the native COUNT() restriction before
+// field validation and the Apex API's ordinary scalar count route rejection.
+func ValidateScalarCountRowLocking(query Query) error {
+	if query.ForUpdate && query.Count && len(query.GroupBy) == 0 && query.Having == nil {
+		const message = "Count queries cannot specify row locking"
+		return queryError(message, message)
+	}
+	return nil
+}
+
 // ValidateReferences shares field and relationship resolution with consumers
 // such as SOSL, without executing a SELECT or spending query governor limits.
 func ValidateReferences(org storage.OrgState, definition storage.ObjectDefinition, query Query) error {
@@ -3530,6 +3856,14 @@ func validateQueryReferencesWithChildCache(org storage.OrgState, definition stor
 			}
 		}
 	}
+	// set_options_duplicate_field native rows (62.0/67.0/68.0, istest): a
+	// SELECT list whose entries resolve to the same field through the
+	// executing class's namespace (Pick__c and <ns>__Pick__c) raises
+	// "duplicate field selected: <canonical>", naming the field's
+	// canonical API name. Only plain entries participate: dotted paths,
+	// expressions and aggregates were not captured, and a repeated
+	// single spelling is dropped earlier by the FIELDS expansion dedupe.
+	selected := make(map[string]bool, len(query.Fields))
 	for _, field := range query.Fields {
 		if expr, ok := parseSelectFieldExpression(field); ok {
 			if err := validateSelectFieldExpression(org, definition, expr, mode); err != nil {
@@ -3551,7 +3885,19 @@ func validateQueryReferencesWithChildCache(org storage.OrgState, definition stor
 			field = raw
 		}
 		if err := validateFieldReference(org, definition, field, mode); err != nil {
+			if mode == "" {
+				if missing, _ := MissingParentInTwoHopProjection(org, definition.APIName, field); missing != "" {
+					return &QueryError{Message: MissingRelationshipMessage(missing, "field path"), MissingParentRelationship: missing, Err: err}
+				}
+			}
 			return err
+		}
+		if canonical, ok := storage.ResolveFieldName(definition, org.Namespace, field); ok {
+			if selected[canonical] {
+				message := "duplicate field selected: " + canonical
+				return queryError(message, message)
+			}
+			selected[canonical] = true
 		}
 	}
 	for _, aggregate := range query.Aggregates {
@@ -3633,7 +3979,7 @@ func validateQueryReferencesWithChildCache(org storage.OrgState, definition stor
 		}
 		child := org.Objects[childName]
 		normalizedFields := normalizeChildRelationshipSelectFields(org, childName, child.Definition, childQuery.Query.Fields, childCache)
-		childFields, err := ExpandFieldsFunctions(child.Definition, normalizedFields)
+		childFields, err := expandFieldsFunctions(&org, child.Definition, normalizedFields, childQuery.Query.ExplicitOnlyField)
 		if err != nil {
 			return err
 		}
@@ -3652,6 +3998,11 @@ func validateAggregateReference(org storage.OrgState, definition storage.ObjectD
 		return nil
 	}
 	if err := validateFieldReference(org, definition, aggregate.Field, mode); err != nil {
+		if queryErr, ok := err.(*QueryError); ok && strings.EqualFold(aggregate.Func, "COUNT") &&
+			!strings.Contains(aggregate.Field, ".") && queryErr.Message == MissingColumnMessage(aggregate.Field, definition.APIName) {
+			message := "Invalid field: '" + aggregate.Field + "'"
+			return queryError(message, message)
+		}
 		return err
 	}
 	if fields, known := fieldDefinitionsForReference(org, definition, aggregate.Field); known {
@@ -3960,7 +4311,7 @@ func validateTypeofReference(org storage.OrgState, definition storage.ObjectDefi
 		message := "TYPEOF operand '" + spec.Relationship + "' is not a polymorphic relationship field"
 		return queryError(message, message)
 	}
-	for typeName, fields := range spec.When {
+	for _, typeName := range spec.WhenObjects() {
 		parentName, ok := storage.ResolveObjectName(org, typeName)
 		if !ok || !allowedTargets[parentName] {
 			// The captured diagnostics are for ordinary queries; retain the
@@ -3976,7 +4327,7 @@ func validateTypeofReference(org storage.OrgState, definition storage.ObjectDefi
 			return queryError(message, message)
 		}
 		parent := org.Objects[parentName]
-		for _, field := range fields {
+		for _, field := range spec.When[typeName] {
 			if err := validateFieldReference(org, parent.Definition, field, mode); err != nil {
 				message := MissingColumnMessage(field, parent.Definition.APIName)
 				return queryError(message, message)
@@ -4031,16 +4382,23 @@ func validateFieldReference(org storage.OrgState, definition storage.ObjectDefin
 			current = org.Objects[parent].Definition
 		}
 		leaf := parts[len(parts)-1]
-		if _, known := storage.ResolveFieldName(current, org.Namespace, leaf); known {
+		visible := restQueryFieldVisible(&org, current.APIName, leaf)
+		if _, known := storage.ResolveFieldName(current, org.Namespace, leaf); known && !missingNamespacedSnapshotField(org, current, leaf) && visible {
 			return fieldUnavailableError(field, mode)
 		}
 		message := MissingColumnMessage(leaf, current.APIName)
-		return queryError(message, message)
+		return &QueryError{Message: message, MissingColumn: leaf, RESTVersionHidden: !visible, Err: fmt.Errorf("soql: %s", message)}
 	}
-	if mode == "" {
+	visible := restQueryFieldVisible(&org, definition.APIName, field)
+	if !visible || mode == "" || missingNamespacedSnapshotField(org, definition, field) {
 		// Unqualified fields use the captured missing-column diagnostic.
 		// Relationship and access-mode failures retain their existing paths.
-		return queryError(MissingColumnMessage(field, definition.APIName), "unknown field "+field)
+		return &QueryError{
+			Message:           MissingColumnMessage(field, definition.APIName),
+			MissingColumn:     field,
+			RESTVersionHidden: !visible,
+			Err:               fmt.Errorf("soql: unknown field %s", field),
+		}
 	}
 	return fieldUnavailableError(field, mode)
 }
@@ -4051,6 +4409,35 @@ func MissingObjectMessage(object string) string {
 
 func MissingColumnMessage(field, object string) string {
 	return "No such column '" + field + "' on entity '" + object + "'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."
+}
+
+// MissingParentInTwoHopProjection identifies a missing custom second hop in a
+// two-hop Name projection, or an unavailable RecordType first hop.
+func MissingParentInTwoHopProjection(org storage.OrgState, objectName, field string) (missing string, firstHopAbsent bool) {
+	first, rest, _ := strings.Cut(field, ".")
+	second, leaf, _ := strings.Cut(rest, ".")
+	if !strings.EqualFold(leaf, "Name") || !strings.HasSuffix(strings.ToLower(second), "__r") {
+		return "", false
+	}
+	root, ok := storage.ResolveObjectName(org, objectName)
+	if !ok {
+		return "", false
+	}
+	definition := org.Objects[root].Definition
+	// A synthetic RecordType relationship can exist in the field metadata
+	// even when the object does not expose it to SOQL.
+	if relationship, absent := absentRecordTypeRelationship(org, definition, field); absent {
+		return relationship, true
+	}
+	parents := matchingParentRelations(org.Namespace, definition, first)
+	if len(parents) != 1 || parents[0].Polymorphic || len(parents[0].ParentObjects) != 1 {
+		return "", false
+	}
+	target, ok := storage.ResolveObjectName(org, parents[0].ParentObjects[0])
+	if !ok || len(matchingParentRelations(org.Namespace, org.Objects[target].Definition, second)) != 0 {
+		return "", false
+	}
+	return second, false
 }
 
 func MissingRelationshipMessage(relationship, part string) string {
@@ -4084,7 +4471,23 @@ func absentRecordTypeRelationship(org storage.OrgState, definition storage.Objec
 	return relationship, true
 }
 
+func missingNamespacedSnapshotField(org storage.OrgState, definition storage.ObjectDefinition, field string) bool {
+	return definition.CompleteFieldSnapshot && storage.IsNamespacedCustomFieldName(field) &&
+		!storage.HasExactFieldName(definition, field) &&
+		!storage.HasExactFieldName(definition, storage.StripNamespaceToken(org.Namespace, field))
+}
+
+func restQueryFieldVisible(org *storage.OrgState, object, field string) bool {
+	return org.RESTQueryVersion == "" || storage.StandardRESTDescribeFieldVisible(object, field, org.RESTQueryVersion)
+}
+
 func fieldKnownForMode(org storage.OrgState, definition storage.ObjectDefinition, field string, requireAllParents bool) bool {
+	if !restQueryFieldVisible(&org, definition.APIName, field) {
+		return false
+	}
+	if missingNamespacedSnapshotField(org, definition, field) {
+		return false
+	}
 	if absentRecordTypeReference(org, definition, field) {
 		return false
 	}
@@ -4097,8 +4500,14 @@ func fieldKnownForMode(org storage.OrgState, definition storage.ObjectDefinition
 	if storage.IsCustomMetadataDefinition(definition) && customMetadataSystemFieldKnown(field) {
 		return true
 	}
+	// A locally described metadata type supplies its custom field inventory
+	// for qualified references, just like a custom object. Preserve the
+	// permissive fallback for inferred bare fields and external metadata.
 	if storage.IsCustomMetadataDefinition(definition) && customFieldLikeSOQLName(field) {
-		return true
+		localObject := storage.StripNamespaceToken(org.Namespace, definition.APIName)
+		if !namespacedCustomFieldLikeSOQLName(field) || strings.Count(localObject, "__") > 1 {
+			return true
+		}
 	}
 	if customObjectLikeSOQLName(definition.APIName) && customFieldLikeSOQLName(field) {
 		if len(definition.Fields) == 0 {
@@ -4251,12 +4660,17 @@ func aggregateQueryInputRows(org storage.OrgState, definition storage.ObjectDefi
 }
 
 func aggregateOrderFieldKnown(query Query, field string) bool {
-	if containsName(query.GroupBy, field) {
-		return true
-	}
-	for _, selected := range query.Fields {
-		if raw, alias, ok := splitSelectFieldAlias(selected); ok && containsName(query.GroupBy, raw) && strings.EqualFold(alias, field) {
-			return true
+	return containsName(query.GroupBy, field) || IsAggregateOrderAlias(query, field)
+}
+
+// IsAggregateOrderAlias reports whether the sort key names an aggregate result
+// column through an explicit or generated alias.
+func IsAggregateOrderAlias(query Query, field string) bool {
+	if len(query.GroupBy) != 0 {
+		for _, selected := range query.Fields {
+			if raw, alias, ok := splitSelectFieldAlias(selected); ok && containsName(query.GroupBy, raw) && strings.EqualFold(alias, field) {
+				return true
+			}
 		}
 	}
 	for i, aggregate := range query.Aggregates {
@@ -4403,9 +4817,8 @@ func relationshipValue(org storage.OrgState, record storage.Record, field string
 	return storage.Value{}, false
 }
 
-// Salesforce exposes the Automated Process user's ProfileId but its Profile
-// relationship is null. Keep that special relationship behavior while
-// retaining the profile id for direct field and permission checks.
+// Apex and REST captures expose ProfileId and return a null Profile for an
+// Automated Process user.
 func automatedProcessProfileRelationshipIsNull(objectName string, record storage.Record, relationship string) bool {
 	if !strings.EqualFold(objectName, "User") || !strings.EqualFold(relationship, "Profile") {
 		return false
@@ -4458,7 +4871,7 @@ func relationshipRecordExists(org storage.OrgState, record storage.Record, relat
 		if strings.TrimSpace(relationship) == "" {
 			return false
 		}
-		if virtualParentRelationshipExists(org, current, relationship) {
+		if _, _, ok := virtualParentRelationshipRecord(org, current, relationship); ok {
 			continue
 		}
 		_, parent, ok := parentRelationshipRecord(org, current, relationship)
@@ -4470,42 +4883,29 @@ func relationshipRecordExists(org storage.OrgState, record storage.Record, relat
 	return true
 }
 
-func virtualParentRelationshipExists(org storage.OrgState, record storage.Record, relationship string) bool {
+// virtualParentRelationshipRecord represents a schema parent whose reference is
+// stored as an API name, even when the query did not materialize its table.
+func virtualParentRelationshipRecord(org storage.OrgState, record storage.Record, relationship string) (storage.Value, storage.Record, bool) {
 	objectName := record.Object
 	if canonical, resolved := storage.ResolveObjectName(org, objectName); resolved {
 		objectName = canonical
 	}
 	object, ok := org.Objects[objectName]
 	if !ok {
-		return false
+		return storage.Value{}, storage.Record{}, false
 	}
 	for _, relation := range matchingParentRelations(org.Namespace, object.Definition, relationship) {
-		virtualParent := false
-		for _, parentObjectName := range relation.ParentObjects {
-			if strings.EqualFold(parentObjectName, "EntityDefinition") || strings.EqualFold(parentObjectName, "FieldDefinition") {
-				virtualParent = true
-				break
+		for _, target := range relation.ParentObjects {
+			if !strings.EqualFold(target, "EntityDefinition") && !strings.EqualFold(target, "FieldDefinition") {
+				continue
 			}
-		}
-		if !virtualParent {
-			continue
-		}
-		parentID, ok := recordValue(org, object.Definition, record, relation.Field)
-		if !ok || parentID.Kind == storage.ValueNull {
-			continue
-		}
-		switch parentID.Kind {
-		case storage.ValueString:
-			if strings.TrimSpace(parentID.String) != "" {
-				return true
-			}
-		case storage.ValueID:
-			if strings.TrimSpace(string(parentID.ID)) != "" {
-				return true
+			reference, ok := recordValue(org, object.Definition, record, relation.Field)
+			if id := idFromValue(reference); ok && strings.TrimSpace(string(id)) != "" {
+				return reference, storage.Record{ID: id, Object: target}, true
 			}
 		}
 	}
-	return false
+	return storage.Value{}, storage.Record{}, false
 }
 
 func relationshipLookupPathKnown(org storage.OrgState, record storage.Record, relationship string) bool {
@@ -4633,8 +5033,7 @@ func entityDefinitionRelationshipValue(objectName string, value storage.Value, f
 	switch {
 	case strings.Contains(field, "."):
 		parts := strings.SplitN(field, ".", 2)
-		switch strings.ToLower(strings.TrimSpace(parts[0])) {
-		case "runninguserfieldaccess", "runninguserentityaccess":
+		if metadataAccessParentObject(parts[0]) != "" {
 			return entityDefinitionRelationshipValue(objectName, value, parts[1])
 		}
 	case strings.EqualFold(field, "QualifiedApiName"), strings.EqualFold(field, "DurableId"):
@@ -4660,6 +5059,17 @@ func entityDefinitionRelationshipValue(objectName string, value storage.Value, f
 	return storage.Value{}, false
 }
 
+func metadataAccessParentObject(relationship string) string {
+	switch strings.ToLower(strings.TrimSpace(relationship)) {
+	case "runninguserentityaccess":
+		return "UserEntityAccess"
+	case "runninguserfieldaccess":
+		return "UserFieldAccess"
+	default:
+		return ""
+	}
+}
+
 func projectRelationshipIDs(org storage.OrgState, record storage.Record, field string, fields map[string]storage.Value) {
 	parts := strings.Split(field, ".")
 	if len(parts) < 2 {
@@ -4680,6 +5090,71 @@ func projectRelationshipIDs(org storage.OrgState, record storage.Record, field s
 		fields[currentPath+".Id"] = parentID.Clone()
 		currentRecord = parent
 	}
+}
+
+// projectQueryRelationshipIDs records parent identity for REST query URLs
+// without occupying a selected field or alias.
+func projectQueryRelationshipIDs(org storage.OrgState, record storage.Record, field string, out *storage.Record) {
+	parts := strings.Split(field, ".")
+	currentRecord := record
+	currentPath := ""
+	for _, relationship := range parts[:len(parts)-1] {
+		parentID, parent, ok := parentRelationshipRecord(org, currentRecord, relationship)
+		if !ok {
+			return
+		}
+		if currentPath == "" {
+			currentPath = relationship
+		} else {
+			currentPath += "." + relationship
+		}
+		if out.QueryRelationshipIDs == nil {
+			out.QueryRelationshipIDs = make(map[string]storage.ID)
+		}
+		out.QueryRelationshipIDs[strings.ToLower(currentPath)] = idFromValue(parentID)
+		currentRecord = parent
+	}
+}
+
+func projectRESTParentField(org storage.OrgState, source storage.Record, projected *storage.Record, path string, value storage.Value, virtualSource bool) {
+	relationship, field, nested := strings.Cut(path, ".")
+	if !nested {
+		definition := org.Objects[source.Object].Definition
+		if canonical, ok := storage.ResolveFieldName(definition, org.Namespace, path); ok {
+			path = canonical
+		} else if strings.EqualFold(path, "Id") {
+			path = "Id"
+		}
+		projected.Fields[path] = value.Clone()
+		return
+	}
+	id, parent, ok := parentRelationshipRecord(org, source, relationship)
+	virtualParent := false
+	if !ok {
+		id, parent, virtualParent = virtualParentRelationshipRecord(org, source, relationship)
+		if !virtualParent && virtualSource {
+			// The access value was computed from the schema reference without
+			// materializing either metadata or access records.
+			if accessObject := metadataAccessParentObject(relationship); accessObject != "" {
+				id = storage.IDValue(source.ID)
+				parent = storage.Record{ID: source.ID, Object: accessObject}
+				virtualParent = true
+			}
+		}
+		if !virtualParent {
+			projected.Fields[relationship] = storage.NullValue()
+			return
+		}
+	}
+	if projected.ParentRelationships == nil {
+		projected.ParentRelationships = make(map[string]storage.Record)
+	}
+	row, ok := projected.ParentRelationships[relationship]
+	if !ok {
+		row = storage.Record{ID: idFromValue(id), Object: parent.Object, Fields: make(map[string]storage.Value), RESTProjection: true}
+	}
+	projectRESTParentField(org, parent, &row, field, value, virtualParent)
+	projected.ParentRelationships[relationship] = row
 }
 
 func parentRelationshipRecord(org storage.OrgState, record storage.Record, relationship string) (storage.Value, storage.Record, bool) {
@@ -4871,7 +5346,8 @@ func recordValue(org storage.OrgState, definition storage.ObjectDefinition, reco
 			return relationshipValue(org, record, field, userIDs...)
 		}
 	}
-	if canonical, ok := resolveSOQLFieldName(definition, org.Namespace, field); ok && canonical == "Id" {
+	canonicalField, resolved := resolveSOQLFieldName(definition, org.Namespace, field)
+	if resolved && canonicalField == "Id" {
 		return storage.IDValue(record.ID), true
 	}
 	if strings.Contains(field, ".") {
@@ -4935,8 +5411,12 @@ func recordValue(org storage.OrgState, definition storage.ObjectDefinition, reco
 	case "IsDeleted":
 		return storage.BooleanValue(record.System.IsDeleted), true
 	}
-	canonicalField, ok := resolveSOQLFieldName(definition, org.Namespace, field)
-	if !ok {
+	// Reuse an exact resolution. Aliases still take the ordinary lookup
+	// after system-field canonicalization.
+	if canonicalField != field && len(definition.Fields) != 0 {
+		canonicalField, resolved = resolveSOQLFieldName(definition, org.Namespace, field)
+	}
+	if !resolved {
 		canonicalField = field
 	}
 	if record.HasExplicitNull(canonicalField) {
@@ -4958,31 +5438,36 @@ func recordValue(org storage.OrgState, definition storage.ObjectDefinition, reco
 	if ok && strings.EqualFold(canonicalField, "NamespacePrefix") && value.Kind == storage.ValueString && strings.TrimSpace(value.String) == "" {
 		return storage.NullValue(), true
 	}
-	if !ok && strings.EqualFold(definition.APIName, "Contact") && strings.EqualFold(canonicalField, "Name") {
+	if ok {
+		return value, true
+	}
+	return missingRecordFieldValue(org, definition, record, canonicalField, userIDs...)
+}
+
+func missingRecordFieldValue(org storage.OrgState, definition storage.ObjectDefinition, record storage.Record, canonicalField string, userIDs ...storage.ID) (storage.Value, bool) {
+	if strings.EqualFold(definition.APIName, "Contact") && strings.EqualFold(canonicalField, "Name") {
 		return contactNameValue(record)
 	}
-	if !ok && strings.EqualFold(canonicalField, "QualifiedApiName") {
+	if strings.EqualFold(canonicalField, "QualifiedApiName") {
 		return storage.NullValue(), true
 	}
-	if !ok && customObjectLikeSOQLName(definition.APIName) && customFieldLikeSOQLName(canonicalField) {
+	if customObjectLikeSOQLName(definition.APIName) && customFieldLikeSOQLName(canonicalField) {
 		return storage.NullValue(), true
 	}
-	if !ok && namespacedCustomFieldTolerated(org, canonicalField) {
+	if namespacedCustomFieldTolerated(org, canonicalField) {
 		return storage.NullValue(), true
 	}
-	if !ok && storage.IsCustomMetadataDefinition(definition) {
+	if storage.IsCustomMetadataDefinition(definition) {
 		if value, customMetadataOK := customMetadataSystemValue(definition, record, canonicalField); customMetadataOK {
 			return value, true
 		}
 	}
-	if !ok {
-		if fieldDef, fieldOK := definition.Fields[canonicalField]; fieldOK && strings.TrimSpace(fieldDef.Formula) != "" {
-			if value, formulaOK := calculatedRecordValue(org, definition, record, fieldDef, userIDs...); formulaOK {
-				return value, true
-			}
+	if fieldDef, fieldOK := definition.Fields[canonicalField]; fieldOK && strings.TrimSpace(fieldDef.Formula) != "" {
+		if value, formulaOK := calculatedRecordValue(org, definition, record, fieldDef, userIDs...); formulaOK {
+			return value, true
 		}
 	}
-	return value, ok
+	return storage.Value{}, false
 }
 
 func idFieldValue(value storage.Value) storage.Value {
@@ -5125,6 +5610,9 @@ func recordFieldValue(org storage.OrgState, record storage.Record, field string)
 }
 
 func calculatedFieldValue(org storage.OrgState, definition storage.ObjectDefinition, record storage.Record, field string, userIDs ...storage.ID) (storage.Value, bool) {
+	if len(definition.Fields) == 0 {
+		return storage.Value{}, false
+	}
 	if canonical, ok := storage.ResolveFieldName(definition, org.Namespace, field); ok {
 		field = canonical
 	}
@@ -5197,8 +5685,11 @@ func equalValues(left, right storage.Value) bool {
 		(right.Kind == storage.ValueNull && left.Kind == storage.ValueString && left.String == "") {
 		return true
 	}
-	if leftNumber, rightNumber, ok := numericValues(left, right); ok {
-		return leftNumber.Cmp(rightNumber) == 0
+	if (left.Kind == storage.ValueDecimal || right.Kind == storage.ValueDecimal) &&
+		isNumericKind(left.Kind) && isNumericKind(right.Kind) {
+		if leftNumber, rightNumber, ok := numericValues(left, right); ok {
+			return leftNumber.Cmp(rightNumber) == 0
+		}
 	}
 	if left.Kind == storage.ValueID && right.Kind == storage.ValueString {
 		return idStringEqual(string(left.ID), right.String)
@@ -5365,9 +5856,10 @@ func compareValuesCollatedRef(left, right *storage.Value, collate bool) int {
 	if left.Kind == storage.ValueString && right.Kind == storage.ValueID {
 		return strings.Compare(left.String, string(right.ID))
 	}
-	// numericValues succeeds only for two numeric kinds; test the kinds first
-	// so other comparisons do not copy both operands to find that out.
-	if isNumericKind(left.Kind) && isNumericKind(right.Kind) {
+	// The integer case compares directly below. Only a numeric pair with a
+	// Decimal operand needs exact rational conversion.
+	if (left.Kind == storage.ValueDecimal || right.Kind == storage.ValueDecimal) &&
+		isNumericKind(left.Kind) && isNumericKind(right.Kind) {
 		if leftNumber, rightNumber, ok := numericValues(*left, *right); ok {
 			return leftNumber.Cmp(rightNumber)
 		}
@@ -5469,8 +5961,12 @@ func sortRecordsByOrderTop(org storage.OrgState, definition storage.ObjectDefini
 			ranks[option.Value] = position
 		}
 		unknown, hasUnknown := "", false
+		var field scanRecordField
+		if len(records) >= minFieldPlanRows {
+			field = prepareScanRecordField(org, definition, spec.Field)
+		}
 		for _, record := range records {
-			value, ok := recordValue(org, definition, record, spec.Field, userIDs...)
+			value, ok := field.value(org, definition, record, spec.Field, userIDs...)
 			if !ok || value.Kind == storage.ValueNull {
 				continue
 			}
@@ -5545,6 +6041,10 @@ func sortRecordsByOrderTop(org storage.OrgState, definition storage.ObjectDefini
 				continue
 			}
 		}
+		var field scanRecordField
+		if !isPlain && len(records) >= minFieldPlanRows {
+			field = prepareScanRecordField(org, definition, spec.Field)
+		}
 		values[column] = make([]storage.Value, len(records))
 		for i := range records {
 			var value storage.Value
@@ -5559,7 +6059,7 @@ func sortRecordsByOrderTop(org storage.OrgState, definition storage.ObjectDefini
 					value, ok = recordValue(org, definition, records[i], spec.Field, userIDs...)
 				}
 			} else {
-				value, ok = recordValue(org, definition, records[i], spec.Field, userIDs...)
+				value, ok = field.value(org, definition, records[i], spec.Field, userIDs...)
 			}
 			if !ok {
 				value = storage.NullValue()
@@ -5942,6 +6442,220 @@ func numericValue(value storage.Value) (*big.Rat, bool) {
 	default:
 		return nil, false
 	}
+}
+
+// currencyLiteralComparison applies the captured native rule for a
+// comparison value that carries an ISO currency code (USD5000, EUR-100):
+// both sides convert to the corporate currency through the org's
+// CurrencyType rates before comparing. The captured direction
+// (soql_currency_literal ccy3 rows; convertCurrency read back
+// 1 corporate USD = 1.2 EUR) means a CurrencyType ConversionRate of r is
+// 1 corporate unit = r units of that currency, so each side scales by its
+// own rate. Cross-multiplication keeps the arithmetic exact with no
+// rounding before the comparison. Scopes the captures do not cover keep
+// the plain amount comparison and are not handled here: non-currency
+// fields, HAVING (matched without a definition), IN/INCLUDES/LIKE lists,
+// and a rate the org cannot resolve.
+func currencyLiteralComparison(org storage.OrgState, definition storage.ObjectDefinition, record storage.Record, condition *Condition, left storage.Value) (bool, bool) {
+	if !currencyComparisonField(org, definition, condition.Field) {
+		return false, false
+	}
+	switch condition.Op {
+	case "=", "!=", ">", ">=", "<", "<=":
+	default:
+		return false, false
+	}
+	literalRate, ok := orgCurrencyRate(org, condition.CurrencyISO)
+	if !ok {
+		// Root-query and child-relationship subquery validation reject an
+		// unresolvable literal before matching (soql_currency_missing_rate
+		// rows); reaching here means a scope that validation does not
+		// cover, and the row does not match rather than silently comparing
+		// raw amounts.
+		return false, true
+	}
+	leftRat, ok := numericValue(left)
+	if !ok {
+		return false, true
+	}
+	literalRat, ok := numericValue(condition.Value)
+	if !ok {
+		return false, true
+	}
+	recordISO := corporateCurrencyISO(org)
+	if value, ok := record.GetField("CurrencyIsoCode"); ok && value.Kind == storage.ValueString {
+		recordISO = value.String
+	}
+	recordRate, ok := orgCurrencyRate(org, recordISO)
+	if !ok {
+		return false, true
+	}
+	leftScaled := new(big.Rat).Mul(leftRat, literalRate)
+	cmp := leftScaled.Cmp(new(big.Rat).Mul(literalRat, recordRate))
+	switch condition.Op {
+	case "=":
+		if !condition.Range {
+			return cmp == 0, true
+		}
+		if cmp < 0 {
+			return false, true
+		}
+		upperRat, ok := numericValue(condition.Value2)
+		if !ok {
+			return false, true
+		}
+		return leftScaled.Cmp(new(big.Rat).Mul(upperRat, recordRate)) < 0, true
+	case "!=":
+		return cmp != 0, true
+	case ">":
+		return cmp > 0, true
+	case ">=":
+		return cmp >= 0, true
+	case "<":
+		return cmp < 0, true
+	case "<=":
+		return cmp <= 0, true
+	}
+	return false, false
+}
+
+// currencyComparisonField reports whether a condition's field is a
+// currency field of the object, resolving namespaced and case-insensitive
+// spellings through the shared field resolver.
+func currencyComparisonField(org storage.OrgState, definition storage.ObjectDefinition, field string) bool {
+	name, ok := resolveSOQLFieldName(definition, org.Namespace, field)
+	if !ok {
+		return false
+	}
+	definitionField, known := definition.Fields[name]
+	return known && strings.EqualFold(definitionField.DisplayType, "CURRENCY")
+}
+
+// orgCurrencyRate resolves a currency's conversion rate from the org's
+// CurrencyType records. A ConversionRate of r means 1 corporate unit
+// equals r units of that currency.
+func orgCurrencyRate(org storage.OrgState, iso string) (*big.Rat, bool) {
+	if iso == "" {
+		return nil, false
+	}
+	object, ok := org.Objects["CurrencyType"]
+	if !ok {
+		return nil, false
+	}
+	for _, record := range object.Records {
+		code, ok := record.Fields["IsoCode"]
+		if !ok || code.Kind != storage.ValueString || !strings.EqualFold(code.String, iso) {
+			continue
+		}
+		rate, ok := record.Fields["ConversionRate"]
+		if !ok {
+			return nil, false
+		}
+		return ratFromValue(rate)
+	}
+	return nil, false
+}
+
+func ratFromValue(value storage.Value) (*big.Rat, bool) {
+	switch value.Kind {
+	case storage.ValueInteger:
+		return new(big.Rat).SetInt64(value.Integer), true
+	case storage.ValueDecimal:
+		if parsed, ok := new(big.Rat).SetString(value.Decimal); ok {
+			return parsed, true
+		}
+	}
+	return nil, false
+}
+
+func corporateCurrencyISO(org storage.OrgState) string {
+	object, ok := org.Objects["CurrencyType"]
+	if !ok {
+		return ""
+	}
+	for _, record := range object.Records {
+		flag, ok := record.Fields["IsCorporate"]
+		if !ok || flag.Kind != storage.ValueBoolean || !flag.Boolean {
+			continue
+		}
+		if code, ok := record.Fields["IsoCode"]; ok && code.Kind == storage.ValueString {
+			return code.String
+		}
+	}
+	return ""
+}
+
+// validateCurrencyLiteralRates rejects a query condition whose
+// ISO-coded currency literal has no resolvable CurrencyType rate in this
+// org, instead of silently comparing raw amounts. The captured scope
+// (soql_currency_missing_rate, 62.0) is the root object's WHERE and the
+// WHERE of a child-relationship subquery; both reject with the native
+// QueryException text. HAVING and WHERE-clause semi-join subqueries stay
+// unverified; a missing rate there means no match.
+func validateCurrencyLiteralRates(org storage.OrgState, definition storage.ObjectDefinition, query Query) error {
+	if err := validateCurrencyLiteralConditionRates(org, definition, query.Where); err != nil {
+		return err
+	}
+	for _, child := range query.ChildQueries {
+		if !conditionHasCurrencyLiteral(child.Query.Where) {
+			continue
+		}
+		childObjectName, _, ok := loadedChildRelationship(org, definition, child.Relationship)
+		if !ok {
+			continue
+		}
+		childOrg, childObjectName, ok := orgWithLazyChildObject(org, childObjectName)
+		if !ok {
+			continue
+		}
+		childObject := childOrg.Objects[childObjectName]
+		if err := validateCurrencyLiteralConditionRates(childOrg, childObject.Definition, child.Query.Where); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func conditionHasCurrencyLiteral(condition *Condition) bool {
+	if condition == nil {
+		return false
+	}
+	if condition.CurrencyISO != "" {
+		return true
+	}
+	for i := range condition.And {
+		if conditionHasCurrencyLiteral(&condition.And[i]) {
+			return true
+		}
+	}
+	for i := range condition.Or {
+		if conditionHasCurrencyLiteral(&condition.Or[i]) {
+			return true
+		}
+	}
+	return false
+}
+
+func validateCurrencyLiteralConditionRates(org storage.OrgState, definition storage.ObjectDefinition, condition *Condition) error {
+	if condition == nil {
+		return nil
+	}
+	if condition.CurrencyISO != "" && currencyComparisonField(org, definition, condition.Field) {
+		if _, ok := orgCurrencyRate(org, condition.CurrencyISO); !ok {
+			return queryError("java.text.ParseException: Invalid or unsupported currency: "+condition.CurrencyISO, "no CurrencyType conversion rate for "+condition.CurrencyISO)
+		}
+	}
+	for i := range condition.And {
+		if err := validateCurrencyLiteralConditionRates(org, definition, &condition.And[i]); err != nil {
+			return err
+		}
+	}
+	for i := range condition.Or {
+		if err := validateCurrencyLiteralConditionRates(org, definition, &condition.Or[i]); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func decimalString(value *big.Rat) string {

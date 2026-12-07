@@ -83,11 +83,11 @@ func TestOverlayTwoDirtyBuffers(t *testing.T) {
 	overlayOpen(h, uris["Second"], b)
 	overlayChange(t, h, uris["First"], "public class First { void run() { Second.added(); } }")
 	overlayChange(t, h, uris["Second"], "public class Second { public static void added() {} }")
-	if got := diagnosticsCount(t, h.currentDiagnostics(uris["First"])); got != 0 {
+	if got := diagnosticsCount(t, h.currentDiagnostics(context.Background(), uris["First"])); got != 0 {
 		t.Fatalf("diagnostics with two buffers = %d", got)
 	}
 	h.DidClose(DidCloseTextDocumentParams{TextDocument: TextDocumentIdentifier{URI: uris["Second"]}})
-	if got := diagnosticsCount(t, h.currentDiagnostics(uris["First"])); got == 0 {
+	if got := diagnosticsCount(t, h.currentDiagnostics(context.Background(), uris["First"])); got == 0 {
 		t.Fatal("closing unsaved dependency produced no diagnostics")
 	}
 }

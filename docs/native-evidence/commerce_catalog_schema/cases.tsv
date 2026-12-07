@@ -1,0 +1,6 @@
+case	api	fixture	route	input
+type	62.0,67.0,68.0	default,b2b	named test class compilation	T record = new T(); System.assertNotEquals(null,record);
+fields	62.0,67.0,68.0	default,b2b	named test class compilation	T record = new T(); List<Object> values = new List<Object>{record.F1, ..., record.Fn}; System.assertEquals(n,values.size());
+named_global	62.0,67.0,68.0	default,b2b	named class called from anonymous Apex	global-describe.apex as the body of public static void observe()
+anonymous_global	62.0,67.0,68.0	default,b2b	anonymous Apex	global-describe.apex
+test_global	62.0,67.0,68.0	default,b2b	named test method	Assert each types.containsKey(T) and the sorted field list against the named_global row.

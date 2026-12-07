@@ -3,6 +3,8 @@ package vm
 import (
 	"fmt"
 	"strings"
+
+	"github.com/glade-sh/glade/internal/apexversion"
 )
 
 type LimitMode string
@@ -37,12 +39,23 @@ const asyncHeapLimit = 25_000_000
 const nativeHeapThreshold = 50 * 1024 * 1024
 
 type Limits struct {
-	Queries                  int `json:"queries"`
-	AggregateQueries         int `json:"aggregateQueries"`
-	QueryRows                int `json:"queryRows"`
-	DMLStatements            int `json:"dmlStatements"`
-	DMLRows                  int `json:"dmlRows"`
-	HeapSize                 int `json:"heapSize"`
+	Queries          int `json:"queries"`
+	AggregateQueries int `json:"aggregateQueries"`
+	QueryRows        int `json:"queryRows"`
+	DMLStatements    int `json:"dmlStatements"`
+	DMLRows          int `json:"dmlRows"`
+	HeapSize         int `json:"heapSize"`
+	// heapProbed is set by the transaction's first Limits.getHeapSize().
+	heapProbed bool
+	// Native platform allocations retained in the sampled transaction.
+	heapPlatformBytes        int
+	heapPlatformObjects      *heapPlatformAllocation
+	heapClassBytes           int
+	heapAppAnalyticsLoaded   bool
+	heapEnums                *heapEnumAllocation
+	heapPageReferenceUsed    bool
+	heapPDFBlobRetained      bool
+	heapPageContentReceiver  uint64
 	CPUTimeMS                int `json:"cpuTimeMs"`
 	Callouts                 int `json:"callouts"`
 	AsyncJobs                int `json:"asyncJobs"`
@@ -88,6 +101,9 @@ type LimitCaps struct {
 	// SetLimitCaps clears it for complete profile, flag or hosted overrides;
 	// those caps stay explicit even when their values equal native defaults.
 	nativeDefaults bool
+
+	// Batch callback context for the reported callout cap.
+	batchCalloutsDisabled bool
 }
 
 type LimitViolation struct {
@@ -161,7 +177,23 @@ func (vm *VM) heapLimitError(used, cap int) error {
 	if used <= nativeHeapThreshold {
 		return nil
 	}
-	return &RuntimeError{Type: "System.LimitException", Message: fmt.Sprintf("Apex heap size too large: %d", used), Stack: vm.stackFrames()}
+	fault := &RuntimeError{
+		Type:    "System.LimitException",
+		Message: fmt.Sprintf("Apex heap size too large: %d", used),
+		Stack:   vm.stackFrames(),
+	}
+	// Native reports only an external entry for heap exhaustion in a named
+	// test, synchronous or in a Queueable drained by Test.stopTest(), and in a
+	// synchronous anonymous block (source_boundary/heap anonymous rows, APIs
+	// 62.0 and 67.0).
+	drainingQueueable := vm.testContext != nil && vm.testContext.StopDraining &&
+		vm.isAsyncKind("System.isQueueable")
+	namedTest := vm.testExecutionEntry != nil && (vm.currentAsyncKind == "" || drainingQueueable)
+	anonymous := vm.anonymousEntry && vm.currentAsyncKind == ""
+	if namedTest || anonymous {
+		fault.stackLead = stackLeadHeapLimit
+	}
+	return fault
 }
 
 // aggregateQueryCap is the relationship-subquery cap: 300 synchronously and in
@@ -211,17 +243,15 @@ func (vm *VM) incrementLimit(name string, delta int) error {
 		}
 		return nil
 	case "queryRows":
-		vm.limits.QueryRows += delta
-		return vm.checkLimit(name, vm.limits.QueryRows, vm.limitCaps.QueryRows)
+		return vm.incrementRowLimit(name, &vm.limits.QueryRows, delta, vm.limitCaps.QueryRows)
 	case "dmlStatements":
 		if delta > 0 {
-			vm.calloutPendingWork.pending = true
+			vm.markCalloutPendingWork()
 		}
 		vm.limits.DMLStatements += delta
 		return vm.checkLimit(name, vm.limits.DMLStatements, vm.limitCaps.DMLStatements)
 	case "dmlRows":
-		vm.limits.DMLRows += delta
-		return vm.checkLimit(name, vm.limits.DMLRows, vm.limitCaps.DMLRows)
+		return vm.incrementRowLimit(name, &vm.limits.DMLRows, delta, vm.limitCaps.DMLRows)
 	case "heapSize":
 		vm.limits.HeapSize += delta
 		return vm.checkLimit(name, vm.limits.HeapSize, vm.limitCaps.HeapSize)
@@ -229,7 +259,8 @@ func (vm *VM) incrementLimit(name string, delta int) error {
 		return vm.incrementCPUBudget(delta)
 	case "callouts":
 		vm.limits.Callouts += delta
-		return vm.checkLimit(name, vm.limits.Callouts, vm.limitCaps.Callouts)
+		cap := vm.calloutLimit()
+		return vm.checkLimit(name, vm.limits.Callouts, cap)
 	case "asyncJobs":
 		vm.limits.AsyncJobs += delta
 		return vm.checkLimit(name, vm.limits.AsyncJobs, vm.limitCaps.AsyncJobs)
@@ -238,7 +269,7 @@ func (vm *VM) incrementLimit(name string, delta int) error {
 		return vm.checkLimit(name, vm.limits.FutureCalls, vm.limitCaps.FutureCalls)
 	case "queueableJobs":
 		vm.limits.QueueableJobs += delta
-		return vm.checkLimit(name, vm.limits.QueueableJobs, vm.limitCaps.QueueableJobs)
+		return vm.checkLimit(name, vm.limits.QueueableJobs, vm.queueableJobLimit())
 	case "batchJobs":
 		vm.limits.BatchJobs += delta
 		if vm.testContext != nil && vm.limitCaps.nativeDefaults {
@@ -256,8 +287,7 @@ func (vm *VM) incrementLimit(name string, delta int) error {
 		vm.limits.SOSLQueries += delta
 		return vm.checkLimit(name, vm.limits.SOSLQueries, vm.limitCaps.SOSLQueries)
 	case "queryLocatorRows":
-		vm.limits.QueryLocatorRows += delta
-		return vm.checkLimit(name, vm.limits.QueryLocatorRows, vm.limitCaps.QueryLocatorRows)
+		return vm.incrementRowLimit(name, &vm.limits.QueryLocatorRows, delta, vm.limitCaps.QueryLocatorRows)
 	case "apexPaginationCursors":
 		vm.limits.ApexPaginationCursors += delta
 		return vm.checkLimit(name, vm.limits.ApexPaginationCursors, 50)
@@ -301,6 +331,34 @@ func (vm *VM) incrementLimit(name string, delta int) error {
 	}
 }
 
+// Native synchronous row operations stop at the first row past the cap,
+// including an unrestricted SOQL result and a multi-row DML statement
+// (limits_row_edges qrun/qlun and limits_dml_row_edges dr10002).
+func (vm *VM) incrementRowLimit(name string, counter *int, delta, cap int) error {
+	*counter += delta
+	if *counter > cap && cap >= 0 && vm.limitMode == LimitModeStrict &&
+		vm.limitCaps.nativeDefaults && vm.currentAsyncKind == "" {
+		*counter = cap + 1
+	}
+	return vm.checkLimit(name, *counter, cap)
+}
+
+// async_limit_messages a_getters_q/f/b and a_fgetters_fin report a one-job
+// cap in standalone callbacks and jobs run by Test.stopTest.
+func (vm *VM) queueableJobLimit() int {
+	if vm.limitCaps.nativeDefaults {
+		switch vm.currentAsyncKind {
+		case "Queueable", "BatchApex":
+			return 1
+		case "Future":
+			if vm.testContext == nil || vm.testContext.StopDraining {
+				return 1
+			}
+		}
+	}
+	return vm.limitCaps.QueueableJobs
+}
+
 // CPU samples use a deterministic estimate of Apex work, rather than host
 // elapsed or interpreter CPU time. Each instruction, loop iteration and
 // existing SOQL/DML row charge contributes one microsecond. This preserves
@@ -324,6 +382,20 @@ func (vm *VM) incrementCPUBudget(delta int) error {
 	}
 	vm.cpuBudgetUsed += delta
 	return vm.checkLimit("cpuTime", vm.sampleCPUTimeMS(), vm.limitCaps.CPUTimeMS)
+}
+
+// calloutLimit is the callout cap of the running transaction. Native G10 rows:
+// Queueable and Batchable jobs without Database.AllowsCallouts have a
+// zero-callout cap in their callbacks. Futures and Finalizers keep the cap.
+func (vm *VM) calloutLimit() int {
+	if vm.limitCaps.nativeDefaults {
+		batchDisabled := vm.currentAsyncKind == "BatchApex" && vm.limitCaps.batchCalloutsDisabled
+		queueableDisabled := vm.currentAsyncKind == "Queueable" && !vm.inFinalizer && vm.futureCalloutDisabled
+		if batchDisabled || queueableDisabled {
+			return 0
+		}
+	}
+	return vm.limitCaps.Callouts
 }
 
 func (vm *VM) checkLimit(name string, used, cap int) error {
@@ -360,13 +432,21 @@ func (vm *VM) checkLimit(name string, used, cap int) error {
 				message = fmt.Sprintf("Too many SOQL aggregate queries: %d", used)
 			case "dmlStatements":
 				message = fmt.Sprintf("Too many DML statements: %d", used)
+			case "callouts":
+				if vm.currentAsyncKind == "" || cap == 0 {
+					message, _ = nativeCounterMessage(name, used)
+				}
+			case "queueableJobs":
+				if vm.currentAsyncKind == "" || cap == 1 {
+					message, _ = nativeCounterMessage(name, used)
+				}
 			default:
 				if vm.currentAsyncKind != "" {
 					break
 				}
 				if name == "soslQueries" {
 					message = fmt.Sprintf("Too many SOSL queries: %d", used)
-				} else if native, ok := nativeCounterMessage(name, used, cap); ok {
+				} else if native, ok := nativeCounterMessage(name, used); ok {
 					message = native
 				}
 			}
@@ -382,15 +462,14 @@ func (vm *VM) checkLimit(name string, used, cap int) error {
 
 // nativeCounterMessage is the LimitException text Salesforce reports when a
 // counter first passes its synchronous cap (limits_counter_edges org.tsv).
-// Row counters stop at the first row over the cap, so the count is cap+1.
-func nativeCounterMessage(name string, used, cap int) (string, bool) {
+func nativeCounterMessage(name string, used int) (string, bool) {
 	switch name {
 	case "queryRows":
-		return fmt.Sprintf("Too many query rows: %d", min(used, cap+1)), true
+		return fmt.Sprintf("Too many query rows: %d", used), true
 	case "dmlRows":
-		return fmt.Sprintf("Too many DML rows: %d", min(used, cap+1)), true
+		return fmt.Sprintf("Too many DML rows: %d", used), true
 	case "queryLocatorRows":
-		return fmt.Sprintf("Too many query locator rows: %d", min(used, cap+1)), true
+		return fmt.Sprintf("Too many query locator rows: %d", used), true
 	case "callouts":
 		return fmt.Sprintf("Too many callouts: %d", used), true
 	case "emailInvocations":
@@ -440,7 +519,8 @@ func (vm *VM) limitValue(name string) (Value, bool) {
 	case "getLimitDMLRows":
 		return Int(int64(vm.limitCaps.DMLRows)), true
 	case "getHeapSize":
-		vm.limits.HeapSize = vm.currentHeapSize()
+		vm.limits.HeapSize = vm.sampleHeapSize()
+		vm.limits.heapProbed = true
 		return Int(int64(vm.limits.HeapSize)), true
 	case "getLimitHeapSize":
 		return Int(int64(vm.limitCaps.HeapSize)), true
@@ -451,7 +531,7 @@ func (vm *VM) limitValue(name string) (Value, bool) {
 	case "getCallouts":
 		return Int(int64(vm.limits.Callouts)), true
 	case "getLimitCallouts":
-		return Int(int64(vm.limitCaps.Callouts)), true
+		return Int(int64(vm.calloutLimit())), true
 	case "getAsyncJobs", "getAsyncCalls":
 		return Int(int64(vm.limits.AsyncJobs)), true
 	case "getLimitAsyncJobs", "getLimitAsyncCalls":
@@ -459,12 +539,7 @@ func (vm *VM) limitValue(name string) (Value, bool) {
 	case "getQueueableJobs":
 		return Int(int64(vm.limits.QueueableJobs)), true
 	case "getLimitQueueableJobs":
-		// Native test callbacks for Queueable, Batch Apex and Future report
-		// a single queueable job limit. Explicit local caps remain unchanged.
-		if vm.limitCaps.nativeDefaults && (vm.currentAsyncKind == "Queueable" || vm.currentAsyncKind == "BatchApex" || (vm.currentAsyncKind == "Future" && vm.testContext != nil && vm.testContext.StopDraining)) {
-			return Int(1), true
-		}
-		return Int(int64(vm.limitCaps.QueueableJobs)), true
+		return Int(int64(vm.queueableJobLimit())), true
 	case "getFutureCalls":
 		return Int(int64(vm.limits.FutureCalls)), true
 	case "getLimitFutureCalls":
@@ -567,39 +642,138 @@ func (vm *VM) limitValue(name string) (Value, bool) {
 	}
 }
 
+type orgLimitSpec struct {
+	name  string
+	limit int
+}
+
+// scratchDeveloperOrgLimitSpecs is the OrgLimits map of a scratch Developer
+// org (no features): every key System.OrgLimits.getMap lists with its
+// native cap, byte-identical at API 62.0, 67.0 and 68.0. The used column
+// is the platform's own
+// org-wide accounting and is not captured; the entries the stub era tied to
+// transaction counters keep those counters. The elastic async entries
+// (DailyAsyncApexElasticExecutions and DailyAsyncApexProcessed) belong to
+// orgs that enable elastic limits; a default scratch Developer org lists
+// neither at any API version.
+// NATIVE OrgLimits full map scratch developer org org_limits_keys/org.tsv ol-keys anonymous 62.0 67.0 68.0
+// NATIVE OrgLimits elastic keys absent apex_release_gates/org.tsv OlProbe66/OL1 OlProbe67/OL1 OlProbe67/OL2 anonymous istest 66.0 67.0
+var scratchDeveloperOrgLimitSpecs = []orgLimitSpec{
+	{name: "AnalyticsExternalDataSizeMB", limit: 40960},
+	{name: "CdpAiInferenceApiMonthlyLimit", limit: 500000000},
+	{name: "ConcurrentAsyncGetReportInstances", limit: 200},
+	{name: "ConcurrentEinsteinDataInsightsStoryCreation", limit: 5},
+	{name: "ConcurrentEinsteinDiscoveryStoryCreation", limit: 2},
+	{name: "ConcurrentSyncReportRuns", limit: 20},
+	{name: "ContentDistBandwidthLimitMB", limit: 51200},
+	{name: "ContentDistViewLimit", limit: 50000},
+	{name: "ContentPublicationLimit", limit: 200000},
+	{name: "DailyAnalyticsDataflowJobExecutions", limit: 60},
+	{name: "DailyAnalyticsUploadedFilesSizeMB", limit: 51200},
+	{name: "DailyApexCursorLimit", limit: 10000},
+	{name: "DailyApexCursorRowsLimit", limit: 100000000},
+	{name: "DailyApexPCursorLimit", limit: 200000},
+	{name: "DailyApiRequests", limit: 5000000},
+	{name: "DailyAsyncApexExecutions", limit: 250000},
+	{name: "DailyAsyncApexTests", limit: 500},
+	{name: "DailyBulkApiBatches", limit: 15000},
+	{name: "DailyBulkV2QueryFileStorageMB", limit: 976562},
+	{name: "DailyBulkV2QueryJobs", limit: 10000},
+	{name: "DailyDataCloudCursorLimit", limit: 10000},
+	{name: "DailyDataCloudCursorRowsLimit", limit: 100000000},
+	{name: "DailyDataCloudFlexCredits", limit: 2147483647},
+	{name: "DailyDeliveredPlatformEvents", limit: 25000},
+	{name: "DailyDurableGenericStreamingApiEvents", limit: 10000},
+	{name: "DailyDurableStreamingApiEvents", limit: 10000},
+	{name: "DailyEinsteinDataInsightsStoryCreation", limit: 1000},
+	{name: "DailyEinsteinDiscoveryOptimizationJobRuns", limit: 25},
+	{name: "DailyEinsteinDiscoveryPredictAPICalls", limit: 50000},
+	{name: "DailyEinsteinDiscoveryPredictionsByCDC", limit: 500000},
+	{name: "DailyEinsteinDiscoveryStoryCreation", limit: 100},
+	{name: "DailyFieldServiceAppointmentOptimization", limit: 50000},
+	{name: "DailyFunctionsApiCallLimit", limit: 50000},
+	{name: "DailyGenericStreamingApiEvents", limit: 10000},
+	{name: "DailyMetadataRetrievesWithDependencies", limit: 25},
+	{name: "DailyServiceEmailAgentforceCalls", limit: 5000},
+	{name: "DailyStandardVolumePlatformEvents", limit: 10000},
+	{name: "DailyStreamingApiEvents", limit: 10000},
+	{name: "DailyWorkflowEmails", limit: 525},
+	{name: "DataStorageMB", limit: 500},
+	{name: "DurableStreamingApiConcurrentClients", limit: 20},
+	{name: "ExternalServicesActiveObjects", limit: 3000},
+	{name: "ExternalServicesActiveOperations", limit: 3000},
+	{name: "ExternalServicesObjectProperties", limit: 400000},
+	{name: "ExternalServicesObjects", limit: 10000},
+	{name: "ExternalServicesOperations", limit: 10000},
+	{name: "ExternalServicesRegistrations", limit: 700},
+	{name: "FileStorageMB", limit: 50},
+	{name: "HourlyAsyncReportRuns", limit: 1200},
+	{name: "HourlyDashboardRefreshes", limit: 200},
+	{name: "HourlyDashboardResults", limit: 5000},
+	{name: "HourlyDashboardStatuses", limit: 999999999},
+	{name: "HourlyElevateAsyncReportRuns", limit: 1200},
+	{name: "HourlyElevateSyncReportRuns", limit: 500},
+	{name: "HourlyLongTermIdMapping", limit: 100000},
+	{name: "HourlyManagedContentPublicRequests", limit: 50000},
+	{name: "HourlyODataCallout", limit: 1000},
+	{name: "HourlyPublishedPlatformEvents", limit: 250000},
+	{name: "HourlyPublishedStandardVolumePlatformEvents", limit: 1000},
+	{name: "HourlyShortTermIdMapping", limit: 100000},
+	{name: "HourlySyncReportRuns", limit: 500},
+	{name: "HourlyTimeBasedWorkflow", limit: 1000},
+	{name: "MassEmail", limit: 10},
+	{name: "MaxContentDocumentsLimit", limit: 30000000},
+	{name: "MonthlyEinsteinDiscoveryStoryCreation", limit: 500},
+	{name: "Package2VersionCreates", limit: 6},
+	{name: "Package2VersionCreatesWithoutValidation", limit: 500},
+	{name: "PermissionSets", limit: 1500},
+	{name: "PlatformEventTriggersWithParallelProcessing", limit: 5},
+	{name: "PrivateConnectOutboundCalloutHourlyLimitMB", limit: 0},
+	{name: "PublishCallbackUsageInApex", limit: 5242880},
+	{name: "ScheduledFlowRunLimit", limit: 250000},
+	{name: "ScheduledPathRunLimit", limit: 250000},
+	{name: "SingleEmail", limit: 15},
+	{name: "StreamingApiConcurrentClients", limit: 20},
+}
+
+// OrgLimits.getMap applies API version gates to each map it creates.
+// NATIVE orglimits-versioned-keys/org.tsv map-shapes anonymous istest 50.0-68.0
+func (vm *VM) versionedOrgLimitVisible(name string) bool {
+	major, ok := apexversion.Major(vm.currentMethod.APIVersion)
+	if !ok || major < 50 || major > 68 {
+		return true
+	}
+	switch name {
+	case "DailyFunctionsApiCallLimit":
+		if major < 59 && vm.currentAsyncKind == "Queueable" {
+			return false
+		}
+		return major >= 52 && (vm.currentAsyncKind != "Future" || major >= 59 || vm.futureModernOrgLimitsContext)
+	case "DailyAsyncApexTests":
+		return major >= 56
+	case "PlatformEventTriggersWithParallelProcessing":
+		return major >= 59
+	default:
+		return true
+	}
+}
+
 func (vm *VM) orgLimitValues() []Value {
-	type orgLimitSpec struct {
-		name  string
-		used  int
-		limit int
-	}
 	vm.limits.HeapSize = vm.currentHeapSize()
-	specs := []orgLimitSpec{
-		{name: "DailyApiRequests", used: vm.limits.Callouts, limit: vm.limitCaps.Callouts},
-		{name: "DailyAsyncApexExecutions", used: vm.limits.AsyncJobs, limit: vm.limitCaps.AsyncJobs},
-		{name: "DailyBulkApiBatches", used: vm.limits.BatchJobs, limit: vm.limitCaps.BatchJobs},
-		{name: "DailyDurableGenericStreamingApiEvents", used: 0, limit: 10000},
-		{name: "DailyDurableStreamingApiEvents", used: 0, limit: 10000},
-		{name: "DailyStreamingApiEvents", used: 0, limit: 10000},
-		{name: "DataStorageMB", used: 0, limit: 5},
-		{name: "FileStorageMB", used: 0, limit: 20},
-		{name: "HourlyAsyncReportRuns", used: 0, limit: 1200},
-		{name: "HourlyDashboardRefreshes", used: 0, limit: 200},
-		{name: "HourlyDashboardResults", used: 0, limit: 5000},
-		{name: "HourlyDashboardStatuses", used: 0, limit: 999999},
-		{name: "HourlyODataCallout", used: vm.limits.Callouts, limit: vm.limitCaps.Callouts},
-		{name: "HourlySyncReportRuns", used: 0, limit: 500},
-		{name: "HourlyTimeBasedWorkflow", used: 0, limit: 1000},
-		{name: "MassEmail", used: vm.limits.EmailInvokes, limit: vm.limitCaps.EmailInvokes},
-		{name: "SingleEmail", used: vm.limits.EmailInvokes, limit: vm.limitCaps.EmailInvokes},
-	}
-	// The elastic async entries (DailyAsyncApexElasticExecutions and
-	// DailyAsyncApexProcessed) belong to orgs that enable elastic limits. A
-	// default scratch Developer org lists neither at any API version.
-	// NATIVE OrgLimits elastic keys absent apex_release_gates/org.tsv OlProbe66/OL1 OlProbe67/OL1 OlProbe67/OL2 anonymous istest 66.0 67.0
-	values := make([]Value, 0, len(specs))
-	for _, spec := range specs {
-		values = append(values, orgLimitValue(spec.name, spec.used, spec.limit))
+	values := make([]Value, 0, len(scratchDeveloperOrgLimitSpecs))
+	for _, spec := range scratchDeveloperOrgLimitSpecs {
+		used := 0
+		switch spec.name {
+		case "DailyApiRequests", "HourlyODataCallout":
+			used = vm.limits.Callouts
+		case "DailyAsyncApexExecutions":
+			used = vm.limits.AsyncJobs
+		case "DailyBulkApiBatches":
+			used = vm.limits.BatchJobs
+		case "MassEmail", "SingleEmail":
+			used = vm.limits.EmailInvokes
+		}
+		values = append(values, orgLimitValue(spec.name, used, spec.limit))
 	}
 	return values
 }

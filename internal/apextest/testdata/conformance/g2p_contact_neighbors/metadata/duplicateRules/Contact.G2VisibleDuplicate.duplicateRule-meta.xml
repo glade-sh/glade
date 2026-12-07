@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DuplicateRule xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <actionOnInsert>Block</actionOnInsert>
+    <actionOnUpdate>Block</actionOnUpdate>
+    <alertText>G2 shared contact duplicate</alertText>
+    <duplicateRuleMatchRules><matchRuleSObjectType>Contact</matchRuleSObjectType><matchingRule>G2EmailMatch</matchingRule><objectMapping xsi:nil="true"/></duplicateRuleMatchRules>
+    <isActive>true</isActive>
+    <masterLabel>G2 Visible Duplicate</masterLabel>
+    <securityOption>EnforceSharingRules</securityOption>
+    <sortOrder>3</sortOrder>
+</DuplicateRule>

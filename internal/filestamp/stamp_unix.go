@@ -28,11 +28,31 @@ var (
 	verdictClock   = time.Now
 )
 
+// statPath obtains the same stat observation as os.Stat without allocating
+// FileInfo when the caller only needs the stamp.
+func statPath(path string) (Stamp, bool) {
+	var st syscall.Stat_t
+	for {
+		err := syscall.Stat(path, &st)
+		if err == syscall.EINTR {
+			continue
+		}
+		if err != nil || st.Mode&syscall.S_IFMT != syscall.S_IFREG {
+			return Stamp{}, false
+		}
+		return fromStat(&st, pathFilesystemTrust(path))
+	}
+}
+
 func fromInfo(info os.FileInfo, trusted func() bool) (Stamp, bool) {
 	st, ok := info.Sys().(*syscall.Stat_t)
 	if !ok || !info.Mode().IsRegular() {
 		return Stamp{}, false
 	}
+	return fromStat(st, trusted)
+}
+
+func fromStat(st *syscall.Stat_t, trusted func() bool) (Stamp, bool) {
 	dev := uint64(st.Dev) // #nosec G115 -- identity only.
 	now := verdictClock()
 	cached, known := trustedDevices.Load(dev)
@@ -54,10 +74,14 @@ func fromInfo(info os.FileInfo, trusted func() bool) (Stamp, bool) {
 }
 
 func statStamp(path string, info os.FileInfo) (Stamp, bool) {
-	return fromInfo(info, func() bool {
+	return fromInfo(info, pathFilesystemTrust(path))
+}
+
+func pathFilesystemTrust(path string) func() bool {
+	return func() bool {
 		var fs syscall.Statfs_t
 		return syscall.Statfs(path, &fs) == nil && trustedFilesystem(&fs)
-	})
+	}
 }
 
 func fstatStamp(file *os.File, info os.FileInfo) (Stamp, bool) {

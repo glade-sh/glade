@@ -1,0 +1,3 @@
+# Native DML capture
+
+Native exact rejections at APIs 62.0 and 67.0 are in `../nulls_order_mail_retry_lookup/org.tsv`, `../nulls_order_remaining_lookup/org.tsv`, and `../nulls_order_unit_measure_lookup/wrong-type.tsv`. Populated controls are in `../nulls_order_product_attributes_lookup/org.tsv` and `../nulls_order_unit_measure_lookup/org.tsv`.

@@ -2,16 +2,27 @@ package storage
 
 import (
 	"crypto/sha256"
-	"encoding/json"
+	"maps"
 	"reflect"
 	"testing"
 )
 
-// The digest is the serialized result on origin/main at 0574a2848cf9, plus the
+// The digest is the serialized result on the release main at 0574a2848cf9, plus the
 // native relationship orders of relationship_order_standard/org.tsv and the
 // captured MessagingSession.CampaignId supplement
-// (messaging_campaign_presence/facets.tsv).
+// (messaging_campaign_presence/facets.tsv), the captured describe facets of
+// the messaging required fields and PermissionsFieldServiceAccess on Profile
+// and PermissionSet (see plain_developer_spread_neighbor_test.go).
 // This uncaptured shape exercises lazy installs followed by a completed spread.
+// The pin also includes the catalog's Name.Type Knowledge__ka and Knowledge__kav
+// entries (knowledge_entity_picklists/catalog-baseline.tsv, restored by
+// scripts/remove-custom-entity-picklist-values.py). That is the only object
+// that differs from the previous pin: the stored catalog keeps the entries and
+// the REST and Apex routes project them per shape (REST lists them only in the
+// Knowledge-enabled shape, native rows in knowledge_entity_picklist_rest/org.tsv;
+// anonymous Apex omits them in every shape). The two entries carry the
+// catalogSynthesized provenance marker, which separates them from entries an
+// org stores.
 func TestSpreadReleaseNeighborDigest(t *testing.T) {
 	was := SetStandardCatalogReleaseEnabled(true)
 	defer SetStandardCatalogReleaseEnabled(was)
@@ -20,12 +31,31 @@ func TestSpreadReleaseNeighborDigest(t *testing.T) {
 		EnsureStandardObject(&org, name)
 	}
 	MaterializeStandardObjectSpread(&org)
-	data, err := json.Marshal(org)
+	// The pin predates the currency facets captured in the embedded describe.
+	// TestOpportunityLineItemPriceScaleNativeConformance checks the resulting
+	// price reads at APIs 50–68. Compare the six new values directly, then
+	// compare every other byte against the original pin.
+	item := org.Objects["OpportunityLineItem"]
+	item.Definition.Fields = maps.Clone(item.Definition.Fields)
+	for _, name := range []string{"UnitPrice", "TotalPrice"} {
+		field := item.Definition.Fields[name]
+		if field.Precision != 18 || field.Scale != 2 || !field.ScaleSpecified {
+			t.Fatalf("OpportunityLineItem.%s precision=%d scale=%d specified=%t", name, field.Precision, field.Scale, field.ScaleSpecified)
+		}
+		field.Precision, field.Scale, field.ScaleSpecified = 0, 0, false
+		item.Definition.Fields[name] = field
+	}
+	org.Objects["OpportunityLineItem"] = item
+	// The complete pin adds the five stored finance fields and the currency
+	// facets checked against the API 67.0 PU describe. The stored USD choice
+	// carries its generated provenance so record reads can defer to the DML default.
+	const completeSHA = "92bbeca02b89d902a0260ca2dfec752707c7487f366e72a04b532cde95476b3c"
+	data, err := marshalHistoricalSpreadBaseline(t, org, completeSHA)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := sha256.Sum256(data); got != [32]byte{0x28, 0x24, 0x05, 0x20, 0xb4, 0xce, 0x4b, 0x4c, 0x45, 0x00, 0x52, 0x1a, 0x2c, 0x78, 0xd7, 0x18, 0xea, 0xae, 0x72, 0x67, 0x82, 0x25, 0x62, 0xe6, 0x9c, 0xd8, 0x21, 0x93, 0x09, 0xb4, 0x19, 0x7c} {
-		t.Fatalf("serialized neighbor differs from origin/main: %x", got)
+	if got := sha256.Sum256(data); got != [32]byte{0xcd, 0xf1, 0x32, 0x51, 0x8c, 0x43, 0x6d, 0xc5, 0xd0, 0xbb, 0xc8, 0x7d, 0x13, 0x67, 0xcb, 0xee, 0x45, 0xee, 0x48, 0xe9, 0xa4, 0xd0, 0xd9, 0x25, 0x89, 0xca, 0xca, 0x6e, 0xd5, 0x54, 0x76, 0x53} {
+		t.Fatalf("serialized neighbor differs from the release baseline: %x", got)
 	}
 }
 

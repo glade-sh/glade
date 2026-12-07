@@ -1,0 +1,3 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+neighbor_g2_35_34_all_anonymous_local_50_0	50.0	anonymous-local	false	false	compile error: 3:30 \n SELECT FIELDS(ALL) FROM Account \n        ^ \n ERROR at Row:1:Column:8 \n The SOQL FIELDS function is not supported in this version of the API	n/a	n/a	n/a
+neighbor_g2_35_34_custom_anonymous_local_50_0	50.0	anonymous-local	false	false	compile error: 3:30 \n SELECT FIELDS(CUSTOM) FROM Account \n        ^ \n ERROR at Row:1:Column:8 \n The SOQL FIELDS function is not supported in this version of the API	n/a	n/a	n/a

@@ -252,12 +252,17 @@ func (vm *VM) sendEmailWithRecipientValidation(args []Value, result *Result, req
 		}
 	}
 	validateOrgWideSender := len(args) == 2 && args[1].Kind == ValueBool && !args[1].Bool
+	singlePartialSend := validateOrgWideSender && len(args[0].List) == 1
 	validationErrors := make([][]Value, len(args[0].List))
 	for i, message := range args[0].List {
-		validationErrors[i] = vm.localSendEmailValidationErrors(message, requireRecipient, validateOrgWideSender)
+		validationErrors[i] = vm.localSendEmailValidationErrors(message, requireRecipient, validateOrgWideSender, singlePartialSend)
 		if len(validationErrors[i]) > 0 && allOrNothing {
 			validation := validationErrors[i][0]
-			return Null, newExceptionError("EmailException", fmt.Sprintf("SendEmail failed. First exception on row %d; first error: %s, %s: []", i, validation.Fields["statusCode"].Text, validation.Fields["message"].Text))
+			fields := make([]string, 0, len(validation.Fields["fields"].List))
+			for _, field := range validation.Fields["fields"].List {
+				fields = append(fields, field.String())
+			}
+			return Null, newExceptionError("EmailException", fmt.Sprintf("SendEmail failed. First exception on row %d; first error: %s, %s: [%s]", i, validation.Fields["statusCode"].Text, validation.Fields["message"].Text, strings.Join(fields, ", ")))
 		}
 	}
 	if err := vm.incrementLimit("emailInvocations", 1); err != nil {
@@ -324,11 +329,20 @@ func (vm *VM) sendEmailMessage(args []Value, result *Result) (Value, error) {
 	if len(args) == 0 || len(args) > 2 {
 		return Null, fmt.Errorf("Messaging.sendEmailMessage expects email message Ids and optional allOrNothing")
 	}
+	// The captured null argument encounters the Draft Email prerequisite.
+	if args[0].Kind == ValueNull {
+		return Null, newExceptionError("System.UnexpectedException", "Draft Email not enabled.")
+	}
 	if args[0].Kind != ValueList {
 		return Null, fmt.Errorf("Messaging.sendEmailMessage expects List<Id>")
 	}
 	if len(args) == 2 && args[1].Kind != ValueBool {
 		return Null, fmt.Errorf("Messaging.sendEmailMessage allOrNothing expects Boolean")
+	}
+	// The INT6 anonymous, saved, and trigger captures also reach the Draft
+	// Email prerequisite with a List<Id> containing only one null element.
+	if strings.EqualFold(args[0].Type, "List<Id>") && len(args[0].List) == 1 && args[0].List[0].Kind == ValueNull {
+		return Null, newExceptionError("System.UnexpectedException", "Draft Email not enabled.")
 	}
 	for _, id := range args[0].List {
 		if _, ok := idValueText(id); !ok {
@@ -655,7 +669,7 @@ func parseInboundEmailAddressList(raw string) Value {
 	return List(values...)
 }
 
-func (vm *VM) localSendEmailValidationErrors(message Value, requireRecipient, validateOrgWideSender bool) []Value {
+func (vm *VM) localSendEmailValidationErrors(message Value, requireRecipient, validateOrgWideSender, singlePartialSend bool) []Value {
 	if reason := localEmailValidationError(message, requireRecipient); reason != "" {
 		return []Value{newSendEmailValidationError(reason, "REQUIRED_FIELD_MISSING", emailFieldString(message, "targetObjectId"))}
 	}
@@ -673,7 +687,7 @@ func (vm *VM) localSendEmailValidationErrors(message Value, requireRecipient, va
 	var errors []Value
 	if message.Type == "Messaging.SingleEmailMessage" {
 		targetID := emailFieldString(message, "targetObjectId")
-		if validation := vm.currentUserTargetActivityValidation(message, validateOrgWideSender); validation.Kind != ValueNull {
+		if validation := vm.currentUserTargetActivityValidation(message, validateOrgWideSender, singlePartialSend); validation.Kind != ValueNull {
 			errors = append(errors, validation)
 		}
 		if object, known := vm.sObjectNameForID(targetID); known && object != "User" && object != "Contact" && object != "Lead" && object != "Person" {
@@ -688,49 +702,57 @@ func (vm *VM) localSendEmailValidationErrors(message Value, requireRecipient, va
 		// Validate the actual entries, including empty and null strings. The
 		// recipient count must not discard invalid addresses (R098-R100).
 		for _, field := range []string{"toAddresses", "ccAddresses", "bccAddresses"} {
+			var nonNullErrors []Value
 			for _, address := range message.Fields[field].List {
-				text := stringValue(address)
+				// Native reports null entries before malformed addresses.
+				if address.Kind == ValueNull {
+					validation := newSendEmailValidationError("Email address is invalid: null", "INVALID_EMAIL_ADDRESS", targetID)
+					validation.Fields["fields"] = List(String(field), Null)
+					errors = append(errors, validation)
+					continue
+				}
 				if field == "toAddresses" {
-					if validation, handled := vm.singleEmailIDRecipientValidation(message, address); handled {
+					if validation, handled := vm.singleEmailIDRecipientValidation(message, address, singlePartialSend); handled {
 						if validation.Kind != ValueNull {
-							errors = append(errors, validation)
+							nonNullErrors = append(nonNullErrors, validation)
 						}
 						continue
 					}
 				}
-				_, err := mail.ParseAddress(text)
-				if address.Kind == ValueNull || err != nil {
-					if address.Kind == ValueNull {
-						text = "null"
-					}
+				text := stringValue(address)
+				if _, err := mail.ParseAddress(text); err != nil {
 					validation := newSendEmailValidationError("Email address is invalid: "+text, "INVALID_EMAIL_ADDRESS", targetID)
 					validation.Fields["fields"] = List(String(field), String(text))
-					if field == "toAddresses" && vm.singleNullEmailAddressObservation(message, address) {
-						validation.Fields["fields"] = List(String(field), Null)
-					}
-					errors = append(errors, validation)
+					nonNullErrors = append(nonNullErrors, validation)
 				}
 			}
+			errors = append(errors, nonNullErrors...)
 		}
 	}
 	if len(errors) > 0 {
 		return errors
 	}
-	if validation := vm.localSendEmailRecipientValidationError(message, validateOrgWideSender); validation.Kind != ValueNull {
+	if validation := vm.localSendEmailRecipientValidationError(message, validateOrgWideSender, singlePartialSend); validation.Kind != ValueNull {
 		return []Value{validation}
 	}
 	return nil
 }
 
 // Validate against the stored recipient, not a possibly stale caller record.
-func (vm *VM) localSendEmailRecipientValidationError(message Value, validateOrgWideSender bool) Value {
+func (vm *VM) localSendEmailRecipientValidationError(message Value, validateOrgWideSender, singlePartialSend bool) Value {
 	if message.Type == "Messaging.SingleEmailMessage" && vm.Org != nil {
 		// Native: absent_org_wide_email/org.tsv. Only validate the captured
 		// sender ID shape for the explicit false overload when the local catalog
 		// has a live record to compare against.
 		senderID := emailFieldString(message, "orgWideEmailAddressId")
-		if validateOrgWideSender && strings.HasPrefix(senderID, "0D2") && vm.capturedOrgWideEmailContext() &&
-			validateApexID(senderID) == nil && vm.capturedOrgWideEmailShape(message) {
+		if singlePartialSend && strings.HasPrefix(senderID, "0D2") && validateApexID(senderID) == nil &&
+			vm.capturedEmptyOrgWideEmailShape(message) && len(vm.Org.Objects["OrgWideEmailAddress"].Records) == 0 {
+			return newSendEmailValidationError("invalid cross reference id", "INVALID_CROSS_REFERENCE_KEY", "")
+		}
+		if validateOrgWideSender && strings.HasPrefix(senderID, "0D2") && validateApexID(senderID) == nil &&
+			(vm.capturedOrgWideEmailContext() ||
+				singlePartialSend && emailFieldString(message, "targetObjectId") == "" && vm.anonymousPlainEmail(message)) &&
+			vm.capturedOrgWideEmailShape(message) {
 			objectName, ok := vm.resolveObjectName("OrgWideEmailAddress")
 			if !ok {
 				objectName = "OrgWideEmailAddress"
@@ -944,6 +966,7 @@ func (vm *VM) persistSentEmailMessage(captured CapturedEmail, result *Result) er
 		}
 	}
 	engine := vm.newDMLEngine(result)
+	engine.SkipEmailAddressValidation = true
 	inserted := engine.Insert([]storage.Record{{Object: "EmailMessage", Fields: fields}})
 	if len(inserted) != 1 || !inserted[0].Success {
 		if len(inserted) == 1 && inserted[0].Error != "" {
@@ -2035,7 +2058,7 @@ func callEmailFileAttachmentMember(receiver Value, method string, args []Value) 
 		return Null, receiver, false, false, nil
 	}
 }
-func callSingleEmailMessageMember(receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
+func (vm *VM) callSingleEmailMessageMember(receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
 	method = canonicalPlatformObjectMemberName(receiver.Type, method)
 	switch method {
 	case "setToAddresses", "setCcAddresses", "setBccAddresses", "setFileAttachments", "setEntityAttachments", "setDocumentAttachments", "setTargetObjectIds":
@@ -2058,6 +2081,12 @@ func callSingleEmailMessageMember(receiver Value, method string, args []Value) (
 		if value.Kind == ValueString {
 			var choices []string
 			switch method {
+			case "setTemplateId":
+				id, err := vm.coerceStringToID(value)
+				if err != nil {
+					return Null, receiver, false, true, err
+				}
+				value = id
 			case "setOptOutPolicy":
 				choices = []string{"SEND", "FILTER", "REJECT"}
 			case "setEmailPriority":

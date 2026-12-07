@@ -12,7 +12,7 @@ import (
 func TestCIWorkerClassificationArtifact(t *testing.T) {
 	dir := t.TempDir()
 	input, artifact := filepath.Join(dir, "input.json"), filepath.Join(dir, "classification.json")
-	if err := os.WriteFile(input, []byte(`[{"jobs":[{"name":"a","status":"completed","conclusion":"cancelled"},{"name":"b","status":"completed","conclusion":"failure"}]}]`), 0600); err != nil {
+	if err := os.WriteFile(input, []byte(`[{"attempt":1,"jobs":[{"name":"a","status":"completed","conclusion":"cancelled"},{"name":"b","status":"completed","conclusion":"failure"}]}]`), 0600); err != nil {
 		t.Fatal(err)
 	}
 	cmd := exec.Command("python3", "ci-worker-classification.py", input)

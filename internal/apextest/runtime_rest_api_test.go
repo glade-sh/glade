@@ -28,7 +28,8 @@ func TestRuntimeRESTAPIContextAcrossSetupStaticAndCaches(t *testing.T) {
   String current=JSON.serialize(new Account(Id='001000000000001'));
   System.assert(current.contains('/services/data/v'+version+'/sobjects/Account/'),current);
  }
- @IsTest static void defaultContext() { verify('65.0'); }
+ @IsTest static void defaultContext() { verify('68.0'); }
+ @IsTest static void explicit65Context() { verify('65.0'); }
  @IsTest static void explicitContext() { verify('67.0'); }
 }`)
 	index := loadTestIndex(t, root)
@@ -45,7 +46,7 @@ func TestRuntimeRESTAPIContextAcrossSetupStaticAndCaches(t *testing.T) {
 		version, method string
 		clear           bool
 	}{
-		{"", "defaultContext", false}, {"67.0", "explicitContext", false}, {"", "defaultContext", false},
+		{"", "defaultContext", false}, {"65.0", "explicit65Context", false}, {"67.0", "explicitContext", false}, {"", "defaultContext", false},
 		{"67.0", "explicitContext", true}, {"", "defaultContext", false},
 	} {
 		if step.clear {
@@ -60,7 +61,7 @@ func TestRuntimeRESTAPIContextAcrossSetupStaticAndCaches(t *testing.T) {
 		}
 		expected := step.version
 		if expected == "" {
-			expected = storage.DefaultRESTAPIVersion
+			expected = "68.0"
 		}
 		if summary := run.Summary(); summary.Total != 1 || summary.Passed != 1 || run.RuntimeRESTAPIVersion != expected {
 			body, _ := json.Marshal(run)
@@ -80,5 +81,33 @@ func TestRuntimeRESTAPIContextAcrossSetupStaticAndCaches(t *testing.T) {
 	}
 	if !strings.Contains(run.Suites[0].Cases[0].Problem.Message, "unsupported REST API version") {
 		t.Fatalf("wrong rejection: %#v", run)
+	}
+}
+
+// The native apex-test capture in chunk-05.jsonl, rows 1247–1265, has the
+// same parent and child REST references at every source API from 50 to 68.
+func TestDefaultTestOrgQueriedSObjectReferences(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"50.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+	dir := filepath.Join(root, "force-app/main/default/classes")
+	writeFile(t, filepath.Join(dir, "ReferenceTest.cls-meta.xml"), `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>50.0</apiVersion><status>Active</status></ApexClass>`)
+	writeFile(t, filepath.Join(dir, "ReferenceTest.cls"), `@IsTest private class ReferenceTest {
+ @IsTest static void queriedReferences() {
+  Account parent = new Account(Name='ParentCo');
+  insert parent;
+  Contact child = new Contact(LastName='Kid', AccountId=parent.Id);
+  insert child;
+  Account queried = [SELECT Id, Name, (SELECT Id, LastName FROM Contacts) FROM Account WHERE Id=:parent.Id];
+  String expected = '{"attributes":{"type":"Account","url":"/services/data/v68.0/sobjects/Account/' + parent.Id +
+   '"},"Id":"' + parent.Id + '","Name":"ParentCo","Contacts":{"totalSize":1,"done":true,"records":[' +
+   '{"attributes":{"type":"Contact","url":"/services/data/v68.0/sobjects/Contact/' + child.Id +
+   '"},"AccountId":"' + parent.Id + '","Id":"' + child.Id + '","LastName":"Kid"}]}}';
+  System.assertEquals(expected, JSON.serialize(queried));
+ }
+}`)
+	run := Run(loadTestIndex(t, root), Options{SelectedClasses: []string{"ReferenceTest"}, NoDiskCache: true, Parallelism: 1})
+	if summary := run.Summary(); summary.Total != 1 || summary.Passed != 1 {
+		body, _ := json.Marshal(run)
+		t.Fatalf("queried reference assertion failed: %s", body)
 	}
 }

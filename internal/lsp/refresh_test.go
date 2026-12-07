@@ -64,6 +64,7 @@ func TestRefreshCoalesces(t *testing.T) {
 		t.Fatal("coalesced refresh did not start")
 	}
 	c.send(map[string]any{"id": 1, "method": "shutdown"})
+	c.send(map[string]any{"method": "exit"})
 	if err := <-c.served; err != nil {
 		t.Fatal(err)
 	}
@@ -100,6 +101,7 @@ func TestRefreshStaleGenerationRetriesOnce(t *testing.T) {
 	case <-time.After(200 * time.Millisecond):
 	}
 	c.send(map[string]any{"id": 1, "method": "shutdown"})
+	c.send(map[string]any{"method": "exit"})
 	<-c.served
 }
 
@@ -123,6 +125,7 @@ func TestRefreshDoesNotPublishInvalidGeneration(t *testing.T) {
 		}
 	}
 	c.send(map[string]any{"id": 1, "method": "shutdown"})
+	c.send(map[string]any{"method": "exit"})
 	if err := <-c.served; err != nil {
 		t.Fatal(err)
 	}

@@ -142,6 +142,7 @@ func TestRuntimePatchFingerprintBindsBehaviorAffectingPayload(t *testing.T) {
 		{name: "class api version", mutate: func(entry *runtimeCacheEntry) {
 			entry.Classes[0].APIVersion = "67.0"
 		}},
+		{"class saved API version", func(entry *runtimeCacheEntry) { entry.Classes[0].SavedAPIVersion = "20.0" }},
 		{"method", func(entry *runtimeCacheEntry) {
 			method := entry.Methods["Example.run"]
 			method.Program.Source = "changed source"
@@ -152,6 +153,11 @@ func TestRuntimePatchFingerprintBindsBehaviorAffectingPayload(t *testing.T) {
 			method.APIVersion = "67.0"
 			entry.Methods["Example.run"] = method
 		}},
+		{"method saved API version", func(entry *runtimeCacheEntry) {
+			method := entry.Methods["Example.run"]
+			method.SavedAPIVersion = "20.0"
+			entry.Methods["Example.run"] = method
+		}},
 		{"dml mode", func(entry *runtimeCacheEntry) {
 			method := entry.Methods["Example.run"]
 			method.Program.Instructions[0].DMLMode = ir.DMLModeUser
@@ -159,7 +165,11 @@ func TestRuntimePatchFingerprintBindsBehaviorAffectingPayload(t *testing.T) {
 		}},
 		{"class", func(entry *runtimeCacheEntry) { entry.Classes[0].Name = "ChangedClass" }},
 		{"trigger", func(entry *runtimeCacheEntry) { entry.Triggers[0].Timing = "after" }},
+		{"trigger helper body", func(entry *runtimeCacheEntry) {
+			entry.Triggers[0].LocalMethods["decorate"].Program.Instructions[0].DMLMode = ir.DMLModeUser
+		}},
 		{"trigger API version", func(entry *runtimeCacheEntry) { entry.Triggers[0].APIVersion = "67.0" }},
+		{"trigger saved API version", func(entry *runtimeCacheEntry) { entry.Triggers[0].SavedAPIVersion = "20.0" }},
 		{"field value", func(entry *runtimeCacheEntry) {
 			field := entry.Classes[0].StaticFields["State"]
 			field.Value = vm.Int(99)
@@ -398,7 +408,8 @@ func runtimeFingerprintFixture(size int) runtimeCacheEntry {
 		},
 		Classes: classes,
 		Triggers: []vm.Trigger{
-			{Name: "FirstTrigger", Namespace: "pkg", Object: "Account", Timing: "before", Operation: "insert", Program: program, File: "First.trigger", Line: 1, Column: 1},
+			{Name: "FirstTrigger", Namespace: "pkg", Object: "Account", Timing: "before", Operation: "insert", Program: program, File: "First.trigger", Line: 1, Column: 1,
+				LocalMethods: map[string]vm.Method{"decorate": {Name: "FirstTrigger.decorate", Program: program}}},
 			{Name: "SecondTrigger", Object: "Contact", Timing: "after", Operation: "update", Program: program, File: "Second.trigger", Line: 2, Column: 3},
 		},
 		TriggerErrors: []error{runtimeFingerprintErrorA("trigger failure")},

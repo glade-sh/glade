@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"reflect"
 	"strconv"
 	"strings"
 	"time"
@@ -890,36 +889,21 @@ func jsonParserMaterializedView(value Value) Value {
 }
 
 // jsonParserHeapSize counts the original logical token graph without building it.
-func jsonParserHeapSize(value Value, seen map[approxVisitKey]bool) int {
-	key := approxVisitKey{kind: ValueObject, ref: value.Ref}
-	if key.ref == 0 && value.Fields != nil {
-		key.ptr = reflect.ValueOf(value.Fields).Pointer()
-	}
-	if key.ref != 0 || key.ptr != 0 {
-		if seen[key] {
-			return 0
-		}
-		seen[key] = true
+func jsonParserHeapSize(value Value, seen *heapVisitSet) int {
+	if seen.visited(value, heapObjectBit) {
+		return 0
 	}
 	total := 32 + len(value.Type)
 	tokens := value.Fields["tokens"]
-	tokenKey := approxVisitKey{kind: ValueList, ref: tokens.Ref}
-	if tokenKey.ref == 0 && len(tokens.List) > 0 {
-		tokenKey.ptr = reflect.ValueOf(tokens.List).Pointer()
-	}
 	listSize, _ := strconv.Atoi(tokens.Runtime)
-	if tokenKey.ref != 0 || tokenKey.ptr != 0 {
-		if seen[tokenKey] {
-			listSize = 0
-		} else {
-			seen[tokenKey] = true
-		}
+	if seen.visited(tokens, heapListBit) {
+		listSize = 0
 	}
 	total += len("tokens") + listSize
 	if listSize != 0 {
 		cleared := value.Fields["lastClearedToken"]
 		if _, err := strconv.Atoi(cleared.Runtime); err == nil && cleared.Ref != 0 {
-			seen[approxVisitKey{kind: ValueObject, ref: cleared.Ref}] = true
+			seen.visited(cleared, heapObjectBit)
 		}
 	}
 	for name, child := range value.Fields {

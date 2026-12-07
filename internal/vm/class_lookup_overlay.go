@@ -220,13 +220,14 @@ func (vm *VM) freezeClassLookupOverlay(o *classLookupOverlay) bool {
 	}
 	generation := nextClassLookupGeneration.Add(1)
 	layer := &frozenClassLookup{
-		generation:    generation,
-		keys:          keys,
-		base:          root,
-		written:       o.written,
-		searchEntries: mergeClassNameSearchEntries(from.searchEntries, o.added),
-		topLevel:      vm.patchTopLevelClassLookup(from.topLevel, root.contributors, writtenByTop, o.affectedTop),
-		copyPlan:      plan,
+		generation:        generation,
+		keys:              keys,
+		base:              root,
+		written:           o.written,
+		searchEntries:     mergeClassNameSearchEntries(from.searchEntries, o.added),
+		topLevel:          vm.patchTopLevelClassLookup(from.topLevel, root.contributors, writtenByTop, o.affectedTop),
+		copyPlan:          plan,
+		heapStaticClasses: vm.Classes,
 	}
 	vm.frozenClassLookup = layer
 	vm.sharedClassCopyPlan = plan

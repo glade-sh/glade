@@ -1,0 +1,53 @@
+id	api	route	source	expected
+initial/direct/indirect/duplicate	62.0	anonymous	probe.apex	org.tsv
+bulk/private contact/duplicate direct	62.0	anonymous	timing.apex	org.tsv
+partial failure and retry	62.0	anonymous	partial.apex	org.tsv
+direct and indirect assertions	62.0	named	RelationAccountTest.observe	org.tsv
+initial/direct/indirect/duplicate	67.0	anonymous	probe.apex	org.tsv
+bulk/private contact/duplicate direct	67.0	anonymous	timing.apex	org.tsv
+partial failure and retry	67.0	anonymous	partial.apex	org.tsv
+direct and indirect assertions	67.0	named	RelationAccountTest.observe	org.tsv
+initial/direct/indirect/duplicate	68.0	anonymous	probe.apex	org.tsv
+bulk/private contact/duplicate direct	68.0	anonymous	timing.apex	org.tsv
+partial failure and retry	68.0	anonymous	partial.apex	org.tsv
+direct and indirect assertions	68.0	named	RelationAccountTest.observe	org.tsv
+insert-side upsert	62.0	anonymous	upsert.apex	org.tsv
+insert-side upsert	67.0	anonymous	upsert.apex	org.tsv
+insert-side upsert	68.0	anonymous	upsert.apex	org.tsv
+reassignment, promotion and clearing	62.0	anonymous	lifecycle.apex	org.tsv
+DML statement and row accounting at the limit	62.0	anonymous	limits.apex	org.tsv
+relationship trigger order and Contact visibility	62.0	anonymous	transitions.apex	org.tsv
+Contact index and rollback on relationship trigger failure	62.0	anonymous	failure.apex	org.tsv
+indirect Roles validation	62.0	anonymous	validation.apex	org.tsv
+reassignment, promotion and clearing	62.0	named	ACRLifecycleTest.observe	org.tsv
+DML statement and row accounting at the limit	62.0	named	ACRLifecycleTest.limits	org.tsv
+indirect Roles validation	62.0	named	ACRValidationTest.observe	org.tsv
+relationship trigger order and Contact visibility	62.0	named	ACRReviewNativeTest.transitions	org.tsv
+Contact index and rollback on relationship trigger failure	62.0	named	ACRReviewNativeTest.failure	org.tsv
+reassignment, promotion and clearing	67.0	anonymous	lifecycle.apex	org.tsv
+DML statement and row accounting at the limit	67.0	anonymous	limits.apex	org.tsv
+relationship trigger order and Contact visibility	67.0	anonymous	transitions.apex	org.tsv
+Contact index and rollback on relationship trigger failure	67.0	anonymous	failure.apex	org.tsv
+indirect Roles validation	67.0	anonymous	validation.apex	org.tsv
+reassignment, promotion and clearing	67.0	named	ACRLifecycleTest.observe	org.tsv
+DML statement and row accounting at the limit	67.0	named	ACRLifecycleTest.limits	org.tsv
+indirect Roles validation	67.0	named	ACRValidationTest.observe	org.tsv
+relationship trigger order and Contact visibility	67.0	named	ACRReviewNativeTest.transitions	org.tsv
+Contact index and rollback on relationship trigger failure	67.0	named	ACRReviewNativeTest.failure	org.tsv
+reassignment, promotion and clearing	68.0	anonymous	lifecycle.apex	org.tsv
+DML statement and row accounting at the limit	68.0	anonymous	limits.apex	org.tsv
+relationship trigger order and Contact visibility	68.0	anonymous	transitions.apex	org.tsv
+Contact index and rollback on relationship trigger failure	68.0	anonymous	failure.apex	org.tsv
+indirect Roles validation	68.0	anonymous	validation.apex	org.tsv
+reassignment, promotion and clearing	68.0	named	ACRLifecycleTest.observe	org.tsv
+DML statement and row accounting at the limit	68.0	named	ACRLifecycleTest.limits	org.tsv
+indirect Roles validation	68.0	named	ACRValidationTest.observe	org.tsv
+relationship trigger order and Contact visibility	68.0	named	ACRReviewNativeTest.transitions	org.tsv
+Contact index and rollback on relationship trigger failure	68.0	named	ACRReviewNativeTest.failure	org.tsv
+promotion preserves inactive status and EndDate	68.0	anonymous	inactive.apex	org.tsv
+before-insert rewrite and nested reparent of a generated relationship	62.0	anonymous	direct.apex	org.tsv
+before-insert rewrite and nested reparent of a generated relationship	62.0	named	GeneratedRelationTest.observe	org.tsv
+before-insert rewrite and nested reparent of a generated relationship	67.0	anonymous	direct.apex	org.tsv
+before-insert rewrite and nested reparent of a generated relationship	67.0	named	GeneratedRelationTest.observe	org.tsv
+before-insert rewrite and nested reparent of a generated relationship	68.0	anonymous	direct.apex	org.tsv
+before-insert rewrite and nested reparent of a generated relationship	68.0	named	GeneratedRelationTest.observe	org.tsv

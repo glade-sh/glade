@@ -1,7 +1,7 @@
 capture: Datacloud.FindDuplicates verdicts and match confidences for the standard Account, Contact and Lead matching rules, the cross-object Contact and Lead rules, custom rules with OR groups and three items, a custom Person Account rule, and Company Name pairs for Syllable Alignment
-orgs: three fresh 1-day scratch orgs on campaign Dev Hubs (one with the PersonAccounts feature), each deleted after its run
+original orgs: three fresh 1-day scratch orgs on campaign Dev Hubs (one with the PersonAccounts feature), each deleted after its run
 route: anonymous Apex (insert the existing records, then findDuplicates on unsaved candidates; up to 50 candidates per call)
-apis: 67.0 for every row; 62.0 for the rows listed as 62 in org.tsv
+original APIs: 67.0 for every row; 62.0 for the rows listed as 62 in org.tsv
 row value: {"object","exist_object","rule","existing","candidates","matches"}; matches are [candidate index, existing index, confidence]; a field named _Account stands for the account the contact belongs to
 rules: Standard_Account_Match_Rule_v1_0, Standard_Contact_Match_Rule_v1_1, Standard_Lead_Match_Rule_v1_0 (the two cross-object duplicate rules were activated), custom rules FzName, FzOrNameCity, FzThree, FzMixOr, FzOrFLP, FzEmailOrLast, FzFirstLast and the Person Account rule FzPA (definitions in standard_rules_conformance_test.go)
 ids: records are tagged by index; no record, org or user id, username or alias is stored
@@ -12,3 +12,11 @@ capture note: the first orgs reached their daily limit of Apex log headers; rows
 shapes rows: Standard.Shapes.* repeat the standard Contact, Lead and Account rules with digit-suffixed and non-Latin names (one more fresh scratch org, 67.0 and 62.0)
 blank-name caveat: a record whose required Name or LastName was blank carried the placeholder Blankrow on both sides, so no row covers blank required names
 public-safe scrub after capture: the domains of public mail providers in email values were replaced by synthetic provider-<name>.example domains (equal domains stay equal; the native verdicts were captured with the real domains, gmail.com included, and a free-mail domain counted like any other), and company names that contain one word the repository guard rejects were replaced by placeholders with their cross matches removed
+
+2026-12-02 UTC recapture
+One fresh Developer Edition scratch org with PersonAccounts ran all 142 cases at each of APIs 50.0–61.0, 63.0–66.0 and 68.0. Deletion was verified through the Dev Hub.
+The input records and candidate order came from the full API 67.0 panels in the pre-scrub org.tsv at commit 5198f3550. The API 62.0 capture covers 59 cases and used shorter candidate lists in five of them.
+The scratch org used its native standard rules, including both cross-object rules, and the eight custom matching rules named above. Rule setup used Metadata API 67.0. Each anonymous Apex block ran at its row's API version.
+Each block inserted the synthetic records, called Datacloud.FindDuplicates on at most 50 candidates, mapped returned record IDs to their input positions, and rolled back the seed data. Each batch with room for an extra candidate included a positive control. Only complete candidate responses were accepted.
+The first results came from the anonymous Apex debug log. After Salesforce stopped returning log markers, the same block stored the index and confidence output in a temporary Task after rollback. The runner read and deleted each Task. Both transports returned identical results on the Account family, Person Account and custom OR control panels.
+All 2,414 new rows returned the same matched pairs and confidences as API 67.0 on identical inputs, including before public scrubbing. The published rows apply the existing provider-domain substitutions, company-name placeholders and cross-match removals.

@@ -2,9 +2,11 @@ package typesys
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/diagnostic"
@@ -104,6 +106,69 @@ func TestOverlayUpdateEqualsDiskUpdate(t *testing.T) {
 			got.sourceDigests.volatile = false
 			if !reflect.DeepEqual(got, want) {
 				t.Fatal("overlay index differs from disk update")
+			}
+		})
+	}
+}
+
+func TestOverlayTypeSliceMatchesRebuildAndOwnsStorage(t *testing.T) {
+	for _, tc := range []struct {
+		name           string
+		editedNested   int
+		retainedNested int
+	}{
+		{name: "unchanged type count", retainedNested: 16},
+		{name: "remove nested types", editedNested: 1024},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			classWithNestedTypes := func(name string, nested int) string {
+				var source strings.Builder
+				fmt.Fprintf(&source, "public class %s { public void run() {}", name)
+				for i := range nested {
+					fmt.Fprintf(&source, " class Nested%d {}", i)
+				}
+				source.WriteString(" }")
+				return source.String()
+			}
+			root := t.TempDir()
+			writeIncrementalSFDXProject(t, root, "")
+			classes := filepath.Join(root, "force-app/main/default/classes")
+			path := filepath.Join(classes, "First.cls")
+			writeFile(t, path, classWithNestedTypes("First", tc.editedNested))
+			writeFile(t, filepath.Join(classes, "Second.cls"), classWithNestedTypes("Second", tc.retainedNested))
+			p, err := project.Load(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			initial := Build(p, schema.Schema{})
+			if want := 2 + tc.editedNested + tc.retainedNested; len(initial.Types) != want {
+				t.Fatalf("initial type count = %d, want %d", len(initial.Types), want)
+			}
+			edited := "public class First { public Integer value; }"
+			overlay := NewSourceOverlay(map[string]string{path: edited})
+			next, ok := TryUpdateApexFileWithOverlay(initial, path, p, overlay)
+			if !ok {
+				t.Fatal("overlay update declined")
+			}
+			writeFile(t, path, edited)
+			diskProject, err := project.Load(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			rebuilt := Build(diskProject, schema.Schema{})
+			if !reflect.DeepEqual(next.Types, rebuilt.Types) {
+				t.Fatal("incremental types differ from disk rebuild")
+			}
+			if want := 2 + tc.retainedNested; len(next.Types) != want {
+				t.Fatalf("incremental type count = %d, want %d", len(next.Types), want)
+			}
+			for i := range next.Types {
+				if &next.Types[i] == &initial.Types[i] {
+					t.Fatalf("type %s shares its slice slot with the base index", next.Types[i].Name)
+				}
+			}
+			if cap(next.Types) != len(next.Types) {
+				t.Errorf("incremental type slice capacity = %d for %d types", cap(next.Types), len(next.Types))
 			}
 		})
 	}

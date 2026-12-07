@@ -1,0 +1,5 @@
+id	api	route	observation
+module-availability-static	58.0	module-compile	"{""errors"":[{""message"":""LWC module \""experience/blockBuilderApi\"" requires API version 66.0 or later; bundle uses 58.0""}],""success"":false}"
+module-availability-static	65.0	module-compile	"{""errors"":[{""message"":""LWC module \""experience/blockBuilderApi\"" requires API version 66.0 or later; bundle uses 65.0""}],""success"":false}"
+module-availability-static	66.0	module-compile	"{""success"":true}"
+module-availability-static	68.0	module-compile	"{""success"":true}"

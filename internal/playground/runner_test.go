@@ -1,6 +1,7 @@
 package playground
 
 import (
+	"bytes"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -299,8 +300,8 @@ func TestRunnerSchemaErrorsDoNotMutateAcrossColdAndWarmCaches(t *testing.T) {
 					}
 					runner.runtimeTemplate = nil
 				}
-				before := runner.Org()
-				visibleBefore := runner.CurrentOrg()
+				before := playgroundOrgJSON(t, runner.Org())
+				visibleBefore := playgroundOrgJSON(t, runner.CurrentOrg())
 				runner.loadWorkspaceIndex = schemaErrorLoader(t)
 
 				result, err := runner.Run(t.Context(), req)
@@ -308,11 +309,11 @@ func TestRunnerSchemaErrorsDoNotMutateAcrossColdAndWarmCaches(t *testing.T) {
 					t.Fatalf("Run() error = %v", err)
 				}
 				assertSourceCompileError(t, result, "schema field is invalid")
-				if !samePlaygroundOrg(t, runner.Org(), before) || !samePlaygroundOrg(t, runner.CurrentOrg(), visibleBefore) {
+				if !bytes.Equal(playgroundOrgJSON(t, runner.Org()), before) || !bytes.Equal(playgroundOrgJSON(t, runner.CurrentOrg()), visibleBefore) {
 					t.Fatal("schema error changed in-memory org state")
 				}
 				reopened := NewRunner(ws, RunnerOptions{Version: "test", DBPath: dbPath})
-				if !samePlaygroundOrg(t, reopened.Org(), before) {
+				if !bytes.Equal(playgroundOrgJSON(t, reopened.Org()), before) {
 					t.Fatal("schema error changed persisted state")
 				}
 			})
@@ -349,8 +350,8 @@ func TestRunnerSourceParseErrorsDoNotMutateAndRecover(t *testing.T) {
 			if err != nil {
 				t.Fatalf("SaveFile() error = %v", err)
 			}
-			before := runner.Org()
-			visibleBefore := runner.CurrentOrg()
+			before := playgroundOrgJSON(t, runner.Org())
+			visibleBefore := playgroundOrgJSON(t, runner.CurrentOrg())
 			loads := 0
 			runner.loadWorkspaceIndex = func(root string) (typesys.Index, []diagnostic.Diagnostic, error) {
 				loads++
@@ -364,11 +365,11 @@ func TestRunnerSourceParseErrorsDoNotMutateAndRecover(t *testing.T) {
 			if result.Status != RunStatusCompileError || len(result.Diagnostics) == 0 {
 				t.Fatalf("result = %#v, want parse compile error", result)
 			}
-			if len(result.Logs) != 0 || len(result.OrgDiff) != 0 || !samePlaygroundOrg(t, runner.Org(), before) || !samePlaygroundOrg(t, runner.CurrentOrg(), visibleBefore) {
+			if len(result.Logs) != 0 || len(result.OrgDiff) != 0 || !bytes.Equal(playgroundOrgJSON(t, runner.Org()), before) || !bytes.Equal(playgroundOrgJSON(t, runner.CurrentOrg()), visibleBefore) {
 				t.Fatalf("parse error changed execution state: result=%#v", result)
 			}
 			reopened := NewRunner(ws, RunnerOptions{Version: "test", DBPath: dbPath})
-			if !samePlaygroundOrg(t, reopened.Org(), before) {
+			if !bytes.Equal(playgroundOrgJSON(t, reopened.Org()), before) {
 				t.Fatal("parse error changed persisted state")
 			}
 			warm, err := runner.Run(t.Context(), RunRequest{AnonymousBody: "insert new Account(Name = 'must not persist');", Mode: mode, LimitMode: "permissive", UseCache: true})
@@ -418,15 +419,16 @@ func assertSourceCompileError(t *testing.T, result RunResult, message string) {
 
 func samePlaygroundOrg(t *testing.T, left, right storage.OrgState) bool {
 	t.Helper()
-	leftJSON, err := json.Marshal(left)
+	return bytes.Equal(playgroundOrgJSON(t, left), playgroundOrgJSON(t, right))
+}
+
+func playgroundOrgJSON(t *testing.T, org storage.OrgState) []byte {
+	t.Helper()
+	data, err := json.Marshal(org)
 	if err != nil {
-		t.Fatalf("marshal left org: %v", err)
+		t.Fatalf("marshal playground org: %v", err)
 	}
-	rightJSON, err := json.Marshal(right)
-	if err != nil {
-		t.Fatalf("marshal right org: %v", err)
-	}
-	return string(leftJSON) == string(rightJSON)
+	return data
 }
 
 func TestRunnerWarningDiagnosticsStillExecute(t *testing.T) {

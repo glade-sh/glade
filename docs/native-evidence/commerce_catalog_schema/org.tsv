@@ -1,0 +1,31 @@
+fixture	api	object	named_type_compile	named_field_reads_compile	named_global	anonymous_global	named_field_keys	anonymous_field_keys
+default	62.0	ProductCatalog	Invalid type: ProductCatalog	Invalid type: ProductCatalog	false	false	object absent	object absent
+default	62.0	ProductCategory	Invalid type: ProductCategory	Invalid type: ProductCategory	false	false	object absent	object absent
+default	62.0	ProductCategoryProduct	Invalid type: ProductCategoryProduct	Invalid type: ProductCategoryProduct	false	false	object absent	object absent
+default	62.0	Account	compiled	compiled	true	true	not probed	not probed
+default	62.0	MissingCatalogProbe__c	Invalid type: MissingCatalogProbe__c	not probed	false	false	object absent	object absent
+default	67.0	ProductCatalog	Invalid type: ProductCatalog	Invalid type: ProductCatalog	false	false	object absent	object absent
+default	67.0	ProductCategory	Invalid type: ProductCategory	Invalid type: ProductCategory	false	false	object absent	object absent
+default	67.0	ProductCategoryProduct	Invalid type: ProductCategoryProduct	Invalid type: ProductCategoryProduct	false	false	object absent	object absent
+default	67.0	Account	compiled	compiled	true	true	not probed	not probed
+default	67.0	MissingCatalogProbe__c	Invalid type: MissingCatalogProbe__c	not probed	false	false	object absent	object absent
+default	68.0	ProductCatalog	Invalid type: ProductCatalog	Invalid type: ProductCatalog	false	false	object absent	object absent
+default	68.0	ProductCategory	Invalid type: ProductCategory	Invalid type: ProductCategory	false	false	object absent	object absent
+default	68.0	ProductCategoryProduct	Invalid type: ProductCategoryProduct	Invalid type: ProductCategoryProduct	false	false	object absent	object absent
+default	68.0	Account	compiled	compiled	true	true	not probed	not probed
+default	68.0	MissingCatalogProbe__c	Invalid type: MissingCatalogProbe__c	not probed	false	false	object absent	object absent
+b2b	62.0	ProductCatalog	compiled	compiled	true	true	createdbyid,createddate,id,isdeleted,lastmodifiedbyid,lastmodifieddate,lastreferenceddate,lastvieweddate,name,numberofcategories,ownerid,systemmodstamp	createdbyid,createddate,id,isdeleted,lastmodifiedbyid,lastmodifieddate,lastreferenceddate,lastvieweddate,name,numberofcategories,ownerid,systemmodstamp
+b2b	62.0	ProductCategory	compiled	compiled	true	true	catalogid,createdbyid,createddate,description,id,isdeleted,isnavigational,lastmodifiedbyid,lastmodifieddate,lastreferenceddate,lastvieweddate,name,numberofproducts,parentcategoryid,sortorder,systemmodstamp	catalogid,createdbyid,createddate,description,id,isdeleted,isnavigational,lastmodifiedbyid,lastmodifieddate,lastreferenceddate,lastvieweddate,name,numberofproducts,parentcategoryid,sortorder,systemmodstamp
+b2b	62.0	ProductCategoryProduct	compiled	compiled	true	true	catalogid,createdbyid,createddate,id,isdeleted,isprimarycategory,lastmodifiedbyid,lastmodifieddate,name,productcategoryid,productid,producttocategory,systemmodstamp	catalogid,createdbyid,createddate,id,isdeleted,isprimarycategory,lastmodifiedbyid,lastmodifieddate,name,productcategoryid,productid,producttocategory,systemmodstamp
+b2b	62.0	Account	compiled	compiled	true	true	not probed	not probed
+b2b	62.0	MissingCatalogProbe__c	Invalid type: MissingCatalogProbe__c	not probed	false	false	object absent	object absent
+b2b	67.0	ProductCatalog	compiled	compiled	true	true	createdbyid,createddate,id,isdeleted,lastmodifiedbyid,lastmodifieddate,lastreferenceddate,lastvieweddate,name,numberofcategories,ownerid,systemmodstamp	createdbyid,createddate,id,isdeleted,lastmodifiedbyid,lastmodifieddate,lastreferenceddate,lastvieweddate,name,numberofcategories,ownerid,systemmodstamp
+b2b	67.0	ProductCategory	compiled	compiled	true	true	catalogid,createdbyid,createddate,description,id,isdeleted,isnavigational,lastmodifiedbyid,lastmodifieddate,lastreferenceddate,lastvieweddate,name,numberofproducts,parentcategoryid,sortorder,systemmodstamp	catalogid,createdbyid,createddate,description,id,isdeleted,isnavigational,lastmodifiedbyid,lastmodifieddate,lastreferenceddate,lastvieweddate,name,numberofproducts,parentcategoryid,sortorder,systemmodstamp
+b2b	67.0	ProductCategoryProduct	compiled	compiled	true	true	catalogid,createdbyid,createddate,id,isdeleted,isprimarycategory,lastmodifiedbyid,lastmodifieddate,name,productcategoryid,productid,producttocategory,systemmodstamp	catalogid,createdbyid,createddate,id,isdeleted,isprimarycategory,lastmodifiedbyid,lastmodifieddate,name,productcategoryid,productid,producttocategory,systemmodstamp
+b2b	67.0	Account	compiled	compiled	true	true	not probed	not probed
+b2b	67.0	MissingCatalogProbe__c	Invalid type: MissingCatalogProbe__c	not probed	false	false	object absent	object absent
+b2b	68.0	ProductCatalog	compiled	compiled	true	true	createdbyid,createddate,id,isdeleted,lastmodifiedbyid,lastmodifieddate,lastreferenceddate,lastvieweddate,name,numberofcategories,ownerid,systemmodstamp	createdbyid,createddate,id,isdeleted,lastmodifiedbyid,lastmodifieddate,lastreferenceddate,lastvieweddate,name,numberofcategories,ownerid,systemmodstamp
+b2b	68.0	ProductCategory	compiled	compiled	true	true	catalogid,createdbyid,createddate,description,id,isdeleted,isnavigational,lastmodifiedbyid,lastmodifieddate,lastreferenceddate,lastvieweddate,name,numberofproducts,parentcategoryid,sortorder,systemmodstamp	catalogid,createdbyid,createddate,description,id,isdeleted,isnavigational,lastmodifiedbyid,lastmodifieddate,lastreferenceddate,lastvieweddate,name,numberofproducts,parentcategoryid,sortorder,systemmodstamp
+b2b	68.0	ProductCategoryProduct	compiled	compiled	true	true	catalogid,createdbyid,createddate,id,isdeleted,isprimarycategory,lastmodifiedbyid,lastmodifieddate,name,productcategoryid,productid,producttocategory,systemmodstamp	catalogid,createdbyid,createddate,id,isdeleted,isprimarycategory,lastmodifiedbyid,lastmodifieddate,name,productcategoryid,productid,producttocategory,systemmodstamp
+b2b	68.0	Account	compiled	compiled	true	true	not probed	not probed
+b2b	68.0	MissingCatalogProbe__c	Invalid type: MissingCatalogProbe__c	not probed	false	false	object absent	object absent

@@ -70,7 +70,7 @@ func buildAnonymousSetup(index typesys.Index) (*anonymousSetup, bool) {
 	cacheable := true
 	reads := make(map[string]anonymousSourceRead, len(analyzer.sources.fallback))
 	for key, result := range analyzer.sources.fallback {
-		path, _, _ := strings.Cut(key, "\x00")
+		path := key.RequestedPath()
 		read := anonymousSourceRead{raw: result.text.raw, ok: result.ok}
 		if !read.matchesFile(path) {
 			// The file changed while the setup was reading it.

@@ -1,0 +1,44 @@
+Native required-lookup ordering capture, 2026-12-02 UTC
+
+One fresh Developer scratch org ran the 17 missing class API versions. The
+original 62.0 and 67.0 evidence comes from the 2026-11-09 capture.
+
+For each API below, sf project deploy start deployed the checked-in NullCore62
+and eight NullProbe62 classes from project/ with the target apiVersion in all
+nine class metadata files. All deployments succeeded. sf apex run test ran
+all eight test classes. The 144 method results per version were retrieved from
+ApexTestResult and matched to the 280 object-field pairs in refs.json using
+the method bodies and their original field groups.
+
+The intentional CAPTURE assertions supply the field observations in org.tsv.
+For a 4,000-character truncated message, the same helper body and grouped
+test input ran at the same API with version-specific class names. An output
+helper compressed the returned JSON before the assertion. Each decoded result
+matched the complete visible prefix of the original assertion. unreported.tsv
+records the native method diagnostic when the method failed before emitting
+a field observation. Record IDs, addresses, URLs and incident IDs are scrubbed.
+
+Class API   Field observations   Complete orderings   Fields without an observation
+50.0        273                  11                   7
+51.0        273                  13                   7
+52.0        273                  13                   7
+53.0        273                  13                   7
+54.0        273                  11                   7
+55.0        272                  11                   8
+56.0        272                  11                   8
+57.0        272                  11                   8
+58.0        271                  11                   9
+59.0        271                  11                   9
+60.0        271                  11                   9
+61.0        271                  11                   9
+63.0        271                  11                   9
+64.0        271                  12                   9
+65.0        271                  15                   9
+66.0        271                  15                   9
+68.0        271                  15                   9
+
+The recapture produced 4,620 field observations, including 206 sets of five
+orderings. The remaining 140 field attempts have a method diagnostic.
+
+The scratch org was deleted. A Dev Hub query matched its unique capture name
+and description to exactly one ScratchOrgInfo record and verified Status Deleted.

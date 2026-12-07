@@ -24,7 +24,7 @@ func TestFlowDBExternalRootRetargetAndRemoval(t *testing.T) {
 			writeTestFile(t, old, string(source))
 			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"../old","default":true}]}`)
 			db := filepath.Join(root, "org.sqlite")
-			store, org, err := openDBStore(db, root)
+			store, org, err := openDBStore(nil, db, root)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -45,7 +45,7 @@ func TestFlowDBExternalRootRetargetAndRemoval(t *testing.T) {
 			}
 			for _, phase := range []string{"cold", "warm"} {
 				t.Run(phase, func(t *testing.T) {
-					store, current, err := openDBStore(db, root)
+					store, current, err := openDBStore(nil, db, root)
 					if err != nil {
 						t.Fatal(err)
 					}

@@ -1,0 +1,4 @@
+Captured in a Developer edition scratch org, deleted after capture.
+Anonymous Apex used Tooling API versions 62.0 through 68.0.
+Saved @IsTest classes ran at the same versions, confirmed via ApexClass.ApiVersion.
+Saved capture returned the observation through an assertion message instead of debug.

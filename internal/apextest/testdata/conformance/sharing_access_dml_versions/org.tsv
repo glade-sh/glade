@@ -1,0 +1,408 @@
+api	method	observation
+50.0	d1_01_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+50.0	d1_02_upd_user	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+50.0	d1_03_del_user	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c left=1
+50.0	d1_05b_dbins_t	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+50.0	d1_06b_dbupd_t	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+50.0	d1_07b_dbdel_t	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+50.0	d1_08_create_only_upd	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+50.0	d1_08b_create_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+50.0	d1_08c_create_only_ins	ok
+50.0	d1_09_edit_only_ins	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+50.0	d1_09b_edit_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+50.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+50.0	d1_13_ro_list_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+50.0	d2_del_W_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+50.0	d2_del_Wo_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+50.0	d2_upd_W_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+50.0	d2_upd_W_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+50.0	d2_upd_Wo_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+50.0	d2_upd_Wo_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+50.0	d2_upd_own_W_usr	ok
+50.0	f_undelete_obj_stmt_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+51.0	d1_01_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+51.0	d1_02_upd_user	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+51.0	d1_03_del_user	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c left=1
+51.0	d1_05b_dbins_t	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+51.0	d1_06b_dbupd_t	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+51.0	d1_07b_dbdel_t	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+51.0	d1_08_create_only_upd	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+51.0	d1_08b_create_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+51.0	d1_08c_create_only_ins	ok
+51.0	d1_09_edit_only_ins	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+51.0	d1_09b_edit_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+51.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+51.0	d1_13_ro_list_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+51.0	d2_del_W_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+51.0	d2_del_Wo_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+51.0	d2_upd_W_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+51.0	d2_upd_W_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+51.0	d2_upd_Wo_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+51.0	d2_upd_Wo_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+51.0	d2_upd_own_W_usr	ok
+51.0	f_undelete_obj_stmt_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+52.0	d1_01_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+52.0	d1_02_upd_user	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+52.0	d1_03_del_user	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c left=1
+52.0	d1_05b_dbins_t	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+52.0	d1_06b_dbupd_t	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+52.0	d1_07b_dbdel_t	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+52.0	d1_08_create_only_upd	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+52.0	d1_08b_create_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+52.0	d1_08c_create_only_ins	ok
+52.0	d1_09_edit_only_ins	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+52.0	d1_09b_edit_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+52.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+52.0	d1_13_ro_list_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+52.0	d2_del_W_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+52.0	d2_del_Wo_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+52.0	d2_upd_W_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+52.0	d2_upd_W_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+52.0	d2_upd_Wo_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+52.0	d2_upd_Wo_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+52.0	d2_upd_own_W_usr	ok
+52.0	f_undelete_obj_stmt_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+53.0	d1_01_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+53.0	d1_02_upd_user	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+53.0	d1_03_del_user	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c left=1
+53.0	d1_05b_dbins_t	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+53.0	d1_06b_dbupd_t	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+53.0	d1_07b_dbdel_t	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+53.0	d1_08_create_only_upd	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+53.0	d1_08b_create_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+53.0	d1_08c_create_only_ins	ok
+53.0	d1_09_edit_only_ins	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+53.0	d1_09b_edit_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+53.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+53.0	d1_13_ro_list_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+53.0	d2_del_W_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+53.0	d2_del_Wo_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+53.0	d2_upd_W_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+53.0	d2_upd_W_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+53.0	d2_upd_Wo_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+53.0	d2_upd_Wo_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+53.0	d2_upd_own_W_usr	ok
+53.0	f_undelete_obj_stmt_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+54.0	d1_01_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+54.0	d1_02_upd_user	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+54.0	d1_03_del_user	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c left=1
+54.0	d1_05b_dbins_t	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+54.0	d1_06b_dbupd_t	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+54.0	d1_07b_dbdel_t	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+54.0	d1_08_create_only_upd	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+54.0	d1_08b_create_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+54.0	d1_08c_create_only_ins	ok
+54.0	d1_09_edit_only_ins	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+54.0	d1_09b_edit_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+54.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+54.0	d1_13_ro_list_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+54.0	d2_del_W_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+54.0	d2_del_Wo_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+54.0	d2_upd_W_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+54.0	d2_upd_W_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+54.0	d2_upd_Wo_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+54.0	d2_upd_Wo_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+54.0	d2_upd_own_W_usr	ok
+54.0	f_undelete_obj_stmt_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+54.0	n_hidden_upd_user	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: []
+54.0	n_readonly_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+55.0	d1_01_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+55.0	d1_02_upd_user	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+55.0	d1_03_del_user	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c left=1
+55.0	d1_05b_dbins_t	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+55.0	d1_06b_dbupd_t	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+55.0	d1_07b_dbdel_t	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+55.0	d1_08_create_only_upd	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+55.0	d1_08b_create_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+55.0	d1_08c_create_only_ins	ok
+55.0	d1_09_edit_only_ins	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+55.0	d1_09b_edit_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+55.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+55.0	d1_13_ro_list_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+55.0	d2_del_W_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+55.0	d2_del_Wo_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+55.0	d2_upd_W_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+55.0	d2_upd_W_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+55.0	d2_upd_Wo_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+55.0	d2_upd_Wo_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+55.0	d2_upd_own_W_usr	ok
+55.0	f_undelete_obj_stmt_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+56.0	d1_01_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+56.0	d1_02_upd_user	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+56.0	d1_03_del_user	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c left=1
+56.0	d1_05b_dbins_t	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+56.0	d1_06b_dbupd_t	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+56.0	d1_07b_dbdel_t	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+56.0	d1_08_create_only_upd	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+56.0	d1_08b_create_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+56.0	d1_08c_create_only_ins	ok
+56.0	d1_09_edit_only_ins	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+56.0	d1_09b_edit_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+56.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+56.0	d1_13_ro_list_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+56.0	d2_del_W_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+56.0	d2_del_Wo_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+56.0	d2_upd_W_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+56.0	d2_upd_W_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+56.0	d2_upd_Wo_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+56.0	d2_upd_Wo_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+56.0	d2_upd_own_W_usr	ok
+56.0	f_undelete_obj_stmt_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+57.0	d1_01_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+57.0	d1_02_upd_user	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+57.0	d1_03_del_user	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c left=1
+57.0	d1_05b_dbins_t	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+57.0	d1_06b_dbupd_t	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+57.0	d1_07b_dbdel_t	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+57.0	d1_08_create_only_upd	EX System.SecurityException: DML operation UPDATE not allowed on Sam_RO__c
+57.0	d1_08b_create_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+57.0	d1_08c_create_only_ins	ok
+57.0	d1_09_edit_only_ins	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+57.0	d1_09b_edit_only_del	EX System.SecurityException: DML operation DELETE not allowed on Sam_RO__c
+57.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+57.0	d1_13_ro_list_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
+57.0	d2_del_W_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+57.0	d2_del_Wo_usr	EX System.SecurityException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] left=2
+57.0	d2_upd_W_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+57.0	d2_upd_W_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+57.0	d2_upd_Wo_dbut	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+57.0	d2_upd_Wo_usr	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] name=adm
+57.0	d2_upd_own_W_usr	ok
+57.0	f_undelete_obj_stmt_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+58.0	d1_01_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+58.0	d1_02_upd_user	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+58.0	d1_03_del_user	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c left=1
+58.0	d1_05b_dbins_t	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+58.0	d1_06b_dbupd_t	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+58.0	d1_07b_dbdel_t	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+58.0	d1_08_create_only_upd	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+58.0	d1_08b_create_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+58.0	d1_08c_create_only_ins	ok
+58.0	d1_09_edit_only_ins	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+58.0	d1_09b_edit_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+58.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+58.0	d1_13_ro_list_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+58.0	d2_del_W_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+58.0	d2_del_Wo_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+58.0	d2_upd_W_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+58.0	d2_upd_W_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+58.0	d2_upd_Wo_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+58.0	d2_upd_Wo_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+58.0	d2_upd_own_W_usr	ok
+58.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+58.0	n_hidden_upd_user	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=()
+58.0	n_readonly_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+59.0	d1_01_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+59.0	d1_02_upd_user	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+59.0	d1_03_del_user	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c left=1
+59.0	d1_05b_dbins_t	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+59.0	d1_06b_dbupd_t	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+59.0	d1_07b_dbdel_t	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+59.0	d1_08_create_only_upd	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+59.0	d1_08b_create_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+59.0	d1_08c_create_only_ins	ok
+59.0	d1_09_edit_only_ins	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+59.0	d1_09b_edit_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+59.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+59.0	d1_13_ro_list_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+59.0	d2_del_W_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+59.0	d2_del_Wo_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+59.0	d2_upd_W_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+59.0	d2_upd_W_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+59.0	d2_upd_Wo_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+59.0	d2_upd_Wo_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+59.0	d2_upd_own_W_usr	ok
+59.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+60.0	d1_01_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+60.0	d1_02_upd_user	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+60.0	d1_03_del_user	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c left=1
+60.0	d1_05b_dbins_t	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+60.0	d1_06b_dbupd_t	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+60.0	d1_07b_dbdel_t	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+60.0	d1_08_create_only_upd	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+60.0	d1_08b_create_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+60.0	d1_08c_create_only_ins	ok
+60.0	d1_09_edit_only_ins	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+60.0	d1_09b_edit_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+60.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+60.0	d1_13_ro_list_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+60.0	d2_del_W_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+60.0	d2_del_Wo_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+60.0	d2_upd_W_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+60.0	d2_upd_W_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+60.0	d2_upd_Wo_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+60.0	d2_upd_Wo_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+60.0	d2_upd_own_W_usr	ok
+60.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+61.0	d1_01_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+61.0	d1_02_upd_user	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+61.0	d1_03_del_user	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c left=1
+61.0	d1_05b_dbins_t	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+61.0	d1_06b_dbupd_t	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+61.0	d1_07b_dbdel_t	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+61.0	d1_08_create_only_upd	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+61.0	d1_08b_create_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+61.0	d1_08c_create_only_ins	ok
+61.0	d1_09_edit_only_ins	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+61.0	d1_09b_edit_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+61.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+61.0	d1_13_ro_list_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+61.0	d2_del_W_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+61.0	d2_del_Wo_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+61.0	d2_upd_W_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+61.0	d2_upd_W_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+61.0	d2_upd_Wo_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+61.0	d2_upd_Wo_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+61.0	d2_upd_own_W_usr	ok
+61.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+61.0	n_hidden_upd_user	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=()
+61.0	n_readonly_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+62.0	d1_01_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+62.0	d1_02_upd_user	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+62.0	d1_03_del_user	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c left=1
+62.0	d1_05b_dbins_t	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+62.0	d1_06b_dbupd_t	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+62.0	d1_07b_dbdel_t	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+62.0	d1_08_create_only_upd	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+62.0	d1_08b_create_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+62.0	d1_08c_create_only_ins	ok
+62.0	d1_09_edit_only_ins	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+62.0	d1_09b_edit_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+62.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+62.0	d1_13_ro_list_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+62.0	d2_del_W_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+62.0	d2_del_Wo_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+62.0	d2_upd_W_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+62.0	d2_upd_W_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+62.0	d2_upd_Wo_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+62.0	d2_upd_Wo_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+62.0	d2_upd_own_W_usr	ok
+62.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+63.0	d1_01_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+63.0	d1_02_upd_user	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+63.0	d1_03_del_user	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c left=1
+63.0	d1_05b_dbins_t	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+63.0	d1_06b_dbupd_t	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+63.0	d1_07b_dbdel_t	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+63.0	d1_08_create_only_upd	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+63.0	d1_08b_create_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+63.0	d1_08c_create_only_ins	ok
+63.0	d1_09_edit_only_ins	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+63.0	d1_09b_edit_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+63.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+63.0	d1_13_ro_list_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+63.0	d2_del_W_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+63.0	d2_del_Wo_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+63.0	d2_upd_W_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+63.0	d2_upd_W_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+63.0	d2_upd_Wo_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+63.0	d2_upd_Wo_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+63.0	d2_upd_own_W_usr	ok
+63.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+64.0	d1_01_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+64.0	d1_02_upd_user	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+64.0	d1_03_del_user	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c left=1
+64.0	d1_05b_dbins_t	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+64.0	d1_06b_dbupd_t	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+64.0	d1_07b_dbdel_t	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+64.0	d1_08_create_only_upd	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+64.0	d1_08b_create_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+64.0	d1_08c_create_only_ins	ok
+64.0	d1_09_edit_only_ins	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+64.0	d1_09b_edit_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+64.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+64.0	d1_13_ro_list_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+64.0	d2_del_W_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+64.0	d2_del_Wo_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+64.0	d2_upd_W_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+64.0	d2_upd_W_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+64.0	d2_upd_Wo_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+64.0	d2_upd_Wo_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+64.0	d2_upd_own_W_usr	ok
+64.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+65.0	d1_01_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+65.0	d1_02_upd_user	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+65.0	d1_03_del_user	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c left=1
+65.0	d1_05b_dbins_t	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+65.0	d1_06b_dbupd_t	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+65.0	d1_07b_dbdel_t	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+65.0	d1_08_create_only_upd	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+65.0	d1_08b_create_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+65.0	d1_08c_create_only_ins	ok
+65.0	d1_09_edit_only_ins	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+65.0	d1_09b_edit_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+65.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+65.0	d1_13_ro_list_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+65.0	d2_del_W_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+65.0	d2_del_Wo_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+65.0	d2_upd_W_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+65.0	d2_upd_W_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+65.0	d2_upd_Wo_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+65.0	d2_upd_Wo_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+65.0	d2_upd_own_W_usr	ok
+65.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+66.0	d1_01_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+66.0	d1_02_upd_user	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+66.0	d1_03_del_user	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c left=1
+66.0	d1_05b_dbins_t	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+66.0	d1_06b_dbupd_t	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+66.0	d1_07b_dbdel_t	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+66.0	d1_08_create_only_upd	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+66.0	d1_08b_create_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+66.0	d1_08c_create_only_ins	ok
+66.0	d1_09_edit_only_ins	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+66.0	d1_09b_edit_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+66.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+66.0	d1_13_ro_list_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+66.0	d2_del_W_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+66.0	d2_del_Wo_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+66.0	d2_upd_W_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+66.0	d2_upd_W_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+66.0	d2_upd_Wo_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+66.0	d2_upd_Wo_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+66.0	d2_upd_own_W_usr	ok
+66.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+67.0	d1_01_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+67.0	d1_02_upd_user	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+67.0	d1_03_del_user	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c left=1
+67.0	d1_05b_dbins_t	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+67.0	d1_06b_dbupd_t	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+67.0	d1_07b_dbdel_t	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+67.0	d1_08_create_only_upd	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+67.0	d1_08b_create_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+67.0	d1_08c_create_only_ins	ok
+67.0	d1_09_edit_only_ins	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+67.0	d1_09b_edit_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+67.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+67.0	d1_13_ro_list_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+67.0	d2_del_W_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+67.0	d2_del_Wo_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+67.0	d2_upd_W_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+67.0	d2_upd_W_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+67.0	d2_upd_Wo_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+67.0	d2_upd_Wo_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+67.0	d2_upd_own_W_usr	ok
+67.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+67.0	n_hidden_upd_user	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=()
+67.0	n_readonly_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+68.0	d1_01_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+68.0	d1_02_upd_user	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+68.0	d1_03_del_user	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c left=1
+68.0	d1_05b_dbins_t	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+68.0	d1_06b_dbupd_t	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+68.0	d1_07b_dbdel_t	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+68.0	d1_08_create_only_upd	EX System.TypeException: DML operation UPDATE not allowed on Sam_RO__c
+68.0	d1_08b_create_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+68.0	d1_08c_create_only_ins	ok
+68.0	d1_09_edit_only_ins	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+68.0	d1_09b_edit_only_del	EX System.TypeException: DML operation DELETE not allowed on Sam_RO__c
+68.0	d1_10b_none_ins_user	EX System.SecurityException: Access to entity 'Sam_None__c' denied
+68.0	d1_13_ro_list_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
+68.0	d2_del_W_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+68.0	d2_del_Wo_usr	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=() left=2
+68.0	d2_upd_W_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+68.0	d2_upd_W_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+68.0	d2_upd_Wo_dbut	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+68.0	d2_upd_Wo_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
+68.0	d2_upd_own_W_usr	ok
+68.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()

@@ -30,6 +30,11 @@ path = directory / 'discovery.json'
 if mode == 'collect':
     discovery = {}
     selection = os.environ.get('CI_TEST_RUN_REGEX', '^Test')
+    test_name = r'Test[A-Za-z0-9_]*'
+    literals = re.fullmatch(r'\^(' + test_name + r')\$', selection)
+    if not literals:
+        literals = re.fullmatch(r'\^\((' + test_name + r'(?:\|' + test_name + r')*)\)\$', selection)
+    selected = set(literals[1].split('|')) if literals else None
     for package in packages:
         result = subprocess.run(['go', 'test', '-vet=off', '-list', selection, package],
                                 text=True, capture_output=True, check=True)
@@ -40,8 +45,11 @@ if mode == 'collect':
         names = lines[:-1]
         if 'CI_TEST_RUN_REGEX' in os.environ and not names:
             raise ValueError('selected authority discovery is empty: ' + package)
-        if any(not re.fullmatch(r'Test[A-Za-z0-9_]*', name) for name in names) or len(names) != len(set(names)):
+        if any(not re.fullmatch(test_name, name) for name in names) or len(names) != len(set(names)):
             raise ValueError('invalid or duplicate test discovery: ' + package)
+        if selected is not None and set(names) != selected:
+            raise ValueError(f'selected authority discovery differs for {package}: '
+                             f'missing {sorted(selected - set(names))}, unexpected {sorted(set(names) - selected)}')
         discovery[package] = sorted(names)
     path.write_text(json.dumps(discovery, sort_keys=True) + '\n')
 elif mode == 'validate':

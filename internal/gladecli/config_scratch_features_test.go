@@ -52,10 +52,11 @@ func TestRunConfigValidateReportsUnreadScratchFeatures(t *testing.T) {
 			if code != 0 {
 				t.Fatalf("exit=%d stderr=%s", code, stderr.String())
 			}
-			got := stdout.String()
-			if !strings.Contains(got, "status: ok") {
-				t.Fatalf("validation status missing: %s", got)
+			if !strings.Contains(stdout.String(), "status: ok") {
+				t.Fatalf("validation status missing: %s", stdout.String())
 			}
+			// Warnings are human diagnostics and go to stderr (cli-output contract).
+			got := stderr.String()
 			if count := strings.Count(got, "warning:"); count != len(tc.warnings) {
 				t.Errorf("warning count=%d, want %d: %s", count, len(tc.warnings), got)
 			}

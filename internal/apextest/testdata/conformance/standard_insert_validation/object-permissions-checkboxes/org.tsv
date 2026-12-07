@@ -1,0 +1,4 @@
+api	observation
+62.0	"{""create_null_with_read"":""SUCCESS:PermissionsCreate=false"",""create_omitted_with_read"":""SUCCESS:PermissionsCreate=false"",""read_null"":""FIELD_INTEGRITY_EXCEPTION[Permissions]""}"
+67.0	"{""create_null_with_read"":""SUCCESS:PermissionsCreate=false"",""create_omitted_with_read"":""SUCCESS:PermissionsCreate=false"",""read_null"":""FIELD_INTEGRITY_EXCEPTION[Permissions]""}"
+68.0	"{""create_null_with_read"":""SUCCESS:PermissionsCreate=false"",""create_omitted_with_read"":""SUCCESS:PermissionsCreate=false"",""read_null"":""FIELD_INTEGRITY_EXCEPTION[Permissions]""}"

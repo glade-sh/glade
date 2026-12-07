@@ -1,0 +1,8 @@
+probe=remaining-5fcdcf9fad697a2acbcdd62b
+route=isTest
+method=RuntimeMessageBoundaryProbe.observe
+source_class_versions=selected_api
+apis=50.0-68.0
+observations=19
+capture_refs=d16571936ed215359d766fb453f0dd27c9032787,8cd4ff1680aad28d63619fd0070b4509c0c90fb3
+projection=JSON payload of the native assertion message

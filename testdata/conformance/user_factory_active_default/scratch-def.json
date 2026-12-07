@@ -1,0 +1,12 @@
+{
+  "orgName": "Synthetic User Controls",
+  "edition": "Enterprise",
+  "features": [
+    "Communities"
+  ],
+  "settings": {
+    "communitiesSettings": {
+      "enableNetworksEnabled": true
+    }
+  }
+}

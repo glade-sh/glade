@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"crypto/sha256"
+	"encoding/csv"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -9,10 +10,12 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -55,6 +58,7 @@ func TestBatchFaultNativeConformance(t *testing.T) {
 		}
 		t.Logf("carried %s/%s/%s: %s", carry.API, carry.Route, carry.ID, carry.Reason)
 	}
+	idWidths := readBatchFaultIDWidths(t)
 	seen := map[string]bool{}
 	for _, cell := range data.Cells {
 		key := cell.API + "/" + cell.Route + "/" + cell.ID
@@ -160,18 +164,8 @@ func TestBatchFaultNativeConformance(t *testing.T) {
 			if err := json.Unmarshal(cell.Native, &want); err != nil {
 				t.Fatal(err)
 			}
-			// The desk redacts only generated job identity. Require one local identity
-			// shared by the job, event and ingress witnesses before projecting it.
-			job, _ := got["job"].(string)
-			if job != "" {
-				if len(job) != 15 && len(job) != 18 || !strings.HasPrefix(job, "707") {
-					t.Fatalf("invalid local job identity: %q", job)
-				}
-				payload = strings.ReplaceAll(payload, `"`+job+`"`, `"[ID]"`)
-				if err := json.Unmarshal([]byte(payload), &got); err != nil {
-					t.Fatal(err)
-				}
-			}
+			widths, captured := idWidths[key]
+			projectBatchFaultJobIDs(t, got, widths, captured)
 			// The desk derives effectProof from the returned stop exception; it
 			// is not an Apex measurement field. Assert that proof before comparison.
 			if proof, exists := want["effectProof"]; exists {
@@ -184,5 +178,83 @@ func TestBatchFaultNativeConformance(t *testing.T) {
 				t.Fatalf("native %s; Glade %s", cell.Native, payload)
 			}
 		})
+	}
+	for key := range idWidths {
+		if !seen[key] {
+			t.Errorf("ID width observation has no batch fault case: %s", key)
+		}
+	}
+}
+
+// These captures measure the wire widths before the fixture redacts job IDs.
+func readBatchFaultIDWidths(t *testing.T) map[string][3]int {
+	t.Helper()
+	file, err := os.Open("testdata/conformance/batch_fault_identity/org.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	reader := csv.NewReader(file)
+	reader.Comma = '\t'
+	reader.FieldsPerRecord = 6
+	rows, err := reader.ReadAll()
+	if err != nil || len(rows) != 10 {
+		t.Fatalf("missing batch fault ID width observations: %v", err)
+	}
+	widths := make(map[string][3]int, len(rows)-1)
+	for _, row := range rows[1:] {
+		var observed [3]int
+		for i, text := range row[3:] {
+			n, err := strconv.Atoi(text)
+			if err != nil || n != 15 && n != 18 {
+				t.Fatalf("invalid captured ID width %q", text)
+			}
+			observed[i] = n
+		}
+		key := strings.Join(row[:3], "/")
+		if _, exists := widths[key]; exists {
+			t.Fatalf("duplicate ID width observation for %s", key)
+		}
+		widths[key] = observed
+	}
+	return widths
+}
+
+func projectBatchFaultJobIDs(t *testing.T, got map[string]any, widths [3]int, captured bool) {
+	t.Helper()
+	job, _ := got["job"].(string)
+	if job == "" && !captured {
+		return
+	}
+	if len(job) != 15 && len(job) != 18 || !strings.HasPrefix(job, "707") {
+		t.Fatalf("invalid local job identity: %q", job)
+	}
+	short := job[:15]
+	long := storage.ID18(short)
+	if job != short && job != long {
+		t.Fatalf("invalid submitted job checksum: %q", job)
+	}
+	if captured && len(job) != widths[0] {
+		t.Errorf("submitted job ID width = %d, want %d", len(job), widths[0])
+	}
+	got["job"] = "[ID]"
+	// One job can have different ID widths in the submission and delivery
+	// payloads. Check the identity of each witness before redacting it.
+	for i, field := range [...]string{"events", "seen"} {
+		witnesses, _ := got[field].([]any)
+		if captured && len(witnesses) != 1 {
+			t.Fatalf("%s has %d witnesses, want one", field, len(witnesses))
+		}
+		for _, item := range witnesses {
+			witness, _ := item.(map[string]any)
+			id, _ := witness["job"].(string)
+			if id != short && id != long {
+				t.Fatalf("%s job %q does not match submitted job %q", field, id, job)
+			}
+			if captured && len(id) != widths[i+1] {
+				t.Errorf("%s job ID width = %d, want %d", field, len(id), widths[i+1])
+			}
+			witness["job"] = "[ID]"
+		}
 	}
 }

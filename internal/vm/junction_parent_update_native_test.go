@@ -79,7 +79,7 @@ func TestJunctionControlledParentNativeUpdate(t *testing.T) {
 				record.Fields["First__c"] = String("a11000000000002")
 				record.Fields["Second__c"] = String("a12000000000002")
 			}
-			got, err := machine.applyDMLWithRecordAccess("update", record, false, "", dml.Options{}, &Result{}, "USER_MODE")
+			got, err := machine.applyDMLWithRecordAccess("update", record, false, "", dml.Options{}, &Result{}, "USER_MODE", "", 0)
 			if err != nil {
 				t.Fatalf("native SaveResult, got exception: %v", err)
 			}

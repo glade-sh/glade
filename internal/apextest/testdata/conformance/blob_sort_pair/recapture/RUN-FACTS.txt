@@ -1,0 +1,16 @@
+Blob pair sort recapture
+
+On 2026-11-30, a disposable Salesforce scratch org ran the Blob pair probe via
+Tooling Execute Anonymous and saved `@IsTest` at every API from 50.0 through
+68.0. The list was `new List<Blob>{Blob.valueOf('b'), Blob.valueOf('a')}`.
+The probe stored `getTypeName()` and `getMessage()` in a generic Apex catch.
+An assertion after the catch returned these values in the test result. Every
+row reached that assertion with the same `System.ListException` and message.
+
+An independent scratch org reproduced both API 67.0 rows. At API 67.0, an
+anonymous call without the catch also reported `System.ListException`. The
+catch-and-debug variant completed successfully at that API. Both scratch orgs
+were deleted after the rerun.
+
+These observations supersede the uncatchable `System.UnexpectedException`
+outcomes in the original capture at ../org.tsv.

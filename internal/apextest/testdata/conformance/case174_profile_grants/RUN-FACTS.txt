@@ -1,0 +1,16 @@
+Native recapture on 2026-12-01 UTC
+Salesforce CLI 2.159.7
+One fresh Developer Edition scratch org shared by all three capture families.
+Source API versions recaptured: 50.0–61.0, 63.0–66.0 and 68.0.
+24 cases at each of 17 source versions, 408 new rows.
+
+The Case174Profile and Case174ViewOnly test classes came from the API 62.0
+project sources with version-specific names and class metadata. For each grant,
+the default, system and user test methods ran separately. Their CASE174P
+assertions reported the relationship and direct observations for both the
+actor-owned and other-owner Orders. The capture preserved their query order.
+For the view-all-records grant on the other-owner Order, the default route
+reports Transfer on both surfaces through API 66.0 and Edit at APIs 67.0–68.0.
+
+The Tooling API confirmed the saved class versions. After capture, the
+scratch org was deleted and the Dev Hub returned zero matching active orgs.

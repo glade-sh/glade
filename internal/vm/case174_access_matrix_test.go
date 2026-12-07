@@ -42,8 +42,7 @@ func TestCase174AccessMatrix(t *testing.T) {
 			if err := json.Unmarshal([]byte(row[7]), &want); err != nil || len(want) != 6 {
 				t.Fatalf("bad observation %v %v", want, err)
 			}
-			org := testDataOrg()
-			storage.EnsureDeterministicPlatformData(&org)
+			org := recordAccessPlatformSeed().Clone()
 			storage.EnsureStandardObject(&org, row[2])
 			org.APIVersion = row[0]
 			var profile storage.ID

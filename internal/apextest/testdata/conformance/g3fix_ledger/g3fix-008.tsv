@@ -1,0 +1,11 @@
+cluster	status	api_versions	evidence
+U0034	FIXED	50.0-68.0	internal/apextest/testdata/conformance/case_save_without_assignment_rule/org.tsv:2 internal/apextest/testdata/conformance/case_save_without_assignment_rule/org.tsv:3 internal/apextest/testdata/conformance/case_save_without_assignment_rule/org.tsv:4
+U0037	FIXED	50.0-68.0	internal/apextest/testdata/conformance/case_save_without_assignment_rule/org.tsv:59 internal/apextest/testdata/conformance/case_save_without_assignment_rule/org.tsv:60 internal/apextest/testdata/conformance/case_save_without_assignment_rule/org.tsv:61
+U0063	FIXED	50.0-68.0	internal/apextest/testdata/conformance/case_save_without_assignment_rule/org.tsv:116 internal/apextest/testdata/conformance/case_save_without_assignment_rule/org.tsv:117
+U0119	FIXED	50.0-68.0	internal/apextest/testdata/conformance/case_save_without_assignment_rule/org.tsv:154
+U0120	FIXED	50.0-68.0	internal/apextest/testdata/conformance/case_save_without_assignment_rule/org.tsv:173
+U0121	FIXED	50.0-68.0	internal/apextest/testdata/conformance/case_save_without_assignment_rule/org.tsv:192
+U0122	FIXED	50.0-68.0	internal/apextest/testdata/conformance/case_save_without_assignment_rule/org.tsv:211
+U0123	FIXED	50.0-68.0	internal/apextest/testdata/conformance/case_save_without_assignment_rule/org.tsv:230
+U0127	FIXED	50.0-68.0	internal/apextest/testdata/conformance/case_save_without_assignment_rule/org.tsv:249
+U0132	FIXED	50.0-68.0	internal/apextest/testdata/conformance/case_save_without_assignment_rule/org.tsv:268

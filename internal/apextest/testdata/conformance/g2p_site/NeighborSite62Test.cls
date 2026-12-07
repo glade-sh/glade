@@ -1,0 +1,1 @@
+@IsTest private class NeighborSite62Test { @IsTest static void probe() { System.assert(false,'OBS|'+(Site.getPathPrefix()==null?'NULL':Site.getPathPrefix()==''?'EMPTY':'NONEMPTY')+'|'+(Site.getSiteId()==null?'NULL':'NONNULL')); } }

@@ -1,0 +1,10 @@
+id	api	started_as_user	subject_updated	owner_is_queue	owner_is_user	apex_test_outcome
+header	62.0	true	true	true	false	Pass
+control	62.0	true	true	false	true	Pass
+miss	62.0	true	true	false	true	Pass
+header	67.0	true	true	true	false	Pass
+control	67.0	true	true	false	true	Pass
+miss	67.0	true	true	false	true	Pass
+header	68.0	true	true	true	false	Pass
+control	68.0	true	true	false	true	Pass
+miss	68.0	true	true	false	true	Pass

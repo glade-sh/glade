@@ -1,0 +1,27 @@
+apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0
+recaptured_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,63.0,64.0,65.0,66.0,68.0
+retained_apis=62.0,67.0
+routes=anonymous,seealldata
+states=security
+principals=administrator,standard-user
+rows=76
+recaptured_rows=68
+recapture_date_utc=2026-12-02
+org=disposable Developer Edition scratch org, shared by the report families
+anonymous=versioned Apex SOAP executeAnonymous, submitted independently as each principal
+seealldata=versioned fixture classes; observed assertion message from administrator test invocation
+report=B6_Reports/B6_Account from security-effective-permissions/reports
+versioning=62.0 class templates, substituted class name suffix and metadata apiVersion
+effective_permissions=verified profile and assigned permission-set boolean flag unions against stored fixtures
+native_complete=true
+folder_access_readback=Hidden
+folder_direct_standard_user_view_shares=0
+folder_source=security-effective-permissions/reports/B6_Reports.reportFolder-meta.xml (byte-identical to deployed timezone folder)
+security=standard profile+B6Probe
+source_sha256 security.apex 029f04c75a430452fc23158bc8632a42b0838abd7252656fe7f6f56cc5e67696
+source_sha256 classes/B6SecAdmin62.cls d2c3112c82daf46be6b2a234b1c1ea3f51fbd44fd93037fabb4216bc95a4723b
+source_sha256 classes/B6SecAdmin62.cls-meta.xml 2be5e8f4a55f95bd0f4c8fe6515c22875d773a18afbbd5a43ba94d6beb54a0aa
+source_sha256 classes/B6SecStandard62.cls 2e3f8386e58f7315d1a86f2de0bb809ef2095e18a91c63949b9920b999f3409e
+source_sha256 classes/B6SecStandard62.cls-meta.xml 2be5e8f4a55f95bd0f4c8fe6515c22875d773a18afbbd5a43ba94d6beb54a0aa
+source_sha256 permissionsets/B6Probe.permissionset-meta.xml 31bfbd80ed5d424dde06663441431d7209c26ac97d9a93ebb6d780ae7b4c000b
+Scratch cleanup verified by the Dev Hub: ScratchOrgInfo.Status=Deleted and zero matching ActiveScratchOrg rows.

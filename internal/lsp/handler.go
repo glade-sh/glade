@@ -28,9 +28,10 @@ type Handler struct {
 	readyOnce       sync.Once
 	loadErr         error
 
-	parserMu     sync.Mutex
-	parser       *apexast.Parser
-	parserClosed bool
+	parserMu        sync.Mutex
+	parser          *apexast.Parser
+	parserClosed    bool
+	parsedDocuments map[*documentIdentity]documentParse // guarded by parserMu
 
 	analyzer   func(typesys.Index) sema.Result
 	refresher  func(context.Context, RefreshRequest) (Base, error)
@@ -48,10 +49,13 @@ type Handler struct {
 	overlayAnalysis      sync.Mutex                 // one overlay analysis at a time; never taken under refreshMu
 	validateGeneration   func(typesys.Index) bool
 
-	docMu         sync.RWMutex
-	documents     map[DocumentURI]openDocument
-	documentPaths map[string]DocumentURI
-	diskParse     map[string]ParseDiagnosticsError // guarded by docMu
+	docMu            sync.RWMutex
+	documentRevision uint64 // incremented under docMu for every successful buffer mutation
+	documents        map[DocumentURI]openDocument
+	documentPaths    map[string]*openDocumentPath
+	diskParse        map[string]ParseDiagnosticsError // keyed by canonical document path, guarded by docMu
+	// Closed aliases that still display diagnostics, keyed by canonical path.
+	diagnosticAliases map[string]map[DocumentURI]bool
 
 	shutdown atomic.Bool
 
@@ -71,7 +75,18 @@ type openDocument struct {
 	identity *documentIdentity
 }
 
+// Cursor lookups use the most recently opened or changed buffer for a path.
+type openDocumentPath struct {
+	current DocumentURI
+	uris    map[DocumentURI]bool
+}
+
 type documentIdentity struct{ marker byte }
+
+type documentParse struct {
+	text        string
+	diagnostics []diagnostic.Diagnostic
+}
 
 func NewHandler(index typesys.Index) *Handler {
 	h := NewPendingHandler()
@@ -84,12 +99,18 @@ func NewHandler(index typesys.Index) *Handler {
 // for SetIndex or Fail.
 func NewPendingHandler() *Handler {
 	return &Handler{
-		ready:         make(chan struct{}),
-		parser:        apexast.NewParser(),
-		documents:     make(map[DocumentURI]openDocument),
-		documentPaths: make(map[string]DocumentURI),
-		debounce:      DefaultDiagnosticsDebounce,
+		ready:             make(chan struct{}),
+		parser:            apexast.NewParser(),
+		documents:         make(map[DocumentURI]openDocument),
+		documentPaths:     make(map[string]*openDocumentPath),
+		diagnosticAliases: make(map[string]map[DocumentURI]bool),
+		debounce:          DefaultDiagnosticsDebounce,
 	}
+}
+
+// Close releases the native parser, including on transport EOF or cancellation.
+func (h *Handler) Close() {
+	h.closeParser()
 }
 
 // SetIndex publishes the project index and releases waiting requests.
@@ -155,6 +176,16 @@ func (h *Handler) StartAnalysis() {
 	go h.analysisResult()
 }
 
+func (h *Handler) closeParser() {
+	h.parserMu.Lock()
+	defer h.parserMu.Unlock()
+	if !h.parserClosed {
+		h.parserClosed = true
+		h.parsedDocuments = nil
+		h.parser.Close()
+	}
+}
+
 func (h *Handler) Shutdown() bool {
 	return h.shutdown.Load()
 }
@@ -182,11 +213,17 @@ func (h *Handler) Initialize(params InitializeParams) InitializeResult {
 
 func (h *Handler) DidOpen(params DidOpenTextDocumentParams) []Notification {
 	doc := h.applyOpen(params)
-	return h.documentDiagnosticsSync(doc, true)
+	if doc.URI == "" {
+		return nil
+	}
+	return h.documentDiagnosticsSync(context.Background(), doc, true)
 }
 
 func (h *Handler) applyOpen(params DidOpenTextDocumentParams) openDocument {
 	uri := params.TextDocument.URI
+	if uri == "" {
+		return openDocument{}
+	}
 	doc := openDocument{
 		URI:      uri,
 		Path:     pathFromURI(uri),
@@ -197,11 +234,23 @@ func (h *Handler) applyOpen(params DidOpenTextDocumentParams) openDocument {
 	}
 	h.docMu.Lock()
 	old := h.documents[uri]
-	h.documents[uri] = doc
-	h.documentPaths[canonicalDocumentPath(doc.Path)] = uri
+	h.storeDocumentLocked(doc)
 	h.docMu.Unlock()
 	h.forgetDocumentTree(old)
 	return doc
+}
+
+func (h *Handler) storeDocumentLocked(doc openDocument) {
+	path := canonicalDocumentPath(doc.Path)
+	group := h.documentPaths[path]
+	if group == nil {
+		group = &openDocumentPath{uris: make(map[DocumentURI]bool)}
+		h.documentPaths[path] = group
+	}
+	group.uris[doc.URI] = true
+	group.current = doc.URI
+	h.documents[doc.URI] = doc
+	h.documentRevision++
 }
 
 func (h *Handler) DidChange(params DidChangeTextDocumentParams) ([]Notification, error) {
@@ -209,10 +258,13 @@ func (h *Handler) DidChange(params DidChangeTextDocumentParams) ([]Notification,
 	if err != nil {
 		return nil, err
 	}
-	return h.documentDiagnosticsSync(doc, true), nil
+	return h.documentDiagnosticsSync(context.Background(), doc, true), nil
 }
 
 func (h *Handler) applyChange(params DidChangeTextDocumentParams) (openDocument, error) {
+	if params.TextDocument.URI == "" {
+		return openDocument{}, fmt.Errorf("missing document URI")
+	}
 	h.docMu.Lock()
 	defer h.docMu.Unlock()
 	doc, ok := h.documents[params.TextDocument.URI]
@@ -228,24 +280,40 @@ func (h *Handler) applyChange(params DidChangeTextDocumentParams) (openDocument,
 		doc.Text = next
 	}
 	doc.Digest = sha256.Sum256([]byte(doc.Text))
-	h.documents[doc.URI] = doc
-	h.documentPaths[canonicalDocumentPath(doc.Path)] = doc.URI
+	h.storeDocumentLocked(doc)
 	return doc, nil
 }
 
 func (h *Handler) DidClose(params DidCloseTextDocumentParams) []Notification {
 	h.applyClose(params.TextDocument.URI)
 	_ = h.syncOverlay(context.Background(), func(g *generation) { h.gen.Store(g) })
-	return h.closeNotifications(params.TextDocument.URI)
+	closed := h.closedDiagnosticParams(context.Background(), params.TextDocument.URI)
+	h.docMu.Lock()
+	h.trackDiagnosticAliasLocked(closed)
+	h.docMu.Unlock()
+	return []Notification{closed.notification()}
 }
 
 func (h *Handler) applyClose(uri DocumentURI) {
 	h.docMu.Lock()
 	doc, ok := h.documents[uri]
-	if ok {
-		delete(h.documentPaths, canonicalDocumentPath(doc.Path))
-	}
 	delete(h.documents, uri)
+	if ok {
+		h.documentRevision++
+		path := canonicalDocumentPath(doc.Path)
+		group := h.documentPaths[path]
+		delete(group.uris, uri)
+		if len(group.uris) == 0 {
+			delete(h.documentPaths, path)
+		} else if group.current == uri {
+			group.current = ""
+			for remaining := range group.uris {
+				if group.current == "" || remaining < group.current {
+					group.current = remaining
+				}
+			}
+		}
+	}
 	h.docMu.Unlock()
 	h.forgetDocumentTree(doc)
 }
@@ -256,6 +324,7 @@ func (h *Handler) forgetDocumentTree(doc openDocument) {
 	}
 	h.parserMu.Lock()
 	h.parser.ForgetDocument(doc.identity)
+	delete(h.parsedDocuments, doc.identity)
 	h.parserMu.Unlock()
 }
 
@@ -269,68 +338,95 @@ func (h *Handler) parseDocument(doc openDocument) ([]diagnostic.Diagnostic, bool
 	current, ok := h.documents[doc.URI]
 	currentSnapshot := ok && doc.identity != nil && current.identity == doc.identity && current.Version == doc.Version && current.Text == doc.Text
 	h.docMu.RUnlock()
-	if currentSnapshot && len(doc.Text) <= maxOverlayDocumentBytes {
-		return h.parser.ParseDocument(doc.identity, doc.Path, doc.Text).Diagnostics, true
-	}
-	if currentSnapshot && len(doc.Text) > maxOverlayDocumentBytes {
+	if currentSnapshot {
+		if len(doc.Text) <= maxOverlayDocumentBytes {
+			if parsed, ok := h.parsedDocuments[doc.identity]; ok && parsed.text == doc.Text {
+				return parsed.diagnostics, true
+			}
+			diagnostics := h.parser.ParseDocument(doc.identity, doc.Path, doc.Text).Diagnostics
+			if h.parsedDocuments == nil {
+				h.parsedDocuments = make(map[*documentIdentity]documentParse)
+			}
+			h.parsedDocuments[doc.identity] = documentParse{text: doc.Text, diagnostics: diagnostics}
+			return diagnostics, true
+		}
 		h.parser.ForgetDocument(doc.identity)
+		delete(h.parsedDocuments, doc.identity)
 	}
 	return h.parser.ParseSource(doc.Path, doc.Text).Diagnostics, true
 }
 
-func (h *Handler) closeNotifications(uri DocumentURI) []Notification {
-	return []Notification{{
-		JSONRPC: "2.0",
-		Method:  "textDocument/publishDiagnostics",
-		Params:  BuildPublishDiagnostics(uri, h.diagnosticsForDocument(uri)),
-	}}
+func (h *Handler) closedDiagnosticParams(ctx context.Context, uri DocumentURI) PublishDiagnosticsParams {
+	return BuildPublishDiagnostics(uri, h.diagnosticsForDocumentContext(ctx, uri))
+}
+
+func (p PublishDiagnosticsParams) notification() Notification {
+	return Notification{JSONRPC: jsonRPCVersion, Method: "textDocument/publishDiagnostics", Params: p}
+}
+
+// trackDiagnosticAliasLocked retains a closed URI while the client displays
+// diagnostics there. A later disk change must update that exact URI.
+func (h *Handler) trackDiagnosticAliasLocked(params PublishDiagnosticsParams) {
+	path := canonicalDocumentPath(pathFromURI(params.URI))
+	if params.URI == uriFromPath(path) {
+		return
+	}
+	aliases := h.diagnosticAliases[path]
+	_, open := h.documents[params.URI]
+	if open || len(params.Diagnostics) == 0 {
+		delete(aliases, params.URI)
+		if len(aliases) == 0 {
+			delete(h.diagnosticAliases, path)
+		}
+		return
+	}
+	if aliases == nil {
+		aliases = make(map[DocumentURI]bool)
+		h.diagnosticAliases[path] = aliases
+	}
+	aliases[params.URI] = true
 }
 
 // currentDiagnostics publishes diagnostics for uri from its latest state: the
 // open document if there is one, the closed-document view otherwise.
-func (h *Handler) currentDiagnostics(uri DocumentURI) []Notification {
+func (h *Handler) currentDiagnostics(ctx context.Context, uri DocumentURI) []Notification {
 	h.docMu.RLock()
 	doc, ok := h.documents[uri]
 	h.docMu.RUnlock()
 	if !ok {
-		return h.closeNotifications(uri)
+		return []Notification{h.closedDiagnosticParams(ctx, uri).notification()}
 	}
-	return h.documentDiagnostics(doc)
+	return h.documentDiagnosticsSync(ctx, doc, false)
 }
 
 func (h *Handler) documentDiagnostics(doc openDocument) []Notification {
-	return h.documentDiagnosticsSync(doc, false)
+	return h.documentDiagnosticsSync(context.Background(), doc, false)
 }
 
 // documentDiagnosticsSync publishes parser diagnostics, or semantic ones from
 // a generation that reflects the buffer. With sync, a clean buffer first
 // brings the overlay up to date, as the synchronous document API does.
-func (h *Handler) documentDiagnosticsSync(doc openDocument, sync bool) []Notification {
+func (h *Handler) documentDiagnosticsSync(ctx context.Context, doc openDocument, sync bool) []Notification {
 	diagnostics, _ := h.parseDocument(doc)
 	if len(diagnostics) == 0 {
 		var publish bool
-		diagnostics, publish = h.semanticDiagnostics(doc, sync)
+		diagnostics, publish = h.semanticDiagnostics(ctx, doc, sync)
 		if !publish {
 			return nil
 		}
 	}
-	return []Notification{{
-		JSONRPC: "2.0",
-		Method:  "textDocument/publishDiagnostics",
-		Params:  BuildPublishDiagnostics(doc.URI, diagnostics),
-	}}
+	return []Notification{BuildPublishDiagnostics(doc.URI, diagnostics).notification()}
 }
 
 // semanticDiagnostics returns doc's semantic diagnostics and whether to
 // publish them. A generation that indexes doc's file but not its text has
 // nothing current to say about it, so nothing is published.
-func (h *Handler) semanticDiagnostics(doc openDocument, sync bool) ([]diagnostic.Diagnostic, bool) {
-	<-h.ready
-	if h.loadErr != nil {
-		return nil, true
+func (h *Handler) semanticDiagnostics(ctx context.Context, doc openDocument, sync bool) ([]diagnostic.Diagnostic, bool) {
+	if err := h.waitReady(ctx); err != nil {
+		return nil, ctx.Err() == nil
 	}
 	if sync {
-		_ = h.syncOverlay(context.Background(), func(g *generation) { h.gen.Store(g) })
+		_ = h.syncOverlay(ctx, func(g *generation) { h.gen.Store(g) })
 	}
 	g := h.gen.Load()
 	if _, known := g.index.SourceDigest(doc.Path); !known {
@@ -341,8 +437,9 @@ func (h *Handler) semanticDiagnostics(doc openDocument, sync bool) ([]diagnostic
 		}
 		return nil, false
 	}
+	result := g.analysisResultContext(ctx)
 	var diagnostics []diagnostic.Diagnostic
-	for _, diag := range g.analysisResult().Diagnostics {
+	for _, diag := range result.Diagnostics {
 		if diag.File != "" && (sameDocument(doc.Path, diag.File) || sameDocument(string(doc.URI), diag.File)) {
 			diagnostics = append(diagnostics, diag)
 		}
@@ -351,23 +448,59 @@ func (h *Handler) semanticDiagnostics(doc openDocument, sync bool) ([]diagnostic
 }
 
 func (h *Handler) diagnosticsForDocument(uri DocumentURI) []diagnostic.Diagnostic {
+	return h.diagnosticsForDocumentContext(context.Background(), uri)
+}
+
+func (h *Handler) diagnosticsForDocumentContext(ctx context.Context, uri DocumentURI) []diagnostic.Diagnostic {
 	path := pathFromURI(uri)
 	h.docMu.RLock()
-	failure, hasFailure := h.diskParse[path]
+	failure, hasFailure := h.diskParse[canonicalDocumentPath(path)]
 	h.docMu.RUnlock()
-	if hasFailure {
-		data, err := os.ReadFile(path)
-		if err == nil && sha256.Sum256(data) == failure.Digest {
-			return copyDiagnostics(failure.Diagnostics)
-		}
+	if hasFailure && diskSourceMatches(ctx, path, failure.Digest, true) {
+		return copyDiagnostics(failure.Diagnostics)
 	}
+	if ctx.Err() != nil || h.waitReady(ctx) != nil {
+		return nil
+	}
+	g := h.gen.Load()
+	if g.overlay.Has(path) {
+		g = h.baseGen.Load()
+	}
+	result := g.analysisResultContext(ctx)
 	var diagnostics []diagnostic.Diagnostic
-	for _, diag := range h.analysisResult().Diagnostics {
+	for _, diag := range result.Diagnostics {
 		if diag.File != "" && (sameDocument(path, diag.File) || sameDocument(string(uri), diag.File)) {
 			diagnostics = append(diagnostics, diag)
 		}
 	}
 	return diagnostics
+}
+
+// diskSourceMatches checks the captured digest or, for an unindexed path,
+// deletion. Shutdown can stop waiting for the read, which runs independently
+// of the handler and parser.
+func diskSourceMatches(ctx context.Context, path string, digest [sha256.Size]byte, indexed bool) bool {
+	matches := func() bool {
+		data, err := os.ReadFile(path)
+		if !indexed {
+			return os.IsNotExist(err)
+		}
+		return err == nil && sha256.Sum256(data) == digest
+	}
+	if ctx.Done() == nil {
+		return matches()
+	}
+	if ctx.Err() != nil {
+		return false
+	}
+	result := make(chan bool, 1)
+	go func() { result <- matches() }()
+	select {
+	case matched := <-result:
+		return matched
+	case <-ctx.Done():
+		return false
+	}
 }
 
 func (h *Handler) PublishDiagnostics(diagnostics []diagnostic.Diagnostic) []Notification {
@@ -389,7 +522,7 @@ func (h *Handler) PublishDiagnostics(diagnostics []diagnostic.Diagnostic) []Noti
 	notifications := make([]Notification, 0, len(uris))
 	for _, uri := range uris {
 		notifications = append(notifications, Notification{
-			JSONRPC: "2.0",
+			JSONRPC: jsonRPCVersion,
 			Method:  "textDocument/publishDiagnostics",
 			Params:  BuildPublishDiagnostics(DocumentURI(uri), grouped[uri]),
 		})
@@ -593,11 +726,8 @@ func (h *requestHandler) WorkspaceSymbols(query string) []SymbolInformation {
 }
 
 func (h *requestHandler) Hover(params HoverParams) *Hover {
-	path := pathFromURI(params.TextDocument.URI)
-	for _, typ := range h.index.Types {
-		if !sameDocument(path, typ.File) && !sameDocument(string(params.TextDocument.URI), typ.File) {
-			continue
-		}
+	types, triggers := h.declarationsForDocument(params.TextDocument.URI)
+	for _, typ := range types {
 		for _, member := range typ.Members {
 			if !containsPosition(member.Range, params.Position) {
 				continue
@@ -615,8 +745,8 @@ func (h *requestHandler) Hover(params HoverParams) *Hover {
 		}
 	}
 
-	for _, trigger := range h.index.Triggers {
-		if (!sameDocument(path, trigger.File) && !sameDocument(string(params.TextDocument.URI), trigger.File)) || !containsPosition(trigger.Range, params.Position) {
+	for _, trigger := range triggers {
+		if !containsPosition(trigger.Range, params.Position) {
 			continue
 		}
 		if trigger.ObjectName != "" {
@@ -632,15 +762,11 @@ func (h *requestHandler) HoverForName(name string, hoverRange *Range) *Hover {
 		return nil
 	}
 
-	for _, typ := range h.index.Types {
-		if strings.EqualFold(typ.Name, name) {
-			return &Hover{
-				Contents: MarkupContent{
-					Kind:  "markdown",
-					Value: apexTypeHover(typ),
-				},
-				Range: hoverRange,
-			}
+	h.generation.declarationsOnce.Do(h.generation.buildDeclarationLookups)
+	if typ := h.generation.typesByName[caseFoldKey(name)]; typ != nil {
+		return &Hover{
+			Contents: MarkupContent{Kind: "markdown", Value: apexTypeHover(*typ)},
+			Range:    hoverRange,
 		}
 	}
 	for _, object := range h.index.Objects {
@@ -946,7 +1072,7 @@ func (h *requestHandler) References(params ReferenceParams) []Location {
 	if def, ok := h.definitionForName(name); ok {
 		filtered := locations[:0]
 		for _, loc := range locations {
-			if loc.URI == def.URI && loc.Range == def.Range {
+			if loc.Range == def.Range && sameDocument(string(loc.URI), string(def.URI)) {
 				continue
 			}
 			filtered = append(filtered, loc)
@@ -975,16 +1101,46 @@ func (h *requestHandler) Rename(params RenameParams) *WorkspaceEdit {
 	if strings.TrimSpace(params.NewName) == "" {
 		return nil
 	}
-	if h.PrepareRename(params) == nil {
+	h.docMu.RLock()
+	revision := h.documentRevision
+	h.docMu.RUnlock()
+	name := h.wordAt(params.TextDocument.URI, params.Position)
+	if name == "" {
 		return nil
 	}
-	locations := h.referenceLocations(h.wordAt(params.TextDocument.URI, params.Position))
+	if _, ok := h.definitionForName(name); !ok {
+		return nil
+	}
+	sources := h.referenceCandidates(name)
+	locations := sources.locations(name)
 	if len(locations) == 0 {
 		return nil
 	}
 	edit := &WorkspaceEdit{Changes: make(map[DocumentURI][]TextEdit)}
 	for _, loc := range locations {
 		edit.Changes[loc.URI] = append(edit.Changes[loc.URI], TextEdit{Range: loc.Range, NewText: params.NewName})
+	}
+	// The edit is unversioned. Any buffer mutation since the cursor lookup
+	// started can invalidate the ranges or introduce a missing reference.
+	h.docMu.RLock()
+	defer h.docMu.RUnlock()
+	if revision != h.documentRevision {
+		return nil
+	}
+	// One edit per file is valid only if every alias the rename touches has
+	// the scanned text. Aliases whose drafts differ can affect the rename only
+	// when the scanned draft or the other draft contains the name.
+	if len(h.documents) > len(sources.openPaths) {
+		matcher := newWordMatcher(name)
+		for _, doc := range h.documents {
+			scanned := sources.openPaths[canonicalDocumentPath(doc.Path)]
+			if doc.Digest == scanned.Digest {
+				continue
+			}
+			if len(matcher.ranges(doc.Text)) != 0 || len(matcher.ranges(scanned.Text)) != 0 {
+				return nil
+			}
+		}
 	}
 	return edit
 }

@@ -49,6 +49,9 @@ const compileGateDependentPrefix = "Dependent class is invalid and needs recompi
 
 // compileGate carries exclusions across the reruns of one test invocation.
 type compileGate struct {
+	// seal is the outermost run's accepted generation seal; see
+	// prepareRunSources.
+	seal          *requestFileDigests
 	started       time.Time
 	originalErr   error
 	originalCases []TestCase
@@ -71,6 +74,8 @@ type compileGate struct {
 	classEntry map[string]int
 	// rootProblems holds the formatted diagnostics of each invalid root file.
 	rootProblems map[string]string
+	// signatureInvalidations records incompatible calls to another source unit.
+	signatureInvalidations map[string]bool
 	// depth counts the project-subset reruns; each level keeps its own
 	// semantic cache slot.
 	depth    int
@@ -212,6 +217,9 @@ func runWithCompileGate(ctx context.Context, index typesys.Index, opts Options, 
 			classEntry:        make(map[string]int),
 			rootProblems:      make(map[string]string),
 		}
+		if sources != nil {
+			gate.seal = sources.requestDigests
+		}
 	}
 	if outermost && len(missingDependencyNames(index)) > 0 {
 		original := index
@@ -290,7 +298,7 @@ func (g *compileGate) exclude(index typesys.Index, units compileGateUnits, byFil
 	// the normal supertype/closure analysis, even when every file has errors.
 	if compileGateAllOwnErrors(units, byFile) {
 		for _, file := range units.order {
-			g.excludeRoot(file, units.classes[file], byFile[file])
+			g.excludeRoot(units, file, byFile[file])
 		}
 		return true
 	}
@@ -336,9 +344,7 @@ func (g *compileGate) exclude(index typesys.Index, units compileGateUnits, byFil
 	for _, file := range units.order {
 		if invalid[file] {
 			closure[file] = true
-			for _, className := range units.classes[file] {
-				frontier = append(frontier, strings.ToLower(className))
-			}
+			frontier = units.appendTypeTargets(frontier, file)
 		}
 	}
 	for len(frontier) > 0 {
@@ -355,9 +361,7 @@ func (g *compileGate) exclude(index typesys.Index, units compileGateUnits, byFil
 				dependents[target] = append(dependents[target], file)
 				if !closure[file] {
 					closure[file] = true
-					for _, className := range units.classes[file] {
-						next = append(next, strings.ToLower(className))
-					}
+					next = units.appendTypeTargets(next, file)
 				}
 			}
 		}
@@ -369,10 +373,8 @@ func (g *compileGate) exclude(index typesys.Index, units compileGateUnits, byFil
 		if len(diags) == 0 {
 			diags = byFile[file]
 		}
-		g.excludeRoot(file, units.classes[file], diags)
-		for _, className := range units.classes[file] {
-			frontier = append(frontier, strings.ToLower(className))
-		}
+		g.excludeRoot(units, file, diags)
+		frontier = units.appendTypeTargets(frontier, file)
 	}
 	// spread excludes the dependents of the frontier, nearest first, so each
 	// dependent names a class on a shortest path to its root.
@@ -380,23 +382,25 @@ func (g *compileGate) exclude(index typesys.Index, units compileGateUnits, byFil
 		for len(frontier) > 0 {
 			var next []string
 			for _, target := range frontier {
-				dependency := g.excluded[g.classEntry[target]]
+				dependency, _ := g.excludedType(units, target)
 				for _, file := range dependents[target] {
 					if g.excludedFiles[file] {
 						continue
 					}
 					g.excludedFiles[file] = true
+					problem := compileGateDependentProblem(index, file, dependency, sources)
 					for _, className := range units.classes[file] {
 						g.add(testreport.CompileExclusion{
 							ClassName: className,
 							File:      file,
-							Line:      dependency.Line,
+							Line:      problem.Line,
+							Column:    problem.Column,
 							Root:      dependency.Root,
 							DependsOn: dependency.ClassName,
-							Message:   compileGateTriggerDependencyMessage(index, file, dependency, sources),
+							Message:   problem.Message,
 						})
-						next = append(next, strings.ToLower(className))
 					}
+					next = units.appendTypeTargets(next, file)
 				}
 			}
 			frontier = next
@@ -437,12 +441,26 @@ func compileGateAllOwnErrors(units compileGateUnits, byFile map[string][]diagnos
 	return true
 }
 
-func (g *compileGate) excludeRoot(file string, classes []string, diags []diagnostic.Diagnostic) {
+func (g *compileGate) excludeRoot(units compileGateUnits, file string, diags []diagnostic.Diagnostic) {
 	g.excludedFiles[file] = true
 	g.rootProblems[file] = indexCompileError(diags).Error()
+	for _, diag := range diags {
+		owner, ok := units.types[strings.ToLower(diag.IncompatibleMethodOwner)]
+		if ok && filepath.Clean(owner.File) != file {
+			if g.signatureInvalidations == nil {
+				g.signatureInvalidations = make(map[string]bool)
+			}
+			g.signatureInvalidations[file] = true
+			break
+		}
+	}
 	problems := compileGateProblems(diags)
-	for _, className := range classes {
-		entry := testreport.CompileExclusion{ClassName: className, File: file, Line: problems[0].Line, Root: className, Message: problems[0].Message}
+	for _, className := range units.classes[file] {
+		first := problems[0]
+		entry := testreport.CompileExclusion{
+			ClassName: className, File: file, Line: first.Line, Column: first.Column,
+			Root: className, Message: first.Message,
+		}
 		if len(problems) > 1 {
 			entry.Problems = problems
 		}
@@ -481,6 +499,36 @@ func compileGateOwnErrors(units compileGateUnits, byFile map[string][]diagnostic
 		}
 	}
 	return out
+}
+
+// appendTypeTargets queues the Apex types declared by a compile unit. A
+// trigger can depend on a class, but its name never binds as an Apex type.
+func (units compileGateUnits) appendTypeTargets(targets []string, file string) []string {
+	for _, name := range units.classes[file] {
+		target := strings.ToLower(name)
+		if units.fileOf[target] == file {
+			targets = append(targets, target)
+		}
+	}
+	return targets
+}
+
+// excludedType looks up the exclusion in the file the Apex type binds to.
+// A trigger may have an exclusion under the same component name.
+func (g *compileGate) excludedType(units compileGateUnits, name string) (testreport.CompileExclusion, bool) {
+	file := units.fileOf[name]
+	first, found := g.fileEntry[file]
+	if found {
+		for _, entry := range g.excluded[first:] {
+			if entry.File != file {
+				break
+			}
+			if strings.EqualFold(entry.ClassName, name) {
+				return entry, true
+			}
+		}
+	}
+	return testreport.CompileExclusion{}, false
 }
 
 // topLevelClass resolves a project type name, top-level or inner, to its
@@ -542,13 +590,19 @@ func compileGateProblems(diags []diagnostic.Diagnostic) []testreport.CompileProb
 		if message == "" {
 			message = diag.Message
 		}
-		line := 0
-		if diag.NativeLine != nil {
-			line = *diag.NativeLine
+		problem := testreport.CompileProblem{Message: message}
+		if diag.NativePosition != nil {
+			problem.Line = diag.NativePosition.Line
+			problem.Column = diag.NativePosition.Column
 		} else if diag.Range != nil {
-			line = diag.Range.Start.Line
+			problem.Line = diag.Range.Start.Line
+			if diag.HasNativeTokenRange {
+				problem.Column = diag.Range.Start.Column
+			}
 		}
-		problem := testreport.CompileProblem{Line: line, Message: message}
+		if diag.NativeLine != nil {
+			problem.Line = *diag.NativeLine
+		}
 		// The captured default-access class is rejected before its body is
 		// compiled, even when the body also contains an invalid assignment.
 		if diag.Code == "GLADESEMA032" && diag.NativeMessage == "Top-level type must have public or global visibility" {
@@ -606,6 +660,9 @@ func (g *compileGate) caseResult(testCase TestCase) testreport.Case {
 		Problem:            problem("CompileError", message, testCase),
 	}
 	result.Problem.Detail = detail
+	if g.signatureInvalidations[file] {
+		result.Reason = testreport.ReasonDependencySignature
+	}
 	return result
 }
 

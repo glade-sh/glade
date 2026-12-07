@@ -48,7 +48,7 @@ func TestAsyncFailureBoundariesNativeConformance(t *testing.T) {
 			t.Fatal("duplicate or unbound native cell")
 		}
 		seen[key] = true
-		runConformanceSubtestParallel(t, key, func(t *testing.T) {
+		replay := func(t *testing.T, committed bool) {
 			fixture, ok := data.Fixtures[cell.Fixture]
 			if !ok || cell.Fixture != cell.API+"/"+cell.Route {
 				t.Fatal("missing native fixture")
@@ -111,16 +111,21 @@ func TestAsyncFailureBoundariesNativeConformance(t *testing.T) {
 				if _, err := execute(cell.Enqueue); err != nil {
 					t.Fatal(err)
 				}
+				if committed {
+					// Queueable callback errors are reported independently of the
+					// committed submission and the Batch error event subscriber.
+					_ = machine.DrainCommittedAsync(&vm.Result{}, func() error { return nil })
+				}
 				// Real async transactions continue independently after a failed job.
 				// A failed DrainAsync consumes that job; resume the remaining queue.
 				drained := false
-				for i := 0; i < 10; i++ {
+				for i := 0; !committed && i < 10; i++ {
 					if err := machine.DrainAsync(&vm.Result{}); err == nil {
 						drained = true
 						break
 					}
 				}
-				if !drained {
+				if !committed && !drained || committed && machine.HasPendingAsyncWork() {
 					t.Fatal("async queue did not finish")
 				}
 				result, err := execute(cell.Readback)
@@ -142,6 +147,10 @@ func TestAsyncFailureBoundariesNativeConformance(t *testing.T) {
 			if !reflect.DeepEqual(got, want) {
 				t.Fatalf("native=%s; local=%s", cell.Native, payload)
 			}
-		})
+		}
+		runConformanceSubtestParallel(t, key, func(t *testing.T) { replay(t, false) })
+		if cell.ID == "A01" && cell.Route == "anonymous" {
+			runConformanceSubtestParallel(t, key+"/committed", func(t *testing.T) { replay(t, true) })
+		}
 	}
 }

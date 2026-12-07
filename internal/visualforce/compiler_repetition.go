@@ -18,6 +18,7 @@ func validateRepetitionSource(source, sourceName string) error {
 	z := html.NewTokenizer(strings.NewReader(source))
 	z.AllowCDATA(true)
 	offset := 0
+	var noTerminator bool
 	for {
 		kind := z.Next()
 		offset += len(z.Raw())
@@ -26,6 +27,9 @@ func validateRepetitionSource(source, sourceName string) error {
 				return nil
 			}
 			return z.Err()
+		}
+		if kind == html.CommentToken {
+			offset = skipMarkupProcessingInstruction(&z, source, offset, &noTerminator)
 		}
 		if kind != html.StartTagToken && kind != html.SelfClosingTagToken {
 			continue

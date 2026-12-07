@@ -1,0 +1,49 @@
+api	route	query	observation
+62.0	anonymous	SELECT Id, Account.Id FROM Account	duplicate field selected: Id
+62.0	anonymous	SELECT Account.Id, Id FROM Account	duplicate field selected: Id
+62.0	anonymous	SELECT Id, Id FROM Account	duplicate field selected: Id
+62.0	anonymous	SELECT Account.Id FROM Account	accepted
+62.0	anonymous	SELECT a.Id, Id FROM Account a	duplicate field selected: Id
+62.0	anonymous	SELECT Id, Account.Id FROM Contact	accepted
+62.0	anonymous	SELECT Name, account.name FROM Account	duplicate field selected: Name
+62.0	anonymous	SELECT (SELECT Id, Contact.Id FROM Contacts) FROM Account	duplicate field selected: Id
+62.0	isTest	SELECT Id, Account.Id FROM Account	duplicate field selected: Id
+62.0	isTest	SELECT Account.Id, Id FROM Account	duplicate field selected: Id
+62.0	isTest	SELECT Id, Id FROM Account	duplicate field selected: Id
+62.0	isTest	SELECT Account.Id FROM Account	accepted
+62.0	isTest	SELECT a.Id, Id FROM Account a	duplicate field selected: Id
+62.0	isTest	SELECT Id, Account.Id FROM Contact	accepted
+62.0	isTest	SELECT Name, account.name FROM Account	duplicate field selected: Name
+62.0	isTest	SELECT (SELECT Id, Contact.Id FROM Contacts) FROM Account	duplicate field selected: Id
+67.0	anonymous	SELECT Id, Account.Id FROM Account	duplicate field selected: Id
+67.0	anonymous	SELECT Account.Id, Id FROM Account	duplicate field selected: Id
+67.0	anonymous	SELECT Id, Id FROM Account	duplicate field selected: Id
+67.0	anonymous	SELECT Account.Id FROM Account	accepted
+67.0	anonymous	SELECT a.Id, Id FROM Account a	duplicate field selected: Id
+67.0	anonymous	SELECT Id, Account.Id FROM Contact	accepted
+67.0	anonymous	SELECT Name, account.name FROM Account	duplicate field selected: Name
+67.0	anonymous	SELECT (SELECT Id, Contact.Id FROM Contacts) FROM Account	duplicate field selected: Id
+67.0	isTest	SELECT Id, Account.Id FROM Account	duplicate field selected: Id
+67.0	isTest	SELECT Account.Id, Id FROM Account	duplicate field selected: Id
+67.0	isTest	SELECT Id, Id FROM Account	duplicate field selected: Id
+67.0	isTest	SELECT Account.Id FROM Account	accepted
+67.0	isTest	SELECT a.Id, Id FROM Account a	duplicate field selected: Id
+67.0	isTest	SELECT Id, Account.Id FROM Contact	accepted
+67.0	isTest	SELECT Name, account.name FROM Account	duplicate field selected: Name
+67.0	isTest	SELECT (SELECT Id, Contact.Id FROM Contacts) FROM Account	duplicate field selected: Id
+68.0	anonymous	SELECT Id, Account.Id FROM Account	duplicate field selected: Id
+68.0	anonymous	SELECT Account.Id, Id FROM Account	duplicate field selected: Id
+68.0	anonymous	SELECT Id, Id FROM Account	duplicate field selected: Id
+68.0	anonymous	SELECT Account.Id FROM Account	accepted
+68.0	anonymous	SELECT a.Id, Id FROM Account a	duplicate field selected: Id
+68.0	anonymous	SELECT Id, Account.Id FROM Contact	accepted
+68.0	anonymous	SELECT Name, account.name FROM Account	duplicate field selected: Name
+68.0	anonymous	SELECT (SELECT Id, Contact.Id FROM Contacts) FROM Account	duplicate field selected: Id
+68.0	isTest	SELECT Id, Account.Id FROM Account	duplicate field selected: Id
+68.0	isTest	SELECT Account.Id, Id FROM Account	duplicate field selected: Id
+68.0	isTest	SELECT Id, Id FROM Account	duplicate field selected: Id
+68.0	isTest	SELECT Account.Id FROM Account	accepted
+68.0	isTest	SELECT a.Id, Id FROM Account a	duplicate field selected: Id
+68.0	isTest	SELECT Id, Account.Id FROM Contact	accepted
+68.0	isTest	SELECT Name, account.name FROM Account	duplicate field selected: Name
+68.0	isTest	SELECT (SELECT Id, Contact.Id FROM Contacts) FROM Account	duplicate field selected: Id

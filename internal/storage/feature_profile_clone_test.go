@@ -37,3 +37,28 @@ func TestOrgClonePreservesFeatureProfilePresence(t *testing.T) {
 		}
 	}
 }
+
+func TestOrgClonesIsolateFixtureFeatures(t *testing.T) {
+	for name, clone := range map[string]func(OrgState) OrgState{
+		"org":               OrgState.Clone,
+		"shallow":           func(o OrgState) OrgState { return o.CloneObjectsShallow(0) },
+		"copy on write":     OrgState.CloneCopyOnWrite,
+		"runtime":           OrgState.CloneRuntime,
+		"frozen":            OrgState.CloneRuntimeFrozenDefinition,
+		"shared":            OrgState.CloneRuntimeFrozenShared,
+		"rollback":          OrgState.CloneRollbackSnapshot,
+		"template":          func(o OrgState) OrgState { return NewRuntimeTemplate(o).CloneRuntimeOrg() },
+		"template snapshot": func(o OrgState) OrgState { return NewRuntimeTemplate(o).CloneSnapshotOrg() },
+		"snapshot":          func(o OrgState) OrgState { return SnapshotRuntimeOrg(&o) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			source := NewOrgState()
+			source.Metadata.FixtureFeatures = []string{"PlatformCache"}
+			copy := clone(source)
+			copy.Metadata.FixtureFeatures[0] = "Chatter"
+			if source.Metadata.FixtureFeatures[0] != "PlatformCache" {
+				t.Fatal("clone mutated source fixture feature ownership")
+			}
+		})
+	}
+}

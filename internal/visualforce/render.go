@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+	"unicode"
 
 	"github.com/glade-sh/glade/internal/lwcbrowser"
 	"github.com/glade-sh/glade/internal/project"
@@ -35,6 +36,7 @@ type RenderContext struct {
 	componentTypes            map[string]string
 	Metrics                   *RenderMetrics
 	Debug                     bool
+	nonHTML                   bool
 	LightningOut              bool
 	LightningBootstrap        *lwcbrowser.PageConfig
 	ComponentBody             []*MarkupNode
@@ -50,6 +52,7 @@ type RenderContext struct {
 	repetitionVariables       []string
 	formLifecycle             *formLifecycle
 	repeatPath                []string
+	activeIncludes            map[string]bool
 	repeatCommandScripts      map[string]bool
 	// formDepth counts the apex:form elements around the component being
 	// rendered.
@@ -144,7 +147,13 @@ func renderMarkupNodeWithHiddenPlaceholder(node *MarkupNode, ctx *RenderContext,
 		if ctx.Metrics != nil {
 			ctx.Metrics.ExpressionEvals++
 		}
-		return RenderVisualforceText(node.Text, ctx.Expression)
+		if node.processingInstruction {
+			return renderVisualforceText(node.Text, ctx.Expression, false, true, false, nil)
+		}
+		if ctx.nonHTML || len(node.cdataEdits) == 0 {
+			return RenderVisualforceText(node.Text, ctx.Expression)
+		}
+		return renderVisualforceText(node.Text, ctx.Expression, true, true, true, node.cdataEdits)
 	case MarkupNodeElement:
 		return renderElement(node, ctx, preserveHidden)
 	default:
@@ -261,7 +270,9 @@ func renderApexOutput(node *MarkupNode, ctx *RenderContext, outputField bool) (s
 		var err error
 		formKey := strings.ToLower(strings.TrimSpace(strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(raw), "{!"), "}")))
 		if outputField || (ctx.formLifecycle != nil && ctx.formLifecycle.properties[formKey] != "") {
-			rendered, err = renderFormExpression(raw, ctx)
+			var text expressionText
+			text, err = renderFormExpression(raw, ctx)
+			rendered = text.display()
 		} else {
 			rendered, err = renderRepetitionOutputTemplate(raw, ctx)
 		}
@@ -310,7 +321,7 @@ func renderApexOutput(node *MarkupNode, ctx *RenderContext, outputField bool) (s
 }
 
 func renderApexOutputFormat(node *MarkupNode, ctx *RenderContext) (string, error) {
-	format, err := RenderExpressionTemplate(node.Attribute("value"), ctx.Expression)
+	format, err := renderDisplayTemplate(node.Attribute("value"), ctx.Expression)
 	if err != nil {
 		return "", err
 	}
@@ -351,7 +362,7 @@ func outputFormatParams(node *MarkupNode, ctx *RenderContext) []string {
 			continue
 		}
 		value := firstNonEmpty(child.Attribute("value"), child.Attribute("assignTo"))
-		rendered, err := RenderExpressionTemplate(value, ctx.Expression)
+		rendered, err := renderDisplayTemplate(value, ctx.Expression)
 		if err != nil || strings.TrimSpace(value) == "" {
 			rendered, _ = renderChildren(child, ctx)
 		}
@@ -361,7 +372,7 @@ func outputFormatParams(node *MarkupNode, ctx *RenderContext) []string {
 }
 
 func renderApexOutputLabel(node *MarkupNode, ctx *RenderContext) (string, error) {
-	value, err := RenderExpressionTemplate(node.Attribute("value"), ctx.Expression)
+	value, err := renderDisplayTemplate(node.Attribute("value"), ctx.Expression)
 	if err != nil {
 		return "", err
 	}
@@ -506,7 +517,7 @@ func renderInputFieldLabel(raw string, ctx *ExpressionContext) (string, error) {
 	// reference in a literal String attribute; the parser already holds the
 	// attribute text that way (protectNativeEntities). Formula captions retain
 	// their evaluated Apex text.
-	return RenderExpressionTemplate(raw, ctx)
+	return renderDisplayTemplate(raw, ctx)
 }
 
 func isApexActionSupportNode(node *MarkupNode) bool {
@@ -550,7 +561,7 @@ func renderApexLink(node *MarkupNode, ctx *RenderContext) (string, error) {
 	if strings.TrimSpace(href) == "" {
 		href = "#"
 	}
-	renderedHref, err := RenderExpressionTemplate(href, ctx.Expression)
+	linkText, err := renderExpressionTemplate(href, ctx.Expression, true)
 	if err != nil {
 		return "", err
 	}
@@ -559,9 +570,9 @@ func renderApexLink(node *MarkupNode, ctx *RenderContext) (string, error) {
 		return "", err
 	}
 	if strings.TrimSpace(child) == "" {
-		child = html.EscapeString(renderedHref)
+		child = html.EscapeString(linkText.display())
 	}
-	renderedHref, err = linkParameters(node, ctx, renderedHref)
+	renderedHref, err := linkParameters(node, ctx, linkText.plain)
 	if err != nil {
 		return "", err
 	}
@@ -1062,7 +1073,7 @@ func commandPresentationAttrs(node *MarkupNode, ctx *RenderContext) (string, err
 
 func renderApexCommandLink(node *MarkupNode, ctx *RenderContext) (string, error) {
 	action := strings.TrimSpace(node.Attribute("action"))
-	label, err := RenderExpressionTemplate(firstNonEmpty(node.Attribute("value"), node.Attribute("title")), ctx.Expression)
+	label, err := renderDisplayTemplate(firstNonEmpty(node.Attribute("value"), node.Attribute("title")), ctx.Expression)
 	if err != nil {
 		return "", err
 	}
@@ -1491,15 +1502,15 @@ func renderApexPageMessage(node *MarkupNode, ctx *RenderContext) (string, error)
 		return "", err
 	}
 	severity := strings.ToLower(strings.TrimSpace(severityText))
-	summary, err := text("summary")
+	summary, err := renderDisplayTemplate(node.Attribute("summary"), ctx.Expression)
 	if err != nil {
 		return "", err
 	}
-	detail, err := text("detail")
+	detail, err := renderDisplayTemplate(node.Attribute("detail"), ctx.Expression)
 	if err != nil {
 		return "", err
 	}
-	title, err := text("title")
+	title, err := renderDisplayTemplate(node.Attribute("title"), ctx.Expression)
 	if err != nil {
 		return "", err
 	}
@@ -1566,7 +1577,7 @@ func renderApexPageMessage(node *MarkupNode, ctx *RenderContext) (string, error)
 
 func renderApexMessage(node *MarkupNode, ctx *RenderContext) (string, error) {
 	target := strings.TrimSpace(node.Attribute("for"))
-	summary, err := RenderExpressionTemplate(firstNonEmpty(node.Attribute("summary"), node.Attribute("detail")), ctx.Expression)
+	summary, err := renderDisplayTemplate(firstNonEmpty(node.Attribute("summary"), node.Attribute("detail")), ctx.Expression)
 	if err != nil {
 		return "", err
 	}
@@ -1712,14 +1723,14 @@ func renderApexActionStatus(node *MarkupNode, ctx *RenderContext) (string, error
 		return "", err
 	}
 	if start == "" {
-		start, err = RenderExpressionTemplate(node.Attribute("startText"), ctx.Expression)
+		start, err = renderDisplayTemplate(node.Attribute("startText"), ctx.Expression)
 		if err != nil {
 			return "", err
 		}
 		start = html.EscapeString(start)
 	}
 	if stop == "" {
-		stop, err = RenderExpressionTemplate(node.Attribute("stopText"), ctx.Expression)
+		stop, err = renderDisplayTemplate(node.Attribute("stopText"), ctx.Expression)
 		if err != nil {
 			return "", err
 		}
@@ -1908,7 +1919,13 @@ func renderRawTextChildren(node *MarkupNode, ctx *RenderContext) (string, error)
 	builder := strings.Builder{}
 	for _, child := range node.Children {
 		if child.Type == MarkupNodeText {
-			rendered, err := RenderVisualforceRawText(child.Text, ctx.Expression)
+			var rendered string
+			var err error
+			if node.Name == "script" && strings.Contains(child.Text, "<?") {
+				rendered, err = renderScriptText(child.Text, ctx)
+			} else {
+				rendered, err = RenderVisualforceRawText(child.Text, ctx.Expression)
+			}
 			if err != nil {
 				return "", err
 			}
@@ -1922,6 +1939,43 @@ func renderRawTextChildren(node *MarkupNode, ctx *RenderContext) (string, error)
 		builder.WriteString(rendered)
 	}
 	return builder.String(), nil
+}
+
+func renderScriptText(raw string, ctx *RenderContext) (string, error) {
+	var out strings.Builder
+	written := 0
+	for offset := 0; offset < len(raw); {
+		start, end := nextRawTextProcessingInstruction(raw[offset:])
+		if start < 0 {
+			break
+		}
+		payload := offset + start + len("<?")
+		offset += end
+		for _, span := range scriptInstructionComponents(raw[payload : offset-len("?>")]) {
+			literal := strings.TrimRightFunc(raw[written:payload+span.start], unicode.IsSpace)
+			text, err := RenderVisualforceRawText(literal, ctx.Expression)
+			if err != nil {
+				return "", err
+			}
+			out.WriteString(text)
+			tree, err := ParseMarkupTree(raw[payload+span.start : payload+span.end])
+			if err != nil {
+				return "", err
+			}
+			component, err := renderChildren(tree, ctx)
+			if err != nil {
+				return "", err
+			}
+			out.WriteString(component)
+			written = payload + span.end
+		}
+	}
+	tail, err := RenderVisualforceRawText(raw[written:], ctx.Expression)
+	if err != nil {
+		return "", err
+	}
+	out.WriteString(tail)
+	return out.String(), nil
 }
 
 func renderHTMLAttributes(node *MarkupNode, ctx *RenderContext) (string, error) {
@@ -2070,11 +2124,11 @@ func renderApexComposition(node *MarkupNode, ctx *RenderContext) (string, error)
 	if !ok {
 		return renderChildren(node, ctx)
 	}
-	templateMarkup, err := os.ReadFile(templatePage.File)
+	templateMarkup, err := ctx.VFIndex.readPageMarkup(templatePage)
 	if err != nil {
 		return "", err
 	}
-	templateTree, err := ParseMarkupTree(string(templateMarkup))
+	templateTree, err := ParseMarkupTree(templateMarkup)
 	if err != nil {
 		return "", err
 	}
@@ -2127,37 +2181,50 @@ func renderApexInsert(node *MarkupNode, ctx *RenderContext) (string, error) {
 // container, the included page another (its id or a generated one), and the
 // generated ids run on through it (rows Inc* of testdata/vf_render_markup:
 // j_id0:j_id2:pgc:o2, then j_id0:j_id6 after the include).
-func spliceIncludedPages(tree *MarkupNode, index *Index, seen map[string]bool) {
+func spliceIncludedPages(tree *MarkupNode, index *Index, seen map[string]bool) error {
 	if tree == nil || index == nil {
-		return
+		return nil
 	}
-	var walk func(*MarkupNode, int)
-	walk = func(node *MarkupNode, depth int) {
+	var walk func(*MarkupNode, int, bool) error
+	walk = func(node *MarkupNode, depth int, registrationChain bool) error {
 		if node == nil || depth > 16 {
-			return
+			return nil
 		}
-		if isApexStructureTag(node, "include") && len(node.Children) == 0 {
+		if isApexStructureTag(node, "include") {
 			name := strings.TrimSpace(node.Attribute("pagename"))
-			key := strings.ToLower(name)
-			if included, ok := index.Page(name); ok && name != "" && !seen[key] {
-				if markup, err := os.ReadFile(included.File); err == nil {
-					if child, err := ParseMarkupTree(string(markup)); err == nil {
+			included, ok, err := index.pageForInclude(name)
+			literalName, _ := literalIncludeName(name)
+			key := lookupKey(literalName)
+			if err != nil {
+				// Cold registration follows literal page names. Render lookup
+				// additionally accepts aliases such as namespace fallbacks.
+				if rejected, ok := err.(*rejectedPageIncludeError); ok {
+					rejected.rejectsRegistration = registrationChain && key == lookupKey(rejected.page.Name)
+				}
+				return err
+			}
+			if ok && name != "" && len(node.Children) == 0 && !seen[key] {
+				if markup, err := index.readPageMarkup(included); err == nil {
+					if child, err := ParseMarkupTree(markup); err == nil {
 						if page := findApexPageNode(child); page != nil {
 							seen[key] = true
 							node.Children = []*MarkupNode{page}
-							walk(page, depth+1)
+							err := walk(page, depth+1, registrationChain && key == lookupKey(included.Name))
 							delete(seen, key)
+							return err
 						}
 					}
 				}
 			}
-			return
 		}
 		for _, child := range node.Children {
-			walk(child, depth)
+			if err := walk(child, depth, registrationChain); err != nil {
+				return err
+			}
 		}
+		return nil
 	}
-	walk(tree, 0)
+	return walk(tree, 0, true)
 }
 
 func findApexPageNode(node *MarkupNode) *MarkupNode {
@@ -2176,18 +2243,40 @@ func findApexPageNode(node *MarkupNode) *MarkupNode {
 }
 
 func renderApexInclude(node *MarkupNode, ctx *RenderContext) (string, error) {
-	if len(node.Children) == 1 && isApexPageNode(node.Children[0]) && ctx.VFIndex != nil {
+	if ctx.VFIndex == nil {
+		return "", nil
+	}
+	pageName := strings.TrimSpace(node.Attribute("pagename"))
+	included, ok, err := ctx.VFIndex.pageForInclude(pageName)
+	if err != nil {
+		return "", err
+	}
+	childCtx := *ctx
+	if ok {
+		if childCtx.activeIncludes == nil {
+			root := ctx.PageMeta.Name
+			if root == "" {
+				root = ctx.PageName
+			}
+			childCtx.activeIncludes = map[string]bool{lookupKey(root): true}
+		}
+		key := lookupKey(included.Name)
+		if childCtx.activeIncludes[key] {
+			return "", cyclicPageReferenceError(included.Name)
+		}
+		childCtx.activeIncludes[key] = true
+		defer delete(childCtx.activeIncludes, key)
+		childCtx.PageName = included.Name
+	}
+	if len(node.Children) == 1 && isApexPageNode(node.Children[0]) {
 		// A spliced page renders its body inside a span carrying the
 		// include's client ID, without a document of its own.
-		page := node.Children[0]
-		childCtx := *ctx
-		if included, ok := ctx.VFIndex.Page(strings.TrimSpace(node.Attribute("pagename"))); ok {
-			childCtx.PageName = included.Name
+		if ok {
 			if err := applyIncludedPageController(included, &childCtx); err != nil {
 				return "", err
 			}
 		}
-		body, err := renderChildren(page, &childCtx)
+		body, err := renderChildren(node.Children[0], &childCtx)
 		ctx.presentationHead = childCtx.presentationHead
 		if err != nil {
 			return "", err
@@ -2195,27 +2284,17 @@ func renderApexInclude(node *MarkupNode, ctx *RenderContext) (string, error) {
 		id := visualforceComponentClientID(node, ctx)
 		return `<span id="` + html.EscapeString(id) + `">` + body + `</span>`, nil
 	}
-	pageName := strings.TrimSpace(node.Attribute("pagename"))
-	if pageName == "" {
-		pageName = strings.TrimSpace(node.Attribute("pageName"))
-	}
-	if pageName == "" || ctx.VFIndex == nil {
+	if pageName == "" || !ok {
 		return "", nil
 	}
-	included, ok := ctx.VFIndex.Page(pageName)
-	if !ok {
-		return "", nil
-	}
-	markup, err := os.ReadFile(included.File)
+	markup, err := ctx.VFIndex.readPageMarkup(included)
 	if err != nil {
 		return "", err
 	}
-	tree, err := ParseMarkupTree(string(markup))
+	tree, err := ParseMarkupTree(markup)
 	if err != nil {
 		return "", err
 	}
-	childCtx := *ctx
-	childCtx.PageName = included.Name
 	if err := applyIncludedPageController(included, &childCtx); err != nil {
 		return "", err
 	}
@@ -2242,13 +2321,13 @@ func renderApexComponentBody(_ *MarkupNode, ctx *RenderContext) (string, error) 
 	for _, child := range ctx.ComponentBody {
 		var rendered string
 		var err error
-		if child.Type == MarkupNodeText {
+		if child.Type == MarkupNodeText && !child.processingInstruction {
 			// Component body text has already been entity-decoded by the HTML
 			// parser. Re-escape literal text before rendering its expressions.
 			// Skip the shared renderer's literal pass after escaping it here;
 			// expression output still uses its normal escaping.
 			// Element children keep their own markup on the normal path.
-			rendered, err = renderVisualforceText(escapeComponentBodyLiterals(child.Text), renderCtx.Expression, true, false)
+			rendered, err = renderVisualforceText(escapeComponentBodyLiterals(child.Text), renderCtx.Expression, true, true, false, nil)
 		} else {
 			rendered, err = renderMarkupNode(child, renderCtx)
 		}
@@ -2570,7 +2649,7 @@ func dataTableColumnHeader(col, table *MarkupNode, rows []vm.Value, ctx *RenderC
 	}
 	header := firstNonEmpty(headerValue, col.Attribute("header"), col.Attribute("title"))
 	if header != "" {
-		rendered, err := RenderExpressionTemplate(header, ctx.Expression)
+		rendered, err := renderDisplayTemplate(header, ctx.Expression)
 		if err == nil {
 			return rendered
 		}
@@ -2736,15 +2815,15 @@ func selectOptionNodes(node *MarkupNode, ctx *RenderContext) ([]selectOptionRend
 		}
 		switch {
 		case strings.EqualFold(child.Name, "selectOption"):
-			value, err := RenderExpressionTemplate(firstNonEmpty(child.Attribute("itemValue"), child.Attribute("value")), ctx.Expression)
+			value, err := renderExpressionTemplate(firstNonEmpty(child.Attribute("itemValue"), child.Attribute("value")), ctx.Expression, true)
 			if err != nil {
 				return nil, err
 			}
-			label, err := RenderExpressionTemplate(firstNonEmpty(child.Attribute("itemLabel"), child.Attribute("label"), value), ctx.Expression)
+			label, err := renderDisplayTemplate(firstNonEmpty(child.Attribute("itemLabel"), child.Attribute("label"), value.display()), ctx.Expression)
 			if err != nil {
 				return nil, err
 			}
-			options = append(options, selectOptionRender{value: value, label: label, escapeLabel: true})
+			options = append(options, selectOptionRender{value: value.plain, label: label, escapeLabel: true})
 		case strings.EqualFold(child.Name, "selectOptions"):
 			value, ok, err := evaluateRenderExpressionValue(child.Attribute("value"), ctx)
 			if err != nil {

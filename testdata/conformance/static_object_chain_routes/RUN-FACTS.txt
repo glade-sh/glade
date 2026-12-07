@@ -1,0 +1,15 @@
+Capture: static_object_chain_routes
+Started (UTC): 2026-12-02T11:20:52.502699+00:00
+Finished (UTC): 2026-12-02T11:30:33.540114+00:00
+Recaptured APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Existing APIs retained: 62.0, 67.0
+Org: one fresh Developer Edition scratch org, one-day duration.
+Cases: six unmodified statements from cases.tsv on each of four routes (408 new observations).
+Sources: Holder.cls, ReceiverValues.cls, and the ChainProbe wrappers from the fixture-citing Go tests.
+Each capture used the matching Tooling REST API version and Apex metadata ApiVersion.
+Anonymous: executeAnonymous with the original statement.
+Named: submit ApexClass, then execute ChainProbe.observe().
+Test: submit @IsTest ApexClass, then run its observe method via runTestsSynchronous.
+Trigger: submit an active Account before-insert ApexTrigger, then execute an Account insert.
+Each wrapper was isolated. Compiler messages omit the Tooling line and column suffix.
+Cleanup: deleted the created scratch org and verified its absence from ActiveScratchOrg in the Dev Hub.

@@ -1,0 +1,3 @@
+2026-11-24; Salesforce CLI 2.159.7; fresh Developer scratch org, deleted after capture. Saved-class rows deploy the listed sources at the listed class API. Anonymous rows execute sibling.apex at the listed API. Cross-scope rows record deployment; the @IsTest method was not run. Cross-scope anonymous rows deploy Parent.cls at the listed API and execute cross_scope.apex at the same API; all compiled and ran.
+
+2026-11-24: fresh Developer scratch org; cross-scope API 64 saved-class deployment, test execution, and anonymous execution succeeded; public top-level child at API 64 deployed.

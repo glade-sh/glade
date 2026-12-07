@@ -1,0 +1,9 @@
+apex_api	visualforce_api	dependency	stage	route	result
+67.0	67.0	Apex controller	before dependency	page deployment	rejected missing controller
+67.0	67.0	Apex controller	after dependency	page deployment	accepted
+67.0	67.0	Apex controller	after dependency	anonymous Apex	named token and literal URL passed
+67.0	67.0	Apex controller	after dependency	@IsTest	2 passed
+67.0	67.0	custom object	before dependency	page deployment	rejected missing object
+67.0	67.0	custom object	after dependency	page deployment	accepted
+67.0	67.0	custom object	after dependency	anonymous Apex	named token and literal URL passed
+67.0	67.0	custom object	after dependency	@IsTest	2 passed

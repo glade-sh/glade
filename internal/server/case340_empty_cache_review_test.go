@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -14,7 +15,7 @@ func TestCase340EmptyLightningCacheRechecksToolchain(t *testing.T) {
 	sentinel := errors.New("toolchain rechecked")
 	previous := ensureLightningRoot
 	calls := 0
-	ensureLightningRoot = func() (string, error) { calls++; return "", sentinel }
+	ensureLightningRoot = func(context.Context) (string, error) { calls++; return "", sentinel }
 	t.Cleanup(func() { ensureLightningRoot = previous })
 	for _, route := range []string{"module", "bootstrap"} {
 		t.Run(route, func(t *testing.T) {
@@ -24,7 +25,7 @@ func TestCase340EmptyLightningCacheRechecksToolchain(t *testing.T) {
 			handler.lightning = lightningState{cacheRoot: root, cacheDir: filepath.Join(root, "lwc")}
 			before := calls
 			if route == "bootstrap" {
-				_, _, err := handler.lightningBootstrapConfigLocked()
+				_, _, err := handler.lightningBootstrapConfigLocked(context.Background())
 				if !errors.Is(err, sentinel) {
 					t.Errorf("bootstrap did not report toolchain error: %v", err)
 				}

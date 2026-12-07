@@ -18,7 +18,7 @@ func capturedInheritedFinalConstructor(typ typesys.TypeSymbol, member typesys.Me
 	if typ.NestingDepth != 1 || typ.OwnerName == "" || typ.Dependency ||
 		typ.Namespace != "" || !hasModifier(typ.Modifiers, "public") || hasModifier(typ.Modifiers, "abstract") ||
 		hasModifier(typ.Modifiers, "virtual") || start < 0 || end > len(source) || start >= end ||
-		!typeUsesAPIVersionAtLeast(typ, 62) || len(models) != 1 ||
+		len(models) != 1 ||
 		hasModifier(typ.Modifiers, vm.AnonymousClassModifier) ||
 		member.Kind != apexast.DeclarationConstructor || len(member.Parameters) > 1 ||
 		!hasEitherModifier(field.member.Modifiers, "private", "protected") {
@@ -42,19 +42,31 @@ func capturedInheritedFinalConstructor(typ typesys.TypeSymbol, member typesys.Me
 		return false
 	}
 	text := source[declaration.Start.Offset:declaration.End.Offset]
-	if _, initializer, present := strings.Cut(text, "="); present &&
-		(len(member.Parameters) != 0 || !strings.EqualFold(target, field.member.Name) ||
-			!strings.EqualFold(field.member.Type, "Integer") || !capturedFinalIntegerInitializer.MatchString(initializer)) {
-		return false // Retain only the earlier no-arg Integer literal initializer shape.
+	_, initializer, present := strings.Cut(text, "=")
+	bareIntegerWrite := len(member.Parameters) == 0 && strings.EqualFold(target, field.member.Name) &&
+		strings.EqualFold(field.member.Type, "Integer")
+	if present && !(bareIntegerWrite && capturedFinalIntegerInitializer.MatchString(initializer)) {
+		return false
 	}
 	parent := typ.SuperClass
 	if !strings.Contains(parent, ".") {
 		parent = typ.OwnerName + "." + parent
 	}
 	base, _, ok := semaLookupTypeMembers(models[0], parent)
-	return ok && base.nestingDepth == 1 && hasModifier(base.modifiers, "virtual") &&
-		strings.EqualFold(parent, field.owner) &&
-		strings.EqualFold(typ.OwnerName+"."+shortNestedTypeName(field.owner), field.owner)
+	if !ok || base.nestingDepth != 1 || !hasModifier(base.modifiers, "virtual") ||
+		!strings.EqualFold(parent, field.owner) ||
+		!strings.EqualFold(typ.OwnerName+"."+shortNestedTypeName(field.owner), field.owner) {
+		return false
+	}
+	if typeUsesAPIVersionAtLeast(typ, 62) {
+		return true
+	}
+	if !bareIntegerWrite || !hasModifier(field.member.Modifiers, "private") {
+		return false
+	}
+	// At APIs 50–61 a public no-arg constructor also initializes the bare
+	// field when the base has no declaration initializer or explicit constructor.
+	return present || typeUsesAPIVersionAtLeast(typ, 50) && hasModifier(member.Modifiers, "public") && len(base.constructors) == 0
 }
 
 // USER rows name an enclosing sibling class, not a particular nominal type.

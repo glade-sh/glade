@@ -73,7 +73,7 @@ System.debug('budget completed');`, wantCap, budget)
 						class.Methods["finish"] = Method{Name: "CpuBudgetWorker.finish", ClassName: class.Name, ReturnType: "void", Params: params, Program: worker}
 						start, callbacks = "Database.executeBatch(new CpuBudgetWorker(), 1);", 3
 						if route == "ScheduledBatch" {
-							start = "System.scheduleBatch(new CpuBudgetWorker(), 'cpu', 1, 1);"
+							start = "System.scheduleBatch(new CpuBudgetWorker(), 'cpu', 0, 1);"
 						}
 					}
 					class.Methods["execute"] = execute

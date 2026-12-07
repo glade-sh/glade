@@ -1,0 +1,1 @@
+@IsTest private class ZipProbe {  @IsTest static void probe() { Compression.ZipWriter w=new Compression.ZipWriter(); w.setMethod(Compression.Method.DEFLATED); w.addEntry('a.txt', Blob.valueOf('alpha')); Compression.ZipReader z=new Compression.ZipReader(w.getArchive()); System.assert(false, 'ZIP_OBS|'+EncodingUtil.convertToHex(z.extract('a.txt'))); } }

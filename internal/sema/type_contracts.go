@@ -1,6 +1,7 @@
 package sema
 
 import (
+	"cmp"
 	"fmt"
 	"regexp"
 	"strconv"
@@ -12,6 +13,7 @@ import (
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/typesys"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 var (
@@ -19,6 +21,7 @@ var (
 	typeContractScientificLiteral        = regexp.MustCompile(`\b\d+(?:\.\d+)?[eE][+-]?\d+\b`)
 	typeContractIntegerLiteral           = regexp.MustCompile(`\b\d{10,}\b`)
 	typeContractSafeAssignment           = regexp.MustCompile(`\?\.\s*[A-Za-z_][A-Za-z0-9_]*\s*=(?:[^=]|$)`)
+	typeContractIterableBooleanLocal     = regexp.MustCompile(`(?i)^\s*boolean\s+[a-z_][a-z0-9_]*\s*=\s*`)
 )
 
 func (a *Analyzer) checkSourceTypeContracts(index typesys.Index) []diagnostic.Diagnostic {
@@ -200,8 +203,10 @@ func typeContractPropertyAssignmentDiagnostic(typ typesys.TypeSymbol, member typ
 	return d
 }
 
-func (a *Analyzer) checkIRExpressionContract(typ typesys.TypeSymbol, member typesys.MemberSymbol, expr ir.Expr, scope irSemaScope, pos, bodyOffset int, source string, model *semaTypeMemberView) []diagnostic.Diagnostic {
+func (a *Analyzer) checkIRExpressionContract(typ typesys.TypeSymbol, member typesys.MemberSymbol, inst ir.Instruction, scope irSemaScope, bodyOffset int, source string, model *semaTypeMemberView) []diagnostic.Diagnostic {
+	expr, pos := inst.Expr, inst.Pos
 	var diagnostics []diagnostic.Diagnostic
+	var reportedAnonymousIterable bool
 	var walk func(ir.Expr)
 	appendDiagnostic := func(detail string) {
 		diagnostics = append(diagnostics, diagnostic.Diagnostic{
@@ -221,7 +226,7 @@ func (a *Analyzer) checkIRExpressionContract(typ typesys.TypeSymbol, member type
 	compatible := func(left, right string) bool {
 		return left == "" || right == "" || strings.EqualFold(left, "null") || strings.EqualFold(right, "null") ||
 			semaAssignableToType(left, right, model) || semaAssignableToType(right, left, model) ||
-			(isSemaNumericType(left) && isSemaNumericType(right))
+			(ir.IsNumericType(left) && ir.IsNumericType(right))
 	}
 	runtimeCompatible := func(left, right string) bool {
 		return compatible(left, right) || semaRuntimeTypeTestCompatible(typ.Name, left, right, model)
@@ -255,7 +260,7 @@ func (a *Analyzer) checkIRExpressionContract(typ typesys.TypeSymbol, member type
 					appendDiagnostic("operator ! requires a Boolean operand")
 				}
 			case "+", "-":
-				if operand != "" && !isSemaNumericType(operand) && !(current.Operator == "+" && (strings.EqualFold(operand, "String") || strings.EqualFold(operand, "Id"))) {
+				if operand != "" && !ir.IsNumericType(operand) && !(current.Operator == "+" && (strings.EqualFold(operand, "String") || strings.EqualFold(operand, "Id"))) {
 					appendDiagnostic("unary numeric operator requires a numeric operand")
 				}
 			}
@@ -267,27 +272,27 @@ func (a *Analyzer) checkIRExpressionContract(typ typesys.TypeSymbol, member type
 			right := a.inferIRExprType(*current.Right, scope, model, typ.Name)
 			switch current.Operator {
 			case "*", "/", "%", "-":
-				if left != "" && right != "" && !semaDateDayArithmetic(current.Operator, left, right) && (!isSemaNumericType(left) || !isSemaNumericType(right)) {
+				if left != "" && right != "" && !semaDateDayArithmetic(current.Operator, left, right) && (!ir.IsNumericType(left) || !ir.IsNumericType(right)) {
 					appendDiagnostic("arithmetic operator requires numeric operands")
 					if current.Operator == "-" {
 						diagnostics[len(diagnostics)-1].NativeMessage = dateOperandDiagnosticMessage(left)
 					}
 				}
 			case "+":
-				if left != "" && right != "" && !semaDateDayArithmetic(current.Operator, left, right) && !isSemaNumericType(left) && !isSemaNumericType(right) && !strings.EqualFold(left, "String") && !strings.EqualFold(right, "String") {
+				if left != "" && right != "" && !semaDateDayArithmetic(current.Operator, left, right) && !ir.IsNumericType(left) && !ir.IsNumericType(right) && !strings.EqualFold(left, "String") && !strings.EqualFold(right, "String") {
 					appendDiagnostic("operator + requires numeric or String operands")
 					diagnostics[len(diagnostics)-1].NativeMessage = dateOperandDiagnosticMessage(left)
 				}
 			case "&", "|", "^":
 				booleanPair := strings.EqualFold(left, "Boolean") && strings.EqualFold(right, "Boolean")
-				if left != "" && right != "" && !booleanPair && (!isSemaIntegralType(left) || !isSemaIntegralType(right)) {
+				if left != "" && right != "" && !booleanPair && (!ir.IsIntegralType(left) || !ir.IsIntegralType(right)) {
 					appendDiagnostic("bitwise operator requires Integer or Long operands")
 					if current.Operator == "&" {
 						diagnostics[len(diagnostics)-1].NativeMessage = "& operator can only be applied to Boolean expressions or to Integer or Long expressions"
 					}
 				}
 			case "<", "<=", ">", ">=":
-				if left != "" && right != "" && !semaOrderablePrimitivePair(left, right) && (!isSemaNumericType(left) || !isSemaNumericType(right)) {
+				if left != "" && right != "" && !semaOrderablePrimitivePair(left, right) && (!ir.IsNumericType(left) || !ir.IsNumericType(right)) {
 					appendDiagnostic("ordering operator requires numeric operands")
 				}
 			case "instanceof":
@@ -299,10 +304,76 @@ func (a *Analyzer) checkIRExpressionContract(typ typesys.TypeSymbol, member type
 					// C006: a null literal is rejected at compile time; typed null
 					// variables remain valid runtime tests.
 					appendDiagnostic("instanceof comparison is always true for null literal")
-				} else if left != "" && target != "" && !runtimeCompatible(left, target) {
+				} else if left != "" && target != "" && !runtimeCompatible(left, target) && !semaPaymentAdapterInterface(left, target, model) {
 					appendDiagnostic("instanceof comparison is impossible")
-				} else if typeUsesAPIVersionAtLeast(typ, 60) && semaNestedIterableInstanceofAlwaysTrue(left, target, typ.Name, model) {
+				} else if (scope.anonymous || member.IsTest) && typeUsesAPIVersionAtLeast(typ, 50) && !typeUsesAPIVersionAtLeast(typ, 69) {
+					message := iterableInstanceofAlwaysTrueMessage(left, target, typ, model)
+					if message == "" || reportedAnonymousIterable {
+						return
+					}
 					appendDiagnostic("instanceof comparison is always true")
+					d := &diagnostics[len(diagnostics)-1]
+					d.NativeMessage = message
+					start := bodyOffset + current.InstanceofOperandPos
+					d.Range = semaRange(source, start, start+max(1, len(current.Left.Name)))
+					d.HasNativeTokenRange = true
+					if scope.anonymous {
+						if inst.Op == ir.OpDeclare {
+							d.Message = message
+						} else {
+							line := d.Range.Start.Line
+							d.NativeLine = &line
+						}
+						reportedAnonymousIterable = true
+					}
+				} else if typeUsesAPIVersionAtLeast(typ, 60) && semaIterableInstanceofAlwaysTrue(left, target, typ.Name, model,
+					scope.anonymous && expr.Operator == "instanceof" && !typeUsesAPIVersionAtLeast(typ, 69)) {
+					// Execute anonymous reports only the first error for the captured
+					// pair of identical instanceof operands in one initializer.
+					if scope.anonymous && expr.Operator == "&&" && expr.Right != nil && expr.Right.Operator == "instanceof" && capturedIterableInitializer(typ, expr, left, target, model) && len(diagnostics) > 0 && diagnostics[len(diagnostics)-1].Message == nativeIterableInstanceofText(model, typ.Name, left, target) {
+						return
+					}
+					appendDiagnostic("instanceof comparison is always true")
+
+					if scope.anonymous || member.Kind == apexast.DeclarationTrigger {
+						item := &diagnostics[len(diagnostics)-1]
+						item.NativeMessage = nativeIterableInstanceofText(model, typ.Name, left, target)
+						start := bodyOffset + current.InstanceofOperandPos
+						item.Range = semaRange(source, start, start+1)
+						if scope.anonymous {
+							line := item.Range.Start.Line
+							item.NativeLine = &line
+						}
+					}
+					// NATIVE api59_60_gates/org.tsv iterable_list rows
+					// (saved-class 59.0 and 60.0): the platform's own
+					// always-true rejection text at B=60.0.
+					d := &diagnostics[len(diagnostics)-1]
+					if typ.IsTest && typ.EffectiveAPIVersion == "60.0" && member.IsTest && hasModifier(member.Modifiers, "static") {
+						d.NativeMessage = nativeIterableInstanceofText(model, typ.Name, left, target)
+					}
+					// The captured initializer diagnostics from API 60 through 68
+					// point at the tested variable and expose the native text.
+					if capturedIterableInitializer(typ, expr, left, target, model) && current.Left.Kind == ir.ExprVariable && current.Left.Name != "" {
+						start := bodyOffset + pos
+						if start >= 0 && start < len(source) {
+							end := strings.IndexByte(source[start:], ';')
+							if end >= 0 {
+								statement := source[start : start+end]
+								if prefix := typeContractIterableBooleanLocal.FindStringIndex(statement); prefix != nil {
+									at := bodyOffset + current.InstanceofOperandPos
+									if at >= start+prefix[1] && at+len(current.Left.Name) <= start+end && source[at:at+len(current.Left.Name)] == current.Left.Name {
+										d.NativeMessage = nativeIterableInstanceofText(model, typ.Name, left, target)
+										d.Range = semaRange(source, at, at+len(current.Left.Name))
+										d.HasNativeTokenRange = true
+										if scope.anonymous {
+											d.Message = d.NativeMessage
+										}
+									}
+								}
+							}
+						}
+					}
 				}
 			}
 		case ir.ExprCall:
@@ -349,12 +420,23 @@ func (a *Analyzer) checkIRExpressionContract(typ typesys.TypeSymbol, member type
 					appendDiagnostic(detail)
 				}
 				value := a.inferIRExprType(current.Args[0], scope, model, typ.Name)
-				if value != "" && !runtimeCompatible(target, value) && !semaParameterizedInterfaceCastCompatible(typ.Name, target, value, model) && !semaIteratorCastCompatible(target, value) && !semaListSObjectDirectQueryCast(target, value, current, model) {
+				if value != "" && !runtimeCompatible(target, value) && !semaPaymentAdapterInterface(value, target, model) && !semaParameterizedInterfaceCastCompatible(typ.Name, target, value, model) && !semaIteratorCastCompatible(target, value) && !semaListSObjectDirectQueryCast(target, value, current, model) {
 					if message, reports := semaReportsCastMessage(target, value, model); reports {
 						diagnostics = append(diagnostics, semaReportsDiagnostic(typ, "GLADESEMA019", message, bodyOffset+pos, bodyOffset+pos+1, source))
 					} else if message := semaListSObjectCastMessage(target, value, model); message != "" {
 						appendDiagnostic("cast is incompatible with its operand")
-						diagnostics[len(diagnostics)-1].NativeMessage = message
+						d := &diagnostics[len(diagnostics)-1]
+						d.NativeMessage = message
+						if scope.anonymous && inst.Op == ir.OpDeclare && current.Callee == expr.Callee {
+							// The direct typed casts point to the opening parenthesis.
+							if _, equals, ok := localInitializerTokens(source, bodyOffset+pos, inst.Type, inst.Name); ok {
+								start := semaQueryStart(source, equals+1)
+								if start < len(source) && source[start] == '(' {
+									position := semaPosition(source, start)
+									d.NativePosition = &position
+								}
+							}
+						}
 					} else {
 						appendDiagnostic("cast is incompatible with its operand")
 						if target == "Integer" && value == "String" && !semaProjectTypeShadowsPlatform(model, target) && !semaProjectTypeShadowsPlatform(model, value) {
@@ -491,46 +573,143 @@ func semaRuntimeTypesShareImplementation(left, right string, model *semaTypeMemb
 	return false
 }
 
-func semaNestedIterableInstanceofAlwaysTrue(left, target, owner string, model *semaTypeMemberView) bool {
+func semaInstanceofPlatformIterable(base, owner string, model *semaTypeMemberView) bool {
+	if strings.EqualFold(base, "Iterable") {
+		base = resolveNestedTypeName(model, owner, base)
+	}
+	if !strings.EqualFold(semaCanonicalPlatformAlias(base), "Iterable") {
+		return false
+	}
+	members, _, ok := semaLookupTypeMembers(model, base)
+	return ok && members.platform
+}
+
+func iterableInstanceofAlwaysTrueMessage(left, target string, typ typesys.TypeSymbol, model *semaTypeMemberView) string {
 	leftBase, leftArgs := semaGenericBaseAndArgs(left)
 	targetBase, targetArgs := semaGenericBaseAndArgs(target)
-	if len(leftArgs) != 1 || len(targetArgs) != 1 || !strings.EqualFold(leftBase, "List") || !strings.EqualFold(targetBase, "Iterable") {
+	if len(leftArgs) != 1 || len(targetArgs) != 1 || !strings.EqualFold(leftBase, "List") ||
+		!semaInstanceofPlatformIterable(targetBase, typ.Name, model) {
+		return ""
+	}
+	element := resolveNestedTypeReference(model, typ.Name, leftArgs[0])
+	targetElement := resolveNestedTypeReference(model, typ.Name, targetArgs[0])
+	if isSemaSObjectLike(element, model) || isSemaSObjectLike(targetElement, model) {
+		return ""
+	}
+	if !strings.EqualFold(semaCanonicalAssignableType(element), semaCanonicalAssignableType(targetElement)) &&
+		(!typeUsesAPIVersionAtLeast(typ, 60) || !semaAssignableToType(targetElement, element, model)) {
+		return ""
+	}
+	return fmt.Sprintf("Operation instanceof is always true since an instance of List<%s> is always an instance of System.Iterable<%s>",
+		iterableInstanceofElementDisplay(element, model), iterableInstanceofElementDisplay(targetElement, model))
+}
+
+func iterableInstanceofElementDisplay(element string, model *semaTypeMemberView) string {
+	if strings.EqualFold(semaCanonicalPlatformAlias(element), "Exception") {
+		return "Exception"
+	}
+	if _, platformException := typesys.StandardExceptionParent(element); platformException &&
+		!strings.Contains(element, ".") && !semaProjectTypeShadowsPlatform(model, element) {
+		return "System." + element
+	}
+	return element
+}
+
+// Captured initializer forms beyond the simple subtype check are restricted
+// to the API versions for which native compiler observations are available.
+func capturedIterableInitializer(typ typesys.TypeSymbol, expr ir.Expr, left, target string, model *semaTypeMemberView) bool {
+	if !typeUsesAPIVersionAtLeast(typ, 60) || typeUsesAPIVersionAtLeast(typ, 69) {
+		return false
+	}
+	_, la := semaGenericBaseAndArgs(left)
+	_, ta := semaGenericBaseAndArgs(target)
+	if len(la) != 1 || len(ta) != 1 {
+		return false
+	}
+	same := strings.EqualFold(resolveNestedTypeName(model, typ.Name, la[0]), resolveNestedTypeName(model, typ.Name, ta[0]))
+	direct := expr.Kind == ir.ExprBinary && expr.Operator == "instanceof"
+	if direct && !same {
+		return true
+	}
+	isAPI := func(n int) bool { return typeUsesAPIVersionAtLeast(typ, n) && !typeUsesAPIVersionAtLeast(typ, n+1) }
+	if direct {
+		return same && (isAPI(60) || isAPI(62) || isAPI(68))
+	}
+	if same || expr.Kind != ir.ExprBinary || expr.Left == nil || expr.Right == nil {
+		return false
+	}
+	if expr.Operator == "&&" && expr.Left.Operator == "instanceof" && expr.Right.Kind == ir.ExprLiteral && expr.Right.Value == "true" {
+		return isAPI(60) || isAPI(61) || isAPI(62) || isAPI(68)
+	}
+	if expr.Operator == "||" && expr.Left.Operator == "instanceof" && expr.Right.Kind == ir.ExprLiteral && expr.Right.Value == "false" {
+		return isAPI(60)
+	}
+	if expr.Operator == "&&" && expr.Left.Operator == "instanceof" && expr.Right.Operator == "instanceof" {
+		first, second := expr.Left, expr.Right
+		return isAPI(60) && first.Left != nil && second.Left != nil && first.Right != nil && second.Right != nil &&
+			first.Left.Kind == ir.ExprVariable && second.Left.Kind == ir.ExprVariable &&
+			strings.EqualFold(first.Left.Name, second.Left.Name) && strings.EqualFold(first.Right.Name, second.Right.Name)
+	}
+	return false
+}
+
+func semaIterableInstanceofAlwaysTrue(left, target, owner string, model *semaTypeMemberView, allowTransient bool) bool {
+	leftBase, leftArgs := semaGenericBaseAndArgs(left)
+	targetBase, targetArgs := semaGenericBaseAndArgs(target)
+	if len(leftArgs) != 1 || len(targetArgs) != 1 || !strings.EqualFold(leftBase, "List") || !semaInstanceofPlatformIterable(targetBase, owner, model) {
 		return false
 	}
 	if strings.EqualFold(strings.TrimSpace(targetArgs[0]), "SObject") {
 		return false
 	}
 	targetArgument := resolveNestedTypeName(model, owner, targetArgs[0])
-	if !strings.Contains(targetArgument, ".") {
+	targetMembers, ok := model.lookup(normalizeName(targetArgument))
+	if !ok || targetMembers.dependency {
 		return false
 	}
-	targetMembers, ok := model.lookup(normalizeName(targetArgument))
-	if !ok || targetMembers.dependency || targetMembers.nestingDepth == 0 {
-		return false
+	// Anonymous declarations appear as top-level types in the member index.
+	// The direct anonymous initializer has the same diagnostic as a nested type.
+	if targetMembers.nestingDepth == 0 {
+		if !allowTransient || !hasModifier(targetMembers.modifiers, vm.AnonymousClassModifier) ||
+			strings.EqualFold(targetArgument, resolveNestedTypeName(model, owner, leftArgs[0])) {
+			return false
+		}
 	}
 	return semaAssignableToType(targetArgument, leftArgs[0], model)
+}
+
+// nativeIterableInstanceofText renders the platform's own always-true
+// rejection for a List-to-Iterable instanceof (NATIVE
+// api59_60_gates/org.tsv iterable_list rows): the nested element types
+// are qualified to their declaring type and the Iterable target keeps
+// its System prefix.
+func nativeIterableInstanceofText(model *semaTypeMemberView, owner, left, target string) string {
+	_, leftArgs := semaGenericBaseAndArgs(left)
+	_, targetArgs := semaGenericBaseAndArgs(target)
+	leftElement := resolveNestedTypeName(model, owner, leftArgs[0])
+	targetElement := resolveNestedTypeName(model, owner, targetArgs[0])
+	return fmt.Sprintf("Operation instanceof is always true since an instance of List<%s> is always an instance of System.Iterable<%s>", leftElement, targetElement)
 }
 
 func typeContractPropertyAssignmentAllowed(typ typesys.TypeSymbol, member typesys.MemberSymbol, target resolvedMember, unqualified, typeReceiver bool, model *semaTypeMemberView) bool {
 	if typeContractPropertyHasAccessor(target.member, "set") {
 		return true
 	}
-	// Legacy callers can replace another component's static getter value only
-	// when both component versions predate API 42. Resolve the declaring version
-	// from the same member model that supplied the property, including inheritance.
-	if typeReceiver && !strings.EqualFold(target.owner, typ.Name) &&
-		hasModifier(target.member.Modifiers, "static") && apexversion.Before(typ.EffectiveAPIVersion, 42) {
-		if owner, ok := model.lookup(normalizeName(target.owner)); ok && apexversion.Before(owner.effectiveAPIVersion, 42) {
-			return true
-		}
+	if !hasModifier(target.member.Modifiers, "static") ||
+		!apexversion.Before(cmp.Or(typ.RequestedAPIVersion, typ.EffectiveAPIVersion), 42) {
+		return false
+	}
+	// Class-qualified writes use the declaring component's API as well as the
+	// caller's. The resolved owner may differ from the receiver through inheritance.
+	if typeReceiver && !strings.EqualFold(target.owner, typ.Name) {
+		owner, ok := model.lookupName(target.owner)
+		return ok && apexversion.Before(cmp.Or(owner.requestedAPIVersion, owner.effectiveAPIVersion), 42)
 	}
 	// Before API 42, a static getter can initialize its own backing value through
 	// an unqualified assignment. The existing accessor body context retains the
 	// property name as "property.get" and its declaring component API version.
-	return unqualified && apexversion.Before(typ.EffectiveAPIVersion, 42) &&
-		strings.EqualFold(target.owner, typ.Name) &&
-		strings.EqualFold(member.Name, target.member.Name+".get") &&
-		hasModifier(member.Modifiers, "static") && hasModifier(target.member.Modifiers, "static")
+	return unqualified && strings.EqualFold(target.owner, typ.Name) &&
+		strings.EqualFold(member.Name, target.member.Name+".get") && hasModifier(member.Modifiers, "static")
 }
 
 func typeContractPropertyHasAccessor(member typesys.MemberSymbol, kind string) bool {

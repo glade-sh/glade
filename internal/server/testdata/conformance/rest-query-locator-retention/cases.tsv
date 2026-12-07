@@ -1,0 +1,16 @@
+id	api	route	procedure
+control	62.0	query/<locator>	consume a fresh continuation
+malformed	62.0	query/<locator>	GET /query/bogus
+replay	62.0	query/<locator>	consume the terminal page, then GET the same URL
+after-open	62.0	query/<locator>	open 33 other distinct cursors, then GET the original continuation
+after-complete	62.0	query/<locator>	consume the terminal page, open and complete 33 other distinct cursors, then GET the original continuation
+control	64.0	query/<locator>	consume a fresh continuation
+malformed	64.0	query/<locator>	GET /query/bogus
+replay	64.0	query/<locator>	consume the terminal page, then GET the same URL
+after-open	64.0	query/<locator>	open 33 other distinct cursors, then GET the original continuation
+after-complete	64.0	query/<locator>	consume the terminal page, open and complete 33 other distinct cursors, then GET the original continuation
+control	67.0	query/<locator>	consume a fresh continuation
+malformed	67.0	query/<locator>	GET /query/bogus
+replay	67.0	query/<locator>	consume the terminal page, then GET the same URL
+after-open	67.0	query/<locator>	open 33 other distinct cursors, then GET the original continuation
+after-complete	67.0	query/<locator>	consume the terminal page, open and complete 33 other distinct cursors, then GET the original continuation

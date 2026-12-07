@@ -19,23 +19,30 @@ type Index struct {
 	Pages      []Page      `json:"pages,omitempty"`
 	Components []Component `json:"components,omitempty"`
 
-	pagesByName      map[string]int
-	pagesByFile      map[string]int
-	componentsByName map[string]int
-	componentsByFile map[string]int
+	pagesByName          map[string]int
+	publication          pagePublication
+	renderedPages        map[string]Page
+	rejectedIncludes     map[string]Page
+	registrationIncludes []registrationInclude
+	pagesByFile          map[string]int
+	componentsByName     map[string]int
+	componentsByFile     map[string]int
 }
 
 type Page struct {
-	Name                string           `json:"name"`
-	File                string           `json:"file,omitempty"`
-	APIVersion          string           `json:"apiVersion,omitempty"`
-	Controller          string           `json:"controller,omitempty"`
-	StandardController  string           `json:"standardController,omitempty"`
-	RecordSetVar        string           `json:"recordSetVar,omitempty"`
-	Extensions          []string         `json:"extensions,omitempty"`
-	Action              string           `json:"action,omitempty"`
-	ComponentAttributes []Attribute      `json:"componentAttributes,omitempty"`
-	MergeReferences     []MergeReference `json:"mergeReferences,omitempty"`
+	confirmationTokenRequired bool
+	markup                    string
+	retained                  bool
+	Name                      string           `json:"name"`
+	File                      string           `json:"file,omitempty"`
+	APIVersion                string           `json:"apiVersion,omitempty"`
+	Controller                string           `json:"controller,omitempty"`
+	StandardController        string           `json:"standardController,omitempty"`
+	RecordSetVar              string           `json:"recordSetVar,omitempty"`
+	Extensions                []string         `json:"extensions,omitempty"`
+	Action                    string           `json:"action,omitempty"`
+	ComponentAttributes       []Attribute      `json:"componentAttributes,omitempty"`
+	MergeReferences           []MergeReference `json:"mergeReferences,omitempty"`
 }
 
 type Component struct {
@@ -71,6 +78,16 @@ type MergeReference struct {
 type PageRejection struct {
 	File    string
 	Message string
+	// Retained reports that registration used an earlier accepted definition.
+	Retained bool
+	// A later publication could supply a definition for this failed update.
+	missingAcceptedPage bool
+}
+
+// RegistryDependent reports whether a failed page update could use an earlier
+// accepted definition, including when one is currently missing.
+func (rejection PageRejection) RegistryDependent() bool {
+	return rejection.Retained || rejection.missingAcceptedPage
 }
 
 // PageNames returns the sorted names that LoadProject registers for the pages
@@ -114,19 +131,65 @@ func PageNamesWithControllerCompilation(p project.Project, compilation *Controll
 // PageNamesWithDiagnostics is PageNamesWithControllerCompilation plus the
 // files the loader left out. A nil compilation makes the loader compile.
 func PageNamesWithDiagnostics(p project.Project, compilation *ControllerCompilation) ([]string, []PageRejection) {
+	return PageNamesWithDeferredPublication(p, compilation, nil)
+}
+
+// PageNamesWithDeferredPublication hands registry updates to the caller, which
+// can commit them after its source generation has been accepted. A nil
+// publisher applies the updates synchronously.
+func PageNamesWithDeferredPublication(p project.Project, compilation *ControllerCompilation, publish func(func())) ([]string, []PageRejection) {
+	signature := pageInputsSignature(p)
 	cache := &loadCache{}
-	names, rejected := pageNames(p, func(p project.Project, projectMetadata bool, only map[string]bool) (Index, error) {
-		return loadProjectWithControllerCompilation(p, false, true, projectMetadata, compilation, only, cache)
-	})
-	recordPageRejections(p, rejected)
+	names, rejected, publication := sequencedPageNames(p, func(p project.Project, projectMetadata bool, only map[string]bool, rejectedIncludes map[string]Page) (Index, error) {
+		return loadProjectWithControllerCompilation(p, false, true, projectMetadata, compilation, only, cache, nil, rejectedIncludes)
+	}, publish)
+	if signature != "" && publication.registry != nil {
+		if publish == nil {
+			publication.recordRejections(signature, rejected)
+		} else {
+			publish(func() { publication.recordRejections(signature, rejected) })
+		}
+	}
 	return names, rejected
 }
 
 // pageLoader is the strict loader. projectMetadata false skips the checks that
 // belong to no page (permission set and profile entries).
-type pageLoader func(p project.Project, projectMetadata bool, only map[string]bool) (Index, error)
+type pageLoader func(p project.Project, projectMetadata bool, only map[string]bool, rejectedIncludes map[string]Page) (Index, error)
 
-func pageNames(p project.Project, load pageLoader) ([]string, []PageRejection) {
+func pageNames(p project.Project, load pageLoader, publish func(func())) ([]string, []PageRejection) {
+	names, rejected, _ := sequencedPageNames(p, load, publish)
+	return names, rejected
+}
+
+// sequencedPageNames also returns the publication whose sequence orders this
+// load's results against other loads of the same root.
+func sequencedPageNames(p project.Project, load pageLoader, publish func(func())) ([]string, []PageRejection, pagePublication) {
+	publication := beginPagePublication(p)
+	pages, rejected := func() ([]Page, []PageRejection) {
+		defer publication.finishSnapshot()
+		pages, rejected := loadAcceptedPages(p, load)
+		if publish == nil {
+			publication.publish(pages, &p)
+		}
+		return pages, rejected
+	}()
+	if publish != nil && publication.registry != nil {
+		publish(func() {
+			publication.registry.snapshotMu.Lock()
+			defer publication.registry.snapshotMu.Unlock()
+			publication.publish(pages, &p)
+		})
+	}
+	var names []string
+	for _, page := range pages {
+		names = append(names, page.Name)
+	}
+	sort.Strings(names)
+	return names, rejected, publication
+}
+
+func loadAcceptedPages(p project.Project, load pageLoader) ([]Page, []PageRejection) {
 	if len(p.VisualforcePageFiles) == 0 {
 		return nil, nil
 	}
@@ -138,10 +201,21 @@ func pageNames(p project.Project, load pageLoader) ([]string, []PageRejection) {
 	// Parse failures are unconditional in LoadProject. They drop the one page
 	// (all of its files) or component, not the project.
 	badPages := map[string]bool{}
+	rejectedIncludes := map[string]Page{}
 	for _, path := range p.VisualforcePageFiles {
-		if _, err := parsePageFile(path, fallbackAPIVersion, p); err != nil {
-			badPages[strings.ToLower(nameFromPath(path, ".page"))] = true
-			rejected = append(rejected, PageRejection{File: path, Message: err.Error()})
+		if page, err := parsePageFile(path, fallbackAPIVersion, p); err != nil {
+			_, retained := previouslyAcceptedPage(p, page, err)
+			rejected = append(rejected, PageRejection{File: path, Message: err.Error(), Retained: retained})
+			if retained {
+				continue
+			}
+			key := strings.ToLower(nameFromPath(path, ".page"))
+			badPages[key] = true
+			var featureErr pageAPIFeatureError
+			if errors.As(err, &featureErr) || isProcessingInstructionError(err) {
+				rejected[len(rejected)-1].missingAcceptedPage = p.Root != "" && p.Inputs() == nil
+				rejectedIncludes[lookupKey(page.Name)] = page
+			}
 		}
 	}
 	badComponents := map[string]bool{}
@@ -167,16 +241,9 @@ func pageNames(p project.Project, load pageLoader) ([]string, []PageRejection) {
 	if len(live.VisualforcePageFiles) == 0 {
 		return nil, rejected
 	}
-	collect := func(idx Index) []string {
-		names := make([]string, 0, len(idx.Pages))
-		for _, page := range idx.Pages {
-			names = append(names, page.Name)
-		}
-		return names
-	}
-	idx, err := load(live, true, nil)
+	idx, err := load(live, true, nil, rejectedIncludes)
 	if err == nil {
-		return collect(idx), rejected
+		return idx.Pages, rejected
 	}
 	// Metadata no page owns (permission set and profile page and class entries)
 	// is still an error for LoadProject, and callers see it here, but a page
@@ -191,9 +258,9 @@ func pageNames(p project.Project, load pageLoader) ([]string, []PageRejection) {
 	var projectErr error
 	for {
 		var idx Index
-		idx, projectErr = load(live, false, nil)
+		idx, projectErr = load(live, false, nil, rejectedIncludes)
 		if projectErr == nil {
-			return collect(idx), rejected
+			return idx.Pages, rejected
 		}
 		var components *ComponentValidationError
 		if !errors.As(projectErr, &components) {
@@ -224,29 +291,103 @@ func pageNames(p project.Project, load pageLoader) ([]string, []PageRejection) {
 		}
 		groups[key] = append(groups[key], path)
 	}
-	var names []string
-	for _, key := range order {
+	acceptedByGroup := make(map[string][]Page, len(order))
+	includesByPage := map[string][]registrationInclude{}
+	parentsByTarget := map[string][]int{}
+	var unavailable []string
+	rejectIncludeTarget := func(name, file string) (string, bool) {
+		key := lookupKey(name)
+		_, alreadyMissing := rejectedIncludes[key]
+		rejectedIncludes[key] = Page{Name: name, File: file}
+		return key, !alreadyMissing
+	}
+	for ordinal, key := range order {
 		own := map[string]bool{}
 		for _, path := range groups[key] {
 			own[path] = true
 		}
-		idx, err := load(live, false, own)
+		file := groups[key][0]
+		name := nameFromPath(file, ".page")
+		idx, err := load(live, false, own, rejectedIncludes)
 		if err != nil {
-			rejected = append(rejected, PageRejection{File: groups[key][0], Message: err.Error()})
+			rejected = append(rejected, PageRejection{File: file, Message: err.Error()})
+			var includeErr registrationIncludeError
+			if errors.As(err, &includeErr) {
+				if target, newlyMissing := rejectIncludeTarget(name, file); newlyMissing {
+					unavailable = append(unavailable, target)
+				}
+			}
 			continue
 		}
 		for _, page := range idx.Pages {
-			if strings.EqualFold(page.Name, nameFromPath(groups[key][0], ".page")) {
-				names = append(names, page.Name)
+			if strings.EqualFold(page.Name, name) {
+				acceptedByGroup[key] = append(acceptedByGroup[key], page)
+			}
+		}
+		if len(idx.registrationIncludes) != 0 {
+			includesByPage[key] = idx.registrationIncludes
+			for _, include := range idx.registrationIncludes {
+				parentsByTarget[include.target] = append(parentsByTarget[include.target], ordinal)
 			}
 		}
 	}
-	sort.Strings(names)
-	return names, rejected
+
+	// Visit only dependents of new failures, in the order the original
+	// registration passes would have encountered them. A visit's position
+	// encodes its pass and declaration ordinal. Each parent is queued once.
+	pageCount := len(order)
+	var pending []int // Descending visit positions, with the next visit last.
+	queued := make([]bool, pageCount)
+	scheduleParents := func(target string, after int) {
+		for _, parent := range parentsByTarget[target] {
+			if queued[parent] {
+				continue
+			}
+			queued[parent] = true
+			position := after - after%pageCount + parent
+			if position <= after {
+				position += pageCount
+			}
+			slot := sort.Search(len(pending), func(i int) bool { return pending[i] <= position })
+			pending = slices.Insert(pending, slot, position)
+		}
+	}
+	for _, target := range unavailable {
+		scheduleParents(target, pageCount-1)
+	}
+	for len(pending) > 0 {
+		position := pending[len(pending)-1]
+		pending = pending[:len(pending)-1]
+		parent := order[position%pageCount]
+		for _, include := range includesByPage[parent] {
+			target, missing := rejectedIncludes[include.target]
+			if !missing {
+				continue
+			}
+			file := groups[parent][0]
+			if key, newlyMissing := rejectIncludeTarget(nameFromPath(file, ".page"), file); newlyMissing {
+				scheduleParents(key, position)
+			}
+			rejected = append(rejected, PageRejection{File: file, Message: include.rejection(target).Error()})
+			delete(acceptedByGroup, parent)
+			break
+		}
+	}
+	var accepted []Page
+	for _, key := range order {
+		accepted = append(accepted, acceptedByGroup[key]...)
+	}
+	return accepted, rejected
 }
 
 func LoadProject(p project.Project) (Index, error) {
-	return loadProject(p, false, true)
+	publication := beginPagePublication(p)
+	defer publication.finishSnapshot()
+	idx, err := loadProject(p, false, true)
+	if err == nil {
+		publication.publish(idx.Pages, &p)
+	}
+	return idx, err
 }
 
 // LoadProjectForRender validates page and component metadata and markup while
@@ -255,7 +396,23 @@ func LoadProject(p project.Project) (Index, error) {
 // displaying expression diagnostics; hosted components retain their runtime
 // unsupported boundary even when their deployment dependencies are unavailable.
 func LoadProjectForRender(p project.Project) (Index, error) {
-	return loadProject(p, false, false)
+	return LoadProjectForPageRender(p, "", false)
+}
+
+// LoadProjectForPageRender excludes siblings rejected by an API requirement
+// or a processing instruction from the requested page's render index.
+// Preview uses expression validation after authorization.
+func LoadProjectForPageRender(p project.Project, pageName string, validateExpressions bool) (Index, error) {
+	return renderLoad{name: pageName, snapshotMarkup: validateExpressions && pageName != ""}.load(p, validateExpressions)
+}
+
+type renderLoad struct {
+	name           string
+	snapshotMarkup bool
+}
+
+func (r renderLoad) load(p project.Project, validateExpressions bool) (Index, error) {
+	return loadProjectWithControllerCompilation(p, false, validateExpressions, true, nil, nil, nil, &r, nil)
 }
 
 func LoadProjectBestEffort(p project.Project) Index {
@@ -264,7 +421,7 @@ func LoadProjectBestEffort(p project.Project) Index {
 }
 
 func loadProject(p project.Project, bestEffort, validateExpressions bool) (Index, error) {
-	return loadProjectWithControllerCompilation(p, bestEffort, validateExpressions, true, nil, nil, nil)
+	return loadProjectWithControllerCompilation(p, bestEffort, validateExpressions, true, nil, nil, nil, nil, nil)
 }
 
 // only, when non-nil, limits the per-file validation to those paths. Every file
@@ -272,8 +429,16 @@ func loadProject(p project.Project, bestEffort, validateExpressions bool) (Index
 // page resolves against the whole project. cache, when non-nil, shares the
 // project-wide work (Apex scan, controller compile gate, project checks, parsed
 // index) between loads of the same project; a nil cache recomputes it.
-func loadProjectWithControllerCompilation(p project.Project, bestEffort, validateExpressions, projectMetadata bool, compilation *ControllerCompilation, only map[string]bool, cache *loadCache) (Index, error) {
+func loadProjectWithControllerCompilation(p project.Project, bestEffort, validateExpressions, projectMetadata bool, compilation *ControllerCompilation, only map[string]bool, cache *loadCache, render *renderLoad, registrationRejectedIncludes map[string]Page) (Index, error) {
 	idx := Index{}
+	var renderPage *string
+	if render != nil {
+		renderPage = &render.name
+		if render.snapshotMarkup {
+			idx.publication = beginPagePublication(p)
+			defer idx.publication.finishSnapshot()
+		}
+	}
 	fallbackAPIVersion, err := apexversion.PreserveSource(p.SourceAPIVersion)
 	if err != nil {
 		if bestEffort {
@@ -286,22 +451,42 @@ func loadProjectWithControllerCompilation(p project.Project, bestEffort, validat
 			return Index{}, err
 		}
 	}
-	if !bestEffort && validateExpressions && len(p.VisualforceComponentFiles) != 0 {
-		if err := cache.customComponentProject(p); err != nil {
-			return Index{}, err
+	var parsed parsedIndex
+	var parseErr error
+	if !bestEffort {
+		parsed, parseErr = cache.strictIndex(p, fallbackAPIVersion, renderPage)
+		// Retained pages are already compiled. Keep them in the index and
+		// keep their rejected replacements out of source validation.
+		if len(parsed.retainedFiles) != 0 {
+			p.VisualforcePageFiles = slices.DeleteFunc(slices.Clone(p.VisualforcePageFiles), func(path string) bool {
+				return parsed.retainedFiles[path]
+			})
 		}
 	}
 	if !bestEffort && validateExpressions {
+		active := p
+		if len(parsed.rejectedPages) != 0 {
+			active.VisualforcePageFiles = slices.DeleteFunc(slices.Clone(p.VisualforcePageFiles), func(path string) bool {
+				_, rejected := parsed.rejectedPages[path]
+				return rejected
+			})
+		}
+		if len(active.VisualforceComponentFiles) != 0 {
+			if err := cache.customComponentProject(active, renderPage != nil && *renderPage != ""); err != nil {
+				return Index{}, err
+			}
+		}
 		if only != nil {
 			// A page-by-page load validates only its own page's alternative
 			// rendering, so one page's stylesheet does not reject the others.
-			if err := validateAlternativeRenderingPages(p, only); err != nil {
+			if err := validateAlternativeRenderingPages(active, only); err != nil {
 				return Index{}, err
 			}
-		} else if err := cache.alternativeRenderingProject(p); err != nil {
+		} else if err := cache.alternativeRenderingProject(active); err != nil {
 			return Index{}, err
 		}
 	}
+	var rejectedPages map[string]Page
 	if bestEffort {
 		for _, path := range p.VisualforcePageFiles {
 			page, err := parsePageFileLenient(path, fallbackAPIVersion, p)
@@ -318,34 +503,72 @@ func loadProjectWithControllerCompilation(p project.Project, bestEffort, validat
 			idx.Components = append(idx.Components, component)
 		}
 	} else {
-		parsed, err := cache.strictIndex(p, fallbackAPIVersion)
-		if err != nil {
-			return Index{}, err
+		if parseErr != nil {
+			return Index{}, parseErr
 		}
 		idx.Pages = append([]Page(nil), parsed.pages...)
 		idx.Components = append([]Component(nil), parsed.components...)
+		rejectedPages = parsed.rejectedPages
+		if len(rejectedPages) != 0 {
+			idx.rejectedIncludes = make(map[string]Page, len(rejectedPages))
+			for _, path := range p.VisualforcePageFiles {
+				if page, ok := rejectedPages[path]; ok {
+					idx.rejectedIncludes[lookupKey(page.Name)] = page
+				}
+			}
+		}
 	}
 	idx.sortAndBuildLookups()
 	if !bestEffort {
 		var expressions *expressionValidationContext
 		var rejectedControllers map[string]bool
+		siblingExpressionIndex := &idx
+		var requestedFile string
+		if validateExpressions && len(rejectedPages) != 0 {
+			requested, _ := idx.Page(*renderPage)
+			requestedFile = requested.File
+			// Keep declarations visible when checking siblings. A sibling's
+			// link to a rejected page must not turn into a project-wide error.
+			declared := idx
+			declared.Pages = slices.Clone(idx.Pages)
+			for _, page := range rejectedPages {
+				declared.Pages = append(declared.Pages, page)
+			}
+			declared.sortAndBuildLookups()
+			siblingExpressionIndex = &declared
+		}
 		for _, path := range append(append([]string(nil), p.VisualforcePageFiles...), p.VisualforceComponentFiles...) {
 			if strings.HasSuffix(strings.ToLower(path), ".page-meta.xml") {
 				continue
 			}
-			if only != nil && !only[path] {
+			if _, rejected := rejectedPages[path]; rejected || only != nil && !only[path] {
 				continue
 			}
 			source, err := p.ReadFile(path)
 			if err != nil {
 				return Index{}, err
 			}
-			tree, err := parseMarkupTree(string(source), nameFromPath(path, filepath.Ext(path)))
+			if renderPage == nil && validateExpressions || render != nil && render.snapshotMarkup {
+				if i, ok := idx.pagesByFile[filepath.Clean(path)]; ok {
+					idx.Pages[i].markup = string(source)
+				}
+			}
+			sourceName := nameFromPath(path, filepath.Ext(path))
+			tree, err := parseMarkupTree(string(source), sourceName)
 			if err != nil {
 				return Index{}, err
 			}
 			if err := validateMarkupComponents(tree, &idx, p.Namespace); err != nil {
 				return Index{}, err
+			}
+			if len(registrationRejectedIncludes) != 0 && strings.HasSuffix(strings.ToLower(path), ".page") {
+				var includes *[]registrationInclude
+				if only != nil {
+					includes = &idx.registrationIncludes
+				}
+				if err := validateRegistrationIncludes(tree, sourceName, registrationRejectedIncludes, includes); err != nil {
+					return Index{}, err
+				}
 			}
 			if err := validateRemoteObjectDeclarations(tree, p); err != nil {
 				return Index{}, err
@@ -385,13 +608,91 @@ func loadProjectWithControllerCompilation(p project.Project, bestEffort, validat
 						return Index{}, err
 					}
 				}
-				if err := expressions.validate(tree, nameFromPath(path, filepath.Ext(path))); err != nil {
+				expressions.index = &idx
+				if path != requestedFile {
+					expressions.index = siblingExpressionIndex
+				}
+				if err := expressions.validate(tree, sourceName); err != nil {
 					return Index{}, err
+				}
+			}
+			if validateExpressions && path == requestedFile {
+				if err := spliceIncludedPages(tree, &idx, map[string]bool{lookupKey(*renderPage): true}); err != nil {
+					return Index{}, validateRejectedIncludeExpressions(p, &idx, cache, err)
 				}
 			}
 		}
 	}
 	return idx, nil
+}
+
+type registrationIncludeError string
+
+func (e registrationIncludeError) Error() string { return string(e) }
+
+type registrationInclude struct {
+	target, source string
+	line, column   int
+	rooted         bool
+}
+
+func (include registrationInclude) rejection(page Page) registrationIncludeError {
+	if include.rooted {
+		return registrationIncludeError(fmt.Sprintf("Page %s does not exist in %s at line %d column %d", page.Name, include.source, include.line, include.column))
+	}
+	return registrationIncludeError(fmt.Sprintf("Unknown page %s referenced by attribute pageName in <apex:include> in %s at line %d column %d", page.Name, include.source, include.line, include.column))
+}
+
+// Cold registration can resolve literal includes only against deployed pages.
+// Record dependencies during per-page fallback in case a target fails later.
+func validateRegistrationIncludes(node *MarkupNode, sourceName string, rejected map[string]Page, includes *[]registrationInclude) error {
+	if isApexStructureTag(node, "include") {
+		name, rooted := literalIncludeName(node.Attribute("pagename"))
+		include := registrationInclude{
+			target: lookupKey(name), source: sourceName,
+			line: node.tagEndLine, column: node.tagEndColumn, rooted: rooted,
+		}
+		if page, missing := rejected[include.target]; missing {
+			return include.rejection(page)
+		}
+		if includes != nil {
+			*includes = append(*includes, include)
+		}
+	}
+	for _, child := range node.Children {
+		if err := validateRegistrationIncludes(child, sourceName, rejected, includes); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Preserve expression diagnostics for the rejected dependency identified by
+// an explicit include. The child remains unavailable even if it validates.
+func validateRejectedIncludeExpressions(p project.Project, idx *Index, cache *loadCache, includeErr error) error {
+	var rejected *rejectedPageIncludeError
+	if !errors.As(includeErr, &rejected) {
+		return includeErr
+	}
+	source, err := p.ReadFile(rejected.page.File)
+	if err != nil {
+		return err
+	}
+	if !strings.Contains(string(source), "{!") {
+		return includeErr
+	}
+	tree, err := parseMarkupTree(string(source), rejected.page.Name)
+	if err != nil {
+		return err
+	}
+	expressions, err := newExpressionValidationContextWith(p, idx, cache)
+	if err != nil {
+		return err
+	}
+	if err := expressions.validate(tree, rejected.page.Name); err != nil {
+		return err
+	}
+	return includeErr
 }
 
 func ParsePageFile(path string) (Page, error) {
@@ -407,14 +708,18 @@ func parsePageFileLenient(path, fallbackAPIVersion string, projects ...project.P
 }
 
 func parsePageFileWithStructureValidation(path, fallbackAPIVersion string, validateStructure bool, projects ...project.Project) (Page, error) {
+	page := Page{Name: nameFromPath(path, ".page"), File: path}
 	metadataOnly := strings.HasSuffix(strings.ToLower(path), ".page-meta.xml")
 	if validateStructure && !metadataOnly {
 		if err := validateVisualforceFileStructure(path, "page", projects...); err != nil {
+			if isProcessingInstructionError(err) {
+				return Page{Name: nameFromPath(path, ".page"), File: path}, err
+			}
 			return Page{}, err
 		}
 	}
 	if validateStructure {
-		if err := validateVisualforceMetadata(path, "ApexPage", projects...); err != nil {
+		if err := validateVisualforceMetadata(path, "ApexPage", &page, projects...); err != nil {
 			return Page{}, err
 		}
 	}
@@ -422,7 +727,6 @@ func parsePageFileWithStructureValidation(path, fallbackAPIVersion string, valid
 	if err != nil {
 		return Page{}, err
 	}
-	page := Page{Name: nameFromPath(path, ".page"), File: path}
 	page.APIVersion, err = resource.EffectiveVisualforceAPIVersionForProject(inputProject(projects), path, fallbackAPIVersion)
 	if err != nil {
 		return Page{}, err
@@ -447,6 +751,11 @@ func parsePageFileWithStructureValidation(path, fallbackAPIVersion string, valid
 		page.MergeReferences = append(page.MergeReferences, ExtractMergeReferences(token.Text)...)
 	}
 	page.MergeReferences = dedupeMergeReferences(page.MergeReferences)
+	if validateStructure && !metadataOnly {
+		if err := validatePageAPIFeatures(inputProject(projects), path, page.APIVersion); err != nil {
+			return page, err
+		}
+	}
 	return page, nil
 }
 
@@ -467,7 +776,7 @@ func parseComponentFileWithStructureValidation(path, fallbackAPIVersion string, 
 		if err := validateVisualforceFileStructure(path, "component", projects...); err != nil {
 			return Component{}, err
 		}
-		if err := validateVisualforceMetadata(path, "ApexComponent", projects...); err != nil {
+		if err := validateVisualforceMetadata(path, "ApexComponent", nil, projects...); err != nil {
 			return Component{}, err
 		}
 	}
@@ -500,19 +809,61 @@ func parseComponentFileWithStructureValidation(path, fallbackAPIVersion string, 
 	return component, nil
 }
 
-func (i Index) Page(name string) (Page, bool) {
+func pageLookupName(name string) string {
 	name = strings.TrimSpace(name)
 	if hasPrefixFold(name, "page.") {
 		name = name[len("Page."):]
 	}
-	idx, ok := i.pagesByName[lookupKey(name)]
-	if !ok {
-		idx, ok = i.pagesByName[lookupKey(stripPageNamespace(name))]
+	return name
+}
+
+func (i Index) Page(name string) (Page, bool) {
+	page, ok, _ := i.lookupPage(name, false)
+	return page, ok
+}
+
+type rejectedPageIncludeError struct {
+	page                Page
+	rejectsRegistration bool
+}
+
+func (e *rejectedPageIncludeError) Error() string {
+	return fmt.Sprintf("Included page does not exist: %s", e.page.Name)
+}
+
+func literalIncludeName(name string) (string, bool) {
+	return strings.CutPrefix(strings.TrimSpace(name), "/apex/")
+}
+
+func (i Index) pageForInclude(name string) (Page, bool, error) {
+	if target, rooted := literalIncludeName(name); rooted {
+		if page, ok, err := i.lookupPageKey(lookupKey(target), true); ok || err != nil {
+			return page, ok, err
+		}
+		// A namespace-qualified include can render an unqualified local page.
+		return i.lookupPageKey(lookupKey(stripPageNamespace(target)), false)
 	}
-	if !ok {
-		return Page{}, false
+	return i.lookupPage(name, true)
+}
+
+func (i Index) lookupPage(name string, checkRejected bool) (Page, bool, error) {
+	name = pageLookupName(name)
+	for _, key := range [2]string{lookupKey(name), lookupKey(stripPageNamespace(name))} {
+		if page, ok, err := i.lookupPageKey(key, checkRejected); ok || err != nil {
+			return page, ok, err
+		}
 	}
-	return i.Pages[idx], true
+	return Page{}, false, nil
+}
+
+func (i Index) lookupPageKey(key string, checkRejected bool) (Page, bool, error) {
+	if idx, ok := i.pagesByName[key]; ok {
+		return i.Pages[idx], true, nil
+	}
+	if page, ok := i.rejectedIncludes[key]; checkRejected && ok {
+		return Page{}, false, &rejectedPageIncludeError{page: page}
+	}
+	return Page{}, false, nil
 }
 
 func (i Index) PageReference(name string) (Page, bool) {
@@ -610,6 +961,23 @@ func scanMarkupStartTokens(source string) []markupToken {
 			break
 		}
 		start += offset
+		var endMarker string
+		switch {
+		case strings.HasPrefix(source[start:], "<!--"):
+			endMarker = "-->"
+		case strings.HasPrefix(source[start:], "<![CDATA["):
+			endMarker = "]]>"
+		case strings.HasPrefix(source[start:], "<?"):
+			endMarker = "?>"
+		}
+		if endMarker != "" {
+			end := strings.Index(source[start:], endMarker)
+			if end < 0 {
+				break
+			}
+			offset = start + end + len(endMarker)
+			continue
+		}
 		nameStart := start + 1
 		for nameStart < len(source) && isMarkupWhitespace(source[nameStart]) {
 			nameStart++
@@ -656,7 +1024,7 @@ func scanMarkupStartTokens(source string) []markupToken {
 			attrs[lookupKey(attrName)] = strings.TrimSpace(value)
 		}
 		tokens = append(tokens, markupToken{Start: true, Local: name, Attrs: attrs})
-		offset = end + 1
+		offset = end + 1 + markupRawTextLength(source[start:], rawName)
 	}
 	return tokens
 }

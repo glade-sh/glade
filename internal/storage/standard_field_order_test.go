@@ -12,6 +12,10 @@ func TestVisitStandardFieldsPreservesDescribeSequence(t *testing.T) {
 		"Id", "IsDeleted", "Name", "CurrencyIsoCode", "CreatedDate", "CreatedById",
 		"LastModifiedDate", "LastModifiedById", "SystemModstamp", "LastViewedDate",
 		"LastReferencedDate", "IsActive", "IsArchived", "Description", "IsStandard",
+		// The last three are feature-enabled catalog fields that follow the
+		// described sequence (testdata/standard_feature_fields/feature_fields.tsv);
+		// the definition omits them unless a feature group is on.
+		"CostBookId", "ValidFrom", "ValidTo",
 	}
 	for _, name := range []string{"Pricebook2", "pricebook2", " Pricebook2 "} {
 		var got []string

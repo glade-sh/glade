@@ -29,7 +29,12 @@ type automationResidualRow struct {
 
 func automationResidualRows(t *testing.T) []automationResidualRow {
 	t.Helper()
-	body, err := os.ReadFile(filepath.Join(automationResidualFixture, "org.tsv"))
+	return readAutomationResidualRows(t, filepath.Join(automationResidualFixture, "org.tsv"))
+}
+
+func readAutomationResidualRows(t *testing.T, path string) []automationResidualRow {
+	t.Helper()
+	body, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,6 +82,11 @@ func automationResidualNormalize(raw string) any {
 
 func newAutomationResidualFixtureRun(t *testing.T, api string) (anonymous, named func(method string) string) {
 	t.Helper()
+	return newAutomationResidualRun(t, api, api, true)
+}
+
+func newAutomationResidualRun(t *testing.T, api, actionAPI string, assignFields bool) (anonymous, named func(method string) string) {
+	t.Helper()
 	root := t.TempDir()
 	source := filepath.Join(automationResidualFixture, "project")
 	err := filepath.WalkDir(source, func(path string, entry fs.DirEntry, err error) error {
@@ -91,14 +101,21 @@ func newAutomationResidualFixtureRun(t *testing.T, api string) (anonymous, named
 		if err != nil {
 			return err
 		}
-		writeFile(t, filepath.Join(root, name), strings.ReplaceAll(string(body), "62.0", api))
+		version := api
+		switch {
+		case strings.HasSuffix(name, ".flow-meta.xml"), entry.Name() == "ResidualThrow.cls-meta.xml", entry.Name() == "ResidualCallout.cls-meta.xml":
+			version = actionAPI
+		}
+		writeFile(t, filepath.Join(root, name), strings.ReplaceAll(string(body), "62.0", version))
 		return nil
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	// The capture assigned ResidualFields to the running user (RUN-FACTS.txt).
-	writeFile(t, filepath.Join(root, "glade.yml"), "test:\n  permissionSets: [ResidualFields]\n")
+	if assignFields {
+		writeFile(t, filepath.Join(root, "glade.yml"), "test:\n  permissionSets: [ResidualFields]\n")
+	}
 	index := loadTestIndex(t, root)
 	analysis := sema.Analyze(index)
 	if index.HasErrors() || analysis.HasErrors() {

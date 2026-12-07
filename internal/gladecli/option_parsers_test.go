@@ -2,6 +2,7 @@ package gladecli
 
 import (
 	"errors"
+	"io"
 	"reflect"
 	"testing"
 )
@@ -83,11 +84,11 @@ func TestParseDevLWCOptionsErrors(t *testing.T) {
 }
 
 func TestParseDebugEditorArgs(t *testing.T) {
-	log, jsonOut, conf, maxC, root, err := parseDebugEditorArgs([]string{"--log", "a.log"})
+	log, jsonOut, conf, maxC, root, err := parseDebugEditorArgs([]string{"--log", "a.log"}, io.Discard)
 	if err != nil || log != "a.log" || jsonOut || conf != 0.35 || maxC != 5 || root != "" {
 		t.Fatalf("defaults: %q %v %v %d %q %v", log, jsonOut, conf, maxC, root, err)
 	}
-	log, jsonOut, conf, maxC, root, err = parseDebugEditorArgs([]string{"--json", "--project", "p", "--min-confidence", " 0.9 ", "--max-candidates", "12", "--log", "b.log"})
+	log, jsonOut, conf, maxC, root, err = parseDebugEditorArgs([]string{"--json", "--project", "p", "--min-confidence", " 0.9 ", "--max-candidates", "12", "--log", "b.log"}, io.Discard)
 	if err != nil || log != "b.log" || !jsonOut || conf != 0.9 || maxC != 12 || root != "p" {
 		t.Fatalf("all flags: %q %v %v %d %q %v", log, jsonOut, conf, maxC, root, err)
 	}
@@ -102,22 +103,22 @@ func TestParseDebugEditorArgs(t *testing.T) {
 		"--log is required":                           {"--json"},
 	}
 	for want, args := range bad {
-		if _, _, _, _, _, err := parseDebugEditorArgs(args); err == nil || err.Error() != want {
+		if _, _, _, _, _, err := parseDebugEditorArgs(args, io.Discard); err == nil || err.Error() != want {
 			t.Errorf("%v: err = %v, want %q", args, err, want)
 		}
 	}
-	if _, _, _, _, _, err := parseDebugEditorArgs([]string{"--log", "a", "--max-candidates", "x"}); err == nil {
+	if _, _, _, _, _, err := parseDebugEditorArgs([]string{"--log", "a", "--max-candidates", "x"}, io.Discard); err == nil {
 		t.Error("non-numeric max-candidates must fail")
 	}
 }
 
 func TestParseDebugReplayArgsErrors(t *testing.T) {
-	log, _, conf, root, idx, err := parseDebugReplayArgs([]string{"--log", "a.log"})
+	log, _, conf, root, idx, err := parseDebugReplayArgs([]string{"--log", "a.log"}, io.Discard)
 	if err != nil || log != "a.log" || conf != 0.50 || root != "." || idx != -1 {
 		t.Fatalf("defaults: %q %v %q %d %v", log, conf, root, idx, err)
 	}
 	for _, args := range [][]string{{"--log"}, {"--log", "a", "--project"}, {"--log", "a", "--min-confidence"}, {"--log", "a", "--min-confidence", "z"}, {"--json"}, {"--log", "a", "--zzz"}} {
-		if _, _, _, _, _, err := parseDebugReplayArgs(args); err == nil {
+		if _, _, _, _, _, err := parseDebugReplayArgs(args, io.Discard); err == nil {
 			t.Errorf("%v must fail", args)
 		}
 	}

@@ -1,0 +1,1 @@
+@IsTest private class C166Observe113{@IsTest static void observe(){String r;final List<Double> a=new List<Double>{1};a[1]--;r=String.valueOf(a[1]);System.assert(false,'C126_RESULT|C166PF_113|'+JSON.serialize(new Map<String,Object>{'value'=>r}));}}

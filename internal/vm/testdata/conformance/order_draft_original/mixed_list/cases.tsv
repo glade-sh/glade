@@ -1,0 +1,21 @@
+id	api	route	parent	source	result
+anonymous-50-mixed-custom	50.0	anonymous	mixed-custom	mixed-custom.apex	FIELD_INTEGRITY_EXCEPTION
+anonymous-51-mixed-custom	51.0	anonymous	mixed-custom	mixed-custom.apex	FIELD_INTEGRITY_EXCEPTION
+anonymous-52-mixed-custom	52.0	anonymous	mixed-custom	mixed-custom.apex	FIELD_INTEGRITY_EXCEPTION
+anonymous-53-mixed-custom	53.0	anonymous	mixed-custom	mixed-custom.apex	FIELD_INTEGRITY_EXCEPTION
+anonymous-54-mixed-custom	54.0	anonymous	mixed-custom	mixed-custom.apex	FIELD_INTEGRITY_EXCEPTION
+anonymous-55-mixed-custom	55.0	anonymous	mixed-custom	mixed-custom.apex	FIELD_INTEGRITY_EXCEPTION
+anonymous-56-mixed-custom	56.0	anonymous	mixed-custom	mixed-custom.apex	FIELD_INTEGRITY_EXCEPTION
+anonymous-57-mixed-custom	57.0	anonymous	mixed-custom	mixed-custom.apex	FIELD_INTEGRITY_EXCEPTION
+anonymous-58-mixed-custom	58.0	anonymous	mixed-custom	mixed-custom.apex	FIELD_INTEGRITY_EXCEPTION
+anonymous-59-mixed-custom	59.0	anonymous	mixed-custom	mixed-custom.apex	FIELD_INTEGRITY_EXCEPTION
+anonymous-60-mixed-custom	60.0	anonymous	mixed-custom	mixed-custom.apex	FIELD_INTEGRITY_EXCEPTION
+anonymous-61-mixed-custom	61.0	anonymous	mixed-custom	mixed-custom.apex	FIELD_INTEGRITY_EXCEPTION
+anonymous-62-mixed-custom	62.0	anonymous	mixed-custom	mixed-custom.apex	FIELD_INTEGRITY_EXCEPTION
+anonymous-63-mixed-custom	63.0	anonymous	mixed-custom	mixed-custom.apex	FIELD_INTEGRITY_EXCEPTION
+anonymous-64-mixed-custom	64.0	anonymous	mixed-custom	mixed-custom.apex	FIELD_INTEGRITY_EXCEPTION
+anonymous-65-mixed-custom	65.0	anonymous	mixed-custom	mixed-custom.apex	FIELD_INTEGRITY_EXCEPTION
+anonymous-66-mixed-custom	66.0	anonymous	mixed-custom	mixed-custom.apex	FIELD_INTEGRITY_EXCEPTION
+anonymous-67-mixed-custom	67.0	anonymous	mixed-custom	mixed-custom.apex	FIELD_INTEGRITY_EXCEPTION
+anonymous-68-mixed-custom	68.0	anonymous	mixed-custom	mixed-custom.apex	FIELD_INTEGRITY_EXCEPTION
+anonymous-50-mixed-default	50.0	anonymous	mixed-default	mixed-custom.apex (built-in statuses)	FIELD_INTEGRITY_EXCEPTION

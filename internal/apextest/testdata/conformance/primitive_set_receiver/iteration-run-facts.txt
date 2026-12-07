@@ -1,0 +1,4 @@
+The saved-test pass results at API 50 through 61 were captured
+at ca7751d169115055a03fccabd993495380b0eac5. The bucket covers the single
+manifest probe remaining-2142b3cf7d9e0c6fe014b43d, method CollectionWalkProbeTest.iteration.
+The API 62 and 67 saved-test and anonymous rows are the existing capture controls.

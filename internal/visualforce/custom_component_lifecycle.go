@@ -55,20 +55,20 @@ type customComponentPageInitialization struct {
 func bootstrapCustomComponentPageControllers(machine *vm.VM, page Page, tree *MarkupNode, req PageRenderRequest) (vm.Value, []vm.Value, vm.Value, func(), error) {
 	release := func() {}
 	if req.ViewState != nil || len(req.FormValues) != 0 || strings.TrimSpace(req.Action) != "" || strings.TrimSpace(page.Action) != "" || page.StandardController != "" || len(page.Extensions) != 0 || !customComponentSubtree(tree, &req.VFIndex) || !customComponentInitializationSupported(tree, &req.VFIndex) {
-		controller, extensions, standard, err := bootstrapControllers(machine, page, req.ViewState)
+		controller, extensions, standard, err := bootstrapControllers(machine, page, req.ViewState, req.requireRecord)
 		return controller, extensions, standard, release, err
 	}
 	if page.Controller != "" {
 		if _, registered := visualforceVMClass(machine, page.Controller); !registered {
-			controller, extensions, standard, err := bootstrapControllers(machine, page, req.ViewState)
+			controller, extensions, standard, err := bootstrapControllers(machine, page, req.ViewState, req.requireRecord)
 			return controller, extensions, standard, release, err
 		}
 	}
-	markup, err := os.ReadFile(page.File)
+	markup, err := page.ReadMarkup()
 	if err != nil {
 		return vm.Null, nil, vm.Null, release, err
 	}
-	restoreCustomComponentSiblings(tree, string(markup), &req.VFIndex)
+	restoreCustomComponentSiblings(tree, markup, &req.VFIndex)
 	namespace := strings.TrimSpace(req.Project.Namespace)
 	if namespace == "" && req.Org != nil {
 		namespace = strings.TrimSpace(req.Org.Namespace)
@@ -115,7 +115,7 @@ func (initialization *customComponentPageInitialization) bootstrapPage() error {
 	if initialization.bootstrapped {
 		return nil
 	}
-	controller, extensions, standard, err := bootstrapControllers(initialization.machine, initialization.page, nil)
+	controller, extensions, standard, err := bootstrapControllers(initialization.machine, initialization.page, nil, false)
 	if err != nil {
 		return err
 	}

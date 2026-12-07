@@ -364,18 +364,40 @@ func (vm *VM) standardControllerFieldProjection(record Value, fields Value) (Val
 	if !ok {
 		objectName = record.Type
 	}
-	selected := []string{"Id"}
+	// Only the Id and relationship Ids this projection adds itself are
+	// deduplicated. A field the caller lists twice stays twice, so SOQL
+	// reports its native duplicate-field error.
+	var explicit []string
 	for _, field := range fields.List {
-		name := strings.TrimSpace(field.Text)
-		if name != "" {
+		if name := strings.TrimSpace(field.Text); name != "" {
+			explicit = append(explicit, name)
+		}
+	}
+	var selected []string
+	if len(explicit) > 0 {
+		hasFold := func(values []string, name string) bool {
+			for _, value := range values {
+				if strings.EqualFold(value, name) {
+					return true
+				}
+			}
+			return false
+		}
+		implicit := func(name string) {
+			if !hasFold(explicit, name) && !hasFold(selected, name) {
+				selected = append(selected, name)
+			}
+		}
+		implicit("Id")
+		for _, name := range explicit {
 			selected = append(selected, name)
 			parts := splitSOQLRelationshipFieldPath(name)
 			for index := 1; index < len(parts); index++ {
-				selected = append(selected, strings.Join(parts[:index], ".")+".Id")
+				implicit(strings.Join(parts[:index], ".") + ".Id")
 			}
 		}
 	}
-	if len(selected) == 1 {
+	if len(selected) == 0 {
 		return Null, nil
 	}
 	query := soql.Query{
@@ -868,7 +890,7 @@ func (vm *VM) callFormulaBuilderMember(receiver Value, method string, args []Val
 			return Null, receiver, false, true, newExceptionError("FormulaValidationException", message)
 		}
 		definition := vm.formulaContextDefinition(formulaContextTypeName(receiver.Fields["contextType"]), make(map[string]bool))
-		if message := dml.ValidateFormulaInstance(formula, vm.Org, definition, returnType, templateMode); message != "" {
+		if message := dml.ValidateFormulaInstanceWithGlobals(formula, vm.Org, definition, returnType, templateMode, formulaInstanceGlobals(receiver)); message != "" {
 			return Null, receiver, false, true, newExceptionError("FormulaValidationException", message)
 		}
 		instance := Object("formulaeval.FormulaInstance")
@@ -879,6 +901,26 @@ func (vm *VM) callFormulaBuilderMember(receiver Value, method string, args []Val
 	default:
 		return Null, receiver, false, false, nil
 	}
+}
+
+// formulaInstanceGlobals names the FormulaEval globals the caller enabled in
+// withGlobalVariables (upper-cased formulaeval.FormulaGlobal enum names).
+func formulaInstanceGlobals(builder Value) map[string]bool {
+	list, ok := builder.Fields["globalVariables"]
+	if !ok || list.Kind != ValueList {
+		return nil
+	}
+	var globals map[string]bool
+	for _, item := range list.List {
+		if item.Kind != ValueObject || item.Text == "" || !strings.EqualFold(item.Type, "formulaeval.FormulaGlobal") {
+			continue
+		}
+		if globals == nil {
+			globals = make(map[string]bool)
+		}
+		globals[strings.ToUpper(item.Text)] = true
+	}
+	return globals
 }
 
 func (vm *VM) callFormulaInstanceMember(receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
@@ -1070,6 +1112,13 @@ func formulaRecalcFieldError(fieldName, message string) Value {
 	return err
 }
 
+// formulaTextResultCharacterCap is the documented maximum number of
+// displayed characters after the evaluation of a formula expression
+// (Salesforce Help, general allocations and formula field limits). Native
+// rows: formula_eval_result_length (anonymous 62.0/67.0) and the
+// formula_expression_length 3,899/3,900 rows.
+const formulaTextResultCharacterCap = 1300
+
 func (vm *VM) evaluateFormulaInstanceValue(instance Value, context Value, formula string) (Value, bool, error) {
 	definition := vm.formulaContextDefinition(context.Type, make(map[string]bool))
 	referenced := dml.FormulaReferencedFields(formula, instance.Fields["templateMode"].Bool)
@@ -1112,6 +1161,29 @@ func (vm *VM) evaluateFormulaInstanceValue(instance Value, context Value, formul
 		}
 	case "TIME":
 		out = platformScalar("Time", value.String)
+	case "STRING":
+		// The evaluated text result of a formula is capped at 1,300
+		// displayed characters (documented Salesforce Help limit). The
+		// native rows cap the evaluated result, not each literal, and
+		// keep the result's first 1,300 characters: a 1,299/1,300-char
+		// literal keeps its length, a 1,301-char literal, the
+		// 3,897/3,898-char literals, a literal with a distinct last
+		// character and a concatenation of two 1,899-char literals all
+		// evaluate to 1,300 characters (formula_eval_result_length,
+		// anonymous 62.0/67.0).
+		// A BMP prefix has the same character and UTF-16 boundary. Leave
+		// supplementary characters within the prefix for a native capture.
+		if out.Kind == ValueString && len(out.Text) > formulaTextResultCharacterCap {
+			end := 0
+			for n := 0; n < formulaTextResultCharacterCap && end < len(out.Text); n++ {
+				r, width := decodeApexRune(out.Text[end:])
+				if r > 0xffff {
+					return out, true, nil
+				}
+				end += width
+			}
+			out = String(out.Text[:end])
+		}
 	}
 	return out, true, nil
 }
@@ -1636,14 +1708,23 @@ func (vm *VM) callStandardSetControllerMember(receiver Value, method string, arg
 		receiver.Fields["fields"] = fields
 		return Null, receiver, true, true, nil
 	case "setFilterId":
+		if len(args) != 1 {
+			return Null, receiver, false, true, fmt.Errorf("ApexPages.StandardSetController.setFilterId expects String")
+		}
+		filter := args[0]
+		if standardSet {
+			if id, ok := typedIDValueText(filter); ok {
+				filter = String(displayIDText(id))
+			}
+		}
 		allowNull := standardSet && !receiver.Fields["__glade_caller_provided"].Bool
-		if len(args) != 1 || (args[0].Kind != ValueString && (!allowNull || args[0].Kind != ValueNull)) {
+		if filter.Kind != ValueString && (!allowNull || filter.Kind != ValueNull) {
 			return Null, receiver, false, true, fmt.Errorf("ApexPages.StandardSetController.setFilterId expects String")
 		}
 		if standardSet {
-			return vm.setStandardSetFilter(receiver, args[0], result)
+			return vm.setStandardSetFilter(receiver, filter, result)
 		}
-		receiver.Fields["filterId"] = args[0]
+		receiver.Fields["filterId"] = filter
 		return Null, receiver, true, true, nil
 	case "getFilterId":
 		if len(args) != 0 {

@@ -1,0 +1,9 @@
+id	api	route	observation
+json-615d1be633dbb763cf568e30	50.0	istest	"[{""exception_type"":""VersionProbeefacc67a78ae.C126TransportException"",""message"":""C126_RESULT|C126SOSL_001|{\""count\"":0,\""groups\"":1}"",""method"":""probe"",""status"":""fail""}]"
+json-615d1be633dbb763cf568e30	58.0	istest	"[{""exception_type"":""VersionProbeefacc67a78ae.C126TransportException"",""message"":""C126_RESULT|C126SOSL_001|{\""count\"":0,\""groups\"":1}"",""method"":""probe"",""status"":""fail""}]"
+json-615d1be633dbb763cf568e30	62.0	istest	"[{""exception_type"":""VersionProbeefacc67a78ae.C126TransportException"",""message"":""C126_RESULT|C126SOSL_001|{\""count\"":0,\""groups\"":1}"",""method"":""probe"",""status"":""fail""}]"
+json-615d1be633dbb763cf568e30	68.0	istest	"[{""exception_type"":""VersionProbeefacc67a78ae.C126TransportException"",""message"":""C126_RESULT|C126SOSL_001|{\""count\"":0,\""groups\"":1}"",""method"":""probe"",""status"":""fail""}]"
+json-e903279be12fa0bb13646236	50.0	istest	"[{""exception_type"":""System.AssertException"",""message"":""Assertion Failed: C126_RESULT|C126SOSL_001|{\""count\"":1,\""groups\"":1}"",""method"":""observe"",""status"":""fail""}]"
+json-e903279be12fa0bb13646236	58.0	istest	"[{""exception_type"":""System.AssertException"",""message"":""Assertion Failed: C126_RESULT|C126SOSL_001|{\""count\"":1,\""groups\"":1}"",""method"":""observe"",""status"":""fail""}]"
+json-e903279be12fa0bb13646236	62.0	istest	"[{""exception_type"":""System.AssertException"",""message"":""Assertion Failed: C126_RESULT|C126SOSL_001|{\""count\"":1,\""groups\"":1}"",""method"":""observe"",""status"":""fail""}]"
+json-e903279be12fa0bb13646236	68.0	istest	"[{""exception_type"":""System.AssertException"",""message"":""Assertion Failed: C126_RESULT|C126SOSL_001|{\""count\"":1,\""groups\"":1}"",""method"":""observe"",""status"":""fail""}]"

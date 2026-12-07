@@ -1,0 +1,5 @@
+id	api	route	source	expected_status
+nonpicklist_reference	62.0	istest	nonpicklist_reference.apex	INVALID_INPUT
+nonpicklist_reference	67.0	istest	nonpicklist_reference.apex	INVALID_INPUT
+missing_picklist	62.0	istest	missing_picklist.apex	INVALID_INPUT
+missing_picklist	67.0	istest	missing_picklist.apex	INVALID_INPUT

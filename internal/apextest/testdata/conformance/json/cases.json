@@ -1936,8 +1936,7 @@
       "code": "JSON.deserialize('{\"Name\":\"Family\",\"attributes\":{\"type\":\"Account\"}}',SObject.class)",
       "expected": "Account:{Name=Family}",
       "floorExpected": "Account:{Name=Family}",
-      "compile": false,
-      "carry": "A17 SObject values: generic SObject text exposes internal field markers."
+      "compile": false
     },
     {
       "id": "R238",

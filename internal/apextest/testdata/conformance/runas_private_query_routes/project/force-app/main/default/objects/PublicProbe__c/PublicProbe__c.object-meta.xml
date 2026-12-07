@@ -1,0 +1,11 @@
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <enableSharing>true</enableSharing>
+    <label>PublicProbe</label>
+    <nameField>
+        <label>Name</label>
+        <type>Text</type>
+    </nameField>
+    <pluralLabel>PublicProbe Records</pluralLabel>
+    <sharingModel>Read</sharingModel>
+</CustomObject>

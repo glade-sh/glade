@@ -144,7 +144,8 @@ glade package diff .glade/pkg-1.2.2.json .glade/pkg-1.2.3.json
 glade package diff .glade/pkg-1.2.2.json .glade/pkg-1.2.3.json --json
 ```
 
-The diff reports added, removed, and changed global Apex types, custom objects,
+Save the earlier artifact as `.glade/pkg-1.2.2.json` before comparing it to
+the current build. The diff reports added, removed, and changed global Apex types, custom objects,
 and source hash changes.
 
 Capture installed package contracts from an org when the local project depends
@@ -182,8 +183,8 @@ Map and prove larger Apex changes with local evidence:
 
 ```bash
 glade inspect graph --project . --json
-glade inspect definition --project . --symbol FileRow.label
-glade inspect references --project . --symbol FileRow.label --json
+glade inspect definition --project . --symbol RefinementService
+glade inspect references --project . --symbol RefinementService.createFileRow --json
 glade refactor rename --project . --symbol RefinementService --to FileRefinementService --dry-run --json
 mkdir -p reports
 glade report assess --project . --format html --out reports/glade-assessment.html

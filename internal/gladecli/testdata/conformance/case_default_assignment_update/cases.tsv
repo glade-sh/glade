@@ -1,0 +1,4 @@
+id	source
+header	CaseAssignmentProbe.observe(true, 'Rule match')
+control	CaseAssignmentProbe.observe(false, 'Rule match')
+miss	CaseAssignmentProbe.observe(true, 'Rule miss')

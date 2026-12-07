@@ -40,3 +40,27 @@ func singleQuotedStringLineBreakDiagnostics(typ typesys.TypeSymbol, body string,
 	}
 	return nil
 }
+
+// A saved Apex wrapper with a physical line break inside String.join's
+// single-quoted separator fails at the opening quote. Inspect the source
+// argument because the IR has already decoded an escaped newline.
+func savedJoinSeparatorDiagnostic(typ typesys.TypeSymbol, source string, afterMethod int) *diagnostic.Diagnostic {
+	if afterMethod < 0 || afterMethod >= len(source) {
+		return nil
+	}
+	args, ok := callArgumentsAt(source, afterMethod)
+	if !ok || len(args) != 2 {
+		return nil
+	}
+	start := args[1].start
+	if start >= len(source) || source[start] != '\'' || strings.HasPrefix(source[start:], "'''") {
+		return nil
+	}
+	last := skipSemaString(source, start)
+	if !strings.ContainsAny(source[start:last], "\r\n") {
+		return nil
+	}
+	const message = "Illegal string literal: Line breaks are not allowed in string literals"
+	return &diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA_SOURCE_SYNTAX", File: typ.File,
+		Message: message, NativeMessage: message, Range: semaRange(source, start, start+1)}
+}

@@ -30,14 +30,16 @@ type bulkV1Batch struct {
 	ID      string
 	JobID   string
 	State   string
-	Results []bulkV1Result
+	Results []bulkCSVResult
 }
 
-type bulkV1Result struct {
-	ID      storage.ID
-	Success bool
-	Created bool
-	Error   string
+type bulkCSVResult struct {
+	ID         storage.ID
+	Success    bool
+	Created    bool
+	Error      string
+	StatusCode string
+	Errors     []dml.Error
 }
 
 type bulkV1JobInfoXML struct {
@@ -216,7 +218,7 @@ func (s *Server) writeBulkV1BatchResult(w http.ResponseWriter, jobID, batchID st
 	_, _ = w.Write(body.Bytes())
 }
 
-func (s *Server) runBulkV1CSVBatch(w http.ResponseWriter, r *http.Request, job bulkV1Job) ([]bulkV1Result, bool) {
+func (s *Server) runBulkV1CSVBatch(w http.ResponseWriter, r *http.Request, job bulkV1Job) ([]bulkCSVResult, bool) {
 	reader := csv.NewReader(r.Body)
 	reader.FieldsPerRecord = -1
 	rows, err := reader.ReadAll()
@@ -228,44 +230,69 @@ func (s *Server) runBulkV1CSVBatch(w http.ResponseWriter, r *http.Request, job b
 		writeSalesforceError(w, errRequiredFieldMissing, "Bulk API v1 CSV header is required")
 		return nil, false
 	}
-	results := make([]bulkV1Result, len(rows)-1)
+	return s.runBulkCSVRows(w, r, job.Operation, job.Object, job.ExternalIDField, rows, false, nil)
+}
+
+func (s *Server) runBulkCSVRows(w http.ResponseWriter, r *http.Request, operation, objectName, externalIDField string, rows [][]string, bulkV2 bool, admitResults func([]bulkCSVResult) bool) ([]bulkCSVResult, bool) {
+	results := make([]bulkCSVResult, len(rows)-1)
 	records := make([]storage.Record, 0, len(rows)-1)
 	recordRows := make([]int, 0, len(rows)-1)
 	for i, row := range rows[1:] {
-		record, err := s.bulkV1RecordFromCSVRow(job.Object, rows[0], row)
+		record, err := s.bulkRecordFromCSVRow(objectName, rows[0], row, bulkV2)
 		if err != nil {
-			results[i] = bulkV1Result{Success: false, Error: err.Error()}
+			results[i] = bulkCSVResult{Error: err.Error(), StatusCode: salesforceErrorCode(errDMLFailure)}
 			continue
 		}
 		records = append(records, record)
 		recordRows = append(recordRows, i)
 	}
+	if bulkV2 && operation == "upsert" && objectName == "WorkOrderLineItem" && !strings.EqualFold(externalIDField, "Id") {
+		records, recordRows = filterBulkLineItemInserts(s.Org, externalIDField, records, recordRows, results)
+	}
 	if len(records) == 0 {
-		return results, true
+		return results, admitResults == nil || admitResults(results)
 	}
 	next := s.Org.CloneCopyOnWrite()
 	engine := s.newDMLEngine(r, &next)
 	var dmlResults []dml.Result
-	switch job.Operation {
+	switch operation {
 	case "insert":
 		dmlResults = engine.Insert(records)
+	case "update":
+		dmlResults = engine.Update(records)
+	case "delete":
+		dmlResults = engine.Delete(records)
 	case "upsert":
-		dmlResults = engine.UpsertWithExternalID(records, job.ExternalIDField)
+		dmlResults = engine.UpsertWithExternalID(records, externalIDField)
 	default:
-		writeSalesforceError(w, errUnsupportedFeature, "Bulk API v1 "+job.Operation+" jobs are not implemented in the local server")
+		writeSalesforceError(w, errUnsupportedFeature, "Bulk CSV "+operation+" jobs are not implemented in the local server")
 		return nil, false
 	}
 	hasSuccess := false
 	for i, result := range dmlResults {
 		rowIndex := recordRows[i]
+		if bulkV2 && operation == "upsert" && result.StatusCode == "INVALID_CROSS_REFERENCE_KEY" {
+			_, prior, found := storage.LookupRecordByID(s.Org.Objects[objectName].Records, records[i].ID)
+			if found && prior.System.IsDeleted {
+				result.StatusCode = "ENTITY_IS_DELETED"
+				result.Error = "entity is deleted"
+				result.Errors = []dml.Error{{StatusCode: result.StatusCode, Message: result.Error}}
+			}
+		}
 		created := result.Created
-		if job.Operation == "insert" && result.Success {
+		if operation == "insert" && result.Success {
 			created = true
 		}
-		results[rowIndex] = bulkV1Result{ID: result.ID, Success: result.Success, Created: created, Error: bulkV1DMLError(result)}
+		results[rowIndex] = bulkCSVResult{
+			ID: result.ID, Success: result.Success, Created: created,
+			Error: bulkV1DMLError(result), StatusCode: result.StatusCode, Errors: result.Errors,
+		}
 		if result.Success {
 			hasSuccess = true
 		}
+	}
+	if admitResults != nil && !admitResults(results) {
+		return nil, false
 	}
 	if hasSuccess {
 		if err := s.commitOrg(next); err != nil {
@@ -276,7 +303,7 @@ func (s *Server) runBulkV1CSVBatch(w http.ResponseWriter, r *http.Request, job b
 	return results, true
 }
 
-func (s *Server) bulkV1RecordFromCSVRow(objectName string, headers, row []string) (storage.Record, error) {
+func (s *Server) bulkRecordFromCSVRow(objectName string, headers, row []string, bulkV2 bool) (storage.Record, error) {
 	object := s.Org.Objects[objectName]
 	record := storage.Record{Object: objectName, Fields: make(map[string]storage.Value), ExplicitNulls: make(map[string]bool)}
 	for i, header := range headers {
@@ -287,6 +314,10 @@ func (s *Server) bulkV1RecordFromCSVRow(objectName string, headers, row []string
 		value := ""
 		if i < len(row) {
 			value = row[i]
+		}
+		// In Bulk API 2.0 an empty CSV cell leaves the field unset.
+		if bulkV2 && value == "" {
+			continue
 		}
 		if strings.EqualFold(fieldName, "Id") {
 			record.ID = storage.ID(value)
@@ -301,6 +332,11 @@ func (s *Server) bulkV1RecordFromCSVRow(objectName string, headers, row []string
 		canonical, ok := storage.ResolveFieldName(object.Definition, s.Org.Namespace, fieldName)
 		if !ok {
 			canonical = fieldName
+		}
+		if bulkV2 && value == "#N/A" {
+			delete(record.Fields, canonical)
+			record.ExplicitNulls[canonical] = true
+			continue
 		}
 		field := object.Definition.Fields[canonical]
 		record.Fields[canonical] = bulkV1StorageValue(field, value)

@@ -715,5 +715,628 @@
       "capturedAt": "2026-10-22",
       "note": "Previously captured owned synthetic source; source API and request API matched. Fresh one-day unmanaged Developer scratch org; source deploy, anonymous execution and synchronous test runner. Org deletion was verified after capture."
     }
+  },
+  {
+    "id": "competing_lexical_publish",
+    "shape": "competing_lexical_publish",
+    "classes": {
+      "EBP1Outer": "public class EBP1Outer {\n    public class EventBus extends EBP1OuterPublisher {}\n    public class Reader extends EBP1Parent {\n        public String observe() {\n            Database.SaveResult selected = EventBus.publish(new Account());\n            return selected == null ? 'outer' : (selected.isSuccess() ? 'platform' : 'platform-failed');\n        }\n    }\n}\n",
+      "EBP1OuterPublisher": "public virtual class EBP1OuterPublisher {\n    public static Database.SaveResult publish(Account e) { return null; }\n}\n",
+      "EBP1Parent": "public virtual class EBP1Parent {\n    public class EventBus extends EBP1ParentPublisher {}\n}\n",
+      "EBP1ParentPublisher": "public virtual class EBP1ParentPublisher {\n    public static String publish(Account e) { return 'parent'; }\n}\n",
+      "EBP1Test": "@IsTest private class EBP1Test {\n    @IsTest static void competing() {\n        System.assertEquals('outer', new EBP1Outer.Reader().observe());\n    }\n}\n"
+    },
+    "body": "System.assertEquals('outer', new EBP1Outer.Reader().observe());\n",
+    "testClass": "EBP1Test",
+    "testMethod": "competing",
+    "expectedTests": 1,
+    "routes": [
+      "named",
+      "anonymous",
+      "isTest"
+    ],
+    "captures": [
+      {
+        "api": "62.0",
+        "route": "named",
+        "compiled": true,
+        "success": false,
+        "outcome": "Pass",
+        "command": "sf project deploy start",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "62.0",
+        "route": "anonymous",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "62.0",
+        "route": "isTest",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run test --synchronous",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "named",
+        "compiled": true,
+        "success": false,
+        "outcome": "Pass",
+        "command": "sf project deploy start",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "anonymous",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "isTest",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run test --synchronous",
+        "capturedAt": "2026-11-30"
+      }
+    ]
+  },
+  {
+    "id": "unrelated_reader_publish",
+    "shape": "unrelated_reader_publish",
+    "classes": {
+      "Reader": "public class Reader {\n    public class EventBus extends UnrelatedPublisher {}\n}\n",
+      "UnrelatedPublisher": "public virtual class UnrelatedPublisher {\n    public static Database.SaveResult publish(Evt__e message) { return null; }\n}\n",
+      "Logger": "public class Logger {\n    public class Reader {\n        public Database.SaveResult publish() { return EventBus.publish(new Evt__e()); }\n    }\n}\n",
+      "UnrelatedReaderScopeTest": "@IsTest private class UnrelatedReaderScopeTest {\n    @IsTest static void check() { System.assertEquals(true, new Logger.Reader().publish().isSuccess()); }\n}\n"
+    },
+    "objects": {
+      "Evt__e": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<CustomObject xmlns=\"http://soap.sforce.com/2006/04/metadata\">\n  <deploymentStatus>Deployed</deploymentStatus>\n  <eventType>HighVolume</eventType>\n  <label>Event Bus Scope Event</label>\n  <pluralLabel>Event Bus Scope Events</pluralLabel>\n  <publishBehavior>PublishImmediately</publishBehavior>\n</CustomObject>\n"
+    },
+    "body": "System.assertEquals(true, new Logger.Reader().publish().isSuccess());\n",
+    "testClass": "UnrelatedReaderScopeTest",
+    "testMethod": "check",
+    "expectedTests": 1,
+    "routes": [
+      "named",
+      "anonymous",
+      "isTest"
+    ],
+    "captures": [
+      {
+        "api": "62.0",
+        "route": "named",
+        "compiled": true,
+        "success": false,
+        "outcome": "Pass",
+        "command": "sf project deploy start",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "62.0",
+        "route": "anonymous",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "62.0",
+        "route": "isTest",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run test",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "named",
+        "compiled": true,
+        "success": false,
+        "outcome": "Pass",
+        "command": "sf project deploy start",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "anonymous",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "isTest",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run test",
+        "capturedAt": "2026-11-30"
+      }
+    ]
+  },
+  {
+    "id": "same_named_trigger_publish",
+    "shape": "same_named_trigger_publish",
+    "classes": {
+      "OtherTrigger": "public class OtherTrigger {\n    public class EventBus extends CollisionPublisher {}\n}\n",
+      "CollisionPublisher": "public virtual class CollisionPublisher {\n    public static Database.SaveResult publish(Evt__e message) { return null; }\n}\n",
+      "TriggerPublishScopeTest": "@IsTest private class TriggerPublishScopeTest {\n    @IsTest static void check() {\n        Account row = new Account(Name='EventBus scope probe');\n        insert row;\n        System.assertEquals('published', [SELECT Description FROM Account WHERE Id = :row.Id].Description);\n    }\n}\n"
+    },
+    "triggers": {
+      "OtherTrigger": "trigger OtherTrigger on Account (before insert) {\n    Database.SaveResult result = EventBus.publish(new Evt__e());\n    System.assertEquals(true, result.isSuccess());\n    for (Account row : Trigger.new) { row.Description = 'published'; }\n}\n"
+    },
+    "objects": {
+      "Evt__e": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<CustomObject xmlns=\"http://soap.sforce.com/2006/04/metadata\">\n  <deploymentStatus>Deployed</deploymentStatus>\n  <eventType>HighVolume</eventType>\n  <label>Event Bus Scope Event</label>\n  <pluralLabel>Event Bus Scope Events</pluralLabel>\n  <publishBehavior>PublishImmediately</publishBehavior>\n</CustomObject>\n"
+    },
+    "body": "Account row = new Account(Name='EventBus scope probe');\ninsert row;\nSystem.assertEquals('published', [SELECT Description FROM Account WHERE Id = :row.Id].Description);\n",
+    "testClass": "TriggerPublishScopeTest",
+    "testMethod": "check",
+    "expectedTests": 1,
+    "routes": [
+      "named",
+      "anonymous",
+      "isTest"
+    ],
+    "captures": [
+      {
+        "api": "62.0",
+        "route": "named",
+        "compiled": true,
+        "success": false,
+        "outcome": "Pass",
+        "command": "sf project deploy start",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "62.0",
+        "route": "anonymous",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "62.0",
+        "route": "isTest",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run test --synchronous",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "named",
+        "compiled": true,
+        "success": false,
+        "outcome": "Pass",
+        "command": "sf project deploy start",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "anonymous",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "isTest",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run test --synchronous",
+        "capturedAt": "2026-11-30"
+      }
+    ]
+  },
+  {
+    "id": "competing_inherited_publish",
+    "shape": "competing_inherited_publish",
+    "classes": {
+      "EBP3Outer": "public class EBP3Outer extends EBP3OuterParent {\n    public class Reader extends EBP3Parent {\n        public String observe() {\n            String selected = EventBus.publish(new Account());\n            return selected;\n        }\n    }\n}\n",
+      "EBP3OuterParent": "public virtual class EBP3OuterParent {\n    public class EventBus extends EBP3OuterPublisher {}\n}\n",
+      "EBP3OuterPublisher": "public virtual class EBP3OuterPublisher {\n    public static Database.SaveResult publish(Account e) { return null; }\n}\n",
+      "EBP3Parent": "public virtual class EBP3Parent {\n    public class EventBus extends EBP3ParentPublisher {}\n}\n",
+      "EBP3ParentPublisher": "public virtual class EBP3ParentPublisher {\n    public static String publish(Account e) { return 'parent'; }\n}\n",
+      "EBP3Test": "@IsTest private class EBP3Test {\n    @IsTest static void competing() {\n        System.assertEquals('parent', new EBP3Outer.Reader().observe());\n    }\n}\n"
+    },
+    "body": "System.assertEquals('parent', new EBP3Outer.Reader().observe());\n",
+    "testClass": "EBP3Test",
+    "testMethod": "competing",
+    "expectedTests": 1,
+    "routes": [
+      "named",
+      "anonymous",
+      "isTest"
+    ],
+    "captures": [
+      {
+        "api": "62.0",
+        "route": "named",
+        "compiled": true,
+        "success": false,
+        "outcome": "Pass",
+        "command": "sf project deploy start",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "62.0",
+        "route": "anonymous",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "62.0",
+        "route": "isTest",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run test --synchronous",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "named",
+        "compiled": true,
+        "success": false,
+        "outcome": "Pass",
+        "command": "sf project deploy start",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "anonymous",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "isTest",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run test --synchronous",
+        "capturedAt": "2026-11-30"
+      }
+    ]
+  },
+  {
+    "id": "competing_inherited_publish_reject",
+    "shape": "competing_inherited_publish_reject",
+    "classes": {
+      "EBP2Outer": "public class EBP2Outer extends EBP2OuterParent {\n    public class Reader extends EBP2Parent {\n        public String observe() {\n            Database.SaveResult selected = EventBus.publish(new Account());\n            return selected == null ? 'outer' : (selected.isSuccess() ? 'platform' : 'platform-failed');\n        }\n    }\n}\n",
+      "EBP2OuterParent": "public virtual class EBP2OuterParent {\n    public class EventBus extends EBP2OuterPublisher {}\n}\n",
+      "EBP2OuterPublisher": "public virtual class EBP2OuterPublisher {\n    public static Database.SaveResult publish(Account e) { return null; }\n}\n",
+      "EBP2Parent": "public virtual class EBP2Parent {\n    public class EventBus extends EBP2ParentPublisher {}\n}\n",
+      "EBP2ParentPublisher": "public virtual class EBP2ParentPublisher {\n    public static String publish(Account e) { return 'parent'; }\n}\n",
+      "EBP2Test": "@IsTest private class EBP2Test {\n    @IsTest static void competing() {\n        System.assertEquals('outer', new EBP2Outer.Reader().observe());\n    }\n}\n"
+    },
+    "body": "System.assertEquals('outer', new EBP2Outer.Reader().observe());\n",
+    "testClass": "EBP2Test",
+    "testMethod": "competing",
+    "expectedTests": 1,
+    "routes": [
+      "isTest"
+    ],
+    "captures": [
+      {
+        "api": "62.0",
+        "route": "isTest",
+        "compiled": false,
+        "success": false,
+        "outcome": "Illegal assignment from String to Database.SaveResult",
+        "command": "sf project deploy start",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "isTest",
+        "compiled": false,
+        "success": false,
+        "outcome": "Illegal assignment from String to Database.SaveResult",
+        "command": "sf project deploy start",
+        "capturedAt": "2026-11-30"
+      }
+    ],
+    "compileOnly": true,
+    "captureNote": "The diagnostic is from the publisher call in the owner class. The test class also failed because that class could not deploy."
+  },
+  {
+    "id": "competing_superclass_siblings",
+    "shape": "competing_superclass_siblings",
+    "classes": {
+      "EBSiblingOuter": "public class EBSiblingOuter extends EBOuterHolder.Base {\n    public class Reader extends EBInnerHolder.Base {\n        public String observe() {\n            String selected = EventBus.publish(new Account());\n            return selected;\n        }\n    }\n}\n",
+      "EBOuterHolder": "public class EBOuterHolder {\n    public virtual class Base {}\n    public class EventBus extends EBOuterPublisher {}\n}\n",
+      "EBInnerHolder": "public class EBInnerHolder {\n    public virtual class Base {}\n    public class EventBus extends EBInnerPublisher {}\n}\n",
+      "EBOuterPublisher": "public virtual class EBOuterPublisher {\n    public static Database.SaveResult publish(Account e) { return null; }\n}\n",
+      "EBInnerPublisher": "public virtual class EBInnerPublisher {\n    public static String publish(Account e) { return 'inner'; }\n}\n",
+      "EBSiblingTest": "@IsTest private class EBSiblingTest {\n    @IsTest static void competing() {\n        System.assertEquals('inner', new EBSiblingOuter.Reader().observe());\n    }\n}\n"
+    },
+    "body": "System.assertEquals('inner', new EBSiblingOuter.Reader().observe());\n",
+    "testClass": "EBSiblingTest",
+    "testMethod": "competing",
+    "expectedTests": 1,
+    "routes": [
+      "named",
+      "anonymous",
+      "isTest"
+    ],
+    "captures": [
+      {
+        "api": "62.0",
+        "route": "named",
+        "compiled": true,
+        "success": false,
+        "outcome": "Pass",
+        "command": "sf project deploy start",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "62.0",
+        "route": "anonymous",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "62.0",
+        "route": "isTest",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run test --synchronous",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "named",
+        "compiled": true,
+        "success": false,
+        "outcome": "Pass",
+        "command": "sf project deploy start",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "anonymous",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "isTest",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run test --synchronous",
+        "capturedAt": "2026-11-30"
+      }
+    ]
+  },
+  {
+    "id": "competing_superclass_siblings_reject",
+    "shape": "competing_superclass_siblings_reject",
+    "classes": {
+      "EBSiblingOuter": "public class EBSiblingOuter extends EBOuterHolder.Base {\n    public class Reader extends EBInnerHolder.Base {\n        public String observe() {\n            Database.SaveResult selected = EventBus.publish(new Account());\n            return selected == null ? 'outer' : 'platform';\n        }\n    }\n}\n",
+      "EBOuterHolder": "public class EBOuterHolder {\n    public virtual class Base {}\n    public class EventBus extends EBOuterPublisher {}\n}\n",
+      "EBInnerHolder": "public class EBInnerHolder {\n    public virtual class Base {}\n    public class EventBus extends EBInnerPublisher {}\n}\n",
+      "EBOuterPublisher": "public virtual class EBOuterPublisher {\n    public static Database.SaveResult publish(Account e) { return null; }\n}\n",
+      "EBInnerPublisher": "public virtual class EBInnerPublisher {\n    public static String publish(Account e) { return 'inner'; }\n}\n",
+      "EBSiblingTest": "@IsTest private class EBSiblingTest {\n    @IsTest static void competing() {\n        System.assertEquals('outer', new EBSiblingOuter.Reader().observe());\n    }\n}\n"
+    },
+    "body": "System.assertEquals('outer', new EBSiblingOuter.Reader().observe());\n",
+    "testClass": "EBSiblingTest",
+    "testMethod": "competing",
+    "expectedTests": 1,
+    "routes": [
+      "isTest"
+    ],
+    "compileOnly": true,
+    "captures": [
+      {
+        "api": "62.0",
+        "route": "isTest",
+        "compiled": false,
+        "success": false,
+        "outcome": "Illegal assignment from String to Database.SaveResult",
+        "command": "sf project deploy start",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "isTest",
+        "compiled": false,
+        "success": false,
+        "outcome": "Illegal assignment from String to Database.SaveResult",
+        "command": "sf project deploy start",
+        "capturedAt": "2026-11-30"
+      }
+    ]
+  },
+  {
+    "id": "caller_sibling_enclosing_inherited",
+    "shape": "caller_sibling_enclosing_inherited",
+    "classes": {
+      "EBSiblingOuter": "public class EBSiblingOuter extends EBOuterHolder {\n    public class Reader extends EBInnerHolder.Base {\n        public String observe() {\n            String selected = EventBus.publish(new Account());\n            return selected;\n        }\n    }\n}\n",
+      "EBOuterHolder": "public virtual class EBOuterHolder {\n    public class EventBus extends EBOuterPublisher {}\n}\n",
+      "EBInnerHolder": "public class EBInnerHolder {\n    public virtual class Base {}\n    public class EventBus extends EBInnerPublisher {}\n}\n",
+      "EBOuterPublisher": "public virtual class EBOuterPublisher {\n    public static Database.SaveResult publish(Account e) { return null; }\n}\n",
+      "EBInnerPublisher": "public virtual class EBInnerPublisher {\n    public static String publish(Account e) { return 'inner'; }\n}\n",
+      "EBSiblingTest": "@IsTest private class EBSiblingTest {\n    @IsTest static void competing() {\n        System.assertEquals('inner', new EBSiblingOuter.Reader().observe());\n    }\n}\n"
+    },
+    "body": "System.assertEquals('inner', new EBSiblingOuter.Reader().observe());\n",
+    "testClass": "EBSiblingTest",
+    "testMethod": "competing",
+    "expectedTests": 1,
+    "routes": [
+      "named",
+      "anonymous",
+      "isTest"
+    ],
+    "captures": [
+      {
+        "api": "62.0",
+        "route": "named",
+        "compiled": true,
+        "success": false,
+        "outcome": "Pass",
+        "command": "sf project deploy start",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "62.0",
+        "route": "anonymous",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "62.0",
+        "route": "isTest",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run test --synchronous",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "named",
+        "compiled": true,
+        "success": false,
+        "outcome": "Pass",
+        "command": "sf project deploy start",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "anonymous",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "isTest",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run test --synchronous",
+        "capturedAt": "2026-11-30"
+      }
+    ]
+  },
+  {
+    "id": "enclosing_superclass_sibling",
+    "shape": "enclosing_superclass_sibling",
+    "classes": {
+      "EBSiblingOuter": "public class EBSiblingOuter extends EBOuterHolder.Base {\n    public class Reader extends EBInnerHolder.Base {\n        public String observe() {\n            Database.SaveResult selected = EventBus.publish(new Account());\n            return selected == null ? 'outer' : 'platform';\n        }\n    }\n}\n",
+      "EBOuterHolder": "public class EBOuterHolder {\n    public virtual class Base {}\n    public class EventBus extends EBOuterPublisher {}\n}\n",
+      "EBInnerHolder": "public class EBInnerHolder {\n    public virtual class Base {}\n}\n",
+      "EBOuterPublisher": "public virtual class EBOuterPublisher {\n    public static Database.SaveResult publish(Account e) { return null; }\n}\n",
+      "EBInnerPublisher": "public virtual class EBInnerPublisher {\n    public static String publish(Account e) { return 'inner'; }\n}\n",
+      "EBSiblingTest": "@IsTest private class EBSiblingTest {\n    @IsTest static void competing() {\n        System.assertEquals('outer', new EBSiblingOuter.Reader().observe());\n    }\n}\n"
+    },
+    "body": "System.assertEquals('outer', new EBSiblingOuter.Reader().observe());\n",
+    "testClass": "EBSiblingTest",
+    "testMethod": "competing",
+    "expectedTests": 1,
+    "routes": [
+      "named",
+      "anonymous",
+      "isTest"
+    ],
+    "captures": [
+      {
+        "api": "62.0",
+        "route": "named",
+        "compiled": true,
+        "success": false,
+        "outcome": "Pass",
+        "command": "sf project deploy start",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "62.0",
+        "route": "anonymous",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "62.0",
+        "route": "isTest",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run test --synchronous",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "named",
+        "compiled": true,
+        "success": false,
+        "outcome": "Pass",
+        "command": "sf project deploy start",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "anonymous",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run",
+        "capturedAt": "2026-11-30"
+      },
+      {
+        "api": "67.0",
+        "route": "isTest",
+        "compiled": true,
+        "success": true,
+        "outcome": "Pass",
+        "command": "sf apex run test --synchronous",
+        "capturedAt": "2026-11-30"
+      }
+    ]
   }
 ]

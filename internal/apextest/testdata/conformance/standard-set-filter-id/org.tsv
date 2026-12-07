@@ -1,0 +1,52 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+filter_boxed_59_anonymous	59.0	anonymous	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	-	-	-
+filter_tagged_59_anonymous	59.0	anonymous	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	-	-	-
+filter_string_59_anonymous	59.0	anonymous	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	-	-	-
+filter_boxed_59_istest	59.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	59.0	-	-
+filter_tagged_59_istest	59.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	59.0	-	-
+filter_string_59_istest	59.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	59.0	-	-
+filter_boxed_62_anonymous	62.0	anonymous	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	-	-	-
+filter_tagged_62_anonymous	62.0	anonymous	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	-	-	-
+filter_string_62_anonymous	62.0	anonymous	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	-	-	-
+filter_boxed_62_istest	62.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	62.0	-	-
+filter_tagged_62_istest	62.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	62.0	-	-
+filter_string_62_istest	62.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	62.0	-	-
+filter_boxed_67_anonymous	67.0	anonymous	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	-	-	-
+filter_tagged_67_anonymous	67.0	anonymous	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	-	-	-
+filter_string_67_anonymous	67.0	anonymous	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	-	-	-
+filter_boxed_67_istest	67.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	67.0	-	-
+filter_tagged_67_istest	67.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	67.0	-	-
+filter_string_67_istest	67.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	67.0	-	-
+filter_boxed_68_anonymous	68.0	anonymous	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	-	-	-
+filter_tagged_68_anonymous	68.0	anonymous	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	-	-	-
+filter_string_68_anonymous	68.0	anonymous	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	-	-	-
+filter_boxed_68_istest	68.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	68.0	-	-
+filter_tagged_68_istest	68.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	68.0	-	-
+filter_string_68_istest	68.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	68.0	-	-
+filter_valid_59_anonymous	59.0	anonymous	true	false	canonical / 1	-	-	-
+filter_valid_59_istest	59.0	istest	true	false	canonical / 1	59.0	-	-
+filter_valid_62_anonymous	62.0	anonymous	true	false	canonical / 1	-	-	-
+filter_valid_62_istest	62.0	istest	true	false	canonical / 1	62.0	-	-
+filter_valid_67_anonymous	67.0	anonymous	true	false	canonical / 1	-	-	-
+filter_valid_67_istest	67.0	istest	true	false	canonical / 1	67.0	-	-
+filter_valid_68_anonymous	68.0	anonymous	true	false	canonical / 1	-	-	-
+filter_valid_68_istest	68.0	istest	true	false	canonical / 1	68.0	-	-
+filter_listboxed_59_anonymous	59.0	anonymous	true	false	platform fault: No Visualforce context has been established!	-	-	-
+filter_listboxed_59_istest	59.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	59.0	-	-
+filter_liststring_59_anonymous	59.0	anonymous	true	false	platform fault: No Visualforce context has been established!	-	-	-
+filter_liststring_59_istest	59.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	59.0	-	-
+filter_listboxed_62_anonymous	62.0	anonymous	true	false	platform fault: No Visualforce context has been established!	-	-	-
+filter_listboxed_62_istest	62.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	62.0	-	-
+filter_liststring_62_anonymous	62.0	anonymous	true	false	platform fault: No Visualforce context has been established!	-	-	-
+filter_liststring_62_istest	62.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	62.0	-	-
+filter_listboxed_67_anonymous	67.0	anonymous	true	false	platform fault: No Visualforce context has been established!	-	-	-
+filter_listboxed_67_istest	67.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	67.0	-	-
+filter_liststring_67_anonymous	67.0	anonymous	true	false	platform fault: No Visualforce context has been established!	-	-	-
+filter_liststring_67_istest	67.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	67.0	-	-
+filter_listboxed_68_anonymous	68.0	anonymous	true	false	platform fault: No Visualforce context has been established!	-	-	-
+filter_listboxed_68_istest	68.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	68.0	-	-
+filter_liststring_68_anonymous	68.0	anonymous	true	false	platform fault: No Visualforce context has been established!	-	-	-
+filter_liststring_68_istest	68.0	istest	true	false	System.VisualforceException: Modified rows exist in the records collection! / canonical	68.0	-	-
+filter_listconstruct_67_anonymous	67.0	anonymous	true	false	platform fault: No Visualforce context has been established!	-	-	-
+filter_listempty_67_anonymous	67.0	anonymous	true	false	platform fault: No Visualforce context has been established!	-	-	-
+filter_listempty_67_istest	67.0	istest	true	false	returned / canonical	67.0	-	-

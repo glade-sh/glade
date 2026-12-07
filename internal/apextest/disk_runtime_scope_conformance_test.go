@@ -45,6 +45,17 @@ func TestDiskRuntimeLookupScopeOrgConformance(t *testing.T) {
 	}
 
 	permissions := readDiskRuntimeScopePermissionRows(t, filepath.Join(fixture, "permission_replay", "org.tsv"))
+	for _, row := range nativeRows[1:] {
+		if row.route != "apex_test" || row.status != "pass" || row.lookup != "NULL" {
+			t.Fatalf("native Apex test row = %#v", row)
+		}
+		for _, configuration := range []string{"unassigned", "granted"} {
+			expected := permissions[row.apiVersion+"/"+configuration]
+			if row.className != expected.Class || row.methodName != expected.Method {
+				t.Fatalf("native permission probe differs from the original test at %s/%s", row.apiVersion, configuration)
+			}
+		}
+	}
 	for _, configuration := range []string{"unassigned", "granted"} {
 		t.Run(configuration, func(t *testing.T) {
 			root := filepath.Join(t.TempDir(), "project")
@@ -54,15 +65,24 @@ func TestDiskRuntimeLookupScopeOrgConformance(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			for _, row := range nativeRows[1:] {
-				expected, ok := permissions[row.apiVersion+"/"+configuration]
-				if !ok || expected.Class != row.className || expected.Method != row.methodName {
-					t.Fatal("missing native permission setup", row.apiVersion, configuration)
+			classesDir := filepath.Join(root, "force-app/main/default/classes")
+			const baseClass = "DiskScopeProbe62Test"
+			baseSource := readFixtureFile(t, filepath.Join(classesDir, baseClass+".cls"))
+			versions := nativeAPIs50Through68()
+			for _, api := range versions {
+				expected, ok := permissions[api+"/"+configuration]
+				className := "DiskScopeProbe" + strings.TrimSuffix(api, ".0") + "Test"
+				if !ok || expected.Class != className || expected.Method != "lookupIsNullAfterParentDelete" {
+					t.Fatal("missing native permission setup", api, configuration)
 				}
-				path := filepath.Join(root, "force-app/main/default/classes", row.className+".cls")
-				source, err := os.ReadFile(path)
-				if err != nil {
-					t.Fatal(err)
+				path := filepath.Join(classesDir, className+".cls")
+				source := baseSource
+				switch api {
+				case "62.0", "67.0":
+					source = readFixtureFile(t, path)
+				default:
+					source = strings.Replace(baseSource, baseClass, className, 1)
+					writeFile(t, path+"-meta.xml", gapClassMeta(api))
 				}
 				// Assert the recorded actor and grants inside the unchanged native test
 				// method, after the disk template is restored and runner setup applied.
@@ -76,10 +96,10 @@ func TestDiskRuntimeLookupScopeOrgConformance(t *testing.T) {
     System.assertEquals(%t, LookupScopeChild__c.Parent__c.getDescribe().isUpdateable());
 `, expected.Profile, expected.AssignmentCount, expected.ProbeAssignments, expected.GroupCount, expected.Readable, expected.Createable, expected.Updateable)
 				const marker = "lookupIsNullAfterParentDelete() {"
-				if strings.Count(string(source), marker) != 1 {
+				if strings.Count(source, marker) != 1 {
 					t.Fatal("missing native test method")
 				}
-				writeFile(t, path, strings.Replace(string(source), marker, marker+prelude, 1))
+				writeFile(t, path, strings.Replace(source, marker, marker+prelude, 1))
 			}
 			index := loadTestIndex(t, root)
 			restoreDiskCache := EnableDiskCacheForTesting()
@@ -136,27 +156,24 @@ func TestDiskRuntimeLookupScopeOrgConformance(t *testing.T) {
 				t.Fatal(err)
 			}
 			cacheEntry.RuntimeABI = testRuntimeCacheABI
-			cacheEntry.RuntimeKey = string(key)
+			cacheEntry.RuntimeKey = diskRuntimeCacheKey(index, key, input)
 			if err := startupcache.Write(&cacheEntry, startupcache.SubdirTest); err != nil {
 				t.Fatalf("write SetNull runtime snapshot: %v", err)
 			}
 
-			for _, row := range nativeRows[1:] {
-				if row.route != "apex_test" || row.status != "pass" || row.lookup != "NULL" {
-					t.Fatalf("native Apex test row = %#v", row)
-				}
-				t.Run(row.apiVersion+"/"+row.className, func(t *testing.T) {
-					cases := Discover(index, Options{SelectedClasses: []string{row.className}})
-					if len(cases) != 1 || cases[0].MethodName != row.methodName {
+			for _, api := range versions {
+				expected := permissions[api+"/"+configuration]
+				t.Run(api+"/"+expected.Class, func(t *testing.T) {
+					cases := Discover(index, Options{SelectedClasses: []string{expected.Class}})
+					if len(cases) != 1 || cases[0].MethodName != expected.Method || cases[0].APIVersion != api {
 						t.Fatalf("discovered cases = %#v", cases)
 					}
 					InvalidateRuntimeCaches()
 					ResetPerfCounters()
 					run := RunCasesContext(context.Background(), index, Options{
-						SelectedClasses: []string{row.className},
+						SelectedClasses: []string{expected.Class},
 						PerfCounters:    true,
 					}, cases)
-					expected := permissions[row.apiVersion+"/"+configuration]
 					summary := run.Summary()
 					if summary.Total != 1 {
 						t.Fatalf("summary = %#v", summary)
@@ -262,7 +279,7 @@ type diskRuntimeScopePermissionObservation struct {
 func readDiskRuntimeScopePermissionRows(t *testing.T, path string) map[string]diskRuntimeScopePermissionObservation {
 	t.Helper()
 	rows := readDiskRuntimeScopeTSV(t, path)
-	if len(rows) != 5 || strings.Join(rows[0], "|") != "source_api|configuration|observation" {
+	if len(rows) != 1+2*len(nativeAPIs50Through68()) || strings.Join(rows[0], "|") != "source_api|configuration|observation" {
 		t.Fatal("incomplete native disk permission matrix")
 	}
 	result := make(map[string]diskRuntimeScopePermissionObservation)

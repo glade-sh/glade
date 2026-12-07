@@ -256,6 +256,29 @@ func TestEnvelopeUnknownVersionReportsUnsupported(t *testing.T) {
 	assertMissReason(t, err, MissUnsupportedVersion)
 }
 
+func TestEnvelopeRejectsV1Snapshot(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "semantic.json")
+	payload := checksumPayload{Version: 1, Identity: testIdentity(), Result: sema.SnapshotResult(smallTestResult())}
+	checksum, err := payloadChecksum(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := json.Marshal(diskEnvelope{
+		Version: payload.Version, Identity: payload.Identity, Result: payload.Result, ChecksumSHA256: checksum,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got, err := loadTestPath(path, testIdentity())
+	assertMissReason(t, err, MissUnsupportedVersion)
+	if !reflect.DeepEqual(got, sema.Result{}) {
+		t.Fatalf("v1 snapshot returned a result: %#v", got)
+	}
+}
+
 func TestConcurrentReadersObserveOnlyCompleteEnvelopes(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "semantic.json")
 	identity := testIdentity()

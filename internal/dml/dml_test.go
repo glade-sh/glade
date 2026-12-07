@@ -1443,6 +1443,38 @@ func TestInsertRejectsInvalidRestrictedPicklistValue(t *testing.T) {
 	}
 }
 
+func TestInsertLeadWithConfiguredStatusPicklistWithoutDefault(t *testing.T) {
+	org := storage.NewOrgState()
+	org.Objects["Lead"] = storage.ObjectState{Definition: storage.ObjectDefinition{
+		APIName: "Lead",
+		Fields: map[string]storage.Field{
+			"Status": {
+				APIName:                  "Status",
+				Type:                     storage.FieldPicklist,
+				RestrictedPicklist:       true,
+				PicklistValuesConfigured: true,
+				PicklistValues:           []storage.PicklistValue{{Value: "Open", Label: "Open", Active: true}},
+			},
+		},
+	}}
+	storage.EnsureStandardObject(&org, "Lead")
+	engine := NewEngine(&org)
+
+	result := engine.Insert([]storage.Record{{
+		Object: "Lead",
+		Fields: map[string]storage.Value{
+			"LastName": storage.StringValue("Example"),
+			"Company":  storage.StringValue("Example Company"),
+		},
+	}})
+	if len(result) != 1 || !result[0].Success {
+		t.Fatalf("Lead insert with omitted Status = %#v", result)
+	}
+	if got := org.Objects["Lead"].Records[result[0].ID].Fields["Status"]; got.Kind != storage.ValueString || got.String != "Open" {
+		t.Fatalf("stored Status = %#v, want Open", got)
+	}
+}
+
 func TestInsertDoesNotInferAmbiguousRecordTypeFromPicklistDefaults(t *testing.T) {
 	org := testOrg()
 	org.Objects["Event__c"] = storage.ObjectState{
@@ -1947,19 +1979,89 @@ func TestInsertEmailMessageCreatesToRelations(t *testing.T) {
 		t.Fatalf("email messages = %d, want 1", got)
 	}
 	relations := org.Objects["EmailMessageRelation"].Records
-	if got := len(relations); got != 1 {
-		t.Fatalf("email message relations = %d, want 1", got)
+	if got := len(relations); got != 2 {
+		t.Fatalf("email message relations = %d, want 2", got)
 	}
+	addresses := make(map[string]string)
 	for _, relation := range relations {
 		if got := relation.Fields["EmailMessageId"].ID; got != insert[0].ID {
 			t.Fatalf("EmailMessageId = %q, want %q", got, insert[0].ID)
 		}
-		if got := relation.Fields["RelationId"].ID; got != storage.DefaultUserID {
-			t.Fatalf("RelationId = %q", got)
+		if got := relation.Fields["RelationId"].ID; got != "" {
+			t.Fatalf("address-only RelationId = %q", got)
 		}
-		if got := relation.Fields["RelationType"].String; got != "ToAddress" {
-			t.Fatalf("RelationType = %q", got)
-		}
+		addresses[relation.Fields["RelationType"].String] = relation.Fields["RelationAddress"].String
+	}
+	want := map[string]string{"FromAddress": "sender@example.invalid", "ToAddress": "system@example.invalid"}
+	if !reflect.DeepEqual(addresses, want) {
+		t.Errorf("relation addresses = %v, want %v", addresses, want)
+	}
+}
+
+func TestInsertEmailMessageRollsBackOnRecipientFailure(t *testing.T) {
+	for _, mode := range []string{"standalone", "ambient journal"} {
+		t.Run(mode, func(t *testing.T) {
+			org := storage.NewOrgState()
+			storage.EnsureDeterministicPlatformData(&org)
+			storage.EnsureStandardObject(&org, "EmailMessage")
+			storage.EnsureStandardObject(&org, "EmailMessageRelation")
+			engine := NewEngine(&org)
+			engine.DeferAutomation = true
+			if mode == "ambient journal" {
+				engine.IsolationJournal = storage.NewIsolationJournal(&org)
+			}
+
+			// Occupy the ID that the second recipient of the second message will use.
+			fixtureIDs := storage.NewRuntimeIDGeneratorForOrg(&org)
+			if _, err := fixtureIDs.Next("EmailMessageRelation"); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := fixtureIDs.Next("EmailMessageRelation"); err != nil {
+				t.Fatal(err)
+			}
+			occupiedID, err := fixtureIDs.Next("EmailMessageRelation")
+			if err != nil {
+				t.Fatal(err)
+			}
+			relations := org.Objects["EmailMessageRelation"]
+			occupied := storage.Record{ID: occupiedID, Object: "EmailMessageRelation"}
+			relations.PutRecord(occupiedID, occupied)
+			org.Objects["EmailMessageRelation"] = relations
+
+			message := storage.Record{Object: "EmailMessage", Fields: map[string]storage.Value{
+				"Subject": storage.StringValue("Message"), "Status": storage.StringValue("3"),
+				"ToAddress": storage.StringValue("recipient@example.invalid"),
+			}}
+			twoRecipients := message.Clone()
+			twoRecipients.Fields["ToAddress"] = storage.StringValue("recipient@example.invalid;other@example.invalid")
+			withoutAddress := message.Clone()
+			delete(withoutAddress.Fields, "ToAddress")
+			var observed []storage.ID
+			engine.ChangeObserver = func(_ string, _, after storage.Record) {
+				observed = append(observed, after.ID)
+			}
+			results := engine.Insert([]storage.Record{message, twoRecipients, withoutAddress})
+			if !results[0].Success || results[1].Success || results[1].StatusCode != "DUPLICATE_VALUE" {
+				t.Fatalf("insert = %#v", results)
+			}
+			if !results[2].Success {
+				t.Errorf("insert following the failed row = %#v", results[2])
+			}
+			messages := org.Objects["EmailMessage"].Records
+			if len(messages) != 2 || messages[results[0].ID].ID == "" || messages[results[2].ID].ID == "" {
+				t.Errorf("stored messages = %#v, want only the two successful rows", messages)
+			}
+			if !reflect.DeepEqual(observed, []storage.ID{results[0].ID, results[2].ID}) {
+				t.Errorf("observed IDs = %v, want only the two successful rows", observed)
+			}
+			storedRelations := org.Objects["EmailMessageRelation"].Records
+			if len(storedRelations) != 2 || !reflect.DeepEqual(storedRelations[occupiedID], occupied) {
+				t.Errorf("stored relations = %#v, want the first relation and occupied ID", storedRelations)
+			}
+			if org.IDSequences["EmailMessage"] != 2 || org.IDSequences["EmailMessageRelation"] != 1 {
+				t.Errorf("ID sequences = %v, want only successful inserts", org.IDSequences)
+			}
+		})
 	}
 }
 
@@ -2539,6 +2641,7 @@ func TestDMLDefaultsUserAccountFromContact(t *testing.T) {
 			"FirstName":      storage.StringValue("Local"),
 			"LastName":       storage.StringValue("Member"),
 			"ContactId":      storage.IDValue("003000000000777"),
+			"ProfileId":      storage.IDValue("00e000000000008"), // Customer Community Login User
 			"TimeZoneSidKey": storage.StringValue("America/Los_Angeles"),
 		},
 	}})
@@ -7752,6 +7855,7 @@ func TestContentVersionRejectsMissingContentDocument(t *testing.T) {
 		Object: "ContentVersion",
 		Fields: map[string]storage.Value{
 			"Title":             storage.StringValue("Spec"),
+			"PathOnClient":      storage.StringValue("spec.txt"),
 			"VersionData":       storage.BlobValue("bytes"),
 			"ContentDocumentId": storage.IDValue("069000000000999"),
 		},

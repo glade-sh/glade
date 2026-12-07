@@ -403,6 +403,133 @@ func TestCompressionZipReaderToleratesOversizedDeclaredCompressedSize(t *testing
 	}
 }
 
+// An overstated compressed size charges only the bytes the member really uses,
+// so later stored and deflated members stay complete on both content routes.
+func TestCompressionZipOverstatedSizeLeavesLaterMembersReadable(t *testing.T) {
+	members := []struct {
+		name, content string
+		method        uint16
+	}{
+		{"first.txt", "alpha", zip.Deflate},
+		{"second.txt", "bravo", zip.Deflate},
+		{"stored.txt", strings.Repeat("charlie", 100), zip.Store},
+		{"deflated.txt", strings.Repeat("delta", 100), zip.Deflate},
+	}
+	var buffer strings.Builder
+	writer := zip.NewWriter(&buffer)
+	for _, member := range members {
+		entry, err := writer.CreateHeader(&zip.FileHeader{Name: member.name, Method: member.method})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := entry.Write([]byte(member.content)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	for _, declared := range []uint32{uint32(buffer.Len()), 1 << 30} {
+		t.Run(fmt.Sprint(declared), func(t *testing.T) {
+			archive := []byte(buffer.String())
+			header := strings.Index(buffer.String(), "PK\x01\x02")
+			for range 2 { // Overstate both leading deflated members.
+				binaryencoding.LittleEndian.PutUint32(archive[header+20:], declared)
+				header += 4 + strings.Index(string(archive[header+4:]), "PK\x01\x02")
+			}
+			reader, err := (&VM{}).newCompressionZipReader(platformScalar("Blob", string(archive)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, member := range members {
+				extracted, _, _, _, err := callCompressionZipReaderMember(reader, "extract", []Value{String(member.name)})
+				if err != nil || blobText(extracted) != member.content {
+					t.Errorf("extract(%s) = %q, %v; want %q", member.name, blobText(extracted), err, member.content)
+				}
+				entry := compressionZipFindEntryExact(compressionZipEntries(reader), member.name)
+				content, _, _, _, err := callCompressionZipEntryMember(entry, "getContent", nil)
+				if err != nil || blobText(content) != member.content {
+					t.Errorf("%s getContent() = %q, %v; want %q", member.name, blobText(content), err, member.content)
+				}
+			}
+		})
+	}
+}
+
+// Central entries sharing one deflate stream that produces no output are
+// bounded by the input they consume, and passing the bound is an error rather
+// than short content.
+func TestCompressionZipOverlappingDeflateInputIsBounded(t *testing.T) {
+	const members = 3
+	payload := strings.Repeat("\x00\x00\x00\xff\xff", 1000) + "\x01\x00\x00\xff\xff"
+	order := binaryencoding.LittleEndian
+	local := make([]byte, 30)
+	order.PutUint32(local, 0x04034b50)
+	order.PutUint16(local[8:], zip.Deflate)
+	archive := string(local) + payload
+	directory := len(archive)
+	for i := range members {
+		central := make([]byte, 46)
+		order.PutUint32(central, 0x02014b50)
+		order.PutUint16(central[10:], zip.Deflate)
+		order.PutUint32(central[20:], uint32(len(payload)))
+		order.PutUint16(central[28:], 1)
+		archive += string(central) + string(rune('a'+i))
+	}
+	end := make([]byte, 22)
+	order.PutUint32(end, 0x06054b50)
+	order.PutUint16(end[8:], members)
+	order.PutUint16(end[10:], members)
+	order.PutUint32(end[12:], uint32(len(archive)-directory))
+	order.PutUint32(end[16:], uint32(directory))
+	archive += string(end)
+
+	limits := compressionZipReadLimits{
+		archiveBytes: members * len(payload), metadataBytes: 8 << 10, entries: members, entryBytes: 5, expandedBytes: 5,
+	}
+	entries, _, err := readCompressionZipEntriesWithLimits(archive, limits)
+	if err != nil || len(entries.List) != members {
+		t.Fatalf("input at the bound: %d entries, %v", len(entries.List), err)
+	}
+	for _, entry := range entries.List {
+		if content, err := compressionZipReadContent(entry); err != nil || blobText(content) != "" {
+			t.Fatalf("content = %q, %v; want empty", blobText(content), err)
+		}
+	}
+	limits.archiveBytes--
+	var overflow *compressionZipLimitError
+	if _, _, err := readCompressionZipEntriesWithLimits(archive, limits); !errors.As(err, &overflow) {
+		t.Fatalf("input past the bound returned %v, want a heap limit trip", err)
+	}
+}
+
+// archive/zip reads the directory tail twice when a long archive comment sends
+// its end-record search back 65KiB. An archive exactly at the cap still opens.
+func TestCompressionZipMetadataHeavyArchiveAtCapOpens(t *testing.T) {
+	const members = 10
+	var buffer strings.Builder
+	writer := zip.NewWriter(&buffer)
+	if err := writer.SetComment(strings.Repeat("z", 1<<16-1)); err != nil {
+		t.Fatal(err)
+	}
+	for i := range members {
+		header := &zip.FileHeader{Name: fmt.Sprintf("m%d", i), Comment: strings.Repeat("c", 60_000)}
+		if _, err := writer.CreateHeader(header); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	archive := buffer.String()
+	entries, _, err := readCompressionZipEntriesWithLimits(archive, compressionZipReadLimits{
+		archiveBytes: len(archive), metadataBytes: len(archive), entries: members, entryBytes: 1, expandedBytes: 1,
+	})
+	if err != nil || len(entries.List) != members {
+		t.Fatalf("read %d entries, %v; want %d", len(entries.List), err, members)
+	}
+}
+
 // minimalDirectoryArchive is n 46-byte central directory headers plus the end
 // records, without any member data.
 func minimalDirectoryArchive(n int, zip64 bool, declaredRecords uint16) string {

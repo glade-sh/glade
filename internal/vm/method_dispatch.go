@@ -5,11 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
 	"unicode"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -72,7 +74,7 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 			args[0].Kind == ValueInt && strings.EqualFold(method.Name, vm.currentMethod.Name) &&
 			strings.EqualFold(method.ClassName, vm.currentMethod.ClassName)
 		if directIntegerRecursion {
-			anonymous := vm.testContext == nil && vm.callStack[0].anonymousCallerLine > 0
+			anonymous := vm.testContext == nil && vm.callStack[0].hasAnonymousFaultCapture()
 			if anonymous || (vm.testExecutionEntry != nil && len(vm.callStack) >= maxApexCallDepth) {
 				return Null, &RuntimeError{Type: "System.LimitException", Message: "Maximum stack depth reached: 1001", Stack: vm.stackFrames(), callStackLimit: true}
 			}
@@ -96,7 +98,8 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 			// Native async-ordering ao02 and ao04 (62.0 and 67.0): a test that runs
 			// a batch finish calling an @future method fails at the call with a
 			// limit exception the finish cannot catch.
-			return Null, &RuntimeError{Type: "System.LimitException", Message: fmt.Sprintf("Too many future calls: %d", vm.limits.FutureCalls+1), Stack: vm.stackFrames()}
+			vm.limits.FutureCalls++
+			return Null, &RuntimeError{Type: "System.LimitException", Message: fmt.Sprintf("Too many future calls: %d", vm.limits.FutureCalls), Stack: vm.stackFrames()}
 		}
 		vm.futureBodyDepth++
 		defer func() { vm.futureBodyDepth-- }()
@@ -124,6 +127,10 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 		if value, handled, err := vm.callCartObjectMember(receiver, apexMethodMemberName(method.Name), args); handled || err != nil {
 			return value, err
 		}
+	}
+	if vm.testContext != nil && strings.EqualFold(method.ClassName, "CartExtension.CartCalculateExecutorMock") &&
+		resetCartExecutorBuyerActions(apexMethodMemberName(method.Name), args) {
+		return Null, nil
 	}
 	if method.Unsupported != "" {
 		message := fmt.Sprintf("%s is not supported by the local VM: %s", method.Name, method.Unsupported)
@@ -165,6 +172,9 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 	if methodHasModifier(method.Modifiers, "abstract") {
 		return Null, fmt.Errorf("cannot execute abstract method %s", method.Name)
 	}
+	if err := vm.checkSourceUnit(method.File); err != nil {
+		return Null, err
+	}
 	// Generated platform exception constructors are passive methods, but their
 	// String/cause arguments still have observable Salesforce semantics. Apply
 	// those arguments before the passive return path so a constructed exception
@@ -180,7 +190,7 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 			return receiver, nil
 		}
 	}
-	if method.ClassName != "" && !strings.Contains(method.Name, ".<static_") {
+	if len(method.triggerLocalMethods) == 0 && method.ClassName != "" && !strings.Contains(method.Name, ".<static_") {
 		if err := vm.ensureClassInitialized(method.ClassName); err != nil {
 			return Null, err
 		}
@@ -203,16 +213,31 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 			}
 		}()
 	}
-	frame := make(map[string]Value, len(method.Params))
-	frameTypes := make(map[string]string, len(method.Params))
-	paramSnapshots := make(map[string]aliasSnapshot, len(method.Params))
-	paramOriginals := make(map[string]Value, len(method.Params))
+	var frame map[string]Value
+	var frameTypes map[string]string
+	var cached *reusableMethodFrame
+	if len(method.Params) == 1 && methodFrameScalar(args[0].Kind, args[0].Ref) && vm.canReuseMethodFrame(&method, result) {
+		cached = borrowMethodFrame(method.Params[0].Name, receiver.Kind != ValueNull)
+		defer cached.release()
+		frame, frameTypes = cached.values, cached.types
+	} else {
+		frame = make(map[string]Value, len(method.Params))
+		frameTypes = make(map[string]string, len(method.Params))
+	}
+	// Indexed by parameter position; read through methodParamSlot.
+	var paramSnapshotStorage [8]aliasSnapshot
+	paramSnapshots := paramSnapshotStorage[:]
+	if len(method.Params) > len(paramSnapshotStorage) {
+		paramSnapshots = make([]aliasSnapshot, len(method.Params))
+	}
+	// Only a valid coerced alias snapshot can read its original on return.
+	var paramOriginals []Value
 	materializedCurrentPageParams := make(map[string]bool)
 	resolutionClass := vm.methodTypeResolutionClass(method)
 	for i, param := range method.Params {
 		paramType := vm.resolveTypeNameInClass(resolutionClass, param.Type)
-		paramOriginals[param.Name] = args[i] // #nosec G602 -- argument count is checked against method.Params before this loop.
-		arg := args[i]                       // #nosec G602 -- argument count is checked against method.Params before this loop.
+		original := args[i] // #nosec G602 -- argument count is checked against method.Params before this loop.
+		arg := original
 		if isImplicitCurrentPageNull(arg) && strings.EqualFold(paramType, "PageReference") {
 			if vm.currentPage.Kind == "" {
 				vm.currentPage = newPageReference("")
@@ -236,10 +261,21 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 			return Null, fmt.Errorf("%s parameter %s: %w", method.Name, param.Name, err)
 		}
 		coerced.Static = paramType
+		if cached != nil && !methodFrameScalar(coerced.Kind, coerced.Ref) {
+			frame = make(map[string]Value, 1)
+			frameTypes = make(map[string]string, 1)
+		}
 		frame[param.Name] = coerced
 		frameTypes[param.Name] = paramType
-		paramSnapshots[param.Name] = snapshotAlias(coerced)
+		paramSnapshots[i] = snapshotAlias(coerced)
+		if paramSnapshots[i].valid() {
+			if paramOriginals == nil {
+				paramOriginals = make([]Value, len(method.Params))
+			}
+			paramOriginals[i] = original
+		}
 	}
+	hasDuplicateParams := len(frameTypes) < len(method.Params)
 	receiverOriginal := receiver
 	if receiver.Kind != ValueNull {
 		frame["this"] = receiver
@@ -264,10 +300,10 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 		strings.EqualFold(apexMethodMemberName(method.Name), "processClientRequest") {
 		return Null, newExceptionError("UnsupportedOperationException", method.Name+" local stub surface")
 	}
-	if method.IsStatic && vm.testContext == nil && len(commerceClassName) == len("CartExtension.CartTestUtil") && strings.EqualFold(commerceClassName, "CartExtension.CartTestUtil") {
-		if name := apexMethodMemberName(method.Name); strings.EqualFold(name, "createCart") || strings.EqualFold(name, "getCart") {
-			// commerce_inventory_request_getters/org.tsv (invanon), commerce_cart_custom_fields/org.tsv (cfanon) and commerce_cartutil_anonymous/org.tsv, API 62.0 and 67.0.
-			return Null, newExceptionError("System.TypeException", "Cannot call test methods in non-test context")
+	if method.IsStatic && strings.EqualFold(commerceClassName, "CartExtension.CartTestUtil") {
+		platformMethod := methodHasModifier(method.Modifiers, "passive-generated")
+		if err := vm.validateCartTestUtilCall(apexMethodMemberName(method.Name), args, platformMethod); err != nil {
+			return Null, err
 		}
 	}
 	if vm.testContext != nil && receiver.Kind == ValueObject && strings.EqualFold(commerceClassName, "CartExtension.CheckoutPlaceOrder") &&
@@ -425,17 +461,21 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 			}
 		}
 		value := vm.passiveGeneratedMethodReturn(method, frame, receiver)
-		for _, param := range method.Params {
+		for i, param := range method.Params {
 			updated, ok := frame[param.Name]
 			if !ok {
 				continue
 			}
+			slot := i
+			if hasDuplicateParams {
+				slot = methodParamSlot(method.Params, i)
+			}
 			if materializedCurrentPageParams[param.Name] {
 				vm.currentPage = updated
 			}
-			previous := paramSnapshots[param.Name]
+			previous := paramSnapshots[slot]
 			if valueAliasSnapshotMatch(previous, updated) {
-				if vm.propagateMethodReturnAliasSnapshotMutationToScope(vm.Globals, previous, paramOriginals[param.Name], updated, vm.collectionMutationSeq != collectionMutationSeqBefore, collectionMutationSeqBefore) {
+				if vm.propagateMethodReturnAliasSnapshotMutationToScope(vm.Globals, previous, paramOriginals[slot], updated, vm.collectionMutationSeq != collectionMutationSeqBefore, collectionMutationSeqBefore) {
 					vm.propagateAliasSnapshotToStatics(previous, updated)
 					vm.propagateUpdatedValueAliases(vm.Globals, updated, collectionMutationSeqBefore)
 				}
@@ -464,6 +504,7 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 	callerTypes := vm.VarTypes
 	callerFinals := vm.finalLocals
 	callerClosedLocals, callerBindRoute, callerBindFrame := vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame
+	callerHeapForIntegers := vm.heapForIntegers
 	callerClass := vm.currentClass
 	callerMethod := vm.currentMethod
 	callerTrigger := vm.currentTrigger
@@ -478,14 +519,7 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 	// expression still has a pending call token. Consume it only for this
 	// invocation and restore it with the rest of the caller's source state.
 	callerCallPos := vm.callPos
-	// The frame reports the line of the invoked method-name token, or of the
-	// new token for a constructor, not the line where the statement starts.
-	callLine := callerStatement.Line
-	if vm.callPos > 0 && callerHasStatement && callerSource != "" {
-		if line, _ := vm.sourceLineColumnCached(callerSource, vm.callPos); line >= callLine {
-			callLine = line
-		}
-	}
+	callLine := vm.currentCallLine()
 	vm.callPos = 0
 	// Salesforce reports the caller's call-site location in stack traces. The
 	// frame is created when the caller method starts, so refresh its source
@@ -508,6 +542,7 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 	vm.VarTypes = frameTypes
 	vm.finalLocals = nil
 	vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame = nil, "", bindFrameState{}
+	vm.heapForIntegers = nil
 	vm.currentClass = method.ClassName
 	vm.currentMethod = method
 	vm.currentTrigger = false
@@ -528,18 +563,18 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 	if callerClass == "" && callerMethod.Name == "" && !callerTrigger &&
 		callerHasStatement && len(vm.callStack) == 0 &&
 		method.APIVersion == callerMethod.APIVersion && method.Namespace == "" &&
-		vm.currentNamespace == "" && (vm.Org == nil || vm.Org.Namespace == "") {
-		switch callerMethod.APIVersion {
-		case "62.0", "67.0", "68.0":
-			entryFrame.anonymousCallerLine = callLine
-			if method.IsStatic && len(method.Params) == 0 && len(method.Program.Instructions) == 1 {
-				inst := method.Program.Instructions[0]
-				entryFrame.anonymousDirectCandidate = inst.Op == ir.OpThrow && inst.Expr.Kind == ir.ExprCall &&
-					strings.HasPrefix(inst.Expr.Callee, "new:") && len(inst.Expr.Args) == 0 && len(inst.Expr.NamedArgs) == 0 && inst.Expr.Left == nil
-			}
+		vm.currentNamespace == "" && (vm.Org == nil || vm.Org.Namespace == "") &&
+		(apexversion.Range{Since: 50, Until: 69}).Allows(callerMethod.APIVersion) {
+		entryFrame.anonymousCallerLine = callLine
+		if entryFrame.hasAnonymousFaultCapture() && method.IsStatic && len(method.Params) == 0 && len(method.Program.Instructions) == 1 {
+			inst := method.Program.Instructions[0]
+			entryFrame.anonymousDirectCandidate = inst.Op == ir.OpThrow && inst.Expr.Kind == ir.ExprCall &&
+				strings.HasPrefix(inst.Expr.Callee, "new:") && len(inst.Expr.Args) == 0 && len(inst.Expr.NamedArgs) == 0 && inst.Expr.Left == nil
 		}
 	}
 	vm.callStack = append(vm.callStack, entryFrame)
+	frameHeap := heapFrameCost(entryFrame.APIVersion)
+	vm.heapFrameTotal += frameHeap
 	if vm.work.tracking {
 		methodWorkStart := vm.WorkCounts()
 		defer func() { vm.work.recordMethod(method.Name, methodWorkStart, vm.WorkCounts()) }()
@@ -562,10 +597,12 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 		lastCall := len(vm.callStack) - 1
 		vm.callStack[lastCall] = callFrame{}
 		vm.callStack = vm.callStack[:lastCall]
+		vm.heapFrameTotal -= frameHeap
 		vm.Globals = caller
 		vm.VarTypes = callerTypes
 		vm.finalLocals = callerFinals
 		vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame = callerClosedLocals, callerBindRoute, callerBindFrame
+		vm.heapForIntegers = callerHeapForIntegers
 		vm.currentClass = callerClass
 		vm.currentMethod = callerMethod
 		vm.currentTrigger = callerTrigger
@@ -581,7 +618,7 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 	if entered != nil {
 		*entered = true
 	}
-	out, err := vm.executeProgram(method.Program, result)
+	out, err := vm.executeMethodHeapBody(method, callerClass, result)
 	if err != nil {
 		var thrown *apexThrowError
 		if errors.As(err, &thrown) {
@@ -602,19 +639,22 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 			// The depth failure must keep its type through a handler class.
 			return Null, unwind
 		}
-		var runtimeErr *RuntimeError
-		if errors.As(err, &runtimeErr) {
-			if len(runtimeErr.Stack) == 0 {
-				runtimeErr.Stack = vm.stackFrames()
+		runtimeErr := vm.methodRuntimeError(err)
+		var fault *systemMethodFault
+		if vm.toolingExecuteAnonymous && errors.As(err, &fault) {
+			if fault.methodError == nil {
+				fault.methodError = runtimeErr
+				fault.frames = slices.Clone(runtimeErr.Stack)
+				if fault.callLine > 0 && len(fault.frames) > 0 {
+					fault.frames[0].Line = fault.callLine
+				}
 			}
-			return Null, runtimeErr
+			if len(vm.callStack) == 1 && callerMethod.Name == "" && !callerTrigger {
+				fault.anonymousLine = callLine
+			}
+			return Null, fault
 		}
-		// The read-only collection fault is uncatchable but keeps its native
-		// type in a test result (review_round10 g_test).
-		if err.Error() == readOnlyCollectionFault {
-			return Null, &RuntimeError{Type: "System.FinalException", Message: "Collection is read-only", Stack: vm.stackFrames()}
-		}
-		return Null, &RuntimeError{Type: "RuntimeError", Message: err.Error(), Stack: vm.stackFrames()}
+		return Null, runtimeErr
 	}
 	if out.signal == signalThrow {
 		stack := out.thrownStack
@@ -646,19 +686,23 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 		value = coerced
 	}
 	methodReturnAliasMutations := methodReturnAliasMutationCollector{}
-	for _, param := range method.Params {
+	for i, param := range method.Params {
 		updated, ok := frame[param.Name]
 		if !ok {
 			continue
 		}
+		slot := i
+		if hasDuplicateParams {
+			slot = methodParamSlot(method.Params, i)
+		}
 		if materializedCurrentPageParams[param.Name] {
 			vm.currentPage = updated
 		}
-		previous := paramSnapshots[param.Name]
+		previous := paramSnapshots[slot]
 		if valueAliasSnapshotMatch(previous, updated) {
 			methodReturnAliasMutations.append(methodReturnAliasMutation{
 				previous:                    previous,
-				original:                    paramOriginals[param.Name],
+				original:                    paramOriginals[slot],
 				updated:                     updated,
 				refreshNestedCollections:    vm.collectionMutationSeq != collectionMutationSeqBefore,
 				collectionMutationSeqBefore: collectionMutationSeqBefore,
@@ -726,6 +770,32 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 		}
 	}
 	return value, nil
+}
+
+// currentCallLine locates the method-name token or the new token for a constructor.
+func (vm *VM) currentCallLine() int {
+	line := vm.currentStatement.Line
+	if vm.callPos > 0 && vm.hasStatement && vm.currentSource != "" {
+		callLine, _ := vm.currentMethod.sourcePosition(vm.sourceLineColumnCached(vm.currentSource, vm.callPos))
+		line = max(line, callLine)
+	}
+	return line
+}
+
+func (vm *VM) methodRuntimeError(err error) *RuntimeError {
+	var runtimeErr *RuntimeError
+	if errors.As(err, &runtimeErr) {
+		if len(runtimeErr.Stack) == 0 {
+			runtimeErr.Stack = vm.stackFrames()
+		}
+		return runtimeErr
+	}
+	// The read-only collection fault is uncatchable but keeps its native
+	// type in a test result (review_round10 g_test).
+	if err.Error() == readOnlyCollectionFault {
+		return &RuntimeError{Type: "System.FinalException", Message: "Collection is read-only", Stack: vm.stackFrames()}
+	}
+	return &RuntimeError{Type: "RuntimeError", Message: err.Error(), Stack: vm.stackFrames()}
 }
 
 func (vm *VM) callAccessibleAlternateMethodWithReceiver(method Method, receiver Value, args []Value, result *Result) (Value, error) {
@@ -1031,7 +1101,7 @@ func (vm *VM) declaredReceiverType(receiverName string) string {
 			}
 		}
 	}
-	className, memberName, ok := vm.splitClassMember(receiverName)
+	className, memberName, ok := vm.splitStaticFieldMember(receiverName)
 	if !ok {
 		return ""
 	}
@@ -1278,8 +1348,13 @@ func (vm *VM) callValueMember(receiverName string, receiver Value, method string
 		}
 	}
 	capturedRegexAPI := false
-	if receiver.Kind == ValueString && (strings.EqualFold(method, "split") || strings.EqualFold(method, "replaceAll") || strings.EqualFold(method, "replaceFirst")) {
-		capturedRegexAPI = vm.regexDateCapturedAPI()
+	if receiver.Kind == ValueString {
+		switch {
+		case strings.EqualFold(method, "replaceAll"):
+			capturedRegexAPI = vm.stringReplaceAllAssertionCaptured(args)
+		case strings.EqualFold(method, "split"), strings.EqualFold(method, "replaceFirst"):
+			capturedRegexAPI = vm.regexDateCapturedAPI()
+		}
 	}
 	if value, updated, mutated, ok, err := callStdlibMember(receiver, method, args, capturedRegexAPI); ok || err != nil {
 		if runtimeErr, ok := err.(*RuntimeError); ok && len(runtimeErr.Stack) == 0 {
@@ -1958,6 +2033,10 @@ func canonicalPlatformObjectMemberName(typeName, method string) string {
 }
 
 func (vm *VM) storeReceiver(receiverName string, value Value) error {
+	return vm.storeReceiverWithInsertion(receiverName, value, nil)
+}
+
+func (vm *VM) storeReceiverWithInsertion(receiverName string, value Value, insertion *scalarInsertionWriteback) error {
 	if isGlobalDescribeMap(value) || value.Type == globalDescribeMapType {
 		vm.storeGlobalDescribeCacheEntry(value)
 	}
@@ -1979,12 +2058,12 @@ func (vm *VM) storeReceiver(receiverName string, value Value) error {
 		return nil
 	}
 	if strings.Contains(receiverName, ".") {
-		return vm.assignValue(receiverName, value, false)
+		return vm.assignValueAfterInsertion(receiverName, value, false, insertion)
 	}
 	if _, declared := vm.VarTypes[receiverName]; !declared {
 		if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject {
 			if _, _, _, ok := vm.lookupThisFieldRoot(this, receiverName); ok {
-				return vm.assignValue(receiverName, value, false)
+				return vm.assignValueAfterInsertion(receiverName, value, false, insertion)
 			}
 		}
 	}
@@ -1996,7 +2075,7 @@ func (vm *VM) storeReceiver(receiverName string, value Value) error {
 	}
 	if vm.currentClass != "" {
 		if _, _, ok := vm.lookupStaticField(vm.currentClass, receiverName); ok {
-			return vm.assignValue(receiverName, value, false)
+			return vm.assignValueAfterInsertion(receiverName, value, false, insertion)
 		}
 	}
 	vm.Globals[receiverName] = value
@@ -2051,15 +2130,15 @@ func (vm *VM) apexObjectHashMapKeyChecked(value Value) (string, bool, error) {
 	return string(ValueObject) + ":" + value.Type + ":hash:" + strconv.FormatInt(result.Int, 10), true, nil
 }
 
-// Qualified schema keys must name the namespace of a declared field. Generic
-// namespace alias fallback must not turn an invented prefix into an existing key.
-func (vm *VM) invalidSObjectFieldMapNamespaceKey(receiver, key Value) bool {
+// Describe field maps use direct field names. Namespace-qualified keys must
+// identify a declared field or an existing namespace alias.
+func (vm *VM) invalidSObjectFieldMapKey(receiver, key Value) bool {
 	if !isSObjectFieldMapValue(receiver) || key.Kind != ValueString {
 		return false
 	}
 	name := key.Text
-	if dot := strings.LastIndex(name, "."); dot >= 0 {
-		name = name[dot+1:]
+	if strings.ContainsRune(name, '.') {
+		return true
 	}
 	separator := strings.Index(name, "__")
 	if separator < 0 {
@@ -2076,10 +2155,14 @@ func (vm *VM) invalidSObjectFieldMapNamespaceKey(receiver, key Value) bool {
 	// A package-qualified custom field has two separators (for example
 	// PKG__Provider__r). A second namespace in the field body, as in
 	// PKG__OTHER__Household__c, is a doubled prefix and must remain invalid.
-	activeNamespace := strings.EqualFold(prefix, vm.currentCallerNamespace()) ||
-		(vm.Org != nil && strings.EqualFold(prefix, vm.Org.Namespace))
-	if activeNamespace && storage.StripAnyNamespaceToken(base) == base {
-		return false
+	orgNamespace := vm.Org != nil && strings.EqualFold(prefix, vm.Org.Namespace)
+	objectName, _ := sObjectFieldMapObjectName(receiver)
+	if (orgNamespace || strings.EqualFold(prefix, vm.currentCallerNamespace())) && storage.StripAnyNamespaceToken(base) == base {
+		if orgNamespace || !storage.IsKnownStandardObject(objectName) {
+			return false
+		}
+		_, declared := receiver.Map[mapKey(String(strings.ToLower(name)))]
+		return !declared
 	}
 	for _, alias := range []string{name, strings.ToLower(name)} {
 		token, ok := receiver.Map[mapKey(String(alias))]
@@ -2087,7 +2170,7 @@ func (vm *VM) invalidSObjectFieldMapNamespaceKey(receiver, key Value) bool {
 			continue
 		}
 		field, ok := sObjectFieldMapCanonicalFieldName(token)
-		if ok && strings.EqualFold(vm.describeFieldName(field), name) {
+		if ok && strings.EqualFold(vm.describeFieldNameOn(objectName, field), name) {
 			return false
 		}
 	}
@@ -2152,6 +2235,9 @@ func (vm *VM) specialMapLookup(receiver, key Value) (Value, bool) {
 			if vm.canSynthesizeSObjectFieldMapField(objectName) {
 				for _, alias := range vm.sObjectFieldMapLookupAliases(key.Text) {
 					if systemField, ok := syntheticSObjectSystemField(alias); ok {
+						if receiver.omitMetadataSystemModstamp && systemField.APIName == "SystemModstamp" {
+							continue
+						}
 						return vm.sObjectFieldToken(objectName, systemField.APIName), true
 					}
 				}
@@ -2176,7 +2262,7 @@ func (vm *VM) specialMapLookup(receiver, key Value) (Value, bool) {
 		if vm != nil && vm.globalDescribeViewLacksKey(receiver, key.Text) {
 			return Null, false
 		}
-		if vm != nil {
+		if vm != nil && !isStandardChangeEventName(key.Text) {
 			if resolved, ok := vm.resolveGlobalDescribeObjectName(key.Text); ok && vm.globalDescribeContainsKeyNamesObject(key.Text, resolved) {
 				return sObjectTypeToken(resolved), true
 			}
@@ -2237,7 +2323,7 @@ func (vm *VM) specialMapContainsKey(receiver, key Value) bool {
 				return false
 			}
 		}
-		if vm != nil {
+		if vm != nil && !isStandardChangeEventName(key.Text) {
 			if resolved, ok := vm.resolveGlobalDescribeObjectName(key.Text); ok && vm.globalDescribeContainsKeyNamesObject(key.Text, resolved) {
 				return true
 			}
@@ -2266,7 +2352,7 @@ func recordTypeInfoKeyMatches(value Value, key string) bool {
 		if !ok || candidate.Kind != ValueString {
 			continue
 		}
-		if strings.EqualFold(candidate.Text, key) {
+		if candidate.Text == key {
 			return true
 		}
 		if compactRecordTypeKey(candidate.Text) != "" && compactRecordTypeKey(candidate.Text) == compactRecordTypeKey(key) {
@@ -2285,7 +2371,7 @@ func compactRecordTypeKey(value string) string {
 	var b strings.Builder
 	for _, r := range value {
 		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') {
-			b.WriteRune(unicode.ToLower(r))
+			b.WriteRune(r)
 		}
 	}
 	return b.String()
@@ -2374,7 +2460,7 @@ func (vm *VM) resolveGlobalDescribeObjectName(name string) (string, bool) {
 		return "", false
 	}
 	name = strings.TrimSpace(name)
-	if name == "" {
+	if name == "" || strings.EqualFold(name, "PrivacyRTBFRequest") && vm.omitHistoricalDeveloperPrivacyRequest() {
 		return "", false
 	}
 	if vm.standardAPI68ObjectHidden(name) {
@@ -2510,6 +2596,19 @@ var (
 	aliasRefSetPool      = sync.Pool{New: func() any { m := make(map[uint64]bool, 16); return &m }}
 	aliasPairSetPool     = sync.Pool{New: func() any { m := make(map[[2]uint64]bool, 16); return &m }}
 )
+
+// methodParamSlot returns the position whose argument a parameter name
+// resolves to: the last parameter declared with exactly that name, which is
+// the binding the call frame keeps.
+func methodParamSlot(params []Param, index int) int {
+	name := params[index].Name
+	for later := len(params) - 1; later > index; later-- {
+		if params[later].Name == name {
+			return later
+		}
+	}
+	return index
+}
 
 type aliasSnapshot struct {
 	ref      uint64
@@ -3036,6 +3135,14 @@ func namespaceTokenInSchemaName(name string) string {
 // handled=false when the method is not a List member so callNonObjectValueMember
 // continues with the shared fall-through handling.
 func (vm *VM) callListValueMember(receiverName string, receiver Value, method string, args []Value, result *Result) (Value, bool, error) {
+	// Save the last row index across the eager invalidation below only for a
+	// scalar store through an expression receiver. Coercion and bounds checks
+	// still precede publication of the update.
+	var rows *listRowAliases
+	rowEpoch := vm.aliasContainmentMutationSeq
+	if method == "set" && receiverName == "" && len(args) == 2 && staticRefWalkSkipsValue(&args[1]) {
+		rows = vm.rowAliases
+	}
 	switch method {
 	case "add", "addAll", "set", "remove", "clear", "sort", "addToRelationship", "markForDelete":
 		vm.invalidateFlatObjectAliasIndexes(receiver.Ref)
@@ -3058,7 +3165,8 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 	if flag := receiver.Fields["__enum_values_readonly"]; flag.Kind == ValueBool && flag.Bool {
 		switch method {
 		case "add", "addAll", "set", "remove", "clear", "sort":
-			return Null, true, &RuntimeError{Type: "System.FinalException", Message: "Collection is read-only"}
+			err := &RuntimeError{Type: "System.FinalException", Message: "Collection is read-only"}
+			return Null, true, vm.locateAnonymousCollectionMutation(err)
 		}
 	}
 	if vm.isTriggerContextList(receiver) {
@@ -3146,7 +3254,7 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 				return Null, true, fmt.Errorf("List.add index expects Integer")
 			}
 			insertAt = int(args[0].Int)
-			if insertAt < 0 || insertAt > len(receiver.List) {
+			if insertAt < 0 || insertAt >= len(receiver.List) {
 				return Null, true, listIndexException(insertAt)
 			}
 			valueArg = args[1]
@@ -3158,10 +3266,11 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		}
 		if !vm.allowsEnhancedCollectionMutation(receiver) {
 			if err := vm.rejectActiveCollectionAdd(receiver); err != nil {
-				return Null, true, err
+				return Null, true, vm.locateAnonymousCollectionMutation(err)
 			}
 		}
 		vm.markCollectionRefsEscaped(item)
+		var insertion *scalarInsertionWriteback
 		if insertAt >= 0 {
 			receiver.List = append(receiver.List, Null)
 			copy(receiver.List[insertAt+1:], receiver.List[insertAt:])
@@ -3173,15 +3282,19 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 			if item.Kind == ValueString || item.Kind == ValueObject && strings.EqualFold(item.Type, "Id") {
 				item.nativeListElement = false
 			}
+			before := insertionBackingOf(receiver)
 			receiver.List = append(receiver.List, item)
+			if staticRefWalkSkipsValue(&item) {
+				insertion = &scalarInsertionWriteback{before: before, after: insertionBackingOf(receiver)}
+			}
 		}
-		if err := vm.storeReceiver(receiverName, receiver); err != nil {
+		if err := vm.storeReceiverWithInsertion(receiverName, receiver, insertion); err != nil {
 			return Null, true, err
 		}
 		if vm.allowsEnhancedCollectionMutation(receiver) {
 			vm.noteCollectionTraversalMutation(receiver)
 		}
-		vm.propagateCollectionMutationFromSnapshot(previous, receiver)
+		vm.propagateCollectionMutationFromSnapshotWithStaticIndexDelta(previous, receiver, nil, insertion)
 		if insertAt >= 0 {
 			return Null, true, nil
 		}
@@ -3352,7 +3465,7 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 				return Null, true, err
 			}
 		} else {
-			if err := vm.sortValuesWithComparator(sorted, args[0], result); err != nil {
+			if err := vm.sortValuesWithComparator(receiver.Type, sorted, args[0], result); err != nil {
 				return Null, true, err
 			}
 		}
@@ -3418,11 +3531,24 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 			return Null, true, fmt.Errorf("List.set: %w", err)
 		}
 		vm.markCollectionRefsEscaped(item)
+		var insertion *scalarInsertionWriteback
+		if staticRefWalkSkipsValue(&item) && staticRefWalkSkipsValue(&receiver.List[i]) {
+			backing := insertionBackingOf(receiver)
+			insertion = &scalarInsertionWriteback{before: backing, after: backing}
+			if receiverName == "" && (vm.perfRecorder == nil || len(vm.scopeStack) != 0) {
+				// An indexed expression has no binding or setter to call. This
+				// in-place scalar overwrite preserves the row identities.
+				insertion.indexedSet = true
+				if rowEpoch == vm.aliasContainmentMutationSeq {
+					insertion.rows = rows
+				}
+			}
+		}
 		vm.setListElement(receiver, i, item)
-		if err := vm.storeReceiver(receiverName, receiver); err != nil {
+		if err := vm.storeReceiverWithInsertion(receiverName, receiver, insertion); err != nil {
 			return Null, true, err
 		}
-		vm.propagateCollectionMutationFromSnapshot(previous, receiver)
+		vm.propagateCollectionMutationFromSnapshotWithStaticIndexDelta(previous, receiver, nil, insertion)
 		return Null, true, nil
 	}
 	return Null, false, nil
@@ -3480,8 +3606,13 @@ func (vm *VM) callSetValueMember(receiverName string, receiver Value, method str
 			return Null, true, err
 		}
 		if !contains {
+			before := insertionBackingOf(receiver)
 			receiver = appendSetEntry(receiver, item, hash)
-			if err := vm.storeReceiver(receiverName, receiver); err != nil {
+			var insertion *scalarInsertionWriteback
+			if staticRefWalkSkipsValue(&item) {
+				insertion = &scalarInsertionWriteback{before: before, after: insertionBackingOf(receiver)}
+			}
+			if err := vm.storeReceiverWithInsertion(receiverName, receiver, insertion); err != nil {
 				return Null, true, err
 			}
 			vm.noteCollectionTraversalMutation(receiver)
@@ -3789,7 +3920,11 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 	if flag := receiver.Fields["__collection_readonly"]; flag.Kind == ValueBool && flag.Bool {
 		switch method {
 		case "put", "putAll", "remove":
-			return Null, true, &RuntimeError{Type: "System.FinalException", Message: "Collection is read-only"}
+			fault := &RuntimeError{Type: "System.FinalException", Message: "Collection is read-only"}
+			if strings.HasPrefix(receiver.Runtime, "sobject-populated-fields:") {
+				fault.stackLead = stackLeadPopulatedFieldsMutation
+			}
+			return Null, true, fault
 		}
 	}
 	switch method {
@@ -3832,6 +3967,7 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 			vm.propagateCollectionMutationFromSnapshot(previousReceiver, receiver)
 			return Null, true, err
 		}
+		before := insertionBackingOf(receiver)
 		if stored := vm.enumMapMutationKey(receiver, key, encodedKey); stored != encodedKey {
 			encodedKey, key = stored, receiver.MapKeys[stored]
 		}
@@ -3848,6 +3984,9 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 		var delta *staticAliasIndexDelta
 		if key.Kind == ValueString && args[0].Kind == ValueString {
 			delta, err = vm.storeMapPutReceiverWithStaticIndexDelta(receiverName, receiver, key, item)
+		} else if staticRefWalkSkipsValue(&key) && staticRefWalkSkipsValue(&item) {
+			insertion := scalarInsertionWriteback{before: before, after: insertionBackingOf(receiver)}
+			err = vm.storeReceiverWithInsertion(receiverName, receiver, &insertion)
 		} else {
 			err = vm.storeReceiver(receiverName, receiver)
 		}
@@ -3855,7 +3994,7 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 			return Null, true, err
 		}
 		vm.recordVisualforceHeaderWrite(receiver, key)
-		vm.propagateCollectionMutationFromSnapshotWithStaticIndexDelta(previousReceiver, receiver, delta)
+		vm.propagateCollectionMutationFromSnapshotWithStaticIndexDelta(previousReceiver, receiver, delta, nil)
 		return previous, true, nil
 	case "putAll":
 		if len(args) != 1 || (args[0].Kind != ValueMap && args[0].Kind != ValueList) {
@@ -3916,7 +4055,7 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 		if len(args) != 1 {
 			return Null, true, fmt.Errorf("Map.get expects 1 argument")
 		}
-		if vm.invalidSObjectFieldMapNamespaceKey(receiver, args[0]) {
+		if vm.invalidSObjectFieldMapKey(receiver, args[0]) {
 			return vm.collectionReadValue(receiver, missingMapValue(receiver)), true, nil
 		}
 		lookup := args[0]
@@ -3968,18 +4107,10 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 			}
 			return Null, true, fmt.Errorf("Map.containsKey expects 1 argument")
 		}
-		if vm.invalidSObjectFieldMapNamespaceKey(receiver, args[0]) {
+		if vm.invalidSObjectFieldMapKey(receiver, args[0]) {
 			return Bool(false), true, nil
 		}
 		if method == "containsKey" && vm.ownedFieldMapBareTextKey(receiver, args[0]) {
-			return Bool(false), true, nil
-		}
-		// Salesforce's SObject field map accepts object-qualified aliases for
-		// direct lookup, but those aliases are not direct field keys. Keep
-		// containsKey consistent with that distinction so code that uses a
-		// dotted name to detect a relationship path takes its relationship
-		// branch (for example, Contact fields and Account.Name).
-		if isSObjectFieldMapValue(receiver) && args[0].Kind == ValueString && strings.Contains(args[0].Text, ".") {
 			return Bool(false), true, nil
 		}
 		lookup := args[0]
@@ -4035,17 +4166,7 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 		removed := Null
 		if value, ok := receiver.Map[key]; ok {
 			removed = value
-			delete(receiver.Map, key)
-			delete(receiver.MapKeys, key)
-			if len(receiver.MapOrder) > 0 {
-				filtered := make([]string, 0, len(receiver.MapOrder))
-				for _, orderedKey := range receiver.MapOrder {
-					if orderedKey != key {
-						filtered = append(filtered, orderedKey)
-					}
-				}
-				receiver.MapOrder = filtered
-			}
+			removeMapEntry(&receiver, key)
 			if err := vm.storeReceiver(receiverName, receiver); err != nil {
 				return Null, true, err
 			}
@@ -4314,9 +4435,14 @@ func emptyCollectionArgument(method string, args []Value) bool {
 const readOnlyCollectionFault = "System.FinalException: Collection is read-only"
 
 // globalDescribeViewLacksKey reports that a private global describe view (not
-// the shared cache) lost this key through its own write (review_round10
-// g_gd_remove, g_gd_clear): the key set or a direct remove deleted every alias.
+// the shared cache) lacks a projected key or lost a key through its own write
+// (review_round10 g_gd_remove, g_gd_clear).
 func (vm *VM) globalDescribeViewLacksKey(receiver Value, key string) bool {
+	omitted := receiver.Fields[globalDescribeOmittedObjectField].Text
+	if omitted != "" && strings.EqualFold(strings.TrimSpace(key), omitted) {
+		_, present := receiver.Map[mapKey(String(strings.ToLower(omitted)))]
+		return !present
+	}
 	if receiver.globalDescribeEntriesCanonical || receiver.mapBackingShared || receiver.mapEntriesShared {
 		return false
 	}

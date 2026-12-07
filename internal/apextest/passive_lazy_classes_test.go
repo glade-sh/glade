@@ -119,7 +119,8 @@ func TestPassiveLazyRegistrationMatchesEagerExecution(t *testing.T) {
 	storage.EnableStandardCatalogRelease()
 	eager, lazy := passiveLazyMachines(t)
 	var source strings.Builder
-	templates := passiveStandardRuntimeClassTemplates()
+	// Sample the same registration that passiveLazyMachines installed in both VMs.
+	templates := currentPassiveStandardRuntimeClassTemplates()
 	sampled := 0
 	for i, template := range templates {
 		if i%23 != 0 && !strings.HasPrefix(template.class.Name, "Auth.") && template.class.Name != "Reports.ReportMetadata" {

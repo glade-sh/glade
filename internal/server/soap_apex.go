@@ -50,6 +50,12 @@ func (s *Server) handleSOAPApex(w http.ResponseWriter, r *http.Request, apiVersi
 
 	result, err := s.runToolingExecuteAnonymousForSOAP(r, source, apiVersion)
 	if err != nil {
+		var fault soapToolingFault
+		if errors.As(err, &fault) && fault.ErrorCode == "UNKNOWN_EXCEPTION" {
+			const support = "Please include this ErrorId if you contact support: [error id] (-171859124)"
+			writeSOAPFault(w, http.StatusInternalServerError, "sf:"+fault.ErrorCode, fault.ErrorCode+": "+fault.Message+". "+support)
+			return
+		}
 		writeSOAPFault(w, http.StatusInternalServerError, "sf:SERVER", err.Error())
 		return
 	}
@@ -129,7 +135,7 @@ func (s *Server) runToolingExecuteAnonymousForSOAP(r *http.Request, source, apiV
 	req.Header.Set("Content-Type", "application/json")
 
 	rec := httptest.NewRecorder()
-	s.handleExecuteAnonymous(rec, req, apiVersion)
+	s.handleExecuteAnonymous(rec, req, apiVersion, true)
 	if rec.Code != http.StatusOK {
 		return toolingExecuteAnonymousSOAPResult{}, soapToolingError(rec.Body.Bytes())
 	}
@@ -140,10 +146,16 @@ func (s *Server) runToolingExecuteAnonymousForSOAP(r *http.Request, source, apiV
 	return result, nil
 }
 
+type soapToolingFault struct {
+	salesforceError
+}
+
+func (e soapToolingFault) Error() string { return e.Message }
+
 func soapToolingError(body []byte) error {
 	var payload []salesforceError
 	if err := json.Unmarshal(body, &payload); err == nil && len(payload) > 0 {
-		return errors.New(payload[0].Message)
+		return soapToolingFault{payload[0]}
 	}
 	return errors.New(string(body))
 }

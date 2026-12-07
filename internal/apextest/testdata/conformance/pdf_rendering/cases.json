@@ -14,6 +14,8 @@
     "megabyte",
     "megabytePlus",
     "page",
-    "missingPage"
+    "missingPage",
+    "mergeForced",
+    "mergeDeclared"
   ]
 }

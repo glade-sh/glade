@@ -39,7 +39,17 @@ import (
 	"github.com/glade-sh/glade/internal/watch"
 )
 
-func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Writer) (finalRun testreport.Run, runErr error) {
+func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Writer) (testreport.Run, error) {
+	if output, ok := w.(*commandJSONBuffer); ok {
+		return runTestWithProgress(ctx, args, w, progressW, func(reporter *cliTestProgressReporter) {
+			// The CLI still has to write the staged result to stdout.
+			output.testProgress = reporter
+		}, nil)
+	}
+	return runTestWithProgress(ctx, args, w, progressW, nil, nil)
+}
+
+func runTestWithProgress(ctx context.Context, args []string, w io.Writer, progressW io.Writer, handoffProgress func(*cliTestProgressReporter), afterTestStart func()) (finalRun testreport.Run, runErr error) {
 	// Control commands do not start a run or produce terminal test reports.
 	controlCommand := hasUIFlag(args)
 	if len(args) > 0 {
@@ -60,7 +70,7 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 	if hasUIFlag(args) {
 		for _, arg := range args {
 			if arg == "--read-only" {
-				return testreport.Run{}, errors.New("--read-only cannot be combined with --ui")
+				return testreport.Run{}, flagparse.UsageError("--read-only cannot be combined with --ui")
 			}
 		}
 		if err := runTUIView(ctx, args, tui.BoardTests, w, progressW); err != nil {
@@ -102,7 +112,7 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 		if err != nil {
 			return testreport.Run{}, err
 		}
-		return runTest(ctx, rewritten, w, progressW)
+		return runTestWithProgress(ctx, rewritten, w, progressW, handoffProgress, afterTestStart)
 	}
 	if len(args) > 0 && args[0] == "failed" {
 		rest := args[1:]
@@ -112,7 +122,7 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 		}
 		rewritten := append([]string{}, rest...)
 		rewritten = append(rewritten, "--last-failed")
-		return runTest(ctx, rewritten, w, progressW)
+		return runTestWithProgress(ctx, rewritten, w, progressW, handoffProgress, afterTestStart)
 	}
 	if len(args) > 0 && args[0] == "serve" {
 		rest := args[1:]
@@ -249,12 +259,13 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 	if err != nil {
 		return testreport.Run{}, err
 	}
+	requestJSONOutput(w, parsed.Bool("json"))
 	if parsed.String("project") != "" {
 		root = parsed.String("project")
 	}
 	runtimeRESTAPIVersion, err := storage.ResolveRESTAPIVersion(parsed.String("runtime-rest-api-version"))
 	if err != nil {
-		return testreport.Run{}, fmt.Errorf("--runtime-rest-api-version: %w", err)
+		return testreport.Run{}, usageErrorf("--runtime-rest-api-version: %v", err)
 	}
 	if strings.TrimSpace(parsed.String("runtime-rest-api-version")) == "" {
 		// Preserve the optional wire field for clients that retain the default.
@@ -267,10 +278,10 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 	durationHistoryPath = strings.TrimSpace(parsed.String("duration-history"))
 	writeClassShardsDir = strings.TrimSpace(parsed.String("write-class-shards"))
 	if className != "" && classFile != "" {
-		return testreport.Run{}, errors.New("--class and --class-file cannot be combined")
+		return testreport.Run{}, flagparse.UsageError("--class and --class-file cannot be combined")
 	}
 	if methodName != "" && className == "" {
-		return testreport.Run{}, errors.New("--method requires --class")
+		return testreport.Run{}, flagparse.UsageError("--method requires --class")
 	}
 	if classFile != "" {
 		selection, readErr := readTestClassFile(classFile)
@@ -288,26 +299,26 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 	if parsed.String("shard-count") != "" {
 		parsedShardCount, err := strconv.Atoi(parsed.String("shard-count"))
 		if err != nil || parsedShardCount <= 0 {
-			return testreport.Run{}, errors.New("--shard-count must be a positive integer")
+			return testreport.Run{}, flagparse.UsageError("--shard-count must be a positive integer")
 		}
 		if parsedShardCount > testdaemon.MaxClassShardCountV1 {
-			return testreport.Run{}, fmt.Errorf("--shard-count cannot exceed %d", testdaemon.MaxClassShardCountV1)
+			return testreport.Run{}, usageErrorf("--shard-count cannot exceed %d", testdaemon.MaxClassShardCountV1)
 		}
 		shardCount = parsedShardCount
 	}
 	if parsed.String("shard-index") != "" {
 		parsedShardIndex, err := strconv.Atoi(parsed.String("shard-index"))
 		if err != nil || parsedShardIndex < 0 {
-			return testreport.Run{}, errors.New("--shard-index must be a non-negative integer")
+			return testreport.Run{}, flagparse.UsageError("--shard-index must be a non-negative integer")
 		}
 		shardIndex = parsedShardIndex
 		shardIndexSet = true
 	}
 	if shardIndexSet && shardCount == 0 {
-		return testreport.Run{}, errors.New("--shard-index requires --shard-count")
+		return testreport.Run{}, flagparse.UsageError("--shard-index requires --shard-count")
 	}
 	if shardCount > 0 && shardIndex >= shardCount {
-		return testreport.Run{}, fmt.Errorf("--shard-index must be between 0 and %d", shardCount-1)
+		return testreport.Run{}, usageErrorf("--shard-index must be between 0 and %d", shardCount-1)
 	}
 	if parsed.Bool("json") {
 		format = "json"
@@ -317,7 +328,7 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 	if parsed.String("slow-test-ms") != "" {
 		parsedMS, err := strconv.ParseInt(parsed.String("slow-test-ms"), 10, 64)
 		if err != nil || parsedMS < 0 {
-			return testreport.Run{}, fmt.Errorf("--slow-test-ms must be a non-negative integer")
+			return testreport.Run{}, usageErrorf("--slow-test-ms must be a non-negative integer")
 		}
 		slowTestThresholdMS = parsedMS
 	}
@@ -330,7 +341,7 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 	if parsed.String("parallelism") != "" {
 		parsedParallelism, err := strconv.Atoi(parsed.String("parallelism"))
 		if err != nil || parsedParallelism < 0 {
-			return testreport.Run{}, fmt.Errorf("--parallelism must be a non-negative integer")
+			return testreport.Run{}, usageErrorf("--parallelism must be a non-negative integer")
 		}
 		parallelismOverride = parsedParallelism
 	}
@@ -343,6 +354,9 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 	cpuProfilePath = parsed.String("cpu-profile")
 	memProfilePath = parsed.String("mem-profile")
 	perfJSONPath = parsed.String("perf-json")
+	if strings.TrimSpace(perfJSONPath) == "" {
+		perfJSONPath = ""
+	}
 	impactJSONPath = strings.TrimSpace(parsed.String("impact-json"))
 	cpuRisk = parsed.Bool("cpu-risk")
 	cpuRiskJSONPath = strings.TrimSpace(parsed.String("cpu-risk-json"))
@@ -351,13 +365,13 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 	junitPath = parsed.String("junit")
 	coverageGate, err := testreport.ParseCoverageGate(parsed.String("coverage-gate"))
 	if err != nil {
-		return testreport.Run{}, err
+		return testreport.Run{}, flagparse.UsageError(err.Error())
 	}
 	codeCoverage := parsed.Bool("code-coverage") || coverageGate != ""
 	if parsed.Bool("synchronous") && !codeCoverage {
 		// The flag shapes only the coverage report; without coverage it would
 		// do nothing and still ask a test server for a field it may not know.
-		return testreport.Run{}, errors.New("--synchronous requires --code-coverage or --coverage-gate; it shapes the coverage report and does not change how tests run")
+		return testreport.Run{}, flagparse.UsageError("--synchronous requires --code-coverage or --coverage-gate; it shapes the coverage report and does not change how tests run")
 	}
 	progressMode = progressModeFromArgs(args, progressMode)
 	if servicesPath != "" {
@@ -389,7 +403,7 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 		watchOnce = true
 	}
 	if tracePath != "" && watchMode {
-		return testreport.Run{}, errors.New("--trace cannot be combined with --watch or --watch-once")
+		return testreport.Run{}, flagparse.UsageError("--trace cannot be combined with --watch or --watch-once")
 	}
 	daemonMode = parsed.Bool("daemon")
 	connectMode = parsed.Bool("connect")
@@ -399,6 +413,11 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 	lastFailed = parsed.Bool("last-failed")
 	wizard = parsed.Bool("wizard")
 	debug = parsed.Bool("debug")
+	if _, envelope := stagedJSONOutput(w); debug && envelope {
+		// A debug session owns stdout, so it cannot share it with the
+		// command envelope. Embedded callers keep JSON-framed reports.
+		return testreport.Run{}, flagparse.UsageError("--debug cannot be combined with --json")
+	}
 	if coverageGate == testreport.CoverageGateRunLocalTests {
 		// The RunLocalTests rule is org-wide: it needs every local test's
 		// coverage, so a partial selection would fail a passing project.
@@ -411,14 +430,14 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 			{lastFailed, "--last-failed"}, {watchMode, "--watch"}, {writeClassShardsDir != "", "--write-class-shards"},
 		} {
 			if partial.set {
-				return testreport.Run{}, fmt.Errorf("--coverage-gate RunLocalTests needs every local test; it cannot be combined with %s (use RunSpecifiedTests for a selection)", partial.name)
+				return testreport.Run{}, usageErrorf("--coverage-gate RunLocalTests needs every local test; it cannot be combined with %s (use RunSpecifiedTests for a selection)", partial.name)
 			}
 		}
 	}
 	if parsed.String("debounce") != "" {
 		parsedDebounce, err := time.ParseDuration(parsed.String("debounce"))
 		if err != nil {
-			return testreport.Run{}, err
+			return testreport.Run{}, flagparse.UsageError(err.Error())
 		}
 		debounce = parsedDebounce
 	}
@@ -434,28 +453,33 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 	// event once delegated, so they must not be finalized a second time here.
 	outputHandled := false
 	var serverStopErr error
+	var progressReporter *cliTestProgressReporter
 	defer func() {
 		if serverStopErr != nil {
 			runErr = errors.Join(runErr, serverStopErr)
 		}
-		if wizard {
-			return
+		if !wizard && !outputHandled {
+			if debug {
+				// Stdout carries DAP frames, including while a stopped run exits.
+				runErr = reportTestStartupStop(ctx, progressW, finalRun, runErr, "console", false)
+			} else {
+				runErr = reportTestStartupStop(ctx, w, finalRun, runErr, format, watchMode)
+			}
 		}
-		if outputHandled {
-			return
+		// Report the command outcome after artifact writes and stop handling.
+		if progressReporter != nil {
+			if progressMode == cliui.ProgressJSON && handoffProgress != nil {
+				handoffProgress(progressReporter)
+			} else {
+				progressReporter.finish(testCommandExitCode(finalRun, runErr))
+			}
 		}
-		if debug {
-			// Stdout carries DAP frames, including while a stopped run exits.
-			runErr = reportTestStartupStop(ctx, progressW, finalRun, runErr, "console", false)
-			return
-		}
-		runErr = reportTestStartupStop(ctx, w, finalRun, runErr, format, watchMode)
 	}()
 	writeResult := func(result testreport.Run, reason string) (testreport.Run, error) {
 		// Commit the report and command outcome together before writing. A
 		// cancellation during output cannot revise the status already published.
 		var stopErr error
-		if reason != "" && serverStopErr == nil && result.Summary().OK() {
+		if reason != "" && serverStopErr == nil && testCommandExitCode(result, nil) != 1 {
 			stopErr = ctx.Err()
 		}
 		outputHandled = true
@@ -464,21 +488,26 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 	if err := ctx.Err(); err != nil {
 		return testreport.Run{}, err
 	}
+	// An empty class file takes the report-only route before CPU analysis starts.
+	riskPath := cpuRiskJSONPath
+	if classFile != "" && len(selectedClasses) == 0 {
+		riskPath = ""
+	}
 	if readOnly {
 		switch {
 		case wizard:
-			return testreport.Run{}, errors.New("--read-only cannot be combined with --wizard")
+			return testreport.Run{}, flagparse.UsageError("--read-only cannot be combined with --wizard")
 		case debug:
-			return testreport.Run{}, errors.New("--read-only cannot be combined with --debug")
+			return testreport.Run{}, flagparse.UsageError("--read-only cannot be combined with --debug")
 		case connectMode:
-			return testreport.Run{}, errors.New("--read-only cannot be combined with --connect")
+			return testreport.Run{}, flagparse.UsageError("--read-only cannot be combined with --connect")
 		case daemonMode:
-			return testreport.Run{}, errors.New("--read-only cannot be combined with --daemon")
+			return testreport.Run{}, flagparse.UsageError("--read-only cannot be combined with --daemon")
 		case watchMode:
-			return testreport.Run{}, errors.New("--read-only cannot be combined with --watch or --watch-once")
+			return testreport.Run{}, flagparse.UsageError("--read-only cannot be combined with --watch or --watch-once")
 		}
 		if writeClassShardsDir != "" {
-			return testreport.Run{}, errors.New("--read-only cannot be combined with --write-class-shards")
+			return testreport.Run{}, flagparse.UsageError("--read-only cannot be combined with --write-class-shards")
 		}
 		if err := ctx.Err(); err != nil {
 			return testreport.Run{}, err
@@ -502,6 +531,22 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 		); err != nil {
 			return testreport.Run{}, err
 		}
+		if riskPath != "" {
+			if err := validateReadOnlyCPURiskPath(root, readOnlyProject.Root, riskPath); err != nil {
+				return testreport.Run{}, err
+			}
+		}
+		if err := validateReadOnlyTestArtifactIdentities(root, &readOnlyProject,
+			cliArtifactDestination{Name: "--junit", Path: junitPath},
+			cliArtifactDestination{Name: "--cpu-profile", Path: strings.TrimSpace(cpuProfilePath)},
+			cliArtifactDestination{Name: "--mem-profile", Path: strings.TrimSpace(memProfilePath)},
+			cliArtifactDestination{Name: "--perf-json", Path: perfJSONPath},
+			cliArtifactDestination{Name: "--impact-json", Path: impactJSONPath},
+			cliArtifactDestination{Name: cpuRiskArtifactFlag, Path: riskPath},
+			cliArtifactDestination{Name: "--trace", Path: tracePath},
+		); err != nil {
+			return testreport.Run{}, err
+		}
 	}
 	if impactJSONPath != "" {
 		for _, mode := range []struct {
@@ -514,7 +559,7 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 			{lastFailed, "--last-failed"}, {writeClassShardsDir != "", "--write-class-shards"},
 		} {
 			if mode.enabled {
-				return testreport.Run{}, fmt.Errorf("--impact-json cannot be combined with %s", mode.name)
+				return testreport.Run{}, usageErrorf("--impact-json cannot be combined with %s", mode.name)
 			}
 		}
 		noServe = true
@@ -531,31 +576,34 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 			{lastFailed, "--last-failed"}, {writeClassShardsDir != "", "--write-class-shards"},
 		} {
 			if mode.enabled {
-				return testreport.Run{}, fmt.Errorf("--cpu-risk cannot be combined with %s", mode.name)
+				return testreport.Run{}, usageErrorf("--cpu-risk cannot be combined with %s", mode.name)
 			}
 		}
 		noServe = true
 		riskCollector = cpurisk.NewCollector()
 	}
-	perfEnabled := strings.TrimSpace(perfJSONPath) != ""
+	perfEnabled := perfJSONPath != ""
 	if perfEnabled {
 		switch {
 		case connectMode:
-			return testreport.Run{}, errors.New("--perf-json cannot be combined with --connect")
+			return testreport.Run{}, flagparse.UsageError("--perf-json cannot be combined with --connect")
 		case daemonMode:
-			return testreport.Run{}, errors.New("--perf-json cannot be combined with --daemon")
+			return testreport.Run{}, flagparse.UsageError("--perf-json cannot be combined with --daemon")
 		case watchOnce:
-			return testreport.Run{}, errors.New("--perf-json cannot be combined with --watch-once")
+			return testreport.Run{}, flagparse.UsageError("--perf-json cannot be combined with --watch-once")
 		case watchMode:
-			return testreport.Run{}, errors.New("--perf-json cannot be combined with --watch")
+			return testreport.Run{}, flagparse.UsageError("--perf-json cannot be combined with --watch")
 		case wizard:
-			return testreport.Run{}, errors.New("--perf-json cannot be combined with --wizard")
+			return testreport.Run{}, flagparse.UsageError("--perf-json cannot be combined with --wizard")
 		case lastFailed:
-			return testreport.Run{}, errors.New("--perf-json cannot be combined with --last-failed")
+			return testreport.Run{}, flagparse.UsageError("--perf-json cannot be combined with --last-failed")
 		case writeClassShardsDir != "":
-			return testreport.Run{}, errors.New("--perf-json cannot be combined with --write-class-shards")
+			return testreport.Run{}, flagparse.UsageError("--perf-json cannot be combined with --write-class-shards")
 		}
 		noServe = true
+	}
+	if format == "json" && watchMode {
+		return testreport.Run{}, flagparse.UsageError("--watch and --watch-once cannot be combined with --json")
 	}
 	if wizard {
 		if err := writeTestWizard(ctx, root, w); err != nil {
@@ -563,17 +611,36 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 		}
 		return testreport.Run{}, nil
 	}
+	failedHistory := cliArtifactDestination{Name: "automatic failed-test history"}
+	if lastFailed || !readOnly {
+		path, err := lastFailedPath(root)
+		if err != nil {
+			return testreport.Run{}, err
+		}
+		failedHistory.Path = path
+		if err := rejectCommandJSONArtifactDestinations(w, failedHistory); err != nil {
+			return testreport.Run{}, err
+		}
+	}
 	if lastFailed {
 		if strings.TrimSpace(filter) != "" {
-			return testreport.Run{}, errors.New("--last-failed cannot be combined with --filter")
+			return testreport.Run{}, flagparse.UsageError("--last-failed cannot be combined with --filter")
 		}
 		failures, err := readLastFailedTests(root)
 		if err != nil {
 			return testreport.Run{}, err
 		}
 		if len(failures) == 0 {
-			fmt.Fprint(w, "No failed tests recorded.\n")
-			return testreport.Run{}, nil
+			if err := ctx.Err(); err != nil {
+				return testreport.Run{}, err
+			}
+			result := testreport.Run{}
+			outputHandled = true
+			if format == "json" {
+				return result, writeTestStoppedResult(w, result, format, "", "")
+			}
+			_, err := fmt.Fprint(w, "No failed tests recorded.\n")
+			return result, err
 		}
 		filter = strings.Join(failures, ",")
 	}
@@ -597,33 +664,54 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 	case durationHistoryPath != "":
 		historyDestination = cliArtifactDestination{Name: "automatic duration history", Path: durationHistoryPath}
 	}
-	if err := validateDistinctCLIArtifactDestinations(
-		cliArtifactDestination{Name: "--perf-json", Path: strings.TrimSpace(perfJSONPath)},
-		cliArtifactDestination{Name: "--impact-json", Path: impactJSONPath},
-		cliArtifactDestination{Name: "--cpu-profile", Path: strings.TrimSpace(cpuProfilePath)},
-		cliArtifactDestination{Name: "--mem-profile", Path: strings.TrimSpace(memProfilePath)},
-		cliArtifactDestination{Name: "--trace", Path: tracePath},
-		cliArtifactDestination{Name: "--junit", Path: junitPath},
-		historyDestination,
-	); err != nil {
+	destinations := []cliArtifactDestination{
+		{Name: "--perf-json", Path: perfJSONPath},
+		{Name: "--impact-json", Path: impactJSONPath},
+		{Name: "--cpu-profile", Path: strings.TrimSpace(cpuProfilePath)},
+		{Name: "--mem-profile", Path: strings.TrimSpace(memProfilePath)},
+		{Name: "--trace", Path: tracePath},
+		{Name: "--junit", Path: junitPath},
+	}
+	if err := rejectCommandJSONArtifactDestinations(w, append(destinations,
+		cliArtifactDestination{Name: cpuRiskArtifactFlag, Path: riskPath},
+		cliArtifactDestination{Name: "automatic duration history", Path: durationHistoryWritePath},
+	)...); err != nil {
 		return testreport.Run{}, err
+	}
+	if err := validateDistinctCLIArtifactDestinations(append(destinations, historyDestination)...); err != nil {
+		return testreport.Run{}, err
+	}
+	var artifacts testArtifactOutputs
+	if riskPath != "" {
+		destinations = append([]cliArtifactDestination{{Name: cpuRiskArtifactFlag, Path: riskPath}}, destinations...)
+		if durationHistoryWritePath != "" {
+			destinations = append(destinations, historyDestination)
+		}
+		if !readOnly {
+			destinations = append(destinations, failedHistory)
+		}
+		var err error
+		artifacts, err = validateTestArtifactOutputs(destinations)
+		if err != nil {
+			return testreport.Run{}, err
+		}
 	}
 	if connectMode {
 		switch {
 		case watchMode:
-			return testreport.Run{}, errors.New("--connect cannot be combined with --watch or --watch-once")
+			return testreport.Run{}, flagparse.UsageError("--connect cannot be combined with --watch or --watch-once")
 		case daemonMode:
-			return testreport.Run{}, errors.New("--connect cannot be combined with --daemon")
+			return testreport.Run{}, flagparse.UsageError("--connect cannot be combined with --daemon")
 		case debug:
-			return testreport.Run{}, errors.New("--connect cannot be combined with --debug")
+			return testreport.Run{}, flagparse.UsageError("--connect cannot be combined with --debug")
 		case strings.TrimSpace(cpuProfilePath) != "":
-			return testreport.Run{}, errors.New("--connect cannot be combined with --cpu-profile")
+			return testreport.Run{}, flagparse.UsageError("--connect cannot be combined with --cpu-profile")
 		case strings.TrimSpace(memProfilePath) != "":
-			return testreport.Run{}, errors.New("--connect cannot be combined with --mem-profile")
+			return testreport.Run{}, flagparse.UsageError("--connect cannot be combined with --mem-profile")
 		case strings.TrimSpace(servicesPath) != "":
-			return testreport.Run{}, errors.New("--connect cannot be combined with --services")
+			return testreport.Run{}, flagparse.UsageError("--connect cannot be combined with --services")
 		case noServe:
-			return testreport.Run{}, errors.New("--connect cannot be combined with --no-serve")
+			return testreport.Run{}, flagparse.UsageError("--connect cannot be combined with --no-serve")
 		}
 	}
 	if classFile != "" && len(selectedClasses) == 0 {
@@ -634,7 +722,7 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 			{Name: "--mem-profile", Path: memProfilePath},
 		} {
 			if strings.TrimSpace(output.Path) != "" {
-				return testreport.Run{}, fmt.Errorf("%s cannot be combined with an empty --class-file selection", output.Name)
+				return testreport.Run{}, usageErrorf("%s cannot be combined with an empty --class-file selection", output.Name)
 			}
 		}
 		var result testreport.Run
@@ -651,7 +739,7 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 				"An empty explicit class file is not an unrestricted test selection.",
 			)
 		}
-		if err := writeTestTraceFile(tracePath, result); err != nil {
+		if err := writeTestTraceFile(tracePath, result, nil); err != nil {
 			return result, err
 		}
 		if junitPath != "" {
@@ -661,7 +749,7 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 		}
 		return writeResult(result, testRunStopReason(ctx, result, nil))
 	}
-	stopProfile, err := startCLIProfiler(cpuProfilePath, memProfilePath)
+	stopProfile, err := startCLIProfiler(cpuProfilePath, memProfilePath, artifacts)
 	if err != nil {
 		return testreport.Run{}, err
 	}
@@ -671,13 +759,19 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 		}
 	}()
 
-	var progressReporter *cliTestProgressReporter
 	if progressMode != cliui.ProgressOff {
 		progressReporter = newCLITestProgressReporter(cliui.NewRenderer(cliui.RendererOptions{
 			Stderr: progressW,
 			Mode:   progressMode,
 		}))
-		defer progressReporter.finish()
+	}
+	finishExecution := func(result testreport.Run) {
+		if progressMode == cliui.ProgressJSON {
+			progressReporter.completeTests()
+		} else {
+			// Clear live terminal progress before writing the human report.
+			progressReporter.finish(testCommandExitCode(result, nil))
+		}
 	}
 	testOpts := apextest.Options{
 		RuntimeRESTAPIVersion: runtimeRESTAPIVersion,
@@ -712,6 +806,9 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 				compileDoneMS = progress.DurationMS
 			}
 			progressReporter.enqueue(progress)
+			if afterTestStart != nil && progress.Event == "test_start" {
+				afterTestStart()
+			}
 		}
 	}
 	switch {
@@ -735,7 +832,15 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 		effectiveShardCount = testOpts.Parallelism
 	}
 	if writeClassShardsDir != "" && effectiveShardCount > testdaemon.MaxClassShardCountV1 {
-		return testreport.Run{}, fmt.Errorf("test shard count cannot exceed %d", testdaemon.MaxClassShardCountV1)
+		return testreport.Run{}, usageErrorf("test shard count cannot exceed %d", testdaemon.MaxClassShardCountV1)
+	}
+	if _, jsonOutput := stagedJSONOutput(w); jsonOutput && writeClassShardsDir != "" {
+		for index := range effectiveShardCount {
+			path := cliClassShardPath(writeClassShardsDir, effectiveShardCount, index)
+			if err := rejectCommandJSONArtifactDestinations(w, cliArtifactDestination{Name: "--write-class-shards", Path: path}); err != nil {
+				return testreport.Run{}, err
+			}
+		}
 	}
 	applyTestMemoryLimits(gcAggressive)
 
@@ -788,16 +893,16 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 			if response.Run != nil {
 				result = *response.Run
 			}
-			if err := maybeWriteCLIDurationHistory(durationHistoryWritePath, result, durationHistory); err != nil {
+			if err := maybeWriteCLIDurationHistory(durationHistoryWritePath, result, durationHistory, nil); err != nil {
 				return result, err
 			}
 			if tracePath != "" {
-				if err := writeTestTraceFile(tracePath, result); err != nil {
+				if err := writeTestTraceFile(tracePath, result, nil); err != nil {
 					return result, err
 				}
 			}
 			if !readOnly {
-				if err := writeLastFailedTests(root, result); err != nil {
+				if err := writeLastFailedTests(root, result, nil); err != nil {
 					return result, err
 				}
 			}
@@ -845,13 +950,13 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 			return testreport.Run{}, writeCLIClassShardPlan(writeClassShardsDir, *shardPlan, effectiveShardCount)
 		}
 		if !readOnly {
-			if err := writeLastFailedTests(root, result); err != nil {
+			if err := writeLastFailedTests(root, result, nil); err != nil {
 				return result, err
 			}
 		}
 		if progressReporter != nil {
 			result.DurationMS = time.Since(progressReporter.started).Milliseconds()
-			progressReporter.finish()
+			finishExecution(result)
 		}
 		if stopProfile != nil {
 			if stopErr := stopProfile(); stopErr != nil {
@@ -859,14 +964,14 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 			}
 			stopProfile = nil
 		}
-		if err := maybeWriteRunPerfJSON(perfJSONPath, root, result, cpuProfilePath, memProfilePath, apextest.PerfCounters{}, 0, 0, perfExecution); err != nil {
+		if err := maybeWriteRunPerfJSON(perfJSONPath, root, result, testRunStopReason(ctx, result, nil), cpuProfilePath, memProfilePath, apextest.PerfCounters{}, 0, 0, perfExecution, nil); err != nil {
 			return result, err
 		}
-		if err := maybeWriteCLIDurationHistory(durationHistoryWritePath, result, durationHistory); err != nil {
+		if err := maybeWriteCLIDurationHistory(durationHistoryWritePath, result, durationHistory, nil); err != nil {
 			return result, err
 		}
 		if tracePath != "" {
-			if err := writeTestTraceFile(tracePath, result); err != nil {
+			if err := writeTestTraceFile(tracePath, result, nil); err != nil {
 				return result, err
 			}
 		}
@@ -1024,12 +1129,12 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 		if impactReport.Version == 0 {
 			impactReport = apextest.ImpactReport{Version: 1, SharedInputs: []string{}, Tests: []apextest.TestImpact{}}
 		}
-		if err := writeTestImpactJSON(impactJSONPath, impactReport); err != nil {
+		if err := writeTestImpactJSON(impactJSONPath, impactReport, artifacts); err != nil {
 			return result, err
 		}
 	}
 	if riskCollector != nil {
-		if err := writeCPURisk(riskCollector.Report(), cpuRisk, cpuRiskJSONPath, progressW); err != nil {
+		if err := writeCPURisk(riskCollector.Report(), cpuRisk, cpuRiskJSONPath, progressW, artifacts); err != nil {
 			return result, err
 		}
 	}
@@ -1047,7 +1152,7 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 				progressReporter.warn(message)
 			}
 		}
-		progressReporter.finish()
+		finishExecution(result)
 	}
 	if !perfEnabled && stopProfile != nil {
 		stop := stopProfile
@@ -1061,7 +1166,7 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 	if perfEnabled && durationHistoryWritePath != "" && result.Summary().Total > 0 {
 		historyStarted = time.Now()
 	}
-	if err := maybeWriteCLIDurationHistory(durationHistoryWritePath, result, durationHistory); err != nil {
+	if err := maybeWriteCLIDurationHistory(durationHistoryWritePath, result, durationHistory, artifacts); err != nil {
 		return result, err
 	}
 	if !historyStarted.IsZero() {
@@ -1079,12 +1184,12 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 		}
 	}
 	if perfEnabled {
-		if err := maybeWriteRunPerfJSON(perfJSONPath, root, result, cpuProfilePath, memProfilePath, perfSnapshot, totalMS, historyWriteNS, perfExecution); err != nil {
+		if err := maybeWriteRunPerfJSON(perfJSONPath, root, result, testRunStopReason(ctx, result, nil), cpuProfilePath, memProfilePath, perfSnapshot, totalMS, historyWriteNS, perfExecution, artifacts); err != nil {
 			return result, err
 		}
 	}
 	if tracePath != "" {
-		if err := writeTestTraceFile(tracePath, result); err != nil {
+		if err := writeTestTraceFile(tracePath, result, artifacts); err != nil {
 			return result, err
 		}
 	}
@@ -1092,12 +1197,14 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 		return result, serveDAPSnapshot(testRunSnapshot(result), w)
 	}
 	if !readOnly {
-		if err := writeLastFailedTests(root, result); err != nil {
+		if err := writeLastFailedTests(root, result, artifacts); err != nil {
 			return result, err
 		}
 	}
 	if junitPath != "" {
-		if err := writeJUnitFile(junitPath, result); err != nil {
+		if err := artifacts.write(func() error {
+			return writeJUnitFile(junitPath, result)
+		}); err != nil {
 			return result, err
 		}
 	}
@@ -1146,7 +1253,7 @@ func loadTestIndexWithPerfPhasesContext(ctx context.Context, root string, enable
 		return testBuildGeneration{}, err
 	}
 	if !enabled {
-		p, err := project.Load(root)
+		p, err := project.LoadForBuild(root, nil)
 		if err := ctx.Err(); err != nil {
 			return testBuildGeneration{}, err
 		}
@@ -1178,7 +1285,7 @@ func loadTestIndexWithPerfPhasesContext(ctx context.Context, root string, enable
 	}
 	var phases apextest.PreRunPhaseDurations
 	started := time.Now()
-	p, err := project.Load(root)
+	p, err := project.LoadForBuild(root, nil)
 	phases.ProjectLoad = time.Since(started)
 	if err := ctx.Err(); err != nil {
 		return testBuildGeneration{Phases: phases}, err
@@ -1460,30 +1567,62 @@ func writeTestStoppedResult(w io.Writer, result testreport.Run, format, junitPat
 }
 
 func writeTestJSONEnvelopeWithStop(w io.Writer, result testreport.Run, junitPath, stopReason string) error {
+	return writeCLIJSONEnvelope(w, testJSONEnvelope(result, junitPath, stopReason))
+}
+
+func testJSONEnvelope(result testreport.Run, junitPath, stopReason string) cliJSONEnvelope {
 	summary := result.Summary()
-	ok := summary.OK()
-	status := testStatusForSummary(summary)
-	if stopReason != "" {
-		status = "stopped"
-		ok = false
-	}
 	artifacts := []any{}
 	if strings.TrimSpace(junitPath) != "" {
 		artifacts = append(artifacts, map[string]string{"kind": "junit", "path": junitPath})
 	}
-	return writeCLIJSONEnvelope(w, cliJSONEnvelope{
+	return cliJSONEnvelope{
 		Command:     "test",
-		Status:      status,
-		ExitCode:    exitCodeForOK(ok),
+		Status:      testStatusForRun(summary, stopReason),
+		ExitCode:    testExitCode(result, summary, stopReason),
 		Summary:     summary,
-		Tests:       flattenTestCases(result),
+		Tests:       nativeTestResultRows(result),
 		Artifacts:   artifacts,
 		Suggestions: testreport.NextCommands(summary),
 		Data:        testreport.NativePerTestRows(result),
-	})
+	}
 }
 
-func testStatusForSummary(summary testreport.Summary) string {
+const exitTestFailed = 100
+
+func testCommandExitCode(result testreport.Run, err error) int {
+	if err != nil {
+		return cliExitCode(err)
+	}
+	return testExitCode(result, result.Summary(), testRunStopReason(context.Background(), result, nil))
+}
+
+func testExitCode(result testreport.Run, summary testreport.Summary, stopReason string) int {
+	if stopReason != "" {
+		return 1
+	}
+	testFailed := summary.Failed > 0
+	for _, suite := range result.Suites {
+		for _, testCase := range suite.Cases {
+			if testCase.Status == testreport.StatusFail && testCase.Problem != nil && testCase.Problem.Type == "InternalError" {
+				// An isolation rollback failure is reported on the affected test row.
+				return 1
+			}
+			if testCase.Status == testreport.StatusCompileError && testCase.Reason == testreport.ReasonDependencySignature {
+				testFailed = true
+			}
+		}
+	}
+	if testFailed {
+		return exitTestFailed
+	}
+	return exitCodeForOK(summary.OK())
+}
+
+func testStatusForRun(summary testreport.Summary, stopReason string) string {
+	if stopReason != "" {
+		return "stopped"
+	}
 	if !summary.OK() {
 		return "failed"
 	}
@@ -1568,6 +1707,20 @@ func selectorFailureRun(name, message, detail string) testreport.Run {
 	}
 }
 
+// nativeTestResultRows returns the "tests" rows of glade test --json. Each
+// row is one native test result, so its message has the native result length.
+// The envelope's "data" run and every saved artifact keep the full message.
+func nativeTestResultRows(result testreport.Run) []map[string]any {
+	rows := flattenTestCases(result)
+	for _, row := range rows {
+		// flattenTestCases gives each row its own Problem copy.
+		if problem, ok := row["problem"].(*testreport.Problem); ok {
+			problem.Message = problem.NativeResultMessage()
+		}
+	}
+	return rows
+}
+
 func flattenTestCases(result testreport.Run) []map[string]any {
 	out := []map[string]any{}
 	for _, suite := range result.Suites {
@@ -1602,7 +1755,9 @@ func flattenTestCases(result testreport.Run) []map[string]any {
 				row["reason"] = testCase.Reason
 			}
 			if testCase.Problem != nil {
-				row["problem"] = testCase.Problem
+				reported := *testCase.Problem
+				reported.Message = testCase.Problem.ResultMessage()
+				row["problem"] = &reported
 			}
 			out = append(out, row)
 		}
@@ -1610,7 +1765,7 @@ func flattenTestCases(result testreport.Run) []map[string]any {
 	return out
 }
 
-func writeTestTraceFile(path string, result testreport.Run) error {
+func writeTestTraceFile(path string, result testreport.Run, artifacts testArtifactOutputs) error {
 	if path == "" {
 		return nil
 	}
@@ -1623,12 +1778,15 @@ func writeTestTraceFile(path string, result testreport.Run) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	file, err := os.Create(path)
+	file, err := artifacts.create(path)
 	if err != nil {
 		return err
 	}
 	defer file.Close()
-	return trace.WriteJSON(file, trace.NewDocument(events))
+	if err := trace.WriteJSON(file, trace.NewDocument(events)); err != nil {
+		return err
+	}
+	return artifacts.check()
 }
 
 const generatedEmptyClassShardMarker = "# glade-empty-class-shard-v1"
@@ -1719,10 +1877,6 @@ func writeCLIClassShardPlan(dir string, plan testdaemon.ClassShardPlanV1, expect
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	width := len(strconv.Itoa(len(shards) - 1))
-	if width < 3 {
-		width = 3
-	}
 	for _, shard := range shards {
 		classes := append([]string(nil), shard.Classes...)
 		sort.Strings(classes)
@@ -1732,12 +1886,17 @@ func writeCLIClassShardPlan(dir string, plan testdaemon.ClassShardPlanV1, expect
 		} else {
 			data += "\n"
 		}
-		path := filepath.Join(dir, fmt.Sprintf("shard-%0*d.txt", width, shard.Index))
+		path := cliClassShardPath(dir, len(shards), shard.Index)
 		if err := os.WriteFile(path, []byte(data), 0o644); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+func cliClassShardPath(dir string, count, index int) string {
+	width := max(3, len(strconv.Itoa(count-1)))
+	return filepath.Join(dir, fmt.Sprintf("shard-%0*d.txt", width, index))
 }
 
 func validateCLIClassShardPlan(plan testdaemon.ClassShardPlanV1, expectedCount int) error {
@@ -1852,14 +2011,14 @@ func shouldPersistCLIDurationHistory(filter string, selectedClasses []string, me
 	return true
 }
 
-func maybeWriteCLIDurationHistory(path string, result testreport.Run, previous cliDurationHistory) error {
+func maybeWriteCLIDurationHistory(path string, result testreport.Run, previous cliDurationHistory, artifacts testArtifactOutputs) error {
 	if strings.TrimSpace(path) == "" || result.Summary().Total == 0 {
 		return nil
 	}
-	return writeCLIDurationHistory(path, result, previous)
+	return writeCLIDurationHistory(path, result, previous, artifacts)
 }
 
-func writeCLIDurationHistory(path string, result testreport.Run, previous cliDurationHistory) error {
+func writeCLIDurationHistory(path string, result testreport.Run, previous cliDurationHistory, artifacts testArtifactOutputs) error {
 	observed := durationHistoryObservedRun(result)
 	classDurations := mergeCLIDurationMap(previous.Classes, runClassDurations(observed))
 	methodDurations := mergeCLIDurationMap(previous.Methods, runMethodDurations(observed))
@@ -1878,7 +2037,7 @@ func writeCLIDurationHistory(path string, result testreport.Run, previous cliDur
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	return os.WriteFile(path, data, 0o644)
+	return artifacts.writeFile(path, data, 0o644)
 }
 
 // durationHistoryObservedRun returns a copy of result in which every executed
@@ -1965,18 +2124,15 @@ type cliTestProgressReporter struct {
 	failed      int
 	errors      int
 	setupErrors int
-	// compileFailed records a compile phase that reported errors, including
-	// classes the dependency-scoped gate excluded without a selected test.
-	compileFailed bool
-	active        string
-	phase         string
-	immediate     cliui.Event
-	mu            sync.Mutex
-	renderMu      sync.Mutex
-	finished      bool
-	events        chan apextest.TestProgress
-	closeOnce     sync.Once
-	wg            sync.WaitGroup
+	active      string
+	phase       string
+	immediate   cliui.Event
+	mu          sync.Mutex
+	renderMu    sync.Mutex
+	finished    bool
+	events      chan apextest.TestProgress
+	closeOnce   sync.Once
+	wg          sync.WaitGroup
 }
 
 const progressEventBuffer = 8192
@@ -2126,9 +2282,6 @@ func (r *cliTestProgressReporter) apply(progress apextest.TestProgress) bool {
 		return true
 	case "compile_done":
 		r.active = ""
-		if progress.Status == "fail" {
-			r.compileFailed = true
-		}
 		duration := fmt.Sprintf(" %dms", progress.DurationMS)
 		if progress.DurationMS <= 0 {
 			duration = ""
@@ -2263,12 +2416,29 @@ func (r *cliTestProgressReporter) warn(message string) {
 	})
 }
 
-func (r *cliTestProgressReporter) finish() {
+func (r *cliTestProgressReporter) completeTests() {
+	r.closeOnce.Do(func() {
+		close(r.events)
+		r.wg.Wait()
+
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		current := max(r.done, r.total)
+		r.render(cliui.Event{
+			Kind:    cliui.EventPhaseTick,
+			Phase:   "test",
+			Label:   "tests complete",
+			Current: current,
+			Total:   r.total,
+		})
+	})
+}
+
+func (r *cliTestProgressReporter) finish(exitCode int) {
 	if r == nil || r.renderer == nil {
 		return
 	}
-	r.closeOnce.Do(func() { close(r.events) })
-	r.wg.Wait()
+	r.completeTests()
 
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -2276,19 +2446,7 @@ func (r *cliTestProgressReporter) finish() {
 		return
 	}
 	r.finished = true
-	ok := r.failed == 0 && r.errors == 0 && r.setupErrors == 0 && !r.compileFailed
-	current := r.done
-	if r.total > 0 && current < r.total {
-		current = r.total
-	}
 	elapsed := cliui.FormatDuration(time.Since(r.started))
-	r.render(cliui.Event{
-		Kind:    cliui.EventPhaseTick,
-		Phase:   "test",
-		Label:   "tests complete",
-		Current: current,
-		Total:   r.total,
-	})
 	label := fmt.Sprintf("%d passed, %d failed, %d errors", r.passed, r.failed, r.errors)
 	if r.setupErrors > 0 {
 		noun := "setup failures"
@@ -2298,9 +2456,9 @@ func (r *cliTestProgressReporter) finish() {
 		label += fmt.Sprintf(" · %d %s", r.setupErrors, noun)
 	}
 	r.renderFinish(cliui.Result{
-		OK:       ok,
+		OK:       exitCode == 0,
 		Label:    label + " · " + elapsed,
-		ExitCode: exitCodeForOK(ok),
+		ExitCode: exitCode,
 	})
 }
 
@@ -2345,7 +2503,7 @@ type runPerfClass struct {
 	Tests      int    `json:"tests"`
 }
 
-func startCLIProfiler(cpuProfilePath, memProfilePath string) (func() error, error) {
+func startCLIProfiler(cpuProfilePath, memProfilePath string, artifacts testArtifactOutputs) (func() error, error) {
 	if strings.TrimSpace(cpuProfilePath) == "" && strings.TrimSpace(memProfilePath) == "" {
 		return nil, nil
 	}
@@ -2354,11 +2512,16 @@ func startCLIProfiler(cpuProfilePath, memProfilePath string) (func() error, erro
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			return nil, err
 		}
-		file, err := os.Create(path)
+		file, err := artifacts.create(path)
 		if err != nil {
 			return nil, err
 		}
 		if err := pprof.StartCPUProfile(file); err != nil {
+			_ = file.Close()
+			return nil, err
+		}
+		if err := artifacts.check(); err != nil {
+			pprof.StopCPUProfile()
 			_ = file.Close()
 			return nil, err
 		}
@@ -2372,33 +2535,35 @@ func startCLIProfiler(cpuProfilePath, memProfilePath string) (func() error, erro
 			}
 		}
 		if path := strings.TrimSpace(memProfilePath); path != "" {
-			runtime.GC()
-			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-				return err
-			}
-			file, err := os.Create(path)
-			if err != nil {
-				return err
-			}
-			if err := pprof.WriteHeapProfile(file); err != nil {
-				_ = file.Close()
-				return err
-			}
-			if err := file.Close(); err != nil {
-				return err
-			}
+			return artifacts.write(func() error {
+				runtime.GC()
+				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+					return err
+				}
+				file, err := artifacts.create(path)
+				if err != nil {
+					return err
+				}
+				if err := pprof.WriteHeapProfile(file); err != nil {
+					_ = file.Close()
+					return err
+				}
+				if err := file.Close(); err != nil {
+					return err
+				}
+				return nil
+			})
 		}
 		return nil
 	}, nil
 }
 
-func maybeWriteRunPerfJSON(perfJSONPath, root string, result testreport.Run, cpuProfilePath, memProfilePath string, counters apextest.PerfCounters, totalMS, historyWriteNS int64, execution runPerfExecution) error {
+func maybeWriteRunPerfJSON(perfJSONPath, root string, result testreport.Run, stopReason, cpuProfilePath, memProfilePath string, counters apextest.PerfCounters, totalMS, historyWriteNS int64, execution runPerfExecution, artifacts testArtifactOutputs) error {
 	if strings.TrimSpace(perfJSONPath) == "" {
 		return nil
 	}
 	absRoot, _ := filepath.Abs(root)
 	summary := result.Summary()
-	ok := summary.OK()
 	phases := counters.Phases
 	discoverMS := phases.DiscoverNS / int64(time.Millisecond)
 	compileMS := (phases.SemanticGateNS + phases.ProjectCompileNS + phases.TestCompileNS) / int64(time.Millisecond)
@@ -2409,8 +2574,8 @@ func maybeWriteRunPerfJSON(perfJSONPath, root string, result testreport.Run, cpu
 		Command:         "test",
 		GeneratedAt:     time.Now().UTC().Format(time.RFC3339),
 		Project:         absRoot,
-		Status:          testStatusForSummary(summary),
-		ExitCode:        exitCodeForOK(ok),
+		Status:          testStatusForRun(summary, stopReason),
+		ExitCode:        testExitCode(result, summary, stopReason),
 		DurationMS:      summary.DurationMS,
 		DiscoverMS:      discoverMS,
 		CompileMS:       compileMS,
@@ -2433,7 +2598,7 @@ func maybeWriteRunPerfJSON(perfJSONPath, root string, result testreport.Run, cpu
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(perfJSONPath, append(data, '\n'), 0o600)
+	return artifacts.writeFile(perfJSONPath, append(data, '\n'), 0o600)
 }
 
 func runClassDurations(result testreport.Run) map[string]int64 {
@@ -2553,7 +2718,7 @@ func riskWorkSink(c *cpurisk.Collector) func(string, string, vm.WorkCounts, []vm
 
 // writeCPURisk prints the advisory report to stderr and optionally writes JSON.
 // It never affects the test result.
-func writeCPURisk(report cpurisk.Report, text bool, jsonPath string, errW io.Writer) error {
+func writeCPURisk(report cpurisk.Report, text bool, jsonPath string, errW io.Writer, artifacts testArtifactOutputs) error {
 	if text && errW != nil {
 		fmt.Fprintln(errW)
 		if err := cpurisk.WriteText(errW, report, 10); err != nil {
@@ -2570,7 +2735,7 @@ func writeCPURisk(report cpurisk.Report, text bool, jsonPath string, errW io.Wri
 	if err := cpurisk.WriteJSON(&buf, report); err != nil {
 		return err
 	}
-	return os.WriteFile(jsonPath, buf.Bytes(), 0o600)
+	return artifacts.writeFile(jsonPath, buf.Bytes(), 0o600)
 }
 
 func writeTestOrgSetupHint(w io.Writer, args []string, result testreport.Run) {

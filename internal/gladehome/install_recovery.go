@@ -3,14 +3,16 @@ package gladehome
 import (
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
 )
 
 type sourceInstallEntry struct {
-	Rel    string `json:"rel"`
-	HadOld bool   `json:"hadOld"`
+	Rel     string       `json:"rel"`
+	HadOld  bool         `json:"hadOld"`
+	OldMode *fs.FileMode `json:"oldMode,omitempty"`
 }
 
 // cleanupAbandonedSourceStages requires the exclusive lock and an empty
@@ -39,7 +41,7 @@ func cleanupAbandonedSourceStages(dir string) error {
 		if committedErr != nil && oldErr == nil {
 			return fmt.Errorf("source staging has retained backups without a recovery marker: %s", stage)
 		}
-		if err := os.RemoveAll(stage); err != nil {
+		if err := removeSourceInstallTree(stage); err != nil {
 			return err
 		}
 	}
@@ -73,7 +75,7 @@ func recoverSourceInstalls(dir string) error {
 			return err
 		}
 		if _, err := os.Stat(filepath.Join(stage, "committed")); err == nil {
-			if err := os.RemoveAll(stage); err != nil {
+			if err := removeSourceInstallTree(stage); err != nil {
 				return err
 			}
 			continue
@@ -98,30 +100,88 @@ func recoverSourceInstalls(dir string) error {
 			}
 			seen[item.Rel] = true
 		}
-		for i := len(journal) - 1; i >= 0; i-- {
-			item := journal[i]
-			target := filepath.Join(dir, filepath.FromSlash(item.Rel))
-			backup := filepath.Join(stage, "old", filepath.FromSlash(item.Rel))
-			if _, err := os.Lstat(backup); err == nil {
-				if err := os.RemoveAll(target); err != nil {
-					return err
-				}
-				if err := os.Rename(backup, target); err != nil {
-					return err
-				}
-			} else if os.IsNotExist(err) {
-				if !item.HadOld {
-					if err := os.RemoveAll(target); err != nil {
-						return err
-					}
-				}
-			} else {
+		if err := rollbackSourceInstall(dir, stage, journal); err != nil {
+			return err
+		}
+		if err := removeSourceInstallTree(stage); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func rollbackSourceInstall(dir, stage string, journal []sourceInstallEntry) error {
+	// Links may have changed since the journal was written. Check both sides
+	// of every swap before removing an asset or consuming its backup.
+	for _, item := range journal {
+		parent := filepath.Dir(filepath.FromSlash(item.Rel))
+		if err := requireInstallPath(dir, filepath.Join(dir, parent)); err != nil {
+			return err
+		}
+		if err := requireInstallPath(stage, filepath.Join(stage, "old", parent)); err != nil {
+			return err
+		}
+	}
+	for i := len(journal) - 1; i >= 0; i-- {
+		item := journal[i]
+		target := filepath.Join(dir, filepath.FromSlash(item.Rel))
+		backup := filepath.Join(stage, "old", filepath.FromSlash(item.Rel))
+		if _, err := os.Lstat(backup); err == nil {
+			if err := removeSourceInstallTree(target); err != nil {
+				return err
+			}
+			if err := os.Rename(backup, target); err != nil {
+				return err
+			}
+		} else if !os.IsNotExist(err) {
+			return err
+		} else if !item.HadOld {
+			if err := removeSourceInstallTree(target); err != nil {
 				return err
 			}
 		}
-		if err := os.RemoveAll(stage); err != nil {
+		if item.OldMode != nil && item.HadOld {
+			info, err := os.Lstat(target)
+			if err != nil {
+				return err
+			}
+			if !info.IsDir() {
+				return fmt.Errorf("cannot restore directory mode on %s", target)
+			}
+			if info.Mode() != *item.OldMode {
+				if err := os.Chmod(target, *item.OldMode); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// Copies made by cp can retain read-only directories. Make only the real
+// directories in a discarded tree writable, leaving symlink targets alone.
+func removeSourceInstallTree(path string) error {
+	if err := os.RemoveAll(path); !os.IsPermission(err) {
+		return err
+	}
+	if err := filepath.WalkDir(path, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || !entry.IsDir() {
 			return err
 		}
+		return allowSourceInstallDirectoryWrite(path)
+	}); err != nil {
+		return err
+	}
+	return os.RemoveAll(path)
+}
+
+func allowSourceInstallDirectoryWrite(path string) error {
+	info, err := os.Lstat(path)
+	if err != nil {
+		return err
+	}
+	if mode := info.Mode(); mode.IsDir() && mode.Perm()&0o700 != 0o700 {
+		return os.Chmod(path, mode.Perm()|0o700)
 	}
 	return nil
 }

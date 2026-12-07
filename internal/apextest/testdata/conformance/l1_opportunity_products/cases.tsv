@@ -1,0 +1,9 @@
+id	api	route	source	expected_status
+missing_pricebook_entry	62.0	istest	missing_pricebook_entry.apex	FIELD_INTEGRITY_EXCEPTION
+missing_pricebook_entry	67.0	istest	missing_pricebook_entry.apex	FIELD_INTEGRITY_EXCEPTION
+omitted_pricebook_entry	62.0	istest	omitted_pricebook_entry.apex	FIELD_INTEGRITY_EXCEPTION
+omitted_pricebook_entry	67.0	istest	omitted_pricebook_entry.apex	FIELD_INTEGRITY_EXCEPTION
+missing_pricebook_entry	62.0	anonymous	missing_pricebook_entry.apex	FIELD_INTEGRITY_EXCEPTION
+missing_pricebook_entry	67.0	anonymous	missing_pricebook_entry.apex	FIELD_INTEGRITY_EXCEPTION
+omitted_pricebook_entry	62.0	anonymous	omitted_pricebook_entry.apex	FIELD_INTEGRITY_EXCEPTION
+omitted_pricebook_entry	67.0	anonymous	omitted_pricebook_entry.apex	FIELD_INTEGRITY_EXCEPTION

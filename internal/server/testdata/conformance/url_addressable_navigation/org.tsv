@@ -1,0 +1,5 @@
+variant	page_reference	generate_urls	page_location
+navProbe60	{"type":"standard__component","attributes":{"componentName":"c__navProbe60"},"state":{"c__x":"1","c__name":"glade"}}	{"cmp":"/lightning/cmp/c__navProbe60?c__gen=made","colon":"/lightning/cmp/c%3AnavProbe60?c__gen=made"}	/lightning/cmp/c__navProbe60?c__x=1&c__name=glade
+navProbe60Plain	{"type":"standard__component","attributes":{"componentName":"c__navProbe60"},"state":{}}	{"cmp":"/lightning/cmp/c__navProbe60?c__gen=made","colon":"/lightning/cmp/c%3AnavProbe60?c__gen=made"}	/lightning/cmp/c__navProbe60
+navProbe61	{"type":"standard__component","attributes":{"componentName":"c__navProbe61"},"state":{"c__x":"1","c__name":"glade"}}	{"cmp":"/lightning/cmp/c__navProbe61?c__gen=made","colon":"/lightning/cmp/c%3AnavProbe61?c__gen=made"}	/lightning/cmp/c__navProbe61?c__x=1&c__name=glade
+navProbe61Plain	{"type":"standard__component","attributes":{"componentName":"c__navProbe61"},"state":{}}	{"cmp":"/lightning/cmp/c__navProbe61?c__gen=made","colon":"/lightning/cmp/c%3AnavProbe61?c__gen=made"}	/lightning/cmp/c__navProbe61

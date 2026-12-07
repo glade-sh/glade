@@ -65,3 +65,33 @@ func TestEnsureObjectCompleteDefinitionDoesNotAllocate(t *testing.T) {
 		t.Fatalf("complete ensure allocated %.0f times", allocations)
 	}
 }
+
+func TestEnsureObjectOwnsTemplateReferences(t *testing.T) {
+	definition := storage.ObjectDefinition{
+		APIName: "Owned__c",
+		Fields: map[string]storage.Field{
+			"Parent__c": {APIName: "Parent__c", Type: storage.FieldReference, ReferenceTo: []string{"Account"}},
+		},
+		Relations: []storage.Relationship{{Field: "Parent__c", ParentObjects: []string{"Account"}}},
+	}
+	for _, operation := range []string{"insert", "repair"} {
+		t.Run(operation, func(t *testing.T) {
+			org := storage.NewOrgState()
+			if operation == "repair" {
+				org.Objects[definition.APIName] = storage.ObjectState{
+					Definition: storage.ObjectDefinition{APIName: definition.APIName},
+				}
+			}
+			ensureObject(&org, definition)
+			installed := org.Objects[definition.APIName].Definition
+			installed.Fields["Parent__c"].ReferenceTo[0] = "Contact"
+			installed.Relations[0].ParentObjects[0] = "Contact"
+			delete(installed.Fields, "Parent__c")
+			templateField, ok := definition.Fields["Parent__c"]
+			if !ok || templateField.ReferenceTo[0] != "Account" ||
+				definition.Relations[0].ParentObjects[0] != "Account" {
+				t.Fatal("org mutation changed the definition template")
+			}
+		})
+	}
+}

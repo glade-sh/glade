@@ -14,6 +14,7 @@ func runTUI(ctx context.Context, args []string, stdout io.Writer, _ io.Writer) e
 		return err
 	}
 	parsed, err := flagparse.New("glade tui").
+		Bool("json", "j").
 		String("project", "p").
 		String("db", "").
 		String("env", "").
@@ -27,6 +28,10 @@ func runTUI(ctx context.Context, args []string, stdout io.Writer, _ io.Writer) e
 	if err != nil {
 		return err
 	}
+	if parsed.Bool("json") && !parsed.Bool("no-ui") {
+		return jsonOutputConflict("tui")
+	}
+	requestJSONOutput(stdout, parsed.Bool("json"))
 	root := parsed.String("project")
 	if root == "" {
 		root = "."
@@ -44,7 +49,7 @@ func runTUI(ctx context.Context, args []string, stdout io.Writer, _ io.Writer) e
 	if parsed.String("view") != "" {
 		parsedBoard, ok := tui.BoardFromString(parsed.String("view"))
 		if !ok {
-			return fmt.Errorf("--view must be one of project, tests, data, plugins")
+			return usageErrorf("--view must be one of project, tests, data, plugins")
 		}
 		board = parsedBoard
 	}
@@ -70,6 +75,7 @@ func runTUI(ctx context.Context, args []string, stdout io.Writer, _ io.Writer) e
 
 func runTUIView(ctx context.Context, args []string, board tui.Board, stdout io.Writer, stderr io.Writer) error {
 	parsed, err := flagparse.New("glade tui alias").
+		Bool("json", "j").
 		Bool("ui", "").
 		String("project", "p").
 		String("db", "").
@@ -83,6 +89,10 @@ func runTUIView(ctx context.Context, args []string, board tui.Board, stdout io.W
 	if err != nil {
 		return err
 	}
+	if parsed.Bool("json") && !parsed.Bool("no-ui") {
+		return jsonOutputConflict("--ui")
+	}
+	requestJSONOutput(stdout, parsed.Bool("json"))
 	if !parsed.Bool("ui") {
 		return fmt.Errorf("missing --ui")
 	}
@@ -110,6 +120,9 @@ func runTUIView(ctx context.Context, args []string, board tui.Board, stdout io.W
 	}
 	if parsed.Bool("no-ui") {
 		tuiArgs = append(tuiArgs, "--no-ui")
+	}
+	if parsed.Bool("json") {
+		tuiArgs = append(tuiArgs, "--json")
 	}
 	return runTUI(ctx, tuiArgs, stdout, stderr)
 }

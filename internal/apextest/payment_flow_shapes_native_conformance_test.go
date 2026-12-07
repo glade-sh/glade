@@ -30,8 +30,8 @@ func TestPaymentFlowShapesNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 83 {
-		t.Fatalf("expected 82 observations, got %d", len(rows)-1)
+	if len(rows) != 95 {
+		t.Fatalf("expected 94 observations, got %d", len(rows)-1)
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
@@ -164,6 +164,53 @@ func TestPaymentFlowDecimalConstructorNativeConformance(t *testing.T) {
 				})
 			}
 		}
+	}
+}
+
+// Native observations: testdata/conformance/payment_flow_shapes/neighbor_probes_r3_g3/org.tsv.
+func TestPaymentFlowDecimalConstructorPositionNativeConformance(t *testing.T) {
+	dir := filepath.Join("testdata", "conformance", "payment_flow_shapes", "neighbor_probes_r3_g3")
+	org, err := os.Open(filepath.Join(dir, "org.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer org.Close()
+	reader := csv.NewReader(org)
+	reader.Comma = '\t'
+	rows, err := reader.ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 7 {
+		t.Fatalf("expected six native observations, got %d", len(rows)-1)
+	}
+	for _, row := range rows[1:] {
+		t.Run(row[0]+"/"+row[1], func(t *testing.T) {
+			probe := strings.TrimSuffix(strings.TrimPrefix(row[0], "R3G3-30_"), "_istest")
+			fixture, err := os.ReadFile(filepath.Join(dir, probe+".istest.cls"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			const class = "PaymentDecimalConstructorProbe"
+			source := strings.Replace(string(fixture), "class CLASS", "class "+class, 1)
+			index := nativeBoundaryIndex(t, row[1], map[string]string{class: source}, nil)
+			if index.HasErrors() {
+				t.Fatalf("invalid class source: %v", index.Diagnostics)
+			}
+			var got []string
+			for _, d := range sema.Analyze(index).Diagnostics {
+				if d.Severity != diagnostic.Error {
+					continue
+				}
+				if d.Range == nil {
+					t.Fatalf("missing diagnostic position: %v", d)
+				}
+				got = append(got, fmt.Sprintf("compile %d:%d %s", d.Range.Start.Line, d.Range.Start.Column, d.Message))
+			}
+			if len(got) != 1 || got[0] != row[5] {
+				t.Fatalf("Glade %q, native %q", got, row[5])
+			}
+		})
 	}
 }
 

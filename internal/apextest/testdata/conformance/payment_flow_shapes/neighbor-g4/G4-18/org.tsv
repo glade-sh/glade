@@ -1,0 +1,13 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G4-18/authorizationreversal-null-amount/anonymous/62	62.0	anonymous	true	false	runtime: System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	n/a	n/a	n/a
+G4-18/authorizationreversal-null-amount/anonymous/67	67.0	anonymous	true	false	runtime: System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	n/a	n/a	n/a
+G4-18/authorizationreversal-null-ref/anonymous/62	62.0	anonymous	true	false	runtime: System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	n/a	n/a	n/a
+G4-18/authorizationreversal-null-ref/anonymous/67	67.0	anonymous	true	false	runtime: System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	n/a	n/a	n/a
+G4-18/capture-null-amount/anonymous/62	62.0	anonymous	true	false	runtime: System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	n/a	n/a	n/a
+G4-18/capture-null-amount/anonymous/67	67.0	anonymous	true	false	runtime: System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	n/a	n/a	n/a
+G4-18/capture-null-ref/anonymous/62	62.0	anonymous	true	false	runtime: System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	n/a	n/a	n/a
+G4-18/capture-null-ref/anonymous/67	67.0	anonymous	true	false	runtime: System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	n/a	n/a	n/a
+G4-18/referencedrefund-null-amount/anonymous/62	62.0	anonymous	true	false	runtime: System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	n/a	n/a	n/a
+G4-18/referencedrefund-null-amount/anonymous/67	67.0	anonymous	true	false	runtime: System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	n/a	n/a	n/a
+G4-18/referencedrefund-null-ref/anonymous/62	62.0	anonymous	true	false	runtime: System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	n/a	n/a	n/a
+G4-18/referencedrefund-null-ref/anonymous/67	67.0	anonymous	true	false	runtime: System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	n/a	n/a	n/a

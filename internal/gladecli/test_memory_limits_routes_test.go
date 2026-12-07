@@ -9,7 +9,9 @@ import (
 	"path/filepath"
 	"runtime"
 	"runtime/debug"
+	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -51,18 +53,11 @@ func TestRunTestMemoryLimitsWarmDiskCacheRoute(t *testing.T) {
 }
 
 func TestRunTestMemoryLimitsParallelMethodAndClassRoutes(t *testing.T) {
-	// Two tests in flight is a structural contract of this route, not a
-	// timing one: apextest caps simultaneous test execution owners at
-	// runtime.GOMAXPROCS(0) (TestClassWorkersRespectExecutionWidth defends
-	// that cap), so with one processor the runner finishes each test before
-	// starting the next and no barrier the test bodies could reach would
-	// observe overlap. The route therefore needs two processors. Normal CI
-	// lanes supply GOMAXPROCS=2; the early race route spends its single
-	// processor on instrumentation, so it reports the shortfall below
-	// instead of narrowing the overlap assertion in
-	// runMemoryLimitProjectRoute.
-	if runtime.GOMAXPROCS(0) < 2 {
-		t.Skip("the parallel route needs two processors for two tests in flight; testExecutionParallelism caps execution owners to GOMAXPROCS")
+	// The runner caps execution owners at GOMAXPROCS. Exercise both owners
+	// even when the enclosing suite runs with one processor.
+	if previous := runtime.GOMAXPROCS(0); previous < 2 {
+		runtime.GOMAXPROCS(2)
+		t.Cleanup(func() { runtime.GOMAXPROCS(previous) })
 	}
 	for _, policy := range testMemoryLimitPolicies {
 		t.Run(policy.name, func(t *testing.T) {
@@ -165,7 +160,24 @@ func runMemoryLimitProjectRoute(t *testing.T, args []string, perfPath string, to
 	ctx, cancel := context.WithTimeout(context.Background(), testutil.Deadline(30*time.Second))
 	defer cancel()
 	var stdout, stderr bytes.Buffer
-	run, err := runTest(ctx, args, &stdout, &stderr)
+	var afterStart func()
+	if slices.Contains(args, "--progress-json") {
+		// Both start events must be queued before either worker can finish.
+		var started atomic.Int32
+		secondStarted := make(chan struct{})
+		afterStart = func() {
+			switch started.Add(1) {
+			case 1:
+				select {
+				case <-secondStarted:
+				case <-ctx.Done():
+				}
+			case 2:
+				close(secondStarted)
+			}
+		}
+	}
+	run, err := runTestWithProgress(ctx, args, &stdout, &stderr, nil, afterStart)
 	if err != nil {
 		t.Fatalf("run: %v; stdout=%s stderr=%s", err, &stdout, &stderr)
 	}

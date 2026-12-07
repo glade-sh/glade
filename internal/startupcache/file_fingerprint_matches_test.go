@@ -123,3 +123,58 @@ func TestValidatedInputNilReceiver(t *testing.T) {
 		t.Fatal("a nil proof has no root or digest")
 	}
 }
+
+func TestFileFingerprintFollowsAtomicSaveDuringRead(t *testing.T) {
+	for _, check := range []string{"freshness", "capture", "repeated replacement"} {
+		t.Run(check, func(t *testing.T) {
+			root := t.TempDir()
+			path := filepath.Join(root, "a.cls")
+			if err := os.WriteFile(path, []byte("hello"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			saved := fingerprintOf(t, root, "a.cls")
+			mtime := time.Unix(0, saved.ModTime)
+			reads := 0
+			t.Cleanup(SetInputReadHookForTesting(func(read string) {
+				if read != path {
+					t.Fatalf("unexpected read of %s", read)
+				}
+				reads++
+				if reads == 1 || check == "repeated replacement" {
+					replacement := filepath.Join(root, "replacement")
+					if err := os.WriteFile(replacement, []byte("jello"), 0o600); err != nil {
+						t.Fatal(err)
+					}
+					if err := os.Chtimes(replacement, mtime, mtime); err != nil {
+						t.Fatal(err)
+					}
+					if err := os.Rename(replacement, path); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}))
+			switch check {
+			case "freshness":
+				if fileFingerprintMatches(root, saved, true) {
+					t.Fatal("the old descriptor matched after its path was replaced")
+				}
+			case "capture":
+				got, err := fingerprintFile(root, path, true)
+				if err != nil {
+					t.Fatal(err)
+				}
+				want := fingerprintOf(t, root, "a.cls")
+				if got != want {
+					t.Fatalf("captured %+v, want live fingerprint %+v", got, want)
+				}
+			case "repeated replacement":
+				if got, err := fingerprintFile(root, path, true); err == nil {
+					t.Fatalf("accepted unstable file with fingerprint %+v", got)
+				}
+			}
+			if reads != 2 {
+				t.Fatalf("read %d times, want one retry", reads)
+			}
+		})
+	}
+}

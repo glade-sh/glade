@@ -1,0 +1,2 @@
+cluster	status	api_versions	evidence
+U0280	FIXED	67.0,68.0	internal/apextest/testdata/conformance/soql_quoted_numeric/field_access/org.tsv:108, internal/apextest/testdata/conformance/soql_quoted_numeric/field_access/org.tsv:114

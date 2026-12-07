@@ -1,0 +1,27 @@
+public with sharing class G2ContactController{{.Major}} {
+    private static String standard(Id contactId) {
+        ApexPages.StandardController controller = new ApexPages.StandardController(new Contact(Id=contactId));
+        try {
+            controller.reset();
+            controller.addFields(new List<String>{'LastName'});
+            Contact contact = (Contact) controller.getRecord();
+            if (contact == null) return 'empty';
+            if (contact.Id != contactId) return 'different';
+            return String.isBlank(contact.LastName) ? 'blank' : 'loaded';
+        } catch (Exception ex) {
+            return ex.getTypeName();
+        }
+    }
+    private static String standardSet(Id readableContactId, Id hiddenContactId) {
+        Set<Id> targets = new Set<Id>{readableContactId, hiddenContactId};
+        ApexPages.StandardSetController controller = new ApexPages.StandardSetController(
+            Database.getQueryLocator([SELECT Id, LastName FROM Contact WHERE Id IN :targets]));
+        Set<Id> visible = new Set<Id>();
+        for (SObject record : controller.getRecords()) visible.add((Id)record.get('Id'));
+        return 'count=' + visible.size() + ',readable=' + visible.contains(readableContactId) + ',hidden=' + visible.contains(hiddenContactId);
+    }
+    public static String observe(Id readableContactId, Id hiddenContactId) {
+        return 'standard.readable=' + standard(readableContactId) + ',standard.hidden=' + standard(hiddenContactId)
+            + '|set.' + standardSet(readableContactId, hiddenContactId);
+    }
+}

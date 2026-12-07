@@ -1,0 +1,20 @@
+probe	api	debug
+anonfixture-3eea4e4303b0f07b6e08c8b1	50.0	R5&#124;cu&#124;getCart=System.InvalidParameterValueException&#124;0aB000000000001AAA is not a Cart ID. ## createB2B=ok ## createB2CE=ok ## create=ok
+anonfixture-3eea4e4303b0f07b6e08c8b1	51.0	R5&#124;cu&#124;getCart=System.InvalidParameterValueException&#124;0aB000000000001AAA is not a Cart ID. ## createB2B=ok ## createB2CE=ok ## create=ok
+anonfixture-3eea4e4303b0f07b6e08c8b1	52.0	R5&#124;cu&#124;getCart=System.InvalidParameterValueException&#124;0aB000000000001AAA is not a Cart ID. ## createB2B=ok ## createB2CE=ok ## create=ok
+anonfixture-3eea4e4303b0f07b6e08c8b1	53.0	R5&#124;cu&#124;getCart=System.InvalidParameterValueException&#124;0aB000000000001AAA is not a Cart ID. ## createB2B=ok ## createB2CE=ok ## create=ok
+anonfixture-3eea4e4303b0f07b6e08c8b1	54.0	R5&#124;cu&#124;getCart=System.InvalidParameterValueException&#124;0aB000000000001AAA is not a Cart ID. ## createB2B=ok ## createB2CE=ok ## create=ok
+anonfixture-3eea4e4303b0f07b6e08c8b1	55.0	R5&#124;cu&#124;getCart=System.InvalidParameterValueException&#124;0aB000000000001AAA is not a Cart ID. ## createB2B=ok ## createB2CE=ok ## create=ok
+anonfixture-3eea4e4303b0f07b6e08c8b1	56.0	R5&#124;cu&#124;getCart=System.InvalidParameterValueException&#124;0aB000000000001AAA is not a Cart ID. ## createB2B=ok ## createB2CE=ok ## create=ok
+anonfixture-3eea4e4303b0f07b6e08c8b1	57.0	R5&#124;cu&#124;getCart=System.InvalidParameterValueException&#124;0aB000000000001AAA is not a Cart ID. ## createB2B=ok ## createB2CE=ok ## create=ok
+anonfixture-3eea4e4303b0f07b6e08c8b1	58.0	R5&#124;cu&#124;getCart=System.InvalidParameterValueException&#124;0aB000000000001AAA is not a Cart ID. ## createB2B=ok ## createB2CE=ok ## create=ok
+anonfixture-3eea4e4303b0f07b6e08c8b1	59.0	R5&#124;cu&#124;getCart=System.InvalidParameterValueException&#124;0aB000000000001AAA is not a Cart ID. ## createB2B=ok ## createB2CE=ok ## create=ok
+anonfixture-3eea4e4303b0f07b6e08c8b1	60.0	R5&#124;cu&#124;getCart=System.InvalidParameterValueException&#124;0aB000000000001AAA is not a Cart ID. ## createB2B=ok ## createB2CE=ok ## create=ok
+anonfixture-3eea4e4303b0f07b6e08c8b1	61.0	R5&#124;cu&#124;getCart=System.InvalidParameterValueException&#124;0aB000000000001AAA is not a Cart ID. ## createB2B=ok ## createB2CE=ok ## create=ok
+anonfixture-3eea4e4303b0f07b6e08c8b1	62.0	R5&#124;cu&#124;getCart=System.InvalidParameterValueException&#124;0aB000000000001AAA is not a Cart ID. ## createB2B=ok ## createB2CE=ok ## create=ok
+anonfixture-3eea4e4303b0f07b6e08c8b1	63.0	R5&#124;cu&#124;getCart=System.InvalidParameterValueException&#124;0aB000000000001AAA is not a Cart ID. ## createB2B=ok ## createB2CE=ok ## create=ok
+anonfixture-3eea4e4303b0f07b6e08c8b1	64.0	R5&#124;cu&#124;getCart=System.InvalidParameterValueException&#124;0aB000000000001AAA is not a Cart ID. ## createB2B=ok ## createB2CE=ok ## create=ok
+anonfixture-3eea4e4303b0f07b6e08c8b1	65.0	R5&#124;cu&#124;getCart=System.InvalidParameterValueException&#124;0aB000000000001AAA is not a Cart ID. ## createB2B=ok ## createB2CE=ok ## create=ok
+anonfixture-3eea4e4303b0f07b6e08c8b1	66.0	R5&#124;cu&#124;getCart=System.InvalidParameterValueException&#124;0aB000000000001AAA is not a Cart ID. ## createB2B=ok ## createB2CE=ok ## create=ok
+anonfixture-3eea4e4303b0f07b6e08c8b1	67.0	R5&#124;cu&#124;getCart=System.InvalidParameterValueException&#124;0aB000000000001AAA is not a Cart ID. ## createB2B=ok ## createB2CE=ok ## create=ok
+anonfixture-3eea4e4303b0f07b6e08c8b1	68.0	R5&#124;cu&#124;getCart=System.InvalidParameterValueException&#124;0aB000000000001AAA is not a Cart ID. ## createB2B=ok ## createB2CE=ok ## create=ok

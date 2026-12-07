@@ -1,0 +1,1 @@
+@IsTest private class OracleNamespaceLookup { public class Nested {} @IsTest static void probe() { Type resolved=Type.forName('MissingOracleNamespace','OracleNamespaceLookup.Nested'); System.assert(false,'RESOLVED|'+(resolved!=null)); } }

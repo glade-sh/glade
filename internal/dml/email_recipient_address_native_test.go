@@ -71,7 +71,16 @@ func TestEmailRecipientIDsWithoutAddressEngineNativeConformance(t *testing.T) {
 				if len(inserted) != 1 || !inserted[0].Success {
 					t.Fatalf("message insert: %+v", inserted)
 				}
-				if got := len(org.Objects["EmailMessageRelation"].Records); got != want.Automatic {
+				countToRecipients := func() int {
+					count := 0
+					for _, row := range org.Objects["EmailMessageRelation"].Records {
+						if row.Fields["RelationType"].String == "ToAddress" {
+							count++
+						}
+					}
+					return count
+				}
+				if got := countToRecipients(); got != want.Automatic {
 					t.Errorf("automatic relations=%d; native=%d", got, want.Automatic)
 				}
 				explicit := engine.Insert([]storage.Record{{Object: "EmailMessageRelation", Fields: map[string]storage.Value{
@@ -82,7 +91,7 @@ func TestEmailRecipientIDsWithoutAddressEngineNativeConformance(t *testing.T) {
 				if len(explicit) != 1 || explicit[0].Success != want.ExplicitSuccess {
 					t.Fatalf("explicit insert: %+v", explicit)
 				}
-				if got := len(org.Objects["EmailMessageRelation"].Records); got != want.AfterExplicit {
+				if got := countToRecipients(); got != want.AfterExplicit {
 					t.Errorf("relations after explicit insert=%d; native=%d", got, want.AfterExplicit)
 				}
 			})

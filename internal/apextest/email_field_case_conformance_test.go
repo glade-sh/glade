@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/apexlog"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/vm"
 )
@@ -237,7 +238,9 @@ func emailFieldCaseExecute(t *testing.T, id string, cell emailFieldCaseCell, fix
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, execErr = machine.Execute(program)
+		var result vm.Result
+		result, execErr = machine.Execute(program)
+		emailFieldCaseCheckExceptionLog(t, cell, apexlog.Format(&result, execErr, apexlog.Options{APIVersion: cell.APIVersion}))
 	} else {
 		cases := Discover(index, Options{SelectedClasses: []string{cell.TestClass}, SelectedMethod: "observe"})
 		if len(cases) != 1 {
@@ -279,5 +282,45 @@ func emailFieldCaseExecute(t *testing.T, id string, cell emailFieldCaseCell, fix
 	}
 	if !reflect.DeepEqual(observed, expected) {
 		t.Fatalf("native value %s; local value %s", cell.Observation.Value, tail)
+	}
+}
+
+// Compare the captured exception events and their continuation lines. The
+// elapsed time and other log events are outside this assertion.
+func emailFieldCaseCheckExceptionLog(t *testing.T, cell emailFieldCaseCell, local string) {
+	t.Helper()
+	var envelope struct {
+		Payload struct {
+			Data struct{ Logs string }
+		}
+	}
+	if err := json.Unmarshal([]byte(cell.NativeEnvelopeJSON), &envelope); err != nil {
+		t.Fatal(err)
+	}
+	exceptionBlock := func(log string) string {
+		lines := strings.Split(log, "\n")
+		for i := 1; i < len(lines); i++ {
+			_, fatal, found := strings.Cut(lines[i], ")|FATAL_ERROR|")
+			if !found {
+				continue
+			}
+			_, thrown, found := strings.Cut(lines[i-1], ")|EXCEPTION_THROWN|")
+			if !found {
+				return ""
+			}
+			end := i + 1
+			for end < len(lines) && !strings.Contains(lines[end], ")|") {
+				end++
+			}
+			return "EXCEPTION_THROWN|" + thrown + "\nFATAL_ERROR|" + fatal + "\n" + strings.Join(lines[i+1:end], "\n")
+		}
+		return ""
+	}
+	want := exceptionBlock(envelope.Payload.Data.Logs)
+	if want == "" {
+		t.Fatal("captured uncaught exception block missing")
+	}
+	if got := exceptionBlock(local); got != want {
+		t.Fatal("local uncaught exception block differs from captured Salesforce log")
 	}
 }

@@ -311,6 +311,20 @@ func TestLazyClassRegistersShellsWithoutBuilding(t *testing.T) {
 	}
 }
 
+func TestLazyClassShellPreservesSavedAPIVersion(t *testing.T) {
+	header := Class{Name: "Legacy", APIVersion: "50.0", SavedAPIVersion: "20.0"}
+	shell, ok := NewLazyClassSet(1).Add(header, func() Class {
+		t.Fatal("reading the shell header built the class")
+		return Class{}
+	})
+	if !ok {
+		t.Fatal("class rejected for lazy registration")
+	}
+	if shell.APIVersion != header.APIVersion || shell.SavedAPIVersion != header.SavedAPIVersion {
+		t.Fatalf("shell execution and saved APIs = %q, %q, want %q, %q", shell.APIVersion, shell.SavedAPIVersion, header.APIVersion, header.SavedAPIVersion)
+	}
+}
+
 func TestLazyClassOutcomeEquality(t *testing.T) {
 	for _, freeze := range []bool{true, false} {
 		eager, lazy := lazyTestMachines(t, freeze)

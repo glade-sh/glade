@@ -1,0 +1,19 @@
+id	api	route	source	control
+anonymousDirect	62.0,66.0,67.0,68.0	anonymous	direct.apex	Current user, direct regular-group insert and exact pair count.
+directInsert	62.0,66.0,67.0,68.0	isTest	ProbeMemberTest.directInsert	Direct insert for a local Standard User into the first group.
+userEligible	62.0,66.0,67.0,68.0	isTest	ProbeMemberTest.userEligible	User after insert, Standard User profile.
+userIneligible	62.0,66.0,67.0,68.0	isTest	ProbeMemberTest.userIneligible	User after insert, System Administrator profile.
+accountEligible	62.0,66.0,67.0,68.0	isTest	ProbeMemberTest.accountEligible	Account after update, eligible owner and administrator caller.
+accountIneligible	62.0,66.0,67.0,68.0	isTest	ProbeMemberTest.accountIneligible	Account after update, ineligible owner and administrator caller.
+accountUnchanged	62.0,66.0,67.0,68.0	isTest	ProbeMemberTest.accountUnchanged	Eligible owner, update without the qualifying name change.
+accountAsOwner	62.0,66.0,67.0,68.0	isTest	ProbeMemberTest.accountAsOwner	Eligible owner initiates Account update and future job.
+directAsStandard	62.0,66.0,67.0,68.0	isTest	ProbeMemberTest.directAsStandard	Standard User attempts self-membership inside runAs.
+directAsAdmin	62.0,66.0,67.0,68.0	isTest	ProbeMemberTest.directAsAdmin	System Administrator attempts self-membership inside runAs.
+grantManageUsers	62.0,66.0,67.0,68.0	isTest	ProbeMemberTest.grantManageUsers	Standard User assigned Manage Users and its prerequisites.
+depsManageUsers	62.0,66.0,67.0,68.0	isTest	ProbeMemberTest.depsManageUsers	Same permission set with only the prerequisites.
+grantModifyAllData	62.0,66.0,67.0,68.0	isTest	ProbeMemberTest.grantModifyAllData	Standard User assigned Modify All Data and its prerequisites.
+explicitWithoutSharing	62.0,66.0,67.0,68.0	isTest	ProbeMemberTest.explicitWithoutSharing	Standard User calls a without sharing helper with default DML access.
+explicitSystemMode	62.0,66.0,67.0,68.0	isTest	ProbeMemberTest.explicitSystemMode	Same helper with explicit system-mode DML.
+explicitUserMode	62.0,66.0,67.0,68.0	isTest	ProbeMemberTest.explicitUserMode	Same helper with explicit user-mode DML.
+otherMember	62.0,66.0,67.0,68.0	isTest	ProbeMemberTest.otherMember	Standard User attempts to add a different local user.
+systemModeWithSharing	62.0,66.0,67.0,68.0	isTest	ProbeMemberTest.systemModeWithSharing	Explicit system-mode DML immediately inside runAs.

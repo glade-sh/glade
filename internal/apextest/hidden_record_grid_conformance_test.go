@@ -1,20 +1,22 @@
 package apextest
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/typesys"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 // The SF-4 hidden-record grid: a default-mode update of a record the
 // Standard User cannot see. Records created in the test or in @TestSetup report
 // INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; records that already exist in
-// the org under SeeAllData=true report INSUFFICIENT_ACCESS_OR_READONLY. The
-// local test org holds no pre-existing records, so the SeeAllData rows
-// (class names ending in C) cannot run.
+// the org under SeeAllData=true report INSUFFICIENT_ACCESS_OR_READONLY.
 func TestHiddenRecordGridNativeConformance(t *testing.T) {
 	releaseRuntimeCachesAfterTest(t)
 	dir := "testdata/conformance/hidden_record_grid"
@@ -44,18 +46,19 @@ func TestHiddenRecordGridNativeConformance(t *testing.T) {
 			for _, row := range byAPI[api] {
 				class, method, want := row[0], row[1], row[2]
 				t.Run(class+"."+method, func(t *testing.T) {
-					if strings.HasSuffix(class, "C") {
-						t.Logf("SeeAllData rows read records that already exist in the org; the local test org holds none; not replayed")
-						return
-					}
-					run := Run(index, Options{SelectedClasses: []string{class}, SelectedMethod: method, NoDiskCache: true, Parallelism: 1})
+					opts := Options{SelectedClasses: []string{class}, SelectedMethod: method, NoDiskCache: true, Parallelism: 1}
 					var got string
-					for _, suite := range run.Suites {
-						for _, entry := range suite.Cases {
-							if entry.Problem == nil {
-								got = "pass"
-							} else {
-								got = entry.Problem.Type + ": " + entry.Problem.Message
+					if strings.HasSuffix(class, "C") {
+						got = hiddenRecordGridPersisted(t, index, api, opts)
+					} else {
+						run := Run(index, opts)
+						for _, suite := range run.Suites {
+							for _, entry := range suite.Cases {
+								if entry.Problem == nil {
+									got = "pass"
+								} else {
+									got = entry.Problem.Type + ": " + entry.Problem.Message
+								}
 							}
 						}
 					}
@@ -70,4 +73,52 @@ func TestHiddenRecordGridNativeConformance(t *testing.T) {
 			}
 		})
 	}
+}
+
+func hiddenRecordGridPersisted(t *testing.T, index typesys.Index, api string, opts Options) string {
+	t.Helper()
+	org, err := orgFromIndexWithError(index)
+	if err != nil {
+		t.Fatal(err)
+	}
+	initializeTestOrg(&org)
+	runner := newConformanceRunner(t, index, conformanceRunnerOptions{Org: &org, LinkProject: true})
+	machine := runner.newMachine()
+	machine.EnableTestContext()
+	seed, err := vm.CompileAnonymousWithOptions(`
+User actor = HidUser.get();
+insert as system new List<HidRec__c>{
+    new HidRec__c(Name='PreHiddenA', OwnerId=UserInfo.getUserId()),
+    new HidRec__c(Name='PreHiddenB', OwnerId=UserInfo.getUserId()),
+    new HidRec__c(Name='PreVisibleA', OwnerId=actor.Id)
+};`, vm.CompileOptions{APIVersion: api})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := machine.Execute(seed); err != nil {
+		t.Fatalf("seed persisted controls: %v", err)
+	}
+	cases := Discover(index, opts)
+	if len(cases) != 1 || !cases[0].SeeAllData {
+		t.Fatal("missing SeeAllData test")
+	}
+	methods, methodErrs := compileTestMethodsForIndex(&index, cases)
+	programs, programErrs := compileTestInvokePrograms(cases)
+	key := testCaseKey(cases[0])
+	if methodErrs[key] != nil || programErrs[key] != nil {
+		t.Fatalf("compile test: %v %v", methodErrs[key], programErrs[key])
+	}
+	if err := machine.RegisterMethod(methods[key]); err != nil {
+		t.Fatal(err)
+	}
+	machine.EnableTestContext()
+	machine.SetTestPrivateRecordBaseline(machine.Org)
+	machine.SetTestSeeAllData(true)
+	machine.ResetLimits()
+	_, err = machine.ExecuteTestInClass(programs[key], cases[0].ClassName)
+	var runtimeErr *vm.RuntimeError
+	if !errors.As(err, &runtimeErr) {
+		t.Fatalf("missing persisted observation: %v", err)
+	}
+	return userModeInaccessibleExceptionType(runtimeErr.Type) + ": " + runtimeErr.ExceptionMessage()
 }

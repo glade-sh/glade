@@ -1,0 +1,25 @@
+id	api	route	shape	compiled	success	exception_type	outcome
+alone	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|parents=1|linked=true|unlinked=false
+alone	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|parents=1|linked=true|unlinked=false
+and_filter	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|parents=1|linked=true|unlinked=false
+and_filter	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|parents=1|linked=true|unlinked=false
+anti	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|parents=1|linked=false|unlinked=true
+anti	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|parents=1|linked=false|unlinked=true
+nested	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.QueryException|Nesting of semi join sub-selects is not supported
+nested	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.QueryException|Nesting of semi join sub-selects is not supported
+parent_and_child	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|parents=1|linked=true|unlinked=false
+parent_and_child	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|parents=1|linked=true|unlinked=false
+child_filter	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|parents=1|linked=true|unlinked=true
+child_filter	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|parents=1|linked=true|unlinked=true
+parent_only	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|parents=1|linked=true|unlinked=true
+parent_only	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|parents=1|linked=true|unlinked=true
+alone_unbound	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|linked=true|unlinked=false|parents=1
+alone_unbound	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|linked=true|unlinked=false|parents=1
+and_filter_unbound	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|linked=true|unlinked=false|parents=1
+and_filter_unbound	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|linked=true|unlinked=false|parents=1
+anti_unbound	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|linked=false|unlinked=true|parents=1
+anti_unbound	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|linked=false|unlinked=true|parents=1
+nested_unbound	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.QueryException|Nesting of semi join sub-selects is not supported
+nested_unbound	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.QueryException|Nesting of semi join sub-selects is not supported
+parent_and_child_unbound	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|linked=true|unlinked=false|parents=1
+parent_and_child_unbound	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|linked=true|unlinked=false|parents=1

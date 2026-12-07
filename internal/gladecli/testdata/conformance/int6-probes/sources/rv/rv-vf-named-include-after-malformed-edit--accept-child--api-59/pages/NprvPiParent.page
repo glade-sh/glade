@@ -1,0 +1,4 @@
+<apex:page showHeader="false" sidebar="false">
+    INTRV_VF_PARENT
+    <apex:include pageName="NprvPiChild"/>
+</apex:page>

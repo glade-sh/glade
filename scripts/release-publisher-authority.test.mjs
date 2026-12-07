@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
@@ -13,13 +13,12 @@ async function fixture(t) {
   t.after(() => rm(root, { recursive: true, force: true }))
   const dir = path.join(root, version)
   await mkdir(dir)
-  const assets = [], checks = []
+  const assets = []
   for (const os of ['darwin', 'linux']) for (const arch of ['amd64', 'arm64']) {
     const name = `glade_${version}_${os}_${arch}.tar.gz`, bytes = Buffer.from(name), digest = hash(bytes)
     assets.push({ os, arch, url: `https://downloads.glade.sh/${version}/${name}`, sha256: digest })
-    checks.push(`${digest}  ./${name}`)
     await writeFile(path.join(dir, name), bytes)
-    await writeFile(path.join(dir, `${name}.sha256`), checks.at(-1) + '\n')
+    await writeFile(path.join(dir, `${name}.sha256`), `${digest}  ./${name}\n`)
     await writeFile(path.join(dir, `${name}.sbom.json`), '{}')
   }
   const docs = {
@@ -28,7 +27,8 @@ async function fixture(t) {
     'salesforce-release-authority.json': { repository: 'glade-sh/glade', gladeSHA: sha, toolsSHA: tools, githubAppID: 4101915, checkName: 'Salesforce Correctness', receiptSHA256: '3'.repeat(64), checkRunID: 3, workflowRunID: 4, workflowRunAttempt: 1 },
   }
   for (const [name, doc] of Object.entries(docs)) await writeFile(path.join(dir, name), JSON.stringify(doc))
-  await writeFile(path.join(dir, 'SHA256SUMS.txt'), checks.join('\n') + '\n')
+  const checks = await Promise.all((await readdir(dir)).map(async name => `${hash(await readFile(path.join(dir, name)))}  ./${name}\n`))
+  await writeFile(path.join(dir, 'SHA256SUMS.txt'), checks.join(''))
   await writeFile(path.join(root, 'index.json'), JSON.stringify({ schemaVersion: 1, channel: 'stable', latest: version, versions: [{ version, manifest: `https://downloads.glade.sh/${version}/release-manifest.json` }] }))
   const objects = new Map(), writes = []
   const bucket = { async get(k) { const b = objects.get(k); return b && { etag: hash(b), arrayBuffer: async () => b } }, async put(k, b) { writes.push(k); objects.set(k, Buffer.from(b)); return { etag: hash(b) } } }

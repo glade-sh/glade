@@ -13,7 +13,7 @@ type sourceBrace struct {
 	open   bool
 }
 
-// sourceFacts is an immutable, analysis-local lexical index. It preserves
+// sourceFacts is an immutable lexical index for one source text. It preserves
 // source byte offsets and the historical differences between general code
 // exclusion and schema-reference masking.
 type sourceFacts struct {

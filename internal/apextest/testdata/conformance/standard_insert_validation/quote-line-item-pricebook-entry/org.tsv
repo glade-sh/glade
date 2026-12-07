@@ -1,0 +1,4 @@
+api	observation
+62.0	"{""pricebook_entry_deleted"":""FIELD_INTEGRITY_EXCEPTION[PricebookEntryId]+FIELD_INTEGRITY_EXCEPTION[PricebookEntryId]"",""pricebook_entry_omitted"":""REQUIRED_FIELD_MISSING[PricebookEntryId,Product2Id]""}"
+67.0	"{""pricebook_entry_deleted"":""FIELD_INTEGRITY_EXCEPTION[PricebookEntryId]+FIELD_INTEGRITY_EXCEPTION[PricebookEntryId]"",""pricebook_entry_omitted"":""REQUIRED_FIELD_MISSING[PricebookEntryId,Product2Id]""}"
+68.0	"{""pricebook_entry_deleted"":""FIELD_INTEGRITY_EXCEPTION[PricebookEntryId]+FIELD_INTEGRITY_EXCEPTION[PricebookEntryId]"",""pricebook_entry_omitted"":""REQUIRED_FIELD_MISSING[PricebookEntryId,Product2Id]""}"

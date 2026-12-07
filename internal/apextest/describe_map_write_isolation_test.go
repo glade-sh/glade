@@ -87,7 +87,7 @@ System.assertEquals(Account.SObjectType, Schema.getGlobalDescribe().get('account
 		writeFile(t, filepath.Join(classes, "DescribeMapIsolationTest.cls-meta.xml"), "<ApexClass><apiVersion>"+api+"</apiVersion><status>Active</status></ApexClass>")
 		index := loadTestIndex(t, root)
 		for _, parallelMethods := range []bool{false, true} {
-			run := Run(index, Options{Parallelism: 1, ParallelMethods: parallelMethods, NoDiskCache: true})
+			run := Run(index, Options{Parallelism: 1, ParallelMethods: parallelMethods, NoDiskCache: true, LocalDescribeAliases: true})
 			if summary := run.Summary(); summary.Total != id || summary.Passed != id {
 				t.Fatalf("parallelMethods=%v summary=%+v suites=%+v", parallelMethods, summary, run.Suites)
 			}

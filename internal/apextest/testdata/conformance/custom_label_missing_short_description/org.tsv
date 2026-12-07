@@ -1,0 +1,13 @@
+api	route	case	observation
+54.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
+54.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
+54.0	deploy	label_all_have_short_description	accepted
+59.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
+59.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
+59.0	deploy	label_all_have_short_description	accepted
+62.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
+62.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
+62.0	deploy	label_all_have_short_description	accepted
+68.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
+68.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
+68.0	deploy	label_all_have_short_description	accepted

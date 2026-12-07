@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/testreport"
@@ -148,14 +149,19 @@ func ownedProvenanceConformance(t *testing.T, api string, capture ownedProvenanc
 				}
 				return
 			}
-			if code != 1 {
+			wantExit := 1
+			if capture.Route == "@IsTest" && !rejected {
+				wantExit = 100
+			}
+			if code != wantExit {
 				t.Fatalf("want native rejection/terminal observation; exit=%d stderr=%s stdout=%s", code, stderr.String(), stdout.String())
 			}
 			if !rejected {
 				if capture.Route == "ANONYMOUS" {
 					payload, _ := json.Marshal([]string{"P|" + row.ID + "|" + row.Observation})
 					want := "glade: FamilyProbeTransportException: GLADE_FAMILY_ROWS|" + string(payload) + "\n"
-					if stdout.Len() != 0 || stderr.String() != want {
+					requireCommandJSONFailure(t, stdout.Bytes(), "exec", want)
+					if stderr.String() != want {
 						t.Fatalf("runtime=%q native=%q stdout=%s", stderr.String(), want, stdout.String())
 					}
 				} else {
@@ -185,24 +191,22 @@ func ownedProvenanceConformance(t *testing.T, api string, capture ownedProvenanc
 				if load.err != nil {
 					t.Fatal(load.err)
 				}
-				prepared, err := prepareAnonymousSourceInContext(source, load.index)
+				prepared, err := apextest.PrepareAnonymousSource(source, load.index, load.index.Project.SourceAPIVersion)
 				if err != nil {
 					t.Fatal(err)
 				}
-				defer prepared.close()
-				if prepared.apiVersion != api {
+				defer prepared.Close()
+				if prepared.APIVersion != api {
 					t.Fatal("wrong anonymous API")
 				}
-				analysis := sema.AnalyzeAnonymous(mergeAnonymousIndex(load.index, prepared.index), prepared.body, api)
+				analysis := sema.AnalyzeAnonymous(prepared.Index, prepared.Body, api)
 				diagnostics = analysis.Diagnostics
 				for _, item := range diagnostics {
 					if item.Severity == diagnostic.Error && stderr.String() != "glade: "+item.Code+": "+item.Message+"\n" {
 						t.Fatalf("CLI/analyzer diagnostics differ: %s / %+v", stderr.String(), diagnostics)
 					}
 				}
-				if stdout.Len() != 0 {
-					t.Fatal(stdout.String())
-				}
+				requireCommandJSONFailure(t, stdout.Bytes(), "exec", stderr.String())
 			} else {
 				index, err := loadIndex(root)
 				if err != nil {

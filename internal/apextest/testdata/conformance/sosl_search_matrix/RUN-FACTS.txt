@@ -37,3 +37,40 @@ ready sosl # ;  ;  ; ## ;  ;
 ready sosl Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx,quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx,zork two qzx#Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx#zork one qzx,zork only qzx#Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx ; Cznx qzx ; Lznx qzx
 ready sosl Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx,quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx,zork two qzx#Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx#zork one qzx,zork only qzx#Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx ; Cznx qzx ; Lznx qzx
 ready sosl Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx,quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx,zork two qzx#Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx#zork one qzx,zork only qzx#Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx ; Cznx qzx ; Lznx qzx
+
+Supplemental capture for the API 50.0–68.0 matrix
+started: 2026-12-02T00:44:52.918722+00:00
+finished: 2026-12-02T00:50:53.025438+00:00
+apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 63.0 64.0 65.0 66.0 68.0
+routes: anonymous istest
+sf: @salesforce/cli/2.159.7
+mode: live, one fresh Developer scratch org
+case table sha256: 1ed89c14d3e0b3950cb89a6df6b71f8d6c370cc6f35abbd9a4da3034171f6c67
+
+Deployed the versioned SoslObs helpers and six test methods per requested API.
+Committed seeds/sosl.apex once. The API 67.0 readiness helper returned the
+original full seeds/sosl.ready.apex observation three consecutive times.
+Executed each anonymous body in a separate transaction at its API version.
+At API 68.0 the org exhausted its Apex debug-log header quota. The read-only
+bodies at that API returned their OBS marker through a final assertion using
+Tooling executeAnonymous. Test methods returned their markers through assertions.
+
+Appended 1,462 observations (80 anonymous and six @IsTest per API).
+rt2i and rt3i failed native compilation at each requested API.
+All 86 case/route observations matched across the 19 versions on this fixture.
+of_0 records the hosted index winner for an unordered LIMIT 1.
+Deleted the scratch org and verified zero matching ActiveScratchOrg records
+in the creating Dev Hub.
+
+Independent recapture of the same 17 supplemental APIs
+started: 2026-12-02T01:19:22.418661+00:00
+finished (deletion verified): 2026-12-02T01:24:26.106722+00:00
+sf: @salesforce/cli/2.159.7
+One fresh Developer Edition scratch org used the same cases, synthetic metadata
+and seed. The API 66.0 readiness helper reproduced the original indexed result
+on three consecutive checks. Tooling API confirmed every class source version.
+Anonymous Apex ran at each row's API in read-only batches. Failed batches were
+split to isolate compile errors and unhandled exceptions. The six test methods
+at each API ran synchronously in a class deployed at that API.
+All 1,462 case, route, API and observation tuples agreed with the supplemental
+capture above. The creating Dev Hub confirmed deletion from ActiveScratchOrg.

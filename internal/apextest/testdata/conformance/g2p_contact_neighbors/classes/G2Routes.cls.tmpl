@@ -1,0 +1,93 @@
+@IsTest private class G2Routes{{.Major}} {
+ @TestSetup static void users(){G2Fixture.users();}
+ @IsTest static void observeContactContent() {
+  G2Fixture f=new G2Fixture('junior');Id a=f.contacts[0].Id,b=f.contacts[1].Id;f.grant(null);
+  G2ContactContent{{.Major}}.seed(a,b);
+  String outcome;System.runAs(f.observer){outcome=G2ContactContent{{.Major}}.observe(a,b);}
+  System.assert(false,'CAP|'+outcome+'|END');
+ }
+ @IsTest static void observeContactController() {
+  G2Fixture f=new G2Fixture('junior');Id a=f.contacts[0].Id,b=f.contacts[1].Id;f.grant(null);
+
+  String outcome;System.runAs(f.observer){outcome=G2ContactController{{.Major}}.observe(a,b);}
+  System.assert(false,'CAP|'+outcome+'|END');
+ }
+ @IsTest static void observeContactDuplicate() {
+  G2Fixture f=new G2Fixture('junior');Id a=f.contacts[0].Id,b=f.contacts[1].Id;f.grant(null);
+  G2ContactDuplicate{{.Major}}.seed(a,b);
+  String outcome;System.runAs(f.observer){outcome=G2ContactDuplicate{{.Major}}.observe(a,b);}
+  System.assert(false,'CAP|'+outcome+'|END');
+ }
+{{if .Flow}} @IsTest static void observeContactFlow() {
+  G2Fixture f=new G2Fixture('junior');Id a=f.contacts[0].Id,b=f.contacts[1].Id;f.grant(null);
+
+  String outcome;System.runAs(f.observer){outcome=G2ContactFlow{{.Major}}.observe(a,b);}
+  System.assert(false,'CAP|'+outcome+'|END');
+ }
+{{end}} @IsTest static void observeQAccess() {
+  G2Fixture f=new G2Fixture('junior');Id a=f.contacts[0].Id,b=f.contacts[1].Id;f.grant(null);
+
+  String outcome;System.runAs(f.observer){outcome=G2QAccess{{.Major}}.observe(a,b);}
+  System.assert(false,'CAP|'+outcome+'|END');
+ }
+ @IsTest static void observeQChildren() {
+  G2Fixture f=new G2Fixture('junior');Id a=f.contacts[0].Id,b=f.contacts[1].Id;f.grant(null);
+
+  String outcome;System.runAs(f.observer){outcome=G2QChildren{{.Major}}.observe(a,b);}
+  System.assert(false,'CAP|'+outcome+'|END');
+ }
+ @IsTest static void observeQCount() {
+  G2Fixture f=new G2Fixture('junior');Id a=f.contacts[0].Id,b=f.contacts[1].Id;f.grant(null);
+
+  String outcome;System.runAs(f.observer){outcome=G2QCount{{.Major}}.observe(a,b);}
+  System.assert(false,'CAP|'+outcome+'|END');
+ }
+ @IsTest static void observeQDynamic() {
+  G2Fixture f=new G2Fixture('junior');Id a=f.contacts[0].Id,b=f.contacts[1].Id;f.grant(null);
+
+  String outcome;System.runAs(f.observer){outcome=G2QDynamic{{.Major}}.observe(a,b);}
+  System.assert(false,'CAP|'+outcome+'|END');
+ }
+ @IsTest static void observeQFixed() {
+  G2Fixture f=new G2Fixture('junior');Id a=f.contacts[0].Id,b=f.contacts[1].Id;f.grant(null);
+
+  String outcome;System.runAs(f.observer){outcome=G2QFixed{{.Major}}.observe(a,b);}
+  System.assert(false,'CAP|'+outcome+'|END');
+ }
+ @IsTest static void observeQGrouped() {
+  G2Fixture f=new G2Fixture('junior');Id a=f.contacts[0].Id,b=f.contacts[1].Id;f.grant(null);
+
+  String outcome;System.runAs(f.observer){outcome=G2QGrouped{{.Major}}.observe(a,b);}
+  System.assert(false,'CAP|'+outcome+'|END');
+ }
+ @IsTest static void observeQInline() {
+  G2Fixture f=new G2Fixture('junior');Id a=f.contacts[0].Id,b=f.contacts[1].Id;f.grant(null);
+
+  String outcome;System.runAs(f.observer){outcome=G2QInline{{.Major}}.observe(a,b);}
+  System.assert(false,'CAP|'+outcome+'|END');
+ }
+ @IsTest static void observeQLocator() {
+  G2Fixture f=new G2Fixture('junior');Id a=f.contacts[0].Id,b=f.contacts[1].Id;f.grant(null);
+
+  String outcome;System.runAs(f.observer){outcome=G2QLocator{{.Major}}.observe(a,b);}
+  System.assert(false,'CAP|'+outcome+'|END');
+ }
+ @IsTest static void observeQLookup() {
+  G2Fixture f=new G2Fixture('junior');Id a=f.contacts[0].Id,b=f.contacts[1].Id;f.grant(null);
+  G2QLookup{{.Major}}.seed(a,b);
+  String outcome;System.runAs(f.observer){outcome=G2QLookup{{.Major}}.observe(a,b);}
+  System.assert(false,'CAP|'+outcome+'|END');
+ }
+ @IsTest static void observeQSystem() {
+  G2Fixture f=new G2Fixture('junior');Id a=f.contacts[0].Id,b=f.contacts[1].Id;f.grant(null);
+
+  String outcome;System.runAs(f.observer){outcome=G2QSystem{{.Major}}.observe(a,b);}
+  System.assert(false,'CAP|'+outcome+'|END');
+ }
+ @IsTest static void observeQUser() {
+  G2Fixture f=new G2Fixture('junior');Id a=f.contacts[0].Id,b=f.contacts[1].Id;f.grant(null);
+
+  String outcome;System.runAs(f.observer){outcome=G2QUser{{.Major}}.observe(a,b);}
+  System.assert(false,'CAP|'+outcome+'|END');
+ }
+}

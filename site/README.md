@@ -32,7 +32,12 @@ npm run test:release
 
 `npm run release:check` records the source and build proof. It runs `verify`,
 `test:unit`, and `build:site` once each, rejects source changes during the run,
-and writes `.vitepress/release-check.json`:
+and writes `.vitepress/release-check.json`. The source digest covers every file
+under `site/` except `node_modules/`, `.vitepress/cache/`, `.vitepress/dist/`
+and the gitignored files the build writes: `.vitepress/release-check.json`,
+`release-manifest.json` and the rendered `docs-src/public/apple-touch-icon.png`,
+`favicon.ico` and `social-card.png`. The SVGs they are rendered from stay
+covered, so the check passes from a fresh checkout and on a rerun:
 
 ```bash
 npm run release:check

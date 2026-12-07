@@ -48,6 +48,17 @@ func assertQueryRecordShape(t *testing.T, record map[string]any, objectName, id,
 	}
 }
 
+func TestDefaultFavicon(t *testing.T) {
+	handler := &Server{}
+	for _, method := range []string{http.MethodGet, http.MethodHead} {
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, httptest.NewRequest(method, "/favicon.ico", nil))
+		if rec.Code != http.StatusNoContent || rec.Body.Len() != 0 {
+			t.Errorf("%s /favicon.ico returned %d with body %q, want 204 with no body", method, rec.Code, rec.Body.String())
+		}
+	}
+}
+
 func TestRequestBaseURLUsesForwardedHeaders(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "http://local.example/services/apexrest/test", nil)
 	req.Host = "internal.example"
@@ -487,6 +498,51 @@ func TestSObjectCRUDAndQuery(t *testing.T) {
 	}
 }
 
+func TestRESTQueryHidesReseededAutomatedProcessUser(t *testing.T) {
+	org := storage.NewOrgState()
+	storage.EnsureDeterministicPlatformData(&org)
+	users := org.Objects["User"]
+	var automatedProcessID storage.ID
+	for id, user := range users.Records {
+		if userType := user.Fields["UserType"]; userType.String == "AutomatedProcess" {
+			automatedProcessID = id
+			user.Fields["usertype"] = userType
+			delete(user.Fields, "UserType")
+			users.PutRecord(id, user)
+			break
+		}
+	}
+	if automatedProcessID == "" {
+		t.Fatal("missing seeded Automated Process user")
+	}
+	org.Objects["User"] = users
+
+	storage.EnsureDeterministicPlatformData(&org)
+	handler := New(&org)
+	defer handler.Close()
+	// rest-query-projection/org.tsv shows the direct REST query at 65.0 returns
+	// the two platform users, so the REST view synthesizes them. The reseeded
+	// stored row must still be removed.
+	if _, stored := org.Objects["User"].Records[automatedProcessID]; stored {
+		t.Fatal("reseeding kept the stored Automated Process user")
+	}
+	response := httptest.NewRecorder()
+	path := serverTestDataPath + "/query?q=" + url.QueryEscape("SELECT Id FROM User")
+	handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil))
+	if response.Code != http.StatusOK {
+		t.Fatalf("query status = %d, body = %s", response.Code, response.Body.String())
+	}
+	var result struct {
+		Records []struct{} `json:"records"`
+	}
+	if err := json.Unmarshal(response.Body.Bytes(), &result); err != nil {
+		t.Fatal(err)
+	}
+	if len(result.Records) == 0 {
+		t.Fatal("REST query returned no users")
+	}
+}
+
 func TestQueryExplainReturnsUnsupportedFeature(t *testing.T) {
 	org := testOrg()
 	addAccountForTest(&org, "001000000000001", "Acme")
@@ -811,6 +867,54 @@ func TestQueryColumnsMetadataForSalesforceCLI(t *testing.T) {
 	}
 }
 
+func TestQueryRecordLinks(t *testing.T) {
+	org := testOrg()
+	const id = "001000000000001"
+	addAccountForTest(&org, id, "Linked account")
+	handler := New(&org)
+
+	for _, api := range []string{"62.0", "63.0", "64.0", "65.0"} {
+		for _, route := range []string{"query", "queryAll"} {
+			t.Run(api+"/"+route, func(t *testing.T) {
+				queryPath := "/services/data/v" + api + "/" + route + "?q=" + url.QueryEscape("SELECT Id, Name FROM Account")
+				result := httptest.NewRecorder()
+				handler.ServeHTTP(result, httptest.NewRequest(http.MethodGet, queryPath, nil))
+				if result.Code != http.StatusOK {
+					t.Fatalf("query status = %d: %s", result.Code, result.Body)
+				}
+				var payload struct {
+					Records []map[string]any
+				}
+				if err := json.Unmarshal(result.Body.Bytes(), &payload); err != nil {
+					t.Fatal(err)
+				}
+				if len(payload.Records) != 1 {
+					t.Fatalf("query returned %d records, want 1", len(payload.Records))
+				}
+				recordPath := "/services/data/v" + api + "/sobjects/Account/" + id
+				assertQueryRecordShape(t, payload.Records[0], "Account", id, recordPath)
+
+				record := httptest.NewRecorder()
+				attrs := payload.Records[0]["attributes"].(map[string]any)
+				handler.ServeHTTP(record, httptest.NewRequest(http.MethodGet, attrs["url"].(string), nil))
+				if record.Code != http.StatusOK {
+					t.Fatalf("record link status = %d: %s", record.Code, record.Body)
+				}
+				var account struct {
+					ID   string `json:"Id"`
+					Name string
+				}
+				if err := json.Unmarshal(record.Body.Bytes(), &account); err != nil {
+					t.Fatal(err)
+				}
+				if account.ID != id || account.Name != "Linked account" {
+					t.Fatalf("record link returned %+v", account)
+				}
+			})
+		}
+	}
+}
+
 func TestQueryPaginationFirstAndNextPage(t *testing.T) {
 	org := testOrg()
 	addAccountForTest(&org, "001000000000001", "A")
@@ -992,7 +1096,7 @@ func TestQueryMoreUnknownLocator(t *testing.T) {
 
 	recorder := httptest.NewRecorder()
 	handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, serverTestDataPath+"/query/gladeql999999-2", nil))
-	if recorder.Code != http.StatusNotFound || !bytes.Contains(recorder.Body.Bytes(), []byte("NOT_FOUND")) {
+	if recorder.Code != http.StatusBadRequest || !bytes.Contains(recorder.Body.Bytes(), []byte("INVALID_QUERY_LOCATOR_FORMAT")) {
 		t.Fatalf("status = %d body=%s", recorder.Code, recorder.Body.String())
 	}
 }
@@ -1007,7 +1111,7 @@ func TestQueryMoreMalformedAndExpiredLocators(t *testing.T) {
 		t.Run("malformed "+token, func(t *testing.T) {
 			recorder := httptest.NewRecorder()
 			handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, serverTestDataPath+"/query/"+token, nil))
-			if recorder.Code != http.StatusNotFound || !bytes.Contains(recorder.Body.Bytes(), []byte("query locator not found or expired")) {
+			if recorder.Code != http.StatusBadRequest || !bytes.Contains(recorder.Body.Bytes(), []byte("INVALID_QUERY_LOCATOR")) {
 				t.Fatalf("status = %d body=%s", recorder.Code, recorder.Body.String())
 			}
 		})
@@ -1022,7 +1126,7 @@ func TestQueryMoreMalformedAndExpiredLocators(t *testing.T) {
 	}
 	expired := httptest.NewRecorder()
 	handler.ServeHTTP(expired, httptest.NewRequest(http.MethodGet, serverTestDataPath+"/query/gladeql000001-1", nil))
-	if expired.Code != http.StatusNotFound || !bytes.Contains(expired.Body.Bytes(), []byte("query locator not found or expired")) {
+	if expired.Code != http.StatusBadRequest || !bytes.Contains(expired.Body.Bytes(), []byte("QUERY_LOCATOR_EXPIRED")) {
 		t.Fatalf("expired status = %d body=%s", expired.Code, expired.Body.String())
 	}
 }
@@ -1060,7 +1164,7 @@ func TestQueryMoreRejectsOffsetAtEnd(t *testing.T) {
 
 	recorder := httptest.NewRecorder()
 	handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, serverTestDataPath+"/query/gladeql000001-3", nil))
-	if recorder.Code != http.StatusNotFound || !bytes.Contains(recorder.Body.Bytes(), []byte("NOT_FOUND")) {
+	if recorder.Code != http.StatusBadRequest || !bytes.Contains(recorder.Body.Bytes(), []byte("QUERY_LOCATOR_NOT_FOUND")) {
 		t.Fatalf("status = %d body=%s", recorder.Code, recorder.Body.String())
 	}
 }
@@ -3005,10 +3109,11 @@ func TestToolingQueryReadsLocalSourceMetadata(t *testing.T) {
 	org := testOrg()
 	handler := NewWithSource(&org, testSourceMetadata(t))
 
-	for _, path := range []string{
-		serverTestDataPath + "/tooling/query?q=SELECT%20Id,%20Name,%20Body%20FROM%20ApexClass%20WHERE%20Name%20=%20'LocalOne'",
-		serverTestDataPath + "/tooling/queryAll?q=SELECT%20Id,%20Name,%20Body%20FROM%20ApexClass%20WHERE%20Name%20=%20'LocalOne'",
+	for _, tc := range []struct{ base, route string }{
+		{serverTestDataPath, "query"},
+		{"/services/data/v68.0", "queryAll"},
 	} {
+		path := tc.base + "/tooling/" + tc.route + "?q=SELECT%20Id,%20Name,%20Body%20FROM%20ApexClass%20WHERE%20Name%20=%20'LocalOne'"
 		rec := httptest.NewRecorder()
 		handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
 		if rec.Code != http.StatusOK {
@@ -3026,7 +3131,7 @@ func TestToolingQueryReadsLocalSourceMetadata(t *testing.T) {
 		if len(payload.Records) != 1 || payload.Records[0]["Name"] != "LocalOne" || !strings.Contains(fmt.Sprint(payload.Records[0]["Body"]), "public class LocalOne") {
 			t.Fatalf("%s records = %#v", path, payload.Records)
 		}
-		assertQueryRecordShape(t, payload.Records[0], "ApexClass", "01p000000000001", serverTestDataPath+"/tooling/sobjects/ApexClass/01p000000000001")
+		assertQueryRecordShape(t, payload.Records[0], "ApexClass", "01p000000000001", tc.base+"/tooling/sobjects/ApexClass/01p000000000001")
 	}
 }
 
@@ -3096,6 +3201,49 @@ func TestToolingQueryReadsVirtualSchemaMetadata(t *testing.T) {
 	}
 }
 
+func TestToolingFieldDefinitionContinuationAtAPI62(t *testing.T) {
+	org := storage.NewOrgState()
+	storage.ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape})
+	h := New(&org)
+	t.Cleanup(func() { h.Close() })
+
+	const query = "SELECT QualifiedApiName, DataType FROM FieldDefinition WHERE EntityDefinition.QualifiedApiName = 'FinanceTransaction' AND QualifiedApiName IN ('CreationMode', 'EffectiveDate', 'TotalAmountWithTax') ORDER BY QualifiedApiName"
+	const prefix = "/services/data/v62.0/tooling/query/"
+	next := restQueryPath("62.0", "tooling/query", query) + "&batchSize=1"
+	for i, want := range []struct{ QualifiedApiName, DataType string }{
+		{"CreationMode", "Picklist"},
+		{"EffectiveDate", "Date/Time"},
+		{"TotalAmountWithTax", "Currency(16, 2)"},
+	} {
+		rec := restQueryRequest(h, next, "")
+		if rec.Code != http.StatusOK {
+			t.Fatalf("page %d: HTTP %d: %s", i+1, rec.Code, rec.Body)
+		}
+		var page struct {
+			TotalSize      int
+			Done           bool
+			Records        []struct{ QualifiedApiName, DataType string }
+			NextRecordsURL string
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &page); err != nil {
+			t.Fatal(err)
+		}
+		if page.TotalSize != 3 || len(page.Records) != 1 || page.Records[0] != want {
+			t.Fatalf("page %d = %+v, want one of three fields: %+v", i+1, page, want)
+		}
+		if page.Done != (i == 2) || (page.Done && page.NextRecordsURL != "") || (!page.Done && !strings.HasPrefix(page.NextRecordsURL, prefix)) {
+			t.Fatalf("page %d: done=%v next=%q", i+1, page.Done, page.NextRecordsURL)
+		}
+		next = page.NextRecordsURL
+	}
+
+	newer := restQueryPath("67.0", "tooling/query", query) + "&batchSize=1"
+	issued := restLocatorPage(t, restQueryRequest(h, newer, ""), 3, 1, false)
+	replayed := strings.Replace(issued, "/v67.0/", "/v62.0/", 1) + "?q=" + url.QueryEscape(query)
+	rec := restQueryRequest(h, replayed, "")
+	assertSalesforceError(t, rec, http.StatusNotFound, "NOT_FOUND", "unsupported API version v62.0")
+}
+
 func TestToolingSObjectDiscoveryDescribeAndRecordRead(t *testing.T) {
 	org := testOrg()
 	handler := NewWithSource(&org, testSourceMetadata(t))
@@ -3124,13 +3272,13 @@ func TestToolingSObjectDiscoveryDescribeAndRecordRead(t *testing.T) {
 }
 
 func TestToolingQueryUnsupportedWithoutLocalModel(t *testing.T) {
-	for _, endpoint := range []string{"query", "queryAll"} {
+	for _, endpoint := range []string{serverTestDataPath + "/tooling/query", "/services/data/v68.0/tooling/queryAll"} {
 		t.Run(endpoint, func(t *testing.T) {
 			org := testOrg()
 			handler := New(&org)
 
 			rec := httptest.NewRecorder()
-			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, serverTestDataPath+"/tooling/"+endpoint+"?q=SELECT%20Id%20FROM%20ApexLog&batchSize=1", nil))
+			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, endpoint+"?q=SELECT%20Id%20FROM%20ApexLog&batchSize=1", nil))
 			assertSalesforceError(t, rec, http.StatusNotImplemented, "UNSUPPORTED_FEATURE", "Tooling query for ApexLog")
 		})
 	}
@@ -3178,7 +3326,7 @@ func TestToolingCommonRoutesMethodHandling(t *testing.T) {
 		path string
 	}{
 		{name: "tooling completions", path: serverTestDataPath + "/tooling/completions"},
-		{name: "tooling queryAll", path: serverTestDataPath + "/tooling/queryAll"},
+		{name: "tooling queryAll", path: "/services/data/v68.0/tooling/queryAll"},
 		{name: "tooling search", path: serverTestDataPath + "/tooling/search"},
 	} {
 		rec := httptest.NewRecorder()
@@ -3255,32 +3403,28 @@ func TestToolingCommonRoutesMethodHandling(t *testing.T) {
 	}
 }
 
-func TestBulkAPIJobsReturnStableUnsupportedErrors(t *testing.T) {
+func TestBulkAPIJobsReturnStableErrors(t *testing.T) {
 	org := testOrg()
 	handler := New(&org)
 	for _, tc := range []struct {
 		method  string
 		path    string
+		status  int
+		code    string
 		message string
 	}{
-		{method: http.MethodGet, path: serverTestDataPath + "/jobs/query", message: "Bulk API v2 query jobs"},
-		{method: http.MethodPost, path: serverTestDataPath + "/jobs/ingest", message: "Bulk API v2 ingest jobs"},
-		{method: http.MethodGet, path: serverTestDataPath + "/jobs/ingest/750000000000001", message: "Bulk API v2 ingest job records"},
-		{method: http.MethodPatch, path: serverTestDataPath + "/jobs/ingest/750000000000001", message: "Bulk API v2 ingest job records"},
-		{method: http.MethodDelete, path: serverTestDataPath + "/jobs/ingest/750000000000001", message: "Bulk API v2 ingest job records"},
-		{method: http.MethodPut, path: serverTestDataPath + "/jobs/ingest/750000000000001/batches", message: "Bulk API v2 ingest job batches"},
-		{method: http.MethodGet, path: serverTestDataPath + "/jobs/ingest/750000000000001/successfulResults", message: "Bulk API v2 ingest successful results"},
-		{method: http.MethodGet, path: serverTestDataPath + "/jobs/ingest/750000000000001/failedResults", message: "Bulk API v2 ingest failed results"},
-		{method: http.MethodGet, path: serverTestDataPath + "/jobs/ingest/750000000000001/unprocessedrecords", message: "Bulk API v2 ingest unprocessed records"},
+		{http.MethodGet, serverTestDataPath + "/jobs/query", http.StatusNotImplemented, "UNSUPPORTED_FEATURE", "Bulk API v2 query jobs"},
+		{http.MethodPost, serverTestDataPath + "/jobs/ingest", http.StatusNotImplemented, "UNSUPPORTED_FEATURE", "Bulk API v2 ingest jobs"},
+		{http.MethodGet, serverTestDataPath + "/jobs/ingest/750000000000001", http.StatusNotFound, "NOT_FOUND", "The requested resource does not exist"},
+		{http.MethodPatch, serverTestDataPath + "/jobs/ingest/750000000000001", http.StatusNotFound, "NOT_FOUND", "The requested resource does not exist"},
+		{http.MethodDelete, serverTestDataPath + "/jobs/ingest/750000000000001", http.StatusNotFound, "NOT_FOUND", "The requested resource does not exist"},
+		{http.MethodPut, serverTestDataPath + "/jobs/ingest/750000000000001/batches", http.StatusNotFound, "NOT_FOUND", "The requested resource does not exist"},
 	} {
-		rec := httptest.NewRecorder()
-		handler.ServeHTTP(rec, httptest.NewRequest(tc.method, tc.path, strings.NewReader(`{}`)))
-		if rec.Code != http.StatusNotImplemented {
-			t.Fatalf("%s %s status = %d body=%s", tc.method, tc.path, rec.Code, rec.Body.String())
-		}
-		if !bytes.Contains(rec.Body.Bytes(), []byte(`"errorCode":"UNSUPPORTED_FEATURE"`)) || !bytes.Contains(rec.Body.Bytes(), []byte(tc.message)) {
-			t.Fatalf("%s %s unsupported shape = %s", tc.method, tc.path, rec.Body.String())
-		}
+		t.Run(tc.method+" "+tc.path, func(t *testing.T) {
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, httptest.NewRequest(tc.method, tc.path, strings.NewReader(`{}`)))
+			assertSalesforceError(t, rec, tc.status, tc.code, tc.message)
+		})
 	}
 }
 
@@ -3307,7 +3451,7 @@ func TestBulkAPIQueryJobLifecycleReturnsLocalCSVResults(t *testing.T) {
 	if err := json.Unmarshal(create.Body.Bytes(), &created); err != nil {
 		t.Fatal(err)
 	}
-	if created.ID != "750000000000001" || created.Operation != "query" || created.State != "JobComplete" || created.Query != queryText || created.NumberRecordsProcessed != 2 {
+	if created.ID != "750000000000001" || created.Operation != "query" || created.State != "UploadComplete" || created.Query != "" || created.NumberRecordsProcessed != 0 {
 		t.Fatalf("created job = %#v", created)
 	}
 
@@ -3336,7 +3480,7 @@ func TestBulkAPIQueryJobLifecycleReturnsLocalCSVResults(t *testing.T) {
 	if got := results.Header().Get("Content-Type"); got != "text/csv" {
 		t.Fatalf("results Content-Type = %q", got)
 	}
-	want := "Id,Name\n001000000000001,Acme\n001000000000002,Trail\n"
+	want := "\"Id\",\"Name\"\n\"001000000000001\",\"Acme\"\n\"001000000000002\",\"Trail\"\n"
 	if results.Body.String() != want {
 		t.Fatalf("results csv = %q, want %q", results.Body.String(), want)
 	}
@@ -3363,7 +3507,7 @@ func TestBulkAPIQueryJobResultsUseLocatorPaging(t *testing.T) {
 	if err := json.Unmarshal(create.Body.Bytes(), &created); err != nil {
 		t.Fatal(err)
 	}
-	if created.State != "JobComplete" {
+	if created.State != "UploadComplete" {
 		t.Fatalf("created state = %#v", created)
 	}
 
@@ -3372,18 +3516,18 @@ func TestBulkAPIQueryJobResultsUseLocatorPaging(t *testing.T) {
 	if first.Code != http.StatusOK {
 		t.Fatalf("first results status = %d body=%s", first.Code, first.Body.String())
 	}
-	if got := first.Header().Get("Sforce-Locator"); got != "2" {
+	if got := first.Header().Get("Sforce-Locator"); got != created.ID+"-2" {
 		t.Fatalf("first locator = %q", got)
 	}
 	if got := first.Header().Get("Sforce-NumberOfRecords"); got != "2" {
 		t.Fatalf("first record count = %q", got)
 	}
-	if want := "Id,Name\n001000000000001,A\n001000000000002,B\n"; first.Body.String() != want {
+	if want := "\"Id\",\"Name\"\n\"001000000000001\",\"A\"\n\"001000000000002\",\"B\"\n"; first.Body.String() != want {
 		t.Fatalf("first csv = %q want %q", first.Body.String(), want)
 	}
 
 	next := httptest.NewRecorder()
-	handler.ServeHTTP(next, httptest.NewRequest(http.MethodGet, serverTestDataPath+"/jobs/query/"+created.ID+"/results?locator=2&maxRecords=2", nil))
+	handler.ServeHTTP(next, httptest.NewRequest(http.MethodGet, serverTestDataPath+"/jobs/query/"+created.ID+"/results?locator="+created.ID+"-2&maxRecords=2", nil))
 	if next.Code != http.StatusOK {
 		t.Fatalf("next results status = %d body=%s", next.Code, next.Body.String())
 	}
@@ -3393,13 +3537,13 @@ func TestBulkAPIQueryJobResultsUseLocatorPaging(t *testing.T) {
 	if got := next.Header().Get("Sforce-NumberOfRecords"); got != "1" {
 		t.Fatalf("next record count = %q", got)
 	}
-	if want := "Id,Name\n001000000000003,C\n"; next.Body.String() != want {
+	if want := "\"Id\",\"Name\"\n\"001000000000003\",\"C\"\n"; next.Body.String() != want {
 		t.Fatalf("next csv = %q want %q", next.Body.String(), want)
 	}
 
 	invalid := httptest.NewRecorder()
 	handler.ServeHTTP(invalid, httptest.NewRequest(http.MethodGet, serverTestDataPath+"/jobs/query/"+created.ID+"/results?locator=99", nil))
-	assertSalesforceError(t, invalid, http.StatusBadRequest, "MALFORMED_QUERY", "invalid bulk query locator")
+	assertSalesforceError(t, invalid, http.StatusBadRequest, "INVALID_QUERY_VALUE", "Query parameter 'locator' has invalid value: 99")
 }
 
 func TestBulkAPIQueryJobResultsReadCaseInsensitiveSelectedFields(t *testing.T) {
@@ -3426,7 +3570,7 @@ func TestBulkAPIQueryJobResultsReadCaseInsensitiveSelectedFields(t *testing.T) {
 	if results.Code != http.StatusOK {
 		t.Fatalf("results status = %d body=%s", results.Code, results.Body.String())
 	}
-	want := "id,name\n001000000000001,Acme\n"
+	want := "\"Id\",\"Name\"\n\"001000000000001\",\"Acme\"\n"
 	if results.Body.String() != want {
 		t.Fatalf("results csv = %q, want %q", results.Body.String(), want)
 	}
@@ -3495,7 +3639,7 @@ func TestBulkAPIJobMutatorsValidateJSONBodies(t *testing.T) {
 		{name: "query create", method: http.MethodPost, path: serverTestDataPath + "/jobs/query", wantWellFormed: http.StatusBadRequest, wantCode: "REQUIRED_FIELD_MISSING", wantMessagePart: "query is required"},
 		{name: "query update", method: http.MethodPatch, path: serverTestDataPath + "/jobs/query/750000000000001", wantWellFormed: http.StatusNotImplemented, wantCode: "UNSUPPORTED_FEATURE", wantMessagePart: "Bulk API v2"},
 		{name: "ingest create", method: http.MethodPost, path: serverTestDataPath + "/jobs/ingest", wantWellFormed: http.StatusNotImplemented, wantCode: "UNSUPPORTED_FEATURE", wantMessagePart: "Bulk API v2"},
-		{name: "ingest update", method: http.MethodPatch, path: serverTestDataPath + "/jobs/ingest/750000000000001", wantWellFormed: http.StatusNotImplemented, wantCode: "UNSUPPORTED_FEATURE", wantMessagePart: "Bulk API v2"},
+		{name: "ingest update", method: http.MethodPatch, path: serverTestDataPath + "/jobs/ingest/750000000000001", wantWellFormed: http.StatusNotFound, wantCode: "NOT_FOUND", wantMessagePart: "The requested resource does not exist"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			malformed := httptest.NewRecorder()
@@ -4024,6 +4168,29 @@ global class QueryResource {
 			t.Fatalf("body = %s, want %q", body, want)
 		}
 	}
+}
+
+func TestApexRestDispatchMissingSecondRelationshipIncludesGeneratedSOQL(t *testing.T) {
+	org := testOrg()
+	storage.EnsureStandardObject(&org, "Case")
+	handler := New(&org)
+	root := t.TempDir()
+	class := filepath.Join(root, "QueryResource.cls")
+	writeServerTestFile(t, class, `
+@RestResource(urlMapping='/query/*')
+global class QueryResource {
+  @HttpGet global static String getIt() {
+    Database.query('SELECT Account.ProbeRelaton__r.Name FROM Case');
+    return 'ok';
+  }
+}
+`)
+	handler.SetProjectIndex(typesys.Build(project.Project{Root: root, SourceAPIVersion: "62.0", ApexFiles: []string{class}}, schema.Schema{}))
+
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/services/apexrest/query/1", nil))
+	assertSalesforceError(t, rec, http.StatusNotImplemented, "UNSUPPORTED_FEATURE", "System.QueryException: Didn't understand relationship 'ProbeRelaton__r' in field path.")
+	assertSalesforceError(t, rec, http.StatusNotImplemented, "UNSUPPORTED_FEATURE", `generated SOQL "SELECT Account.ProbeRelaton__r.Name FROM Case"`)
 }
 
 func TestApexRestDispatchFencesUnsupportedSignature(t *testing.T) {
@@ -6219,7 +6386,7 @@ func TestUnsupportedRESTNamespaceMethodBoundary(t *testing.T) {
 	}
 }
 
-func TestBulkJobResultRoutesPinUnsupportedBodyShapes(t *testing.T) {
+func TestBulkJobResultRoutesPinMissingJobAndMethodErrors(t *testing.T) {
 	tests := []struct {
 		name          string
 		method        string
@@ -6249,25 +6416,25 @@ func TestBulkJobResultRoutesPinUnsupportedBodyShapes(t *testing.T) {
 			name:          "ingest successful results",
 			method:        http.MethodGet,
 			path:          serverTestDataPath + "/jobs/ingest/750000000000001/successfulResults",
-			wantStatus:    http.StatusNotImplemented,
-			wantCode:      "UNSUPPORTED_FEATURE",
-			wantMessageIn: "Bulk API v2 ingest successful results",
+			wantStatus:    http.StatusNotFound,
+			wantCode:      "NOT_FOUND",
+			wantMessageIn: "The requested resource does not exist",
 		},
 		{
 			name:          "ingest failed results",
 			method:        http.MethodGet,
 			path:          serverTestDataPath + "/jobs/ingest/750000000000001/failedResults",
-			wantStatus:    http.StatusNotImplemented,
-			wantCode:      "UNSUPPORTED_FEATURE",
-			wantMessageIn: "Bulk API v2 ingest failed results",
+			wantStatus:    http.StatusNotFound,
+			wantCode:      "NOT_FOUND",
+			wantMessageIn: "The requested resource does not exist",
 		},
 		{
 			name:          "ingest unprocessed records lowercase",
 			method:        http.MethodGet,
 			path:          serverTestDataPath + "/jobs/ingest/750000000000001/unprocessedrecords",
-			wantStatus:    http.StatusNotImplemented,
-			wantCode:      "UNSUPPORTED_FEATURE",
-			wantMessageIn: "Bulk API v2 ingest unprocessed records",
+			wantStatus:    http.StatusNotFound,
+			wantCode:      "NOT_FOUND",
+			wantMessageIn: "The requested resource does not exist",
 		},
 		{
 			name:       "ingest result method",

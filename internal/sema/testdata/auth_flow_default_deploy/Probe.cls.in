@@ -1,0 +1,5 @@
+public class CLASS_NAME {
+    public static void probe(AuthProvider provider) {
+STATEMENT
+    }
+}

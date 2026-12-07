@@ -10,19 +10,28 @@ import (
 )
 
 func TestCIWorkerClassification(t *testing.T) {
-	for _, tc := range []struct{ name, jobs, want, annotation string }{
-		{"all pass", `[{"name":"worker 1","status":"completed","conclusion":"success"}]`, `"passed":["worker 1"]`, ""},
-		{"failed", `[{"name":"worker 1","status":"completed","conclusion":"failure"}]`, `"failed":["worker 1"]`, ""},
-		{"cancelled", `[{"name":"worker 1","status":"completed","conclusion":"cancelled"}]`, `"cancelled":["worker 1"]`, "::warning::Cancelled CI workers: worker 1"},
-		{"mixed", `[{"name":"worker 1","status":"completed","conclusion":"success"},{"name":"worker 2","status":"completed","conclusion":"failure"},{"name":"worker 3","status":"completed","conclusion":"cancelled"}]`, `"cancelled":["worker 3"]`, "::warning::Cancelled CI workers: worker 3"},
-		{"skip and running", `[{"name":"skipped","status":"completed","conclusion":"skipped"},{"name":"current","status":"in_progress","conclusion":null}]`, `"skipped":["skipped"]`, ""},
+	for _, tc := range []struct{ name, pages, want, annotation string }{
+		{"all pass", `[{"attempt":1,"jobs":[{"name":"worker 1","status":"completed","conclusion":"success"}]}]`, `"passed":["worker 1"]`, ""},
+		{"failed", `[{"attempt":1,"jobs":[{"name":"worker 1","status":"completed","conclusion":"failure"}]}]`, `"failed":["worker 1"]`, ""},
+		{"cancelled", `[{"attempt":1,"jobs":[{"name":"worker 1","status":"completed","conclusion":"cancelled"}]}]`, `"cancelled":["worker 1"]`, "::warning::Cancelled CI workers: worker 1"},
+		{"mixed", `[{"attempt":1,"jobs":[{"name":"worker 1","status":"completed","conclusion":"success"},{"name":"worker 2","status":"completed","conclusion":"failure"},{"name":"worker 3","status":"completed","conclusion":"cancelled"}]}]`, `"cancelled":["worker 3"]`, "::warning::Cancelled CI workers: worker 3"},
+		{"targeted rerun across pages", `[{"attempt":1,"jobs":[
+			{"name":"pr-tests (12)","status":"completed","conclusion":"cancelled"},
+			{"name":"pr-tests (13)","status":"completed","conclusion":"cancelled"},
+			{"name":"pr-tests (14)","status":"completed","conclusion":"failure"}
+		]},{"attempt":2,"jobs":[
+			{"name":"pr-tests (13)","status":"completed","conclusion":"success"}
+		]},{"attempt":2,"jobs":[
+			{"name":"pr-tests (14)","status":"in_progress","conclusion":null}
+		]}]`, `"passed":["pr-tests (13)"],"failed":[],"cancelled":["pr-tests (12)"]`, "::warning::Cancelled CI workers: pr-tests (12)"},
+		{"skip and running", `[{"attempt":1,"jobs":[{"name":"skipped","status":"completed","conclusion":"skipped"},{"name":"current","status":"in_progress","conclusion":null}]}]`, `"skipped":["skipped"]`, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
 			input := filepath.Join(dir, "jobs.json")
 			summary := filepath.Join(dir, "summary")
 			output := filepath.Join(dir, "output")
-			if err := os.WriteFile(input, []byte(`[{"jobs":`+tc.jobs+`}]`), 0600); err != nil {
+			if err := os.WriteFile(input, []byte(tc.pages), 0600); err != nil {
 				t.Fatal(err)
 			}
 			cmd := exec.Command("python3", "ci-worker-classification.py", input)
@@ -52,7 +61,7 @@ func TestCIWorkerClassification(t *testing.T) {
 		})
 	}
 	job := workflowJobBlocks(t, readWorkflowFile(t, "ci.yml"))["required-ci"]
-	for _, want := range []string{"actions: read", "ci-worker-classification.py", "steps.classify.outputs.classification", "--paginate"} {
+	for _, want := range []string{"actions: read", "ci-worker-classification.py", "steps.classify.outputs.classification", "ci_worker_jobs.py"} {
 		if !strings.Contains(job, want) {
 			t.Errorf("Required CI missing %q", want)
 		}

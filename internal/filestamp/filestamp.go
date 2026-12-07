@@ -1,6 +1,8 @@
 // Package filestamp identifies one on-disk version of a regular file by device,
 // inode, size, mtime and ctime. ctime cannot be set from user space, so
-// rewriting a file and restoring its mtime still changes the stamp.
+// an in-place rewrite on a later filesystem tick changes the stamp even if
+// the writer restores mtime. Same-tick rewrites can retain the whole stamp
+// (see OlderThan).
 //
 // Known limits, accepted and not detectable from a stat:
 //   - Writes through a shared writable mapping (mmap MAP_SHARED) may change
@@ -33,8 +35,7 @@ type Stamp struct {
 // or non-regular file, and on file systems or platforms without a trustworthy
 // ctime (see stamp_unix.go); callers then hash.
 func Stat(path string) (Stamp, bool) {
-	_, stamp, ok := StatWithInfo(path)
-	return stamp, ok
+	return statPath(path)
 }
 
 // StatWithInfo returns the file information and stamp from one observation.
@@ -51,11 +52,20 @@ func StatWithInfo(path string) (os.FileInfo, Stamp, bool) {
 
 // Fstat stamps an open file.
 func Fstat(file *os.File) (Stamp, bool) {
+	_, stamp, ok := FstatWithInfo(file)
+	return stamp, ok
+}
+
+// FstatWithInfo returns the file information and stamp of an open file from
+// one observation. The information is nil only when the file cannot be
+// stated; callers must use ok before relying on the stamp.
+func FstatWithInfo(file *os.File) (os.FileInfo, Stamp, bool) {
 	info, err := file.Stat()
 	if err != nil {
-		return Stamp{}, false
+		return nil, Stamp{}, false
 	}
-	return fstatStamp(file, info)
+	stamp, ok := fstatStamp(file, info)
+	return info, stamp, ok
 }
 
 // OlderThan reports whether the newer of mtime and ctime is at least age

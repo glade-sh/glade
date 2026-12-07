@@ -96,6 +96,43 @@ func StandardAPI68DescribeProfile(features []string) (string, bool) {
 	return profile, ok
 }
 
+// standardDescribeDefinitionFeatures holds the effective features of the
+// checked-in scratch definitions behind the API 62.0 and 67.0 describe
+// captures whose settings add tokens that the API 68 signatures omit.
+var standardDescribeDefinitionFeatures = map[string][]string{
+	"P4":               {project.StandardFieldEditionDeveloper, "Communities", "NetworksEnabled"},
+	"P8":               {project.StandardFieldEditionDeveloper, "OrderManagement", "OrderManagementEnabled"},
+	"P10":              {project.StandardFieldEditionDeveloper, "B2BCommerce", "Communities", "CommerceEnabled", "NetworksEnabled"},
+	"P10/license-only": {project.StandardFieldEditionDeveloper, "B2BCommerce", "Communities", "NetworksEnabled"},
+	"PU": {
+		project.StandardFieldEditionDeveloper, "Communities", "Entitlements", "MultiCurrency", "NetworksEnabled",
+		"OrderManagement", "OrderManagementEnabled", "PersonAccounts", "ProductsAndSchedules", "Quotes",
+		"SalesUser", "ServiceCloud", "StateAndCountryPicklist",
+	},
+}
+
+// StandardDescribeCaptureProfile selects the captured describe profile for an
+// exact API 68 signature or for the effective features of a checked-in
+// capture definition. Any other combination has no inferred profile.
+func StandardDescribeCaptureProfile(features []string) (string, bool) {
+	if profile, ok := StandardAPI68DescribeProfile(features); ok {
+		return profile, true
+	}
+	shape := make([]string, 0, len(features))
+	for _, feature := range features {
+		if feature != project.PlainDeveloperObjectShape && feature != project.PlainDeveloperDescribeShape {
+			shape = append(shape, feature)
+		}
+	}
+	signature := canonicalFeatureSignature(shape)
+	for name, definition := range standardDescribeDefinitionFeatures {
+		if canonicalFeatureSignature(definition) == signature {
+			return name, true
+		}
+	}
+	return "", false
+}
+
 func loadStandardAPI68Profile(name string) (standardAPI68Profile, bool) {
 	standardAPI68Once.Do(func() {
 		stream, err := gzip.NewReader(bytes.NewReader(standardAPI68DescribeData))
@@ -212,7 +249,7 @@ func StandardAPI68DescribeObjectForRoute(profile, object string, named bool) (Ob
 		if !strings.EqualFold(name, object) || value.Status != 200 || (named && !value.Named) || (!named && !value.Anonymous) {
 			continue
 		}
-		def := ObjectDefinition{APIName: value.Object.Name, Label: value.Object.Label, PluralLabel: value.Object.LabelPlural, Fields: describeFieldMap(value.Fields)}
+		def := ObjectDefinition{APIName: value.Object.Name, Label: value.Object.Label, PluralLabel: value.Object.LabelPlural, Fields: catalogFieldMap(value.Object.Name, value.Fields)}
 		for field := range def.Fields {
 			visible := value.FieldVisibility[field]
 			if (named && !visible.Named) || (!named && !visible.Anonymous) {

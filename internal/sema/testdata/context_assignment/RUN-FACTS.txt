@@ -1,0 +1,22 @@
+apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0
+routes=anonymous,named,istest
+rows=342
+native_complete=true
+recapture_date=2026-12-02
+recapture_edition=Enterprise
+recapture_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,63.0,64.0,65.0,66.0,68.0
+recapture_rows=306
+recapture_method=Versioned Tooling executeAnonymous and Apex Metadata deployment; accepted test methods verified individually using Tooling runTestsSynchronous or Metadata RunSpecifiedTests.
+source_sha256 cases.tsv 6cfb82ed116e311f43c83a0a5d4c5715b282600f0db86c37c4416ff54865643d
+source_sha256 date_now.apex ce6be55d1ed128edc075e321ae888aa616cde4802491f151451ebb63ae995846
+source_sha256 date_null.apex fc6c1fa4abd5c21343456a1e49bc3e4cd9d42ef382083a6d7527c5735ab63d26
+source_sha256 date_today.apex 6e34f522df7382d03c4c8d138d2243b3ece573d67b9bd5df4afb934577ed2479
+source_sha256 helper_insert.apex 0fbb4f7c0a3ddebbc112e98f4eb192ff677578078a803051adef52c197b85bc0
+source_sha256 list_insert.apex 5e0a8db46256e235894a7bee8beb96dc203092d105ad2f03378f94fde57ffbef
+source_sha256 project/config/project-scratch-def.json d347e1c723c17381a4caa701ee9ef4da280e7bad103ff16bcb7964661411ae37
+source_sha256 project/force-app/main/default/classes/AssignmentHelper.cls 3d8eddf0737a98ce6c1114cf00b1fc9acd5aca01fe19ae5ec63b20f0bb7f52a9
+source_sha256 project/force-app/main/default/classes/AssignmentHelper.cls-meta.xml 51b31c15ddf5991795178fa5135ba357ff8763579b875a9708c066328670eb4d
+source_sha256 project/force-app/main/default/objects/Specimen__c/Specimen__c.object-meta.xml 9bfc5ccfb2f25487c6365ec604fcfe88cd7049e7c09ca58d76e0eed3a153973a
+source_sha256 project/sfdx-project.json f1f53451ea0caab9f718ebb8b7598b79d47c1298f65bb37f549f280b2e199ef9
+source_sha256 scalar_result.apex 079cd1af916249ac124b9d0cc1e182f28806b6a75889880f8eed59623740812a
+Scratch cleanup verified by the Dev Hub: ScratchOrgInfo.Status=Deleted and zero matching ActiveScratchOrg rows.

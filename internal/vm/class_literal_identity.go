@@ -7,6 +7,11 @@ import "strings"
 // Nongeneric shadow literals keep their original display spelling.
 func (vm *VM) lexicalClassLiteralToken(name string, token Value) Value {
 	token.dependencyClassLiteral = true
+	// Bare Address.class deserializes the compound value even when
+	// reflection also identifies the standard Address record.
+	if strings.EqualFold(name, "Address") && strings.EqualFold(typeValueIdentityName(token), "Schema.Address") {
+		token.jsonCompoundAddressClassLiteral = true
+	}
 	if platform, ok := vm.scalarPlatformClassLiteral(name); ok {
 		token.Text = platform
 		if token.Fields == nil {
@@ -92,6 +97,9 @@ func schemaMetadataClassAlias(name string) (string, bool) {
 func jsonDeserializeTypeName(token Value) string {
 	if token.lexicalClassLiteral {
 		return typeValueIdentityName(token)
+	}
+	if token.jsonCompoundAddressClassLiteral {
+		return "System.Address"
 	}
 	return typeValueName(token)
 }

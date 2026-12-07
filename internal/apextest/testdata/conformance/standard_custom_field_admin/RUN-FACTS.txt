@@ -5,3 +5,14 @@ metadata: Account.Probe_A__c and Account.Probe_B__c, Text(255), deployed with no
 route: named @IsTest methods, one transaction each, no System.runAs. Each org ran each class twice; all four runs agree on every row. The org.tsv holds one row per method and API.
 methods: a* run as the default administrator; p* first insert a PermissionSetAssignment of Probe_Access for the running administrator. A and B name the field written. ins, upd: insert and update statements; dbit, dbif: Database.insert allOrNone true and false; dbu: Database.update allOrNone false; sel: dynamic SELECT of the field.
 observation: text after "=>" in the assertion message; "ok" means no exception; "fail <status>:<message>" is a failed SaveResult; "stored=" is a dynamic SELECT of the field after the operation (readfail: the query threw).
+
+Additional capture on 2026-12-02 UTC using the same Developer Edition scratch org for the full missing-version sweep.
+Class source APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0. Named @IsTest methods per version: 24.
+Source: project FlsTest62 with the class name and class apiVersion set per version. Metadata API 67.0 deployment, synchronous named tests, assertion-message transport.
+Cleanup for the 2026-12-02 capture: the Dev Hub reported Deleted and returned no matching ActiveScratchOrg.
+
+Independent native recapture, 2026-12-02 05:18:57 UTC through 2026-12-02 05:46:42 UTC.
+One fresh Developer Edition scratch org served all 13 fixtures. The Dev Hub confirmed deletion after capture. Salesforce CLI 2.159.7 and its installed SDK.
+APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Deployed the synthetic Account fields and unassigned permission sets. Compared the 24 administrator method observations from the versioned FlsTest class at each requested API.
+All 408 observations matched the corresponding org.tsv rows.

@@ -3,6 +3,7 @@ package compile
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -96,38 +97,54 @@ type compileResult struct {
 type compileRoots struct {
 	ScriptRoot     string
 	DependencyRoot string
+	dependencyDir  string
+}
+
+// lwcDependencyDir uses the path selected and leased by the compile entry
+// points. Direct compiler helpers can also be used with caller-provided roots.
+func (roots compileRoots) lwcDependencyDir() string {
+	if roots.dependencyDir != "" {
+		return roots.dependencyDir
+	}
+	if shared := strings.TrimSpace(os.Getenv("GLADE_LWC_DEPS_DIR")); shared != "" {
+		return shared
+	}
+	return filepath.Join(roots.DependencyRoot, "third_party", "lwc")
 }
 
 const (
-	minimumLWCSourceAPIVersion = 59
+	// Native deploys admit the captured 49.0 bundles. Older compiler
+	// semantics are mapped separately to the 58.0 compiler floor.
+	minimumLWCSourceAPIVersion = 49
 	// Unversioned bundles use the highest version covered by native controls.
 	maximumLWCSourceAPIVersion = 68
 )
 
 func Compile(p project.Project, opts Options) (Manifest, error) {
+	return CompileContext(context.Background(), p, opts)
+}
+
+// CompileContext compiles a project and cancels its Node process when ctx ends.
+func CompileContext(ctx context.Context, p project.Project, opts Options) (Manifest, error) {
+	if err := ctx.Err(); err != nil {
+		return Manifest{}, err
+	}
 	if strings.TrimSpace(opts.OutDir) == "" {
 		return Manifest{}, fmt.Errorf("compile: OutDir is required")
 	}
-	roots := compileRoots{
-		ScriptRoot:     strings.TrimSpace(opts.RepoRoot),
-		DependencyRoot: strings.TrimSpace(opts.RepoRoot),
-	}
-	var release func()
-	if roots.ScriptRoot == "" {
-		dependencyRoot, leaseRelease, err := gladehome.LeaseEnsuredRoot()
-		if err != nil {
-			return Manifest{}, err
-		}
-		roots = compileToolchainRootsFor(dependencyRoot)
-		release = leaseRelease
-	} else {
+	// As in CompileBatch, project configuration errors take precedence over
+	// an explicit dependency override, which only the compiler consumes.
+	override := strings.TrimSpace(os.Getenv("GLADE_LWC_DEPS_DIR"))
+	var roots compileRoots
+	if override == "" {
+		var release func()
 		var err error
-		release, err = gladehome.LeaseManagedRoot(roots.DependencyRoot)
+		roots, release, err = leaseDefaultCompileRoots(ctx, strings.TrimSpace(opts.RepoRoot))
 		if err != nil {
 			return Manifest{}, err
 		}
+		defer release()
 	}
-	defer release()
 	namespace := strings.TrimSpace(opts.Namespace)
 	if namespace == "" {
 		namespace = strings.TrimSpace(p.Namespace)
@@ -149,9 +166,20 @@ func Compile(p project.Project, opts Options) (Manifest, error) {
 	}
 	cfg.LightningModules = opts.LightningModules
 	cfg.CompleteLocalModuleInventory = opts.CompleteLocalModuleInventory
+	if override != "" {
+		var release func()
+		roots, release, err = leaseCompileOverride(ctx, strings.TrimSpace(opts.RepoRoot), override)
+		if err != nil {
+			return Manifest{}, err
+		}
+		defer release()
+	}
 	result, handled, err := compileWithoutBundles(p, cfg, roots)
 	if !handled && err == nil {
-		result, err = runCompiler(p, cfg, roots)
+		result, err = runCompilerContext(ctx, p, cfg, roots)
+	}
+	if err := ctx.Err(); err != nil {
+		return Manifest{}, err
 	}
 	if err != nil {
 		return Manifest{}, err
@@ -171,23 +199,19 @@ func CompileBatch(p project.Project, opts Options) (map[string]BundleResult, err
 	if strings.TrimSpace(opts.OutDir) == "" {
 		return nil, fmt.Errorf("compile: OutDir is required")
 	}
-	roots := compileRoots{ScriptRoot: strings.TrimSpace(opts.RepoRoot), DependencyRoot: strings.TrimSpace(opts.RepoRoot)}
-	var release func()
-	if roots.ScriptRoot == "" {
-		dependencyRoot, leaseRelease, err := gladehome.LeaseEnsuredRoot()
-		if err != nil {
-			return nil, err
-		}
-		roots = compileToolchainRootsFor(dependencyRoot)
-		release = leaseRelease
-	} else {
+	// Preserve setup errors from the selected default toolchain. An explicit
+	// dependency override is consumed only by bundles that reach Node.
+	override := strings.TrimSpace(os.Getenv("GLADE_LWC_DEPS_DIR"))
+	var roots compileRoots
+	if override == "" {
+		var release func()
 		var err error
-		release, err = gladehome.LeaseManagedRoot(roots.DependencyRoot)
+		roots, release, err = leaseDefaultCompileRoots(context.Background(), strings.TrimSpace(opts.RepoRoot))
 		if err != nil {
 			return nil, err
 		}
+		defer release()
 	}
-	defer release()
 	projectRoot, err := filepath.Abs(p.Root)
 	if err != nil {
 		return nil, err
@@ -269,6 +293,14 @@ func CompileBatch(p project.Project, opts Options) (map[string]BundleResult, err
 	}
 	if len(cfg.LWCMetaFiles) == 0 {
 		return results, nil
+	}
+	if override != "" {
+		var release func()
+		roots, release, err = leaseCompileOverride(context.Background(), strings.TrimSpace(opts.RepoRoot), override)
+		if err != nil {
+			return nil, err
+		}
+		defer release()
 	}
 	compiled, err := runCompiler(p, cfg, roots)
 	if err != nil {
@@ -373,10 +405,7 @@ func compileWithoutBundles(p project.Project, cfg compileConfig, roots compileRo
 	if _, err := gladehome.NodeExecutable(); err != nil {
 		return compileResult{}, false, nil
 	}
-	toolchainDir := filepath.Join(roots.DependencyRoot, "third_party", "lwc")
-	if shared := strings.TrimSpace(os.Getenv("GLADE_LWC_DEPS_DIR")); shared != "" {
-		toolchainDir = shared
-	}
+	toolchainDir := roots.lwcDependencyDir()
 	for _, name := range []string{"@babel/parser", "@babel/traverse", "@lwc/compiler", "@lwc/template-compiler", "@lwc/shared"} {
 		if _, err := os.Stat(filepath.Join(toolchainDir, "node_modules", filepath.FromSlash(name), "package.json")); err != nil {
 			return compileResult{}, false, nil
@@ -396,6 +425,10 @@ func compileWithoutBundles(p project.Project, cfg compileConfig, roots compileRo
 }
 
 func runCompiler(p project.Project, cfg compileConfig, roots compileRoots) (compileResult, error) {
+	return runCompilerContext(context.Background(), p, cfg, roots)
+}
+
+func runCompilerContext(ctx context.Context, p project.Project, cfg compileConfig, roots compileRoots) (compileResult, error) {
 	node, err := gladehome.NodeExecutable()
 	if err != nil {
 		return compileResult{}, fmt.Errorf("lwc compile: %w", err)
@@ -404,13 +437,13 @@ func runCompiler(p project.Project, cfg compileConfig, roots compileRoots) (comp
 	// the streaming protocol when that exact script advertises support for it.
 	script, err := os.ReadFile(filepath.Join(roots.ScriptRoot, "third_party", "lwc", "compile.mjs"))
 	if err != nil || !bytes.Contains(script, []byte("// glade-compiler-protocol: two-phase-v1")) {
-		return runLegacyCompiler(p, cfg, roots, node)
+		return runLegacyCompiler(ctx, p, cfg, roots, node)
 	}
 	payload, err := json.Marshal(cfg)
 	if err != nil {
 		return compileResult{}, err
 	}
-	cmd := lwcCompilerCommand(roots, node)
+	cmd := lwcCompilerCommand(ctx, roots, node)
 	cmd.Args = append(cmd.Args, "--two-phase")
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
@@ -486,15 +519,12 @@ func runCompiler(p project.Project, cfg compileConfig, roots compileRoots) (comp
 
 // runLegacyCompiler preserves compatibility with installed scripts predating
 // the streaming protocol. New scripts advertise their protocol in the source.
-func runLegacyCompiler(p project.Project, cfg compileConfig, roots compileRoots, node string) (compileResult, error) {
+func runLegacyCompiler(ctx context.Context, p project.Project, cfg compileConfig, roots compileRoots, node string) (compileResult, error) {
 	payload, err := json.Marshal(cfg)
 	if err != nil {
 		return compileResult{}, err
 	}
-	cmd := lwcCompilerCommand(roots, node)
-	cmd.Args = append(cmd.Args, "--salesforce-import-references")
-	cmd.Stdin = bytes.NewReader(payload)
-	out, err := cmd.CombinedOutput()
+	out, err := runLegacyCompilerPass(ctx, roots, node, payload, "--salesforce-import-references")
 	if err != nil {
 		return compileResult{}, fmt.Errorf("lwc compile: %w\n%s", err, out)
 	}
@@ -510,9 +540,7 @@ func runLegacyCompiler(p project.Project, cfg compileConfig, roots compileRoots,
 	if err != nil {
 		return compileResult{}, err
 	}
-	cmd = lwcCompilerCommand(roots, node)
-	cmd.Stdin = bytes.NewReader(payload)
-	out, err = cmd.CombinedOutput()
+	out, err = runLegacyCompilerPass(ctx, roots, node, payload)
 	if err != nil {
 		return compileResult{}, fmt.Errorf("lwc compile: %w\n%s", err, out)
 	}
@@ -523,13 +551,37 @@ func runLegacyCompiler(p project.Project, cfg compileConfig, roots compileRoots,
 	return result, nil
 }
 
-func lwcCompilerCommand(roots compileRoots, node string) *exec.Cmd {
-	script := filepath.Join(roots.ScriptRoot, "third_party", "lwc", "compile.mjs")
-	cmd := exec.Command(node, script)
-	toolchainDir := filepath.Join(roots.DependencyRoot, "third_party", "lwc")
-	if shared := strings.TrimSpace(os.Getenv("GLADE_LWC_DEPS_DIR")); shared != "" {
-		toolchainDir = shared
+func runLegacyCompilerPass(ctx context.Context, roots compileRoots, node string, payload []byte, args ...string) ([]byte, error) {
+	cmd := lwcCompilerCommand(ctx, roots, node)
+	cmd.Args = append(cmd.Args, args...)
+	cmd.Stdin = bytes.NewReader(payload)
+	output, err := cmd.StdoutPipe()
+	if err != nil {
+		return nil, err
 	}
+	cmd.Stderr = cmd.Stdout
+	if err := cmd.Start(); err != nil {
+		return nil, err
+	}
+	// Wait stops watching the context once it reaps the launcher. Drain
+	// output first so cancellation can still kill descendants holding the pipe.
+	out, readErr := io.ReadAll(output)
+	if err := cmd.Wait(); err != nil {
+		return out, err
+	}
+	return out, readErr
+}
+
+// Legacy bundles are compiled with the pinned compiler's API 58 semantics.
+// This avoids changing the compiler's version table based on deploy-only rows.
+func lwcCompilerCommand(ctx context.Context, roots compileRoots, node string) *exec.Cmd {
+	script := filepath.Join(roots.ScriptRoot, "third_party", "lwc", "compile.mjs")
+	args := []string{script}
+	cmd := exec.CommandContext(ctx, node, args...)
+	if ctx.Done() != nil {
+		configureCompilerCancellation(cmd)
+	}
+	toolchainDir := roots.lwcDependencyDir()
 	cmd.Dir = toolchainDir
 	cmd.Env = append(os.Environ(), "GLADE_LWC_TOOLCHAIN_DIR="+toolchainDir)
 	return cmd
@@ -546,6 +598,7 @@ func buildCompileConfig(p project.Project, projectRoot, outDir, namespace string
 	if len(p.LWCMetaFiles) > 1 {
 		keys = make([]string, 0, len(p.LWCMetaFiles))
 	}
+	resolveNamespace := p.SourceNamespaceResolver()
 	for _, metaPath := range p.LWCMetaFiles {
 		root := filepath.Clean(filepath.Dir(metaPath))
 		relative, err := filepath.Rel(projectRoot, root)
@@ -553,7 +606,7 @@ func buildCompileConfig(p project.Project, projectRoot, outDir, namespace string
 			return compileConfig{}, fmt.Errorf("LWC metadata escapes project root: %s", metaPath)
 		}
 		key := filepath.ToSlash(relative)
-		consumerOwned[key] = p.SourceNamespaceForFile(metaPath, p.Namespace) == p.Namespace
+		consumerOwned[key] = resolveNamespace(metaPath, p.Namespace) == p.Namespace
 		if _, exists := versions[key]; exists {
 			return compileConfig{}, fmt.Errorf("multiple LWC metadata files for bundle %s", key)
 		}
@@ -576,12 +629,17 @@ func buildCompileConfig(p project.Project, projectRoot, outDir, namespace string
 		version := meta.APIVersion
 		if version == "" {
 			// Unversioned bundles use the compiler default, independently of
-			// the project's deployment API. Explicit bundle versions stay exact.
+			// the project's deployment API. Legacy versions use 58 compiler semantics.
 			version = fmt.Sprintf("%d.0", maximumLWCSourceAPIVersion)
 		}
 		major, err := resolveLWCSourceAPIVersion(version)
 		if err != nil {
 			return compileConfig{}, fmt.Errorf("%s: %w", filepath.ToSlash(metaPath), err)
+		}
+		// Native captures establish admission of older bundles, not their full
+		// compiler semantics. Use the pinned compiler's oldest supported version.
+		if major < 58 {
+			major = 58
 		}
 		versions[key] = major
 		for _, cfg := range meta.TargetConfigs {
@@ -629,6 +687,11 @@ func buildCompileConfig(p project.Project, projectRoot, outDir, namespace string
 }
 
 func resolveLWCSourceAPIVersion(raw string) (int, error) {
+	// Check admission before PreserveSource clamps historical versions to its floor.
+	requested := strings.TrimPrefix(strings.TrimSpace(raw), "v")
+	if major, ok := apexversion.Major(requested); ok && major < minimumLWCSourceAPIVersion {
+		return 0, fmt.Errorf("unsupported LWC source API version %q; supported versions: %d.0 through %d.0", raw, minimumLWCSourceAPIVersion, maximumLWCSourceAPIVersion)
+	}
 	resolved, err := apexversion.PreserveSource(raw)
 	if err != nil {
 		return 0, fmt.Errorf("unsupported LWC source API version %q; supported versions: %d.0 through %d.0", raw, minimumLWCSourceAPIVersion, maximumLWCSourceAPIVersion)
@@ -643,13 +706,65 @@ func resolveLWCSourceAPIVersion(raw string) (int, error) {
 // FindRepoRoot returns the glade source checkout (for testdata and development files).
 func FindRepoRoot() (string, error) {
 	if strings.TrimSpace(os.Getenv("GLADE_LWC_DEPS_DIR")) != "" {
-		if root, err := gladehome.CompilerSourceRoot(); err == nil {
-			if _, err := os.Stat(filepath.Join(root, "third_party", "lwc", "compile.mjs")); err == nil {
-				return root, nil
-			}
+		if root := compilerSourceRoot(); root != "" {
+			return root, nil
 		}
 	}
 	return gladehome.RepoRoot()
+}
+
+func leaseDefaultCompileRoots(ctx context.Context, root string) (compileRoots, func(), error) {
+	roots := compileRoots{ScriptRoot: root, DependencyRoot: root}
+	var release func()
+	var err error
+	if root == "" {
+		root, release, err = gladehome.LeaseEnsuredRootContext(ctx)
+		if err != nil {
+			return compileRoots{}, nil, err
+		}
+		roots, err = compileToolchainRootsFor(root)
+		if err != nil {
+			release()
+			return compileRoots{}, nil, err
+		}
+	} else {
+		release, err = gladehome.LeaseManagedRootContext(ctx, root)
+		if err != nil {
+			return compileRoots{}, nil, err
+		}
+	}
+	roots.dependencyDir = filepath.Join(roots.DependencyRoot, "third_party", "lwc")
+	return roots, release, nil
+}
+
+func leaseCompileOverride(ctx context.Context, root, override string) (compileRoots, func(), error) {
+	dir, err := filepath.Abs(override)
+	if err != nil {
+		return compileRoots{}, nil, err
+	}
+	if root == "" {
+		root = compilerSourceRoot()
+		if root == "" {
+			root, err = gladehome.EnsureRootContext(ctx)
+			if err != nil {
+				return compileRoots{}, nil, err
+			}
+		}
+	}
+	release, err := gladehome.LeaseLWCCompilerOverrideContext(ctx, root, dir)
+	if err != nil {
+		return compileRoots{}, nil, err
+	}
+	return compileRoots{ScriptRoot: root, DependencyRoot: root, dependencyDir: dir}, release, nil
+}
+
+func compilerSourceRoot() string {
+	if root, err := gladehome.CompilerSourceRoot(); err == nil {
+		if _, err := os.Stat(filepath.Join(root, "third_party", "lwc", "compile.mjs")); err == nil {
+			return root
+		}
+	}
+	return ""
 }
 
 func compileToolchainRoots() (compileRoots, error) {
@@ -657,20 +772,21 @@ func compileToolchainRoots() (compileRoots, error) {
 	if err != nil {
 		return compileRoots{}, err
 	}
-	return compileToolchainRootsFor(dependencyRoot), nil
+	return compileToolchainRootsFor(dependencyRoot)
 }
 
-func compileToolchainRootsFor(dependencyRoot string) compileRoots {
+func compileToolchainRootsFor(dependencyRoot string) (compileRoots, error) {
 	roots := compileRoots{
 		ScriptRoot:     dependencyRoot,
 		DependencyRoot: dependencyRoot,
 	}
-	if sourceRoot, err := gladehome.CompilerSourceRoot(); err == nil {
-		if _, err := os.Stat(filepath.Join(sourceRoot, "third_party", "lwc", "compile.mjs")); err == nil {
-			roots.ScriptRoot = sourceRoot
+	if sourceRoot := compilerSourceRoot(); sourceRoot != "" {
+		if err := gladehome.CheckLWCSourceCompatibility(sourceRoot, dependencyRoot); err != nil {
+			return compileRoots{}, err
 		}
+		roots.ScriptRoot = sourceRoot
 	}
-	return roots
+	return roots, nil
 }
 
 func relativize(root string, paths []string) []string {

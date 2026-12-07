@@ -17,6 +17,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 const (
@@ -52,6 +53,44 @@ type testCachePayload struct {
 	ZeroFieldFlags []zeroFieldFlags `json:"zeroFieldFlags,omitempty"`
 	// EmptyLabelSources restores empty label translation sources; see zero_flags.go.
 	EmptyLabelSources []int `json:"emptyLabelSources,omitempty"`
+}
+
+// encodeTestCachePayload keeps the original wire schema for entries with no
+// conditional Visualforce registrations. Gob includes all exported fields in
+// the type descriptor, even when their values are empty. Its decoder matches
+// fields by name, so both schemas restore directly into testCachePayload.
+func encodeTestCachePayload(w io.Writer, payload testCachePayload) error {
+	encoder := gob.NewEncoder(w)
+	if len(payload.Runtime.PageRegistryCandidates) != 0 {
+		return encoder.Encode(payload)
+	}
+
+	// Gob also records these type names in the stream.
+	type CompiledRuntime struct {
+		Methods              map[string]vm.Method
+		Classes              []vm.Class
+		Triggers             []vm.Trigger
+		PageNames            []string
+		PageSourcesValidated bool
+	}
+	type testCachePayload struct {
+		Org               storage.OrgState
+		Runtime           CompiledRuntime
+		ZeroFieldFlags    []zeroFieldFlags
+		EmptyLabelSources []int
+	}
+	return encoder.Encode(testCachePayload{
+		Org: payload.Org,
+		Runtime: CompiledRuntime{
+			Methods:              payload.Runtime.Methods,
+			Classes:              payload.Runtime.Classes,
+			Triggers:             payload.Runtime.Triggers,
+			PageNames:            payload.Runtime.PageNames,
+			PageSourcesValidated: payload.Runtime.PageSourcesValidated,
+		},
+		ZeroFieldFlags:    payload.ZeroFieldFlags,
+		EmptyLabelSources: payload.EmptyLabelSources,
+	})
 }
 
 func Clear(projectRoot, subdir string) error {
@@ -440,7 +479,7 @@ func writeSplitTestCacheWithStatsAfterRootOpened(entry *Entry, subdir string, af
 	writeErr := func() error {
 		defer cacheRoot.Remove(tmpName)
 		encodeStarted := time.Now()
-		encodeErr := gob.NewEncoder(counting).Encode(payload)
+		encodeErr := encodeTestCachePayload(counting, payload)
 		stats.EncodeNS = time.Since(encodeStarted).Nanoseconds()
 		if encodeErr != nil {
 			_ = tmp.Close()

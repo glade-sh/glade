@@ -1,0 +1,6 @@
+method	sharing	object	access_mode
+d2_del_W_def	with	Sam_Sh__c	default
+d2_del_W_sys	with	Sam_Sh__c	system
+d2_del_Wo_sys	without	Sam_Sh__c	system
+d6_07_none_del_W_def	with	Sam_None__c	default
+d6_07_none_del_W_sys	with	Sam_None__c	system

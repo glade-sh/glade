@@ -1,0 +1,5 @@
+Source: origin/campaign/advisor/version-oracle commit 3297c1028a8a34d415942a848d10ece4c87ace71
+Native oracle: org.tsv, captured on the istest route.
+Cases: two saved test methods, each at API 50.0, 58.0, 62.0, and 68.0; eight native rows.
+No native version boundary is observed in these samples. Intermediate API versions and anonymous execution are not captured.
+Oracle README reports scratch deletion was verified and Glade used the bound Tier 1 binary.

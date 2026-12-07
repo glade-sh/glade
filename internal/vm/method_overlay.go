@@ -1,81 +1,83 @@
 package vm
 
 import (
+	"maps"
 	"strings"
 	"sync/atomic"
 )
 
-// methodTableOverlay holds methods registered on a clone whose Methods,
-// MethodOverloads and MethodFolded maps are still shared with the source VM.
-// A key present in the overlay replaces the shared entry for that key; the
-// overlay slices already contain the shared entries followed by the new
-// registrations, in registration order. The overlay only grows: unregister and
-// trigger registration materialize private maps through
-// ensureRuntimeArtifactsOwned first.
+// methodTableOverlay holds registrations made while the compiled method tables
+// are shared. Each layer replaces entries by key. Its overload slices contain
+// the full effective registration order for that key.
 type methodTableOverlay struct {
 	methods   map[string]Method
 	overloads map[string][]Method
 	folded    map[string][]Method
-
-	// published is set once the maps are visible to another overlay. A
-	// published overlay copies its maps before its next write. borrowed marks
-	// an overlay whose maps came from clone and are not yet private. Clones
-	// are made concurrently from a frozen source, hence the atomic flag.
+	parent    *methodTableOverlay
+	depth     int
 	published atomic.Bool
-	borrowed  bool
 }
 
-// clone returns an overlay that reads the same entries. It copies nothing:
-// both sides copy their maps on their first write (privatize).
+// A clone publishes the current layer unchanged. Both VMs add subsequent
+// registrations in their own layer. Frozen sources can publish concurrently.
 func (o *methodTableOverlay) clone() *methodTableOverlay {
-	if o == nil {
-		return nil
+	if o != nil {
+		o.published.Store(true)
 	}
-	o.published.Store(true)
-	return &methodTableOverlay{
-		methods:   o.methods,
-		overloads: o.overloads,
-		folded:    o.folded,
-		borrowed:  true,
-	}
+	return o
 }
 
-// privatize gives the overlay its own maps if they are shared. Overlay slices
-// are never appended in place, so the copies keep sharing them.
-func (o *methodTableOverlay) privatize() {
-	if !o.borrowed && !o.published.Load() {
+const methodOverlayMaxDepth = 4
+
+func newMethodTableOverlay(parent *methodTableOverlay) *methodTableOverlay {
+	out := &methodTableOverlay{
+		methods:   make(map[string]Method),
+		overloads: make(map[string][]Method),
+		folded:    make(map[string][]Method),
+		depth:     1,
+	}
+	if parent != nil {
+		if parent.depth == methodOverlayMaxDepth {
+			// Bound lookup cost for repeated clone-and-register chains.
+			parent.copyTo(out, false)
+		} else {
+			out.parent = parent
+			out.depth = parent.depth + 1
+		}
+	}
+	return out
+}
+
+// copyTo applies older layers first so the latest registration wins. A new
+// overlay can share the slices, which are never appended to in place.
+func (o *methodTableOverlay) copyTo(out *methodTableOverlay, cloneLists bool) {
+	if o == nil {
 		return
 	}
-	methods := make(map[string]Method, len(o.methods)+1)
-	for name, method := range o.methods {
-		methods[name] = method
+	o.parent.copyTo(out, cloneLists)
+	maps.Copy(out.methods, o.methods)
+	if !cloneLists {
+		maps.Copy(out.overloads, o.overloads)
+		maps.Copy(out.folded, o.folded)
+		return
 	}
-	overloads := make(map[string][]Method, len(o.overloads)+1)
 	for name, list := range o.overloads {
-		overloads[name] = list
+		out.overloads[name] = append([]Method(nil), list...)
 	}
-	folded := make(map[string][]Method, len(o.folded)+1)
 	for name, list := range o.folded {
-		folded[name] = list
+		out.folded[name] = append([]Method(nil), list...)
 	}
-	o.methods, o.overloads, o.folded = methods, overloads, folded
-	o.borrowed = false
-	o.published.Store(false)
 }
 
 // registerSharedMethod is RegisterMethod for a VM whose method maps are shared.
 // It records the registration in the overlay instead of copying every shared
 // map, and leaves the same effective tables as the copy-then-append path.
 func (vm *VM) registerSharedMethod(method Method) {
-	if vm.methodOverlay == nil {
-		vm.methodOverlay = &methodTableOverlay{
-			methods:   make(map[string]Method),
-			overloads: make(map[string][]Method),
-			folded:    make(map[string][]Method),
-		}
-	}
 	overlay := vm.methodOverlay
-	overlay.privatize()
+	if overlay == nil || overlay.published.Load() {
+		overlay = newMethodTableOverlay(overlay)
+		vm.methodOverlay = overlay
+	}
 	overlay.methods[method.Name] = method
 	overlay.overloads[method.Name] = appendMethodCopy(vm.registeredOverloads(method.Name), method)
 	foldedName := strings.ToLower(method.Name)
@@ -88,48 +90,45 @@ func appendMethodCopy(methods []Method, method Method) []Method {
 	return append(out, method)
 }
 
-// applyTo writes the overlay into private method maps.
+// applyTo writes the overlay into private method maps. The owned registration
+// path can append in place, so it receives independent overload slices.
 func (o *methodTableOverlay) applyTo(methods map[string]Method, overloads, folded map[string][]Method) {
-	if o == nil {
-		return
-	}
-	for name, method := range o.methods {
-		methods[name] = method
-	}
-	for name, list := range o.overloads {
-		overloads[name] = append([]Method(nil), list...)
-	}
-	for name, list := range o.folded {
-		folded[name] = append([]Method(nil), list...)
-	}
+	o.copyTo(&methodTableOverlay{methods: methods, overloads: overloads, folded: folded}, true)
 }
 
 // RangeRegisteredMethods visits the effective method table, including methods
-// registered on a clone. An overlay entry replaces the shared entry of the same
-// name, just as it does for method lookup.
+// registered on a clone. Each name appears once across the explicit tables.
 func (vm *VM) RangeRegisteredMethods(visit func(Method)) {
+	overlay := vm.methodOverlay
 	for name, method := range vm.Methods {
-		if vm.methodOverlay != nil {
-			if _, overridden := vm.methodOverlay.methods[name]; overridden {
-				continue
-			}
-		}
-		visit(method)
-	}
-	if vm.methodOverlay != nil {
-		for _, method := range vm.methodOverlay.methods {
+		if _, owner := overlay.lookupMethod(name); owner == nil {
 			visit(method)
+		}
+	}
+	for layer := overlay; layer != nil; layer = layer.parent {
+		for name, method := range layer.methods {
+			if _, owner := overlay.lookupMethod(name); owner == layer {
+				visit(method)
+			}
 		}
 	}
 	vm.rangeLazyMethods(visit)
 }
 
+// lookupMethod returns the newest overlay entry and the layer that owns it.
+func (o *methodTableOverlay) lookupMethod(name string) (Method, *methodTableOverlay) {
+	for layer := o; layer != nil; layer = layer.parent {
+		if method, ok := layer.methods[name]; ok {
+			return method, layer
+		}
+	}
+	return Method{}, nil
+}
+
 // registeredMethod reads vm.Methods through the clone overlay.
 func (vm *VM) registeredMethod(name string) (Method, bool) {
-	if vm.methodOverlay != nil {
-		if method, ok := vm.methodOverlay.methods[name]; ok {
-			return method, true
-		}
+	if method, owner := vm.methodOverlay.lookupMethod(name); owner != nil {
+		return method, true
 	}
 	if method, ok := vm.Methods[name]; ok {
 		return method, true
@@ -139,8 +138,8 @@ func (vm *VM) registeredMethod(name string) (Method, bool) {
 
 // registeredOverloads reads vm.MethodOverloads through the clone overlay.
 func (vm *VM) registeredOverloads(name string) []Method {
-	if vm.methodOverlay != nil {
-		if methods, ok := vm.methodOverlay.overloads[name]; ok {
+	for layer := vm.methodOverlay; layer != nil; layer = layer.parent {
+		if methods, ok := layer.overloads[name]; ok {
 			return methods
 		}
 	}
@@ -153,8 +152,8 @@ func (vm *VM) registeredOverloads(name string) []Method {
 // registeredFolded reads vm.MethodFolded through the clone overlay. The name
 // must already be lower case.
 func (vm *VM) registeredFolded(foldedName string) []Method {
-	if vm.methodOverlay != nil {
-		if methods, ok := vm.methodOverlay.folded[foldedName]; ok {
+	for layer := vm.methodOverlay; layer != nil; layer = layer.parent {
+		if methods, ok := layer.folded[foldedName]; ok {
 			return methods
 		}
 	}

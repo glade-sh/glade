@@ -1,0 +1,75 @@
+control	test_api	helper_api	result
+Active	50.0	50.0	System.AssertException: Assertion Failed: Expected: System.CalloutException|false|false|false, Actual: System.CalloutException|true|false|false
+Active	51.0	51.0	System.AssertException: Assertion Failed: Expected: System.CalloutException|false|false|false, Actual: System.CalloutException|true|false|false
+Active	52.0	52.0	System.AssertException: Assertion Failed: Expected: System.CalloutException|false|false|false, Actual: System.CalloutException|true|false|false
+Active	53.0	53.0	System.AssertException: Assertion Failed: Expected: System.CalloutException|false|false|false, Actual: System.CalloutException|true|false|false
+Active	54.0	54.0	System.AssertException: Assertion Failed: Expected: System.CalloutException|false|false|false, Actual: System.CalloutException|true|false|false
+Active	55.0	55.0	System.AssertException: Assertion Failed: Expected: System.CalloutException|false|false|false, Actual: System.CalloutException|true|false|false
+Active	56.0	56.0	System.AssertException: Assertion Failed: Expected: System.CalloutException|false|false|false, Actual: System.CalloutException|true|false|false
+Active	57.0	57.0	System.AssertException: Assertion Failed: Expected: System.CalloutException|false|false|false, Actual: System.CalloutException|true|false|false
+Active	58.0	58.0	System.AssertException: Assertion Failed: Expected: System.CalloutException|false|false|false, Actual: System.CalloutException|true|false|false
+Active	59.0	59.0	System.AssertException: Assertion Failed: Expected: System.CalloutException|false|false|false, Actual: System.CalloutException|true|false|false
+Active	60.0	60.0	Pass
+Active	61.0	61.0	Pass
+Active	62.0	62.0	Pass
+Active	63.0	63.0	Pass
+Active	64.0	64.0	Pass
+Active	65.0	65.0	Pass
+Active	66.0	66.0	Pass
+Active	67.0	67.0	Pass
+Active	68.0	68.0	Pass
+Active	50.0	62.0	Pass
+Active	51.0	62.0	Pass
+Active	52.0	62.0	Pass
+Active	53.0	62.0	Pass
+Active	54.0	62.0	Pass
+Active	55.0	62.0	Pass
+Active	56.0	62.0	Pass
+Active	57.0	62.0	Pass
+Active	58.0	62.0	Pass
+Active	59.0	62.0	Pass
+Active	60.0	62.0	Pass
+Active	61.0	62.0	Pass
+Active	63.0	62.0	Pass
+Active	64.0	62.0	Pass
+Active	65.0	62.0	Pass
+Active	66.0	62.0	Pass
+Active	67.0	62.0	Pass
+Active	68.0	62.0	Pass
+Release	50.0	50.0	System.CalloutException: You have uncommitted work pending. Please commit or rollback before calling out
+Release	51.0	51.0	System.CalloutException: You have uncommitted work pending. Please commit or rollback before calling out
+Release	52.0	52.0	System.CalloutException: You have uncommitted work pending. Please commit or rollback before calling out
+Release	53.0	53.0	System.CalloutException: You have uncommitted work pending. Please commit or rollback before calling out
+Release	54.0	54.0	System.CalloutException: You have uncommitted work pending. Please commit or rollback before calling out
+Release	55.0	55.0	System.CalloutException: You have uncommitted work pending. Please commit or rollback before calling out
+Release	56.0	56.0	System.CalloutException: You have uncommitted work pending. Please commit or rollback before calling out
+Release	57.0	57.0	System.CalloutException: You have uncommitted work pending. Please commit or rollback before calling out
+Release	58.0	58.0	System.CalloutException: You have uncommitted work pending. Please commit or rollback before calling out
+Release	59.0	59.0	System.CalloutException: You have uncommitted work pending. Please commit or rollback before calling out
+Release	60.0	60.0	Pass
+Release	61.0	61.0	Pass
+Release	62.0	62.0	Pass
+Release	63.0	63.0	Pass
+Release	64.0	64.0	Pass
+Release	65.0	65.0	Pass
+Release	66.0	66.0	Pass
+Release	67.0	67.0	Pass
+Release	68.0	68.0	Pass
+Release	50.0	62.0	Pass
+Release	51.0	62.0	Pass
+Release	52.0	62.0	Pass
+Release	53.0	62.0	Pass
+Release	54.0	62.0	Pass
+Release	55.0	62.0	Pass
+Release	56.0	62.0	Pass
+Release	57.0	62.0	Pass
+Release	58.0	62.0	Pass
+Release	59.0	62.0	Pass
+Release	60.0	62.0	Pass
+Release	61.0	62.0	Pass
+Release	63.0	62.0	Pass
+Release	64.0	62.0	Pass
+Release	65.0	62.0	Pass
+Release	66.0	62.0	Pass
+Release	67.0	62.0	Pass
+Release	68.0	62.0	Pass

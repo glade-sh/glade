@@ -7,6 +7,16 @@ import (
 	"syscall"
 )
 
+const installLockNoFollow = syscall.O_NOFOLLOW
+
+func installLockLinkCount(file *os.File) (uint64, error) {
+	info, err := file.Stat()
+	if err != nil {
+		return 0, err
+	}
+	return uint64(info.Sys().(*syscall.Stat_t).Nlink), nil
+}
+
 func lockInstallFile(file *os.File, exclusive bool) error {
 	lock := syscall.Flock_t{Type: syscall.F_RDLCK}
 	if exclusive {

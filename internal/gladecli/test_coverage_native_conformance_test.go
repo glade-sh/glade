@@ -992,3 +992,60 @@ func TestCodeCoverageSetupAsyncNative(t *testing.T) {
 		}
 	}
 }
+
+func TestInvalidatedTestDependencySignatureNativeConformance(t *testing.T) {
+	rows := readCoverageNativeRows(t)
+	for _, api := range []string{"62.0", "67.0"} {
+		t.Run(api, func(t *testing.T) {
+			const testClass = "RunnerCompileProbeTest"
+			root := writeCoverageNativeProject(t, api, coverageNativeCapture{
+				components: []string{"RunnerDependency"},
+				tests:      []string{testClass},
+			})
+			dependency := filepath.Join(root, "force-app", "main", "default", "classes", "RunnerDependency.cls")
+			after, err := os.ReadFile(dependency)
+			if err != nil {
+				t.Fatal(err)
+			}
+			before := strings.Replace(string(after), "value(String ignored)", "value()", 1)
+			if before == string(after) {
+				t.Fatal("fixture must have the changed signature")
+			}
+			writeTestFile(t, dependency, before)
+			args := []string{"--class", testClass, "--method", "readsDependency"}
+			if run, raw, code := runCoverageCLI(t, root, args...); code != 0 || run.Summary().Passed != 1 {
+				t.Fatalf("before changing signature: exit=%d stdout=%s", code, raw)
+			}
+
+			wantCode, wantMessage := -1, ""
+			for _, row := range rows {
+				if row.api != api || row.subject != "cr3-after" {
+					continue
+				}
+				switch row.kind {
+				case "run":
+					if _, err := fmt.Sscanf(row.detail, "status=%d", &wantCode); err != nil {
+						t.Fatal(err)
+					}
+				case "test":
+					_, message, ok := strings.Cut(row.detail, "|Fail|")
+					if !ok {
+						t.Fatalf("org.tsv:%d: missing failed test row", row.line)
+					}
+					_, diagnostic, _ := strings.Cut(message, ": ")
+					wantMessage = strings.TrimSuffix(diagnostic, "|")
+				}
+			}
+			if wantCode < 0 || wantMessage == "" {
+				t.Fatal("missing native invalidated-test result")
+			}
+
+			writeTestFile(t, dependency, string(after))
+			run, raw, code := runCoverageCLI(t, root, args...)
+			if code != wantCode || len(run.ExcludedClasses) != 1 || run.ExcludedClasses[0].ClassName != testClass ||
+				run.ExcludedClasses[0].Message != wantMessage || run.Summary().CompileErrors != 1 {
+				t.Fatalf("after changing signature: want exit=%d and %q, got exit=%d stdout=%s", wantCode, wantMessage, code, raw)
+			}
+		})
+	}
+}

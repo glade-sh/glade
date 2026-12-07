@@ -39,7 +39,17 @@ func (side firstNameInitialSide) keyed(b string) (bool, float64) {
 	if iy := firstNameInitialOf(fy); side.ix == utf8.RuneError || side.ix != iy || nameKeptApart[orderedPair(side.fx, fy)] {
 		return false, 0
 	}
+	if initialKeyNameVariants[[2]string{side.x, y}] {
+		return true, 100
+	}
 	return firstNameAlgorithms(side.x, y, side.fx, fy)
+}
+
+// Directed name variants observed after the compound First Name / Last Name
+// key selects a pair. C1.Kthree/Kfour/Kseven/Keight/Knine.f6 agree on this
+// confidence. Kone and Ksix keep the ordinary method key.
+var initialKeyNameVariants = map[[2]string]bool{
+	{"katie", "kate"}: true,
 }
 
 // firstNameInitialOf is the first letter or digit of a folded first name's

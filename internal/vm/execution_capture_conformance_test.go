@@ -26,8 +26,43 @@ func TestTestEntrySharingNativeConformance(t *testing.T) {
 	runExecutionCapture(t, "test_entry_sharing", 11)
 }
 
+func TestRunAsSystemQuerySharingNativeConformance(t *testing.T) {
+	const family = "runas_system_query_sharing"
+	fixture := filepath.Join("testdata", "conformance", family)
+	apis := []string{"50.0", "59.0", "61.0", "62.0", "67.0", "68.0"}
+	runExecutionCaptureFixtureAtAPIs(t, family, 2, fixture, apis)
+}
+
 func TestAsyncMixedDMLNativeConformance(t *testing.T) {
 	runExecutionCapture(t, "async_mixed_dml", 6)
+}
+
+func TestAsyncMixedDMLImplicitDrainNativeConformance(t *testing.T) {
+	const class = "VersionProbe3dee528c78f7"
+	fixture := filepath.Join("testdata", "conformance", "async_mixed_dml")
+	rows := executionCaptureTable(t, fixture, "implicit/org.tsv", "api|status|exception_type|message")
+	if len(rows) != 19 {
+		t.Fatalf("native rows = %d; want 19", len(rows))
+	}
+	for _, row := range rows {
+		t.Run(row[0], func(t *testing.T) {
+			index := executionCaptureIndex(t, fixture, row[0], filepath.Join("implicit", class+".cls"))
+			report := apextest.Run(index, apextest.Options{
+				SelectedClasses: []string{class}, SelectedMethod: "probe", NoDiskCache: true, Parallelism: 1,
+			})
+			if len(report.Suites) != 1 || len(report.Suites[0].Cases) != 1 {
+				t.Fatalf("expected one result: %+v", report.Summary())
+			}
+			result := report.Suites[0].Cases[0]
+			got := []string{string(result.Status), "", ""}
+			if result.Problem != nil {
+				got[1], got[2] = result.Problem.Type, result.Problem.ResultMessage()
+			}
+			if !reflect.DeepEqual(got, row[1:]) {
+				t.Fatalf("native %q; Glade %q", row[1:], got)
+			}
+		})
+	}
 }
 
 func TestAsyncMixedDMLAnonymousNativeConformance(t *testing.T) {
@@ -183,6 +218,11 @@ func runExecutionCapture(t *testing.T, family string, count int) {
 
 func runExecutionCaptureFixture(t *testing.T, family string, count int, fixture string, seedSource ...string) {
 	t.Helper()
+	runExecutionCaptureFixtureAtAPIs(t, family, count, fixture, []string{"62.0", "67.0"}, seedSource...)
+}
+
+func runExecutionCaptureFixtureAtAPIs(t *testing.T, family string, count int, fixture string, apis []string, seedSource ...string) {
+	t.Helper()
 	t.Cleanup(apextest.InvalidateRuntimeCaches)
 	table := func(name, header string) [][]string {
 		t.Helper()
@@ -195,7 +235,7 @@ func runExecutionCaptureFixture(t *testing.T, family string, count int, fixture 
 	if len(cases) != count {
 		t.Fatalf("cases=%d, want %d", len(cases), count)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			t.Parallel()
 			// Bind the helpers to this subtest so a failure never touches
@@ -496,7 +536,7 @@ func executionCaptureTable(t *testing.T, fixture, name, header string) [][]strin
 	return records[1:]
 }
 
-func executionCaptureIndex(t *testing.T, fixture, api string) typesys.Index {
+func executionCaptureIndex(t *testing.T, fixture, api string, extraClasses ...string) typesys.Index {
 	t.Helper()
 	root := t.TempDir()
 	write := func(name string, body []byte) {
@@ -508,6 +548,11 @@ func executionCaptureIndex(t *testing.T, fixture, api string) typesys.Index {
 		if err := os.WriteFile(path, body, 0644); err != nil {
 			t.Fatal(err)
 		}
+	}
+	writeClass := func(name string, body []byte) {
+		target := filepath.Join("force-app/main/default/classes", name)
+		write(target, body)
+		write(target+"-meta.xml", []byte("<ApexClass xmlns=\"http://soap.sforce.com/2006/04/metadata\"><apiVersion>"+api+"</apiVersion><status>Active</status></ApexClass>"))
 	}
 	write("sfdx-project.json", []byte(fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api)))
 	if shape, err := os.ReadFile(filepath.Join(fixture, "project-scratch-def.json")); err == nil {
@@ -538,17 +583,19 @@ func executionCaptureIndex(t *testing.T, fixture, api string) typesys.Index {
 				return err
 			}
 
-			target := filepath.Join("force-app/main/default", rel)
 			if dir == "sources" {
-				target = filepath.Join("force-app/main/default/classes", rel)
-				write(target+"-meta.xml", []byte("<ApexClass xmlns=\"http://soap.sforce.com/2006/04/metadata\"><apiVersion>"+api+"</apiVersion><status>Active</status></ApexClass>"))
+				writeClass(rel, body)
+			} else {
+				write(filepath.Join("force-app/main/default", rel), body)
 			}
-			write(target, body)
 			return nil
 		})
 		if err != nil {
 			t.Fatal(err)
 		}
+	}
+	for _, class := range extraClasses {
+		writeClass(filepath.Base(class), []byte(executionCaptureReadFile(t, fixture, class)))
 	}
 	if filepath.Base(fixture) == "publishing_date_arguments" {
 		// Project-runner setup uses a separate synthetic test; captured sources

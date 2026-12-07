@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { chmod, mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
@@ -36,6 +37,8 @@ test('manual verification fails closed and never extracts or executes the archiv
   assert.doesNotMatch(helper, /\btar\s+-|\.\/glade\s+version/)
 })
 
+const syntheticDigest = createHash('sha256').update('synthetic archive\n').digest('hex')
+
 const fakeCurl = `#!/bin/sh
 {
   printf 'curl'
@@ -62,12 +65,21 @@ case "$url" in
     test "$MOCK_CASE" = preview_version && body='{ "version": "v0.2.16-preview.1" }'
     ;;
   *SHA256SUMS.txt)
-    entry='0000000000000000000000000000000000000000000000000000000000000000  ./glade_v0.2.15_linux_amd64.tar.gz'
+    archive=glade_v0.2.15_linux_amd64.tar.gz
+    entry="${syntheticDigest}  ./$archive"
     body="$entry"
-    test "$MOCK_CASE" = checksum_missing && body='0000000000000000000000000000000000000000000000000000000000000000  ./other.tar.gz'
-    test "$MOCK_CASE" = checksum_duplicate && body="$entry
-$entry"
-    test "$MOCK_CASE" = checksum_bad_hex && body='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  ./glade_v0.2.15_linux_amd64.tar.gz'
+    case "$MOCK_CASE" in
+      checksum_bare) body="${syntheticDigest}  $archive" ;;
+      checksum_binary) body="${syntheticDigest} *./$archive" ;;
+      checksum_missing) body="${syntheticDigest}  ./other.tar.gz" ;;
+      checksum_similar_name) body="${syntheticDigest}  ./glade_v0X2X15_linux_amd64XtarXgz" ;;
+      checksum_duplicate) body="$entry
+$entry" ;;
+      checksum_alias_duplicate) body="$entry
+${syntheticDigest}  $archive" ;;
+      checksum_bad_hex) body="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  ./$archive" ;;
+      checksum_mismatch) body="0000000000000000000000000000000000000000000000000000000000000000  ./$archive" ;;
+    esac
     ;;
   *downloads.glade.sh/*.sigstore.json)
     case "$MOCK_CASE" in github_bundle|legacy_bundle|legacy_login|login_required) exit 22;; esac
@@ -94,7 +106,12 @@ const fakeChecksum = `#!/bin/sh
   for arg in "$@"; do printf ' <%s>' "$arg"; done
   printf '\n'
 } >>"$MOCK_LOG"
-test "$MOCK_CASE" != checksum_mismatch
+export PATH="$MOCK_HASH_PATH"
+if command -v shasum >/dev/null 2>&1; then
+  exec shasum "$@"
+fi
+shift 2
+exec sha256sum "$@"
 `
 
 const fakeGh = `#!/bin/sh
@@ -129,14 +146,19 @@ test('release verifier stops at every synthetic download and trust failure', asy
     'archive_download_fail',
     'checksum_download_fail',
     'checksum_missing',
+    'checksum_similar_name',
     'checksum_duplicate',
+    'checksum_alias_duplicate',
     'checksum_bad_hex',
     'checksum_mismatch',
     'provenance_fail',
     'cyclonedx_fail',
     'login_required'
   ]
-  const successModes = ['success', 'github_bundle', 'legacy_bundle', 'legacy_login', 'url_bundle']
+  const successModes = [
+    'success', 'checksum_bare', 'checksum_binary', 'github_bundle',
+    'legacy_bundle', 'legacy_login', 'url_bundle'
+  ]
 
   for (const mode of [...failureModes, ...successModes]) {
     const root = await mkdtemp(join(tmpdir(), 'glade-verifier-test-'))
@@ -158,6 +180,7 @@ test('release verifier stops at every synthetic download and trust failure', asy
         ...process.env,
         PATH: `${bin}${delimiter}${process.env.PATH}`,
         MOCK_CASE: mode,
+        MOCK_HASH_PATH: process.env.PATH,
         MOCK_LOG: log,
         TMPDIR: downloads
       }
@@ -165,7 +188,14 @@ test('release verifier stops at every synthetic download and trust failure', asy
 
     assert.equal(result.status === 0, successModes.includes(mode), `${mode}: ${result.stderr}`)
     const calls = await readFile(log, 'utf8')
-    if (mode === 'checksum_mismatch') assert.doesNotMatch(calls, /^gh(?: |$)/m)
+    if (mode === 'checksum_mismatch') {
+      assert.doesNotMatch(calls, /^gh(?: |$)/m)
+      assert.match(result.stderr, /checksum mismatch/)
+    }
+    if (mode === 'checksum_similar_name' || mode === 'checksum_alias_duplicate') {
+      assert.match(result.stderr, /expected exactly one valid checksum entry/)
+      assert.doesNotMatch(calls, /^checksum(?: |$)/m)
+    }
     if (mode === 'provenance_fail') assert.equal(calls.match(/^gh(?: |$)/gm)?.length, 1)
     if (mode === 'login_required') assert.match(result.stderr, /run gh auth login/)
     if (mode === 'github_bundle') {

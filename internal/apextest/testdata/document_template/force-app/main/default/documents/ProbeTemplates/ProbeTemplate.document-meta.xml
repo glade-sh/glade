@@ -1,0 +1,5 @@
+<Document xmlns="http://soap.sforce.com/2006/04/metadata">
+    <internalUseOnly>false</internalUseOnly>
+    <name>Probe Document</name>
+    <public>true</public>
+</Document>

@@ -3,9 +3,11 @@ package sema
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/typesys"
@@ -23,15 +25,29 @@ func TestStaticObjectChainNativeAnonymousNamedTestAndTriggerRoutes(t *testing.T)
 		statements[row[0]] = row[2]
 	}
 	rows, err := readTypeNamePinRows(filepath.Join(fixture, "org.tsv"))
-	if err != nil || len(rows) != 49 {
+	if err != nil || len(rows) != 1+19*4*6 {
 		t.Fatalf("native rows: %d, %v", len(rows), err)
 	}
+	// Each captured API has one observation for every route and case.
+	missing := make(map[[3]string]bool)
+	for major := 50; major <= 68; major++ {
+		for _, route := range []string{"anonymous", "named", "istest", "trigger"} {
+			for id := range statements {
+				missing[[3]string{strconv.Itoa(major) + ".0", route, id}] = true
+			}
+		}
+	}
 	for _, row := range rows[1:] {
+		if len(row) != 6 {
+			t.Fatalf("invalid native row: %v", row)
+		}
+		key := [3]string{row[0], row[1], row[2]}
+		if !missing[key] || statements[row[2]] == "" {
+			t.Fatalf("unexpected or repeated native row: %v", row)
+		}
+		delete(missing, key)
 		for _, namespace := range []string{"", "orchard"} {
 			t.Run(strings.Join(row[:3], "/")+"/namespace="+namespace, func(t *testing.T) {
-				if len(row) != 6 || statements[row[2]] == "" {
-					t.Fatalf("invalid native row: %v", row)
-				}
 				root := t.TempDir()
 				var paths []string
 				for _, name := range []string{"Holder.cls", "ReceiverValues.cls"} {
@@ -81,20 +97,9 @@ func TestStaticObjectChainNativeAnonymousNamedTestAndTriggerRoutes(t *testing.T)
 						t.Fatalf("native accepted chain; diagnostics: %v", result.Diagnostics)
 					}
 				} else {
-					if row[2] == "missing_instance_field" {
-						// This capture also exposes an existing anonymous class-path
-						// gap outside the qualified receiver fallback under test.
-						if row[1] == "anonymous" && namespace == "" && !result.HasErrors() {
-							t.Log("native rejection carried: unqualified anonymous missing-field chain; see LOCAL-CARRIES.txt")
-							return
-						}
-						if result.HasErrors() {
-							t.Log("missing-field rejection status matches; diagnostic wording carried in LOCAL-CARRIES.txt")
-							return
-						}
-					}
 					for _, d := range result.Diagnostics {
-						if d.NativeMessage == message {
+						// org.tsv:22-25 names only the missing instance field on all four routes.
+						if d.Severity == diagnostic.Error && d.NativeMessage == message {
 							return
 						}
 					}
@@ -102,5 +107,8 @@ func TestStaticObjectChainNativeAnonymousNamedTestAndTriggerRoutes(t *testing.T)
 				}
 			})
 		}
+	}
+	if len(missing) != 0 {
+		t.Fatalf("missing native observations: %v", missing)
 	}
 }

@@ -1,0 +1,16 @@
+# Independent check-only deployment controls
+
+On 2026-12-02 from 05:25 to 05:29 UTC, Salesforce returned component results for 114 check-only deployments in a fresh Developer scratch org. The Salesforce CLI converted the existing project sources to Metadata API format. Each deployment used transport API 68.0, NoTestRun, and a package manifest at the source version under test. Every Apex class in a package had its metadata version set to that same version. The Dev Hub confirmed deletion of the scratch org.
+
+Each bundle was deployed independently at every integer API version from 50.0 through 68.0. The companion file `live-deploy.tsv` records each returned component result, excluding the package manifest. Empty problem and location columns denote a successful component. A failed metadata component can also have an empty location.
+
+| Bundle | Sources under internal/apextest/testdata/conformance | Observation |
+| --- | --- | --- |
+| apex | All six classes from r6flow_expiry/api62 and nulls_order_orchestration_workitem_parent/project | Compilation reports missing types, fields and dependent expressions at older source versions. All six compile starting at API 57.0. |
+| namespace | The managed fixture’s gladens003 custom object and its field | An unpackaged deployment cannot create a component in the foreign namespace. The original managed capture records the subscriber namespace and installed field in standard_parent_routes/managed/installed-field.json. |
+| missing | SameGroupProbeTest from no_rows_same_group/project-overrides | The class cannot resolve the private custom object or its share type when staged by itself. |
+| restored | The same class plus the PrivateProbe__c object directory from no_rows_visibility/project | Both the class and the metadata compile. The original fixture runner overlays the projects in no_rows_same_group_test.go. |
+| recordtype | The BusinessLicenseApplication.RT record type from standard_recordtype_picklist_default/project | The plain scratch org lacks the object required by the record type. The original configured fixture records successful BusinessLicenseApplication observations in org.tsv. |
+| rtcontrol | The Account.RT record type from the same fixture | The same deployment procedure accepts this record type. |
+
+The local replay used fresh project copies at each source API. It overlaid no_rows_same_group/project-overrides on no_rows_visibility/project, included the complete managed and record-type fixture projects, and selected SameGroupProbeTest and R6ExpiryTest. Three additional saved test methods ran the bodies of managed/anonymous.apex, standard_recordtype_picklist_default/bla_rt.apex and nulls_order_orchestration_workitem_parent/start.apex. On the base revision all 19 invocations of `glade test --read-only --no-cache --json` ran the selected methods and returned zero compile errors. The original capture’s complete staged-component diagnostics, including the managed dependent-class rows, appear in `diagnostics.tsv`. The separate native bundles here isolate the cause of the staging failures. In particular, the selected orchestration method only starts a flow. All 14 errors at APIs 50–52 and both errors at API 53 came from its four companion classes.

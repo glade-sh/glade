@@ -420,8 +420,8 @@ test("LWC docs describe the current workbench and hosted service boundaries", ()
     assert.match(lwcDocs, /GLADELWC094/);
     assert.match(lwcDocs, /GLADELWC095/);
   }
-  assert.match(repoLocalTesting, /Routes: 12 available/);
-  assert.match(repoLocalTesting, /4 routes omitted/);
+  assert.match(repoLocalTesting, /Routes: 18 available/);
+  assert.match(repoLocalTesting, /10 routes omitted/);
 });
 
 test("site release docs distinguish fast checks from exact release proof", () => {

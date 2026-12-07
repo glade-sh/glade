@@ -1,0 +1,11 @@
+api	case	status	message	fields	source	route
+50.0	gateway_provider	REQUIRED_FIELD_MISSING	Required fields are missing: [PaymentGatewayProviderId]	PaymentGatewayProviderId	paymentgateway-provider-required/loose-ae813259a10a95a008c2778b	istest
+58.0	gateway_provider	REQUIRED_FIELD_MISSING	Required fields are missing: [PaymentGatewayProviderId]	PaymentGatewayProviderId	paymentgateway-provider-required/loose-ae813259a10a95a008c2778b	istest
+62.0	gateway_provider	REQUIRED_FIELD_MISSING	Required fields are missing: [PaymentGatewayProviderId]	PaymentGatewayProviderId	paymentgateway-provider-required/loose-ae813259a10a95a008c2778b	istest
+68.0	gateway_provider	REQUIRED_FIELD_MISSING	Required fields are missing: [PaymentGatewayProviderId]	PaymentGatewayProviderId	paymentgateway-provider-required/loose-ae813259a10a95a008c2778b	istest
+62.0	gateway_credential	REQUIRED_FIELD_MISSING	Required fields are missing: [MerchantCredentialId]	MerchantCredentialId	nulls_order_gateway_required_boundary; nulls_order_payment_extended_lookup	istest
+67.0	gateway_credential	REQUIRED_FIELD_MISSING	Required fields are missing: [MerchantCredentialId]	MerchantCredentialId	nulls_order_gateway_required_boundary; nulls_order_payment_extended_lookup	istest
+62.0	gateway_missing_provider_target	INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	insufficient access rights on cross-reference id: 0cJ000000000099		PaymentPlatform Developer scratch replay	anonymous
+67.0	gateway_missing_provider_target	INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	insufficient access rights on cross-reference id: 0cJ000000000099		PaymentPlatform Developer scratch replay	anonymous
+62.0	gateway_wrong_provider_type	FIELD_INTEGRITY_EXCEPTION	Payment Gateway Provider ID: id value of incorrect type: 001000000000099AAA	PaymentGatewayProviderId	PaymentPlatform Developer scratch replay	anonymous
+67.0	gateway_wrong_provider_type	FIELD_INTEGRITY_EXCEPTION	Payment Gateway Provider ID: id value of incorrect type: 001000000000099AAA	PaymentGatewayProviderId	PaymentPlatform Developer scratch replay	anonymous

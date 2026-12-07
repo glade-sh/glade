@@ -1,0 +1,1 @@
+public class ProbeState { public static Integer target; public static String mode; public static String value; }

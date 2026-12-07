@@ -1,0 +1,13 @@
+projection	api	route	source	query
+withName	62.0	anonymous	probe.apex	SELECT Id, Name FROM Account WHERE Id = :record.Id
+withoutName	62.0	anonymous	probe.apex	SELECT Id FROM Account WHERE Id = :record.Id
+withName	62.0	isTest	probe.apex	SELECT Id, Name FROM Account WHERE Id = :record.Id
+withoutName	62.0	isTest	probe.apex	SELECT Id FROM Account WHERE Id = :record.Id
+withName	67.0	anonymous	probe.apex	SELECT Id, Name FROM Account WHERE Id = :record.Id
+withoutName	67.0	anonymous	probe.apex	SELECT Id FROM Account WHERE Id = :record.Id
+withName	67.0	isTest	probe.apex	SELECT Id, Name FROM Account WHERE Id = :record.Id
+withoutName	67.0	isTest	probe.apex	SELECT Id FROM Account WHERE Id = :record.Id
+withName	68.0	anonymous	probe.apex	SELECT Id, Name FROM Account WHERE Id = :record.Id
+withoutName	68.0	anonymous	probe.apex	SELECT Id FROM Account WHERE Id = :record.Id
+withName	68.0	isTest	probe.apex	SELECT Id, Name FROM Account WHERE Id = :record.Id
+withoutName	68.0	isTest	probe.apex	SELECT Id FROM Account WHERE Id = :record.Id

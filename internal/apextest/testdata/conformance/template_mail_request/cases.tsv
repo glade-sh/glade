@@ -1,0 +1,10 @@
+route	case	template	input body	operation
+isTest	bothGuard	malformed	Example body	configure
+isTest	bodyOnly	null	Example body	configure and send
+isTest	badOnly	malformed	null	configure and send
+isTest	ownedOnly	deployed	null	configure and send with a Contact target
+isTest	ownedBoth	deployed	Example body	configure
+isTest	directBoth	malformed	Example body	apply without validation
+isTest	directOwned	deployed	Example body	apply without validation
+isTest	conversionControls	deployed 15-character form, empty, short, 16-character, punctuation, null	null	reassign and read back
+anonymous	directBoth	malformed	Example body	setHtmlBody then setTemplateId

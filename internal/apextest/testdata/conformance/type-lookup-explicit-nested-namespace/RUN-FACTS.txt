@@ -1,0 +1,11 @@
+Native saved Apex test VersionProbeaa23edfdc317.probe in the default
+Developer shape. The wrapper and NsVis dependencies are the original
+sources for loose-160a78b248bfcd55a1af86ca from tier2-priority-20261124.jsonl
+in the oracle input bundle at 5e7b784dda71579b7352d8def6bc0c7f79e1c78f.
+
+The 19 normalized native rows come from campaign/advisor/oracle-fast-ledger-C1
+at b5082a7219cf7fb1f0565a58e8ca3bacf6304c9b. The probe fingerprint is
+bc7992f77ba94ba0691154ab60c91d7cae247d5fff6a2a16e1ba8243bd87eded
+and the shape fingerprint is
+34f3945a5ff131ddc4b0a9d08c9e4c3088e9817bd861d18de087416000756edf.
+The native debug stream encodes the pipe delimiter as &#124;.

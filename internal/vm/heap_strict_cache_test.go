@@ -422,3 +422,195 @@ func TestStrictHeapPlanGuards(t *testing.T) {
 		})
 	}
 }
+
+// The static remains live across both loops. Building the list and checking
+// its fields should need only the walks at the transaction/scope boundaries.
+func TestStrictHeapStaticListAppendAndIndexedAssertions(t *testing.T) {
+	previous := heapVerifyAgainstFullWalk
+	heapVerifyAgainstFullWalk = true
+	defer func() { heapVerifyAgainstFullWalk = previous }()
+	machine := New(nil)
+	machine.SetLimitMode(LimitModeStrict)
+	registerHeapAppendHolder(t, machine)
+	program, err := CompileAnonymous(`
+Integer count = 64;
+for (Integer i = 0; i < count; i++) items.add(new Account(Name='row' + i));
+for (Integer i = 0; i < count; i++) System.assertEquals('row' + i, items[i].Name);
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := machine.ExecuteInClass(program, "HeapAppendHolder"); err != nil {
+		t.Fatal(err)
+	}
+	if n := machine.heapVerified; n < 4*64 || n > heapVerifyFullBudget {
+		t.Fatalf("expected every statement verified, got %d checks (budget %d)", n, heapVerifyFullBudget)
+	}
+	if n := machine.heapCheck.walked; n > 6 {
+		t.Fatalf("%d full walks for 64 appends and 64 assertions, want at most 6", n)
+	}
+}
+
+func TestStrictHeapDisjointRecordWritesAndDML(t *testing.T) {
+	const setup = `List<Account> rows = new List<Account>();
+for (Integer i = 0; i < 24; i++) rows.add(new Account(Name='row' + i));`
+	const writes = `for (Account row : rows) {
+    row.Description = 'a new field';
+    insert row;
+    System.assertNotEquals(null,row.Id);
+}`
+	previous := heapVerifyAgainstFullWalk
+	heapVerifyAgainstFullWalk = true
+	defer func() { heapVerifyAgainstFullWalk = previous }()
+	newMachine := func() *VM {
+		m := New(nil)
+		org := testDataOrg()
+		m.SetOrg(&org)
+		m.SetLimitMode(LimitModeStrict)
+		return m
+	}
+	program, err := CompileAnonymous(setup + writes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := newMachine()
+	if _, err := m.Execute(program); err != nil {
+		t.Fatal(err)
+	}
+	if n := m.heapVerified; n < 24*5 || n > heapVerifyFullBudget {
+		t.Fatalf("verified %d checks", n)
+	}
+	if n := m.heapCheck.walked; n > 6 {
+		t.Fatalf("%d full walks for disjoint record writes and inserts, want at most 6", n)
+	}
+	// Use the final size to put a cap inside the DML loop. Compare the
+	// failing statement, byte count and violation with plans disabled.
+	setupOrg := func(t *testing.T, m *VM) { org := testDataOrg(); m.SetOrg(&org) }
+	cap := m.limits.HeapSize - 100
+	want := runStrictHeapCase(t, setup+writes, cap, setupOrg, true)
+	got := runStrictHeapCase(t, setup+writes, cap, setupOrg, false)
+	if !strings.Contains(want.err, "Too many heapSize") {
+		t.Fatalf("cap %d: %v", cap, want.err)
+	}
+	got.priced = 0
+	if !reflect.DeepEqual(want, got) {
+		t.Fatalf("cap %d: planned %+v, reference %+v", cap, got, want)
+	}
+}
+
+func TestStrictHeapAssertionMutationFallsBack(t *testing.T) {
+	source := `List<String> values = new List<String>{'one', 'two', 'three'};
+while (!values.isEmpty()) System.assertNotEquals(null, values.remove(0));`
+	want := runStrictHeapCase(t, source, 0, nil, true)
+	got := runStrictHeapCase(t, source, 0, nil, false)
+	got.priced = 0
+	if want.err != "" || !reflect.DeepEqual(want, got) {
+		t.Fatalf("planned %+v, reference %+v", got, want)
+	}
+}
+
+func TestHeapVisitIdentityDomains(t *testing.T) {
+	obj := Object("Holder")
+	obj.Fields["payload"] = String("abc")
+	m := Map()
+	m.Map = obj.Fields
+	// Host values can present the same reference under different kinds, and
+	// different kinds can also share a backing map with no reference.
+	for _, ref := range []uint64{0, 7} {
+		obj.Ref, m.Ref = ref, ref
+		v := List(obj, m, obj, m)
+		if got, want := approxValueSize(v), heapHandleSize+4*heapSlotSize+(heapHandleSize+heapSlotSize+7+3)+(heapHandleSize+heapMapEntrySize+7+3); got != want {
+			t.Fatalf("ref %d: heap %d, want %d", ref, got, want)
+		}
+	}
+}
+
+func TestStrictHeapRecordLoopRejectsSharedStorage(t *testing.T) {
+	for _, sameRef := range []bool{false, true} {
+		rows := []Value{Object("Account"), Object("Account")}
+		left, right := Map(), Map()
+		if sameRef {
+			right.Ref = left.Ref
+		} else {
+			right.Map = left.Map
+		}
+		rows[0].Fields["flags"], rows[1].Fields["flags"] = left, right
+		loop := &heapRecordLoop{list: List(rows...), refs: make(map[uint64]heapRowVisit), maps: make(map[uintptr]heapRowVisit)}
+		if !loop.claim(rows[0], 0, 0, 0) || loop.claim(rows[1], 1, 0, 0) {
+			t.Fatalf("shared record child admitted (same Ref %v)", sameRef)
+		}
+	}
+}
+
+func TestStrictHeapReadQualifiedStatic(t *testing.T) {
+	m := New(nil)
+	m.SetLimitMode(LimitModeStrict)
+	registerHeapAppendHolder(t, m)
+	program, err := CompileAnonymous(`items.add(new Account(Name='row'));
+for (Integer i = 0; i < 40; i++) {
+    String label = HeapAppendHolder.items[0].Name;
+    System.assertEquals('row',label);
+}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.ExecuteInClass(program, "HeapAppendHolder"); err != nil {
+		t.Fatal(err)
+	}
+	if n := m.heapCheck.walked; n > 4 {
+		t.Fatalf("%d walks for repeated qualified static reads", n)
+	}
+}
+
+func TestStrictHeapInsertLocalWithUnrelatedStatic(t *testing.T) {
+	m := New(nil)
+	org := testDataOrg()
+	m.SetOrg(&org)
+	m.SetLimitMode(LimitModeStrict)
+	registerHeapAppendHolder(t, m)
+	program, err := CompileAnonymous(`for(Integer i=0; i<40; i++) items.add(new Account(Name='held'+i));
+for(Integer i=0; i<24; i++) {
+    Account row = new Account(Name='insert'+i);
+    insert row;
+    System.assertNotEquals(null,row.Id);
+}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.ExecuteInClass(program, "HeapAppendHolder"); err != nil {
+		t.Fatal(err)
+	}
+	if n := m.heapCheck.walked; n > 6 {
+		t.Fatalf("%d full walks with an unrelated static list, want at most 6", n)
+	}
+}
+
+func BenchmarkStrictHeapIndexedStaticAssertions(b *testing.B) {
+	previous := heapVerifyAgainstFullWalk
+	heapVerifyAgainstFullWalk = false
+	defer func() { heapVerifyAgainstFullWalk = previous }()
+	program, err := CompileAnonymous(`for (Integer i=0; i<512; i++) System.assertEquals('row',items[i].Name);`)
+	if err != nil {
+		b.Fatal(err)
+	}
+	rows := make([]Value, 512)
+	for i := range rows {
+		rows[i] = Object("Account")
+		rows[i].Fields["Name"] = String("row")
+	}
+	m := New(nil)
+	m.SetLimitMode(LimitModeStrict)
+	if err := m.RegisterClass(Class{Name: "HeapReadHolder", StaticFields: map[string]Field{
+		"items": {Name: "items", Static: true, Type: "List<Account>", Value: List(rows...)},
+	}}); err != nil {
+		b.Fatal(err)
+	}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for range b.N {
+		if _, err := m.ExecuteInClass(program, "HeapReadHolder"); err != nil {
+			b.Fatal(err)
+		}
+	}
+	b.ReportMetric(float64(m.heapCheck.walked)/float64(b.N), "walks/op")
+}

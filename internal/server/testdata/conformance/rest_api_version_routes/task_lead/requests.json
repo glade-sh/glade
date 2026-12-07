@@ -1,0 +1,10 @@
+{
+  "Task": {
+    "resolve": {"q": "SELECT Id FROM Task WHERE Subject='Fir Oracle Task'"},
+    "missing": "00T000000000001"
+  },
+  "Lead": {
+    "resolve": {"q": "SELECT Id FROM Lead WHERE LastName='Fir Oracle Lead'"},
+    "missing": "00Q000000000001"
+  }
+}

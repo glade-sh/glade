@@ -1,0 +1,3 @@
+source_api	method	status	exception_type	message
+67.0	short_textarea_quoted_sosl	fail	System.AssertException	Assertion Failed: OBS|{"message":"No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+68.0	short_textarea_quoted_sosl	fail	System.AssertException	Assertion Failed: OBS|{"message":"No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}

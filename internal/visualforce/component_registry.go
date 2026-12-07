@@ -344,15 +344,15 @@ func renderApexSectionHeader(node *MarkupNode, ctx *RenderContext) (string, erro
 	text := func(name string) (string, error) {
 		return RenderExpressionTemplate(node.Attribute(name), ctx.Expression)
 	}
-	title, err := text("title")
+	title, err := renderDisplayTemplate(node.Attribute("title"), ctx.Expression)
 	if err != nil {
 		return "", err
 	}
-	subtitle, err := text("subtitle")
+	subtitle, err := renderDisplayTemplate(node.Attribute("subtitle"), ctx.Expression)
 	if err != nil {
 		return "", err
 	}
-	description, err := text("description")
+	description, err := renderDisplayTemplate(node.Attribute("description"), ctx.Expression)
 	if err != nil {
 		return "", err
 	}
@@ -478,7 +478,7 @@ func renderApexPanelBar(node *MarkupNode, ctx *RenderContext) (string, error) {
 }
 
 func renderApexPanelBarItem(node *MarkupNode, ctx *RenderContext) (string, error) {
-	label, err := RenderExpressionTemplate(node.Attribute("label"), ctx.Expression)
+	label, err := renderDisplayTemplate(node.Attribute("label"), ctx.Expression)
 	if err != nil {
 		return "", err
 	}
@@ -544,7 +544,7 @@ func tabName(node *MarkupNode, index int) string {
 }
 
 func tabLabel(node *MarkupNode, ctx *RenderContext, fallback string) (string, error) {
-	label, err := RenderExpressionTemplate(node.Attribute("label"), ctx.Expression)
+	label, err := renderDisplayTemplate(node.Attribute("label"), ctx.Expression)
 	if err != nil {
 		return "", err
 	}

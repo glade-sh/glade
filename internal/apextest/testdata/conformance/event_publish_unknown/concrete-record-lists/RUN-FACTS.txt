@@ -1,0 +1,1 @@
+Native Salesforce capture, 2026-11-26. org.tsv records the observed result by API version and Apex route.

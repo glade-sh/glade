@@ -17,7 +17,7 @@ func valueCollectionCallDiagnostic(d diagnostic.Diagnostic, receiver, method str
 	}
 	base, _ := semaGenericBaseAndArgs(receiver)
 	switch base {
-	case "Integer", "Long", "Double", "Decimal", "String", "List", "Set", "Map":
+	case "Integer", "Long", "Double", "Decimal", "String", "List", "Set", "Map", "Object":
 	case "Datetime":
 		// surf_datetime_locale dt10 (API 62 and 67).
 	case "Time", "Date":
@@ -97,4 +97,23 @@ func assignmentDiagnosticMessage(target, value string, model *semaTypeMemberView
 		return name
 	}
 	return "Illegal assignment from " + display(value) + " to " + display(target)
+}
+
+// localInitializerTokens locates the declarator and assignment token of
+// a local initializer without changing the editor's statement range.
+func localInitializerTokens(source string, start int, typeName, name string) (int, int, bool) {
+	typeEnd := start + len(typeName)
+	if start < 0 || typeEnd > len(source) || !strings.EqualFold(source[start:typeEnd], typeName) {
+		return 0, 0, false
+	}
+	nameStart := semaQueryStart(source, typeEnd)
+	nameEnd := nameStart + len(name)
+	if nameStart == typeEnd || nameEnd >= len(source) || source[nameStart:nameEnd] != name {
+		return 0, 0, false
+	}
+	equals := semaQueryStart(source, nameEnd)
+	if equals >= len(source) || source[equals] != '=' {
+		return 0, 0, false
+	}
+	return nameStart, equals, true
 }

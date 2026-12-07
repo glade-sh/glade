@@ -1,6 +1,8 @@
 package server
 
 import (
+	"encoding/json"
+	"errors"
 	"io"
 	"mime"
 	"net/http"
@@ -10,11 +12,36 @@ import (
 	"github.com/glade-sh/glade/internal/visualforce"
 )
 
+// decodeRequestJSONDocument consumes exactly one bounded JSON value, retaining number precision.
+func decodeRequestJSONDocument(w http.ResponseWriter, r *http.Request, dest any) error {
+	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxLocalRequestBodyBytes))
+	decoder.UseNumber()
+	return decodeJSONDocument(decoder, dest)
+}
+
+func decodeJSONDocument(decoder *json.Decoder, dest any) error {
+	if err := decoder.Decode(dest); err != nil {
+		return err
+	}
+	_, err := decoder.Token()
+	switch err {
+	case io.EOF:
+		return nil
+	case nil:
+		return errors.New("unexpected value after JSON document")
+	default:
+		return err
+	}
+}
+
 // maxRequestBodyBytes bounds every request body, including routes without a
 // smaller handler-specific limit, when the server runs in public-demo mode.
 // Local mode keeps those routes (Bulk ingest, composite tree/graph, blobs)
 // unbounded to match Salesforce; it stages only a bounded prefix.
 const maxRequestBodyBytes int64 = 32 << 20
+
+// maxStagedRequestBytes bounds the prefix read before taking the org lock.
+const maxStagedRequestBytes int64 = maxRequestBodyBytes
 
 // stageRequestBody reads bodies before taking the org lock, within either the
 // route-specific limit or the global request-body limit.
@@ -33,24 +60,28 @@ func (s *Server) stageRequestBody(w http.ResponseWriter, r *http.Request) (func(
 		return nil, false
 	}
 	releaseSlot := func() { <-s.bodySlots }
-	limit, rejectDeclared := requestStagingLimit(r)
-	globalLimit := limit == 0
-	if globalLimit {
-		limit = maxRequestBodyBytes
-	}
+	routeLimit, rejectDeclared := requestStagingLimit(r)
+	globalLimit := routeLimit == 0
 	// Only public-demo mode rejects bodies over the global cap. In local mode the
 	// cap sizes the staged prefix and the remaining tail streams from the transport.
 	enforceGlobal := globalLimit && s.PublicDemo
-	if enforceGlobal && r.ContentLength > limit {
+	if enforceGlobal && r.ContentLength > maxRequestBodyBytes {
 		releaseSlot()
 		writeRequestBodyTooLarge(w)
 		return nil, false
 	}
-	if rejectDeclared && r.ContentLength > limit {
+	if rejectDeclared && r.ContentLength > routeLimit {
 		// The handler checks ContentLength before reading. Keep that check and
 		// its routing/error precedence, without waiting for an oversized body.
 		r.Body = io.NopCloser(&emptyStagedBody{})
 		return releaseSlot, true
+	}
+	// Larger uploads keep the same prefix and fresh tail deadline as routes
+	// without a wire limit. The handler enforces its limit across both reads.
+	prefixOnly := routeLimit == 0 || routeLimit > maxStagedRequestBytes
+	limit := routeLimit
+	if prefixOnly {
+		limit = maxStagedRequestBytes
 	}
 	controller := http.NewResponseController(w)
 	deadlineSet := controller.SetReadDeadline(time.Now().Add(5*time.Second)) == nil
@@ -69,13 +100,9 @@ func (s *Server) stageRequestBody(w http.ResponseWriter, r *http.Request) (func(
 	}
 	cleanup := func() { clearDeadline(); _ = body.Close(); _ = os.Remove(body.Name()); releaseSlot() }
 	originalBody := r.Body
-	var source io.Reader = originalBody
-	if limit > 0 {
-		// Keep one extra byte so admission or MaxBytesReader in the handler can
-		// distinguish a body exactly at its limit from an oversized body.
-		source = io.LimitReader(source, limit+1)
-	}
-	n, err := io.Copy(body, source)
+	// One extra byte distinguishes a complete body from a prefix and lets
+	// the handler detect overflow on routes with a smaller limit.
+	n, err := io.Copy(body, io.LimitReader(originalBody, limit+1))
 	// net/http owns the original body and closes it after the handler returns.
 	// Closing a partially consumed server body here can itself block while it
 	// drains the peer, delaying the route's response.
@@ -96,7 +123,7 @@ func (s *Server) stageRequestBody(w http.ResponseWriter, r *http.Request) (func(
 		writeRequestBodyTooLarge(w)
 		return nil, false
 	}
-	if globalLimit && n > limit {
+	if prefixOnly && n > limit {
 		// Renew the read budget only when the handler reaches the transport tail.
 		// Waiting for the org lock and reading the staged prefix consume no budget.
 		tail := &stagedTailReader{reader: originalBody, start: func() {
@@ -162,6 +189,17 @@ func requestStagingLimit(r *http.Request) (limit int64, rejectDeclared bool) {
 		return 0, false
 	}
 	rest := parts[3:]
+	if len(rest) >= 2 && rest[0] == "jobs" && rest[1] == "ingest" {
+		switch {
+		case len(rest) == 4 && rest[3] == "batches" && r.Method == http.MethodPut:
+			return maxBulkIngestUploadBytes, true
+		case len(rest) == 2 && r.Method == http.MethodPost, len(rest) == 3 && r.Method == http.MethodPatch:
+			return maxBulkIngestJobBodyBytes, true
+		}
+	}
+	if len(rest) == 2 && rest[0] == "ui-api" && rest[1] == "records" && r.Method == http.MethodPost {
+		return maxLocalRequestBodyBytes, true
+	}
 	if rest[0] == "composite" {
 		// The generic decoder already rejects declared oversized bodies. Unknown
 		// lengths must retain the base behavior and stream without that limit.

@@ -1,0 +1,58 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+aura_overloads	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: AURA_OB_OBS|ping=str:x	50.0	n/a	n/a
+aura_overloads	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: AURA_OB_OBS|ping=str:x	51.0	n/a	n/a
+aura_overloads	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: AURA_OB_OBS|ping=str:x	52.0	n/a	n/a
+aura_overloads	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: AURA_OB_OBS|ping=str:x	53.0	n/a	n/a
+aura_overloads	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: AURA_OB_OBS|ping=str:x	54.0	n/a	n/a
+aura_overloads	55.0	istest	false	false	AuraOverloads: Overload of AuraEnabled method: ping overload is not permitted	55.0	n/a	n/a
+aura_overloads	56.0	istest	false	false	AuraOverloads: Overload of AuraEnabled method: ping overload is not permitted	56.0	n/a	n/a
+aura_overloads	57.0	istest	false	false	AuraOverloads: Overload of AuraEnabled method: ping overload is not permitted	57.0	n/a	n/a
+aura_overloads	58.0	istest	false	false	AuraOverloads: Overload of AuraEnabled method: ping overload is not permitted	58.0	n/a	n/a
+aura_overloads	59.0	istest	false	false	AuraOverloads: Overload of AuraEnabled method: ping overload is not permitted	59.0	n/a	n/a
+aura_overloads	60.0	istest	false	false	AuraOverloads: Overload of AuraEnabled method: ping overload is not permitted	60.0	n/a	n/a
+aura_overloads	61.0	istest	false	false	AuraOverloads: Overload of AuraEnabled method: ping overload is not permitted	61.0	n/a	n/a
+aura_overloads	62.0	istest	false	false	AuraOverloads: Overload of AuraEnabled method: ping overload is not permitted	62.0	n/a	n/a
+aura_overloads	63.0	istest	false	false	AuraOverloads: Overload of AuraEnabled method: ping overload is not permitted	63.0	n/a	n/a
+aura_overloads	64.0	istest	false	false	AuraOverloads: Overload of AuraEnabled method: ping overload is not permitted	64.0	n/a	n/a
+aura_overloads	65.0	istest	false	false	AuraOverloads: Overload of AuraEnabled method: ping overload is not permitted	65.0	n/a	n/a
+aura_overloads	66.0	istest	false	false	AuraOverloads: Overload of AuraEnabled method: ping overload is not permitted	66.0	n/a	n/a
+aura_overloads	67.0	istest	false	false	AuraOverloads: Overload of AuraEnabled method: ping overload is not permitted	67.0	n/a	n/a
+aura_overloads	68.0	istest	false	false	AuraOverloads: Overload of AuraEnabled method: ping overload is not permitted	68.0	n/a	n/a
+aura_scope	50.0	istest	false	false	AuraScope: Annotation property, scope on AuraEnabled, must be in version 55 or higher	50.0	n/a	n/a
+aura_scope	51.0	istest	false	false	AuraScope: Annotation property, scope on AuraEnabled, must be in version 55 or higher	51.0	n/a	n/a
+aura_scope	52.0	istest	false	false	AuraScope: Annotation property, scope on AuraEnabled, must be in version 55 or higher	52.0	n/a	n/a
+aura_scope	53.0	istest	false	false	AuraScope: Annotation property, scope on AuraEnabled, must be in version 55 or higher	53.0	n/a	n/a
+aura_scope	54.0	istest	false	false	AuraScope: Annotation property, scope on AuraEnabled, must be in version 55 or higher	54.0	n/a	n/a
+aura_scope	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: AURA_SCOPE_OBS|SCOPED	55.0	n/a	n/a
+aura_scope	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: AURA_SCOPE_OBS|SCOPED	56.0	n/a	n/a
+aura_scope	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: AURA_SCOPE_OBS|SCOPED	57.0	n/a	n/a
+aura_scope	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: AURA_SCOPE_OBS|SCOPED	58.0	n/a	n/a
+aura_scope	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: AURA_SCOPE_OBS|SCOPED	59.0	n/a	n/a
+aura_scope	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: AURA_SCOPE_OBS|SCOPED	60.0	n/a	n/a
+aura_scope	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: AURA_SCOPE_OBS|SCOPED	61.0	n/a	n/a
+aura_scope	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: AURA_SCOPE_OBS|SCOPED	62.0	n/a	n/a
+aura_scope	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: AURA_SCOPE_OBS|SCOPED	63.0	n/a	n/a
+aura_scope	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: AURA_SCOPE_OBS|SCOPED	64.0	n/a	n/a
+aura_scope	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: AURA_SCOPE_OBS|SCOPED	65.0	n/a	n/a
+aura_scope	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: AURA_SCOPE_OBS|SCOPED	66.0	n/a	n/a
+aura_scope	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: AURA_SCOPE_OBS|SCOPED	67.0	n/a	n/a
+aura_scope	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: AURA_SCOPE_OBS|SCOPED	68.0	n/a	n/a
+usermode_beta	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMB_OBS|QUERY_OK rows=0	50.0	n/a	n/a
+usermode_beta	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMB_OBS|QUERY_OK rows=0	51.0	n/a	n/a
+usermode_beta	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMB_OBS|QUERY_OK rows=0	52.0	n/a	n/a
+usermode_beta	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMB_OBS|QUERY_OK rows=0	53.0	n/a	n/a
+usermode_beta	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMB_OBS|QUERY_OK rows=0	54.0	n/a	n/a
+usermode_beta	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMB_OBS|QUERY_OK rows=0	55.0	n/a	n/a
+usermode_beta	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMB_OBS|QUERY_OK rows=0	56.0	n/a	n/a
+usermode_beta	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMB_OBS|QUERY_OK rows=0	57.0	n/a	n/a
+usermode_beta	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMB_OBS|QUERY_OK rows=0	58.0	n/a	n/a
+usermode_beta	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMB_OBS|QUERY_OK rows=0	59.0	n/a	n/a
+usermode_beta	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMB_OBS|QUERY_OK rows=0	60.0	n/a	n/a
+usermode_beta	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMB_OBS|QUERY_OK rows=0	61.0	n/a	n/a
+usermode_beta	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMB_OBS|QUERY_OK rows=0	62.0	n/a	n/a
+usermode_beta	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMB_OBS|QUERY_OK rows=0	63.0	n/a	n/a
+usermode_beta	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMB_OBS|QUERY_OK rows=0	64.0	n/a	n/a
+usermode_beta	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMB_OBS|QUERY_OK rows=0	65.0	n/a	n/a
+usermode_beta	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMB_OBS|QUERY_OK rows=0	66.0	n/a	n/a
+usermode_beta	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMB_OBS|QUERY_OK rows=0	67.0	n/a	n/a
+usermode_beta	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMB_OBS|QUERY_OK rows=0	68.0	n/a	n/a

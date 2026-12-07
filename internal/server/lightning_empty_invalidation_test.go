@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -29,14 +30,14 @@ func TestEmptyLightningPreparationRevalidatesInputs(t *testing.T) {
 				}
 				previous := ensureLightningRoot
 				calls := 0
-				ensureLightningRoot = func() (string, error) {
+				ensureLightningRoot = func(context.Context) (string, error) {
 					calls++
 					return "", errors.New("revalidation sentinel")
 				}
 				t.Cleanup(func() { ensureLightningRoot = previous })
 				s := &Server{lightning: lightningState{cacheDir: filepath.Join(root, "old-cache")}}
 				if route == "bootstrap" {
-					_, _, err := s.lightningBootstrapConfigLocked()
+					_, _, err := s.lightningBootstrapConfigLocked(context.Background())
 					if err == nil || !strings.Contains(err.Error(), "revalidation sentinel") {
 						t.Fatalf("bootstrap error = %v, want revalidation error", err)
 					}

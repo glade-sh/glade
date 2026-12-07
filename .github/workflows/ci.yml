@@ -53,6 +53,7 @@ jobs:
         with:
           name: reuse-history
           retention-days: 7
+          overwrite: true
           path: ${{ runner.temp }}/reuse-history/
           if-no-files-found: error
       - name: Select push validation
@@ -109,6 +110,7 @@ jobs:
         with:
           name: go-test-workflow-lint
           retention-days: 7
+          overwrite: true
           path: |
             ci-artifacts/go-test/test-workflow-lint.json
             ci-artifacts/go-test/resource-workflow-lint.json
@@ -278,6 +280,7 @@ jobs:
         with:
           name: gladecli-history-input
           retention-days: 7
+          overwrite: true
           path: ci-artifacts/gladecli-history-input/
           if-no-files-found: error
       - name: Restore vm duration history
@@ -298,6 +301,7 @@ jobs:
         with:
           name: vm-history-input
           retention-days: 7
+          overwrite: true
           path: ci-artifacts/vm-history-input/
           if-no-files-found: error
       - name: Restore sema duration history
@@ -318,6 +322,7 @@ jobs:
         with:
           name: sema-history-input
           retention-days: 7
+          overwrite: true
           path: ci-artifacts/sema-history-input/
           if-no-files-found: error
       - name: Restore LWC compile duration history
@@ -374,6 +379,7 @@ jobs:
         with:
           name: lwc-compile-history-input
           retention-days: 7
+          overwrite: true
           path: ci-artifacts/lwc-compile-history-input/
           if-no-files-found: error
       - name: Restore Visualforce duration history
@@ -462,6 +468,7 @@ jobs:
         with:
           name: visualforce-history-input
           retention-days: 7
+          overwrite: true
           path: ci-artifacts/visualforce-history-input/
           if-no-files-found: error
       - name: Restore Apex duration history
@@ -493,6 +500,7 @@ jobs:
         with:
           name: apextest-history-input
           retention-days: 7
+          overwrite: true
           path: ci-artifacts/apextest-history-input/
           if-no-files-found: error
   gladecli:
@@ -561,6 +569,7 @@ jobs:
         with:
           name: gladecli-shard-${{ matrix.shard }}
           retention-days: 7
+          overwrite: true
           path: ci-artifacts/gladecli-${{ matrix.shard }}/
           if-no-files-found: error
 
@@ -630,6 +639,7 @@ jobs:
         with:
           name: vm-shard-${{ matrix.shard }}
           retention-days: 7
+          overwrite: true
           path: ci-artifacts/vm-${{ matrix.shard }}/
           if-no-files-found: error
 
@@ -694,6 +704,7 @@ jobs:
         with:
           name: go-test-node-integration
           retention-days: 7
+          overwrite: true
           path: |
             ci-artifacts/go-test-node-integration/test-node-integration.json
             ci-artifacts/go-test-node-integration/expected.txt
@@ -791,6 +802,7 @@ jobs:
         with:
           name: sema-shard-${{ matrix.shard }}
           retention-days: 7
+          overwrite: true
           path: ci-artifacts/sema-${{ matrix.shard }}/
           if-no-files-found: error
 
@@ -833,6 +845,7 @@ jobs:
         with:
           name: sema-full
           retention-days: 7
+          overwrite: true
           path: ci-artifacts/sema-full/
           if-no-files-found: error
 
@@ -927,6 +940,7 @@ jobs:
         with:
           name: go-test-server-and-playground
           retention-days: 7
+          overwrite: true
           path: |
             ci-artifacts/go-test/test-server-and-playground.json
             ci-artifacts/go-test/resource-server-and-playground.json
@@ -989,6 +1003,7 @@ jobs:
         with:
           name: go-test-server-process-builder
           retention-days: 7
+          overwrite: true
           path: |
             ci-artifacts/go-test/test-server-process-builder.json
             ci-artifacts/go-test/resource-server-process-builder.json
@@ -1330,6 +1345,7 @@ jobs:
         with:
           name: go-test-remaining-go
           retention-days: 7
+          overwrite: true
           path: |
             ci-artifacts/go-test/test-repoguard.json
             ci-artifacts/go-test/test-remaining-go.json
@@ -1509,6 +1525,7 @@ jobs:
         with:
           name: go-test-lwc-compile-shard-${{ matrix.shard }}
           retention-days: 7
+          overwrite: true
           path: ci-artifacts/lwc-compile-${{ matrix.shard }}/
           if-no-files-found: error
 
@@ -1518,6 +1535,7 @@ jobs:
         with:
           name: go-test-visualforce-shard-${{ matrix.shard }}
           retention-days: 7
+          overwrite: true
           path: ci-artifacts/visualforce-${{ matrix.shard }}/
           if-no-files-found: error
 
@@ -1693,6 +1711,7 @@ jobs:
         with:
           name: apex-shard-${{ matrix.shard }}
           retention-days: 7
+          overwrite: true
           path: |
             ci-artifacts/apextest-${{ matrix.shard }}/discovery.txt
             ci-artifacts/apextest-${{ matrix.shard }}/discovery-stderr.txt
@@ -2104,6 +2123,7 @@ jobs:
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   pr-tests:
+    name: pr-tests (${{ matrix.shard }})
     if: ${{ !cancelled() && needs.pr-select.result == 'success' && needs.history-input.result == 'success' && needs.test-binaries-apextest.result == 'success' && needs.test-binaries.result == 'success' && (github.event_name == 'pull_request' && !startsWith(github.head_ref, 'train/') && !startsWith(github.head_ref, 'release/')) }}
     needs: [pr-select, history-input, test-binaries-apextest, test-binaries]
     runs-on: ubuntu-24.04
@@ -2265,8 +2285,11 @@ jobs:
           echo "selected=$evidence" >> "$GITHUB_OUTPUT"
       - name: Prepare PR browser evidence
         if: ${{ steps.browser.outputs.selected == 'true' }}
+        env:
+          SHARD: ${{ matrix.shard }}
         run: |
           mkdir -p "$RUNNER_TEMP/pr-browser" "$RUNNER_TEMP/pr-browser-bin"
+          jq -n --argjson shard "$SHARD" --argjson attempt "$GITHUB_RUN_ATTEMPT" '{shard: $shard, attempt: $attempt}' > "$RUNNER_TEMP/pr-browser/identity.json"
           if python3 scripts/ci_pr_browser_authorities.py --has-node "$RUNNER_TEMP/selected.json"; then
             echo "REAL_NPM=$(command -v npm)" >> "$GITHUB_ENV"
             echo "BROWSER_NODE_TEST_LOG=$RUNNER_TEMP/pr-browser/node-test.log" >> "$GITHUB_ENV"
@@ -2290,7 +2313,8 @@ jobs:
           BROWSER_EVIDENCE: ${{ steps.browser.outputs.selected }}
         run: |
           mkdir -p ci-artifacts/pr-authority
-          jq -n --argjson shard "$SHARD" '{shard: $shard}' > ci-artifacts/pr-authority/identity.json
+          jq -n --argjson shard "$SHARD" --argjson attempt "$GITHUB_RUN_ATTEMPT" \
+            '{shard: $shard, attempt: $attempt}' > ci-artifacts/pr-authority/identity.json
           export CI_APEXTEST_ARTIFACT_DIR=ci-artifacts/pr-authority/shard
           export CI_VM_ARTIFACT_DIR=ci-artifacts/pr-authority/shard
           export CI_GLADECLI_ARTIFACT_DIR=ci-artifacts/pr-authority/shard
@@ -2348,12 +2372,15 @@ jobs:
 
   pr-authority-union:
     needs: [pr-select, pr-tests]
-    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.pr-select.result == 'success' && needs.pr-tests.result == 'success' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.pr-select.result == 'success' && (needs.pr-tests.result == 'success' || needs.pr-tests.result == 'cancelled') }}
     permissions:
       contents: read
       actions: read
+    outputs:
+      missing-shards: ${{ steps.validate.outputs.missing-shards }}
+      diagnostics-upload: ${{ steps.upload.outcome }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
@@ -2363,19 +2390,31 @@ jobs:
         if: ${{ fromJSON(needs.pr-select.outputs.validated).include[1] == null }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern "pr-authority-$GITHUB_RUN_ID-*" --dir "$RUNNER_TEMP/pr-authority-input"
+        run: |
+          prefix="pr-authority-$GITHUB_RUN_ID-"
+          artifacts="$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100")"
+          matches="$(jq -r --arg prefix "$prefix" 'any(.[].artifacts[]; .expired == false and (.name | startswith($prefix)))' <<<"$artifacts")"
+          # With no matching evidence, the validator reports the missing shard.
+          if [[ "$matches" == true ]]; then
+            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern "$prefix*" --dir "$RUNNER_TEMP/pr-authority-input"
+          fi
       - if: ${{ fromJSON(needs.pr-select.outputs.validated).include[1] != null }}
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           pattern: pr-authority-${{ github.run_id }}-*
           path: ${{ runner.temp }}/pr-authority-input
       - name: Validate worker evidence union
+        id: validate
         env:
+          GH_TOKEN: ${{ github.token }}
           PR_PLAN: ${{ needs.pr-select.outputs.validated }}
         run: |
+          mkdir -p "$RUNNER_TEMP/pr-authority-input"
           printf '%s\n' "$PR_PLAN" > "$RUNNER_TEMP/pr-authority-plan.json"
-          python3 scripts/ci-pr-authority-union.py "$RUNNER_TEMP/pr-authority-plan.json" "$RUNNER_TEMP/pr-authority-input" "$RUNNER_TEMP/pr-authority-output"
+          python3 scripts/ci_worker_jobs.py "$RUNNER_TEMP/pr-authority-jobs.json"
+          python3 scripts/ci-pr-authority-union.py "$RUNNER_TEMP/pr-authority-plan.json" "$RUNNER_TEMP/pr-authority-input" "$RUNNER_TEMP/pr-authority-output" "$RUNNER_TEMP/pr-authority-jobs.json"
       - name: Upload PR authority union
+        id: upload
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
@@ -2385,8 +2424,13 @@ jobs:
           if-no-files-found: error
 
   pr-browser-evidence:
+    permissions:
+      contents: read
+      actions: read
     needs: [pr-select, pr-tests]
-    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.pr-select.result == 'success' && needs.pr-select.outputs.browser == 'true' && needs.pr-tests.result == 'success' }}
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.pr-select.result == 'success' && needs.pr-select.outputs.browser == 'true' && (needs.pr-tests.result == 'success' || needs.pr-tests.result == 'cancelled') }}
+    outputs:
+      missing-shards: ${{ steps.validate.outputs.missing-shards }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -2397,7 +2441,15 @@ jobs:
         with:
           pattern: pr-browser-${{ github.run_id }}-*
           path: ${{ runner.temp }}/pr-browser-input
-      - run: python3 scripts/ci-pr-browser-evidence.py "$RUNNER_TEMP/pr-browser-input" "$RUNNER_TEMP/pr-browser-output"
+      - name: Validate PR browser evidence
+        id: validate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_PLAN: ${{ needs.pr-select.outputs.validated }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/pr-browser-input"
+          python3 scripts/ci_worker_jobs.py "$RUNNER_TEMP/pr-browser-jobs.json"
+          python3 scripts/ci-pr-browser-evidence.py "$RUNNER_TEMP/pr-browser-input" "$RUNNER_TEMP/pr-browser-output" "$RUNNER_TEMP/pr-browser-jobs.json"
 
   pr-browser-full:
     if: ${{ github.event_name == 'pull_request' && (startsWith(github.head_ref, 'train/') || startsWith(github.head_ref, 'release/')) }}
@@ -2411,6 +2463,7 @@ jobs:
     outputs:
       coverage: ${{ steps.require.outputs.coverage }}
       classification: ${{ steps.classify.outputs.classification }}
+      outcome: ${{ steps.require.outputs.outcome }}
     needs:
       - tree-reuse-gate
       - reused-tree-ci
@@ -2453,13 +2506,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CI_CLASSIFICATION_PATH: ${{ runner.temp }}/ci-worker-classification.json
         run: |
-          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" > "$RUNNER_TEMP/ci-jobs.json"
+          python3 scripts/ci_worker_jobs.py "$RUNNER_TEMP/ci-jobs.json"
           python3 scripts/ci-worker-classification.py "$RUNNER_TEMP/ci-jobs.json"
       - name: Require all CI jobs
         if: ${{ always() }}
         id: require
         env:
           REQUIRED_RESULTS: ${{ toJSON(needs) }}
+          WORKER_CLASSIFICATION: ${{ steps.classify.outputs.classification }}
+          WORKER_CLASSIFICATION_STATUS: ${{ steps.classify.outcome }}
+          CI_REQUIRED_OUTCOME_PATH: ${{ runner.temp }}/ci-required-outcome.json
           EVENT_NAME: ${{ github.event_name }}
           HEAD_REF: ${{ github.head_ref }}
           SMOKE_REQUIRED: ${{ needs.pr-select.outputs.smoke }}
@@ -2476,17 +2532,35 @@ jobs:
           if [[ "$event" == pull_request ]] && [[ "$(jq -r '."pr-select".result // "missing"' <<<"$REQUIRED_RESULTS")" != success || ! "${SMOKE_REQUIRED:-}" =~ ^(true|false)$ || ! "${PR_BROWSER:-}" =~ ^(true|false)$ ]]; then
             planner_failure="PR smoke planner failed or returned an invalid decision"
           fi
-          if [[ "$event" == pull_request ]] && [[ "$(jq -r '."pr-tests".result // "missing"' <<<"$REQUIRED_RESULTS")" != success ]]; then
-            planner_failure="PR planned workers did not all succeed"
-          fi
-          if [[ "$event" == pull_request ]] && [[ "$(jq -r '."pr-authority-union".result // "missing"' <<<"$REQUIRED_RESULTS")" != success ]]; then
-            planner_failure="PR worker evidence union did not pass"
-          fi
-          if [[ "$event" == pull_request && "${PR_BROWSER:-}" == true ]] && [[ "$(jq -r '."pr-browser-evidence".result // "missing"' <<<"$REQUIRED_RESULTS")" != success ]]; then
-            planner_failure="PR browser evidence did not pass"
-          fi
-          if [[ "$event" == full && "$EVENT_NAME" == pull_request ]] && [[ "$(jq -r '."pr-browser-full".result // "missing"' <<<"$REQUIRED_RESULTS")" != success ]]; then
-            planner_failure="Full PR browser authority did not pass"
+          pr_worker_result=""
+          cancelled_pr_shards='[]'
+          if [[ "$event" == pull_request ]]; then
+            # GitHub can report a matrix as successful even when one runner was cancelled.
+            # Matrix workers include their shard ID in the jobs API name.
+            observed=""
+            if [[ -n "${WORKER_CLASSIFICATION:-}" ]]; then
+              observed="$(jq -r '
+                def pr_worker: . == "pr-tests" or startswith("pr-tests (");
+                if any(.failed[]?; pr_worker) then "failure"
+                elif any(.cancelled[]?; pr_worker) then "cancelled"
+                else "" end
+              ' <<<"$WORKER_CLASSIFICATION")"
+              if [[ "$observed" == cancelled ]]; then
+                cancelled_pr_shards="$(jq -c '
+                  [.cancelled[]? | capture("^pr-tests \\((?<shard>-?[0-9]+)\\)$").shard | tonumber]
+                ' <<<"$WORKER_CLASSIFICATION")"
+              fi
+            fi
+            REQUIRED_RESULTS="$(jq -c --arg observed "$observed" --arg browser "${PR_BROWSER:-}" '
+              .["pr-tests"].result //= "missing" |
+              .["pr-authority-union"].result //= "missing" |
+              if $browser == "true" then .["pr-browser-evidence"].result //= "missing" else . end |
+              if $observed == "failure" or ($observed == "cancelled" and .["pr-tests"].result == "success")
+              then .["pr-tests"].result = $observed else . end
+            ' <<<"$REQUIRED_RESULTS")"
+            pr_worker_result="$(jq -r '."pr-tests".result' <<<"$REQUIRED_RESULTS")"
+          elif [[ "$event" == full && "$EVENT_NAME" == pull_request ]]; then
+            REQUIRED_RESULTS="$(jq -c '.["pr-browser-full"].result //= "missing"' <<<"$REQUIRED_RESULTS")"
           fi
           if [[ "$event" == pull_request ]] && { ! jq -e 'type == "array" and all(.[]; type == "string" and length > 0) and length == (unique | length)' <<<"${PR_SELECTION:-}" >/dev/null 2>&1 || [[ -z "${PR_VALIDATED_PLAN:-}" || "$PR_VALIDATED_PLAN" != "${PR_PLAN:-}" ]]; }; then
             planner_failure="PR worker plan was not validated against the selected packages"
@@ -2513,7 +2587,42 @@ jobs:
             failures="$(jq -r --arg event "$event" --arg original "$EVENT_NAME" --arg smoke "${SMOKE_REQUIRED:-false}" --arg browser "${PR_BROWSER:-false}" 'to_entries[] | select(.key != "reused-tree-ci" and .key != "tree-reuse-gate") | select(.key != "early-guards" or $original == "pull_request") | select(.key != "pr-browser-full" or ($original == "pull_request" and $event == "full")) | select(.key != "pr-browser-evidence" or ($event == "pull_request" and $browser == "true")) | select(if $event == "pull_request" then (.key == "workflow-lint" or .key == "pr-tests" or .key == "pr-authority-union" or .key == "pr-guards" or .key == "early-guards" or .key == "vet" or .key == "leak-scan" or .key == "site") or ($smoke == "true" and (.key == "smoke-runtime" or .key == "smoke-distribution")) or ($browser == "true" and .key == "pr-browser-evidence") else (.key != "pr-tests" and .key != "pr-authority-union" and .key != "pr-guards" and .key != "pr-select") end) | select(.value.result != "success") | "\(.key)=\(.value.result)"' <<<"$REQUIRED_RESULTS")"
           fi
           if [[ -n "$planner_failure" ]]; then failures="${failures:+$failures$'\n'}$planner_failure"; fi
+          if [[ "${WORKER_CLASSIFICATION_STATUS:-success}" != success ]]; then
+            failures="${failures:+$failures$'\n'}CI worker classification did not complete"
+          fi
+          # Keep this shell block contiguous for the tree attestation replay.
+          outcome=passed
           if [[ -n "$failures" ]]; then
+            outcome=cancelled
+            while IFS= read -r blocker; do
+              if [[ "$blocker" == *=cancelled ]]; then
+                continue
+              fi
+              if [[ "$pr_worker_result" == cancelled &&
+                    ( "$blocker" == pr-authority-union=failure || "$blocker" == pr-browser-evidence=failure ) ]] &&
+                 jq -e --arg job "${blocker%=failure}" --argjson cancelled "$cancelled_pr_shards" '
+                   .[$job].outputs as $outputs |
+                   (try ($outputs["missing-shards"] | fromjson) catch null) as $missing |
+                   ($job != "pr-authority-union" or $outputs["diagnostics-upload"] == "success") and
+                   ($missing | type == "array" and length > 0 and all(.[]; . as $shard | $cancelled | index($shard) != null))
+                 ' <<<"$REQUIRED_RESULTS" >/dev/null; then
+                # The validator checked all available evidence before reporting missing workers.
+                continue
+              fi
+              outcome=failed
+              break
+            done <<<"$failures"
+          fi
+          if [[ -n "${CI_REQUIRED_OUTCOME_PATH:-}" ]]; then
+            printf '{"outcome":"%s"}\n' "$outcome" > "$CI_REQUIRED_OUTCOME_PATH"
+          fi
+          if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+            printf '## Required CI outcome\n\n%s\n' "$outcome" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+            printf 'outcome=%s\n' "$outcome" >> "$GITHUB_OUTPUT"
+          fi
+          if [[ "$outcome" != passed ]]; then
             printf '%s\n' "$failures"
             exit 1
           fi
@@ -2527,7 +2636,9 @@ jobs:
         with:
           name: ci-worker-classification-${{ github.run_id }}-${{ github.run_attempt }}
           retention-days: 7
-          path: ${{ runner.temp }}/ci-worker-classification.json
+          path: |
+            ${{ runner.temp }}/ci-worker-classification.json
+            ${{ runner.temp }}/ci-required-outcome.json
           if-no-files-found: error
 
   tree-receipt:
@@ -2555,6 +2666,7 @@ jobs:
         with:
           name: ci-tree
           retention-days: 90
+          overwrite: true
           path: ${{ runner.temp }}/ci-tree/ci-tree.json
           if-no-files-found: error
 

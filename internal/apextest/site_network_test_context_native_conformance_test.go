@@ -122,3 +122,26 @@ func TestSiteNetworkTestContextNativeProjectRoutes(t *testing.T) {
 		}
 	}
 }
+
+func TestScratchSiteCountWithoutCommunity(t *testing.T) {
+	// The scratch definition provisions Sites and the deployed setting enables
+	// Networks. The API 54.0 observation has zero Site and Network rows.
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"54.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+	writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer","features":["Communities","Sites"],"settings":{"communitiesSettings":{"enableNetworksEnabled":false}}}`)
+	source := filepath.Join(root, "force-app/main/default")
+	writeFile(t, filepath.Join(source, "settings/Communities.settings-meta.xml"), `<CommunitiesSettings xmlns="http://soap.sforce.com/2006/04/metadata"><enableNetworksEnabled>true</enableNetworksEnabled></CommunitiesSettings>`)
+	class := filepath.Join(source, "classes/SiteCountTest.cls")
+	writeFile(t, class, `@IsTest private class SiteCountTest {
+  @IsTest static void checkCounts() {
+    System.assertEquals(0, Database.countQuery('SELECT COUNT() FROM Site'), 'Site count');
+    System.assertEquals(0, Database.countQuery('SELECT COUNT() FROM Network'), 'Network count');
+  }
+}`)
+	writeFile(t, class+"-meta.xml", `<ApexClass><apiVersion>54.0</apiVersion><status>Active</status></ApexClass>`)
+	run := Run(loadTestIndex(t, root), Options{SelectedClasses: []string{"SiteCountTest"}, NoDiskCache: true})
+	if summary := run.Summary(); summary.Total != 1 || summary.Passed != 1 {
+		details, _ := json.Marshal(run.Suites)
+		t.Fatalf("expected one passing Site count test: %s", details)
+	}
+}

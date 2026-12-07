@@ -1,0 +1,10 @@
+public with sharing class G2QInline{{.Major}} {
+    public static String observe(Id readableContactId, Id hiddenContactId) {
+        Set<Id> targets = new Set<Id>{readableContactId, hiddenContactId};
+        List<Id> found = new List<Id>();
+        for (Contact row : [SELECT Id FROM Contact WHERE Id IN :targets]) {
+            found.add(row.Id);
+        }
+        return G2QRows{{.Major}}.counts(found, readableContactId, hiddenContactId);
+    }
+}

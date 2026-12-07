@@ -10,6 +10,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/apexast"
 	"github.com/glade-sh/glade/internal/apextest"
+	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/visualforce"
 	"github.com/glade-sh/glade/internal/vm"
@@ -114,7 +115,9 @@ func (s *Server) handleApexRest(w http.ResponseWriter, r *http.Request) {
 	}
 	visualforce.SetVMRenderEnvironment(machine, s.Source.Project)
 	defer visualforce.ClearVMRenderEnvironment(machine)
-	machine.SetOrg(s.Org)
+	// Stage DML until the request succeeds and the backing store accepts it.
+	workingOrg := s.Org.Clone()
+	machine.SetOrg(&workingOrg)
 	if s.LimitMode != "" {
 		machine.SetLimitMode(s.LimitMode)
 	}
@@ -153,7 +156,41 @@ func (s *Server) handleApexRest(w http.ResponseWriter, r *http.Request) {
 		writeSalesforceError(w, errUnsupportedFeature, apexRestExecutionError(route, err))
 		return
 	}
+	if orgStateEqual(workingOrg, *s.Org) {
+		// Publish runtime-only state such as the org cache without a disk write.
+		*s.Org = workingOrg
+	} else if err := s.commitOrgWithPersistence(workingOrg, s.persistApexRestOrg); err != nil {
+		writeSalesforceError(w, errStoreFailure, err.Error())
+		return
+	}
 	s.writeApexRestResponse(w, machine.RestResponse(), returnValue, strings.EqualFold(route.Method.Type, "void"))
+	drainCommittedApexCallWork(machine)
+}
+
+// drainCommittedApexCallWork runs async work queued by a successful
+// VM.CallStatic. The call's writes are already in the org, so each queued job
+// runs in its own transaction after them, as the other Apex hosts do. Each
+// failure is recorded on its job row. A failed callback does not change the
+// caller's response, so the drain's callback error is not returned.
+func drainCommittedApexCallWork(machine *vm.VM) {
+	if !machine.HasPendingCommittedAsyncWork() {
+		return
+	}
+	var result vm.Result
+	_ = machine.DrainCommittedAsync(&result, func() error { return nil })
+}
+
+func (s *Server) persistApexRestOrg(org storage.OrgState) error {
+	if store, ok := s.Store.(*storage.SQLiteStore); ok {
+		err := store.SaveDelta(*s.Org, org)
+		if errors.Is(err, storage.ErrSQLiteWriteConflict) {
+			// Report the current failure without replaying Apex. Let later
+			// requests allocate from the live counters and occupied slots.
+			err = errors.Join(err, store.RefreshConflictingIDSequences(s.Org, org))
+		}
+		return err
+	}
+	return s.persistOrg(org)
 }
 
 func apexRestExecutionError(route apexRestRoute, err error) string {
@@ -369,11 +406,9 @@ func apexRestRequestValue(r *http.Request, body []byte, routePath string) vm.Val
 	resourcePath := apexRestResourcePath(r.URL.EscapedPath())
 	requestURI := r.URL.RequestURI()
 	if strings.HasSuffix(routePath, "*") {
+		// The wildcard request URI is the dispatch path. Query values are in params.
+		requestURI = resourcePath
 		resourcePath = "/services/apexrest" + routePath
-		requestURI = apexRestResourcePath(r.URL.EscapedPath())
-		if r.URL.RawQuery != "" {
-			requestURI += "?" + r.URL.RawQuery
-		}
 	}
 	request.Fields["requestURI"] = vm.String(requestURI)
 	request.Fields["resourcePath"] = vm.String(resourcePath)

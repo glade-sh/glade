@@ -1,8 +1,11 @@
 package vm
 
 import (
-	"github.com/glade-sh/glade/internal/storage"
+	"fmt"
+	"slices"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/storage"
 )
 
 func TestCustomMetadataDescribeInventoryDoesNotChangeOrdinaryObjects(t *testing.T) {
@@ -54,6 +57,88 @@ func TestCustomMetadataDescribeInventoryDoesNotChangeOrdinaryObjects(t *testing.
 						t.Errorf("%s lost %s", name, field)
 					}
 				}
+			}
+		})
+	}
+}
+
+func TestCustomMetadataDescribeFieldInventoryBySourceAPI(t *testing.T) {
+	const name = "Setting__mdt"
+	org := storage.NewOrgState()
+	org.Objects[name] = storage.ObjectState{Definition: storage.ObjectDefinition{
+		APIName: name,
+		Fields: map[string]storage.Field{
+			"Enabled__c": {APIName: "Enabled__c", Type: storage.FieldBoolean},
+		},
+	}}
+	machine := New(nil)
+	machine.SetOrg(&org)
+	// Use one VM so a describe cached by an older class is also tested
+	// when a newer class describes the same type.
+	for _, tc := range []struct {
+		api      string
+		hasStamp bool
+	}{{"50.0", false}, {"56.0", true}, {"55.0", false}, {"68.0", true}} {
+		machine.currentMethod = Method{ClassName: "FieldInventory", APIVersion: tc.api}
+		fields := describeShareFieldMapOf(t, machine, name)
+		keys, ok := machine.sObjectFieldMapCanonicalKeySet(fields)
+		if !ok {
+			t.Fatal("expected a describe field map")
+		}
+		var got []string
+		for _, key := range keys.Set {
+			got = append(got, key.Text)
+		}
+		slices.Sort(got)
+		want := []string{"developername", "enabled__c", "id", "label", "language", "masterlabel", "namespaceprefix", "qualifiedapiname"}
+		if tc.hasStamp {
+			want = append(want, "systemmodstamp")
+		}
+		if !slices.Equal(got, want) {
+			t.Errorf("API %s field inventory = %v, want %v", tc.api, got, want)
+		}
+	}
+}
+
+func TestCustomMetadataDescribeSystemModstampLookupBySourceAPI(t *testing.T) {
+	org := storage.NewOrgState()
+	org.Objects["Setting__mdt"] = storage.ObjectState{Definition: storage.ObjectDefinition{
+		APIName: "Setting__mdt",
+		Fields:  map[string]storage.Field{"Enabled__c": {APIName: "Enabled__c", Type: storage.FieldBoolean}},
+	}}
+	machine := New(nil)
+	machine.SetOrg(&org)
+	for _, tc := range []struct {
+		api, className string
+		hasStamp       bool
+	}{{"55.0", "InventoryBefore56", false}, {"56.0", "InventoryAt56", true}} {
+		t.Run(tc.api, func(t *testing.T) {
+			const fieldMapType = "Map<String,Schema.SObjectField>"
+			producer, err := CompileAnonymousWithOptions(`return Setting__mdt.SObjectType.fields.getMap();`, CompileOptions{APIVersion: tc.api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := machine.RegisterClass(Class{Name: tc.className, APIVersion: tc.api, Methods: map[string]Method{
+				"fields": {Name: tc.className + ".fields", ClassName: tc.className, APIVersion: tc.api, IsStatic: true, ReturnType: fieldMapType, Program: producer},
+			}}); err != nil {
+				t.Fatal(err)
+			}
+			// Read the same field map from both sides of the source API boundary.
+			for _, callerAPI := range []string{"55.0", "56.0"} {
+				t.Run("caller"+callerAPI, func(t *testing.T) {
+					source := fmt.Sprintf(`
+Map<String,Schema.SObjectField> fields = %s.fields();
+System.assertEquals(%t, fields.containsKey('SystemModstamp'), 'containsKey');
+System.assertEquals(%t, fields.get('SystemModstamp') != null, 'get');
+`, tc.className, tc.hasStamp, tc.hasStamp)
+					program, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: callerAPI})
+					if err != nil {
+						t.Fatal(err)
+					}
+					if _, err := machine.Execute(program); err != nil {
+						t.Fatal(err)
+					}
+				})
 			}
 		})
 	}

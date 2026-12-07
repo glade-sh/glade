@@ -1,0 +1,11 @@
+Unary plus on nullable strings
+
+On 2026-11-30, a Salesforce Developer scratch org ran probe.apex through
+Execute Anonymous at APIs 62.0 and 67.0. The same body ran as
+GladeNullableUnaryPlusTest.probe with class metadata at each API version.
+All 12 string observations matched on recapture.
+
+SHA-256 checksums of the probe and the native rows
+
+f6d13701b4f1645a61ed5b82e36589c12cb38bf907173fee9d97387240ffea09  probe.apex
+f5256f0d94dae9a49b4e5456e8e5ed84256b7ce61f02e12ac04d964d709d96dc  org.tsv

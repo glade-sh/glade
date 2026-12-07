@@ -1,13 +1,19 @@
 package apextest
 
 import (
+	"bytes"
+	"compress/zlib"
+	"encoding/base64"
 	"encoding/csv"
 	"encoding/json"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -25,7 +31,7 @@ type setupRenderingCapture struct {
 var setupRenderingCaptures = []setupRenderingCapture{
 	{"standard_profile_inventory", "ProfileInventoryProbe", "ProfileInventoryTest", []string{"plain", "communities", "communities_feature"}, []string{"inventory", "missing", "limited", "readOnly"}},
 	{"email_services_metadata", "EmailServicesProbe", "EmailServicesTest", []string{"plain"}, []string{"active", "inactive", "missing", "limited"}},
-	{"pdf_rendering", "PdfRenderingProbe", "PdfRenderingTest", []string{"plain"}, []string{"text", "nullInput", "emptyInput", "megabyte", "megabytePlus", "page", "missingPage"}},
+	{"pdf_rendering", "PdfRenderingProbe", "PdfRenderingTest", []string{"plain"}, []string{"text", "nullInput", "emptyInput", "megabyte", "megabytePlus", "page", "missingPage", "mergeForced", "mergeDeclared"}},
 }
 
 // Capture validation stays separate from parity: an exported native observation
@@ -145,6 +151,9 @@ func runSetupRenderingCaptureConformance(t *testing.T, capture setupRenderingCap
 						return err
 					}
 					source := strings.ReplaceAll(string(body), "62.0", api)
+					if capture.family == "pdf_rendering" && api == "67.0" && strings.HasSuffix(name, ".page-meta.xml") {
+						source = strings.ReplaceAll(source, "<apiVersion>59.0</apiVersion>", "<apiVersion>67.0</apiVersion>")
+					}
 					source = strings.ReplaceAll(source, "capture.user@example.invalid", "system@example.invalid")
 					writeFile(t, filepath.Join(root, name), source)
 					return nil
@@ -237,6 +246,20 @@ func runSetupRenderingCaptureConformance(t *testing.T, capture setupRenderingCap
 						if capture.family == "email_services_metadata" && assertEmailServicesVariableObservation(t, row, want, got) {
 							return
 						}
+						if capture.family == "pdf_rendering" && row[2] == "anonymous" && strings.HasPrefix(row[3], "merge") {
+							observation, _ := got.(map[string]any)
+							encoded, ok := observation["pdf"].(string)
+							if !ok {
+								t.Fatalf("expected rendered PDF, got %s", payload)
+							}
+							text := capturePDFVisibleText(t, encoded)
+							got = map[string]any{"text": text}
+							rendered, err := json.Marshal(got)
+							if err != nil {
+								t.Fatal(err)
+							}
+							payload = string(rendered)
+						}
 						if !reflect.DeepEqual(got, want) {
 							t.Fatalf("native=%s; Glade=%s", row[4], payload)
 						}
@@ -245,4 +268,36 @@ func runSetupRenderingCaptureConformance(t *testing.T, capture setupRenderingCap
 			})
 		}
 	}
+}
+
+// The local text writer emits one literal Tj operation per visible line.
+func capturePDFVisibleText(t *testing.T, encoded string) []any {
+	t.Helper()
+	data, err := base64.StdEncoding.DecodeString(encoded)
+	if err != nil {
+		t.Fatal(err)
+	}
+	streams := regexp.MustCompile(`/Length (\d+)>>stream\n`)
+	text := regexp.MustCompile(`\(((?:\\.|[^\\)])*)\)Tj`)
+	escaped := regexp.MustCompile(`\\(.)`)
+	var lines []any
+	for _, match := range streams.FindAllSubmatchIndex(data, -1) {
+		length, err := strconv.Atoi(string(data[match[2]:match[3]]))
+		if err != nil || length > len(data)-match[1] {
+			t.Fatalf("invalid PDF stream length")
+		}
+		reader, err := zlib.NewReader(bytes.NewReader(data[match[1] : match[1]+length]))
+		if err != nil {
+			t.Fatal(err)
+		}
+		content, err := io.ReadAll(reader)
+		reader.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, literal := range text.FindAllSubmatch(content, -1) {
+			lines = append(lines, escaped.ReplaceAllString(string(literal[1]), "$1"))
+		}
+	}
+	return lines
 }

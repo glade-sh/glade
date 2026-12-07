@@ -1,0 +1,9 @@
+id	api	route	observation
+opportunity-mixed	61.0	istest	"[{""debug"":[""PROJECTION_PROBE_RESULT|true|true|3""],""exception_type"":null,""message"":null,""method"":""mixed"",""status"":""pass""}]"
+opportunity-mixed	61.0	anonymous	"[{""debug"":[""PROJECTION_PROBE_RESULT|true|true|3""],""exception_type"":null,""message"":null,""method"":""mixed"",""status"":""pass""}]"
+opportunity-mixed-reversed	61.0	istest	"[{""debug"":[""PROJECTION_PROBE_RESULT|true|true|3""],""exception_type"":null,""message"":null,""method"":""mixed"",""status"":""pass""}]"
+opportunity-mixed-reversed	61.0	anonymous	"[{""debug"":[""PROJECTION_PROBE_RESULT|true|true|3""],""exception_type"":null,""message"":null,""method"":""mixed"",""status"":""pass""}]"
+opportunity-exact	61.0	istest	Internal Salesforce Error
+opportunity-exact	61.0	anonymous	HTTP 500 UNKNOWN_EXCEPTION
+opportunity-exact-apex-catch	61.0	istest	Internal Salesforce Error
+opportunity-exact-apex-catch	61.0	anonymous	HTTP 500 UNKNOWN_EXCEPTION

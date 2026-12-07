@@ -1,0 +1,6 @@
+# Historical AuthProvider direct access
+
+The saved class, trigger, and anonymous probes ran in Developer and
+Enterprise scratch org shapes at source APIs 50.0 through 61.0.
+
+Source: advisor commit 470754e2193c3a6d96cd64b3d24f52e1e54bf8c7, R3G4-1.

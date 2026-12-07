@@ -1,6 +1,7 @@
 package lsp
 
 import (
+	"context"
 	"sync"
 	"sync/atomic"
 
@@ -22,11 +23,12 @@ type generation struct {
 	abandoned      atomic.Bool // superseded before its overlay analysis ran
 	occurrenceOnce sync.Once
 	occurrences    occurrenceIndex
-	// names is the symbol name index: case-folded declaration names mapped to
-	// their locations in symbol scan order. Built once per generation; a
-	// generation installed after a symbol-table change starts empty.
+	// The lookup tables belong to this immutable symbol generation.
+	declarationsOnce   sync.Once
+	declarationsByPath map[string]documentDeclarations
+	typesByName        map[string]*typesys.TypeSymbol
 	nameOnce           sync.Once
-	names              map[string][]Location
+	names              map[string]Location
 	completionCatalogs [3]struct {
 		once  sync.Once
 		items []CompletionItem
@@ -43,6 +45,28 @@ func (g *generation) analysisResult() sema.Result {
 	g.analysisOnce.Do(func() { g.analysis = g.analyzer(g.index); close(g.analysisDone) })
 	return g.analysis
 }
+
+// analysisResultContext lets a cancelled caller stop waiting for the generation's
+// shared semantic analysis.
+func (g *generation) analysisResultContext(ctx context.Context) sema.Result {
+	if ctx.Done() == nil {
+		return g.analysisResult()
+	}
+	if result, ok := g.analysisIfReady(); ok {
+		return result
+	}
+	if ctx.Err() != nil {
+		return sema.Result{}
+	}
+	g.startAnalysis()
+	select {
+	case <-g.analysisDone:
+		return g.analysis
+	case <-ctx.Done():
+		return sema.Result{}
+	}
+}
+
 func (g *generation) startAnalysis() {
 	g.analysisStart.Do(func() { go g.analysisResult() })
 }

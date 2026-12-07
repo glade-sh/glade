@@ -7,6 +7,7 @@ import (
 	"os"
 	"reflect"
 	"sort"
+	"sync"
 	"testing"
 	"time"
 
@@ -233,14 +234,27 @@ func symmetricDifference(a, b []string) []string {
 	return out
 }
 
+// These comparisons only read the fully prepared eager org. Each route still
+// constructs and materializes its own lazy org.
+var sourceSpreadComparisonOrgs = func() map[string]func() OrgState {
+	orgs := make(map[string]func() OrgState, len(lazySpreadShapes))
+	for name, features := range lazySpreadShapes {
+		orgs[name] = sync.OnceValue(func() OrgState {
+			org := sourceSpreadEagerOrg(features)
+			EnsureUniqueKeyPrefixes(&org)
+			return org
+		})
+	}
+	return orgs
+}()
+
 // A source-backed lazy org that is completed holds exactly what the eager
 // spread then shape holds, whichever objects were touched first.
 func TestStandardSpreadSourceMatchesEagerAfterCompletion(t *testing.T) {
 	for name, features := range lazySpreadShapes {
 		t.Run(name, func(t *testing.T) {
-			eager := sourceSpreadEagerOrg(features)
+			eager := sourceSpreadComparisonOrgs[name]()
 			lazy := sourceSpreadLazyOrg(features)
-			EnsureUniqueKeyPrefixes(&eager)
 			EnsureUniqueKeyPrefixes(&lazy)
 			if len(lazy.Objects) >= len(eager.Objects)/4 {
 				t.Fatalf("lazy org starts with %d objects, eager has %d", len(lazy.Objects), len(eager.Objects))
@@ -270,9 +284,8 @@ func TestStandardSpreadSourceMatchesEagerAfterCompletion(t *testing.T) {
 func TestStandardSpreadSourceObjectByObject(t *testing.T) {
 	for name, features := range lazySpreadShapes {
 		t.Run(name, func(t *testing.T) {
-			eager := sourceSpreadEagerOrg(features)
+			eager := sourceSpreadComparisonOrgs[name]()
 			lazy := sourceSpreadLazyOrg(features)
-			EnsureUniqueKeyPrefixes(&eager)
 			EnsureUniqueKeyPrefixes(&lazy)
 			for _, objectName := range sortedObjectNames(eager) {
 				if _, ok := ResolveObjectName(lazy, objectName); !ok {

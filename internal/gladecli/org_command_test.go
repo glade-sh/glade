@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -268,7 +269,7 @@ func TestRunOrgAuthPrintRejectsInvalidOrgID(t *testing.T) {
 				t.Fatal(err)
 			}
 			var out bytes.Buffer
-			err := runOrgAuth(context.Background(), []string{"demo", "--project", root, "--print"}, &out)
+			err := runOrgAuth(context.Background(), []string{"demo", "--project", root, "--print"}, &out, io.Discard)
 			if err == nil || !strings.Contains(err.Error(), "invalid org id") {
 				t.Fatalf("runOrgAuth error = %v, want invalid org id", err)
 			}
@@ -280,7 +281,7 @@ func TestRunOrgAuthPrintRejectsInvalidOrgID(t *testing.T) {
 }
 
 func TestRunOrgAuthPrintAcceptsSupportedOrgIDs(t *testing.T) {
-	for _, orgID := range []string{"00D000000000mH2", "00D000000000mH2EAI"} {
+	for _, orgID := range []string{defaultOrgID, storage.ID18(defaultOrgID)} {
 		t.Run(orgID, func(t *testing.T) {
 			root := t.TempDir()
 			cfg := orgConfig{Alias: "demo", Project: root, InstanceURL: "http://127.0.0.1:1789", OrgID: orgID}
@@ -288,7 +289,7 @@ func TestRunOrgAuthPrintAcceptsSupportedOrgIDs(t *testing.T) {
 				t.Fatal(err)
 			}
 			var out bytes.Buffer
-			if err := runOrgAuth(context.Background(), []string{"demo", "--project", root, "--print"}, &out); err != nil {
+			if err := runOrgAuth(context.Background(), []string{"demo", "--project", root, "--print"}, &out, &out); err != nil {
 				t.Fatal(err)
 			}
 			if want := "SF_ACCESS_TOKEN='" + orgID + "!'\"$token\" sf org login access-token"; !strings.Contains(out.String(), want) {

@@ -54,7 +54,7 @@ func TestGracefulStopDAPSuccessfulProjectRoutes(t *testing.T) {
 					args = append(args, "--json")
 				}
 				var stdout, stderr bytes.Buffer
-				if code := Run(context.Background(), args, &stdout, &stderr); code != 0 || stderr.Len() != 0 {
+				if code := runDAPStopRoute(context.Background(), args, &stdout, &stderr, format); code != 0 || stderr.Len() != 0 {
 					t.Fatalf("successful debug exit=%d stderr=%s", code, &stderr)
 				}
 				assertDAPStopFrames(t, stdout.Bytes(), 1)
@@ -86,7 +86,7 @@ func TestGracefulStopDAPProjectRoutes(t *testing.T) {
 						if format == "json" {
 							args = append(args, "--json")
 						}
-						if code := Run(ctx, args, stdout, &stderr); code != 1 || ctx.Err() != cause {
+						if code := runDAPStopRoute(ctx, args, stdout, &stderr, format); code != 1 || ctx.Err() != cause {
 							t.Fatalf("stop exit=%d context=%v stderr=%s", code, ctx.Err(), &stderr)
 						}
 						assertDAPStopFrames(t, stdout.Bytes(), 1)
@@ -99,6 +99,17 @@ func TestGracefulStopDAPProjectRoutes(t *testing.T) {
 			}
 		}
 	}
+}
+
+func runDAPStopRoute(ctx context.Context, args []string, stdout, stderr io.Writer, format string) int {
+	if format == "json" {
+		// Exercise the snapshot and cancellation path with both report
+		// formats. The CLI entry point covers JSON mode conflicts separately.
+		return runCommand(ctx, args, stdout, stderr, func(err error) int {
+			return reportCommandError(stderr, args[0], err)
+		})
+	}
+	return Run(ctx, args, stdout, stderr)
 }
 
 // Exercise the real os.Stdout/stdin DAP session, rather than the embedded

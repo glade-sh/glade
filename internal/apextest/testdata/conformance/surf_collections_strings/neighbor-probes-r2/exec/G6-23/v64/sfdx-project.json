@@ -1,0 +1,11 @@
+{
+  "packageDirectories": [
+    {
+      "path": "force-app",
+      "default": true
+    }
+  ],
+  "name": "g6-23/v64",
+  "namespace": "",
+  "sourceApiVersion": "64.0"
+}

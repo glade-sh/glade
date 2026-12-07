@@ -46,16 +46,16 @@ func TestDefaultValueForRecordFieldReadsUserOnlyForCurrency(t *testing.T) {
 	machine := &VM{Org: org, executionUser: user}
 	record := storage.Record{Object: "Account", Fields: map[string]storage.Value{"Name": storage.StringValue("Acme")}}
 
-	if value, ok := machine.defaultValueForRecordField(accountDefinition, record, accountDefinition.Fields["CurrencyIsoCode"]); !ok || value.String != "EUR" {
+	if value, ok := machine.defaultValueForRecordField(accountDefinition, record, accountDefinition.Fields["CurrencyIsoCode"], true); !ok || value.String != "EUR" {
 		t.Fatalf("currency default = %#v, %v; want the running user's EUR", value, ok)
 	}
-	if _, ok := machine.defaultValueForRecordField(accountDefinition, record, accountDefinition.Fields["Mirror__pc"]); ok {
+	if _, ok := machine.defaultValueForRecordField(accountDefinition, record, accountDefinition.Fields["Mirror__pc"], true); ok {
 		t.Fatal("business account acquired a person-only mirror default")
 	}
 	for _, name := range []string{"Detail__c", "Name"} {
 		field := accountDefinition.Fields[name]
 		allocations := testing.AllocsPerRun(50, func() {
-			if _, ok := machine.defaultValueForRecordField(accountDefinition, record, field); ok {
+			if _, ok := machine.defaultValueForRecordField(accountDefinition, record, field, true); ok {
 				t.Fatalf("%s without a default produced a value", name)
 			}
 		})

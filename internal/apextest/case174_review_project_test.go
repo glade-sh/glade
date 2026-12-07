@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
@@ -12,17 +13,35 @@ import (
 
 // Run the owned native static-selection and member-access classes locally.
 func TestCase174ReviewStaticProject(t *testing.T) {
-	for _, api := range []string{"62", "67"} {
-		t.Run(api, func(t *testing.T) {
+	const fixture = "testdata/conformance/case174_review_capture"
+	rows := readNativeTSV(t, filepath.Join(fixture, "org.tsv"))
+	for api := 50; api <= 68; api++ {
+		version := fmt.Sprintf("%d.0", api)
+		t.Run(version, func(t *testing.T) {
+			members := map[string]bool{}
+			for _, row := range rows {
+				if row["source_api"] == version && row["route"] == "istest" {
+					if row["outcome"] != "ok" || row["value"] != "-" {
+						t.Fatalf("native %s %s: %s %s", row["case"], row["subject"], row["outcome"], row["value"])
+					}
+					members[row["case"]+"/"+row["subject"]] = true
+				}
+			}
+			if len(members) != 10 {
+				t.Fatalf("native class has %d distinct captured members, want 10", len(members))
+			}
 			root := t.TempDir()
-			version := api + ".0"
-			class := "Case174Review" + api
+			class := fmt.Sprintf("Case174Review%d", api)
+			template := "Case174Review62"
+			if api == 67 {
+				template = class
+			}
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, version))
-			src, err := os.ReadFile(filepath.Join("testdata/conformance/case174_review_capture/project/force-app/main/default/classes", class+".cls"))
+			src, err := os.ReadFile(filepath.Join(fixture, "project/force-app/main/default/classes", template+".cls"))
 			if err != nil {
 				t.Fatal(err)
 			}
-			writeFile(t, filepath.Join(root, "force-app/main/default/classes", class+".cls"), string(src))
+			writeFile(t, filepath.Join(root, "force-app/main/default/classes", class+".cls"), strings.ReplaceAll(string(src), template, class))
 			writeFile(t, filepath.Join(root, "force-app/main/default/classes", class+".cls-meta.xml"), "<ApexClass><apiVersion>"+version+"</apiVersion></ApexClass>")
 			index := loadTestIndex(t, root)
 			analysis := sema.Analyze(index)

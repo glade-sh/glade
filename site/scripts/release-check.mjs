@@ -8,6 +8,23 @@ import { fileURLToPath } from "node:url";
 const scriptRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const proofNames = ["verify", "test:unit", "build:site"];
 
+// Directories the build owns entirely. Nothing in them is release input.
+const skippedDirectories = new Set(["node_modules", ".vitepress/cache", ".vitepress/dist"]);
+
+// Files that build:site writes inside the digested tree. Each one is listed in
+// site/.gitignore, so a fresh checkout does not have it before the first build.
+// They are build outputs, not release inputs: the manifest is fetched from the
+// download host by sync-release-manifest.mjs, and the brand rasters are
+// rendered by render-brand-assets.mjs from the checked-in SVGs, which stay in
+// the digest. Every other file under site/ is still hashed.
+export const generatedOutputs = new Set([
+  ".vitepress/release-check.json",
+  "release-manifest.json",
+  "docs-src/public/apple-touch-icon.png",
+  "docs-src/public/favicon.ico",
+  "docs-src/public/social-card.png"
+]);
+
 export async function runReleaseCheck({
   siteRoot = process.env.SITE_RELEASE_CHECK_ROOT || scriptRoot,
   summaryPath = process.env.SITE_RELEASE_CHECK_SUMMARY || join(siteRoot, ".vitepress", "release-check.json"),
@@ -72,11 +89,11 @@ async function hashTree(hash, root, directory) {
     const file = join(directory, entry.name);
     const pathFromRoot = relative(root, file);
     if (entry.isDirectory()) {
-      if (pathFromRoot === "node_modules" || pathFromRoot === ".vitepress/cache" || pathFromRoot === ".vitepress/dist") continue;
+      if (skippedDirectories.has(pathFromRoot)) continue;
       await hashTree(hash, root, file);
       continue;
     }
-    if (!entry.isFile() || pathFromRoot === ".vitepress/release-check.json") continue;
+    if (!entry.isFile() || generatedOutputs.has(pathFromRoot)) continue;
     await hashFile(hash, file, root);
   }
 }

@@ -378,6 +378,9 @@ func (vm *VM) callVoidMockMember(receiver Value, method string, args []Value) (V
 	if !ok || !strings.EqualFold(m.ReturnType, "void") {
 		return Null, receiver, false, false, nil
 	}
+	if vm.testContext != nil && strings.EqualFold(receiver.Type, "CartExtension.CartCalculateExecutorMock") {
+		resetCartExecutorBuyerActions(method, args)
+	}
 	var callCount int64
 	if existing, ok := receiver.Fields["callCount"]; ok && existing.Kind == ValueInt {
 		callCount = existing.Int
@@ -412,8 +415,12 @@ func (vm *VM) callCartExtensionMockBackedCalculator(receiver Value, method strin
 			}
 		}
 		target, found, _ := vm.resolveInstanceMethodForArgs(mock.Type, method, args)
-		if !found || target.ClassName == "" || strings.EqualFold(target.ClassName, "CartExtension.CartCalculateExecutorMock") {
+		if !found || target.ClassName == "" {
 			return Null, receiver, false, false, nil
+		}
+		if strings.EqualFold(target.ClassName, "CartExtension.CartCalculateExecutorMock") {
+			handled := vm.testContext != nil && resetCartExecutorBuyerActions(method, args)
+			return Null, receiver, false, handled, nil
 		}
 		value, err := vm.callMethodWithReceiver(target, mock, args, &Result{})
 		return value, receiver, false, true, err

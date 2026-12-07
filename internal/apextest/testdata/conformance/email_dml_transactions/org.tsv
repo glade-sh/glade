@@ -1,0 +1,55 @@
+api	route	observation_json
+50.0	direct	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+50.0	named	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+51.0	direct	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+51.0	named	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+52.0	direct	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+52.0	named	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+53.0	direct	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+53.0	named	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+54.0	direct	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+54.0	named	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+55.0	direct	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+55.0	named	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+56.0	direct	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+56.0	named	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+57.0	direct	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+57.0	named	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+58.0	direct	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+58.0	named	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+59.0	direct	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+59.0	named	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+60.0	direct	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+60.0	named	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+61.0	direct	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+61.0	named	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+62.0	assignments	{"blank":["OK",1],"ids":["System.SObjectException","Invalid field ToIds for EmailMessage"],"null":["System.SObjectException","Invalid field ToIds for EmailMessage"],"objects":["System.SObjectException","Invalid field ToIds for EmailMessage"],"strings":["System.SObjectException","Invalid field ToIds for EmailMessage"],"validBlank":["OK",1]}
+62.0	batch	{"all":[["0 STRING_TOO_LONG","1 STRING_TOO_LONG","2 STRING_TOO_LONG"],0,0],"blank":[["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],0,0],"different":[["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],0,0],"first":[["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],0,0],"last":[["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],0,0],"none":[["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],0,0],"same":[["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],0,0],"singleton":[["STRING_TOO_LONG"],0,0],"successive":[["OK","STRING_TOO_LONG","OK"],2,2]}
+62.0	control	{"explicit":"REQUIRED_FIELD_MISSING","firstLinked":0,"messages":0,"mixed":["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],"retryMessageIdReused":false,"retryToRelations":1,"secondLinked":0,"toRelations":0}
+62.0	direct	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+62.0	linking	{"first":[1,false,true],"link":"OK","second":[1,true,true]}
+62.0	named	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+63.0	direct	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+63.0	named	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+64.0	direct	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+64.0	named	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+65.0	direct	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+65.0	named	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+66.0	direct	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+66.0	named	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+67.0	assignments	{"blank":["OK",1],"ids":["System.SObjectException","Invalid field ToIds for EmailMessage"],"null":["System.SObjectException","Invalid field ToIds for EmailMessage"],"objects":["System.SObjectException","Invalid field ToIds for EmailMessage"],"strings":["System.SObjectException","Invalid field ToIds for EmailMessage"],"validBlank":["OK",1]}
+67.0	batch	{"all":[["0 STRING_TOO_LONG","1 STRING_TOO_LONG","2 STRING_TOO_LONG"],0,0],"blank":[["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],0,0],"different":[["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],0,0],"first":[["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],0,0],"last":[["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],0,0],"none":[["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],0,0],"same":[["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],0,0],"singleton":[["STRING_TOO_LONG"],0,0],"successive":[["OK","STRING_TOO_LONG","OK"],2,2]}
+67.0	control	{"explicit":"REQUIRED_FIELD_MISSING","firstLinked":0,"messages":0,"mixed":["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],"retryMessageIdReused":false,"retryToRelations":1,"secondLinked":0,"toRelations":0}
+67.0	direct	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+67.0	linking	{"first":[1,false,true],"link":"OK","second":[1,true,true]}
+67.0	named	{"deleted":["FIELD_INTEGRITY_EXCEPTION",0,0],"missing":["FIELD_INTEGRITY_EXCEPTION",0,0],"valid":["FIELD_INTEGRITY_EXCEPTION",0,0]}
+68.0	assignments	{"blank":["OK",1],"ids":["System.SObjectException","Invalid field ToIds for EmailMessage"],"null":["System.SObjectException","Invalid field ToIds for EmailMessage"],"objects":["System.SObjectException","Invalid field ToIds for EmailMessage"],"strings":["System.SObjectException","Invalid field ToIds for EmailMessage"],"validBlank":["OK",1]}
+68.0	batch	{"all":[["0 STRING_TOO_LONG","1 STRING_TOO_LONG","2 STRING_TOO_LONG"],0,0],"blank":[["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],0,0],"different":[["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],0,0],"first":[["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],0,0],"last":[["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],0,0],"none":[["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],0,0],"same":[["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],0,0],"singleton":[["STRING_TOO_LONG"],0,0],"successive":[["OK","STRING_TOO_LONG","OK"],2,2]}
+68.0	chunk	{"adjacent":["OK 1","STRING_TOO_LONG 2","OK 2"],"after200":["OK 200","STRING_TOO_LONG 1"],"before200":["STRING_TOO_LONG 200","OK 1"],"invalid":["INVALID_CROSS_REFERENCE_KEY 4"],"mid200":["STRING_TOO_LONG 200","OK 1"],"separated":["OK 3","STRING_TOO_LONG 1","OK 2"]}
+68.0	control	{"explicit":"REQUIRED_FIELD_MISSING","firstLinked":0,"messages":0,"mixed":["STRING_TOO_LONG","STRING_TOO_LONG","STRING_TOO_LONG"],"retryMessageIdReused":false,"retryToRelations":1,"secondLinked":0,"toRelations":0}
+68.0	direct	{"deleted":["OK",1,1],"missing":["OK",1,1],"valid":["OK",1,1]}
+68.0	linking	{"first":[1,false,true],"link":"OK","second":[1,true,true]}
+68.0	named	{"deleted":["FIELD_INTEGRITY_EXCEPTION",0,0],"missing":["FIELD_INTEGRITY_EXCEPTION",0,0],"valid":["FIELD_INTEGRITY_EXCEPTION",0,0]}
+68.0	precedence	{"address":[["OK"],["FIELD_INTEGRITY_EXCEPTION",["ToIds"]]],"goodThenInvalid":[["INVALID_CROSS_REFERENCE_KEY",[]],["FIELD_INTEGRITY_EXCEPTION",["ToIds"]],["INVALID_CROSS_REFERENCE_KEY",[]]],"invalidThenGood":[["INVALID_CROSS_REFERENCE_KEY",[]],["INVALID_CROSS_REFERENCE_KEY",[]],["FIELD_INTEGRITY_EXCEPTION",["ToIds"]]],"parent":[["OK"],["FIELD_INTEGRITY_EXCEPTION",["ToIds"]]],"subject":[["OK"],["STRING_TOO_LONG",["Subject"]]]}
+68.0	routes	{"cross":{"from62":"FIELD_INTEGRITY_EXCEPTION","from63":"FIELD_INTEGRITY_EXCEPTION","from64":"FIELD_INTEGRITY_EXCEPTION","from65":"FIELD_INTEGRITY_EXCEPTION","from66":"FIELD_INTEGRITY_EXCEPTION","from67":"FIELD_INTEGRITY_EXCEPTION","to62":"OK","to63":"OK","to64":"OK","to65":"OK","to66":"OK","to67":"FIELD_INTEGRITY_EXCEPTION"},"empty":"FIELD_INTEGRITY_EXCEPTION","ids":"System.SObjectException","listAll":"FIELD_INTEGRITY_EXCEPTION","listStatement":"FIELD_INTEGRITY_EXCEPTION","mixed":["OK","FIELD_INTEGRITY_EXCEPTION"],"multi":"FIELD_INTEGRITY_EXCEPTION","null":"System.SObjectException","objects":"System.SObjectException","partialUpsert":"FIELD_INTEGRITY_EXCEPTION","singleAll":"FIELD_INTEGRITY_EXCEPTION","statement":"FIELD_INTEGRITY_EXCEPTION","trigger":"FIELD_INTEGRITY_EXCEPTION","upsert":"FIELD_INTEGRITY_EXCEPTION"}
+68.0	validation	{"parent":[["INVALID_CROSS_REFERENCE_KEY",[],"invalid cross reference id"],["INVALID_CROSS_REFERENCE_KEY",[],"invalid cross reference id"]],"parentLong":[["INVALID_CROSS_REFERENCE_KEY",[],"invalid cross reference id"],["INVALID_CROSS_REFERENCE_KEY",[],"invalid cross reference id"],["INVALID_CROSS_REFERENCE_KEY",[],"invalid cross reference id"]],"subject":[["OK"],["STRING_TOO_LONG",["Subject"],null]],"subjectFirst":[["INVALID_CROSS_REFERENCE_KEY",[],"invalid cross reference id"],["STRING_TOO_LONG",["Subject"],null],["INVALID_CROSS_REFERENCE_KEY",[],"invalid cross reference id"]],"subjectLong":[["STRING_TOO_LONG",["RelationAddress"],null],["STRING_TOO_LONG",["Subject"],null],["STRING_TOO_LONG",["RelationAddress"],null]],"subjectParent":[["INVALID_CROSS_REFERENCE_KEY",[],"invalid cross reference id"],["INVALID_CROSS_REFERENCE_KEY",[],"invalid cross reference id"],["STRING_TOO_LONG",["Subject"],null]]}

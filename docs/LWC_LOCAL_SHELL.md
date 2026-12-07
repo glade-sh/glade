@@ -28,8 +28,9 @@ Compilation and runtime assets use the installed toolchain or a root explicitly
 selected with `GLADE_HOME` or `GLADE_ROOT`. Set either to a reviewed checkout to
 use its scripts; a source-only checkout can use installed dependencies. Running
 `glade toolchain install --from /path/to/reviewed/checkout` explicitly installs
-that checkout (a Glade source tree, not a Salesforce project); `glade toolchain install` selects a source from the current
-checkout. These actions authorize its preparation scripts.
+that checkout (a Glade source tree, not a Salesforce project). Without `--from`,
+`glade toolchain install` searches the current directory and its ancestors for
+a Glade checkout. These actions authorize its preparation scripts.
 
 For a shared compiler dependency installation, set `GLADE_LWC_DEPS_DIR` to the
 absolute directory containing the prepared `node_modules` tree. This selects
@@ -63,7 +64,8 @@ glade dev lwc --project . --open
 ```
 
 Use a DB-backed local org when record-page LWCs, LDS, Apex, or the builder's
-record picker should use persisted data:
+record picker should use persisted data. Replace `data/lwc-preview-db.json`
+with the path to your Glade storage fixture.
 
 ```bash
 glade db seed --db .glade/envs/lwc-preview.sqlite --project . data/lwc-preview-db.json
@@ -598,7 +600,7 @@ live Salesforce browser check beside the local shell:
 ```bash
 cd ../glade-tools
 go run ./cmd/glade-plugin-compat lwc capture \
-  --target-org <target-org> \
+  --target-org "$SF_TARGET_ORG" \
   --project ../glade/testdata/local-tests/lwc-shell \
   --targets app-page,custom-tab,url-addressable-component \
   --local-browser-capture \
@@ -633,7 +635,7 @@ stable Salesforce URL:
 ```bash
 cd ../glade-tools
 go run ./cmd/glade-plugin-compat lwc capture \
-  --target-org <target-org> \
+  --target-org local-fixture \
   --project ../glade/testdata/local-tests/lwc-shell \
   --targets community-page,package-phase1-base-components,phase3-base-components \
   --skip-deploy \

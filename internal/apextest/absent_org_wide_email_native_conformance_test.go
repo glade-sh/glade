@@ -15,6 +15,10 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
+// The sender table contains the header, 108 v0.3.16 rows and three
+// captured int4 neighbors (the two copy recipient routes and the future).
+const absentOrgWideEmailRowCount = 1 + 108 + 3
+
 // NATIVE: testdata/conformance/absent_org_wide_email/org.tsv.
 func TestAbsentOrgWideEmailNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/absent_org_wide_email"
@@ -30,8 +34,8 @@ func TestAbsentOrgWideEmailNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	header := []string{"id", "api", "route", "compiled", "success", "outcome", "class_api", "trigger_api", "residue"}
-	if len(rows) != 109 || !reflect.DeepEqual(rows[0], header) {
-		t.Fatalf("invalid table: %q", rows)
+	if len(rows) != absentOrgWideEmailRowCount || !reflect.DeepEqual(rows[0], header) {
+		t.Fatalf("invalid sender table: got %d rows, want %d and the standard sender header", len(rows), absentOrgWideEmailRowCount)
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
@@ -163,8 +167,8 @@ func TestAbsentOrgWideEmailShapesNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	header := []string{"id", "api", "route", "compiled", "success", "outcome", "class_api", "trigger_api", "residue"}
-	if len(rows) != 109 || !reflect.DeepEqual(rows[0], header) {
-		t.Fatalf("invalid table: %q", rows)
+	if len(rows) != absentOrgWideEmailRowCount || !reflect.DeepEqual(rows[0], header) {
+		t.Fatalf("invalid sender table: got %d rows, want %d and the standard sender header", len(rows), absentOrgWideEmailRowCount)
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {

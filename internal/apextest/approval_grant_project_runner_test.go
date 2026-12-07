@@ -38,7 +38,9 @@ func TestApprovalGrantProjectRunnerAndWarm(t *testing.T) {
 					}
 					body += `insert a;`
 					if state == "revoked" || state == "global_revoked" {
-						body += `a.IsRevoked=true; update a;`
+						// Saved API 67 tests reject create-only lookup fields on update
+						// (r6flow_expiry). Revoke with only the changed field and Id.
+						body += `update new PermissionSetAssignment(Id=a.Id,IsRevoked=true);`
 					}
 				}
 				want := "false:ENTITY_IS_LOCKED"

@@ -158,8 +158,7 @@ func nativeObservationAnonymous(t *testing.T, api string, source nativeObservati
 	if err != nil {
 		t.Fatal(err)
 	}
-	org := orgFromIndex(index)
-	org.APIVersion = api
+	org := projectConformanceOrg(t, index, api)
 	runner := newConformanceRunner(t, index, conformanceRunnerOptions{RequestRuntime: &runtime, Org: &org})
 	machine := runner.newMachine()
 	_, execErr := machine.Execute(program)
@@ -191,8 +190,7 @@ func nativeObservationTest(t *testing.T, api string, source nativeObservationRou
 	if methodErrors[key] != nil || programErrors[key] != nil {
 		t.Fatalf("named compile: %v %v", methodErrors[key], programErrors[key])
 	}
-	org := orgFromIndex(index)
-	org.APIVersion = api
+	org := projectConformanceOrg(t, index, api)
 	runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 	machine := runner.newMachine()
 	if err := machine.RegisterMethod(methods[key]); err != nil {

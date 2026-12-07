@@ -114,14 +114,14 @@ func TestGracefulStopDiscoveryLoadPhaseRoutes(t *testing.T) {
 				defer cancel()
 				ctx := &discoveryCheckpointContext{Context: base, remaining: phase, cancel: cancel}
 				progress := &cancelOnPhaseWriter{phase: "Discovering tests", cancel: func() { ctx.armed = true }}
-				var output bytes.Buffer
-				code := Run(ctx, discoveryStopArgs(t, root, route, "json"), &output, progress)
-				if code != 1 || ctx.remaining != 0 {
-					t.Fatalf("checkpoint not reached: exit=%d remaining=%d output=%s", code, ctx.remaining, &output)
-				}
 				format := "json"
 				if strings.Contains(route, "watch") {
 					format = "watch"
+				}
+				var output bytes.Buffer
+				code := Run(ctx, discoveryStopArgs(t, root, route, format), &output, progress)
+				if code != 1 || ctx.remaining != 0 {
+					t.Fatalf("checkpoint not reached: exit=%d remaining=%d output=%s", code, ctx.remaining, &output)
 				}
 				assertDiscoveryStoppedOutput(t, output.Bytes(), format)
 			})

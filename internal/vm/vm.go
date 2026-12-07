@@ -15,13 +15,17 @@ import (
 	"math"
 	"net/url"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/glade-sh/glade/internal/apexast"
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/stablemath"
@@ -284,8 +288,8 @@ func storageStringValueEquals(value storage.Value, text string) bool {
 
 func (vm *VM) shouldEnqueueFuture(method Method) bool {
 	if vm.testContext == nil {
-		// A Lightning action defers its futures to the post-commit drain; every
-		// other non-test route keeps the inline approximation.
+		// Hosts with an isolated post-commit drain enqueue their futures.
+		// Bare VM entry points keep their inline execution contract.
 		return vm.isolateAsyncJobFailures && vm.currentAsyncKind == "" && methodHasModifier(method.Modifiers, "future")
 	}
 	if vm.inEventSubscriberTrigger() && methodHasModifier(method.Modifiers, "future") {
@@ -308,6 +312,9 @@ func (vm *VM) enqueueFuture(method Method, args []Value, result *Result) (Value,
 	if !method.IsStatic {
 		return Null, fmt.Errorf("@future method %s must be static", method.Name)
 	}
+	if err := vm.checkSourceUnit(method.File); err != nil {
+		return Null, err
+	}
 	if err := vm.incrementLimit("futureCalls", 1); err != nil {
 		return Null, err
 	}
@@ -326,7 +333,7 @@ func (vm *VM) enqueueFuture(method Method, args []Value, result *Result) (Value,
 			return Null, fmt.Errorf("%s parameter %s: %w", method.Name, param.Name, err)
 		}
 		coerced.Static = paramType
-		coercedArgs[i] = coerced
+		coercedArgs[i] = cloneValue(coerced)
 	}
 	job := AsyncJob{
 		ID:     vm.nextAsyncJobID(),
@@ -335,16 +342,23 @@ func (vm *VM) enqueueFuture(method Method, args []Value, result *Result) (Value,
 		Args:   coercedArgs,
 	}
 	if vm.testContext == nil {
-		job.RunAsUser = vm.eventSubscriberRunAsUser()
+		vm.setEventSubscriberJobContext(&job)
 		vm.localAsyncJobs = append(vm.localAsyncJobs, job)
 		vm.recordAsyncJob(job, "Queued", "")
+		// UW10: submitting a future blocks callouts in the caller transaction.
+		vm.markCalloutPendingWork()
 		return Null, nil
 	}
 	if vm.testContext.Draining || vm.inEventSubscriberTrigger() {
 		return Null, nil
 	}
-	job.RunAsUser = vm.eventSubscriberRunAsUser()
+	vm.setEventSubscriberJobContext(&job)
 	vm.testContext.AsyncJobs = append(vm.testContext.AsyncJobs, job)
+	// The saved-test UW10 and UW10Qualified native rows show that submitting
+	// a callout-enabled future leaves pending work through source API 59.
+	if apiVersionAtMost(vm.currentMethod.APIVersion, 59) && futureMethodAllowsCallout(method) {
+		vm.markCalloutPendingWork()
+	}
 	vm.recordAsyncJob(job, "Queued", "")
 	appendTrace(result, "apex.async.enqueue", "apex.async", map[string]any{
 		"kind":   job.Kind,
@@ -800,47 +814,58 @@ func (vm *VM) iteratorForObject(iterable Value, result *Result) (Value, error) {
 	return iterator, nil
 }
 
+// ensureObjectComplete reports whether ensureObject would leave the object's
+// schema as it is: the object exists and already has every field and relation
+// of definition that the standard field policy keeps. It reads definition and
+// never keeps it. Like ensureObject on that path, it gives the object a record
+// map if it has none.
+func ensureObjectComplete(org *storage.OrgState, definition storage.ObjectDefinition) bool {
+	existing, ok := org.Objects[definition.APIName]
+	if !ok {
+		return false
+	}
+	// This ensure only adds absent fields/relations. Prove that its exact
+	// merge would be a no-op before copying a frozen definition. Record
+	// map initialization does not change schema preparation. A field the
+	// applied standard field policy removed stays removed: re-adding it
+	// would undo EnsureStandardObject on every call.
+	for name := range definition.Fields {
+		if _, ok := existing.Definition.Fields[name]; !ok && !storage.StandardFieldPolicyRemovesField(existing.Definition, name) {
+			return false
+		}
+	}
+	for _, relation := range definition.Relations {
+		found := false
+		for _, current := range existing.Definition.Relations {
+			if current.Field == relation.Field {
+				found = true
+				break
+			}
+		}
+		if !found && !storage.StandardFieldPolicyRemovesField(existing.Definition, relation.Field) {
+			return false
+		}
+	}
+	if existing.Records == nil {
+		existing.SetRecords(make(map[storage.ID]storage.Record))
+		org.Objects[definition.APIName] = existing
+	}
+	return true
+}
+
+// ensureObject treats definition as a read-only template. Schema writes own
+// the fields and relationships they install.
 func ensureObject(org *storage.OrgState, definition storage.ObjectDefinition) {
 	if org.Objects == nil {
 		org.Objects = make(map[string]storage.ObjectState)
 	}
+	if ensureObjectComplete(org, definition) {
+		return
+	}
 	if existing, ok := org.Objects[definition.APIName]; ok {
-		// This ensure only adds absent fields/relations. Prove that its exact
-		// merge would be a no-op before copying a frozen definition. Record
-		// map initialization does not change schema preparation. A field the
-		// applied standard field policy removed stays removed: re-adding it
-		// would undo EnsureStandardObject on every call.
-		complete := true
-		for name := range definition.Fields {
-			if _, ok := existing.Definition.Fields[name]; !ok && !storage.StandardFieldPolicyRemovesField(existing.Definition, name) {
-				complete = false
-				break
-			}
-		}
-		if complete {
-			for _, relation := range definition.Relations {
-				found := false
-				for _, current := range existing.Definition.Relations {
-					if current.Field == relation.Field {
-						found = true
-						break
-					}
-				}
-				if !found && !storage.StandardFieldPolicyRemovesField(existing.Definition, relation.Field) {
-					complete = false
-					break
-				}
-			}
-		}
-		if complete {
-			if existing.Records == nil {
-				existing.SetRecords(make(map[storage.ID]storage.Record))
-				org.Objects[definition.APIName] = existing
-			}
-			return
-		}
 		org.ClearRuntimeSchemaStamp()
 		existing.Definition = existing.Definition.Clone()
+		definition = definition.Clone()
 		if existing.Records == nil {
 			existing.SetRecords(make(map[storage.ID]storage.Record))
 		}
@@ -869,7 +894,7 @@ func ensureObject(org *storage.OrgState, definition storage.ObjectDefinition) {
 		return
 	}
 	org.ClearRuntimeSchemaStamp()
-	org.Objects[definition.APIName] = storage.ObjectState{Definition: definition, Records: make(map[storage.ID]storage.Record)}
+	org.Objects[definition.APIName] = storage.ObjectState{Definition: definition.Clone(), Records: make(map[storage.ID]storage.Record)}
 }
 
 func (vm *VM) recordApexClass(className string) storage.ID {
@@ -971,7 +996,7 @@ func (vm *VM) sObjectNameForIDPrefix(prefix string) (string, bool) {
 			}
 		}
 	}
-	name, ok := standardSObjectPrefixes[prefix]
+	name, ok := standardSObjectPrefixes()[prefix]
 	return name, ok
 }
 
@@ -1062,36 +1087,37 @@ func idPrefix(idText string) string {
 	return idText[:3]
 }
 
-var standardSObjectPrefixes = map[string]string{
-	"001": "Account",
-	"003": "Contact",
-	"005": "User",
-	"006": "Opportunity",
-	"00G": "Group",
-	"00Q": "Lead",
-	"00T": "Task",
-	"00U": "Event",
-	"00D": "Organization",
-	"500": "Case",
-	"701": "Campaign",
-	"707": "AsyncApexJob",
-}
+var standardSObjectPrefixes = sync.OnceValue(func() map[string]string {
+	prefixes := map[string]string{
+		"001": "Account",
+		"003": "Contact",
+		"005": "User",
+		"006": "Opportunity",
+		"00G": "Group",
+		"00Q": "Lead",
+		"00T": "Task",
+		"00U": "Event",
+		"00D": "Organization",
+		"500": "Case",
+		"701": "Campaign",
+		"707": "AsyncApexJob",
+	}
+	for objectName, prefix := range storage.StandardKeyPrefixes() {
+		if prefix != "" {
+			prefixes[prefix] = objectName
+		}
+	}
+	return prefixes
+})
 
 var commonSObjectTypeNames []string
 var commonSObjectTypeNameSet map[string]bool
-
-func init() {
-	for objectName, prefix := range storage.StandardKeyPrefixes() {
-		if prefix != "" {
-			standardSObjectPrefixes[prefix] = objectName
-		}
-	}
-}
 
 type generatedPlatformType struct {
 	Name             string
 	Kind             apexast.DeclarationKind
 	SuperClass       string
+	Interfaces       []string
 	IsAbstract       bool
 	EnumHashBase     *int64
 	Fields           map[string]Field
@@ -3595,6 +3621,19 @@ func typedJSONMapKey(typeName, key string, input jsonTypedInput) (Value, error) 
 	return Null, jsonDeserializeException("JSON.deserialize supports Map keys only for scalar/String/Object targets, got %s", typeName)
 }
 
+// EnableLocalDescribeAliases exposes the raw describe map to local hosts
+// through Schema.getAppDescribe and Schema.getModuleDescribe.
+func (vm *VM) EnableLocalDescribeAliases() {
+	vm.localDescribeAliases = true
+}
+
+func (vm *VM) schemaAppModuleDescribe() (Value, error) {
+	if !vm.localDescribeAliases {
+		return Null, newExceptionError("System.SecurityException", "Your organization does not have permission to access this describe method.")
+	}
+	return vm.schemaGlobalDescribe(), nil
+}
+
 func (vm *VM) schemaGlobalDescribe() Value {
 	if vm.eagerGlobalDescribe {
 		vm.materializeLazyStandardSpread()
@@ -3637,8 +3676,9 @@ func (vm *VM) buildSchemaGlobalDescribe() Value {
 	owed := storage.SpreadOwedObjectNames(vm.Org)
 	names := make([]string, 0, len(vm.Org.Objects)+len(owed))
 	seen := make(map[string]bool, cap(names))
+	omitPrivacyRequest := vm.omitHistoricalDeveloperPrivacyRequest()
 	add := func(name string) {
-		if !vm.allowsStandardObject(name) {
+		if (omitPrivacyRequest && strings.EqualFold(name, "PrivacyRTBFRequest")) || !vm.allowsStandardObject(name) {
 			return
 		}
 		key := strings.ToLower(strings.TrimSpace(name))
@@ -4577,8 +4617,10 @@ func typedSet(typeName string) Value {
 	return value
 }
 
+const runtimeHTTPTypeName = "Http"
+
 var canonicalRuntimeTypeNames = []string{
-	"Http", "HttpRequest", "HttpResponse", "StaticResourceCalloutMock", "MultiStaticResourceCalloutMock",
+	runtimeHTTPTypeName, "HttpRequest", "HttpResponse", "StaticResourceCalloutMock", "MultiStaticResourceCalloutMock",
 	"RestRequest", "RestResponse", "Continuation", "PageReference", "Cookie", "XmlStreamWriter", "VisualEditor.DataRow",
 	"VisualEditor.DynamicPickListRows", "Dom.Document", "Dom.XmlNode", "Auth.UserData", "Auth.VerificationResult",
 	"Auth.AuthConfiguration", "Auth.JWT", "Metadata.DeployContainer", "Metadata.CustomMetadata",
@@ -4593,24 +4635,85 @@ var canonicalRuntimeTypeNames = []string{
 	"Messaging.RenderEmailTemplateBodyResult", "Messaging.RenderEmailTemplateError", "URL", "Version", "InstallContext", "UninstallContext",
 }
 
-func isCanonicalRuntimeTypeName(typeName string) bool {
-	typeName = strings.TrimSpace(typeName)
-	for _, known := range canonicalRuntimeTypeNames {
-		if strings.EqualFold(typeName, known) {
-			return true
-		}
+// The catalog keeps the original spelling as its value, including when a
+// caller uses a lower-case key. Earlier declarations win as in the scan.
+var canonicalRuntimeTypeNameIndex = func() map[string]string {
+	names := make(map[string]string, 2*len(canonicalRuntimeTypeNames))
+	for i := len(canonicalRuntimeTypeNames) - 1; i >= 0; i-- {
+		name := canonicalRuntimeTypeNames[i]
+		names[name] = name
+		names[strings.ToLower(name)] = name
 	}
-	return false
+	return names
+}()
+
+func isCanonicalRuntimeTypeName(typeName string) bool {
+	return isRuntimeHTTPTypeName(typeName) || lookupCanonicalRuntimeTypeName(strings.TrimSpace(typeName)) != ""
 }
 
 func canonicalRuntimeTypeName(typeName string) string {
+	if isRuntimeHTTPTypeName(typeName) {
+		return runtimeHTTPTypeName
+	}
 	typeName = strings.TrimSpace(typeName)
+	if known := lookupCanonicalRuntimeTypeName(typeName); known != "" {
+		return known
+	}
+	return typeName
+}
+
+// Keep the leading catalog entry on its original short comparison path.
+func isRuntimeHTTPTypeName(typeName string) bool {
+	return typeName == runtimeHTTPTypeName ||
+		(len(typeName) == len(runtimeHTTPTypeName) && strings.EqualFold(typeName, runtimeHTTPTypeName))
+}
+
+func lookupCanonicalRuntimeTypeName(typeName string) string {
+	if known := canonicalRuntimeTypeNameIndex[typeName]; known != "" {
+		return known
+	}
+	if len(typeName) <= foldClassKeyBuf {
+		var folded [foldClassKeyBuf]byte
+		for i := 0; i < len(typeName); i++ {
+			c := typeName[i]
+			if c >= 0x80 {
+				// EqualFold also matches Unicode variants such as ſ and K.
+				return lookupCanonicalRuntimeTypeNameUnicode(typeName)
+			}
+			if c >= 'A' && c <= 'Z' {
+				c += 'a' - 'A'
+			}
+			folded[i] = c
+		}
+		return canonicalRuntimeTypeNameIndex[string(folded[:len(typeName)])]
+	}
 	for _, known := range canonicalRuntimeTypeNames {
 		if strings.EqualFold(typeName, known) {
 			return known
 		}
 	}
-	return typeName
+	return ""
+}
+
+// The catalog uses ASCII identifiers. A Unicode rune can match one of its
+// letters only if the rune's simple-fold cycle contains an ASCII letter.
+func lookupCanonicalRuntimeTypeNameUnicode(typeName string) string {
+	var folded [foldClassKeyBuf]byte
+	i := 0
+	for _, r := range typeName {
+		for original := r; r >= utf8.RuneSelf; {
+			r = unicode.SimpleFold(r)
+			if r == original {
+				return ""
+			}
+		}
+		if r >= 'A' && r <= 'Z' {
+			r += 'a' - 'A'
+		}
+		folded[i] = byte(r)
+		i++
+	}
+	return canonicalRuntimeTypeNameIndex[string(folded[:i])]
 }
 
 func (vm *VM) lookupRestContextField(name string) (Value, bool, error) {
@@ -4789,13 +4892,12 @@ func (vm *VM) resolveTopLevelClassName(typeName string) (string, bool) {
 	if typeName == "" || strings.Contains(typeName, ".") {
 		return "", false
 	}
-	currentNamespace := strings.TrimSpace(vm.currentExecutionNamespace())
-	cacheKey := strings.ToLower(currentNamespace) + "|" + strings.ToLower(typeName)
-	if vm.topLevelTypeCache != nil {
-		if cached, ok := vm.topLevelTypeCache[cacheKey]; ok {
-			return cached.Name, cached.OK
-		}
-	} else {
+	currentNamespace := vm.currentExecutionNamespace()
+	cached, cacheKey, ok := lookupTopLevelTypeCache(vm.topLevelTypeCache, currentNamespace, typeName)
+	if ok {
+		return cached.Name, cached.OK
+	}
+	if vm.topLevelTypeCache == nil {
 		vm.topLevelTypeCache = make(map[string]uniqueNestedTypeLookup)
 	}
 
@@ -4818,22 +4920,62 @@ func (vm *VM) resolveTopLevelClassName(typeName string) (string, bool) {
 	return entry.Unique, true
 }
 
+// A hit can probe with a stack key. Only a miss needs a string to retain
+// in the cache. Keep the original delimiter and Unicode lowercasing.
+func lookupTopLevelTypeCache(cache map[string]uniqueNestedTypeLookup, namespace, name string) (uniqueNestedTypeLookup, string, bool) {
+	length := len(namespace) + 1 + len(name)
+	if length <= foldClassKeyBuf {
+		var buf [foldClassKeyBuf]byte
+		key := buf[:length]
+		copy(key, namespace)
+		key[len(namespace)] = '|'
+		copy(key[len(namespace)+1:], name)
+		for i, c := range key {
+			if c >= 0x80 {
+				key = appendLowerTypeKeyPart(buf[:0], namespace)
+				key = append(key, '|')
+				key = appendLowerTypeKeyPart(key, name)
+				break
+			}
+			if c >= 'A' && c <= 'Z' {
+				key[i] = c + 'a' - 'A'
+			}
+		}
+		if cached, ok := cache[string(key)]; ok {
+			return cached, "", true
+		}
+		return uniqueNestedTypeLookup{}, string(key), false
+	}
+	key := strings.ToLower(namespace) + "|" + strings.ToLower(name)
+	cached, ok := cache[key]
+	return cached, key, ok
+}
+
+func appendLowerTypeKeyPart(key []byte, part string) []byte {
+	for _, r := range part {
+		key = utf8.AppendRune(key, unicode.ToLower(r))
+	}
+	return key
+}
+
 func (vm *VM) classNameSearchEntries() []classNameSearchEntry {
 	if vm.classNameSearchCache != nil {
 		return vm.classNameSearchCache
 	}
-	classNames := make([]string, 0, len(vm.Classes))
-	for name := range vm.classEntriesRaw() {
-		classNames = append(classNames, name)
+	entries := make([]classNameSearchEntry, 0, len(vm.Classes))
+	for name, class := range vm.classEntriesRaw() {
+		searchName := name
+		if shell := class.lazy; shell != nil && name == shell.key {
+			// The shell already owns the ASCII-folded spelling. ToLower
+			// reuses it for ASCII names and still folds Unicode names.
+			searchName = shell.canonicalKey
+		}
+		entries = append(entries, classNameSearchEntry{Name: name, Lower: strings.ToLower(searchName)})
 	}
-	sort.Strings(classNames)
-	vm.classNameSearchCache = make([]classNameSearchEntry, 0, len(classNames))
-	for _, name := range classNames {
-		vm.classNameSearchCache = append(vm.classNameSearchCache, classNameSearchEntry{
-			Name:  name,
-			Lower: strings.ToLower(name),
-		})
-	}
+	slices.SortFunc(entries, func(a, b classNameSearchEntry) int {
+		return strings.Compare(a.Name, b.Name)
+	})
+	vm.classNameSearchCache = entries
 	return vm.classNameSearchCache
 }
 
@@ -5061,6 +5203,16 @@ func (vm *VM) describeFromSObjectFieldToken(value Value) (Value, error) {
 }
 
 func (vm *VM) coerceCastForOperand(typeName string, value Value, directQuery bool) (Value, error) {
+	// Saved-test captures reject these direct List<Object> casts even when empty.
+	if value.Kind == ValueList {
+		major, known := apexversion.Major(vm.currentMethod.APIVersion)
+		sourceElement, sourceList := collectionElementType(value.Type)
+		runtimeElement, hasRuntimeElement := collectionElementType(value.Runtime)
+		targetElement, targetList := collectionElementType(typeName)
+		if known && major >= 50 && major <= 68 && sourceList && targetList && collectionBase(value.Type) == "List" && collectionBase(typeName) == "List" && strings.EqualFold(sourceElement, "Object") && (!hasRuntimeElement || strings.EqualFold(runtimeElement, "Object")) && (strings.EqualFold(targetElement, "String") || strings.EqualFold(targetElement, "Integer")) && runtimeValueTypeName(value) == "List<ANY>" {
+			return Null, newExceptionError("System.TypeException", fmt.Sprintf("Invalid conversion from runtime type List<ANY> to %s", vm.typeExceptionDisplayName(typeName)))
+		}
+	}
 	// Owned native observations at API 62/67/68 reject a direct Datetime-to-Date cast.
 	// Keep assignment coercion, nulls and the reverse temporal pair unchanged.
 	if value.Kind == ValueObject && !value.classInstance && strings.EqualFold(value.Type, "Datetime") {
@@ -5120,7 +5272,8 @@ func (vm *VM) coerceCastForOperand(typeName string, value Value, directQuery boo
 			return value, nil
 		}
 	}
-	if vm.genericInterfaceImplementationCast(typeName, value) || vm.iteratorObjectImplementationCast(typeName, value) {
+	if vm.genericInterfaceImplementationCast(typeName, value) || vm.iteratorObjectImplementationCast(typeName, value) ||
+		(value.Kind == ValueObject && vm.paymentGatewayResponseInterfaceMatch(runtimeObjectType(value), typeName)) {
 		value.Static = typeName
 		return value, nil
 	}
@@ -5183,7 +5336,14 @@ func (vm *VM) coerceCastForOperand(typeName string, value Value, directQuery boo
 	if errors.As(err, &thrown) {
 		return Null, err
 	}
-	return Null, newExceptionError("System.TypeException", fmt.Sprintf("Invalid conversion from runtime type %s to %s", vm.typeExceptionSourceName(runtimeValueTypeName(value)), targetType))
+	sourceType := runtimeValueTypeName(value)
+	// A failed cast reports the allocated list type even through a wider view.
+	if value.Kind == ValueList && collectionBase(value.Runtime) == "List" {
+		if allocated := typeExceptionCollectionName(value.Runtime); allocated != "" {
+			sourceType = allocated
+		}
+	}
+	return Null, newExceptionError("System.TypeException", fmt.Sprintf("Invalid conversion from runtime type %s to %s", vm.typeExceptionSourceName(sourceType), targetType))
 }
 
 // iteratorObjectImplementationCast reports whether a user class implementing
@@ -5344,7 +5504,15 @@ func runtimeError(thrown Value, stack []callFrame) error {
 			}
 		}
 	}
-	err := &RuntimeError{Type: errorType, Message: message, exceptionMessage: exceptionMessage}
+	err := &RuntimeError{
+		Type:                       errorType,
+		Message:                    message,
+		exceptionMessage:           exceptionMessage,
+		fromClassInstance:          thrown.classInstance,
+		testResultMessageOnly:      thrown.exceptionFlags&exceptionTestResultMessageOnly != 0,
+		builtinUnexpectedException: strings.EqualFold(errorType, "UnexpectedException") && !thrown.classInstance,
+		projectException:           thrown.projectClass || thrown.classInstance,
+	}
 	if len(stack) != 0 {
 		err.Stack = stackFrames(dropActiveEntryFrame(stack))
 		if len(stack) == 2 && stack[1].statement && stack[0].anonymousDirectThrow &&
@@ -5747,6 +5915,11 @@ func (vm *VM) callCustomNotificationMember(receiver Value, method string, args [
 	case "send":
 		// Named tests suppress notification delivery and payload validation.
 		if vm.testContext != nil && len(args) == 1 {
+			if vm.hasNativeHostedHeapSizes() {
+				// The hosted test send retains a heap charge even without delivery.
+				const testSendHeapSize = 15
+				vm.limits.heapPlatformBytes += testSendHeapSize
+			}
 			return Null, receiver, false, true, nil
 		}
 		if err := vm.validateCustomNotificationSend(receiver, args); err != nil {

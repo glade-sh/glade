@@ -19,11 +19,10 @@ import (
 )
 
 // Owned observations and fixtures run without Salesforce or external tooling.
-// API 68.0 binds the anonymous capture recorded in ceilingOracle. R089 is
-// missing from that capture; its native uncaught recapture returns a generated
-// Salesforce System Error, so it stays carried. The two review controls were
-// not captured. No native @IsTest named-route capture exists at API 68.0:
-// named-route rows are skipped there, and the remaining @IsTest checks run
+// API 68.0 binds the anonymous capture recorded in ceilingOracle.
+// TestFeatureManagementEmptyPermissionNativeConformance replays R089 on both
+// routes. The two review controls were not captured. The original capture has
+// no API 68.0 named-route rows, so its remaining API 68.0 @IsTest checks run
 // locally against anonymous answers and count as legacy.
 func TestExecutionContextOrgConformance(t *testing.T) {
 	type familyCase struct {
@@ -31,6 +30,7 @@ func TestExecutionContextOrgConformance(t *testing.T) {
 		Compile, RawNull         bool
 		RemainingReason          string
 		AnonymousRemainingReason string
+		NamedFallbackLegacy      bool
 	}
 	var data struct {
 		APIVersions            []string `json:"apiVersions"`
@@ -158,7 +158,7 @@ func TestExecutionContextOrgConformance(t *testing.T) {
 			counts := newConformanceCountLog(t, "execution context", api)
 			ceilingAPI := api == ceiling.APIVersion
 			if ceilingAPI {
-				t.Log("API 68: anonymous capture; R089 recaptured and carried; @IsTest checks retain anonymous-backed local assertions without native named-route capture")
+				t.Log("API 68: anonymous capture; R089 replayed in the empty-permission suite; @IsTest checks retain anonymous-backed local assertions without native named-route capture")
 			}
 			if !ceilingAPI && len(data.NamedObservations[api]) != 7 {
 				t.Fatalf("missing native named-route controls at API %s", api)
@@ -307,7 +307,8 @@ func TestExecutionContextOrgConformance(t *testing.T) {
 					}
 					t.Run("isTest", func(t *testing.T) {
 						namedKind := kind
-						if ceilingAPI {
+						_, namedObserved := data.NamedObservations[api][tc.ID]
+						if ceilingAPI || (tc.NamedFallbackLegacy && !namedObserved) {
 							namedKind = "legacy"
 						}
 						counts.TrackKind(t, "@IsTest", namedKind, 1)

@@ -1,0 +1,2 @@
+Source: origin/campaign/advisor/version-oracle at 3297c1028a8a34d415942a848d10ece4c87ace71, advisor/oracle/families/sosl-contact-parent-selection/
+Native rows captured in scratch Developer org via saved Apex test methods at APIs 50.0, 58.0, 62.0 and 68.0. Scratch deletion verified by the oracle README. No native boundary is established.

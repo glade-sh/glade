@@ -1,0 +1,50 @@
+row	native_line	native_column	fault	evidence_needed_or_replay_result
+A01-C094	6	1	Final local	Exact source replay passes
+A04-C003	6	1	Recursive constructor	Verify the original body and the frame reported at the recursion limit
+A04-R153	96	1	Enum list clear	Bind API 68 body bytes before replay
+A04-M001	6	1	Enum list add	Exact source replay fails on line only; creation and mutation share a line
+A04-M002	6	1	Enum list mutation	Bind API 68 body bytes before replay
+A04-M003	6	1	Enum list mutation	Bind API 68 body bytes before replay
+A04-M004	6	1	Enum list mutation	Bind API 68 body bytes before replay
+A04-M005	6	1	Enum list mutation	Bind API 68 body bytes before replay
+A04-M006	6	1	Enum list mutation	Bind API 68 body bytes before replay
+A10-R291	6	1	String getChars	Source digest matched; platform error has a separate diagnostic origin
+A11-R231	6	1	Iterator mutation	Exact source replay fails on line only; list setup, iterator creation, mutation and next share a line
+A14-V060	6	1	Request version	Bind original body and locate ProcedureException independently
+A14-V061	6	1	Request version	Bind original body and locate ProcedureException independently
+A14-V062	6	1	Request version	Bind original body and locate ProcedureException independently
+A14-V063	6	1	Request version	Bind original body and locate ProcedureException independently
+A19-R107	6	1	XML attribute index	Verify API 68 body; older XML requests have a different layout
+A19-R108	6	1	XML attribute index	Verify API 68 body; older XML requests have a different layout
+A22-L137	6	1	Location validation	Bind original body and locate the platform exception independently
+A22-L138	6	1	Location validation	Bind original body and locate the platform exception independently
+A22-L139	6	1	Location validation	Bind original body and locate the platform exception independently
+A22-L140	6	1	Location validation	Bind original body and locate the platform exception independently
+A22-L141	6	1	Location validation	Bind original body and locate the platform exception independently
+A22-L142	6	1	Location validation	Bind original body and locate the platform exception independently
+A22-L143	6	1	Location validation	Bind original body and locate the platform exception independently
+A22-L145	6	1	Location validation	Bind original body and locate the platform exception independently
+A22-L146	6	1	Location validation	Bind original body and locate the platform exception independently
+A22-L147	6	1	Location validation	Bind original body and locate the platform exception independently
+A22-L148	6	1	Location validation	Bind original body and locate the platform exception independently
+A22-L150	6	1	Location validation	Bind original body and locate the platform exception independently
+A22-L151	6	1	Location validation	Bind original body and locate the platform exception independently
+A22-L152	6	1	Location validation	Bind original body and locate the platform exception independently
+A24-R261	26	1	Read-only metadata record	Bind original body and locate record mutation independently
+A31-C010	6	1	Query sort or grouping	Verify original query fixture and preserve existing primary outcome
+A31-R174	37	1	Query sort or grouping	Verify original query fixture and preserve existing primary outcome
+A31-R207	37	1	Query sort or grouping	Verify original query fixture and preserve existing primary outcome
+A31-R208	37	1	Query sort or grouping	Verify original query fixture and preserve existing primary outcome
+A31-R209	37	1	Query sort or grouping	Verify original query fixture and preserve existing primary outcome
+A33-R116	55	1	Query grouping or offset	Verify original query fixture and preserve existing primary outcome
+A33-R212	55	1	Query grouping or offset	Verify original query fixture and preserve existing primary outcome
+A33-R213	55	1	Query grouping or offset	Verify original query fixture and preserve existing primary outcome
+A33-R217	55	1	Query grouping or offset	Verify original query fixture and preserve existing primary outcome
+A33-R218	55	1	Query grouping or offset	Verify original query fixture and preserve existing primary outcome
+A33-R219	55	1	Query grouping or offset	Verify original query fixture and preserve existing primary outcome
+A33-Q007	55	1	Query grouping or offset	Verify original query fixture and preserve existing primary outcome
+A26-R089	unknown	unknown	Empty permission	Existing exception carry; bind closing-brace coordinate to exact submitted source
+unidentified (1 of 3)	unknown	unknown	Out-of-body platform line	Need original row binding, source and raw coordinate
+unidentified (2 of 3)	unknown	unknown	Out-of-body platform line	Need original row binding, source and raw coordinate
+unidentified (3 of 3)	unknown	unknown	Out-of-body platform line	Need original row binding, source and raw coordinate
+enum-split.apex	unknown	unknown	Enum list add	Capture the split-line layout with enum-add.apex and final-local.apex as controls

@@ -130,17 +130,22 @@ func TestPreparedMethodsSourceAndCloneIsolation(t *testing.T) {
 		t.Fatal(err)
 	}
 	base.FreezeClassLookup()
-	cases := []TestCase{{ClassName: "One", File: "a.cls"}, {ClassName: "One", File: "a.cls"}, {ClassName: "One", File: "b.cls"}, {ClassName: "One", File: "b.cls"}, {ClassName: "Other", File: "a.cls"}, {ClassName: "Other", File: "a.cls"}, {ClassName: "Solo", File: "solo.cls"}}
 	groups := indexTestRuntimeMethods(map[string]vm.Method{
 		"a1": {Name: "One.a", ClassName: "One", File: "a.cls"}, "a2": {Name: "One.aa", ClassName: "One", File: "a.cls"},
 		"b1": {Name: "One.b", ClassName: "One", File: "b.cls"}, "b2": {Name: "One.bb", ClassName: "One", File: "b.cls"},
 		"other1": {Name: "Other.x", ClassName: "Other", File: "a.cls"}, "other2": {Name: "Other.y", ClassName: "Other", File: "a.cls"},
 		"solo": {Name: "Solo.run", ClassName: "Solo", File: "solo.cls"},
 	})
-	prepared := prepareTestMethodMachines(base, cases, groups)
-	a, b := prepared[testMethodSourceKey("One", "a.cls")], prepared[testMethodSourceKey("One", "b.cls")]
-	if a == nil || b == nil || len(prepared) != 3 {
-		t.Fatalf("prepared groups = %d", len(prepared))
+	prepare := func(base *vm.VM, selected int, className, file string) *vm.VM {
+		return prepareTestMethodMachine(base, selected, groups[testMethodSourceKey(className, file)])
+	}
+	a, b := prepare(base, 2, "One", "a.cls"), prepare(base, 2, "One", "b.cls")
+	other, solo := prepare(base, 2, "Other", "a.cls"), prepare(base, 1, "Solo", "solo.cls")
+	if a == nil || b == nil || other == nil || solo != nil {
+		t.Fatal("expected templates only for the three multi-method source groups")
+	}
+	if prepare(base, 1, "One", "a.cls") != nil || prepare(base, 2, "Solo", "solo.cls") != nil {
+		t.Fatal("a template requires at least two selected and two compiled methods")
 	}
 	names := func(machine *vm.VM) map[string]bool {
 		result := map[string]bool{}
@@ -169,12 +174,12 @@ func TestPreparedMethodsSourceAndCloneIsolation(t *testing.T) {
 		t.Fatal(err)
 	}
 	changed.FreezeClassLookup()
-	rebuiltBase := prepareTestMethodMachines(changed, cases, groups)[testMethodSourceKey("One", "a.cls")]
+	rebuiltBase := prepare(changed, 2, "One", "a.cls")
 	if got := names(rebuiltBase); !got["Changed.run"] || !got["One.a"] || got["Base.run"] {
 		t.Fatalf("rebuilt base methods = %v", got)
 	}
 	groups[testMethodSourceKey("One", "a.cls")] = []vm.Method{{Name: "One.new", ClassName: "One"}, {Name: "One.next", ClassName: "One"}}
-	rebuiltMethods := prepareTestMethodMachines(base, cases, groups)[testMethodSourceKey("One", "a.cls")]
+	rebuiltMethods := prepare(base, 2, "One", "a.cls")
 	if got := names(rebuiltMethods); !got["Base.run"] || !got["One.new"] || got["One.a"] {
 		t.Fatalf("rebuilt source methods = %v", got)
 	}

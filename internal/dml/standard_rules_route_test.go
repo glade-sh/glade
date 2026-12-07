@@ -71,6 +71,41 @@ func TestStandardContactRuleDMLRoutes(t *testing.T) {
 	}
 }
 
+// The API 50.0 anonymous Standard.Contact.FreeMailDomains and
+// Standard.Lead.FreeMailDomains rows in duplicate_standard_rules/org.tsv
+// match example.org with mail.example.org on the company-and-title path.
+func TestStandardDuplicateRuleCompanyEmailSubdomain(t *testing.T) {
+	for _, tc := range []struct{ object, rule string }{
+		{"Contact", "Standard_Contact_Match_Rule_v1_1"},
+		{"Lead", "Standard_Lead_Match_Rule_v1_0"},
+	} {
+		t.Run(tc.object, func(t *testing.T) {
+			org := standardRuleOrg(t, tc.object, tc.object, tc.rule)
+			org.APIVersion = "50.0"
+			engine := dml.NewEngine(org)
+			engine.Options.EnforceDuplicateRules = true
+			fields := map[string]string{"FirstName": "Taylor", "LastName": "West", "Title": "Director", "Email": "one@mail.example.org"}
+			if tc.object == "Lead" {
+				fields["Company"] = "Cedar"
+			}
+			if r := insertRow(engine, tc.object, fields); !r.Success {
+				t.Fatalf("seed: %+v", r)
+			}
+			if tc.object == "Lead" {
+				fields["Company"] = "Quartz"
+			}
+			fields["Email"] = "two@EXAMPLE.ORG"
+			if r := insertRow(engine, tc.object, fields); !blocked(r) {
+				t.Errorf("expected duplicate across parent and child email domains, got %+v", r)
+			}
+			fields["Email"] = "three@example.co.uk"
+			if r := insertRow(engine, tc.object, fields); !r.Success {
+				t.Errorf("expected distinct email domains to save, got %+v", r)
+			}
+		})
+	}
+}
+
 // The standard Account rule: the name and a city, or the website, a city and a
 // street.
 //

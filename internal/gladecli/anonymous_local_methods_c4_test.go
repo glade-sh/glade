@@ -15,14 +15,6 @@ import (
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
-// anonymousLocalMethodsC4Carry lists the rows Glade does not match yet, with
-// the Glade outcome the test pins. class_calls_method: a local class method
-// calling a block method; Glade hoists local classes to top-level types, so
-// the call does not resolve.
-var anonymousLocalMethodsC4Carry = map[string]string{
-	"class_calls_method": `GLADESEMA008: method "go" calls unknown method "helper"`,
-}
-
 // The rows in ../apextest/testdata/conformance/anonymous_local_methods_c4
 // (captured 2026-11-07, sf apex run at API 62.0 and 67.0): anonymous blocks
 // that declare methods (static, void, returning, overloaded, recursive,
@@ -58,13 +50,6 @@ func TestAnonymousLocalMethodsC4OrgRows(t *testing.T) {
 			t.Chdir(root)
 			var stdout, stderr bytes.Buffer
 			code := Run(context.Background(), []string{"exec", "--project", root, "--json", string(source)}, &stdout, &stderr)
-			if carry, ok := anonymousLocalMethodsC4Carry[name]; ok {
-				if code == 0 || !strings.Contains(stderr.String(), carry) {
-					t.Fatalf("carry changed: native %s; Glade code=%d stdout=%s stderr=%s", outcome, code, stdout.String(), stderr.String())
-				}
-				t.Logf("known carry: native %s; Glade %s", outcome, carry)
-				return
-			}
 			kind, detail, _ := strings.Cut(outcome, "|")
 			switch kind {
 			case "DEBUG":

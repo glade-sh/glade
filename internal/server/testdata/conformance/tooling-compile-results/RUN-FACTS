@@ -1,0 +1,6 @@
+Source: campaign/advisor/version-oracle, advisor/oracle/families/tooling-compile-results.
+Native: empty Developer scratch org, Tooling REST POST apexCompileResults with JSON body {}.
+Versions 50.0-66.0 were captured in a fresh scratch org; 67.0-68.0 were retained from an earlier packet. Both report deletion verification.
+Original rows record HTTP status only; response bodies are not established by those rows.
+Follow-up: 2026-11-24, empty Developer scratch org, authenticated Salesforce CLI REST transport, POST Content-Type application/json. bodies.tsv retains complete JSON response bodies for the specified request at APIs 50.0, 67.0 and 68.0. Scratch deletion succeeded.
+2026-12-01: Deployed one Lightning web component to a fresh Developer scratch org. ApexClass count was zero before and after the three authenticated POSTs with {}. LWC-only rows record HTTP status and the complete JSON response.

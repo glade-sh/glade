@@ -58,7 +58,11 @@ func TestCompileProjectWithoutBundlesSkipsNode(t *testing.T) {
 	if _, err := json.Marshal(cfg); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := runCompiler(p, cfg, compileToolchainRootsFor(root)); err != nil {
+	roots, err := compileToolchainRootsFor(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := runCompiler(p, cfg, roots); err != nil {
 		t.Fatal(err)
 	}
 	want, err := os.ReadFile(filepath.Join(reference, "manifest.json"))

@@ -1,0 +1,4 @@
+case	answer
+A04-M001	{"compiled":true,"success":false,"compileProblem":null,"exceptionMessage":"System.FinalException: Collection is read-only","line":6,"column":1}
+A01-C094	{"compiled":true,"success":false,"compileProblem":null,"exceptionMessage":"System.FinalException: Final variable has already been initialized","line":6,"column":1}
+A11-R231	{"compiled":true,"success":false,"exceptionMessage":"System.FinalException: Cannot modify a collection while it is being iterated.","line":6,"column":1}

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -67,7 +68,8 @@ func describePayload(def storage.ObjectDefinition, org *storage.OrgState) map[st
 	}
 	sort.Strings(names)
 	for _, name := range names {
-		field := def.Fields[name]
+		field := org.CurrencyFieldForDescribe(def.APIName, def.Fields[name])
+		field.PicklistValues = storage.StandardDescribePicklistValues(def.APIName, field)
 		fields = append(fields, describeFieldPayload(field))
 	}
 	return map[string]any{
@@ -100,7 +102,7 @@ func describeFieldPayload(field storage.Field) map[string]any {
 	}
 	referenceTo := append([]string(nil), field.ReferenceTo...)
 	sort.Strings(referenceTo)
-	nillable := !field.Required && field.Type != storage.FieldID && !strings.EqualFold(field.APIName, "Id")
+	required := field.Required || field.Type == storage.FieldID || strings.EqualFold(field.APIName, "Id")
 	compoundFieldName := strings.TrimSpace(field.CompoundFieldName)
 	return map[string]any{
 		"name":                  field.APIName,
@@ -109,8 +111,8 @@ func describeFieldPayload(field storage.Field) map[string]any {
 		"type":                  string(field.Type),
 		"dataType":              lightningFieldDataType(field),
 		"length":                describeFieldLength(field),
-		"nillable":              nillable,
-		"required":              !nillable,
+		"nillable":              storage.FieldFlagValue(field.Nillable, !required),
+		"required":              required,
 		"accessible":            storage.FieldFlagValue(field.Accessible, true),
 		"calculated":            field.Type == storage.FieldCalculated || strings.TrimSpace(field.Formula) != "",
 		"compound":              describeFieldCompound(field),
@@ -340,6 +342,71 @@ func describeChildRelationships(objectName string, org *storage.OrgState) []map[
 		}
 	}
 	return out
+}
+
+// The REST captures at APIs 62.0 and 67.0 supply Scorecard relationship
+// metadata independently of which child definitions the source-backed org has loaded.
+func capturedScorecardRESTChildRelationships(org *storage.OrgState, parent, version string, loaded []map[string]any) []map[string]any {
+	if (parent != "Scorecard" && parent != "Group" && parent != "User") || (version != "v62.0" && version != "v67.0") || !org.StandardSpreadSourceBacked() {
+		return loaded
+	}
+	profile, captured := storage.StandardDescribeCaptureProfile(org.ResolvedFeaturesReadOnly())
+	if !captured {
+		return loaded
+	}
+	if parent == "Group" {
+		// Group describes omit the reverse edge from Scorecard.OwnerId.
+		return slices.DeleteFunc(loaded, func(row map[string]any) bool {
+			return row["childSObject"] == "Scorecard" && row["field"] == "OwnerId"
+		})
+	}
+	if parent == "User" {
+		for _, row := range loaded {
+			if row["childSObject"] != "Scorecard" {
+				continue
+			}
+			switch row["field"] {
+			case "CreatedById", "LastModifiedById", "OwnerId":
+				row["relationshipName"] = nil
+				row["junctionIdListNames"] = []string{}
+				row["junctionReferenceTo"] = []string{}
+			}
+		}
+		return loaded
+	}
+	if profile != "P0" && profile != "PU" {
+		return loaded
+	}
+
+	var capturedRows []map[string]any
+	projected := make(map[[2]string]bool)
+	found := storage.VisitStandardChildRelationships(parent, func(child string, relation storage.Relationship) {
+		projected[[2]string{child, relation.Field}] = true
+		// This row in the shared catalog is absent from the P0 and PU captures.
+		if child == "PendingServiceRoutingInteractionInfo" && relation.Field == "TargetObjectId" {
+			return
+		}
+		capturedRows = append(capturedRows, map[string]any{
+			"cascadeDelete":       relation.CascadeDelete,
+			"childSObject":        child,
+			"deprecatedAndHidden": false,
+			"field":               relation.Field,
+			"junctionIdListNames": []string{},
+			"junctionReferenceTo": []string{},
+			"relationshipName":    nullableString(relation.ChildRelationship),
+			"restrictedDelete":    relation.RestrictedDelete,
+		})
+	})
+	if !found {
+		return loaded
+	}
+	for _, row := range loaded {
+		key := [2]string{row["childSObject"].(string), row["field"].(string)}
+		if !projected[key] {
+			capturedRows = append(capturedRows, row)
+		}
+	}
+	return capturedRows
 }
 
 func relationshipTargetsObject(relationship storage.Relationship, objectName string) bool {
@@ -1138,16 +1205,19 @@ func recentAllPayload(org storage.OrgState, version string, limit int) []map[str
 
 func toolingDiscoveryPayload(version string) map[string]string {
 	base := "/services/data/" + version + "/tooling"
-	return map[string]string{
+	resources := map[string]string{
 		"completions":          base + "/completions",
 		"executeAnonymous":     base + "/executeAnonymous",
 		"query":                base + "/query",
-		"queryAll":             base + "/queryAll",
 		"runTestsAsynchronous": base + "/runTestsAsynchronous",
 		"runTestsSynchronous":  base + "/runTestsSynchronous",
 		"search":               base + "/search",
 		"sobjects":             base + "/sobjects",
 	}
+	if toolingQueryAllAvailable(version) {
+		resources["queryAll"] = base + "/queryAll"
+	}
+	return resources
 }
 
 func metadataRESTDiscoveryPayload(version string) map[string]string {
@@ -1294,7 +1364,7 @@ func compositeErrorRows(result dml.Result) []map[string]any {
 		if statusCode == "" {
 			statusCode = salesforceErrorCode(errDMLFailure)
 		}
-		statusCode, message, fields := restDMLFieldError(statusCode, result.Error, result.Fields)
+		statusCode, message, fields := restDMLFieldError(statusCode, result.Error, result.Fields, []string{})
 		return []map[string]any{{"statusCode": statusCode, "message": message, "fields": fields}}
 	}
 	errors := make([]map[string]any, 0, len(result.Errors))
@@ -1303,7 +1373,7 @@ func compositeErrorRows(result dml.Result) []map[string]any {
 		if statusCode == "" {
 			statusCode = salesforceErrorCode(errDMLFailure)
 		}
-		statusCode, message, fields := restDMLFieldError(statusCode, err.Message, err.Fields)
+		statusCode, message, fields := restDMLFieldError(statusCode, err.Message, err.Fields, []string{})
 		errors = append(errors, map[string]any{"statusCode": statusCode, "message": message, "fields": fields})
 	}
 	return errors

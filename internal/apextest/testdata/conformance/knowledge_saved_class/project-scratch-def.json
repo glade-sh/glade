@@ -1,0 +1,10 @@
+{
+  "orgName": "Knowledge version fields probe",
+  "edition": "Developer",
+  "features": ["Knowledge"],
+  "settings": {
+    "knowledgeSettings": {
+      "enableKnowledge": true
+    }
+  }
+}

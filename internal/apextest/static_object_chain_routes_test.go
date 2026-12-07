@@ -20,7 +20,7 @@ func TestStaticObjectChainProjectNamedTestAndTriggerRoutes(t *testing.T) {
 		statements[row[0]] = row[2]
 	}
 	rows, err := readTypeNamePinRowsForApextest(filepath.Join(fixture, "org.tsv"))
-	if err != nil || len(rows) != 49 {
+	if err != nil || len(rows) != 1+19*4*6 {
 		t.Fatalf("native rows: %d, %v", len(rows), err)
 	}
 	companions := make(map[string]string, 2)
@@ -93,12 +93,7 @@ func TestStaticObjectChainProjectNamedTestAndTriggerRoutes(t *testing.T) {
 					}
 				} else {
 					for _, entry := range run.ExcludedClasses {
-						matches := strings.Contains(entry.Message, message)
-						if row[2] == "missing_instance_field" && strings.Contains(entry.Message, ".Missing") {
-							matches = true
-							t.Log("missing-field rejection status matches; diagnostic wording carried in LOCAL-CARRIES.txt")
-						}
-						if entry.ClassName == "ChainProbe" && matches {
+						if entry.ClassName == "ChainProbe" && strings.Contains(entry.Message, message) {
 							if run.Summary().Passed != 1 {
 								t.Fatalf("unrelated control did not run: %+v", run.Summary())
 							}

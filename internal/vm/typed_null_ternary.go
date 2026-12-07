@@ -84,7 +84,7 @@ func (vm *VM) declaredExpressionType(expr ir.Expr) string {
 	case ir.ExprVariable:
 		// A static field's nested types belong to its declaring owner, which
 		// can differ from the current caller's type-resolution context.
-		if owner, member, ok := vm.splitClassMember(expr.Name); ok && !vm.calleeStartsWithRuntimeReceiver(expr.Name, nil) {
+		if owner, member, ok := vm.splitStaticFieldMember(expr.Name); ok && !vm.calleeStartsWithRuntimeReceiver(expr.Name, nil) {
 			preferDependency := vm.classMemberReferenceUsesExplicitNamespace(expr.Name, owner)
 			if field, declaring, ok := vm.lookupStaticFieldForReceiver(owner, member, preferDependency); ok {
 				return vm.resolveTypeNameInClass(declaring, field.Type)

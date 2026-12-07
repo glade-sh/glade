@@ -1,0 +1,3 @@
+Ledger row 301 identifies CI commit c04e84ba15 and supplies “None” as its probe. It specifies no Apex source, route, API, or Salesforce behavior that a scratch org could observe.
+Rows 303, 308, 310, 312, and 315 continue the preceding question and share its native evidence.
+The native observations for every executable question predate this gate. The status identifies the source of the evidence. On the base revision, Glade rejected 164 captured pagination calls for ledger rows 307–308 and 311–313. The fix accepts those calls in their recorded saved or transient method contexts.

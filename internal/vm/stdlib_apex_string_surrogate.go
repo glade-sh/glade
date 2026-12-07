@@ -3,6 +3,7 @@ package vm
 import (
 	"fmt"
 	"strings"
+	"unicode/utf16"
 	"unicode/utf8"
 )
 
@@ -59,6 +60,22 @@ func appendApexUnit(b []byte, unit uint16) []byte {
 	return utf8.AppendRune(b, rune(unit))
 }
 
+// writeApexRunes preserves surrogate code units when encoding a rune slice.
+func writeApexRunes(out *strings.Builder, runes []rune, mayHaveSurrogates bool) {
+	if !mayHaveSurrogates {
+		out.WriteString(string(runes))
+		return
+	}
+	var encoded [3]byte
+	for _, r := range runes {
+		if r >= 0xd800 && r <= 0xdfff {
+			out.Write(appendApexUnit(encoded[:0], uint16(r)))
+		} else {
+			out.WriteRune(r)
+		}
+	}
+}
+
 // apexStringFromUTF16Units encodes units as Apex text: valid pairs become one
 // code point and lone surrogates keep their three-byte form, as native's
 // String.fromCharArray does.
@@ -77,19 +94,49 @@ func apexStringFromUTF16Units(units []uint16) string {
 }
 
 // hasLoneSurrogate reports whether text holds an encoded lone surrogate.
+// IndexByte (SIMD) skips to each ED lead; ASCII text costs one vector scan.
 func hasLoneSurrogate(text string) bool {
-	for i := 0; i < len(text); {
-		next := strings.IndexByte(text[i:], loneSurrogateLead)
+	for i := 0; i+2 < len(text); {
+		next := strings.IndexByte(text[i:len(text)-2], loneSurrogateLead)
 		if next < 0 {
 			return false
 		}
 		i += next
-		if isLoneSurrogateAt(text, i) {
+		if text[i+1] >= 0xA0 && text[i+1] <= 0xBF && text[i+2] >= 0x80 && text[i+2] <= 0xBF {
 			return true
 		}
 		i++
 	}
 	return false
+}
+
+// normalizeApexSurrogatePairs joins lone halves made adjacent by an edit.
+func normalizeApexSurrogatePairs(text string) string {
+	var out strings.Builder
+	start := 0
+	for i := 0; i+6 <= len(text); {
+		next := strings.IndexByte(text[i:], loneSurrogateLead)
+		if next < 0 {
+			break
+		}
+		i += next
+		if i+6 <= len(text) && text[i+1] <= 0xAF && isLoneSurrogateAt(text, i) &&
+			text[i+4] >= 0xB0 && isLoneSurrogateAt(text, i+3) {
+			hi, _ := decodeApexRune(text[i:])
+			lo, _ := decodeApexRune(text[i+3:])
+			out.WriteString(text[start:i])
+			out.WriteRune(utf16.DecodeRune(hi, lo))
+			i += 6
+			start = i
+			continue
+		}
+		i++
+	}
+	if start == 0 {
+		return text
+	}
+	out.WriteString(text[start:])
+	return out.String()
 }
 
 // joinApexStrings concatenates two Apex strings. A lone high surrogate ending
@@ -364,4 +411,30 @@ func apexCodeUnitRunes(text string) []rune {
 		i += size
 	}
 	return runes
+}
+
+// An empty target matches every UTF-16 unit boundary, including the middle
+// of a supplementary character.
+func replaceApexLiteral(text, target, replacement string) string {
+	if target != "" || replacement == "" || isASCIIString(text) {
+		return strings.ReplaceAll(text, target, replacement)
+	}
+	var out strings.Builder
+	var encoded [3]byte
+	out.WriteString(replacement)
+	for len(text) > 0 {
+		r, size := decodeApexRune(text)
+		if r > 0xffff {
+			hi, lo := surrogatePairUnits(r)
+			out.Write(appendApexUnit(encoded[:0], hi))
+			out.WriteString(replacement)
+			out.Write(appendApexUnit(encoded[:0], lo))
+		} else {
+			// Keep the source bytes, including malformed bytes accepted from URLs.
+			out.WriteString(text[:size])
+		}
+		out.WriteString(replacement)
+		text = text[size:]
+	}
+	return out.String()
 }

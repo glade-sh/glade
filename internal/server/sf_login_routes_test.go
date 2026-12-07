@@ -61,3 +61,13 @@ func TestSfLoginAcceptsOrgPrefixedTokenAndCallsItsRoutes(t *testing.T) {
 		t.Fatalf("unknown prefixed token status %d", rec.Code)
 	}
 }
+
+func TestSFLoginVersionMetadata(t *testing.T) {
+	org := testOrg()
+	storage.EnsureStandardObject(&org, "User")
+	h := New(&org)
+	for _, route := range []string{"describe", "recent"} {
+		rec := neighborHTTPRequest(h, http.MethodGet, "/services/data/v51.0/sobjects/User/"+route, "", "")
+		assertSalesforceError(t, rec, http.StatusNotFound, "NOT_FOUND", "unsupported API version v51.0")
+	}
+}

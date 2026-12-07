@@ -24,12 +24,19 @@ func (a *Analyzer) semaFinalCollectionIncrement(typ typesys.TypeSymbol, member t
 	if !ok {
 		return target, "", false
 	}
+	operand := a.inferIRExprType(*expr.Left, scope, model, typ.Name)
+	if inst.Op == ir.OpExpr && strings.HasSuffix(shape, "[signed]") {
+		target.shape = shape
+		root := strings.TrimSuffix(shape, "[signed]")
+		matched := semaWordListContains("L F P Q I", root) && semaWordListContains("Integer Long Double Decimal", operand)
+		matched = matched || root == "F" && strings.EqualFold(operand, "String") && expr.Callee == "__postfix:++"
+		return target, operand, matched
+	}
 	// Anonymous helper methods were captured only with parameter and own
 	// final-instance-field roots (033-036,041-044,049-052).
 	if hasModifier(typ.Modifiers, vm.AnonymousClassModifier) && !strings.HasPrefix(shape, "P") && !strings.HasPrefix(shape, "Q") && !strings.HasPrefix(shape, "I") {
 		return target, "", false
 	}
-	operand := a.inferIRExprType(*expr.Left, scope, model, typ.Name)
 	statement := inst.Op == ir.OpExpr
 	if !statement && (inst.Op != ir.OpDeclare || !strings.EqualFold(resolveNestedTypeReference(model, typ.Name, inst.Type), operand)) {
 		return target, "", false
@@ -163,7 +170,15 @@ func (a *Analyzer) semaFinalCollectionIncrementShape(node ir.Expr, typ typesys.T
 	receiverType := a.inferIRExprType(*node.Left, scope, model, typ.Name)
 	if node.Callee == "get" && node.Operator == "[]" && len(node.Args) == 1 && node.Left.Kind == ir.ExprVariable {
 		base, _ := semaGenericBaseAndArgs(receiverType)
-		arg, ok := semaIncrementArgument(node.Args[0], scope, model)
+		if strings.EqualFold(base, "List") && vm.IsSignedIntegerIndex(node.Args[0]) {
+			return left + "[signed]", true
+		}
+		index := node.Args[0]
+		arg, ok := semaIncrementArgument(index, scope, model)
+		if index.Kind == ir.ExprUnary && (index.Operator == "-" || index.Operator == "+") &&
+			index.Left != nil && index.Left.Kind == ir.ExprLiteral && intLiteralPattern.MatchString(index.Left.Value) {
+			arg, ok = "lit", true
+		}
 		if strings.EqualFold(base, "List") && ok && (arg == "lit" || arg == "var") {
 			return left + "[" + arg + "]", true
 		}

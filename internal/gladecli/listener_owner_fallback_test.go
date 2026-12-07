@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 )
 
@@ -80,14 +82,24 @@ func TestPrivateListenerDirectoryRejectsLooseXDGRuntime(t *testing.T) {
 }
 
 func TestPrivateListenerDirectoryDoesNotMaskBadHomeCredentialDir(t *testing.T) {
-	resetFallback(t)
+	fallback := fallbackEnv(t)
+	if dir, err := privateListenerDirectory(true); err != nil || dir != fallback {
+		t.Fatalf("expected usable temp fallback %s, got %s, %v", fallback, dir, err)
+	}
 	home := t.TempDir()
-	t.Setenv("HOME", home)
-	if err := os.Mkdir(filepath.Join(home, ".glade-listener-auth"), 0o755); err != nil {
+	if err := os.Chmod(home, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := privateListenerDirectory(true); err == nil {
-		t.Fatal("loose credentials directory in a usable home must fail, not fall back")
+	t.Setenv("HOME", home)
+	dir := filepath.Join(home, ".glade-listener-auth")
+	if err := os.Mkdir(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := privateListenerDirectory(true); err == nil || !strings.Contains(err.Error(), dir+" must be owner-only") {
+		t.Fatalf("expected owner-only directory error for %s, got %v", dir, err)
 	}
 }
 
@@ -120,8 +132,11 @@ func TestPrivateListenerDirectoryRejectsTamperedTempFallback(t *testing.T) {
 		if err := os.Mkdir(dir, 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := privateListenerDirectory(create); err == nil {
-			t.Fatalf("create=%v accepted a 0755 directory", create)
+		if err := os.Chmod(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := privateListenerDirectory(create); err == nil || !strings.Contains(err.Error(), dir+" must be owner-only") {
+			t.Fatalf("create=%v with a 0755 directory: expected owner-only directory error for %s, got %v", create, dir, err)
 		}
 		_ = os.Remove(dir)
 
@@ -129,8 +144,8 @@ func TestPrivateListenerDirectoryRejectsTamperedTempFallback(t *testing.T) {
 		if err := os.Symlink(target, dir); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := privateListenerDirectory(create); err == nil {
-			t.Fatalf("create=%v accepted a symlink", create)
+		if _, err := privateListenerDirectory(create); err == nil || !strings.Contains(err.Error(), dir+" must be owner-only") {
+			t.Fatalf("create=%v with a symlink: expected owner-only directory error for %s, got %v", create, dir, err)
 		}
 		_ = os.Remove(dir)
 	}
@@ -148,10 +163,7 @@ func TestListenerReadDirectoriesFindsWriterUnderXDGWithoutXDG(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Reader environment: no XDG_RUNTIME_DIR, different TMPDIR. The reader
-	// cannot know the XDG path, so a writer under it is found only when the
-	// reader probes /run/user/<euid>; here the writer is also placed in a
-	// temp-style directory the reader's TMPDIR resolves to.
+	// Without the custom XDG path, the reader can still find the temp directory.
 	t.Setenv("XDG_RUNTIME_DIR", "")
 	reader := filepath.Join(os.TempDir(), fmt.Sprintf("glade-listener-%d", os.Geteuid()))
 	if err := os.Mkdir(reader, 0o700); err != nil {
@@ -161,17 +173,8 @@ func TestListenerReadDirectoriesFindsWriterUnderXDGWithoutXDG(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	found := false
-	for _, dir := range dirs {
-		if dir == reader {
-			found = true
-		}
-		if dir == writer {
-			t.Fatalf("reader unexpectedly resolved XDG dir %s without XDG", writer)
-		}
-	}
-	if !found {
-		t.Fatalf("reader dirs %v lack %s", dirs, reader)
+	if !slices.Contains(dirs, reader) || slices.Contains(dirs, writer) {
+		t.Fatalf("without XDG, got %v; want %s present and %s absent", dirs, reader, writer)
 	}
 	// With the reader's XDG pointing at the writer's runtime dir, the writer's
 	// directory is found alongside the temp fallback.
@@ -180,11 +183,7 @@ func TestListenerReadDirectoriesFindsWriterUnderXDGWithoutXDG(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	foundWriter := false
-	for _, dir := range dirs {
-		foundWriter = foundWriter || dir == writer
-	}
-	if !foundWriter {
-		t.Fatalf("reader dirs %v lack writer %s", dirs, writer)
+	if !slices.Contains(dirs, writer) || !slices.Contains(dirs, reader) {
+		t.Fatalf("with XDG, got %v; want both %s and %s", dirs, writer, reader)
 	}
 }

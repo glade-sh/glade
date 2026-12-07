@@ -1,0 +1,449 @@
+{
+  "anonfixture-5f4306945de0d9d5d2740e71": {
+    "definition": {
+      "edition": "Developer",
+      "features": [
+        "PublicSectorAccess"
+      ],
+      "orgName": "Version Oracle"
+    },
+    "files": {
+      "classes/IndustriesProbe.cls": "anonfixture-5f4306945de0d9d5d2740e71/classes/IndustriesProbe.cls",
+      "classes/IndustriesProbeTest.cls": "anonfixture-5f4306945de0d9d5d2740e71/classes/IndustriesProbeTest.cls",
+      "classes/VersionProbe375d4e1a2f43.cls": "anonfixture-5f4306945de0d9d5d2740e71/classes/VersionProbe375d4e1a2f43.cls"
+    }
+  },
+  "fixture-97c1e94e0c2e254a0f36": {
+    "definition": {
+      "edition": "Developer",
+      "features": [],
+      "orgName": "Version Oracle"
+    },
+    "files": {
+      "classes/CedarDeleteMembers.cls": "fixture-97c1e94e0c2e254a0f36/classes/CedarDeleteMembers.cls",
+      "classes/CedarPb62.cls": "fixture-97c1e94e0c2e254a0f36/classes/CedarPb62.cls",
+      "classes/CedarPb62Test.cls": "fixture-97c1e94e0c2e254a0f36/classes/CedarPb62Test.cls",
+      "classes/CedarPb67.cls": "fixture-97c1e94e0c2e254a0f36/classes/CedarPb67.cls",
+      "classes/CedarPb67Test.cls": "fixture-97c1e94e0c2e254a0f36/classes/CedarPb67Test.cls",
+      "flows/Cedar_Member_Update.flow-meta.xml": "fixture-97c1e94e0c2e254a0f36/flows/Cedar_Member_Update.flow-meta.xml",
+      "flows/Cedar_Wait_Flow.flow-meta.xml": "fixture-97c1e94e0c2e254a0f36/flows/Cedar_Wait_Flow.flow-meta.xml",
+      "objects/Cedar_Member__c/Cedar_Member__c.object-meta.xml": "fixture-97c1e94e0c2e254a0f36/objects/Cedar_Member__c/Cedar_Member__c.object-meta.xml",
+      "objects/Cedar_Member__c/fields/Active__c.field-meta.xml": "fixture-97c1e94e0c2e254a0f36/objects/Cedar_Member__c/fields/Active__c.field-meta.xml",
+      "objects/Cedar_Probe__c/Cedar_Probe__c.object-meta.xml": "fixture-97c1e94e0c2e254a0f36/objects/Cedar_Probe__c/Cedar_Probe__c.object-meta.xml",
+      "objects/Cedar_Probe__c/fields/Case__c.field-meta.xml": "fixture-97c1e94e0c2e254a0f36/objects/Cedar_Probe__c/fields/Case__c.field-meta.xml",
+      "permissionsets/Cedar_PB_Access.permissionset-meta.xml": "fixture-97c1e94e0c2e254a0f36/permissionsets/Cedar_PB_Access.permissionset-meta.xml"
+    }
+  },
+  "fixture-9ab61cc3559a3877ca74": {
+    "definition": {
+      "edition": "Developer",
+      "features": [],
+      "orgName": "Version Oracle"
+    },
+    "files": {
+      "classes/CedarDeleteMembers.cls": "fixture-97c1e94e0c2e254a0f36/classes/CedarDeleteMembers.cls",
+      "classes/CedarPb62.cls": "fixture-97c1e94e0c2e254a0f36/classes/CedarPb62.cls",
+      "classes/CedarPb62Test.cls": "fixture-97c1e94e0c2e254a0f36/classes/CedarPb62Test.cls",
+      "classes/CedarPb67.cls": "fixture-97c1e94e0c2e254a0f36/classes/CedarPb67.cls",
+      "classes/CedarPb67Test.cls": "fixture-97c1e94e0c2e254a0f36/classes/CedarPb67Test.cls",
+      "flows/Cedar_Member_Update.flow-meta.xml": "fixture-97c1e94e0c2e254a0f36/flows/Cedar_Member_Update.flow-meta.xml",
+      "flows/Cedar_Wait_Flow.flow-meta.xml": "fixture-97c1e94e0c2e254a0f36/flows/Cedar_Wait_Flow.flow-meta.xml",
+      "objects/Cedar_Member__c/Cedar_Member__c.object-meta.xml": "fixture-97c1e94e0c2e254a0f36/objects/Cedar_Member__c/Cedar_Member__c.object-meta.xml",
+      "objects/Cedar_Member__c/fields/Active__c.field-meta.xml": "fixture-97c1e94e0c2e254a0f36/objects/Cedar_Member__c/fields/Active__c.field-meta.xml",
+      "objects/Cedar_Probe__c/Cedar_Probe__c.object-meta.xml": "fixture-97c1e94e0c2e254a0f36/objects/Cedar_Probe__c/Cedar_Probe__c.object-meta.xml",
+      "objects/Cedar_Probe__c/fields/Case__c.field-meta.xml": "fixture-97c1e94e0c2e254a0f36/objects/Cedar_Probe__c/fields/Case__c.field-meta.xml",
+      "permissionsets/Cedar_PB_Access.permissionset-meta.xml": "fixture-97c1e94e0c2e254a0f36/permissionsets/Cedar_PB_Access.permissionset-meta.xml"
+    }
+  },
+  "loose-2ab77eed65d6b30ce16320fe": {
+    "definition": {
+      "edition": "Enterprise",
+      "features": [
+        "B2BCommerce",
+        "Communities"
+      ],
+      "orgName": "Version Oracle",
+      "settings": {
+        "commerceSettings": {
+          "commerceEnabled": true
+        },
+        "communitiesSettings": {
+          "enableNetworksEnabled": true
+        }
+      }
+    },
+    "files": {
+      "classes/R5CartProbe3.cls": "loose-2ab77eed65d6b30ce16320fe/classes/R5CartProbe3.cls"
+    }
+  },
+  "loose-3682df7ab37675f624b147bd": {
+    "definition": {
+      "edition": "Enterprise",
+      "features": [
+        "B2BCommerce",
+        "Communities"
+      ],
+      "orgName": "Version Oracle",
+      "settings": {
+        "commerceSettings": {
+          "commerceEnabled": true
+        },
+        "communitiesSettings": {
+          "enableNetworksEnabled": true
+        }
+      }
+    },
+    "files": {
+      "classes/R5CartProbe4.cls": "loose-3682df7ab37675f624b147bd/classes/R5CartProbe4.cls"
+    }
+  },
+  "loose-6f74e0c67033ef815e25969c": {
+    "definition": {
+      "edition": "Developer",
+      "orgName": "Version Oracle"
+    },
+    "files": {
+      "classes/VersionProbe3a5ab69680a2.cls": "loose-6f74e0c67033ef815e25969c/classes/VersionProbe3a5ab69680a2.cls",
+      "objects/Account/Account.object-meta.xml": "loose-6f74e0c67033ef815e25969c/objects/Account/Account.object-meta.xml",
+      "objects/Asset/Asset.object-meta.xml": "loose-6f74e0c67033ef815e25969c/objects/Asset/Asset.object-meta.xml",
+      "objects/Case/Case.object-meta.xml": "loose-6f74e0c67033ef815e25969c/objects/Case/Case.object-meta.xml",
+      "objects/Contract/Contract.object-meta.xml": "loose-6f74e0c67033ef815e25969c/objects/Contract/Contract.object-meta.xml",
+      "objects/Opportunity/Opportunity.object-meta.xml": "loose-6f74e0c67033ef815e25969c/objects/Opportunity/Opportunity.object-meta.xml",
+      "objects/Order/Order.object-meta.xml": "loose-6f74e0c67033ef815e25969c/objects/Order/Order.object-meta.xml"
+    }
+  },
+  "loose-c4e8808992ba4c270acc9963": {
+    "definition": {
+      "edition": "Developer",
+      "orgName": "Version Oracle"
+    },
+    "files": {
+      "classes/CalArith.cls": "loose-c4e8808992ba4c270acc9963/classes/CalArith.cls",
+      "classes/CalDate.cls": "loose-c4e8808992ba4c270acc9963/classes/CalDate.cls",
+      "classes/CalLocal2.cls": "loose-c4e8808992ba4c270acc9963/classes/CalLocal2.cls",
+      "classes/CalParse.cls": "loose-c4e8808992ba4c270acc9963/classes/CalParse.cls",
+      "classes/CalShapes.cls": "loose-c4e8808992ba4c270acc9963/classes/CalShapes.cls",
+      "classes/DecEq.cls": "loose-c4e8808992ba4c270acc9963/classes/DecEq.cls",
+      "classes/DecHashColl.cls": "loose-c4e8808992ba4c270acc9963/classes/DecHashColl.cls",
+      "classes/DecHashD.cls": "loose-c4e8808992ba4c270acc9963/classes/DecHashD.cls",
+      "classes/DecHashDiv.cls": "loose-c4e8808992ba4c270acc9963/classes/DecHashDiv.cls",
+      "classes/DecHashJson.cls": "loose-c4e8808992ba4c270acc9963/classes/DecHashJson.cls",
+      "classes/DecHashMapLit.cls": "loose-c4e8808992ba4c270acc9963/classes/DecHashMapLit.cls",
+      "classes/DecHashMixD1.cls": "loose-c4e8808992ba4c270acc9963/classes/DecHashMixD1.cls",
+      "classes/DecHashMixD2.cls": "loose-c4e8808992ba4c270acc9963/classes/DecHashMixD2.cls",
+      "classes/DecHashProbe.cls": "loose-c4e8808992ba4c270acc9963/classes/DecHashProbe.cls",
+      "classes/DecHashRound.cls": "loose-c4e8808992ba4c270acc9963/classes/DecHashRound.cls",
+      "classes/DecHashWrap2.cls": "loose-c4e8808992ba4c270acc9963/classes/DecHashWrap2.cls",
+      "classes/DecHashWrap3.cls": "loose-c4e8808992ba4c270acc9963/classes/DecHashWrap3.cls",
+      "classes/DthColl.cls": "loose-c4e8808992ba4c270acc9963/classes/DthColl.cls",
+      "classes/DthDate.cls": "loose-c4e8808992ba4c270acc9963/classes/DthDate.cls",
+      "classes/DthException.cls": "loose-c4e8808992ba4c270acc9963/classes/DthException.cls",
+      "classes/DthField.cls": "loose-c4e8808992ba4c270acc9963/classes/DthField.cls",
+      "classes/DthHash.cls": "loose-c4e8808992ba4c270acc9963/classes/DthHash.cls",
+      "classes/DthHashSupport.cls": "loose-c4e8808992ba4c270acc9963/classes/DthHashSupport.cls",
+      "classes/DthLocale.cls": "loose-c4e8808992ba4c270acc9963/classes/DthLocale.cls",
+      "classes/DthTime.cls": "loose-c4e8808992ba4c270acc9963/classes/DthTime.cls",
+      "classes/DthTz.cls": "loose-c4e8808992ba4c270acc9963/classes/DthTz.cls",
+      "classes/FlowLocale.cls": "loose-c4e8808992ba4c270acc9963/classes/FlowLocale.cls",
+      "classes/FlowLocale2.cls": "loose-c4e8808992ba4c270acc9963/classes/FlowLocale2.cls",
+      "classes/FlowLocale3.cls": "loose-c4e8808992ba4c270acc9963/classes/FlowLocale3.cls",
+      "classes/FlowLocale4.cls": "loose-c4e8808992ba4c270acc9963/classes/FlowLocale4.cls",
+      "classes/FlowTyped.cls": "loose-c4e8808992ba4c270acc9963/classes/FlowTyped.cls",
+      "classes/Fm1BraceTest.cls": "loose-c4e8808992ba4c270acc9963/classes/Fm1BraceTest.cls",
+      "classes/FmtJulian.cls": "loose-c4e8808992ba4c270acc9963/classes/FmtJulian.cls",
+      "classes/Hs1HashTest.cls": "loose-c4e8808992ba4c270acc9963/classes/Hs1HashTest.cls",
+      "classes/Hx1Test.cls": "loose-c4e8808992ba4c270acc9963/classes/Hx1Test.cls",
+      "classes/Hx2Test.cls": "loose-c4e8808992ba4c270acc9963/classes/Hx2Test.cls",
+      "classes/Hx3Test.cls": "loose-c4e8808992ba4c270acc9963/classes/Hx3Test.cls",
+      "classes/Hx4Test.cls": "loose-c4e8808992ba4c270acc9963/classes/Hx4Test.cls",
+      "classes/Hx5Test.cls": "loose-c4e8808992ba4c270acc9963/classes/Hx5Test.cls",
+      "classes/Hx7Test.cls": "loose-c4e8808992ba4c270acc9963/classes/Hx7Test.cls",
+      "classes/Hx8Test.cls": "loose-c4e8808992ba4c270acc9963/classes/Hx8Test.cls",
+      "classes/PgRef.cls": "loose-c4e8808992ba4c270acc9963/classes/PgRef.cls",
+      "classes/RngDb.cls": "loose-c4e8808992ba4c270acc9963/classes/RngDb.cls",
+      "classes/RngIns.cls": "loose-c4e8808992ba4c270acc9963/classes/RngIns.cls",
+      "classes/RngUpd.cls": "loose-c4e8808992ba4c270acc9963/classes/RngUpd.cls",
+      "classes/Stp_ab.cls": "loose-c4e8808992ba4c270acc9963/classes/Stp_ab.cls",
+      "classes/Stp_ba.cls": "loose-c4e8808992ba4c270acc9963/classes/Stp_ba.cls",
+      "classes/TzDisp.cls": "loose-c4e8808992ba4c270acc9963/classes/TzDisp.cls",
+      "classes/VersionProbe431c8bc22c21.cls": "loose-c4e8808992ba4c270acc9963/classes/VersionProbe431c8bc22c21.cls",
+      "flows/Fl_datevar.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Fl_datevar.flow-meta.xml",
+      "flows/Fl_datevar_text.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Fl_datevar_text.flow-meta.xml",
+      "flows/Fl_negnum.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Fl_negnum.flow-meta.xml",
+      "flows/Fl_numbig.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Fl_numbig.flow-meta.xml",
+      "flows/Fl_numbig_text.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Fl_numbig_text.flow-meta.xml",
+      "flows/Fl_numfbig.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Fl_numfbig.flow-meta.xml",
+      "flows/Fl_numvar.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Fl_numvar.flow-meta.xml",
+      "flows/Ft_boolf.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Ft_boolf.flow-meta.xml",
+      "flows/Ft_boolf_text.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Ft_boolf_text.flow-meta.xml",
+      "flows/Ft_boolvar.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Ft_boolvar.flow-meta.xml",
+      "flows/Ft_boolvar_text.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Ft_boolvar_text.flow-meta.xml",
+      "flows/Ft_datef.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Ft_datef.flow-meta.xml",
+      "flows/Ft_datef_text.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Ft_datef_text.flow-meta.xml",
+      "flows/Ft_datevar.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Ft_datevar.flow-meta.xml",
+      "flows/Ft_datevar_text.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Ft_datevar_text.flow-meta.xml",
+      "flows/Ft_numf.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Ft_numf.flow-meta.xml",
+      "flows/Ft_numf_text.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Ft_numf_text.flow-meta.xml",
+      "flows/Ft_numvar.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Ft_numvar.flow-meta.xml",
+      "flows/Ft_numvar_text.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Ft_numvar_text.flow-meta.xml",
+      "flows/Ft_strf_text.flow-meta.xml": "loose-c4e8808992ba4c270acc9963/flows/Ft_strf_text.flow-meta.xml",
+      "objects/Dec_Log__c/Dec_Log__c.object-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Dec_Log__c/Dec_Log__c.object-meta.xml",
+      "objects/Dec_Log__c/fields/Payload__c.field-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Dec_Log__c/fields/Payload__c.field-meta.xml",
+      "objects/Dec_Probe__c/Dec_Probe__c.object-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Dec_Probe__c/Dec_Probe__c.object-meta.xml",
+      "objects/Dec_Probe__c/fields/Curr__c.field-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Dec_Probe__c/fields/Curr__c.field-meta.xml",
+      "objects/Dec_Probe__c/fields/Label__c.field-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Dec_Probe__c/fields/Label__c.field-meta.xml",
+      "objects/Dec_Probe__c/fields/Num0__c.field-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Dec_Probe__c/fields/Num0__c.field-meta.xml",
+      "objects/Dec_Probe__c/fields/Num5__c.field-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Dec_Probe__c/fields/Num5__c.field-meta.xml",
+      "objects/Dec_Probe__c/fields/Num8__c.field-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Dec_Probe__c/fields/Num8__c.field-meta.xml",
+      "objects/Dec_Probe__c/fields/Pct__c.field-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Dec_Probe__c/fields/Pct__c.field-meta.xml",
+      "objects/Dth_Probe__c/Dth_Probe__c.object-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Dth_Probe__c/Dth_Probe__c.object-meta.xml",
+      "objects/Dth_Probe__c/fields/Dt__c.field-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Dth_Probe__c/fields/Dt__c.field-meta.xml",
+      "objects/Hc__c/Hc__c.object-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Hc__c/Hc__c.object-meta.xml",
+      "objects/Hc__c/fields/D__c.field-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Hc__c/fields/D__c.field-meta.xml",
+      "objects/Hc__c/fields/Dec__c.field-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Hc__c/fields/Dec__c.field-meta.xml",
+      "objects/Hc__c/fields/Dt__c.field-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Hc__c/fields/Dt__c.field-meta.xml",
+      "objects/Hc__c/fields/Flag__c.field-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Hc__c/fields/Flag__c.field-meta.xml",
+      "objects/Hc__c/fields/Num__c.field-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Hc__c/fields/Num__c.field-meta.xml",
+      "objects/Hc__c/fields/Parent__c.field-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Hc__c/fields/Parent__c.field-meta.xml",
+      "objects/Hc__c/fields/Txt__c.field-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Hc__c/fields/Txt__c.field-meta.xml",
+      "objects/Rng_Probe__c/Rng_Probe__c.object-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Rng_Probe__c/Rng_Probe__c.object-meta.xml",
+      "objects/Rng_Probe__c/fields/Dd__c.field-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Rng_Probe__c/fields/Dd__c.field-meta.xml",
+      "objects/Rng_Probe__c/fields/Dt__c.field-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Rng_Probe__c/fields/Dt__c.field-meta.xml",
+      "objects/Stp_Probe__c/Stp_Probe__c.object-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Stp_Probe__c/Stp_Probe__c.object-meta.xml",
+      "objects/Stp_Probe__c/fields/Dt__c.field-meta.xml": "loose-c4e8808992ba4c270acc9963/objects/Stp_Probe__c/fields/Dt__c.field-meta.xml",
+      "pages/PsrPage.page": "loose-c4e8808992ba4c270acc9963/pages/PsrPage.page",
+      "pages/PsrPage.page-meta.xml": "loose-c4e8808992ba4c270acc9963/pages/PsrPage.page-meta.xml",
+      "permissionsets/Dec_Hash_Access.permissionset-meta.xml": "loose-c4e8808992ba4c270acc9963/permissionsets/Dec_Hash_Access.permissionset-meta.xml",
+      "permissionsets/Dth_Probe_Access.permissionset-meta.xml": "loose-c4e8808992ba4c270acc9963/permissionsets/Dth_Probe_Access.permissionset-meta.xml",
+      "permissionsets/HcAccess.permissionset-meta.xml": "loose-c4e8808992ba4c270acc9963/permissionsets/HcAccess.permissionset-meta.xml",
+      "permissionsets/Rng_Access.permissionset-meta.xml": "loose-c4e8808992ba4c270acc9963/permissionsets/Rng_Access.permissionset-meta.xml",
+      "permissionsets/Stp_Access.permissionset-meta.xml": "loose-c4e8808992ba4c270acc9963/permissionsets/Stp_Access.permissionset-meta.xml"
+    }
+  },
+  "loose-c6198eee4b8e2371336f5dad": {
+    "definition": {
+      "edition": "Enterprise",
+      "features": [
+        "B2BCommerce",
+        "Communities"
+      ],
+      "orgName": "Version Oracle",
+      "settings": {
+        "commerceSettings": {
+          "commerceEnabled": true
+        },
+        "communitiesSettings": {
+          "enableNetworksEnabled": true
+        }
+      }
+    },
+    "files": {
+      "classes/R5CartProbe3.cls": "loose-2ab77eed65d6b30ce16320fe/classes/R5CartProbe3.cls"
+    }
+  },
+  "methodfixture-86c1145bfff0b36993b59242": {
+    "definition": {
+      "edition": "Developer",
+      "features": [
+        "ApexUserModeWithPermset"
+      ],
+      "orgName": "Version Oracle",
+      "settings": {
+        "lightningExperienceSettings": {
+          "enableS1DesktopEnabled": true
+        }
+      }
+    },
+    "files": {
+      "classes/ScopeMuteProbeTest.cls": "methodfixture-86c1145bfff0b36993b59242/classes/ScopeMuteProbeTest.cls",
+      "objects/Cap__c/Cap__c.object-meta.xml": "methodfixture-86c1145bfff0b36993b59242/objects/Cap__c/Cap__c.object-meta.xml",
+      "objects/Cap__c/fields/F__c.field-meta.xml": "methodfixture-86c1145bfff0b36993b59242/objects/Cap__c/fields/F__c.field-meta.xml",
+      "objects/Cap__c/fields/G__c.field-meta.xml": "methodfixture-86c1145bfff0b36993b59242/objects/Cap__c/fields/G__c.field-meta.xml",
+      "permissionsetgroups/GrpMuted.permissionsetgroup-meta.xml": "methodfixture-86c1145bfff0b36993b59242/permissionsetgroups/GrpMuted.permissionsetgroup-meta.xml",
+      "permissionsets/PsBase.permissionset-meta.xml": "methodfixture-86c1145bfff0b36993b59242/permissionsets/PsBase.permissionset-meta.xml",
+      "permissionsets/PsFalse.permissionset-meta.xml": "methodfixture-86c1145bfff0b36993b59242/permissionsets/PsFalse.permissionset-meta.xml",
+      "permissionsets/PsGrant.permissionset-meta.xml": "methodfixture-86c1145bfff0b36993b59242/permissionsets/PsGrant.permissionset-meta.xml",
+      "permissionsets/PsObjOnly.permissionset-meta.xml": "methodfixture-86c1145bfff0b36993b59242/permissionsets/PsObjOnly.permissionset-meta.xml",
+      "permissionsets/PsOther.permissionset-meta.xml": "methodfixture-86c1145bfff0b36993b59242/permissionsets/PsOther.permissionset-meta.xml"
+    }
+  },
+  "methodfixture-a34cbd9dd5bbc15bf272e4d4": {
+    "definition": {
+      "edition": "Developer",
+      "features": [
+        "B2BCommerce",
+        "Communities",
+        "MultiCurrency",
+        "OrderManagement",
+        "OrderSaveBehaviorBoth"
+      ],
+      "orgName": "Version Oracle",
+      "settings": {
+        "commerceSettings": {
+          "commerceEnabled": true
+        },
+        "communitiesSettings": {
+          "enableNetworksEnabled": true
+        },
+        "orderManagementSettings": {
+          "enableOrderManagement": true
+        },
+        "orderSettings": {
+          "enableEnhancedCommerceOrders": true,
+          "enableOrders": true
+        }
+      }
+    },
+    "files": {
+      "classes/CartListSlice.cls": "methodfixture-a34cbd9dd5bbc15bf272e4d4/classes/CartListSlice.cls"
+    }
+  },
+  "remaining-05efe2c5bfc432972ec47d02": {
+    "definition": {
+      "edition": "Developer",
+      "features": [
+        "Knowledge"
+      ],
+      "orgName": "Version Oracle",
+      "settings": {
+        "knowledgeSettings": {
+          "enableKnowledge": true
+        }
+      }
+    },
+    "files": {
+      "classes/B4AssignOther.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4AssignOther.cls",
+      "classes/B4AssignReject.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4AssignReject.cls",
+      "classes/B4AssignState.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4AssignState.cls",
+      "classes/B4CategoryBoundary.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4CategoryBoundary.cls",
+      "classes/B4CategoryDelete.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4CategoryDelete.cls",
+      "classes/B4CategoryProbe.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4CategoryProbe.cls",
+      "classes/B4FieldProbe.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4FieldProbe.cls",
+      "classes/B4History.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4History.cls",
+      "classes/B4Lifecycle.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4Lifecycle.cls",
+      "classes/B4Republish.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4Republish.cls",
+      "classes/B4VersionState.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4VersionState.cls",
+      "objects/Knowledge__kav/fields/Detail__c.field-meta.xml": "remaining-05efe2c5bfc432972ec47d02/objects/Knowledge__kav/fields/Detail__c.field-meta.xml"
+    }
+  },
+  "remaining-639dc355ebe8b71d82ca0a62": {
+    "definition": {
+      "edition": "Developer",
+      "orgName": "Version Oracle"
+    },
+    "files": {
+      "classes/SyntheticAccountRead62.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountRead62.cls",
+      "classes/SyntheticAccountRead63.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountRead63.cls",
+      "classes/SyntheticAccountRead64.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountRead64.cls",
+      "classes/SyntheticAccountRead65.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountRead65.cls",
+      "classes/SyntheticAccountRead66.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountRead66.cls",
+      "classes/SyntheticAccountRead67.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountRead67.cls",
+      "classes/SyntheticAccountWrite62.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountWrite62.cls",
+      "classes/SyntheticAccountWrite63.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountWrite63.cls",
+      "classes/SyntheticAccountWrite64.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountWrite64.cls",
+      "classes/SyntheticAccountWrite65.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountWrite65.cls",
+      "classes/SyntheticAccountWrite66.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountWrite66.cls",
+      "classes/SyntheticAccountWrite67.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountWrite67.cls",
+      "classes/SyntheticProfileRead62.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileRead62.cls",
+      "classes/SyntheticProfileRead63.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileRead63.cls",
+      "classes/SyntheticProfileRead64.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileRead64.cls",
+      "classes/SyntheticProfileRead65.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileRead65.cls",
+      "classes/SyntheticProfileRead66.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileRead66.cls",
+      "classes/SyntheticProfileRead67.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileRead67.cls",
+      "classes/SyntheticProfileWrite62.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileWrite62.cls",
+      "classes/SyntheticProfileWrite63.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileWrite63.cls",
+      "classes/SyntheticProfileWrite64.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileWrite64.cls",
+      "classes/SyntheticProfileWrite65.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileWrite65.cls",
+      "classes/SyntheticProfileWrite66.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileWrite66.cls",
+      "classes/SyntheticProfileWrite67.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileWrite67.cls"
+    }
+  },
+  "remaining-af74dffee29ac5f6236652e8": {
+    "definition": {
+      "edition": "Developer",
+      "features": [
+        "Knowledge"
+      ],
+      "orgName": "Version Oracle",
+      "settings": {
+        "knowledgeSettings": {
+          "enableKnowledge": true
+        }
+      }
+    },
+    "files": {
+      "classes/B4AssignOther.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4AssignOther.cls",
+      "classes/B4AssignReject.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4AssignReject.cls",
+      "classes/B4AssignState.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4AssignState.cls",
+      "classes/B4CategoryBoundary.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4CategoryBoundary.cls",
+      "classes/B4CategoryDelete.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4CategoryDelete.cls",
+      "classes/B4CategoryProbe.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4CategoryProbe.cls",
+      "classes/B4FieldProbe.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4FieldProbe.cls",
+      "classes/B4History.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4History.cls",
+      "classes/B4Lifecycle.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4Lifecycle.cls",
+      "classes/B4Republish.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4Republish.cls",
+      "classes/B4VersionState.cls": "remaining-05efe2c5bfc432972ec47d02/classes/B4VersionState.cls",
+      "objects/Knowledge__kav/fields/Detail__c.field-meta.xml": "remaining-05efe2c5bfc432972ec47d02/objects/Knowledge__kav/fields/Detail__c.field-meta.xml"
+    }
+  },
+  "remaining-b7ecfc444ff21dcbb7e11f1a": {
+    "definition": {
+      "edition": "Developer",
+      "orgName": "Version Oracle"
+    },
+    "files": {
+      "classes/Q3ActTest.cls": "remaining-b7ecfc444ff21dcbb7e11f1a/classes/Q3ActTest.cls",
+      "flows/Q3FlowPrefixed.flow-meta.xml": "remaining-b7ecfc444ff21dcbb7e11f1a/flows/Q3FlowPrefixed.flow-meta.xml"
+    }
+  },
+  "remaining-d271752d8950329e85e551bf": {
+    "definition": {
+      "edition": "Developer",
+      "orgName": "Version Oracle"
+    },
+    "files": {
+      "classes/SyntheticAccountRead62.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountRead62.cls",
+      "classes/SyntheticAccountRead63.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountRead63.cls",
+      "classes/SyntheticAccountRead64.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountRead64.cls",
+      "classes/SyntheticAccountRead65.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountRead65.cls",
+      "classes/SyntheticAccountRead66.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountRead66.cls",
+      "classes/SyntheticAccountRead67.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountRead67.cls",
+      "classes/SyntheticAccountWrite62.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountWrite62.cls",
+      "classes/SyntheticAccountWrite63.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountWrite63.cls",
+      "classes/SyntheticAccountWrite64.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountWrite64.cls",
+      "classes/SyntheticAccountWrite65.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountWrite65.cls",
+      "classes/SyntheticAccountWrite66.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountWrite66.cls",
+      "classes/SyntheticAccountWrite67.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticAccountWrite67.cls",
+      "classes/SyntheticProfileRead62.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileRead62.cls",
+      "classes/SyntheticProfileRead63.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileRead63.cls",
+      "classes/SyntheticProfileRead64.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileRead64.cls",
+      "classes/SyntheticProfileRead65.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileRead65.cls",
+      "classes/SyntheticProfileRead66.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileRead66.cls",
+      "classes/SyntheticProfileRead67.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileRead67.cls",
+      "classes/SyntheticProfileWrite62.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileWrite62.cls",
+      "classes/SyntheticProfileWrite63.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileWrite63.cls",
+      "classes/SyntheticProfileWrite64.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileWrite64.cls",
+      "classes/SyntheticProfileWrite65.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileWrite65.cls",
+      "classes/SyntheticProfileWrite66.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileWrite66.cls",
+      "classes/SyntheticProfileWrite67.cls": "remaining-639dc355ebe8b71d82ca0a62/classes/SyntheticProfileWrite67.cls"
+    }
+  },
+  "remaining-d2f7c79599c4b86ee16780f1": {
+    "definition": {
+      "edition": "Developer",
+      "features": [],
+      "orgName": "Version Oracle",
+      "settings": {
+        "communitiesSettings": {
+          "enableNetworksEnabled": false
+        }
+      }
+    },
+    "files": {
+      "classes/ExternalUserAccessProbe62.cls": "remaining-d2f7c79599c4b86ee16780f1/classes/ExternalUserAccessProbe62.cls",
+      "classes/ExternalUserAccessProbe62Test.cls": "remaining-d2f7c79599c4b86ee16780f1/classes/ExternalUserAccessProbe62Test.cls",
+      "classes/ExternalUserAccessProbe67.cls": "remaining-d2f7c79599c4b86ee16780f1/classes/ExternalUserAccessProbe67.cls",
+      "classes/ExternalUserAccessProbe67Test.cls": "remaining-d2f7c79599c4b86ee16780f1/classes/ExternalUserAccessProbe67Test.cls"
+    }
+  }
+}

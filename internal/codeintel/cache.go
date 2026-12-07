@@ -52,6 +52,11 @@ func CacheDir(projectRoot string) string {
 	return filepath.Join(filepath.Clean(projectRoot), ".glade", "symbols")
 }
 
+// CacheIndexPath returns the symbol index file inside CacheDir.
+func CacheIndexPath(projectRoot string) string {
+	return filepath.Join(CacheDir(projectRoot), cacheIndexFile)
+}
+
 func WriteCache(projectRoot string, graph Graph) error {
 	root, err := cleanAbsRoot(projectRoot)
 	if err != nil {

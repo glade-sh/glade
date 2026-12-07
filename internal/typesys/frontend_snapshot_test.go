@@ -64,6 +64,31 @@ func TestFrontendSnapshotRoundTripOwnsProvenance(t *testing.T) {
 	}
 }
 
+func TestFrontendSnapshotRejectsV6(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "Sample.cls")
+	writeFile(t, path, "public class Sample {}")
+	p := project.Project{Root: root, SourceAPIVersion: "67.0", ApexFiles: []string{path}}
+	s := schema.Schema{}
+	index, artifacts := BuildWithArtifacts(p, s)
+	data, err := EncodeFrontendSnapshot(index, &artifacts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := RestoreFrontendSnapshot(p, s, data); err != nil {
+		t.Fatalf("restore current snapshot: %v", err)
+	}
+
+	// Change only the format version and recompute its checksum.
+	payload := data[:len(data)-sha256.Size]
+	binary.LittleEndian.PutUint32(payload, 6)
+	digest := sha256.Sum256(payload)
+	copy(data[len(payload):], digest[:])
+	if _, _, err := RestoreFrontendSnapshot(p, s, data); err == nil || !strings.Contains(err.Error(), "invalid frontend snapshot version") {
+		t.Fatalf("restore v6 snapshot: %v", err)
+	}
+}
+
 func TestFrontendSnapshotRejectsChangedInputs(t *testing.T) {
 	for _, mutation := range []string{"content", "sidecar", "add_sidecar", "namespace", "api", "membership", "schema", "symlink", "corrupt", "incomplete"} {
 		t.Run(mutation, func(t *testing.T) {
@@ -642,4 +667,23 @@ func mustCaptureFrontendInputs(t *testing.T, p project.Project) *FrontendInputs 
 		t.Fatal(err)
 	}
 	return inputs
+}
+
+func TestFrontendSnapshotRejectsChangedRequestedHistoricalVersion(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "Sample.cls")
+	writeFile(t, path, "public class Sample {}")
+	p := project.Project{Root: root, SourceAPIVersion: "50.0", RequestedSourceAPIVersion: "29.0", ApexFiles: []string{path}}
+	index, artifacts := BuildWithArtifacts(p, schema.Schema{})
+	data, err := EncodeFrontendSnapshot(index, &artifacts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err = RestoreFrontendSnapshot(p, schema.Schema{}, data); err != nil {
+		t.Fatal(err)
+	}
+	p.RequestedSourceAPIVersion = "30.0"
+	if _, _, err = RestoreFrontendSnapshot(p, schema.Schema{}, data); err == nil {
+		t.Fatal("accepted a snapshot for a different requested version")
+	}
 }

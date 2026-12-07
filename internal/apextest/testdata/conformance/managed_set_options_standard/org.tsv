@@ -1,0 +1,245 @@
+case	class_api	route	outcome
+localExplicitTrueQualPkg	62.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+localExplicitTrueSub	62.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+localQual	62.0	istest	ROWS=1
+localUnqual	62.0	istest	ROWS=1
+p67_explFalsePkg	62.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explFalseSub	62.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explTruePkg	62.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explTrueQualPkg	62.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explTrueQualSub	62.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explTrueSub	62.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_qualPkg	62.0	istest	ROWS=1
+p67_staticPkg	62.0	istest	ROWS=1
+p67_staticSub	62.0	istest	ROWS=0
+p67_unsetPkg	62.0	istest	ROWS=1
+p67_unsetSub	62.0	istest	ROWS=0
+p68_explFalsePkg	62.0	istest	ROWS=1
+p68_explFalseSub	62.0	istest	ROWS=0
+p68_explTruePkg	62.0	istest	ROWS=0
+p68_explTrueQualPkg	62.0	istest	ROWS=1
+p68_explTrueQualSub	62.0	istest	ROWS=0
+p68_explTrueSub	62.0	istest	ROWS=1
+p68_qualPkg	62.0	istest	ROWS=1
+p68_staticPkg	62.0	istest	ROWS=1
+p68_staticSub	62.0	istest	ROWS=0
+p68_unsetPkg	62.0	istest	ROWS=1
+p68_unsetSub	62.0	istest	ROWS=0
+d67_descLocal	62.0	istest	ROWS=Collide__c|Collide Local|Collide__c
+d67_descQual	62.0	istest	ROWS=gladens004__Collide__c|Collide|Collide__c
+d67_dotRead	62.0	istest	ROWS=R=pkg
+d67_dotReadQual	62.0	istest	ROWS=R=pkg
+d67_dotWrite	62.0	istest	ROWS=local=sub;pkg=W
+d67_dotWriteQual	62.0	istest	ROWS=local=sub;pkg=W
+d67_mapContainsLocal	62.0	istest	ROWS=C=true
+d67_mapContainsQual	62.0	istest	ROWS=C=true
+d67_mapKeys	62.0	istest	ROWS=collide__c,gladens004__collide__c
+d67_queriedRead	62.0	istest	ROWS=R=pkg
+d67_token	62.0	istest	ROWS=gladens004__Collide__c|Collide
+d68_descLocal	62.0	istest	ROWS=Collide__c|Collide Local|Collide__c
+d68_descQual	62.0	istest	ROWS=gladens004__Collide__c|Collide|Collide__c
+d68_dotRead	62.0	istest	ROWS=R=pkg
+d68_dotReadQual	62.0	istest	ROWS=R=pkg
+d68_dotWrite	62.0	istest	ROWS=local=sub;pkg=W
+d68_dotWriteQual	62.0	istest	ROWS=local=sub;pkg=W
+d68_mapContainsLocal	62.0	istest	ROWS=C=true
+d68_mapContainsQual	62.0	istest	ROWS=C=true
+d68_mapKeys	62.0	istest	ROWS=collide__c,gladens004__collide__c
+d68_queriedRead	62.0	istest	ROWS=R=pkg
+d68_token	62.0	istest	ROWS=gladens004__Collide__c|Collide
+dotLocalRead	62.0	istest	ROWS=R=sub
+dotLocalWrite	62.0	istest	ROWS=local=L;pkg=pkg
+dotQualRead	62.0	istest	ROWS=R=pkg
+dotQualWrite	62.0	istest	ROWS=local=sub;pkg=Q
+dotQueriedRead	62.0	istest	ROWS=local=sub;pkg=pkg
+subDescLocal	62.0	istest	ROWS=Collide__c|Collide Local|Collide__c
+subDescQual	62.0	istest	ROWS=gladens004__Collide__c|Collide|gladens004__Collide__c
+subFieldsLocal	62.0	istest	ROWS=Collide__c
+subMapContainsLocal	62.0	istest	ROWS=C=true
+subMapContainsQual	62.0	istest	ROWS=C=true
+subMapKeys	62.0	istest	ROWS=collide__c,gladens004__collide__c
+subTokenLocal	62.0	istest	ROWS=Collide__c|Collide Local
+subTokenQual	62.0	istest	ROWS=gladens004__Collide__c|Collide
+localExplicitTrueQualPkg	66.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+localExplicitTrueSub	66.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+localQual	66.0	istest	ROWS=1
+localUnqual	66.0	istest	ROWS=1
+p67_explFalsePkg	66.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explFalseSub	66.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explTruePkg	66.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explTrueQualPkg	66.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explTrueQualSub	66.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explTrueSub	66.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_qualPkg	66.0	istest	ROWS=1
+p67_staticPkg	66.0	istest	ROWS=1
+p67_staticSub	66.0	istest	ROWS=0
+p67_unsetPkg	66.0	istest	ROWS=1
+p67_unsetSub	66.0	istest	ROWS=0
+p68_explFalsePkg	66.0	istest	ROWS=1
+p68_explFalseSub	66.0	istest	ROWS=0
+p68_explTruePkg	66.0	istest	ROWS=0
+p68_explTrueQualPkg	66.0	istest	ROWS=1
+p68_explTrueQualSub	66.0	istest	ROWS=0
+p68_explTrueSub	66.0	istest	ROWS=1
+p68_qualPkg	66.0	istest	ROWS=1
+p68_staticPkg	66.0	istest	ROWS=1
+p68_staticSub	66.0	istest	ROWS=0
+p68_unsetPkg	66.0	istest	ROWS=1
+p68_unsetSub	66.0	istest	ROWS=0
+d67_descLocal	66.0	istest	ROWS=Collide__c|Collide Local|Collide__c
+d67_descQual	66.0	istest	ROWS=gladens004__Collide__c|Collide|Collide__c
+d67_dotRead	66.0	istest	ROWS=R=pkg
+d67_dotReadQual	66.0	istest	ROWS=R=pkg
+d67_dotWrite	66.0	istest	ROWS=local=sub;pkg=W
+d67_dotWriteQual	66.0	istest	ROWS=local=sub;pkg=W
+d67_mapContainsLocal	66.0	istest	ROWS=C=true
+d67_mapContainsQual	66.0	istest	ROWS=C=true
+d67_mapKeys	66.0	istest	ROWS=collide__c,gladens004__collide__c
+d67_queriedRead	66.0	istest	ROWS=R=pkg
+d67_token	66.0	istest	ROWS=gladens004__Collide__c|Collide
+d68_descLocal	66.0	istest	ROWS=Collide__c|Collide Local|Collide__c
+d68_descQual	66.0	istest	ROWS=gladens004__Collide__c|Collide|Collide__c
+d68_dotRead	66.0	istest	ROWS=R=pkg
+d68_dotReadQual	66.0	istest	ROWS=R=pkg
+d68_dotWrite	66.0	istest	ROWS=local=sub;pkg=W
+d68_dotWriteQual	66.0	istest	ROWS=local=sub;pkg=W
+d68_mapContainsLocal	66.0	istest	ROWS=C=true
+d68_mapContainsQual	66.0	istest	ROWS=C=true
+d68_mapKeys	66.0	istest	ROWS=collide__c,gladens004__collide__c
+d68_queriedRead	66.0	istest	ROWS=R=pkg
+d68_token	66.0	istest	ROWS=gladens004__Collide__c|Collide
+dotLocalRead	66.0	istest	ROWS=R=sub
+dotLocalWrite	66.0	istest	ROWS=local=L;pkg=pkg
+dotQualRead	66.0	istest	ROWS=R=pkg
+dotQualWrite	66.0	istest	ROWS=local=sub;pkg=Q
+dotQueriedRead	66.0	istest	ROWS=local=sub;pkg=pkg
+subDescLocal	66.0	istest	ROWS=Collide__c|Collide Local|Collide__c
+subDescQual	66.0	istest	ROWS=gladens004__Collide__c|Collide|gladens004__Collide__c
+subFieldsLocal	66.0	istest	ROWS=Collide__c
+subMapContainsLocal	66.0	istest	ROWS=C=true
+subMapContainsQual	66.0	istest	ROWS=C=true
+subMapKeys	66.0	istest	ROWS=collide__c,gladens004__collide__c
+subTokenLocal	66.0	istest	ROWS=Collide__c|Collide Local
+subTokenQual	66.0	istest	ROWS=gladens004__Collide__c|Collide
+localExplicitTrueQualPkg	67.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+localExplicitTrueSub	67.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+localQual	67.0	istest	ROWS=1
+localUnqual	67.0	istest	ROWS=1
+p67_explFalsePkg	67.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explFalseSub	67.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explTruePkg	67.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explTrueQualPkg	67.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explTrueQualSub	67.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explTrueSub	67.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_qualPkg	67.0	istest	ROWS=1
+p67_staticPkg	67.0	istest	ROWS=1
+p67_staticSub	67.0	istest	ROWS=0
+p67_unsetPkg	67.0	istest	ROWS=1
+p67_unsetSub	67.0	istest	ROWS=0
+p68_explFalsePkg	67.0	istest	ROWS=1
+p68_explFalseSub	67.0	istest	ROWS=0
+p68_explTruePkg	67.0	istest	ROWS=0
+p68_explTrueQualPkg	67.0	istest	ROWS=1
+p68_explTrueQualSub	67.0	istest	ROWS=0
+p68_explTrueSub	67.0	istest	ROWS=1
+p68_qualPkg	67.0	istest	ROWS=1
+p68_staticPkg	67.0	istest	ROWS=1
+p68_staticSub	67.0	istest	ROWS=0
+p68_unsetPkg	67.0	istest	ROWS=1
+p68_unsetSub	67.0	istest	ROWS=0
+d67_descLocal	67.0	istest	ROWS=Collide__c|Collide Local|Collide__c
+d67_descQual	67.0	istest	ROWS=gladens004__Collide__c|Collide|Collide__c
+d67_dotRead	67.0	istest	ROWS=R=pkg
+d67_dotReadQual	67.0	istest	ROWS=R=pkg
+d67_dotWrite	67.0	istest	ROWS=local=sub;pkg=W
+d67_dotWriteQual	67.0	istest	ROWS=local=sub;pkg=W
+d67_mapContainsLocal	67.0	istest	ROWS=C=true
+d67_mapContainsQual	67.0	istest	ROWS=C=true
+d67_mapKeys	67.0	istest	ROWS=collide__c,gladens004__collide__c
+d67_queriedRead	67.0	istest	ROWS=R=pkg
+d67_token	67.0	istest	ROWS=gladens004__Collide__c|Collide
+d68_descLocal	67.0	istest	ROWS=Collide__c|Collide Local|Collide__c
+d68_descQual	67.0	istest	ROWS=gladens004__Collide__c|Collide|Collide__c
+d68_dotRead	67.0	istest	ROWS=R=pkg
+d68_dotReadQual	67.0	istest	ROWS=R=pkg
+d68_dotWrite	67.0	istest	ROWS=local=sub;pkg=W
+d68_dotWriteQual	67.0	istest	ROWS=local=sub;pkg=W
+d68_mapContainsLocal	67.0	istest	ROWS=C=true
+d68_mapContainsQual	67.0	istest	ROWS=C=true
+d68_mapKeys	67.0	istest	ROWS=collide__c,gladens004__collide__c
+d68_queriedRead	67.0	istest	ROWS=R=pkg
+d68_token	67.0	istest	ROWS=gladens004__Collide__c|Collide
+dotLocalRead	67.0	istest	ROWS=R=sub
+dotLocalWrite	67.0	istest	ROWS=local=L;pkg=pkg
+dotQualRead	67.0	istest	ROWS=R=pkg
+dotQualWrite	67.0	istest	ROWS=local=sub;pkg=Q
+dotQueriedRead	67.0	istest	ROWS=local=sub;pkg=pkg
+subDescLocal	67.0	istest	ROWS=Collide__c|Collide Local|Collide__c
+subDescQual	67.0	istest	ROWS=gladens004__Collide__c|Collide|gladens004__Collide__c
+subFieldsLocal	67.0	istest	ROWS=Collide__c
+subMapContainsLocal	67.0	istest	ROWS=C=true
+subMapContainsQual	67.0	istest	ROWS=C=true
+subMapKeys	67.0	istest	ROWS=collide__c,gladens004__collide__c
+subTokenLocal	67.0	istest	ROWS=Collide__c|Collide Local
+subTokenQual	67.0	istest	ROWS=gladens004__Collide__c|Collide
+localExplicitTrueQualPkg	68.0	istest	ROWS=1
+localExplicitTrueSub	68.0	istest	ROWS=1
+localQual	68.0	istest	ROWS=1
+localUnqual	68.0	istest	ROWS=1
+p67_explFalsePkg	68.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explFalseSub	68.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explTruePkg	68.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explTrueQualPkg	68.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explTrueQualSub	68.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_explTrueSub	68.0	istest	EXC|System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+p67_qualPkg	68.0	istest	ROWS=1
+p67_staticPkg	68.0	istest	ROWS=1
+p67_staticSub	68.0	istest	ROWS=0
+p67_unsetPkg	68.0	istest	ROWS=1
+p67_unsetSub	68.0	istest	ROWS=0
+p68_explFalsePkg	68.0	istest	ROWS=1
+p68_explFalseSub	68.0	istest	ROWS=0
+p68_explTruePkg	68.0	istest	ROWS=0
+p68_explTrueQualPkg	68.0	istest	ROWS=1
+p68_explTrueQualSub	68.0	istest	ROWS=0
+p68_explTrueSub	68.0	istest	ROWS=1
+p68_qualPkg	68.0	istest	ROWS=1
+p68_staticPkg	68.0	istest	ROWS=1
+p68_staticSub	68.0	istest	ROWS=0
+p68_unsetPkg	68.0	istest	ROWS=1
+p68_unsetSub	68.0	istest	ROWS=0
+d67_descLocal	68.0	istest	ROWS=Collide__c|Collide Local|Collide__c
+d67_descQual	68.0	istest	ROWS=gladens004__Collide__c|Collide|Collide__c
+d67_dotRead	68.0	istest	ROWS=R=pkg
+d67_dotReadQual	68.0	istest	ROWS=R=pkg
+d67_dotWrite	68.0	istest	ROWS=local=sub;pkg=W
+d67_dotWriteQual	68.0	istest	ROWS=local=sub;pkg=W
+d67_mapContainsLocal	68.0	istest	ROWS=C=true
+d67_mapContainsQual	68.0	istest	ROWS=C=true
+d67_mapKeys	68.0	istest	ROWS=collide__c,gladens004__collide__c
+d67_queriedRead	68.0	istest	ROWS=R=pkg
+d67_token	68.0	istest	ROWS=gladens004__Collide__c|Collide
+d68_descLocal	68.0	istest	ROWS=Collide__c|Collide Local|Collide__c
+d68_descQual	68.0	istest	ROWS=gladens004__Collide__c|Collide|Collide__c
+d68_dotRead	68.0	istest	ROWS=R=pkg
+d68_dotReadQual	68.0	istest	ROWS=R=pkg
+d68_dotWrite	68.0	istest	ROWS=local=sub;pkg=W
+d68_dotWriteQual	68.0	istest	ROWS=local=sub;pkg=W
+d68_mapContainsLocal	68.0	istest	ROWS=C=true
+d68_mapContainsQual	68.0	istest	ROWS=C=true
+d68_mapKeys	68.0	istest	ROWS=collide__c,gladens004__collide__c
+d68_queriedRead	68.0	istest	ROWS=R=pkg
+d68_token	68.0	istest	ROWS=gladens004__Collide__c|Collide
+dotLocalRead	68.0	istest	ROWS=R=sub
+dotLocalWrite	68.0	istest	ROWS=local=L;pkg=pkg
+dotQualRead	68.0	istest	ROWS=R=pkg
+dotQualWrite	68.0	istest	ROWS=local=sub;pkg=Q
+dotQueriedRead	68.0	istest	ROWS=local=sub;pkg=pkg
+subDescLocal	68.0	istest	ROWS=Collide__c|Collide Local|Collide__c
+subDescQual	68.0	istest	ROWS=gladens004__Collide__c|Collide|gladens004__Collide__c
+subFieldsLocal	68.0	istest	ROWS=Collide__c
+subMapContainsLocal	68.0	istest	ROWS=C=true
+subMapContainsQual	68.0	istest	ROWS=C=true
+subMapKeys	68.0	istest	ROWS=collide__c,gladens004__collide__c
+subTokenLocal	68.0	istest	ROWS=Collide__c|Collide Local
+subTokenQual	68.0	istest	ROWS=gladens004__Collide__c|Collide

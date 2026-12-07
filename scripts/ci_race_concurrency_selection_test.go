@@ -1,6 +1,8 @@
 package scripts
 
 import (
+	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -24,14 +26,18 @@ func TestCIRaceNightlySelectionRegexesSelectGoConcurrencyOnly(t *testing.T) {
 
 	// Every canary is a real test name: the Apex-feature conformance and
 	// route tests the shared regex wrongly selected, and the Go-concurrency
-	// tests each narrowed selection must keep.
+	// tests each narrowed selection must keep. Each name is looked up among
+	// the tests its package source declares, so a renamed test fails here
+	// instead of leaving its old name to pass for it.
 	for _, selection := range []struct {
 		env     string
+		pkg     string
 		exclude []string
 		include []string
 	}{
 		{
 			env: "APEXTEST_CONCURRENCY_TEST_RE",
+			pkg: "internal/apextest",
 			exclude: []string{
 				"TestCDCAsyncChainNativeConformance",
 				"TestQueueableAccessLevelIdentityNativeConformance",
@@ -41,6 +47,7 @@ func TestCIRaceNightlySelectionRegexesSelectGoConcurrencyOnly(t *testing.T) {
 		},
 		{
 			env: "VM_CONCURRENCY_TEST_RE",
+			pkg: "internal/vm",
 			exclude: []string{
 				"TestDetachAccessLevelsKeepsAliasesWithinTheQueueable",
 				"TestExecSOQLForUpdatePreservesExistingApprovalLock",
@@ -49,6 +56,7 @@ func TestCIRaceNightlySelectionRegexesSelectGoConcurrencyOnly(t *testing.T) {
 		},
 		{
 			env: "SERVER_CONCURRENCY_TEST_RE",
+			pkg: "internal/server",
 			exclude: []string{
 				"TestApprovalLockedMutationServerRoutes",
 				"TestCartOrchestratorServerAndLightningCompileRoutes",
@@ -60,10 +68,17 @@ func TestCIRaceNightlySelectionRegexesSelectGoConcurrencyOnly(t *testing.T) {
 			// Listener and Serve tests are Go-level — so it still selects the
 			// words the other packages dropped.
 			env:     "CONCURRENCY_TEST_RE",
-			include: []string{"TestGracefulStopDAPStdioHelper"},
+			pkg:     "internal/gladecli",
+			include: []string{"TestGracefulStopDAPStdioHelper", "TestInt6ProbeRowsConcurrentMetadataImport"},
 		},
 	} {
 		regex := workflowEnvValue(t, concurrent, selection.env)
+		declared := declaredGoTests(t, selection.pkg)
+		for _, name := range append(append([]string{}, selection.exclude...), selection.include...) {
+			if !declared[name] {
+				t.Errorf("%s canary %s is not a test that %s declares", selection.env, name, selection.pkg)
+			}
+		}
 		for _, name := range selection.exclude {
 			if selectionMatches(t, regex, name) {
 				t.Errorf("%s must not select the Apex-feature test %s", selection.env, name)
@@ -132,6 +147,32 @@ func workflowEnvValue(t *testing.T, jobBlock, name string) string {
 	}
 	t.Fatalf("job block lacks the %s env entry", name)
 	return ""
+}
+
+var goTestDeclaration = regexp.MustCompile(`(?m)^func (Test[A-Za-z0-9_]*)\(`)
+
+// declaredGoTests returns the top-level test names declared by the test files
+// of a package, read from its source under the repository root.
+func declaredGoTests(t *testing.T, pkg string) map[string]bool {
+	t.Helper()
+	files, err := filepath.Glob(filepath.Join("..", filepath.FromSlash(pkg), "*_test.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	declared := make(map[string]bool)
+	for _, file := range files {
+		source, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, match := range goTestDeclaration.FindAllSubmatch(source, -1) {
+			declared[string(match[1])] = true
+		}
+	}
+	if len(declared) == 0 {
+		t.Fatalf("no test declarations found in %s", pkg)
+	}
+	return declared
 }
 
 func selectionMatches(t *testing.T, regex, name string) bool {

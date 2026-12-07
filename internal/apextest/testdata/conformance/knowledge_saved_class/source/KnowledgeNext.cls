@@ -1,0 +1,1 @@
+@IsTest private class KnowledgeNext { @IsTest static void probe() { Boolean b=Schema.SObjectType.KnowledgeArticleVersion.fields.getMap().containsKey('NextReviewDate'); List<KnowledgeArticleVersion> a=[SELECT NextReviewDate FROM KnowledgeArticleVersion LIMIT 1]; System.assert(false, 'NEXT_OBS|'+b+'|rows='+a.size()); } }

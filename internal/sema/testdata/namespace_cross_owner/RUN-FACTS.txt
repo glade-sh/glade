@@ -1,0 +1,4 @@
+recapture=INCONCLUSIVE
+requested_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,60.0,61.0,63.0,64.0,65.0,66.0
+rows_added=0
+The original rows distinguish a package owner from a subscriber with the provider package installed. The provider Apex source is preserved in the interface_dispatch_namespace_cross62 fixture, but this fixture contains only org.tsv. The original owner and subscriber probe projects and an installable version for the captured provider could not be located. The Go tests use synthetic namespaces to exercise those rules locally. They do not reconstruct both Salesforce compilation contexts in one scratch org.

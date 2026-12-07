@@ -15,10 +15,20 @@ import (
 // version) and hands every route its own server over a private clone of the
 // built org, so routes cannot observe each other's records while the cold
 // project load, schema, index, org build and Apex compile are shared.
+//
+// One loaded key costs hundreds of megabytes (org, index and runtime). Callers
+// visit keys in order, so only the current key is retained, and at most
+// pbHostFixtureSlots fixture sets are live at once. Without the cap, parallel
+// scenarios hold one set each, and the peak heap grows with GOMAXPROCS until a
+// many-core host runs out of memory and the test binary faults.
 type pbHostFixtures struct {
 	parent *testing.T
 	byKey  map[string]*pbHostFixture
 }
+
+const pbHostFixtureSlots = 4
+
+var pbHostFixtureGate = make(chan struct{}, pbHostFixtureSlots)
 
 type pbHostFixture struct {
 	source     SourceMetadata
@@ -40,16 +50,25 @@ func pbHostTempEnv(t *testing.T) {
 	}
 }
 
+// newPBHostFixtures waits for a fixture slot and holds it until parent ends.
 func newPBHostFixtures(parent *testing.T) *pbHostFixtures {
-	return &pbHostFixtures{parent: parent, byKey: map[string]*pbHostFixture{}}
+	pbHostFixtureGate <- struct{}{}
+	f := &pbHostFixtures{parent: parent, byKey: map[string]*pbHostFixture{}}
+	parent.Cleanup(func() {
+		clear(f.byKey)
+		<-pbHostFixtureGate
+	})
+	return f
 }
 
 // server returns a server for the fixture under key. prepare writes the project
 // into root the first time the key is seen; tweak adjusts the pristine org once.
+// Loading a new key releases the previous one.
 func (f *pbHostFixtures) server(t *testing.T, key string, prepare func(root string), tweak func(*storage.OrgState)) *Server {
 	t.Helper()
 	fx := f.byKey[key]
 	if fx == nil {
+		clear(f.byKey)
 		root := f.parent.TempDir()
 		prepare(root)
 		p, err := project.Load(root)

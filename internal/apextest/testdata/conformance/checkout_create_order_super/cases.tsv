@@ -1,0 +1,43 @@
+id	api	route	source	observed
+baseCart	62.0	istest	CheckoutCapture.baseCart	OBS|call|System.HandledException|The Cart Delivery Group '{groupId}' does not have any associated Delivery Method.
+baseNull	62.0	istest	CheckoutCapture.baseNull	OBS|call|System.NullPointerException|Attempt to de-reference a null object
+directCart	62.0	istest	CheckoutCapture.directCart	OBS|call|System.HandledException|The Cart Delivery Group '{groupId}' does not have any associated Delivery Method.
+directNull	62.0	istest	CheckoutCapture.directNull	OBS|call|System.NullPointerException|Attempt to de-reference a null object
+helperCart	62.0	istest	CheckoutCapture.helperCart	OBS|call|System.HandledException|The Cart Delivery Group '{groupId}' does not have any associated Delivery Method.
+helperNull	62.0	istest	CheckoutCapture.helperNull	OBS|call|System.NullPointerException|Attempt to de-reference a null object
+methodAvailability	62.0	istest	CheckoutCapture.methodAvailability	OBS|describe=false
+ownedCart	62.0	istest	CheckoutCapture.ownedCart	OBS|response=present|graph=present
+ownedNull	62.0	istest	CheckoutCapture.ownedNull	OBS|response=present|graph=present
+selectedMethod	62.0	istest	CheckoutCapture.selectedMethod	System.UnexpectedException: Failed to find OrderDeliveryMethod with ReferenceNumber Ground, error: Failed to retrieve OrderDeliveryMethods
+selectedReference	62.0	istest	CheckoutCapture.selectedReference	System.UnexpectedException: Failed to find OrderDeliveryMethod with ReferenceNumber Sample ref, error: Failed to retrieve OrderDeliveryMethods
+unselectedMethod	62.0	istest	CheckoutCapture.unselectedMethod	OBS|call|System.HandledException|The Cart Delivery Group '{groupId}' does not have any associated Delivery Method.
+baseCart	67.0	istest	CheckoutCapture.baseCart	OBS|call|System.HandledException|The Cart Delivery Group '{groupId}' does not have any associated Delivery Method.
+baseNull	67.0	istest	CheckoutCapture.baseNull	OBS|call|System.NullPointerException|Attempt to de-reference a null object
+directCart	67.0	istest	CheckoutCapture.directCart	OBS|call|System.HandledException|The Cart Delivery Group '{groupId}' does not have any associated Delivery Method.
+directNull	67.0	istest	CheckoutCapture.directNull	OBS|call|System.NullPointerException|Attempt to de-reference a null object
+helperCart	67.0	istest	CheckoutCapture.helperCart	OBS|call|System.HandledException|The Cart Delivery Group '{groupId}' does not have any associated Delivery Method.
+helperNull	67.0	istest	CheckoutCapture.helperNull	OBS|call|System.NullPointerException|Attempt to de-reference a null object
+methodAvailability	67.0	istest	CheckoutCapture.methodAvailability	OBS|describe=false
+ownedCart	67.0	istest	CheckoutCapture.ownedCart	OBS|response=present|graph=present
+ownedNull	67.0	istest	CheckoutCapture.ownedNull	OBS|response=present|graph=present
+selectedMethod	67.0	istest	CheckoutCapture.selectedMethod	System.UnexpectedException: Failed to find OrderDeliveryMethod with ReferenceNumber Ground, error: Failed to retrieve OrderDeliveryMethods
+selectedReference	67.0	istest	CheckoutCapture.selectedReference	System.UnexpectedException: Failed to find OrderDeliveryMethod with ReferenceNumber Sample ref, error: Failed to retrieve OrderDeliveryMethods
+unselectedMethod	67.0	istest	CheckoutCapture.unselectedMethod	OBS|call|System.HandledException|The Cart Delivery Group '{groupId}' does not have any associated Delivery Method.
+baseCart	68.0	istest	CheckoutCapture.baseCart	OBS|call|System.HandledException|The Cart Delivery Group '{groupId}' does not have any associated Delivery Method.
+baseNull	68.0	istest	CheckoutCapture.baseNull	OBS|call|System.NullPointerException|Attempt to de-reference a null object
+directCart	68.0	istest	CheckoutCapture.directCart	OBS|call|System.HandledException|The Cart Delivery Group '{groupId}' does not have any associated Delivery Method.
+directNull	68.0	istest	CheckoutCapture.directNull	OBS|call|System.NullPointerException|Attempt to de-reference a null object
+helperCart	68.0	istest	CheckoutCapture.helperCart	OBS|call|System.HandledException|The Cart Delivery Group '{groupId}' does not have any associated Delivery Method.
+helperNull	68.0	istest	CheckoutCapture.helperNull	OBS|call|System.NullPointerException|Attempt to de-reference a null object
+methodAvailability	68.0	istest	CheckoutCapture.methodAvailability	OBS|describe=false
+ownedCart	68.0	istest	CheckoutCapture.ownedCart	OBS|response=present|graph=present
+ownedNull	68.0	istest	CheckoutCapture.ownedNull	OBS|response=present|graph=present
+selectedMethod	68.0	istest	CheckoutCapture.selectedMethod	System.UnexpectedException: Failed to find OrderDeliveryMethod with ReferenceNumber Ground, error: Failed to retrieve OrderDeliveryMethods
+selectedReference	68.0	istest	CheckoutCapture.selectedReference	System.UnexpectedException: Failed to find OrderDeliveryMethod with ReferenceNumber Sample ref, error: Failed to retrieve OrderDeliveryMethods
+unselectedMethod	68.0	istest	CheckoutCapture.unselectedMethod	OBS|call|System.HandledException|The Cart Delivery Group '{groupId}' does not have any associated Delivery Method.
+emptyCart	62.0	istest	CheckoutCapture.emptyCart	System.UnexpectedException: Looks like your cart is empty. Add an item to your cart and try again.
+methodLookup	62.0	istest	CheckoutCapture.methodLookup	OBS|type=false|query=System.QueryException|sObject type 'OrderDeliveryMethod' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.
+emptyCart	67.0	istest	CheckoutCapture.emptyCart	System.UnexpectedException: Looks like your cart is empty. Add an item to your cart and try again.
+methodLookup	67.0	istest	CheckoutCapture.methodLookup	OBS|type=false|query=System.QueryException|sObject type 'OrderDeliveryMethod' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.
+emptyCart	68.0	istest	CheckoutCapture.emptyCart	System.UnexpectedException: Looks like your cart is empty. Add an item to your cart and try again.
+methodLookup	68.0	istest	CheckoutCapture.methodLookup	OBS|type=false|query=System.QueryException|sObject type 'OrderDeliveryMethod' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.

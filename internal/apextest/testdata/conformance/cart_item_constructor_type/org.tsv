@@ -1,0 +1,10 @@
+source_api	method	observation
+62.0	charge	{"iteratorMatches":1,"iteratedPrice":4.25,"iteratedType":"CHARGE","indexedPrice":4.25,"indexedType":"CHARGE","indexedName":"Postage","freshSize":2,"retainedSize":2,"seedType":"PRODUCT","beforeSize":1,"constructedType":"CHARGE"}
+62.0	productControl	{"iteratorMatches":1,"iteratedPrice":4.25,"iteratedType":"PRODUCT","indexedPrice":4.25,"indexedType":"PRODUCT","indexedName":"Postage","freshSize":2,"retainedSize":2,"seedType":"PRODUCT","beforeSize":1,"constructedType":"PRODUCT"}
+62.0	selectedMethod	{"initialSize":1,"selectedFee":4.25,"selectedName":"Ground"}
+67.0	charge	{"iteratorMatches":1,"iteratedPrice":4.25,"iteratedType":"CHARGE","indexedPrice":4.25,"indexedType":"CHARGE","indexedName":"Postage","freshSize":2,"retainedSize":2,"seedType":"PRODUCT","beforeSize":1,"constructedType":"CHARGE"}
+67.0	productControl	{"iteratorMatches":1,"iteratedPrice":4.25,"iteratedType":"PRODUCT","indexedPrice":4.25,"indexedType":"PRODUCT","indexedName":"Postage","freshSize":2,"retainedSize":2,"seedType":"PRODUCT","beforeSize":1,"constructedType":"PRODUCT"}
+67.0	selectedMethod	{"initialSize":1,"selectedFee":4.25,"selectedName":"Ground"}
+68.0	charge	{"iteratorMatches":1,"iteratedPrice":4.25,"iteratedType":"CHARGE","indexedPrice":4.25,"indexedType":"CHARGE","indexedName":"Postage","freshSize":2,"retainedSize":2,"seedType":"PRODUCT","beforeSize":1,"constructedType":"CHARGE"}
+68.0	productControl	{"iteratorMatches":1,"iteratedPrice":4.25,"iteratedType":"PRODUCT","indexedPrice":4.25,"indexedType":"PRODUCT","indexedName":"Postage","freshSize":2,"retainedSize":2,"seedType":"PRODUCT","beforeSize":1,"constructedType":"PRODUCT"}
+68.0	selectedMethod	{"initialSize":1,"selectedFee":4.25,"selectedName":"Ground"}

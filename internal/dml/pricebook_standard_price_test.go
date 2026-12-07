@@ -20,6 +20,44 @@ func TestPricebookStandardPriceDirectDML(t *testing.T) {
 	}
 }
 
+// pricebook_entry_currency_routes/org.tsv captures the missing-standard-price
+// error for an active USD custom price in a MultiCurrency org.
+func TestPricebookStandardPriceSavedCurrencyFieldCase(t *testing.T) {
+	for _, reapply := range []bool{false, true} {
+		name := "saved"
+		if reapply {
+			name = "reshaped"
+		}
+		t.Run(name, func(t *testing.T) {
+			org := testOrg()
+			for _, name := range []string{"Product2", "Pricebook2", "PricebookEntry"} {
+				storage.EnsureStandardObject(&org, name)
+			}
+			storage.ApplyOrgShape(&org, []string{"MultiCurrency"})
+			entries := org.Objects["PricebookEntry"]
+			entries.Definition = entries.Definition.Clone()
+			fields := entries.Definition.Fields
+			fields["currencyisocode"] = fields["CurrencyIsoCode"]
+			delete(fields, "CurrencyIsoCode")
+			org.Objects["PricebookEntry"] = entries
+			if reapply {
+				storage.ApplyOrgShape(&org, []string{"MultiCurrency"})
+			}
+
+			e := NewEngine(&org)
+			product := scopeInsert(t, &e, "Product2", map[string]storage.Value{"Name": storage.StringValue("Product"), "IsActive": storage.BooleanValue(true)})
+			book := scopeInsert(t, &e, "Pricebook2", map[string]storage.Value{"Name": storage.StringValue("Custom"), "IsActive": storage.BooleanValue(true)})
+			result := e.Insert([]storage.Record{{Object: "PricebookEntry", Fields: map[string]storage.Value{
+				"Product2Id": storage.IDValue(product), "Pricebook2Id": storage.IDValue(book),
+				"UnitPrice": storage.DecimalValue("5"), "IsActive": storage.BooleanValue(true),
+			}}})[0]
+			if result.Success || result.StatusCode != "STANDARD_PRICE_NOT_DEFINED" {
+				t.Fatalf("custom price without standard price: %+v", result)
+			}
+		})
+	}
+}
+
 func TestPricebookStandardPriceIndexInvalidation(t *testing.T) {
 	org := testOrg()
 	for _, name := range []string{"Product2", "Pricebook2", "PricebookEntry"} {

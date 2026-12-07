@@ -19,8 +19,9 @@ import (
 )
 
 // FrontendSnapshotVersion is local to the frontend disk representation. It is
-// deliberately independent of the semantic and platform ABIs.
-const FrontendSnapshotVersion = 6
+// deliberately independent of the semantic and platform ABIs. Version 8
+// preserves the API version declared in companion metadata.
+const FrontendSnapshotVersion = 8
 
 // These wire types explicitly retain fields excluded from public symbol JSON.
 // JSON also preserves optional false/zero scalar pointers, unlike raw Gob.
@@ -617,16 +618,17 @@ func restoreFrontendSnapshot(p project.Project, s schema.Schema, data []byte, fo
 	if !ok {
 		return Index{}, BuildArtifacts{}, errors.New("frontend source ownership is incomplete")
 	}
-	expected := make(map[sourceOccurrenceKey]int)
+	expected := make(map[SourceOccurrenceKey]int)
 	for _, owner := range owners {
 		var remaps []namespaceremap.Rule
 		if owner.metadata.dependency {
 			remaps = owner.project.NamespaceRemaps
 		}
+		resolveNamespace := owner.project.SourceNamespaceResolver()
 		for _, path := range owner.project.SelectedApexFiles() {
 			namespace := owner.metadata.namespace
 			if !owner.metadata.dependency {
-				namespace = owner.project.SourceNamespaceForFile(path, namespace)
+				namespace = resolveNamespace(path, namespace)
 			}
 			key := sourceOccurrenceKeyForMetadata(SourceMetadata{RequestedPath: path, Root: owner.project.Root, Namespace: namespace, Version: owner.metadata.version, Dependency: owner.metadata.dependency, NamespaceRemaps: remaps})
 			expected[key]++
@@ -787,7 +789,7 @@ func captureFrontendInputsWithReader(p project.Project, s schema.Schema, artifac
 					return err
 				}
 				if err == nil {
-					inputs.metadata[path] = ApexMetadataInput{Present: true, Digest: sha256.Sum256(sidecar)}
+					inputs.metadata[path] = capturePresentApexMetadata(sidecar)
 				} else {
 					inputs.metadata[path] = ApexMetadataInput{}
 				}
@@ -885,15 +887,15 @@ func frontendSourceOwners(index Index, p project.Project, inputs *FrontendInputs
 	if index.projectIdentity == "" || index.projectIdentity != inputs.projects[p.Root] || p.Root != index.Project.Root || p.Namespace != index.Project.Namespace || p.SourceAPIVersion != index.Project.SourceAPIVersion {
 		return nil, false
 	}
-	owners := []incrementalSourceOwner{{project: p, metadata: incrementalSourceMetadata{namespace: p.Namespace, root: p.Root, apiVersion: p.SourceAPIVersion}}}
+	owners := []incrementalSourceOwner{{project: p, metadata: incrementalSourceMetadata{namespace: p.Namespace, root: p.Root, apiVersion: p.RequestedSourceVersion()}}}
 	for _, dep := range p.ManagedPackageDependencies {
 		if dep.Status == "loaded" && dep.Project != nil {
-			owners = append(owners, incrementalSourceOwner{project: *dep.Project, metadata: incrementalSourceMetadata{namespace: dep.Namespace, root: dep.Project.Root, version: dep.Version, apiVersion: dep.Project.SourceAPIVersion, dependency: true, namespaceRemaps: dep.Project.NamespaceRemaps}})
+			owners = append(owners, incrementalSourceOwner{project: *dep.Project, metadata: incrementalSourceMetadata{namespace: dep.Namespace, root: dep.Project.Root, version: dep.Version, apiVersion: dep.Project.RequestedSourceVersion(), dependency: true, namespaceRemaps: dep.Project.NamespaceRemaps}})
 		}
 	}
 	for _, shim := range p.PackageShims {
 		if shim.Status == "loaded" && shim.Project != nil {
-			owners = append(owners, incrementalSourceOwner{project: *shim.Project, metadata: incrementalSourceMetadata{namespace: shim.Namespace, root: shim.Project.Root, apiVersion: shim.Project.SourceAPIVersion, dependency: true}})
+			owners = append(owners, incrementalSourceOwner{project: *shim.Project, metadata: incrementalSourceMetadata{namespace: shim.Namespace, root: shim.Project.Root, apiVersion: shim.Project.RequestedSourceVersion(), dependency: true}})
 		}
 	}
 	return owners, true
@@ -1017,7 +1019,7 @@ func updateFrontendSnapshot(p project.Project, s schema.Schema, data []byte, foo
 	if err != nil {
 		return Index{}, BuildArtifacts{}, err
 	}
-	represented := make(map[sourceOccurrenceKey]bool)
+	represented := make(map[SourceOccurrenceKey]bool)
 	for _, typ := range previous.Types {
 		if !typ.HasSourceSnapshot() {
 			continue

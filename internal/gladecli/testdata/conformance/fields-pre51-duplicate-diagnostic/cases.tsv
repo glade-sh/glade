@@ -1,0 +1,4 @@
+id	route	file	dependencies	api
+floor50-fields-custom	istest	floor50-fields-custom/FieldsCustom.cls		50.0 51.0
+floor50-fields-all	istest	floor50-fields-all/FieldsAll.cls		50.0 51.0
+sweep-166b2726b26dae7b	metadata-deploy	sweep-166b2726b26dae7b/FieldsCustomSwp.cls	FieldsAllSwp.cls	50.0 51.0

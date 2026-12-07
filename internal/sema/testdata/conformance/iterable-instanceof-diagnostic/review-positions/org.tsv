@@ -1,0 +1,253 @@
+case	api	route	line	column	problem
+array	50.0	anonymous	1	56	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+compound	50.0	anonymous	0	0	compiled
+compound-same	50.0	anonymous	1	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+compound-transient	50.0	anonymous	0	0	compiled
+generic-record	50.0	anonymous	0	0	compiled
+nested-list	50.0	anonymous	1	72	Operation instanceof is always true since an instance of List<List<String>> is always an instance of System.Iterable<List<String>>
+qualified-iterable	50.0	anonymous	1	60	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+record-object	50.0	anonymous	0	0	compiled
+same	50.0	anonymous	1	84	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+same-sobject	50.0	anonymous	0	0	compiled
+same-string	50.0	anonymous	1	60	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+string-id	50.0	anonymous	0	0	compiled
+widen-exception	50.0	anonymous	0	0	compiled
+widen-number	50.0	anonymous	0	0	compiled
+widen-object	50.0	anonymous	0	0	compiled
+array	59.0	anonymous	1	56	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+compound	59.0	anonymous	0	0	compiled
+compound-same	59.0	anonymous	1	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+compound-transient	59.0	anonymous	0	0	compiled
+generic-record	59.0	anonymous	0	0	compiled
+nested-list	59.0	anonymous	1	72	Operation instanceof is always true since an instance of List<List<String>> is always an instance of System.Iterable<List<String>>
+qualified-iterable	59.0	anonymous	1	60	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+record-object	59.0	anonymous	0	0	compiled
+same	59.0	anonymous	1	84	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+same-sobject	59.0	anonymous	0	0	compiled
+same-string	59.0	anonymous	1	60	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+string-id	59.0	anonymous	0	0	compiled
+widen-exception	59.0	anonymous	0	0	compiled
+widen-number	59.0	anonymous	0	0	compiled
+widen-object	59.0	anonymous	0	0	compiled
+array	60.0	anonymous	1	56	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+compound	60.0	anonymous	1	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+compound-if	60.0	anonymous	1	79	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+compound-left	60.0	anonymous	1	84	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+compound-same	60.0	anonymous	1	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+compound-transient	60.0	anonymous	4	26	Operation instanceof is always true since an instance of List<ProbeChild> is always an instance of System.Iterable<ProbeBase>
+generic-record	60.0	anonymous	0	0	compiled
+nested-list	60.0	anonymous	1	72	Operation instanceof is always true since an instance of List<List<String>> is always an instance of System.Iterable<List<String>>
+operand-call	60.0	anonymous	1	85	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+qualified-iterable	60.0	anonymous	1	60	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+record-object	60.0	anonymous	0	0	compiled
+same	60.0	anonymous	1	84	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+same-sobject	60.0	anonymous	0	0	compiled
+same-string	60.0	anonymous	1	60	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+string-id	60.0	anonymous	1	60	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<Id>
+top-level	60.0	anonymous	1	76	Operation instanceof is always true since an instance of List<GladeDgTopLeaf> is always an instance of System.Iterable<GladeDgTopBase>
+widen-exception	60.0	anonymous	1	76	Operation instanceof is always true since an instance of List<System.QueryException> is always an instance of System.Iterable<Exception>
+widen-number	60.0	anonymous	1	62	Operation instanceof is always true since an instance of List<Integer> is always an instance of System.Iterable<Long>
+widen-object	60.0	anonymous	1	60	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<Object>
+widen-sobject	60.0	anonymous	0	0	compiled
+compound	61.0	anonymous	1	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+compound-same	61.0	anonymous	1	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+same	61.0	anonymous	1	84	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+same-string	61.0	anonymous	1	60	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+compound	62.0	anonymous	1	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+compound-same	62.0	anonymous	1	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+same	62.0	anonymous	1	84	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+same-string	62.0	anonymous	1	60	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+compound	63.0	anonymous	1	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+compound-same	63.0	anonymous	1	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+same	63.0	anonymous	1	84	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+same-string	63.0	anonymous	1	60	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+compound	64.0	anonymous	1	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+compound-same	64.0	anonymous	1	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+same	64.0	anonymous	1	84	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+same-string	64.0	anonymous	1	60	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+compound	65.0	anonymous	1	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+compound-same	65.0	anonymous	1	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+same	65.0	anonymous	1	84	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+same-string	65.0	anonymous	1	60	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+compound	66.0	anonymous	1	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+compound-same	66.0	anonymous	1	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+same	66.0	anonymous	1	84	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+same-string	66.0	anonymous	1	60	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+compound	67.0	anonymous	1	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+compound-same	67.0	anonymous	1	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+same	67.0	anonymous	1	84	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+same-string	67.0	anonymous	1	60	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+array	68.0	anonymous	1	56	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+compound	68.0	anonymous	1	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+compound-if	68.0	anonymous	1	79	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+compound-left	68.0	anonymous	1	84	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+compound-same	68.0	anonymous	1	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+compound-transient	68.0	anonymous	4	26	Operation instanceof is always true since an instance of List<ProbeChild> is always an instance of System.Iterable<ProbeBase>
+generic-record	68.0	anonymous	0	0	compiled
+nested-list	68.0	anonymous	1	72	Operation instanceof is always true since an instance of List<List<String>> is always an instance of System.Iterable<List<String>>
+operand-call	68.0	anonymous	1	85	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+qualified-iterable	68.0	anonymous	1	60	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+record-object	68.0	anonymous	0	0	compiled
+same	68.0	anonymous	1	84	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+same-sobject	68.0	anonymous	0	0	compiled
+same-string	68.0	anonymous	1	60	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+string-id	68.0	anonymous	1	60	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<Id>
+top-level	68.0	anonymous	1	76	Operation instanceof is always true since an instance of List<GladeDgTopLeaf> is always an instance of System.Iterable<GladeDgTopBase>
+widen-exception	68.0	anonymous	1	76	Operation instanceof is always true since an instance of List<System.QueryException> is always an instance of System.Iterable<Exception>
+widen-number	68.0	anonymous	1	62	Operation instanceof is always true since an instance of List<Integer> is always an instance of System.Iterable<Long>
+widen-object	68.0	anonymous	1	60	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<Object>
+widen-sobject	68.0	anonymous	0	0	compiled
+Array	50.0	saved	4	64	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+Compound	50.0	saved	0	0	compiled
+CompoundSame	50.0	saved	4	101	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+GenericRecord	50.0	saved	0	0	compiled
+NestedList	50.0	saved	4	80	Operation instanceof is always true since an instance of List<List<String>> is always an instance of System.Iterable<List<String>>
+OperandCall	50.0	saved	0	0	compiled
+QualifiedIterable	50.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+RecordObject	50.0	saved	0	0	compiled
+Same	50.0	saved	4	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+SameRecord	50.0	saved	0	0	compiled
+SameString	50.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+StringId	50.0	saved	0	0	compiled
+TopLevel	50.0	saved	0	0	compiled
+WidenException	50.0	saved	0	0	compiled
+WidenNumber	50.0	saved	0	0	compiled
+WidenObject	50.0	saved	0	0	compiled
+Compound	51.0	saved	0	0	compiled
+CompoundSame	51.0	saved	4	101	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+OperandCall	51.0	saved	0	0	compiled
+Same	51.0	saved	4	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+SameString	51.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+TopLevel	51.0	saved	0	0	compiled
+Compound	52.0	saved	0	0	compiled
+CompoundSame	52.0	saved	4	101	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+OperandCall	52.0	saved	0	0	compiled
+Same	52.0	saved	4	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+SameString	52.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+TopLevel	52.0	saved	0	0	compiled
+Compound	53.0	saved	0	0	compiled
+CompoundSame	53.0	saved	4	101	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+OperandCall	53.0	saved	0	0	compiled
+Same	53.0	saved	4	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+SameString	53.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+TopLevel	53.0	saved	0	0	compiled
+Compound	54.0	saved	0	0	compiled
+CompoundSame	54.0	saved	4	101	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+OperandCall	54.0	saved	0	0	compiled
+Same	54.0	saved	4	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+SameString	54.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+TopLevel	54.0	saved	0	0	compiled
+Compound	55.0	saved	0	0	compiled
+CompoundSame	55.0	saved	4	101	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+OperandCall	55.0	saved	0	0	compiled
+Same	55.0	saved	4	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+SameString	55.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+TopLevel	55.0	saved	0	0	compiled
+Compound	56.0	saved	0	0	compiled
+CompoundSame	56.0	saved	4	101	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+OperandCall	56.0	saved	0	0	compiled
+Same	56.0	saved	4	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+SameString	56.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+TopLevel	56.0	saved	0	0	compiled
+Compound	57.0	saved	0	0	compiled
+CompoundSame	57.0	saved	4	101	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+OperandCall	57.0	saved	0	0	compiled
+Same	57.0	saved	4	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+SameString	57.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+TopLevel	57.0	saved	0	0	compiled
+Compound	58.0	saved	0	0	compiled
+CompoundSame	58.0	saved	4	101	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+OperandCall	58.0	saved	0	0	compiled
+Same	58.0	saved	4	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+SameString	58.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+TopLevel	58.0	saved	0	0	compiled
+Array	59.0	saved	4	64	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+Compound	59.0	saved	0	0	compiled
+CompoundSame	59.0	saved	4	101	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+GenericRecord	59.0	saved	0	0	compiled
+NestedList	59.0	saved	4	80	Operation instanceof is always true since an instance of List<List<String>> is always an instance of System.Iterable<List<String>>
+OperandCall	59.0	saved	0	0	compiled
+QualifiedIterable	59.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+RecordObject	59.0	saved	0	0	compiled
+Same	59.0	saved	4	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+SameRecord	59.0	saved	0	0	compiled
+SameString	59.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+StringId	59.0	saved	0	0	compiled
+TopLevel	59.0	saved	0	0	compiled
+WidenException	59.0	saved	0	0	compiled
+WidenNumber	59.0	saved	0	0	compiled
+WidenObject	59.0	saved	0	0	compiled
+Array	60.0	saved	4	64	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+Compound	60.0	saved	4	100	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+CompoundSame	60.0	saved	4	101	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+GenericRecord	60.0	saved	0	0	compiled
+NestedList	60.0	saved	4	80	Operation instanceof is always true since an instance of List<List<String>> is always an instance of System.Iterable<List<String>>
+OperandCall	60.0	saved	4	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+QualifiedIterable	60.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+RecordObject	60.0	saved	0	0	compiled
+Same	60.0	saved	4	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+SameRecord	60.0	saved	0	0	compiled
+SameString	60.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+StringId	60.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<Id>
+TopLevel	60.0	saved	4	84	Operation instanceof is always true since an instance of List<GladeDgTopLeaf> is always an instance of System.Iterable<GladeDgTopBase>
+WidenException	60.0	saved	4	84	Operation instanceof is always true since an instance of List<System.QueryException> is always an instance of System.Iterable<Exception>
+WidenNumber	60.0	saved	4	70	Operation instanceof is always true since an instance of List<Integer> is always an instance of System.Iterable<Long>
+WidenObject	60.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<Object>
+Compound	61.0	saved	4	100	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+CompoundSame	61.0	saved	4	101	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+OperandCall	61.0	saved	4	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+Same	61.0	saved	4	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+SameString	61.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+TopLevel	61.0	saved	4	84	Operation instanceof is always true since an instance of List<GladeDgTopLeaf> is always an instance of System.Iterable<GladeDgTopBase>
+Compound	62.0	saved	4	100	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+CompoundSame	62.0	saved	4	101	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+OperandCall	62.0	saved	4	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+Same	62.0	saved	4	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+SameString	62.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+TopLevel	62.0	saved	4	84	Operation instanceof is always true since an instance of List<GladeDgTopLeaf> is always an instance of System.Iterable<GladeDgTopBase>
+Compound	63.0	saved	4	100	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+CompoundSame	63.0	saved	4	101	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+OperandCall	63.0	saved	4	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+Same	63.0	saved	4	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+SameString	63.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+TopLevel	63.0	saved	4	84	Operation instanceof is always true since an instance of List<GladeDgTopLeaf> is always an instance of System.Iterable<GladeDgTopBase>
+Compound	64.0	saved	4	100	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+CompoundSame	64.0	saved	4	101	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+OperandCall	64.0	saved	4	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+Same	64.0	saved	4	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+SameString	64.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+TopLevel	64.0	saved	4	84	Operation instanceof is always true since an instance of List<GladeDgTopLeaf> is always an instance of System.Iterable<GladeDgTopBase>
+Compound	65.0	saved	4	100	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+CompoundSame	65.0	saved	4	101	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+OperandCall	65.0	saved	4	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+Same	65.0	saved	4	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+SameString	65.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+TopLevel	65.0	saved	4	84	Operation instanceof is always true since an instance of List<GladeDgTopLeaf> is always an instance of System.Iterable<GladeDgTopBase>
+Compound	66.0	saved	4	100	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+CompoundSame	66.0	saved	4	101	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+OperandCall	66.0	saved	4	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+Same	66.0	saved	4	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+SameString	66.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+TopLevel	66.0	saved	4	84	Operation instanceof is always true since an instance of List<GladeDgTopLeaf> is always an instance of System.Iterable<GladeDgTopBase>
+Compound	67.0	saved	4	100	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+CompoundSame	67.0	saved	4	101	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+OperandCall	67.0	saved	4	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+Same	67.0	saved	4	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+SameString	67.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+TopLevel	67.0	saved	4	84	Operation instanceof is always true since an instance of List<GladeDgTopLeaf> is always an instance of System.Iterable<GladeDgTopBase>
+Array	68.0	saved	4	64	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+Compound	68.0	saved	4	100	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+CompoundSame	68.0	saved	4	101	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+GenericRecord	68.0	saved	0	0	compiled
+NestedList	68.0	saved	4	80	Operation instanceof is always true since an instance of List<List<String>> is always an instance of System.Iterable<List<String>>
+OperandCall	68.0	saved	4	93	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Base>
+QualifiedIterable	68.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+RecordObject	68.0	saved	0	0	compiled
+Same	68.0	saved	4	92	Operation instanceof is always true since an instance of List<NeighborTypes.Leaf> is always an instance of System.Iterable<NeighborTypes.Leaf>
+SameRecord	68.0	saved	0	0	compiled
+SameString	68.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<String>
+StringId	68.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<Id>
+TopLevel	68.0	saved	4	84	Operation instanceof is always true since an instance of List<GladeDgTopLeaf> is always an instance of System.Iterable<GladeDgTopBase>
+WidenException	68.0	saved	4	84	Operation instanceof is always true since an instance of List<System.QueryException> is always an instance of System.Iterable<Exception>
+WidenNumber	68.0	saved	4	70	Operation instanceof is always true since an instance of List<Integer> is always an instance of System.Iterable<Long>
+WidenObject	68.0	saved	4	68	Operation instanceof is always true since an instance of List<String> is always an instance of System.Iterable<Object>

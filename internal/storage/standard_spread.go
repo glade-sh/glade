@@ -6,6 +6,7 @@ import (
 	"maps"
 	"sort"
 	"sync"
+	"sync/atomic"
 )
 
 // Catalog names and their resolution are generated and immutable. Keep the
@@ -104,6 +105,7 @@ func (o *OrgState) EnableLazyStandardSpread() {
 	markExistingExplicitBeforeSpread(o)
 	o.ensureFeatureProfile()
 	o.lazyStandardSpread = true
+	o.legacySpreadCompleted = new(atomic.Bool)
 	o.ensureSpreadSuppression()
 }
 
@@ -115,7 +117,8 @@ func (o *OrgState) LazyStandardSpreadEnabled() bool {
 
 // LazyStandardObjectName resolves a name to a catalog object the lazy spread
 // would still add: a known standard object the org shape allows and that is
-// not installed yet. The result is the canonical API name.
+// not installed yet. The result is the canonical API name. It only reads
+// the org.
 func LazyStandardObjectName(org *OrgState, name string) (string, bool) {
 	if org != nil && org.StandardSpread != "" {
 		return spreadObjectOwed(org, name)
@@ -130,7 +133,7 @@ func LazyStandardObjectName(org *OrgState, name string) (string, bool) {
 	if _, exists := org.Objects[canonical]; exists {
 		return "", false
 	}
-	if !org.allowsSpreadInventory(canonical) {
+	if !spreadReadView(org).allowsSpreadInventory(canonical) {
 		return "", false
 	}
 	return canonical, true
@@ -163,6 +166,14 @@ func EnsureLazyStandardObject(org *OrgState, name string) (string, bool) {
 	applyShapeToLazyObject(org, canonical)
 	recordSuppressedSpreadObject(org, canonical, nil)
 	return canonical, true
+}
+
+// ApplyOrgShapeToObject gives one object kept from another schema the
+// capability fields the org's profile adds to every object.
+func ApplyOrgShapeToObject(org *OrgState, objectName string) {
+	if org != nil {
+		applyShapeToLazyObject(org, objectName)
+	}
 }
 
 // applyShapeToLazyObject repeats, for one object, what ApplyProjectOrgShape did
@@ -205,6 +216,13 @@ func MaterializeStandardObjectSpread(org *OrgState) bool {
 	if org == nil || !org.lazyStandardSpread {
 		return false
 	}
+	// Materializations of sibling clones can reuse catalog-only field refreshes.
+	// A single materialization keeps the direct path and retains no definitions.
+	group := legacySpreadGroupFor(org)
+	var freshFields map[string]freshCatalogFields
+	if group.legacy {
+		freshFields = make(map[string]freshCatalogFields)
+	}
 	org.eagerStandardSpread = true
 	org.lazyStandardSpread = false
 	// Plain catalog definitions first, then the shape steps in the order an
@@ -219,8 +237,28 @@ func MaterializeStandardObjectSpread(org *OrgState) bool {
 		if _, exists := org.Objects[objectName]; exists {
 			continue
 		}
+		// A complete private catalog copy can stand in for an ordinary
+		// ensure when neither phase produces record-type rows and the
+		// intermediate plain definition is not read by feature pruning.
+		if freshFields != nil {
+			if frozen, ok := legacySpreadDefinition(group, objectName); ok {
+				definition := cloneLegacyCatalogDefinition(frozen)
+				storeEnsuredStandardObject(org, objectName, ObjectState{Definition: definition}, false)
+				freshFields[objectName] = freshCatalogFields{fields: definition.Fields, shaped: true}
+				added = append(added, objectName)
+				continue
+			}
+		}
 		ensureStandardObjectWithProfile(org, objectName, nil)
 		added = append(added, objectName)
+		if freshFields != nil {
+			// A newly seeded RecordType can receive rows and schema updates as
+			// its neighbors arrive. Record-type-bearing objects carry org-local IDs.
+			object := org.Objects[objectName]
+			if objectName != "RecordType" && objectName != businessLicenseApplicationObject && !plainDeveloperPrunable(objectName) && object.Definition.APIName == objectName && len(object.Definition.RecordTypes) == 0 {
+				freshFields[objectName] = freshCatalogFields{fields: object.Definition.Fields}
+			}
+		}
 	}
 	if org.HasFeature("MultiCurrency") {
 		for _, name := range added {
@@ -228,7 +266,7 @@ func MaterializeStandardObjectSpread(org *OrgState) bool {
 		}
 	}
 	refreshOrgFeatureObjects(org)
-	refreshOrgFeatureFields(org)
+	refreshOrgFeatureFieldsWithCatalog(org, group, freshFields)
 	org.StandardSpreadSuppressed = nil
 	if _, ok := org.Objects["RecordType"]; ok {
 		ensureRecordTypeRecords(org)

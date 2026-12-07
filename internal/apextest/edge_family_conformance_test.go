@@ -26,8 +26,13 @@ type edgeFamily struct {
 	// states why. A skipped row is still checked for presence in org.tsv, and
 	// an entry whose row now matches fails as stale.
 	skip map[string]string
+	// checkGap verifies the comparable part of a known gap.
+	checkGap func(*testing.T, edgeKey, string, map[edgeKey]edgeRow)
 	// normalize masks a part of a row that the family does not claim.
 	normalize func(id, observation string) string
+	// committedPosts enables local async draining and a second transaction
+	// for cases that observe the persisted result of an anonymous submission.
+	committedPosts map[string]bool
 }
 
 type edgeCase struct {
@@ -174,10 +179,12 @@ var edgeOrgID = regexp.MustCompile(`00D[0-9A-Za-z]{12}(?:[0-9A-Za-z]{3})?`)
 
 var edgeRepeat = regexp.MustCompile(`^// repeat: (\d+)`)
 
-func (f edgeFamily) replay(t *testing.T) {
+func (f edgeFamily) replay(t *testing.T, apis ...string) {
 	releaseRuntimeCachesAfterTest(t)
 	cases := f.cases(t)
-	apis := []string{"62.0", "67.0"}
+	if len(apis) == 0 {
+		apis = []string{"62.0", "67.0"}
+	}
 	rows := f.rows(t, cases, apis)
 	check := func(t *testing.T, id, api, route, got string) {
 		t.Helper()
@@ -193,8 +200,10 @@ func (f edgeFamily) replay(t *testing.T) {
 			if got == row.observation {
 				t.Errorf("%s %s %s: stale known gap (%s); Glade now matches native org.tsv:%d, remove the entry", id, route, api, reason, row.line)
 			}
-			// A known gap passes without comparing (Apex shards reject skips);
-			// the stale check above fails once Glade matches.
+			if f.checkGap != nil {
+				f.checkGap(t, edgeKey{id, api, route}, got, rows)
+			}
+			// Keep the exact native and local values visible for known gaps.
 			t.Logf("known gap: %s (native org.tsv:%d %q, Glade %q)", reason, row.line, row.observation, got)
 			return
 		}
@@ -287,8 +296,9 @@ func (f edgeFamily) replay(t *testing.T) {
 						continue
 					}
 					t.Run(c.id, func(t *testing.T) {
-						if c.post != "-" && c.post != "" {
-							// Anonymous Apex does not drain the job queue; the @IsTest row
+						replayPost := f.committedPosts[c.id]
+						if c.post != "-" && c.post != "" && !replayPost {
+							// The default anonymous replay does not drain the job queue; the @IsTest row
 							// covers the same governor (TestCPUFollowupMessageAcrossLocalCaps
 							// for a_cpu_*). Apex shards reject skips, so the row returns.
 							return
@@ -296,7 +306,27 @@ func (f edgeFamily) replay(t *testing.T) {
 						source := "String obs='';\ntry {\n" + strings.ReplaceAll(f.source(t, c.id, "anonymous"), "__A__", maj) +
 							"\n} catch (Exception e) { obs = e.getTypeName() + '|' + e.getMessage(); }\nSystem.debug('OBS|' + obs + '|END');\n"
 						machine := runner.newMachine()
+						if replayPost {
+							machine.EnableDeferredFutures()
+						}
 						result, err := runEdgeAnonymous(t, machine, index, api, source, vm.LimitModeStrict)
+						if replayPost {
+							if err != nil {
+								t.Fatalf("async submission: %v", err)
+							}
+							if machine.HasPendingCommittedAsyncWork() {
+								var callbackErr *vm.RuntimeError
+								if err := machine.DrainCommittedAsync(&result, func() error { return nil }); err != nil && !errors.As(err, &callbackErr) {
+									t.Fatalf("committed drain: %v", err)
+								}
+							}
+							if _, err := machine.DrainDeferredFutures(); err != nil {
+								t.Fatalf("deferred future drain: %v", err)
+							}
+							post := strings.ReplaceAll(f.read(t, "sources/"+c.post), "__A__", maj)
+							source = "String obs='';\n" + post + "\nSystem.debug('OBS|' + obs + '|END');\n"
+							result, err = runEdgeAnonymous(t, machine, index, api, source, vm.LimitModeStrict)
+						}
 						var got string
 						var compileErr *edgeCompileError
 						var runtimeErr *vm.RuntimeError

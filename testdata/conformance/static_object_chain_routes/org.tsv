@@ -1,4 +1,292 @@
 api	route	case_id	compiled	execution_success	message
+50.0	anonymous	static_string	true	true	
+50.0	named	static_string	true	true	
+50.0	istest	static_string	true	true	
+50.0	trigger	static_string	true	true	
+50.0	anonymous	static_instance	true	true	
+50.0	named	static_instance	true	true	
+50.0	istest	static_instance	true	true	
+50.0	trigger	static_instance	true	true	
+50.0	anonymous	platform_class_instance	true	true	
+50.0	named	platform_class_instance	true	true	
+50.0	istest	platform_class_instance	true	true	
+50.0	trigger	platform_class_instance	true	true	
+50.0	anonymous	platform_namespace_instance	true	true	
+50.0	named	platform_namespace_instance	true	true	
+50.0	istest	platform_namespace_instance	true	true	
+50.0	trigger	platform_namespace_instance	true	true	
+50.0	anonymous	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+50.0	named	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+50.0	istest	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+50.0	trigger	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+50.0	anonymous	missing_instance_field	false	false	Variable does not exist: Missing
+50.0	named	missing_instance_field	false	false	Variable does not exist: Missing
+50.0	istest	missing_instance_field	false	false	Variable does not exist: Missing
+50.0	trigger	missing_instance_field	false	false	Variable does not exist: Missing
+51.0	anonymous	static_string	true	true	
+51.0	named	static_string	true	true	
+51.0	istest	static_string	true	true	
+51.0	trigger	static_string	true	true	
+51.0	anonymous	static_instance	true	true	
+51.0	named	static_instance	true	true	
+51.0	istest	static_instance	true	true	
+51.0	trigger	static_instance	true	true	
+51.0	anonymous	platform_class_instance	true	true	
+51.0	named	platform_class_instance	true	true	
+51.0	istest	platform_class_instance	true	true	
+51.0	trigger	platform_class_instance	true	true	
+51.0	anonymous	platform_namespace_instance	true	true	
+51.0	named	platform_namespace_instance	true	true	
+51.0	istest	platform_namespace_instance	true	true	
+51.0	trigger	platform_namespace_instance	true	true	
+51.0	anonymous	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+51.0	named	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+51.0	istest	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+51.0	trigger	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+51.0	anonymous	missing_instance_field	false	false	Variable does not exist: Missing
+51.0	named	missing_instance_field	false	false	Variable does not exist: Missing
+51.0	istest	missing_instance_field	false	false	Variable does not exist: Missing
+51.0	trigger	missing_instance_field	false	false	Variable does not exist: Missing
+52.0	anonymous	static_string	true	true	
+52.0	named	static_string	true	true	
+52.0	istest	static_string	true	true	
+52.0	trigger	static_string	true	true	
+52.0	anonymous	static_instance	true	true	
+52.0	named	static_instance	true	true	
+52.0	istest	static_instance	true	true	
+52.0	trigger	static_instance	true	true	
+52.0	anonymous	platform_class_instance	true	true	
+52.0	named	platform_class_instance	true	true	
+52.0	istest	platform_class_instance	true	true	
+52.0	trigger	platform_class_instance	true	true	
+52.0	anonymous	platform_namespace_instance	true	true	
+52.0	named	platform_namespace_instance	true	true	
+52.0	istest	platform_namespace_instance	true	true	
+52.0	trigger	platform_namespace_instance	true	true	
+52.0	anonymous	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+52.0	named	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+52.0	istest	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+52.0	trigger	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+52.0	anonymous	missing_instance_field	false	false	Variable does not exist: Missing
+52.0	named	missing_instance_field	false	false	Variable does not exist: Missing
+52.0	istest	missing_instance_field	false	false	Variable does not exist: Missing
+52.0	trigger	missing_instance_field	false	false	Variable does not exist: Missing
+53.0	anonymous	static_string	true	true	
+53.0	named	static_string	true	true	
+53.0	istest	static_string	true	true	
+53.0	trigger	static_string	true	true	
+53.0	anonymous	static_instance	true	true	
+53.0	named	static_instance	true	true	
+53.0	istest	static_instance	true	true	
+53.0	trigger	static_instance	true	true	
+53.0	anonymous	platform_class_instance	true	true	
+53.0	named	platform_class_instance	true	true	
+53.0	istest	platform_class_instance	true	true	
+53.0	trigger	platform_class_instance	true	true	
+53.0	anonymous	platform_namespace_instance	true	true	
+53.0	named	platform_namespace_instance	true	true	
+53.0	istest	platform_namespace_instance	true	true	
+53.0	trigger	platform_namespace_instance	true	true	
+53.0	anonymous	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+53.0	named	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+53.0	istest	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+53.0	trigger	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+53.0	anonymous	missing_instance_field	false	false	Variable does not exist: Missing
+53.0	named	missing_instance_field	false	false	Variable does not exist: Missing
+53.0	istest	missing_instance_field	false	false	Variable does not exist: Missing
+53.0	trigger	missing_instance_field	false	false	Variable does not exist: Missing
+54.0	anonymous	static_string	true	true	
+54.0	named	static_string	true	true	
+54.0	istest	static_string	true	true	
+54.0	trigger	static_string	true	true	
+54.0	anonymous	static_instance	true	true	
+54.0	named	static_instance	true	true	
+54.0	istest	static_instance	true	true	
+54.0	trigger	static_instance	true	true	
+54.0	anonymous	platform_class_instance	true	true	
+54.0	named	platform_class_instance	true	true	
+54.0	istest	platform_class_instance	true	true	
+54.0	trigger	platform_class_instance	true	true	
+54.0	anonymous	platform_namespace_instance	true	true	
+54.0	named	platform_namespace_instance	true	true	
+54.0	istest	platform_namespace_instance	true	true	
+54.0	trigger	platform_namespace_instance	true	true	
+54.0	anonymous	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+54.0	named	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+54.0	istest	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+54.0	trigger	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+54.0	anonymous	missing_instance_field	false	false	Variable does not exist: Missing
+54.0	named	missing_instance_field	false	false	Variable does not exist: Missing
+54.0	istest	missing_instance_field	false	false	Variable does not exist: Missing
+54.0	trigger	missing_instance_field	false	false	Variable does not exist: Missing
+55.0	anonymous	static_string	true	true	
+55.0	named	static_string	true	true	
+55.0	istest	static_string	true	true	
+55.0	trigger	static_string	true	true	
+55.0	anonymous	static_instance	true	true	
+55.0	named	static_instance	true	true	
+55.0	istest	static_instance	true	true	
+55.0	trigger	static_instance	true	true	
+55.0	anonymous	platform_class_instance	true	true	
+55.0	named	platform_class_instance	true	true	
+55.0	istest	platform_class_instance	true	true	
+55.0	trigger	platform_class_instance	true	true	
+55.0	anonymous	platform_namespace_instance	true	true	
+55.0	named	platform_namespace_instance	true	true	
+55.0	istest	platform_namespace_instance	true	true	
+55.0	trigger	platform_namespace_instance	true	true	
+55.0	anonymous	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+55.0	named	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+55.0	istest	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+55.0	trigger	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+55.0	anonymous	missing_instance_field	false	false	Variable does not exist: Missing
+55.0	named	missing_instance_field	false	false	Variable does not exist: Missing
+55.0	istest	missing_instance_field	false	false	Variable does not exist: Missing
+55.0	trigger	missing_instance_field	false	false	Variable does not exist: Missing
+56.0	anonymous	static_string	true	true	
+56.0	named	static_string	true	true	
+56.0	istest	static_string	true	true	
+56.0	trigger	static_string	true	true	
+56.0	anonymous	static_instance	true	true	
+56.0	named	static_instance	true	true	
+56.0	istest	static_instance	true	true	
+56.0	trigger	static_instance	true	true	
+56.0	anonymous	platform_class_instance	true	true	
+56.0	named	platform_class_instance	true	true	
+56.0	istest	platform_class_instance	true	true	
+56.0	trigger	platform_class_instance	true	true	
+56.0	anonymous	platform_namespace_instance	true	true	
+56.0	named	platform_namespace_instance	true	true	
+56.0	istest	platform_namespace_instance	true	true	
+56.0	trigger	platform_namespace_instance	true	true	
+56.0	anonymous	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+56.0	named	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+56.0	istest	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+56.0	trigger	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+56.0	anonymous	missing_instance_field	false	false	Variable does not exist: Missing
+56.0	named	missing_instance_field	false	false	Variable does not exist: Missing
+56.0	istest	missing_instance_field	false	false	Variable does not exist: Missing
+56.0	trigger	missing_instance_field	false	false	Variable does not exist: Missing
+57.0	anonymous	static_string	true	true	
+57.0	named	static_string	true	true	
+57.0	istest	static_string	true	true	
+57.0	trigger	static_string	true	true	
+57.0	anonymous	static_instance	true	true	
+57.0	named	static_instance	true	true	
+57.0	istest	static_instance	true	true	
+57.0	trigger	static_instance	true	true	
+57.0	anonymous	platform_class_instance	true	true	
+57.0	named	platform_class_instance	true	true	
+57.0	istest	platform_class_instance	true	true	
+57.0	trigger	platform_class_instance	true	true	
+57.0	anonymous	platform_namespace_instance	true	true	
+57.0	named	platform_namespace_instance	true	true	
+57.0	istest	platform_namespace_instance	true	true	
+57.0	trigger	platform_namespace_instance	true	true	
+57.0	anonymous	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+57.0	named	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+57.0	istest	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+57.0	trigger	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+57.0	anonymous	missing_instance_field	false	false	Variable does not exist: Missing
+57.0	named	missing_instance_field	false	false	Variable does not exist: Missing
+57.0	istest	missing_instance_field	false	false	Variable does not exist: Missing
+57.0	trigger	missing_instance_field	false	false	Variable does not exist: Missing
+58.0	anonymous	static_string	true	true	
+58.0	named	static_string	true	true	
+58.0	istest	static_string	true	true	
+58.0	trigger	static_string	true	true	
+58.0	anonymous	static_instance	true	true	
+58.0	named	static_instance	true	true	
+58.0	istest	static_instance	true	true	
+58.0	trigger	static_instance	true	true	
+58.0	anonymous	platform_class_instance	true	true	
+58.0	named	platform_class_instance	true	true	
+58.0	istest	platform_class_instance	true	true	
+58.0	trigger	platform_class_instance	true	true	
+58.0	anonymous	platform_namespace_instance	true	true	
+58.0	named	platform_namespace_instance	true	true	
+58.0	istest	platform_namespace_instance	true	true	
+58.0	trigger	platform_namespace_instance	true	true	
+58.0	anonymous	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+58.0	named	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+58.0	istest	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+58.0	trigger	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+58.0	anonymous	missing_instance_field	false	false	Variable does not exist: Missing
+58.0	named	missing_instance_field	false	false	Variable does not exist: Missing
+58.0	istest	missing_instance_field	false	false	Variable does not exist: Missing
+58.0	trigger	missing_instance_field	false	false	Variable does not exist: Missing
+59.0	anonymous	static_string	true	true	
+59.0	named	static_string	true	true	
+59.0	istest	static_string	true	true	
+59.0	trigger	static_string	true	true	
+59.0	anonymous	static_instance	true	true	
+59.0	named	static_instance	true	true	
+59.0	istest	static_instance	true	true	
+59.0	trigger	static_instance	true	true	
+59.0	anonymous	platform_class_instance	true	true	
+59.0	named	platform_class_instance	true	true	
+59.0	istest	platform_class_instance	true	true	
+59.0	trigger	platform_class_instance	true	true	
+59.0	anonymous	platform_namespace_instance	true	true	
+59.0	named	platform_namespace_instance	true	true	
+59.0	istest	platform_namespace_instance	true	true	
+59.0	trigger	platform_namespace_instance	true	true	
+59.0	anonymous	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+59.0	named	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+59.0	istest	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+59.0	trigger	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+59.0	anonymous	missing_instance_field	false	false	Variable does not exist: Missing
+59.0	named	missing_instance_field	false	false	Variable does not exist: Missing
+59.0	istest	missing_instance_field	false	false	Variable does not exist: Missing
+59.0	trigger	missing_instance_field	false	false	Variable does not exist: Missing
+60.0	anonymous	static_string	true	true	
+60.0	named	static_string	true	true	
+60.0	istest	static_string	true	true	
+60.0	trigger	static_string	true	true	
+60.0	anonymous	static_instance	true	true	
+60.0	named	static_instance	true	true	
+60.0	istest	static_instance	true	true	
+60.0	trigger	static_instance	true	true	
+60.0	anonymous	platform_class_instance	true	true	
+60.0	named	platform_class_instance	true	true	
+60.0	istest	platform_class_instance	true	true	
+60.0	trigger	platform_class_instance	true	true	
+60.0	anonymous	platform_namespace_instance	true	true	
+60.0	named	platform_namespace_instance	true	true	
+60.0	istest	platform_namespace_instance	true	true	
+60.0	trigger	platform_namespace_instance	true	true	
+60.0	anonymous	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+60.0	named	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+60.0	istest	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+60.0	trigger	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+60.0	anonymous	missing_instance_field	false	false	Variable does not exist: Missing
+60.0	named	missing_instance_field	false	false	Variable does not exist: Missing
+60.0	istest	missing_instance_field	false	false	Variable does not exist: Missing
+60.0	trigger	missing_instance_field	false	false	Variable does not exist: Missing
+61.0	anonymous	static_string	true	true	
+61.0	named	static_string	true	true	
+61.0	istest	static_string	true	true	
+61.0	trigger	static_string	true	true	
+61.0	anonymous	static_instance	true	true	
+61.0	named	static_instance	true	true	
+61.0	istest	static_instance	true	true	
+61.0	trigger	static_instance	true	true	
+61.0	anonymous	platform_class_instance	true	true	
+61.0	named	platform_class_instance	true	true	
+61.0	istest	platform_class_instance	true	true	
+61.0	trigger	platform_class_instance	true	true	
+61.0	anonymous	platform_namespace_instance	true	true	
+61.0	named	platform_namespace_instance	true	true	
+61.0	istest	platform_namespace_instance	true	true	
+61.0	trigger	platform_namespace_instance	true	true	
+61.0	anonymous	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+61.0	named	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+61.0	istest	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+61.0	trigger	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+61.0	anonymous	missing_instance_field	false	false	Variable does not exist: Missing
+61.0	named	missing_instance_field	false	false	Variable does not exist: Missing
+61.0	istest	missing_instance_field	false	false	Variable does not exist: Missing
+61.0	trigger	missing_instance_field	false	false	Variable does not exist: Missing
 62.0	anonymous	static_string	true	true	
 62.0	named	static_string	true	true	
 62.0	istest	static_string	true	true	
@@ -23,6 +311,102 @@ api	route	case_id	compiled	execution_success	message
 62.0	named	missing_instance_field	false	false	Variable does not exist: Missing
 62.0	istest	missing_instance_field	false	false	Variable does not exist: Missing
 62.0	trigger	missing_instance_field	false	false	Variable does not exist: Missing
+63.0	anonymous	static_string	true	true	
+63.0	named	static_string	true	true	
+63.0	istest	static_string	true	true	
+63.0	trigger	static_string	true	true	
+63.0	anonymous	static_instance	true	true	
+63.0	named	static_instance	true	true	
+63.0	istest	static_instance	true	true	
+63.0	trigger	static_instance	true	true	
+63.0	anonymous	platform_class_instance	true	true	
+63.0	named	platform_class_instance	true	true	
+63.0	istest	platform_class_instance	true	true	
+63.0	trigger	platform_class_instance	true	true	
+63.0	anonymous	platform_namespace_instance	true	true	
+63.0	named	platform_namespace_instance	true	true	
+63.0	istest	platform_namespace_instance	true	true	
+63.0	trigger	platform_namespace_instance	true	true	
+63.0	anonymous	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+63.0	named	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+63.0	istest	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+63.0	trigger	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+63.0	anonymous	missing_instance_field	false	false	Variable does not exist: Missing
+63.0	named	missing_instance_field	false	false	Variable does not exist: Missing
+63.0	istest	missing_instance_field	false	false	Variable does not exist: Missing
+63.0	trigger	missing_instance_field	false	false	Variable does not exist: Missing
+64.0	anonymous	static_string	true	true	
+64.0	named	static_string	true	true	
+64.0	istest	static_string	true	true	
+64.0	trigger	static_string	true	true	
+64.0	anonymous	static_instance	true	true	
+64.0	named	static_instance	true	true	
+64.0	istest	static_instance	true	true	
+64.0	trigger	static_instance	true	true	
+64.0	anonymous	platform_class_instance	true	true	
+64.0	named	platform_class_instance	true	true	
+64.0	istest	platform_class_instance	true	true	
+64.0	trigger	platform_class_instance	true	true	
+64.0	anonymous	platform_namespace_instance	true	true	
+64.0	named	platform_namespace_instance	true	true	
+64.0	istest	platform_namespace_instance	true	true	
+64.0	trigger	platform_namespace_instance	true	true	
+64.0	anonymous	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+64.0	named	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+64.0	istest	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+64.0	trigger	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+64.0	anonymous	missing_instance_field	false	false	Variable does not exist: Missing
+64.0	named	missing_instance_field	false	false	Variable does not exist: Missing
+64.0	istest	missing_instance_field	false	false	Variable does not exist: Missing
+64.0	trigger	missing_instance_field	false	false	Variable does not exist: Missing
+65.0	anonymous	static_string	true	true	
+65.0	named	static_string	true	true	
+65.0	istest	static_string	true	true	
+65.0	trigger	static_string	true	true	
+65.0	anonymous	static_instance	true	true	
+65.0	named	static_instance	true	true	
+65.0	istest	static_instance	true	true	
+65.0	trigger	static_instance	true	true	
+65.0	anonymous	platform_class_instance	true	true	
+65.0	named	platform_class_instance	true	true	
+65.0	istest	platform_class_instance	true	true	
+65.0	trigger	platform_class_instance	true	true	
+65.0	anonymous	platform_namespace_instance	true	true	
+65.0	named	platform_namespace_instance	true	true	
+65.0	istest	platform_namespace_instance	true	true	
+65.0	trigger	platform_namespace_instance	true	true	
+65.0	anonymous	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+65.0	named	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+65.0	istest	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+65.0	trigger	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+65.0	anonymous	missing_instance_field	false	false	Variable does not exist: Missing
+65.0	named	missing_instance_field	false	false	Variable does not exist: Missing
+65.0	istest	missing_instance_field	false	false	Variable does not exist: Missing
+65.0	trigger	missing_instance_field	false	false	Variable does not exist: Missing
+66.0	anonymous	static_string	true	true	
+66.0	named	static_string	true	true	
+66.0	istest	static_string	true	true	
+66.0	trigger	static_string	true	true	
+66.0	anonymous	static_instance	true	true	
+66.0	named	static_instance	true	true	
+66.0	istest	static_instance	true	true	
+66.0	trigger	static_instance	true	true	
+66.0	anonymous	platform_class_instance	true	true	
+66.0	named	platform_class_instance	true	true	
+66.0	istest	platform_class_instance	true	true	
+66.0	trigger	platform_class_instance	true	true	
+66.0	anonymous	platform_namespace_instance	true	true	
+66.0	named	platform_namespace_instance	true	true	
+66.0	istest	platform_namespace_instance	true	true	
+66.0	trigger	platform_namespace_instance	true	true	
+66.0	anonymous	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+66.0	named	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+66.0	istest	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+66.0	trigger	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+66.0	anonymous	missing_instance_field	false	false	Variable does not exist: Missing
+66.0	named	missing_instance_field	false	false	Variable does not exist: Missing
+66.0	istest	missing_instance_field	false	false	Variable does not exist: Missing
+66.0	trigger	missing_instance_field	false	false	Variable does not exist: Missing
 67.0	anonymous	static_string	true	true	
 67.0	named	static_string	true	true	
 67.0	istest	static_string	true	true	
@@ -47,3 +431,27 @@ api	route	case_id	compiled	execution_success	message
 67.0	named	missing_instance_field	false	false	Variable does not exist: Missing
 67.0	istest	missing_instance_field	false	false	Variable does not exist: Missing
 67.0	trigger	missing_instance_field	false	false	Variable does not exist: Missing
+68.0	anonymous	static_string	true	true	
+68.0	named	static_string	true	true	
+68.0	istest	static_string	true	true	
+68.0	trigger	static_string	true	true	
+68.0	anonymous	static_instance	true	true	
+68.0	named	static_instance	true	true	
+68.0	istest	static_instance	true	true	
+68.0	trigger	static_instance	true	true	
+68.0	anonymous	platform_class_instance	true	true	
+68.0	named	platform_class_instance	true	true	
+68.0	istest	platform_class_instance	true	true	
+68.0	trigger	platform_class_instance	true	true	
+68.0	anonymous	platform_namespace_instance	true	true	
+68.0	named	platform_namespace_instance	true	true	
+68.0	istest	platform_namespace_instance	true	true	
+68.0	trigger	platform_namespace_instance	true	true	
+68.0	anonymous	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+68.0	named	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+68.0	istest	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+68.0	trigger	missing_namespace	false	false	Variable does not exist: missingns.ReceiverValues.Instance.Text
+68.0	anonymous	missing_instance_field	false	false	Variable does not exist: Missing
+68.0	named	missing_instance_field	false	false	Variable does not exist: Missing
+68.0	istest	missing_instance_field	false	false	Variable does not exist: Missing
+68.0	trigger	missing_instance_field	false	false	Variable does not exist: Missing

@@ -1,0 +1,10 @@
+api	route	origin_case	ends_with_leaf	equals_origin_plus_leaf	absolute_https	log_start_utc
+62.0	@IsTest	context	true	true	true	2026-11-30T15:09:25.000+0000
+62.0	@IsTest	reserved	true	true	true	2026-11-30T15:09:25.000+0000
+62.0	@IsTest	blank	true	true	false	2026-11-30T15:09:25.000+0000
+67.0	@IsTest	context	true	true	true	2026-11-30T15:09:32.000+0000
+67.0	@IsTest	reserved	true	true	true	2026-11-30T15:09:32.000+0000
+67.0	@IsTest	blank	true	true	false	2026-11-30T15:09:32.000+0000
+68.0	@IsTest	context	true	true	true	2026-11-30T15:09:38.000+0000
+68.0	@IsTest	reserved	true	true	true	2026-11-30T15:09:38.000+0000
+68.0	@IsTest	blank	true	true	false	2026-11-30T15:09:38.000+0000

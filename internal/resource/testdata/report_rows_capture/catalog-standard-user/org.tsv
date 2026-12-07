@@ -23,3 +23,207 @@ api	route	case	result
 67.0	seealldata	standard-account	3~Account General~user~4
 67.0	seealldata	standard-contact	6~Contact: General~my~5
 67.0	seealldata	standard-opportunity	7~Opportunity Information~organization~4
+50.0	anonymous	admin-account	3~Account General~user~4
+50.0	anonymous	admin-contact	6~Contact: General~my~5
+50.0	anonymous	admin-opportunity	7~Opportunity Information~organization~4
+50.0	anonymous	standard-account	System.SecurityException~Required permissions are not enabled.
+50.0	anonymous	standard-contact	System.SecurityException~Required permissions are not enabled.
+50.0	anonymous	standard-opportunity	System.SecurityException~Required permissions are not enabled.
+50.0	isolated	standard-account	ok~3~Account General
+50.0	isolated	standard-contact	ok~6~Contact: General
+50.0	isolated	standard-opportunity	ok~7~Opportunity Information
+50.0	seealldata	standard-account	3~Account General~user~4
+50.0	seealldata	standard-contact	6~Contact: General~my~5
+50.0	seealldata	standard-opportunity	7~Opportunity Information~organization~4
+51.0	anonymous	admin-account	3~Account General~user~4
+51.0	anonymous	admin-contact	6~Contact: General~my~5
+51.0	anonymous	admin-opportunity	7~Opportunity Information~organization~4
+51.0	anonymous	standard-account	System.SecurityException~Required permissions are not enabled.
+51.0	anonymous	standard-contact	System.SecurityException~Required permissions are not enabled.
+51.0	anonymous	standard-opportunity	System.SecurityException~Required permissions are not enabled.
+51.0	isolated	standard-account	ok~3~Account General
+51.0	isolated	standard-contact	ok~6~Contact: General
+51.0	isolated	standard-opportunity	ok~7~Opportunity Information
+51.0	seealldata	standard-account	3~Account General~user~4
+51.0	seealldata	standard-contact	6~Contact: General~my~5
+51.0	seealldata	standard-opportunity	7~Opportunity Information~organization~4
+52.0	anonymous	admin-account	3~Account General~user~4
+52.0	anonymous	admin-contact	6~Contact: General~my~5
+52.0	anonymous	admin-opportunity	7~Opportunity Information~organization~4
+52.0	anonymous	standard-account	System.SecurityException~Required permissions are not enabled.
+52.0	anonymous	standard-contact	System.SecurityException~Required permissions are not enabled.
+52.0	anonymous	standard-opportunity	System.SecurityException~Required permissions are not enabled.
+52.0	isolated	standard-account	ok~3~Account General
+52.0	isolated	standard-contact	ok~6~Contact: General
+52.0	isolated	standard-opportunity	ok~7~Opportunity Information
+52.0	seealldata	standard-account	3~Account General~user~4
+52.0	seealldata	standard-contact	6~Contact: General~my~5
+52.0	seealldata	standard-opportunity	7~Opportunity Information~organization~4
+53.0	anonymous	admin-account	3~Account General~user~4
+53.0	anonymous	admin-contact	6~Contact: General~my~5
+53.0	anonymous	admin-opportunity	7~Opportunity Information~organization~4
+53.0	anonymous	standard-account	System.SecurityException~Required permissions are not enabled.
+53.0	anonymous	standard-contact	System.SecurityException~Required permissions are not enabled.
+53.0	anonymous	standard-opportunity	System.SecurityException~Required permissions are not enabled.
+53.0	isolated	standard-account	ok~3~Account General
+53.0	isolated	standard-contact	ok~6~Contact: General
+53.0	isolated	standard-opportunity	ok~7~Opportunity Information
+53.0	seealldata	standard-account	3~Account General~user~4
+53.0	seealldata	standard-contact	6~Contact: General~my~5
+53.0	seealldata	standard-opportunity	7~Opportunity Information~organization~4
+54.0	anonymous	admin-account	3~Account General~user~4
+54.0	anonymous	admin-contact	6~Contact: General~my~5
+54.0	anonymous	admin-opportunity	7~Opportunity Information~organization~4
+54.0	anonymous	standard-account	System.SecurityException~Required permissions are not enabled.
+54.0	anonymous	standard-contact	System.SecurityException~Required permissions are not enabled.
+54.0	anonymous	standard-opportunity	System.SecurityException~Required permissions are not enabled.
+54.0	isolated	standard-account	ok~3~Account General
+54.0	isolated	standard-contact	ok~6~Contact: General
+54.0	isolated	standard-opportunity	ok~7~Opportunity Information
+54.0	seealldata	standard-account	3~Account General~user~4
+54.0	seealldata	standard-contact	6~Contact: General~my~5
+54.0	seealldata	standard-opportunity	7~Opportunity Information~organization~4
+55.0	anonymous	admin-account	3~Account General~user~4
+55.0	anonymous	admin-contact	6~Contact: General~my~5
+55.0	anonymous	admin-opportunity	7~Opportunity Information~organization~4
+55.0	anonymous	standard-account	System.SecurityException~Required permissions are not enabled.
+55.0	anonymous	standard-contact	System.SecurityException~Required permissions are not enabled.
+55.0	anonymous	standard-opportunity	System.SecurityException~Required permissions are not enabled.
+55.0	isolated	standard-account	ok~3~Account General
+55.0	isolated	standard-contact	ok~6~Contact: General
+55.0	isolated	standard-opportunity	ok~7~Opportunity Information
+55.0	seealldata	standard-account	3~Account General~user~4
+55.0	seealldata	standard-contact	6~Contact: General~my~5
+55.0	seealldata	standard-opportunity	7~Opportunity Information~organization~4
+56.0	anonymous	admin-account	3~Account General~user~4
+56.0	anonymous	admin-contact	6~Contact: General~my~5
+56.0	anonymous	admin-opportunity	7~Opportunity Information~organization~4
+56.0	anonymous	standard-account	System.SecurityException~Required permissions are not enabled.
+56.0	anonymous	standard-contact	System.SecurityException~Required permissions are not enabled.
+56.0	anonymous	standard-opportunity	System.SecurityException~Required permissions are not enabled.
+56.0	isolated	standard-account	ok~3~Account General
+56.0	isolated	standard-contact	ok~6~Contact: General
+56.0	isolated	standard-opportunity	ok~7~Opportunity Information
+56.0	seealldata	standard-account	3~Account General~user~4
+56.0	seealldata	standard-contact	6~Contact: General~my~5
+56.0	seealldata	standard-opportunity	7~Opportunity Information~organization~4
+57.0	anonymous	admin-account	3~Account General~user~4
+57.0	anonymous	admin-contact	6~Contact: General~my~5
+57.0	anonymous	admin-opportunity	7~Opportunity Information~organization~4
+57.0	anonymous	standard-account	System.SecurityException~Required permissions are not enabled.
+57.0	anonymous	standard-contact	System.SecurityException~Required permissions are not enabled.
+57.0	anonymous	standard-opportunity	System.SecurityException~Required permissions are not enabled.
+57.0	isolated	standard-account	ok~3~Account General
+57.0	isolated	standard-contact	ok~6~Contact: General
+57.0	isolated	standard-opportunity	ok~7~Opportunity Information
+57.0	seealldata	standard-account	3~Account General~user~4
+57.0	seealldata	standard-contact	6~Contact: General~my~5
+57.0	seealldata	standard-opportunity	7~Opportunity Information~organization~4
+58.0	anonymous	admin-account	3~Account General~user~4
+58.0	anonymous	admin-contact	6~Contact: General~my~5
+58.0	anonymous	admin-opportunity	7~Opportunity Information~organization~4
+58.0	anonymous	standard-account	System.SecurityException~Required permissions are not enabled.
+58.0	anonymous	standard-contact	System.SecurityException~Required permissions are not enabled.
+58.0	anonymous	standard-opportunity	System.SecurityException~Required permissions are not enabled.
+58.0	isolated	standard-account	ok~3~Account General
+58.0	isolated	standard-contact	ok~6~Contact: General
+58.0	isolated	standard-opportunity	ok~7~Opportunity Information
+58.0	seealldata	standard-account	3~Account General~user~4
+58.0	seealldata	standard-contact	6~Contact: General~my~5
+58.0	seealldata	standard-opportunity	7~Opportunity Information~organization~4
+59.0	anonymous	admin-account	3~Account General~user~4
+59.0	anonymous	admin-contact	6~Contact: General~my~5
+59.0	anonymous	admin-opportunity	7~Opportunity Information~organization~4
+59.0	anonymous	standard-account	System.SecurityException~Required permissions are not enabled.
+59.0	anonymous	standard-contact	System.SecurityException~Required permissions are not enabled.
+59.0	anonymous	standard-opportunity	System.SecurityException~Required permissions are not enabled.
+59.0	isolated	standard-account	ok~3~Account General
+59.0	isolated	standard-contact	ok~6~Contact: General
+59.0	isolated	standard-opportunity	ok~7~Opportunity Information
+59.0	seealldata	standard-account	3~Account General~user~4
+59.0	seealldata	standard-contact	6~Contact: General~my~5
+59.0	seealldata	standard-opportunity	7~Opportunity Information~organization~4
+60.0	anonymous	admin-account	3~Account General~user~4
+60.0	anonymous	admin-contact	6~Contact: General~my~5
+60.0	anonymous	admin-opportunity	7~Opportunity Information~organization~4
+60.0	anonymous	standard-account	System.SecurityException~Required permissions are not enabled.
+60.0	anonymous	standard-contact	System.SecurityException~Required permissions are not enabled.
+60.0	anonymous	standard-opportunity	System.SecurityException~Required permissions are not enabled.
+60.0	isolated	standard-account	ok~3~Account General
+60.0	isolated	standard-contact	ok~6~Contact: General
+60.0	isolated	standard-opportunity	ok~7~Opportunity Information
+60.0	seealldata	standard-account	3~Account General~user~4
+60.0	seealldata	standard-contact	6~Contact: General~my~5
+60.0	seealldata	standard-opportunity	7~Opportunity Information~organization~4
+61.0	anonymous	admin-account	3~Account General~user~4
+61.0	anonymous	admin-contact	6~Contact: General~my~5
+61.0	anonymous	admin-opportunity	7~Opportunity Information~organization~4
+61.0	anonymous	standard-account	System.SecurityException~Required permissions are not enabled.
+61.0	anonymous	standard-contact	System.SecurityException~Required permissions are not enabled.
+61.0	anonymous	standard-opportunity	System.SecurityException~Required permissions are not enabled.
+61.0	isolated	standard-account	ok~3~Account General
+61.0	isolated	standard-contact	ok~6~Contact: General
+61.0	isolated	standard-opportunity	ok~7~Opportunity Information
+61.0	seealldata	standard-account	3~Account General~user~4
+61.0	seealldata	standard-contact	6~Contact: General~my~5
+61.0	seealldata	standard-opportunity	7~Opportunity Information~organization~4
+63.0	anonymous	admin-account	3~Account General~user~4
+63.0	anonymous	admin-contact	6~Contact: General~my~5
+63.0	anonymous	admin-opportunity	7~Opportunity Information~organization~4
+63.0	anonymous	standard-account	System.SecurityException~Required permissions are not enabled.
+63.0	anonymous	standard-contact	System.SecurityException~Required permissions are not enabled.
+63.0	anonymous	standard-opportunity	System.SecurityException~Required permissions are not enabled.
+63.0	isolated	standard-account	ok~3~Account General
+63.0	isolated	standard-contact	ok~6~Contact: General
+63.0	isolated	standard-opportunity	ok~7~Opportunity Information
+63.0	seealldata	standard-account	3~Account General~user~4
+63.0	seealldata	standard-contact	6~Contact: General~my~5
+63.0	seealldata	standard-opportunity	7~Opportunity Information~organization~4
+64.0	anonymous	admin-account	3~Account General~user~4
+64.0	anonymous	admin-contact	6~Contact: General~my~5
+64.0	anonymous	admin-opportunity	7~Opportunity Information~organization~4
+64.0	anonymous	standard-account	System.SecurityException~Required permissions are not enabled.
+64.0	anonymous	standard-contact	System.SecurityException~Required permissions are not enabled.
+64.0	anonymous	standard-opportunity	System.SecurityException~Required permissions are not enabled.
+64.0	isolated	standard-account	ok~3~Account General
+64.0	isolated	standard-contact	ok~6~Contact: General
+64.0	isolated	standard-opportunity	ok~7~Opportunity Information
+64.0	seealldata	standard-account	3~Account General~user~4
+64.0	seealldata	standard-contact	6~Contact: General~my~5
+64.0	seealldata	standard-opportunity	7~Opportunity Information~organization~4
+65.0	anonymous	admin-account	3~Account General~user~4
+65.0	anonymous	admin-contact	6~Contact: General~my~5
+65.0	anonymous	admin-opportunity	7~Opportunity Information~organization~4
+65.0	anonymous	standard-account	System.SecurityException~Required permissions are not enabled.
+65.0	anonymous	standard-contact	System.SecurityException~Required permissions are not enabled.
+65.0	anonymous	standard-opportunity	System.SecurityException~Required permissions are not enabled.
+65.0	isolated	standard-account	ok~3~Account General
+65.0	isolated	standard-contact	ok~6~Contact: General
+65.0	isolated	standard-opportunity	ok~7~Opportunity Information
+65.0	seealldata	standard-account	3~Account General~user~4
+65.0	seealldata	standard-contact	6~Contact: General~my~5
+65.0	seealldata	standard-opportunity	7~Opportunity Information~organization~4
+66.0	anonymous	admin-account	3~Account General~user~4
+66.0	anonymous	admin-contact	6~Contact: General~my~5
+66.0	anonymous	admin-opportunity	7~Opportunity Information~organization~4
+66.0	anonymous	standard-account	System.SecurityException~Required permissions are not enabled.
+66.0	anonymous	standard-contact	System.SecurityException~Required permissions are not enabled.
+66.0	anonymous	standard-opportunity	System.SecurityException~Required permissions are not enabled.
+66.0	isolated	standard-account	ok~3~Account General
+66.0	isolated	standard-contact	ok~6~Contact: General
+66.0	isolated	standard-opportunity	ok~7~Opportunity Information
+66.0	seealldata	standard-account	3~Account General~user~4
+66.0	seealldata	standard-contact	6~Contact: General~my~5
+66.0	seealldata	standard-opportunity	7~Opportunity Information~organization~4
+68.0	anonymous	admin-account	3~Account General~user~4
+68.0	anonymous	admin-contact	6~Contact: General~my~5
+68.0	anonymous	admin-opportunity	7~Opportunity Information~organization~4
+68.0	anonymous	standard-account	System.SecurityException~Required permissions are not enabled.
+68.0	anonymous	standard-contact	System.SecurityException~Required permissions are not enabled.
+68.0	anonymous	standard-opportunity	System.SecurityException~Required permissions are not enabled.
+68.0	isolated	standard-account	ok~3~Account General
+68.0	isolated	standard-contact	ok~6~Contact: General
+68.0	isolated	standard-opportunity	ok~7~Opportunity Information
+68.0	seealldata	standard-account	3~Account General~user~4
+68.0	seealldata	standard-contact	6~Contact: General~my~5
+68.0	seealldata	standard-opportunity	7~Opportunity Information~organization~4

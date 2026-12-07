@@ -1,0 +1,5 @@
+id	api	route	observation
+missingPartnerSource	62.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""Either opportunityID or accountFromID required"",""fields"":[""OpportunityId"",""AccountFromId""]}"
+missingPartnerSource	67.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""Either opportunityID or accountFromID required"",""fields"":[""OpportunityId"",""AccountFromId""]}"
+multipleAccountPartnerSources	62.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""Cannot specify both Opportunity and AccountFrom"",""fields"":[""OpportunityId"",""AccountFromId""]}"
+multipleAccountPartnerSources	67.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""Cannot specify both Opportunity and AccountFrom"",""fields"":[""OpportunityId"",""AccountFromId""]}"

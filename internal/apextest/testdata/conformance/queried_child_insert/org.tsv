@@ -1,0 +1,195 @@
+api	method	operation	outcome
+62.0	directAndControls	seed.parent	true
+62.0	directAndControls	seed.child	true
+62.0	directAndControls	direct.query	true
+62.0	directAndControls	direct.clone	nullId=true
+62.0	directAndControls	direct.loaded	count=1
+62.0	directAndControls	direct.loaded.child	lastName=Example Child,originalParent=true,originalId=true,nullId=false
+62.0	directAndControls	direct.cloned	count=1
+62.0	directAndControls	direct.cloned.child	lastName=Example Child,originalParent=true,originalId=true,nullId=false
+62.0	directAndControls	describe.relationships	present
+62.0	directAndControls	describe.field	AccountId
+62.0	directAndControls	describe.matches	1
+62.0	directAndControls	omitted.query	true
+62.0	directAndControls	omitted.clone	true
+62.0	directAndControls	omitted.loaded	System.SObjectException SObject row was retrieved via SOQL without querying the requested field: Account.Contacts
+62.0	directAndControls	omitted.cloned	System.SObjectException SObject row was retrieved via SOQL without querying the requested field: Account.Contacts
+62.0	directAndControls	empty.loaded	null
+62.0	directAndControls	empty.cloned	null
+62.0	childDml	seed.parent	true
+62.0	childDml	seed.child	true
+62.0	childDml	direct.query	true
+62.0	childDml	direct.clone	nullId=true
+62.0	childDml	direct.loaded	count=1
+62.0	childDml	direct.loaded.child	lastName=Example Child,originalParent=true,originalId=true,nullId=false
+62.0	childDml	direct.cloned	count=1
+62.0	childDml	direct.cloned.child	lastName=Example Child,originalParent=true,originalId=true,nullId=false
+62.0	childDml	describe.relationships	present
+62.0	childDml	describe.field	AccountId
+62.0	childDml	describe.matches	1
+62.0	childDml	omitted.query	true
+62.0	childDml	omitted.clone	true
+62.0	childDml	omitted.loaded	System.SObjectException SObject row was retrieved via SOQL without querying the requested field: Account.Contacts
+62.0	childDml	omitted.cloned	System.SObjectException SObject row was retrieved via SOQL without querying the requested field: Account.Contacts
+62.0	childDml	empty.loaded	null
+62.0	childDml	empty.cloned	null
+62.0	childDml	savepoint	true
+62.0	childDml	insert.parent	true
+62.0	childDml	copied.child	true
+62.0	childDml	clear.childId	true
+62.0	childDml	reparent	true
+62.0	childDml	insert.child	true
+62.0	childDml	verify.child	count=1
+62.0	childDml	rollback	ok
+62.0	accessModes	populated.user	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts fields=Contacts
+62.0	accessModes	populated.system	ok
+62.0	accessModes	populated.default	ok
+62.0	accessModes	empty.user	ok
+62.0	accessModes	empty.system	ok
+62.0	accessModes	empty.default	ok
+62.0	accessModes	omitted.user	ok
+62.0	accessModes	omitted.system	ok
+62.0	accessModes	omitted.default	ok
+62.0	accessModes	shallow.user	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts fields=Contacts
+62.0	accessModes	shallow.system	ok
+62.0	accessModes	shallow.default	ok
+62.0	accessModes	clearId.user	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts fields=Contacts
+62.0	accessModes	clearId.system	ok
+62.0	accessModes	clearId.default	ok
+62.0	accessModes	second.user	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Opportunities fields=Opportunities
+62.0	accessModes	second.system	ok
+62.0	accessModes	second.default	ok
+62.0	accessModes	multiple.user	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts, Opportunities fields=Contacts,Opportunities
+62.0	accessModes	multiple.system	ok
+62.0	accessModes	multiple.default	ok
+62.0	accessModes	reverse.user	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts, Opportunities fields=Contacts,Opportunities
+62.0	accessModes	reverse.system	ok
+62.0	accessModes	reverse.default	ok
+62.0	accessModes	bulk.results	true,false
+62.0	accessModes	bulk.ids	true,true
+67.0	directAndControls	seed.parent	true
+67.0	directAndControls	seed.child	true
+67.0	directAndControls	direct.query	true
+67.0	directAndControls	direct.clone	nullId=true
+67.0	directAndControls	direct.loaded	count=1
+67.0	directAndControls	direct.loaded.child	lastName=Example Child,originalParent=true,originalId=true,nullId=false
+67.0	directAndControls	direct.cloned	count=1
+67.0	directAndControls	direct.cloned.child	lastName=Example Child,originalParent=true,originalId=true,nullId=false
+67.0	directAndControls	describe.relationships	present
+67.0	directAndControls	describe.field	AccountId
+67.0	directAndControls	describe.matches	1
+67.0	directAndControls	omitted.query	true
+67.0	directAndControls	omitted.clone	true
+67.0	directAndControls	omitted.loaded	System.SObjectException SObject row was retrieved via SOQL without querying the requested field: Account.Contacts
+67.0	directAndControls	omitted.cloned	System.SObjectException SObject row was retrieved via SOQL without querying the requested field: Account.Contacts
+67.0	directAndControls	empty.loaded	null
+67.0	directAndControls	empty.cloned	null
+67.0	childDml	seed.parent	true
+67.0	childDml	seed.child	true
+67.0	childDml	direct.query	true
+67.0	childDml	direct.clone	nullId=true
+67.0	childDml	direct.loaded	count=1
+67.0	childDml	direct.loaded.child	lastName=Example Child,originalParent=true,originalId=true,nullId=false
+67.0	childDml	direct.cloned	count=1
+67.0	childDml	direct.cloned.child	lastName=Example Child,originalParent=true,originalId=true,nullId=false
+67.0	childDml	describe.relationships	present
+67.0	childDml	describe.field	AccountId
+67.0	childDml	describe.matches	1
+67.0	childDml	omitted.query	true
+67.0	childDml	omitted.clone	true
+67.0	childDml	omitted.loaded	System.SObjectException SObject row was retrieved via SOQL without querying the requested field: Account.Contacts
+67.0	childDml	omitted.cloned	System.SObjectException SObject row was retrieved via SOQL without querying the requested field: Account.Contacts
+67.0	childDml	empty.loaded	null
+67.0	childDml	empty.cloned	null
+67.0	childDml	savepoint	true
+67.0	childDml	insert.parent	System.DmlException Insert failed. First exception on row 0; first error: INVALID_FIELD_FOR_INSERT_UPDATE, Account: bad field names on insert/update call: Contacts: [Contacts]
+67.0	childDml	rollback	ok
+67.0	accessModes	populated.user	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts fields=Contacts
+67.0	accessModes	populated.system	ok
+67.0	accessModes	populated.default	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts fields=Contacts
+67.0	accessModes	empty.user	ok
+67.0	accessModes	empty.system	ok
+67.0	accessModes	empty.default	ok
+67.0	accessModes	omitted.user	ok
+67.0	accessModes	omitted.system	ok
+67.0	accessModes	omitted.default	ok
+67.0	accessModes	shallow.user	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts fields=Contacts
+67.0	accessModes	shallow.system	ok
+67.0	accessModes	shallow.default	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts fields=Contacts
+67.0	accessModes	clearId.user	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts fields=Contacts
+67.0	accessModes	clearId.system	ok
+67.0	accessModes	clearId.default	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts fields=Contacts
+67.0	accessModes	second.user	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Opportunities fields=Opportunities
+67.0	accessModes	second.system	ok
+67.0	accessModes	second.default	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Opportunities fields=Opportunities
+67.0	accessModes	multiple.user	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts, Opportunities fields=Contacts,Opportunities
+67.0	accessModes	multiple.system	ok
+67.0	accessModes	multiple.default	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts, Opportunities fields=Contacts,Opportunities
+67.0	accessModes	reverse.user	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts, Opportunities fields=Contacts,Opportunities
+67.0	accessModes	reverse.system	ok
+67.0	accessModes	reverse.default	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts, Opportunities fields=Contacts,Opportunities
+67.0	accessModes	bulk.results	true,false
+67.0	accessModes	bulk.ids	true,true
+68.0	directAndControls	seed.parent	true
+68.0	directAndControls	seed.child	true
+68.0	directAndControls	direct.query	true
+68.0	directAndControls	direct.clone	nullId=true
+68.0	directAndControls	direct.loaded	count=1
+68.0	directAndControls	direct.loaded.child	lastName=Example Child,originalParent=true,originalId=true,nullId=false
+68.0	directAndControls	direct.cloned	count=1
+68.0	directAndControls	direct.cloned.child	lastName=Example Child,originalParent=true,originalId=true,nullId=false
+68.0	directAndControls	describe.relationships	present
+68.0	directAndControls	describe.field	AccountId
+68.0	directAndControls	describe.matches	1
+68.0	directAndControls	omitted.query	true
+68.0	directAndControls	omitted.clone	true
+68.0	directAndControls	omitted.loaded	System.SObjectException SObject row was retrieved via SOQL without querying the requested field: Account.Contacts
+68.0	directAndControls	omitted.cloned	System.SObjectException SObject row was retrieved via SOQL without querying the requested field: Account.Contacts
+68.0	directAndControls	empty.loaded	null
+68.0	directAndControls	empty.cloned	null
+68.0	childDml	seed.parent	true
+68.0	childDml	seed.child	true
+68.0	childDml	direct.query	true
+68.0	childDml	direct.clone	nullId=true
+68.0	childDml	direct.loaded	count=1
+68.0	childDml	direct.loaded.child	lastName=Example Child,originalParent=true,originalId=true,nullId=false
+68.0	childDml	direct.cloned	count=1
+68.0	childDml	direct.cloned.child	lastName=Example Child,originalParent=true,originalId=true,nullId=false
+68.0	childDml	describe.relationships	present
+68.0	childDml	describe.field	AccountId
+68.0	childDml	describe.matches	1
+68.0	childDml	omitted.query	true
+68.0	childDml	omitted.clone	true
+68.0	childDml	omitted.loaded	System.SObjectException SObject row was retrieved via SOQL without querying the requested field: Account.Contacts
+68.0	childDml	omitted.cloned	System.SObjectException SObject row was retrieved via SOQL without querying the requested field: Account.Contacts
+68.0	childDml	empty.loaded	null
+68.0	childDml	empty.cloned	null
+68.0	childDml	savepoint	true
+68.0	childDml	insert.parent	System.DmlException Insert failed. First exception on row 0; first error: INVALID_FIELD_FOR_INSERT_UPDATE, Account: bad field names on insert/update call: Contacts: [Contacts]
+68.0	childDml	rollback	ok
+68.0	accessModes	populated.user	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts fields=Contacts
+68.0	accessModes	populated.system	ok
+68.0	accessModes	populated.default	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts fields=Contacts
+68.0	accessModes	empty.user	ok
+68.0	accessModes	empty.system	ok
+68.0	accessModes	empty.default	ok
+68.0	accessModes	omitted.user	ok
+68.0	accessModes	omitted.system	ok
+68.0	accessModes	omitted.default	ok
+68.0	accessModes	shallow.user	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts fields=Contacts
+68.0	accessModes	shallow.system	ok
+68.0	accessModes	shallow.default	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts fields=Contacts
+68.0	accessModes	clearId.user	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts fields=Contacts
+68.0	accessModes	clearId.system	ok
+68.0	accessModes	clearId.default	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts fields=Contacts
+68.0	accessModes	second.user	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Opportunities fields=Opportunities
+68.0	accessModes	second.system	ok
+68.0	accessModes	second.default	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Opportunities fields=Opportunities
+68.0	accessModes	multiple.user	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts, Opportunities fields=Contacts,Opportunities
+68.0	accessModes	multiple.system	ok
+68.0	accessModes	multiple.default	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts, Opportunities fields=Contacts,Opportunities
+68.0	accessModes	reverse.user	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts, Opportunities fields=Contacts,Opportunities
+68.0	accessModes	reverse.system	ok
+68.0	accessModes	reverse.default	INVALID_FIELD_FOR_INSERT_UPDATE Account: bad field names on insert/update call: Contacts, Opportunities fields=Contacts,Opportunities
+68.0	accessModes	bulk.results	true,false
+68.0	accessModes	bulk.ids	true,true

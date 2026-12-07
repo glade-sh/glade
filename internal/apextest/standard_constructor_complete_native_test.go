@@ -40,7 +40,7 @@ func TestStandardConstructorCompleteNativeProjectRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 54 || len(native) != 55 {
+	if len(rows) != 19*27 || len(native) != 1+19*27 {
 		t.Fatalf("native matrix JSON=%d TSV=%d", len(rows), len(native)-1)
 	}
 	for i, row := range rows {

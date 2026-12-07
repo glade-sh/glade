@@ -8,12 +8,15 @@ import (
 	"time"
 
 	"github.com/glade-sh/glade/internal/project"
+
+	"github.com/glade-sh/glade/internal/testutil/toolchaininstall"
 )
 
 func TestCompilerCallsOverlap(t *testing.T) {
 	base := t.TempDir()
 	share := filepath.Join(base, "xdg", "glade")
-	for _, rel := range []string{"third_party/lwc/compile.mjs", "third_party/lwc/node_modules/@lwc/compiler/index.js", "lwcruntime/src/shims/wire-adapter.mjs", "lwcruntime/src/shims/lds-cache.mjs", "lwcruntime/src/shell/app.mjs", "lwcruntime/src/slds/slds-loader.mjs", "lwcruntime/src/lightning/button.mjs"} {
+	toolchaininstall.WriteLWCPinFixture(t, share)
+	for _, rel := range []string{"third_party/lwc/node_modules/@lwc/compiler/index.js", "lwcruntime/src/shims/wire-adapter.mjs", "lwcruntime/src/shims/lds-cache.mjs", "lwcruntime/src/shell/app.mjs", "lwcruntime/src/slds/slds-loader.mjs", "lwcruntime/src/lightning/button.mjs"} {
 		p := filepath.Join(share, rel)
 		if err := os.MkdirAll(filepath.Dir(p), 0755); err != nil {
 			t.Fatal(err)

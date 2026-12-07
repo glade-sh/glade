@@ -79,6 +79,7 @@ func TestStandardObjectSharingOrgConformance(t *testing.T) {
 		}
 	}
 	seen := map[string]bool{}
+	// Retain the original capture annotations while asserting every count below.
 	carried := map[string]int{}
 	for _, row := range data.Rows {
 		if seen[row.ID] || len(row.SourceSHA256) != 64 || len(row.Observations) != 5 {
@@ -118,9 +119,6 @@ func TestStandardObjectSharingOrgConformance(t *testing.T) {
 					}
 					if observed.Outcome == "runtime" && (!observed.HashVerified || len(observed.PayloadSHA256) != 64) {
 						t.Fatal("unverified native payload")
-					}
-					if reason := observed.CarriedFields["adminCount"]; reason != "" {
-						t.Logf("carried %s/%s/istest adminCount: %s", row.ID, api, reason)
 					}
 					if row.Group == "BASELINE" {
 						// Edition-dependent org settings are evidence for the fallback, not a
@@ -199,12 +197,7 @@ func TestStandardObjectSharingOrgConformance(t *testing.T) {
 						t.Fatal(err)
 					}
 					machine.EnableTestContext()
-					result, execErr := machine.ExecuteTestInClass(programs[key], cases[0].ClassName)
-					for _, message := range result.Debug {
-						if strings.HasPrefix(message, "CARRY adminCount ") {
-							t.Log(message)
-						}
-					}
+					_, execErr := machine.ExecuteTestInClass(programs[key], cases[0].ClassName)
 					if row.ID == "CTRL_UNCAUGHT" {
 						if observed.Outcome != "uncaught_test_failure" {
 							t.Fatal("missing native uncaught control")
@@ -248,13 +241,7 @@ func standardSharingBody(t *testing.T, row standardSharingRow, observed standard
 			t.Fatal("uncontrolled native query")
 		}
 		body += "{Id scopeId=" + []string{"adminRow", "actorRow"}[i] + ";Id expectedOwner=" + []string{"adminId", "actorId"}[i] + ";" + row.MeasuredApex
-		if result.Owner == "admin" && observed.CarriedFields["adminCount"] != "" {
-			// Execute the carried query and retain owner/scope assertions. Only
-			// this captured non-owner count is pending a sharing-policy decision.
-			body += fmt.Sprintf("System.debug('CARRY adminCount native=%d local='+result.size());", result.N)
-		} else {
-			body += fmt.Sprintf("System.assertEquals(%d,result.size());", result.N)
-		}
+		body += fmt.Sprintf("System.assertEquals(%d,result.size());", result.N)
 		body += "for(SObject item:result){System.assertEquals(scopeId,item.Id);System.assertEquals(expectedOwner,item.get('OwnerId'));}}"
 	}
 	return body + "}"

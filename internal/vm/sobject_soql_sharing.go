@@ -15,12 +15,101 @@ func (vm *VM) currentUserCanSeeSharedRecord(objectName string, record storage.Re
 	}
 	if strings.EqualFold(objectName, "Account") || strings.EqualFold(record.Object, "Account") {
 		return storage.IDsEqual(record.ID, storage.ID(vm.currentUserContactAccountID())) ||
-			vm.currentUserHasDirectAccountShare(record.ID, userID)
+			vm.accountShareGrantsAccess("Account", record.ID, userID, false)
 	}
-	return vm.currentUserHasPartnerLeadManualRead(objectName, record, userID) || vm.currentUserHasDirectContactShare(objectName, record, userID) || vm.currentUserHasHierarchyOwnerRead(objectName, record, userID) ||
+	return vm.currentUserHasPartnerLeadManualRead(objectName, record, userID) || vm.currentUserHasContactShareGrant(objectName, record, userID, false) || vm.currentUserHasHierarchyOwnerRead(objectName, record, userID) ||
 		vm.currentUserHasOwnerRuleRead(objectName, record, userID) ||
 		vm.currentUserHasCriteriaRuleRead(objectName, record, userID) ||
+		vm.currentUserHasDirectCaseManualShare(objectName, record.ID, userID, false) ||
 		vm.currentUserHasDirectCustomShare(objectName, record.ID, userID, false)
+}
+
+type caseShareRecipient struct {
+	caseID storage.ID
+	userID storage.ID
+}
+
+type caseShareLookup struct {
+	// Presence grants read access. A true entry also grants edit access.
+	recipients  map[caseShareRecipient]bool
+	ruleTargets map[storage.ID][]storage.ID
+}
+
+// beginCaseShareLookup scopes the memo to a read-only record pass. Starting a
+// new pass after DML, rollback, or fixture edits always reads live shares.
+func (vm *VM) beginCaseShareLookup() func() {
+	if vm == nil || vm.Org == nil || vm.caseShares != nil || len(vm.Org.Objects["CaseShare"].Records) == 0 {
+		return func() {}
+	}
+	vm.caseShares = &caseShareLookup{}
+	return func() { vm.caseShares = nil }
+}
+
+// currentUserHasDirectCaseManualShare checks a live manual share for this user.
+// Read and Edit affect record access independently of the user's object and field grants.
+func (vm *VM) currentUserHasDirectCaseManualShare(objectName string, recordID storage.ID, userID string, edit bool) bool {
+	if vm == nil || vm.Org == nil || !strings.EqualFold(objectName, "Case") || recordID == "" || userID == "" {
+		return false
+	}
+	recipient := caseShareRecipient{storedRecordIDKey(recordID), storedRecordIDKey(storage.ID(userID))}
+	shares := vm.Org.Objects["CaseShare"].Records
+	lookup := vm.caseSharesForPass()
+	if lookup == nil {
+		for _, share := range shares {
+			if subject, canEdit, ok := caseManualShareRecipient(share); ok && subject == recipient && (!edit || canEdit) {
+				return true
+			}
+		}
+		return false
+	}
+	canEdit, granted := lookup.recipients[recipient]
+	return granted && (!edit || canEdit)
+}
+
+func (vm *VM) caseSharesForPass() *caseShareLookup {
+	lookup := vm.caseShares
+	if lookup == nil && vm.permissionChecks != nil {
+		lookup = &vm.permissionChecks.caseShares
+	}
+	if lookup == nil || lookup.recipients != nil {
+		return lookup
+	}
+	lookup.recipients = make(map[caseShareRecipient]bool)
+	for _, share := range vm.Org.Objects["CaseShare"].Records {
+		if subject, canEdit, ok := caseManualShareRecipient(share); ok {
+			lookup.recipients[subject] = canEdit || lookup.recipients[subject]
+			continue
+		}
+		if parent, target, ok := caseCriteriaShareRecipient(share); ok {
+			if lookup.ruleTargets == nil {
+				lookup.ruleTargets = make(map[storage.ID][]storage.ID)
+			}
+			key := storedRecordIDKey(parent)
+			lookup.ruleTargets[key] = append(lookup.ruleTargets[key], target)
+		}
+	}
+	return lookup
+}
+
+func caseManualShareRecipient(share storage.Record) (caseShareRecipient, bool, bool) {
+	if share.System.IsDeleted || !storage.IsManualShare(share) {
+		return caseShareRecipient{}, false, false
+	}
+	access, _ := share.GetField("CaseAccessLevel")
+	edit := strings.EqualFold(access.String, "Edit")
+	if !edit && !strings.EqualFold(access.String, "Read") {
+		return caseShareRecipient{}, false, false
+	}
+	parent, _ := share.GetField("CaseId")
+	recipient, _ := share.GetField("UserOrGroupId")
+	return caseShareRecipient{
+		caseID: storedRecordIDKey(storageIDFromValue(parent)),
+		userID: storedRecordIDKey(storageIDFromValue(recipient)),
+	}, edit, true
+}
+
+func (vm *VM) hasPrivateCaseSharing(objectName string) bool {
+	return strings.EqualFold(objectName, "Case") && strings.EqualFold(strings.TrimSpace(vm.objectSharingModel(objectName)), "Private")
 }
 
 // currentUserHasPartnerLeadManualRead handles the direct Manual Read share
@@ -99,6 +188,10 @@ func (vm *VM) shareTableFollowsParent() bool {
 }
 
 func (vm *VM) userModeRecordVisible(objectName string, record storage.Record, userID string) bool {
+	return vm.userModeRecordVisibleWithFileLinks(objectName, record, userID, false, nil)
+}
+
+func (vm *VM) userModeRecordVisibleWithFileLinks(objectName string, record storage.Record, userID string, allowRecordFileLinks bool, links *contentDocumentLinkLookup) bool {
 	if hasSuffixFold(objectName, "__share") && vm.shareTableFollowsParent() {
 		if parentObject, parent, ok := vm.generatedShareParentRecord(objectName, record); ok {
 			return vm.userModeRecordVisible(parentObject, parent, userID)
@@ -110,12 +203,12 @@ func (vm *VM) userModeRecordVisible(objectName string, record storage.Record, us
 	if vm.publicLeadReadOutsidePartnerPolicy(objectName, record, userID) || vm.userModeUnrestrictedObject(objectName, userID) {
 		return true
 	}
-	return vm.userModeRestrictedRecordVisible(objectName, record, userID)
+	return vm.userModeRestrictedRecordVisible(objectName, record, userID, allowRecordFileLinks, links)
 }
 
 // userModeRestrictedRecordVisible applies the record-dependent policy after
 // the caller has resolved object-wide sharing for this principal.
-func (vm *VM) userModeRestrictedRecordVisible(objectName string, record storage.Record, userID string) bool {
+func (vm *VM) userModeRestrictedRecordVisible(objectName string, record storage.Record, userID string, allowRecordFileLinks bool, links *contentDocumentLinkLookup) bool {
 	if vm.publicLeadReadOutsidePartnerPolicy(objectName, record, userID) {
 		return true
 	}
@@ -125,6 +218,9 @@ func (vm *VM) userModeRestrictedRecordVisible(objectName string, record storage.
 		if !storage.IDsEqual(storage.ID(userID), storage.ID(vm.currentUserID())) || !vm.recordCreatedAndOwnedByAdministrator(record) {
 			return true
 		}
+	}
+	if allowed, applicable := vm.contentRecordReadPolicy(objectName, record, userID, allowRecordFileLinks, links); applicable {
+		return allowed
 	}
 	if allowed, applicable := vm.junctionParentsReadable(objectName, record, userID); applicable {
 		return allowed
@@ -283,6 +379,13 @@ func (vm *VM) controlledParentHasSupportedReadSharing(objectName string, record 
 		return true
 	}
 	parentDefinition := vm.Org.Objects[parentObject].Definition
+	// A Contact controlled by a private Account inherits a direct manual Read
+	// or Edit share on that Account (contact_parent_manual_read/org.tsv,
+	// filtered_contact_visibility/org.tsv).
+	if strings.EqualFold(canonical, "Contact") && strings.EqualFold(parentDefinition.SharingModel, "Private") &&
+		strings.EqualFold(vm.currentUserInfoField("UserType", ""), "Standard") {
+		return vm.accountShareGrantsAccess("Contact", parent.ID, userID, false)
+	}
 	if !hasSuffixFold(parentObject, "__c") || !strings.EqualFold(parentDefinition.SharingModel, "Private") || storage.IsCustomSettingDefinition(parentDefinition) || storage.IsCustomMetadataDefinition(parentDefinition) {
 		return false
 	}
@@ -347,7 +450,7 @@ func (vm *VM) junctionParentsReadable(objectName string, record storage.Record, 
 	return true, true
 }
 
-func (vm *VM) currentUserHasDirectAccountShare(accountID storage.ID, userID string) bool {
+func (vm *VM) accountShareGrantsAccess(objectName string, accountID storage.ID, userID string, edit bool) bool {
 	if vm == nil || vm.Org == nil || accountID == "" || userID == "" {
 		return false
 	}
@@ -355,7 +458,14 @@ func (vm *VM) currentUserHasDirectAccountShare(accountID storage.ID, userID stri
 	if !ok {
 		return false
 	}
+	levelField := "AccountAccessLevel"
+	if objectName == "Contact" && strings.EqualFold(vm.objectSharingModel("Contact"), "Private") {
+		levelField = "ContactAccessLevel"
+	}
 	for _, share := range state.Records {
+		if share.System.IsDeleted {
+			continue
+		}
 		sharedAccount, ok := share.GetField("AccountId")
 		if !ok || !storage.IDsEqual(storage.ID(storageValueIDText(sharedAccount)), accountID) {
 			continue
@@ -364,10 +474,18 @@ func (vm *VM) currentUserHasDirectAccountShare(accountID storage.ID, userID stri
 		if !ok {
 			continue
 		}
-		if access, ok := share.GetField("AccountAccessLevel"); ok && strings.EqualFold(access.String, "None") {
+		sharedTarget := storage.ID(storageValueIDText(sharedUser))
+		access, hasAccess := share.GetField(levelField)
+		if objectName == "Contact" {
+			if storage.IsManualShare(share) && storage.IDsEqual(sharedTarget, storage.ID(userID)) &&
+				(strings.EqualFold(access.String, "Edit") || !edit && strings.EqualFold(access.String, "Read")) {
+				return true
+			}
 			continue
 		}
-		sharedTarget := storage.ID(storageValueIDText(sharedUser))
+		if hasAccess && strings.EqualFold(access.String, "None") {
+			continue
+		}
 		if storage.IDsEqual(sharedTarget, storage.ID(userID)) || vm.currentUserCanSeeAccountShareTarget(sharedTarget, userID) {
 			return true
 		}
@@ -532,20 +650,23 @@ func (vm *VM) currentUserContactAccountID() string {
 	return string(value.ID)
 }
 
-// standard_object_sharing.json records these Developer scratch defaults
-// separately from imported object metadata. Explicit models take precedence.
+// Developer scratch defaults from standard_object_sharing and
+// entity_sharing_models. The CASE174 matrix shows public read and edit for
+// non-owners with the corresponding CRUD grants in a default scratch org.
+// Explicit models always take precedence over these defaults.
+var standardObjectDefaultSharingModels = map[string]string{
+	"account":     "ReadWrite",
+	"asset":       "ReadWrite",
+	"case":        "ReadWriteTransfer",
+	"contact":     "ControlledByParent",
+	"contract":    "ReadWrite",
+	"opportunity": "ReadWrite",
+	"order":       "ReadWrite",
+	"pricebook2":  "ReadWrite",
+}
+
 func standardObjectDefaultSharingModel(objectName string) string {
-	name := strings.TrimSpace(objectName)
-	switch {
-	case strings.EqualFold(name, "Account"), strings.EqualFold(name, "Opportunity"):
-		return "ReadWrite"
-	case strings.EqualFold(name, "Case"):
-		return "ReadWriteTransfer"
-	case strings.EqualFold(name, "Contact"):
-		return "ControlledByParent"
-	default:
-		return ""
-	}
+	return standardObjectDefaultSharingModels[strings.ToLower(strings.TrimSpace(objectName))]
 }
 
 func standardObjectDefaultsToPublicRead(objectName string) bool {
@@ -594,6 +715,9 @@ func (vm *VM) currentUserObjectRecordGrant(objectName string, fields ...string) 
 	if canonical, ok := vm.resolveObjectName(objectName); ok {
 		objectName = canonical
 	}
+	if vm.syntheticGrantParents != nil && !vm.syntheticGrantParents.mayMatch(objectName, parents...) {
+		return false
+	}
 	for _, row := range vm.Org.Objects["ObjectPermissions"].Records {
 		parent, _ := row.GetField("ParentId")
 		object, _ := row.GetField("SObjectType")
@@ -634,7 +758,7 @@ func (vm *VM) currentUserCanWriteRecord(objectName string, record storage.Record
 	}
 	// Public read/write grants edits, but does not grant deletion or undeletion.
 	if operation == "update" || operation == "upsert" {
-		if vm.currentUserHasDirectCustomShare(objectName, record.ID, userID, true) {
+		if vm.currentUserHasDirectCustomShare(objectName, record.ID, userID, true) || vm.currentUserHasContactShareGrant(objectName, record, userID, true) {
 			return true
 		}
 		if canonical, ok := vm.resolveObjectName(objectName); ok && vm.Org != nil {
@@ -654,6 +778,9 @@ func (vm *VM) currentUserCanWriteRecord(objectName string, record storage.Record
 			if strings.EqualFold(model, "ReadWrite") || strings.EqualFold(model, "PublicReadWrite") {
 				return true
 			}
+		}
+		if vm.currentUserHasDirectCaseManualShare(objectName, record.ID, userID, true) {
+			return true
 		}
 	}
 	// Read-only sharing and read shares do not grant write authority.
@@ -690,10 +817,9 @@ func (vm *VM) leadScratchDefaultEdit(canonical string, record storage.Record) bo
 	return vm.currentUserProfileName(user) == "Standard User"
 }
 
-// Contact manual and committed criteria shares use the same direct recipient
-// and public-group resolution as Account shares. No criteria grant is inferred
-// from field values inside an Apex test transaction.
-func (vm *VM) currentUserHasDirectContactShare(object string, record storage.Record, userID string) bool {
+// Private Contacts can receive a separate child grant on a manual Account
+// share. It authorizes an edit independently of the parent Account's level.
+func (vm *VM) currentUserHasContactShareGrant(object string, record storage.Record, userID string, edit bool) bool {
 	if vm == nil || vm.Org == nil || !strings.EqualFold(object, "Contact") || userID == "" {
 		return false
 	}
@@ -704,6 +830,13 @@ func (vm *VM) currentUserHasDirectContactShare(object string, record storage.Rec
 		}
 	}
 	if !ok || storageValueIDText(account) == "" {
+		return false
+	}
+	if strings.EqualFold(vm.objectSharingModel("Contact"), "Private") &&
+		vm.accountShareGrantsAccess("Contact", storage.ID(storageValueIDText(account)), userID, edit) {
+		return true
+	}
+	if edit {
 		return false
 	}
 	for _, share := range vm.Org.Objects["ContactShare"].Records {

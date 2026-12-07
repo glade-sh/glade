@@ -31,12 +31,12 @@ func TestDefaultValueForRecordFieldResolvesActorOnlyForFormulaDefaults(t *testin
 	if fields := machine.currentUserPermissionFields(); len(fields) != 1 {
 		t.Fatalf("fixture permission fields = %v, want the Permissions snapshot", fields)
 	}
-	value, ok := machine.defaultValueForRecordField(definition, record, definition.Fields["Granted__c"])
+	value, ok := machine.defaultValueForRecordField(definition, record, definition.Fields["Granted__c"], true)
 	if !ok || value.Kind != storage.ValueBoolean || !value.Boolean {
 		t.Fatalf("granted default = %#v, %v; want true", value, ok)
 	}
 	plainMachine, _, _ := recordFieldDefaultActorMachine(t, plain)
-	value, ok = plainMachine.defaultValueForRecordField(definition, record, definition.Fields["Granted__c"])
+	value, ok = plainMachine.defaultValueForRecordField(definition, record, definition.Fields["Granted__c"], true)
 	if !ok || value.Kind != storage.ValueBoolean || value.Boolean {
 		t.Fatalf("plain default = %#v, %v; want false", value, ok)
 	}
@@ -44,7 +44,7 @@ func TestDefaultValueForRecordFieldResolvesActorOnlyForFormulaDefaults(t *testin
 	noDefault := definition.Fields["Detail__c"]
 	measure := func(machine *VM) float64 {
 		return testing.AllocsPerRun(50, func() {
-			if _, ok := machine.defaultValueForRecordField(definition, record, noDefault); ok {
+			if _, ok := machine.defaultValueForRecordField(definition, record, noDefault, true); ok {
 				t.Fatal("field without a default produced a value")
 			}
 		})

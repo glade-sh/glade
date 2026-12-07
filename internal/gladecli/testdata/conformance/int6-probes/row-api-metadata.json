@@ -1,0 +1,15 @@
+{
+  "sources/design-a7c424/int6-pfg2-guided-final-14--root-and-child-trigger/triggers/Int6SoqlCompileTrigger.trigger-meta.xml": "50.0",
+  "sources/design-a7c424/int6-pfg2-guided-final-15--invalid-child-field-invalid-filter-saved/classes/Int6SoqlCompileSaved.cls-meta.xml": "50.0",
+  "sources/design-a7c424/int6-r4g1-guided-final-14--send-null-element-trigger/triggers/Int6NullEmailTrigger.trigger-meta.xml": "50.0",
+  "sources/design-a7c424/int6-r4g1-guided-final-14--send-null-list-all-or-none-trigger/triggers/Int6NullEmailTrigger.trigger-meta.xml": "50.0",
+  "sources/rv/approval-account-enabled--main/classes/Int6RvApprovalTest_{apiMajor}.cls-meta.xml": "51.0",
+  "sources/rv/rv-cli-chain-unrelated-trigger--accept/triggers/NprvUnrelatedTrigger.trigger-meta.xml": "62.0",
+  "sources/rv/rv-pe-other-flow-order--control-commitFiltered--api-52/flows/RvPeCommitFlow.flow-meta.xml": "52.0",
+  "sources/rv/rv-pe-other-flow-order--control-commitFiltered--api-52/flows/RvPeImmediateFlow.flow-meta.xml": "52.0",
+  "sources/rv/rv-pe07-order--control-filteredStop--api-51/classes/ElementAction.cls-meta.xml": "51.0",
+  "sources/rv/rv-pe07-order--control-filteredStop--api-51/flows/ElementSubscriber.flow-meta.xml": "51.0",
+  "sources/rv/rv-pe07-order--control-filteredStop--api-51/triggers/ElementTrigger.trigger-meta.xml": "51.0",
+  "sources/rv/rv-vf-named-include-after-malformed-edit--accept-child--api-59/pages/NprvPiChild.page-meta.xml": "59.0",
+  "sources/rv/rv-vf-named-include-after-malformed-edit--accept-child--api-59/pages/NprvPiParent.page-meta.xml": "59.0"
+}

@@ -1,0 +1,39 @@
+trigger_api	trigger	parcel_object	native_validation	line	column	glade_check	isolated_glade_method
+50.0	ParcelControl50	missing	Invalid type: Schema.Parcel__ChangeEvent	1	9	failed	pass
+51.0	ParcelControl51	missing	Invalid type: Schema.Parcel__ChangeEvent	1	9	failed	pass
+52.0	ParcelControl52	missing	Invalid type: Schema.Parcel__ChangeEvent	1	9	failed	pass
+53.0	ParcelControl53	missing	Invalid type: Schema.Parcel__ChangeEvent	1	9	failed	pass
+54.0	ParcelControl54	missing	Invalid type: Schema.Parcel__ChangeEvent	1	9	failed	pass
+55.0	ParcelControl55	missing	Invalid type: Schema.Parcel__ChangeEvent	1	9	failed	pass
+56.0	ParcelControl56	missing	Invalid type: Schema.Parcel__ChangeEvent	1	9	failed	pass
+57.0	ParcelControl57	missing	Invalid type: Schema.Parcel__ChangeEvent	1	9	failed	pass
+58.0	ParcelControl58	missing	Invalid type: Schema.Parcel__ChangeEvent	1	9	failed	pass
+59.0	ParcelControl59	missing	Invalid type: Schema.Parcel__ChangeEvent	1	9	failed	pass
+60.0	ParcelControl60	missing	Invalid type: Schema.Parcel__ChangeEvent	1	9	failed	pass
+61.0	ParcelControl61	missing	Invalid type: Schema.Parcel__ChangeEvent	1	9	failed	pass
+62.0	ParcelControl62	missing	Invalid type: Schema.Parcel__ChangeEvent	1	9	failed	pass
+63.0	ParcelControl63	missing	Invalid type: Schema.Parcel__ChangeEvent	1	9	failed	pass
+64.0	ParcelControl64	missing	Invalid type: Schema.Parcel__ChangeEvent	1	9	failed	pass
+65.0	ParcelControl65	missing	Invalid type: Schema.Parcel__ChangeEvent	1	9	failed	pass
+66.0	ParcelControl66	missing	Invalid type: Schema.Parcel__ChangeEvent	1	9	failed	pass
+67.0	ParcelControl67	missing	Invalid type: Schema.Parcel__ChangeEvent	1	9	failed	pass
+68.0	ParcelControl68	missing	Invalid type: Schema.Parcel__ChangeEvent	1	9	failed	pass
+50.0	ParcelControl50	present	accepted			passed	pass
+51.0	ParcelControl51	present	accepted			passed	pass
+52.0	ParcelControl52	present	accepted			passed	pass
+53.0	ParcelControl53	present	accepted			passed	pass
+54.0	ParcelControl54	present	accepted			passed	pass
+55.0	ParcelControl55	present	accepted			passed	pass
+56.0	ParcelControl56	present	accepted			passed	pass
+57.0	ParcelControl57	present	accepted			passed	pass
+58.0	ParcelControl58	present	accepted			passed	pass
+59.0	ParcelControl59	present	accepted			passed	pass
+60.0	ParcelControl60	present	accepted			passed	pass
+61.0	ParcelControl61	present	accepted			passed	pass
+62.0	ParcelControl62	present	accepted			passed	pass
+63.0	ParcelControl63	present	accepted			passed	pass
+64.0	ParcelControl64	present	accepted			passed	pass
+65.0	ParcelControl65	present	accepted			passed	pass
+66.0	ParcelControl66	present	accepted			passed	pass
+67.0	ParcelControl67	present	accepted			passed	pass
+68.0	ParcelControl68	present	accepted			passed	pass

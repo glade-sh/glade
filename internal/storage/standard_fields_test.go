@@ -3,6 +3,8 @@ package storage
 import (
 	"sync"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/project"
 )
 
 func TestKnownStandardObjectNamesDoesNotHydrateDescribeCatalog(t *testing.T) {
@@ -173,6 +175,65 @@ func TestStandardObjectDefinitionNoFeatureGatedFieldsFromEnrichment(t *testing.T
 	}
 }
 
+func TestFinanceTransactionReferenceEntityTypeRefreshesLegacyPicklist(t *testing.T) {
+	org := NewOrgState()
+	EnsureStandardObject(&org, "FinanceTransaction")
+	definition := org.Objects["FinanceTransaction"].Definition.Clone()
+	const name = "ReferenceEntityType"
+	field := definition.Fields[name]
+	field.PicklistValues = nil
+	definition.Fields[name] = field
+	if !RefreshStandardObjectFieldOverlay(&definition) {
+		t.Fatal("empty legacy picklist was not refreshed")
+	}
+	updated := definition.Fields[name]
+	if len(updated.PicklistValues) != 27 || updated.RestrictedPicklist {
+		t.Fatalf("refreshed field has wrong picklist: %+v", updated)
+	}
+	if RefreshStandardObjectFieldOverlay(&definition) {
+		t.Fatal("refreshed picklist still needs repair")
+	}
+}
+
+func TestWorkTypeDefaultsRefreshStaleOverlay(t *testing.T) {
+	for _, missingCheckbox := range []bool{true, false} {
+		name := "duration default only"
+		if missingCheckbox {
+			name = "missing checkbox and duration default"
+		}
+		t.Run(name, func(t *testing.T) {
+			definition, ok := StandardObjectDefinition("WorkType")
+			if !ok {
+				t.Fatal("missing WorkType standard definition")
+			}
+			definition = definition.Clone()
+			if missingCheckbox {
+				delete(definition.Fields, "ShouldAutoCreateSvcAppt")
+			}
+			duration, ok := definition.Fields["DurationType"]
+			if !ok {
+				t.Fatal("missing WorkType.DurationType")
+			}
+			duration.DefaultValue = ""
+			definition.Fields["DurationType"] = duration
+
+			if !StandardObjectFieldsNeedWrite(definition) || !RefreshStandardObjectFieldOverlay(&definition) {
+				t.Fatal("stale WorkType overlay did not request repair")
+			}
+			checkbox, ok := definition.Fields["ShouldAutoCreateSvcAppt"]
+			if !ok || checkbox.Type != FieldBoolean || checkbox.DefaultValue != "false" || !FieldFlagValue(checkbox.DefaultedOnCreate, false) {
+				t.Fatalf("WorkType.ShouldAutoCreateSvcAppt = %+v, want defaulted boolean false", checkbox)
+			}
+			if got := definition.Fields["DurationType"].DefaultValue; got != "Hours" {
+				t.Fatalf("WorkType.DurationType default = %q, want Hours", got)
+			}
+			if StandardObjectFieldsNeedWrite(definition) || RefreshStandardObjectFieldOverlay(&definition) {
+				t.Fatal("repaired WorkType overlay still requests writes")
+			}
+		})
+	}
+}
+
 func TestEnsureStandardObjectFieldsRefreshesStalePicklistMetadata(t *testing.T) {
 	definition := ObjectDefinition{
 		APIName: "Account",
@@ -247,5 +308,240 @@ func TestV2DescribeIDLookupDecodeRoundTrip(t *testing.T) {
 	}
 	if !emailIDLookup {
 		t.Fatal("v2 describe Lead.Email idLookup not decoded")
+	}
+}
+
+func TestTaskSubtypeOverlayRefreshClearsInsertDefault(t *testing.T) {
+	definition := ObjectDefinition{APIName: "Task"}
+	EnsureStandardObjectFields(&definition)
+	subtype := definition.Fields["TaskSubtype"]
+	if subtype.DefaultValue != "" {
+		t.Fatalf("fresh TaskSubtype schema default = %q, want empty", subtype.DefaultValue)
+	}
+
+	subtype.DefaultValue = "Task"
+	definition.Fields["TaskSubtype"] = subtype
+	if !RefreshStandardObjectFieldOverlay(&definition) || definition.Fields["TaskSubtype"].DefaultValue != "" {
+		t.Fatal("stale TaskSubtype schema default was not removed")
+	}
+
+	subtype.DefaultValueFromMetadata = true
+	definition.Fields["TaskSubtype"] = subtype
+	if RefreshStandardObjectFieldOverlay(&definition) || definition.Fields["TaskSubtype"].DefaultValue != "Task" {
+		t.Fatal("configured TaskSubtype schema default was changed")
+	}
+}
+
+func TestLeadDefaultOverlayPreservesConfiguredFields(t *testing.T) {
+	definition := ObjectDefinition{APIName: "Lead"}
+	EnsureStandardObjectFields(&definition)
+	status := definition.Fields["Status"]
+	status.DefaultValue = "Open"
+	status.DefaultValueFromMetadata = true
+	status.PicklistValues = []PicklistValue{{Value: "Open", Label: "Open", Active: true, Default: true}}
+	status.PicklistValuesConfigured = true
+	definition.Fields["Status"] = status
+	unread := definition.Fields["IsUnreadByOwner"]
+	unread.DefaultValue = "false"
+	unread.DefaultValueFromMetadata = true
+	definition.Fields["IsUnreadByOwner"] = unread
+
+	if RefreshStandardObjectFieldOverlay(&definition) {
+		t.Fatal("configured Lead defaults triggered an overlay refresh")
+	}
+	// Force a refresh for another changed facet to exercise the merge as well.
+	id := definition.Fields["Id"]
+	id.Label = "Record ID"
+	definition.Fields["Id"] = id
+	if !RefreshStandardObjectFieldOverlay(&definition) {
+		t.Fatal("stale Lead ID label did not trigger an overlay refresh")
+	}
+	status = definition.Fields["Status"]
+	if status.DefaultValue != "Open" || len(status.PicklistValues) != 1 || status.PicklistValues[0].Value != "Open" {
+		t.Fatalf("configured Status was replaced: %#v", status)
+	}
+	if got := definition.Fields["IsUnreadByOwner"].DefaultValue; got != "false" {
+		t.Fatalf("configured IsUnreadByOwner default = %q, want false", got)
+	}
+
+	// Simulate an older overlay for the unconfigured field while keeping Status
+	// configured, so the stale Lead default must itself trigger the refresh.
+	unread.DefaultValue = "true"
+	unread.DefaultValueFromMetadata = false
+	definition.Fields["IsUnreadByOwner"] = unread
+	if !RefreshStandardObjectFieldOverlay(&definition) {
+		t.Fatal("stale Lead IsUnreadByOwner default did not trigger an overlay refresh")
+	}
+	if got := definition.Fields["IsUnreadByOwner"].DefaultValue; got != "false" {
+		t.Fatalf("refreshed IsUnreadByOwner default = %q, want false", got)
+	}
+	if RefreshStandardObjectFieldOverlay(&definition) {
+		t.Fatal("refreshed Lead overlay still appears stale")
+	}
+}
+
+func TestLeadDefaultOverlayKeepsUncapturedDeveloperShapes(t *testing.T) {
+	for _, features := range [][]string{
+		{project.StandardFieldEditionDeveloper},
+		{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape},
+		{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, "EnableSetPasswordInApi"},
+	} {
+		definition := ObjectDefinition{APIName: "Lead"}
+		EnsureStandardObjectFieldsForFeatures(&definition, features)
+		if got := definition.Fields["Status"].DefaultValue; got != "Open" {
+			t.Errorf("features %v produced Lead.Status default %q, want Open", features, got)
+		}
+	}
+}
+
+func TestLeadDefaultOverlayPreservesConfiguredPicklistWithoutDefault(t *testing.T) {
+	definition := ObjectDefinition{APIName: "Lead", Fields: map[string]Field{
+		"Status": {
+			APIName: "Status", Type: FieldPicklist, PicklistValuesConfigured: true,
+			PicklistValues: []PicklistValue{{Value: "Open", Label: "Open", Active: true}},
+		},
+	}}
+	EnsureStandardObjectFields(&definition)
+	status := definition.Fields["Status"]
+	if status.DefaultValue != "Open" {
+		t.Fatalf("insert default = %q, want Open", status.DefaultValue)
+	}
+	if len(status.PicklistValues) != 1 || status.PicklistValues[0].Value != "Open" {
+		t.Fatalf("configured Status picklist was replaced: %#v", status.PicklistValues)
+	}
+}
+
+func TestFinanceTransactionConfiguredReferenceTypeDoesNotNeedRepair(t *testing.T) {
+	definition, ok := StandardObjectDefinition("FinanceTransaction")
+	if !ok {
+		t.Fatal("missing FinanceTransaction definition")
+	}
+	definition = definition.Clone()
+	field := definition.Fields["ReferenceEntityType"]
+	field.PicklistValues = nil
+	field.PicklistValuesConfigured = true
+	definition.Fields["ReferenceEntityType"] = field
+	if capturedDescribeFacetsNeedRepair(definition) {
+		t.Error("explicitly empty reference type values request a refresh")
+	}
+
+	delete(definition.Fields, "ReferenceEntityType")
+	field.PicklistValues = []PicklistValue{{Value: "Other", Active: true}}
+	definition.Fields["referenceentitytype"] = field
+	if capturedDescribeFacetsNeedRepair(definition) {
+		t.Error("case variant of the configured field requests a refresh")
+	}
+}
+
+// Native field describes agree across API 50–68 in anonymous and saved Apex.
+func TestFinanceTransactionSupplementedDescribeFacets(t *testing.T) {
+	definition, ok := StandardObjectDefinition("FinanceTransaction")
+	if !ok {
+		t.Fatal("missing FinanceTransaction definition")
+	}
+	fields := []struct {
+		name        string
+		kind        FieldType
+		displayType string
+		nillable    bool
+	}{
+		{"ReferenceEntityType", FieldPicklist, "PICKLIST", true},
+		{"TotalAmountWithTax", FieldDecimal, "CURRENCY", false},
+		{"TransactionDate", FieldDateTime, "DATETIME", false},
+		{"EffectiveDate", FieldDateTime, "DATETIME", false},
+	}
+	check := func(t *testing.T, definition ObjectDefinition) {
+		t.Helper()
+		for _, expected := range fields {
+			field := definition.Fields[expected.name]
+			if field.Type != expected.kind || field.DisplayType != expected.displayType ||
+				field.Nillable == nil || *field.Nillable != expected.nillable ||
+				field.Createable == nil || !*field.Createable ||
+				field.Updateable == nil || *field.Updateable {
+				t.Errorf("%s has incorrect describe facets", expected.name)
+			}
+		}
+	}
+
+	t.Run("fresh", func(t *testing.T) {
+		check(t, definition)
+	})
+	t.Run("persisted", func(t *testing.T) {
+		stale := definition.Clone()
+		for _, expected := range fields {
+			field := stale.Fields[expected.name]
+			field.Updateable = nil
+			field.Nillable = nil
+			if expected.kind == FieldDateTime {
+				field.Type = FieldDate
+				field.DisplayType = "DATE"
+			}
+			stale.Fields[expected.name] = field
+		}
+		referenceType := stale.Fields["ReferenceEntityType"]
+		referenceType.PicklistValues = []PicklistValue{{Value: "Other", Active: true}}
+		referenceType.PicklistValuesConfigured = true
+		stale.Fields["ReferenceEntityType"] = referenceType
+		if !RefreshStandardObjectFieldOverlay(&stale) {
+			t.Fatal("stale facets did not trigger refresh")
+		}
+		check(t, stale)
+		referenceType = stale.Fields["ReferenceEntityType"]
+		if !referenceType.PicklistValuesConfigured || len(referenceType.PicklistValues) != 1 ||
+			referenceType.PicklistValues[0].Value != "Other" {
+			t.Fatalf("refresh replaced configured picklist: %#v", referenceType.PicklistValues)
+		}
+		if RefreshStandardObjectFieldOverlay(&stale) {
+			t.Fatal("corrected facets triggered another refresh")
+		}
+	})
+}
+
+func TestFinanceTransactionRefreshMissingCreationMode(t *testing.T) {
+	definition, ok := StandardObjectDefinition("FinanceTransaction")
+	if !ok {
+		t.Fatal("missing FinanceTransaction definition")
+	}
+	stale := definition.Clone()
+	delete(stale.Fields, "CreationMode")
+	if !RefreshStandardObjectFieldOverlay(&stale) {
+		t.Fatal("missing CreationMode did not trigger a refresh")
+	}
+	field := stale.Fields["CreationMode"]
+	if field.Type != FieldPicklist || field.DisplayType != "PICKLIST" || !field.RestrictedPicklist ||
+		FieldFlagValue(field.Nillable, true) || FieldFlagValue(field.Createable, true) || FieldFlagValue(field.Updateable, true) {
+		t.Fatalf("incorrect refreshed CreationMode facets: %#v", field)
+	}
+	if len(field.PicklistValues) != 2 || field.PicklistValues[0].Value != "Salesforce" ||
+		field.PicklistValues[1].Value != "External" || !field.PicklistValues[0].Active || !field.PicklistValues[1].Active {
+		t.Fatalf("refreshed CreationMode picklist: %#v", field.PicklistValues)
+	}
+	if RefreshStandardObjectFieldOverlay(&stale) {
+		t.Fatal("corrected CreationMode triggered another refresh")
+	}
+}
+
+// A multi-currency org describes FinanceTransaction.CurrencyIsoCode, eager or
+// lazy. The plain org and its spread digest both omit the field.
+func TestFinanceTransactionMultiCurrencyIsoCode(t *testing.T) {
+	builders := map[string]func([]string) OrgState{"eager": sourceSpreadEagerOrg, "lazy": sourceSpreadLazyOrg}
+	for name, build := range builders {
+		t.Run(name, func(t *testing.T) {
+			multi := build([]string{"MultiCurrency"})
+			object, ok := multi.Objects["FinanceTransaction"]
+			if !ok {
+				t.Fatal("FinanceTransaction missing in MultiCurrency org")
+			}
+			field, ok := object.Definition.Fields["CurrencyIsoCode"]
+			if !ok || field.Type != FieldPicklist || field.DisplayType != "PICKLIST" {
+				t.Fatalf("FinanceTransaction.CurrencyIsoCode = %#v, %v", field, ok)
+			}
+			plain := build(nil)
+			if object, ok := plain.Objects["FinanceTransaction"]; ok {
+				if _, has := object.Definition.Fields["CurrencyIsoCode"]; has {
+					t.Fatal("plain org must not describe FinanceTransaction.CurrencyIsoCode")
+				}
+			}
+		})
 	}
 }

@@ -72,6 +72,33 @@ class LocalDiffTests(unittest.TestCase):
         data = json.loads((pack / "diff-ranges.yml").read_text())["extensions"][0]["data"]
         self.assertEqual(data, [[str(self.repo / "source.go"), 2, 2]])
 
+    def test_gate_diff_uses_pinned_base_in_shallow_checkout(self):
+        self.write("source.go", "package fixture\n// changed\n// tail\n")
+        self.commit()
+        self.commit()
+        shallow = self.root / "shallow"
+        self.addCleanup(os.chdir, Path.cwd())
+        subprocess.run(["git", "clone", "--template=", "-q", "--depth", "3", self.repo.as_uri(), str(shallow)], check=True)
+        os.chdir(shallow)
+        os.environ.pop("GITHUB_WORKSPACE")
+        os.environ.pop("GITHUB_EVENT_PATH")
+        os.environ.pop("GITHUB_EVENT_NAME")
+        # Local inputs win over inherited hosted range files.
+        (self.root / "temp/pr-diff-range.json").write_text("[]")
+        pack = ci.diff_pack("fast", local_base=self.base)
+        data = json.loads((pack / "diff-ranges.yml").read_text())["extensions"][0]["data"]
+        # getcwd() can return the physical spelling of a symlinked TMPDIR.
+        for row in data:
+            path = Path(row[0])
+            self.assertTrue(path.is_absolute(), path)
+            row[0] = str(path.resolve(strict=True))
+        self.assertEqual(data, [[str((shallow / "source.go").resolve(strict=True)), 2, 2]])
+        self.assertIsNone(ci.diff_pack("full", local_base=self.base))
+        os.environ.pop("CODEQL_ACTION_TEMP")
+        os.environ.pop("RUNNER_TEMP", None)
+        with self.assertRaises(ValueError):
+            ci.diff_pack("fast", local_base=self.base)
+
     def test_large_file_counts_keep_last_file(self):
         for count in (299, 300, 301, 1032):
             with self.subTest(count=count):
@@ -83,6 +110,142 @@ class LocalDiffTests(unittest.TestCase):
                 rows = self.rows()
                 self.assertEqual(len(rows), count)
                 self.assertIn({"path": f"src/{count-1:04}.go", "startLine": 1, "endLine": 2}, rows)
+
+    def test_patch_process_count_is_independent_of_file_count(self):
+        def measure():
+            with patch.object(subprocess, "Popen", wraps=subprocess.Popen) as launches:
+                rows = self.rows()
+            return rows, launches.call_count
+
+        self.write("source.go", "package fixture\n// changed\n// tail\n")
+        self.head = self.commit()
+        self.event()
+        expected, single_file_calls = measure()
+        for i in range(32):
+            path = f"src/file {i}.go"
+            self.write(path, "package fixture\n" * (i + 1))
+            expected.append({"path": path, "startLine": 1, "endLine": i + 1})
+        self.head = self.commit()
+        self.event()
+        rows, many_file_calls = measure()
+        self.assertCountEqual(rows, expected)
+        self.assertEqual(many_file_calls, single_file_calls)
+
+    def assert_single_patch(self, expected):
+        with patch.object(subprocess, "Popen", wraps=subprocess.Popen) as launches:
+            self.assertEqual(self.rows(), expected)
+        patches = sum("--unified=0" in call.args[0] for call in launches.call_args_list)
+        self.assertEqual(patches, 1)
+
+    def test_type_change_and_mode_only_keep_whole_file(self):
+        (self.repo / "link.go").symlink_to("source.go")
+        self.base = self.commit()
+        (self.repo / "link.go").unlink()
+        self.write("link.go", "package fixture\n")
+        (self.repo / "source.go").chmod(0o755)
+        self.write("zz.go", "package fixture\n")
+        self.head = self.commit()
+        self.event()
+        self.assert_single_patch([
+            {"path": "link.go", "startLine": 0, "endLine": 0},
+            {"path": "source.go", "startLine": 0, "endLine": 0},
+            {"path": "zz.go", "startLine": 1, "endLine": 1},
+        ])
+
+    def test_file_replacing_directory_keeps_deletion_hunks(self):
+        self.write("nested.go/old.go", "package fixture\n")
+        self.base = self.commit()
+        (self.repo / "nested.go/old.go").unlink()
+        (self.repo / "nested.go").rmdir()
+        self.write("nested.go", "package fixture\n")
+        self.write("zz.go", "package fixture\n")
+        self.head = self.commit()
+        self.event()
+        self.assert_single_patch([
+            {"path": "nested.go", "startLine": 0, "endLine": 0},
+            {"path": "zz.go", "startLine": 1, "endLine": 1},
+        ])
+
+    def replace_directory_with_deleted_gitlink(self):
+        # Stage a gitlink without checking out a separate repository.
+        submodule = "nested.go/module"
+        self.git("update-index", "--add", "--cacheinfo", f"160000,{self.base},{submodule}")
+        self.git("commit", "-qm", "owned submodule fixture")
+        self.base = self.git("rev-parse", "HEAD")
+        self.git("update-index", "--force-remove", submodule)
+        self.write("nested.go", "package fixture\n")
+        self.head = self.commit()
+        self.event()
+
+    def test_file_replacing_directory_respects_submodule_ignore(self):
+        self.replace_directory_with_deleted_gitlink()
+        for setting, line in (("none", 0), ("all", 1)):
+            with self.subTest(setting=setting):
+                self.git("config", "diff.ignoreSubmodules", setting)
+                self.assertEqual(self.rows(), [
+                    {"path": "nested.go", "startLine": line, "endLine": line},
+                ])
+
+    def test_file_replacing_directory_respects_submodule_format(self):
+        self.replace_directory_with_deleted_gitlink()
+        for setting in ("log", "diff"):
+            with self.subTest(setting=setting):
+                self.git("config", "diff.submodule", setting)
+                self.assertEqual(self.rows(), [
+                    {"path": "nested.go", "startLine": 1, "endLine": 1},
+                ])
+
+    def test_file_replacing_gitlink_with_inline_submodule_diff(self):
+        self.git("-c", "protocol.file.allow=always", "submodule", "add", "-q",
+                 str(self.repo), "module.go")
+        self.base = self.commit()
+        self.git("rm", "-f", "module.go")
+        # Preserve the mapping to the old submodule objects in .git/modules.
+        self.git("restore", "--source=HEAD", "--staged", "--worktree", ".gitmodules")
+        self.write("module.go", "package fixture\n")
+        self.write("source.go", "package fixture\n// changed\n// tail\n")
+        self.head = self.commit()
+        self.event()
+        self.git("config", "diff.submodule", "diff")
+
+        self.assertEqual(self.rows(), [
+            {"path": "module.go", "startLine": 0, "endLine": 0},
+            {"path": "source.go", "startLine": 2, "endLine": 2},
+        ])
+
+    def test_file_replacing_directory_leaves_unrelated_deleted_blob_unfetched(self):
+        child = "nested.go/old.go"
+        unrelated = "unrelated.go"
+        self.write(child, "package fixture\n// deleted child\n")
+        self.write(unrelated, "package fixture\n// unrelated deletion\n")
+        self.base = self.commit()
+        child_blob = self.git("rev-parse", f"HEAD:{child}")
+        unrelated_blob = self.git("rev-parse", f"HEAD:{unrelated}")
+        (self.repo / child).unlink()
+        (self.repo / "nested.go").rmdir()
+        (self.repo / unrelated).unlink()
+        self.write("nested.go", "package fixture\n")
+        self.head = self.commit()
+        self.event()
+
+        # The file transport honors the filter via upload-pack. Materialize
+        # the relevant deleted child while leaving the unrelated blob missing.
+        origin = self.repo.as_uri()
+        self.git("config", "uploadpack.allowFilter", "true")
+        for lazy_fetch in ("1", "0"):
+            with self.subTest(lazy_fetch=lazy_fetch):
+                self.repo = self.root / f"blobless-{lazy_fetch}"
+                subprocess.run(["git", "clone", "--template=", "-q", "--filter=blob:none",
+                                origin, str(self.repo)], check=True)
+                os.environ["GITHUB_WORKSPACE"] = str(self.repo)
+                self.git("cat-file", "-p", child_blob)
+                missing_blob = "?" + unrelated_blob
+                self.assertIn(missing_blob, self.git("rev-list", "--objects", "--all", "--missing=print").splitlines())
+                with patch.dict(os.environ, {"GIT_NO_LAZY_FETCH": lazy_fetch}):
+                    self.assertEqual(self.rows(), [
+                        {"path": "nested.go", "startLine": 0, "endLine": 0},
+                    ])
+                self.assertIn(missing_blob, self.git("rev-list", "--objects", "--all", "--missing=print").splitlines())
 
     def test_merge_tree_coordinates_include_base_shift(self):
         self.git("checkout", "-qb", "pr")
@@ -226,7 +389,7 @@ if phase == 'interpret-results':
         budget = self.root / "budget.json"
         budget.write_text('{"analyze_seconds":30,"query_seconds":20}')
         args = SimpleNamespace(budget=str(budget), output=str(self.root / "result.sarif"),
-                               codeql=str(fake), database=str(self.root / "db"), profile="fast")
+                               codeql=str(fake), database=str(self.root / "db"), profile="fast", local_base=None)
         ci.analyze(args)
         query = json.loads((self.root / "run-queries.json").read_text())
         interpret = json.loads((self.root / "interpret-results.json").read_text())

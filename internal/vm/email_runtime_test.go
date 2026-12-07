@@ -179,6 +179,46 @@ System.assertEquals('001000000000001AAA', String.valueOf(message.getWhatId()));
 	}
 }
 
+func TestExecMessagingSingleEmailMessageTemplateIDIgnoresProjectEnum(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		apex string
+	}{
+		{name: "canonicalizes 15-character ID", apex: `
+message.setTemplateId('a01000000000001');
+System.assertEquals('a01000000000001AAA', String.valueOf(message.getTemplateId()));
+`},
+		{name: "rejects malformed ID and preserves prior ID", apex: `
+message.setTemplateId('a01000000000002AAA');
+String failure;
+try {
+    message.setTemplateId('bad');
+} catch (System.StringException ex) {
+    failure = ex.getMessage();
+}
+System.assertEquals('Invalid id: bad', failure);
+System.assertEquals('a01000000000002AAA', String.valueOf(message.getTemplateId()));
+`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			program, err := CompileAnonymousWithOptions(
+				"Messaging.SingleEmailMessage message = new Messaging.SingleEmailMessage();"+tc.apex,
+				CompileOptions{APIVersion: "67.0"},
+			)
+			if err != nil {
+				t.Fatal(err)
+			}
+			machine := New(nil)
+			if err := machine.RegisterClass(Class{Name: "Id", EnumValues: []string{"a01000000000001", "bad"}}); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := machine.Execute(program); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
 func TestExecMessagingRenderStoredEmailTemplateFullLocalAttachments(t *testing.T) {
 	program, err := CompileAnonymous(`
 Messaging.SingleEmailMessage withBody = Messaging.renderStoredEmailTemplate(

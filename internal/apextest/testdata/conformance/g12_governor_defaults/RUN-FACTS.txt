@@ -1,0 +1,17 @@
+G12 governor limits in saved Apex tests
+
+These rows are transcribed from existing captures at source API 62.0 and 67.0.
+The fixture classes are reused from those captures.
+
+- GovernorEdgeProbeTest uses the named test rows and capture receipts under
+  governor_edges/api62/istest and governor_edges/api67/istest. The fixture
+  transports successful counter observations through an assertion.
+- HeapLimitThrowTest uses the six list and map exhaustion rows per API from
+  heap_throw_point/org.tsv. The capture is also recorded in heap_limits.json.
+  The byte count is preserved here. The test checks a positive byte count and
+  the native exception text because Glade measures allocations independently.
+- SetupLimitFail uses the first named test's synchronous result from
+  ../native_conformance/test_runner_coverage/org.tsv (rows 706 and 778).
+  The table records the exception and message separately from the stack.
+
+The tier 2 audit reports the same exhaustion signatures across APIs 50–68.

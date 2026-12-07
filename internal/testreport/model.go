@@ -3,6 +3,7 @@ package testreport
 import (
 	"encoding/json"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/glade-sh/glade/internal/profile"
 	"github.com/glade-sh/glade/internal/trace"
@@ -24,11 +25,12 @@ const (
 type Reason string
 
 const (
-	ReasonTimeout            Reason = "timeout"
-	ReasonCancelled          Reason = "cancelled"
-	ReasonUnsupportedFeature Reason = "unsupported-feature"
-	ReasonAssertion          Reason = "assertion"
-	ReasonRuntimeError       Reason = "runtime-error"
+	ReasonTimeout             Reason = "timeout"
+	ReasonCancelled           Reason = "cancelled"
+	ReasonUnsupportedFeature  Reason = "unsupported-feature"
+	ReasonAssertion           Reason = "assertion"
+	ReasonRuntimeError        Reason = "runtime-error"
+	ReasonDependencySignature Reason = "dependency-signature"
 )
 
 type Run struct {
@@ -52,14 +54,16 @@ type Run struct {
 type CompileExclusion struct {
 	ClassName string `json:"className"`
 	File      string `json:"file,omitempty"`
-	// Line is the line Salesforce reports. A dependent reports its root's
-	// line, which is not a line of the dependent's own file.
+	// Line and Column describe the reported location. A dependent class
+	// typically inherits the location of the error it wraps. A trigger with
+	// its own reference diagnostic uses the location in the trigger.
 	Line      int    `json:"line,omitempty"`
+	Column    int    `json:"column,omitempty"`
 	Root      string `json:"root"`
 	DependsOn string `json:"dependsOn,omitempty"`
 	Message   string `json:"message"`
 	// Problems lists every compile problem of a root class that has more than
-	// one, in the order Salesforce lists them. Line and Message repeat the
+	// one, in the order Salesforce lists them. Line, Column and Message repeat the
 	// first, which is the problem a dependent message nests.
 	Problems []CompileProblem `json:"problems,omitempty"`
 }
@@ -67,6 +71,7 @@ type CompileExclusion struct {
 // CompileProblem is one compile problem of an excluded root class.
 type CompileProblem struct {
 	Line    int    `json:"line,omitempty"`
+	Column  int    `json:"column,omitempty"`
 	Message string `json:"message"`
 }
 
@@ -102,10 +107,11 @@ type Case struct {
 }
 
 type Problem struct {
-	Type    string       `json:"type,omitempty"`
-	Message string       `json:"message"`
-	Detail  string       `json:"detail,omitempty"`
-	Stack   []StackFrame `json:"stack,omitempty"`
+	Type           string       `json:"type,omitempty"`
+	Message        string       `json:"message"`
+	Detail         string       `json:"detail,omitempty"`
+	Stack          []StackFrame `json:"stack,omitempty"`
+	ApexStackTrace string       `json:"stackTrace,omitempty"`
 }
 
 // ResultMessage is the test-result message a report shows. Native named
@@ -118,6 +124,33 @@ func (p *Problem) ResultMessage() string {
 	}
 	return strings.TrimRight(p.Message, " ")
 }
+
+// NativeResultMessage is ResultMessage as a native named test result stores
+// it. For an Apex exception the result holds at most nativeResultLimit
+// characters of "<type>: <message>", and the cut drops the spaces it leaves
+// (grid approval-automation rows, API 50.0 through 68.0). Reports and saved
+// artifacts use ResultMessage or Message and keep the full text.
+func (p *Problem) NativeResultMessage() string {
+	message := p.ResultMessage()
+	// Apex exception class names end in Exception. Glade diagnostics use
+	// problem types such as CompileError and are not cut.
+	if p == nil || !strings.HasSuffix(strings.ToLower(p.Type), "exception") {
+		return message
+	}
+	limit := nativeResultLimit - utf8.RuneCountInString(p.Type) - len(": ")
+	if limit < 0 {
+		return message
+	}
+	for index := range message {
+		if limit == 0 {
+			return strings.TrimRight(message[:index], " ")
+		}
+		limit--
+	}
+	return message
+}
+
+const nativeResultLimit = 4000
 
 type StackFrame struct {
 	Symbol string `json:"symbol,omitempty"`

@@ -51,6 +51,137 @@ func TestHandleVisualforcePageGetRendersLabel(t *testing.T) {
 	}
 }
 
+func TestHandleVisualforcePageGetIgnoresSiblingAPIFeatureError(t *testing.T) {
+	org := testOrg()
+	source := testSourceMetadata(t)
+	pages := filepath.Join(source.Project.Root, "force-app/main/default/pages")
+	writeServerTestFile(t, filepath.Join(pages, "Good.page"), `<apex:page>Good page marker</apex:page>`)
+	writeServerTestFile(t, filepath.Join(pages, "Other.page"), `<apex:page controller="LocalOne"><apex:outputLink value="{!$Page.Bad}">Other</apex:outputLink></apex:page>`)
+	reloaded := visualforceProjectWithRejectedSibling(t, source.Project.Root)
+	source, err := NewSourceMetadataFromProject(reloaded)
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler := newVisualforceHTMLTestServer(t, &org, source)
+
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/apex/Good", nil))
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Good page marker") {
+		t.Fatalf("GET /apex/Good status = %d body = %q", rec.Code, rec.Body.String())
+	}
+}
+
+func TestHandleVisualforcePageGetIgnoresSiblingProcessingInstructionError(t *testing.T) {
+	for _, tc := range []struct{ name, instruction string }{
+		{"outputText", `<?p > <apex:outputText value="AFTERPI"/> ?>`},
+		{"flow", `<?p > <flow:interview/> ?>`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			org := testOrg()
+			source := testSourceMetadata(t)
+			root := filepath.Join(source.Project.Root, "force-app/main/default")
+			pages := filepath.Join(root, "pages")
+			writeServerTestFile(t, filepath.Join(pages, "Bad.page"), `<apex:page>`+tc.instruction+`</apex:page>`)
+			writeServerTestFile(t, filepath.Join(pages, "Bad.page-meta.xml"), `<ApexPage><apiVersion>65.0</apiVersion><label>Bad</label></ApexPage>`)
+			writeServerTestFile(t, filepath.Join(pages, "Good.page"), `<apex:page><c:Marker/></apex:page>`)
+			writeServerTestFile(t, filepath.Join(pages, "Good.page-meta.xml"), `<ApexPage><apiVersion>65.0</apiVersion><label>Good</label></ApexPage>`)
+			writeServerTestFile(t, filepath.Join(root, "components", "Marker.component"), `<apex:component>Good page marker</apex:component>`)
+			p, err := project.Load(source.Project.Root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			source, err = NewSourceMetadataFromProject(p)
+			if err != nil {
+				t.Fatal(err)
+			}
+			handler := newVisualforceHTMLTestServer(t, &org, source)
+
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/apex/Good", nil))
+			if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Good page marker") {
+				t.Fatalf("GET /apex/Good status = %d body = %q", rec.Code, rec.Body.String())
+			}
+
+			rec = httptest.NewRecorder()
+			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/apex/Bad", nil))
+			if rec.Code < http.StatusBadRequest || !strings.Contains(rec.Body.String(), "apex:relaxedContent") {
+				t.Fatalf("GET /apex/Bad status = %d body = %q", rec.Code, rec.Body.String())
+			}
+		})
+	}
+}
+
+func TestHandleVisualforcePageGetChecksExplicitInclude(t *testing.T) {
+	for _, tc := range []struct {
+		name, version, parentVersion, childMarkup, wantError string
+	}{
+		{"accepted", "65.0", "65.0", `<apex:page><apex:slds lightningStyleMode="SLDS1"/>Child marker</apex:page>`, ""},
+		{"rejected SLDS", "64.0", "65.0", `<apex:page><apex:slds lightningStyleMode="SLDS1"/>Child marker</apex:page>`, "Included page does not exist"},
+		{"rejected inputField", "48.0", "49.0", `<apex:page standardController="Account"><apex:form><apex:inputField value="{!Account.Name}" ignoreEditPermissionForRendering="true"/></apex:form>Child marker</apex:page>`, "Included page does not exist"},
+		{"invalid expression in rejected SLDS page", "64.0", "65.0", `<apex:page><apex:slds lightningStyleMode="SLDS1"/><apex:outputText rendered="false" value="{!DOESNOTEXIST()}"/>Child marker</apex:page>`, "Unknown function DOESNOTEXIST. Check spelling."},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			org := testOrg()
+			source := testSourceMetadata(t)
+			root := source.Project.Root
+			pages := filepath.Join(root, "force-app/main/default/pages")
+			writeServerTestFile(t, filepath.Join(pages, "Child.page"), tc.childMarkup)
+			writeServerTestFile(t, filepath.Join(pages, "Child.page-meta.xml"), `<ApexPage><apiVersion>`+tc.version+`</apiVersion><label>Child</label></ApexPage>`)
+			writeServerTestFile(t, filepath.Join(pages, "Parent.page"), `<apex:page>Parent marker<apex:include pageName="Child"/></apex:page>`)
+			writeServerTestFile(t, filepath.Join(pages, "Parent.page-meta.xml"), `<ApexPage><apiVersion>`+tc.parentVersion+`</apiVersion><label>Parent</label></ApexPage>`)
+			writeServerTestFile(t, filepath.Join(pages, "Unrelated.page"), `<apex:page>Unrelated marker</apex:page>`)
+			reloaded, err := project.Load(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			source, err = NewSourceMetadataFromProject(reloaded)
+			if err != nil {
+				t.Fatal(err)
+			}
+			handler := newVisualforceHTMLTestServer(t, &org, source)
+
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/apex/Parent", nil))
+			body := rec.Body.String()
+			parentRendered := strings.Contains(body, "Parent marker")
+			childRendered := strings.Contains(body, "Child marker")
+			if tc.wantError == "" {
+				if rec.Code != http.StatusOK || !parentRendered || !childRendered {
+					t.Fatalf("GET /apex/Parent status = %d, parent rendered = %t, child rendered = %t", rec.Code, parentRendered, childRendered)
+				}
+			} else if hasError := strings.Contains(body, tc.wantError); rec.Code < http.StatusBadRequest || !hasError || parentRendered || childRendered {
+				t.Fatalf("GET /apex/Parent status = %d, has %q = %t, parent rendered = %t, child rendered = %t", rec.Code, tc.wantError, hasError, parentRendered, childRendered)
+			}
+
+			rec = httptest.NewRecorder()
+			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/apex/Unrelated", nil))
+			if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Unrelated marker") {
+				t.Fatalf("GET /apex/Unrelated status = %d, want 200 with unrelated marker", rec.Code)
+			}
+
+			if tc.wantError != "" {
+				rec = httptest.NewRecorder()
+				handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/apex/Child", nil))
+				if rec.Code < http.StatusBadRequest || !strings.Contains(rec.Body.String(), "requires API version") {
+					t.Fatalf("GET /apex/Child status = %d, want API requirement error", rec.Code)
+				}
+			}
+		})
+	}
+}
+
+func visualforceProjectWithRejectedSibling(t *testing.T, root string) project.Project {
+	t.Helper()
+	pages := filepath.Join(root, "force-app/main/default/pages")
+	writeServerTestFile(t, filepath.Join(pages, "Bad.page"), `<apex:page><apex:slds lightningStyleMode="SLDS1"/></apex:page>`)
+	writeServerTestFile(t, filepath.Join(pages, "Bad.page-meta.xml"), `<ApexPage><apiVersion>64.0</apiVersion><label>Bad</label></ApexPage>`)
+	reloaded, err := project.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return reloaded
+}
+
 func TestVisualforceRequestsClearVMRenderEnvironment(t *testing.T) {
 	org := testOrg()
 	source := testSourceMetadata(t)
@@ -156,6 +287,7 @@ func TestHandleVisualforcePageGetPreservesQueryStringForStandardController(t *te
 
 func TestHandleVisualforcePagePostBindsMultipartUploadFields(t *testing.T) {
 	handler := newVisualforceUploadFixtureServer(t)
+	handler.Source.Project = visualforceProjectWithRejectedSibling(t, handler.Source.Project.Root)
 	secret, err := handler.visualforceViewStateSecretBytes()
 	if err != nil {
 		t.Fatal(err)

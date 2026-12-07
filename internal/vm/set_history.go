@@ -1,10 +1,6 @@
 package vm
 
-import (
-	"strings"
-
-	"github.com/glade-sh/glade/internal/apexversion"
-)
+import "strings"
 
 // A missing/untracked tag preserves the baseline of producers without VM
 // insertion context (plain Set and JSON collection producers).
@@ -92,16 +88,10 @@ func (vm *VM) sameSetClassIdentity(left, right string) bool {
 	return leftOK && rightOK && strings.EqualFold(runtimeClassName(leftClass), runtimeClassName(rightClass))
 }
 
-// The observed plain bulk/copy shapes retain distinct equals-only identities.
-// Other producers, APIs and namespace contexts keep their existing capture.
+// Plain bulk/copy shapes retain distinct equals-only identities in the
+// native API 50.0, 58.0, 62.0, 67.0 and 68.0 observations.
 func (vm *VM) captureBulkSetInsertionHash(setType string, value Value) (setInsertionHash, error) {
-	version := vm.currentMethod.APIVersion
-	if version == "" && vm.Org != nil {
-		version = vm.Org.APIVersion
-	}
-	major, known := apexversion.Major(version)
-	if known && (major == 62 || major == 67 || major == 68) && vm.currentMethod.Namespace == "" &&
-		(vm.Org == nil || vm.Org.Namespace == "") {
+	if vm.currentMethod.Namespace == "" && (vm.Org == nil || vm.Org.Namespace == "") {
 		return vm.captureTypedSetInsertionHash(setType, value)
 	}
 	return vm.captureSetInsertionHash(value)

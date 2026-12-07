@@ -1,0 +1,1 @@
+@IsTest private class OrgLimitsKeysWithTry2Test { @IsTest static void probe(){String observed='UNSET'; try { List<String> keys=new List<String>(OrgLimits.getMap().keySet()); keys.sort(); observed=JSON.serialize(keys); } catch (Exception e) { observed = 'EXC|' + e.getTypeName() + '|' + String.valueOf(e.getMessage()); } System.assert(false, 'OBS|' + observed);} }

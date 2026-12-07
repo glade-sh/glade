@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -73,32 +74,38 @@ func TestCalloutUncommittedNativeRows(t *testing.T) {
 	}
 }
 
+func pendingWorkProject(t *testing.T, api string) string {
+	t.Helper()
+	root := t.TempDir()
+	sourceRoot := filepath.Join(pendingWorkFixture, "project")
+	if err := filepath.WalkDir(sourceRoot, func(path string, entry fs.DirEntry, err error) error {
+		if err == nil && entry.IsDir() && (entry.Name() == ".sf" || entry.Name() == ".sfdx") {
+			return fs.SkipDir
+		}
+		if err != nil || entry.IsDir() {
+			return err
+		}
+		rel, err := filepath.Rel(sourceRoot, path)
+		if err != nil {
+			return err
+		}
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		writeFile(t, filepath.Join(root, rel), strings.ReplaceAll(string(raw), "67.0", api))
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	return root
+}
+
 func TestCalloutUncommittedNativeConformance(t *testing.T) {
 	t.Run("test_boundaries", checkCalloutUncommittedBoundaryNativeConformance)
 	for _, api := range []string{"62.0", "67.0"} {
 		t.Run(api, func(t *testing.T) {
-			root := t.TempDir()
-			sourceRoot := filepath.Join(pendingWorkFixture, "project")
-			if err := filepath.WalkDir(sourceRoot, func(path string, entry fs.DirEntry, err error) error {
-				if err == nil && entry.IsDir() && (entry.Name() == ".sf" || entry.Name() == ".sfdx") {
-					return fs.SkipDir
-				}
-				if err != nil || entry.IsDir() {
-					return err
-				}
-				rel, err := filepath.Rel(sourceRoot, path)
-				if err != nil {
-					return err
-				}
-				raw, err := os.ReadFile(path)
-				if err != nil {
-					return err
-				}
-				writeFile(t, filepath.Join(root, rel), strings.ReplaceAll(string(raw), "67.0", api))
-				return nil
-			}); err != nil {
-				t.Fatal(err)
-			}
+			root := pendingWorkProject(t, api)
 			index := loadTestIndex(t, root)
 			analysis := sema.Analyze(index)
 			if index.HasErrors() || analysis.HasErrors() {
@@ -187,6 +194,43 @@ func TestCalloutUncommittedNativeConformance(t *testing.T) {
 					t.Errorf("observed %d/%d project rows", len(seen), len(want))
 				}
 			})
+		})
+	}
+}
+
+// TestCalloutUncommittedFutureNativeConformance replays the saved tests from
+// round-three bucket de68a8c2fa using the same Apex and metadata as capture.
+// Source: campaign/advisor/oracle-fast-ledger-C1 at 8cd4ff168 (native
+// file suffixes f415eacdf2 and b5082a7219). The lexical probe is
+// remaining-67d7e3cc11f540f356c629ac and the qualified probe is
+// remaining-4d182b60631d6b0c2cbb70ab.
+func TestCalloutUncommittedFutureNativeConformance(t *testing.T) {
+	rows := readReleaseGateTSV(t, filepath.Join(pendingWorkFixture, "r3-future-org.tsv"), "source_api,uw10,UW10Qualified")
+	if len(rows) != 19 {
+		t.Fatalf("expected 19 source APIs, got %d", len(rows))
+	}
+	for number, row := range rows {
+		api := row[0]
+		if api != fmt.Sprintf("%d.0", 50+number) {
+			t.Fatalf("unexpected source API %q", api)
+		}
+		t.Run(api, func(t *testing.T) {
+			index := loadTestIndex(t, pendingWorkProject(t, api))
+			for column, method := range []string{"uw10", "UW10Qualified"} {
+				t.Run(method, func(t *testing.T) {
+					run := Run(index, Options{SelectedClasses: []string{"PendingWorkObservationTest"}, SelectedMethod: method, NoDiskCache: true, Parallelism: 1})
+					if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
+						t.Fatalf("unexpected test selection: %+v", run.Summary())
+					}
+					result := run.Suites[0].Cases[0]
+					if result.Problem == nil || result.Problem.Type != "System.AssertException" {
+						t.Fatalf("missing assertion observation: %+v", result.Problem)
+					}
+					if want := row[column+1]; result.Problem.Message != want {
+						t.Errorf("native %q; Glade %q", want, result.Problem.Message)
+					}
+				})
+			}
 		})
 	}
 }

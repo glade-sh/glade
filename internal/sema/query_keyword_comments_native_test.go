@@ -58,3 +58,24 @@ func TestQueryKeywordCommentExtractionNativeRows(t *testing.T) {
 		})
 	}
 }
+
+// Native executeAnonymous points to the opening bracket when a block comment
+// precedes FIND. The named and test routes accept the same literal.
+// Native anonymous and named controls at API 50: query_keyword_comments/org.tsv:29-31.
+func TestAnonymousSOSLLeadingCommentNativeDiagnostic(t *testing.T) {
+	const dir = "testdata/query_keyword_comments"
+	cases, rows := readCapturedBodyRows(t, dir)
+	for _, row := range rows {
+		if row[1] != "anonymous" || row[2] != "sosl_comment_boundary" {
+			continue
+		}
+		t.Run(row[0], func(t *testing.T) {
+			body := cases[row[2]].Body
+			idx := capturedBodyIndex(t, dir, row[0], row[1], body)
+			got := AnalyzeAnonymous(idx, body, row[0]).Diagnostics
+			if len(got) != 1 || got[0].Message != row[4] || got[0].NativeMessage != row[4] || got[0].Range == nil || got[0].Range.Start.Offset != strings.IndexByte(body, '[') {
+				t.Fatalf("native %s at opening bracket, got %+v", row[4], got)
+			}
+		})
+	}
+}

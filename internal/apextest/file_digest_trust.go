@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"crypto/sha256"
+	"errors"
 	"os"
 	"sync"
 	"sync/atomic"
@@ -13,8 +14,8 @@ import (
 // fileDigestTrustAge is how long a file must have been unmodified, by both its
 // mtime and ctime, before a matching stat stamp stands in for re-hashing it.
 // Filesystem timestamps can be coarser than the gap between two writes, so a
-// file touched inside this window is always hashed again (the "racily clean"
-// rule). Older files are trusted only while dev, inode, size, mtime and ctime
+// file touched inside this window requires fresh bytes or a still-valid
+// clock proof. Older files are trusted only while dev, inode, size, mtime and ctime
 // all still match the stamp taken when their content was hashed.
 const fileDigestTrustAge = 2 * time.Second
 
@@ -22,6 +23,7 @@ const fileDigestTrustAge = 2 * time.Second
 const fileDigestTrustMaxEntries = 1 << 18
 
 type trustedFileDigest struct {
+	proof  *fileClockProof // nil for a digest admitted by age alone
 	stamp  filestamp.Stamp
 	digest [sha256.Size]byte
 }
@@ -34,8 +36,12 @@ var (
 	recentVisualforceSharedBytes int64
 
 	// Test seams.
-	fileDigestClock    atomic.Pointer[func() time.Time]
-	fileDigestReadHook atomic.Pointer[func(string)]
+	fileDigestClock       atomic.Pointer[func() time.Time]
+	fileDigestReadHook    atomic.Pointer[func(string)]
+	requestDigestStatHook atomic.Pointer[func(string) (filestamp.Stamp, bool)]
+	// fileDigestAfterOpenHook runs after a validation read opened its file
+	// and before it reads a byte.
+	fileDigestAfterOpenHook atomic.Pointer[func(string)]
 )
 
 func fileDigestNow() time.Time {
@@ -43,6 +49,16 @@ func fileDigestNow() time.Time {
 		return (*now)()
 	}
 	return time.Now()
+}
+
+// requestDigestStat is the stat a request's validation boundaries compare
+// against. Tests replace it to model a filesystem whose stamp does not move
+// across a same-size write.
+func requestDigestStat(path string) (filestamp.Stamp, bool) {
+	if stat := requestDigestStatHook.Load(); stat != nil {
+		return (*stat)(path)
+	}
+	return filestamp.Stat(path)
 }
 
 // SetFileDigestReadHookForTesting observes every physical read a source
@@ -69,23 +85,25 @@ func resetFileDigestTrust() {
 // trustedCurrentFileDigest returns a previously hashed digest only while the
 // filesystem still reports the exact trusted file identity.
 func trustedCurrentFileDigest(path string) ([sha256.Size]byte, bool) {
-	digest, _, ok := trustedCurrentFileDigestStamped(path)
-	return digest, ok
+	entry, ok := trustedFileDigestForObservation(path, filestamp.Stamp{}, false)
+	return entry.digest, ok
 }
 
-// trustedCurrentFileDigestStamped also reports the trusted identity the
-// digest was reused under.
-func trustedCurrentFileDigestStamped(path string) (digest [sha256.Size]byte, stamp filestamp.Stamp, ok bool) {
+// trustedFileDigestForObservation can reuse a stamp already taken at this
+// validation boundary. If it cannot prove a hit, check the live path as usual.
+func trustedFileDigestForObservation(path string, observed filestamp.Stamp, observedOK bool) (trustedFileDigest, bool) {
 	fileDigestTrustMu.Lock()
 	entry, hit := fileDigestTrust[path]
 	fileDigestTrustMu.Unlock()
-	if !hit {
-		return [sha256.Size]byte{}, filestamp.Stamp{}, false
+	if hit {
+		if !observedOK || entry.stamp != observed {
+			observed, observedOK = requestDigestStat(path)
+		}
+		if observedOK && entry.stamp == observed && entry.proof.valid() {
+			return entry, true
+		}
 	}
-	if current, stamped := filestamp.Stat(path); stamped && entry.stamp == current {
-		return entry.digest, current, true
-	}
-	return [sha256.Size]byte{}, filestamp.Stamp{}, false
+	return trustedFileDigest{}, false
 }
 
 // oldTrustedVisualforceDigest combines the old-file check with the existing
@@ -102,7 +120,7 @@ func oldTrustedVisualforceDigest(path string) ([sha256.Size]byte, bool) {
 	if !ok || !stamp.OlderThan(fileDigestNow(), fileDigestTrustAge) {
 		return [sha256.Size]byte{}, false
 	}
-	if hit && stamp == entry.stamp {
+	if hit && stamp == entry.stamp && entry.proof.valid() {
 		return entry.digest, true
 	}
 	// A snapshot taken while the file was recent becomes trustworthy only
@@ -135,84 +153,103 @@ func currentFileDigest(path string) ([sha256.Size]byte, error) {
 	return digest, err
 }
 
+// errSourceUnstable reports a file that kept changing, or kept being
+// replaced, while it was read.
+var errSourceUnstable = errors.New("source changed while it was read")
+
+// fileDigestReadAttempts bounds the rereads of a file that changes under the
+// read. An unchanged file is read once.
+const fileDigestReadAttempts = 3
+
 // currentFileDigestStamped also reports the stat stamp proven unchanged
-// across the read, so a request memo can reuse the digest while the same
-// stamp is still on disk. stamped is false when the read failed or the file
-// could not be proven unchanged; such a digest must never be memoized.
+// across the read. stamped is false when the platform has no trustworthy
+// stamp for the file; such a digest must never be memoized.
 func currentFileDigestStamped(path string) ([sha256.Size]byte, error, filestamp.Stamp, bool) {
-	if trusted, stamp, ok := trustedCurrentFileDigestStamped(path); ok {
-		return trusted, nil, stamp, true
+	entry, trust, err := currentFileDigestWithClockProof(path, filestamp.Stamp{}, false, nil)
+	return entry.digest, err, entry.stamp, trust != digestUnstamped
+}
+
+// A stable stamp brackets one read. Only admission by age or clock proof
+// also allows later validation boundaries to reuse it.
+type digestReadTrust uint8
+
+const (
+	digestUnstamped digestReadTrust = iota
+	digestStamped
+	digestAdmitted
+)
+
+// currentFileDigestWithClockProof can also promote a recently saved file
+// whose exact pre-read stamp was shown to be quiet by a device clock probe.
+func currentFileDigestWithClockProof(path string, observed filestamp.Stamp, observedOK bool, proof *fileClockProof) (trustedFileDigest, digestReadTrust, error) {
+	if entry, ok := trustedFileDigestForObservation(path, observed, observedOK); ok {
+		return entry, digestAdmitted, nil
 	}
-	file, err := os.Open(path) // #nosec G304 -- indexed source or its fixed metadata companion.
-	if err != nil {
-		return [sha256.Size]byte{}, err, filestamp.Stamp{}, false
-	}
-	defer file.Close()
-	if hook := fileDigestReadHook.Load(); hook != nil {
-		(*hook)(path)
-	}
-	hashedAt := fileDigestNow()
-	before, beforeOK := filestamp.Fstat(file)
-	hash := sha256.New()
-	if _, err := filestamp.CopyPooled(hash, file); err != nil {
-		return [sha256.Size]byte{}, err, filestamp.Stamp{}, false
-	}
+	return readCurrentFileDigest(path, observed, proof)
+}
+
+// readCurrentFileDigest hashes the file path names now. The digest is
+// returned only when path, stated after the read, still names the file that
+// was opened, under the stamp that file had before its first byte was read.
+// That one comparison covers both a write during the read and an editor that
+// saves by writing a temporary file and renaming it over path: the old bytes
+// stay readable through a descriptor opened before the rename, and they are
+// no longer the content of path. A read that fails the check is repeated.
+func readCurrentFileDigest(path string, expected filestamp.Stamp, proof *fileClockProof) (trustedFileDigest, digestReadTrust, error) {
 	var digest [sha256.Size]byte
-	hash.Sum(digest[:0])
-	after, afterOK := filestamp.Fstat(file)
-	if !beforeOK || !afterOK || before != after {
-		return digest, nil, filestamp.Stamp{}, false
-	}
-	if after.OlderThan(hashedAt, fileDigestTrustAge) {
-		fileDigestTrustMu.Lock()
-		if len(fileDigestTrust) >= fileDigestTrustMaxEntries {
-			clear(fileDigestTrust)
+	for attempt := 0; attempt < fileDigestReadAttempts; attempt++ {
+		file, err := os.Open(path) // #nosec G304 -- indexed source or its fixed metadata companion.
+		if err != nil {
+			return trustedFileDigest{}, digestUnstamped, err
 		}
-		fileDigestTrust[path] = trustedFileDigest{stamp: after, digest: digest}
-		fileDigestTrustMu.Unlock()
+		if hook := fileDigestReadHook.Load(); hook != nil {
+			(*hook)(path)
+		}
+		if hook := fileDigestAfterOpenHook.Load(); hook != nil {
+			(*hook)(path)
+		}
+		hashedAt := fileDigestNow()
+		beforeInfo, before, beforeOK := filestamp.FstatWithInfo(file)
+		hash := sha256.New()
+		_, copyErr := filestamp.CopyPooled(hash, file)
+		_ = file.Close()
+		if copyErr != nil {
+			return trustedFileDigest{}, digestUnstamped, copyErr
+		}
+		if beforeInfo == nil {
+			return trustedFileDigest{}, digestUnstamped, errSourceUnstable
+		}
+		hash.Sum(digest[:0])
+		liveInfo, live, liveOK := filestamp.StatWithInfo(path)
+		if liveInfo == nil || !os.SameFile(beforeInfo, liveInfo) || !sameFileObservation(beforeInfo, liveInfo) {
+			continue
+		}
+		if !beforeOK || !liveOK {
+			// No trustworthy stamp here. The identity, size and mtime held.
+			return trustedFileDigest{digest: digest}, digestUnstamped, nil
+		}
+		if before != live {
+			continue
+		}
+		entry := trustedFileDigest{stamp: live, digest: digest}
+		old := live.OlderThan(hashedAt, fileDigestTrustAge)
+		if !old && live == expected {
+			entry.proof = proof
+		}
+		if old || entry.proof != nil {
+			fileDigestTrustMu.Lock()
+			if len(fileDigestTrust) >= fileDigestTrustMaxEntries {
+				clear(fileDigestTrust)
+			}
+			fileDigestTrust[path] = entry
+			fileDigestTrustMu.Unlock()
+			return entry, digestAdmitted, nil
+		}
+		return entry, digestStamped, nil
 	}
-	return digest, nil, after, true
+	return trustedFileDigest{}, digestUnstamped, errSourceUnstable
 }
 
-// requestFileDigests remembers, for one request, the stat stamp and digest of
-// every source file already validated. Repeated validation boundaries inside
-// one request reuse the recorded digest while the stamp still matches, so a
-// racily clean file is read and hashed once per request instead of once per
-// boundary. A save between boundaries changes the stamp and forces a fresh
-// read, so mid-request edits are detected exactly as before, and entries
-// never outlive the request that recorded them.
-type requestFileDigests struct {
-	mu      sync.Mutex
-	entries map[string]requestFileDigestEntry
-}
-
-type requestFileDigestEntry struct {
-	stamp  filestamp.Stamp
-	digest [sha256.Size]byte
-}
-
-// digest returns the SHA-256 of path's current content, reusing this
-// request's earlier read while the file reports the same unchanged stamp.
-func (r *requestFileDigests) digest(path string) ([sha256.Size]byte, error) {
-	if r == nil {
-		return currentFileDigest(path)
-	}
-	r.mu.Lock()
-	entry, hit := r.entries[path]
-	r.mu.Unlock()
-	if hit {
-		if stamp, ok := filestamp.Stat(path); ok && entry.stamp == stamp {
-			return entry.digest, nil
-		}
-	}
-	digest, err, stamp, stamped := currentFileDigestStamped(path)
-	if stamped && err == nil {
-		r.mu.Lock()
-		if r.entries == nil {
-			r.entries = make(map[string]requestFileDigestEntry)
-		}
-		r.entries[path] = requestFileDigestEntry{stamp: stamp, digest: digest}
-		r.mu.Unlock()
-	}
-	return digest, err
+func sameFileObservation(a, b os.FileInfo) bool {
+	return a.Size() == b.Size() && a.ModTime().Equal(b.ModTime())
 }

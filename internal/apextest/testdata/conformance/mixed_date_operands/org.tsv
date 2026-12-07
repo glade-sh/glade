@@ -1,0 +1,73 @@
+case	api	route	operator_and_operands	observation
+zero_in	50.0	anonymous	IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_not_in	50.0	anonymous	NOT IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+nonzero_in	50.0	anonymous	IN (TODAY, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_only	50.0	anonymous	IN (TODAY, YESTERDAY)	success
+relative_and_null	50.0	anonymous	IN (TODAY, null)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_and_bind	50.0	anonymous	IN (TODAY, :day)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_in	50.0	istest	IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_not_in	50.0	istest	NOT IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+nonzero_in	50.0	istest	IN (TODAY, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_only	50.0	istest	IN (TODAY, YESTERDAY)	success
+relative_and_null	50.0	istest	IN (TODAY, null)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_and_bind	50.0	istest	IN (TODAY, :day)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_in	62.0	anonymous	IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_not_in	62.0	anonymous	NOT IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+nonzero_in	62.0	anonymous	IN (TODAY, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_only	62.0	anonymous	IN (TODAY, YESTERDAY)	success
+relative_and_null	62.0	anonymous	IN (TODAY, null)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_and_bind	62.0	anonymous	IN (TODAY, :day)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_in	62.0	istest	IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_not_in	62.0	istest	NOT IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+nonzero_in	62.0	istest	IN (TODAY, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_only	62.0	istest	IN (TODAY, YESTERDAY)	success
+relative_and_null	62.0	istest	IN (TODAY, null)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_and_bind	62.0	istest	IN (TODAY, :day)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_in	65.0	anonymous	IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_not_in	65.0	anonymous	NOT IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+nonzero_in	65.0	anonymous	IN (TODAY, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_only	65.0	anonymous	IN (TODAY, YESTERDAY)	success
+relative_and_null	65.0	anonymous	IN (TODAY, null)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_and_bind	65.0	anonymous	IN (TODAY, :day)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_in	65.0	istest	IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_not_in	65.0	istest	NOT IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+nonzero_in	65.0	istest	IN (TODAY, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_only	65.0	istest	IN (TODAY, YESTERDAY)	success
+relative_and_null	65.0	istest	IN (TODAY, null)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_and_bind	65.0	istest	IN (TODAY, :day)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_in	68.0	anonymous	IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_not_in	68.0	anonymous	NOT IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+nonzero_in	68.0	anonymous	IN (TODAY, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_only	68.0	anonymous	IN (TODAY, YESTERDAY)	success
+relative_and_null	68.0	anonymous	IN (TODAY, null)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_and_bind	68.0	anonymous	IN (TODAY, :day)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_in	68.0	istest	IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_not_in	68.0	istest	NOT IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+nonzero_in	68.0	istest	IN (TODAY, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_only	68.0	istest	IN (TODAY, YESTERDAY)	success
+relative_and_null	68.0	istest	IN (TODAY, null)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_and_bind	68.0	istest	IN (TODAY, :day)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_in	63.0	istest	IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_not_in	63.0	istest	NOT IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+nonzero_in	63.0	istest	IN (TODAY, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_only	63.0	istest	IN (TODAY, YESTERDAY)	success
+relative_and_null	63.0	istest	IN (TODAY, null)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_and_bind	63.0	istest	IN (TODAY, :day)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_in	64.0	istest	IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_not_in	64.0	istest	NOT IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+nonzero_in	64.0	istest	IN (TODAY, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_only	64.0	istest	IN (TODAY, YESTERDAY)	success
+relative_and_null	64.0	istest	IN (TODAY, null)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_and_bind	64.0	istest	IN (TODAY, :day)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_in	66.0	istest	IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_not_in	66.0	istest	NOT IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+nonzero_in	66.0	istest	IN (TODAY, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_only	66.0	istest	IN (TODAY, YESTERDAY)	success
+relative_and_null	66.0	istest	IN (TODAY, null)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_and_bind	66.0	istest	IN (TODAY, :day)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_in	67.0	istest	IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+zero_not_in	67.0	istest	NOT IN (LAST_N_WEEKS:0, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+nonzero_in	67.0	istest	IN (TODAY, 2026-11-26)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_only	67.0	istest	IN (TODAY, YESTERDAY)	success
+relative_and_null	67.0	istest	IN (TODAY, null)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition
+relative_and_bind	67.0	istest	IN (TODAY, :day)	System.UnexpectedException: cannot mix special dates and regular dates in one IN condition

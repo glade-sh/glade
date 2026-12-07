@@ -1,0 +1,7 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+r3g5_37_globalAndNull_test	50.0	istest	true	Passed	global=613;calls=1;null=System.NullPointerException;calls=1	50.0	n/a	n/a
+r3g5_37_globalAndNull_test	51.0	istest	true	Passed	global=613;calls=1;null=System.NullPointerException;calls=1	51.0	n/a	n/a
+r3g5_37_globalAndNull_saved	50.0	saved class	true	true	global=613;calls=1;null=System.NullPointerException;calls=1	50.0	n/a	n/a
+r3g5_37_globalAndNull_saved	51.0	saved class	true	true	global=613;calls=1;null=System.NullPointerException;calls=1	51.0	n/a	n/a
+r3g5_37_globalAndNull_anonymous	50.0	anonymous	true	true	global=613;calls=1;null=System.NullPointerException;calls=1	n/a	n/a	n/a
+r3g5_37_globalAndNull_anonymous	51.0	anonymous	true	true	global=613;calls=1;null=System.NullPointerException;calls=1	n/a	n/a	n/a

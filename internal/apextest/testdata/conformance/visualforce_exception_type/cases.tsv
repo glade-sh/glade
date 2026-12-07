@@ -1,0 +1,15 @@
+source_api	route	case	source	expected_outcome
+62.0	isTest	control	System.assertEquals(2, 1 + 1);	Pass
+62.0	isTest	userThrown	throw new VisualforceException('x');	Fail
+62.0	isTest	rethrowCaught	try { new PageReference('/apex/ContentProbe').getContent(); } catch (Exception e) { throw e; }	Fail
+62.0	isTest	rewrapCaught	try { new PageReference('/apex/ContentProbe').getContent(); } catch (Exception e) { throw new VisualforceException(e.getMessage()); }	Fail
+62.0	isTest	userThrownType	try { throw new VisualforceException('x'); } catch (Exception observed) { System.assert(false, 'caught=' + observed.getTypeName() + '|' + observed.getMessage()); }	Fail
+62.0	isTest	rethrowCaughtType	try { try { new PageReference('/apex/ContentProbe').getContent(); } catch (Exception e) { throw e; } } catch (Exception observed) { System.assert(false, 'caught=' + observed.getTypeName() + '|' + observed.getMessage()); }	Fail
+62.0	isTest	rewrapCaughtType	try { try { new PageReference('/apex/ContentProbe').getContent(); } catch (Exception e) { throw new VisualforceException(e.getMessage()); } } catch (Exception observed) { System.assert(false, 'caught=' + observed.getTypeName() + '|' + observed.getMessage()); }	Fail
+67.0	isTest	control	System.assertEquals(2, 1 + 1);	Pass
+67.0	isTest	userThrown	throw new VisualforceException('x');	Fail
+67.0	isTest	rethrowCaught	try { new PageReference('/apex/ContentProbe').getContent(); } catch (Exception e) { throw e; }	Fail
+67.0	isTest	rewrapCaught	try { new PageReference('/apex/ContentProbe').getContent(); } catch (Exception e) { throw new VisualforceException(e.getMessage()); }	Fail
+67.0	isTest	userThrownType	try { throw new VisualforceException('x'); } catch (Exception observed) { System.assert(false, 'caught=' + observed.getTypeName() + '|' + observed.getMessage()); }	Fail
+67.0	isTest	rethrowCaughtType	try { try { new PageReference('/apex/ContentProbe').getContent(); } catch (Exception e) { throw e; } } catch (Exception observed) { System.assert(false, 'caught=' + observed.getTypeName() + '|' + observed.getMessage()); }	Fail
+67.0	isTest	rewrapCaughtType	try { try { new PageReference('/apex/ContentProbe').getContent(); } catch (Exception e) { throw new VisualforceException(e.getMessage()); } } catch (Exception observed) { System.assert(false, 'caught=' + observed.getTypeName() + '|' + observed.getMessage()); }	Fail

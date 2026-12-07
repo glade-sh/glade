@@ -40,3 +40,29 @@ func TestAddressLocationAssignmentIdentity(t *testing.T) {
 		}
 	}
 }
+
+func TestProjectSchemaAddressMethod(t *testing.T) {
+	const caller = `public class Probe {
+        public String city(Schema.Address address) { return address.getCity(); }
+    }`
+	for _, projectAddress := range []bool{false, true} {
+		name := "schema record"
+		files := map[string]string{"Probe.cls": caller}
+		if projectAddress {
+			name = "project class"
+			files["Schema.cls"] = `public class Schema {
+                public class Address { public String getCity() { return 'Paris'; } }
+            }`
+		}
+		t.Run(name, func(t *testing.T) {
+			result := analyzeDeclarationProjectWithAPIVersion(t, files, "67.0")
+			if projectAddress {
+				if result.HasErrors() {
+					t.Fatalf("project method rejected: %v", result.Diagnostics)
+				}
+			} else if !hasDiagnosticCode(result.Diagnostics, "GLADESEMA008") {
+				t.Fatalf("expected record call diagnostic: %v", result.Diagnostics)
+			}
+		})
+	}
+}

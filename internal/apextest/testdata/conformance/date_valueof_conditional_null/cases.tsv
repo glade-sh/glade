@@ -1,0 +1,9 @@
+id	source_apis	routes	input	observed
+primary-populated	62.0,67.0,68.0	isTest,anonymous	primary type matches, both Dates populated	"2024-02-29"
+secondary-populated	62.0,67.0,68.0	isTest,anonymous	secondary type matches, both Dates populated	"2025-07-19"
+inline-null	62.0,67.0,68.0	isTest,anonymous	primary type matches, both Dates null, literal null fallback	null
+date-cast-fallback	62.0,67.0,68.0	isTest,anonymous	same inputs, final fallback cast to Date	null
+date-local	62.0,67.0,68.0	isTest,anonymous	same inputs, store ternary in Date local before valueOf	null
+string-null	62.0,67.0,68.0	isTest,anonymous	String local set to null	"System.NullPointerException: Argument cannot be null."
+object-null	62.0,67.0,68.0	isTest,anonymous	Object local set to null	null
+static-object-from-string	62.0,67.0,68.0	isTest,anonymous	static Object field assigned from a null String local	null

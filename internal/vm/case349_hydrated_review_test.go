@@ -93,7 +93,7 @@ func TestCase349HydratedPersonFieldProvenance(t *testing.T) {
 					candidate.MarkDMLTriggerAssignment(field)
 				}
 				records := []storage.Record{candidate}
-				removeUnchangedHydratedPersonFields(records, []storage.Record{input}, []storage.Record{old})
+				removeUnchangedHydratedDMLFields(records, []storage.Record{input}, []storage.Record{old})
 				_, present := records[0].GetField(field)
 				if present != (scenario != "hydrated" && !(field == "Name" && scenario == "trigger")) {
 					t.Fatalf("presence=%t for %s", present, scenario)

@@ -1,0 +1,5 @@
+id	route	source	method	apis
+emptyList	istest	SelectorCopyTest.cls	SelectorCopyTest.emptyList	62.0 67.0 68.0
+oneContact	istest	SelectorCopyTest.cls	SelectorCopyTest.oneContact	62.0 67.0 68.0
+nullElement	istest	SelectorCopyTest.cls	SelectorCopyTest.nullElement	62.0 67.0 68.0
+nullReturn	istest	SelectorCopyTest.cls	SelectorCopyTest.nullReturn	62.0 67.0 68.0

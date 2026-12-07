@@ -1,0 +1,15 @@
+captured: 2026-11-25
+mode: live Salesforce oracle, default scratch shape
+ledger commit: 9dbb4dd14a599fb90daf829b837ad4d643b7325e
+ledger file: ledger/native-s12-13-14-15of20.jsonl
+probe: loose-2eaf447e857646137d310598
+entry: DootGT67C5C09.case1
+route: istest via Test.stopTest
+apis: 50.0 through 68.0
+source: ../batch_limit_c09/67-finish
+observation: complete capture payload with the per-org ID removed
+context: Batchable class without Database.AllowsCallouts
+
+Related captures: ../async_limit_messages/org.tsv records Queueable and Batch
+execute without the marker, unannotated future, and Queueable finalizer at
+APIs 62.0 and 67.0 via anonymous Apex and @IsTest.

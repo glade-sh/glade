@@ -1,0 +1,1 @@
+@IsTest private class NeighborNested68Test { @IsTest static void probe() { List<Account> rows = Database.queryWithBinds('SELECT Id FROM Account', new Map<String,Object>{'nested'=>Database.queryWithBinds('SELECT Id FROM Contact', new Map<String,Object>{'x'=>'v'})}, AccessLevel.SYSTEM_MODE); } }

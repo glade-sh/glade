@@ -21,12 +21,14 @@ import (
 // delivery group method without a product, and runs a calculator built without
 // an executor.
 // NATIVE commerce_tax_missing_prices/org.tsv:2-4, istest, API 62.0, 67.0 and 68.0.
-// NATIVE commerce_tax_price_controls/org.tsv:2-4, istest, API 62.0, 67.0 and 68.0.
-// NATIVE commerce_tax_calculator_missing_inputs/org.tsv:2-4, istest, API 62.0, 67.0 and 68.0.
+// NATIVE price_controls in commerce_tax_price_controls/org.tsv and calculator_route in
+// commerce_tax_calculator_missing_inputs/org.tsv, istest at 62.0, 67.0 and 68.0.
+// Both capture a direct getDeliverToAddress().getState() call. The rows are also
+// preserved on origin/cloud-results/grid-int6-00.
 func TestCommerceCalculatorCartShapesNativeConformance(t *testing.T) {
 	type fixture struct {
-		dir, class string
-		methods    []string
+		dir, class, rowsFile string
+		methods              []string
 	}
 	fixtures := []fixture{
 		{dir: "commerce_calculator_executor_defaults", class: "R5ExecProbe", methods: []string{"viaDefault", "viaOverride"}},
@@ -37,6 +39,8 @@ func TestCommerceCalculatorCartShapesNativeConformance(t *testing.T) {
 		{dir: "commerce_cart_buyer_details_address", class: "R5CartProbe4", methods: []string{"details", "address"}},
 		{dir: "commerce_cart_validation_outputs", class: "R5CartProbe5", methods: []string{"loadedCvo", "newCvo", "change"}},
 		{dir: "commerce_cart_delivery_methods", class: "R5CartProbe6", methods: []string{"methods", "selectedAfterClear"}},
+		{dir: "checkout_create_order_super", class: "CheckoutCapture", methods: []string{"baseCart", "baseNull", "directCart", "directNull", "helperCart", "helperNull", "methodAvailability", "ownedCart", "ownedNull", "selectedMethod", "selectedReference", "unselectedMethod"}},
+		{dir: "checkout_create_order_super", class: "CheckoutCapture", rowsFile: "org-controls.tsv", methods: []string{"emptyCart", "methodLookup"}},
 		{dir: "commerce_place_order_super_validate", class: "R5PoProbe", methods: []string{"domains", "withMock"}},
 		{dir: "commerce_inventory_request_getters", class: "R5InvProbe", methods: []string{"sizes"}},
 		{dir: "commerce_place_order_deep_subclass", class: "R5PoDeep", methods: []string{"deep"}},
@@ -54,7 +58,11 @@ func TestCommerceCalculatorCartShapesNativeConformance(t *testing.T) {
 			}
 			return string(body)
 		}
-		for _, row := range strings.Split(strings.TrimSpace(read("org.tsv")), "\n")[1:] {
+		rowsFile := f.rowsFile
+		if rowsFile == "" {
+			rowsFile = "org.tsv"
+		}
+		for _, row := range strings.Split(strings.TrimSpace(read(rowsFile)), "\n")[1:] {
 			cols := strings.Split(row, "\t")
 			if len(cols) >= 3 && cols[2] == "anonymous" {
 				continue // asserted through exec in internal/gladecli
@@ -110,7 +118,7 @@ func TestCommerceCalculatorCartShapesNativeConformance(t *testing.T) {
 						got = problem.Type + ": " + problem.Message
 					}
 					if got != want {
-						t.Fatalf("NATIVE %s/org.tsv %s istest %s:\nwant %q\nGlade %q", f.dir, api, method, want, got)
+						t.Fatalf("NATIVE %s/%s %s istest %s:\nwant %q\nGlade %q", f.dir, rowsFile, api, method, want, got)
 					}
 				})
 			}

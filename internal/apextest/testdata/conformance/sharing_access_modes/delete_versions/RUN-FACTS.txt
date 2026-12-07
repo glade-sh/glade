@@ -1,0 +1,32 @@
+On 2026-12-02 UTC a fresh Developer scratch org ran the five Apex tests in
+cases.tsv at each class source API from 50.0 through 68.0. The deployment
+used Metadata API 68.0 and the objects and permission sets from the parent
+sharing_access_modes project.
+
+For each API, the deployment used the setup and selected test methods from
+SamProbe62 and the delete methods from SamShW62 and SamShWo62, with the class
+suffixes and class metadata set to the row version. SamFmt retained its fixture
+version. The test runner collected the text following `RESULT => ` from each
+ApexTestResult assertion. SamFmt masks record IDs inside the exception text.
+
+The five observations at each of 62.0, 66.0, 67.0 and 68.0 also agree with
+the corresponding rows in the parent org.tsv. The local regression replays
+the selected methods from all four original probe classes at each source API.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-02
+Observed outcomes: org.tsv
+
+The first and repeat captures used one new Developer scratch org and the
+same synthetic sources, formatter, metadata and five methods described above.
+Metadata API 68.0 deployed all 19 versions. Each pass issued a separate
+synchronous Apex test request for each SamProbe class at its matching API.
+All 38 requests returned five intentional System.AssertException results.
+The observation column contains the complete text after the assertion marker.
+
+In org.tsv, original identifies the earlier capture. First-pass rows are at
+lines 97–191 and repeat rows at lines 192–286. Both passes matched all 95
+original observations. The Dev Hub confirmed the org was active before the
+capture and returned zero active records for its creation identity after deletion.

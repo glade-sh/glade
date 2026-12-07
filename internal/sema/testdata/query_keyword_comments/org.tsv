@@ -23,3 +23,207 @@ api	route	case	outcome	diagnostic
 67.0	anonymous	bind_rejection	rejected	Variable does not exist: missingGardenName
 67.0	named	bind_rejection	rejected	Variable does not exist: missingGardenName
 67.0	istest	bind_rejection	rejected	Variable does not exist: missingGardenName
+50.0	anonymous	soql_comment_boundary	accepted	-
+50.0	named	soql_comment_boundary	accepted	-
+50.0	istest	soql_comment_boundary	accepted	-
+50.0	anonymous	sosl_comment_boundary	rejected	unexpected token: /
+50.0	named	sosl_comment_boundary	accepted	-
+50.0	istest	sosl_comment_boundary	accepted	-
+50.0	anonymous	index_boundary	accepted	-
+50.0	named	index_boundary	accepted	-
+50.0	istest	index_boundary	accepted	-
+50.0	anonymous	bind_rejection	rejected	Variable does not exist: missingGardenName
+50.0	named	bind_rejection	rejected	Variable does not exist: missingGardenName
+50.0	istest	bind_rejection	rejected	Variable does not exist: missingGardenName
+51.0	anonymous	soql_comment_boundary	accepted	-
+51.0	named	soql_comment_boundary	accepted	-
+51.0	istest	soql_comment_boundary	accepted	-
+51.0	anonymous	sosl_comment_boundary	rejected	unexpected token: /
+51.0	named	sosl_comment_boundary	accepted	-
+51.0	istest	sosl_comment_boundary	accepted	-
+51.0	anonymous	index_boundary	accepted	-
+51.0	named	index_boundary	accepted	-
+51.0	istest	index_boundary	accepted	-
+51.0	anonymous	bind_rejection	rejected	Variable does not exist: missingGardenName
+51.0	named	bind_rejection	rejected	Variable does not exist: missingGardenName
+51.0	istest	bind_rejection	rejected	Variable does not exist: missingGardenName
+52.0	anonymous	soql_comment_boundary	accepted	-
+52.0	named	soql_comment_boundary	accepted	-
+52.0	istest	soql_comment_boundary	accepted	-
+52.0	anonymous	sosl_comment_boundary	rejected	unexpected token: /
+52.0	named	sosl_comment_boundary	accepted	-
+52.0	istest	sosl_comment_boundary	accepted	-
+52.0	anonymous	index_boundary	accepted	-
+52.0	named	index_boundary	accepted	-
+52.0	istest	index_boundary	accepted	-
+52.0	anonymous	bind_rejection	rejected	Variable does not exist: missingGardenName
+52.0	named	bind_rejection	rejected	Variable does not exist: missingGardenName
+52.0	istest	bind_rejection	rejected	Variable does not exist: missingGardenName
+53.0	anonymous	soql_comment_boundary	accepted	-
+53.0	named	soql_comment_boundary	accepted	-
+53.0	istest	soql_comment_boundary	accepted	-
+53.0	anonymous	sosl_comment_boundary	rejected	unexpected token: /
+53.0	named	sosl_comment_boundary	accepted	-
+53.0	istest	sosl_comment_boundary	accepted	-
+53.0	anonymous	index_boundary	accepted	-
+53.0	named	index_boundary	accepted	-
+53.0	istest	index_boundary	accepted	-
+53.0	anonymous	bind_rejection	rejected	Variable does not exist: missingGardenName
+53.0	named	bind_rejection	rejected	Variable does not exist: missingGardenName
+53.0	istest	bind_rejection	rejected	Variable does not exist: missingGardenName
+54.0	anonymous	soql_comment_boundary	accepted	-
+54.0	named	soql_comment_boundary	accepted	-
+54.0	istest	soql_comment_boundary	accepted	-
+54.0	anonymous	sosl_comment_boundary	rejected	unexpected token: /
+54.0	named	sosl_comment_boundary	accepted	-
+54.0	istest	sosl_comment_boundary	accepted	-
+54.0	anonymous	index_boundary	accepted	-
+54.0	named	index_boundary	accepted	-
+54.0	istest	index_boundary	accepted	-
+54.0	anonymous	bind_rejection	rejected	Variable does not exist: missingGardenName
+54.0	named	bind_rejection	rejected	Variable does not exist: missingGardenName
+54.0	istest	bind_rejection	rejected	Variable does not exist: missingGardenName
+55.0	anonymous	soql_comment_boundary	accepted	-
+55.0	named	soql_comment_boundary	accepted	-
+55.0	istest	soql_comment_boundary	accepted	-
+55.0	anonymous	sosl_comment_boundary	rejected	unexpected token: /
+55.0	named	sosl_comment_boundary	accepted	-
+55.0	istest	sosl_comment_boundary	accepted	-
+55.0	anonymous	index_boundary	accepted	-
+55.0	named	index_boundary	accepted	-
+55.0	istest	index_boundary	accepted	-
+55.0	anonymous	bind_rejection	rejected	Variable does not exist: missingGardenName
+55.0	named	bind_rejection	rejected	Variable does not exist: missingGardenName
+55.0	istest	bind_rejection	rejected	Variable does not exist: missingGardenName
+56.0	anonymous	soql_comment_boundary	accepted	-
+56.0	named	soql_comment_boundary	accepted	-
+56.0	istest	soql_comment_boundary	accepted	-
+56.0	anonymous	sosl_comment_boundary	rejected	unexpected token: /
+56.0	named	sosl_comment_boundary	accepted	-
+56.0	istest	sosl_comment_boundary	accepted	-
+56.0	anonymous	index_boundary	accepted	-
+56.0	named	index_boundary	accepted	-
+56.0	istest	index_boundary	accepted	-
+56.0	anonymous	bind_rejection	rejected	Variable does not exist: missingGardenName
+56.0	named	bind_rejection	rejected	Variable does not exist: missingGardenName
+56.0	istest	bind_rejection	rejected	Variable does not exist: missingGardenName
+57.0	anonymous	soql_comment_boundary	accepted	-
+57.0	named	soql_comment_boundary	accepted	-
+57.0	istest	soql_comment_boundary	accepted	-
+57.0	anonymous	sosl_comment_boundary	rejected	unexpected token: /
+57.0	named	sosl_comment_boundary	accepted	-
+57.0	istest	sosl_comment_boundary	accepted	-
+57.0	anonymous	index_boundary	accepted	-
+57.0	named	index_boundary	accepted	-
+57.0	istest	index_boundary	accepted	-
+57.0	anonymous	bind_rejection	rejected	Variable does not exist: missingGardenName
+57.0	named	bind_rejection	rejected	Variable does not exist: missingGardenName
+57.0	istest	bind_rejection	rejected	Variable does not exist: missingGardenName
+58.0	anonymous	soql_comment_boundary	accepted	-
+58.0	named	soql_comment_boundary	accepted	-
+58.0	istest	soql_comment_boundary	accepted	-
+58.0	anonymous	sosl_comment_boundary	rejected	unexpected token: /
+58.0	named	sosl_comment_boundary	accepted	-
+58.0	istest	sosl_comment_boundary	accepted	-
+58.0	anonymous	index_boundary	accepted	-
+58.0	named	index_boundary	accepted	-
+58.0	istest	index_boundary	accepted	-
+58.0	anonymous	bind_rejection	rejected	Variable does not exist: missingGardenName
+58.0	named	bind_rejection	rejected	Variable does not exist: missingGardenName
+58.0	istest	bind_rejection	rejected	Variable does not exist: missingGardenName
+59.0	anonymous	soql_comment_boundary	accepted	-
+59.0	named	soql_comment_boundary	accepted	-
+59.0	istest	soql_comment_boundary	accepted	-
+59.0	anonymous	sosl_comment_boundary	rejected	unexpected token: /
+59.0	named	sosl_comment_boundary	accepted	-
+59.0	istest	sosl_comment_boundary	accepted	-
+59.0	anonymous	index_boundary	accepted	-
+59.0	named	index_boundary	accepted	-
+59.0	istest	index_boundary	accepted	-
+59.0	anonymous	bind_rejection	rejected	Variable does not exist: missingGardenName
+59.0	named	bind_rejection	rejected	Variable does not exist: missingGardenName
+59.0	istest	bind_rejection	rejected	Variable does not exist: missingGardenName
+60.0	anonymous	soql_comment_boundary	accepted	-
+60.0	named	soql_comment_boundary	accepted	-
+60.0	istest	soql_comment_boundary	accepted	-
+60.0	anonymous	sosl_comment_boundary	rejected	unexpected token: /
+60.0	named	sosl_comment_boundary	accepted	-
+60.0	istest	sosl_comment_boundary	accepted	-
+60.0	anonymous	index_boundary	accepted	-
+60.0	named	index_boundary	accepted	-
+60.0	istest	index_boundary	accepted	-
+60.0	anonymous	bind_rejection	rejected	Variable does not exist: missingGardenName
+60.0	named	bind_rejection	rejected	Variable does not exist: missingGardenName
+60.0	istest	bind_rejection	rejected	Variable does not exist: missingGardenName
+61.0	anonymous	soql_comment_boundary	accepted	-
+61.0	named	soql_comment_boundary	accepted	-
+61.0	istest	soql_comment_boundary	accepted	-
+61.0	anonymous	sosl_comment_boundary	rejected	unexpected token: /
+61.0	named	sosl_comment_boundary	accepted	-
+61.0	istest	sosl_comment_boundary	accepted	-
+61.0	anonymous	index_boundary	accepted	-
+61.0	named	index_boundary	accepted	-
+61.0	istest	index_boundary	accepted	-
+61.0	anonymous	bind_rejection	rejected	Variable does not exist: missingGardenName
+61.0	named	bind_rejection	rejected	Variable does not exist: missingGardenName
+61.0	istest	bind_rejection	rejected	Variable does not exist: missingGardenName
+63.0	anonymous	soql_comment_boundary	accepted	-
+63.0	named	soql_comment_boundary	accepted	-
+63.0	istest	soql_comment_boundary	accepted	-
+63.0	anonymous	sosl_comment_boundary	rejected	unexpected token: /
+63.0	named	sosl_comment_boundary	accepted	-
+63.0	istest	sosl_comment_boundary	accepted	-
+63.0	anonymous	index_boundary	accepted	-
+63.0	named	index_boundary	accepted	-
+63.0	istest	index_boundary	accepted	-
+63.0	anonymous	bind_rejection	rejected	Variable does not exist: missingGardenName
+63.0	named	bind_rejection	rejected	Variable does not exist: missingGardenName
+63.0	istest	bind_rejection	rejected	Variable does not exist: missingGardenName
+64.0	anonymous	soql_comment_boundary	accepted	-
+64.0	named	soql_comment_boundary	accepted	-
+64.0	istest	soql_comment_boundary	accepted	-
+64.0	anonymous	sosl_comment_boundary	rejected	unexpected token: /
+64.0	named	sosl_comment_boundary	accepted	-
+64.0	istest	sosl_comment_boundary	accepted	-
+64.0	anonymous	index_boundary	accepted	-
+64.0	named	index_boundary	accepted	-
+64.0	istest	index_boundary	accepted	-
+64.0	anonymous	bind_rejection	rejected	Variable does not exist: missingGardenName
+64.0	named	bind_rejection	rejected	Variable does not exist: missingGardenName
+64.0	istest	bind_rejection	rejected	Variable does not exist: missingGardenName
+65.0	anonymous	soql_comment_boundary	accepted	-
+65.0	named	soql_comment_boundary	accepted	-
+65.0	istest	soql_comment_boundary	accepted	-
+65.0	anonymous	sosl_comment_boundary	rejected	unexpected token: /
+65.0	named	sosl_comment_boundary	accepted	-
+65.0	istest	sosl_comment_boundary	accepted	-
+65.0	anonymous	index_boundary	accepted	-
+65.0	named	index_boundary	accepted	-
+65.0	istest	index_boundary	accepted	-
+65.0	anonymous	bind_rejection	rejected	Variable does not exist: missingGardenName
+65.0	named	bind_rejection	rejected	Variable does not exist: missingGardenName
+65.0	istest	bind_rejection	rejected	Variable does not exist: missingGardenName
+66.0	anonymous	soql_comment_boundary	accepted	-
+66.0	named	soql_comment_boundary	accepted	-
+66.0	istest	soql_comment_boundary	accepted	-
+66.0	anonymous	sosl_comment_boundary	rejected	unexpected token: /
+66.0	named	sosl_comment_boundary	accepted	-
+66.0	istest	sosl_comment_boundary	accepted	-
+66.0	anonymous	index_boundary	accepted	-
+66.0	named	index_boundary	accepted	-
+66.0	istest	index_boundary	accepted	-
+66.0	anonymous	bind_rejection	rejected	Variable does not exist: missingGardenName
+66.0	named	bind_rejection	rejected	Variable does not exist: missingGardenName
+66.0	istest	bind_rejection	rejected	Variable does not exist: missingGardenName
+68.0	anonymous	soql_comment_boundary	accepted	-
+68.0	named	soql_comment_boundary	accepted	-
+68.0	istest	soql_comment_boundary	accepted	-
+68.0	anonymous	sosl_comment_boundary	rejected	unexpected token: /
+68.0	named	sosl_comment_boundary	accepted	-
+68.0	istest	sosl_comment_boundary	accepted	-
+68.0	anonymous	index_boundary	accepted	-
+68.0	named	index_boundary	accepted	-
+68.0	istest	index_boundary	accepted	-
+68.0	anonymous	bind_rejection	rejected	Variable does not exist: missingGardenName
+68.0	named	bind_rejection	rejected	Variable does not exist: missingGardenName
+68.0	istest	bind_rejection	rejected	Variable does not exist: missingGardenName

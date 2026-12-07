@@ -72,3 +72,30 @@ System.assertEquals('{"city":"X","country":null,"geocodeAccuracy":null,"latitude
 		})
 	}
 }
+
+func TestSystemAddressArrayLocationNativeConformance(t *testing.T) {
+	program, err := CompileAnonymousWithOptions(`
+List<String> payloads = new List<String>{'   [1]', ' \n  [1]'};
+List<String> positions = new List<String>{'line:1, column:4', 'line:2, column:3'};
+for (Integer i = 0; i < payloads.size(); i++) {
+    for (Boolean strict : new List<Boolean>{false, true}) {
+        try {
+            if (strict) {
+                JSON.deserializeStrict(payloads[i], System.Address.class);
+            } else {
+                JSON.deserialize(payloads[i], Address.class);
+            }
+            System.assert(false, 'array accepted');
+        } catch (JSONException fault) {
+            System.assertEquals('Can not deserialize: unexpected array at [' + positions[i] + ']', fault.getMessage());
+        }
+    }
+}
+`, CompileOptions{APIVersion: "68.0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := New(nil).Execute(program); err != nil {
+		t.Fatal(err)
+	}
+}

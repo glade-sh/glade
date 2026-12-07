@@ -2,7 +2,9 @@ package gladecli
 
 import (
 	"database/sql"
+	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -17,7 +19,7 @@ func TestDBStandardDuplicateSettingFollowsProject(t *testing.T) {
 		want  bool
 	}{{"on", true}, {"off", false}, {"on", true}} {
 		writeTestFile(t, filepath.Join(root, "glade.yml"), "duplicateRules:\n  standard: "+tc.value+"\n")
-		store, org, err := openDBStore(db, root)
+		store, org, err := openDBStore(nil, db, root)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -37,7 +39,7 @@ func TestDBStandardDuplicateProjectMetadataWinsAfterReload(t *testing.T) {
 	writeTestFile(t, filepath.Join(root, "force-app/main/default/duplicateRules/Account.Standard_Account_Duplicate_Rule.duplicateRule-meta.xml"), `<DuplicateRule xmlns="http://soap.sforce.com/2006/04/metadata"><isActive>true</isActive><actionOnInsert>Block</actionOnInsert><masterLabel>Project Rule</masterLabel></DuplicateRule>`)
 	db := filepath.Join(root, "org.sqlite")
 	for i := 0; i < 3; i++ {
-		store, org, err := openDBStore(db, root)
+		store, org, err := openDBStore(nil, db, root)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -82,4 +84,51 @@ func TestDBStandardDuplicateProjectMetadataWinsAfterReload(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestDBSchemaRefreshRemovesDeletedProjectDuplicateRule(t *testing.T) {
+	root := t.TempDir()
+	writeProjectWithWidgetField(t, root, "Original__c")
+	rule := filepath.Join(root, "force-app/main/default/duplicateRules/ContentNote.BlockNotes.duplicateRule-meta.xml")
+	writeTestFile(t, rule, `<DuplicateRule xmlns="http://soap.sforce.com/2006/04/metadata"><isActive>true</isActive><actionOnInsert>Block</actionOnInsert><masterLabel>Block Notes</masterLabel></DuplicateRule>`)
+	dbPath := filepath.Join(root, "org.sqlite")
+	run := dbUpgradeRunner(t, root, dbPath)
+	fixture := filepath.Join(root, "seed.json")
+	const id = "069000000000001"
+	writeTestFile(t, fixture, `{"objects":[{"name":"ContentNote","records":[{"id":"`+id+`","fields":{"Title":{"kind":"string","string":"Saved note"}}}]}]}`)
+	run("seed", fixture)
+
+	checkSavedNote := func(wantRule bool) {
+		t.Helper()
+		store, err := storage.OpenSQLite(dbPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer store.Close()
+		org, err := store.Load()
+		if err != nil {
+			t.Fatal(err)
+		}
+		note := org.Objects["ContentNote"]
+		if row, ok := note.Records[id]; !ok || !storage.ValuesEqual(row.Fields["Title"], storage.StringValue("Saved note")) {
+			t.Fatal("saved note missing or changed")
+		}
+		index := slices.IndexFunc(note.Definition.DuplicateRules, func(rule storage.DuplicateRule) bool {
+			return rule.Name == "BlockNotes"
+		})
+		if (index >= 0) != wantRule {
+			t.Fatalf("saved BlockNotes rule present = %t, want %t", index >= 0, wantRule)
+		}
+		if wantRule && !note.Definition.DuplicateRules[index].Active {
+			t.Fatal("seeded project rule was inactive")
+		}
+	}
+
+	checkSavedNote(true)
+	if err := os.Remove(rule); err != nil {
+		t.Fatal(err)
+	}
+	writeProjectWithWidgetField(t, root, "Refreshed__c")
+	run("export")
+	checkSavedNote(false)
 }

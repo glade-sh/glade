@@ -110,15 +110,20 @@ func PermissionMutingMetadataFiles(p Project) []string {
 // deployment rejects and the permission set groups that name them. Salesforce
 // reports both components as failed in one deployment.
 func PermissionMutingRejections(p Project, read func(string) ([]byte, error)) []PermissionMutingRejection {
-	if len(p.MutingPermissionSetFiles) == 0 {
+	if len(p.MutingPermissionSetFiles) == 0 && len(p.PermissionSetGroupFiles) == 0 {
 		return nil
 	}
 	if read == nil {
 		read = p.ReadFile
 	}
 	var rejections []PermissionMutingRejection
-	invalid := map[string]bool{}
+	valid := map[string]bool{}
 	for _, file := range p.MutingPermissionSetFiles {
+		key := metadataFileName(strings.ToLower(file), ".mutingpermissionset-meta.xml", ".mutingpermissionset")
+		// Keep a rejection if another package supplies the same name.
+		if _, seen := valid[key]; !seen {
+			valid[key] = true
+		}
 		data, err := read(file)
 		if err != nil {
 			continue
@@ -127,8 +132,7 @@ func PermissionMutingRejections(p Project, read func(string) ([]byte, error)) []
 		if len(problems) == 0 {
 			continue
 		}
-		name := metadataFileName(file, ".mutingpermissionset-meta.xml", ".mutingpermissionset")
-		invalid[strings.ToLower(name)] = true
+		valid[key] = false
 		for _, problem := range problems {
 			rejections = append(rejections, PermissionMutingRejection{File: file, Message: problem})
 		}
@@ -146,7 +150,12 @@ func PermissionMutingRejections(p Project, read func(string) ([]byte, error)) []
 			rejections = append(rejections, PermissionMutingRejection{File: file, Message: mutingPermissionSetGroupLimitMessage})
 			continue
 		}
-		if len(mutes) == 1 && invalid[strings.ToLower(mutes[0])] {
+		if len(mutes) != 1 {
+			continue
+		}
+		ok, local := valid[strings.ToLower(mutes[0])]
+		// A qualified reference can resolve in an installed package.
+		if !ok && (local || !strings.Contains(mutes[0], "__")) {
 			rejections = append(rejections, PermissionMutingRejection{
 				File:    file,
 				Message: "Cannot create Permission Set Group Components since the following permission set names are invalid: " + mutes[0],

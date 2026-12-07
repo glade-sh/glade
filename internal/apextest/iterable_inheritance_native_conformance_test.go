@@ -43,6 +43,11 @@ func runInnerTypeNativeRoutes(t *testing.T, family, class string, routes []strin
 // objects merge into the single observation the org.tsv row records.
 func runInnerTypeNativeRoutesParts(t *testing.T, family, class string, multiPart bool, routes []string, compare func(*testing.T, any, any), apiVersions ...string) {
 	t.Helper()
+	runInnerTypeNativeMatrix(t, (*testing.T).Run, family, class, multiPart, routes, compare, apiVersions...)
+}
+
+func runInnerTypeNativeMatrix(t *testing.T, runRow func(*testing.T, string, func(*testing.T)) bool, family, class string, multiPart bool, routes []string, compare func(*testing.T, any, any), apiVersions ...string) {
+	t.Helper()
 	if compare == nil {
 		compare = func(t *testing.T, got, want any) {
 			if !reflect.DeepEqual(got, want) {
@@ -66,7 +71,7 @@ func runInnerTypeNativeRoutesParts(t *testing.T, family, class string, multiPart
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 1+2*len(apiVersions) || strings.Join(rows[0], ",") != "source_api,route,observation" {
+	if len(rows) < 2 || strings.Join(rows[0], ",") != "source_api,route,observation" {
 		t.Fatal("incomplete native matrix")
 	}
 	seen := map[string]bool{}
@@ -80,7 +85,7 @@ func runInnerTypeNativeRoutesParts(t *testing.T, family, class string, multiPart
 		if !slices.Contains(routes, route) {
 			continue
 		}
-		t.Run(key, func(t *testing.T) {
+		runRow(t, key, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(dir, "project")
 			err := filepath.WalkDir(project, func(path string, entry fs.DirEntry, err error) error {
@@ -193,5 +198,12 @@ func runInnerTypeNativeRoutesParts(t *testing.T, family, class string, multiPart
 			}
 			compare(t, got, want)
 		})
+	}
+	for _, api := range apiVersions {
+		for _, route := range routes {
+			if key := api + "/" + route; !seen[key] {
+				t.Fatalf("missing native cell %s", key)
+			}
+		}
 	}
 }

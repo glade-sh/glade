@@ -1,0 +1,5 @@
+id	api	route	channel	entry	observation_json
+loose-1ede5145869956ecc6fdf66c	50.0	istest	exception	WorkPlanProbe67.probe	[{"exception_type":"System.AssertException","message":"Assertion Failed: CAPTURE|WorkPlan|{\"rows\":{\"orderCount\":2,\"sessionCount\":0}}","method":"probe","status":"fail"}]
+loose-1ede5145869956ecc6fdf66c	58.0	istest	exception	WorkPlanProbe67.probe	[{"exception_type":"System.AssertException","message":"Assertion Failed: CAPTURE|WorkPlan|{\"rows\":{\"orderCount\":2,\"sessionCount\":0}}","method":"probe","status":"fail"}]
+loose-1ede5145869956ecc6fdf66c	62.0	istest	exception	WorkPlanProbe67.probe	[{"exception_type":"System.AssertException","message":"Assertion Failed: CAPTURE|WorkPlan|{\"rows\":{\"orderCount\":2,\"sessionCount\":0}}","method":"probe","status":"fail"}]
+loose-1ede5145869956ecc6fdf66c	68.0	istest	exception	WorkPlanProbe67.probe	[{"exception_type":"System.AssertException","message":"Assertion Failed: CAPTURE|WorkPlan|{\"rows\":{\"orderCount\":2,\"sessionCount\":0}}","method":"probe","status":"fail"}]

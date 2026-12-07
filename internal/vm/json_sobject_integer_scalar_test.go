@@ -29,7 +29,7 @@ func TestJSONSObjectIntegerScalar(t *testing.T) {
 		{"INTEGER", "1", "", false, false},
 	}
 	for _, c := range cases {
-		value, ok := jsonSObjectIntegerScalar(c.display, c.token)
+		value, ok := jsonSObjectIntegerScalar(c.display, c.token, "62.0")
 		if ok != c.ok {
 			t.Fatalf("%s %s: accepted=%v, want %v", c.display, c.token, ok, c.ok)
 		}

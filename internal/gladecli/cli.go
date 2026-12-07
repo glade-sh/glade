@@ -1,6 +1,7 @@
 package gladecli
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -9,6 +10,8 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -97,10 +100,13 @@ func invokeCheckSemanticIdentityHook() {
 }
 
 type versionInfo struct {
-	Version string `json:"version"`
-	Go      string `json:"go"`
-	OS      string `json:"os"`
-	Arch    string `json:"arch"`
+	Version     string `json:"version"`
+	Go          string `json:"go"`
+	OS          string `json:"os"`
+	Arch        string `json:"arch"`
+	Commit      string `json:"commit"`
+	SemanticABI string `json:"semanticABI"`
+	PlatformABI string `json:"platformABI"`
 }
 
 type cliJSONEnvelope struct {
@@ -139,6 +145,11 @@ func exitCodeForOK(ok bool) int {
 }
 
 func cliExitCode(err error) int {
+	var usage flagparse.UsageError
+	var unknown unknownCommandError
+	if errors.As(err, &usage) || errors.As(err, &unknown) {
+		return 2
+	}
 	if errors.Is(err, errCLIConfig) {
 		return 3
 	}
@@ -231,7 +242,6 @@ func applySiblingDependenciesFlag(args []string) []string {
 	return out
 }
 
-// Run executes the glade CLI and returns a process exit code.
 // platformNamespaceGatedCommand reports a command whose platform view leaves
 // the ConnectApi and Slack stubs out until the project names them (typesys
 // platform_gate.go): the commands that run, check or serve Apex.
@@ -243,27 +253,37 @@ func platformNamespaceGatedCommand(command string) bool {
 	return false
 }
 
-func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	args = applySiblingDependenciesFlag(args)
+func runCommand(ctx context.Context, args []string, stdout, stderr io.Writer, fail func(error) int) int {
 	if len(args) == 0 {
-		_ = cliui.WriteHelp(stdout)
-		return 0
-	}
-
-	switch args[0] {
-	case "help", "-h", "--help":
-		if len(args) > 1 {
-			printHelpTopic(stdout, args[1:])
-			return 0
+		if err := cliui.WriteHelp(stdout); err != nil {
+			return fail(err)
 		}
-		_ = cliui.WriteHelp(stdout)
+		return 0
+	}
+	if isHelpArg(args[0]) {
+		var err error
+		if args, err = parseHelpFlags(args, stdout); err != nil {
+			return fail(err)
+		}
+	} else if _, help := helpRequestTopic(args); help {
+		// The command's arguments keep their value boundaries.
+		if err := parseCommandHelpFlags(args, stdout); err != nil {
+			return fail(err)
+		}
+	}
+	if isHelpArg(args[0]) {
+		if err := printHelpTopic(stdout, args[1:]); err != nil {
+			return fail(err)
+		}
+		return 0
+	}
+	if topic, ok := helpRequestTopic(args); ok {
+		if err := printHelpTopic(stdout, topic); err != nil {
+			return fail(err)
+		}
 		return 0
 	}
 
-	if topic, ok := helpRequestTopic(args); ok {
-		printHelpTopic(stdout, topic)
-		return 0
-	}
 	if !platformNamespaceGatedCommand(args[0]) {
 		// Editor, inspection and report commands read whole platform tables;
 		// they keep the gated ConnectApi and Slack stubs as before the gate.
@@ -272,76 +292,74 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 
 	switch args[0] {
 	case "version", "--version":
-		if err := runVersion(args[1:], stdout); err != nil {
-			_ = cliui.WriteCLIError(stderr, err)
-			return 1
+		if err := runVersion(args[1:], args[0] == "--version", stdout); err != nil {
+			return fail(err)
 		}
 		return 0
 	case "update":
 		if err := runUpdate(ctx, args[1:], stdout, stderr); err != nil {
-			_ = cliui.WriteCLIError(stderr, err)
-			return 1
+			return fail(err)
 		}
 		return 0
 	case "completion":
 		if err := runCompletion(args[1:], stdout); err != nil {
-			_ = cliui.WriteCLIError(stderr, err)
-			return 1
+			return fail(err)
 		}
 		return 0
 	case "examples":
 		if err := runExamples(args[1:], stdout); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		return 0
 	case "explain":
-		if len(args) != 2 {
-			writeCommandError(stderr, args[0], errors.New("usage: glade explain <error-code>"))
-			return 1
+		operands, err := parseJSONOnlyFlags("glade explain", args[1:], stdout)
+		if err != nil {
+			return fail(err)
 		}
-		if err := cliui.WriteErrorCodeHelp(stdout, args[1]); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+		if len(operands) != 1 {
+			return fail(flagparse.UsageError("usage: glade explain <error-code>"))
+		}
+		if err := cliui.WriteErrorCodeHelp(stdout, operands[0]); err != nil {
+			return fail(err)
 		}
 		return 0
 	case "support":
-		if len(args) > 1 {
-			writeCommandError(stderr, args[0], errors.New("usage: glade support"))
-			return 1
+		operands, err := parseJSONOnlyFlags("glade support", args[1:], stdout)
+		if err != nil {
+			return fail(err)
 		}
-		_ = cliui.WriteSupportHelp(stdout)
+		if len(operands) > 0 {
+			return fail(flagparse.UsageError("usage: glade support"))
+		}
+		if err := cliui.WriteSupportHelp(stdout); err != nil {
+			return fail(err)
+		}
 		return 0
 	case "doctor":
 		code, err := runDoctor(ctx, args[1:], stdout)
 		if err != nil {
-			_ = cliui.WriteCLIError(stderr, err)
-			return 1
+			return fail(err)
 		}
 		return code
 	case "config":
-		if err := runConfig(".", args[1:], stdout); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return cliExitCode(err)
+		if err := runConfig(".", args[1:], stdout, stderr); err != nil {
+			return fail(err)
 		}
 		return 0
 	case "init":
-		if err := runConfigInit(".", args[1:], stdout); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+		if err := runConfigInit(".", args[1:], stdout, stderr); err != nil {
+			return fail(err)
 		}
 		return 0
 	case "toolchain":
 		if err := runToolchain(ctx, args[1:], stdout); err != nil {
-			_ = cliui.WriteCLIError(stderr, err)
-			return 1
+			return fail(err)
 		}
 		return 0
 	case "parse":
 		result, err := runParse(ctx, args[1:], stdout, stderr)
 		if err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		if result.HasErrors() {
 			return 1
@@ -350,8 +368,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	case "inspect":
 		index, err := runInspect(ctx, args[1:], stdout, stderr)
 		if err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		if index.HasErrors() {
 			return 1
@@ -359,188 +376,154 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return 0
 	case "schema":
 		if err := runSchema(ctx, args[1:], stdout, stderr); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		return 0
 	case "check":
 		result, err := runCheck(ctx, args[1:], stdout, stderr)
 		if err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		if result.HasErrors() {
 			return 1
 		}
 		return 0
 	case "exec":
-		if err := runExec(ctx, args[1:], stdout); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+		if err := runExecWithProjectLoader(ctx, args[1:], stdout, stderr, loadExecProject); err != nil {
+			return fail(err)
 		}
 		return 0
 	case "test":
 		result, err := runTest(ctx, args[1:], stdout, stderr)
 		if err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
-		if !result.Summary().OK() {
+		code := testCommandExitCode(result, nil)
+		if code != 0 {
 			writeTestOrgSetupHint(stderr, args[1:], result)
-			return 1
 		}
-		return 0
+		return code
 	case "dev":
 		result, ranTests, err := runDev(ctx, args[1:], stdout, stderr)
 		if err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		if ranTests {
-			if !result.Summary().OK() {
-				return 1
-			}
+			return testCommandExitCode(result, nil)
 		}
 		return 0
 	case "tui":
 		if err := runTUI(ctx, args[1:], stdout, stderr); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		return 0
 	case "report":
 		if err := runReport(ctx, args[1:], stdout, stderr); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		return 0
 	case "refactor":
 		if err := runRefactor(args[1:], stdout, stderr); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		return 0
 	case "lsp":
 		if err := runLSP(ctx, args[1:], stdout); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		return 0
 	case "profile":
 		if err := runProfile(ctx, args[1:], stdout); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		return 0
 	case "debug":
 		if err := runDebug(ctx, args[1:], stdout, stderr); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		return 0
 	case "editor":
 		if err := runEditor(ctx, args[1:], stdout); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		return 0
 	case "dap":
 		if err := runDAP(ctx, args[1:], os.Stdin, stdout); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		return 0
 	case "package":
 		if err := runPackage(ctx, args[1:], stdout, stderr); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		return 0
 	case "server":
 		if err := runServer(ctx, args[1:], stdout, stderr); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		return 0
 	case "org":
 		if err := runOrg(ctx, args[1:], stdout, stderr); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		return 0
 	case "playground":
 		if err := runPlayground(ctx, args[1:], stdout, stderr); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		return 0
 	case "db":
 		if err := runDB(ctx, args[1:], stdout, stderr); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		return 0
 	case "plugins":
 		if err := runPlugins(ctx, args[1:], stdout, stderr); err != nil {
-			writeCommandError(stderr, args[0], err)
-			return 1
+			return fail(err)
 		}
 		return 0
 	default:
-		if code, ok := runInstalledPluginCommand(ctx, args, stdout, stderr); ok {
-			return code
-		}
 		message := fmt.Sprintf("unknown command %q", args[0])
 		if suggestion := flagparse.Suggest(args[0], cliui.CommandNames()); suggestion != "" {
 			message += fmt.Sprintf("; did you mean %q?", suggestion)
 		}
-		report := diagnostic.Report{
-			Diagnostics: []diagnostic.Diagnostic{{
-				Severity: diagnostic.Error,
-				Code:     "GLADECLI001",
-				Message:  message,
-			}},
-		}
-		_ = report.WriteText(stderr)
-		fmt.Fprintln(stderr)
-		_ = cliui.WriteHelp(stderr)
-		return 2
+		return fail(unknownCommandError(message))
 	}
 }
 
-func printHelpTopic(w io.Writer, args []string) {
+func printHelpTopic(w io.Writer, args []string) error {
 	if len(args) == 0 {
-		_ = cliui.WriteHelp(w)
-		return
+		return cliui.WriteHelp(w)
 	}
 	switch args[0] {
+	case "help", "-h", "--help":
+		return cliui.WriteHelp(w)
 	case "commands":
-		_ = cliui.WriteCommandsHelp(w)
+		return cliui.WriteCommandsHelp(w)
 	case "workflows":
-		_ = cliui.WriteWorkflowsHelp(w)
+		return cliui.WriteWorkflowsHelp(w)
 	case "exit-codes":
-		_ = cliui.WriteExitCodesHelp(w)
+		return cliui.WriteExitCodesHelp(w)
 	case "test":
-		_ = writeTestHelp(w)
+		return writeTestHelp(w)
 	case "schema":
 		if len(args) >= 3 && args[1] == "import" && args[2] == "describe" {
-			_ = writeSchemaImportDescribeHelp(w)
-			return
+			return writeSchemaImportDescribeHelp(w)
 		}
-		_ = cliui.WriteCommandHelp(w, args)
 	case "dev":
 		if len(args) >= 2 && args[1] == "vf" {
 			printDevVFHelp(w)
-			return
+			return nil
 		}
 		if len(args) >= 2 && args[1] == "lwc" {
 			printDevLWCHelp(w)
-			return
+			return nil
 		}
-		_ = cliui.WriteCommandHelp(w, args)
-	default:
-		_ = cliui.WriteCommandHelp(w, args)
 	}
+	if _, ok := cliui.FindCommandHelp(args[0]); !ok {
+		return usageErrorf("unknown help topic %q", args[0])
+	}
+	return cliui.WriteCommandHelp(w, args)
 }
 
 func isHelpArg(arg string) bool {
@@ -548,13 +531,17 @@ func isHelpArg(arg string) bool {
 }
 
 func writeCommandError(w io.Writer, command string, err error) {
+	fmt.Fprintf(w, "glade: %s\n", commandErrorMessage(command, err))
+}
+
+func commandErrorMessage(command string, err error) string {
 	message := err.Error()
 	if !strings.Contains(message, "did you mean") {
 		if suggestion := suggestFlagForCommand(command, message); suggestion != "" {
 			message += fmt.Sprintf("; did you mean %q?", suggestion)
 		}
 	}
-	fmt.Fprintf(w, "glade: %s\n", message)
+	return message
 }
 
 func suggestFlagForCommand(command, message string) string {
@@ -600,7 +587,11 @@ func shellQuoteArg(arg string) string {
 	if arg == "" {
 		return "''"
 	}
-	if !strings.ContainsAny(arg, " \t\n'\"\\$`!*?[]{}()&;<>|") {
+	// Leave only words POSIX sh reads literally unquoted. A denylist misses
+	// characters such as '#', which starts a comment at the start of a word.
+	if strings.IndexFunc(arg, func(r rune) bool {
+		return !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || strings.ContainsRune("@%+=:,./_-", r))
+	}) < 0 {
 		return arg
 	}
 	return "'" + strings.ReplaceAll(arg, "'", "'\\''") + "'"
@@ -608,7 +599,17 @@ func shellQuoteArg(arg string) string {
 
 func takeFlagValue(args []string, index *int, message string) (string, error) {
 	if *index+1 >= len(args) || flagTokenMissingValue(args[*index+1]) {
-		return "", errors.New(message)
+		return "", flagparse.UsageError(message)
+	}
+	*index++
+	return args[*index], nil
+}
+
+// takePathFlagValue takes the next argument literally: a path may start with
+// a dash, or be spelled like a flag.
+func takePathFlagValue(args []string, index *int, message string) (string, error) {
+	if *index+1 >= len(args) {
+		return "", flagparse.UsageError(message)
 	}
 	*index++
 	return args[*index], nil
@@ -626,6 +627,9 @@ func helpRequestTopic(args []string) ([]string, bool) {
 		return nil, false
 	}
 	for i := 1; i < len(args); i++ {
+		if args[i] == "--" {
+			break
+		}
 		if !isHelpArg(args[i]) {
 			continue
 		}
@@ -641,28 +645,48 @@ func helpRequestTopic(args []string) ([]string, bool) {
 	return nil, false
 }
 
-func runVersion(args []string, w io.Writer) error {
+func runVersion(args []string, showBuildIdentity bool, w io.Writer) error {
 	parsed, err := flagparse.New("glade version").
 		Bool("json", "j").
 		Parse(args)
 	if err != nil {
 		return err
 	}
-	if parsed.Bool("json") {
+	jsonOut := requestJSONOutput(w, parsed.Bool("json"))
+	if !jsonOut && !showBuildIdentity {
+		_, err := fmt.Fprintf(w, "glade %s\n", Version)
+		return err
+	}
+
+	info := versionInfo{
+		Version:     Version,
+		Go:          runtime.Version(),
+		OS:          runtime.GOOS,
+		Arch:        runtime.GOARCH,
+		Commit:      "unknown",
+		SemanticABI: sema.SemanticABI,
+		PlatformABI: sema.PlatformABI,
+	}
+	if build, ok := debug.ReadBuildInfo(); ok {
+		for _, setting := range build.Settings {
+			if setting.Key == "vcs.revision" {
+				info.Commit = setting.Value
+				break
+			}
+		}
+	}
+
+	if jsonOut {
 		return writeCLIJSONEnvelope(w, cliJSONEnvelope{
 			Command:  "version",
 			Status:   "passed",
 			ExitCode: 0,
-			Data: versionInfo{
-				Version: Version,
-				Go:      runtime.Version(),
-				OS:      runtime.GOOS,
-				Arch:    runtime.GOARCH,
-			},
+			Data:     info,
 		})
 	}
-	fmt.Fprintf(w, "glade %s\n", Version)
-	return nil
+	_, err = fmt.Fprintf(w, "glade %s commit=%s semanticABI=%s platformABI=%s\n",
+		info.Version, info.Commit, info.SemanticABI, info.PlatformABI)
+	return err
 }
 
 func runPackage(ctx context.Context, args []string, w io.Writer, progressW io.Writer) error {
@@ -670,7 +694,7 @@ func runPackage(ctx context.Context, args []string, w io.Writer, progressW io.Wr
 		return err
 	}
 	if len(args) == 0 {
-		return errors.New("usage: glade package build|info|validate|diff|capture ...")
+		return flagparse.UsageError("usage: glade package build|info|validate|diff|capture ...")
 	}
 
 	switch args[0] {
@@ -685,7 +709,7 @@ func runPackage(ctx context.Context, args []string, w io.Writer, progressW io.Wr
 	case "capture":
 		return runPackageCaptureBridge(ctx, args[1:], w, progressW)
 	default:
-		return errors.New("usage: glade package build|info|validate|diff|capture ...")
+		return flagparse.UsageError("usage: glade package build|info|validate|diff|capture ...")
 	}
 }
 
@@ -730,6 +754,7 @@ func runPackageBuild(ctx context.Context, args []string, w io.Writer, progressW 
 	if err != nil {
 		return err
 	}
+	requestJSONOutput(w, parsed.Bool("json"))
 	if parsed.String("project") != "" {
 		root = parsed.String("project")
 	}
@@ -738,10 +763,14 @@ func runPackageBuild(ctx context.Context, args []string, w io.Writer, progressW 
 	output = parsed.String("output")
 	jsonOut := parsed.Bool("json")
 	if namespace == "" {
-		return errors.New("--namespace is required")
+		return flagparse.UsageError("--namespace is required")
 	}
 	if output == "" {
-		return errors.New("--output is required")
+		return flagparse.UsageError("--output is required")
+	}
+	// The artifact and the CLI response are different documents.
+	if err := rejectCommandJSONArtifactDestinations(w, cliArtifactDestination{Name: "--output", Path: output}); err != nil {
+		return err
 	}
 	progressMode := progressModeForFlags(jsonOut, parsed.Bool("progress"), parsed.Bool("progress-json"), parsed.Bool("no-progress") || parsed.Bool("quiet"))
 	renderer := cliui.NewRenderer(cliui.RendererOptions{
@@ -807,8 +836,9 @@ func runPackageInfo(args []string, w io.Writer) error {
 	if err != nil {
 		return err
 	}
+	requestJSONOutput(w, parsed.Bool("json"))
 	if len(parsed.Positionals) != 1 {
-		return errors.New("usage: glade package info <artifact.json> [--json]")
+		return flagparse.UsageError("usage: glade package info <artifact.json> [--json]")
 	}
 	artifact, err := packageartifact.ReadJSON(parsed.Positionals[0])
 	if err != nil {
@@ -855,8 +885,9 @@ func runPackageValidate(args []string, w io.Writer) error {
 	if err != nil {
 		return err
 	}
+	requestJSONOutput(w, parsed.Bool("json"))
 	if len(parsed.Positionals) != 1 {
-		return errors.New("usage: glade package validate <artifact.json> [--json]")
+		return flagparse.UsageError("usage: glade package validate <artifact.json> [--json]")
 	}
 	artifact, err := packageartifact.ReadJSON(parsed.Positionals[0])
 	if err != nil {
@@ -890,8 +921,9 @@ func runPackageDiff(args []string, w io.Writer) error {
 	if err != nil {
 		return err
 	}
+	requestJSONOutput(w, parsed.Bool("json"))
 	if len(parsed.Positionals) != 2 {
-		return errors.New("usage: glade package diff <from.json> <to.json> [--json]")
+		return flagparse.UsageError("usage: glade package diff <from.json> <to.json> [--json]")
 	}
 	from, err := packageartifact.ReadJSON(parsed.Positionals[0])
 	if err != nil {
@@ -986,6 +1018,7 @@ func runDoctor(ctx context.Context, args []string, w io.Writer) (int, error) {
 	if err != nil {
 		return 1, err
 	}
+	requestJSONOutput(w, parsed.Bool("json"))
 	if parsed.String("project") != "" {
 		root = parsed.String("project")
 	}
@@ -1028,8 +1061,19 @@ func runDoctor(ctx context.Context, args []string, w io.Writer) (int, error) {
 	toolchainPath, toolchainOK, toolchainDetail := gladehome.ToolchainStatusBounded(ctx)
 	loadedProject := project.Project{}
 	projectErr := rootProblem
+	// The shared project loader also accepts loose source trees. Doctor needs a
+	// project marker before it walks sources or looks for org setup evidence.
+	if configMissing {
+		if manifestRoot, err := nearestDoctorManifestRoot(root); err != nil {
+			projectErr = err
+		} else {
+			effectiveRoot = manifestRoot
+		}
+	}
+	var orgSetup []cliui.DoctorOrgSetup
 	if projectErr == nil {
 		loadedProject, projectErr = project.Load(effectiveRoot)
+		orgSetup = doctorOrgSetup(effectiveRoot)
 	}
 	info := cliui.DoctorInfo{
 		SchemaVersion:      "1.1",
@@ -1046,6 +1090,7 @@ func runDoctor(ctx context.Context, args []string, w io.Writer) (int, error) {
 		ToolchainStatus:    toolchainDetail,
 		ToolchainOK:        toolchainOK,
 		ProjectOK:          projectErr == nil,
+		OrgSetup:           orgSetup,
 		ConfigMissing:      configMissing,
 		ConfigOK:           configOK,
 		ConfigPath:         cfgPath,
@@ -1063,7 +1108,11 @@ func runDoctor(ctx context.Context, args []string, w io.Writer) (int, error) {
 		info.ProjectRoot = loadedProject.Root
 		info.DefaultNamespace = loadedProject.Namespace
 		info.SourceAPIVersion = loadedProject.SourceAPIVersion
-		if _, versionErr := apexversion.ResolveSource(loadedProject.SourceAPIVersion); versionErr == nil {
+		requestedVersion := loadedProject.RequestedSourceVersion()
+		if floorNotice := apexversion.SourceFloorNotice(requestedVersion, loadedProject.SourceAPIVersion); floorNotice != "" {
+			info.SourceAPIStatus = loadedProject.SourceAPIVersion + " (requested " + requestedVersion + ")"
+			info.Advisories = append(info.Advisories, floorNotice)
+		} else if _, versionErr := apexversion.ResolveSource(loadedProject.SourceAPIVersion); versionErr == nil {
 			info.SourceAPIInCheckedWindow = true
 			info.SourceAPIStatus = loadedProject.SourceAPIVersion + " (in checked window: " + strings.Join(apexversion.SupportedSourceAPIVersions, ", ") + ")"
 		} else {
@@ -1075,7 +1124,6 @@ func runDoctor(ctx context.Context, args []string, w io.Writer) (int, error) {
 			info.TestEnvironment = &env
 		}
 	}
-	info.OrgSetup = doctorOrgSetup(effectiveRoot)
 	if configOK {
 		if info.DefaultNamespace == "" {
 			info.DefaultNamespace = cfg.Project.DefaultNamespace
@@ -1125,7 +1173,7 @@ func runDoctor(ctx context.Context, args []string, w io.Writer) (int, error) {
 			"glade playground --project " + projectArg + " --open",
 		}
 	} else {
-		if rootProblem != nil {
+		if rootProblem != nil || errors.Is(projectErr, errNoDoctorProject) {
 			info.Recovery = append(info.Recovery, "Run from a Salesforce DX project root, or pass an existing directory with --project.")
 		} else if !info.ProjectOK {
 			info.Recovery = append(info.Recovery, "Fix sfdx-project.json or glade.yml in the project shown above.")
@@ -1149,6 +1197,27 @@ func runDoctor(ctx context.Context, args []string, w io.Writer) (int, error) {
 		return info.ExitCode, enc.Encode(info)
 	}
 	return info.ExitCode, cliui.WriteDoctor(w, info)
+}
+
+var errNoDoctorProject = errors.New("no Salesforce DX project found (missing sfdx-project.json)")
+
+func nearestDoctorManifestRoot(root string) (string, error) {
+	dir, err := filepath.Abs(root)
+	if err != nil {
+		return "", err
+	}
+	for {
+		if _, err := os.Stat(filepath.Join(dir, "sfdx-project.json")); err == nil {
+			return dir, nil
+		} else if !errors.Is(err, os.ErrNotExist) {
+			return "", err
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return "", errNoDoctorProject
+		}
+		dir = parent
+	}
 }
 
 func doctorProjectCommandArg(root string) string {
@@ -1250,6 +1319,9 @@ func checkDoctorLocalDataBinding(store *storage.SQLiteStore, root string, org st
 			}
 			return errors.New("schema mismatch")
 		}
+		if dbProjectFeaturesChanged(stored, expected, org) {
+			return fmt.Errorf("project features changed; run glade db inspect --project %s to refresh", shellPathArg(root))
+		}
 		return nil
 	}
 	actualFingerprint, err := storage.SchemaFingerprint(org)
@@ -1295,10 +1367,11 @@ func runParse(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 	if err != nil {
 		return apexast.Result{}, err
 	}
+	requestJSONOutput(w, parsed.Bool("json"))
 	jsonOut := parsed.Bool("json")
 	paths := parsed.Positionals
 	if len(paths) == 0 {
-		return apexast.Result{}, errors.New("usage: glade parse <paths...> [--json] [--progress|--progress-json|--no-progress]")
+		return apexast.Result{}, flagparse.UsageError("usage: glade parse <paths...> [--json] [--progress|--progress-json|--no-progress]")
 	}
 	progressMode := progressModeForFlags(jsonOut, parsed.Bool("progress"), parsed.Bool("progress-json"), parsed.Bool("no-progress") || parsed.Bool("quiet"))
 	renderer := cliui.NewRenderer(cliui.RendererOptions{Stderr: progressW, Mode: progressMode})
@@ -1363,7 +1436,7 @@ func runInspect(ctx context.Context, args []string, w io.Writer, progressW io.Wr
 		return typesys.Index{}, err
 	}
 	if len(args) == 0 {
-		return typesys.Index{}, errors.New(inspectUsage())
+		return typesys.Index{}, flagparse.UsageError(inspectUsage())
 	}
 	if args[0] == "graph" {
 		return typesys.Index{}, runInspectGraph(ctx, args[1:], w, progressW)
@@ -1376,16 +1449,17 @@ func runInspect(ctx context.Context, args []string, w io.Writer, progressW io.Wr
 	}
 	if args[0] != "symbols" {
 		if args[0] == "performance" {
-			return typesys.Index{}, errors.New("performance scans are provided by the performance plugin; " +
-				"run `glade plugins install @glade/performance`, then `glade performance scan --project .`")
+			return typesys.Index{}, unsupportedCommandError(w, args[1:], errors.New("performance scans are provided by the performance plugin; "+
+				"run `glade plugins install @glade/performance`, then `glade performance scan --project .`"))
 		}
-		return typesys.Index{}, errors.New(inspectUsage())
+		return typesys.Index{}, flagparse.UsageError(inspectUsage())
 	}
 
 	root, jsonOut, fullPaths, kindFilter, progressMode, err := parseInspectSymbolsFlags(args[1:])
 	if err != nil {
 		return typesys.Index{}, err
 	}
+	requestJSONOutput(w, jsonOut)
 	renderer := cliui.NewRenderer(cliui.RendererOptions{Stderr: progressW, Mode: progressMode})
 	_, index, err := loadProjectIndexWithProgress(root, "inspect symbols", renderer)
 	if err != nil {
@@ -1524,6 +1598,7 @@ func runInspectDefinition(ctx context.Context, args []string, w io.Writer, progr
 	if err != nil {
 		return err
 	}
+	requestJSONOutput(w, flags.jsonOut)
 	renderer := cliui.NewRenderer(cliui.RendererOptions{Stderr: progressW, Mode: flags.progressMode})
 	index, graph, _, err := buildInspectCodeIntelWithProgress(flags.root, "inspect definition", renderer)
 	if err != nil {
@@ -1561,6 +1636,7 @@ func runInspectReferences(ctx context.Context, args []string, w io.Writer, progr
 	if err != nil {
 		return err
 	}
+	requestJSONOutput(w, flags.jsonOut)
 	renderer := cliui.NewRenderer(cliui.RendererOptions{Stderr: progressW, Mode: flags.progressMode})
 	index, graph, loadedProject, err := buildInspectCodeIntelWithProgress(flags.root, "inspect references", renderer)
 	if err != nil {
@@ -1633,10 +1709,10 @@ func parseInspectDefinitionFlags(args []string) (inspectDefinitionFlags, error) 
 	hasSymbol := flags.symbol != ""
 	hasLocation := flags.file != "" || flags.line != 0 || flags.column != 0
 	if hasSymbol == hasLocation {
-		return inspectDefinitionFlags{}, errors.New("usage: glade inspect definition --project <root> --symbol <name> [--json] | --file <path> --line <n> --column <n> [--json]")
+		return inspectDefinitionFlags{}, flagparse.UsageError("usage: glade inspect definition --project <root> --symbol <name> [--json] | --file <path> --line <n> --column <n> [--json]")
 	}
 	if hasLocation && (flags.file == "" || flags.line <= 0 || flags.column <= 0) {
-		return inspectDefinitionFlags{}, errors.New("usage: glade inspect definition --file <path> --line <n> --column <n> [--project <root>] [--json]")
+		return inspectDefinitionFlags{}, flagparse.UsageError("usage: glade inspect definition --file <path> --line <n> --column <n> [--project <root>] [--json]")
 	}
 	return flags, nil
 }
@@ -1647,7 +1723,7 @@ func parseInspectPositiveInt(value, name string) (int, error) {
 	}
 	n, err := strconv.Atoi(value)
 	if err != nil || n <= 0 {
-		return 0, fmt.Errorf("--%s must be a positive integer", name)
+		return 0, usageErrorf("--%s must be a positive integer", name)
 	}
 	return n, nil
 }
@@ -1677,7 +1753,7 @@ func parseInspectReferencesFlags(args []string) (inspectReferencesFlags, error) 
 		flags.root = parsed.String("project")
 	}
 	if flags.symbol == "" {
-		return inspectReferencesFlags{}, errors.New("usage: glade inspect references --project <root> --symbol <name> [--include-declaration] [--json]")
+		return inspectReferencesFlags{}, flagparse.UsageError("usage: glade inspect references --project <root> --symbol <name> [--include-declaration] [--json]")
 	}
 	return flags, nil
 }
@@ -1981,13 +2057,14 @@ func runSchema(ctx context.Context, args []string, w io.Writer, progressW io.Wri
 		return runSchemaImportDescribe(args[2:], w)
 	}
 	if len(args) == 0 || args[0] != "load" {
-		return errors.New("usage: glade schema load [--project <root>] [--json] [--progress|--progress-json|--no-progress] | glade schema import describe --input <describe.json> [--output <schema.json>] [--project-cache <root>]")
+		return flagparse.UsageError("usage: glade schema load [--project <root>] [--json] [--progress|--progress-json|--no-progress] | glade schema import describe --input <describe.json> [--output <schema.json>] [--project-cache <root>]")
 	}
 
 	root, jsonOut, progressMode, err := parseProjectProgressFlags(args[1:])
 	if err != nil {
 		return err
 	}
+	requestJSONOutput(w, jsonOut)
 	renderer := cliui.NewRenderer(cliui.RendererOptions{
 		Stderr: progressW,
 		Mode:   progressMode,
@@ -2092,6 +2169,7 @@ func runSchemaImportDescribe(args []string, w io.Writer) error {
 	output := ""
 	projectCache := ""
 	parsed, err := flagparse.New("glade schema import describe").
+		Bool("json", "j").
 		String("input", "").
 		String("output", "").
 		String("project-cache", "").
@@ -2099,11 +2177,19 @@ func runSchemaImportDescribe(args []string, w io.Writer) error {
 	if err != nil {
 		return err
 	}
+	requestJSONOutput(w, parsed.Bool("json"))
 	input = parsed.String("input")
 	output = parsed.String("output")
 	projectCache = parsed.String("project-cache")
 	if strings.TrimSpace(input) == "" {
-		return errors.New("usage: glade schema import describe --input <describe.json> [--output <schema.json>] [--project-cache <root>]")
+		return flagparse.UsageError("usage: glade schema import describe --input <describe.json> [--output <schema.json>] [--project-cache <root>]")
+	}
+	destinations := []cliArtifactDestination{{Name: "--output", Path: output}}
+	if strings.TrimSpace(projectCache) != "" {
+		destinations = append(destinations, cliArtifactDestination{Name: "--project-cache", Path: codeintel.CacheIndexPath(projectCache)})
+	}
+	if err := rejectCommandJSONArtifactDestinations(w, destinations...); err != nil {
+		return err
 	}
 	data, err := os.ReadFile(input)
 	if err != nil {
@@ -2173,6 +2259,7 @@ func requireGladeProjectRoot(root string) error {
 type checkOptions struct {
 	root           string
 	outputFormat   string
+	stdoutJSON     bool
 	outputPath     string
 	progressMode   cliui.ProgressMode
 	cpuProfilePath string
@@ -2248,16 +2335,22 @@ func runCheck(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 	if err != nil {
 		return sema.Result{}, err
 	}
-	perfEnabled := strings.TrimSpace(opts.perfJSONPath) != ""
+	requestJSONOutput(w, opts.stdoutJSON)
+	perfEnabled := opts.perfJSONPath != ""
+	profileDestinations := []cliArtifactDestination{
+		{Name: "--perf-json", Path: opts.perfJSONPath},
+		{Name: "--cpu-profile", Path: strings.TrimSpace(opts.cpuProfilePath)},
+		{Name: "--mem-profile", Path: strings.TrimSpace(opts.memProfilePath)},
+	}
+	if err := rejectCommandJSONArtifactDestinations(w, profileDestinations...); err != nil {
+		return sema.Result{}, err
+	}
 	if err := validateDistinctCLIArtifactDestinations(
-		cliArtifactDestination{Name: "--output", Path: opts.outputPath},
-		cliArtifactDestination{Name: "--perf-json", Path: strings.TrimSpace(opts.perfJSONPath)},
-		cliArtifactDestination{Name: "--cpu-profile", Path: strings.TrimSpace(opts.cpuProfilePath)},
-		cliArtifactDestination{Name: "--mem-profile", Path: strings.TrimSpace(opts.memProfilePath)},
+		append(profileDestinations, cliArtifactDestination{Name: "--output", Path: opts.outputPath})...,
 	); err != nil {
 		return sema.Result{}, err
 	}
-	stopProfile, err := startCLIProfiler(opts.cpuProfilePath, opts.memProfilePath)
+	stopProfile, err := startCLIProfiler(opts.cpuProfilePath, opts.memProfilePath, nil)
 	if err != nil {
 		return sema.Result{}, err
 	}
@@ -2289,7 +2382,7 @@ func runCheck(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 		totalStarted = time.Now()
 		projectStarted = totalStarted
 	}
-	p, err := project.Load(opts.root)
+	p, err := project.LoadForBuild(opts.root, nil)
 	if err := ctx.Err(); err != nil {
 		return sema.Result{}, err
 	}
@@ -2458,9 +2551,25 @@ func runCheck(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 			result = checkGenerationErrorResult(index, generationErr)
 		} else {
 			result = cachedResult
+			// Group metadata belongs to the loaded project, outside the Apex
+			// semantic cache. Use this request's snapshot on every check.
+			if extra := sema.CheckProjectKnowledgeDataCategories(index, p, analyzeOptions); len(extra) != 0 {
+				result.Diagnostics = append(slices.Clone(result.Diagnostics), extra...)
+				result.Summary.Diagnostics += len(extra)
+			}
 		}
 	}
+	result.Diagnostics = checkDiagnostics(result.Diagnostics)
+	result = withCustomMetadataTypeDiagnostics(result, index)
+	result = withCustomCheckboxDefaultDiagnostics(result, index)
+	result = withRollupFormulaDiagnostics(result, index)
+	result = withCustomLabelDescriptionDiagnostics(result, p)
 	result = withAutomationDiagnostics(result, p)
+	result = withFlowActionNamespaceDiagnostics(result, p, index)
+	if extra := visualforce.PagePermissionDiagnostics(p); len(extra) > 0 {
+		result.Diagnostics = append(slices.Clone(result.Diagnostics), extra...)
+		result.Summary.Diagnostics += len(extra)
+	}
 	result = withProjectSourceWarnings(result, p)
 	if err := ctx.Err(); err != nil {
 		return sema.Result{}, err
@@ -2484,7 +2593,7 @@ func runCheck(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 	}
 	out := w
 	var file *os.File
-	if opts.outputPath != "" {
+	if opts.outputPath != "" && !(opts.stdoutJSON && isCommandJSONDestination(w, opts.outputPath)) {
 		if err := os.MkdirAll(filepath.Dir(opts.outputPath), 0o750); err != nil {
 			return result, err
 		}
@@ -2492,8 +2601,13 @@ func runCheck(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 		if err != nil {
 			return result, err
 		}
-		defer file.Close()
+		defer func() {
+			retErr = errors.Join(retErr, file.Close())
+		}()
 		out = file
+		if opts.stdoutJSON {
+			out = io.MultiWriter(file, w)
+		}
 	}
 
 	var writeErr error
@@ -2559,6 +2673,25 @@ func runCheck(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 	return result, nil
 }
 
+// checkDiagnostics presents the captured deployment wording for selected diagnostics.
+// Copy on the first change because the semantic result may be cached.
+func checkDiagnostics(diagnostics []diagnostic.Diagnostic) []diagnostic.Diagnostic {
+	presented := diagnostics
+	copied := false
+	for i, d := range diagnostics {
+		showNative := d.HasNativeTokenRange || d.NativeMessage == sema.QueryWithBindsOverloadNativeMessage
+		if !showNative || d.NativeMessage == "" || d.Message == d.NativeMessage {
+			continue
+		}
+		if !copied {
+			presented = slices.Clone(diagnostics)
+			copied = true
+		}
+		presented[i].Message = d.NativeMessage
+	}
+	return presented
+}
+
 func parseCheckFlags(args []string) (checkOptions, error) {
 	opts := checkOptions{root: ".", outputFormat: "text"}
 	parsed, err := flagparse.New("glade check").
@@ -2581,21 +2714,28 @@ func parseCheckFlags(args []string) (checkOptions, error) {
 	if parsed.String("project") != "" {
 		opts.root = parsed.String("project")
 	}
-	if parsed.Bool("json") {
+	opts.stdoutJSON = parsed.Bool("json")
+	if opts.stdoutJSON {
 		opts.outputFormat = "json"
 	}
 	if parsed.String("format") != "" {
 		opts.outputFormat = strings.ToLower(strings.TrimSpace(parsed.String("format")))
+		if parsed.Bool("json") && opts.outputFormat != "json" {
+			return checkOptions{}, flagparse.UsageError("--json requires --format json when --format is supplied")
+		}
 	}
 	switch opts.outputFormat {
 	case "text", "json", "sarif", "github":
 	default:
-		return checkOptions{}, fmt.Errorf("--format must be text, json, sarif, or github")
+		return checkOptions{}, usageErrorf("--format must be text, json, sarif, or github")
 	}
 	opts.outputPath = parsed.String("output")
 	opts.cpuProfilePath = parsed.String("cpu-profile")
 	opts.memProfilePath = parsed.String("mem-profile")
 	opts.perfJSONPath = parsed.String("perf-json")
+	if strings.TrimSpace(opts.perfJSONPath) == "" {
+		opts.perfJSONPath = ""
+	}
 	opts.noCache = parsed.Bool("no-cache")
 	opts.progressMode = progressModeForFlags(opts.outputFormat == "json", parsed.Bool("progress"), parsed.Bool("progress-json"), parsed.Bool("no-progress") || parsed.Bool("quiet"))
 	return opts, nil
@@ -2700,7 +2840,7 @@ func validateDistinctCLIArtifactDestinations(destinations ...cliArtifactDestinat
 			return fmt.Errorf("resolve %s artifact destination: %w", destination.Name, err)
 		}
 		if previous, ok := resolved[path]; ok {
-			return fmt.Errorf("%s and %s must use different paths; they resolve to the same path", previous, destination.Name)
+			return usageErrorf("%s and %s must use different paths; they resolve to the same path", previous, destination.Name)
 		}
 		resolved[path] = destination.Name
 		info, err := os.Stat(path)
@@ -2712,7 +2852,7 @@ func validateDistinctCLIArtifactDestinations(destinations ...cliArtifactDestinat
 		}
 		for _, previous := range existing {
 			if os.SameFile(previous.info, info) {
-				return fmt.Errorf("%s and %s must use different paths; they resolve to the same path", previous.name, destination.Name)
+				return usageErrorf("%s and %s must use different paths; they resolve to the same path", previous.name, destination.Name)
 			}
 		}
 		existing = append(existing, existingDestination{name: destination.Name, info: info})
@@ -2811,33 +2951,89 @@ func loadProjectIndexWithProgress(root, phase string, renderer cliui.Renderer) (
 }
 
 type execProjectLoad struct {
-	project project.Project
-	index   typesys.Index
-	org     storage.OrgState
-	orgErr  error
-	err     error
+	project   project.Project
+	index     typesys.Index
+	artifacts *typesys.BuildArtifacts
+	org       storage.OrgState
+	orgErr    error
+	err       error
 }
 
 func loadExecProject(root string, loadOrg bool) execProjectLoad {
-	p, index, err := loadProjectIndex(root)
-	load := execProjectLoad{project: p, index: index, err: err}
-	if err == nil && loadOrg {
+	p, err := project.Load(root)
+	if err != nil {
+		return execProjectLoad{err: err}
+	}
+	index, artifacts := buildProjectIndexWithArtifacts(p)
+	load := execProjectLoad{project: p, index: index, artifacts: &artifacts}
+	if loadOrg {
 		load.org, load.orgErr = orgStateFromIndexWithSpread(root, p, index, true)
 	}
 	return load
 }
 
-func runExec(ctx context.Context, args []string, w io.Writer) error {
-	return runExecWithProjectLoader(ctx, args, w, loadExecProject)
+func anonymousBodyDiagnosticError(d diagnostic.Diagnostic, source string) error {
+	if d.Range != nil && d.HasNativeTokenRange && d.Code == "GLADESEMA008" &&
+		d.NativeMessage == "Method does not exist or incorrect signature: void addDays(Integer) from the type Object" {
+		at := d.Range.Start
+		return fmt.Errorf("%s: %d:%d %s", d.Code, at.Line, at.Column, d.NativeMessage)
+	}
+	if d.NativeMessage != "" && d.Range != nil && strings.HasPrefix(d.Code, "GLADESEMA_QUERY_") {
+		offset := d.Range.Start.Offset
+		if offset >= 0 && offset < len(source) && source[offset] == '[' {
+			return errors.New(anonymousDiagnosticMessage(d))
+		}
+	}
+	if d.Range != nil && d.Message == d.NativeMessage &&
+		(strings.HasPrefix(d.NativeMessage, "Operation instanceof is always true since an instance of List<") ||
+			d.NativeMessage == sema.QueryWithBindsOverloadNativeMessage || d.Code == "GLADESEMA023" && d.HasNativeTokenRange) {
+		at := d.Range.Start
+		return fmt.Errorf("%s: line %d, column %d: %s", d.Code, at.Line, at.Column, d.Message)
+	}
+	if d.NativeLine != nil && d.NativeMessage != "" {
+		return fmt.Errorf("%s: %s", d.Code, anonymousDiagnosticMessage(d))
+	}
+	return fmt.Errorf("%s: %s", d.Code, d.Message)
 }
 
-// Pass the loader per call so tests can control its lifetime without changing
-// shared process state while exec runs concurrently.
-func runExecWithProjectLoader(ctx context.Context, args []string, w io.Writer, loader func(string, bool) execProjectLoad) error {
-	if err := ctx.Err(); err != nil {
+// Execute Anonymous can use a local source tree that contains undeployable
+// units. Report a saved unit's call errors only when execution reaches it.
+func execProjectCallValidator(index typesys.Index, artifacts *typesys.BuildArtifacts) func(string) error {
+	bodyDiagnostics := sema.RuntimeSourceBodyDiagnostics(apextest.SemanticAnalysisIndex(index), artifacts)
+	checked := make(map[string]error)
+	return func(file string) error {
+		if err, ok := checked[file]; ok {
+			return err
+		}
+		var err error
+		for _, d := range bodyDiagnostics(file) {
+			if d.Severity == diagnostic.Error && execProjectCallRejected(d) {
+				err = anonymousBodyDiagnosticError(d, "")
+				break
+			}
+		}
+		checked[file] = err
 		return err
 	}
+}
 
+func execProjectCallRejected(d diagnostic.Diagnostic) bool {
+	if d.Code == "GLADESEMA028" && (d.NativeMessage == "Argument must be a Platform Event sObject type." ||
+		strings.HasPrefix(d.NativeMessage, "Method does not exist or incorrect signature: void publish(List<FileEvent>")) {
+		return true
+	}
+	return d.Code == "GLADESEMA023" && d.Message == d.NativeMessage &&
+		strings.HasPrefix(d.Message, "Method does not exist or incorrect signature: void add(") &&
+		strings.Contains(d.Message, " from the type List<")
+}
+
+func runExec(ctx context.Context, args []string, w io.Writer) error {
+	return runExecWithProjectLoader(ctx, args, w, io.Discard, loadExecProject)
+}
+
+// Pass the loader and optional debug sink per call so tests can synchronize
+// concurrent execs without changing shared process state.
+func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.Writer, loader func(string, bool) execProjectLoad, debugSink ...func(vm.DebugEvent)) error {
 	debug := false
 	tracePath := ""
 	debugLogPath := ""
@@ -2881,9 +3077,16 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w io.Writer, l
 	if err != nil {
 		return err
 	}
+	requestJSONOutput(w, parsed.Bool("json"))
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	visualforce.SetPersistentGateCache(apextest.ResolveDiskRuntimeCachePolicy(apextest.Options{}).Enabled)
 	jsonOut := parsed.Bool("json")
 	debug = parsed.Bool("debug")
+	if jsonOut && debug {
+		return flagparse.UsageError("--debug cannot be combined with --json")
+	}
 	projectRoot := strings.TrimSpace(parsed.String("project"))
 	runtimeProjectRoot := projectRoot
 	dbPath := strings.TrimSpace(parsed.String("db"))
@@ -2912,6 +3115,12 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w io.Writer, l
 	if logOutPath != "" {
 		debugLogPath = logOutPath
 	}
+	if isCommandJSONDestination(w, debugLogPath) {
+		debugLogPath = "-"
+	}
+	if err := rejectCommandJSONArtifactDestinations(w, cliArtifactDestination{Name: "--trace", Path: tracePath}); err != nil {
+		return err
+	}
 	if parsed.String("limit-mode") != "" {
 		mode, err := parseLimitMode(parsed.String("limit-mode"))
 		if err != nil {
@@ -2926,7 +3135,7 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w io.Writer, l
 	}
 	sourceParts := parsed.Positionals
 	if len(sourceParts) == 0 {
-		return errors.New("usage: glade exec [--project <root>] [--db <path>] [--dry-run] [--json] [--trace <path>] [--debug-log <path>] [--limit-mode <mode>] '<anonymous apex>'")
+		return flagparse.UsageError("usage: glade exec [--project <root>] [--db <path>] [--dry-run] [--json] [--trace <path>] [--debug-log <path>] [--limit-mode <mode>] '<anonymous apex>'")
 	}
 
 	anonymousSource := strings.Join(sourceParts, " ")
@@ -2947,11 +3156,18 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w io.Writer, l
 	if jsonOut || debug || debugLogMode == "summary" || debugLogMode == "raw" || debugLogPath != "" {
 		stdout = nil
 	}
-	vm.PrewarmPlatformIndexes()
+	// Build the shared analysis view early to keep its temporary allocations
+	// out of the phase that retains the anonymous analysis model.
+	// VM type and method indexes are built on their first lookup.
+	_ = typesys.StandardPlatformSymbolView()
 	machine := vm.New(stdout)
+	if len(debugSink) > 0 {
+		machine.SetDebugOutputSink(debugSink[0])
+	}
 	// glade exec runs anonymous Apex; native anonymous transactions keep their
 	// own reflection boundary inside named helpers (reference_only_names).
 	machine.SetToolingExecuteAnonymous(true)
+	machine.EnableDeferredFutures()
 	machine.SetTraceEnabled(tracePath != "" || debug || jsonOut || debugLogMode != "" || debugLogPath != "")
 	if limitMode != "" {
 		machine.SetLimitMode(limitMode)
@@ -2960,7 +3176,11 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w io.Writer, l
 		machine.SetLimitCaps(limitCaps)
 	}
 	var store *storage.SQLiteStore
+	var unprojectedRecordTypes map[string][]storage.RecordTypeInfo
+	var execProject project.Project
 	var projectIndex typesys.Index
+	var requestedAPIVersion string
+	var projectArtifacts *typesys.BuildArtifacts
 	hasProjectRuntime := false
 	if runtimeProjectRoot != "" {
 		load := <-projectLoad
@@ -2972,7 +3192,10 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w io.Writer, l
 		if dbPath == "" && load.orgErr != nil {
 			return load.orgErr
 		}
+		execProject = load.project
 		projectIndex = load.index
+		requestedAPIVersion = load.project.RequestedSourceVersion()
+		projectArtifacts = load.artifacts
 		hasProjectRuntime = true
 		if load.project.Root != "" {
 			visualforce.SetVMRenderEnvironment(machine, load.project)
@@ -2985,36 +3208,57 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w io.Writer, l
 		}
 	}
 	if dbPath != "" {
-		loadedStore, org, err := openDBStore(dbPath, projectRoot)
+		load := (*storage.SQLiteStore).LoadWithProjectBinding
+		if !dryRun {
+			load = (*storage.SQLiteStore).LoadForSaveWithProjectBinding
+		}
+		var openedProject openedDBProject
+		loadedStore, org, err := openDBStoreWithLoad(w, dbPath, projectRoot, load, &openedProject)
 		if err != nil {
 			return err
 		}
 		defer loadedStore.Close()
 		store = loadedStore
+		if openedProject.project.Root != "" {
+			execProject = openedProject.project
+		}
 		machine.SetOrg(&org)
+		if len(execProject.PermissionSetFiles) > 0 {
+			unprojectedRecordTypes = apextest.ApplyExecPermissionSetRecordTypes(&org, &openedProject.org, execProject, machine.CurrentUserActivePermissionSetIDs())
+			if len(unprojectedRecordTypes) > 0 {
+				machine.SetOrg(&org)
+			}
+		}
 		machine.SetCurrentNamespace(org.Namespace)
 	}
-	preparedAnonymous, err := prepareAnonymousSourceInContext(anonymousSource, projectIndex)
+	preparedAnonymous, err := apextest.PrepareAnonymousSource(anonymousSource, projectIndex, projectIndex.Project.SourceAPIVersion)
 	if err != nil {
+		var declaration *apextest.AnonymousDeclarationAnalysisError
+		if errors.As(err, &declaration) {
+			d := declaration.Diagnostic
+			return fmt.Errorf("%s: %s", d.Code, anonymousDiagnosticMessage(d))
+		}
 		return err
 	}
-	defer preparedAnonymous.close()
-	analysisIndex := mergeAnonymousIndex(projectIndex, preparedAnonymous.index)
+	defer preparedAnonymous.Close()
+	analysisIndex := preparedAnonymous.Index
 	if machine.Org != nil {
-		// Exec has no permission set assignment state, so a deployed set that
-		// grants a field counts as assigned (an assigned set makes the field
-		// visible natively: schema_reference_gate loaded rows). Anonymous Apex run
-		// as the administrator cannot name custom fields nothing grants
-		// (admin_optional_field_api_matrix).
+		// Keep the fallback for field-only grants. A grant paired with record
+		// type visibility follows the actual assignment for both.
 		machine.SetAssumeDeployedPermissionSets(true)
-		analysisIndex = sema.WithoutAnonymousHiddenFields(analysisIndex, machine.AnonymousPolicyHiddenFields(preparedAnonymous.apiVersion, preparedAnonymous.body))
+		machine.SetDeployedFieldGrantExclusions(apextest.PermissionSetsWithRecordTypeGrants(machine.Org, execProject))
+		analysisIndex = sema.WithoutAnonymousHiddenFields(analysisIndex, machine.AnonymousPolicyHiddenFields(preparedAnonymous.APIVersion, preparedAnonymous.Body))
 	}
-	analysis := sema.AnalyzeAnonymous(analysisIndex, preparedAnonymous.body, preparedAnonymous.apiVersion)
+	analysis := sema.AnalyzeAnonymous(analysisIndex, preparedAnonymous.Body, cmp.Or(requestedAPIVersion, preparedAnonymous.APIVersion))
 	if len(analysis.Diagnostics) > 0 {
 		first := analysis.Diagnostics[0]
-		return apextest.ExplainDependencyError(analysisIndex, preparedAnonymous.body, fmt.Errorf("%s: %s", first.Code, first.Message))
+		return apextest.ExplainDependencyError(analysisIndex, preparedAnonymous.Body, anonymousBodyDiagnosticError(first, preparedAnonymous.Body))
 	}
 	if hasProjectRuntime {
+		if err := apextest.CheckAnonymousProjectCompilation(machine, projectIndex, projectArtifacts, preparedAnonymous.Body, execProjectCallRejected); err != nil {
+			return err
+		}
+		machine.SetSourceUnitValidator(execProjectCallValidator(projectIndex, projectArtifacts))
 		var err error
 		if dbPath == "" {
 			// The exec VM already owns its project org; preparing a test-org
@@ -3027,18 +3271,63 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w io.Writer, l
 			return err
 		}
 	}
-	if len(preparedAnonymous.index.Types) > 0 {
-		if err := registerAnonymousRuntime(machine, preparedAnonymous.runtime); err != nil {
-			return err
-		}
+	if err := preparedAnonymous.RegisterRuntime(machine); err != nil {
+		return err
 	}
-	approved := sema.ApprovedAnonymousPrefixStatements(analysisIndex, preparedAnonymous.body, preparedAnonymous.apiVersion)
-	program, err := vm.CompileAnonymousWithOptions(preparedAnonymous.body, vm.CompileOptions{APIVersion: preparedAnonymous.apiVersion, ApprovedPrefixStatements: approved})
+	approved := sema.ApprovedAnonymousPrefixStatements(analysisIndex, preparedAnonymous.Body, preparedAnonymous.APIVersion)
+	program, err := vm.CompileAnonymousWithOptions(preparedAnonymous.Body, vm.CompileOptions{APIVersion: preparedAnonymous.APIVersion, ApprovedPrefixStatements: approved})
 	if err != nil {
 		return err
 	}
 	result, execErr := machine.Execute(program)
-	execErr = apextest.ExplainDependencyError(analysisIndex, preparedAnonymous.body, execErr)
+	drainAsync := execErr == nil && !dryRun && machine.HasPendingCommittedAsyncWork()
+	var committedOrg *storage.OrgState
+	commit := func() error {
+		if machine.Org == nil {
+			return nil
+		}
+		// Criteria sharing grants become visible when the transaction commits.
+		if err := dml.ReconcileCriteriaSharing(machine.Org); err != nil {
+			return err
+		}
+		if store != nil {
+			next := storage.SnapshotRuntimeOrg(machine.Org)
+			for name, recordTypes := range unprojectedRecordTypes {
+				state := next.Objects[name]
+				state.Definition.RecordTypes = recordTypes
+				next.Objects[name] = state
+			}
+			if committedOrg == nil {
+				if err := store.SaveIfChanged(next); err != nil {
+					return err
+				}
+			} else if err := store.SaveDelta(*committedOrg, next); err != nil {
+				return err
+			}
+			if drainAsync {
+				// Callback job projections can update record fields in place.
+				// Keep a detached baseline for the next SQLite commit.
+				snapshot := next.CloneRuntimeFrozenDefinition()
+				committedOrg = &snapshot
+			}
+		}
+		return nil
+	}
+	if drainAsync {
+		// Commit the anonymous transaction before running its callbacks. A
+		// failed callback must leave the committed SQLite state intact.
+		if err := commit(); err != nil {
+			return err
+		}
+		execErr = machine.DrainCommittedAsync(&result, commit)
+		if execErr == nil {
+			// Persist callback effects before writing optional output artifacts.
+			if err := commit(); err != nil {
+				return err
+			}
+		}
+	}
+	execErr = apextest.ExplainDependencyError(analysisIndex, preparedAnonymous.Body, execErr)
 	logPathForSummary := debugLogPath
 	if debugLogMode == "raw" && logPathForSummary == "" {
 		logPathForSummary = "-"
@@ -3048,22 +3337,24 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w io.Writer, l
 	}
 	if logPathForSummary != "" {
 		log := apexlog.Format(&result, execErr, apexlog.Options{})
-		if err := writeDebugLog(logPathForSummary, log, w); err != nil {
+		logWriter := w
+		if jsonOut {
+			logWriter = stderr
+		}
+		if err := writeDebugLog(logPathForSummary, log, logWriter); err != nil {
 			return err
 		}
 	}
 	if execErr != nil {
 		return execErr
 	}
-	if !dryRun && machine.Org != nil {
-		// Criteria sharing rules take effect when the transaction commits, so the
-		// grant is visible to the next execution and never to this one.
-		if err := dml.ReconcileCriteriaSharing(machine.Org); err != nil {
+	if !dryRun {
+		// Deferred futures run after the caller and persist with it in one
+		// SQLite transaction, so a failed write cannot strand a queued future.
+		if _, err := machine.DrainDeferredFutures(); err != nil {
 			return err
 		}
-	}
-	if store != nil && !dryRun && machine.Org != nil {
-		if err := store.SaveIfChanged(storage.SnapshotRuntimeOrg(machine.Org)); err != nil {
+		if err := commit(); err != nil {
 			return err
 		}
 	}
@@ -3177,7 +3468,7 @@ func writeExecSummary(w io.Writer, result vm.Result, logPath string) error {
 }
 
 func serveDAPSnapshot(snapshot dap.Snapshot, w io.Writer) error {
-	if file, ok := w.(*os.File); ok && file.Fd() == os.Stdout.Fd() {
+	if file, ok := commandStdoutFile(w); ok && file.Fd() == os.Stdout.Fd() {
 		return dap.Serve(os.Stdin, w, dap.NewHandler(snapshot))
 	}
 	return dap.Write(w, dap.NewHandler(snapshot).Handle(dap.Request{Seq: 1, Type: dap.MessageTypeRequest, Command: dap.CommandInitialize})[0])
@@ -3190,7 +3481,7 @@ func parseLimitMode(raw string) (vm.LimitMode, error) {
 	case "strict":
 		return vm.LimitModeStrict, nil
 	default:
-		return "", fmt.Errorf("unsupported limit mode %q", raw)
+		return "", usageErrorf("unsupported limit mode %q", raw)
 	}
 }
 
@@ -3235,7 +3526,7 @@ func parseLimitCapsFromFlags(profile string, flagValue func(string) string) (vm.
 	capsSet := profile != ""
 	caps, ok := vm.LimitCapsForProfile(profile)
 	if !ok {
-		return vm.LimitCaps{}, false, fmt.Errorf("unsupported limit profile %q", profile)
+		return vm.LimitCaps{}, false, usageErrorf("unsupported limit profile %q", profile)
 	}
 	for _, flag := range limitCapFlags {
 		raw := strings.TrimSpace(flagValue(flag.name))
@@ -3244,7 +3535,7 @@ func parseLimitCapsFromFlags(profile string, flagValue func(string) string) (vm.
 		}
 		value, err := strconv.Atoi(raw)
 		if err != nil || value < 0 {
-			return vm.LimitCaps{}, false, fmt.Errorf("--%s must be a non-negative integer", flag.name)
+			return vm.LimitCaps{}, false, usageErrorf("--%s must be a non-negative integer", flag.name)
 		}
 		flag.apply(&caps, value)
 		capsSet = true
@@ -3260,39 +3551,26 @@ func runLSP(ctx context.Context, args []string, w io.Writer) error {
 	parsed, err := flagparse.New("glade lsp").
 		String("project", "p").
 		Bool("diagnostics-once", "").
+		Bool("json", "j").
 		Parse(args)
 	if err != nil {
 		return err
+	}
+	if parsed.Bool("json") {
+		return jsonOutputConflict("lsp")
 	}
 	if parsed.String("project") != "" {
 		root = parsed.String("project")
 	}
 	if !parsed.Bool("diagnostics-once") {
-		// Serve at once and index in the background. Requests that need the
-		// index wait for it; initialize and document sync do not.
-		handler := lsp.NewPendingHandler()
-		go func() {
-			loader, err := newLSPProjectLoader(root)
-			if err != nil {
-				handler.Fail(err)
-				return
-			}
-			handler.SetRefresher(loader.refresh)
-			handler.SetGenerationValidator(loader.valid)
-			handler.SetBase(loader.base())
-			handler.StartAnalysis()
-		}()
-		serveErr := lsp.Serve(os.Stdin, w, handler)
-		if serveErr != nil {
-			return serveErr
-		}
-		return handler.LoadError()
+		return serveLSPStdio(ctx, root, w)
 	}
 	index, err := loadIndex(root)
 	if err != nil {
 		return err
 	}
 	handler := lsp.NewHandler(index)
+	defer handler.Close()
 	for _, notification := range handler.PublishDiagnostics(sema.Analyze(index).Diagnostics) {
 		if err := lsp.WriteMessage(w, notification); err != nil {
 			return err
@@ -3301,12 +3579,23 @@ func runLSP(ctx context.Context, args []string, w io.Writer) error {
 	return nil
 }
 
+func serveLSP(r io.Reader, w io.Writer, handler *lsp.Handler) error {
+	if err := lsp.Serve(r, w, handler); err != nil {
+		return err
+	}
+	// Acknowledged shutdown determines the exit status even if indexing failed.
+	if handler.Shutdown() {
+		return nil
+	}
+	return handler.LoadError()
+}
+
 func runProfile(ctx context.Context, args []string, w io.Writer) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
 	if len(args) == 0 || args[0] != "analyze" {
-		return errors.New("usage: glade profile analyze <trace.json> [--json] [--format text|markdown|pprof]")
+		return flagparse.UsageError("usage: glade profile analyze <trace.json> [--json] [--format text|markdown|pprof]")
 	}
 	tracePath := ""
 	parsed, err := flagparse.New("glade profile analyze").
@@ -3317,14 +3606,15 @@ func runProfile(ctx context.Context, args []string, w io.Writer) error {
 	if err != nil {
 		return err
 	}
+	requestJSONOutput(w, parsed.Bool("json"))
 	if len(parsed.Positionals) > 1 {
-		return fmt.Errorf("unexpected argument %q", parsed.Positionals[1])
+		return usageErrorf("unexpected argument %q", parsed.Positionals[1])
 	}
 	if len(parsed.Positionals) == 1 {
 		tracePath = parsed.Positionals[0]
 	}
 	if tracePath == "" {
-		return errors.New("usage: glade profile analyze <trace.json> [--json] [--format text|markdown|pprof]")
+		return flagparse.UsageError("usage: glade profile analyze <trace.json> [--json] [--format text|markdown|pprof]")
 	}
 	file, err := os.Open(tracePath)
 	if err != nil {
@@ -3356,7 +3646,7 @@ func runProfile(ctx context.Context, args []string, w io.Writer) error {
 	case "pprof":
 		return profile.WritePprof(w, report)
 	default:
-		return fmt.Errorf("--format must be text, markdown, or pprof")
+		return usageErrorf("--format must be text, markdown, or pprof")
 	}
 }
 

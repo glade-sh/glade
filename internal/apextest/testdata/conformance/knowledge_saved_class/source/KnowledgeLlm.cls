@@ -1,0 +1,1 @@
+@IsTest private class KnowledgeLlm { @IsTest static void probe() { Boolean b=Schema.SObjectType.KnowledgeArticleVersion.fields.getMap().containsKey('LargeLanguageModel'); List<KnowledgeArticleVersion> a=[SELECT LargeLanguageModel FROM KnowledgeArticleVersion LIMIT 1]; System.assert(false, 'LLM_OBS|'+b+'|rows='+a.size()); } }

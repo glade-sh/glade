@@ -124,17 +124,23 @@ func currentPlatformSymbolSnapshot() *platformSymbolSnapshot {
 // table was before the namespace gate.
 func StandardPlatformSymbols() []TypeSymbol {
 	snapshot := currentPlatformSymbolSnapshot()
-	if snapshot.excluded.Len() == 0 {
-		return cloneTypeSymbols(snapshot.view)
+	return cloneTypeSymbols(snapshot.excluded.CompleteView(snapshot.view))
+}
+
+// CompleteView merges excluded stubs into their original positions in the
+// corresponding view. The returned symbols and their members are read-only.
+func (x ExcludedPlatformTypes) CompleteView(view []TypeSymbol) []TypeSymbol {
+	if x.Len() == 0 {
+		return view
 	}
-	all := make([]TypeSymbol, 0, len(snapshot.view)+snapshot.excluded.Len())
-	EachPlatformTypeName(snapshot.view, snapshot.excluded, func(_, _ string, _ apexast.DeclarationKind, symbol *TypeSymbol, excludedIndex int) {
+	all := make([]TypeSymbol, 0, len(view)+x.Len())
+	EachPlatformTypeName(view, x, func(_, _ string, _ apexast.DeclarationKind, symbol *TypeSymbol, excludedIndex int) {
 		if symbol == nil {
-			symbol = snapshot.excluded.Symbol(excludedIndex)
+			symbol = x.Symbol(excludedIndex)
 		}
 		all = append(all, *symbol)
 	})
-	return cloneTypeSymbols(all)
+	return all
 }
 
 // StandardPlatformSymbolView returns cached platform symbols for read-only walkers.
@@ -1707,6 +1713,8 @@ var standardPlatformSymbolOverlays = []StandardSymbolSpec{
 	// callbacks are global virtual override points; the generated system stubs
 	// omit their virtual modifiers and the shippingPromotions signature.
 	{Name: "CartExtension.CartCalculateExecutorMock", Methods: []StandardMethodSpec{
+		// cart_orchestrator_runtime: a test executor may override the orchestrator callback.
+		{Name: "calculate", ReturnType: "void", ParameterSpecs: []StandardParameterSpec{{Name: "request", Type: "CartExtension.CartCalculateOrchestratorRequest"}}, Modifiers: []string{"global", "virtual"}},
 		{Name: "defaultInventory", ReturnType: "void", ParameterSpecs: []StandardParameterSpec{{Name: "request", Type: "CartExtension.CartCalculateCalculatorRequest"}}, Modifiers: []string{"global", "virtual"}},
 		{Name: "defaultPrices", ReturnType: "void", ParameterSpecs: []StandardParameterSpec{{Name: "request", Type: "CartExtension.CartCalculateCalculatorRequest"}}, Modifiers: []string{"global", "virtual"}},
 		{Name: "defaultPromotions", ReturnType: "void", ParameterSpecs: []StandardParameterSpec{{Name: "request", Type: "CartExtension.CartCalculateCalculatorRequest"}}, Modifiers: []string{"global", "virtual"}},
@@ -2133,8 +2141,9 @@ func standardAssertMethods() []StandardMethodSpec {
 	}
 }
 
-// cartHierarchyOverlays records the native CartExtension value hierarchy and
-// the element type of each cart list iterator. Native API 62/67 compilation
+// cartHierarchyOverlays records the native CartExtension value hierarchy,
+// the element type of each cart list iterator, and the address getter types.
+// Native API 62/67 compilation
 // (testdata/cart_commerce_hierarchy in internal/sema) accepts every concrete
 // cart value as CommerceObject, AbstractBaseCommerceObject and (except
 // CartItemAttribute, which stops at the base class) AbstractCommerceObject;
@@ -2147,6 +2156,11 @@ func cartHierarchyOverlays() []StandardSymbolSpec {
 		{Name: ns + "AbstractCommerceObject", SuperClass: ns + "AbstractBaseCommerceObject"},
 		{Name: ns + "CartItemAttribute", SuperClass: ns + "AbstractBaseCommerceObject"},
 		{Name: ns + "BuyerActionsMock", SuperClass: ns + "BuyerActions"},
+		// commerce_extension_shapes Tooling captures qualify the compound
+		// value as System.Address. The generated stubs lose that qualifier.
+		{Name: ns + "Cart", Methods: []StandardMethodSpec{{Name: "getBillingAddress", ReturnType: "System.Address", Force: true}}},
+		{Name: ns + "CartDeliveryGroup", Methods: []StandardMethodSpec{{Name: "getDeliverToAddress", ReturnType: "System.Address", Force: true}}},
+		{Name: ns + "ItemArrange", Methods: []StandardMethodSpec{{Name: "getDeliveryAddress", ReturnType: "System.Address", Force: true}}},
 	}
 	for _, name := range []string{"Cart", "CartAdjustmentBasis", "CartAdjustmentGroup", "CartDeliveryGroup", "CartDeliveryGroupMethod", "CartDeliveryGroupMethodAdj", "CartItem", "CartItemPriceAdjustment", "CartTax", "CartValidationOutput"} {
 		specs = append(specs, StandardSymbolSpec{Name: ns + name, SuperClass: ns + "AbstractCommerceObject"})

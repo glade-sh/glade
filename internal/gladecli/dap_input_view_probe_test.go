@@ -4,12 +4,14 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/inputview"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/startupcache"
+	"github.com/glade-sh/glade/internal/visualforce"
 )
 
 func TestDAPHiddenSharingReasonDrift(t *testing.T) {
@@ -83,6 +85,39 @@ func TestDAPVisualforcePageSwap(t *testing.T) {
 	if err != nil || attempts != 2 || len(runtime.PageNames) != 0 || len(published) != 0 || index != nil || werr != nil {
 		t.Fatalf("attempts=%d served=%v published=%v warm=%v err=%v warmErr=%v", attempts, runtime.PageNames, published, index == nil, err, werr)
 	}
+}
+
+func TestDAPCacheExcludesRetainedVisualforceDefinitions(t *testing.T) {
+	root, _ := writeDriftProject(t)
+	page := filepath.Join(root, "force-app", "main", "pages", "Child.page")
+	writeDriftFile(t, page, `<apex:page><apex:slds lightningStyleMode="SLDS1"/></apex:page>`)
+	writeDriftFile(t, page+"-meta.xml", `<ApexPage><apiVersion>65.0</apiVersion></ApexPage>`)
+	live, err := project.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := visualforce.LoadProject(live); err != nil {
+		t.Fatal(err)
+	}
+	writeDriftFile(t, page+"-meta.xml", `<ApexPage><apiVersion>64.0</apiVersion></ApexPage>`)
+
+	_, cold, _, err := loadDAPStartupState(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entry, err := startupcache.Read(root, startupcache.SubdirDAP)
+	if err != nil || entry == nil {
+		t.Fatalf("read DAP cache: entry present=%v, error=%v", entry != nil, err)
+	}
+	_, warm, _, index, err := loadDAPStartupStateWithIndex(context.Background(), root)
+	if err != nil || index != nil {
+		t.Fatalf("warm DAP load: cache hit=%v, error=%v", index == nil, err)
+	}
+	if len(cold.PageNames) != 0 || len(entry.Runtime.PageNames) != 0 || len(warm.PageNames) != 0 {
+		t.Fatalf("downgraded page leaked into DAP registration: cold=%v, persisted=%v, warm=%v",
+			cold.PageNames, entry.Runtime.PageNames, warm.PageNames)
+	}
+	runtime.KeepAlive(live)
 }
 
 func TestDAPRetriesTransientRuntimeConfigError(t *testing.T) {

@@ -1,0 +1,7 @@
+id	api	route	source	expected
+selected-parent	62.0,67.0,68.0	isTest	ContactDisplayTest.selectedRelationship	One row with the seeded Contact Id and source Name Recipient. Account.Name and DisplayRow.name both equal Display Name. DisplayRow.id equals the seeded Id.
+by-id-control	62.0,67.0,68.0	isTest	ContactDisplayTest.selectedRelationship	Selecting by Contact Id alone returns the seeded Id and Display Name in the display map.
+other-type-control	62.0,67.0,68.0	isTest	ContactDisplayTest.selectedRelationship	Switching the record type bind selects only the other Contact, which shares the same parent.
+unlinked-control	62.0,67.0,68.0	isTest	ContactDisplayTest.missingRelationship	One row with the seeded Contact Id and source Name Unlinked. Account.Name and DisplayRow.name are null. DisplayRow.id equals the seeded Id.
+dynamic-display-path	62.0,67.0,68.0	isTest,anonymous	ContactDisplayProbe.observe	A dynamic wrapper uses the direct Name token for Recipient and traverses Account.Name for Display Name. The unlinked Contact returns a null display name. The wrapper Id matches the selected Contact.
+dotted-describe-field-keys	62.0,67.0,68.0	isTest,anonymous	ContactDisplayProbe.observe	Describe field maps return no token for relationship paths, same-object qualified keys, or a key with an unknown qualifier. containsKey is false for the tested dotted keys.

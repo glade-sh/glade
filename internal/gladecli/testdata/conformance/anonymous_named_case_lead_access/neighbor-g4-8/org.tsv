@@ -1,0 +1,3 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G4-8/transfer/anonymous/62	62.0	anonymous	true	true	Case:static:1:true/true,Case:literal:1:true/true,Case:system:System.SecurityException,Lead:static:1:true/true,Lead:literal:1:true/true,Lead:system:System.SecurityException	n/a	n/a	n/a
+G4-8/transfer/anonymous/67	67.0	anonymous	true	true	Case:static:1:true/true,Case:literal:1:true/true,Case:system:System.SecurityException,Lead:static:1:true/true,Lead:literal:1:true/true,Lead:system:System.SecurityException	n/a	n/a	n/a

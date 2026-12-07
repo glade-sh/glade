@@ -1,0 +1,9 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+depth_two	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: DEPTH2_OBS|levels=2 rows=0	57.0	n/a	n/a
+depth_two	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: DEPTH2_OBS|levels=2 rows=0	58.0	n/a	n/a
+depth_three	57.0	istest	false	false	DepthThree: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.	57.0	n/a	n/a
+depth_three	58.0	istest	false	false	DepthThree: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.	58.0	n/a	n/a
+depth_four	57.0	istest	false	false	DepthFour: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.	57.0	n/a	n/a
+depth_four	58.0	istest	false	false	DepthFour: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.	58.0	n/a	n/a
+depth_five	57.0	istest	false	false	DepthFive: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.	57.0	n/a	n/a
+depth_five	58.0	istest	false	false	DepthFive: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.	58.0	n/a	n/a

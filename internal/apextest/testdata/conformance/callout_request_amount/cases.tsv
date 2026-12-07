@@ -1,0 +1,10 @@
+id	api	route	source	expected
+literalAmount	62.0	@IsTest	RequestAmountTest.literalAmount	body={"amount":"12.34"}, mock calls=1
+queriedAmount	62.0	@IsTest	RequestAmountTest.queriedAmount	body={"amount":"12.34"}, mock calls=1
+unsetAmount	62.0	@IsTest	RequestAmountTest.unsetAmount	System.NullPointerException before send, mock calls=0
+literalAmount	67.0	@IsTest	RequestAmountTest.literalAmount	body={"amount":"12.34"}, mock calls=1
+queriedAmount	67.0	@IsTest	RequestAmountTest.queriedAmount	body={"amount":"12.34"}, mock calls=1
+unsetAmount	67.0	@IsTest	RequestAmountTest.unsetAmount	System.NullPointerException before send, mock calls=0
+literalAmount	68.0	@IsTest	RequestAmountTest.literalAmount	body={"amount":"12.34"}, mock calls=1
+queriedAmount	68.0	@IsTest	RequestAmountTest.queriedAmount	body={"amount":"12.34"}, mock calls=1
+unsetAmount	68.0	@IsTest	RequestAmountTest.unsetAmount	System.NullPointerException before send, mock calls=0

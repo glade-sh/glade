@@ -9,7 +9,7 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// These expectations pin origin/main for shapes not present in the native rows.
+// Keep the existing find, region, and Date behaviors for uncaptured shapes.
 func TestReviewRegexDateUncaptured(t *testing.T) {
 	p, err := patternCompile([]Value{String("z?")})
 	if err != nil {
@@ -38,6 +38,7 @@ func TestReviewRegexDateUncaptured(t *testing.T) {
 		t.Errorf("optional starts: %v", starts)
 	}
 	got, err := stringRegexReplace("String.replaceAll", "😀", []Value{String("z?"), String("-")}, true)
+	// The direct optional-literal restart has no native row. Keep origin/main.
 	if err != nil || got != "-😀-" {
 		t.Errorf("optional replacement: %q, %v", got, err)
 	}
@@ -118,7 +119,8 @@ func TestReviewRegexDateCacheEvictionAlias(t *testing.T) {
 	}
 }
 
-// API 66 has no rows for the new UTF-16 paths. These values are from origin/main.
+// The replacement sweep includes API 66. The other routes still use their
+// existing source-policy gates.
 func TestReviewRegexDateUncapturedAPI(t *testing.T) {
 	source := `String positions = ''; Matcher m = Pattern.compile('').matcher('😀'); while (m.find()) { positions += m.start() + ','; }
  Integer splitSize = '😀'.split('').size();
@@ -138,7 +140,7 @@ func TestReviewRegexDateUncapturedAPI(t *testing.T) {
 			t.Errorf("%s = %q, want %q", name, got, want)
 		}
 	}
-	for name, want := range map[string]int64{"splitSize": 1, "replacedLength": 4, "patternSplitSize": 1, "matcherReplaceLength": 4} {
+	for name, want := range map[string]int64{"splitSize": 1, "replacedLength": 5, "patternSplitSize": 1, "matcherReplaceLength": 5} {
 		if got := machine.Globals[name].Int; got != want {
 			t.Errorf("%s = %d, want %d", name, got, want)
 		}
@@ -190,9 +192,9 @@ func TestReviewRegexDateSubjectNeighbors(t *testing.T) {
 		replacement string
 		split       []string
 	}{
-		{"😀a", []int64{0, 2, 3}, "-😀-a-", []string{"😀", "a"}},
-		{"😀😀", []int64{0, 2, 4}, "-😀-😀-", []string{"😀", "😀"}},
-		{"aa😀b", []int64{0, 1, 2, 4, 5}, "-a-a-😀-b-", []string{"a", "a", "😀", "b"}},
+		{"😀a", []int64{0, 2, 3}, "-\xed\xa0\xbd-\xed\xb8\x80-a-", []string{"😀", "a"}},
+		{"😀😀", []int64{0, 2, 4}, "-\xed\xa0\xbd-\xed\xb8\x80-\xed\xa0\xbd-\xed\xb8\x80-", []string{"😀", "😀"}},
+		{"aa😀b", []int64{0, 1, 2, 4, 5}, "-a-a-\xed\xa0\xbd-\xed\xb8\x80-b-", []string{"a", "a", "😀", "b"}},
 	} {
 		t.Run(tc.input, func(t *testing.T) {
 			p, err := patternCompile([]Value{String("")})
@@ -235,7 +237,7 @@ func TestReviewRegexDateSubjectNeighbors(t *testing.T) {
 
 func TestReviewRegexDateUncapturedRoutes(t *testing.T) {
 	got, err := stringRegexReplace("String.replaceAll", "a😀b", []Value{String("x*"), String("-")}, true)
-	if err != nil || got != "-a-😀-b-" {
+	if err != nil || got != "-a-\xed\xa0\xbd-\xed\xb8\x80-b-" {
 		t.Errorf("star replacement = %q, %v", got, err)
 	}
 	program, err := CompileAnonymousWithOptions("Integer count = Pattern.compile('').split('😀').size();", CompileOptions{APIVersion: "67.0"})
@@ -251,7 +253,7 @@ func TestReviewRegexDateUncapturedRoutes(t *testing.T) {
 	}
 }
 
-// Empty replacement on a lone pair is not among the captured replacement rows.
+// Empty-pattern replacement visits the interior boundary of a single pair.
 func TestReviewRegexDateEmptyReplacementSinglePair(t *testing.T) {
 	source := `String stringResult = '😀'.replaceAll('','-'); String matcherResult = Pattern.compile('').matcher('😀').replaceAll('-');`
 	program, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: "67.0"})
@@ -263,8 +265,8 @@ func TestReviewRegexDateEmptyReplacementSinglePair(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, name := range []string{"stringResult", "matcherResult"} {
-		if got := machine.Globals[name].Text; got != "-😀-" {
-			t.Errorf("%s = %q, want %q", name, got, "-😀-")
+		if got := apexStringUTF16Units(machine.Globals[name].Text); !reflect.DeepEqual(got, []uint16{45, 55357, 45, 56832, 45}) {
+			t.Errorf("%s units = %v", name, got)
 		}
 	}
 }

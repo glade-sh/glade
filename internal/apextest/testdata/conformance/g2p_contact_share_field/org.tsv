@@ -1,0 +1,39 @@
+contact_model	api	route	class	outcome	line	column	message
+ControlledByParent	50.0	Metadata API deploy	G2ShareField50	rejected	1	81	Field is not writeable: AccountShare.ContactAccessLevel
+ControlledByParent	51.0	Metadata API deploy	G2ShareField51	rejected	1	81	Field is not writeable: AccountShare.ContactAccessLevel
+ControlledByParent	52.0	Metadata API deploy	G2ShareField52	rejected	1	81	Field is not writeable: AccountShare.ContactAccessLevel
+ControlledByParent	53.0	Metadata API deploy	G2ShareField53	rejected	1	81	Field is not writeable: AccountShare.ContactAccessLevel
+ControlledByParent	54.0	Metadata API deploy	G2ShareField54	rejected	1	81	Field is not writeable: AccountShare.ContactAccessLevel
+ControlledByParent	55.0	Metadata API deploy	G2ShareField55	rejected	1	81	Field is not writeable: AccountShare.ContactAccessLevel
+ControlledByParent	56.0	Metadata API deploy	G2ShareField56	rejected	1	81	Field is not writeable: AccountShare.ContactAccessLevel
+ControlledByParent	57.0	Metadata API deploy	G2ShareField57	rejected	1	81	Field is not writeable: AccountShare.ContactAccessLevel
+ControlledByParent	58.0	Metadata API deploy	G2ShareField58	rejected	1	81	Field is not writeable: AccountShare.ContactAccessLevel
+ControlledByParent	59.0	Metadata API deploy	G2ShareField59	rejected	1	81	Field is not writeable: AccountShare.ContactAccessLevel
+ControlledByParent	60.0	Metadata API deploy	G2ShareField60	rejected	1	81	Field is not writeable: AccountShare.ContactAccessLevel
+ControlledByParent	61.0	Metadata API deploy	G2ShareField61	rejected	1	81	Field is not writeable: AccountShare.ContactAccessLevel
+ControlledByParent	62.0	Metadata API deploy	G2ShareField62	rejected	1	81	Field is not writeable: AccountShare.ContactAccessLevel
+ControlledByParent	63.0	Metadata API deploy	G2ShareField63	rejected	1	81	Field is not writeable: AccountShare.ContactAccessLevel
+ControlledByParent	64.0	Metadata API deploy	G2ShareField64	rejected	1	81	Field is not writeable: AccountShare.ContactAccessLevel
+ControlledByParent	65.0	Metadata API deploy	G2ShareField65	rejected	1	81	Field is not writeable: AccountShare.ContactAccessLevel
+ControlledByParent	66.0	Metadata API deploy	G2ShareField66	rejected	1	81	Field is not writeable: AccountShare.ContactAccessLevel
+ControlledByParent	67.0	Metadata API deploy	G2ShareField67	rejected	1	81	Field is not writeable: AccountShare.ContactAccessLevel
+ControlledByParent	68.0	Metadata API deploy	G2ShareField68	rejected	1	81	Field is not writeable: AccountShare.ContactAccessLevel
+Private	50.0	Metadata API deploy	G2ShareField50	accepted			""
+Private	51.0	Metadata API deploy	G2ShareField51	accepted			""
+Private	52.0	Metadata API deploy	G2ShareField52	accepted			""
+Private	53.0	Metadata API deploy	G2ShareField53	accepted			""
+Private	54.0	Metadata API deploy	G2ShareField54	accepted			""
+Private	55.0	Metadata API deploy	G2ShareField55	accepted			""
+Private	56.0	Metadata API deploy	G2ShareField56	accepted			""
+Private	57.0	Metadata API deploy	G2ShareField57	accepted			""
+Private	58.0	Metadata API deploy	G2ShareField58	accepted			""
+Private	59.0	Metadata API deploy	G2ShareField59	accepted			""
+Private	60.0	Metadata API deploy	G2ShareField60	accepted			""
+Private	61.0	Metadata API deploy	G2ShareField61	accepted			""
+Private	62.0	Metadata API deploy	G2ShareField62	accepted			""
+Private	63.0	Metadata API deploy	G2ShareField63	accepted			""
+Private	64.0	Metadata API deploy	G2ShareField64	accepted			""
+Private	65.0	Metadata API deploy	G2ShareField65	accepted			""
+Private	66.0	Metadata API deploy	G2ShareField66	accepted			""
+Private	67.0	Metadata API deploy	G2ShareField67	accepted			""
+Private	68.0	Metadata API deploy	G2ShareField68	accepted			""

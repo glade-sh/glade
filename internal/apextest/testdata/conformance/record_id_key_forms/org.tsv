@@ -1,0 +1,9 @@
+id	api	route	shape	compiled	success	exception_type	outcome
+same_record	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|id=true|set=1|map=found|mapString=found|idString=true|stringId=true|list=true|bind=1
+same_record	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|id=true|set=1|map=found|mapString=found|idString=true|stringId=true|list=true|bind=1
+case_variant	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|id=false|string=true|idString=false|set=2|map=null|list=false
+case_variant	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|id=false|string=true|idString=false|set=2|map=null|list=false
+wrong_suffix	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|id=false|idString=false|set=2|map=null|list=false
+wrong_suffix	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|id=false|idString=false|set=2|map=null|list=false
+invalid_length	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.StringException|Invalid id: tooShort
+invalid_length	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.StringException|Invalid id: tooShort

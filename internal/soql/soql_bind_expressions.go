@@ -179,7 +179,7 @@ func BindExpressions(query string) ([]BindExpression, error) {
 		if text == "" || text[0] != '(' && !soqlBindIdentifierStart(text[0]) {
 			continue
 		}
-		out = append(out, BindExpression{Text: text, Offset: tok.bindOffset})
+		out = append(out, BindExpression{Text: text, Offset: tok.offset})
 	}
 	return out, nil
 }

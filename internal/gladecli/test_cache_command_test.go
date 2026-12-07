@@ -75,8 +75,8 @@ func TestTestClearCache(t *testing.T) {
 func TestTestClearCacheRejectsFlagTokenAsProjectValue(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"test", "clear-cache", "--project", "--json"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
 	if !strings.Contains(stderr.String(), "--project requires a value") {
 		t.Fatalf("stderr = %q", stderr.String())

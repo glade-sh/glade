@@ -38,6 +38,8 @@ type restRouteCase struct {
 	KeyReason      string   `json:"keyReason,omitempty"`
 	// Owner tracks closing a recorded shape difference or local rejection.
 	Owner string `json:"owner,omitempty"`
+	// LocalVersions lists route support beyond the general endpoint window.
+	LocalVersions []string `json:"localVersions,omitempty"`
 	// Note explains a native answer that no local behavior depends on yet.
 	Note string `json:"note,omitempty"`
 	// LocalUnsupported is the explicit local rejection inside the window for a
@@ -128,7 +130,7 @@ func TestRESTAPIVersionRouteConformance(t *testing.T) {
 			case !strings.Contains(c.Path, "%s"):
 				assertRESTVersionsList(t, c, get(c.Path), window, above)
 			case strings.Contains(c.Path, "/ui-api/"):
-				assertUIAPIURLsEchoRequestVersion(t, c)
+				assertUIAPIURLsEchoRequestVersion(t, c, get)
 			case strings.HasSuffix(c.ID, "_floor"):
 				if !routePaths[c.Path] {
 					t.Fatalf("floor case %s has no matching route case", c.ID)
@@ -178,14 +180,17 @@ func assertRESTVersionsList(t *testing.T, c restRouteCase, rec *httptest.Respons
 // Direct UI API calls echo the request version in body URLs. Local list wire
 // reads have no request version and keep the org release's version instead
 // (orgReleaseListRESTAPIVersion); the local server serves no REST ui-api route.
-func assertUIAPIURLsEchoRequestVersion(t *testing.T, c restRouteCase) {
+func assertUIAPIURLsEchoRequestVersion(t *testing.T, c restRouteCase, get func(string) *httptest.ResponseRecorder) {
 	t.Helper()
 	urls := 0
 	for api, native := range c.Native {
 		if native.Status != http.StatusOK {
-			if native.Status != http.StatusNotFound || native.ErrorCode != "NOT_FOUND" {
+			if native.Status != http.StatusNotFound || native.ErrorCode != "NOT_FOUND" || native.Message == "" {
 				t.Fatalf("API %s: unexpected native answer %#v", api, native)
 			}
+			rec := get(fmt.Sprintf(c.Path, api))
+			assertSalesforceError(t, rec, native.Status, native.ErrorCode, "")
+			assertRESTRejectionMessage(t, rec, api, native.Message)
 			continue
 		}
 		for path, value := range native.Picked {
@@ -224,7 +229,7 @@ func assertRESTRouteAcrossVersions(t *testing.T, table restRouteTable, c restRou
 			t.Logf("API %s %s: status=%d keys=%v body=%.200s", api, path, rec.Code, restRouteKeys(rec.Body.Bytes()), rec.Body.String())
 		}
 		switch {
-		case slices.Contains(window, api):
+		case slices.Contains(window, api) || slices.Contains(c.LocalVersions, api):
 			if native.Status != http.StatusOK {
 				t.Fatalf("API %s: window version is not served natively: %#v", api, native)
 			}
@@ -259,7 +264,11 @@ func assertRESTRouteAcrossVersions(t *testing.T, table restRouteTable, c restRou
 				t.Fatalf("API %s: native %d outside the window needs a window exclusion (and a note if not 200)", api, native.Status)
 			}
 			assertSalesforceError(t, rec, http.StatusNotFound, "NOT_FOUND", "")
-			assertRESTRejectionMessage(t, rec, api, fmt.Sprintf(table.WindowExclusionMessage, "v"+api))
+			if native.Status == http.StatusNotFound {
+				assertRESTRejectionMessage(t, rec, api, native.Message)
+			} else {
+				assertRESTRejectionMessage(t, rec, api, fmt.Sprintf(table.WindowExclusionMessage, "v"+api))
+			}
 		}
 	}
 	// The newest window version answers exactly like the previous release,

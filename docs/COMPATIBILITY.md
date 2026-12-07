@@ -47,6 +47,7 @@ Advisory performance triage stays in the first-party performance plugin:
 
 ```bash
 mkdir -p reports
+glade test --project . --trace reports/slow.trace.json
 glade performance scan --project . --trace reports/slow.trace.json --format markdown --top 10
 ```
 

@@ -439,6 +439,140 @@ func TestReplayDescribeDMLPublishConformance(t *testing.T) {
 func TestReplayDescribeOrdinaryControlsConformance(t *testing.T) {
 	runReplayDescribeConformance(t, "ordinary_controls", 5, 40, 0)
 }
+func TestReplayDescribeDeployedUnassignedAPI59(t *testing.T) {
+	testDeployedUnassignedFieldDescribe(t, "59.0")
+}
+
+func TestDeployedUnassignedFieldDescribeControls(t *testing.T) {
+	for _, api := range []string{"58.0", "60.0", "67.0"} {
+		t.Run(api, func(t *testing.T) { testDeployedUnassignedFieldDescribe(t, api) })
+	}
+}
+
+func testDeployedUnassignedFieldDescribe(t *testing.T, api string) {
+	t.Helper()
+	base := filepath.Join("testdata", "conformance")
+	dir := filepath.Join(base, "sharing_access_versions", "unassigned_field_describe")
+	rows := readNativeTSV(t, filepath.Join(dir, "org.tsv"))
+	if len(rows) != 32 {
+		t.Fatalf("got %d native rows, want two fields in two profiles and two passes at four APIs", len(rows))
+	}
+	// The same deployed metadata was present at every source API, including the
+	// replay fixture's permission set. Neither scratch org assigned that set.
+	template := replayDescribeIndex(t, "ordinary_controls", "59.0", nil)
+	for _, setup := range []string{"default", "replay-field-grant"} {
+		t.Run(setup, func(t *testing.T) {
+			root := copyNativeBehaviorProject(t, template.Project.Root, api)
+			if err := os.Remove(filepath.Join(root, "glade.yml")); err != nil {
+				t.Fatal(err)
+			}
+			dest := filepath.Join(root, "force-app", "main", "default")
+			for _, kind := range []string{"objects", "permissionsets"} {
+				copyTree(t, filepath.Join(base, "sharing_access_follow", "project", "force-app", "main", "default", kind), filepath.Join(dest, kind), api)
+			}
+			if setup == "replay-field-grant" {
+				copyTree(t, filepath.Join(dir, "Admin.profile-meta.xml"), filepath.Join(dest, "profiles", "Admin.profile-meta.xml"), api)
+			}
+			var classes []string
+			wantMethods := 0
+			for _, row := range rows {
+				if row["source_api"] != api || row["profile_setup"] != setup {
+					continue
+				}
+				obj, field := "Sam_Obj__c", "Secret__c"
+				if row["fixture"] == "replay" {
+					obj, field = "C168A5900000000Record__c", "Text__c"
+				}
+				name := "Describe" + row["fixture"] + "Pass" + row["pass"]
+				classes = append(classes, name)
+				// Keep the insert in the saved method. A pre-read and a cold
+				// describe run in separate test transactions, as on Salesforce.
+				insert := `String result = 'ok';
+					try { insert as user new OBJECT(Name='n', FIELD='s'); }
+					catch (DmlException e) {
+						result = e.getTypeName() + '|' + e.getDmlType(0) + '|' + String.join(e.getDmlFieldNames(0), ',');
+					}`
+				source := `@IsTest private class CLASS {
+					@IsTest static void unassigned() {
+						System.assertEquals(1, [SELECT COUNT() FROM PermissionSet WHERE Name = 'C168A5900000000Access']);
+						System.assertEquals(0, [SELECT COUNT() FROM PermissionSetAssignment WHERE
+							AssigneeId = :UserInfo.getUserId() AND PermissionSet.IsOwnedByProfile = false]);
+						Schema.DescribeFieldResult field = OBJECT.FIELD.getDescribe();
+						System.assertEquals(STANDALONE, field.isCreateable());
+					}
+					@IsTest static void afterInsert() {
+						INSERT_BODY
+						System.assertEquals('COLD_RESULT', result);
+						System.assertEquals(COLD_AFTER, OBJECT.FIELD.getDescribe().isCreateable());
+					}
+					@IsTest static void beforeAndAfterInsert() {
+						Schema.DescribeFieldResult field = OBJECT.FIELD.getDescribe();
+						System.assertEquals(WARM_BEFORE, field.isCreateable());
+						INSERT_BODY
+						System.assertEquals('WARM_RESULT', result);
+						System.assertEquals(WARM_AFTER, OBJECT.FIELD.getDescribe().isCreateable());
+						System.assertEquals(RETAINED, field.isCreateable());
+					}
+					@IsTest static void fresh() {
+						System.assertEquals(FRESH, OBJECT.FIELD.getDescribe().isCreateable());
+					}`
+				wantMethods += 4
+				if row["fixture"] == "replay" {
+					// Row 19 of the historical ledger recorded three true flags.
+					// Both new passes reproduced its complete value with profile FLS.
+					flags := "false, false, false"
+					switch row["original"] {
+					case `System.AssertException: Assertion Failed: E15_RESULT|C168RP_075|{"value":"111111100010|STRING"}`:
+						flags = "true, true, true"
+					case `System.AssertException: Assertion Failed: E15_RESULT|C168RP_075|{"value":"000111100010|STRING"}`:
+					default:
+						t.Fatalf("unrecognized native standalone describe: %s", row["original"])
+					}
+					source += `@IsTest static void standaloneFlags() {
+						Schema.DescribeFieldResult field = OBJECT.FIELD.getDescribe();
+						System.assertEquals(new List<Boolean>{` + flags + `},
+							new List<Boolean>{field.isAccessible(), field.isCreateable(), field.isUpdateable()});
+					}`
+					wantMethods++
+					if setup == "default" && api == "59.0" {
+						source += `@IsTest static void deferred() {
+							PermissionSet grant = [SELECT Id FROM PermissionSet WHERE Name = 'C168A5900000000Access'];
+							insert new PermissionSetAssignment(AssigneeId = UserInfo.getUserId(), PermissionSetId = grant.Id);
+							Schema.DescribeFieldResult field = OBJECT.FIELD.getDescribe();
+							System.assertEquals(new List<Boolean>{false, false, false},
+								new List<Boolean>{field.isAccessible(), field.isCreateable(), field.isUpdateable()});
+						}`
+						wantMethods++
+					}
+				}
+				source = strings.ReplaceAll(source+"}", "INSERT_BODY", insert)
+				source = strings.NewReplacer("CLASS", name, "OBJECT", obj, "FIELD", field,
+					"STANDALONE", row["standalone"], "COLD_RESULT", row["cold_insert"], "COLD_AFTER", row["cold_after"],
+					"WARM_BEFORE", row["warm_before"], "WARM_RESULT", row["warm_insert"], "WARM_AFTER", row["warm_after"],
+					"RETAINED", row["retained"], "FRESH", row["fresh"]).Replace(source)
+				path := filepath.Join(dest, "classes", name+".cls")
+				writeFile(t, path, source)
+				writeFile(t, path+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion></ApexClass>")
+			}
+			if len(classes) != 4 {
+				t.Fatalf("got %d saved classes, want two fixtures and two passes", len(classes))
+			}
+			index := loadTestIndex(t, root)
+			run := Run(index, Options{SelectedClasses: classes, NoDiskCache: true, Parallelism: 1})
+			if summary := run.Summary(); summary.Total != wantMethods || summary.Passed != wantMethods {
+				for _, suite := range run.Suites {
+					for _, tc := range suite.Cases {
+						if tc.Problem != nil {
+							t.Errorf("%s.%s: %s", tc.ClassName, tc.MethodName, tc.Problem.Message)
+						}
+					}
+				}
+				t.Fatalf("got %+v, want %d passing methods", summary, wantMethods)
+			}
+		})
+	}
+}
+
 func TestReplayDescribeStandardDescribeConformance(t *testing.T) {
 	runReplayDescribeConformance(t, "standard_describe", 4, 32, 0)
 }

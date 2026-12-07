@@ -1,0 +1,8 @@
+probe_id	route	class	source
+10	saved class	NeighborOverloads	public class NeighborOverloads { @AuraEnabled public static String choose(String v) { return v; } @AuraEnabled public static String choose(Integer v) { return String.valueOf(v); } public static String choose(Boolean v) { return String.valueOf(v); } }
+12	saved test class	NeighborTest	@IsTest(testFor='ApexTrigger:Example') private class NeighborTest { @IsTest static void probe() {} }
+13	saved test class	NeighborTest	@IsTest(testFor='ApexClass:foo:bar') private class NeighborTest { @IsTest static void probe() {} }
+15	saved class	NeighborScope	public class NeighborScope { @AuraEnabled(scope='global') public static void probe() {} }
+12-present	saved test class	NeighborTest	@IsTest(testFor='ApexTrigger:NeighborReferenceTrigger') private class NeighborTest { @IsTest static void probe() {} }
+13-present	saved test class	NeighborTest	@IsTest(testFor='ApexClass:NeighborReference') private class NeighborTest { @IsTest static void probe() {} }
+13-absent	saved test class	NeighborTest	@IsTest(testFor='ApexClass:MissingReference') private class NeighborTest { @IsTest static void probe() {} }

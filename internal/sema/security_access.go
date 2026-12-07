@@ -146,6 +146,9 @@ func (a *Analyzer) securityAccessFieldMessage(name string, scope irSemaScope, mo
 	if message := a.customSettingTokenMessage(name, scope, model); message != "" {
 		return message
 	}
+	if !strings.Contains(name, ".") {
+		return ""
+	}
 	parts := strings.Split(name, ".")
 	if len(parts) < 2 {
 		return ""
@@ -225,7 +228,9 @@ func (a *Analyzer) securityAccessFieldMessage(name string, scope irSemaScope, mo
 		if local, ok := semaProjectLocalAPIName(a.namespace, reasonName); ok {
 			reasonName = local
 		}
-		for _, object := range a.queryDeclaredObjects {
+		// The share table and its reasons come from every definition of the
+		// parent, so one definition alone cannot decide either.
+		for _, object := range semaMergedSharingDefinitions(a.queryDeclaredObjects) {
 			share, generated := semaShareObjectForSchemaObject(object)
 			if !generated {
 				continue

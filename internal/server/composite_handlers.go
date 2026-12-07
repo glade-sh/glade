@@ -6,15 +6,18 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"mime"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"sort"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/sema"
@@ -33,7 +36,7 @@ func decodeCompositeJSONBody(w http.ResponseWriter, r *http.Request, dest any) b
 	if rejectOversizeRequestBody(w, r) {
 		return false
 	}
-	if err := json.NewDecoder(r.Body).Decode(dest); err != nil {
+	if err := decodeJSONDocument(json.NewDecoder(r.Body), dest); err != nil {
 		if writeRequestBodyLimitError(w, err) {
 			return false
 		}
@@ -214,10 +217,15 @@ func hasServerModifier(modifiers []string, expected string) bool {
 	return false
 }
 
-func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, apiVersion string) {
+func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, apiVersion string, soap bool) {
 	if r.Method != http.MethodGet && r.Method != http.MethodPost {
 		writeMethodNotAllowed(w, http.MethodGet, http.MethodPost)
 		return
+	}
+	toolingGET := !soap && toolingExecuteAnonymousGETWindow(r, apiVersion)
+	legacyToolingGET := toolingGET && capturedRESTMajor(apiVersion) < 60
+	if toolingGET {
+		w.Header().Set("Cache-Control", "no-cache,must-revalidate,max-age=0,no-store,private")
 	}
 	source := r.URL.Query().Get("anonymousBody")
 	if source == "" && r.Method == http.MethodPost {
@@ -236,18 +244,24 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 		}
 	}
 	if source == "" {
-		writeJSON(w, http.StatusOK, executeAnonymousFailure(false, "anonymousBody is required", nil))
+		problem := "anonymousBody is required"
+		// The empty Tooling GET has native diagnostics at APIs 60 through 62.
+		if major := capturedRESTMajor(apiVersion); r.Method == http.MethodGet && major >= 60 && major <= 62 {
+			problem = "Unexpected token '<EOF>'."
+		}
+		writeJSON(w, http.StatusOK, executeAnonymousFailure(false, problem, nil))
 		return
 	}
-	apiVersion, err := storage.ResolveRESTAPIVersion(apiVersion)
-	if err != nil {
-		writeJSON(w, http.StatusOK, executeAnonymousFailure(false, err.Error(), nil))
-		return
-	}
-	apiVersion, err = apexversion.ResolveSource(apiVersion)
-	if err != nil {
-		writeJSON(w, http.StatusOK, executeAnonymousFailure(false, err.Error(), nil))
-		return
+	// REST and SOAP routing have already admitted the endpoint version.
+	// Tooling GET captures cover older versions than the project source window.
+	apiVersion = storage.NormalizeRESTAPIVersion(apiVersion)
+	if !toolingExecuteAnonymousGETWindow(r, apiVersion) {
+		var err error
+		apiVersion, err = apexversion.ResolveSource(apiVersion)
+		if err != nil {
+			writeJSON(w, http.StatusOK, executeAnonymousFailure(false, err.Error(), nil))
+			return
+		}
 	}
 	index := typesys.Index{Project: typesys.ProjectInfo{
 		Root:             s.Source.Project.Root,
@@ -270,6 +284,26 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 	if s.Org != nil {
 		index.OrgShapeFeatures = append([]string(nil), s.Org.Features...)
 	}
+	index.Project.SourceAPIVersion = apiVersion
+	prepared, err := apextest.PrepareToolingAnonymousSource(source, index)
+	if err != nil {
+		failure := executeAnonymousFailure(false, err.Error(), nil)
+		var declarationError *apextest.AnonymousDeclarationCompileError
+		var analysisError *apextest.AnonymousDeclarationAnalysisError
+		switch {
+		case errors.As(err, &declarationError):
+			failure["compileProblem"] = declarationError.Problem
+			failure["line"] = declarationError.Position.Line
+			failure["column"] = declarationError.Position.Column
+		case errors.As(err, &analysisError):
+			failure = executeAnonymousDiagnosticFailure(analysisError.Diagnostic, true)
+		}
+		writeJSON(w, http.StatusOK, failure)
+		return
+	}
+	defer prepared.Close()
+	source = prepared.Body
+	index = apextest.MergeAnonymousIndex(index, prepared.Index)
 	currentUser := s.currentUser(r, "")
 	var next storage.OrgState
 	hasNext := false
@@ -284,13 +318,19 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 	}
 	analysis := sema.AnalyzeAnonymousWithCommunityCaseDeletePolicy(index, source, apiVersion, communityCaseDeleteDenied)
 	if len(analysis.Diagnostics) > 0 {
-		failure := executeAnonymousFailure(false, analysis.Diagnostics[0].Message, nil)
-		if analysis.ReceiverTriviaDiagnostic && analysis.Diagnostics[0].Range != nil {
-			failure["line"] = analysis.Diagnostics[0].Range.Start.Line
-			failure["column"] = analysis.Diagnostics[0].Range.Start.Column
-		}
-		writeJSON(w, http.StatusOK, failure)
+		writeJSON(w, http.StatusOK, executeAnonymousDiagnosticFailure(analysis.Diagnostics[0], analysis.ReceiverTriviaDiagnostic || analysis.Diagnostics[0].HasNativeTokenRange))
 		return
+	}
+	if toolingExecuteAnonymousGETWindow(r, apiVersion) && apexversion.AtLeast(apiVersion, 62) {
+		if problem := apextest.CheckAnonymousDependentClass(index, source, nil); problem != nil {
+			failure := executeAnonymousFailure(false, problem.Message, nil)
+			if problem.Range != nil {
+				failure["line"] = problem.Range.Start.Line
+				failure["column"] = problem.Range.Start.Column
+			}
+			writeJSON(w, http.StatusOK, failure)
+			return
+		}
 	}
 	approved := sema.ApprovedAnonymousPrefixStatements(index, source, apiVersion)
 	program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: apiVersion, ApprovedPrefixStatements: approved})
@@ -316,9 +356,27 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 			return
 		}
 	}
+	if len(prepared.Index.Types) > 0 {
+		// Passive platform classes in the transient runtime are fallbacks.
+		// Preserve definitions already registered by the project runtime.
+		loadedClasses := make(map[string]bool)
+		for name := range machine.ClassHeaderEntries() {
+			loadedClasses[strings.ToLower(name)] = true
+		}
+		prepared.Runtime.Classes = slices.DeleteFunc(prepared.Runtime.Classes, func(class vm.Class) bool {
+			return class.PlatformType && loadedClasses[strings.ToLower(class.Name)]
+		})
+		if err := apextest.RegisterCompiledProjectRuntimeForRequest(machine, prepared.Runtime); err != nil {
+			writeJSON(w, http.StatusOK, executeAnonymousFailure(false, err.Error(), nil))
+			return
+		}
+	}
 	visualforce.SetVMRenderEnvironment(machine, s.Source.Project)
 	defer visualforce.ClearVMRenderEnvironment(machine)
+	// The response uses debug messages and has no consumer for the execution trace.
+	machine.SetTraceEnabled(false)
 	machine.SetToolingExecuteAnonymous(true)
+	machine.OrderedGroupFields = toolingExecuteAnonymousGETWindow(r, apiVersion) && apexversion.AtLeast(apiVersion, 62)
 	machine.SetOrg(&next)
 	machine.SetCurrentNamespace(next.Namespace)
 	machine.SetCurrentUser(currentUser)
@@ -339,9 +397,52 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 	result, err := machine.Execute(program)
 	if err != nil {
 		failure := executeAnonymousFailure(true, err.Error(), result.Debug)
+		toolingGET68 := !soap && r.Method == http.MethodGet && apiVersion == "68.0"
+		if toolingGET68 {
+			if line := vm.AnonymousCollectionMutationLine(err); line > 0 {
+				failure["line"] = line
+			}
+		}
 		var runtimeErr *vm.RuntimeError
 		if errors.As(err, &runtimeErr) {
+			if runtimeErr.ExactChildAliasFault() {
+				if !soap && r.Method == http.MethodPost {
+					w.Header().Set("Allow", "HEAD,GET")
+					writeSalesforceError(w, errMethodNotAllowed, "HTTP Method 'POST' not allowed. Allowed are HEAD,GET")
+					return
+				}
+				writeJSON(w, http.StatusInternalServerError, []salesforceError{{
+					ErrorCode: "UNKNOWN_EXCEPTION", Message: "An unexpected error occurred",
+				}})
+				return
+			}
+			if runtimeErr.PlatformFault {
+				// Native executeAnonymous reports an uncatchable platform fault by its message alone.
+				failure["exceptionMessage"] = runtimeErr.ExceptionMessage()
+			} else if runtimeErr.Type == "System.QueryException" {
+				failure["exceptionMessage"] = runtimeErr.Type + ": " + runtimeErr.ExceptionMessage()
+			}
+			if message, line := runtimeErr.CapturedAnonymousFailure(); line > 0 {
+				failure["exceptionMessage"] = message
+				failure["line"] = line
+			}
+			assertionFailure := runtimeErr.Type == "System.AssertException" && !runtimeErr.ExceptionFromClassInstance()
 			if stack, ok := runtimeErr.CapturedAnonymousStackTrace(); ok {
+				failure["exceptionStackTrace"] = stack
+			} else if toolingGET68 || legacyToolingGET || (toolingGET && assertionFailure) {
+				if line, stack := runtimeErr.DirectAnonymousFailure(); line > 0 {
+					failure["line"] = line
+					failure["exceptionStackTrace"] = stack
+				}
+			}
+			if runtimeErr.AnonymousFailureUnlocated() {
+				failure["line"], failure["column"] = -1, -1
+			}
+		}
+		if toolingGET68 {
+			if message, line, stack := vm.AnonymousSystemMethodFault(err); line > 0 {
+				failure["exceptionMessage"] = message
+				failure["line"] = line
 				failure["exceptionStackTrace"] = stack
 			}
 		}
@@ -449,6 +550,25 @@ func executeAnonymousFormEncodedSource(body string) (string, error) {
 	return form.Get("source"), nil
 }
 
+func executeAnonymousDiagnosticFailure(d diagnostic.Diagnostic, showLocalRange bool) map[string]any {
+	message := d.Message
+	if d.NativeMessage != "" {
+		message = d.NativeMessage
+	}
+	failure := executeAnonymousFailure(false, message, nil)
+	if d.NativePosition != nil {
+		failure["line"] = d.NativePosition.Line
+		failure["column"] = d.NativePosition.Column
+	} else if d.Range != nil && (showLocalRange || d.NativeMessage != "" || d.NativeLine != nil) {
+		failure["line"] = d.Range.Start.Line
+		failure["column"] = d.Range.Start.Column
+	}
+	if d.NativeLine != nil {
+		failure["line"] = *d.NativeLine
+	}
+	return failure
+}
+
 func executeAnonymousFailure(compiled bool, message string, logs []string) map[string]any {
 	payload := map[string]any{
 		"compiled":            compiled,
@@ -547,7 +667,7 @@ func compositeDiscoveryPayload(version string) map[string]string {
 
 type compositeSubresponse struct {
 	Body           any               `json:"body"`
-	HTTPHeaders    map[string]string `json:"httpHeaders,omitempty"`
+	HTTPHeaders    map[string]string `json:"httpHeaders,omitzero"`
 	HTTPStatusCode int               `json:"httpStatusCode"`
 	ReferenceID    string            `json:"referenceId"`
 }
@@ -567,8 +687,7 @@ func (s *Server) compositeChild(org *storage.OrgState) Server {
 		Index:                  s.Index,
 		runtime:                s.runtime,
 		runtimeErr:             s.runtimeErr,
-		queryLocators:          cloneQueryLocatorStates(s.queryLocators),
-		queryOrder:             append([]string(nil), s.queryOrder...),
+		queryLocators:          maps.Clone(s.queryLocators),
 		nextQueryID:            s.nextQueryID,
 		bulkQueryJobs:          cloneBulkQueryJobs(s.bulkQueryJobs),
 		nextBulkJobID:          s.nextBulkJobID,
@@ -576,19 +695,12 @@ func (s *Server) compositeChild(org *storage.OrgState) Server {
 		metadataJobs:           cloneMetadataJobs(s.metadataJobs),
 		nextMetadataDeployID:   s.nextMetadataDeployID,
 		nextMetadataRetrieveID: s.nextMetadataRetrieveID,
+		queryOrder: queryLocatorOrder{
+			expiries:  s.queryOrder.expiries.clone(),
+			active:    append([]string(nil), s.queryOrder.active...),
+			completed: append([]string(nil), s.queryOrder.completed...),
+		},
 	}
-}
-
-func cloneQueryLocatorStates(states map[string]queryLocatorState) map[string]queryLocatorState {
-	if states == nil {
-		return nil
-	}
-	cloned := make(map[string]queryLocatorState, len(states))
-	for id, state := range states {
-		state.records = cloneQueryRecords(state.records)
-		cloned[id] = state
-	}
-	return cloned
 }
 
 func cloneBulkQueryJobs(jobs map[string]bulkQueryJob) map[string]bulkQueryJob {
@@ -667,6 +779,7 @@ func (s *Server) handleGenericComposite(w http.ResponseWriter, r *http.Request, 
 		if err != nil {
 			hasFailure = true
 			responses = append(responses, compositeReferenceErrorResponse(subrequest.ReferenceID, err))
+			references[subrequest.ReferenceID] = failedCompositeReference{}
 			continue
 		}
 		if isCompositeMutationMethod(resolved.Method) {
@@ -675,8 +788,10 @@ func (s *Server) handleGenericComposite(w http.ResponseWriter, r *http.Request, 
 		response := child.executeCompositeSubrequest(r, version, resolved)
 		if response.HTTPStatusCode >= 400 {
 			hasFailure = true
+			references[resolved.ReferenceID] = failedCompositeReference{}
+		} else {
+			references[resolved.ReferenceID] = response.Body
 		}
-		references[resolved.ReferenceID] = response.Body
 		responses = append(responses, response)
 	}
 	if !body.AllOrNone || !hasFailure {
@@ -708,8 +823,13 @@ func (s *Server) executeCompositeSubrequest(parent *http.Request, version string
 	if err != nil {
 		return compositeReferenceErrorResponse(subrequest.ReferenceID, err)
 	}
+	// The envelope's content type describes the parent body. Give the
+	// synthesized request one JSON default before applying child overrides.
 	req.Header.Set("Content-Type", "application/json")
 	for name, value := range parent.Header {
+		if strings.EqualFold(name, "Content-Type") {
+			continue
+		}
 		for _, item := range value {
 			req.Header.Add(name, item)
 		}
@@ -727,9 +847,14 @@ func (s *Server) executeCompositeSubrequest(parent *http.Request, version string
 	defer result.Body.Close()
 	rawBody, _ := io.ReadAll(result.Body)
 	decodedBody := decodeCompositeSubresponseBody(rawBody)
+	headers := compositeResponseHeaders(result.Header)
+	if headers == nil && result.StatusCode == http.StatusBadRequest && req.Method == http.MethodPost &&
+		fieldServiceInsertObject(splitPath(req.URL.EscapedPath())) == "Shift" {
+		headers = map[string]string{}
+	}
 	return compositeSubresponse{
 		Body:           decodedBody,
-		HTTPHeaders:    compositeResponseHeaders(result.Header),
+		HTTPHeaders:    headers,
 		HTTPStatusCode: result.StatusCode,
 		ReferenceID:    subrequest.ReferenceID,
 	}
@@ -793,6 +918,10 @@ func resolveCompositeSubrequest(request compositeSubrequestEnvelope, references 
 	return request, nil
 }
 
+type failedCompositeReference struct{}
+
+var errCompositeReferenceFailed = errors.New("A referenced Composite request failed.")
+
 func substituteCompositeReferences(input string, references map[string]any) (string, error) {
 	var out strings.Builder
 	for {
@@ -812,7 +941,11 @@ func substituteCompositeReferences(input string, references map[string]any) (str
 		if !ok || strings.TrimSpace(ref) == "" || strings.TrimSpace(field) == "" {
 			return "", fmt.Errorf("invalid Composite reference %q", expr)
 		}
-		value, ok := compositeReferenceValue(references[strings.TrimSpace(ref)], strings.Split(strings.TrimSpace(field), "."))
+		body := references[strings.TrimSpace(ref)]
+		if _, failed := body.(failedCompositeReference); failed {
+			return "", errCompositeReferenceFailed
+		}
+		value, ok := compositeReferenceValue(body, strings.Split(strings.TrimSpace(field), "."))
 		if !ok {
 			return "", fmt.Errorf("Composite reference %s could not be resolved", expr)
 		}
@@ -872,9 +1005,13 @@ func compositeResponseHeaders(headers http.Header) map[string]string {
 }
 
 func compositeReferenceErrorResponse(referenceID string, err error) compositeSubresponse {
+	code := salesforceErrorCode(errInvalidField)
+	if errors.Is(err, errCompositeReferenceFailed) {
+		code = "PROCESSING_HALTED"
+	}
 	return compositeSubresponse{
 		Body: []salesforceError{{
-			ErrorCode: salesforceErrorCode(errInvalidField),
+			ErrorCode: code,
 			Message:   err.Error(),
 		}},
 		HTTPStatusCode: http.StatusBadRequest,

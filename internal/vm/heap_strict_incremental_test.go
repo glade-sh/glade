@@ -34,8 +34,9 @@ HeapStaticHolder.label += 'klmnopqrst';
 Integer before = Limits.getHeapSize();
 HeapStaticHolder.label = 'z';
 Integer after = Limits.getHeapSize();
-// before declares one Integer local the after read also counts: 19 chars - (6 + 8).
-System.assert(before - after == 5, 'before ' + before + ' after ' + after);
+// before declares one Integer local the after read also counts, and the first
+// read leaves its 4 bytes: 19 chars - 8 - 4.
+System.assert(before - after == 7, 'before ' + before + ' after ' + after);
 `
 	program, err := CompileAnonymous(source)
 	if err != nil {

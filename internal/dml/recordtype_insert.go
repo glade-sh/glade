@@ -19,9 +19,18 @@ func hasActiveCustomRecordTypes(definition storage.ObjectDefinition) bool {
 	return false
 }
 
-// UsesImplicitMasterRecordType distinguishes a custom object's omitted record
-// type from choosing its sole real type without an explicit default mapping.
+// UsesImplicitMasterRecordType reports when omitting RecordTypeId keeps the
+// Master mapping instead of selecting a declared record type.
 func UsesImplicitMasterRecordType(definition storage.ObjectDefinition) bool {
+	if strings.EqualFold(definition.APIName, "Account") {
+		// An ungranted business record type cannot supply the omitted default.
+		for _, recordType := range definition.RecordTypes {
+			if recordType.PersonAccount || recordType.Default || !recordType.Unavailable {
+				return false
+			}
+		}
+		return len(definition.RecordTypes) != 0
+	}
 	if !hasActiveCustomRecordTypes(definition) {
 		return false
 	}
@@ -86,8 +95,11 @@ func (e *Engine) validateApexRecordTypeInsert(definition storage.ObjectDefinitio
 		}
 		return nil
 	}
+	if mode == "USER_MODE" && e.RecordTypesForCurrentUser != nil {
+		definition.RecordTypes = e.RecordTypesForCurrentUser(definition.APIName, definition.RecordTypes)
+	}
 	if isDescribeOnlyMasterRecordTypeID(id) || (mode == "USER_MODE" && recordTypeUnavailable(definition, id)) {
-		return dmlErrorf("INVALID_CROSS_REFERENCE_KEY", []string{"RecordTypeId"}, "Record Type ID: this ID value isn't valid for the user: %s", id)
+		return dmlErrorf("INVALID_CROSS_REFERENCE_KEY", []string{"RecordTypeId"}, "Record Type ID: this ID value isn't valid for the user: %s", storage.ID18(id.String()))
 	}
 	return nil
 }

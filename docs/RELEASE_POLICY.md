@@ -1,7 +1,8 @@
 # Release policy
 
 Glade releases are tagged as `vMAJOR.MINOR.PATCH`. The release workflow builds
-platform archives and `SHA256SUMS.txt` from the tagged source.
+platform archives, CycloneDX SBOMs, and `SHA256SUMS.txt` from the tagged
+source.
 
 ## Release gate
 
@@ -69,23 +70,22 @@ source tree, not broad promises that every Salesforce behavior is implemented.
 
 The supported window is Apex 62.0-68.0, LWC and Visualforce 59.0-67.0.
 Apex source API below 62.0, including legacy 24.0, 29.0, 36.0, 39.0, and 40.0
-behavior, is unsupported. The loader preserves well-formed positive whole
-historical Apex versions for compatibility; loading or passing a local test
-does not bring them into the supported window. Malformed and future source
-versions fail explicitly. Glade does not silently choose the nearest version
-or promise exact behavior for every historical source version.
+behavior, is unsupported. The loader preserves well-formed historical declarations
+from 50.0 onward. Earlier declarations receive an advisory and run at 50.0.
+Malformed and future source versions fail explicitly.
 
-The checked HTTP endpoint versions remain the discrete set 60.0, 65.0, 66.0,
-67.0, and 68.0. The project source and HTTP endpoint defaults remain 65.0.
-HTTP Execute Anonymous admits 65.0, 66.0, 67.0, and 68.0. CLI `glade exec`
-preserves the project source version without that HTTP gate. Admission or
-preservation alone does not establish supported behavior.
+The ordinary REST versions are 60.0, 65.0, 66.0, 67.0, and 68.0. The project
+source and local HTTP server both default to 65.0. Apex tests use REST 68.0
+by default, independently of source API. Individual routes also admit the
+versions covered by their native captures. Tooling Execute Anonymous GET admits
+50.0 through 68.0. Other methods and SOAP have their own routing rules.
+CLI `glade exec` uses the project source version.
 
 Source version, HTTP endpoint version, org profile, and LWC bundle metadata are
 independent. An endpoint version never changes source semantics. Explicit LWC
-bundle `apiVersion` values must be whole versions from 59.0 through 68.0.
-Unversioned bundles use the compiler default, 68.0; module availability follows
-the effective bundle version.
+bundle `apiVersion` values must be whole versions from 49.0 through 68.0.
+Bundles at 49.0–57.0 use 58.0 compiler semantics. Unversioned bundles use the
+compiler default of 68.0. Module availability follows the effective version.
 
 DataWeave and Slack are excluded and unsupported. Hosted services remain outside
 the local runtime contract even when a local DTO or mock exists.
@@ -165,7 +165,7 @@ Use this workflow for an easy, repeatable distribution pass.
 
 ```bash
 git tag -a vX.Y.Z "$GLADE_SHA" -m 'Release vX.Y.Z' -m "Glade-Tools-SHA: $TOOLS_SHA"
-git push <remote> vX.Y.Z
+git push origin refs/tags/vX.Y.Z
 ```
 
 3. Let the `Release` workflow publish artifacts.
@@ -182,16 +182,9 @@ git push <remote> vX.Y.Z
    - The original Required CI and Salesforce approval JSON records are retained
      with the immutable release and bind the exact product/Tools pair.
 
-4. Verify install from release artifacts.
-
-```bash
-curl -L -o glade_vX.Y.Z_linux_amd64.tar.gz "<release-asset-url>"
-curl -L -o SHA256SUMS.txt "<checksums-url>"
-grep "  \./glade_vX.Y.Z_linux_amd64.tar.gz$" SHA256SUMS.txt | shasum -a 256 -c -
-tar -xzf glade_vX.Y.Z_linux_amd64.tar.gz
-./glade version
-./glade doctor --json
-```
+4. Follow [Verify Artifacts](DISTRIBUTION_WORKFLOW.md#3-verify-artifacts)
+   to check the archive's SHA-256 before extracting it and verify that its
+   binary reports the expected version and a working parser.
 
 5. Update distribution channels.
    - After the stable index advances, review the `glade-cli` formula PR and

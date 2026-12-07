@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"math/big"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -37,11 +38,20 @@ func (e *ContractError) Unwrap() error { return e.Err }
 // QueryException message. Runtime callers need not interpret diagnostic text.
 type QueryError struct {
 	Message string
+	// MissingColumn identifies a schema rejection, independently of its text.
+	MissingColumn string
+	// RESTVersionHidden marks a field omitted by the API version. REST returns its
+	// missing-column message without a query excerpt or source position.
+	RESTVersionHidden bool
+	// MissingParentRelationship identifies the unresolved hop of a projected path.
+	MissingParentRelationship string
 	// DateTimeLexerMessage is the source-positioned diagnostic exposed by
 	// versioned Database.countQuery callers for malformed datetime tokens.
 	DateTimeLexerMessage string
 	// Uncatchable distinguishes native query-contract failures from QueryException.
 	Uncatchable bool
+	// MixedDateListOffset points to the filtered field for REST diagnostics.
+	MixedDateListOffset *int
 	// CompileSyntax distinguishes grammar recovery from semantic rejections.
 	CompileSyntax bool
 	// Query handles expose a captured diagnostic for this shape. Other callers
@@ -55,6 +65,22 @@ func (e *QueryError) Unwrap() error { return e.Err }
 
 func queryError(message, detail string) error {
 	return &QueryError{Message: message, Err: fmt.Errorf("soql: %s", detail)}
+}
+
+// QueryFieldPosition locates a field token in SOQL source. The lexer skips
+// comments and keeps quoted values distinct from identifiers.
+func QueryFieldPosition(source, field string) (line, column int, ok bool) {
+	tokens, err := lex(source)
+	if err != nil {
+		return 0, 0, false
+	}
+	for _, token := range tokens {
+		if strings.EqualFold(token.text, field) || strings.HasSuffix(strings.ToLower(token.text), "."+strings.ToLower(field)) {
+			prefix := source[:token.offset]
+			return strings.Count(prefix, "\n") + 1, token.offset - strings.LastIndexByte(prefix, '\n'), true
+		}
+	}
+	return 0, 0, false
 }
 
 func unexpectedQueryError(message, detail string) error {
@@ -73,8 +99,8 @@ func unexpectedToken(text, detail string) error {
 }
 
 type token struct {
-	text       string
-	bindOffset int
+	text   string
+	offset int
 }
 
 func lex(input string) ([]token, error) {
@@ -118,7 +144,7 @@ func lex(input string) ([]token, error) {
 						continue
 					}
 					i++
-					out = append(out, token{text: input[start:i]})
+					out = append(out, token{text: input[start:i], offset: start})
 					goto next
 				}
 				i++
@@ -147,13 +173,13 @@ func lex(input string) ([]token, error) {
 				bindStart = next
 			}
 			if end, ok := scanSOQLCastBind(input, bindStart); ok {
-				out = append(out, token{bindOffset: start, text: ":" + unary + strings.TrimSpace(input[bindStart:end])})
+				out = append(out, token{offset: start, text: ":" + unary + strings.TrimSpace(input[bindStart:end])})
 				i = end
 				continue
 			}
 			if end, ok := scanSOQLStringMethodBind(input, bindStart); ok {
 				end = scanSOQLBindAdditiveTail(input, end)
-				out = append(out, token{bindOffset: start, text: ":" + unary + input[bindStart:end]})
+				out = append(out, token{offset: start, text: ":" + unary + input[bindStart:end]})
 				i = end
 				continue
 			}
@@ -162,7 +188,7 @@ func lex(input string) ([]token, error) {
 					return nil, soqlBindSyntaxError(")")
 				}
 				if end, ok := scanSOQLBindFamilyExpression(input, bindStart); ok {
-					out = append(out, token{bindOffset: start, text: ":" + unary + strings.TrimSpace(input[bindStart:end])})
+					out = append(out, token{offset: start, text: ":" + unary + strings.TrimSpace(input[bindStart:end])})
 					i = end
 					continue
 				}
@@ -171,18 +197,18 @@ func lex(input string) ([]token, error) {
 				// A numbered date literal accepts optional whitespace after its
 				// colon (for example, N_MONTHS_AGO : 1). Only absorb whitespace
 				// into an Apex bind when the following token starts an identifier.
-				out = append(out, token{bindOffset: start, text: ":"})
+				out = append(out, token{offset: start, text: ":"})
 				i = start + 1
 				continue
 			}
 			if end, ok := scanSOQLBindCollectionConstructor(input, bindStart); ok {
-				out = append(out, token{bindOffset: start, text: ":" + unary + strings.TrimSpace(input[bindStart:end])})
+				out = append(out, token{offset: start, text: ":" + unary + strings.TrimSpace(input[bindStart:end])})
 				i = end
 				continue
 			}
 			if end, ok := scanSOQLBindFamilyExpression(input, bindStart); ok {
 				end = scanSOQLBindAdditiveTail(input, end)
-				out = append(out, token{bindOffset: start, text: ":" + unary + strings.TrimSpace(input[bindStart:end])})
+				out = append(out, token{offset: start, text: ":" + unary + strings.TrimSpace(input[bindStart:end])})
 				i = end
 				continue
 			}
@@ -209,22 +235,22 @@ func lex(input string) ([]token, error) {
 			i = scanSOQLBindDottedTail(input, i)
 			i = scanSOQLBindAdditiveTail(input, i)
 			if bindStart == i && unary == "" {
-				out = append(out, token{bindOffset: start, text: input[start:i]})
+				out = append(out, token{offset: start, text: input[start:i]})
 			} else {
-				out = append(out, token{bindOffset: start, text: ":" + unary + strings.TrimSpace(input[bindStart:i])})
+				out = append(out, token{offset: start, text: ":" + unary + strings.TrimSpace(input[bindStart:i])})
 			}
 		case soqlSeparatorBytes[input[i]]:
 			if i+1 < len(input) && input[i:i+2] == "!=" {
-				out = append(out, token{text: "!="})
+				out = append(out, token{text: "!=", offset: i})
 				i += 2
 			} else if i+1 < len(input) && input[i:i+2] == "<=" {
-				out = append(out, token{text: "<="})
+				out = append(out, token{text: "<=", offset: i})
 				i += 2
 			} else if i+1 < len(input) && input[i:i+2] == ">=" {
-				out = append(out, token{text: ">="})
+				out = append(out, token{text: ">=", offset: i})
 				i += 2
 			} else {
-				out = append(out, token{text: input[i : i+1]})
+				out = append(out, token{text: input[i : i+1], offset: i})
 				i++
 			}
 		default:
@@ -249,11 +275,11 @@ func lex(input string) ([]token, error) {
 					return nil, err
 				}
 			}
-			out = append(out, token{text: input[start:i]})
+			out = append(out, token{text: input[start:i], offset: start})
 		}
 	next:
 	}
-	out = append(out, token{text: ""})
+	out = append(out, token{offset: len(input)})
 	return out, nil
 }
 
@@ -560,7 +586,8 @@ func (p *parser) parseQuery() (Query, error) {
 	if !p.matchWord("SELECT") {
 		return Query{}, unexpectedToken(p.peek().text, "expected SELECT")
 	}
-	fields, childQueries, typeofs, err := p.parseFields()
+	var fieldsFunctionOffset int
+	fields, childQueries, typeofs, err := p.parseFields(&fieldsFunctionOffset)
 	if err != nil {
 		return Query{}, err
 	}
@@ -582,7 +609,7 @@ func (p *parser) parseQuery() (Query, error) {
 	if err != nil {
 		return Query{}, err
 	}
-	moreAliases, err := p.parseRelationshipAliases(object, relationshipAliases)
+	moreAliases, fromRelationships, err := p.parseRelationshipAliases(object, relationshipAliases)
 	if err != nil {
 		return Query{}, err
 	}
@@ -599,7 +626,16 @@ func (p *parser) parseQuery() (Query, error) {
 	if err != nil {
 		return Query{}, err
 	}
-	q := Query{Fields: fields, ChildQueries: childQueries, Typeofs: typeofs, Object: object, Count: len(fields) == 1 && strings.EqualFold(fields[0], "COUNT()"), Aggregates: aggregates}
+	q := Query{
+		Fields:               fields,
+		ChildQueries:         childQueries,
+		Typeofs:              typeofs,
+		FieldsFunctionOffset: fieldsFunctionOffset,
+		Object:               object,
+		fromRelationships:    fromRelationships,
+		Count:                len(fields) == 1 && strings.EqualFold(fields[0], "COUNT()"),
+		Aggregates:           aggregates,
+	}
 	lastClauseRank := 0
 	seenClauses := make(map[string]bool)
 	checkClauseOrder := func(name string, rank int) error {
@@ -971,7 +1007,7 @@ func validateSemiAntiSubquery(main, subquery Query) error {
 }
 
 func queryHasSemiAntiJoin(query Query) bool {
-	if conditionHasSemiAntiJoin(query.Where) || conditionHasSemiAntiJoin(query.Having) {
+	if query.Where.HasSemiAntiJoin() || query.Having.HasSemiAntiJoin() {
 		return true
 	}
 	for _, child := range query.ChildQueries {
@@ -982,7 +1018,8 @@ func queryHasSemiAntiJoin(query Query) bool {
 	return false
 }
 
-func conditionHasSemiAntiJoin(condition *Condition) bool {
+// HasSemiAntiJoin reports whether the predicate contains an IN or NOT IN subquery.
+func (condition *Condition) HasSemiAntiJoin() bool {
 	if condition == nil {
 		return false
 	}
@@ -990,12 +1027,12 @@ func conditionHasSemiAntiJoin(condition *Condition) bool {
 		return true
 	}
 	for i := range condition.And {
-		if conditionHasSemiAntiJoin(&condition.And[i]) {
+		if condition.And[i].HasSemiAntiJoin() {
 			return true
 		}
 	}
 	for i := range condition.Or {
-		if conditionHasSemiAntiJoin(&condition.Or[i]) {
+		if condition.Or[i].HasSemiAntiJoin() {
 			return true
 		}
 	}
@@ -1012,29 +1049,36 @@ func (p *parser) parseRootObjectAlias() (map[string]string, error) {
 	}
 	return map[string]string{alias: ""}, nil
 }
-func (p *parser) parseRelationshipAliases(rootObject string, rootAliases map[string]string) (map[string]string, error) {
-	aliases := map[string]string(nil)
+func (p *parser) parseRelationshipAliases(rootObject string, rootAliases map[string]string) (map[string]string, []fromRelationship, error) {
+	var aliases map[string]string
+	var relationships []fromRelationship
 	for p.match(",") {
-		path, err := p.parseName()
+		offset := p.peek().offset
+		written, err := p.parseName()
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
-		path = rewriteRelationshipAliasName(path, rootAliases)
+		path := rewriteRelationshipAliasName(written, rootAliases)
 		path = trimRelationshipAliasRoot(path, rootObject)
+		relationship := fromRelationship{written: written, path: path, offset: offset}
 		if isSOQLClauseStart(p.peek().text) || p.peek().text == "" || p.peek().text == ")" || p.peek().text == "," {
+			relationships = append(relationships, relationship)
 			continue
 		}
 		alias, err := p.parseName()
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		if aliases == nil {
 			aliases = make(map[string]string)
 		}
 		aliases[alias] = path
+		relationship.aliased = true
+		relationships = append(relationships, relationship)
 	}
-	return aliases, nil
+	return aliases, relationships, nil
 }
+
 func trimRelationshipAliasRoot(path, rootObject string) string {
 	prefix := strings.TrimSpace(rootObject) + "."
 	if len(path) > len(prefix) && strings.EqualFold(path[:len(prefix)], prefix) {
@@ -1090,7 +1134,7 @@ func rewriteRelationshipAliasCondition(condition *Condition, aliases map[string]
 		condition.Subquery.Fields = rewriteRelationshipAliasNames(condition.Subquery.Fields, aliases)
 	}
 }
-func (p *parser) parseFields() ([]string, []ChildQuery, []TypeofSpec, error) {
+func (p *parser) parseFields(fieldsFunctionOffset *int) ([]string, []ChildQuery, []TypeofSpec, error) {
 	var fields []string
 	var childQueries []ChildQuery
 	var typeofs []TypeofSpec
@@ -1124,6 +1168,7 @@ func (p *parser) parseFields() ([]string, []ChildQuery, []TypeofSpec, error) {
 			}
 			continue
 		}
+		fieldOffset := p.peek().offset
 		field, err := p.parseName()
 		if err != nil {
 			return nil, nil, nil, err
@@ -1147,6 +1192,9 @@ func (p *parser) parseFields() ([]string, []ChildQuery, []TypeofSpec, error) {
 			}
 			if !p.match(")") {
 				return nil, nil, nil, p.errorf("expected ) after FIELDS(")
+			}
+			if *fieldsFunctionOffset == 0 {
+				*fieldsFunctionOffset = fieldOffset
 			}
 			field = "FIELDS(" + strings.ToUpper(arg) + ")"
 			fields = append(fields, field)
@@ -1304,7 +1352,7 @@ func (p *parser) parseTypeofSpec() (TypeofSpec, error) {
 			if err != nil {
 				return TypeofSpec{}, err
 			}
-			for previous := range spec.When {
+			for _, previous := range spec.whenOrder {
 				if strings.EqualFold(previous, objectName) {
 					message := "WHEN clause operand [" + objectName + "] is not unique"
 					return TypeofSpec{}, queryError(message, message)
@@ -1318,6 +1366,7 @@ func (p *parser) parseTypeofSpec() (TypeofSpec, error) {
 				return TypeofSpec{}, err
 			}
 			spec.When[objectName] = fields
+			spec.whenOrder = append(spec.whenOrder, objectName)
 		case p.matchWord("ELSE"):
 			fields, err := p.parseTypeofFieldList()
 			if err != nil {
@@ -2086,7 +2135,7 @@ func validateGroupedSelectedFields(query Query, deferFieldsExpansion bool) error
 		// toLabel(field) needs no grouping; an unaliased one needs its field
 		// grouped and otherwise names the field itself in a catchable
 		// QueryException.
-		if arg, alias, ok := aggregateToLabelField(field); ok {
+		if arg, alias, ok := AggregateToLabelField(field); ok {
 			if alias != "" || containsName(query.GroupBy, arg) {
 				continue
 			}
@@ -2501,6 +2550,7 @@ func (p *parser) parsePrimaryCondition(allowNot bool) (Condition, error) {
 		cond.Parenthesized = true
 		return cond, nil
 	}
+	fieldOffset := p.peek().offset
 	field, err := p.parseConditionField()
 	if err != nil {
 		return Condition{}, err
@@ -2521,19 +2571,31 @@ func (p *parser) parsePrimaryCondition(allowNot bool) (Condition, error) {
 		defer func() {
 			for _, tok := range p.tokens[operandStart:p.pos] {
 				if len(tok.text) > 1 && tok.text[0] == ':' {
-					if _, exists := p.bindColumns[tok.bindOffset]; !exists {
-						p.bindColumns[tok.bindOffset] = BindColumn{Object: p.bindObject, Field: field}
+					if _, exists := p.bindColumns[tok.offset]; !exists {
+						p.bindColumns[tok.offset] = BindColumn{Object: p.bindObject, Field: field}
 					}
 				}
 			}
 		}()
 	}
 	if op == "IN" || op == "NOT IN" {
+		listStart := p.pos
 		values, value2s, ranges, subquery, err := p.parseInOperand()
 		if err != nil {
 			return Condition{}, err
 		}
-		if anyRange(ranges) {
+		listTokens := make([]string, 0, p.pos-listStart)
+		for _, tok := range p.tokens[listStart:p.pos] {
+			listTokens = append(listTokens, tok.text)
+		}
+		if slices.Contains(ranges, true) {
+			if slices.Contains(ranges, false) {
+				const message = "cannot mix special dates and regular dates in one IN condition"
+				return Condition{}, &QueryError{
+					Message: message, Uncatchable: true, MixedDateListOffset: &fieldOffset,
+					Err: fmt.Errorf("soql: %s", message),
+				}
+			}
 			conditions := make([]Condition, 0, len(values))
 			for i, value := range values {
 				if op == "NOT IN" && value.Kind == storage.ValueNull {
@@ -2554,7 +2616,9 @@ func (p *parser) parsePrimaryCondition(allowNot bool) (Condition, error) {
 			}
 			return Condition{Or: conditions}, nil
 		}
-		return Condition{Field: field, Op: op, Values: values, Subquery: subquery}, nil
+		condition := Condition{Field: field, Op: op, Values: values, Subquery: subquery}
+		condition.resolveBareIDList(listTokens)
+		return condition, nil
 	}
 	parenthesizedValue := p.match("(")
 	valueToken := p.advance().text
@@ -2562,6 +2626,7 @@ func (p *parser) parsePrimaryCondition(allowNot bool) (Condition, error) {
 		return Condition{}, unexpectedToken("", "expected WHERE value")
 	}
 	valueToken = p.literalToken(valueToken)
+	currencyISO, _, _ := currencyLiteralAmount(valueToken)
 	allowLikeEscapes := op == "LIKE" || op == "NOT LIKE"
 	value, value2, isRange, err := literalAtWithWeekStart(valueToken, p.now, p.fiscalYearStartMonth, allowLikeEscapes, p.firstWeekday)
 	if err != nil {
@@ -2600,16 +2665,16 @@ func (p *parser) parsePrimaryCondition(allowNot bool) (Condition, error) {
 			return Condition{Or: conditions}, nil
 		}
 	}
-	return Condition{Field: field, Formula: formula, Op: op, Value: value, Value2: value2, Range: isRange, DateLiteralTimeZoneID: p.dateLiteralTimeZoneID}, nil
-}
-
-func anyRange(ranges []bool) bool {
-	for _, item := range ranges {
-		if item {
-			return true
-		}
+	zeroWeekComparison := false
+	if isRange && value.String == value2.String {
+		literal := strings.ToUpper(valueToken)
+		zeroWeekComparison = op == "=" && strings.HasPrefix(literal, "LAST_N_WEEKS:") ||
+			op == "!=" && strings.HasPrefix(literal, "NEXT_N_WEEKS:")
 	}
-	return false
+	return Condition{
+		Field: field, Formula: formula, Op: op, Value: value, Value2: value2, Range: isRange,
+		CurrencyISO: currencyISO, DateLiteralTimeZoneID: p.dateLiteralTimeZoneID, ZeroWeekComparison: zeroWeekComparison,
+	}, nil
 }
 
 func (p *parser) parseConditionField() (string, error) {
@@ -2908,6 +2973,12 @@ func literalAtWithWeekStart(text string, now time.Time, fiscalYearStartMonth int
 				return storage.DecimalValue(text), storage.Value{}, false, nil
 			}
 		}
+		// An ISO-code currency literal (USD-500, USD5000) compares as its
+		// amount in dynamic SOQL. Captured at soql_currency_literal/org.tsv
+		// (API 62.0, MultiCurrency org, USD active).
+		if _, amount, ok := currencyLiteralAmount(text); ok {
+			return storage.DecimalValue(amount), storage.Value{}, false, nil
+		}
 		if t, ok := parseISODateTime(text); ok {
 			return storage.DateTimeValue(t.UTC().Format(time.RFC3339)), storage.Value{}, false, nil
 		}
@@ -2920,6 +2991,33 @@ func literalAtWithWeekStart(text string, now time.Time, fiscalYearStartMonth int
 		}
 		return storage.IntegerValue(value), storage.Value{}, false, nil
 	}
+}
+
+// currencyLiteralAmount splits an ISO-code currency literal such as USD-500
+// or USD5000 into its three-letter code and the numeric amount. The amount
+// is what dynamic SOQL compares the field against.
+func currencyLiteralAmount(text string) (string, string, bool) {
+	if len(text) < 4 {
+		return "", "", false
+	}
+	for i := 0; i < 3; i++ {
+		if text[i] < 'A' || text[i] > 'Z' {
+			return "", "", false
+		}
+	}
+	amount := text[3:]
+	if amount[0] == '-' {
+		amount = amount[1:]
+	}
+	if amount == "" || !isASCIIDigit(amount[0]) || !isASCIIDigit(amount[len(amount)-1]) {
+		return "", "", false
+	}
+	for i := 1; i < len(amount)-1; i++ {
+		if !isASCIIDigit(amount[i]) && amount[i] != '.' {
+			return "", "", false
+		}
+	}
+	return text[:3], text[3:], true
 }
 
 func looksLikeSalesforceIDLiteral(text string) bool {
@@ -3300,9 +3398,9 @@ func validateISODateTimeToken(query string, start int, text string) error {
 	return err
 }
 
-// aggregateToLabelField reports the field argument and alias of a
+// AggregateToLabelField reports the field argument and alias of a
 // toLabel(field) select item.
-func aggregateToLabelField(field string) (arg, alias string, ok bool) {
+func AggregateToLabelField(field string) (arg, alias string, ok bool) {
 	expr, parsed := parseSelectFieldExpression(field)
 	if !parsed || expr.Func != "TOLABEL" || len(expr.Args) != 1 {
 		return "", "", false

@@ -1,0 +1,2 @@
+Source: origin/campaign/advisor/version-oracle, advisor/oracle/families/abstract-override-redeclaration-version.
+Native org.tsv records anonymous execution at APIs 50, 58, 62, and 68. No native boundary was observed; intermediate versions are not native captures.

@@ -90,10 +90,15 @@ func TestHostedPageContentIsTestNativeRoutes(t *testing.T) {
 				if !ok || size == "" || size == "0" {
 					t.Fatalf("empty local PDF stand-in: %v", got)
 				}
+				assertHostedHeapGrowth(t, oracle, got["heapBytes"])
 				t.Logf("native PDF size=%s; local stand-in size=%s; renderer fidelity is outside the local contract", oracle.returnValue, size)
 				return
 			}
 			got := hostedPageContentCapture(t, cell.method, execErr)
+			if cell.method == "appAnalytics" || cell.method == "customNotificationSend" || strings.HasPrefix(cell.operation, "PageReference.") {
+				assertHostedHeapGrowth(t, oracle, got["heapBytes"])
+			}
+			delete(got, "heapBytes")
 			want := hostedPageContentExpected(oracle)
 			if !reflect.DeepEqual(got, want) {
 				t.Fatalf("native=%v local=%v", want, got)
@@ -126,9 +131,67 @@ func TestHostedBoundaryContentProjectIsTestRoutes(t *testing.T) {
 				t.Fatalf("missing native capture assertion: %+v", result)
 			}
 			got := hostedPageContentCaptureMessage(t, cell.method, result.Problem.Message)
-			want := hostedPageContentExpected(oracles[cell.id])
+			oracle := oracles[cell.id]
+			assertHostedHeapGrowth(t, oracle, got["heapBytes"])
+			delete(got, "heapBytes")
+			want := hostedPageContentExpected(oracle)
 			if !reflect.DeepEqual(got, want) {
 				t.Fatalf("native=%v project=%v", want, got)
+			}
+		})
+	}
+}
+
+// The same saved sources were deployed at each grid API. The measurement
+// spans the hosted operation and the subsequent sample inside a map literal.
+func TestHostedHeapAcrossAPIVersions(t *testing.T) {
+	root := filepath.Join("testdata", "conformance", "hosted_page_content_routes")
+	classes := map[string]string{}
+	for _, name := range []string{"HostedBoundaryProbe62", "HostedBoundaryLabels62", "HostedPageRenderer62"} {
+		source, err := os.ReadFile(filepath.Join(root, "api62", "force-app", "main", "default", "classes", name+".cls"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		classes[name] = string(source)
+	}
+	page := "force-app/main/default/pages/HostedBoundaryProbe62.page"
+	markup, err := os.ReadFile(filepath.Join(root, "api62", page))
+	if err != nil {
+		t.Fatal(err)
+	}
+	capture := func(t *testing.T, api, method string) string {
+		t.Helper()
+		index := flowRefsIndex(t, api, classes, map[string]string{page: string(markup)})
+		run := Run(index, Options{SelectedClasses: []string{"HostedBoundaryProbe62"}, SelectedMethod: method, NoDiskCache: true, Parallelism: 1})
+		if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
+			t.Fatalf("expected one capture, got %+v", run.Summary())
+		}
+		got := run.Suites[0].Cases[0]
+		if got.Status != testreport.StatusFail || got.Problem == nil || got.Problem.Type != "System.AssertException" {
+			t.Fatalf("expected capture assertion, got %+v", got)
+		}
+		return got.Problem.Message
+	}
+	rows := readHostedPageContentTable(t, filepath.Join(root, "grid_heap.tsv"))
+	if len(rows) != 12 {
+		t.Fatalf("got %d hosted allocation captures, want 12", len(rows))
+	}
+	for _, row := range rows {
+		t.Run(row["method"]+"/"+row["api"], func(t *testing.T) {
+			if got := capture(t, row["api"], row["method"]); got != row["message"] {
+				t.Fatalf("expected %s, got %s", row["message"], got)
+			}
+		})
+	}
+	// Blob.toPdf heap deltas from the saved probe in grid chunk 05.
+	for _, cell := range []struct {
+		api       string
+		heapBytes float64
+	}{{"50.0", 311}, {"51.0", 311}, {"66.0", 311}, {"67.0", 316}, {"68.0", 316}} {
+		t.Run("blobToPdf/"+cell.api, func(t *testing.T) {
+			got := hostedPageContentCaptureMessage(t, "blobToPdf", capture(t, cell.api, "blobToPdf"))
+			if got["returned"] != true || got["returnType"] != "Blob" || got["exceptionType"] != nil || got["heapBytes"] != cell.heapBytes {
+				t.Fatalf("expected successful PDF with %.0f B heap growth, got %v", cell.heapBytes, got)
 			}
 		})
 	}
@@ -212,11 +275,21 @@ func hostedPageContentCaptureMessage(t *testing.T, method, message string) map[s
 		t.Fatalf("decode capture: %v", err)
 	}
 	delete(result, "cpuMs")
-	delete(result, "heapBytes")
 	if exceptionType, ok := result["exceptionType"].(string); ok {
 		result["exceptionType"] = strings.TrimPrefix(exceptionType, "System.")
 	}
 	return result
+}
+
+func assertHostedHeapGrowth(t *testing.T, row hostedPageContentOracle, raw any) {
+	t.Helper()
+	got, ok := raw.(float64)
+	if !ok {
+		t.Fatalf("missing heap growth for %s: %v", row.id, raw)
+	}
+	if native := hostedPageContentNumber(row.heapBytesDelta); got != native {
+		t.Errorf("%s growth = %g B, captured native %g B", row.id, got, native)
+	}
 }
 
 func hostedPageContentExpected(row hostedPageContentOracle) map[string]any {

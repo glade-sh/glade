@@ -1,0 +1,254 @@
+{
+  "anonfixture-5f4306945de0d9d5d2740e71": {
+    "class_names": [
+      "industriesprobe",
+      "industriesprobetest",
+      "versionprobe375d4e1a2f43"
+    ],
+    "entry": "VersionProbe375d4e1a2f43.probe",
+    "manifest": "chunk-00",
+    "native_route": "bulk eligible, isolated fallback",
+    "nonclass_paths": [],
+    "shape": {
+      "edition": "Developer",
+      "features": [
+        "PublicSectorAccess"
+      ],
+      "orgName": "Version Oracle"
+    }
+  },
+  "fixture-97c1e94e0c2e254a0f36": {
+    "class_names": [
+      "cedardeletemembers",
+      "cedarpb62",
+      "cedarpb62test",
+      "cedarpb67",
+      "cedarpb67test"
+    ],
+    "entry": "CedarPb67Test.process",
+    "manifest": "chunk-09",
+    "native_route": "isolated",
+    "nonclass_paths": [
+      "flows/Cedar_Member_Update.flow-meta.xml",
+      "flows/Cedar_Wait_Flow.flow-meta.xml",
+      "objects/Cedar_Member__c/Cedar_Member__c.object-meta.xml",
+      "objects/Cedar_Member__c/fields/Active__c.field-meta.xml",
+      "objects/Cedar_Probe__c/Cedar_Probe__c.object-meta.xml",
+      "objects/Cedar_Probe__c/fields/Case__c.field-meta.xml",
+      "permissionsets/Cedar_PB_Access.permissionset-meta.xml"
+    ],
+    "shape": {
+      "edition": "Developer",
+      "features": [],
+      "orgName": "Version Oracle"
+    }
+  },
+  "fixture-9ab61cc3559a3877ca74": {
+    "class_names": [
+      "cedardeletemembers",
+      "cedarpb62",
+      "cedarpb62test",
+      "cedarpb67",
+      "cedarpb67test"
+    ],
+    "entry": "CedarPb62Test.process",
+    "manifest": "chunk-10",
+    "native_route": "isolated",
+    "nonclass_paths": [
+      "flows/Cedar_Member_Update.flow-meta.xml",
+      "flows/Cedar_Wait_Flow.flow-meta.xml",
+      "objects/Cedar_Member__c/Cedar_Member__c.object-meta.xml",
+      "objects/Cedar_Member__c/fields/Active__c.field-meta.xml",
+      "objects/Cedar_Probe__c/Cedar_Probe__c.object-meta.xml",
+      "objects/Cedar_Probe__c/fields/Case__c.field-meta.xml",
+      "permissionsets/Cedar_PB_Access.permissionset-meta.xml"
+    ],
+    "shape": {
+      "edition": "Developer",
+      "features": [],
+      "orgName": "Version Oracle"
+    }
+  },
+  "loose-2ab77eed65d6b30ce16320fe": {
+    "class_names": [
+      "r5cartprobe3"
+    ],
+    "entry": "R5CartProbe3.groupAddress",
+    "manifest": "chunk-02",
+    "native_route": "bulk eligible, isolated fallback",
+    "nonclass_paths": [],
+    "shape": {
+      "edition": "Enterprise",
+      "features": [
+        "B2BCommerce",
+        "Communities"
+      ],
+      "orgName": "Version Oracle",
+      "settings": {
+        "commerceSettings": {
+          "commerceEnabled": true
+        },
+        "communitiesSettings": {
+          "enableNetworksEnabled": true
+        }
+      }
+    }
+  },
+  "loose-3682df7ab37675f624b147bd": {
+    "class_names": [
+      "r5cartprobe4"
+    ],
+    "entry": "R5CartProbe4.address",
+    "manifest": "chunk-03",
+    "native_route": "bulk eligible, isolated fallback",
+    "nonclass_paths": [],
+    "shape": {
+      "edition": "Enterprise",
+      "features": [
+        "B2BCommerce",
+        "Communities"
+      ],
+      "orgName": "Version Oracle",
+      "settings": {
+        "commerceSettings": {
+          "commerceEnabled": true
+        },
+        "communitiesSettings": {
+          "enableNetworksEnabled": true
+        }
+      }
+    }
+  },
+  "loose-c6198eee4b8e2371336f5dad": {
+    "class_names": [
+      "r5cartprobe3"
+    ],
+    "entry": "R5CartProbe3.superCalc",
+    "manifest": "chunk-07",
+    "native_route": "bulk eligible, isolated fallback",
+    "nonclass_paths": [],
+    "shape": {
+      "edition": "Enterprise",
+      "features": [
+        "B2BCommerce",
+        "Communities"
+      ],
+      "orgName": "Version Oracle",
+      "settings": {
+        "commerceSettings": {
+          "commerceEnabled": true
+        },
+        "communitiesSettings": {
+          "enableNetworksEnabled": true
+        }
+      }
+    }
+  },
+  "methodfixture-a34cbd9dd5bbc15bf272e4d4": {
+    "class_names": [
+      "cartlistslice"
+    ],
+    "entry": "CartListSlice.buyer_actions",
+    "manifest": "chunk-03",
+    "native_route": "bulk eligible, isolated fallback",
+    "nonclass_paths": [],
+    "shape": {
+      "edition": "Developer",
+      "features": [
+        "B2BCommerce",
+        "Communities",
+        "MultiCurrency",
+        "OrderManagement",
+        "OrderSaveBehaviorBoth"
+      ],
+      "orgName": "Version Oracle",
+      "settings": {
+        "commerceSettings": {
+          "commerceEnabled": true
+        },
+        "communitiesSettings": {
+          "enableNetworksEnabled": true
+        },
+        "orderManagementSettings": {
+          "enableOrderManagement": true
+        },
+        "orderSettings": {
+          "enableEnhancedCommerceOrders": true,
+          "enableOrders": true
+        }
+      }
+    }
+  },
+  "remaining-639dc355ebe8b71d82ca0a62": {
+    "class_names": [
+      "syntheticaccountread62",
+      "syntheticaccountread63",
+      "syntheticaccountread64",
+      "syntheticaccountread65",
+      "syntheticaccountread66",
+      "syntheticaccountread67",
+      "syntheticaccountwrite62",
+      "syntheticaccountwrite63",
+      "syntheticaccountwrite64",
+      "syntheticaccountwrite65",
+      "syntheticaccountwrite66",
+      "syntheticaccountwrite67",
+      "syntheticprofileread62",
+      "syntheticprofileread63",
+      "syntheticprofileread64",
+      "syntheticprofileread65",
+      "syntheticprofileread66",
+      "syntheticprofileread67",
+      "syntheticprofilewrite62",
+      "syntheticprofilewrite63",
+      "syntheticprofilewrite64",
+      "syntheticprofilewrite65",
+      "syntheticprofilewrite66",
+      "syntheticprofilewrite67"
+    ],
+    "entry": "SyntheticAccountRead65.observe",
+    "manifest": "chunk-10",
+    "native_route": "bulk eligible, isolated fallback",
+    "nonclass_paths": [],
+    "shape": {
+      "edition": "Developer",
+      "orgName": "Version Oracle"
+    }
+  },
+  "remaining-d271752d8950329e85e551bf": {
+    "class_names": [
+      "syntheticaccountread62",
+      "syntheticaccountread63",
+      "syntheticaccountread64",
+      "syntheticaccountread65",
+      "syntheticaccountread66",
+      "syntheticaccountread67",
+      "syntheticaccountwrite62",
+      "syntheticaccountwrite63",
+      "syntheticaccountwrite64",
+      "syntheticaccountwrite65",
+      "syntheticaccountwrite66",
+      "syntheticaccountwrite67",
+      "syntheticprofileread62",
+      "syntheticprofileread63",
+      "syntheticprofileread64",
+      "syntheticprofileread65",
+      "syntheticprofileread66",
+      "syntheticprofileread67",
+      "syntheticprofilewrite62",
+      "syntheticprofilewrite63",
+      "syntheticprofilewrite64",
+      "syntheticprofilewrite65",
+      "syntheticprofilewrite66",
+      "syntheticprofilewrite67"
+    ],
+    "entry": "SyntheticAccountWrite67.observe",
+    "manifest": "chunk-10",
+    "native_route": "bulk eligible, isolated fallback",
+    "nonclass_paths": [],
+    "shape": {
+      "edition": "Developer",
+      "orgName": "Version Oracle"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+Captured on a Developer scratch org on 2026-11-26.
+Anonymous uses the listed Tooling API version. Saved tests use the listed class version.
+Columns per row: scalar success, scalar ID null, scalar status, failed list-row success, failed list-row ID null, failed list-row status, successful list-row success, successful list-row ID matches input.

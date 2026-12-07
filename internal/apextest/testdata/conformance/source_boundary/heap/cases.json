@@ -64,5 +64,50 @@
         "StackTrace": "External entry point"
       }
     ]
+  },
+  {
+    "api": "62.0",
+    "id": "HEAP5-TCROSS",
+    "route": "isTest",
+    "className": "BRHeap5TCrossTest",
+    "source": "@IsTest\nprivate class BRHeap5TCrossTest {\n    @IsTest static void observe() {\n        List<String> parts = new List<String>();\n        String chunk = 'x'.repeat(100000);\n        Integer i = 0;\n        while (Limits.getHeapSize() < 52300000 && i < 600) { parts.add(chunk + i); i++; }\n        Integer coarse = Limits.getHeapSize();\n        String fine = 'y'.repeat(1000);\n        Integer j = 0;\n        while (Limits.getHeapSize() < 52440000 && j < 200) { parts.add(fine + j); j++; }\n        Integer reached = Limits.getHeapSize();\n        Integer cpu = Limits.getCpuTime();\n        System.assert(false, 'P|HEAP5-TCROSS|limit=' + Limits.getLimitHeapSize() + '|coarse=' + coarse + '|i=' + i + '|j=' + j + '|heap=' + reached + '|cpu=' + cpu);\n    }\n}\n",
+    "native": [
+      {
+        "MethodName": "observe",
+        "Outcome": "Fail",
+        "Message": "System.LimitException: Apex heap size too large: 52424304",
+        "StackTrace": "External entry point"
+      }
+    ]
+  },
+  {
+    "api": "67.0",
+    "id": "HEAP5-TCROSS",
+    "route": "isTest",
+    "className": "BRHeap5TCrossTest",
+    "source": "@IsTest\nprivate class BRHeap5TCrossTest {\n    @IsTest static void observe() {\n        List<String> parts = new List<String>();\n        String chunk = 'x'.repeat(100000);\n        Integer i = 0;\n        while (Limits.getHeapSize() < 52300000 && i < 600) { parts.add(chunk + i); i++; }\n        Integer coarse = Limits.getHeapSize();\n        String fine = 'y'.repeat(1000);\n        Integer j = 0;\n        while (Limits.getHeapSize() < 52440000 && j < 200) { parts.add(fine + j); j++; }\n        Integer reached = Limits.getHeapSize();\n        Integer cpu = Limits.getCpuTime();\n        System.assert(false, 'P|HEAP5-TCROSS|limit=' + Limits.getLimitHeapSize() + '|coarse=' + coarse + '|i=' + i + '|j=' + j + '|heap=' + reached + '|cpu=' + cpu);\n    }\n}\n",
+    "native": [
+      {
+        "MethodName": "observe",
+        "Outcome": "Fail",
+        "Message": "System.LimitException: Apex heap size too large: 52421288",
+        "StackTrace": "External entry point"
+      }
+    ]
+  },
+  {
+    "api": "68.0",
+    "id": "HEAP5-TCROSS",
+    "route": "isTest",
+    "className": "BRHeap5TCrossTest",
+    "source": "@IsTest\nprivate class BRHeap5TCrossTest {\n    @IsTest static void observe() {\n        List<String> parts = new List<String>();\n        String chunk = 'x'.repeat(100000);\n        Integer i = 0;\n        while (Limits.getHeapSize() < 52300000 && i < 600) { parts.add(chunk + i); i++; }\n        Integer coarse = Limits.getHeapSize();\n        String fine = 'y'.repeat(1000);\n        Integer j = 0;\n        while (Limits.getHeapSize() < 52440000 && j < 200) { parts.add(fine + j); j++; }\n        Integer reached = Limits.getHeapSize();\n        Integer cpu = Limits.getCpuTime();\n        System.assert(false, 'P|HEAP5-TCROSS|limit=' + Limits.getLimitHeapSize() + '|coarse=' + coarse + '|i=' + i + '|j=' + j + '|heap=' + reached + '|cpu=' + cpu);\n    }\n}\n",
+    "native": [
+      {
+        "MethodName": "observe",
+        "Outcome": "Fail",
+        "Message": "System.LimitException: Apex heap size too large: 52421288",
+        "StackTrace": "External entry point"
+      }
+    ]
   }
 ]

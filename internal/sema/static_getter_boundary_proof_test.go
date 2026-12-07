@@ -13,13 +13,15 @@ import (
 )
 
 // These complete owned projects retain the declaring and caller component APIs.
+// The declaring and caller versions both have to predate API 42.
 // Runtime assertions stay in the versioned fixture; this gate checks compilation.
 func TestStaticGetterExternalAssignmentComponentBoundary(t *testing.T) {
 	for _, tc := range []struct {
 		name, fixture string
-		reject        bool
+		floorWarnings int
+		wantSuccess   bool
 	}{
-		{name: "static-getter-decl41-caller41-full-runtime", reject: false, fixture: `{
+		{name: "static-getter-decl41-caller41-full-runtime", floorWarnings: 2, wantSuccess: true, fixture: `{
   "name": "static-getter-decl41-caller41-full-runtime",
   "apiVersion": "41.0",
   "project": {
@@ -63,7 +65,7 @@ func TestStaticGetterExternalAssignmentComponentBoundary(t *testing.T) {
   }
 }
 `},
-		{name: "static-getter-decl24-caller41-full-runtime", reject: false, fixture: `{
+		{name: "static-getter-decl24-caller41-full-runtime", floorWarnings: 2, wantSuccess: true, fixture: `{
   "name": "static-getter-decl24-caller41-full-runtime",
   "apiVersion": "41.0",
   "project": {
@@ -107,7 +109,7 @@ func TestStaticGetterExternalAssignmentComponentBoundary(t *testing.T) {
   }
 }
 `},
-		{name: "static-getter-decl41-caller24-full-runtime", reject: false, fixture: `{
+		{name: "static-getter-decl41-caller24-full-runtime", floorWarnings: 2, wantSuccess: true, fixture: `{
   "name": "static-getter-decl41-caller24-full-runtime",
   "apiVersion": "24.0",
   "project": {
@@ -151,7 +153,7 @@ func TestStaticGetterExternalAssignmentComponentBoundary(t *testing.T) {
   }
 }
 `},
-		{name: "static-getter-decl24-caller42-external-only", reject: true, fixture: `{
+		{name: "static-getter-decl24-caller42-external-only", floorWarnings: 2, fixture: `{
   "name": "static-getter-decl24-caller42-external-only",
   "apiVersion": "42.0",
   "project": {
@@ -191,7 +193,7 @@ func TestStaticGetterExternalAssignmentComponentBoundary(t *testing.T) {
   }
 }
 `},
-		{name: "static-getter-decl41-caller42-external-only", reject: true, fixture: `{
+		{name: "static-getter-decl41-caller42-external-only", floorWarnings: 2, fixture: `{
   "name": "static-getter-decl41-caller42-external-only",
   "apiVersion": "42.0",
   "project": {
@@ -231,7 +233,7 @@ func TestStaticGetterExternalAssignmentComponentBoundary(t *testing.T) {
   }
 }
 `},
-		{name: "static-getter-decl42-caller24-external-only", reject: true, fixture: `{
+		{name: "static-getter-decl42-caller24-external-only", floorWarnings: 2, fixture: `{
   "name": "static-getter-decl42-caller24-external-only",
   "apiVersion": "24.0",
   "project": {
@@ -271,7 +273,7 @@ func TestStaticGetterExternalAssignmentComponentBoundary(t *testing.T) {
   }
 }
 `},
-		{name: "static-getter-decl42-caller42-external-only", reject: true, fixture: `{
+		{name: "static-getter-decl42-caller42-external-only", floorWarnings: 2, fixture: `{
   "name": "static-getter-decl42-caller42-external-only",
   "apiVersion": "42.0",
   "project": {
@@ -311,7 +313,7 @@ func TestStaticGetterExternalAssignmentComponentBoundary(t *testing.T) {
   }
 }
 `},
-		{name: "static-getter-decl42-caller41-external-only", reject: true, fixture: `{
+		{name: "static-getter-decl42-caller41-external-only", floorWarnings: 2, fixture: `{
   "name": "static-getter-decl42-caller41-external-only",
   "apiVersion": "41.0",
   "project": {
@@ -374,15 +376,61 @@ func TestStaticGetterExternalAssignmentComponentBoundary(t *testing.T) {
 				t.Fatal(err)
 			}
 			result := Analyze(typesys.Build(p, schema.Schema{}))
-			if tc.reject {
-				if len(result.Diagnostics) != 1 || result.Diagnostics[0].Code != "GLADESEMA019" || !strings.Contains(result.Diagnostics[0].Message, "property has no setter") {
-					t.Fatalf("expected exactly the missing-setter rejection: %#v", result.Diagnostics)
+			setterRejects, floorWarnings := 0, 0
+			for _, d := range result.Diagnostics {
+				if d.Code == "GLADESEMA019" && strings.Contains(d.Message, "property has no setter") {
+					setterRejects++
 				}
-			} else if result.HasErrors() {
-				t.Fatalf("legacy declaring/caller project rejected: %#v", result.Diagnostics)
+				if d.Code == "GLADEVERSION001" {
+					floorWarnings++
+				}
+			}
+			wantRejects := 1
+			if tc.wantSuccess {
+				wantRejects = 0
+			}
+			if result.HasErrors() == tc.wantSuccess || setterRejects != wantRejects || floorWarnings != tc.floorWarnings {
+				t.Fatalf("expected %d missing-setter diagnostics and %d floor warnings: %#v", wantRejects, tc.floorWarnings, result.Diagnostics)
 			}
 		})
 	}
+}
+
+// The in-window control: at API 62.0 the same external assignment rejects
+// with no floor warning (nothing clamped inside the checked window).
+func TestStaticGetterExternalAssignmentInWindowControl(t *testing.T) {
+	analyze := func(t *testing.T, declaringAPI, callerAPI string) Result {
+		root := t.TempDir()
+		classesDir := filepath.Join(root, "force-app/main/default/classes")
+		if err := os.MkdirAll(classesDir, 0755); err != nil {
+			t.Fatal(err)
+		}
+		writeSemaFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+callerAPI+`","packageDirectories":[{"path":"force-app","default":true}]}`)
+		writeSemaFile(t, filepath.Join(root, "force-app/main/default/classes/HolderControl.cls"), "public class HolderControl {\n private static HolderControl backing = new HolderControl();\n public static HolderControl Instance { get { return backing; } }\n}\n")
+		writeSemaFile(t, filepath.Join(root, "force-app/main/default/classes/HolderControl.cls-meta.xml"), `<?xml version="1.0" encoding="UTF-8"?><ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+declaringAPI+`</apiVersion><status>Active</status></ApexClass>`)
+		writeSemaFile(t, filepath.Join(root, "force-app/main/default/classes/ProofControl.cls"), "@IsTest private class ProofControl {\n @IsTest static void externalAssignmentCompileObserver() {\n  HolderControl replacement = new HolderControl();\n  HolderControl.Instance = replacement;\n }\n}\n")
+		writeSemaFile(t, filepath.Join(root, "force-app/main/default/classes/ProofControl.cls-meta.xml"), `<?xml version="1.0" encoding="UTF-8"?><ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+callerAPI+`</apiVersion><status>Active</status></ApexClass>`)
+		p, err := project.Load(root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return Analyze(typesys.Build(p, schema.Schema{}))
+	}
+	t.Run("decl62-caller62-rejects-without-floor-warnings", func(t *testing.T) {
+		result := analyze(t, "62.0", "62.0")
+		setterRejects, floorWarnings := 0, 0
+		for _, d := range result.Diagnostics {
+			if d.Code == "GLADESEMA019" && strings.Contains(d.Message, "property has no setter") {
+				setterRejects++
+			}
+			if d.Code == "GLADEVERSION001" {
+				floorWarnings++
+			}
+		}
+		if setterRejects != 1 || floorWarnings != 0 {
+			t.Fatalf("expected the missing-setter rejection and no floor warnings: %#v", result.Diagnostics)
+		}
+	})
 }
 
 // These local guard regressions preserve the existing receiver restrictions;
@@ -404,6 +452,49 @@ func TestStaticGetterExternalAssignmentReceiverGuards(t *testing.T) {
 				}
 			}
 			t.Fatalf("non-type receiver no longer preserves missing-setter rejection: %#v", result.Diagnostics)
+		})
+	}
+}
+
+// The simple getter returns a literal and never assigns its own backing value.
+func TestHistoricalExternalGetterNativeConformance(t *testing.T) {
+	for _, row := range readLegacyGetterRows(t, "historical_static_external_getter") {
+		shape, declaringAPI, callerAPI, route, want := row[0], row[1], row[2], row[3], row[4]
+		if shape == "original" || want == "unsupported-api" {
+			continue // The complete original projects are replayed above.
+		}
+		t.Run(declaringAPI+"/"+callerAPI+"/"+route, func(t *testing.T) {
+			const assignment = "Holder.value = 'changed';"
+			root := t.TempDir()
+			holder := filepath.Join(root, "Holder.cls")
+			writeSemaFile(t, holder, "public class Holder { public static String value { get { return 'original'; } } }")
+			writeSemaFile(t, holder+"-meta.xml", "<ApexClass><apiVersion>"+declaringAPI+"</apiVersion></ApexClass>")
+			p := project.Project{Root: root, ApexFiles: []string{holder}, SourceAPIVersion: callerAPI}
+			var result Result
+			if route == "anonymous" {
+				result = AnalyzeAnonymous(typesys.Build(p, schema.Schema{}), assignment, callerAPI)
+			} else {
+				caller := filepath.Join(root, "Caller.cls")
+				source := "public class Caller { public static void verify() { " + assignment + " } }"
+				if route == "isTest" {
+					source = "@IsTest private class Caller { @IsTest static void verify() { " + assignment + " } }"
+				}
+				writeSemaFile(t, caller, source)
+				p.ApexFiles = append(p.ApexFiles, caller)
+				result = Analyze(typesys.Build(p, schema.Schema{}))
+			}
+			wantReject := want == "variable-not-visible"
+			if result.HasErrors() != wantReject {
+				t.Fatalf("native compile = %q: %#v", want, result.Diagnostics)
+			}
+			if wantReject {
+				for _, d := range result.Diagnostics {
+					if d.Code == "GLADESEMA019" && d.NativeMessage == "Variable is not visible: Holder.value" {
+						return
+					}
+				}
+				t.Fatalf("missing native visibility diagnostic: %#v", result.Diagnostics)
+			}
 		})
 	}
 }

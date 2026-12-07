@@ -1,0 +1,3 @@
+probe	version	chunk	native_receipt_sha256	native_failures	candidate_failures	matching_failures	baseline_strict	candidate_strict	deployment
+anonfixture-5f4306945de0d9d5d2740e71	51.0	chunk-00	15910922649def224196d49d1498f410fd0b75482fc975c9312a1d80d6c16de7	4	4	4	different	different	component match
+anonfixture-5f4306945de0d9d5d2740e71	52.0	chunk-00	0ec0b1c5f5427da5293cf06207f80c4b982fa3b02cfbfd3de0572fa0a4b26987	4	4	4	different	different	component match

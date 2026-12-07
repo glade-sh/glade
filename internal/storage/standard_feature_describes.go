@@ -8,6 +8,8 @@ import (
 	"sort"
 	"strings"
 	"sync"
+
+	"github.com/glade-sh/glade/internal/apexversion"
 )
 
 // Generated from the owned feature-profile, messaging campaign presence and
@@ -17,15 +19,43 @@ import (
 //go:embed standard_feature_describes.json.gz
 var standardFeatureDescribeData []byte
 
+type sourceFieldVersions map[string]map[string]map[string]bool
+
 type standardFeatureDescribeBundle struct {
-	ReadOnly           map[string][]string                   `json:"readOnly"`
-	Objects            map[string]standardDescribeObject     `json:"objects"`
-	FieldVersions      map[string]map[string]map[string]bool `json:"fieldVersions"`
-	NamedOnly          map[string][]string                   `json:"namedOnly"`
-	NamedQueryVersions map[string]map[string]map[string]bool `json:"namedQueryVersions"`
-	QueryVersions      map[string]map[string]map[string]bool `json:"queryVersions"`
-	DescribeFacets     map[string][]standardDescribeField    `json:"describeFacets"`
-	CustomFieldRoutes  map[string]map[string]map[string]bool `json:"customFieldRoutes"`
+	MessagingLookupSchema             standardApexSchema                         `json:"messagingLookupSchema"`
+	ApexSchema                        standardApexSchema                         `json:"apexSchema"`
+	ApexSourceFieldVersions           sourceFieldVersions                        `json:"apexSourceFieldVersions"`
+	ApexDescribeFieldMaps             map[string]map[string]ApexDescribeFieldMap `json:"apexDescribeFieldMaps"`
+	ApexDescribeSupplements           map[string]map[string]Field                `json:"apexDescribeSupplements"`
+	ApexSystemModeQueryObjectVersions map[string]map[string]bool                 `json:"apexSystemModeQueryObjectVersions"`
+	ReadOnly                          map[string][]string                        `json:"readOnly"`
+	Objects                           map[string]standardDescribeObject          `json:"objects"`
+	FieldVersions                     map[string]map[string]map[string]bool      `json:"fieldVersions"`
+	RESTFieldVersions                 map[string]map[string]map[string]bool      `json:"restFieldVersions"`
+	NamedOnly                         map[string][]string                        `json:"namedOnly"`
+	NamedQueryVersions                map[string]map[string]map[string]bool      `json:"namedQueryVersions"`
+	QueryVersions                     map[string]map[string]map[string]bool      `json:"queryVersions"`
+	DescribeFacets                    map[string][]standardDescribeField         `json:"describeFacets"`
+	CustomFieldRoutes                 map[string]map[string]map[string]bool      `json:"customFieldRoutes"`
+}
+
+// The Salesforce Object Reference gives the introduction versions for these
+// lookups. The standard-lookup-field-membership capture records the older
+// callers that cannot see them. WorkCapacityLimit and WorkCapacityUsage
+// were introduced with their ServiceTerritoryId field in API 59.0.
+var standardFieldIntroductions = map[string]map[string]int{
+	"PermissionSetAssignment": {"ExpirationDate": 52, "IsRevoked": 57},
+	// Saved Profile and PermissionSet describe controls bracket API 65.
+	"Profile":       {"PermissionsAccessOrchestrationObjects": 65},
+	"PermissionSet": {"PermissionsAccessOrchestrationObjects": 65},
+	"CommSubscriptionChannelType": {
+		"MessagingChannelId":      59,
+		"MessagingChannelUsageId": 62,
+	},
+	"ContractLineOutcome": {"RecordsetFilterCriteriaId": 58},
+	"WorkOrderLineItem":   {"ProductServiceCampaignItemId": 51},
+	"WorkCapacityLimit":   {"ServiceTerritoryId": 59},
+	"WorkCapacityUsage":   {"ServiceTerritoryId": 59},
 }
 
 var standardFeatureDescribeCache struct {
@@ -37,7 +67,7 @@ var standardFeatureDescribeCache struct {
 	// standardFeatureDescribeName first and almost always misses, so the miss
 	// path must not iterate a map or allocate (v0.3.5 b5b9features perf).
 	canonical []string
-	// Lowercase object name to canonical FieldVersions key. The sema
+	// Lowercase object name to canonical versioned-field key. The sema
 	// field-access path resolves versioned objects on every field reference,
 	// so the lookup must not scan the FieldVersions map (auth-flow rows).
 	versionedNames map[string]string
@@ -60,13 +90,19 @@ func loadStandardFeatureDescribes() *standardFeatureDescribeBundle {
 			standardFeatureDescribeCache.names[key] = name
 			standardFeatureDescribeCache.entries[key] = standardObjectCatalogEntry{Definition: ObjectDefinition{
 				APIName: name, Label: desc.Label, KeyPrefix: desc.keyPrefixValue(),
-				Fields: describeFieldMap(desc.Fields), Relations: describeRelationships(name, desc.Fields, nil),
+				Fields: catalogFieldMap(name, desc.Fields), Relations: describeRelationships(name, desc.Fields, nil),
 			}}
 			standardFeatureDescribeCache.canonical = append(standardFeatureDescribeCache.canonical, name)
 		}
 		sort.Strings(standardFeatureDescribeCache.canonical)
-		standardFeatureDescribeCache.versionedNames = make(map[string]string, len(standardFeatureDescribeCache.bundle.FieldVersions))
+		standardFeatureDescribeCache.versionedNames = make(map[string]string, len(standardFeatureDescribeCache.bundle.FieldVersions)+len(standardFeatureDescribeCache.bundle.ApexSourceFieldVersions)+len(standardFieldIntroductions))
 		for name := range standardFeatureDescribeCache.bundle.FieldVersions {
+			standardFeatureDescribeCache.versionedNames[strings.ToLower(name)] = name
+		}
+		for name := range standardFeatureDescribeCache.bundle.ApexSourceFieldVersions {
+			standardFeatureDescribeCache.versionedNames[strings.ToLower(name)] = name
+		}
+		for name := range standardFieldIntroductions {
 			standardFeatureDescribeCache.versionedNames[strings.ToLower(name)] = name
 		}
 	})
@@ -151,28 +187,95 @@ func standardFeatureVersionedObjectName(object string) (string, bool) {
 }
 
 // StandardFeatureFieldVersion reports captured source-version membership for
-// the isolated feature surfaces. The second value is false for unmeasured
-// fields or API versions, which retain the ordinary catalog behavior.
+// the isolated feature surfaces and documented field introductions. The
+// second value is false when ordinary catalog behavior should apply.
 func StandardFeatureFieldVersion(object, field, api string) (bool, bool) {
+	// The WorkPlan object reference introduces ParentRecordId in API 54.
+	// Earlier saved callers can still receive the missing-field error from
+	// DML even though the field is absent from their describe.
+	if strings.EqualFold(field, "ParentRecordId") && strings.EqualFold(object, "WorkPlan") {
+		major, valid := apexversion.Major(api)
+		return major >= 54, valid
+	}
 	bundle := loadStandardFeatureDescribes()
 	name, ok := standardFeatureVersionedObjectName(object)
 	if !ok {
 		return false, false
 	}
-	for key, versions := range bundle.FieldVersions[name] {
+	if visible, captured := capturedFieldVersion(bundle.ApexSourceFieldVersions[name], field, api); captured {
+		return visible, true
+	}
+	if visible, captured := capturedFieldVersion(bundle.FieldVersions[name], field, api); captured {
+		return visible, true
+	}
+	for key, introduced := range standardFieldIntroductions[name] {
 		if strings.EqualFold(key, field) {
-			value, found := versions[api]
-			return value, found
+			major, ok := apexversion.Major(api)
+			return ok && major >= introduced, ok
 		}
 	}
 	return false, false
 }
 
+func capturedFieldVersion(fields map[string]map[string]bool, field, api string) (bool, bool) {
+	for key, versions := range fields {
+		if strings.EqualFold(key, field) {
+			if value, found := versions[api]; found {
+				return value, true
+			}
+			break
+		}
+	}
+	return false, false
+}
+
+// StandardRESTDescribeFieldVisible filters fields already present in the org's
+// definition. Only a captured absence omits a field. An alternative-group
+// field carries the union of its groups' captures, so a positive bit is native
+// presence in at least one group and the field stays, whether the catalog
+// overlay or the project supplied it and with or without field provenance.
+func StandardRESTDescribeFieldVisible(object, field, api string) bool {
+	visible, captured := StandardRESTFieldVersion(object, field, api)
+	return !captured || visible
+}
+
+// StandardRESTFieldVersion applies REST-only observations without changing Apex policy.
+func StandardRESTFieldVersion(object, field, api string) (bool, bool) {
+	for name, fields := range loadStandardFeatureDescribes().RESTFieldVersions {
+		if !strings.EqualFold(name, object) {
+			continue
+		}
+		for key, versions := range fields {
+			if strings.EqualFold(key, field) {
+				if value, found := versions[api]; found {
+					return value, true
+				}
+			}
+		}
+	}
+	name, ok := standardFeatureVersionedObjectName(object)
+	if !ok {
+		return false, false
+	}
+	return capturedFieldVersion(loadStandardFeatureDescribes().FieldVersions[name], field, api)
+}
+
 // StandardFeatureHasVersionedFields reports whether any per-API field
-// membership was captured for the object.
+// membership is known for the object.
 func StandardFeatureHasVersionedFields(object string) bool {
+	if strings.EqualFold(object, "WorkPlan") {
+		return true
+	}
 	_, ok := standardFeatureVersionedObjectName(object)
 	return ok
+}
+
+// StandardFeatureApexSystemModeQueryObjectVersion reports object availability in
+// saved Database.query calls with AccessLevel.SYSTEM_MODE.
+func StandardFeatureApexSystemModeQueryObjectVersion(object, api string) (bool, bool) {
+	versions := loadStandardFeatureDescribes().ApexSystemModeQueryObjectVersions[strings.ToLower(object)]
+	available, captured := versions[api]
+	return available, captured
 }
 
 // StandardFeatureQueryVersion reports captured dynamic-query membership for

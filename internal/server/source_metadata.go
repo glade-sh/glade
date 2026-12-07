@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/codeintel"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/resource"
@@ -304,8 +305,9 @@ func (m *SourceMetadata) loadToolingObjects() error {
 // hasActiveEventTrigger limits the subscriber-specific identity scheme to
 // projects where it is needed to keep subscriber URLs aligned with triggers.
 func hasActiveEventTrigger(p project.Project, paths []string) bool {
+	resolveNamespace := p.SourceNamespaceResolver()
 	for _, path := range paths {
-		if p.SourceNamespaceForFile(path, p.Namespace) != "" {
+		if resolveNamespace(path, p.Namespace) != "" {
 			continue
 		}
 		body, err := os.ReadFile(path)
@@ -355,12 +357,19 @@ func (m *SourceMetadata) addSourceComponents(objectName, prefix string, paths []
 				return err
 			}
 		}
-		apiVersion := sourceAPIVersion(m.Project.SourceAPIVersion)
+		var apiVersion string
 		if visualforce {
-			apiVersion, err = resource.EffectiveVisualforceAPIVersion(path, m.Project.SourceAPIVersion)
+			apiVersion, err = resource.ReportedVisualforceAPIVersion(path, m.Project.SourceAPIVersion)
+		} else {
+			projectVersion := sourceAPIVersion(m.Project.SourceAPIVersion)
+			declared := project.EffectiveSourceAPIVersion(path, projectVersion)
+			apiVersion, err = apexversion.NormalizeSource(declared)
 			if err != nil {
-				return fmt.Errorf("load %s API version for %s: %w", objectName, path, err)
+				apiVersion, err = apexversion.NormalizeSource(projectVersion)
 			}
+		}
+		if err != nil {
+			return fmt.Errorf("load %s API version for %s: %w", objectName, path, err)
 		}
 		fields := map[string]storage.Value{
 			"Name":                  storage.StringValue(name),

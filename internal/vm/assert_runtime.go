@@ -129,11 +129,23 @@ func (vm *VM) assertionMessage(base string, extra []Value, prefix bool, result *
 
 func (vm *VM) callAssertion(callee string, args []Value, result *Result) (Value, error) {
 	value, err := vm.callAssertionCall(callee, args, result)
+	if err == nil && vm.limitMode == LimitModeStrict {
+		// Confirm the actual builtin dispatch. Receiver shadowing and user
+		// equality methods must never inherit the read-only assertion plan.
+		safe := true
+		for _, v := range args {
+			if !heapScalarKind(v.Kind) && !(v.Kind == ValueObject && v.Type == "Id" && !v.classInstance && !v.projectClass && len(v.Fields) == 1 && v.Fields["value"].Kind == ValueString) {
+				safe = false
+				break
+			}
+		}
+		vm.heapCheck.assertionRan = safe
+	}
 	// Native lists an external entry frame above the caller for every Assert
 	// method but areEqual and areNotEqual (trigger_assert_wrap captures).
 	if runtimeErr, ok := err.(*RuntimeError); ok && runtimeErr.Type == "System.AssertException" &&
 		strings.HasPrefix(callee, "Assert.") && callee != "Assert.areEqual" && callee != "Assert.areNotEqual" {
-		runtimeErr.externalEntry = true
+		runtimeErr.stackLead = stackLeadAssertEntry
 	}
 	return value, err
 }

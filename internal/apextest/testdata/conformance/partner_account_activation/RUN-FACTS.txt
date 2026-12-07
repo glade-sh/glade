@@ -1,0 +1,20 @@
+# Native capture
+
+Captured on 2026-11-27 in a Developer scratch org with Communities and standard external profile user operations enabled. The class was saved and run synchronously at API 62.0, 67.0, and 68.0.
+
+For the anonymous replay, assign the executing administrator a role, then seed the three business Accounts named in observe.apex. On a separate partner Account, activate the Account from a named Apex method and create its member Contact. Insert an external user with that Contact and the Partner Community User profile in a separate transaction. Assign that external user as the owner of the Contact on the blocked Account and verify its persisted OwnerId. Give the second Account an internal-owner Contact and leave the third without Contacts. Execute observe.apex at each API version. Its savepoints restore all three Accounts for each replay.
+
+The conformance tests compare the exception type, DML status code and persisted flag for both routes at all three API versions. The blocked update reports UNKNOWN_EXCEPTION with the row message "portal users cannot own partner accounts".
+
+The private-write fixture was also verified in a Communities scratch org on
+2026-11-27 with the Account sharing default set to Private. At APIs 62.0,
+67.0, and 68.0, the Standard User could not see the Account in the
+with-sharing class. Explicit system-mode Database.update threw
+INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY even with a Partner Community
+user owning the related Contact. The administrator verified IsPartner stayed
+false.
+
+At API 67.0, the saved test updateNameWithPartnerFlagSelected ran as the
+Account's administrator owner. A system-mode query selected Id and
+IsPartner, then a default-mode update assigned Name. The update saved the
+new name and the selected flag was false both before and after the update.

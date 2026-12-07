@@ -1,0 +1,20 @@
+Salesforce native run
+
+Source API versions: 62.0, 67.0
+Captured at: 2026-11-30
+Observed outcomes: org.tsv
+
+Captured in Salesforce Developer scratch orgs. For each version, pin both
+the Apex source and the request API to 62.0 or 67.0 and deploy the retained
+project. Run anonymous.apex via Execute Anonymous and run
+ChunkDiagnosticTest.observe via an Apex test run. Extract the JSON array
+after OBS| from the anonymous debug message or the intentional test
+assertion. Decode native log escaping before parsing the JSON.
+
+The fixture uses statement DML and Database DML with allOrNone true and
+with partial success. It covers insert and update with before- and
+after-trigger faults. Three rows exercise one chunk and 202 rows reach a
+second chunk. Only the last record causes the trigger to throw. The
+atomic cases record the first row in the exception message, the
+getDmlIndex values and the status code. The partial cases record failed
+SaveResult positions and the status code. The scratch orgs were deleted.

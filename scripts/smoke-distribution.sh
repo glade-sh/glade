@@ -20,7 +20,7 @@ if [[ "${provided_dist}" != true ]]; then
 	DIST_DIR="${DIST_DIR}" VERSION=smoke "${ROOT}/scripts/release-build.sh" >"${TMP}/release-build.out"
 fi
 
-python3 - "${DIST_DIR}" "${TMP}" <<'PY'
+python3 - "${DIST_DIR}" "${TMP}" "${provided_dist}" <<'PY'
 import hashlib
 import json
 import os
@@ -29,6 +29,7 @@ from pathlib import PurePosixPath
 import posixpath
 import re
 import stat
+import subprocess
 import sys
 import tarfile
 from urllib.parse import unquote, urlparse
@@ -52,12 +53,18 @@ def digest(path):
             value.update(block)
     return value.hexdigest()
 
-def checksum_line(path, archive_name, expected):
-    fields = path.read_text(encoding="utf-8").strip().split()
+def checksum_line(path, archive_name, expected, aggregate=False):
+    rows = [line.split() for line in path.read_text(encoding="utf-8").strip().splitlines()]
+    row_count = len(rows)
+    if aggregate:
+        filenames = {archive_name, f"./{archive_name}"}
+        rows = [row for row in rows if len(row) >= 2 and row[1] in filenames]
+    require(len(rows) == 1, f"expected one checksum for {archive_name}: {path}")
+    fields = rows[0]
     require(len(fields) == 2, f"invalid checksum file: {path}")
     require(fields[0] == expected, f"checksum digest mismatch: {path}")
     require(fields[1] in (archive_name, f"./{archive_name}"), f"checksum filename mismatch: {path}")
-    return fields[1]
+    return fields[1], row_count
 
 def safe_member_name(name):
     require(isinstance(name, str) and name, "unsafe archive member: empty name")
@@ -157,12 +164,24 @@ archive = dist / archive_name
 require(archive.is_file(), "manifest-described archive is missing")
 require(digest(archive) == expected, "manifest archive checksum mismatch")
 validate_archive_members(archive, archive_name)
-archive_checksum_name = checksum_line(dist / f"{archive_name}.sha256", archive_name, expected)
-sums_checksum_name = checksum_line(dist / "SHA256SUMS.txt", archive_name, expected)
+version_dir = dist / version
+sbom = f"{archive_name}.sbom.json"
+archive_checksum_name, _ = checksum_line(dist / f"{archive_name}.sha256", archive_name, expected)
+sums_checksum_name, sums_row_count = checksum_line(dist / "SHA256SUMS.txt", archive_name, expected, aggregate=True)
 require(archive_checksum_name == sums_checksum_name, "checksum files name the archive differently")
 
-version_dir = dist / version
-for name in (archive_name, f"{archive_name}.sha256", "SHA256SUMS.txt"):
+# Legacy builds mirrored the archive, checksums and generic release manifest.
+current_metadata = (sbom, "index.json", f"release-manifest-{asset_os}-{asset_arch}.json")
+archive_only = sys.argv[3] == "true" and sums_row_count == 1 and not any(
+    os.path.lexists(version_dir / name) for name in current_metadata
+)
+copies = [archive_name, f"{archive_name}.sha256", "SHA256SUMS.txt"]
+if not archive_only:
+    require(load(dist / sbom).get("bomFormat") == "CycloneDX", "invalid release SBOM")
+    for directory in (dist, version_dir):
+        subprocess.run([sys.executable, "scripts/release-checksums.py", "--check", directory], check=True)
+    copies.append(sbom)
+for name in copies:
     root_copy = dist / name
     version_copy = version_dir / name
     require(version_copy.is_file(), f"versioned copy is missing: {name}")

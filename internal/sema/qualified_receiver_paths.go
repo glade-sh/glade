@@ -64,6 +64,12 @@ func semaClosedSourceTypeMiss(a *Analyzer, model *semaTypeMemberView, caller, re
 }
 
 func semaTypeReferenceKnownAtVersion(a *Analyzer, model *semaTypeMemberView, owner, reference, version string) bool {
+	// R5G2-18 finds the standard object absent in anonymous Apex at 50.0.
+	if version == "50.0" && model != nil && model.anonymous && strings.EqualFold(reference, "ProductServiceCampaignItem") {
+		if members, known := model.lookupName(reference); !known || members.sobject {
+			return false
+		}
+	}
 	if a.standardObjectAbsentFromDeclaredShape(model, owner, reference) {
 		return false
 	}
@@ -96,7 +102,14 @@ func semaTypeReferenceKnownAtVersion(a *Analyzer, model *semaTypeMemberView, own
 		semaPlatformTypeUnavailableInModel(version, reference, model) {
 		return false
 	}
-	switch normalizeName(reference) {
+	typeKey := normalizeName(reference)
+	if observedSavedPaginationTypeReference(version, typeKey) && model != nil && !model.anonymous {
+		if current, found := model.lookupName(owner); found && current.isTest && !current.dependency &&
+			!hasModifier(current.modifiers, vm.AnonymousClassModifier) && !semaProjectTypeShadowsPlatform(model, reference) {
+			return true
+		}
+	}
+	switch typeKey {
 	case "schema.address":
 		return a.hasKnownAtVersion("Address", version)
 	case "cache.org.orgcacheexception":
@@ -240,6 +253,20 @@ func semaTypeReferenceKnownAtVersion(a *Analyzer, model *semaTypeMemberView, own
 // cascade into further diagnostics.
 func semaTypePositionKnownAtVersion(a *Analyzer, model *semaTypeMemberView, owner, reference, version string) bool {
 	return semaTypeReferenceKnownAtVersion(a, model, owner, reference, version) && !a.qualifiedTypeMissRejected(owner, reference, model, false)
+}
+
+// The captured scalar-list declarations use primitive aliases. System
+// qualifies platform classes, but these scalar aliases are bare type names.
+func semaSystemQualifiedListScalar(typeName, reference string, model *semaTypeMemberView) bool {
+	if !strings.HasPrefix(normalizeName(typeName), "list<") || semaProjectTypeShadowsPlatform(model, "System") {
+		return false
+	}
+	switch normalizeName(reference) {
+	case "system.id", "system.decimal", "system.date", "system.datetime", "system.boolean":
+		return true
+	default:
+		return false
+	}
 }
 
 func semaCapturedFormulaTypeAbsent(reference string) bool {
@@ -647,6 +674,9 @@ func semaSObjectIdentityEstablished(a *Analyzer, name string, model *semaTypeMem
 
 func semaMissingSObjectFieldsObject(a *Analyzer, name string, scope irSemaScope, model *semaTypeMemberView) (string, bool) {
 	if _, scoped := scope.lookup("Schema"); scoped || semaProjectTypeShadowsPlatform(model, "Schema") {
+		return "", false
+	}
+	if strings.Count(name, ".") < 3 {
 		return "", false
 	}
 	parts := strings.Split(strings.TrimSpace(name), ".")

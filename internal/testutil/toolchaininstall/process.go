@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -36,9 +37,9 @@ func PendingEditor(t *testing.T, install func(string) error) {
 // PendingConsumers starts one installer, then exercises each consumer while the
 // runtime is visible and the editor is still pending. The callback must install
 // from cwd for the "install" route and invoke the named consumer otherwise.
-func PendingConsumers(t *testing.T, routes []string, install func(string) error) {
+func PendingConsumers(t *testing.T, routes []string, install func(string) error, serialRoutes ...string) {
 	t.Helper()
-	shareInstallRoutes(t, []string{"install"}, routes, install, true, false)
+	shareInstallRoutes(t, []string{"install"}, routes, install, true, false, serialRoutes...)
 }
 
 // PendingIndependentConsumer proves an entry point that does not resolve the
@@ -53,7 +54,7 @@ func shareInstall(t *testing.T, routes []string, install func(string) error, pen
 	shareInstallRoutes(t, routes, routes, install, pendingEditor, false)
 }
 
-func shareInstallRoutes(t *testing.T, firstRoutes, secondRoutes []string, install func(string) error, pendingEditor, independent bool) {
+func shareInstallRoutes(t *testing.T, firstRoutes, secondRoutes []string, install func(string) error, pendingEditor, independent bool, serialRoutes ...string) {
 	t.Helper()
 	switch os.Getenv(helperMode) {
 	case "install":
@@ -85,6 +86,7 @@ func shareInstallRoutes(t *testing.T, firstRoutes, secondRoutes []string, instal
 	root := realTempDir(t)
 	src := filepath.Join(root, "source")
 	files := sourceFixture(t, src)
+	mockCompiler(t)
 	bin := filepath.Join(root, "bin")
 	writeFile(t, filepath.Join(bin, "cp"), `#!/bin/sh
 export GLADE_TEST_INSTALL_HELPER=copy
@@ -93,6 +95,11 @@ exec "$GLADE_TEST_INSTALL_EXE" "-test.run=$GLADE_TEST_INSTALL_RUN" -- "$@"
 	for _, firstRoute := range firstRoutes {
 		for _, secondRoute := range secondRoutes {
 			t.Run(firstRoute+"_then_"+secondRoute, func(t *testing.T) {
+				// Every pair gets its own share, lock, and control files. The
+				// source files and the cp wrapper above are read-only here.
+				if len(firstRoutes)*len(secondRoutes) > 1 && !slices.Contains(serialRoutes, secondRoute) {
+					t.Parallel()
+				}
 				// Keep the share below the source fixture so a plain relative
 				// alias can be selected without changing the consumer's cwd.
 				share, err := os.MkdirTemp(src, "share-")

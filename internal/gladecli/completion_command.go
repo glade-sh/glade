@@ -1,8 +1,8 @@
 package gladecli
 
 import (
-	"errors"
 	"fmt"
+	"github.com/glade-sh/glade/internal/flagparse"
 	"io"
 	"strings"
 
@@ -10,8 +10,12 @@ import (
 )
 
 func runCompletion(args []string, w io.Writer) error {
+	args, err := parseJSONOnlyFlags("glade completion", args, w)
+	if err != nil {
+		return err
+	}
 	if len(args) != 1 {
-		return errors.New("usage: glade completion bash|zsh|fish")
+		return flagparse.UsageError("usage: glade completion bash|zsh|fish")
 	}
 	switch strings.ToLower(strings.TrimSpace(args[0])) {
 	case "bash":
@@ -21,7 +25,7 @@ func runCompletion(args []string, w io.Writer) error {
 	case "fish":
 		return writeFishCompletion(w)
 	default:
-		return fmt.Errorf("unsupported completion shell %q", args[0])
+		return usageErrorf("unsupported completion shell %q", args[0])
 	}
 }
 

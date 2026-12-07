@@ -28,8 +28,8 @@ func TestRunTestReadOnlyPreservesProject(t *testing.T) {
 	before := snapshotReadOnlyProject(t, root)
 	var stdout, stderr bytes.Buffer
 	exit := Run(context.Background(), []string{"test", "--project", root, "--read-only", "--json", "--no-progress", "--parallelism", "1", "--no-parallel-methods"}, &stdout, &stderr)
-	if exit != 1 {
-		t.Fatalf("read-only test exit = %d, want 1 for the owned failing assertion; stderr=%q stdout=%q", exit, stderr.String(), stdout.String())
+	if exit != 100 {
+		t.Fatalf("read-only test exit = %d, want 100 for the owned failing assertion; stderr=%q stdout=%q", exit, stderr.String(), stdout.String())
 	}
 	var envelope struct {
 		Status   string             `json:"status"`
@@ -40,8 +40,8 @@ func TestRunTestReadOnlyPreservesProject(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &envelope); err != nil {
 		t.Fatalf("decode read-only test JSON: %v; stderr=%q stdout=%q", err, stderr.String(), stdout.String())
 	}
-	if envelope.Status != "failed" || envelope.ExitCode != 1 {
-		t.Fatalf("read-only terminal = %q/%d, want failed/1", envelope.Status, envelope.ExitCode)
+	if envelope.Status != "failed" || envelope.ExitCode != 100 {
+		t.Fatalf("read-only terminal = %q/%d, want failed/100", envelope.Status, envelope.ExitCode)
 	}
 	wantSummary := testreport.Summary{Total: 2, Passed: 1, Failed: 1}
 	if got := envelope.Data.Summary(); got.Total != wantSummary.Total || got.Passed != wantSummary.Passed || got.Failed != wantSummary.Failed || got.Errors != 0 {
@@ -299,8 +299,8 @@ func TestRunTestReadOnlyAllowsExternalArtifacts(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	exit := Run(context.Background(), []string{"test", "--project", root, "--read-only", "--json", "--no-progress", "--junit", junitPath, "--trace", tracePath, "--parallelism", "1", "--no-parallel-methods"}, &stdout, &stderr)
-	if exit != 1 {
-		t.Fatalf("external-output read-only exit=%d, want 1 for the owned failing assertion; stderr=%q stdout=%q", exit, stderr.String(), stdout.String())
+	if exit != 100 {
+		t.Fatalf("external-output read-only exit=%d, want 100 for the owned failing assertion; stderr=%q stdout=%q", exit, stderr.String(), stdout.String())
 	}
 	for _, path := range []string{junitPath, tracePath} {
 		data, err := os.ReadFile(path)

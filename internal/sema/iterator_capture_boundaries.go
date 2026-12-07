@@ -9,6 +9,7 @@ import (
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/typesys"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 var capturedIntegerLiteral = regexp.MustCompile(`^[0-9]+$`)
@@ -23,7 +24,7 @@ func capturedIteratorType(value, element string) bool {
 // Only this declaration order, element pair, single parameter and String
 // result have duplicate-identity captures. Do not erase generic signatures
 // used by inheritance, or extend identity to unmeasured overload neighbors.
-func capturedIteratorDuplicate(typ typesys.TypeSymbol, member typesys.MemberSymbol, previous map[string]typesys.MemberSymbol) (diagnostic.Diagnostic, bool) {
+func capturedIteratorDuplicate(typ typesys.TypeSymbol, member typesys.MemberSymbol, previous map[string]typesys.MemberSymbol, sources *semaSources) (diagnostic.Diagnostic, bool) {
 	if !typeUsesAPIVersionAtLeast(typ, 62) || len(member.Parameters) != 1 ||
 		!strings.EqualFold(member.Type, "String") || !hasModifier(member.Modifiers, "public") ||
 		hasModifier(member.Modifiers, "static") || !capturedIteratorType(member.Parameters[0].Type, "Object") {
@@ -37,6 +38,10 @@ func capturedIteratorDuplicate(typ typesys.TypeSymbol, member typesys.MemberSymb
 		}
 		d := duplicateMemberDiagnostic(typ, member, apexast.DeclarationMethod)
 		d.NativeMessage = fmt.Sprintf("Method already defined: %s String %s.%s(System.Iterator<Object>) from the type %s", member.Name, typ.Name, member.Name, typ.Name)
+		if hasModifier(typ.Modifiers, vm.AnonymousClassModifier) {
+			position := methodDeclarationNameRange(semaSourcesOrDisk(sources), typ, member).Start
+			d.NativePosition = &position
+		}
 		return d, true
 	}
 	return diagnostic.Diagnostic{}, false
@@ -91,6 +96,12 @@ func (a *Analyzer) capturedInlineIteratorIRCall(typ typesys.TypeSymbol, member t
 	receiver := a.inferIRExprType(*expr.Left, scope, model, typ.Name)
 	candidates := resolveMemberMethods(model, receiver, expr.Callee)
 	if d, rejected := capturedInlineIteratorRejection(typ, member, candidates, true, bodyOffset+pos, bodyOffset+pos+max(1, len(expr.Callee)), source, model); rejected {
+		if scope.anonymous && !model.anonymousLocalMethod {
+			if token, _, ok := semaIRNameSpan(source, bodyOffset+pos, "."+expr.Callee); ok {
+				position := semaPosition(source, token)
+				d.NativePosition = &position
+			}
+		}
 		return []diagnostic.Diagnostic{d}
 	}
 	return nil

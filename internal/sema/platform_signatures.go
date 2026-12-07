@@ -217,13 +217,28 @@ func checkSemaCollectionCall(typ typesys.TypeSymbol, member typesys.MemberSymbol
 	if strings.EqualFold(method, "addAll") && len(args) == 1 && len(argTypes) == 1 && strings.EqualFold(argTypes[0], "Object") && strings.Contains(args[0].text, ".") {
 		return nil, true
 	}
-	if semaArgsMatchAny(sig.params, argTypes, model) {
+	if semaArgsMatchAny(sig.params, argTypes, model) || semaCollatorSortCallAvailable(typ, member, receiverType, method, argTypes, model) {
 		return nil, true
 	}
 	if semaCollectionFieldPathArgsMatch(sig.params, args, scope, model) {
 		return nil, true
 	}
 	return []diagnostic.Diagnostic{collectionCallDiagnostic(typ, member, method, len(args), start, end, source)}, true
+}
+
+// Winter ’24 (API 59.0) documents the List.sort overload with Collator.
+// collator_uuid_versions/org.tsv:2 also records the earlier saved test route.
+func semaCollatorSortCallAvailable(typ typesys.TypeSymbol, member typesys.MemberSymbol, receiverType, method string, argTypes []string, model *semaTypeMemberView) bool {
+	if len(argTypes) != 1 || !strings.EqualFold(method, "sort") || !typ.IsTest {
+		return false
+	}
+	if typ.EffectiveAPIVersion != "59.0" && (typ.EffectiveAPIVersion != "58.0" || !hasAnnotation(member.Annotations, "IsTest")) {
+		return false
+	}
+	comparator := argTypes[0]
+	return strings.EqualFold(semaCanonicalPlatformAlias(receiverType), "List<String>") &&
+		strings.EqualFold(semaCanonicalPlatformAlias(comparator), "Collator") &&
+		!semaProjectTypeShadowsPlatform(model, comparator)
 }
 
 func semaCollectionFieldPathArgsMatch(params [][]string, args []semaArg, scope map[string]string, model *semaTypeMemberView) bool {
@@ -574,7 +589,7 @@ func semaPlatformMethodSignature(receiverType, method string) (semaCollectionSig
 		case "daysbetween", "monthsbetween":
 			return semaCollectionSignature{returnType: "Integer", params: [][]string{{"Date"}}}, true
 		case "format":
-			return semaCollectionSignature{returnType: "String", params: [][]string{{}, {"String"}}}, true
+			return semaCollectionSignature{returnType: "String", params: [][]string{{}}}, true
 		}
 	case "integer", "long", "decimal", "double":
 		switch method {

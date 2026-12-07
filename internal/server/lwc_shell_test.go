@@ -1609,8 +1609,11 @@ export default class UrlProbe extends LightningElement {}`)
 		t.Fatalf("context = %#v", shell.Context)
 	}
 	body := renderLWCShellHTML(lwcbrowser.PageConfig{}, shell)
+	// NATIVE page reference org.tsv:navProbe60: the CurrentPageReference
+	// delivered at /lightning/cmp/c__X names the component
+	// `namespace__Component` (url_addressable_navigation rows).
 	for _, want := range []string{
-		`"componentName":"c:urlProbe"`,
+		`"componentName":"c__urlProbe"`,
 		`"c__name":"value"`,
 		`"standard__component"`,
 	} {

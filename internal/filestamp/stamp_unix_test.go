@@ -37,3 +37,36 @@ func TestDeviceVerdictExpires(t *testing.T) {
 		t.Fatalf("verdict not re-checked after the window (ok=%v calls=%d)", ok, calls)
 	}
 }
+
+func TestStatReturnsTheSameStampWithFewerAllocations(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "source.cls")
+	if err := os.WriteFile(path, []byte("source"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(root, "source-link.cls")
+	if err := os.Symlink(path, link); err != nil {
+		t.Fatal(err)
+	}
+	for _, input := range []string{path, link, root, filepath.Join(root, "missing")} {
+		_, want, wantOK := StatWithInfo(input)
+		if got, ok := Stat(input); got != want || ok != wantOK {
+			t.Fatalf("%s: Stat = %v, %v, StatWithInfo = %v, %v", filepath.Base(input), got, ok, want, wantOK)
+		}
+	}
+	_, want, wantOK := StatWithInfo(path)
+	if !wantOK {
+		t.Skip("filesystem does not expose a trusted file stamp")
+	}
+	stampOnly := testing.AllocsPerRun(100, func() {
+		if got, ok := Stat(path); got != want || !ok {
+			t.Fatalf("Stat = %v, %v, want %v", got, ok, want)
+		}
+	})
+	withInfo := testing.AllocsPerRun(100, func() {
+		_, _, _ = StatWithInfo(path)
+	})
+	if stampOnly >= withInfo {
+		t.Fatalf("Stat allocated %.0f times per call, StatWithInfo allocated %.0f", stampOnly, withInfo)
+	}
+}

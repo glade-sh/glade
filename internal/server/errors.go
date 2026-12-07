@@ -9,7 +9,7 @@ import (
 type salesforceError struct {
 	ErrorCode string   `json:"errorCode"`
 	Message   string   `json:"message"`
-	Fields    []string `json:"fields,omitempty"`
+	Fields    []string `json:"fields,omitzero"`
 }
 
 type serverErrorKind string
@@ -24,10 +24,16 @@ const (
 	errUnknownComposite     serverErrorKind = "unknown_composite_endpoint"
 	errMethodNotAllowed     serverErrorKind = "method_not_allowed"
 	errMalformedJSON        serverErrorKind = "malformed_json"
+	errInvalidBatchSize     serverErrorKind = "invalid_batch_size"
+	errInvalidArgumentType  serverErrorKind = "invalid_argument_type"
 	errMalformedQuery       serverErrorKind = "malformed_query"
+	errInvalidQueryLocator  serverErrorKind = "invalid_query_locator"
 	errMalformedID          serverErrorKind = "malformed_id"
 	errMalformedRequest     serverErrorKind = "malformed_request"
+	errBulkResultVersion    serverErrorKind = "bulk_query_version_conflict"
+	errBulkAPIRequest       serverErrorKind = "bulk_api_request"
 	errInvalidField         serverErrorKind = "invalid_field"
+	errAPIError             serverErrorKind = "api_error"
 	errInvalidReset         serverErrorKind = "invalid_reset"
 	errInvalidFixture       serverErrorKind = "invalid_fixture"
 	errUnsupportedFeature   serverErrorKind = "unsupported_feature"
@@ -54,9 +60,15 @@ var serverErrorSpecs = map[serverErrorKind]serverErrorSpec{
 	errUnknownComposite:     {status: http.StatusNotFound, code: "NOT_FOUND", message: "unknown composite endpoint"},
 	errMethodNotAllowed:     {status: http.StatusMethodNotAllowed, code: "METHOD_NOT_ALLOWED", message: "method not allowed"},
 	errMalformedJSON:        {status: http.StatusBadRequest, code: "JSON_PARSER_ERROR", message: "malformed JSON"},
+	errInvalidBatchSize:     {status: http.StatusBadRequest, code: "INVALID_BATCH_SIZE", message: "invalid batch size"},
+	errInvalidArgumentType:  {status: http.StatusBadRequest, code: "INVALID_ARGUMENT_TYPE", message: "invalid argument type"},
 	errMalformedQuery:       {status: http.StatusBadRequest, code: "MALFORMED_QUERY", message: "malformed query"},
+	errInvalidQueryLocator:  {status: http.StatusBadRequest, code: "INVALID_QUERY_LOCATOR", message: "invalid query locator"},
 	errMalformedID:          {status: http.StatusBadRequest, code: "MALFORMED_ID", message: "malformed id"},
+	errBulkResultVersion:    {status: http.StatusConflict, code: "CONFLICT", message: "The API version must match the version that was specified in the request that created the job."},
+	errBulkAPIRequest:       {status: http.StatusBadRequest, code: "BULK_API_ERROR", message: "invalid Bulk API request"},
 	errInvalidField:         {status: http.StatusBadRequest, code: "INVALID_FIELD", message: "invalid field"},
+	errAPIError:             {status: http.StatusBadRequest, code: "API_ERROR", message: "API error"},
 	errInvalidReset:         {status: http.StatusBadRequest, code: "INVALID_RESET", message: "invalid reset"},
 	errInvalidFixture:       {status: http.StatusBadRequest, code: "INVALID_FIXTURE", message: "invalid fixture"},
 	errUnsupportedFeature:   {status: http.StatusNotImplemented, code: "UNSUPPORTED_FEATURE", message: "unsupported feature"},

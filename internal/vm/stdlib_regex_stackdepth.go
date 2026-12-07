@@ -44,9 +44,11 @@ func instrumentJavaLoopGroups(normalized string) (string, []string) {
 		names = append(names, name)
 		inserts = append(inserts, insertion{at: loop.start, text: "(?<" + name + ">", open: true}, insertion{at: loop.end, text: ")"})
 	}
-	runes := []rune(normalized)
 	var out strings.Builder
-	for pos := 0; pos <= len(runes); pos++ {
+	// The parser counts an encoded lone surrogate as one rune. Scan in the
+	// same coordinates and copy the original bytes to preserve the literal.
+	offset := 0
+	for pos := 0; ; pos++ {
 		// Closing parentheses first, then openings, so adjacent groups nest correctly.
 		for _, in := range inserts {
 			if in.at == pos && !in.open {
@@ -58,9 +60,12 @@ func instrumentJavaLoopGroups(normalized string) (string, []string) {
 				out.WriteString(in.text)
 			}
 		}
-		if pos < len(runes) {
-			out.WriteRune(runes[pos])
+		if offset == len(normalized) {
+			break
 		}
+		_, width := decodeApexRune(normalized[offset:])
+		out.WriteString(normalized[offset : offset+width])
+		offset += width
 	}
 	return out.String(), names
 }

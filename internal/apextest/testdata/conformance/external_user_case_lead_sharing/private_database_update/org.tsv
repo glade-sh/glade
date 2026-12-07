@@ -1,0 +1,3 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+R3G3-24_mixed_istest	62.0	istest	true	Fail	ORACLE partial=ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY atomic=throw INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a
+R3G3-24_mixed_istest	67.0	istest	true	Fail	ORACLE partial=ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY atomic=throw INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a

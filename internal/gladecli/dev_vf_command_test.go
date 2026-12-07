@@ -154,6 +154,16 @@ func TestApplyDevVFProjectDataFixturesSeedsStorageFixtures(t *testing.T) {
 	}
 }
 
+func TestDevVFRejectsUnsupportedStorageFixtureVersion(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "seed.json")
+	writeTestFile(t, path, `{"version":"glade.storage.v0","objects":[]}`)
+	_, ok, err := readDevVFProjectDataFixture(path)
+	var versionErr storage.UnsupportedFixtureVersionError
+	if ok || !errors.As(err, &versionErr) || versionErr.Version != "glade.storage.v0" {
+		t.Fatalf("unsupported fixture: matched=%t error=%v", ok, err)
+	}
+}
+
 func TestApplyDevVFProjectDataFixturesSeedsSFDXTreeData(t *testing.T) {
 	root := t.TempDir()
 	writeTestFile(t, filepath.Join(root, "data", "accounts.json"), `[

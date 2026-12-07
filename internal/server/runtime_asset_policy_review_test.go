@@ -6,13 +6,16 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/testutil/toolchaininstall"
 )
 
 func TestManagedRuntimeAssetKindPolicy(t *testing.T) {
 	base := t.TempDir()
 	root := filepath.Join(base, "glade")
+	toolchaininstall.WriteLWCPinFixture(t, root)
 	for _, rel := range []string{
-		"third_party/lwc/compile.mjs", "third_party/lwc/node_modules/@lwc/compiler/index.js",
+		"third_party/lwc/node_modules/@lwc/compiler/index.js",
 		"lwcruntime/src/shims/wire-adapter.mjs", "lwcruntime/src/shims/lds-cache.mjs",
 		"lwcruntime/src/shell/app.mjs", "lwcruntime/src/slds/slds-loader.mjs",
 		"lwcruntime/src/lightning/button.mjs", "lwcruntime/src/experience/allowed.mjs",

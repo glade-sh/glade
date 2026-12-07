@@ -30,7 +30,9 @@ const (
 	// timeoutSource so timeout diagnostics retain the client setting. The
 	// run.siblingDependencyScan field is always sent, so a strict decoder from an
 	// older daemon rejects every run instead of serving it in the wrong mode.
-	ProtocolVersionV1     = 3
+	// Version 4 changes the default REST API version for test runs from
+	// 65.0 to 68.0 when run.runtimeRestApiVersion is omitted.
+	ProtocolVersionV1     = 4
 	MaxProtocolFrameBytes = 8 << 20
 )
 
@@ -87,9 +89,7 @@ type RunRequestV1 struct {
 	// --sibling-dependencies flag or GLADE_SIBLING_DEPENDENCIES). The daemon
 	// refuses a run whose mode differs from the one it started with.
 	SiblingDependencyScan bool `json:"siblingDependencyScan"`
-	// CodeCoverage and CoverageGate are sent only when set, so a run without
-	// coverage keeps the version 3 frame and an older strict daemon rejects
-	// a coverage run instead of answering it without coverage.
+	// Coverage options are sent only when set.
 	CodeCoverage        bool   `json:"codeCoverage,omitempty"`
 	CoverageGate        string `json:"coverageGate,omitempty"`
 	CoverageSynchronous bool   `json:"coverageSynchronous,omitempty"`

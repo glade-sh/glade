@@ -1,0 +1,20 @@
+{
+  "query": {
+    "method": "GET",
+    "query": "SELECT g5reed__Missing__c FROM Account"
+  },
+  "queryAll": {
+    "method": "GET",
+    "query": "SELECT g5reed__Missing__c FROM Account"
+  },
+  "tooling/query": {
+    "method": "GET",
+    "query": "SELECT g5reed__Missing__c FROM ApexClass"
+  },
+  "jobs/query": {
+    "method": "POST",
+    "query": "SELECT g5reed__Missing__c FROM Account",
+    "operation": "query",
+    "contentType": "CSV"
+  }
+}

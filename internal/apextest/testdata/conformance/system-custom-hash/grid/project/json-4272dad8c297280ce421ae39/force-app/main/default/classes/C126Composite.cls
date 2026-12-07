@@ -1,0 +1,1 @@
+public class C126Composite {public C126Key child;public C126Composite(){child=new C126Key(7);}public Boolean equals(Object x){return x instanceof C126Composite && child.equals(((C126Composite)x).child);}public Integer hashCode(){return System.hashCode(child);}}

@@ -1,0 +1,7 @@
+api	route	method	candidates	selected	results	successes	failures	persisted_by_parent	selected_labels	dml_by_label	persisted_labels	started_utc
+62.0	named @IsTest	allEligible	10	10	10	10	0	10	Row 0,Row 1,Row 2,Row 3,Row 4,Row 5,Row 6,Row 7,Row 8,Row 9	Row 0|true|,Row 1|true|,Row 2|true|,Row 3|true|,Row 4|true|,Row 5|true|,Row 6|true|,Row 7|true|,Row 8|true|,Row 9|true|	Row 0,Row 1,Row 2,Row 3,Row 4,Row 5,Row 6,Row 7,Row 8,Row 9	2026-11-30T10:09:26Z
+62.0	named @IsTest	twoEligible	10	2	2	2	0	2	Row 2,Row 8	Row 2|true|,Row 8|true|	Row 2,Row 8	2026-11-30T10:09:33Z
+67.0	named @IsTest	allEligible	10	10	10	10	0	10	Row 0,Row 1,Row 2,Row 3,Row 4,Row 5,Row 6,Row 7,Row 8,Row 9	Row 0|true|,Row 1|true|,Row 2|true|,Row 3|true|,Row 4|true|,Row 5|true|,Row 6|true|,Row 7|true|,Row 8|true|,Row 9|true|	Row 0,Row 1,Row 2,Row 3,Row 4,Row 5,Row 6,Row 7,Row 8,Row 9	2026-11-30T10:09:43Z
+67.0	named @IsTest	twoEligible	10	2	2	2	0	2	Row 2,Row 8	Row 2|true|,Row 8|true|	Row 2,Row 8	2026-11-30T10:09:49Z
+68.0	named @IsTest	allEligible	10	10	10	10	0	10	Row 0,Row 1,Row 2,Row 3,Row 4,Row 5,Row 6,Row 7,Row 8,Row 9	Row 0|true|,Row 1|true|,Row 2|true|,Row 3|true|,Row 4|true|,Row 5|true|,Row 6|true|,Row 7|true|,Row 8|true|,Row 9|true|	Row 0,Row 1,Row 2,Row 3,Row 4,Row 5,Row 6,Row 7,Row 8,Row 9	2026-11-30T10:09:58Z
+68.0	named @IsTest	twoEligible	10	2	2	2	0	2	Row 2,Row 8	Row 2|true|,Row 8|true|	Row 2,Row 8	2026-11-30T10:10:03Z

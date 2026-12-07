@@ -1,0 +1,3 @@
+source_api	route	observation
+62.0	anonymous	["success:true","CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on AuthProvider","account_id:true","persisted:1"]
+62.0	isTest	["success:true","CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on AuthProvider","account_id:true","persisted:1"]

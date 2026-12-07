@@ -10,7 +10,6 @@ import (
 // The public Apex grammar admits method declarations as trigger members,
 // separately from statements. These declarations must not execute on entry.
 // https://github.com/apex-dev-tools/apex-parser/blob/main/antlr/BaseApexParser.g4
-// Invocation of trigger-local methods remains an explicit runtime boundary.
 func TestRunTriggerLocalDeclarationsDoNotBlockStatements(t *testing.T) {
 	for _, api := range []string{"39.0", "67.0"} {
 		for _, helper := range []bool{false, true} {

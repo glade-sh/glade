@@ -26,6 +26,7 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/testreport"
 	"github.com/glade-sh/glade/internal/typesys"
+	"github.com/glade-sh/glade/internal/visualforce"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -988,8 +989,16 @@ func TestRunCasesContextArtifactSnapshotRejectsMutationBeforeWarmRuntimeReuse(t 
 	if problem := firstRunProblem(mutated); !strings.Contains(problem, "source snapshot mismatch") {
 		t.Fatalf("mutated problem = %q", problem)
 	}
+	// The seal decides the run after its last validation boundary, so the
+	// warm runtime is looked up before the mismatch is known. The run executes
+	// nothing, and the rejected generation must not keep that runtime.
+	ResetPerfCounters()
+	again := RunCasesContext(context.Background(), index, Options{NoDiskCache: true, PerfCounters: true, BuildArtifacts: &artifacts}, cases)
+	if summary := again.Summary(); summary.Total != 1 || summary.CompileErrors != 1 || summary.Passed != 0 {
+		t.Fatalf("repeated mutated summary = %#v problem=%q", summary, firstRunProblem(again))
+	}
 	if phases := SnapshotPerfCounters().Phases; phases.MemoryCacheHits != 0 || phases.DiskCacheHits != 0 {
-		t.Fatalf("mutated run reused runtime cache: %#v", phases)
+		t.Fatalf("rejected generation kept its warm runtime: %#v", phases)
 	}
 }
 
@@ -2485,6 +2494,173 @@ private class CacheToggleEnabledTest {
 	}
 	if !diskCacheEnabled() {
 		t.Fatal("NoDiskCache run disabled the package-global disk cache flag")
+	}
+}
+
+func TestDiskRuntimeDoesNotRestoreRetainedVisualforcePages(t *testing.T) {
+	t.Cleanup(EnableDiskCacheForTesting())
+	t.Cleanup(InvalidateRuntimeCaches)
+	for _, mode := range []string{"normal", "perf"} {
+		t.Run(mode, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"65.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+			pages := filepath.Join(root, "force-app/main/default/pages")
+			writeFile(t, filepath.Join(pages, "Child.page"), `<apex:page><apex:slds lightningStyleMode="SLDS1"/></apex:page>`)
+			writeFile(t, filepath.Join(pages, "Parent.page"), `<apex:page><apex:include pageName="Child"/></apex:page>`)
+			p, err := project.Load(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			wantWarm := []string{"Child", "Parent"}
+			if got := visualforce.PageNames(p); !reflect.DeepEqual(got, wantWarm) {
+				t.Fatalf("API 65 registration = %v, want %v", got, wantWarm)
+			}
+
+			writeFile(t, filepath.Join(pages, "Child.page-meta.xml"), `<ApexPage><apiVersion>64.0</apiVersion><label>Child</label></ApexPage>`)
+			index := loadTestIndex(t, root)
+			var key runtimeCacheKey
+			var entry runtimeCacheEntry
+			if mode == "perf" {
+				key, entry, err = runtimeFromIndexWithSourceDigestsAndPerf(index, nil, newSourceCache(), true, &runPerfCounters{})
+			} else {
+				key, entry, err = runtimeFromIndexWithSourceDigests(index, nil, newSourceCache(), true)
+			}
+			if err != nil || !reflect.DeepEqual(entry.PageNames, wantWarm) {
+				t.Fatalf("warm API 64 runtime pages = %v, err = %v, want %v", entry.PageNames, err, wantWarm)
+			}
+
+			// Drop the accepted definitions and compile the same files cold.
+			empty := p
+			empty.VisualforcePageFiles = nil
+			visualforce.PageNames(empty)
+			if cold := visualforce.PageNames(p); len(cold) != 0 {
+				t.Fatalf("cold API 64 registration = %v, want no pages", cold)
+			}
+			InvalidateRuntimeCaches()
+			if restored, ok := tryLoadDiskRuntimeWithSourceDigests(index, nil, key); ok && len(restored.PageNames) != 0 {
+				t.Fatalf("cold disk restore registered %v from warm definitions", restored.PageNames)
+			}
+		})
+	}
+}
+
+func TestDiskRuntimeRejectsStaleVisualforcePageRegistrations(t *testing.T) {
+	t.Cleanup(EnableDiskCacheForTesting())
+	t.Cleanup(InvalidateRuntimeCaches)
+	InvalidateRuntimeCaches()
+
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"67.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+	pages := filepath.Join(root, "force-app/main/default/pages")
+	writeFile(t, filepath.Join(pages, "Good.page"), `<apex:page/>`)
+	writeFile(t, filepath.Join(pages, "Bad.page"), `<apex:page><apex:slds lightningStyleMode="SLDS1"/></apex:page>`)
+	writeFile(t, filepath.Join(pages, "Bad.page-meta.xml"), `<ApexPage><apiVersion>64.0</apiVersion><label>Bad</label></ApexPage>`)
+	writeFile(t, filepath.Join(pages, "Parent.page"), `<apex:page><apex:include pageName="Bad"/></apex:page>`)
+	writeFile(t, filepath.Join(pages, "Top.page"), `<apex:page><apex:include pageName="Parent"/></apex:page>`)
+	writeFile(t, filepath.Join(root, "force-app/main/default/classes/PageCacheTest.cls"), `
+@isTest
+private class PageCacheTest {
+  @isTest static void resolvesGoodPage() {
+    System.assertEquals('/apex/good', Page.Good.getUrl());
+  }
+  @isTest static void rejectsChildPage() {
+    Page.Bad.getUrl();
+  }
+  @isTest static void rejectsParentPage() {
+    Page.Parent.getUrl();
+  }
+  @isTest static void rejectsTopPage() {
+    Page.Top.getUrl();
+  }
+}
+`)
+
+	index := loadTestIndex(t, root)
+	assertRejectedPages := func(t *testing.T) {
+		t.Helper()
+		run := Run(index, Options{})
+		var problems []string
+		for _, suite := range run.Suites {
+			for _, testCase := range suite.Cases {
+				if testCase.Problem != nil {
+					problems = append(problems, testCase.Problem.Message)
+				}
+			}
+		}
+		messages := strings.Join(problems, "\n")
+		if run.Summary().Passed != 1 || len(problems) != 3 ||
+			!strings.Contains(messages, `unsupported call "Page.Bad.getUrl"`) ||
+			!strings.Contains(messages, `unsupported call "Page.Parent.getUrl"`) ||
+			!strings.Contains(messages, `unsupported call "Page.Top.getUrl"`) {
+			t.Fatalf("summary = %+v, problems = %q, want only Good to resolve", run.Summary(), messages)
+		}
+	}
+	assertRejectedPages(t)
+	entry, err := startupcache.Read(root, startupcache.SubdirTest)
+	if err != nil || entry == nil {
+		t.Fatalf("read current startup cache: entry=%v err=%v", entry, err)
+	}
+	if !entry.Runtime.PageSourcesValidated {
+		t.Fatal("persisted registrations lack source-only validation")
+	}
+	if restored, ok := tryLoadDiskRuntime(index); !ok || !reflect.DeepEqual(restored.PageNames, []string{"Good"}) {
+		t.Fatalf("current startup cache should restore only Good, got pages %v, hit %t", restored.PageNames, ok)
+	}
+	// Older writers could validate includes using accepted definitions held in memory.
+	entry.Runtime.PageSourcesValidated = false
+	for _, stale := range []struct {
+		abi   string
+		pages []string
+	}{
+		{"apextest-runtime-v55", []string{"Bad", "Good", "Parent"}},
+		{"apextest-runtime-v56", []string{"Good", "Parent"}},
+		{"apextest-runtime-v57", []string{"Good", "Top"}},
+		// The current ABI reaches the page-source validation check.
+		{testRuntimeCacheABI, []string{"Bad", "Good", "Parent", "Top"}},
+	} {
+		t.Run(stale.abi, func(t *testing.T) {
+			entry.RuntimeABI = stale.abi
+			entry.Runtime.PageNames = stale.pages
+			if err := startupcache.Write(entry, startupcache.SubdirTest); err != nil {
+				t.Fatalf("write stale startup cache: %v", err)
+			}
+			InvalidateRuntimeCaches()
+			assertRejectedPages(t)
+		})
+	}
+
+	key, built, err := runtimeFromIndexWithSourceDigests(index, nil, newSourceCache(), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	input, err := startupcache.ValidateInputWithSourceDigests(root, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	unverifiedEntry, err := startupcache.NewEntryWithValidatedInput(input, built.restored.CloneOrg(), startupcache.CompiledRuntime{
+		Methods: built.Methods, Classes: PersistableClasses(built.Classes), Triggers: built.Triggers,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	unverifiedEntry.RuntimeABI, unverifiedEntry.RuntimeKey = testRuntimeCacheABI, diskRuntimeCacheKey(index, key, input)
+	// Leave the source-validation flag unset to model an unverified payload.
+	for _, stale := range []struct {
+		name  string
+		pages []string
+	}{
+		{"child and parent", []string{"Bad", "Good", "Parent"}},
+		{"parent", []string{"Good", "Parent"}},
+		{"top", []string{"Good", "Top"}},
+	} {
+		t.Run(stale.name, func(t *testing.T) {
+			unverifiedEntry.Runtime.PageNames = stale.pages
+			if err := startupcache.Write(&unverifiedEntry, startupcache.SubdirTest); err != nil {
+				t.Fatalf("write stale startup cache: %v", err)
+			}
+			InvalidateRuntimeCaches()
+			assertRejectedPages(t)
+		})
 	}
 }
 
@@ -4170,6 +4346,10 @@ func TestRunPerfCountersPreserveSuiteAndCaseOrder(t *testing.T) {
 }
 
 func TestRunPerfCountersReportAssemblyAndHistoryApply(t *testing.T) {
+	// Class duration history is applied by the parallel class scheduler.
+	previous := runtime.GOMAXPROCS(2)
+	t.Cleanup(func() { runtime.GOMAXPROCS(previous) })
+
 	ResetPerfCounters()
 	t.Cleanup(ResetPerfCounters)
 	InvalidateRuntimeCaches()

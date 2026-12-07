@@ -3,11 +3,20 @@ package vm
 import (
 	"bytes"
 	"compress/zlib"
+	"crypto/rand"
 	"crypto/sha256"
+	byteorder "encoding/binary"
 	"fmt"
 	"regexp"
+	"runtime"
 	"strings"
 	"time"
+	"unsafe"
+
+	"modernc.org/libc"
+	"modernc.org/libz"
+
+	"github.com/glade-sh/glade/internal/apexversion"
 
 	nethtml "golang.org/x/net/html"
 	"golang.org/x/text/encoding/charmap"
@@ -21,12 +30,52 @@ func producerString() string { return "glade " + PDFVersion }
 // RenderTextPDF renders a deterministic text-only PDF. CSS support is limited
 // to page size and explicit page breaks; images and embedded fonts are omitted.
 func RenderTextPDF(input string, now time.Time, producer string) []byte {
-	return renderTextPDF(input, now, producer)
+	return renderTextPDF(input, now, producer, pdfRepeatedID(sha256.Sum256([]byte(input))), false)
+}
+
+// Routes without a trailer identity capture repeat the first half of the digest.
+func pdfRepeatedID(sum [sha256.Size]byte) [2][16]byte {
+	var ids [2][16]byte
+	copy(ids[0][:], sum[:16])
+	copy(ids[1][:], sum[:16])
+	return ids
 }
 
 // RenderTextPDF uses the machine's deterministic clock and the Glade version.
 func (vm *VM) RenderTextPDF(input string) []byte {
-	return renderTextPDF(input, vm.fakeNow, producerString())
+	return RenderTextPDF(input, vm.fakeNow, producerString())
+}
+
+func (vm *VM) renderStaticBlobPDF(input string) []byte {
+	version := vm.currentMethod.APIVersion
+	savedTest := vm.testContext != nil && !vm.testContext.Draining && vm.currentMethod.ClassName != "" &&
+		(apexversion.Range{Since: 50, Until: 69}).Allows(version)
+	anonymous := vm.testContext == nil && vm.currentClass == "" && vm.currentMethod.ClassName == "" &&
+		(version == "62.0" || version == "67.0")
+	if vm.currentTrigger || vm.currentAsyncKind != "" || (!savedTest && !anonymous) {
+		return vm.RenderTextPDF(input)
+	}
+	if savedTest {
+		// Captured saved renders carry two fresh trailer identifiers.
+		var id [2][16]byte
+		rand.Read(id[0][:])
+		rand.Read(id[1][:])
+		if !pdfSavedLayoutCaptured(input) {
+			return renderTextPDF(input, vm.fakeNow, producerString(), id, false)
+		}
+		return renderTextPDF(input, vm.fakeNow, "iText 2.0.8 (by lowagie.com)", id, true)
+	}
+
+	// Anonymous executions replay their document sequence from the same input.
+	id := sha256.Sum256([]byte(input))
+	if vm.blobPDFSequence != 0 {
+		var identity [sha256.Size + 8]byte
+		copy(identity[:sha256.Size], id[:])
+		byteorder.BigEndian.PutUint64(identity[sha256.Size:], vm.blobPDFSequence)
+		id = sha256.Sum256(identity[:])
+	}
+	vm.blobPDFSequence++
+	return renderTextPDF(input, vm.fakeNow, producerString(), pdfRepeatedID(id), false)
 }
 
 var pdfCSSRule = regexp.MustCompile(`(?s)([^{}]+)\{([^{}]*)\}`)
@@ -42,10 +91,18 @@ func pdfProperties(style string) map[string]string {
 	return properties
 }
 
+type pdfTextLine struct {
+	text     string
+	baseline float64
+}
+
 type pdfTextLayout struct {
-	width, height float64
-	pages         [][]string
-	line          strings.Builder
+	savedBlob       bool
+	top             int
+	paragraphMargin bool
+	width, height   float64
+	pages           [][]pdfTextLine
+	line            strings.Builder
 }
 
 func (p *pdfTextLayout) flush() {
@@ -53,18 +110,36 @@ func (p *pdfTextLayout) flush() {
 	words := strings.FieldsFunc(p.line.String(), func(r rune) bool { return r == ' ' })
 	p.line.Reset()
 	var line strings.Builder
+	var wrapped []string
+	var width float64
 	for _, word := range words {
-		if line.Len() > 0 && float64(line.Len()+1+len(word))*5.4 > p.width-84 {
-			p.addLine(line.String())
+		wordWidth := 0.0
+		exceedsWidth := float64(line.Len()+1+len(word))*5.4 > p.width-84
+		if p.savedBlob {
+			wordWidth = pdfTextWidth(word)
+			exceedsWidth = width+3+wordWidth > p.width-84
+		}
+		if line.Len() > 0 && exceedsWidth {
+			wrapped = append(wrapped, line.String())
 			line.Reset()
+			width = 0
 		}
 		if line.Len() > 0 {
 			line.WriteByte(' ')
+			width += 3
 		}
 		line.WriteString(word)
+		width += wordWidth
 	}
 	if line.Len() > 0 {
-		p.addLine(line.String())
+		wrapped = append(wrapped, line.String())
+	}
+	if p.savedBlob {
+		p.addParagraph(wrapped)
+		return
+	}
+	for _, text := range wrapped {
+		p.addLine(text)
 	}
 }
 
@@ -74,11 +149,11 @@ func (p *pdfTextLayout) addLine(line string) {
 		p.pages = append(p.pages, nil)
 		last++
 	}
-	p.pages[last] = append(p.pages[last], line)
+	p.pages[last] = append(p.pages[last], pdfTextLine{text: line, baseline: p.height - 52.76 - float64(len(p.pages[last]))*13.8})
 }
 
-func pdfLayout(input string) pdfTextLayout {
-	p := pdfTextLayout{width: 612, height: 792, pages: [][]string{nil}}
+func pdfLayout(input string, savedBlob bool) pdfTextLayout {
+	p := pdfTextLayout{width: 612, height: 792, pages: [][]pdfTextLine{nil}, savedBlob: savedBlob, top: 160}
 	root, _ := nethtml.Parse(strings.NewReader(input))
 	if root == nil {
 		return p
@@ -153,8 +228,11 @@ func pdfLayout(input string) pdfTextLayout {
 			if block || forced {
 				p.flush()
 			}
+			if n.Data == "p" {
+				p.paragraphMargin = true
+			}
 			if forced && len(p.pages[len(p.pages)-1]) > 0 {
-				p.pages = append(p.pages, nil)
+				p.nextPage()
 			}
 		}
 		option := n.Type == nethtml.ElementNode && n.Data == "option"
@@ -180,6 +258,9 @@ func pdfLayout(input string) pdfTextLayout {
 		}
 		if block {
 			p.flush()
+			if n.Data == "p" {
+				p.paragraphMargin = true
+			}
 		}
 	}
 	walk(root)
@@ -191,75 +272,113 @@ func pdfLiteral(text string) string {
 	return strings.NewReplacer("\\", "\\\\", "(", "\\(", ")", "\\)", "\r", "\\r", "\n", "\\n").Replace(text)
 }
 
-func renderTextPDF(input string, now time.Time, producer string) []byte {
-	layout := pdfLayout(input)
+func renderTextPDF(input string, now time.Time, producer string, id [2][16]byte, savedBlob bool) []byte {
+	layout := pdfLayout(input, savedBlob)
 	type object struct {
 		num  int
 		body []byte
 	}
 	var objects []object
-	var kids strings.Builder
 	hasText := false
 	for _, lines := range layout.pages {
 		hasText = hasText || len(lines) > 0
 	}
-	firstContent, pageTree, next := 3, 4, 5
-	if !hasText {
-		firstContent, pageTree, next = 2, 3, 4
-	}
+	pageRefs, pageTree, next := pdfPageReferences(len(layout.pages), hasText, savedBlob)
 	for i, lines := range layout.pages {
-		contentNum, pageNum := firstContent, 1
-		if i > 0 {
-			contentNum, pageNum = next, next+1
-			next += 2
-		}
+		ref := pageRefs[i]
 		var content bytes.Buffer
-		fmt.Fprintf(&content, "q\nBT\n0 %g Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 %g m\n%g %g l\n%g 36.04 l\n36 36.04 l\nh\nW\nn\n", layout.height, layout.height-36, layout.width-36, layout.height-36, layout.width-36)
+		fmt.Fprintf(&content, "q\nBT\n0 %g Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 %g m\n%g %g l\n%g 36.04 l\n36 36.04 l\n", layout.height, layout.height-36, layout.width-36, layout.height-36, layout.width-36)
+		if savedBlob {
+			fmt.Fprintf(&content, "36 %g l\n", layout.height-36)
+		}
+		content.WriteString("h\nW\nn\n")
 		if len(lines) > 0 {
-			content.WriteString("0 0 0 rg\nBT\n/F1 12 Tf\n")
+			content.WriteString("0 0 0 rg\n")
 			for j, line := range lines {
-				fmt.Fprintf(&content, "1 0 0 1 42 %.2f Tm\n(%s)Tj\n", layout.height-52.76-float64(float64(j)*13.8), pdfLiteral(line))
+				if savedBlob || j == 0 {
+					content.WriteString("BT\n/F1 12 Tf\n")
+				}
+				if savedBlob {
+					fmt.Fprintf(&content, "1 0 0 1 42 %s Tm\n", pdfPoint(line.baseline))
+				} else {
+					fmt.Fprintf(&content, "1 0 0 1 42 %.2f Tm\n", line.baseline)
+				}
+				fmt.Fprintf(&content, "(%s)Tj\n", pdfLiteral(line.text))
+				if savedBlob || j == len(lines)-1 {
+					content.WriteString("ET\n")
+				}
 			}
-			content.WriteString("ET\n")
 		}
 		content.WriteString("Q\nq\nQ\n")
-		var compressed bytes.Buffer
-		writer := zlib.NewWriter(&compressed)
-		_, _ = writer.Write(content.Bytes())
-		_ = writer.Close()
-		body := []byte(fmt.Sprintf("<</Filter/FlateDecode/Length %d>>stream\n", compressed.Len()))
-		body = append(body, compressed.Bytes()...)
+		compressed := pdfDeflate(content.Bytes(), savedBlob)
+		header := fmt.Sprintf("<</Filter/FlateDecode/Length %d>>stream\n", len(compressed))
+		if savedBlob {
+			header = " " + header
+		}
+		body := append([]byte(header), compressed...)
 		body = append(body, []byte("\nendstream")...)
-		objects = append(objects, object{contentNum, body})
+		objects = append(objects, object{ref.content, body})
 		resources := "<</ProcSet [/PDF /Text /ImageB /ImageC /ImageI]"
 		if len(lines) > 0 {
 			resources += "/Font<</F1 2 0 R>>"
 		}
 		resources += ">>"
-		objects = append(objects, object{pageNum, []byte(fmt.Sprintf("<</Contents %d 0 R/Type/Page/Resources%s/Parent %d 0 R/MediaBox[0 0 %g %g]>>", contentNum, resources, pageTree, layout.width, layout.height))})
-		fmt.Fprintf(&kids, "%d 0 R ", pageNum)
+		objects = append(objects, object{ref.page, []byte(fmt.Sprintf("<</Contents %d 0 R/Type/Page/Resources%s/Parent %d 0 R/MediaBox[0 0 %g %g]>>", ref.content, resources, ref.parent, layout.width, layout.height))})
 	}
 	if hasText {
 		objects = append(objects, object{2, []byte("<</Subtype/Type1/Type/Font/BaseFont/Times-Roman/Encoding/WinAnsiEncoding>>")})
 	}
-	objects = append(objects, object{pageTree, []byte(fmt.Sprintf("<</Kids[%s]/Type/Pages/Count %d>>", strings.TrimSpace(kids.String()), len(layout.pages)))})
+	for _, node := range pageTree {
+		objects = append(objects, object{node.number, node.dictionary()})
+	}
 	catalog, info := next, next+1
-	objects = append(objects, object{catalog, []byte(fmt.Sprintf("<</Type/Catalog/Pages %d 0 R>>", pageTree))})
+	objects = append(objects, object{catalog, []byte(fmt.Sprintf("<</Type/Catalog/Pages %d 0 R>>", pageTree[len(pageTree)-1].number))})
 	date := now.UTC().Format("20060102150405") + "Z"
 	objects = append(objects, object{info, []byte(fmt.Sprintf("<</ModDate(D:%s)/CreationDate(D:%s)/Producer(%s)>>", date, date, pdfLiteral(producer)))})
 	var out bytes.Buffer
 	out.WriteString("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
 	offsets := make([]int, info+1)
+	objectSpace := " "
+	if savedBlob {
+		objectSpace = ""
+	}
 	for _, o := range objects {
 		offsets[o.num] = out.Len()
-		fmt.Fprintf(&out, "%d 0 obj %s\nendobj\n", o.num, o.body)
+		fmt.Fprintf(&out, "%d 0 obj%s%s\nendobj\n", o.num, objectSpace, o.body)
 	}
 	xref := out.Len()
 	fmt.Fprintf(&out, "xref\n0 %d\n0000000000 65535 f \n", len(offsets))
 	for _, off := range offsets[1:] {
 		fmt.Fprintf(&out, "%010d 00000 n \n", off)
 	}
-	id := sha256.Sum256([]byte(input))
-	fmt.Fprintf(&out, "trailer\n<</Info %d 0 R/ID [<%x><%x>]/Root %d 0 R/Size %d>>\nstartxref\n%d\n%%%%EOF\n", info, id[:16], id[:16], catalog, len(offsets), xref)
+	fmt.Fprintf(&out, "trailer\n<</Info %d 0 R/ID [<%x><%x>]/Root %d 0 R/Size %d>>\nstartxref\n%d\n%%%%EOF\n", info, id[0][:], id[1][:], catalog, len(offsets), xref)
 	return out.Bytes()
+}
+
+// The captured PDF uses the zlib encoder. Other Deflate implementations
+// decode to the same page commands but can yield different Blob sizes.
+func pdfDeflate(content []byte, savedBlob bool) []byte {
+	if savedBlob {
+		tls := libc.NewTLS()
+		defer tls.Close()
+		inputSize := libz.TuLong(len(content))
+		size := libz.XcompressBound(tls, inputSize)
+		output := make([]byte, size)
+		// The translated zlib API stores pointers as uintptr during the call.
+		var pinned runtime.Pinner
+		pinned.Pin(&size)
+		pinned.Pin(unsafe.SliceData(content))
+		pinned.Pin(unsafe.SliceData(output))
+		defer pinned.Unpin()
+		status := libz.Xcompress(tls, uintptr(unsafe.Pointer(unsafe.SliceData(output))),
+			uintptr(unsafe.Pointer(&size)), uintptr(unsafe.Pointer(unsafe.SliceData(content))), inputSize)
+		if status == 0 {
+			return output[:size]
+		}
+	}
+	var compressed bytes.Buffer
+	writer := zlib.NewWriter(&compressed)
+	_, _ = writer.Write(content)
+	_ = writer.Close()
+	return compressed.Bytes()
 }

@@ -19,7 +19,7 @@ func TestFlowMergeDBRefreshesLegacyMetadata(t *testing.T) {
 	}
 	writeTestFile(t, filepath.Join(root, "force-app/main/default/flows/Format_constant.flow-meta.xml"), string(source))
 	db := filepath.Join(root, "org.sqlite")
-	store, org, err := openDBStore(db, root)
+	store, org, err := openDBStore(nil, db, root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -50,7 +50,7 @@ func TestFlowMergeDBRefreshesLegacyMetadata(t *testing.T) {
 	}
 	for _, pass := range []string{"refresh", "warm"} {
 		t.Run(pass, func(t *testing.T) {
-			s, current, err := openDBStore(db, root)
+			s, current, err := openDBStore(nil, db, root)
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -27,3 +27,6 @@ source_api	case	observation
 67.0	raw_lo	{"deserialize":[56832],"list":[56832],"parser":[56832],"parser_field":[56832],"reserialize":[34,56832,34],"untyped":[56832]}
 67.0	raw_lo_hi	{"deserialize":[56832,55357],"list":[56832,55357],"parser":[56832,55357],"parser_field":[56832,55357],"reserialize":[34,56832,55357,34],"untyped":[56832,55357]}
 67.0	literal_escape	{"n":1,"u":[55296]}
+62.0	id_serialize	{"extracted":55296,"sobject":55296}
+67.0	id_serialize	{"extracted":55296,"sobject":55296}
+68.0	id_serialize	{"extracted":55296,"sobject":55296}

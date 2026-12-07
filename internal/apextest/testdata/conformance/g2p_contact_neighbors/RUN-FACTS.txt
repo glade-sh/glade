@@ -1,0 +1,17 @@
+Salesforce capture on 2026-12-02 UTC in one fresh Developer scratch org.
+All test rows use a saved Apex test at the indicated source and Tooling request API.
+The test class calls version-matched with-sharing services. The deliberate final assertion transports the full observation between CAP and END. Synthetic labels identify records.
+
+Account, Opportunity and Case sharing were deployed as Private for both internal and external access.
+The first phase omitted Contact metadata. The Organization readback showed DefaultAccountAccess None and DefaultContactAccess ControlledByParent after sharing recalculation.
+The parent phase explicitly deployed Contact as ControlledByParent with feed tracking. The private phase changed the same org to Private and read back None for both default access fields.
+
+The original owner-transfer matrix uses the inputs in contact_parent_manual_read. G2BaseC uses its parent-controlled template and G2BaseP its private template.
+G2States seeds two Accounts and two non-owned Contacts. The first Account receives a direct manual Read share. The second remains unshared. Each snapshot records inline visibility and all direct UserRecordAccess flags. Role cases use a subordinate reader, peers in the same role, separate root roles, and two users without roles.
+The dynamic field assignment controls set ContactAccessLevel to None, Read or Edit. The static assignment has its own metadata deployment observations in g2p_contact_share_field.
+The route methods use the same shared and hidden Contact pair. The lookup control places two readable source rows on the shared Account, one pointing to each target. The duplicate rule blocks on exact Contact email with EnforceSharingRules. The Flow declares explicit UserMode. Lower-version deploy outcomes are in g2p_contact_flow_mode.
+The fixed SOSL test fixes both IDs as candidates. The live SOSL, suggestions and rendered pages used committed records and separate authenticated sessions.
+Deletion verified against the Dev Hub after all captures.
+Glade replays saved tests at the captured class and project API. These methods make no REST requests. The local test-org REST context uses its normal default.
+
+Ledger 2092 specifies "None" for d04cc7bf4f. That commit changes only internal/gladecli/update_installer.sh and site/install.sh. It specifies no Salesforce behavior, route or API to exercise.

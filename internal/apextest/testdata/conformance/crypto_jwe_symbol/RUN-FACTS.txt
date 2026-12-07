@@ -1,0 +1,31 @@
+capture: crypto-jwe-68
+started: 2026-11-23T04:49:37Z
+finished: 2026-11-23T04:50:03Z
+apis: 67.0 68.0
+routes: istest
+cases: 2
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run and verified gone)
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 4 copies)
+residue: no DML in either case; the probe classes read Crypto only
+residue rows: n/a=4
+repair: the packet's control class originally called Crypto.sha256(Blob),
+  which does not exist in the archived Apex Reference Guides (the digest
+  surface is generateDigest(String, Blob)); the dry runs of 2026-11-22
+  (out/20261122T030849Z and later) never executed it. Repaired before
+  this run to Crypto.generateDigest('SHA-256', Blob.valueOf(...)); the
+  repaired control compiles and runs at BOTH saved APIs (its rows below).
+answer: the signature diff expected the parseJwe probe class to fail
+  compiling at 67.0; the native org compiled it at BOTH APIs and the
+  junk blob threw a System.SecurityException at both, so the 67->68
+  symbol-availability boundary is not observable as one (org runtime
+  state, like the Tooling endpoint rows of the same campaign).
+variation: api68_native/crypto-jwe (2026-11-16, same shape) recorded the
+  availability gate closed (every parseJwe input failed with "This crypto
+  method is not available. Contact your Salesforce administrator.");
+  this run (2026-11-23) reached the parser ("Invalid JWE compact
+  serialization. Expected 5 dot-separated parts, got 2"). The platform
+  varies between capture dates; both families agree the call compiles at
+  67.0 and 68.0 and throws System.SecurityException, which is what the
+  replay asserts.

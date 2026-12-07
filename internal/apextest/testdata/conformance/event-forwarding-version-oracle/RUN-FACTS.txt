@@ -1,0 +1,4 @@
+Native source: campaign/advisor/oracle-fast-ledger-C0 at 387e4c1ccefe74d320094d7927c3b3b26bb17b2b.
+Exact probe source: advisor/oracle-fast-data at 5e7b784dda71579b7352d8def6bc0c7f79e1c78f.
+Saved Apex test in the default scratch shape at the recorded APIs.
+The retained debug rows decode the native pipe delimiter.

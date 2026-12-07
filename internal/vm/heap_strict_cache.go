@@ -2,10 +2,12 @@ package vm
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 	"unsafe"
 
 	"github.com/glade-sh/glade/internal/ir"
+	"github.com/glade-sh/glade/internal/storage"
 )
 
 // Strict mode checks the heap after every statement. The full check walks
@@ -17,6 +19,10 @@ import (
 //   - writes to scalar locals (x = 1 + y, Integer k = i * 2, i++);
 //   - list.add(v) on a local List, where v is a pure scalar expression, a new
 //     record with pure named arguments, or a record local;
+//   - reads of plain initialized statics and stored list elements, including
+//     scalar and Id arguments to a successful builtin assertion;
+//   - a fresh append to the sole static list when all locals are scalars;
+//   - scalar field writes and DML on a record with a proven private subtree;
 //   - binding a local to a new record with pure named arguments;
 //   - record.Field = pure scalar expression on a record local created since
 //     the last full walk.
@@ -24,7 +30,9 @@ import (
 // The cache is exact or unused. It is valid only from one check to the next
 // statement of the same scope, with no statement and no expression evaluated
 // in between (instructions and heapEvalSeq), unless a loop condition was a
-// pure scalar expression (evalHeapNeutral). The statement must match its shape
+// pure scalar expression (evalHeapNeutral) or an enhanced for read a local
+// List or Set or a record local's loaded child list
+// (evalHeapNeutralCollection). The statement must match its shape
 // before it runs (planHeapStatement) and must not run a nested statement;
 // for, while, do, if, block, break and continue statements are transparent:
 // they keep the cache for their nested statements and price their own check
@@ -34,20 +42,32 @@ import (
 // container whose identity is newer than the walk (windowMark) was made by
 // one of them and is reachable only through the local it was bound to and
 // the lists it was appended to (appended). Every other statement, and every
-// plan whose conditions fail after the statement, takes the full walk.
+// plan whose conditions fail after the statement, remeasures the locals.
+// heapSizeAndArm can reuse the static share while the static graph is unchanged.
 type heapCheckCache struct {
-	valid bool
+	staticActive bool // inside bytecode whose effects on static containers are guarded
+	statics      *heapStaticWalk
+	staticCall   *heapStaticCall
+	valid        bool
+	recordLoop   *heapRecordLoop
+	rowWrite     bool
+	assertionRan bool
 	// scope is the Globals map of the check. It is held, not just its
 	// address, so a later frame map cannot reuse the address.
 	scope   map[string]Value
 	evalSeq uint64
 	// instructions is vm.work.instructions at the check.
 	instructions int
-	// containerTotal is the size of the container-valued locals, names
-	// included, and staticTotal the static part, both from the exact check.
+	// containerTotal is what the locals add beyond their scalars priced by
+	// value: the container-valued locals, less any long string a scalar
+	// shares with another root. staticTotal is the static part. Both come
+	// from the exact check.
 	containerTotal int
-	staticTotal    int
-	classesLen     int
+	// localLong and staticLong summarise the long strings scalar roots held
+	// at the exact check; the cache prices only while both are unchanged.
+	localLong, staticLong heapLongSig
+	staticTotal           int
+	classesLen            int
 	// roots holds each container-valued local at the check.
 	roots map[string]heapRoot
 	// windowMark is the newest value identity at the last full walk.
@@ -55,8 +75,11 @@ type heapCheckCache struct {
 	// appended holds the identity of each record local appended to a list
 	// since the last full walk.
 	appended map[uint64]struct{}
+	// long is set when a record sized since the last full walk held a long
+	// string, which another root may share; the next check walks.
+	long bool
 	// itemSeen is the empty visited set for sizing one record.
-	itemSeen map[approxVisitKey]bool
+	itemSeen *heapVisitSet
 	// priced counts checks priced from the cache, for tests.
 	priced int
 	// loopVars maps an enhanced for variable to the identity of the element
@@ -126,8 +149,11 @@ const (
 	heapPlanNone heapPlanKind = iota
 	// heapPlanScalar: the statement writes scalar locals only.
 	heapPlanScalar
+	heapPlanAssertion
 	// heapPlanAppend: the statement appends one value to a local list.
 	heapPlanAppend
+	heapPlanStaticAppend
+	heapPlanLoopRow
 	// heapPlanPut: the statement puts one new key into a local Map.
 	heapPlanPut
 	// heapPlanBind: the statement binds a local to a new record.
@@ -150,6 +176,8 @@ type heapStatementPlan struct {
 	oldLen int
 	// oldOrder is the key order length of a Map before a put.
 	oldOrder int
+	// staticBase is the scalar and field-name charge before a planned static write.
+	staticBase int
 	// shared holds the identities of Id values the statement reads from
 	// record locals; the heap already counts them.
 	shared []uint64
@@ -162,8 +190,10 @@ type heapStatementPlan struct {
 }
 
 func (vm *VM) invalidateHeapCheckCache() {
+	vm.heapCheck.statics = nil
 	vm.heapCheck.valid = false
 	vm.heapCheck.scope = nil
+	vm.heapCheck.recordLoop = nil
 }
 
 func sameScope(a, b map[string]Value) bool {
@@ -180,6 +210,7 @@ func (vm *VM) heapCheckCurrent(instructions int) bool {
 // planHeapStatement classifies inst before it runs. It must be called after
 // the statement's instruction count was taken.
 func (vm *VM) planHeapStatement(inst ir.Instruction) heapStatementPlan {
+	vm.heapCheck.rowWrite = false
 	if vm.limitMode != LimitModeStrict {
 		return heapStatementPlan{}
 	}
@@ -203,23 +234,40 @@ func (vm *VM) planHeapStatement(inst ir.Instruction) heapStatementPlan {
 	// check decides from the plan, never from a stale arm.
 	vm.heapCheck.valid = false
 	if !current {
+		vm.heapCheck.recordLoop = nil
 		return heapStatementPlan{}
 	}
 	plan := heapStatementPlan{instructions: vm.work.instructions, refMark: nextValueRef.Load()}
 	switch inst.Op {
 	case ir.OpAssign:
-		if vm.heapScalarLocal(inst.Name) && vm.heapPureExpr(inst.Expr) {
+		if vm.heapScalarLocal(inst.Name) && (vm.heapPureExpr(inst.Expr) || vm.heapLeafRead(inst.Expr)) {
 			plan.kind = heapPlanScalar
 		} else if heapLocalName(inst.Name) && vm.heapNewRecordExpr(inst.Expr) {
 			plan.kind, plan.target = heapPlanBind, inst.Name
 		} else if root, field, ok := strings.Cut(inst.Name, "."); ok && heapLocalName(root) && heapLocalName(field) && vm.heapPureExpr(inst.Expr) {
+			if vm.planLoopRow(&plan, root) {
+				break
+			}
 			if before, ok := vm.heapWindowRecordSize(root); ok {
 				plan.kind, plan.target, plan.before = heapPlanField, root, before
 				plan.ref = vm.Globals[root].Ref
 			}
 		}
+	case ir.OpDML:
+		if (inst.Name == "insert" || inst.Name == "update") && inst.Expr.Kind == ir.ExprVariable {
+			target := inst.Expr.Name
+			if !vm.planLoopRow(&plan, target) {
+				// A freshly bound local can own its complete result subtree
+				// even with large, unrelated statics live. Nested Apex and a
+				// static write invalidate the ordinary field-delta plan.
+				if before, ok := vm.heapWindowRecordSize(target); ok {
+					plan.kind, plan.target, plan.before = heapPlanField, target, before
+					plan.ref = vm.Globals[target].Ref
+				}
+			}
+		}
 	case ir.OpDeclare:
-		if inst.Expr.Kind == "" || vm.heapPureExpr(inst.Expr) {
+		if inst.Expr.Kind == "" || vm.heapPureExpr(inst.Expr) || vm.heapLeafRead(inst.Expr) {
 			plan.kind = heapPlanScalar
 		} else if heapLocalName(inst.Name) && vm.heapNewRecordExpr(inst.Expr) {
 			plan.kind, plan.target = heapPlanBind, inst.Name
@@ -227,6 +275,12 @@ func (vm *VM) planHeapStatement(inst ir.Instruction) heapStatementPlan {
 	case ir.OpExpr:
 		if vm.heapIncrementExpr(inst.Expr) {
 			plan.kind = heapPlanScalar
+		} else if vm.heapAssertion(inst.Expr) {
+			vm.heapCheck.assertionRan = false
+			plan.kind = heapPlanAssertion
+		} else if list, ok := vm.heapStaticAppendList(inst.Expr); ok {
+			plan.kind, plan.ref, plan.oldLen = heapPlanStaticAppend, list.Ref, len(list.List)
+			plan.staticBase = vm.heapStaticRootCharge()
 		} else if target, item, ok := vm.heapPutTarget(inst.Expr); ok {
 			m := vm.Globals[target]
 			plan.kind = heapPlanPut
@@ -241,6 +295,9 @@ func (vm *VM) planHeapStatement(inst ir.Instruction) heapStatementPlan {
 			plan.ref = list.Ref
 			plan.oldLen = len(list.List)
 		}
+	}
+	if plan.kind != heapPlanScalar && plan.kind != heapPlanAssertion && plan.kind != heapPlanLoopRow {
+		vm.heapCheck.recordLoop = nil
 	}
 	if plan.kind == heapPlanAppend || plan.kind == heapPlanPut || plan.kind == heapPlanBind {
 		plan.shared = vm.heapSharedRefs(inst.Expr, nil)
@@ -300,7 +357,14 @@ func (vm *VM) heapPureExpr(expr ir.Expr) bool {
 	case ir.ExprLiteral:
 		return true
 	case ir.ExprVariable:
-		return vm.heapScalarLocal(expr.Name) || vm.heapRecordFieldRead(expr.Name)
+		if vm.heapScalarLocal(expr.Name) || vm.heapRecordFieldRead(expr.Name) {
+			return true
+		}
+		if !heapLocalName(expr.Name) {
+			return false
+		}
+		field, ok := vm.heapPlainStatic(expr.Name)
+		return ok && heapScalarKind(field.Value.Kind)
 	case ir.ExprUnary:
 		switch expr.Operator {
 		case "-", "!", "~":
@@ -317,6 +381,181 @@ func (vm *VM) heapPureExpr(expr ir.Expr) bool {
 		return vm.heapPureCall(expr)
 	}
 	return false
+}
+
+// heapPlainStatic recognizes an initialized ordinary field of the current
+// class. A local, property, initializer or instance receiver must take its
+// normal execution and the conservative heap check.
+func (vm *VM) heapPlainStatic(name string) (Field, bool) {
+	if vm.currentClass == "" || vm.Globals["this"].Kind != "" {
+		return Field{}, false
+	}
+	if owner, member, qualified := strings.Cut(name, "."); qualified {
+		if owner != vm.currentClass || !heapLocalName(member) {
+			return Field{}, false
+		}
+		if _, shadow := vm.lookupGlobalName(owner); shadow {
+			return Field{}, false
+		}
+		name = member
+	}
+	if !heapLocalName(name) {
+		return Field{}, false
+	}
+	if _, ok := vm.lookupGlobalName(name); ok {
+		return Field{}, false
+	}
+	if _, ok := vm.anonymousOuterName(name); ok {
+		return Field{}, false
+	}
+	if _, ok := vm.lookupTriggerGlobal(name); ok {
+		return Field{}, false
+	}
+	class, ok := vm.classEntryRaw(vm.currentClass)
+	if !ok || class.lazy != nil || vm.staticInitState[runtimeClassName(class)] != staticInitDone {
+		return Field{}, false
+	}
+	// Inspect the stored field without running the lookup's copy-on-write
+	// and coverage hooks (the operand may later be short-circuited).
+	field, ok := vm.lookupFieldInMapWithOptions(class.StaticFields, name, vm.currentMethod.Dependency)
+	return field, ok && field.Static && !field.Property && field.Getter == nil && field.Setter == nil
+}
+
+// heapCallReceiver separates a literal receiver name from the method in both call encodings.
+func heapCallReceiver(expr ir.Expr) (string, string, bool) {
+	if expr.Kind != ir.ExprCall || len(expr.NamedArgs) != 0 {
+		return "", "", false
+	}
+	if expr.Left != nil {
+		return expr.Left.Name, expr.Callee, expr.Left.Kind == ir.ExprVariable
+	}
+	dot := strings.LastIndexByte(expr.Callee, '.')
+	if dot <= 0 || dot == len(expr.Callee)-1 {
+		return "", "", false
+	}
+	return expr.Callee[:dot], expr.Callee[dot+1:], true
+}
+
+// A single static list, with no competing container roots, is necessarily
+// the first visit to its identity. Appending a fresh tree adds exactly that
+// tree even when the old list contains repeated or cyclic entries.
+func (vm *VM) heapStaticAppendList(expr ir.Expr) (Value, bool) {
+	if len(vm.heapStaticContainers) != 1 || len(vm.heapCheck.roots) != 0 || len(expr.Args) != 1 || len(vm.currentMethod.triggerLocalMethods) != 0 {
+		return Value{}, false
+	}
+	name, method, ok := heapCallReceiver(expr)
+	if !ok || !strings.EqualFold(method, "add") {
+		return Value{}, false
+	}
+	field, ok := vm.heapPlainStatic(name)
+	if !ok || field.Value.Kind != ValueList || field.Value.Ref == 0 || field.Value.nativeListMembership {
+		return Value{}, false
+	}
+	ref := vm.heapStaticContainers[0]
+	if heapRootSigOf(field.Value) != heapRootSigOf(ref.fields[ref.name].Value) || field.StorageName != ref.name {
+		return Value{}, false
+	}
+	arg := expr.Args[0]
+	return field.Value, vm.heapPureExpr(arg) || vm.heapNewRecordExpr(arg) && vm.isSObjectLikeType(strings.TrimPrefix(arg.Callee, "new:"))
+}
+
+// Assertion arguments may read stored record scalars and Ids, including
+// through a List.get. A discarded Id introduces no new reachable identity.
+func (vm *VM) heapAssertion(expr ir.Expr) bool {
+	name, method, ok := heapCallReceiver(expr)
+	if !ok || len(vm.currentMethod.triggerLocalMethods) != 0 {
+		return false
+	}
+	switch strings.ToLower(method) {
+	case "assert", "assertequals", "assertnotequals", "istrue", "isfalse", "areequal", "arenotequal", "isnull", "isnotnull":
+	default:
+		return false
+	}
+	callee := name + "." + method
+	canonical, ok := canonicalBuiltinStaticCall(callee)
+	if !ok || !(strings.HasPrefix(canonical, "System.assert") || strings.HasPrefix(canonical, "Assert.")) ||
+		!(strings.EqualFold(name, "System") || strings.EqualFold(name, "Assert")) {
+		return false
+	}
+	for _, arg := range expr.Args {
+		if !vm.heapPureExpr(arg) && !vm.heapLeafRead(arg) {
+			return false
+		}
+	}
+	return true
+}
+
+// heapListRead inspects the exact slot the ordinary List.get will return.
+// Dynamic indices and property receivers use the ordinary heap walk.
+func (vm *VM) heapListRead(expr ir.Expr) (Value, bool) {
+	name, method, ok := heapCallReceiver(expr)
+	if !ok || !strings.EqualFold(method, "get") || len(expr.Args) != 1 || len(vm.currentMethod.triggerLocalMethods) != 0 {
+		return Value{}, false
+	}
+	list, local := vm.Globals[name]
+	if !local {
+		field, ok := vm.heapPlainStatic(name)
+		if !ok {
+			return Value{}, false
+		}
+		list = field.Value
+	}
+	if list.Kind != ValueList || list.classInstance {
+		return Value{}, false
+	}
+	arg := expr.Args[0]
+	var index int
+	switch arg.Kind {
+	case ir.ExprVariable:
+		value := vm.Globals[arg.Name]
+		if value.Kind != ValueInt || !heapLocalName(arg.Name) {
+			return Value{}, false
+		}
+		index = int(value.Int)
+	case ir.ExprLiteral:
+		n, err := strconv.Atoi(arg.Value)
+		if err != nil {
+			return Value{}, false
+		}
+		index = n
+	default:
+		return Value{}, false
+	}
+	if index < 0 || index >= len(list.List) {
+		return Value{}, false
+	}
+	return list.List[index], true
+}
+
+func (vm *VM) heapLeafRead(expr ir.Expr) bool {
+	var record Value
+	var field string
+	switch {
+	case expr.Kind == ir.ExprVariable:
+		root, member, ok := strings.Cut(expr.Name, ".")
+		if !ok || !heapLocalName(root) {
+			return false
+		}
+		record, field = vm.Globals[root], member
+	case expr.Kind == ir.ExprCall && strings.HasPrefix(expr.Callee, "__field:") && expr.Left != nil:
+		indexed, ok := vm.heapListRead(*expr.Left)
+		if !ok {
+			return false
+		}
+		record, field = indexed, strings.TrimPrefix(expr.Callee, "__field:")
+	default:
+		indexed, ok := vm.heapListRead(expr)
+		return ok && heapScalarKind(indexed.Kind)
+	}
+	if !heapLocalName(field) || record.Kind != ValueObject || record.classInstance || record.projectClass || !vm.isSObjectLikeType(record.Type) || vm.resolveSObjectFieldName(record.Type, field) != field {
+		return false
+	}
+	if value, present := record.Fields[field]; present {
+		return heapScalarKind(value.Kind) || (value.Kind == ValueObject && value.Type == "Id" && !value.classInstance)
+	}
+	// An unset primary Id on a before-insert record reads as a typed null.
+	_, def, ok := vm.sObjectFieldDefinition(record.Type, field)
+	return ok && def.Type == storage.FieldID && !looksManagedQualifiedType(record.Type)
 }
 
 // heapRecordFieldRead matches root.Field on a record local whose field map
@@ -436,18 +675,9 @@ func (vm *VM) heapPureCall(expr ir.Expr) bool {
 	if len(vm.currentMethod.triggerLocalMethods) != 0 {
 		return false
 	}
-	receiverName, method := "", expr.Callee
-	if expr.Left != nil {
-		if expr.Left.Kind != ir.ExprVariable {
-			return false
-		}
-		receiverName = expr.Left.Name
-	} else {
-		dot := strings.LastIndex(expr.Callee, ".")
-		if dot <= 0 || dot == len(expr.Callee)-1 {
-			return false
-		}
-		receiverName, method = expr.Callee[:dot], expr.Callee[dot+1:]
+	receiverName, method, ok := heapCallReceiver(expr)
+	if !ok {
+		return false
 	}
 	if canonical, builtin := canonicalBuiltinStaticCall(receiverName + "." + method); builtin {
 		if _, local := vm.Globals[receiverName]; local || vm.hasRuntimeReceiver(receiverName) {
@@ -505,18 +735,11 @@ func (vm *VM) heapAppendTarget(expr ir.Expr) (string, string, bool) {
 	if expr.Kind != ir.ExprCall || len(expr.Args) != 1 || len(expr.NamedArgs) != 0 || len(vm.currentMethod.triggerLocalMethods) != 0 {
 		return "", "", false
 	}
-	receiverName, method := "", expr.Callee
-	if expr.Left != nil {
-		if expr.Left.Kind != ir.ExprVariable {
-			return "", "", false
-		}
-		receiverName = expr.Left.Name
-	} else {
-		var qualified bool
-		receiverName, method, qualified = strings.Cut(expr.Callee, ".")
-		if !qualified {
-			return "", "", false
-		}
+	receiverName, method, ok := heapCallReceiver(expr)
+	if !ok {
+		return "", "", false
+	}
+	if expr.Left == nil {
 		if _, builtin := canonicalBuiltinStaticCall(expr.Callee); builtin {
 			return "", "", false
 		}
@@ -548,18 +771,11 @@ func (vm *VM) heapPutTarget(expr ir.Expr) (string, string, bool) {
 	if expr.Kind != ir.ExprCall || len(expr.Args) != 2 || len(expr.NamedArgs) != 0 || len(vm.currentMethod.triggerLocalMethods) != 0 {
 		return "", "", false
 	}
-	receiverName, method := "", expr.Callee
-	if expr.Left != nil {
-		if expr.Left.Kind != ir.ExprVariable {
-			return "", "", false
-		}
-		receiverName = expr.Left.Name
-	} else {
-		var qualified bool
-		receiverName, method, qualified = strings.Cut(expr.Callee, ".")
-		if !qualified {
-			return "", "", false
-		}
+	receiverName, method, ok := heapCallReceiver(expr)
+	if !ok {
+		return "", "", false
+	}
+	if expr.Left == nil {
 		if _, builtin := canonicalBuiltinStaticCall(expr.Callee); builtin {
 			return "", "", false
 		}
@@ -603,13 +819,14 @@ func (vm *VM) heapWindowRecordSize(name string) (int, bool) {
 func (vm *VM) heapTreeSize(value Value) int {
 	c := &vm.heapCheck
 	if c.itemSeen == nil {
-		c.itemSeen = make(map[approxVisitKey]bool, 8)
+		c.itemSeen = newHeapVisitSet()
 	}
 	size := approxValueSizeSeen(value, c.itemSeen)
-	if len(c.itemSeen) > 64 {
+	c.long = c.long || c.itemSeen.long
+	if c.itemSeen.size() > 64 {
 		c.itemSeen = nil
 	} else {
-		clear(c.itemSeen)
+		c.itemSeen.clear()
 	}
 	return size
 }
@@ -618,6 +835,11 @@ func (vm *VM) heapTreeSize(value Value) int {
 // keeps the strict heap cache current; any other expression leaves it to
 // lapse.
 func (vm *VM) evalHeapNeutral(expr ir.Expr, result *Result) (Value, error) {
+	c := &vm.heapCheck
+	if c.staticActive && (c.statics == nil || !vm.heapStaticReadExpr(expr, "")) {
+		c.statics, c.staticActive = nil, false
+		defer func() { c.staticActive = true }()
+	}
 	if vm.limitMode != LimitModeStrict || !vm.heapCheckCurrent(vm.work.instructions) || !vm.heapPureExpr(expr) {
 		return vm.eval(expr, result)
 	}
@@ -633,8 +855,11 @@ func (vm *VM) evalHeapNeutral(expr ir.Expr, result *Result) (Value, error) {
 // local List or Set read writes nothing and runs no Apex code, so it keeps the
 // strict heap cache current like a pure condition.
 func (vm *VM) evalHeapNeutralCollection(expr ir.Expr, result *Result) (Value, error) {
-	if vm.limitMode != LimitModeStrict || expr.Kind != ir.ExprVariable || !heapLocalName(expr.Name) || !vm.heapCheckCurrent(vm.work.instructions) {
+	if vm.limitMode != LimitModeStrict || expr.Kind != ir.ExprVariable || !vm.heapCheckCurrent(vm.work.instructions) {
 		return vm.eval(expr, result)
+	}
+	if !heapLocalName(expr.Name) {
+		return vm.evalHeapNeutralChildRead(expr, result)
 	}
 	local, ok := vm.Globals[expr.Name]
 	if !ok || (local.Kind != ValueList && local.Kind != ValueSet) || local.Ref == 0 || local.classInstance {
@@ -648,23 +873,113 @@ func (vm *VM) evalHeapNeutralCollection(expr ir.Expr, result *Result) (Value, er
 	return value, err
 }
 
+// heapChildListField matches root.Field where root is a record local whose
+// field map already holds a loaded child relationship List under that exact,
+// canonical name, like heapRecordFieldRead does for scalars. It returns the
+// record and the stored list.
+func (vm *VM) heapChildListField(name string) (Value, Value, bool) {
+	root, field, ok := strings.Cut(name, ".")
+	if !ok || !heapLocalName(root) || !heapLocalName(field) || len(vm.currentMethod.triggerLocalMethods) != 0 {
+		return Value{}, Value{}, false
+	}
+	record, ok := vm.heapRecordLocal(root)
+	if !ok || record.projectClass || record.fieldsShared {
+		return Value{}, Value{}, false
+	}
+	stored, present := record.Fields[field]
+	if !present || stored.Kind != ValueList || stored.Ref == 0 || stored.classInstance ||
+		vm.resolveSObjectFieldName(record.Type, field) != field || !vm.sObjectChildRelationshipField(record.Type, field) {
+		return Value{}, Value{}, false
+	}
+	return record, stored, true
+}
+
+// heapSameElements reports whether list holds, slot by slot, the values
+// stored holds: the shallow copy a child relationship read returns.
+func heapSameElements(list, stored Value) bool {
+	if list.Kind != ValueList || len(list.List) != len(stored.List) {
+		return false
+	}
+	for i, item := range list.List {
+		if item.Ref != stored.List[i].Ref || item.Kind != stored.List[i].Kind ||
+			heapMapAddr(item.Fields) != heapMapAddr(stored.List[i].Fields) {
+			return false
+		}
+	}
+	return true
+}
+
+// evalHeapNeutralChildRead evaluates record.Children as the iterable of an
+// enhanced for (heapChildListField). The read returns a shallow copy of the
+// stored list; nothing holds the copy, and its elements stay reachable
+// through the record, so the heap is unchanged. The cache stays current only
+// when the read evidently took that path: no nested expression or statement
+// ran, the record and its stored list kept their identity and storage, and
+// the result holds exactly the stored elements.
+func (vm *VM) evalHeapNeutralChildRead(expr ir.Expr, result *Result) (Value, error) {
+	record, stored, ok := vm.heapChildListField(expr.Name)
+	if !ok {
+		return vm.eval(expr, result)
+	}
+	root, field, _ := strings.Cut(expr.Name, ".")
+	recordSig, storedSig := heapRootSigOf(record), heapRootSigOf(stored)
+	instructions, seq := vm.work.instructions, vm.heapEvalSeq
+	value, err := vm.eval(expr, result)
+	if err != nil || vm.work.instructions != instructions || vm.heapEvalSeq != seq+1 || !vm.heapCheck.valid {
+		return value, err
+	}
+	after, ok := vm.heapRecordLocal(root)
+	if !ok || after.Ref != record.Ref || heapRootSigOf(after) != recordSig {
+		return value, err
+	}
+	now, present := after.Fields[field]
+	if !present || now.Ref != stored.Ref || heapRootSigOf(now) != storedSig || !heapSameElements(value, now) {
+		return value, err
+	}
+	vm.heapCheck.evalSeq = vm.heapEvalSeq
+	return value, err
+}
+
 // noteHeapLoopBinding records that an enhanced for bound name to element,
 // taken one by one from the list or set local source. The element is then
 // reachable through source, which the cache holds unchanged, so the loop
 // variable adds its name and nothing else to the heap, and loses nothing when
 // it moves to the next element or leaves. Any other binding is left to the
 // root comparison, which walks.
-func (vm *VM) noteHeapLoopBinding(name string, source ir.Expr, iterable, element Value) {
+//
+// The source may also be record.Children (heapChildListField): the iterable is
+// then a shallow copy of the list the record local holds, and the element is
+// the one that list holds in the same slot, so it is reachable through the
+// record, which the cache holds unchanged.
+func (vm *VM) noteHeapLoopBinding(name string, source ir.Expr, iterable, element Value, index int) {
 	c := &vm.heapCheck
 	delete(c.loopVars, name)
-	if vm.limitMode != LimitModeStrict || heapStatementPlansOff || source.Kind != ir.ExprVariable || !heapLocalName(source.Name) ||
+	if vm.limitMode != LimitModeStrict || heapStatementPlansOff || source.Kind != ir.ExprVariable ||
 		!heapContainerKind(element.Kind) || element.Ref == 0 || element.mapKeySetSource != nil || !vm.heapCheckCurrent(vm.work.instructions) {
 		return
 	}
-	local, ok := vm.Globals[source.Name]
-	root, had := c.roots[source.Name]
-	if !ok || !had || local.Ref != iterable.Ref || root.sig != heapRootSigOf(local) || root.sig.kind == "" {
-		return
+	if heapLocalName(source.Name) {
+		local, ok := vm.Globals[source.Name]
+		root, had := c.roots[source.Name]
+		if !ok || !had || local.Ref != iterable.Ref || root.sig != heapRootSigOf(local) || root.sig.kind == "" {
+			return
+		}
+	} else {
+		record, stored, ok := vm.heapChildListField(source.Name)
+		if !ok || iterable.Kind != ValueList || iterable.Ref == stored.Ref || index < 0 || index >= len(stored.List) {
+			return
+		}
+		rootName, _, _ := strings.Cut(source.Name, ".")
+		root, had := c.roots[rootName]
+		held := stored.List[index]
+		// The record is either the unchanged root the cache holds or the
+		// element an enclosing enhanced for bound it to since the check
+		// (heapLoopBound), which its own source holds unchanged.
+		counted := had && root.sig == heapRootSigOf(record) && root.sig.kind != "" && root.value.Ref == record.Ref ||
+			vm.heapLoopBound(rootName, record)
+		if !counted || held.Ref != element.Ref || held.Kind != element.Kind || heapMapAddr(held.Fields) != heapMapAddr(element.Fields) {
+			return
+		}
 	}
 	if c.loopVars == nil {
 		c.loopVars = make(map[string]uint64)
@@ -690,7 +1005,7 @@ func (vm *VM) heapLoopBound(name string, value Value) bool {
 func (vm *VM) heapSizeFromPlan(plan heapStatementPlan) (int, bool) {
 	c := &vm.heapCheck
 	switch {
-	case plan.kind == heapPlanNone:
+	case plan.kind == heapPlanNone || plan.kind == heapPlanAssertion && !c.assertionRan:
 		return 0, false
 	case plan.kind == heapPlanControl:
 		// Only checks, pure conditions and binding cleanup since the last
@@ -701,10 +1016,48 @@ func (vm *VM) heapSizeFromPlan(plan heapStatementPlan) (int, bool) {
 	case vm.work.instructions != plan.instructions || !sameScope(c.scope, vm.Globals):
 		return 0, false
 	}
+	rowDelta := 0
+	staticDelta := 0
+	if plan.kind == heapPlanLoopRow || plan.kind == heapPlanStaticAppend {
+		if !vm.heapStaticRootsOK || vm.heapStaticRootsLen != len(vm.Classes) {
+			return 0, false
+		}
+		if !vm.heapStaticFlatOK {
+			vm.buildStaticHeapFlat()
+		}
+		staticDelta = vm.heapStaticRootCharge() - plan.staticBase
+	}
+	if plan.kind == heapPlanLoopRow {
+		loop := c.recordLoop
+		row := vm.Globals[plan.target]
+		if loop == nil || row.Ref != plan.ref || !sameRecordHeapView(row, loop.list.List[loop.index]) {
+			return 0, false
+		}
+		loop.pass++
+		if !loop.coversRoots(vm, true) || !loop.claim(row, loop.index, 0, plan.refMark) {
+			return 0, false
+		}
+		rowDelta = vm.heapTreeSize(row) - plan.before
+	}
+	if plan.kind == heapPlanStaticAppend {
+		if len(vm.heapStaticContainers) != 1 {
+			return 0, false
+		}
+		ref := vm.heapStaticContainers[0]
+		list := ref.fields[ref.name].Value
+		if list.Kind != ValueList || list.Ref != plan.ref || len(list.List) != plan.oldLen+1 {
+			return 0, false
+		}
+		size, ok := vm.heapFreshItemSize(list.List[plan.oldLen], plan.refMark, nil)
+		if !ok {
+			return 0, false
+		}
+		staticDelta += heapSlotSize + size
+	}
 	if !vm.heapStaticFlatOK || !vm.heapStaticRootsOK || vm.heapStaticRootsLen != len(vm.Classes) || c.classesLen != len(vm.Classes) {
 		return 0, false
 	}
-	delta := 0
+	delta := rowDelta
 	var targetSig, targetOld heapRootSig
 	var appendedRef uint64
 	added := 0
@@ -717,6 +1070,7 @@ func (vm *VM) heapSizeFromPlan(plan heapStatementPlan) (int, bool) {
 			return 0, false
 		}
 		item := target.List[plan.oldLen]
+		delta += heapSlotSize
 		if plan.item != "" {
 			// The record is already counted through its local, which the
 			// root comparison below requires unchanged.
@@ -746,7 +1100,7 @@ func (vm *VM) heapSizeFromPlan(plan heapStatementPlan) (int, bool) {
 		if !present {
 			return 0, false
 		}
-		delta += len(key)
+		delta += heapMapEntrySize + heapMapKeySize(key)
 		if plan.item != "" {
 			local, ok := c.roots[plan.item]
 			if item.Kind != ValueObject || !((ok && item.Ref == local.value.Ref) || vm.heapLoopBound(plan.item, item)) {
@@ -777,8 +1131,6 @@ func (vm *VM) heapSizeFromPlan(plan heapStatementPlan) (int, bool) {
 				return 0, false
 			}
 			delta -= dropped
-		} else {
-			delta += len(plan.target)
 		}
 	case heapPlanField:
 		record, ok := vm.heapRecordLocal(plan.target)
@@ -792,11 +1144,15 @@ func (vm *VM) heapSizeFromPlan(plan heapStatementPlan) (int, bool) {
 		delta += after - plan.before
 	}
 	scalarTotal, containers := 0, 0
+	var localLong heapLongSig
 	var changed [4]string
 	changes := changed[:0]
 	for name, value := range vm.Globals {
 		if !heapContainerKind(value.Kind) {
-			scalarTotal += len(name) + approxValueSizeSeen(value, nil)
+			if heapLongString(value) {
+				localLong.add(value.Text)
+			}
+			scalarTotal += approxValueSizeSeen(value, nil)
 			continue
 		}
 		containers++
@@ -815,7 +1171,6 @@ func (vm *VM) heapSizeFromPlan(plan heapStatementPlan) (int, bool) {
 				continue
 			}
 			if !had {
-				delta += len(name)
 				added++
 			} else {
 				// The root held another value: the previous element, which
@@ -860,12 +1215,17 @@ func (vm *VM) heapSizeFromPlan(plan heapStatementPlan) (int, bool) {
 			if !ok {
 				return 0, false
 			}
-			delta -= len(name) + dropped
+			delta -= dropped
 			departed = append(departed, name)
 		}
 		if containers != expected-len(departed) {
 			return 0, false
 		}
+	}
+	if c.long || localLong != c.localLong || vm.heapStaticLongSig != c.staticLong {
+		// A long string joined, left or moved between roots, or a sized
+		// record held one: what it shares is only known to the walk.
+		return 0, false
 	}
 	// Commit.
 	for _, name := range departed {
@@ -881,9 +1241,10 @@ func (vm *VM) heapSizeFromPlan(plan heapStatementPlan) (int, bool) {
 		}
 		c.appended[appendedRef] = struct{}{}
 	}
+	c.staticTotal += staticDelta
 	c.containerTotal += delta
 	c.priced++
-	return scalarTotal + c.containerTotal + c.staticTotal, true
+	return scalarTotal + c.containerTotal + c.staticTotal + vm.heapOverhead(), true
 }
 
 // heapDroppedSize is what the heap loses when a local stops holding value: a
@@ -912,7 +1273,7 @@ func (vm *VM) heapDroppedSize(value Value) (int, bool) {
 // qualify the same way.
 func (vm *VM) heapFreshItemSize(item Value, refMark uint64, shared []uint64) (int, bool) {
 	if heapScalarKind(item.Kind) {
-		return approxValueSizeSeen(item, nil), true
+		return approxValueSizeSeen(item, nil), !heapLongString(item)
 	}
 	if item.Kind == ValueObject && item.Type == "Id" && item.Ref != 0 && slices.Contains(shared, item.Ref) {
 		// An Id read from a record local, already counted through it.
@@ -923,16 +1284,17 @@ func (vm *VM) heapFreshItemSize(item Value, refMark uint64, shared []uint64) (in
 	}
 	c := &vm.heapCheck
 	if c.itemSeen == nil {
-		c.itemSeen = make(map[approxVisitKey]bool, 8)
+		c.itemSeen = newHeapVisitSet()
 	}
 	for _, ref := range shared {
-		c.itemSeen[approxVisitKey{kind: ValueObject, ref: ref}] = true
+		c.itemSeen.visitRef(ref, heapObjectBit)
 	}
 	size := approxValueSizeSeen(item, c.itemSeen)
-	if len(c.itemSeen) > 64 {
+	c.long = c.long || c.itemSeen.long
+	if c.itemSeen.size() > 64 {
 		c.itemSeen = nil
 	} else {
-		clear(c.itemSeen)
+		c.itemSeen.clear()
 	}
 	return size, true
 }
@@ -985,11 +1347,11 @@ func heapFreshTreeShared(value Value, refMark uint64, depth int, shared []uint64
 	return true
 }
 
-// heapSizeAndArm is the exact walk of currentHeapSize. It also records the
-// split the cache prices later statements from and opens a new window.
+// heapSizeAndArm measures the live locals and statics and records the split
+// the cache prices later statements from.
 func (vm *VM) heapSizeAndArm() int {
 	c := &vm.heapCheck
-	c.walked++
+	c.recordLoop = nil
 	c.valid = false
 	if c.roots == nil {
 		c.roots = make(map[string]heapRoot)
@@ -997,29 +1359,71 @@ func (vm *VM) heapSizeAndArm() int {
 		clear(c.roots)
 	}
 	clear(c.appended)
+	c.long = false
 	c.windowMark = nextValueRef.Load()
 	seen := vm.heapSeenScratch()
-	scalarTotal, containerTotal := 0, 0
+	if !vm.heapStaticFlatOK || !vm.heapStaticRootsOK || vm.heapStaticRootsLen != len(vm.Classes) {
+		vm.buildStaticHeapFlat()
+	}
+	canReuse := c.staticActive && c.staticCall == nil && !heapStatementPlansOff && !vm.hasDebugHooks
+	snapshot := c.statics
+	if !canReuse {
+		snapshot = nil
+	}
+	if snapshot != nil {
+		seen.staticWalk = snapshot
+		seen.staticStrings = snapshot.strings
+	}
+	localTotal, scalarByValue := 0, 0
+	c.localLong = heapLongSig{}
 	for name, value := range vm.Globals {
-		size := len(name) + approxValueSizeSeen(value, seen)
+		localTotal += approxValueSizeSeen(value, seen)
 		if heapContainerKind(value.Kind) {
-			containerTotal += size
 			c.roots[name] = heapRoot{sig: heapRootSigOf(value), value: value}
+			continue
+		}
+		if heapLongString(value) {
+			c.localLong.add(value.Text)
+			scalarByValue += len(value.Text)
 		} else {
-			scalarTotal += size
+			scalarByValue += approxValueSizeSeen(value, nil)
 		}
 	}
-	statics, ok := vm.staticHeapSize(seen)
+	var statics int
+	ok := true
+	if snapshot != nil && !seen.conflict {
+		statics = snapshot.total
+		c.priced++
+	} else {
+		if snapshot != nil {
+			seen.clear()
+			localTotal = heapLocalSize(vm.Globals, seen)
+		}
+		// Capture the static share during this same walk. A long local
+		// string or an identity already claimed by a local prevents reuse.
+		if snapshot == nil && canReuse && len(vm.heapStaticContainers) != 0 && len(seen.strings) == 0 {
+			seen.staticWalk = &heapStaticWalk{views: make(map[uint64]heapStaticView)}
+			seen.captureStatic = true
+		}
+		statics, ok = vm.staticHeapSize(seen)
+		c.walked++
+		if ok && seen.captureStatic && !seen.conflict {
+			c.statics = seen.staticWalk
+			c.statics.total, c.statics.strings = statics, seen.strings
+			seen.strings = nil
+		}
+	}
 	vm.releaseHeapSeen(seen)
 	if !ok {
 		c.scope = nil
 		return vm.heapSizeOver(vm.heapStaticRootMaps())
 	}
-	total := scalarTotal + containerTotal + statics
+	total := localTotal + statics + vm.heapOverhead()
 	if heapVerifyAgainstFullWalk {
 		vm.verifyHeapSize(total)
 	}
-	c.containerTotal, c.staticTotal, c.classesLen = containerTotal, statics, len(vm.Classes)
+	c.containerTotal, c.staticTotal, c.classesLen = localTotal-scalarByValue, statics, len(vm.Classes)
+	c.staticLong = vm.heapStaticLongSig
 	vm.armHeapCheck()
 	return total
 }

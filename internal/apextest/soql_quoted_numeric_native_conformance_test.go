@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -41,25 +42,8 @@ func TestSOQLQuotedNumericNativeConformance(t *testing.T) {
 	}
 	for _, api := range []string{"62.0", "67.0"} {
 		t.Run(api, func(t *testing.T) {
-			root := t.TempDir()
-			project := filepath.Join(fixture, "project")
-			if err := filepath.WalkDir(project, func(path string, entry fs.DirEntry, err error) error {
-				if err != nil || entry.IsDir() {
-					return err
-				}
-				body, err := os.ReadFile(path)
-				if err != nil {
-					return err
-				}
-				name, err := filepath.Rel(project, path)
-				if err != nil {
-					return err
-				}
-				writeFile(t, filepath.Join(root, name), strings.ReplaceAll(string(body), "62.0", api))
-				return nil
-			}); err != nil {
-				t.Fatal(err)
-			}
+			root := copyQuotedNumericProject(t, api)
+			replayRecordedPermissionSetAssignments(t, fixture, root, "force-app/main/default/permissionsets")
 			index := loadTestIndex(t, root)
 			if a := sema.Analyze(index); index.HasErrors() || a.HasErrors() {
 				t.Fatalf("native project compiled: %v %v", index.Diagnostics, a.Diagnostics)
@@ -94,8 +78,7 @@ func TestSOQLQuotedNumericNativeConformance(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					org := orgFromIndex(index)
-					org.APIVersion = api
+					org := capturedFixtureOrg(t, index, api)
 					runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 					_, err = runner.execute(program)
 					var runtimeErr *vm.RuntimeError
@@ -186,5 +169,159 @@ func TestSOQLQuotedNumericNativeConformance(t *testing.T) {
 				})
 			}
 		})
+	}
+}
+
+func copyQuotedNumericProject(t *testing.T, api string) string {
+	t.Helper()
+	const fixture = "testdata/conformance/soql_quoted_numeric"
+	root := t.TempDir()
+	project := filepath.Join(fixture, "project")
+	if err := filepath.WalkDir(project, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() {
+			return err
+		}
+		body, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		name, err := filepath.Rel(project, path)
+		if err != nil {
+			return err
+		}
+		writeFile(t, filepath.Join(root, name), strings.ReplaceAll(string(body), "62.0", api))
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	return root
+}
+
+func TestSOSLDefaultAccountFilterAccessNativeConformance(t *testing.T) {
+	const fixture = "testdata/conformance/soql_quoted_numeric"
+	rows := readNativeTSV(t, filepath.Join(fixture, "default-access.tsv"))
+	if len(rows) != 2 || rows[0]["source_api"] != "67.0" || rows[1]["source_api"] != "68.0" {
+		t.Fatal("expected default-access observations at APIs 67.0 and 68.0")
+	}
+	for _, row := range rows {
+		api := row["source_api"]
+		t.Run(api, func(t *testing.T) {
+			root := copyQuotedNumericProject(t, api)
+			result := Run(loadTestIndex(t, root), Options{
+				SelectedClasses: []string{"QuotedNumericProbeTest"}, SelectedMethod: row["method"], NoDiskCache: true, Parallelism: 1,
+			})
+			if len(result.Suites) != 1 || len(result.Suites[0].Cases) != 1 {
+				t.Fatalf("expected one named test, got %+v", result.Summary())
+			}
+			got := result.Suites[0].Cases[0]
+			if got.MethodName != row["method"] || string(got.Status) != row["status"] || got.Problem == nil || got.Problem.Type != row["exception_type"] || got.Problem.Message != row["message"] {
+				t.Errorf("native %s, Glade %+v", row["message"], got.Problem)
+			}
+		})
+	}
+}
+
+func TestSOSLFilterPermissionMatrix(t *testing.T) {
+	const fixture = "testdata/conformance/soql_quoted_numeric"
+	source, err := os.ReadFile(filepath.Join(fixture, "FilterProbe.cls.tmpl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := readNativeTSV(t, filepath.Join(fixture, "filter-access.tsv"))
+	if len(rows) != 38 {
+		t.Fatalf("expected both grant states at 19 APIs, got %d rows", len(rows))
+	}
+	for _, grant := range []string{"unassigned", "assigned"} {
+		t.Run(grant, func(t *testing.T) {
+			root := copyQuotedNumericProject(t, "68.0")
+			if grant == "assigned" {
+				writeCapturedAssignments(t, root, "QuotedNumericAccess")
+			}
+			want := map[string]map[string]string{}
+			for _, row := range rows {
+				if row["permission_set"] != grant {
+					continue
+				}
+				var observation map[string]string
+				if err := json.Unmarshal([]byte(row["observation"]), &observation); err != nil {
+					t.Fatal(err)
+				}
+				want[row["source_api"]] = observation
+			}
+			var classes []string
+			for api := 50; api <= 68; api++ {
+				major := fmt.Sprint(api)
+				version := major + ".0"
+				if want[version] == nil {
+					t.Fatalf("missing %s capture", version)
+				}
+				name := "FilterProbe" + major
+				base := filepath.Join(root, "force-app/main/default/classes", name)
+				writeFile(t, base+".cls", strings.ReplaceAll(string(source), "__API__", major))
+				writeFile(t, base+".cls-meta.xml", `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+version+`</apiVersion><status>Active</status></ApexClass>`)
+				classes = append(classes, name)
+			}
+			run := Run(loadTestIndex(t, root), Options{SelectedClasses: classes, NoDiskCache: true, Parallelism: 1})
+			for _, suite := range run.Suites {
+				if len(suite.Cases) != 1 {
+					t.Fatalf("expected one observation in %s", suite.Name)
+				}
+				c := suite.Cases[0]
+				api := strings.TrimPrefix(c.ClassName, "FilterProbe") + ".0"
+				if c.MethodName != "capture" || c.Problem == nil || c.Problem.Type != "System.AssertException" {
+					t.Fatalf("%s capture failed: %+v", api, c)
+				}
+				payload, ok := strings.CutPrefix(c.Problem.Message, "Assertion Failed: OBS|")
+				var got map[string]string
+				if !ok || json.Unmarshal([]byte(payload), &got) != nil || !reflect.DeepEqual(got, want[api]) {
+					t.Errorf("API %s: native %v, Glade %s", api, want[api], c.Problem.Message)
+				}
+				delete(want, api)
+			}
+			if len(want) != 0 {
+				t.Fatalf("missing observations for %v", want)
+			}
+		})
+	}
+}
+
+func TestAccountTextAreaInsertFieldAccessNativeConformance(t *testing.T) {
+	const fixture = "testdata/conformance/soql_quoted_numeric"
+	const class = "QuotedNumericProbeTest"
+	cases := readReleaseGateTSV(t, filepath.Join(fixture, "field_access", "cases.tsv"), "method,route,source")
+	rows := readReleaseGateTSV(t, filepath.Join(fixture, "field_access", "org.tsv"), "api,permission_set,method,observation")
+	type key struct{ api, grant, method string }
+	want := make(map[key]string)
+	for _, row := range rows {
+		want[key{row[0], row[1], row[2]}] = "Assertion Failed: OBS|" + row[3]
+	}
+	if len(cases) != 3 || len(rows) != 19*2*len(cases) || len(want) != len(rows) {
+		t.Fatalf("incomplete capture: %d cases, %d observations, %d distinct rows", len(cases), len(rows), len(want))
+	}
+	var methods []string
+	for _, c := range cases {
+		methods = append(methods, class+"."+c[0])
+	}
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
+		for _, grant := range []string{"unassigned", "assigned"} {
+			t.Run(api+"/"+grant, func(t *testing.T) {
+				root := copyPermsetMutingProject(t, filepath.Join(fixture, "project"), api)
+				if grant == "assigned" {
+					writeCapturedAssignments(t, root, "QuotedNumericAccess")
+				}
+				index := loadTestIndex(t, root)
+				run := Run(index, Options{SelectedClasses: []string{class}, Filter: strings.Join(methods, ","), Parallelism: 1, NoDiskCache: true})
+				if len(run.Suites) != 1 || len(run.Suites[0].Cases) != len(cases) {
+					t.Fatalf("missing test observations: %+v", run.Summary())
+				}
+				for _, c := range run.Suites[0].Cases {
+					expected, ok := want[key{api, grant, c.MethodName}]
+					if !ok || c.Problem == nil || c.Problem.Message != expected {
+						t.Errorf("%s: native=%q Glade=%+v", c.MethodName, expected, c.Problem)
+					}
+				}
+			})
+		}
 	}
 }

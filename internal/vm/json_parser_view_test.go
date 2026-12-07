@@ -51,7 +51,7 @@ func TestJSONParserViewIdentity(t *testing.T) {
 		}
 	}
 	got := fmt.Sprintf("%x", sha256.Sum256([]byte(out.String())))
-	const want = "9790130d297366a736ef276dc94929dd198fad0c2f49b9a7d377de10cdc73605"
+	const want = "4fb0291fcef331fa9b8e585015e2d481a4fda5f0a019af592cc80e4097a499f4"
 	if got != want {
 		t.Fatalf("view digest got %s want %s", got, want)
 	}

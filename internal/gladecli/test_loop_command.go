@@ -29,33 +29,35 @@ type lastFailedState struct {
 
 func runTestDaemonCommand(ctx context.Context, args []string, w io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("usage: glade test daemon status|stop [--project <root>]")
+		return flagparse.UsageError("usage: glade test daemon status|stop [--project <root>]")
 	}
 	switch args[0] {
 	case "status", "list":
-		root, err := parseDaemonProject(args[1:])
+		root, err := parseDaemonProject(args[1:], w)
 		if err != nil {
 			return err
 		}
 		return writeTestDaemonStatus(ctx, root, w)
 	case "stop":
-		root, err := parseDaemonProject(args[1:])
+		root, err := parseDaemonProject(args[1:], w)
 		if err != nil {
 			return err
 		}
 		return stopTestDaemon(ctx, root, w)
 	default:
-		return fmt.Errorf("unknown test daemon command %q", args[0])
+		return usageErrorf("unknown test daemon command %q", args[0])
 	}
 }
 
-func parseDaemonProject(args []string) (string, error) {
+func parseDaemonProject(args []string, w io.Writer) (string, error) {
 	parsed, err := flagparse.New("glade test daemon").
+		Bool("json", "j").
 		String("project", "p").
 		Parse(args)
 	if err != nil {
 		return "", err
 	}
+	requestJSONOutput(w, parsed.Bool("json"))
 	root := parsed.String("project")
 	if root == "" {
 		root = "."
@@ -234,7 +236,7 @@ func testStartupCacheStatus(root string) string {
 	if entry == nil {
 		return "missing; next full run will build .glade/test/startup.meta.json"
 	}
-	if startupcache.Fresh(entry, root, startupcache.Version) {
+	if startupcache.FreshRuntime(entry, root, startupcache.Version, apextest.TestRuntimeCacheABI) {
 		return "fresh"
 	}
 	return "stale; next full run will rebuild .glade/test/startup.meta.json"
@@ -259,7 +261,7 @@ func readLastFailedTests(root string) ([]string, error) {
 	return append([]string(nil), state.Failures...), nil
 }
 
-func writeLastFailedTests(root string, result testreport.Run) error {
+func writeLastFailedTests(root string, result testreport.Run, artifacts testArtifactOutputs) error {
 	path, err := lastFailedPath(root)
 	if err != nil {
 		return err
@@ -281,7 +283,7 @@ func writeLastFailedTests(root string, result testreport.Run) error {
 		return err
 	}
 	data = append(data, '\n')
-	return os.WriteFile(path, data, 0o644)
+	return artifacts.writeFile(path, data, 0o644)
 }
 
 func failedTestFilters(result testreport.Run) []string {

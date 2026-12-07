@@ -1,0 +1,7 @@
+cluster	status	api_versions	evidence
+U0039	FIXED	50.0-58.0	internal/apextest/testdata/conformance/sharing_access_versions/org.tsv:3
+U0068	FIXED	50.0-58.0	internal/apextest/testdata/conformance/sharing_access_versions/org.tsv:2
+U0150	FIXED	50.0-58.0	internal/apextest/testdata/conformance/sharing_access_versions/org.tsv:4
+U0228	FIXED	59.0	internal/apextest/testdata/conformance/sharing_access_versions/org.tsv:5
+U0239	FIXED	59.0-60.0	internal/apextest/testdata/conformance/sharing_access_versions/org.tsv:11
+U0240	FIXED	59.0-60.0	internal/apextest/testdata/conformance/sharing_access_versions/org.tsv:9

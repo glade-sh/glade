@@ -1,0 +1,4 @@
+id	route	file	method	api
+anonfixture-63a4b89e9808f26686efc1f1	istest	anonfixture-63a4b89e9808f26686efc1f1/VersionProbe4536c937b505.cls	VersionProbe4536c937b505.probe	50.0 58.0 62.0 68.0
+anonfixture-f6960ba02bb8b739ba42c34c	istest	anonfixture-f6960ba02bb8b739ba42c34c/VersionProbe9e7d9f3335aa.cls	VersionProbe9e7d9f3335aa.probe	50.0 58.0 62.0 68.0
+anonfixture-f6960ba02bb8b739ba42c34c-encoded	istest	anonfixture-f6960ba02bb8b739ba42c34c-encoded/VersionProbe9e7d9f3335aa.cls	VersionProbe9e7d9f3335aa.probe	50.0 58.0 62.0 68.0

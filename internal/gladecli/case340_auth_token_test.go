@@ -123,7 +123,7 @@ func TestEnrolledOrgCapabilityAuthenticatesStatusAndLogin(t *testing.T) {
 	}
 	t.Run("print", func(t *testing.T) {
 		var output bytes.Buffer
-		if err := runOrgAuth(t.Context(), []string{alias, "--project", root, "--print"}, &output); err != nil {
+		if err := runOrgAuth(t.Context(), []string{alias, "--project", root, "--print"}, &output, &output); err != nil {
 			t.Fatal(err)
 		}
 		if output.String() != shellCommand("glade", "org", "auth", alias, "--project", root, "--expect-instance-url", cfg.InstanceURL)+"\n" {
@@ -149,7 +149,7 @@ func TestEnrolledOrgCapabilityAuthenticatesStatusAndLogin(t *testing.T) {
 		}
 		t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 		var output bytes.Buffer
-		if err := runOrgAuth(t.Context(), []string{alias, "--project", root}, &output); err != nil {
+		if err := runOrgAuth(t.Context(), []string{alias, "--project", root}, &output, &output); err != nil {
 			t.Fatal(err)
 		}
 		want := defaultOrgID + "!fixture-issued-token\n--instance-url\n" + cfg.InstanceURL + "\n"
@@ -184,7 +184,7 @@ func TestCase340OrgAuthPassesIssuedToken(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer out.Close()
-	if err := runOrgAuth(context.Background(), []string{"demo", "--project", root}, out); err != nil {
+	if err := runOrgAuth(context.Background(), []string{"demo", "--project", root}, out, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	data, err := os.ReadFile(out.Name())
@@ -202,7 +202,7 @@ func TestCase340OrgAuthPrintUsesIssuedToken(t *testing.T) {
 		t.Fatal(err)
 	}
 	var out bytes.Buffer
-	if err := runOrgAuth(context.Background(), []string{"demo", "--project", root, "--print"}, &out); err != nil {
+	if err := runOrgAuth(context.Background(), []string{"demo", "--project", root, "--print"}, &out, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(out.String(), `(token=$(glade org token `) || !strings.Contains(out.String(), `--expect-instance-url http://127.0.0.1:1789) && SF_ACCESS_TOKEN='`+defaultOrgID+`!'"$token" sf `) {

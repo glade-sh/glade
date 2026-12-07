@@ -1,0 +1,12 @@
+{
+  "orgName": "Site guest contract",
+  "edition": "Developer",
+  "features": [
+    "Communities"
+  ],
+  "settings": {
+    "communitiesSettings": {
+      "enableNetworksEnabled": true
+    }
+  }
+}

@@ -1,0 +1,58 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+sp_release	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: SPREL_OBS|ROLLBACK_EX=System.TypeException:Savepoint does not exist in this context	50.0	n/a	n/a
+sp_release	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: SPREL_OBS|ROLLBACK_EX=System.TypeException:Savepoint does not exist in this context	51.0	n/a	n/a
+sp_release	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: SPREL_OBS|ROLLBACK_EX=System.TypeException:Savepoint does not exist in this context	52.0	n/a	n/a
+sp_release	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: SPREL_OBS|ROLLBACK_EX=System.TypeException:Savepoint does not exist in this context	53.0	n/a	n/a
+sp_release	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: SPREL_OBS|ROLLBACK_EX=System.TypeException:Savepoint does not exist in this context	54.0	n/a	n/a
+sp_release	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: SPREL_OBS|ROLLBACK_EX=System.TypeException:Savepoint does not exist in this context	55.0	n/a	n/a
+sp_release	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: SPREL_OBS|ROLLBACK_EX=System.TypeException:Savepoint does not exist in this context	56.0	n/a	n/a
+sp_release	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: SPREL_OBS|ROLLBACK_EX=System.TypeException:Savepoint does not exist in this context	57.0	n/a	n/a
+sp_release	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: SPREL_OBS|ROLLBACK_EX=System.TypeException:Savepoint does not exist in this context	58.0	n/a	n/a
+sp_release	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: SPREL_OBS|ROLLBACK_EX=System.TypeException:Savepoint does not exist in this context	59.0	n/a	n/a
+sp_release	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: SPREL_OBS|ROLLBACK_EX=System.TypeException:Savepoint does not exist in this context	60.0	n/a	n/a
+sp_release	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: SPREL_OBS|ROLLBACK_EX=System.TypeException:Savepoint does not exist in this context	61.0	n/a	n/a
+sp_release	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: SPREL_OBS|ROLLBACK_EX=System.TypeException:Savepoint does not exist in this context	62.0	n/a	n/a
+sp_release	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: SPREL_OBS|ROLLBACK_EX=System.TypeException:Savepoint does not exist in this context	63.0	n/a	n/a
+sp_release	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: SPREL_OBS|ROLLBACK_EX=System.TypeException:Savepoint does not exist in this context	64.0	n/a	n/a
+sp_release	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: SPREL_OBS|ROLLBACK_EX=System.TypeException:Savepoint does not exist in this context	65.0	n/a	n/a
+sp_release	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: SPREL_OBS|ROLLBACK_EX=System.TypeException:Savepoint does not exist in this context	66.0	n/a	n/a
+sp_release	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: SPREL_OBS|ROLLBACK_EX=System.TypeException:Savepoint does not exist in this context	67.0	n/a	n/a
+sp_release	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: SPREL_OBS|ROLLBACK_EX=System.TypeException:Savepoint does not exist in this context	68.0	n/a	n/a
+callout_rollback	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CORB_OBS|dmlRows=[0->1]|CALLOUT_EX=System.CalloutException:You have uncommitted work pending. Please commit or rollback before calling out	50.0	n/a	n/a
+callout_rollback	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CORB_OBS|dmlRows=[0->1]|CALLOUT_EX=System.CalloutException:You have uncommitted work pending. Please commit or rollback before calling out	51.0	n/a	n/a
+callout_rollback	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CORB_OBS|dmlRows=[0->1]|CALLOUT_EX=System.CalloutException:You have uncommitted work pending. Please commit or rollback before calling out	52.0	n/a	n/a
+callout_rollback	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CORB_OBS|dmlRows=[0->1]|CALLOUT_EX=System.CalloutException:You have uncommitted work pending. Please commit or rollback before calling out	53.0	n/a	n/a
+callout_rollback	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CORB_OBS|dmlRows=[0->1]|CALLOUT_EX=System.CalloutException:You have uncommitted work pending. Please commit or rollback before calling out	54.0	n/a	n/a
+callout_rollback	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CORB_OBS|dmlRows=[0->1]|CALLOUT_EX=System.CalloutException:You have uncommitted work pending. Please commit or rollback before calling out	55.0	n/a	n/a
+callout_rollback	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CORB_OBS|dmlRows=[0->1]|CALLOUT_EX=System.CalloutException:You have uncommitted work pending. Please commit or rollback before calling out	56.0	n/a	n/a
+callout_rollback	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CORB_OBS|dmlRows=[0->1]|CALLOUT_EX=System.CalloutException:You have uncommitted work pending. Please commit or rollback before calling out	57.0	n/a	n/a
+callout_rollback	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CORB_OBS|dmlRows=[0->1]|CALLOUT_EX=System.CalloutException:You have uncommitted work pending. Please commit or rollback before calling out	58.0	n/a	n/a
+callout_rollback	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CORB_OBS|dmlRows=[0->1]|CALLOUT_EX=System.CalloutException:You have uncommitted work pending. Please commit or rollback before calling out	59.0	n/a	n/a
+callout_rollback	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CORB_OBS|dmlRows=[0->1]|CALLOUT_EX=System.CalloutException:All active Savepoints must be released before making callouts.	60.0	n/a	n/a
+callout_rollback	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CORB_OBS|dmlRows=[0->1]|CALLOUT_EX=System.CalloutException:All active Savepoints must be released before making callouts.	61.0	n/a	n/a
+callout_rollback	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CORB_OBS|dmlRows=[0->1]|CALLOUT_EX=System.CalloutException:All active Savepoints must be released before making callouts.	62.0	n/a	n/a
+callout_rollback	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CORB_OBS|dmlRows=[0->1]|CALLOUT_EX=System.CalloutException:All active Savepoints must be released before making callouts.	63.0	n/a	n/a
+callout_rollback	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CORB_OBS|dmlRows=[0->1]|CALLOUT_EX=System.CalloutException:All active Savepoints must be released before making callouts.	64.0	n/a	n/a
+callout_rollback	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CORB_OBS|dmlRows=[0->1]|CALLOUT_EX=System.CalloutException:All active Savepoints must be released before making callouts.	65.0	n/a	n/a
+callout_rollback	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CORB_OBS|dmlRows=[0->1]|CALLOUT_EX=System.CalloutException:All active Savepoints must be released before making callouts.	66.0	n/a	n/a
+callout_rollback	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CORB_OBS|dmlRows=[0->1]|CALLOUT_EX=System.CalloutException:All active Savepoints must be released before making callouts.	67.0	n/a	n/a
+callout_rollback	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CORB_OBS|dmlRows=[0->1]|CALLOUT_EX=System.CalloutException:All active Savepoints must be released before making callouts.	68.0	n/a	n/a
+iterable_list	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ITER_OBS|instanceof=true	50.0	n/a	n/a
+iterable_list	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ITER_OBS|instanceof=true	51.0	n/a	n/a
+iterable_list	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ITER_OBS|instanceof=true	52.0	n/a	n/a
+iterable_list	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ITER_OBS|instanceof=true	53.0	n/a	n/a
+iterable_list	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ITER_OBS|instanceof=true	54.0	n/a	n/a
+iterable_list	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ITER_OBS|instanceof=true	55.0	n/a	n/a
+iterable_list	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ITER_OBS|instanceof=true	56.0	n/a	n/a
+iterable_list	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ITER_OBS|instanceof=true	57.0	n/a	n/a
+iterable_list	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ITER_OBS|instanceof=true	58.0	n/a	n/a
+iterable_list	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ITER_OBS|instanceof=true	59.0	n/a	n/a
+iterable_list	60.0	istest	false	false	IterableList: Operation instanceof is always true since an instance of List<IterableList.SubClass> is always an instance of System.Iterable<IterableList.BaseClass>	60.0	n/a	n/a
+iterable_list	61.0	istest	false	false	IterableList: Operation instanceof is always true since an instance of List<IterableList.SubClass> is always an instance of System.Iterable<IterableList.BaseClass>	61.0	n/a	n/a
+iterable_list	62.0	istest	false	false	IterableList: Operation instanceof is always true since an instance of List<IterableList.SubClass> is always an instance of System.Iterable<IterableList.BaseClass>	62.0	n/a	n/a
+iterable_list	63.0	istest	false	false	IterableList: Operation instanceof is always true since an instance of List<IterableList.SubClass> is always an instance of System.Iterable<IterableList.BaseClass>	63.0	n/a	n/a
+iterable_list	64.0	istest	false	false	IterableList: Operation instanceof is always true since an instance of List<IterableList.SubClass> is always an instance of System.Iterable<IterableList.BaseClass>	64.0	n/a	n/a
+iterable_list	65.0	istest	false	false	IterableList: Operation instanceof is always true since an instance of List<IterableList.SubClass> is always an instance of System.Iterable<IterableList.BaseClass>	65.0	n/a	n/a
+iterable_list	66.0	istest	false	false	IterableList: Operation instanceof is always true since an instance of List<IterableList.SubClass> is always an instance of System.Iterable<IterableList.BaseClass>	66.0	n/a	n/a
+iterable_list	67.0	istest	false	false	IterableList: Operation instanceof is always true since an instance of List<IterableList.SubClass> is always an instance of System.Iterable<IterableList.BaseClass>	67.0	n/a	n/a
+iterable_list	68.0	istest	false	false	IterableList: Operation instanceof is always true since an instance of List<IterableList.SubClass> is always an instance of System.Iterable<IterableList.BaseClass>	68.0	n/a	n/a

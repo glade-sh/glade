@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"bufio"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -19,8 +20,8 @@ import (
 // fired by DML. Native treats an AssertException like any trigger exception:
 // the DML raises DmlException CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY whose text is
 // "<Trigger>: execution of <Event>\n\ncaused by: <cause>\n\n<frames>".
-// Rows: testdata/trigger_assert_wrap/org.tsv (APIs 62.0 and 67.0, named tests
-// and anonymous Apex; identical at both versions).
+// Source and transport use matching APIs 50.0 through 68.0. The source-67
+// fixture also exercises the original mixed-version anonymous replay at API 62.
 // The captured script ran every cell as one block, so its stack texts end with
 // the cell's own AnonymousBlock line; the line number is the script's, not the row's.
 var anonymousBlockFrames = regexp.MustCompile(`(\nAnonymousBlock: line \d+, column 1)+`)
@@ -32,14 +33,16 @@ func TestTriggerAssertWrapConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer file.Close()
-	type row struct{ context, name, api, value string }
-	var rows []row
+	byAPI := map[string]map[string]string{}
 	scanner := bufio.NewScanner(file)
 	scanner.Buffer(make([]byte, 1<<20), 1<<20)
 	for scanner.Scan() {
 		fields := strings.SplitN(scanner.Text(), "\t", 5)
-		if len(fields) != 5 || fields[0] == "api" || fields[3] != "observed" {
+		if scanner.Text() == "api\tcontext\trow\tstatus\tvalue" {
 			continue
+		}
+		if len(fields) != 5 || fields[3] != "observed" {
+			t.Fatalf("invalid observation: %s", scanner.Text())
 		}
 		var payload struct {
 			Value string `json:"value"`
@@ -47,37 +50,58 @@ func TestTriggerAssertWrapConformance(t *testing.T) {
 		if err := json.Unmarshal([]byte(fields[4]), &payload); err != nil {
 			t.Fatalf("row %s/%s: %v", fields[0], fields[2], err)
 		}
-		rows = append(rows, row{context: fields[1], name: fields[2], api: fields[0], value: payload.Value})
+		api, key := fields[0], fields[1]+"/"+fields[2]
+		if byAPI[api] == nil {
+			byAPI[api] = map[string]string{}
+		}
+		if _, exists := byAPI[api][key]; exists {
+			t.Fatalf("duplicate row %s/%s", api, key)
+		}
+		byAPI[api][key] = payload.Value
 	}
 	if err := scanner.Err(); err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) < 300 {
-		t.Fatalf("captured rows = %d", len(rows))
+	reference := byAPI["67.0"]
+	if len(reference) != 197 {
+		t.Fatalf("API 67.0 has %d cases, want 197", len(reference))
 	}
-	byName := map[string]map[string]string{}
-	for _, r := range rows {
-		key := r.context + "/" + r.name
-		if byName[key] == nil {
-			byName[key] = map[string]string{}
-		}
-		byName[key][r.api] = r.value
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
+		t.Run(api, func(t *testing.T) {
+			rows := byAPI[api]
+			if len(rows) != len(reference) {
+				t.Fatalf("captured %d cases, want %d", len(rows), len(reference))
+			}
+			for key, referenceValue := range reference {
+				value, ok := rows[key]
+				if !ok {
+					t.Fatalf("missing case %s", key)
+				}
+				if api == "62.0" && value != referenceValue {
+					t.Fatalf("captured rows for %s differ between 62.0 and 67.0", key)
+				}
+			}
+			replayTriggerAssertWrap(t, dir, api, rows)
+		})
 	}
-	for key, versions := range byName {
-		if versions["62.0"] != versions["67.0"] {
-			t.Fatalf("captured rows for %s differ between 62.0 and 67.0", key)
-		}
-	}
+}
 
-	index := loadTestIndex(t, dir)
+func replayTriggerAssertWrap(t *testing.T, dir, sourceAPI string, rows map[string]string) {
+	t.Helper()
+	index := loadTestIndex(t, triggerAssertWrapProject(t, dir, sourceAPI))
 	if index.HasErrors() {
 		t.Fatalf("synthetic project index: %v", index.Diagnostics)
 	}
 	if analysis := sema.Analyze(index); analysis.HasErrors() {
 		t.Fatalf("diagnostics: %v", analysis.Diagnostics)
 	}
+	callerAPIs := []string{sourceAPI}
+	if sourceAPI == "67.0" {
+		callerAPIs = append(callerAPIs, "62.0")
+	}
 	runners := map[string]*conformanceRunner{}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range callerAPIs {
 		org := capturedFixtureOrg(t, index, api)
 		runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 		triggers, triggerErrors := compileProjectTriggers(index)
@@ -117,19 +141,19 @@ func TestTriggerAssertWrapConformance(t *testing.T) {
 			got[testCase.MethodName] = message[i+len(marker):]
 		}
 	}
+	cells := triggerWrapAnonymousCells(t, runners[sourceAPI], dir, sourceAPI)
 	checked := 0
-	for key, versions := range byName {
+	for key, want := range rows {
 		context, name, _ := strings.Cut(key, "/")
-		want := versions["67.0"]
 		switch {
 		case context == "isTest" && strings.HasPrefix(name, "unc"):
-			// Native: "<type>: <message>|<stack>"; the stack is the test frame.
+			// trigger_assert_wrap/org.tsv unc_b_api_eq (62.0 and 67.0) includes
+			// the qualified System.DmlException type in the named test report.
 			message, nativeStack, _ := strings.Cut(want, "|Class.TWTests.")
 			nativeFrames := []string{"Class.TWTests." + nativeStack}
 			if frames := gotStack[name]; len(frames) != len(nativeFrames) || (len(frames) > 0 && frames[0] != nativeFrames[0]) {
 				t.Errorf("test %s stack\n got: %q\nwant: %q", name, frames, nativeFrames)
 			}
-			message = strings.TrimPrefix(message, "System.")
 			actual, ok := got[name]
 			if !ok {
 				t.Errorf("test %s did not run", name)
@@ -146,57 +170,138 @@ func TestTriggerAssertWrapConformance(t *testing.T) {
 			}
 			checked++
 		case strings.HasPrefix(name, "anon_"):
-			base := strings.TrimPrefix(name, "anon_")
-			cut := strings.LastIndex(base, "_")
-			kind, key := base[cut+1:], strings.ReplaceAll(base[:cut], "_", "-")
-			for _, api := range []string{"62.0", "67.0"} {
-				program, err := vm.CompileAnonymousWithOptions("System.debug('OBS|'+TWHelper.cell('"+kind+"','"+key+"'));", vm.CompileOptions{APIVersion: api})
-				if err != nil {
-					t.Fatal(err)
-				}
-				result, err := runners[api].execute(program)
-				actual := ""
-				if err != nil {
-					actual = "UNCAUGHT " + err.Error()
-				}
-				for _, line := range result.Debug {
-					if strings.HasPrefix(line, "OBS|") {
-						actual = strings.TrimPrefix(line, "OBS|")
-					}
-				}
-				// Replay uses a source-67 helper and a one-line anonymous
-				// program. Matching-source rows retain native caller multiplicity
-				// at the replay's actual line. The mixed-source API 62 replay
-				// retains its earlier comparison scope.
-				replayWant := anonymousBlockFrames.ReplaceAllString(want, "")
-				if api == "67.0" {
-					replayWant = anonymousBlockFrames.ReplaceAllStringFunc(want, func(frames string) string {
-						return strings.Repeat("\nAnonymousBlock: line 1, column 1", strings.Count(frames, "AnonymousBlock: line "))
-					})
-				}
-				if actual != replayWant {
-					t.Errorf("anonymous %s at %s\n got: %q\nwant: %q", name, api, actual, replayWant)
-				}
+			if actual, ok := cells[name]; !ok || actual != want {
+				t.Errorf("anonymous block %s at %s\n got: %q\nwant: %q", name, sourceAPI, actual, want)
 			}
 			checked++
+			// Preserve the single-line replays with source-67 helpers and
+			// anonymous callers at API 62.0 and 67.0.
+			if sourceAPI == "67.0" {
+				checkTriggerWrapSingleCell(t, runners, name, want)
+			}
 		case strings.HasPrefix(name, "anonunc_"):
+			// trigger_assert_wrap/org.tsv:592 includes System.DmlException for addError at 50.0.
 			key := strings.ReplaceAll(strings.TrimPrefix(name, "anonunc_"), "_", "-")
-			program, err := vm.CompileAnonymousWithOptions("insert new Account(Name='"+key+"');", vm.CompileOptions{APIVersion: "67.0"})
+			program, err := vm.CompileAnonymousWithOptions("insert new Account(Name='"+key+"');", vm.CompileOptions{APIVersion: sourceAPI})
 			if err != nil {
 				t.Fatal(err)
 			}
-			_, execErr := runners["67.0"].execute(program)
+			_, execErr := runners[sourceAPI].execute(program)
 			if execErr == nil {
 				t.Errorf("anonymous %s did not fail", name)
-			} else if !strings.Contains(execErr.Error(), strings.TrimSuffix(strings.TrimPrefix(want, "System.DmlException: "), ": []")) {
+			} else if execErr.Error() != want {
 				t.Errorf("anonymous %s\n got: %q\nwant: %q", name, execErr.Error(), want)
 			}
 			checked++
 		}
 	}
-	if checked != len(byName) {
-		t.Fatalf("checked %d of %d rows", checked, len(byName))
+	if checked != len(rows) {
+		t.Fatalf("checked %d of %d rows", checked, len(rows))
 	}
+}
+
+func triggerWrapAnonymousCells(t *testing.T, runner *conformanceRunner, dir, api string) map[string]string {
+	t.Helper()
+	// Replay the native bulk block so its stack traces include the original
+	// caller line numbers for every cell. See trigger_assert_wrap/org.tsv:554-555
+	// for the two caller frames in anon_b_assert_dbT and anon_b_assert_ins at 50.0.
+	source, err := os.ReadFile(filepath.Join(dir, "cells.apex"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := vm.CompileAnonymousWithOptions(string(source), vm.CompileOptions{APIVersion: api})
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := runner.execute(program)
+	if err != nil {
+		t.Fatal(err)
+	}
+	values := map[string]string{}
+	for _, line := range result.Debug {
+		if cell, ok := strings.CutPrefix(line, "CAP|"); ok {
+			name, encoded, ok := strings.Cut(cell, "|")
+			value, err := base64.StdEncoding.DecodeString(encoded)
+			if !ok || err != nil {
+				t.Fatalf("invalid anonymous observation %q", cell)
+			}
+			if _, duplicate := values[name]; duplicate {
+				t.Fatalf("duplicate result for %s", name)
+			}
+			values[name] = string(value)
+		}
+	}
+	return values
+}
+
+func checkTriggerWrapSingleCell(t *testing.T, runners map[string]*conformanceRunner, name, want string) {
+	t.Helper()
+	base := strings.TrimPrefix(name, "anon_")
+	cut := strings.LastIndex(base, "_")
+	kind, key := base[cut+1:], strings.ReplaceAll(base[:cut], "_", "-")
+	for _, api := range []string{"62.0", "67.0"} {
+		program, err := vm.CompileAnonymousWithOptions("System.debug('OBS|'+TWHelper.cell('"+kind+"','"+key+"'));", vm.CompileOptions{APIVersion: api})
+		if err != nil {
+			t.Fatal(err)
+		}
+		result, err := runners[api].execute(program)
+		actual := ""
+		if err != nil {
+			actual = "UNCAUGHT " + err.Error()
+		}
+		for _, line := range result.Debug {
+			if strings.HasPrefix(line, "OBS|") {
+				actual = strings.TrimPrefix(line, "OBS|")
+			}
+		}
+		// Matching sources retain all native caller frames, at line 1 of
+		// the single-cell replay. The source-67/caller-62 control has none.
+		replayWant := anonymousBlockFrames.ReplaceAllString(want, "")
+		if api == "67.0" {
+			replayWant = anonymousBlockFrames.ReplaceAllStringFunc(want, func(frames string) string {
+				return strings.Repeat("\nAnonymousBlock: line 1, column 1", strings.Count(frames, "AnonymousBlock: line "))
+			})
+		}
+		if actual != replayWant {
+			t.Errorf("anonymous %s at %s\n got: %q\nwant: %q", name, api, actual, replayWant)
+		}
+	}
+}
+
+func triggerAssertWrapProject(t *testing.T, src, api string) string {
+	t.Helper()
+	if api == "67.0" {
+		return src
+	}
+	dir := t.TempDir()
+	err := filepath.WalkDir(src, func(path string, entry os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(src, path)
+		if err != nil {
+			return err
+		}
+		target := filepath.Join(dir, rel)
+		if entry.IsDir() {
+			return os.MkdirAll(target, 0o755)
+		}
+		if rel == "org.tsv" || rel == "RUN-FACTS.txt" {
+			return nil
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		if strings.HasSuffix(path, "-meta.xml") || strings.HasSuffix(path, "sfdx-project.json") {
+			data = []byte(strings.ReplaceAll(string(data), "67.0", api))
+		}
+		return os.WriteFile(target, data, 0o644)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return dir
 }
 
 // TestTriggerAssertWrapTestResultStackAPI62 replays the isTest unc_* stacks at
@@ -204,28 +309,7 @@ func TestTriggerAssertWrapConformance(t *testing.T) {
 // holds one frame per Apex method, with the DML statement's line, like native.
 func TestTriggerAssertWrapTestResultStackAPI62(t *testing.T) {
 	src := filepath.Join("testdata", "trigger_assert_wrap")
-	dir := t.TempDir()
-	err := filepath.WalkDir(src, func(path string, entry os.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		rel, _ := filepath.Rel(src, path)
-		target := filepath.Join(dir, rel)
-		if entry.IsDir() {
-			return os.MkdirAll(target, 0o755)
-		}
-		data, err := os.ReadFile(path)
-		if err != nil {
-			return err
-		}
-		if strings.HasSuffix(path, "-meta.xml") || strings.HasSuffix(path, "sfdx-project.json") {
-			data = []byte(strings.ReplaceAll(string(data), "67.0", "62.0"))
-		}
-		return os.WriteFile(target, data, 0o644)
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	dir := triggerAssertWrapProject(t, src, "62.0")
 	native := map[string]string{}
 	file, err := os.Open(filepath.Join(src, "org.tsv"))
 	if err != nil {

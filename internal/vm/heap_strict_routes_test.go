@@ -43,9 +43,13 @@ func strictHeapRouteBodies() map[string]string {
 	return bodies
 }
 
-func prepareStrictHeapRoute(t *testing.T, route, body string) func(vm.LimitCaps, bool) (strictShapeOutcome, int) {
+type strictHeapRouteFixture struct {
+	index typesys.Index
+	org   storage.RuntimeTemplate
+}
+
+func newStrictHeapRouteFixture(t *testing.T, root, body string) *strictHeapRouteFixture {
 	t.Helper()
-	root := t.TempDir()
 	write := func(name, text string) {
 		path := filepath.Join(root, name)
 		if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
@@ -82,20 +86,27 @@ func prepareStrictHeapRoute(t *testing.T, route, body string) func(vm.LimitCaps,
 	}
 	org := apextest.OrgFromIndex(index)
 	org.APIVersion = "67.0"
+	template := storage.NewRuntimeTemplate(org)
+	vm.PrimeRuntimeTemplateSchema(&template)
+	return &strictHeapRouteFixture{index: index, org: template}
+}
+
+func (fixture *strictHeapRouteFixture) prepare(t *testing.T, route, body string) func(vm.LimitCaps, bool) (strictShapeOutcome, int) {
+	t.Helper()
 	base := vm.New(nil)
-	if err := apextest.RegisterProjectRuntime(base, index); err != nil {
+	if err := apextest.RegisterProjectRuntime(base, fixture.index); err != nil {
 		t.Fatal(err)
 	}
 	opts := vm.CompileOptions{APIVersion: "67.0"}
 	source := "HeapRouteBody.run();"
 	switch route {
 	case "method":
-		if err := apextest.RegisterTestMethodForRequest(base, index, "HeapRouteTest", "direct"); err != nil {
+		if err := apextest.RegisterTestMethodForRequest(base, fixture.index, "HeapRouteTest", "direct"); err != nil {
 			t.Fatal(err)
 		}
 		source = "HeapRouteTest.direct();"
 	case "queueable":
-		if err := apextest.RegisterTestMethodForRequest(base, index, "HeapRouteTest", "queued"); err != nil {
+		if err := apextest.RegisterTestMethodForRequest(base, fixture.index, "HeapRouteTest", "queued"); err != nil {
 			t.Fatal(err)
 		}
 		source = "HeapRouteTest.queued();"
@@ -116,13 +127,11 @@ func prepareStrictHeapRoute(t *testing.T, route, body string) func(vm.LimitCaps,
 		t.Fatal(err)
 	}
 	base.FreezeClassLookup()
-	template := storage.NewRuntimeTemplate(org)
-	vm.PrimeRuntimeTemplateSchema(&template)
-	base.PrimeMetadataSchema(&template.Org)
+	base.PrimeMetadataSchema(&fixture.org.Org)
 	return func(caps vm.LimitCaps, plansOff bool) (strictShapeOutcome, int) {
 		defer vm.SetHeapStatementPlansOffForTest(plansOff)()
 		machine := base.CloneRuntimeFrozenShared(nil)
-		state := template.CloneRuntimeOrg()
+		state := fixture.org.Org.CloneRuntimeForApexTest()
 		machine.SetRuntimeTemplateOrg(&state)
 		if route == "method" || route == "queueable" {
 			machine.EnableTestContext()
@@ -151,13 +160,17 @@ func prepareStrictHeapRoute(t *testing.T, route, body string) func(vm.LimitCaps,
 // before and after insert trigger body and in a Queueable drained at
 // Test.stopTest equals the full walk, under no cap and two caps that stop the
 // run part way. Verify mode compares every priced check with the walk.
-func TestStrictHeapRoutesMatchFullWalk(t *testing.T) {
-	t.Cleanup(apextest.InvalidateRuntimeCaches)
+func TestStrictHeapRoutesMatchFullWalk(parent *testing.T) {
+	parent.Cleanup(apextest.InvalidateRuntimeCaches)
 	sync, _ := vm.LimitCapsForProfile("default")
 	for name, body := range strictHeapRouteBodies() {
+		var fixture *strictHeapRouteFixture
 		for _, route := range []string{"method", "trigger", "queueable"} {
-			t.Run(route+"/"+name, func(t *testing.T) {
-				run := prepareStrictHeapRoute(t, route, body)
+			parent.Run(route+"/"+name, func(t *testing.T) {
+				if fixture == nil {
+					fixture = newStrictHeapRouteFixture(t, parent.TempDir(), body)
+				}
+				run := fixture.prepare(t, route, body)
 				base, _ := run(sync, true)
 				if base.err != "" && !strings.Contains(base.err, "Too many heapSize") {
 					t.Logf("uncapped err = %q", base.err)

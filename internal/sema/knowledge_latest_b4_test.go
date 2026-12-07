@@ -19,7 +19,7 @@ func TestKnowledgeLatestRestrictionB4(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		diagnostics := queryShapeDiagnostics(query, queryTextContext{queryText: tc.source, locator: newSemaSourceLocator(tc.source)})
+		diagnostics := queryShapeDiagnostics(query, queryTextContext{queryText: tc.source, locator: newSemaSourceLocator(tc.source)}, 0)
 		if (len(diagnostics) > 0) != tc.reject {
 			t.Errorf("%s: diagnostics=%v", tc.source, diagnostics)
 		}

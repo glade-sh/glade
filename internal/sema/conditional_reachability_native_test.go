@@ -13,6 +13,7 @@ func TestConditionalReachabilityNativeRoutes(t *testing.T) {
 	runCapturedSemanticBodyAnalysis(t, "testdata/conditional_reachability")
 }
 
+// Native return and break diagnostics at API 50: conditional_reachability/org.tsv:43-45,53-55.
 func TestConditionalReachabilityStatementNativeRows(t *testing.T) {
 	cases, rows := readCapturedBodyRows(t, "testdata/conditional_reachability")
 	for _, row := range rows {
@@ -31,9 +32,13 @@ func TestConditionalReachabilityStatementNativeRows(t *testing.T) {
 			if result.HasErrors() != (row[3] == "rejected") {
 				t.Fatalf("native %s (%s); statement diagnostics=%v", row[3], row[4], result.Diagnostics)
 			}
-			if row[3] == "rejected" && (row[2] == "both_return_rejection" || row[2] == "direct_return_rejection") {
-				if len(result.Diagnostics) != 1 || result.Diagnostics[0].NativeMessage != row[4] {
-					t.Fatalf("native named/istest reachability diagnostic %q; got %v", row[4], result.Diagnostics)
+			if row[3] == "rejected" {
+				var nativeMessages []string
+				for _, d := range result.Diagnostics {
+					nativeMessages = append(nativeMessages, d.NativeMessage)
+				}
+				if got := strings.Join(nativeMessages, "; "); got != row[4] {
+					t.Fatalf("got %q, native %s/%s/%s reports %q", got, row[0], row[1], row[2], row[4])
 				}
 			}
 		})

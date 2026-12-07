@@ -1,0 +1,20 @@
+api	stage	exception_type	message
+50.0	test	System.AssertException	Assertion Failed: cc|r=000|e=000|q=0,0,0|a=10
+51.0	test	System.AssertException	Assertion Failed: cc|r=000|e=000|q=0,0,0|a=10
+52.0	test	System.AssertException	Assertion Failed: cc|r=000|e=000|q=0,0,0|a=10
+53.0	test	System.AssertException	Assertion Failed: cc|r=000|e=000|q=0,0,0|a=10
+54.0	test	System.AssertException	Assertion Failed: cc|r=000|e=000|q=0,0,0|a=10
+55.0	test	System.AssertException	Assertion Failed: cc|r=000|e=000|q=0,0,0|a=10
+56.0	test	System.AssertException	Assertion Failed: cc|r=000|e=000|q=0,0,0|a=10
+57.0	test	System.AssertException	Assertion Failed: cc|r=000|e=000|q=0,0,0|a=10
+58.0	test	System.AssertException	Assertion Failed: cc|r=000|e=000|q=0,0,0|a=10
+59.0	test	System.AssertException	Assertion Failed: cc|r=000|e=000|q=0,0,0|a=10
+60.0	test	System.AssertException	Assertion Failed: cc|r=000|e=000|q=0,0,0|a=10
+61.0	test	System.AssertException	Assertion Failed: cc|r=000|e=000|q=0,0,0|a=10
+62.0	test	System.AssertException	Assertion Failed: cc|r=000|e=000|q=0,0,0|a=10
+63.0	test	System.AssertException	Assertion Failed: cc|r=000|e=000|q=0,0,0|a=10
+64.0	test	System.AssertException	Assertion Failed: cc|r=000|e=000|q=0,0,0|a=10
+65.0	test	System.AssertException	Assertion Failed: cc|r=000|e=000|q=0,0,0|a=10
+66.0	test	System.AssertException	Assertion Failed: cc|r=000|e=000|q=0,0,0|a=10
+67.0	test	System.AssertException	Assertion Failed: cc|r=000|e=000|q=0,0,E|a=10
+68.0	test	System.AssertException	Assertion Failed: cc|r=000|e=000|q=0,0,E|a=10

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"iter"
+	"maps"
 	"math"
 	"math/big"
 	"reflect"
@@ -104,10 +105,7 @@ func (w *jsonValueWalker) convert(value Value, suppressObjectNulls bool) any {
 	case ValueBool:
 		return value.Bool
 	case ValueString:
-		if hasLoneSurrogate(value.Text) {
-			return jsonLoneSurrogateString(value.Text)
-		}
-		return value.Text
+		return jsonStringFromText(value.Text)
 	case ValueList:
 		out := make([]any, 0, len(value.List))
 		for _, item := range value.List {
@@ -156,6 +154,13 @@ func (w *jsonValueWalker) convert(value Value, suppressObjectNulls bool) any {
 	default:
 		return nil
 	}
+}
+
+func jsonStringFromText(text string) any {
+	if hasLoneSurrogate(text) {
+		return jsonLoneSurrogateString(text)
+	}
+	return text
 }
 
 // jsonValueMayRecurse reports whether converting value can descend into
@@ -379,6 +384,24 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 		}
 		return out
 	case ValueObject:
+		if state.rejectUnsupportedTypes && !value.projectClass {
+			switch value.Type {
+			case "Messaging.SendEmailError":
+				// The native SOAP object includes all four properties even
+				// when the caller requests null suppression.
+				fields := orderedJSONObject{}
+				for _, name := range []string{"targetObjectId", "statusCode", "message", "fields"} {
+					fields = append(fields, orderedJSONField{
+						name:  name,
+						value: vm.jsonFromValueForSerializeWithState(value.Fields[name], false, state),
+					})
+				}
+				return fields
+			case "Messaging.SendEmailResult":
+				panic(jsonConversionFailure{err: newExceptionError("System.JSONException",
+					"Conflicting getter definitions for property \"success\": common.api.soap.wsdl.SendEmailResult#getSuccess(0 params) vs common.api.soap.wsdl.SendEmailResult#isSuccess(0 params)")})
+			}
+		}
 		if (state.rejectUnsupportedTypes || state.generator) && isAccessLevelValue(value) && !accessLevelHasCustomScope(value) {
 			message := "Type unsupported in JSON: common.apex.methods.AccessLevelEnum"
 			if state.generator {
@@ -471,6 +494,14 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 			return serialized
 		}
 		value = connectAPISegmentJSONView(value)
+		// A SaveResult carries the record ID as supplied by DML. Keep its
+		// wire text here while leaving getId() available as a typed Apex Id.
+		if !value.projectClass && value.Type == "Database.SaveResult" {
+			if id := value.Fields["id"]; id.Kind == ValueString && id.Type == "Id" {
+				value.Fields = maps.Clone(value.Fields)
+				value.Fields["id"] = String(id.Text)
+			}
+		}
 		base := orderedJSONObject{}
 		seen := map[string]bool{}
 		getterNames := vm.jsonSerializableGetterNameSet(value.Type)
@@ -484,7 +515,12 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 		var deferredScalars []deferredScalarField
 		deferScalars := state.rejectUnsupportedTypes && value.classInstance && value.projectClass &&
 			!suppressObjectNulls && len(getterNames) > 0
-		for _, fieldName := range vm.jsonSerializableFieldNames(value.Type) {
+		fieldNames := vm.jsonSerializableFieldNames(value.Type)
+		if state.rejectUnsupportedTypes && !value.projectClass && value.Type == "Messaging.SendEmailError" {
+			// The platform error exposes its fields in this order, including in a result's errors list.
+			fieldNames = []string{"targetObjectId", "statusCode", "message", "fields"}
+		}
+		for _, fieldName := range fieldNames {
 			fieldKey := strings.ToLower(fieldName)
 			field, owner, fieldOK := vm.lookupField(value.Type, fieldName)
 			if fieldOK {
@@ -574,6 +610,11 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 			}
 		}
 		return base
+	case ValueString:
+		if id, ok := typedIDValueText(value); ok && !hasLoneSurrogate(id) {
+			return displayIDText(id)
+		}
+		return jsonStringFromText(value.Text)
 	default:
 		return jsonFromValue(value, suppressObjectNulls)
 	}
@@ -634,6 +675,22 @@ func (vm *VM) isEnumObjectValue(value Value) bool {
 		return true
 	}
 	return false
+}
+
+// encoding/json escapes these two characters for JavaScript compatibility.
+// Apex emits them directly. Consume escaped backslashes first so literal
+// Unicode escape sequences in the Apex string retain their original bytes.
+var jsonLineSeparatorReplacer = strings.NewReplacer(
+	`\\`, `\\`,
+	`\u2028`, "\u2028",
+	`\u2029`, "\u2029",
+)
+
+func jsonRestoreLineSeparators(text string) string {
+	if !strings.Contains(text, `\u202`) {
+		return text
+	}
+	return jsonLineSeparatorReplacer.Replace(text)
 }
 
 // Salesforce indents object fields, while array delimiters and separators stay
@@ -776,13 +833,13 @@ type jsonTypedInput struct {
 	checkSObjectColumns bool
 }
 
-func jsonArrayInputStarts(input jsonTypedInput) []int {
+func jsonArrayInputStart(input jsonTypedInput) (int, bool) {
 	if input.source == "" || input.start < 0 || input.start >= len(input.source) {
-		return nil
+		return 0, false
 	}
 	start := jsonTokenInputStart(input.source, input.start)
 	if start >= len(input.source) {
-		return nil
+		return 0, false
 	}
 	if input.source[start] != '[' {
 		// A field's diagnostic position is its key, while its array items
@@ -790,9 +847,17 @@ func jsonArrayInputStarts(input jsonTypedInput) []int {
 		decoder := json.NewDecoder(strings.NewReader(input.source[start:]))
 		var key string
 		if err := decoder.Decode(&key); err != nil {
-			return nil
+			return 0, false
 		}
 		start = jsonTokenInputStart(input.source, start+int(decoder.InputOffset()))
+	}
+	return start, start < len(input.source) && input.source[start] == '['
+}
+
+func jsonArrayInputStarts(input jsonTypedInput) []int {
+	start, ok := jsonArrayInputStart(input)
+	if !ok {
+		return nil
 	}
 	decoder := json.NewDecoder(strings.NewReader(input.source[start:]))
 	if token, err := decoder.Token(); err != nil || token != json.Delim('[') {
@@ -920,6 +985,12 @@ func jsonSObjectFromValue(value Value, suppressObjectNulls bool, convert func(Va
 			}
 			children = append(children, orderedJSONField{name: "records", value: convert(item, suppressObjectNulls)})
 			out = append(out, orderedJSONField{name: field, value: children})
+			continue
+		}
+		// SObject fields preserve the wire text of string-backed IDs. Apex Id
+		// values serialized outside the record use their display form.
+		if item.Kind == ValueString && strings.EqualFold(item.Type, "Id") {
+			out = append(out, orderedJSONField{name: field, value: jsonStringFromText(item.Text)})
 			continue
 		}
 		out = append(out, orderedJSONField{name: field, value: convert(item, suppressObjectNulls)})
@@ -2585,8 +2656,7 @@ func (vm *VM) markJSONDeserializedSObjectFields(record *Value, typeName string) 
 	}
 	marker, ok := record.Fields[sobjectExplicitFieldsField]
 	if !ok || marker.Kind != ValueMap {
-		marker = Map()
-		marker.Type = "Map<String,Boolean>"
+		marker = newSObjectFieldMarker()
 	}
 	marker.Runtime = jsonDeserializedSObjectFieldOrder
 	record.Fields[sobjectExplicitFieldsField] = marker
@@ -2799,7 +2869,7 @@ func (vm *VM) typedSchemaSObjectFieldValueFromJSON(typeName, fieldName, fieldTyp
 	if number, ok := input.value.(json.Number); ok {
 		lookup()
 		if known {
-			if value, accepted := jsonSObjectIntegerScalar(field.DisplayType, number.String()); accepted {
+			if value, accepted := jsonSObjectIntegerScalar(field.DisplayType, number.String(), vm.currentMethod.APIVersion); accepted {
 				return value, nil
 			}
 		}
@@ -2820,13 +2890,14 @@ func (vm *VM) typedSchemaSObjectFieldValueFromJSON(typeName, fieldName, fieldTyp
 // token for Date, Datetime and Checkbox fields. A Checkbox is true for any
 // nonzero integer. Date and Datetime read an integer inside the Java Gregorian
 // calendar year range as that year (January 1); any other integer is epoch
-// milliseconds. Fractional and exponent tokens keep the mismatch error.
+// milliseconds. Datetime always uses epoch milliseconds before source API 53
+// (datetime_json_grid). Fractional and exponent tokens keep the mismatch error.
 const (
 	jsonSObjectMinCalendarYear = -292275054
 	jsonSObjectMaxCalendarYear = 292278994
 )
 
-func jsonSObjectIntegerScalar(displayType, token string) (Value, bool) {
+func jsonSObjectIntegerScalar(displayType, token, sourceAPI string) (Value, bool) {
 	if token == "" || strings.ContainsAny(token, ".eE") {
 		return Null, false
 	}
@@ -2841,13 +2912,15 @@ func jsonSObjectIntegerScalar(displayType, token string) (Value, bool) {
 		if err != nil {
 			return Null, false
 		}
+		isDate := strings.EqualFold(strings.TrimSpace(displayType), "DATE")
+		useEpoch := !isDate && apexversion.Before(sourceAPI, 53)
 		var moment time.Time
-		if n >= jsonSObjectMinCalendarYear && n <= jsonSObjectMaxCalendarYear {
+		if !useEpoch && n >= jsonSObjectMinCalendarYear && n <= jsonSObjectMaxCalendarYear {
 			moment = time.Date(int(n), time.January, 1, 0, 0, 0, 0, time.UTC)
 		} else {
 			moment = time.UnixMilli(n).UTC()
 		}
-		if strings.EqualFold(strings.TrimSpace(displayType), "DATE") {
+		if isDate {
 			// The integer names a proleptic Gregorian date (native rows d_1, d_12,
 			// d_1000 serialize as 0001-01-01, 0012-01-01, 1000-01-01), so the Date
 			// label is the hybrid-calendar label of that instant.
@@ -3457,9 +3530,13 @@ func (vm *VM) jsonCustomPlatformChildRelationship(typeName, name string) (string
 }
 
 func (vm *VM) applyJSONSObjectChildField(obj *Value, typeName, name string, raw any, strict bool) (bool, error) {
-	relationshipType, known := vm.jsonSObjectChildRelationshipType(typeName, name)
+	lookup := vm.sObjectChildRelationshipLookup(typeName, name)
+	if lookup.OK && !strict && !vm.jsonAcceptsStandardChildName(typeName, name, lookup) {
+		return false, nil
+	}
+	relationshipType := lookup.Type
 	checkColumns := false
-	if !known {
+	if !lookup.OK {
 		child, relation, known := vm.jsonCustomPlatformChildRelationship(typeName, name)
 		if !known {
 			return false, nil
@@ -3699,14 +3776,46 @@ func (vm *VM) jsonWrongCaseParentRelationship(typeName, name string, raw any) bo
 	return false
 }
 
+// Catalogs can include package objects with custom API names.
+func childRelationshipHasCustomObject(parent, child string) bool {
+	return isCustomObjectLikeName(parent) || isCustomObjectLikeName(child)
+}
+
+// For unnamespaced standard relationships, JSON.deserialize binds a project
+// lookup's declared name or a name from the parent's platform describe. The
+// member and query resolvers also accept names derived from the child type.
+func (vm *VM) jsonAcceptsStandardChildName(parentName, name string, lookup jsonRelationshipTypeLookup) bool {
+	if lookup.projectLookup || vm.Org.Namespace != "" {
+		return true
+	}
+	child := lookup.Type[len("List<") : len(lookup.Type)-1]
+	if childRelationshipHasCustomObject(parentName, child) {
+		return true
+	}
+	if _, standard := storage.ResolveKnownStandardObjectName(parentName); !standard {
+		return true
+	}
+	if _, standard := storage.ResolveKnownStandardObjectName(child); !standard {
+		return true
+	}
+	_, parent, _ := vm.sObjectDefinitionForRead(parentName)
+	_, _, declared := vm.platformChildRelationship(parent, name)
+	return declared
+}
+
 func (vm *VM) jsonSObjectChildRelationshipType(typeName, relationshipName string) (string, bool) {
+	lookup := vm.sObjectChildRelationshipLookup(typeName, relationshipName)
+	return lookup.Type, lookup.OK
+}
+
+func (vm *VM) sObjectChildRelationshipLookup(typeName, relationshipName string) jsonRelationshipTypeLookup {
 	vm.ensureMetadataCacheGeneration()
 	if vm.Org == nil {
-		return "", false
+		return jsonRelationshipTypeLookup{}
 	}
-	parentObject, _, ok := vm.sObjectDefinitionForRead(typeName)
+	parentObject, parent, ok := vm.sObjectDefinitionForRead(typeName)
 	if !ok {
-		return "", false
+		return jsonRelationshipTypeLookup{}
 	}
 	// The completed parent plan includes every alias and answers negative
 	// lookups too. Retaining another entry for each query duplicates its values
@@ -3716,39 +3825,56 @@ func (vm *VM) jsonSObjectChildRelationshipType(typeName, relationshipName string
 	}
 	parentKey := strings.ToLower(strings.TrimSpace(parentObject))
 	relationshipKey := strings.ToLower(strings.TrimSpace(relationshipName))
-	if index, ok := vm.jsonChildRelTypeCache.loadParent(parentKey); ok {
-		if cached, ok := index[relationshipKey]; ok {
-			return cached.Type, cached.OK
-		}
-		// An index built while the spread stayed lazy has not seen the owed
-		// objects. A complete org would have, so this name still needs the
-		// filter's answer.
-		if _, declined := vm.jsonChildRelTypeCache.load(childRelFilterDeclinedKey(parentKey)); declined &&
-			!vm.childRelFilterMissIsFinal(parentObject, relationshipKey) && vm.materializeLazyStandardSpread() {
-			return vm.jsonSObjectChildRelationshipType(typeName, relationshipName)
-		}
-		return "", false
-	}
-	index := vm.buildJSONSObjectChildRelationshipTypeIndex(parentObject)
-	cached, hit := index[relationshipKey]
-	if !hit && vm.Org.LazyStandardSpreadEnabled() && vm.childRelFilterMissIsFinal(parentObject, relationshipKey) {
-		// No owed catalog object declares this name: skip the spread. Mark
-		// the index before storing it so a later name the filter cannot rule
-		// out still completes the spread.
-		vm.jsonChildRelTypeCache.store(childRelFilterDeclinedKey(parentKey), jsonRelationshipTypeLookup{})
+	index, indexed := vm.jsonChildRelTypeCache.loadParent(parentKey)
+	if !indexed {
+		index = vm.buildJSONSObjectChildRelationshipTypeIndex(parentObject)
 		vm.jsonChildRelTypeCache.storeParent(parentKey, index)
-		return "", false
 	}
-	vm.jsonChildRelTypeCache.storeParent(parentKey, index)
-	if hit {
-		return cached.Type, cached.OK
+	if hit, ok := index[relationshipKey]; ok {
+		// A derived alias can match before the child named by the parent has
+		// been installed. Let the index check that child's shaped definition.
+		if !hit.projectLookup && vm.Org.LazyStandardSpreadEnabled() {
+			winner := hit.Type[len("List<") : len(hit.Type)-1]
+			child := vm.declaredStandardChildCandidate(parent, relationshipKey, winner)
+			if !strings.EqualFold(child, winner) {
+				if child != "" {
+					if _, installed := vm.lazyStandardObject(child); installed {
+						return vm.sObjectChildRelationshipLookup(typeName, relationshipName)
+					}
+				}
+				// Without a matching declared child, an owed child can outrank
+				// the partial winner by the usual candidate ordering.
+				if !vm.childRelFilterMissIsFinal(parentObject, relationshipKey) && vm.materializeLazyStandardSpread() {
+					return vm.sObjectChildRelationshipLookup(typeName, relationshipName)
+				}
+			}
+		}
+		return hit
 	}
-	// A lazy org may not hold the child object yet. Complete the spread once
-	// and answer from the full schema, as an eagerly built org would.
-	if vm.materializeLazyStandardSpread() {
-		return vm.jsonSObjectChildRelationshipType(typeName, relationshipName)
+	// Every partial index can miss an owed child, regardless of which lookup
+	// built it. Only the negative filter can certify a miss while still lazy.
+	if vm.Org.LazyStandardSpreadEnabled() && !vm.childRelFilterMissIsFinal(parentObject, relationshipKey) && vm.materializeLazyStandardSpread() {
+		return vm.sObjectChildRelationshipLookup(typeName, relationshipName)
 	}
-	return "", false
+	return jsonRelationshipTypeLookup{}
+}
+
+// Project-defined children retain precedence over standard aliases.
+func (vm *VM) declaredStandardChildCandidate(parent storage.ObjectDefinition, alias, winner string) string {
+	if childRelationshipHasCustomObject(parent.APIName, winner) {
+		return winner
+	}
+	if _, standard := storage.ResolveKnownStandardObjectName(winner); !standard {
+		return winner
+	}
+	// The index also accepts a namespace prefix and a relationship suffix.
+	// Resolve those keys against the same declaration as the original name.
+	for _, name := range jsonRelationshipNameLookupKeys(vm.Org.Namespace, alias) {
+		if child, _, ok := storage.LookupPlatformChildRelationship(parent, name); ok {
+			return child
+		}
+	}
+	return ""
 }
 
 func (vm *VM) buildJSONSObjectChildRelationshipTypeIndex(parentObject string) map[string]jsonRelationshipTypeLookup {
@@ -3777,6 +3903,19 @@ func (vm *VM) buildJSONSObjectChildRelationshipTypeIndex(parentObject string) ma
 			ambiguous[alias] = appendUniqueStringFold(matches, childName)
 		}
 	}
+	// A custom lookup on a standard child can declare the same spelling as
+	// a catalog alias. Keep the declaration separate from its generated aliases.
+	var projectLookups map[string][]string
+	addProjectLookup := func(name, child string) {
+		key := strings.ToLower(strings.TrimSpace(name))
+		if key == "" {
+			return
+		}
+		if projectLookups == nil {
+			projectLookups = make(map[string][]string)
+		}
+		projectLookups[key] = appendUniqueStringFold(projectLookups[key], child)
+	}
 	names := vm.childRelationshipCandidateNames(parentObject)
 	// The parent can itself be a child (for example a standard object's parent
 	// lookup). A catalog-only parent participates without being installed in Org.
@@ -3794,21 +3933,55 @@ func (vm *VM) buildJSONSObjectChildRelationshipTypeIndex(parentObject string) ma
 			if !ok || storage.IsChangeEventObject(state.Definition) {
 				continue
 			}
-			vm.addJSONChildRelationshipDefinition(parentObject, childName, state.Definition, relations, addMatch)
+			vm.addJSONChildRelationshipDefinition(parentObject, childName, state.Definition, relations, addMatch, addProjectLookup)
 		}
 		if catalogOnly {
-			vm.addJSONChildRelationshipDefinition(parentObject, parentObject, catalogDefinition, relations, addMatch)
+			vm.addJSONChildRelationshipDefinition(parentObject, parentObject, catalogDefinition, relations, addMatch, addProjectLookup)
 		}
 	}
-	for relationshipKey, matches := range ambiguous {
-		if childName := vm.bestChildRelationshipObject(matches); childName != "" {
-			index[relationshipKey] = jsonRelationshipTypeLookup{Type: "List<" + childName + ">", OK: true}
+	if len(ambiguous) > 0 {
+		parent := vm.Org.Objects[parentObject].Definition
+		if catalogOnly {
+			parent = catalogDefinition
 		}
+		for alias, matches := range ambiguous {
+			child := vm.bestChildRelationshipObject(matches)
+			declared := vm.declaredStandardChildCandidate(parent, alias, child)
+			for _, candidate := range matches {
+				if strings.EqualFold(candidate, declared) {
+					child = candidate
+					break
+				}
+			}
+			index[alias] = jsonRelationshipTypeLookup{Type: "List<" + child + ">", OK: true}
+		}
+	}
+	for alias, declared := range projectLookups {
+		hit := index[alias]
+		// Custom child objects already outrank standard candidates.
+		if isCustomObjectLikeName(hit.Type[len("List<") : len(hit.Type)-1]) {
+			continue
+		}
+		// Rank project declarations using the installed spellings retained by
+		// the relation-before-field pass, just as for other ambiguous aliases.
+		var best string
+		for _, candidate := range ambiguous[alias] {
+			for _, child := range declared {
+				if strings.EqualFold(candidate, child) && (best == "" || vm.childRelationshipObjectLess(candidate, best)) {
+					best = candidate
+				}
+			}
+		}
+		if best != "" {
+			hit.Type = "List<" + best + ">"
+		}
+		hit.projectLookup = true
+		index[alias] = hit
 	}
 	return index
 }
 
-func (vm *VM) addJSONChildRelationshipDefinition(parentObject, childName string, definition storage.ObjectDefinition, relations bool, addMatch func(string, string, string)) {
+func (vm *VM) addJSONChildRelationshipDefinition(parentObject, childName string, definition storage.ObjectDefinition, relations bool, addMatch func(string, string, string), addProjectLookup func(string, string)) {
 	if strings.TrimSpace(childName) == "" {
 		return
 	}
@@ -3823,6 +3996,7 @@ func (vm *VM) addJSONChildRelationshipDefinition(parentObject, childName string,
 		seen[name] = true
 		addMatch(name, childName, childType)
 	}
+	standardChild := !childRelationshipHasCustomObject(parentObject, childName)
 	derived := derivedVMChildRelationshipName(definition)
 	if relations {
 		for _, relation := range definition.Relations {
@@ -3830,6 +4004,9 @@ func (vm *VM) addJSONChildRelationshipDefinition(parentObject, childName string,
 				continue
 			}
 			childRelationshipName := relation.ChildRelationship
+			if standardChild && hasSuffixFold(relation.Field, "__c") {
+				addProjectLookup(childRelationshipName, childName)
+			}
 			if childRelationshipName == "" {
 				childRelationshipName = derived
 			}
@@ -3851,6 +4028,9 @@ func (vm *VM) addJSONChildRelationshipDefinition(parentObject, childName string,
 		// fields; it must not change which aliases each field contributes.
 		explicit := field.ChildRelationshipName
 		stored := storage.ChildRelationshipName(field)
+		if standardChild && hasSuffixFold(field.APIName, "__c") {
+			addProjectLookup(stored, childName)
+		}
 		add(explicit)
 		if !strings.EqualFold(stored, explicit) {
 			add(stored)
@@ -4523,7 +4703,6 @@ func typedScalarFromJSON(typeName string, raw any) (Value, bool, error) {
 // org schema generation, shared by runtime clones with that frozen schema.
 type jsonChildRelTypeLookupCache struct {
 	mu              sync.RWMutex
-	entries         map[string]jsonRelationshipTypeLookup
 	parentIndexes   map[string]map[string]jsonRelationshipTypeLookup
 	candidatesOnce  sync.Once
 	childCandidates map[string][]string
@@ -4531,28 +4710,8 @@ type jsonChildRelTypeLookupCache struct {
 
 func newJSONChildRelTypeLookupCache() *jsonChildRelTypeLookupCache {
 	return &jsonChildRelTypeLookupCache{
-		entries:       make(map[string]jsonRelationshipTypeLookup),
 		parentIndexes: make(map[string]map[string]jsonRelationshipTypeLookup),
 	}
-}
-
-func (c *jsonChildRelTypeLookupCache) load(key string) (jsonRelationshipTypeLookup, bool) {
-	if c == nil {
-		return jsonRelationshipTypeLookup{}, false
-	}
-	c.mu.RLock()
-	defer c.mu.RUnlock()
-	value, ok := c.entries[key]
-	return value, ok
-}
-
-func (c *jsonChildRelTypeLookupCache) store(key string, value jsonRelationshipTypeLookup) {
-	if c == nil {
-		return
-	}
-	c.mu.Lock()
-	c.entries[key] = value
-	c.mu.Unlock()
 }
 
 func (c *jsonChildRelTypeLookupCache) loadParent(key string) (map[string]jsonRelationshipTypeLookup, bool) {

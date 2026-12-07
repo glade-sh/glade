@@ -1,0 +1,21 @@
+These rows are selected from the existing native captures at source APIs
+62.0 and 67.0. The source column identifies the sibling conformance folder
+with the original Apex and observations. Capture notes are in
+docs/native-evidence under the same names.
+
+The ordering probes verify stored child lookup values before using the sort vectors as evidence.
+
+AccountPartner returned one child under every clause. CommSubscriptionConsent
+returned the same order under every clause, without verifying the stored
+lookup values. The appointment, contract and duplicate-rule fixtures
+failed to persist the intended null and populated references.
+
+Only EmailMessage verified one null and two distinct stored lookup values.
+TestEmailActivityLookupNullsNativeOrdering checks all five vectors from each
+API version's capture. The other rows identify setup gaps or unresolved inputs
+for recapture.
+
+Replays of the audited Apex sources at both APIs returned all three
+AccountPartner children locally and reported savedShape=false for
+EmailMessage.ActivityId. The appointment, contract and duplicate-rule
+fixtures reached ORDER BY locally after Salesforce rejected setup.

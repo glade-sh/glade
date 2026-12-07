@@ -1,0 +1,1 @@
+@IsTest private class FormulaProbe {  @IsTest static void probe() { Object r=Formula.builder().withType(Account.class).withReturnType(FormulaEval.FormulaReturnType.STRING).withFormula('{!Name} / {!Website}').parseAsTemplate(true).build().evaluate(new Account(Name='A',Website='B')); System.assert(false, 'FORM_OBS|'+String.valueOf(r)); } }

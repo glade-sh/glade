@@ -5,9 +5,9 @@ This document is the shared contract for Glade command output. For the user guid
 ## Output modes
 
 - Default output is concise human text, except for documented machine-output commands such as `debug parse`. It leads with the user outcome.
-- `--verbose` and `--debug` may show internal detail and absolute paths.
-- Completed result-producing `--json` modes write JSON to stdout; see the legacy and watch exceptions below.
-- `--format` writes specialized artifacts such as SARIF, GitHub annotations, JUnit, Markdown, or HTML where a command supports them.
+- `glade exec --debug` and `glade test --debug` open a DAP snapshot session.
+- With `--json`, built-in commands write one JSON document to stdout on success or failure.
+- `--format` selects output such as SARIF, GitHub annotations, Markdown, or HTML where supported. Use `glade test --junit <path>` for JUnit XML.
 - `--quiet` suppresses nonessential human progress.
 - `--plain` is reserved for future grep-friendly output.
 - `--no-progress` suppresses progress output.
@@ -15,58 +15,55 @@ This document is the shared contract for Glade command output. For the user guid
 
 ## Exit codes
 
-Current built-in commands use these results:
+Built-in commands use the following exit codes.
 
 ```text
 0    success
-1    command failure, including diagnostics, test failures, and most usage errors
-2    unknown top-level command
-3    config discovery failure where explicitly reported by config commands
+1    command failure, including compile diagnostics, internal errors, and stopped test runs
+2    invalid command-line arguments, flags, or output modes
+3    missing Glade configuration reported by config commands
+100  Apex test failure, including a selected test invalidated by a dependency signature
 ```
 
-The broader taxonomy in `glade help exit-codes` reserves `4` for
-unsupported runtime boundaries, `5` for external dependencies, `70` for internal
-errors, and `130` for interruption. These are not consistent current mappings.
-Scripts should treat any nonzero exit as failure and inspect the command's
-diagnostics. See the [exit-code reference](../site/docs-src/guide/exit-codes.md).
+Scripts should use the process exit code and inspect command diagnostics.
+Installed plugins can return their own statuses. See the
+[exit-code reference](../site/docs-src/guide/exit-codes.md).
 
 ## Stdout and stderr
 
-Stdout carries primary command output, JSON, and machine-readable formats.
+Stdout carries the primary command result. Stderr carries progress, warnings,
+human diagnostics, prompts, and internal messages.
 
-Stderr carries progress, warnings, non-primary status messages, and debug/internal messages.
+With `--json`, stdout contains one JSON document even when setup fails.
+Each command reads `--json` (or `-j`) with its own flags. The same text in a flag value position or after `--` is an ordinary value, such as a file name or an org alias.
+A command refuses with exit code `2` when stdout is one of its own files, such as the `--db` database (any SQLite DSN form) or an artifact path. If stdout is open over that file's existing contents, the refusal goes only to stderr and the file is left unchanged.
+Commands with existing machine payloads keep their format. Text-only results
+such as help and wizards appear in the envelope's `data.output` field.
+`glade test failed --json` with no saved failures writes a JSON result with status `empty`, exit code `0`, and zero tests.
 
-Result-producing JSON modes keep progress off stdout.
-An error before result construction may leave stdout empty and report the error
-only on stderr. Check the process exit code before parsing output. Watch modes
-emit NDJSON events rather than a single result envelope. Wizard output and
-legacy paths such as `glade test failed --json` with no saved failures still
-print human text.
+Watch uses NDJSON on stdout. Watch, DAP, LSP, and live servers return a
+structured usage error if invoked with `--json`. Explicit
+`--progress-json` events use stderr. Raw anonymous Apex debug logs requested
+alongside `--json` also go to stderr.
 
-`glade debug parse --log <path>` writes parsed-log JSON on success, without
-the priority-command envelope. Its accepted `--json` flag is a compatibility
-no-op; early failures may write only to stderr.
+`glade debug parse --log <path>` writes the parsed-log payload on success.
+With `--json`, failures use the standard error envelope.
 
 ## JSON envelope
 
-Priority command JSON uses this envelope at the CLI boundary:
+This excerpt shows the required fields on a successful `glade check --json` result.
 
 ```json
 {
   "schemaVersion": "1.0",
   "command": "check",
   "status": "passed",
-  "exitCode": 0,
-  "project": {},
-  "summary": {},
-  "diagnostics": [],
-  "artifacts": [],
-  "timings": {},
-  "suggestions": []
+  "exitCode": 0
 }
 ```
 
-Fields after `exitCode` are command-dependent and may be omitted. Existing
+Additional fields such as `project`, `summary`, `diagnostics`, `artifacts`,
+`timings`, and `suggestions` are command-dependent. Existing
 package-level JSON structs remain available inside the `data` field where needed
 during migration; some commands still return their own JSON shape. Consumers
 must use the schema for the specific command and mode.
@@ -76,8 +73,10 @@ must use the schema for the specific command and mode.
 `glade test --json` includes an `excludedClasses` array for invalid classes,
 their dependents, and excluded triggers. Entries carry `className`, `file`,
 `line`, `dependsOn`, `root`, and `message`; roots with multiple errors may also
-carry `problems`. `summary.excludedClasses` is the count. Any exclusion makes
-the command exit `1`, even when every executed test passes.
+carry `problems`. `summary.excludedClasses` is the count. Exclusions make the command fail
+even when every executed test passes. A selected test invalidated by a
+dependency signature returns exit code `100` and retains its compile
+diagnostic. Other compile-only failures return exit code `1`.
 
 `glade check` includes automation diagnostics: `GLADEAUTO001` for unsupported
 workflow behavior, `GLADEAUTO002` for unsupported Flow behavior, `GLADEAUTO003`
@@ -97,8 +96,8 @@ the command's exit code. See [configuration suggestions](CONFIG.md#undeclared-se
 Human diagnostics use:
 
 ```text
-force-app/main/default/classes/RefinementService.cls:12:18
-error GLADESEMA002 unknown type RefinementService
+force-app/main/default/classes/Broken.cls:2:3
+error GLADESEMA002 Invalid type: MissingType
 ```
 
 Default human output uses project-relative paths. Absolute paths are for verbose/debug output.

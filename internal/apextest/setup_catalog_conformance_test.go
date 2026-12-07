@@ -46,12 +46,6 @@ func TestSetupCatalogOrgConformance(t *testing.T) {
 			t.Fatalf("duplicate native row %s", key)
 		}
 		seen[key] = true
-		// Keep the captured formula projection difference separate from the
-		// empty-child traversal and built-in setup assertions.
-		if row[0] == "67.0" && row[2] == "POPULATED" {
-			t.Logf("carried %s: native formula projection %s", key, row[3])
-			continue
-		}
 		t.Run(key, func(t *testing.T) {
 			className := "SetupCatalog" + strings.TrimSuffix(row[0], ".0")
 			observation := ""

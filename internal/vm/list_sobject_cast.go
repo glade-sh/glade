@@ -25,9 +25,8 @@ func (vm *VM) listSObjectCastError(typeName string, value Value) error {
 	return newExceptionError("System.TypeException", fmt.Sprintf("Invalid conversion from runtime type %s to %s", vm.typeExceptionSourceName(sourceType), vm.typeExceptionDisplayName(targetType)))
 }
 
-// Keep the new rejection within the captured runtime type pairs. The list
-// matrix covers empty, single and multiple rows without unwrapping elements.
-// Map and wrong-target branches retain their separately captured cardinalities.
+// Explicit record casts check scalar list identity before cardinality.
+// Record list and map cases have separately captured conversion rules.
 func (vm *VM) listSObjectCastRejectsRecord(typeName string, value Value) bool {
 	if value.Kind != ValueList && value.Kind != ValueMap {
 		return false
@@ -35,6 +34,10 @@ func (vm *VM) listSObjectCastRejectsRecord(typeName string, value Value) bool {
 	targetType := vm.resolveAssignableTargetType(typeName)
 	if !vm.isSObjectLikeType(targetType) {
 		return false
+	}
+	if value.Kind == ValueList && len(value.List) == 1 && value.Fields[boxedChildProjectionCastField].Bool &&
+		strings.EqualFold(value.Static, "Object") && strings.EqualFold(targetType, "SObject") {
+		return true
 	}
 	sourceType := value.Type
 	if collectionBase(value.Runtime) == "List" || isMapType(value.Runtime) {
@@ -52,17 +55,22 @@ func (vm *VM) listSObjectCastRejectsRecord(typeName string, value Value) bool {
 	if !ok || collectionBase(sourceType) != "List" {
 		return false
 	}
-	// Named reflection rows cover source helpers 53 through 55 with callers
-	// 62/67/68. Primitive lists retain their label through both Object views.
-	if strings.EqualFold(value.Static, "Object") && strings.EqualFold(targetType, "Account") &&
-		apexversion.AtLeast(vm.currentMethod.APIVersion, 53) && !apexversion.AtLeast(vm.currentMethod.APIVersion, 56) {
+	// Boxed List<Object> views retain their closed scalar element type.
+	// Explicit casts of these lists fail before query-row assignment.
+	if strings.EqualFold(value.Static, "Object") && collectionBase(value.Type) == "List" {
+		viewElement, _ := collectionElementType(value.Type)
+		if strings.EqualFold(viewElement, "Object") && apexPrimitiveTypeName(element) != "" {
+			return true
+		}
+	}
+	// An empty concrete record list retains its runtime type through the
+	// captured List<Object> to Object parameter chain at APIs 50–68.
+	if strings.EqualFold(value.Static, "Object") && len(value.List) == 0 &&
+		strings.EqualFold(element, "Opportunity") && strings.EqualFold(targetType, "Account") &&
+		apexversion.AtLeast(vm.currentMethod.APIVersion, 50) {
 		viewElement, viewOK := collectionElementType(value.Type)
 		if collectionBase(value.Type) == "List" && viewOK && strings.EqualFold(viewElement, "Object") {
-			for _, primitive := range []string{"Id", "Decimal", "Date", "Datetime", "Boolean"} {
-				if strings.EqualFold(element, primitive) {
-					return true
-				}
-			}
+			return true
 		}
 	}
 	// The native record-cast matrix retains runtime list identity through
@@ -139,3 +147,5 @@ func (vm *VM) listSObjectCastRejectsObjectElements(typeName string, value Value)
 	}
 	return strings.EqualFold(targetElement, "String") || strings.EqualFold(targetElement, "Integer")
 }
+
+const boxedChildProjectionCastField = "__glade_boxed_child_projection_cast"

@@ -2,10 +2,31 @@ package server
 
 import (
 	"bytes"
-	"encoding/csv"
+	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 )
+
+// The Bulk 2.0 query-job route is served from v47.0, independently of the
+// default local REST version window.
+func (s *Server) bulkQueryJobRESTVersion(r *http.Request, parts []string, version string) bool {
+	if len(parts) < 5 || parts[3] != "jobs" || parts[4] != "query" {
+		return false
+	}
+	major := canonicalRESTMajor(version)
+	// Admit historical paged reads for known jobs.
+	if r.Method == http.MethodGet && len(parts) == 7 && parts[6] == "results" {
+		query := r.URL.Query()
+		if query.Has("locator") || query.Has("maxRecords") {
+			if _, ok := s.lookupBulkQueryJob(parts[5]); !ok {
+				return false
+			}
+		}
+	}
+	return strings.HasPrefix(version, "v") && major >= 47 &&
+		restVersionUnservedNatively(version) == restVersionServed
+}
 
 func (s *Server) handleBulkJobsWithQueryPaging(w http.ResponseWriter, r *http.Request, version string, parts []string) {
 	if len(parts) < 1 {
@@ -20,7 +41,7 @@ func (s *Server) handleBulkJobsWithQueryPaging(w http.ResponseWriter, r *http.Re
 	case "query":
 		s.handleBulkQueryJobWithPaging(w, r, version, parts[1:])
 	case "ingest":
-		writeUnsupportedBulkIngestJob(w, r, parts[1:])
+		s.handleBulkIngest(w, r, version, parts[1:])
 	default:
 		writeSalesforceError(w, errUnknownEndpoint)
 	}
@@ -58,19 +79,29 @@ func (s *Server) handleBulkQueryJobWithPaging(w http.ResponseWriter, r *http.Req
 			writeMethodNotAllowed(w, http.MethodGet)
 			return
 		}
-		s.writeBulkQueryJobPagedResults(w, r, parts[0])
+		s.writeBulkQueryJobPagedResults(w, r, version, parts[0])
 	default:
 		writeSalesforceError(w, errUnknownEndpoint)
 	}
 }
 
-func (s *Server) writeBulkQueryJobPagedResults(w http.ResponseWriter, r *http.Request, id string) {
+// API 50 changed the Bulk query CSV format from alphabetical to SELECT order.
+// Result reads are compatible across versions that use the same format.
+func bulkQueryUsesSelectOrder(version string) bool {
+	return canonicalRESTMajor(version) >= 50
+}
+
+func (s *Server) writeBulkQueryJobPagedResults(w http.ResponseWriter, r *http.Request, version, id string) {
 	job, ok := s.lookupBulkQueryJob(id)
 	if !ok {
 		writeSalesforceError(w, errUnknownEndpoint, "Bulk API v2 query job not found")
 		return
 	}
-	start, ok := parseBulkQueryLocator(w, r.URL.Query().Get("locator"), len(job.records))
+	if bulkQueryUsesSelectOrder(job.version) != bulkQueryUsesSelectOrder(version) {
+		writeSalesforceError(w, errBulkResultVersion)
+		return
+	}
+	start, ok := parseBulkQueryLocator(w, r.URL.Query().Get("locator"), job.id, len(job.records))
 	if !ok {
 		return
 	}
@@ -79,33 +110,18 @@ func (s *Server) writeBulkQueryJobPagedResults(w http.ResponseWriter, r *http.Re
 		return
 	}
 	end := start + maxRecords
-	if end > len(job.records) {
-		end = len(job.records)
-	}
 	var buffer bytes.Buffer
-	writer := csv.NewWriter(&buffer)
-	if err := writer.Write(job.fields); err != nil {
-		writeSalesforceError(w, errStoreFailure, err.Error())
-		return
-	}
+	writeQuotedBulkCSVRow(&buffer, "LF", job.fields)
 	for _, record := range job.records[start:end] {
 		row := make([]string, 0, len(job.fields))
 		for _, field := range job.fields {
 			row = append(row, bulkCSVValue(record, field))
 		}
-		if err := writer.Write(row); err != nil {
-			writeSalesforceError(w, errStoreFailure, err.Error())
-			return
-		}
-	}
-	writer.Flush()
-	if err := writer.Error(); err != nil {
-		writeSalesforceError(w, errStoreFailure, err.Error())
-		return
+		writeQuotedBulkCSVRow(&buffer, "LF", row)
 	}
 	locator := "null"
 	if end < len(job.records) {
-		locator = strconv.Itoa(end)
+		locator = job.id + "-" + strconv.Itoa(end)
 	}
 	w.Header().Set("Content-Type", "text/csv")
 	w.Header().Set("Sforce-Locator", locator)
@@ -114,33 +130,26 @@ func (s *Server) writeBulkQueryJobPagedResults(w http.ResponseWriter, r *http.Re
 	_, _ = w.Write(buffer.Bytes())
 }
 
-func parseBulkQueryLocator(w http.ResponseWriter, raw string, total int) (int, bool) {
-	if raw == "" {
+func parseBulkQueryLocator(w http.ResponseWriter, raw, jobID string, total int) (int, bool) {
+	if raw == "" || raw == "null" && total == 0 {
 		return 0, true
 	}
-	if raw == "null" {
-		if total == 0 {
-			return 0, true
-		}
-		writeSalesforceError(w, errMalformedQuery, "invalid bulk query locator")
-		return 0, false
-	}
-	offset, err := strconv.Atoi(raw)
-	if err != nil || offset < 0 || offset >= total {
-		writeSalesforceError(w, errMalformedQuery, "invalid bulk query locator")
+	id, offset, ok := parseQueryLocatorToken(raw)
+	if !ok || id != jobID || offset >= total {
+		writeBulkJSON(w, http.StatusBadRequest, []salesforceError{{ErrorCode: "INVALID_QUERY_VALUE", Message: fmt.Sprintf("Query parameter 'locator' has invalid value: %s", raw)}})
 		return 0, false
 	}
 	return offset, true
 }
 
-func parseBulkQueryMaxRecords(w http.ResponseWriter, raw string, fallback int) (int, bool) {
+func parseBulkQueryMaxRecords(w http.ResponseWriter, raw string, remaining int) (int, bool) {
 	if raw == "" {
-		return fallback, true
+		return remaining, true
 	}
 	value, err := strconv.Atoi(raw)
 	if err != nil || value <= 0 {
 		writeSalesforceError(w, errMalformedQuery, "maxRecords must be a positive integer")
 		return 0, false
 	}
-	return value, true
+	return min(value, remaining), true
 }

@@ -1,0 +1,30 @@
+capture: api50-51-refto
+started: 2026-11-23T19:02:50Z
+finished: 2026-11-23T19:03:21Z
+apis: 50.0 51.0
+routes: istest 
+cases: 1
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+cases.tsv sha256: 3e6cb625eabd9468
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 2 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: rename; phase apis: ; case runs in phase mode: 0; deferred from rename: 0
+residue: after each anonymous run the records created in these objects were found, deleted and verified (baseline diff; CreatedDate window from the first anonymous run minus 15 minutes): Account, Gl_Target__c
+residue: updates and deletes of pre-existing records are not covered (no restore-records.txt)
+residue: not covered in any case: records written by async jobs after the run, platform events, outbound mail or callouts, org settings, custom metadata, objects not listed, and (without restore-records.txt) any change to a pre-existing record
+residue: every check queries ALL ROWS (records in the recycle bin count); after a cleanup the bin is emptied for the deleted ids and verified by a second emptyRecycleBin (the org keeps showing an emptied record to ALL ROWS as IsDeleted); a bin that cannot be emptied taints the row (tainted:recycle-bin). Cleaned records stay visible to ALL ROWS: a case that uses ALL ROWS needs its own org per API
+residue: before every anonymous run the state is settled; records found there taint that row (tainted:arrived-before-run); a run that committed is judged by its limits block: no block, async or e-mail counters above 0, or DML rows with nothing found are tainted, never 0
+residue rows: n/a=2
+
+## Answer (G-50-51-05/09, pair 50->51)
+
+- refto_filter: IDENTICAL sides on a current org. The in-test
+  permission-less Standard User (no access to the deployed custom object)
+  still sees the inaccessible lookup target in getReferenceTo() at BOTH
+  50.0 and 51.0 (targets=Gl_Target__c), and the field describe itself
+  answers isAccessible()=false for that user at both. The guide's 51.0
+  filtering statement (p.2905, restated p.800) is not observable as a
+  saved-class version gate on this org shape; the rows pin the identity
+  and the permission-less shape (System.runAs carries the second user
+  the capture harness itself cannot).

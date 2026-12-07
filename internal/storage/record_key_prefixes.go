@@ -29,9 +29,12 @@ func AdoptRecordKeyPrefixes(org *OrgState) bool {
 	// Prefixes each object's records actually use.
 	recordPrefixes := make(map[string]map[string]bool, len(names))
 	holders := make(map[string][]string)
+	definitionCounts := make(map[string]int, len(names))
 	for _, name := range names {
+		object := org.Objects[name]
+		definitionCounts[strings.TrimSpace(object.Definition.KeyPrefix)]++
 		prefixes := make(map[string]bool)
-		for id := range org.Objects[name].Records {
+		for id := range object.Records {
 			text := string(id)
 			if len(text) < 3 {
 				continue
@@ -61,7 +64,9 @@ func AdoptRecordKeyPrefixes(org *OrgState) bool {
 		if _, valid := keyPrefixBitsetIndex(prefix); !valid {
 			continue
 		}
-		if strings.TrimSpace(org.Objects[name].Definition.KeyPrefix) == prefix {
+		// A definition already using the record prefix still has to claim
+		// it when a schema refresh assigned it to another object too.
+		if strings.TrimSpace(org.Objects[name].Definition.KeyPrefix) == prefix && definitionCounts[prefix] == 1 {
 			continue
 		}
 		if standardKeyPrefixOwner(prefix) != "" || len(holders[prefix]) != 1 {

@@ -21,3 +21,14 @@ frozen/OverfullBehavior-q3c.cls sha256: 554ff222d15eeed206374be64d4f6d3392051fa1
 frozen/pairs_q1.tsv sha256: 0a1e35ffae38b6589a6674c9d1bba1b757721da01ca4a2218fff0d597a7ee52f
 org.tsv sha256: d8aaad705dbfe4ecde6f2f9f6bd9d0469a0e689e5289a5bf2d1d5a823d70dc02
 comparison-q1.tsv sha256: 538d5e7cce40361cdf6c18ba0c4e48729bfd84578eb0ba55908347377aa39d8b
+
+2026-12-01 recapture for APIs 50.0–61.0, 63.0–66.0 and 68.0
+INCONCLUSIVE for account_overflow/org.tsv. The Apex helpers and cases.json cover
+37 methods across account, overfull, customExact and customFuzzy. The remaining
+rows use committed-driver.py for committedEqual and committedShuffled, both
+with immediate search and with the 240-second wait. The driver was absent from
+the fixture, the original evidence branch and the available capture tooling.
+The rows record match labels and confidences. Neither they nor the replay test
+specify the shuffled seed names, their mapping to labels or the search Account
+used by the driver. The transaction counts and timing alone cannot reproduce
+those inputs. No scratch org was created and no new native rows were recorded.

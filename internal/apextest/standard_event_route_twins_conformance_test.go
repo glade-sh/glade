@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -14,8 +15,23 @@ import (
 
 // Replay the exact owned sources, including the project runner's @IsTest route.
 func TestStandardEventRouteTwinsNativeConformance(t *testing.T) {
+	runStandardEventRouteNativeConformance(t, "org.tsv", 6, func(_ int, api, route string) bool {
+		return (api == "62.0" || api == "67.0") && (route == "anonymous" || route == "namedAnonymous" || route == "isTest")
+	})
+}
+
+func TestStandardEventNamedGridNativeConformance(t *testing.T) {
+	// Round-three named test remaining-2e07a31f294e830b70f9b840 from the
+	// verified C1 ledger at 8cd4ff168. It uses the same two Apex classes.
+	runStandardEventRouteNativeConformance(t, "r3-org.tsv", 19, func(i int, api, route string) bool {
+		return api == strconv.Itoa(50+i)+".0" && route == "isTest"
+	})
+}
+
+func runStandardEventRouteNativeConformance(t *testing.T, file string, count int, valid func(i int, api, route string) bool) {
+	t.Helper()
 	const dir = "testdata/conformance/standard_event_route_twins"
-	f, err := os.Open(filepath.Join(dir, "org.tsv"))
+	f, err := os.Open(filepath.Join(dir, file))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -27,17 +43,17 @@ func TestStandardEventRouteTwinsNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 7 || strings.Join(rows[0], ",") != "source_api,route,observation" {
+	if len(rows) != count+1 || strings.Join(rows[0], ",") != "source_api,route,observation" {
 		t.Fatal("incomplete native matrix")
 	}
 	seen := map[string]bool{}
-	for _, row := range rows[1:] {
+	for i, row := range rows[1:] {
 		if len(row) != 3 {
 			t.Fatal("invalid native row")
 		}
 		api, route := row[0], row[1]
 		key := api + "/" + route
-		if seen[key] || (api != "62.0" && api != "67.0") || (route != "anonymous" && route != "namedAnonymous" && route != "isTest") {
+		if seen[key] || !valid(i, api, route) {
 			t.Fatalf("invalid native cell %s", key)
 		}
 		seen[key] = true

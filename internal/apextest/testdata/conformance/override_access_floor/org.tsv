@@ -1,0 +1,5 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+AccessTest	50.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	50.0	n/a	n/a
+AccessTest	63.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	63.0	n/a	n/a
+AccessControl	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	50.0	n/a	n/a
+AccessControl	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	63.0	n/a	n/a

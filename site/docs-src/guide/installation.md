@@ -47,6 +47,7 @@ an editor. Editor prerequisites are in [Use Glade in VS Code](/guide/editor).
 
 ```bash
 curl -fsSL https://glade.sh/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
 glade version
 ```
 
@@ -127,7 +128,8 @@ published tag. For `<os>`, choose `darwin` for macOS or `linux`. For
 release audit bundle.
 
 Use the [manual install steps](https://github.com/glade-sh/glade/blob/main/docs/INSTALL.md#manual-install)
-to verify the checksum with `shasum` or `sha256sum` and install the archive.
+to verify the checksum with `shasum` or `sha256sum` before extracting and
+installing the archive. Stop if verification fails.
 See the [release asset list](https://github.com/glade-sh/glade/blob/main/SECURITY.md#release-assets)
 for the SBOM, the Sigstore provenance bundle, the required CI attestation, and the Salesforce release authority file.
 

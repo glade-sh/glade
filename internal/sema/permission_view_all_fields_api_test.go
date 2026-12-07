@@ -12,7 +12,7 @@ import (
 
 // case289_followups org.tsv ST1-ST4 (anonymous, static): ObjectPermissions.
 // PermissionsViewAllFields is a compile error at source API 62.0 and compiles
-// at 67.0. ST3 carries the native SOQL column message (org.tsv:172).
+// at 67.0. ST3 carries the native SOQL column message (62.0/static/ST3).
 func TestObjectPermissionsViewAllFieldsStaticAPIGate(t *testing.T) {
 	cases := []struct{ id, body, want string }{
 		{"ST1", "Schema.SObjectField f=ObjectPermissions.PermissionsViewAllFields;", "Variable does not exist: PermissionsViewAllFields"},

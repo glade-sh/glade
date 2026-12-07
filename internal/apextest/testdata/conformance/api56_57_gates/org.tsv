@@ -1,0 +1,9 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+qwb_two	56.0	istest	false	false	QwbTwo: Method does not exist or incorrect signature: void queryWithBinds(String, Map<String,Object>) from the type Database	56.0	n/a	n/a
+qwb_two	57.0	istest	false	false	QwbTwo: Method does not exist or incorrect signature: void queryWithBinds(String, Map<String,Object>) from the type Database	57.0	n/a	n/a
+qwb_user	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: QWB_OK|user|ROWS=0	56.0	n/a	n/a
+qwb_user	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: QWB_OK|user|ROWS=0	57.0	n/a	n/a
+usermode_ga	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMGA_OK|ROWS=1	56.0	n/a	n/a
+usermode_ga	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UMGA_OK|ROWS=1	57.0	n/a	n/a
+tostring_members	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: TS_OBS|valueOf=[SwpObj:[mem=MEMBER, prop=null]]	56.0	n/a	n/a
+tostring_members	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: TS_OBS|valueOf=[SwpObj:[mem=MEMBER, prop=null]]	57.0	n/a	n/a

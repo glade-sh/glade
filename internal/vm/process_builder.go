@@ -360,7 +360,7 @@ func (vm *VM) retryProcessUpsert(input Value, results []dml.Result, externalIDFi
 			next.List = append(next.List, row)
 		}
 	}
-	retried, err := vm.applyDMLWithAccessPolicy("upsert", next, false, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, attempt+1)
+	retried, err := vm.applyDMLWithAccessPolicy("upsert", next, false, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, 0, dmlTriggerPass{attempt: attempt + 1})
 	if err != nil {
 		return nil, err
 	}

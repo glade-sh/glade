@@ -24,7 +24,7 @@ func TestFlowDBLegacyExternalOwnershipFailsClosed(t *testing.T) {
 			writeTestFile(t, filepath.Join(parent, "old/main/default/flows/Old.flow"), string(source))
 			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"../old","default":true}]}`)
 			db := filepath.Join(root, "org.sqlite")
-			store, org, err := openDBStore(db, root)
+			store, org, err := openDBStore(nil, db, root)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -63,7 +63,7 @@ func TestFlowDBLegacyExternalOwnershipFailsClosed(t *testing.T) {
 			if strings.HasPrefix(mode, "standalone-") {
 				openRoot = "."
 			}
-			reopened, _, err := openDBStore(db, openRoot)
+			reopened, _, err := openDBStore(nil, db, openRoot)
 			if err == nil {
 				reopened.Close()
 				t.Fatal("version 0 ownership opened instead of failing closed")
@@ -88,7 +88,7 @@ func TestFlowDBStandaloneTaggedExternalSourcesRefresh(t *testing.T) {
 			writeTestFile(t, filepath.Join(parent, "old/main/default/flows/Old.flow"), string(source))
 			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"../old","default":true}]}`)
 			db := filepath.Join(root, "org.sqlite")
-			store, _, err := openDBStore(db, root)
+			store, _, err := openDBStore(nil, db, root)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -101,7 +101,7 @@ func TestFlowDBStandaloneTaggedExternalSourcesRefresh(t *testing.T) {
 				writeTestFile(t, filepath.Join(parent, "next/main/default/flows/New.flow"), string(source))
 			}
 			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"`+target+`","default":true}]}`)
-			store, org, err := openDBStore(db, ".")
+			store, org, err := openDBStore(nil, db, ".")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -131,7 +131,7 @@ func TestFlowDBStandaloneRuntimeOnlyFileNeedsNoProject(t *testing.T) {
 	root := filepath.Join(parent, "project")
 	writeTestProject(t, root)
 	db := filepath.Join(parent, "org.sqlite")
-	store, org, err := openDBStore(db, root)
+	store, org, err := openDBStore(nil, db, root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -147,7 +147,7 @@ func TestFlowDBStandaloneRuntimeOnlyFileNeedsNoProject(t *testing.T) {
 	if err = os.Rename(root, root+"-moved"); err != nil {
 		t.Fatal(err)
 	}
-	store, current, err := openDBStore(db, ".")
+	store, current, err := openDBStore(nil, db, ".")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -170,7 +170,7 @@ func TestFlowDBStandaloneMissingProjectPreservesTaggedSources(t *testing.T) {
 	writeTestProject(t, root)
 	writeTestFile(t, filepath.Join(root, "force-app/main/default/flows/Old.flow"), string(source))
 	db := filepath.Join(parent, "org.sqlite")
-	store, _, err := openDBStore(db, root)
+	store, _, err := openDBStore(nil, db, root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -180,7 +180,7 @@ func TestFlowDBStandaloneMissingProjectPreservesTaggedSources(t *testing.T) {
 	if err = os.Rename(root, root+"-moved"); err != nil {
 		t.Fatal(err)
 	}
-	store, _, err = openDBStore(db, ".")
+	store, _, err = openDBStore(nil, db, ".")
 	if err == nil {
 		store.Close()
 		t.Fatal("missing project opened with tagged source")
@@ -188,7 +188,7 @@ func TestFlowDBStandaloneMissingProjectPreservesTaggedSources(t *testing.T) {
 	if err = os.Rename(root+"-moved", root); err != nil {
 		t.Fatal(err)
 	}
-	store, org, err := openDBStore(db, root)
+	store, org, err := openDBStore(nil, db, root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -213,7 +213,7 @@ func TestFlowDBStandaloneRefreshesNewSourceAfterLastRemoval(t *testing.T) {
 	old := filepath.Join(dir, "Old.flow")
 	writeTestFile(t, old, string(source))
 	db := filepath.Join(parent, "org.sqlite")
-	store, _, err := openDBStore(db, root)
+	store, _, err := openDBStore(nil, db, root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -223,7 +223,7 @@ func TestFlowDBStandaloneRefreshesNewSourceAfterLastRemoval(t *testing.T) {
 	if err = os.Remove(old); err != nil {
 		t.Fatal(err)
 	}
-	store, _, err = openDBStore(db, ".")
+	store, _, err = openDBStore(nil, db, ".")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -231,7 +231,7 @@ func TestFlowDBStandaloneRefreshesNewSourceAfterLastRemoval(t *testing.T) {
 		t.Fatal(err)
 	}
 	writeTestFile(t, filepath.Join(dir, "New.flow"), string(source))
-	store, org, err := openDBStore(db, ".")
+	store, org, err := openDBStore(nil, db, ".")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -242,4 +242,35 @@ func TestFlowDBStandaloneRefreshesNewSourceAfterLastRemoval(t *testing.T) {
 		}
 	}
 	t.Fatal("new source not loaded after the previous last Flow was removed")
+}
+
+func TestDBInitializationBindsLooseFlowSources(t *testing.T) {
+	source, err := os.ReadFile("../automation/testdata/flow_merge_format/Format_constant.flow-meta.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	db := filepath.Join(t.TempDir(), "org.sqlite")
+	t.Chdir(root)
+	writeTestFile(t, filepath.Join(root, "flows", "Loose.flow-meta.xml"), string(source))
+	store, _, err := openDBStore(nil, db, ".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	t.Chdir(t.TempDir())
+	store, org, err := openDBStore(nil, db, ".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	for _, rule := range org.Objects["Account"].Definition.FlowRules {
+		if rule.Name == "Loose" && rule.ProjectSourceOwned {
+			return
+		}
+	}
+	t.Fatal("reopened database is missing its project-owned Flow")
 }

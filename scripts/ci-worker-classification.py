@@ -3,25 +3,17 @@
 import json
 import os
 import sys
+from ci_worker_jobs import latest_jobs
 
-with open(sys.argv[1], encoding="utf-8") as source:
-    pages = json.load(source)
-if not isinstance(pages, list) or not pages:
-    raise ValueError("missing Actions job pages")
 classes = {key: [] for key in ("passed", "failed", "cancelled", "skipped", "other")}
-for page in pages:
-    if not isinstance(page, dict) or not isinstance(page.get("jobs"), list):
-        raise ValueError("invalid Actions job page")
-    for job in page["jobs"]:
-        if not isinstance(job, dict) or not isinstance(job.get("name"), str):
-            raise ValueError("invalid Actions job")
-        if job.get("status") != "completed":
-            continue
-        conclusion = job.get("conclusion")
-        category = {"success": "passed", "failure": "failed", "timed_out": "failed",
-                    "startup_failure": "failed", "action_required": "failed",
-                    "cancelled": "cancelled", "skipped": "skipped"}.get(conclusion, "other")
-        classes[category].append(job["name"])
+for name, _, job in latest_jobs(sys.argv[1]):
+    if job.get("status") != "completed":
+        continue
+    conclusion = job.get("conclusion")
+    category = {"success": "passed", "failure": "failed", "timed_out": "failed",
+                "startup_failure": "failed", "action_required": "failed",
+                "cancelled": "cancelled", "skipped": "skipped"}.get(conclusion, "other")
+    classes[category].append(name)
 for names in classes.values():
     names.sort()
 encoded = json.dumps(classes, ensure_ascii=True, separators=(",", ":"))

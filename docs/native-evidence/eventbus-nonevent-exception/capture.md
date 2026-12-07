@@ -1,0 +1,5 @@
+# EventBus non-event list exception name
+
+Two saved tests call `EventBus.publish` with a `List<SObject>` containing one new Account. At APIs 50, 58, 62 and 68, native reports an uncaught `System.UnexpectedException` with the same non-platform-event message. Glade reports `UnexpectedException` at 50 and 58 and matches native at 62 and 68. The rows include four differences and four matching controls. The surrounding `catch(Exception)` does not intercept the observed error on either side. Native scratch deletion was verified and Glade used the bound Tier 1 binary.
+
+No native boundary B is established: no native change is observed at the four samples, and intermediate versions and anonymous execution have not been measured. In the pinned tree `internal/vm/event_non_event_rejection.go` `capturedNonEventAccountList` permits this exact single-Account shape at API 62 and later; `internal/vm/async_platform_runtime.go` uses that predicate to select the qualified runtime exception. Other record and list shapes are unmeasured here.

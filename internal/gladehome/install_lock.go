@@ -1,6 +1,7 @@
 package gladehome
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -13,23 +14,87 @@ import (
 // lockInstall requires installMu. Closing the returned file releases the lock,
 // including when an installer exits unexpectedly.
 func lockInstall() (*os.File, error) {
+	return lockInstallContext(context.Background())
+}
+
+func lockInstallContext(ctx context.Context) (*os.File, error) {
 	if err := requireManagedShare(); err != nil {
 		return nil, err
 	}
 	dir := UserShareDir()
+	if err := requireInstallPath(dir, dir); err != nil {
+		return nil, err
+	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, fmt.Errorf("create toolchain install directory: %w", err)
 	}
 	// Keep the lock file in place so waiting installers always lock the same inode.
-	file, err := os.OpenFile(filepath.Join(dir, ".install.lock"), os.O_CREATE|os.O_RDWR, 0o600)
+	path := filepath.Join(dir, ".install.lock")
+	file, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR|installLockNoFollow, 0o600)
 	if err != nil {
 		return nil, fmt.Errorf("open toolchain install lock: %w", err)
 	}
-	if err := lockInstallFile(file, true); err != nil {
+	info, err := file.Stat()
+	if err != nil {
+		file.Close()
+		return nil, fmt.Errorf("inspect toolchain install lock: %w", err)
+	}
+	if !info.Mode().IsRegular() {
+		file.Close()
+		return nil, fmt.Errorf("toolchain install lock must be a regular file")
+	}
+	if err := installFileLocker(ctx)(file, true); err != nil {
 		file.Close()
 		return nil, fmt.Errorf("lock toolchain install: %w", err)
 	}
+	// Marker updates truncate this inode. A second name could belong to
+	// the checkout even when the lock path is inside the share.
+	links, err := installLockLinkCount(file)
+	if err != nil {
+		file.Close()
+		return nil, fmt.Errorf("inspect toolchain install lock: %w", err)
+	}
+	if links != 1 {
+		file.Close()
+		return nil, fmt.Errorf("toolchain install lock must have a single link, found %d", links)
+	}
 	return file, nil
+}
+
+func installFileLocker(ctx context.Context) func(*os.File, bool) error {
+	if ctx.Done() == nil {
+		return lockInstallFile
+	}
+	return func(file *os.File, exclusive bool) error {
+		var err error
+		if stopErr := waitTryLock(ctx, func() bool {
+			err = tryLockInstallFile(file, exclusive)
+			return !isInstallLockBusy(err)
+		}); stopErr != nil {
+			return stopErr
+		}
+		return err
+	}
+}
+
+// Neither installer can write to a checkout reached through a linked share path.
+// Readers can use it in place, but must honor any existing lock entry.
+func linkedCheckoutWithoutLock(dir string) bool {
+	mod, err := os.Stat(filepath.Join(dir, "go.mod"))
+	if err != nil || !mod.Mode().IsRegular() || !selectedRootIsShare(dir) {
+		return false
+	}
+	share, err := filepath.Abs(UserShareDir())
+	if err != nil {
+		return false
+	}
+	for _, parent := range walkAncestors(share) {
+		if info, err := os.Lstat(parent); err == nil && info.Mode()&os.ModeSymlink != 0 {
+			_, err = os.Lstat(filepath.Join(dir, ".install.lock"))
+			return os.IsNotExist(err)
+		}
+	}
+	return false
 }
 
 // readInstallLock requires installMu. Readers create the lock when absent in
@@ -43,14 +108,39 @@ func readInstallLockAt(dir string) (*os.File, error) {
 }
 
 func readInstallLockAtWith(dir string, open func(string, int, os.FileMode) (*os.File, error), lock func(*os.File, bool) error) (*os.File, error) {
-	return readInstallLockAtWithMode(dir, open, lock, false)
+	return readInstallLockAtWithMode(context.Background(), dir, open, lock, false)
 }
 
-func readInstallLockAtWithMode(dir string, open func(string, int, os.FileMode) (*os.File, error), lock func(*os.File, bool) error, noRecovery bool) (*os.File, error) {
+func checkReadLockDirectory(dir string) error {
+	if !installDirTraversesLink(dir) {
+		return nil
+	}
+	// A link may select a complete release nested below a checkout.
+	// Other linked directories keep the installer's checkout protection.
+	if _, ok := validateRoot(dir); ok && !hasGoMod(dir) && !selectedRootIsShare(dir) {
+		return nil
+	}
+	return requireInstallPath(dir, dir)
+}
+
+func readInstallLockAtWithMode(ctx context.Context, dir string, open func(string, int, os.FileMode) (*os.File, error), lock func(*os.File, bool) error, noRecovery bool) (*os.File, error) {
 	path := filepath.Join(dir, ".install.lock")
 	file, err := open(path, os.O_RDONLY, 0)
 	if os.IsNotExist(err) {
-		file, err = open(path, os.O_CREATE|os.O_RDONLY, 0600)
+		if linkedCheckoutWithoutLock(dir) {
+			return nil, nil
+		}
+		if err := checkReadLockDirectory(dir); err != nil {
+			return nil, err
+		}
+		// O_EXCL prevents creating the target of a dangling lock symlink.
+		file, err = open(path, os.O_CREATE|os.O_EXCL|os.O_RDONLY, 0600)
+		if os.IsExist(err) {
+			file, err = open(path, os.O_RDONLY, 0)
+			if err != nil {
+				return nil, fmt.Errorf("open existing toolchain install lock for reading: %w", err)
+			}
+		}
 	}
 	if os.IsNotExist(err) || errors.Is(err, syscall.ENOTDIR) {
 		return nil, nil
@@ -72,7 +162,7 @@ func readInstallLockAtWithMode(dir string, open func(string, int, os.FileMode) (
 			return nil, fmt.Errorf("toolchain recovery busy; retry after installation")
 		}
 	}
-	file, err = recoverReadLockAt(file, dir)
+	file, err = recoverReadLockAt(ctx, file, dir)
 	if err != nil {
 		return nil, err
 	}
@@ -159,10 +249,10 @@ func recoverExclusive(file *os.File) error {
 // recoverReadLock owns file. It upgrades a pending source recovery to an
 // exclusive lock, then returns the still-held descriptor.
 func recoverReadLock(file *os.File) (*os.File, error) {
-	return recoverReadLockAt(file, UserShareDir())
+	return recoverReadLockAt(context.Background(), file, UserShareDir())
 }
 
-func recoverReadLockAt(file *os.File, dir string) (*os.File, error) {
+func recoverReadLockAt(ctx context.Context, file *os.File, dir string) (*os.File, error) {
 	marker, err := readInstallMarker(file)
 	if err != nil {
 		file.Close()
@@ -180,7 +270,7 @@ func recoverReadLockAt(file *os.File, dir string) (*os.File, error) {
 		return nil, fmt.Errorf("pending source recovery in non-default toolchain directory")
 	}
 	file.Close()
-	file, err = lockInstall()
+	file, err = lockInstallContext(ctx)
 	if err != nil {
 		return nil, err
 	}

@@ -12,7 +12,6 @@ import (
 	"math"
 	"mime"
 	"net/http"
-	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -106,18 +105,18 @@ func (s *Server) handleVisualforceRemoteObjects(w http.ResponseWriter, r *http.R
 
 func (s *Server) visualforceRemoteObjectsDescriptor(pageParts []string) (visualforce.RemoteObjectsDescriptor, error) {
 	pageName := strings.TrimSpace(strings.Join(pageParts, "/"))
-	pageFile, ok, err := lookupPageForRender(s.Source.Project, pageName)
+	page, ok, err := lookupPageForRender(s.Source.Project, pageName)
 	if err != nil {
 		return visualforce.RemoteObjectsDescriptor{}, err
 	}
 	if !ok {
 		return visualforce.RemoteObjectsDescriptor{}, errVisualforceUnknownPage
 	}
-	source, err := os.ReadFile(pageFile)
+	source, err := page.ReadMarkup()
 	if err != nil {
 		return visualforce.RemoteObjectsDescriptor{}, err
 	}
-	tree, err := visualforce.ParseMarkupTree(string(source))
+	tree, err := visualforce.ParseMarkupTree(source)
 	if err != nil {
 		return visualforce.RemoteObjectsDescriptor{}, err
 	}
@@ -156,7 +155,7 @@ func (s *Server) handleVisualforceRemoting(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	pageName := strings.TrimSpace(strings.Join(pageParts, "/"))
-	vfIndex, err := visualforce.LoadProject(s.Source.Project)
+	vfIndex, err := visualforce.LoadProjectForPageRender(s.Source.Project, pageName, true)
 	if err != nil {
 		writeJSON(w, http.StatusOK, visualforceRemotingFailures(requests, err.Error()))
 		return
@@ -208,6 +207,8 @@ func (s *Server) handleVisualforceRemoting(w http.ResponseWriter, r *http.Reques
 			}
 			return nil, err
 		}
+		// The result is built before queued work runs.
+		defer drainCommittedApexCallWork(machine)
 		if value.Kind == vm.ValueDecimal && math.IsNaN(value.Decimal) && (strings.EqualFold(value.Static, "Double") || strings.EqualFold(value.Runtime, "Double")) {
 			return "NaN", nil
 		}
@@ -416,7 +417,7 @@ func (s *Server) handleVisualforcePagePost(w http.ResponseWriter, r *http.Reques
 	ajaxPayload := visualforce.ParseAjaxPayload(formValues)
 	action := ajaxPayload.Action
 	if ajaxPayload.IsAjax {
-		s.renderVisualforceAjaxResponse(w, r.URL.RequestURI(), parts, payload, ajaxPayload, r.Header)
+		s.renderVisualforceAjaxResponse(r.Context(), w, r.URL.RequestURI(), parts, payload, ajaxPayload, r.Header)
 		return
 	}
 	s.renderVisualforceResponse(r.Context(), w, r.URL.RequestURI(), parts, payload, action, formValues, false, r.Header)
@@ -522,15 +523,15 @@ func visualforceFormKeyUsesLastValue(key string, items []string) bool {
 
 func (s *Server) visualforceUploadBindings(parts []string) ([]visualforce.InputFileUploadBinding, error) {
 	pageName := strings.TrimSpace(strings.Join(parts, "/"))
-	pageFile, ok, err := lookupPageForRender(s.Source.Project, pageName)
+	page, ok, err := lookupPageForRender(s.Source.Project, pageName)
 	if err != nil || !ok {
 		return nil, err
 	}
-	source, err := os.ReadFile(pageFile)
+	source, err := page.ReadMarkup()
 	if err != nil {
 		return nil, err
 	}
-	return visualforce.InputFileUploadBindingsFromMarkup(string(source))
+	return visualforce.InputFileUploadBindingsFromMarkup(source)
 }
 
 func visualforceUploadAssignmentString(value any) string {
@@ -551,7 +552,7 @@ func visualforceUploadAssignmentString(value any) string {
 func (s *Server) renderVisualforceResponse(ctx context.Context, w http.ResponseWriter, pageURL string, parts []string, viewState *visualforce.ViewStatePayload, action string, formValues map[string]string, forcePDF bool, requestHeaders ...http.Header) {
 	w.Header().Del("Content-Type")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	result, err := s.renderVisualforceResult(pageURL, parts, viewState, action, formValues, requestHeaders...)
+	result, err := s.renderVisualforceResult(ctx, pageURL, parts, viewState, action, formValues, false, requestHeaders...)
 	if err != nil {
 		writeVisualforceRenderError(w, err, result)
 		return
@@ -624,15 +625,15 @@ func visualforceRequestWantsPDF(r *http.Request) bool {
 
 func (s *Server) visualforcePageHeaderOptions(parts []string) (visualforce.VisualforcePageHeaderOptions, error) {
 	pageName := strings.TrimSpace(strings.Join(parts, "/"))
-	pageFile, ok, err := lookupPageForPreview(s.Source.Project, pageName)
+	page, ok, err := lookupPageForPreview(s.Source.Project, pageName)
 	if err != nil || !ok {
 		return visualforce.VisualforcePageHeaderOptions{}, err
 	}
-	source, err := os.ReadFile(pageFile)
+	source, err := page.ReadMarkup()
 	if err != nil {
 		return visualforce.VisualforcePageHeaderOptions{}, err
 	}
-	return visualforce.VisualforcePageHeaderOptionsFromMarkup(string(source))
+	return visualforce.VisualforcePageHeaderOptionsFromMarkup(source)
 }
 
 func applyVisualforcePageHeaders(header http.Header, options visualforce.VisualforcePageHeaderOptions, defaultContentType string) {
@@ -677,10 +678,10 @@ func applyVisualforceRequestResponse(w http.ResponseWriter, result visualforce.P
 	}
 }
 
-func (s *Server) renderVisualforceAjaxResponse(w http.ResponseWriter, pageURL string, parts []string, viewState *visualforce.ViewStatePayload, payload visualforce.AjaxPayload, requestHeaders ...http.Header) {
+func (s *Server) renderVisualforceAjaxResponse(ctx context.Context, w http.ResponseWriter, pageURL string, parts []string, viewState *visualforce.ViewStatePayload, payload visualforce.AjaxPayload, requestHeaders ...http.Header) {
 	w.Header().Del("Content-Type")
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	result, err := s.renderVisualforceResult(pageURL, parts, viewState, payload.Action, payload.SubmittedFields, requestHeaders...)
+	result, err := s.renderVisualforceResult(ctx, pageURL, parts, viewState, payload.Action, payload.SubmittedFields, true, requestHeaders...)
 	var response visualforce.PartialResponse
 	if err != nil {
 		var actionError *vm.UIActionError
@@ -721,9 +722,9 @@ func (s *Server) renderVisualforceAjaxResponse(w http.ResponseWriter, pageURL st
 
 var errVisualforceUnknownPage = errors.New("unknown Visualforce page")
 
-func (s *Server) renderVisualforceResult(pageURL string, parts []string, viewState *visualforce.ViewStatePayload, action string, formValues map[string]string, requestHeaders ...http.Header) (visualforce.PageRenderResult, error) {
+func (s *Server) renderVisualforceResult(ctx context.Context, pageURL string, parts []string, viewState *visualforce.ViewStatePayload, action string, formValues map[string]string, htmlFragment bool, requestHeaders ...http.Header) (visualforce.PageRenderResult, error) {
 	pageName := strings.TrimSpace(strings.Join(parts, "/"))
-	pageFile, ok, err := lookupPageForPreview(s.Source.Project, pageName)
+	page, ok, err := lookupPageForPreview(s.Source.Project, pageName)
 	if err != nil {
 		return visualforce.PageRenderResult{}, err
 	}
@@ -734,7 +735,7 @@ func (s *Server) renderVisualforceResult(pageURL string, parts []string, viewSta
 	if err != nil {
 		return visualforce.PageRenderResult{}, err
 	}
-	if diag := visualforceExpressionDiagnostic(pageFile); diag != nil {
+	if diag := visualforceExpressionDiagnostic(page); diag != nil {
 		return visualforce.PageRenderResult{HTML: visualforceRenderErrorOverlay(diag), Error: diag}, nil
 	}
 
@@ -743,7 +744,7 @@ func (s *Server) renderVisualforceResult(pageURL string, parts []string, viewSta
 		return visualforce.PageRenderResult{}, setupErr
 	}
 	machine.SetCurrentUser(executionUser)
-	vfIndex, err := visualforce.LoadProject(s.Source.Project)
+	vfIndex, err := visualforce.LoadProjectForPageRender(s.Source.Project, pageName, true)
 	if err != nil {
 		return visualforce.PageRenderResult{}, err
 	}
@@ -764,6 +765,7 @@ func (s *Server) renderVisualforceResult(pageURL string, parts []string, viewSta
 		ViewState:       viewState,
 		FormValues:      formValues,
 		Action:          action,
+		HTMLFragment:    htmlFragment,
 		Debug:           true,
 		ViewStateSecret: secret,
 	}
@@ -777,7 +779,7 @@ func (s *Server) renderVisualforceResult(pageURL string, parts []string, viewSta
 		req.PageURL = "/apex/" + pageName
 	}
 	lightningUnavailable := false
-	if cfg, ok, err := s.lightningBootstrapConfigLocked(); err != nil {
+	if cfg, ok, err := s.lightningBootstrapConfigLocked(ctx); err != nil {
 		lightningUnavailable = true
 	} else if ok {
 		cfg.PageReference = visualforcePageReference(pageName, req.PageURL)
@@ -785,7 +787,7 @@ func (s *Server) renderVisualforceResult(pageURL string, parts []string, viewSta
 	}
 	result, err := visualforce.RenderPage(req)
 	if err != nil && result.Error != nil {
-		enrichVisualforceRenderError(result.Error, pageFile)
+		enrichVisualforceRenderError(result.Error, page)
 		if result.HTML != "" {
 			result.HTML = visualforceRenderErrorOverlay(result.Error)
 		}
@@ -923,29 +925,29 @@ func writeVisualforceRenderError(w http.ResponseWriter, err error, result visual
 	writeSalesforceError(w, errUnsupportedFeature, err.Error())
 }
 
-func visualforceExpressionDiagnostic(pageFile string) *visualforce.RenderError {
-	source, err := os.ReadFile(pageFile)
+func visualforceExpressionDiagnostic(page visualforce.Page) *visualforce.RenderError {
+	source, err := page.ReadMarkup()
 	if err != nil {
 		return nil
 	}
-	tree, err := visualforce.ParseMarkupTree(string(source))
+	tree, err := visualforce.ParseMarkupTree(source)
 	if err != nil {
-		return &visualforce.RenderError{Message: "parse Visualforce markup: " + err.Error(), File: pageFile}
+		return &visualforce.RenderError{Message: "parse Visualforce markup: " + err.Error(), File: page.File}
 	}
-	return firstVisualforceExpressionDiagnostic(tree, pageFile)
+	return firstVisualforceExpressionDiagnostic(tree, page.File)
 }
 
-func enrichVisualforceRenderError(renderErr *visualforce.RenderError, pageFile string) {
+func enrichVisualforceRenderError(renderErr *visualforce.RenderError, page visualforce.Page) {
 	if renderErr == nil {
 		return
 	}
 	if strings.TrimSpace(renderErr.File) == "" {
-		renderErr.File = pageFile
+		renderErr.File = page.File
 	}
 	if strings.TrimSpace(renderErr.Expr) != "" {
 		return
 	}
-	if diag := visualforceExpressionDiagnostic(pageFile); diag != nil {
+	if diag := visualforceExpressionDiagnostic(page); diag != nil {
 		renderErr.Expr = diag.Expr
 		if renderErr.Line == 0 {
 			renderErr.Line = diag.Line
@@ -1167,26 +1169,28 @@ func (s *Server) visualforceRuntime() (*vm.VM, error) {
 	return machine, nil
 }
 
-func lookupPageForRender(p project.Project, name string) (string, bool, error) {
-	return lookupVisualforcePage(p, name, visualforce.LoadProject)
+func lookupPageForRender(p project.Project, name string) (visualforce.Page, bool, error) {
+	return lookupVisualforcePage(p, name, func(p project.Project) (visualforce.Index, error) {
+		return visualforce.LoadProjectForPageRender(p, name, true)
+	})
 }
 
 // Only preview diagnostics and response headers defer expression validation.
 // Dispatch and upload callers use the strict lookupPageForRender path.
-func lookupPageForPreview(p project.Project, name string) (string, bool, error) {
-	return lookupVisualforcePage(p, name, visualforce.LoadProjectForRender)
+func lookupPageForPreview(p project.Project, name string) (visualforce.Page, bool, error) {
+	return lookupVisualforcePage(p, name, func(p project.Project) (visualforce.Index, error) {
+		return visualforce.LoadProjectForPageRender(p, name, false)
+	})
 }
 
-func lookupVisualforcePage(p project.Project, name string, load func(project.Project) (visualforce.Index, error)) (string, bool, error) {
+func lookupVisualforcePage(p project.Project, name string, load func(project.Project) (visualforce.Index, error)) (visualforce.Page, bool, error) {
 	if name == "" {
-		return "", false, nil
+		return visualforce.Page{}, false, nil
 	}
 	idx, err := load(p)
 	if err != nil {
-		return "", false, err
+		return visualforce.Page{}, false, err
 	}
-	if page, ok := idx.Page(name); ok {
-		return page.File, true, nil
-	}
-	return "", false, nil
+	page, ok := idx.Page(name)
+	return page, ok, nil
 }

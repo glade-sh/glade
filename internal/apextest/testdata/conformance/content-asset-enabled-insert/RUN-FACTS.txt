@@ -1,0 +1,14 @@
+Native observations and probe sources copied from origin/campaign/advisor/version-oracle, advisor/oracle/families/content-asset-enabled-insert.
+Source README reports Salesforce scratch-org captures and verified scratch deletion. The original captures used saved @IsTest methods at API versions 50.0, 58.0, 62.0, and 68.0. org.tsv is the native oracle; glade.tsv records the prior Glade replay.
+The original and Base64-encoded two-record probes are separate controls. Native debug transport converts the pipe delimiter to an HTML entity in unencoded output.
+Oracle commit: 3297c1028a8a34d415942a848d10ece4c87ace71.
+
+Additional neighbor probes captured 2026-11-24 on saved-test and anonymous routes using the versions in org-neighbors.tsv. Saved tests use an assertion for Base64 transport; anonymous code rolls back its changes. The disposable Developer scratch org was deleted and deletion verified.
+
+Additional controls captured 2026-11-24 in a disposable scratch org requested with Developer edition. The org was deleted and its removal verified. APIs 50.0, 58.0, 62.0 and 68.0 used the saved @IsTest and Execute Anonymous routes; the anonymous source rolls back, and the saved test transports its observation by assertion. org-controls.tsv records the eight native observations. A prior capture was discarded after its anonymous transaction persisted records; ContentDocument and ContentAsset counts were verified zero before the retained captures. An independent ContentAsset insert with DeveloperName alone failed with REQUIRED_FIELD_MISSING for MasterLabel; no populated independent seed was established.
+SHA-256 control-anonymous.apex: 2adacc1af43b4fd7bf6b0287a2ecabf73ae110b79c8f891c11a31bafeeeffde7
+SHA-256 control-saved.cls: deb82e7463b74b750d591936c444b14f44cc708617629192aacd18d9d62749d2
+
+Independent seed controls captured 2026-11-24 at API 68.0 via Execute Anonymous in two additional disposable scratch orgs requested with Developer edition; deletion returned success for both. Supplying ContentDocumentId in an insert constructor was rejected at compile time. A separate insert with DeveloperName and MasterLabel succeeded; filtered and unfiltered ContentAsset counts were both one. The successful source rolls back. org-independent.tsv records both outcomes.
+SHA-256 independent-document-seed.apex: 72bf18d33d5ed85c6fc46652a5815588031344e219850035ed866786c30cc91f
+SHA-256 independent-seed.apex: ae600bc325c3a88f77a950415c4cbd73b842fa05d39ed47f06f7f60c77fdef77

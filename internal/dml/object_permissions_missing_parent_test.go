@@ -8,7 +8,7 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// case289_followups/org.tsv:12, :96, :184, :268 (OPV8, API 62.0 and 67.0,
+// case289_followups/org.tsv (OPV8, API 62.0 and 67.0,
 // isTest and anonymous): inserting ObjectPermissions whose ParentId names no
 // permission set fails with INVALID_CROSS_REFERENCE_KEY "invalid cross
 // reference id" and no field list.

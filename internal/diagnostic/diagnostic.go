@@ -20,6 +20,16 @@ type Position struct {
 	Offset int `json:"offset,omitempty"`
 }
 
+// WithOrigin maps a position in a source fragment into the enclosing source.
+func (p Position) WithOrigin(origin Position) Position {
+	if p.Line == 1 {
+		p.Column += origin.Column - 1
+	}
+	p.Line += origin.Line - 1
+	p.Offset += origin.Offset
+	return p
+}
+
 type Range struct {
 	Start Position `json:"start"`
 	End   Position `json:"end"`
@@ -36,11 +46,25 @@ type Diagnostic struct {
 	// keeps the richer local explanation for editors and existing consumers.
 	NativeMessage string `json:"nativeMessage,omitempty"`
 	NativeLine    *int   `json:"nativeLine,omitempty"`
+	// HasNativeTokenRange marks a Range set to the token reported by the native compiler.
+	HasNativeTokenRange bool `json:"hasNativeTokenRange,omitempty"`
+	// NativeLineAbsolute marks a native line override in request coordinates.
+	NativeLineAbsolute bool `json:"-"`
+	// NativePosition identifies the Apex compiler's caret when it points
+	// at a different token from the local diagnostic.
+	NativePosition *Position `json:"nativePosition,omitempty"`
+	// HistoricalQueryField marks a query field rejection for the saved-source
+	// check used by anonymous execution. The diagnostic keeps its query code.
+	HistoricalQueryField bool `json:"-"`
 	// RequiredBy names the supertype that declares a method a class must
 	// implement, on a missing-implementation diagnostic. The test compile
 	// gate uses it to tell an error caused by an invalid supertype from the
 	// class's own error.
 	RequiredBy string `json:"requiredBy,omitempty"`
+	// IncompatibleMethodOwner identifies the resolved source type of a method
+	// call whose arguments no longer match any signature. The compile gate
+	// consumes this metadata, including from semantic cache snapshots.
+	IncompatibleMethodOwner string `json:"-"`
 	// SchemaObject identifies the object whose metadata is invalid. Consumers
 	// can attribute static dependencies even when the schema has no source file.
 	SchemaObject string `json:"schemaObject,omitempty"`

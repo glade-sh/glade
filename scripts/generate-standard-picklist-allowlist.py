@@ -5,6 +5,7 @@ import csv
 import gzip
 import io
 import json
+import re
 from pathlib import Path
 import subprocess
 
@@ -21,6 +22,35 @@ REVIEWED = {
     'Existing Customer - Upgrade', 'New Customer', 'Partner Referral',
     'Phone Inquiry', 'Purchased List',
 }
+
+
+# The allowlist holds public standard values only. The glade-tools sanitizer rejects
+# custom entities (a known custom suffix, or two namespace separators) and the
+# repository must not carry them or the catalog's missing-label placeholder.
+CUSTOM_SUFFIX = re.compile(r'__(?:c|e|mdt|x|kav|b|r|s|share|history|feed|tag|ka|pe|changeevent|viewstat|votestat)$', re.I)
+
+
+def standard_value(value):
+    return not (CUSTOM_SUFFIX.search(value) or value.count('__') >= 2 or 'MISSING LABEL' in value)
+
+
+def encode(values):
+    data = (json.dumps(sorted(values, key=lambda value: value.encode('utf-8')), ensure_ascii=False, separators=(',', ':')) + '\n').encode()
+    buffer = io.BytesIO()
+    with gzip.GzipFile(fileobj=buffer, mode='wb', filename='', mtime=0) as stream:
+        stream.write(data)
+    return buffer.getvalue()
+
+
+def refilter():
+    """Drop custom-entity and placeholder values from the existing output.
+
+    The recorded public revision that generate() reads is not available in every
+    checkout, so the filter can also be applied to the checked-in file directly.
+    """
+    values = json.loads(gzip.decompress(OUTPUT.read_bytes()))
+    kept = [value for value in values if standard_value(value)]
+    return encode(kept), [value for value in values if not standard_value(value)]
 
 
 def generate():
@@ -41,17 +71,19 @@ def generate():
     if entries != [{'active': True, 'defaultValue': False, 'label': 'Pick Up', 'value': 'Pickup'}]:
         raise ValueError('captured entry changed; review its public provenance before adding it')
     values.add(entries[0]['value'])
-    data = (json.dumps(sorted(values, key=lambda value: value.encode('utf-8')), ensure_ascii=False, separators=(',', ':')) + '\n').encode()
-    buffer = io.BytesIO()
-    with gzip.GzipFile(fileobj=buffer, mode='wb', filename='', mtime=0) as stream:
-        stream.write(data)
-    return buffer.getvalue()
+    return encode({value for value in values if standard_value(value)})
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--refilter', action='store_true', help='drop custom-entity and placeholder values from the existing output')
     args = parser.parse_args()
+    if args.refilter:
+        data, removed = refilter()
+        OUTPUT.write_bytes(data)
+        print('removed %d values: %s' % (len(removed), json.dumps(removed, ensure_ascii=False)))
+        return
     result = generate()
     if args.check:
         if OUTPUT.read_bytes() != result:

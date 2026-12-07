@@ -1,0 +1,7 @@
+id	api	route	source	expected
+clear-1	62.0	@IsTest	ChildDateRollupTest.clearLatest	org.tsv:2
+clear-2	62.0	@IsTest	ChildDateRollupTest.clearLatestTwo	org.tsv:3
+clear-1	67.0	@IsTest	ChildDateRollupTest.clearLatest	org.tsv:4
+clear-2	67.0	@IsTest	ChildDateRollupTest.clearLatestTwo	org.tsv:5
+clear-1	68.0	@IsTest	ChildDateRollupTest.clearLatest	org.tsv:6
+clear-2	68.0	@IsTest	ChildDateRollupTest.clearLatestTwo	org.tsv:7

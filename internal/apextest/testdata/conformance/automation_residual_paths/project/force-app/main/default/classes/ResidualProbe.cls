@@ -56,4 +56,7 @@
  @IsTest static void flowApexThrowSave(){ System.assert(false,'OBSERVED|flowApexThrowSave|'+ResidualRun.run('flowApexThrowSave')); }
  @IsTest static void flowApexThrowCaught(){ System.assert(false,'OBSERVED|flowApexThrowCaught|'+ResidualRun.run('flowApexThrowCaught')); }
  @IsTest static void criteria(){ System.assert(false,'OBSERVED|criteria|'+ResidualRun.run('criteria')); }
+ @IsTest static void noAction(){
+  obs('noAction',res(Database.insert(new Parcel__c(Name='accepted'),false,AccessLevel.SYSTEM_MODE)));
+ }
 }

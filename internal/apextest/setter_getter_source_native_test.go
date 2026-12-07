@@ -42,7 +42,7 @@ func TestSetterGetterSourceRoutesNative(t *testing.T) {
 					counts[result.ClassName+"."+result.MethodName]++
 					switch result.MethodName {
 					case "nullReject", "qualifiedSame", "sameMember":
-						if result.Problem == nil || result.Problem.Type != "NullPointerException" || !strings.HasPrefix(result.Problem.Message, "Attempt to de-reference a null object") {
+						if result.Problem == nil || result.Problem.Type != "System.NullPointerException" || result.Problem.ResultMessage() != "Attempt to de-reference a null object" {
 							t.Errorf("%s.%s: native null pointer, local result: %+v", result.ClassName, result.MethodName, result)
 						}
 					case "directBacking", "otherGetter", "sameHelper", "sameSafeObserve":

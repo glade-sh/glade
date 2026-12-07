@@ -1,0 +1,7 @@
+cluster	status	api_versions	evidence
+U0143	FIXED	50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0	internal/apextest/testdata/conformance/assignment_save_user_routes/without_active_rule/org.tsv:2
+U0153	FIXED	50.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0	internal/apextest/testdata/conformance/assignment_save_user_routes/without_active_rule/org.tsv:21
+U0172	FIXED	50.0,52.0,53.0,54.0,55.0,58.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0	internal/apextest/testdata/conformance/assignment_save_user_routes/without_active_rule/org.tsv:40
+U0246	FIXED	51.0,56.0,57.0,59.0,68.0	internal/apextest/testdata/conformance/assignment_save_user_routes/without_active_rule/org.tsv:41
+U0349	FIXED	51.0	internal/apextest/testdata/conformance/assignment_save_user_routes/without_active_rule/org.tsv:60
+U0351	FIXED	51.0	internal/apextest/testdata/conformance/assignment_save_user_routes/without_active_rule/org.tsv:22

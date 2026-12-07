@@ -58,9 +58,12 @@ func fieldZeroMask(field *storage.Field) uint32 {
 
 func captureZeroFieldFlags(org storage.OrgState) []zeroFieldFlags {
 	var flags []zeroFieldFlags
+	// The flag accessors only read this copy during fieldZeroMask.
+	var field storage.Field
 	for objectName, object := range org.Objects {
 		entry := zeroFieldFlags{Object: objectName}
-		for fieldName, field := range object.Definition.Fields {
+		var fieldName string
+		for fieldName, field = range object.Definition.Fields {
 			if mask := fieldZeroMask(&field); mask != 0 {
 				entry.Fields = append(entry.Fields, fieldName)
 				entry.Masks = append(entry.Masks, mask)

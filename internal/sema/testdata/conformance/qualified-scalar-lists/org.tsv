@@ -1,0 +1,39 @@
+api	route	diagnostic
+50.0	anonymous	Invalid type: System.Id
+50.0	istest	Invalid type: System.Id; Invalid type: System.Decimal; Invalid type: System.Date; Invalid type: System.Datetime; Invalid type: System.Boolean
+51.0	anonymous	Invalid type: System.Id
+51.0	istest	Invalid type: System.Id; Invalid type: System.Decimal; Invalid type: System.Date; Invalid type: System.Datetime; Invalid type: System.Boolean
+52.0	anonymous	Invalid type: System.Id
+52.0	istest	Invalid type: System.Id; Invalid type: System.Decimal; Invalid type: System.Date; Invalid type: System.Datetime; Invalid type: System.Boolean
+53.0	anonymous	Invalid type: System.Id
+53.0	istest	Invalid type: System.Id; Invalid type: System.Decimal; Invalid type: System.Date; Invalid type: System.Datetime; Invalid type: System.Boolean
+54.0	anonymous	Invalid type: System.Id
+54.0	istest	Invalid type: System.Id; Invalid type: System.Decimal; Invalid type: System.Date; Invalid type: System.Datetime; Invalid type: System.Boolean
+55.0	anonymous	Invalid type: System.Id
+55.0	istest	Invalid type: System.Id; Invalid type: System.Decimal; Invalid type: System.Date; Invalid type: System.Datetime; Invalid type: System.Boolean
+56.0	anonymous	Invalid type: System.Id
+56.0	istest	Invalid type: System.Id; Invalid type: System.Decimal; Invalid type: System.Date; Invalid type: System.Datetime; Invalid type: System.Boolean
+57.0	anonymous	Invalid type: System.Id
+57.0	istest	Invalid type: System.Id; Invalid type: System.Decimal; Invalid type: System.Date; Invalid type: System.Datetime; Invalid type: System.Boolean
+58.0	anonymous	Invalid type: System.Id
+58.0	istest	Invalid type: System.Id; Invalid type: System.Decimal; Invalid type: System.Date; Invalid type: System.Datetime; Invalid type: System.Boolean
+59.0	anonymous	Invalid type: System.Id
+59.0	istest	Invalid type: System.Id; Invalid type: System.Decimal; Invalid type: System.Date; Invalid type: System.Datetime; Invalid type: System.Boolean
+60.0	anonymous	Invalid type: System.Id
+60.0	istest	Invalid type: System.Id; Invalid type: System.Decimal; Invalid type: System.Date; Invalid type: System.Datetime; Invalid type: System.Boolean
+61.0	anonymous	Invalid type: System.Id
+61.0	istest	Invalid type: System.Id; Invalid type: System.Decimal; Invalid type: System.Date; Invalid type: System.Datetime; Invalid type: System.Boolean
+62.0	anonymous	Invalid type: System.Id
+62.0	istest	Invalid type: System.Id; Invalid type: System.Decimal; Invalid type: System.Date; Invalid type: System.Datetime; Invalid type: System.Boolean
+63.0	anonymous	Invalid type: System.Id
+63.0	istest	Invalid type: System.Id; Invalid type: System.Decimal; Invalid type: System.Date; Invalid type: System.Datetime; Invalid type: System.Boolean
+64.0	anonymous	Invalid type: System.Id
+64.0	istest	Invalid type: System.Id; Invalid type: System.Decimal; Invalid type: System.Date; Invalid type: System.Datetime; Invalid type: System.Boolean
+65.0	anonymous	Invalid type: System.Id
+65.0	istest	Invalid type: System.Id; Invalid type: System.Decimal; Invalid type: System.Date; Invalid type: System.Datetime; Invalid type: System.Boolean
+66.0	anonymous	Invalid type: System.Id
+66.0	istest	Invalid type: System.Id; Invalid type: System.Decimal; Invalid type: System.Date; Invalid type: System.Datetime; Invalid type: System.Boolean
+67.0	anonymous	Invalid type: System.Id
+67.0	istest	Invalid type: System.Id; Invalid type: System.Decimal; Invalid type: System.Date; Invalid type: System.Datetime; Invalid type: System.Boolean
+68.0	anonymous	Invalid type: System.Id
+68.0	istest	Invalid type: System.Id; Invalid type: System.Decimal; Invalid type: System.Date; Invalid type: System.Datetime; Invalid type: System.Boolean

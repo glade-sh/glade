@@ -13,6 +13,7 @@ import (
 	"sync"
 
 	"github.com/glade-sh/glade/internal/apexast"
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/namespaceremap"
 	"github.com/glade-sh/glade/internal/packageartifact"
@@ -47,7 +48,7 @@ type Index struct {
 	Subset             bool `json:"-"`
 	projectIdentity    string
 	sourceDigests      *SourceDigestSet
-	apexMetadataInputs map[sourceOccurrenceKey]ApexMetadataInput
+	apexMetadataInputs map[SourceOccurrenceKey]ApexMetadataInput
 }
 
 type ProjectInfo struct {
@@ -84,6 +85,9 @@ type TypeSymbol struct {
 	SourceRoot            string                  `json:"sourceRoot,omitempty"`
 	Version               string                  `json:"version,omitempty"`
 	EffectiveAPIVersion   string                  `json:"effectiveApiVersion,omitempty"`
+	RequestedAPIVersion   string                  `json:"requestedApiVersion,omitempty"`
+	// DiagnosticAPIVersion is the project API used to check source with invalid metadata.
+	DiagnosticAPIVersion *string `json:"diagnosticApiVersion,omitempty"`
 	// SourceBacked marks a symbol parsed from an Apex source occurrence held by
 	// BuildArtifacts. Generated metadata and serialized artifact types may have
 	// a File for diagnostics without having a readable Apex source snapshot.
@@ -134,6 +138,9 @@ type TriggerSymbol struct {
 	SourceRoot            string                `json:"sourceRoot,omitempty"`
 	Version               string                `json:"version,omitempty"`
 	EffectiveAPIVersion   string                `json:"effectiveApiVersion,omitempty"`
+	RequestedAPIVersion   string                `json:"requestedApiVersion,omitempty"`
+	// DiagnosticAPIVersion is the project API used to check source with invalid metadata.
+	DiagnosticAPIVersion *string `json:"diagnosticApiVersion,omitempty"`
 	// SourceBacked has the same source-arena contract as TypeSymbol.
 	SourceBacked bool              `json:"sourceBacked,omitempty"`
 	ObjectName   string            `json:"objectName"`
@@ -710,13 +717,36 @@ func setApexMetadataCaptureHookForTesting(hook func(string)) func() {
 	}
 }
 
-func captureApexMetadataInput(read func(string) ([]byte, error), path, fallback string) (ApexMetadataInput, string) {
+type apexSourceVersions struct {
+	effective, requested, floorNotice string
+	diagnostic                        *string
+}
+
+// captureApexMetadataInput reads a source file's companion metadata and
+// resolves its effective API version. A version below the checked window
+// floor runs at the floor; the returned notice identifies the requested version.
+func captureApexMetadataInput(read func(string) ([]byte, error), path, fallback string) (ApexMetadataInput, apexSourceVersions) {
 	data, err := read(path + "-meta.xml") // #nosec G304 -- fixed metadata companion for an indexed Apex source.
 	input := ApexMetadataInput{}
-	effective := fallback
+	versions := apexSourceVersions{effective: fallback}
 	if err == nil {
-		input = ApexMetadataInput{Present: true, Digest: sha256.Sum256(data)}
-		effective = project.EffectiveSourceAPIVersionFromMetadata(data, fallback)
+		input = capturePresentApexMetadata(data)
+		if input.SavedAPIVersion != "" {
+			versions.effective = input.SavedAPIVersion
+		}
+	}
+	versions.floorNotice = apexversion.SourceFloorNotice(versions.effective, "")
+	versions.requested = versions.effective
+	if versions.requested != "" {
+		if normalized, err := apexversion.NormalizeSource(versions.requested); err == nil {
+			versions.requested = normalized
+			versions.effective = normalized
+		} else if input.Present {
+			versions.diagnostic = &fallback
+		}
+	}
+	if versions.floorNotice != "" {
+		versions.effective = fmt.Sprintf("%d.0", apexversion.MinSourceMajor)
 	}
 	apexMetadataCaptureHookMu.RLock()
 	hook := apexMetadataCaptureHook
@@ -724,7 +754,7 @@ func captureApexMetadataInput(read func(string) ([]byte, error), path, fallback 
 	if hook != nil {
 		hook(path)
 	}
-	return input, effective
+	return input, versions
 }
 
 func sourceStillMatches(path string, expected [sha256.Size]byte, readers ...func(string) ([]byte, error)) bool {
@@ -749,12 +779,13 @@ func projectSymbolFiles(parser *apexast.Parser, p project.Project, dependency bo
 	if len(p.ApexFiles) == 0 {
 		return nil
 	}
+	resolveNamespace := p.SourceNamespaceResolver()
 	if len(p.ApexFiles) == 1 {
 		fileNamespace := namespace
 		if !dependency {
-			fileNamespace = p.SourceNamespaceForFile(p.ApexFiles[0], namespace)
+			fileNamespace = resolveNamespace(p.ApexFiles[0], namespace)
 		}
-		return []projectSymbolFile{projectSymbolFileFromPath(p.ReadFile, p.Inputs() != nil, parser, p.ApexFiles[0], p.Root, p.SourceAPIVersion, dependency, fileNamespace, version, sourceRemaps, sources)}
+		return []projectSymbolFile{projectSymbolFileFromPath(p.ReadFile, p.Inputs() != nil, parser, p.ApexFiles[0], p.Root, p.RequestedSourceVersion(), dependency, fileNamespace, version, sourceRemaps, sources)}
 	}
 	workers := runtime.GOMAXPROCS(0)
 	if workers < 1 {
@@ -787,11 +818,11 @@ func projectSymbolFiles(parser *apexast.Parser, p project.Project, dependency bo
 			for job := range jobs {
 				fileNamespace := namespace
 				if !dependency {
-					fileNamespace = p.SourceNamespaceForFile(job.Path, namespace)
+					fileNamespace = resolveNamespace(job.Path, namespace)
 				}
 				results <- result{
 					Index: job.Index,
-					File:  projectSymbolFileFromPath(p.ReadFile, p.Inputs() != nil, localParser, job.Path, p.Root, p.SourceAPIVersion, dependency, fileNamespace, version, sourceRemaps, sources),
+					File:  projectSymbolFileFromPath(p.ReadFile, p.Inputs() != nil, localParser, job.Path, p.Root, p.RequestedSourceVersion(), dependency, fileNamespace, version, sourceRemaps, sources),
 				}
 			}
 		}()
@@ -832,8 +863,11 @@ func projectSymbolFileFromPath(read func(string) ([]byte, error), pinned bool, p
 		return out
 	}
 	out.Source = &source
-	var effectiveAPIVersion string
-	out.Metadata, effectiveAPIVersion = captureApexMetadataInput(read, path, fallbackAPIVersion)
+	metadata, versions := captureApexMetadataInput(read, path, fallbackAPIVersion)
+	out.Metadata = metadata
+	if versions.floorNotice != "" {
+		out.Diagnostics = append(out.Diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Warning, Code: "GLADEVERSION001", Message: versions.floorNotice, File: path})
+	}
 	if !sourceStillMatches(path, source.Digest()) || (!pinned && !metadataStillMatches(read, path, out.Metadata)) {
 		out.Diagnostics = append(out.Diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADETYPE001", Message: "Apex source changed while capturing companion metadata", File: path})
 		return out
@@ -847,12 +881,14 @@ func projectSymbolFileFromPath(read func(string) ([]byte, error), pinned bool, p
 	for _, decl := range file.Declarations {
 		switch decl.Kind {
 		case apexast.DeclarationClass, apexast.DeclarationInterface, apexast.DeclarationEnum:
-			for _, sym := range typeSymbolsFromDeclaration(path, decl, "", 0, false) {
+			for _, sym := range appendTypeSymbolsFromDeclaration(nil, path, decl, "", 0, false) {
 				sym.Namespace = namespace
 				sym.SourceNamespaceRemaps = append([]namespaceremap.Rule(nil), sourceRemaps...)
 				sym.SourceRoot = root
 				sym.Version = version
-				sym.EffectiveAPIVersion = effectiveAPIVersion
+				sym.EffectiveAPIVersion = versions.effective
+				sym.RequestedAPIVersion = versions.requested
+				sym.DiagnosticAPIVersion = versions.diagnostic
 				sym.SourceBacked = true
 				sym.Dependency = dependency
 				out.Types = append(out.Types, sym)
@@ -864,7 +900,9 @@ func projectSymbolFileFromPath(read func(string) ([]byte, error), pinned bool, p
 				SourceNamespaceRemaps: append([]namespaceremap.Rule(nil), sourceRemaps...),
 				SourceRoot:            root,
 				Version:               version,
-				EffectiveAPIVersion:   effectiveAPIVersion,
+				EffectiveAPIVersion:   versions.effective,
+				RequestedAPIVersion:   versions.requested,
+				DiagnosticAPIVersion:  versions.diagnostic,
 				SourceBacked:          true,
 				ObjectName:            decl.ObjectName,
 				Events:                decl.Events,
@@ -1197,14 +1235,15 @@ type incrementalResolvedSource struct {
 }
 
 type incrementalProjectConfigIdentity struct {
-	Root                 string
-	Namespace            string
-	SourceNamespaces     []string
-	SourceNamespaceRoots map[string]string
-	SourceAPIVersion     string
-	PackageDirectories   []project.PackageDirectory
-	NamespaceRemaps      []namespaceremap.Rule
-	ApexSourceSelection  []string
+	Root                      string
+	Namespace                 string
+	SourceNamespaces          []string
+	SourceNamespaceRoots      map[string]string
+	SourceAPIVersion          string
+	RequestedSourceAPIVersion string
+	PackageDirectories        []project.PackageDirectory
+	NamespaceRemaps           []namespaceremap.Rule
+	ApexSourceSelection       []string
 }
 
 type incrementalManagedDependencyIdentity struct {
@@ -1260,7 +1299,7 @@ const permissionMutingDiagnosticCode = "GLADEPERMMUTE001"
 
 func permissionMutingDigests(p project.Project) map[string]string {
 	files := project.PermissionMutingMetadataFiles(p)
-	if len(p.MutingPermissionSetFiles) == 0 {
+	if len(files) == 0 {
 		return nil
 	}
 	digests := make(map[string]string, len(files))
@@ -1306,14 +1345,15 @@ func incrementalProjectConfigForIdentity(p project.Project) incrementalProjectCo
 		selection = selected
 	}
 	return incrementalProjectConfigIdentity{
-		Root:                 p.Root,
-		Namespace:            p.Namespace,
-		SourceNamespaces:     p.SourceNamespaces,
-		SourceNamespaceRoots: p.SourceNamespaceRoots,
-		SourceAPIVersion:     p.SourceAPIVersion,
-		PackageDirectories:   p.PackageDirectories,
-		NamespaceRemaps:      p.NamespaceRemaps,
-		ApexSourceSelection:  selection,
+		Root:                      p.Root,
+		Namespace:                 p.Namespace,
+		SourceNamespaces:          p.SourceNamespaces,
+		SourceNamespaceRoots:      p.SourceNamespaceRoots,
+		SourceAPIVersion:          p.SourceAPIVersion,
+		RequestedSourceAPIVersion: p.RequestedSourceVersion(),
+		PackageDirectories:        p.PackageDirectories,
+		NamespaceRemaps:           p.NamespaceRemaps,
+		ApexSourceSelection:       selection,
 	}
 }
 
@@ -1411,7 +1451,7 @@ func incrementalSourceOwners(previous Index, p project.Project) ([]incrementalSo
 		metadata: incrementalSourceMetadata{
 			namespace:  p.Namespace,
 			root:       p.Root,
-			apiVersion: p.SourceAPIVersion,
+			apiVersion: p.RequestedSourceVersion(),
 		},
 		dependencyIndex: -1,
 		supported:       true,
@@ -1437,7 +1477,7 @@ func incrementalSourceOwners(previous Index, p project.Project) ([]incrementalSo
 				namespaceRemaps: cloneIncrementalNamespaceRemaps(dep.Project.NamespaceRemaps),
 				root:            dep.Project.Root,
 				version:         dep.Version,
-				apiVersion:      dep.Project.SourceAPIVersion,
+				apiVersion:      dep.Project.RequestedSourceVersion(),
 				dependency:      true,
 			},
 			dependencyIndex: dependencyIndex,
@@ -1453,7 +1493,7 @@ func incrementalSourceOwners(previous Index, p project.Project) ([]incrementalSo
 			metadata: incrementalSourceMetadata{
 				namespace:  shim.Namespace,
 				root:       shim.Project.Root,
-				apiVersion: shim.Project.SourceAPIVersion,
+				apiVersion: shim.Project.RequestedSourceVersion(),
 				dependency: true,
 			},
 			dependencyIndex: -1,
@@ -1721,18 +1761,6 @@ func updateApexFilesIncrementalWithLoadedProject(previous Index, changedPaths, d
 		}
 	}
 
-	seenTypes := make(map[string]TypeSymbol)
-	for _, typ := range previous.Types {
-		if deleted[cleanFilePath(typ.File)] || changed[cleanFilePath(typ.File)] {
-			continue
-		}
-		key := namespaceTypeKey(typ.Namespace, typ.Name)
-		if _, exists := seenTypes[key]; exists {
-			return Index{}, false
-		}
-		seenTypes[key] = typ
-		idx.Types = append(idx.Types, typ)
-	}
 	seenTriggers := make(map[string]bool, len(previous.Triggers)+1)
 	for _, trigger := range previous.Triggers {
 		if deleted[cleanFilePath(trigger.File)] || changed[cleanFilePath(trigger.File)] {
@@ -1741,7 +1769,7 @@ func updateApexFilesIncrementalWithLoadedProject(previous Index, changedPaths, d
 		seenTriggers[namespaceTypeKey(trigger.Namespace, trigger.Name)] = true
 		idx.Triggers = append(idx.Triggers, trigger)
 	}
-	newTypes := 0
+	var replacementTypes []TypeSymbol
 	newTriggers := 0
 	if len(changed) == 1 {
 		path := changedSource.path
@@ -1751,7 +1779,10 @@ func updateApexFilesIncrementalWithLoadedProject(previous Index, changedPaths, d
 		}
 		idx.sourceDigests = idx.sourceDigests.withSourceDigest(path, data)
 		metadata := changedSource.owner.metadata
-		capturedMetadata, effectiveAPIVersion := captureApexMetadataInput(os.ReadFile, path, metadata.apiVersion)
+		capturedMetadata, versions := captureApexMetadataInput(os.ReadFile, path, metadata.apiVersion)
+		if versions.floorNotice != "" {
+			idx.Diagnostics = append(idx.Diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Warning, Code: "GLADEVERSION001", Message: versions.floorNotice, File: path})
+		}
 		if !sourceStillMatches(path, sha256.Sum256(data), identityOps.readSource) {
 			return Index{}, false
 		}
@@ -1759,7 +1790,7 @@ func updateApexFilesIncrementalWithLoadedProject(previous Index, changedPaths, d
 			return Index{}, false
 		}
 		if idx.apexMetadataInputs == nil {
-			idx.apexMetadataInputs = make(map[sourceOccurrenceKey]ApexMetadataInput)
+			idx.apexMetadataInputs = make(map[SourceOccurrenceKey]ApexMetadataInput)
 		}
 		idx.apexMetadataInputs[sourceOccurrenceKeyForMetadata(SourceMetadata{RequestedPath: path, Root: metadata.root, Namespace: metadata.namespace, Version: metadata.version, Dependency: metadata.dependency, NamespaceRemaps: metadata.namespaceRemaps})] = capturedMetadata
 		source := project.NormalizeApexNamespaceTokens(string(data), metadata.namespace)
@@ -1773,23 +1804,7 @@ func updateApexFilesIncrementalWithLoadedProject(previous Index, changedPaths, d
 		for _, decl := range file.Declarations {
 			switch decl.Kind {
 			case apexast.DeclarationClass, apexast.DeclarationInterface, apexast.DeclarationEnum:
-				for _, sym := range typeSymbolsFromDeclaration(path, decl, "", 0, false) {
-					sym.Namespace = metadata.namespace
-					sym.SourceNamespaceRemaps = cloneIncrementalNamespaceRemaps(metadata.namespaceRemaps)
-					sym.SourceRoot = metadata.root
-					sym.Version = metadata.version
-					sym.EffectiveAPIVersion = effectiveAPIVersion
-					sym.SourceBacked = true
-					sym.Dependency = metadata.dependency
-					key := namespaceTypeKey(sym.Namespace, sym.Name)
-					if _, exists := seenTypes[key]; exists {
-						return Index{}, false
-					} else {
-						seenTypes[key] = sym
-					}
-					idx.Types = append(idx.Types, sym)
-					newTypes++
-				}
+				replacementTypes = appendTypeSymbolsFromDeclaration(replacementTypes, path, decl, "", 0, false)
 			case apexast.DeclarationTrigger:
 				trigger := TriggerSymbol{
 					Name:                  decl.Name,
@@ -1797,7 +1812,9 @@ func updateApexFilesIncrementalWithLoadedProject(previous Index, changedPaths, d
 					SourceNamespaceRemaps: cloneIncrementalNamespaceRemaps(metadata.namespaceRemaps),
 					SourceRoot:            metadata.root,
 					Version:               metadata.version,
-					EffectiveAPIVersion:   effectiveAPIVersion,
+					EffectiveAPIVersion:   versions.effective,
+					RequestedAPIVersion:   versions.requested,
+					DiagnosticAPIVersion:  versions.diagnostic,
 					SourceBacked:          true,
 					ObjectName:            decl.ObjectName,
 					Events:                decl.Events,
@@ -1815,19 +1832,32 @@ func updateApexFilesIncrementalWithLoadedProject(previous Index, changedPaths, d
 				newTriggers++
 			}
 		}
+		for i := range replacementTypes {
+			sym := &replacementTypes[i]
+			sym.Namespace = metadata.namespace
+			sym.SourceNamespaceRemaps = cloneIncrementalNamespaceRemaps(metadata.namespaceRemaps)
+			sym.SourceRoot = metadata.root
+			sym.Version = metadata.version
+			sym.EffectiveAPIVersion = versions.effective
+			sym.RequestedAPIVersion = versions.requested
+			sym.DiagnosticAPIVersion = versions.diagnostic
+			sym.SourceBacked = true
+			sym.Dependency = metadata.dependency
+		}
 		extension := strings.ToLower(filepath.Ext(path))
 		if extension == ".cls" {
-			if newTypes == 0 || newTriggers != 0 {
+			if len(replacementTypes) == 0 || newTriggers != 0 {
 				return Index{}, false
 			}
 		} else if extension == ".trigger" {
-			if newTypes != 0 || newTriggers != 1 {
+			if len(replacementTypes) != 0 || newTriggers != 1 {
 				return Index{}, false
 			}
 		} else {
 			return Index{}, false
 		}
 	}
+	newTypes := len(replacementTypes)
 	if len(changed) == 1 && len(deleted) == 0 && knownChanged && changedSource.owner.metadata.dependency && oldChangedTypes != newTypes {
 		return Index{}, false
 	}
@@ -1857,6 +1887,32 @@ func updateApexFilesIncrementalWithLoadedProject(previous Index, changedPaths, d
 		idx.Dependencies = append([]DependencyInfo(nil), previous.Dependencies...)
 		idx.Dependencies[dependencyIndex].ApexTypes += dependencyTypeDelta
 	}
+	retainedTypes := len(previous.Types) - oldChangedTypes - oldDeletedTypes
+	idx.Types = replacementTypes
+	if retainedTypes > 0 {
+		// The parsed replacement can have a different number of types.
+		idx.Types = append(make([]TypeSymbol, 0, retainedTypes+newTypes), replacementTypes...)
+	}
+	seenTypes := make(map[string]struct{}, retainedTypes+newTypes)
+	for _, typ := range replacementTypes {
+		key := namespaceTypeKey(typ.Namespace, typ.Name)
+		if _, exists := seenTypes[key]; exists {
+			return Index{}, false
+		}
+		seenTypes[key] = struct{}{}
+	}
+	for _, typ := range previous.Types {
+		key := cleanFilePath(typ.File)
+		if deleted[key] || changed[key] {
+			continue
+		}
+		typeKey := namespaceTypeKey(typ.Namespace, typ.Name)
+		if _, exists := seenTypes[typeKey]; exists {
+			return Index{}, false
+		}
+		seenTypes[typeKey] = struct{}{}
+		idx.Types = append(idx.Types, typ)
+	}
 	// Equal keys retain their existing order; duplicate incremental inputs
 	// fall back to a full build before reaching this sort.
 	sort.SliceStable(idx.Types, func(i, j int) bool {
@@ -1874,17 +1930,17 @@ func updateApexFilesIncrementalWithLoadedProject(previous Index, changedPaths, d
 	return idx, true
 }
 
-func cloneApexMetadataInputs(in map[sourceOccurrenceKey]ApexMetadataInput) map[sourceOccurrenceKey]ApexMetadataInput {
-	out := make(map[sourceOccurrenceKey]ApexMetadataInput, len(in))
+func cloneApexMetadataInputs(in map[SourceOccurrenceKey]ApexMetadataInput) map[SourceOccurrenceKey]ApexMetadataInput {
+	out := make(map[SourceOccurrenceKey]ApexMetadataInput, len(in))
 	for key, value := range in {
 		out[key] = value
 	}
 	return out
 }
 
-func cloneApexMetadataInputsWithoutSource(in map[sourceOccurrenceKey]ApexMetadataInput, path string) map[sourceOccurrenceKey]ApexMetadataInput {
+func cloneApexMetadataInputsWithoutSource(in map[SourceOccurrenceKey]ApexMetadataInput, path string) map[SourceOccurrenceKey]ApexMetadataInput {
 	cleaned := cleanFilePath(path)
-	out := make(map[sourceOccurrenceKey]ApexMetadataInput, len(in))
+	out := make(map[SourceOccurrenceKey]ApexMetadataInput, len(in))
 	for key, value := range in {
 		if cleanFilePath(key.requestedPath) == cleaned {
 			continue
@@ -1919,15 +1975,15 @@ func cleanFilePath(path string) string {
 	return filepath.Clean(path)
 }
 
-func typeSymbolsFromDeclaration(path string, decl apexast.Declaration, parent string, parentDepth int, parentIsTest bool) []TypeSymbol {
+func appendTypeSymbolsFromDeclaration(out []TypeSymbol, path string, decl apexast.Declaration, parent string, parentDepth int, parentIsTest bool) []TypeSymbol {
 	sym := typeSymbolFromDeclaration(path, decl, parent, parentDepth, parentIsTest)
 	sym.SuperClass = decl.SuperClass
 	sym.Interfaces = append([]string(nil), decl.Interfaces...)
-	out := []TypeSymbol{sym}
+	out = append(out, sym)
 	for _, member := range decl.Members {
 		switch member.Kind {
 		case apexast.DeclarationClass, apexast.DeclarationInterface, apexast.DeclarationEnum:
-			out = append(out, typeSymbolsFromDeclaration(path, member, sym.Name, sym.NestingDepth, sym.IsTest)...)
+			out = appendTypeSymbolsFromDeclaration(out, path, member, sym.Name, sym.NestingDepth, sym.IsTest)
 		}
 	}
 	return out

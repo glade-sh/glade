@@ -100,8 +100,11 @@ type Expr struct {
 	Right     *Expr      `json:"right,omitempty"`
 
 	// Pos is the source offset of a method call's name token, or of the new
-	// token of a constructor call. Stack frames report that token's line.
+	// token of a constructor call. Stack frames report the call token's line.
 	Pos int `json:"pos,omitempty"`
+
+	// InstanceofOperandPos locates the tested expression for diagnostics.
+	InstanceofOperandPos int `json:"instanceofOperandPos,omitempty"`
 
 	// CastQueryOperand distinguishes a directly enclosed query expression
 	// from a stored result or an Object bridge before runtime values erase it.

@@ -2,7 +2,9 @@ package dml
 
 import (
 	"encoding/json"
+	"fmt"
 	"testing"
+	"time"
 
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -81,5 +83,98 @@ func TestDeleteSetNullPreservesSnapshotAndRollback(t *testing.T) {
 				t.Fatal("rollback did not restore parent")
 			}
 		})
+	}
+}
+
+func setNullBorrowerOrg() storage.OrgState {
+	org := storage.NewOrgState()
+	org.Objects["Account"] = storage.ObjectState{
+		Definition: storage.ObjectDefinition{APIName: "Account", KeyPrefix: "001", Fields: map[string]storage.Field{
+			"Name": {APIName: "Name", Type: storage.FieldString},
+		}}, Records: map[storage.ID]storage.Record{},
+	}
+	org.Objects["Borrower__c"] = storage.ObjectState{
+		Definition: storage.ObjectDefinition{APIName: "Borrower__c", KeyPrefix: "a00", Fields: map[string]storage.Field{
+			"Parent__c": {APIName: "Parent__c", Type: storage.FieldReference, ReferenceTo: []string{"Account"}},
+		}, Relations: []storage.Relationship{{Field: "Parent__c", ParentObjects: []string{"Account"}, SetNullOnDelete: true}}},
+		Records: map[storage.ID]storage.Record{},
+	}
+	return org
+}
+
+// Earlier releases cleared a lookup to a live same-prefix sibling and recorded
+// it against the deleted parent. Undeleting that parent still restores it.
+func TestUndeleteRestoresLookupClearedForSamePrefixSibling(t *testing.T) {
+	const live, deleted storage.ID = "001000000000001AAA", "001000000000001AAB"
+	const childID storage.ID = "a00000000000001"
+	org := setNullBorrowerOrg()
+	accounts := org.Objects["Account"]
+	accounts.PutRecord(live, storage.Record{ID: live, Object: "Account", Fields: map[string]storage.Value{"Name": storage.StringValue("Live")}})
+	accounts.PutRecord(deleted, storage.Record{ID: deleted, Object: "Account", Fields: map[string]storage.Value{"Name": storage.StringValue("Deleted")},
+		System: storage.SystemFields{IsDeleted: true}})
+	org.Objects["Account"] = accounts
+	children := org.Objects["Borrower__c"]
+	children.PutRecord(childID, storage.Record{ID: childID, Object: "Borrower__c", Fields: map[string]storage.Value{},
+		ExplicitNulls:     map[string]bool{"Parent__c": true},
+		ClearedReferences: map[string]storage.ClearedReference{"Parent__c": {ParentObject: "Account", ParentID: live}}})
+	org.Objects["Borrower__c"] = children
+
+	engine := NewEngine(&org)
+	if result := engine.Undelete([]storage.Record{{Object: "Account", ID: deleted}})[0]; !result.Success {
+		t.Fatalf("undelete = %+v, want success", result)
+	}
+	saved := org.Objects["Borrower__c"].Records[childID]
+	if value, present := saved.GetField("Parent__c"); !present || value.ID != live {
+		t.Errorf("lookup after undelete = %+v (present %t), want %s restored", value, present, live)
+	}
+	if len(saved.ClearedReferences) != 0 {
+		t.Errorf("cleared reference provenance remains: %+v", saved.ClearedReferences)
+	}
+}
+
+// Children that spell their parent with the canonical 18-character ID are
+// cleared without rescanning the parent table for every deleted row, so the
+// cost stays close to clearing exactly spelled lookups.
+func TestDeleteSetNullAlternateSpellingBudget(t *testing.T) {
+	const parentCount = 10000
+	clear := func(spell func(storage.ID) storage.ID) time.Duration {
+		org := setNullBorrowerOrg()
+		accounts := make(map[storage.ID]storage.Record, parentCount)
+		children := make(map[storage.ID]storage.Record, parentCount)
+		parents := make([]storage.ID, 0, parentCount)
+		for i := 0; i < parentCount; i++ {
+			id := storage.ID(fmt.Sprintf("001%012d", i))
+			parents = append(parents, id)
+			accounts[id] = storage.Record{ID: id, Object: "Account", Fields: map[string]storage.Value{"Name": storage.StringValue("Parent")}}
+			childID := storage.ID(fmt.Sprintf("a00%012d", i))
+			children[childID] = storage.Record{ID: childID, Object: "Borrower__c", Fields: map[string]storage.Value{
+				"Parent__c": storage.IDValue(spell(id)),
+			}}
+		}
+		for name, records := range map[string]map[storage.ID]storage.Record{"Account": accounts, "Borrower__c": children} {
+			state := org.Objects[name]
+			state.SetRecords(records)
+			org.Objects[name] = state
+		}
+		engine := NewEngine(&org)
+		ctx := engine.buildDeleteContext()
+		start := time.Now()
+		for _, id := range parents {
+			engine.clearDeletedParentReferences("Account", id, ctx)
+		}
+		elapsed := time.Since(start)
+		for childID, child := range org.Objects["Borrower__c"].Records {
+			if value, present := child.GetField("Parent__c"); present && value.Kind != storage.ValueNull {
+				t.Fatalf("lookup on %s = %+v, want cleared", childID, value)
+			}
+		}
+		return elapsed
+	}
+	exact := clear(func(id storage.ID) storage.ID { return id })
+	alternate := clear(func(id storage.ID) storage.ID { return storage.ID(storage.ID18(string(id))) })
+	budget := 4*exact + 50*time.Millisecond
+	t.Logf("cleared %d lookups: exact %s, alternate spelling %s, budget %s", parentCount, exact, alternate, budget)
+	if alternate > budget {
+		t.Errorf("clearing %d alternate spellings took %s, budget %s", parentCount, alternate, budget)
 	}
 }

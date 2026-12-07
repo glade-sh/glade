@@ -18,9 +18,14 @@ Choose `glade_vX.Y.Z_<os>_<cpu>.tar.gz` for your system from
 or `linux` for Linux. Use `arm64` for Apple silicon or other ARM64 systems,
 or `amd64` for x86-64.
 
-- `SHA256SUMS.txt` contains the platform archive checksums.
-- `<archive>.sbom.json` lists dependencies for that archive. Compare it with
-  your allowlist if your review process requires an inventory.
+- `SHA256SUMS.txt` on the pinned mirror covers files in the versioned download
+  directory. The current GitHub Release inventory also covers GitHub-only
+  assets such as the audit bundle. Older immutable releases list only platform
+  archives.
+- `<archive>.sbom.json` lists Go and bundled JavaScript dependencies for that
+  archive. Verify its checksum when the inventory includes an SBOM entry.
+  For an archive-only inventory, verify the archive's CycloneDX attestation and
+  review the verified predicate as the dependency inventory.
 - `<archive>.sigstore.json`, where attached on GitHub Releases, contains
   the signed provenance for that archive. GitHub publishes the CycloneDX
   attestation separately through its attestation API.
@@ -211,13 +216,18 @@ base="https://downloads.glade.sh/${version}"
 
 fetch "${base}/${archive}" "$archive" 900 --retry 3
 fetch "${base}/SHA256SUMS.txt" SHA256SUMS.txt 60
-awk -v wanted="./$archive" '
-	$2 == wanted {
+LC_ALL=C awk -v wanted="$archive" '
+	{
+		name = $2
+		sub(/^\*/, "", name)
+	}
+	name == wanted || name == "./" wanted {
 		n++
-		if (NF != 2 || length($1) != 64 || $1 ~ /[^0-9a-fA-F]/) bad=1
+		if (NF != 2 || length($1) != 64 || $1 ~ /[^0-9a-fA-F]/ ||
+		    substr($0, 65, 2) !~ /^ [ *]$/ || substr($0, 67) != name) bad=1
 		digest=tolower($1)
 	}
-	END { if (n != 1 || bad) exit 1; printf "%s  %s\n", digest, wanted }
+	END { if (n != 1 || bad) exit 1; printf "%s  ./%s\n", digest, wanted }
 ' SHA256SUMS.txt >selected-checksum.txt \
 	|| fail 'expected exactly one valid checksum entry for this archive'
 

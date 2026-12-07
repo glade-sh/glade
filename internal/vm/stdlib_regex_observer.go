@@ -379,17 +379,15 @@ func (p *regexp2Plan) requireEndObserver() *requireEndObserver {
 // failedFindRequiresEnd reports Java's requireEnd after a find that failed
 // (see regexp2RequireEndObserverSource). The observer only reports a flag, so
 // any failure of its own reads as false and never reaches the caller.
-func (p *regexp2Plan) failedFindRequiresEnd(input string, startByte, endRune int) bool {
-	if len(p.endAssertionGroups) == 0 || endRune != utf8.RuneCountInString(input) {
+func (p *regexp2Plan) failedFindRequiresEnd(subject regexp2SearchInput, startByte, endRune int) bool {
+	if len(p.endAssertionGroups) == 0 || endRune != subject.runeAtByte(len(subject.text)) {
 		return false
 	}
 	obs := p.requireEndObserver()
 	if obs == nil {
 		return false
 	}
-	match, err := searchRegexp2(obs.re, input, func() (*regexp2.Match, error) {
-		return obs.re.FindStringMatchStartingAt(input, startByte)
-	})
+	match, err := subject.search(obs.re, startByte)
 	if err != nil || match == nil {
 		return false
 	}
@@ -500,6 +498,11 @@ func (p *regexp2Plan) loneSurrogateMatch(input string, full bool) (match *regexp
 	if merr != nil {
 		return nil, nil, nil, true, merr
 	}
+	if match != nil {
+		if err := p.checkStackDepth(match); err != nil {
+			return nil, nil, nil, true, err
+		}
+	}
 	return match, offsets, runes, true, nil
 }
 
@@ -526,27 +529,28 @@ func (p *regexp2Plan) loneSurrogateIndices(match *regexp2.Match, offsets []int) 
 	return indices
 }
 
-func (p *regexp2Plan) matchStartingAt(input string, startByte, endRune int, full bool) (*regexp2.Match, error) {
-	// Put the end condition inside the expression so reluctant repetitions and
-	// alternatives can backtrack to a full-region result (R028).
+func (p *regexp2Plan) matchStartingAt(subject regexp2SearchInput, startByte, runesAfterRegion int, full bool) (*regexp2.Match, error) {
+	// Keep outside text visible to lookaround and put the consuming end
+	// condition inside the expression so repetitions and alternatives can backtrack.
 	source := `\G(?:` + p.matchSource + ")"
 	if full {
-		source += fmt.Sprintf(`(?=(?s:.{%d})\z)`, utf8.RuneCountInString(input)-endRune)
+		source += fmt.Sprintf(`(?=(?s:.{%d})\z)`, runesAfterRegion)
+	} else if runesAfterRegion > 0 {
+		source += fmt.Sprintf(`(?=(?s:.{%d}))`, runesAfterRegion)
 	}
 	re, err := regexp2.Compile(source, regexp2.None)
 	if err != nil {
 		return nil, err
 	}
 	re.MatchTimeout = regexp2MatchTimeout
-	if p.noLinearMatch(input) {
+	if p.noLinearMatchWithLoneRunes(subject.text, subject.decoded != nil) {
 		return nil, nil
 	}
-	match, err := searchRegexp2(re, input, func() (*regexp2.Match, error) {
-		return re.FindStringMatchStartingAt(input, startByte)
-	})
-	for match != nil && err == nil && !p.validGraphemeMatch(input, match) {
+	match, err := subject.search(re, startByte)
+	runeToByte := subject.runeToByte()
+	for match != nil && err == nil && !p.validGraphemeMatchWithOffsets(subject.text, match, -1, runeToByte) {
 		previous := match
-		match, err = searchRegexp2(re, input, func() (*regexp2.Match, error) {
+		match, err = searchRegexp2(re, subject.text, func() (*regexp2.Match, error) {
 			return re.FindNextMatch(previous)
 		})
 	}
@@ -558,8 +562,8 @@ func (p *regexp2Plan) matchStartingAt(input string, startByte, endRune int, full
 	return match, err
 }
 
-func (p *regexp2Plan) operationHitEnd(input string, startByte, endRune int, anchored, full bool) (bool, error) {
-	if !anchored && p.noLinearMatch(input) {
+func (p *regexp2Plan) operationHitEnd(subject regexp2SearchInput, startByte, endRune int, anchored, full bool) (bool, error) {
+	if !anchored && p.noLinearMatchWithLoneRunes(subject.text, subject.decoded != nil) {
 		// A failed unanchored find ends in Java's Start node, which sets
 		// hitEnd (pattern_matcher R011, d14_neg_lookahead_nomatch). A pattern
 		// whose root node is a bare ^ has no Start node (a group around it does):
@@ -569,7 +573,10 @@ func (p *regexp2Plan) operationHitEnd(input string, startByte, endRune int, anch
 			return true, nil
 		}
 		if startByte == 0 {
-			return linearAttemptReachesEnd(p.linearProg, input, endRune), nil
+			if subject.decoded != nil {
+				return linearAttemptReachesEnd(p.linearProg, subject.decoded.runes, endRune), nil
+			}
+			return linearAttemptReachesEnd(p.linearProg, []rune(subject.text), endRune), nil
 		}
 	}
 	source, slot := regexp2EndObserverSource(p.matchSource, p.re)
@@ -577,16 +584,14 @@ func (p *regexp2Plan) operationHitEnd(input string, startByte, endRune int, anch
 		source = `\G(?:` + source + ")"
 	}
 	if full {
-		source += fmt.Sprintf(`(?=(?s:.{%d})\z)`, utf8.RuneCountInString(input)-endRune)
+		source += fmt.Sprintf(`(?=(?s:.{%d})\z)`, subject.runeAtByte(len(subject.text))-endRune)
 	}
 	re, err := regexp2.Compile(source, regexp2.None)
 	if err != nil {
 		return false, err
 	}
 	re.MatchTimeout = regexp2MatchTimeout
-	match, err := searchRegexp2(re, input, func() (*regexp2.Match, error) {
-		return re.FindStringMatchStartingAt(input, startByte)
-	})
+	match, err := subject.search(re, startByte)
 	if err != nil || match == nil {
 		return false, err
 	}
@@ -609,8 +614,7 @@ func regexStripLeadingFlags(source string) string {
 // linearAttemptReachesEnd reports whether some path of prog, started at the
 // beginning of input, consumes every rune up to endRune and is still alive.
 // The program has no empty-width operation other than begin of text.
-func linearAttemptReachesEnd(prog *syntax.Prog, input string, endRune int) bool {
-	runes := []rune(input)
+func linearAttemptReachesEnd(prog *syntax.Prog, runes []rune, endRune int) bool {
 	if endRune < len(runes) {
 		runes = runes[:endRune]
 	}

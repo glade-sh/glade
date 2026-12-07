@@ -1,0 +1,76 @@
+// Built only into the grid oracle. Resolve class dependencies without
+// starting a test, using the same source snapshot as the project check.
+package apextest
+
+import (
+	"fmt"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strings"
+
+	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/typesys"
+)
+
+func OracleDeploymentDiagnostics(index typesys.Index, artifacts *typesys.BuildArtifacts, diagnostics []diagnostic.Diagnostic) ([]diagnostic.Diagnostic, error) {
+	rows := append([]diagnostic.Diagnostic(nil), diagnostics...)
+	for i, d := range rows {
+		if d.NativeMessage != "" {
+			rows[i].Message = d.NativeMessage
+		}
+		if d.NativePosition != nil {
+			rows[i].Range = &diagnostic.Range{Start: *d.NativePosition, End: *d.NativePosition}
+		}
+	}
+	units := newCompileGateUnits(index)
+	byFile, attributed := units.attribute(rows)
+	if !attributed || len(byFile) == 0 {
+		return rows, nil
+	}
+	for _, failures := range byFile {
+		// Deployment wraps the first source error in each dependent diagnostic.
+		sort.SliceStable(failures, func(i, j int) bool {
+			a, b := failures[i].Range, failures[j].Range
+			return a != nil && (b == nil || a.Start.Offset < b.Start.Offset)
+		})
+	}
+	sources := newSourceCache()
+	if err := sources.seedBuildArtifacts(index, artifacts); err != nil {
+		return nil, err
+	}
+	gate := compileGate{excludedFiles: map[string]bool{}, fileEntry: map[string]int{},
+		classEntry: map[string]int{}, rootProblems: map[string]string{}}
+	if !gate.exclude(index, units, byFile, sources) {
+		return nil, fmt.Errorf("could not resolve deployment dependencies")
+	}
+	// A unit classified as a dependent has no independent compile error.
+	// Replace its inherited diagnostics with the dependency failure.
+	rows = slices.DeleteFunc(rows, func(d diagnostic.Diagnostic) bool {
+		entry, excluded := gate.fileEntry[filepath.Clean(d.File)]
+		return d.Severity == diagnostic.Error && excluded && gate.excluded[entry].DependsOn != ""
+	})
+	for _, excluded := range gate.sortedExclusions() {
+		if excluded.DependsOn == "" {
+			continue
+		}
+		root := units.fileOf[strings.ToLower(excluded.Root)]
+		problems := byFile[root]
+		if len(problems) == 0 {
+			return nil, fmt.Errorf("deployment dependency has no root diagnostic")
+		}
+		var location *diagnostic.Range
+		if excluded.Line > 0 {
+			position := diagnostic.Position{Line: excluded.Line, Column: excluded.Column}
+			// Runtime exclusions can omit a column when the primary
+			// diagnostic has a range but no explicit native position.
+			if position.Column == 0 && problems[0].Range != nil {
+				position.Column = problems[0].Range.Start.Column
+			}
+			location = &diagnostic.Range{Start: position, End: position}
+		}
+		rows = append(rows, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA_DEPENDENCY",
+			File: excluded.File, Range: location, Message: excluded.Message})
+	}
+	return rows, nil
+}

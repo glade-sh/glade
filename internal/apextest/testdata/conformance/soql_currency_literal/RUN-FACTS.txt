@@ -1,0 +1,144 @@
+# SOQL ISO-code currency literals (dynamic vs inline)
+
+Capture: 2026-11-18T03:29–03:30 UTC, campaign capture harness (capture-v7,
+rename mode), one fresh 1-day Developer scratch org with the MultiCurrency
+feature enabled (`{"edition":"Developer","features":["MultiCurrency"]}`,
+the same shape as the pr163 currency captures). The org was deleted and
+verified gone after the run. sf @salesforce/cli/2.157.8.
+
+Both probe classes were saved at API 62.0; the org reported
+`ApexClass.ApiVersion` 62.0 for every deployed class (`class_api` 62.0 in the
+run output). Route: `sf apex run test` against only the probe classes. The
+assertions inside the probes are deliberate observation markers that carry
+the observed result out through the test-runner message channel; no expected
+answer was baked in.
+
+Org shape observed first: `SELECT IsoCode FROM CurrencyType` returned exactly
+one active currency, USD (row `ccy62_active_currencies`).
+
+Rows:
+
+- `ccy62_negative_literal` — dynamic SOQL
+  `... WHERE Name = 'glade-ccy-neg' AND AnnualRevenue < USD-500` with an
+  Account whose `AnnualRevenue` is -400: **ROWS=0**. The literal compares as
+  the amount (-400 is not below -500).
+- `ccy62_positive_literal` — dynamic SOQL `... AnnualRevenue > USD5000` with
+  `AnnualRevenue` 6000: **ROWS=1**.
+- `ccy62_raw_number_control` — dynamic SOQL `... AnnualRevenue > 5000` with
+  `AnnualRevenue` 6000: **ROWS=1**.
+- `ccy62_static_inline` — the same filter written as an inline (static)
+  query, `[SELECT Id FROM Account WHERE Name = 'glade-ccy-static' AND
+  AnnualRevenue < USD-500]`, in its own class so a compile failure cannot
+  sink the other probes: **compiled=false** with the native compile
+  diagnostics `Unexpected token 'USD'.`, `Expecting 'IDENTIFIER' but was:
+  '-'`, `Extra ';', at ']'`.
+
+Scope notes. The release-note claim (Winter '25, API 62.0, "Support for
+negative currency values in dynamic SOQL queries in multi-currency orgs")
+is the only API-version statement found; no saved-class-API gate is
+documented anywhere for this syntax, and the SOQL and SOSL Reference
+documents the positive form only for multi-currency orgs
+(`WHERE Object_name Operator ISO_CODEvalue`, compared as the converted
+equivalent). This capture ran with one active currency and USD-denominated
+records, so it fixes the amount comparison for that shape only;
+cross-currency conversion remains uncaptured. Negative and positive
+decimals, the `IN` form, and the behavior with an ISO code that is not
+active in the org are uncaptured. An earlier capture attempt on another
+fresh org failed to deploy because the first probe revision used SQL-style
+doubled quotes inside Apex strings; that org was deleted and verified gone,
+the probe was corrected (Apex backslash escapes), and the run above is the
+only one that produced rows.
+
+Sanitized: org ids, usernames, aliases and instance hosts are not present;
+the raw scrubbed sf JSON for every command is retained outside the
+repository with the run output.
+
+## Two-currency run (raw-amount answer)
+
+Second capture: 2026-11-18T04:07 UTC, one fresh 1-day Developer scratch org
+seeded through the org definition's `settings.currencySettings` (available
+from Metadata API 68.0): USD corporate and EUR active at a non-1:1
+conversion rate of 1.2. The probe class was again saved at API 62.0
+(org-reported). The org was deleted and verified gone.
+
+A first attempt at this run taught two setup facts, each recorded by the
+failed deployment itself: Apex DML cannot insert CurrencyType ("DML
+operation Insert not allowed on CurrencyType", a native compile rejection
+even though the object reference lists create() for the data API), and the
+CurrencySettings metadata has no currency list before API 68.0, so the
+currencies must be seeded by the org definition. That org was also deleted
+and verified gone.
+
+Rows (records: bare-usd USD 4600, bare-eur EUR 4400; iso-usd USD 4600,
+iso-eur EUR 4400; sign-usd USD -115, sign-eur EUR -40):
+
+- `ccy62x_currency_types` — `SELECT IsoCode, ConversionRate, IsCorporate,
+  IsActive FROM CurrencyType`: EUR 1.2 active non-corporate, USD 1.0
+  corporate active.
+- `ccy62x_bare_numeric` — `AnnualRevenue > 5000`: **ROWS=0[]**. Raw
+  amounts; converting either side would have returned the EUR 4400 record
+  (5280 USD).
+- `ccy62x_iso_threshold` — `AnnualRevenue > USD5000`: **ROWS=0[]**. No
+  conversion to the corporate currency (EUR 4400 is 5280 USD) and none to
+  the record currency (the literal is 6000 EUR). The raw amounts 4400 and
+  4600 both stay below 5000.
+- `ccy62x_signed_iso` — `AnnualRevenue < EUR-100`: **ROWS=1**, exactly the
+  record `sign-usd:USD:-115`. This eliminates every conversion reading:
+  converting the literal to the record's currency gives -120 USD, which
+  -115 is not below; converting the record to the literal's currency gives
+  -95.83 EUR, which is not below -100. The raw comparison (-115 < -100) is
+  the only reading that returns this record.
+
+Answer (superseded by the direction run below): these rows were first read
+as a raw-amount comparison. That reading was an artifact of assuming the
+EUR ConversionRate 1.2 meant 1 EUR = 1.2 USD. Under the direction the third
+run confirms (1 corporate USD = 1.2 EUR), every row above is also what
+conversion returns, so the two-currency rows do not discriminate; they stay
+valid assertions for behavior both readings share. The discriminating rows
+are ccy3_* below.
+
+## Direction and conversion run (current answer)
+
+Third capture: 2026-11-18T04:24 UTC, one fresh 1-day Developer scratch org
+seeded the same way (USD corporate, EUR active at ConversionRate 1.2). The
+probe class was again saved at API 62.0 (org-reported); the org was deleted
+and verified gone.
+
+- `ccy3_convert_direction` — under a USD user (`SELECT
+  DefaultCurrencyIsoCode FROM User` read back USD), `SELECT
+  convertCurrency(AnnualRevenue)` returned **1000 for an EUR 1200 record**
+  and 1200 for a USD 1200 record. So the effective direction is
+  **1 corporate USD = 1.2 EUR**: a CurrencyType ConversionRate of r means
+  1 unit of the corporate currency equals r units of that currency, and
+  convertCurrency divides by the record's rate (1200 / 1.2 = 1000).
+- `ccy3_account_eur_pair` — EUR 4500 and EUR 5500 with
+  `AnnualRevenue > USD5000`: **ISO_ROWS=0**, bare control
+  `> 5000` returned only EUR 5500. Raw comparison returns exactly 5500;
+  conversion returns 0 (5000 USD is 6000 EUR) or 2 under the other
+  direction. Native returned 0: conversion.
+- `ccy3_account_signed_pair` — USD -90 and USD -110 with
+  `AnnualRevenue < EUR-100`: **ISO_ROWS=2, both records**, bare control
+  `< -100` returned only -110. Raw comparison returns exactly -110;
+  conversion returns 2 (the literal is -83.33 USD) or 0 under the other
+  direction. Native returned 2: conversion.
+- `ccy3_opportunity_eur_pair`, `ccy3_opportunity_signed_pair` — the same
+  two shapes on Opportunity.Amount: **identical** (ISO 0 with bare 1; ISO 2
+  with bare 1). The documented Opportunity example behaves like
+  Account.AnnualRevenue, so the rule is not object-specific.
+
+Current answer: ISO-code currency literals in dynamic SOQL are compared
+after converting both sides to the corporate currency — the record's value
+divided by its CurrencyType conversion rate against the literal's amount
+divided by the literal's ISO rate. That single rule reproduces all nine
+captured query rows and the convertCurrency readback; bare numerics stay
+raw. Same-currency and single-currency org shapes degenerate to the raw
+amount. Uncaptured: other APIs, inactive ISO codes, `IN` forms, decimals
+beyond the pairs above, and advanced currency management (dated exchange
+rates). No version gate is established: the release-note bullet carries no
+API-version statement and every capture ran at 62.0.
+
+The held patch on this branch classifies the literal as its raw amount,
+which matches the same-currency rows and the ccy62x rows (both readings
+agree there) but not the ccy3 discriminating rows. The ccy3 rows are
+recorded in org.tsv and are deliberately not asserted by the consumer
+until the conversion comparison exists.

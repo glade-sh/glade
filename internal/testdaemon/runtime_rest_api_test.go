@@ -27,7 +27,7 @@ func TestRuntimeRESTAPIRequestAndReceipt(t *testing.T) {
 		}
 		effective := version
 		if effective == "" {
-			effective = "65.0"
+			effective = "68.0"
 		}
 		response := ResponseV1{Version: ProtocolVersionV1, Op: OpRunResult, OK: true, Run: &testreport.Run{RuntimeRESTAPIVersion: effective}}
 		if err := EncodeResponseV1(&wire, response); err != nil {

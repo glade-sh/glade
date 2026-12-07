@@ -1,23 +1,22 @@
 package lsp
 
 import (
+	"cmp"
 	"context"
-	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"io"
-	"os"
+	"maps"
 	"reflect"
-
+	"slices"
 	"sync"
 	"time"
 
 	"github.com/glade-sh/glade/internal/diagnostic"
-	"github.com/glade-sh/glade/internal/sema"
 )
 
 // Serve reads LSP messages from r and writes responses and notifications to w
-// until EOF or shutdown.
+// until EOF or an exit notification.
 //
 // The read loop never runs index-dependent work. initialize and document sync
 // are handled in order as they arrive. Other requests run in their own
@@ -25,30 +24,89 @@ import (
 // with a RequestCancelled error when the client sends $/cancelRequest.
 // Diagnostics are published off the read loop; didChange diagnostics are
 // debounced and always reflect the latest document text.
+// After exit without shutdown, the caller can close w to release a blocked write.
 func Serve(r io.Reader, w io.Writer, handler *Handler) error {
+	return ServeContext(context.Background(), r, w, handler)
+}
+
+// ServeContext also stops on cancellation. A transport that can block should
+// support read and write deadlines so cancellation can wake its I/O.
+func ServeContext(ctx context.Context, r io.Reader, w io.Writer, handler *Handler) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	outputCtx, stopOutput := context.WithCancel(context.Background())
+	defer stopOutput()
 	s := &server{
 		h:        handler,
-		w:        w,
+		output:   startMessageWriter(outputCtx, w),
 		inflight: make(map[string]context.CancelFunc),
 		pending:  make(map[DocumentURI]*diagJob),
 	}
-	s.ctx, s.cancel = context.WithCancel(context.Background())
+	s.ctx, s.cancel = context.WithCancel(ctx)
 	defer s.cancel()
+	defer handler.closeParser()
+	if ctx.Done() != nil {
+		setDeadlines := func(deadline time.Time) {
+			if r, ok := r.(interface{ SetReadDeadline(time.Time) error }); ok {
+				_ = r.SetReadDeadline(deadline)
+			}
+			if w, ok := w.(interface{ SetWriteDeadline(time.Time) error }); ok {
+				_ = w.SetWriteDeadline(deadline)
+			}
+		}
+		done := make(chan struct{})
+		stop := context.AfterFunc(ctx, func() {
+			defer close(done)
+			setDeadlines(time.Now())
+		})
+		defer func() {
+			if !stop() {
+				<-done
+				setDeadlines(time.Time{})
+			}
+		}()
+	}
+	// Cancellation can interrupt a final reply by expiring its write deadline.
+	finish := func() error {
+		err := s.output.finish()
+		if cerr := ctx.Err(); cerr != nil {
+			return cerr
+		}
+		return err
+	}
 	reader := NewProtocolReader(r)
 	for {
 		data, err := reader.Read()
+		if ctx.Err() != nil {
+			stopOutput()
+			s.shutdownNow()
+			return ctx.Err()
+		}
 		if err != nil {
 			if err == io.EOF {
-				s.drain()
-				return s.firstWriteErr()
+				if !handler.Shutdown() {
+					s.drain()
+				}
+				return finish()
 			}
+			stopOutput()
 			s.shutdownNow()
 			return err
 		}
-		s.dispatch(data)
+		if s.dispatch(data) {
+			if !handler.Shutdown() {
+				stopOutput()
+				s.shutdownNow()
+				return errors.New("LSP exit received before shutdown")
+			}
+			return finish()
+		}
+		// The client may wait for the shutdown response before sending exit.
 		if handler.Shutdown() {
-			s.shutdownNow()
-			return s.firstWriteErr()
+			if s.output.firstError() != nil {
+				return finish()
+			}
 		}
 	}
 }
@@ -59,24 +117,21 @@ type diagJob struct {
 
 type server struct {
 	h      *Handler
-	w      io.Writer
+	output *messageWriter
 	ctx    context.Context
 	cancel context.CancelFunc
-
-	writeMu  sync.Mutex
-	writeErr error
 
 	reqWG sync.WaitGroup
 	mu    sync.Mutex // guards inflight and pending
 	// inflight maps a request ID's JSON text to its cancel function.
 	inflight map[string]context.CancelFunc
 
-	diagWG     sync.WaitGroup
-	pubMu      sync.Mutex // orders diagnostic publishes against pending checks
-	pending    map[DocumentURI]*diagJob
-	dirty      map[string]int // path to LSP FileChangeType
-	refreshing bool
-	refreshWG  sync.WaitGroup
+	// Diagnostics and refreshes can enqueue each other while draining.
+	backgroundWG sync.WaitGroup
+	pubMu        sync.Mutex // orders diagnostic publishes against pending checks
+	pending      map[DocumentURI]*diagJob
+	dirty        map[string]int // path to LSP FileChangeType
+	refreshing   bool
 
 	// Overlay sync state, guarded by mu. overlayCancel stops an overlay
 	// sync in flight; lastChange and overlayCost drive the adaptive wait.
@@ -92,53 +147,169 @@ type server struct {
 	closed       bool // no new background work after drain or shutdown
 }
 
-func (s *server) write(message any) {
-	s.writeMu.Lock()
-	defer s.writeMu.Unlock()
-	if s.writeErr != nil {
-		return
+type queuedMessage struct {
+	body    any
+	written chan struct{} // set when a caller waits for this message
+}
+
+// The read loop can queue messages while a single goroutine writes them in
+// order. Background workers can wait for their writes to keep backpressure.
+type messageWriter struct {
+	ctx     context.Context
+	ready   chan struct{}
+	stopped chan struct{}
+
+	mu      sync.Mutex
+	pending []queuedMessage
+	closing bool
+
+	err error // set by the writer before it closes stopped
+}
+
+func startMessageWriter(ctx context.Context, w io.Writer) *messageWriter {
+	o := &messageWriter{
+		ctx: ctx, ready: make(chan struct{}, 1), stopped: make(chan struct{}),
 	}
-	if err := WriteMessage(s.w, message); err != nil {
-		s.writeErr = err
+	go o.run(w)
+	return o
+}
+
+func (o *messageWriter) run(w io.Writer) {
+	defer close(o.stopped)
+	for o.ctx.Err() == nil {
+		o.mu.Lock()
+		if len(o.pending) == 0 {
+			closing := o.closing
+			o.mu.Unlock()
+			if closing {
+				return
+			}
+			select {
+			case <-o.ready:
+				continue
+			case <-o.ctx.Done():
+				return
+			}
+		}
+		message := o.pending[0]
+		o.pending[0] = queuedMessage{}
+		o.pending = o.pending[1:]
+		o.mu.Unlock()
+
+		if err := WriteMessage(w, message.body); err != nil {
+			o.err = err
+			return
+		}
+		if message.written != nil {
+			close(message.written)
+		}
 	}
 }
 
-func (s *server) firstWriteErr() error {
-	s.writeMu.Lock()
-	defer s.writeMu.Unlock()
-	return s.writeErr
+func (o *messageWriter) wake() {
+	select {
+	case o.ready <- struct{}{}:
+	default:
+	}
 }
 
-func (s *server) dispatch(data []byte) {
-	var req Request
-	if err := json.Unmarshal(data, &req); err != nil {
-		s.write(Response{JSONRPC: "2.0", Error: &ResponseError{Code: errorCodeParseError, Message: err.Error()}})
+func (o *messageWriter) enqueue(body any, written chan struct{}) {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	select {
+	case <-o.ctx.Done():
+		return
+	case <-o.stopped:
+		return
+	default:
+	}
+	o.pending = append(o.pending, queuedMessage{body: body, written: written})
+	o.wake()
+}
+
+func (o *messageWriter) write(body any) {
+	o.waitWritten(o.enqueueWrite(body))
+}
+
+func (o *messageWriter) enqueueWrite(body any) <-chan struct{} {
+	written := make(chan struct{})
+	o.enqueue(body, written)
+	return written
+}
+
+func (o *messageWriter) waitWritten(written <-chan struct{}) {
+	select {
+	case <-written:
+	case <-o.stopped:
+	case <-o.ctx.Done():
+	}
+}
+
+func (o *messageWriter) firstError() error {
+	select {
+	case <-o.stopped:
+		return o.err
+	default:
+		return nil
+	}
+}
+
+// finish waits for queued messages after the server stops producing them.
+func (o *messageWriter) finish() error {
+	o.mu.Lock()
+	o.closing = true
+	o.mu.Unlock()
+	o.wake()
+	<-o.stopped
+	return o.err
+}
+
+func (s *server) writeControl(response Response) {
+	if s.h.Shutdown() {
+		// Report write errors without waiting for an exit that may never come.
+		s.output.write(response)
 		return
 	}
-	if req.Method == "" && len(req.ID) != 0 {
-		var fields map[string]json.RawMessage
-		_ = json.Unmarshal(data, &fields)
-		if _, ok := fields["result"]; ok {
-			return
-		}
-		if _, ok := fields["error"]; ok {
-			return
-		}
+	s.output.enqueue(response, nil)
+}
+
+// dispatch reports whether the client sent the exit notification.
+func (s *server) dispatch(data []byte) bool {
+	req, clientReply, invalid := decodeRequest(data)
+	if clientReply {
+		return false
+	}
+	if invalid != nil {
+		s.writeControl(*invalid)
+		return false
+	}
+	if invalid := validateRequestVersion(req); invalid != nil {
+		s.writeControl(*invalid)
+		return false
 	}
 	if len(req.ID) == 0 {
-		s.notification(req)
-		return
+		if req.Method == "exit" {
+			return true
+		}
+		if !s.h.Shutdown() && req.Method != "shutdown" {
+			s.notification(req)
+		}
+		return false
+	}
+	if s.h.Shutdown() {
+		s.writeControl(Response{ID: req.ID, Error: &ResponseError{Code: errorCodeInvalidRequest, Message: "server has shut down"}})
+		return false
 	}
 	switch req.Method {
 	case "initialize":
-		s.write(s.h.HandleRequest(req))
-		return
+		s.writeControl(s.h.HandleRequest(req))
+		return false
 	case "shutdown":
 		// Stop in-flight diagnostics and requests before the handler closes
 		// the native parser.
 		s.shutdownNow()
-		s.write(s.h.HandleRequest(req))
-		return
+		s.writeControl(s.h.HandleRequest(req))
+		return false
 	}
 	ctx, cancel := context.WithCancel(s.ctx)
 	key := string(req.ID)
@@ -159,8 +330,9 @@ func (s *server) dispatch(data []byte) {
 			rpcErr = indexError(ctx.Err())
 			result = nil
 		}
-		s.write(Response{JSONRPC: "2.0", ID: req.ID, Result: result, Error: rpcErr})
+		s.output.write(Response{JSONRPC: jsonRPCVersion, ID: req.ID, Result: result, Error: rpcErr})
 	}()
+	return false
 }
 
 func (s *server) notification(req Request) {
@@ -183,7 +355,9 @@ func (s *server) notification(req Request) {
 		if decodeParams(req.Params, &p) != nil {
 			return
 		}
-		s.h.applyOpen(p)
+		if doc := s.h.applyOpen(p); doc.URI == "" {
+			return
+		}
 		s.schedule(p.TextDocument.URI, 0)
 		s.enqueueOverlay()
 	case "textDocument/didChange":
@@ -204,7 +378,7 @@ func (s *server) notification(req Request) {
 		s.enqueueRefresh(pathFromURI(p.TextDocument.URI))
 	case "initialized":
 		if s.h.watchFiles.Load() {
-			s.write(registerWatchersRequest())
+			s.output.enqueue(registerWatchersRequest(), nil)
 		}
 	case "workspace/didChangeWatchedFiles":
 		var p DidChangeWatchedFilesParams
@@ -231,17 +405,25 @@ func (s *server) notification(req Request) {
 func (s *server) schedule(uri DocumentURI, delay time.Duration) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	job := &diagJob{}
-	if old := s.pending[uri]; old != nil && old.timer != nil && old.timer.Stop() {
-		s.diagWG.Done()
+	if s.closed || s.ctx.Err() != nil {
+		return
 	}
-	s.pending[uri] = job
-	s.diagWG.Add(1)
+	job := s.queueDiagnosticsLocked(uri)
 	job.timer = time.AfterFunc(delay, func() { s.runDiagnostics(uri, job) })
 }
 
+func (s *server) queueDiagnosticsLocked(uri DocumentURI) *diagJob {
+	if old := s.pending[uri]; old != nil && old.timer != nil && old.timer.Stop() {
+		s.backgroundWG.Done()
+	}
+	job := &diagJob{}
+	s.pending[uri] = job
+	s.backgroundWG.Add(1)
+	return job
+}
+
 func (s *server) runDiagnostics(uri DocumentURI, job *diagJob) {
-	defer s.diagWG.Done()
+	defer s.backgroundWG.Done()
 	s.mu.Lock()
 	superseded := s.pending[uri] != job
 	s.mu.Unlock()
@@ -249,16 +431,12 @@ func (s *server) runDiagnostics(uri DocumentURI, job *diagJob) {
 		return
 	}
 	generation := s.h.gen.Load()
-	// Parse errors need no index; the semantic pass waits for it inside
-	// currentDiagnostics. Abandon the wait if the server shuts down first.
-	result := make(chan []Notification, 1)
-	go func() { result <- s.h.currentDiagnostics(uri) }()
-	var notifications []Notification
-	select {
-	case notifications = <-result:
-	case <-s.ctx.Done():
-		return
-	}
+	key := canonicalDocumentPath(pathFromURI(uri))
+	s.h.docMu.RLock()
+	failure := s.h.diskParse[key]
+	doc := s.h.documents[uri]
+	s.h.docMu.RUnlock()
+	notifications := s.h.currentDiagnostics(s.ctx, uri)
 	s.pubMu.Lock()
 	defer s.pubMu.Unlock()
 	s.mu.Lock()
@@ -281,7 +459,18 @@ func (s *server) runDiagnostics(uri DocumentURI, job *diagJob) {
 		return
 	}
 	for _, n := range notifications {
-		s.write(n)
+		s.h.docMu.Lock()
+		if s.h.documents[uri] != doc || !reflect.DeepEqual(failure, s.h.diskParse[key]) {
+			s.h.docMu.Unlock()
+			s.schedule(uri, 0)
+			return
+		}
+		if params, ok := n.Params.(PublishDiagnosticsParams); ok {
+			s.h.trackDiagnosticAliasLocked(params)
+		}
+		written := s.output.enqueueWrite(n)
+		s.h.docMu.Unlock()
+		s.output.waitWritten(written)
 	}
 }
 
@@ -290,8 +479,8 @@ type flushJob struct {
 	job *diagJob
 }
 
-// drain runs at EOF. It fires pending debounce timers now so the final
-// document state is published, then waits for requests and diagnostics.
+// drain runs at EOF. It fires pending debounce timers in lexical URI order
+// to publish the final document state, then waits for requests and diagnostics.
 func (s *server) drain() {
 	s.mu.Lock()
 	var jobs []flushJob
@@ -301,6 +490,7 @@ func (s *server) drain() {
 		}
 	}
 	s.mu.Unlock()
+	slices.SortFunc(jobs, func(a, b flushJob) int { return cmp.Compare(a.uri, b.uri) })
 	for _, j := range jobs {
 		s.runDiagnostics(j.uri, j.job)
 	}
@@ -313,8 +503,11 @@ func (s *server) drain() {
 	s.reqWG.Wait()
 	// Diagnostics and the worker can start each other; wait until both rest.
 	for {
-		s.diagWG.Wait()
-		s.refreshWG.Wait()
+		s.backgroundWG.Wait()
+		if s.ctx.Err() != nil {
+			s.shutdownNow()
+			return
+		}
 		s.mu.Lock()
 		idle := len(s.pending) == 0 && !s.refreshing
 		if idle {
@@ -337,13 +530,12 @@ func (s *server) shutdownNow() {
 	}
 	for _, job := range s.pending {
 		if job.timer != nil && job.timer.Stop() {
-			s.diagWG.Done()
+			s.backgroundWG.Done()
 		}
 	}
 	s.mu.Unlock()
 	s.reqWG.Wait()
-	s.diagWG.Wait()
-	s.refreshWG.Wait()
+	s.backgroundWG.Wait()
 }
 
 func (s *server) enqueueRefresh(path string) {
@@ -374,7 +566,7 @@ func (s *server) enqueueOverlay() {
 func (s *server) startWorkerLocked() {
 	if !s.refreshing {
 		s.refreshing = true
-		s.refreshWG.Add(1)
+		s.backgroundWG.Add(1)
 		go s.refreshWorker()
 	}
 }
@@ -402,7 +594,7 @@ func overlayQuiet(cost, floor time.Duration) time.Duration {
 }
 
 func (s *server) refreshWorker() {
-	defer s.refreshWG.Done()
+	defer s.backgroundWG.Done()
 	for {
 		s.mu.Lock()
 		if s.ctx.Err() != nil || (len(s.dirty) == 0 && !s.overlayPending) {
@@ -437,22 +629,15 @@ func (s *server) refreshDisk(request RefreshRequest) bool {
 		return false
 	}
 	before := s.h.gen.Load()
-	oldResult := make(chan []diagnostic.Diagnostic, 1)
-	go func() { oldResult <- before.analysisResult().Diagnostics }()
-	var old []diagnostic.Diagnostic
-	select {
-	case old = <-oldResult:
-	case <-s.ctx.Done():
+	beforeDisk := s.h.baseGen.Load()
+	old, ok := readRefreshDiagnostics(s.ctx, before, beforeDisk)
+	if !ok {
 		return false
 	}
-	var after *generation
-	var disk *generation
-	var next []diagnostic.Diagnostic
-	valid := false
 	for attempt := 0; attempt < 2; attempt++ {
 		// The first generation a refresh publishes is the disk base; an
 		// overlay may follow. Only the base is checked against disk.
-		disk = nil
+		var disk *generation
 		err := s.h.refreshRequestValidated(s.ctx, request, func(g *generation) {
 			s.pubMu.Lock()
 			if s.ctx.Err() == nil {
@@ -463,7 +648,7 @@ func (s *server) refreshDisk(request RefreshRequest) bool {
 				disk = g
 			}
 		}, s.h.validateGeneration)
-		after = s.h.gen.Load()
+		after := s.h.gen.Load()
 		if err != nil {
 			if errors.Is(err, errStaleGeneration) {
 				continue
@@ -477,34 +662,81 @@ func (s *server) refreshDisk(request RefreshRequest) bool {
 		if after == before {
 			break
 		}
-		result := make(chan []diagnostic.Diagnostic, 1)
-		go func(g *generation) { result <- g.analysisResult().Diagnostics }(after)
-		select {
-		case next = <-result:
-		case <-s.ctx.Done():
-			return false
-		}
-		valid = true
-		break
-	}
-	if valid {
-		// Reconcile only failures that this generation actually reflects.
 		if disk == nil {
 			disk = after
 		}
-		s.h.docMu.Lock()
-		for path, failure := range s.h.diskParse {
-			data, err := os.ReadFile(path)
+		next, ok := readRefreshDiagnostics(s.ctx, after, disk)
+		if !ok {
+			return false
+		}
+		// Disk checks can block. Snapshot the failures, then revalidate each
+		// entry under the lock before clearing it.
+		s.h.docMu.RLock()
+		failures := maps.Clone(s.h.diskParse)
+		s.h.docMu.RUnlock()
+		for key, failure := range failures {
+			path := failure.Path
 			digest, indexed := disk.index.SourceDigest(path)
-			if (err == nil && indexed && sha256.Sum256(data) == digest) || (os.IsNotExist(err) && !indexed) {
-				old = replaceFileDiagnostics(old, path, failure.Diagnostics)
-				delete(s.h.diskParse, path)
+			matches := diskSourceMatches(s.ctx, path, digest, indexed)
+			if s.ctx.Err() != nil {
+				return false
+			}
+			if !matches {
+				continue
+			}
+			s.h.docMu.Lock()
+			current, found := s.h.diskParse[key]
+			recovered := found && reflect.DeepEqual(current, failure) && s.h.gen.Load() == after
+			if recovered {
+				delete(s.h.diskParse, key)
+			}
+			s.h.docMu.Unlock()
+			if recovered {
+				old.visible = replaceFileDiagnostics(old.visible, path, failure.Diagnostics)
+				old.disk = replaceFileDiagnostics(old.disk, path, failure.Diagnostics)
 			}
 		}
-		s.h.docMu.Unlock()
-		s.publishChanged(old, next, after)
+		s.publishRefresh(old, next, before, after, false)
+		break
 	}
 	return true
+}
+
+type refreshDiagnostics struct {
+	visible, disk []diagnostic.Diagnostic
+}
+
+func readRefreshDiagnostics(ctx context.Context, visible, disk *generation) (refreshDiagnostics, bool) {
+	result := make(chan refreshDiagnostics, 1)
+	go func() {
+		result <- refreshDiagnostics{visible.analysisResult().Diagnostics, disk.analysisResult().Diagnostics}
+	}()
+	select {
+	case diagnostics := <-result:
+		return diagnostics, true
+	case <-ctx.Done():
+		return refreshDiagnostics{}, false
+	}
+}
+
+// A closed URI follows the project analysis unless it used unsaved text for
+// that file. In that case only the disk analysis describes its contents.
+func (d refreshDiagnostics) forClosed(g *generation) []diagnostic.Diagnostic {
+	if g.overlay == nil {
+		return d.visible
+	}
+	var closed []diagnostic.Diagnostic
+	for _, diag := range d.visible {
+		if !g.overlay.Has(diag.File) {
+			closed = append(closed, diag)
+		}
+	}
+	for _, diag := range d.disk {
+		if g.overlay.Has(diag.File) {
+			closed = append(closed, diag)
+		}
+	}
+	return closed
 }
 
 // copyDiagnostics keeps callers from mutating the stored diagnostic pointers.
@@ -527,39 +759,57 @@ func copyDiagnostics(input []diagnostic.Diagnostic) []diagnostic.Diagnostic {
 func replaceFileDiagnostics(old []diagnostic.Diagnostic, path string, replacement []diagnostic.Diagnostic) []diagnostic.Diagnostic {
 	result := make([]diagnostic.Diagnostic, 0, len(old)+len(replacement))
 	for _, d := range old {
-		if d.File != path {
+		if !sameDocument(d.File, path) {
 			result = append(result, d)
 		}
 	}
 	return append(result, replacement...)
 }
 
-// publishDiskParseFailure retains the semantic generation and publishes only a
-// closed file whose on-disk contents still match the failed parse.
+// publishDiskParseFailure retains the semantic generation and publishes the
+// error under each closed URI that displays diagnostics for this file.
 func (s *server) publishDiskParseFailure(failure *ParseDiagnosticsError, before *generation) {
 	s.pubMu.Lock()
 	defer s.pubMu.Unlock()
-	if s.ctx.Err() != nil || s.h.gen.Load() != before {
+	// The file may have been repaired while an earlier publish held pubMu.
+	if !diskSourceMatches(s.ctx, failure.Path, failure.Digest, true) || s.ctx.Err() != nil || s.h.gen.Load() != before {
 		return
 	}
-	data, err := os.ReadFile(failure.Path)
-	if err != nil || sha256.Sum256(data) != failure.Digest {
-		return
-	}
-	uri := uriFromPath(failure.Path)
+	key := canonicalDocumentPath(failure.Path)
 	s.h.docMu.Lock()
-	defer s.h.docMu.Unlock()
-	_, open := s.h.documentPaths[canonicalDocumentPath(failure.Path)]
 	if s.h.diskParse == nil {
 		s.h.diskParse = make(map[string]ParseDiagnosticsError)
 	}
 	stored := *failure
 	stored.Diagnostics = copyDiagnostics(failure.Diagnostics)
-	s.h.diskParse[failure.Path] = stored
-	if open {
-		return
+	s.h.diskParse[key] = stored
+	s.h.docMu.Unlock()
+	s.publishClosedDiagnostics(failure.Path, failure.Diagnostics)
+}
+
+// The caller holds pubMu. Recheck each URI because a buffer can reopen while
+// a previous write is in progress.
+func (s *server) publishClosedDiagnostics(file string, diagnostics []diagnostic.Diagnostic) {
+	path := canonicalDocumentPath(file)
+	uri := uriFromPath(file)
+	s.h.docMu.RLock()
+	aliases := slices.Sorted(maps.Keys(s.h.diagnosticAliases[path]))
+	s.h.docMu.RUnlock()
+	for _, target := range append([]DocumentURI{uri}, aliases...) {
+		params := BuildPublishDiagnostics(target, diagnostics)
+		s.h.docMu.Lock()
+		_, open := s.h.documents[target]
+		if open || (target != uri && !s.h.diagnosticAliases[path][target]) || s.ctx.Err() != nil {
+			s.h.docMu.Unlock()
+			continue
+		}
+		if target != uri {
+			s.h.trackDiagnosticAliasLocked(params)
+		}
+		written := s.output.enqueueWrite(params.notification())
+		s.h.docMu.Unlock()
+		s.output.waitWritten(written)
 	}
-	s.write(Notification{JSONRPC: "2.0", Method: "textDocument/publishDiagnostics", Params: BuildPublishDiagnostics(uri, failure.Diagnostics)})
 }
 
 // overlayPass syncs the overlay, waits for its analysis, and republishes.
@@ -598,17 +848,13 @@ func (s *server) overlayPass(ctx context.Context) {
 		// Documents the overlay could not represent may now publish their
 		// fallback diagnostics.
 		if s.h.fallback.Load() != beforeFallback {
-			s.scheduleOpenDocuments()
+			s.publishChanged(nil, nil, after, true)
 		}
 		return
 	}
 	started := time.Now()
-	result := make(chan sema.Result, 1)
-	go func() { result <- after.analysisResult() }()
-	var next sema.Result
-	select {
-	case next = <-result:
-	case <-ctx.Done():
+	next, ok := readRefreshDiagnostics(ctx, after, s.h.baseGen.Load())
+	if !ok {
 		return
 	}
 	if after.abandoned.Load() {
@@ -617,68 +863,96 @@ func (s *server) overlayPass(ctx context.Context) {
 	s.mu.Lock()
 	s.overlayCost = time.Since(started)
 	s.mu.Unlock()
-	var old []diagnostic.Diagnostic
+	old := refreshDiagnostics{disk: next.disk}
 	if previous, ok := before.analysisIfReady(); ok && !before.abandoned.Load() {
-		old = previous.Diagnostics
+		old.visible = previous.Diagnostics
 	}
-	s.publishChanged(old, next.Diagnostics, after)
-	s.scheduleOpenDocuments()
+	s.publishRefresh(old, next, before, after, true)
 }
 
-func (s *server) scheduleOpenDocuments() {
-	s.h.docMu.RLock()
-	uris := make([]DocumentURI, 0, len(s.h.documents))
-	for uri := range s.h.documents {
-		uris = append(uris, uri)
+func (s *server) publishRefresh(old, next refreshDiagnostics, before, after *generation, includeUnchangedOpen bool) {
+	changes := changedDiagnostics(old.visible, next.visible)
+	closed := changes
+	if before.overlay != nil || after.overlay != nil {
+		closed = changedDiagnostics(old.forClosed(before), next.forClosed(after))
 	}
-	s.h.docMu.RUnlock()
-	for _, uri := range uris {
-		s.schedule(uri, 0)
-	}
+	s.publishChanged(changes, closed, after, includeUnchangedOpen)
 }
 
-// publishChanged republishes every file whose diagnostics differ between old
-// and next: open documents through schedule, closed files directly while
-// after is still the current generation.
-func (s *server) publishChanged(old, next []diagnostic.Diagnostic, after *generation) {
-	oldByFile, newByFile := diagnosticsByFile(old), diagnosticsByFile(next)
+// publishChanged publishes changed diagnostics in lexical file path order, with
+// open URIs for the same file in URI order. Overlay refreshes also publish
+// open documents whose semantics stayed the same.
+func (s *server) publishChanged(changes, closedChanges map[string][]diagnostic.Diagnostic, after *generation, includeUnchangedOpen bool) {
 	files := make(map[string]bool)
-	for file := range oldByFile {
+	for file := range changes {
 		files[file] = true
 	}
-	for file := range newByFile {
+	for file := range closedChanges {
 		files[file] = true
 	}
-	for file := range files {
-		if reflect.DeepEqual(oldByFile[file], newByFile[file]) {
-			continue
+	if includeUnchangedOpen {
+		for _, path := range s.h.openDocumentPaths() {
+			files[path] = true
 		}
-		uri := uriFromPath(file)
-		s.h.docMu.RLock()
-		_, open := s.h.documents[uri]
-		_, failedParse := s.h.diskParse[file]
-		s.h.docMu.RUnlock()
-		if open {
-			s.schedule(uri, 0)
-			continue
-		}
-		if failedParse {
-			continue
-		}
+	}
+	publishedOpen := make(map[DocumentURI]bool)
+	for _, file := range slices.Sorted(maps.Keys(files)) {
+		// A buffer may open while an earlier diagnostic is being written.
+		// Resolve its live aliases when this file reaches publication.
+		path := canonicalDocumentPath(file)
 		s.pubMu.Lock()
-		if s.ctx.Err() == nil && s.h.gen.Load() == after {
-			s.write(Notification{JSONRPC: "2.0", Method: "textDocument/publishDiagnostics", Params: BuildPublishDiagnostics(uri, newByFile[file])})
+		s.h.docMu.RLock()
+		var openURIs []DocumentURI
+		if group := s.h.documentPaths[path]; group != nil {
+			openURIs = slices.Sorted(maps.Keys(group.uris))
+		}
+		_, failedParse := s.h.diskParse[path]
+		s.h.docMu.RUnlock()
+		if diagnostics, changed := closedChanges[file]; changed && !failedParse && s.h.gen.Load() == after {
+			s.publishClosedDiagnostics(file, diagnostics)
 		}
 		s.pubMu.Unlock()
+
+		if _, changed := changes[file]; !changed && !includeUnchangedOpen {
+			continue
+		}
+		for _, uri := range openURIs {
+			if publishedOpen[uri] {
+				continue
+			}
+			publishedOpen[uri] = true
+			s.mu.Lock()
+			job := s.queueDiagnosticsLocked(uri)
+			s.mu.Unlock()
+			s.runDiagnostics(uri, job)
+		}
 	}
+}
+
+// A present key with a nil slice clears the file's previous diagnostics.
+func changedDiagnostics(old, next []diagnostic.Diagnostic) map[string][]diagnostic.Diagnostic {
+	changes := diagnosticsByFile(next)
+	for file, previous := range diagnosticsByFile(old) {
+		current := changes[file]
+		if reflect.DeepEqual(previous, current) {
+			delete(changes, file)
+		} else {
+			changes[file] = current
+		}
+	}
+	return changes
 }
 
 func diagnosticsByFile(diags []diagnostic.Diagnostic) map[string][]diagnostic.Diagnostic {
 	result := make(map[string][]diagnostic.Diagnostic)
 	for _, d := range diags {
-		if d.File != "" {
-			result[d.File] = append(result[d.File], d)
+		if d.File == "" {
+			continue
 		}
+		// Compare disk diagnostics by document identity even when a watcher
+		// and the index spell the path differently. Preserve virtual URIs.
+		d.File = canonicalDocumentPath(d.File)
+		result[d.File] = append(result[d.File], d)
 	}
 	return result
 }

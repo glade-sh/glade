@@ -1,6 +1,13 @@
-apis=62.0,67.0
+apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0
 routes=anonymous,named,istest
-rows=24
+rows=228
 native_complete=true
+recapture_date=2026-12-02
+recapture_edition=Enterprise
+recapture_rows=204
+recapture_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,63.0,64.0,65.0,66.0,68.0
+The Find support class and probe classes were deployed at each requested API. Anonymous bodies ran through versioned executeAnonymous. Named methods and test methods were executed after successful compilation.
+At API 50.0 the anonymous sosl_comment_boundary compile error reported line 2, column 28 (the opening bracket).
 source_sha256 cases.json 8cdee870d676e350ed6a0069809a30bd596e1355e245e540cb359ac3ad7a5b27
 source_sha256 classes/Find.cls 1c9b2bb85a525e65180ad9f171a05e00d58d057c3e1a4cb57db65faa45629da9
+Scratch cleanup verified by the Dev Hub: ScratchOrgInfo.Status=Deleted and zero matching ActiveScratchOrg rows.

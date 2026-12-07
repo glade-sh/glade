@@ -1,16 +1,29 @@
 package storage
 
 import (
+	"maps"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
+	"unicode/utf8"
 
 	"github.com/glade-sh/glade/internal/apexlang"
 )
 
 const standardFieldsOverlayMarker = "__glade_standard_fields_overlay"
+
+const defaultLeadStatus = "Open - Not Contacted"
+
+// The standard statuses also seed the LeadStatus conversion metadata.
+var standardLeadStatusPicklist = []PicklistValue{
+	{Value: defaultLeadStatus, Label: defaultLeadStatus, Default: true, Active: true},
+	{Value: "Working - Contacted", Label: "Working - Contacted", Active: true},
+	{Value: "Closed - Converted", Label: "Closed - Converted", Active: true},
+	{Value: "Closed - Not Converted", Label: "Closed - Not Converted", Active: true},
+}
 
 // EnsureStandardObjectFields adds public Salesforce standard fields for objects
 // whose project metadata commonly only carries custom-field deltas.
@@ -49,6 +62,28 @@ func RefreshStandardObjectFieldOverlay(definition *ObjectDefinition) bool {
 	*definition = definition.Clone()
 	EnsureStandardObjectFieldsForFeatures(definition, strings.Split(featureSignature, ","))
 	return true
+}
+
+// RemoveRetiredOverlayFeatures removes obsolete legacy capability evidence
+// from saved definitions. Schema refresh owns the fields themselves.
+func RemoveRetiredOverlayFeatures(org *OrgState, previous []string) {
+	retired := func(feature string) bool {
+		return slices.Contains(previous, feature) && !slices.Contains(org.Features, feature)
+	}
+	if !slices.ContainsFunc(previous, retired) {
+		return
+	}
+	for name, object := range org.Objects {
+		signature := object.Definition.Metadata[standardFieldsOverlayMarker]
+		features := strings.Split(signature, ",")
+		kept := slices.DeleteFunc(features, retired)
+		if len(kept) != len(features) {
+			object.Definition.Metadata = maps.Clone(object.Definition.Metadata)
+			markStandardFieldsOverlay(&object.Definition, strings.Join(kept, ","))
+			org.Objects[name] = object
+		}
+	}
+	org.ClearRuntimeSchemaStamp()
 }
 
 // EnsureStandardObjectFieldsForFeatures adds the base standard object overlay,
@@ -125,7 +160,7 @@ func ensureStandardObjectFieldsForFeatures(definition *ObjectDefinition, feature
 	enrichRequiredStandardStubFieldsFromV2Describe(definition)
 	mergeStandardSObjectStubRelationships(definition, features)
 	applyStandardObjectCompatibilityOverlays(definition)
-	EnsureRecordTypeIDField(definition)
+	ensureRecordTypeIDField(definition, false)
 	ensureCommonRecordTypeField(definition)
 	fields := standardFieldsForObject(definition.APIName)
 	if stringsHasSuffixFold(definition.APIName, "__c") && stringsEqualFold(definition.Metadata["enableActivities"], "true") {
@@ -172,10 +207,10 @@ func standardObjectFieldsNeedWrite(definition ObjectDefinition, featureSignature
 	if generatedStandardIDLabelRepair(definition) != "" {
 		return true
 	}
-	if capturedDescribeFacetsNeedRepair(definition) {
+	if capturedDescribeFacetsNeedRepair(definition) || workTypeDefaultsNeedRepair(definition) {
 		return true
 	}
-	if accountTeamReferencesNeedRepair(definition) || organizationFeatureFlagsNeedRepair(definition) || standardOptionalFieldsNeedRepair(definition, featureSignature) || userLicenseStatusDescribeNeedsRepair(definition) || permissionSetCheckboxSchemaNeedsRepair(definition) || objectPermissionCheckboxSchemaNeedsRepair(definition) || knowledgeLanguageCreationNeedsRepair(definition) || knowledgeCategorySelectionCreationNeedsRepair(definition) || apexClassLengthNillabilityNeedsRepair(definition) || platformChildEdgeFieldsNeedRepair(definition) {
+	if accountTeamReferencesNeedRepair(definition) || organizationFeatureFlagsNeedRepair(definition) || standardOptionalFieldsNeedRepair(definition, featureSignature) || userLicenseStatusDescribeNeedsRepair(definition) || permissionFieldCatalogNeedsRepair(definition) || permissionSetCheckboxSchemaNeedsRepair(definition) || objectPermissionCheckboxSchemaNeedsRepair(definition) || knowledgeLanguageCreationNeedsRepair(definition) || knowledgeCategorySelectionCreationNeedsRepair(definition) || apexClassLengthNillabilityNeedsRepair(definition) || platformChildEdgeFieldsNeedRepair(definition) {
 		return true
 	}
 	if masterDetailOwnerFieldsNeedRepair(definition) || standardRelationshipOrderNeedsRepair(definition) {
@@ -234,21 +269,61 @@ func standardFieldsOverlayNeedsRefresh(definition ObjectDefinition, featureSigna
 	if generatedStandardIDLabelRepair(definition) != "" {
 		return true
 	}
-	if capturedDescribeFacetsNeedRepair(definition) {
+	if capturedDescribeFacetsNeedRepair(definition) || workTypeDefaultsNeedRepair(definition) {
 		return true
 	}
-	return accountTeamReferencesNeedRepair(definition) || organizationFeatureFlagsNeedRepair(definition) || standardOptionalFieldsNeedRepair(definition, featureSignature) || userLicenseStatusDescribeNeedsRepair(definition) || permissionSetCheckboxSchemaNeedsRepair(definition) || objectPermissionCheckboxSchemaNeedsRepair(definition) || knowledgeLanguageCreationNeedsRepair(definition) || knowledgeCategorySelectionCreationNeedsRepair(definition) || apexClassLengthNillabilityNeedsRepair(definition) || platformChildEdgeFieldsNeedRepair(definition) || standardRelationshipOrderNeedsRepair(definition) || standardOverlayCheckPlanFor(definition.APIName).needsRefresh(definition, featureSignature)
+	return accountTeamReferencesNeedRepair(definition) || organizationFeatureFlagsNeedRepair(definition) || standardOptionalFieldsNeedRepair(definition, featureSignature) || userLicenseStatusDescribeNeedsRepair(definition) || permissionFieldCatalogNeedsRepair(definition) || permissionSetCheckboxSchemaNeedsRepair(definition) || objectPermissionCheckboxSchemaNeedsRepair(definition) || knowledgeLanguageCreationNeedsRepair(definition) || knowledgeCategorySelectionCreationNeedsRepair(definition) || apexClassLengthNillabilityNeedsRepair(definition) || platformChildEdgeFieldsNeedRepair(definition) || standardRelationshipOrderNeedsRepair(definition) || standardOverlayCheckPlanFor(definition.APIName).needsRefresh(definition, featureSignature)
 }
 
 // A cached definition missing a captured describe facet was written before
 // the capture landed; refresh it so the supplemented field reappears.
 func capturedDescribeFacetsNeedRepair(definition ObjectDefinition) bool {
+	if stringsEqualFold(definition.APIName, "OpportunityLineItem") {
+		for _, fieldName := range []string{"UnitPrice", "TotalPrice"} {
+			name, ok := ResolveFieldName(definition, "", fieldName)
+			if field := definition.Fields[name]; ok && field.Type == FieldDecimal &&
+				!field.ScaleSpecified && field.Precision == 0 && field.Scale == 0 {
+				return true
+			}
+		}
+	}
+	if strings.EqualFold(definition.APIName, "FinanceTransaction") {
+		for _, standard := range financeTransactionDescribeFields {
+			name, found := ResolveFieldName(definition, "", standard.APIName)
+			field := definition.Fields[name]
+			if !found || field.Type != standard.Type || field.DisplayType != standard.DisplayType ||
+				field.Nillable == nil || *field.Nillable != *standard.Nillable ||
+				field.Updateable == nil || *field.Updateable {
+				return true
+			}
+			if standard.APIName == "CreationMode" && (FieldFlagValue(field.Createable, true) || !field.RestrictedPicklist) {
+				return true
+			}
+			if standard.Type == FieldPicklist && !field.PicklistValuesConfigured && len(field.PicklistValues) == 0 {
+				return true
+			}
+		}
+	}
 	for _, captured := range standardFeatureDescribeFacets(definition.APIName) {
 		if _, found := ResolveFieldName(definition, "", captured.Name); !found {
 			return true
 		}
 	}
 	return false
+}
+
+// This folded key identifies an existing definition for overlay repairs.
+const workTypeMetadataKey = "worktype"
+
+func workTypeDefaultsNeedRepair(definition ObjectDefinition) bool {
+	if !stringsEqualFold(definition.APIName, workTypeMetadataKey) {
+		return false
+	}
+	if _, ok := ResolveFieldName(definition, "", "ShouldAutoCreateSvcAppt"); !ok {
+		return true
+	}
+	name, ok := ResolveFieldName(definition, "", "DurationType")
+	return !ok || definition.Fields[name].DefaultValue == ""
 }
 
 func apexClassLengthNillabilityNeedsRepair(definition ObjectDefinition) bool {
@@ -297,6 +372,46 @@ func knowledgeCategorySelectionCreationNeedsRepair(definition ObjectDefinition) 
 		}
 	}
 	return false
+}
+
+func standardTaskSubtypeDefaultNeedsRepair(field Field) bool {
+	return field.DefaultValue == "Task" && !field.DefaultValueFromMetadata
+}
+
+func standardLeadUnreadDefaultNeedsRepair(field Field) bool {
+	return field.DefaultValue == "true" && !field.DefaultValueFromMetadata
+}
+
+// FieldWithInsertDefault keeps insert-time values independent of field describe.
+func FieldWithInsertDefault(org *OrgState, objectName string, field Field) Field {
+	if status, captured := CapturedLeadStatusField(org, objectName, field); captured {
+		return status
+	}
+	if objectName == "Lead" && field.APIName == "IsUnreadByOwner" &&
+		field.DefaultValue == "false" && !field.DefaultValueFromMetadata {
+		field.DefaultValue = "true"
+	}
+	return field
+}
+
+// CapturedLeadStatusField projects the plain Developer capture on the field
+// used by describe or insert. A saved feature marker can outlive that shape.
+func CapturedLeadStatusField(org *OrgState, objectName string, field Field) (Field, bool) {
+	if objectName != "Lead" || field.APIName != "Status" || org == nil || !org.StandardSpreadCapturedPlain ||
+		field.DefaultValueFromMetadata || field.PicklistValuesConfigured {
+		return Field{}, false
+	}
+	baseline := standardObjectCatalogData["Lead"].Definition.Fields["Status"]
+	if field.DefaultValue != baseline.DefaultValue && field.DefaultValue != defaultLeadStatus {
+		return Field{}, false
+	}
+	field.DefaultValue = defaultLeadStatus
+	field.PicklistValues = slices.Clone(standardLeadStatusPicklist)
+	return field, true
+}
+
+func standardLeadStatusNeedsRepair(field Field) bool {
+	return field.DefaultValue == defaultLeadStatus && !field.DefaultValueFromMetadata && !field.PicklistValuesConfigured
 }
 
 func userLicenseStatusDescribeNeedsRepair(definition ObjectDefinition) bool {
@@ -813,12 +928,32 @@ func withoutPersonAccountFields(fields []Field) []Field {
 	return out
 }
 
+// StandardObjectPrepared reports whether a canonical standard object is
+// installed and can be used without schema initialization or repair.
+func StandardObjectPrepared(org *OrgState, objectName string) bool {
+	if org == nil || org.Features == nil {
+		return false
+	}
+	state, exists := org.Objects[objectName]
+	if !exists || state.Records == nil || state.Indexes == nil {
+		return false
+	}
+	definition := state.Definition
+	signature := canonicalFeatureSignature(org.Features)
+	return !standardObjectFieldsNeedWrite(definition, signature) &&
+		!standardObjectDefinitionNeedsWrite(definition, objectName, signature) &&
+		(len(definition.RecordTypes) == 0 || standardRecordTypeEnsureProven(org, definition))
+}
+
 func EnsureStandardObject(org *OrgState, objectName string) {
 	if org == nil || objectName == "" {
 		return
 	}
 	org.ensureFeatureProfile()
 	ensureStandardObjectWithProfile(org, objectName, org.Features)
+	if strings.EqualFold(objectName, "FinanceTransaction") && org.HasFeatureReadOnly("MultiCurrency") && applyMultiCurrencyField(org, "FinanceTransaction") {
+		org.ClearRuntimeSchemaStamp()
+	}
 }
 
 // ensureStandardObjectWithProfile is EnsureStandardObject for an explicit
@@ -860,38 +995,55 @@ func ensureCanonicalStandardObjectWithProfile(org *OrgState, objectName string, 
 	definitionNoop := existed && (len(state.Definition.RecordTypes) == 0 || standardRecordTypeEnsureProven(org, state.Definition)) &&
 		!definitionNeedsWrite &&
 		!fieldsNeedWrite
+	if definitionNoop {
+		// The definition and feature profile checked above are still in hand.
+		// Refresh derived relationship lookups even when the schema is ready.
+		if !IsChangeEventObject(state.Definition) {
+			PrepareRelationshipTargets(&state.Definition)
+		}
+		storeEnsuredStandardObject(org, objectName, state, true)
+		return
+	}
 	if existed && (definitionNeedsWrite || fieldsNeedWrite) {
 		state.Definition = state.Definition.Clone()
 	}
-	if state.Definition.APIName == "" {
-		state.Definition.APIName = objectName
+	completeStandardObjectDefinition(&state.Definition, objectName, features)
+	storeEnsuredStandardObject(org, objectName, state, false)
+}
+
+func completeStandardObjectDefinition(definition *ObjectDefinition, objectName string, features []string) {
+	if definition.APIName == "" {
+		definition.APIName = objectName
 	}
-	if state.Definition.Label == "" {
-		state.Definition.Label = objectName
+	if definition.Label == "" {
+		definition.Label = objectName
 	}
-	if state.Definition.PluralLabel == "" {
-		state.Definition.PluralLabel = objectName + "s"
+	if definition.PluralLabel == "" {
+		definition.PluralLabel = objectName + "s"
 	}
-	if state.Definition.KeyPrefix == "" {
-		state.Definition.KeyPrefix = StandardKeyPrefix(objectName)
+	if definition.KeyPrefix == "" {
+		definition.KeyPrefix = StandardKeyPrefix(objectName)
 	}
+	EnsureStandardObjectFieldsForFeatures(definition, features)
+	if label, pluralLabel, ok := standardObjectCatalogLabels(objectName); ok {
+		if definition.Label == objectName && label != "" {
+			definition.Label = label
+		}
+		if definition.PluralLabel == objectName+"s" && pluralLabel != "" {
+			definition.PluralLabel = pluralLabel
+		}
+	}
+	if definition.KeyPrefix == "" {
+		definition.KeyPrefix = AssignDeterministicPrefixes([]string{objectName}, nil)[objectName]
+	}
+}
+
+func storeEnsuredStandardObject(org *OrgState, objectName string, state ObjectState, definitionNoop bool) {
 	if state.Records == nil {
 		state.SetRecords(make(map[ID]Record))
 	}
 	if state.Indexes == nil {
 		state.Indexes = make(map[string]IndexSet)
-	}
-	EnsureStandardObjectFieldsForFeatures(&state.Definition, features)
-	if label, pluralLabel, ok := standardObjectCatalogLabels(objectName); ok {
-		if state.Definition.Label == objectName && label != "" {
-			state.Definition.Label = label
-		}
-		if state.Definition.PluralLabel == objectName+"s" && pluralLabel != "" {
-			state.Definition.PluralLabel = pluralLabel
-		}
-	}
-	if state.Definition.KeyPrefix == "" {
-		state.Definition.KeyPrefix = AssignDeterministicPrefixes([]string{objectName}, nil)[objectName]
 	}
 	org.Objects[objectName] = state
 	if !definitionNoop {
@@ -1359,21 +1511,44 @@ func enrichStandardDescribeMetadataFromV2(definition *ObjectDefinition) {
 	enrichStandardDescribeMetadata(definition, standardDescribeObject{Mergeable: describe.mergeable})
 }
 
-// The AccountBrand describe candidate supplies the two non-nillable input
-// shapes used by the required-field builder. Other stub objects and inferred
-// caller-required DML inputs await their own observations.
-func enrichRequiredStandardStubFieldsFromV2Describe(definition *ObjectDefinition) {
-	if definition == nil || !stringsEqualFold(definition.APIName, "AccountBrand") {
-		return
+func usesMessagingRequiredStubDescribeFields(objectName string) bool {
+	switch strings.ToLower(objectName) {
+	case "messagingchannel", "messagingenduser", "messagingsession":
+		return true
+	default:
+		return false
 	}
-	describe, ok, err := lookupStandardDescribeFieldsV2(definition.APIName)
+}
+
+func requiredStandardStubFieldsFromV2Describe(objectName string) []Field {
+	describe, ok, err := lookupStandardDescribeFieldsV2(objectName)
 	if err != nil || !ok {
+		return nil
+	}
+	var required []Field
+	for _, captured := range describe.Fields {
+		field := describeField(captured)
+		if field.Required {
+			required = append(required, field)
+		}
+	}
+	return required
+}
+
+// These stub objects use captured describe facets for their non-nullable
+// inputs. The DML engine validates the separately observed insert requirements.
+func enrichRequiredStandardStubFieldsFromV2Describe(definition *ObjectDefinition) {
+	if definition == nil {
 		return
 	}
-	for _, field := range describeFieldMap(describe.Fields) {
-		if !field.Required {
-			continue
-		}
+	var fields []Field
+	switch {
+	case usesMessagingRequiredStubDescribeFields(definition.APIName):
+		fields = standardOverlayCheckPlanFor(definition.APIName).stubRequiredDescribeFields
+	case stringsEqualFold(definition.APIName, "AccountBrand"):
+		fields = requiredStandardStubFieldsFromV2Describe(definition.APIName)
+	}
+	for _, field := range fields {
 		name, ok := ResolveFieldName(*definition, "", field.APIName)
 		if !ok || definition.Fields[name].Nillable != nil {
 			continue
@@ -1392,11 +1567,25 @@ func enrichStandardFieldsFromV2Describe(definition *ObjectDefinition) {
 	if err != nil || !ok {
 		return
 	}
-	v2Fields := describeFieldMap(describe.Fields)
-	for _, v2Field := range v2Fields {
-		if existingName, ok := ResolveFieldName(*definition, "", v2Field.APIName); ok {
+	// Keep the last capture for each exact name, as describeFieldMap does.
+	// Resolve fields before converting any of their captured facets.
+	fieldIndices := make(map[string]int, len(describe.Fields))
+	for i, captured := range describe.Fields {
+		if captured.Name != "" {
+			fieldIndices[captured.Name] = i
+		}
+	}
+	var lookup standardFieldLookup
+	for name, i := range fieldIndices {
+		if existingName, ok := lookup.resolve(definition, name); ok {
 			existing := definition.Fields[existingName]
-			enrichStandardField(&existing, v2Field)
+			captured := describe.Fields[i]
+			if existing.PicklistValuesConfigured || len(existing.PicklistValues) != 0 {
+				captured.PicklistValues = nil
+			}
+			projected := describeField(captured)
+			markCatalogPicklistValues(definition.APIName, &projected)
+			enrichStandardField(&existing, projected)
 			definition.Fields[existingName] = existing
 		}
 	}
@@ -1442,12 +1631,12 @@ func mergeStandardSObjectStubFields(definition *ObjectDefinition, features []str
 	applyStandardSObjectStubReadOnlyFields(definition)
 }
 
-// Stub field lists come from Apex signatures and carry no precision or scale.
-// QuoteLineItem rows are captured natively with the describe scale, so this
-// object takes both facets from the embedded describe. Other stub objects
-// await their own captured rows.
-func standardStubScaleFromDescribe(objectName string) bool {
-	return stringsEqualFold(objectName, "QuoteLineItem")
+// Stub field lists carry no precision or scale. The native quote and
+// opportunity line price captures use the embedded describe's currency scale.
+func standardStubScaleFromDescribe(objectName, fieldName string) bool {
+	return stringsEqualFold(objectName, "QuoteLineItem") ||
+		stringsEqualFold(objectName, "OpportunityLineItem") &&
+			(stringsEqualFold(fieldName, "UnitPrice") || stringsEqualFold(fieldName, "TotalPrice"))
 }
 
 func enrichStandardStubWriteFlagsFromV2Describe(definition *ObjectDefinition) {
@@ -1456,8 +1645,9 @@ func enrichStandardStubWriteFlagsFromV2Describe(definition *ObjectDefinition) {
 		return
 	}
 	stubFields, _ := standardSObjectStubFieldsFor(definition.APIName)
+	var lookup standardFieldLookup
 	for _, captured := range describe.fields {
-		name, exists := ResolveFieldName(*definition, "", captured.Name)
+		name, exists := lookup.resolve(definition, captured.Name)
 		if !exists {
 			continue
 		}
@@ -1476,7 +1666,8 @@ func enrichStandardStubWriteFlagsFromV2Describe(definition *ObjectDefinition) {
 			field.RelationshipName = captured.RelationshipName
 			field.Aggregatable = cloneBoolFlag(captured.Aggregatable)
 		}
-		if standardStubScaleFromDescribe(definition.APIName) && field.Precision == 0 && field.Scale == 0 {
+		if standardStubScaleFromDescribe(definition.APIName, captured.Name) && field.Precision == 0 && field.Scale == 0 &&
+			(!field.ScaleSpecified || stringsEqualFold(definition.APIName, "QuoteLineItem")) {
 			field.Precision, field.Scale, field.ScaleSpecified = captured.Precision, captured.Scale, true
 		}
 		if field.Createable == nil {
@@ -1630,7 +1821,68 @@ func mergeStandardSObjectStubRelationships(definition *ObjectDefinition, feature
 	if !hasCanonicalFeature(features, "PersonAccounts") {
 		relationships = withoutPersonAccountRelationships(relationships)
 	}
-	mergeStandardRelationships(definition, relationships)
+	mergeStubRelationshipRows(definition, relationships)
+}
+
+// The stub catalog represents some polymorphic relationships with hundreds of
+// consecutive rows, one per parent. Each singleton merge moves its target to
+// the front. For a run that always selects the same relationship, the final
+// order is the distinct targets in reverse encounter order, then old targets.
+func mergeStubRelationshipRows(definition *ObjectDefinition, rows []Relationship) {
+	for len(rows) != 0 {
+		first := rows[0]
+		n := 0
+		if first.Field != "" && first.ChildRelationship != "" && first.Polymorphic {
+			for _, row := range rows {
+				if row.Field != first.Field || row.ParentRelationship != first.ParentRelationship ||
+					row.ChildRelationship != first.ChildRelationship || !row.Polymorphic ||
+					len(row.ParentObjects) != 1 || row.ParentObjects[0] == "" || !relationshipNameASCII(row.ParentObjects[0]) {
+					break
+				}
+				n++
+			}
+		}
+		if n > 8 && canMergeStubParentRun(definition, first) {
+			parents := make([]string, 0, n)
+			seen := make(map[string]struct{}, n)
+			for i := n - 1; i >= 0; i-- {
+				parent := rows[i].ParentObjects[0]
+				key := asciiFoldKey(parent)
+				if _, exists := seen[key]; !exists {
+					seen[key] = struct{}{}
+					parents = append(parents, parent)
+				}
+			}
+			first.ParentObjects = parents
+			mergeStandardRelationships(definition, []Relationship{first})
+		} else {
+			n = max(n, 1)
+			mergeStandardRelationships(definition, rows[:n])
+		}
+		rows = rows[n:]
+	}
+}
+
+func canMergeStubParentRun(definition *ObjectDefinition, first Relationship) bool {
+	for _, existing := range definition.Relations {
+		if !stringsEqualFold(existing.Field, first.Field) {
+			continue
+		}
+		// An unnamed child may match individual rows by parent overlap.
+		if existing.ChildRelationship == "" {
+			return false
+		}
+		if sameStandardRelationship(existing, first) {
+			// The small and large target merges agree on ASCII inputs.
+			for _, parent := range existing.ParentObjects {
+				if !relationshipNameASCII(parent) {
+					return false
+				}
+			}
+			return true
+		}
+	}
+	return true
 }
 
 func VisitStandardObjectRelationships(objectName string, features []string, visit func(Relationship)) bool {
@@ -1722,6 +1974,7 @@ func applyStandardObjectCompatibilityOverlays(definition *ObjectDefinition) {
 			definition.Fields[name] = field
 		}
 	}
+	applyPermissionFieldCatalog(definition)
 	applyPermissionSetCheckboxSchema(definition)
 	applyObjectPermissionCheckboxFacets(definition)
 	applyPlatformChildEdgeFields(definition)
@@ -1734,6 +1987,13 @@ func applyStandardObjectCompatibilityOverlays(definition *ObjectDefinition) {
 		}
 	}
 	switch {
+	case stringsEqualFold(definition.APIName, workTypeMetadataKey):
+		ensureField(definition, Field{
+			APIName: "ShouldAutoCreateSvcAppt", Label: "Auto-Create Service Appointment",
+			Type: FieldBoolean, DisplayType: "BOOLEAN", Createable: BoolFlag(true),
+			DefaultValue: "false", DefaultedOnCreate: BoolFlag(true),
+		})
+		ensureFieldDefault(definition, "DurationType", "Hours")
 	case stringsEqualFold(definition.APIName, "ApexClass"):
 		if name, ok := ResolveFieldName(*definition, "", "LengthWithoutComments"); ok {
 			field := definition.Fields[name]
@@ -1863,6 +2123,16 @@ func applyStandardObjectCompatibilityOverlays(definition *ObjectDefinition) {
 		ensureFieldDefault(definition, "TemplateStyle", "none")
 		ensureFieldDefault(definition, "TemplateType", "text")
 	case stringsEqualFold(definition.APIName, "Lead"):
+		status := definition.Fields["Status"]
+		if standardLeadStatusNeedsRepair(status) {
+			baseline := standardObjectCatalogData["Lead"].Definition.Fields["Status"]
+			status.PicklistValues = slices.Clone(baseline.PicklistValues)
+			status.DefaultValue = baseline.DefaultValue
+			definition.Fields["Status"] = status
+		}
+		if standardLeadUnreadDefaultNeedsRepair(definition.Fields["IsUnreadByOwner"]) {
+			setFieldDefault(definition, "IsUnreadByOwner", "false")
+		}
 		markFieldRequired(definition, "Company")
 		markFieldRequired(definition, "LastName")
 		ensureField(definition, Field{APIName: "DoNotCall", Label: "Do Not Call", Type: FieldBoolean, DisplayType: "BOOLEAN", DefaultValue: "false", Createable: BoolFlag(true), Updateable: BoolFlag(true)})
@@ -1919,6 +2189,10 @@ func applyStandardObjectCompatibilityOverlays(definition *ObjectDefinition) {
 		ensureField(definition, Field{APIName: "IsClosed", Label: "Closed", Type: FieldBoolean, DisplayType: "BOOLEAN", Createable: BoolFlag(false), Updateable: BoolFlag(false)})
 		ensureField(definition, Field{APIName: "Type", Label: "Type", Type: FieldPicklist, DisplayType: "PICKLIST", Length: 255, Createable: BoolFlag(true), Updateable: BoolFlag(true)})
 	case stringsEqualFold(definition.APIName, "Task"):
+		// TaskSubtype is populated by insert. The schema constructor has no default.
+		if standardTaskSubtypeDefaultNeedsRepair(definition.Fields["TaskSubtype"]) {
+			setFieldDefault(definition, "TaskSubtype", "")
+		}
 		ensureField(definition, Field{APIName: "Type", Label: "Type", Type: FieldPicklist, DisplayType: "PICKLIST", Length: 255, Createable: BoolFlag(true), Updateable: BoolFlag(true)})
 	case stringsEqualFold(definition.APIName, "PermissionSetGroupComponent"):
 		markFieldCreateable(definition, "PermissionSetGroupId")
@@ -1928,11 +2202,45 @@ func applyStandardObjectCompatibilityOverlays(definition *ObjectDefinition) {
 		if name, exists := ResolveFieldName(*definition, "", field.APIName); exists {
 			existing := definition.Fields[name]
 			enrichStandardField(&existing, field)
+			if stringsEqualFold(definition.APIName, "FinanceTransaction") {
+				existing.Type = field.Type
+				existing.DisplayType = field.DisplayType
+				existing.Nillable = cloneBoolFlag(field.Nillable)
+				existing.Updateable = cloneBoolFlag(field.Updateable)
+				if field.APIName == "CreationMode" {
+					existing.Createable = cloneBoolFlag(field.Createable)
+				}
+			}
 			definition.Fields[name] = existing
 		} else {
 			ensureField(definition, field)
 		}
 	}
+}
+
+// Native Apex field describes report the same facets from API 50 through 68.
+var financeTransactionDescribeFields = [...]Field{
+	{
+		APIName: "CreationMode", Label: "Creation Mode", Type: FieldPicklist, DisplayType: "PICKLIST",
+		Nillable: BoolFlag(false), Createable: BoolFlag(false), Updateable: BoolFlag(false),
+		RestrictedPicklist: true, RestrictedPicklistFromCatalog: true,
+		PicklistValues: []PicklistValue{
+			{Value: "Salesforce", Label: "Salesforce", Active: true},
+			{Value: "External", Label: "External", Active: true},
+		},
+	},
+	{APIName: "ReferenceEntityType", Label: "Reference Entity Type", Type: FieldPicklist, DisplayType: "PICKLIST", Nillable: BoolFlag(true), Createable: BoolFlag(true), Updateable: BoolFlag(false)},
+	{APIName: "TotalAmountWithTax", Label: "Total Amount With Tax", Type: FieldDecimal, DisplayType: "CURRENCY", Precision: 18, Scale: 2, Nillable: BoolFlag(false), Createable: BoolFlag(true), Updateable: BoolFlag(false)},
+	{APIName: "TransactionDate", Label: "Transaction Date", Type: FieldDateTime, DisplayType: "DATETIME", Nillable: BoolFlag(false), Createable: BoolFlag(true), Updateable: BoolFlag(false)},
+	{APIName: "EffectiveDate", Label: "Effective Date", Type: FieldDateTime, DisplayType: "DATETIME", Nillable: BoolFlag(false), Createable: BoolFlag(true), Updateable: BoolFlag(false)},
+}
+
+// IsFinanceTransactionDescribeField reports membership in the standard
+// supplement also observed by REST and Tooling in whole_org_digest_facets.
+func IsFinanceTransactionDescribeField(object, field string) bool {
+	return object == "FinanceTransaction" && slices.ContainsFunc(financeTransactionDescribeFields[:], func(f Field) bool {
+		return f.APIName == field
+	})
 }
 
 func standardObjectCompatibilitySupplementFields(objectName string) []Field {
@@ -1943,6 +2251,47 @@ func standardObjectCompatibilitySupplementFields(objectName string) []Field {
 		fields = append(fields, describeField(captured))
 	}
 	switch {
+	case stringsEqualFold(objectName, "FinanceTransaction"):
+		for _, standard := range financeTransactionDescribeFields {
+			field := cloneField(standard)
+			if field.APIName == "ReferenceEntityType" {
+				// l1_finance_reference_entity_type/org.tsv records these active values
+				// in the same order at APIs 62 and 67.
+				for _, value := range []string{
+					"Invoice",
+					"Invoice line",
+					"Invoice line tax",
+					"Sub invoice line",
+					"Sub invoice line tax",
+					"Credit memo",
+					"Credit memo line",
+					"Credit memo line tax",
+					"Credit memo line invoice application",
+					"Credit memo line invoice line application",
+					"Debit memo",
+					"Debit memo line",
+					"Debit memo line tax",
+					"Debit memo line credit memo application",
+					"Debit memo line credit memo line application",
+					"Debit memo line invoice application",
+					"Debit memo line invoice line application",
+					"Payment",
+					"Payment debit memo application",
+					"Payment debit memo line application",
+					"Payment invoice application",
+					"Payment invoice line application",
+					"Refund",
+					"Refund credit memo application",
+					"Refund credit memo line application",
+					"Refund payment application",
+					"Other",
+				} {
+					field.PicklistValues = append(field.PicklistValues, PicklistValue{Value: value, Label: value, Active: true})
+				}
+			}
+			fields = append(fields, field)
+		}
+		return fields
 	case stringsEqualFold(objectName, "Account"):
 		fields = []Field{
 			{APIName: "Tradestyle", Type: FieldString, DisplayType: "STRING", Length: 255},
@@ -2340,22 +2689,94 @@ func asciiFoldKey(s string) string {
 	return string(buf)
 }
 
+const standardFieldFilterWords = 256
+
+// A catalog pass can probe hundreds of absent fields. Scan directly for the
+// first few misses before paying to hash the whole definition.
+// A set bit only means "possible": the live resolver decides folded matches.
+type standardFieldLookup struct {
+	bits    [standardFieldFilterWords]uint64
+	misses  uint8
+	indexed bool
+}
+
+func (l *standardFieldLookup) resolve(definition *ObjectDefinition, name string) (string, bool) {
+	if strings.EqualFold(name, "Id") || strings.Contains(name, "__") {
+		// Id is implicit. Custom names can resolve through namespaces or a
+		// compound field even when no key folds to the requested name.
+		return ResolveFieldName(*definition, "", name)
+	}
+	if _, ok := definition.Fields[name]; ok {
+		return name, true
+	}
+	if !l.indexed {
+		const missesBeforeFilter = 3
+		if l.misses < missesBeforeFilter {
+			// Only ordinary names reach this path. With an empty namespace,
+			// the requested, prefixed and stripped names are identical.
+			for field := range definition.Fields {
+				if strings.EqualFold(field, name) {
+					return field, true
+				}
+			}
+			l.misses++
+			return "", false
+		}
+		l.indexed = true
+		for field := range definition.Fields {
+			l.inserted(field)
+		}
+	}
+	word, mask := standardFieldFilterBit(name)
+	if l.bits[word]&mask == 0 {
+		return "", false
+	}
+	return ResolveFieldName(*definition, "", name)
+}
+
+// Hash the same simple-fold representatives as objectNameFoldKey, without
+// allocating a string for each field. Collisions only cause an extra scan.
+func standardFieldFilterBit(name string) (uint32, uint64) {
+	hash := uint32(2166136261)
+	for _, r := range name {
+		switch {
+		case 'a' <= r && r <= 'z':
+			r -= 'a' - 'A'
+		case r >= utf8.RuneSelf:
+			r = smallestFoldRune(r)
+		}
+		hash = (hash ^ uint32(r)) * 16777619
+	}
+	return (hash >> 6) % standardFieldFilterWords, uint64(1) << (hash % 64)
+}
+
+// Ordinary names cannot fold to a key containing "__". Deleted keys may
+// leave a bit set because the live resolver verifies every possible match.
+func (l *standardFieldLookup) inserted(name string) {
+	if l.indexed && !strings.Contains(name, "__") {
+		word, mask := standardFieldFilterBit(name)
+		l.bits[word] |= mask
+	}
+}
+
 func mergeStandardFields(definition *ObjectDefinition, fields map[string]Field) {
 	names := make([]string, 0, len(fields))
 	for name := range fields {
 		names = append(names, name)
 	}
 	sort.Strings(names)
+	var lookup standardFieldLookup
 	for _, name := range names {
 		field := fields[name]
 		field.RestrictedPicklistFromCatalog = field.RestrictedPicklist
-		if existingName, ok := ResolveFieldName(*definition, "", field.APIName); ok {
+		if existingName, ok := lookup.resolve(definition, field.APIName); ok {
 			existing := definition.Fields[existingName]
 			enrichStandardField(&existing, field)
 			definition.Fields[existingName] = existing
 			continue
 		}
 		definition.Fields[field.APIName] = cloneField(field)
+		lookup.inserted(field.APIName)
 	}
 }
 
@@ -2709,6 +3130,8 @@ func canonicalFeatureName(feature string) string {
 		return "Quotes"
 	case stringsEqualFold(feature, "OrderManagement"):
 		return "OrderManagement"
+	case stringsEqualFold(feature, "FieldService"):
+		return "FieldService"
 	case stringsEqualFold(feature, "OrderManagementEnabled"):
 		return "OrderManagementEnabled"
 	case stringsEqualFold(feature, "B2BCommerce"):
@@ -2753,8 +3176,12 @@ func canonicalFeatureName(feature string) string {
 		return "AnalyticsAdminPerms"
 	case hasPrefixFoldASCII(feature, "healthcloud"):
 		return "HealthCloud"
+	case stringsEqualFold(feature, "LiveMessageEnabled"):
+		return "LiveMessageEnabled"
 	case stringsEqualFold(feature, "LightningExperience"):
 		return "LightningExperience"
+	case stringsEqualFold(feature, "LiveMessage"):
+		return "LiveMessage"
 	case stringsEqualFold(feature, "Chatter"):
 		return "Chatter"
 	case stringsEqualFold(feature, "Fundraising"):
@@ -2763,6 +3190,8 @@ func canonicalFeatureName(feature string) string {
 		return "FundraisingEnabled"
 	case stringsEqualFold(feature, "DocGen"):
 		return "DocGen"
+	case stringsEqualFold(feature, "EinsteinVisits"):
+		return "EinsteinVisits"
 	case stringsEqualFold(feature, "PublicSectorAccess"):
 		return "PublicSectorAccess"
 	default:

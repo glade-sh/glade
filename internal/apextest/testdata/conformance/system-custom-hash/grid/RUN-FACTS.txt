@@ -1,0 +1,9 @@
+captured_utc=2026-11-24/2026-11-25
+context=istest
+rows=5
+apis=50.0,51.0,52.0,62.0,68.0
+receipt:json-4272dad8c297280ce421ae39@50.0=campaign/advisor/oracle-fast-ledger-C0:ledger/native-s12-13-14-15of20.jsonl:7894
+receipt:json-4272dad8c297280ce421ae39@51.0=campaign/advisor/oracle-fast-ledger-C0:ledger/native-s12-13-14-15of20.jsonl:8074
+receipt:json-4272dad8c297280ce421ae39@52.0=campaign/advisor/oracle-fast-ledger-C0:ledger/native-s12-13-14-15of20.jsonl:8256
+receipt:json-4272dad8c297280ce421ae39@62.0=campaign/advisor/oracle-fast-ledger-C0:ledger/native-s12-13-14-15of20.jsonl:11924
+receipt:json-4272dad8c297280ce421ae39@68.0=campaign/advisor/oracle-fast-ledger-C0:ledger/native-s12-13-14-15of20.jsonl:13475

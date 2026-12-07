@@ -62,7 +62,7 @@ func (s *Server) handleCompositeTree(w http.ResponseWriter, r *http.Request, par
 	var body struct {
 		Records *[]map[string]json.RawMessage `json:"records"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+	if err := decodeJSONDocument(json.NewDecoder(r.Body), &body); err != nil {
 		writeSalesforceError(w, errMalformedJSON, err.Error())
 		return
 	}
@@ -301,7 +301,7 @@ func decodeCompositeGraphEnvelope(w http.ResponseWriter, r *http.Request) (compo
 	var body struct {
 		Graphs *[]compositeGraphRequest `json:"graphs"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+	if err := decodeJSONDocument(json.NewDecoder(r.Body), &body); err != nil {
 		writeSalesforceError(w, errMalformedJSON, err.Error())
 		return compositeGraphEnvelope{}, false
 	}

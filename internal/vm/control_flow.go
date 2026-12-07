@@ -7,8 +7,10 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/storage"
@@ -60,6 +62,18 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (_ execOutcome,
 	// Recover at the block boundary so executeTry can catch raw JSON failures
 	// from expressions, coercion and overload scoring in its protected body.
 	defer recoverJSONConversionError(&err)
+	// Bytecode called from an opaque operation may measure its own statics.
+	// Native code can mutate a backing both before and after that callback.
+	c := &vm.heapCheck
+	if vm.limitMode == LimitModeStrict {
+		active, call := c.staticActive, c.staticCall
+		if !active || call != nil {
+			c.staticActive, c.staticCall, c.statics = true, nil, nil
+			defer func() { c.staticActive, c.staticCall, c.statics = active, call, nil }()
+		} else {
+			defer func() { c.staticActive = true }()
+		}
+	}
 	if program.APIVersion != "" || program.Trigger {
 		callerMethod := vm.currentMethod
 		callerTrigger := vm.currentTrigger
@@ -67,6 +81,7 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (_ execOutcome,
 			vm.currentMethod.APIVersion = program.APIVersion
 		}
 		if program.Trigger {
+			vm.currentMethod.isTrigger = true
 			vm.currentTrigger = true
 		}
 		defer func() {
@@ -98,33 +113,35 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (_ execOutcome,
 		if err := vm.maybePauseForDebug(inst); err != nil {
 			return execOutcome{}, err
 		}
+		if vm.limitMode == LimitModeStrict && !vm.heapStaticReadInstruction(inst) {
+			c.statics, c.staticActive = nil, false
+		}
 		heapPlan := vm.planHeapStatement(inst)
 		switch inst.Op {
 		case ir.OpDeclare:
-			if err := vm.finalCollectionIncrementResultError(inst, result); err != nil {
-				return execOutcome{}, err
-			}
-			value := Null
-			if inst.Expr.Kind != "" {
-				evaluated, err := vm.evalForType(inst.Expr, inst.Type, paymentFlowContextDeclaration(inst), result)
+			value, rawReceiver := vm.mapFieldIncrementReceiver(inst, result)
+			if !rawReceiver {
+				if inst.Expr.Kind != "" {
+					evaluated, err := vm.evalForType(inst.Expr, inst.Type, paymentFlowContextInitializer(inst.Type, inst.Expr), result)
+					if err != nil {
+						return execOutcome{}, err
+					}
+					value = plainNull(evaluated)
+					if err := vm.paymentRequestDeclarationError(inst); err != nil {
+						return execOutcome{}, err
+					}
+				}
+				coerced, err := vm.coerceLiteralDeclaration(inst.Type, value, inst.Expr.Kind == ir.ExprLiteral)
+				if err != nil && inst.Expr.Kind == ir.ExprVariable && !strings.Contains(inst.Expr.Name, ".") && strings.EqualFold(inst.Type, "commercepayments.GatewayResponse") && strings.EqualFold(vm.paymentFlowCapturedInterface(value.Type), inst.Type) {
+					if class, found := vm.lookupClassRaw(inst.Type); !found || class.PlatformType {
+						coerced, err = value, nil
+					}
+				}
 				if err != nil {
-					return execOutcome{}, err
+					return execOutcome{}, fmt.Errorf("%s %s: %w", inst.Type, inst.Name, err)
 				}
-				value = plainNull(evaluated)
-				if err := vm.paymentRequestDeclarationError(inst); err != nil {
-					return execOutcome{}, err
-				}
+				value = coerced
 			}
-			coerced, err := vm.coerceAssignable(inst.Type, value)
-			if err != nil && inst.Expr.Kind == ir.ExprVariable && !strings.Contains(inst.Expr.Name, ".") && strings.EqualFold(inst.Type, "commercepayments.GatewayResponse") && strings.EqualFold(vm.paymentFlowCapturedInterface(value.Type), inst.Type) {
-				if class, found := vm.lookupClassRaw(inst.Type); !found || class.PlatformType {
-					coerced, err = value, nil
-				}
-			}
-			if err != nil {
-				return execOutcome{}, fmt.Errorf("%s %s: %w", inst.Type, inst.Name, err)
-			}
-			value = coerced
 			value.Static = inst.Type
 			vm.Globals[inst.Name] = value
 			vm.VarTypes[inst.Name] = inst.Type
@@ -144,11 +161,16 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (_ execOutcome,
 			if err != nil {
 				return execOutcome{}, err
 			}
-			if err := vm.assign(inst.Name, value); err != nil {
+			if heapPlan.kind == heapPlanLoopRow {
+				err = vm.assignHeapRow(inst.Name, value)
+			} else {
+				err = vm.assign(inst.Name, value)
+			}
+			if err != nil {
 				return execOutcome{}, err
 			}
 		case ir.OpExpr:
-			if _, err := vm.eval(inst.Expr, result); err != nil {
+			if _, err := vm.evalExpression(inst.Expr, evalOptions{incrementResult: incrementResultDiscarded}, result); err != nil {
 				return execOutcome{}, err
 			}
 		case ir.OpReturn:
@@ -269,6 +291,7 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (_ execOutcome,
 		default:
 			return execOutcome{}, fmt.Errorf("unsupported instruction %q", inst.Op)
 		}
+		c.staticActive = vm.limitMode == LimitModeStrict
 		if err := vm.updateHeapLimitAfter(heapPlan); err != nil {
 			return execOutcome{}, err
 		}
@@ -282,7 +305,8 @@ func (vm *VM) updateHeapLimit() error {
 
 // updateHeapLimitAfter is the strict per-statement heap check. A statement
 // planned by planHeapStatement is priced from the previous exact check when
-// the plan still holds; every other check walks the heap.
+// the plan still holds. Other checks visit the locals and price the statics
+// from their last unchanged graph or walk them with the locals.
 func (vm *VM) updateHeapLimitAfter(plan heapStatementPlan) error {
 	if vm.limitMode != LimitModeStrict {
 		return nil
@@ -300,7 +324,20 @@ func (vm *VM) updateHeapLimitAfter(plan heapStatementPlan) error {
 	return vm.checkLimit("heapSize", vm.limits.HeapSize, vm.limitCaps.HeapSize)
 }
 
+// heapVerifyFullBudget is how many checks per VM compare against the full walk
+// before verification thins to every heapVerifyThinEvery-th check. Verifying
+// every check re-walks the whole heap per statement, which is quadratic for a
+// test that loops over a large collection. Production never verifies.
+const (
+	heapVerifyFullBudget = 512
+	heapVerifyThinEvery  = 64
+)
+
 func (vm *VM) verifyHeapSize(total int) {
+	vm.heapVerified++
+	if vm.heapVerified > heapVerifyFullBudget && vm.heapVerified%heapVerifyThinEvery != 0 {
+		return
+	}
 	if want := vm.currentHeapSizeFullWalk(); want != total {
 		panic(fmt.Sprintf("incremental heap size %d != full walk %d", total, want))
 	}
@@ -309,19 +346,17 @@ func (vm *VM) verifyHeapSize(total int) {
 func (vm *VM) currentHeapSize() int {
 	seen := vm.heapSeenScratch()
 	total := 0
-	for name, value := range vm.Globals {
-		total += len(name) + approxValueSizeSeen(value, seen)
+	for _, value := range vm.Globals {
+		total += approxValueSizeSeen(value, seen)
 	}
 	statics, ok := vm.staticHeapSize(seen)
 	vm.releaseHeapSeen(seen)
 	if !ok {
 		return vm.heapSizeOver(vm.heapStaticRootMaps())
 	}
-	total += statics
+	total += statics + vm.heapOverhead()
 	if heapVerifyAgainstFullWalk {
-		if want := vm.currentHeapSizeFullWalk(); want != total {
-			panic(fmt.Sprintf("incremental heap size %d != full walk %d", total, want))
-		}
+		vm.verifyHeapSize(total)
 	}
 	return total
 }
@@ -333,20 +368,27 @@ var heapVerifyAgainstFullWalk bool
 // heapSeenScratch returns the empty visited set the heap walk reuses, so the
 // per-statement strict check does not allocate one. A set that grew large is
 // dropped rather than cleared, since clearing costs its capacity.
-func (vm *VM) heapSeenScratch() map[approxVisitKey]bool {
+func (vm *VM) heapSeenScratch() *heapVisitSet {
 	if vm.heapSeen == nil {
-		vm.heapSeen = make(map[approxVisitKey]bool)
+		vm.heapSeen = newHeapVisitSet()
 	}
 	seen := vm.heapSeen
 	vm.heapSeen = nil
 	return seen
 }
 
-func (vm *VM) releaseHeapSeen(seen map[approxVisitKey]bool) {
-	if len(seen) > 256 {
+func (vm *VM) releaseHeapSeen(seen *heapVisitSet) {
+	const maxVisited = 2048
+	if seen.sampleStrings && len(seen.strings) <= 8192 {
+		// Short strings can dominate a sample. Reuse their table independently
+		// of the smaller budget used for container visits.
+		if seen.size()-len(seen.strings) > maxVisited {
+			return
+		}
+	} else if seen.size() > maxVisited {
 		return
 	}
-	clear(seen)
+	seen.clear()
 	vm.heapSeen = seen
 }
 
@@ -366,25 +408,42 @@ func heapContainerKind(kind ValueKind) bool {
 // total is therefore cached; container-valued statics are still walked, in the
 // same shared visited set as the frame. It returns false when the cached field
 // list no longer matches the live maps, and the caller recomputes in full.
-func (vm *VM) staticHeapSize(seen map[approxVisitKey]bool) (int, bool) {
+func (vm *VM) staticHeapSize(seen *heapVisitSet) (int, bool) {
 	if !vm.heapStaticFlatOK || !vm.heapStaticRootsOK || vm.heapStaticRootsLen != len(vm.Classes) {
 		vm.buildStaticHeapFlat()
 	}
 	total := vm.heapStaticScalarTotal
+	for _, text := range vm.heapStaticLongs {
+		// The scalar total holds each long string by value; one another
+		// root already counted is counted once.
+		if seen.visitString(text) {
+			total -= len(text)
+		}
+	}
+	containers, ok := vm.staticHeapContainerSize(seen)
+	return total + containers, ok
+}
+
+func (vm *VM) staticHeapContainerSize(seen *heapVisitSet) (int, bool) {
+	total := 0
 	for _, ref := range vm.heapStaticContainers {
 		field, ok := ref.fields[ref.name]
 		if !ok || !field.Static || !heapContainerKind(field.Value.Kind) {
 			vm.heapStaticFlatOK = false
 			return 0, false
 		}
-		total += len(ref.name) + approxValueSizeSeen(field.Value, seen)
+		total += approxValueSizeSeen(field.Value, seen)
 	}
 	return total, true
 }
 
 func (vm *VM) buildStaticHeapFlat() {
+	vm.heapCheck.statics = nil
 	roots := vm.heapStaticRootMaps()
 	vm.heapStaticScalarTotal = 0
+	vm.heapStaticSampleOK = false
+	vm.heapStaticLongs = vm.heapStaticLongs[:0]
+	vm.heapStaticLongSig = heapLongSig{}
 	vm.heapStaticContainers = vm.heapStaticContainers[:0]
 	for _, statics := range roots {
 		for fieldName, field := range statics {
@@ -395,7 +454,11 @@ func (vm *VM) buildStaticHeapFlat() {
 				vm.heapStaticContainers = append(vm.heapStaticContainers, heapStaticContainerRef{fields: statics, name: fieldName})
 				continue
 			}
-			vm.heapStaticScalarTotal += len(fieldName) + approxValueSizeSeen(field.Value, nil)
+			if heapLongString(field.Value) {
+				vm.heapStaticLongs = append(vm.heapStaticLongs, field.Value.Text)
+				vm.heapStaticLongSig.add(field.Value.Text)
+			}
+			vm.heapStaticScalarTotal += approxValueSizeSeen(field.Value, nil)
 		}
 	}
 	vm.heapStaticFlatOK = true
@@ -408,37 +471,74 @@ func (vm *VM) currentHeapSizeFullWalk() int {
 }
 
 func (vm *VM) heapSizeOver(roots []map[string]Field) int {
+	seenValues := vm.heapSeenScratch()
+	defer vm.releaseHeapSeen(seenValues)
+	return vm.heapOverhead() + vm.heapRootSize(roots, nil, seenValues)
+}
+
+func heapLocalSize(locals map[string]Value, seen *heapVisitSet) int {
 	total := 0
-	seenValues := make(map[approxVisitKey]bool)
-	for name, value := range vm.Globals {
-		total += len(name) + approxValueSizeSeen(value, seenValues)
+	for _, value := range locals {
+		total += approxValueSizeSeen(value, seen)
 	}
+	return total
+}
+
+func (vm *VM) heapRootSize(roots []map[string]Field, caller map[string]Value, seenValues *heapVisitSet) int {
+	total := heapLocalSize(vm.Globals, seenValues)
 	for _, statics := range roots {
-		for fieldName, field := range statics {
+		for _, field := range statics {
 			if field.Static {
-				total += len(fieldName) + approxValueSizeSeen(field.Value, seenValues)
+				total += approxValueSizeSeen(field.Value, seenValues)
 			}
 		}
 	}
-	return total
+	// A suspended frame may hold an older snapshot of a collection whose
+	// mutation already reached the active frame and the statics.
+	return total + heapLocalSize(caller, seenValues)
 }
 
 func (vm *VM) heapStaticRootMaps() []map[string]Field {
 	if vm.heapStaticRootsOK && vm.heapStaticRootsLen == len(vm.Classes) {
 		return vm.heapStaticRoots
 	}
-	vm.heapStaticRoots = vm.buildHeapStaticRootMaps()
+	if frozen := vm.frozenClassLookup; frozen != nil && !vm.classMapWritten && sameMap(frozen.heapStaticClasses, vm.Classes) {
+		frozen.heapStaticRootsOnce.Do(func() {
+			frozen.heapStaticRoots, frozen.heapStaticRootsOK = vm.collectHeapStaticRootMaps(make(map[string]map[string]Field))
+		})
+		if frozen.heapStaticRootsOK {
+			vm.heapStaticRoots = frozen.heapStaticRoots
+		} else {
+			vm.heapStaticRoots = vm.buildHeapStaticRootMaps()
+		}
+	} else {
+		vm.heapStaticRoots = vm.buildHeapStaticRootMaps()
+	}
 	vm.heapStaticRootsLen = len(vm.Classes)
 	vm.heapStaticRootsOK = true
 	vm.heapStaticFlatOK = false
 	return vm.heapStaticRoots
 }
 
+var heapStaticRootOwnersPool = sync.Pool{
+	New: func() any { return make(map[string]struct{}) },
+}
+
 // buildHeapStaticRootMaps lists the StaticFields map of each non-platform
 // runtime class owner, the first entry seen for an owner winning as before.
 func (vm *VM) buildHeapStaticRootMaps() []map[string]Field {
+	roots, _ := vm.collectHeapStaticRootMaps(nil)
+	return roots
+}
+
+// When publishing roots to a frozen generation, require all aliases of an
+// owner to agree. Keep the original first-entry behavior for divergent aliases.
+func (vm *VM) collectHeapStaticRootMaps(aliases map[string]map[string]Field) ([]map[string]Field, bool) {
 	var roots []map[string]Field
-	seenClasses := make(map[string]bool)
+	var seenClasses map[string]struct{}
+	if aliases == nil {
+		seenClasses = heapStaticRootOwnersPool.Get().(map[string]struct{})
+	}
 	for name, class := range vm.classEntriesNoLazy() {
 		if class.PlatformType {
 			continue
@@ -447,15 +547,29 @@ func (vm *VM) buildHeapStaticRootMaps() []map[string]Field {
 		if owner == "" {
 			owner = name
 		}
-		if seenClasses[owner] {
+		if aliases == nil {
+			if _, seen := seenClasses[owner]; seen {
+				continue
+			}
+			seenClasses[owner] = struct{}{}
+		} else if previous, exists := aliases[owner]; exists {
+			if !sameMap(previous, class.StaticFields) {
+				return nil, false
+			}
 			continue
+		} else {
+			aliases[owner] = class.StaticFields
 		}
-		seenClasses[owner] = true
 		if class.StaticFields != nil {
 			roots = append(roots, class.StaticFields)
 		}
 	}
-	return roots
+	// Keep ordinary project sizes reusable without retaining arbitrarily large maps.
+	if aliases == nil && len(seenClasses) <= 4096 {
+		clear(seenClasses)
+		heapStaticRootOwnersPool.Put(seenClasses)
+	}
+	return roots, true
 }
 
 // noteClassStaticRootsWrite drops the cached heap roots when a class write
@@ -471,9 +585,34 @@ func (vm *VM) noteClassStaticRootsWrite(previous Class, existed bool, next Class
 	}
 }
 
+type statementTraceOp struct {
+	name string
+	arg  any
+}
+
+// Cache the trace name and boxed string for the fixed set of IR operations.
+// Each event still owns its argument map.
+var statementTraceOps = func() map[ir.Op]statementTraceOp {
+	ops := [...]ir.Op{
+		ir.OpDeclare, ir.OpAssign, ir.OpExpr, ir.OpReturn, ir.OpBlock,
+		ir.OpDeclGroup, ir.OpIf, ir.OpWhile, ir.OpDoWhile, ir.OpFor,
+		ir.OpForEach, ir.OpBreak, ir.OpContinue, ir.OpThrow, ir.OpTry,
+		ir.OpSwitch, ir.OpRunAs, ir.OpDML,
+	}
+	metadata := make(map[ir.Op]statementTraceOp, len(ops))
+	for _, op := range ops {
+		metadata[op] = statementTraceOp{name: "apex.statement." + string(op), arg: string(op)}
+	}
+	return metadata
+}()
+
 func statementTraceEvent(seq int, inst ir.Instruction, source string) trace.Event {
+	op, ok := statementTraceOps[inst.Op]
+	if !ok {
+		op = statementTraceOp{name: "apex.statement." + string(inst.Op), arg: string(inst.Op)}
+	}
 	args := map[string]any{
-		"op":           string(inst.Op),
+		"op":           op.arg,
 		"sourceOffset": inst.Pos,
 	}
 	if source != "" {
@@ -487,7 +626,7 @@ func statementTraceEvent(seq int, inst ir.Instruction, source string) trace.Even
 	if inst.Type != "" {
 		args["type"] = inst.Type
 	}
-	return trace.Instant("apex.statement."+string(inst.Op), "apex.statement", int64(seq), args)
+	return trace.Instant(op.name, "apex.statement", int64(seq), args)
 }
 
 func appendTrace(result *Result, name, category string, args map[string]any) {
@@ -980,7 +1119,7 @@ func (vm *VM) setCurrentStatement(inst ir.Instruction, source string) {
 		vm.hasStatement = false
 		return
 	}
-	line, column := vm.sourceLineColumnCached(source, inst.Pos)
+	line, column := vm.currentMethod.sourcePosition(vm.sourceLineColumnCached(source, inst.Pos))
 	symbol := string(inst.Op)
 	file := ""
 	if vm.currentMethod.Name != "" {
@@ -1152,12 +1291,17 @@ func (vm *VM) executeDoWhile(source string, inst ir.Instruction, result *Result)
 
 func (vm *VM) executeFor(source string, inst ir.Instruction, result *Result) (execOutcome, error) {
 	inits := inst.Inits
-	if len(inits) == 0 && inst.Init != nil {
+	legacyInit := len(inits) == 0 && inst.Init != nil
+	if legacyInit {
 		inits = []ir.Instruction{*inst.Init}
 	}
 	// Only declarations introduce loop-local bindings. Assignment initializers
 	// must keep changes to their existing outer variables after the loop exits.
-	for _, initializer := range inits {
+	for i := range inits {
+		initializer := &inits[i]
+		if legacyInit {
+			initializer = inst.Init
+		}
 		if initializer.Op != ir.OpDeclare {
 			continue
 		}
@@ -1168,11 +1312,25 @@ func (vm *VM) executeFor(source string, inst ir.Instruction, result *Result) (ex
 		if existed {
 			declStart = vm.bindFrame.watchDecl(name)
 		}
+		retainInteger := strings.EqualFold(canonicalRuntimePlatformType(initializer.Type), "Integer") &&
+			vm.samplesDepartedForIntegers()
+		if retainInteger {
+			// The declaration is live again. A sample inside the loop will
+			// charge its current value through the regular locals walk.
+			delete(vm.heapForIntegers, initializer)
+		}
 		defer func() {
+			value, declared := vm.Globals[name]
+			declared = declared && (!existed || vm.bindFrame.declaredSince(name, declStart))
+			if retainInteger && declared && value.Kind == ValueInt {
+				if vm.heapForIntegers == nil {
+					vm.heapForIntegers = make(map[*ir.Instruction]struct{})
+				}
+				vm.heapForIntegers[initializer] = struct{}{}
+			}
 			// The loop variable of a finished for statement still binds in
 			// dynamic SOQL (see soql_bind_scope.go).
-			if value, ok := vm.Globals[name]; ok && isStringBindType(vm.VarTypes[name]) &&
-				(!existed || vm.bindFrame.declaredSince(name, declStart)) {
+			if declared && isStringBindType(vm.VarTypes[name]) {
 				vm.rememberDepartedString(name, site, value)
 			}
 			if existed {
@@ -1319,8 +1477,91 @@ func (vm *VM) rejectActiveCollectionAdd(collection Value) error {
 	return nil
 }
 
+// legacySetTraversalMutation recognizes mutations that complete a saved
+// enhanced for loop under the API version of the method defining that loop.
+func (vm *VM) legacySetTraversalMutation(inst ir.Instruction, iterable Value) bool {
+	if iterable.Kind != ValueSet || (vm.testContext == nil && !vm.currentMethod.isTrigger && vm.currentMethod.ClassName == "") {
+		return false
+	}
+	api, ok := apexversion.Major(vm.currentMethod.APIVersion)
+	if !ok || api < 49 || api >= 62 {
+		return false
+	}
+	element, typed := collectionElementType(iterable.Type)
+	savedTest := vm.testContext != nil && vm.currentMethod.ClassName != "" && !vm.currentMethod.isTrigger &&
+		!vm.testContext.Draining && vm.currentAsyncKind == ""
+	stringSet := strings.EqualFold(element, "String")
+	if !typed || !strings.EqualFold(inst.Type, element) {
+		return false
+	}
+	if inst.Expr.Kind != ir.ExprVariable || strings.Contains(inst.Expr.Name, ".") {
+		return false
+	}
+	body := inst.Then
+	if savedTest && len(body) == 2 {
+		counter := body[0]
+		if counter.Op == ir.OpAssign && !strings.Contains(counter.Name, ".") &&
+			counter.Expr.Kind == ir.ExprBinary && counter.Expr.Operator == "+" &&
+			counter.Expr.Left != nil && counter.Expr.Left.Kind == ir.ExprVariable && strings.EqualFold(counter.Expr.Left.Name, counter.Name) &&
+			counter.Expr.Right != nil && counter.Expr.Right.Kind == ir.ExprLiteral && counter.Expr.Right.Value == "1" {
+			body = body[1:]
+		}
+	}
+	if len(body) != 1 || body[0].Op != ir.OpExpr {
+		return false
+	}
+	call := body[0].Expr
+	if call.Kind != ir.ExprCall || len(call.Args) != 1 {
+		return false
+	}
+	method, receiver := call.Callee, ""
+	if call.Left == nil {
+		var ok bool
+		receiver, method, ok = strings.Cut(method, ".")
+		if !ok {
+			return false
+		}
+	} else if call.Left.Kind == ir.ExprVariable {
+		receiver = call.Left.Name
+	}
+	if receiver == "" || strings.Contains(receiver, ".") {
+		return false
+	}
+	direct := strings.EqualFold(receiver, inst.Expr.Name)
+	argument := call.Args[0]
+	switch strings.ToLower(method) {
+	case "add":
+		// Native completes a singleton traversal after a direct String add.
+		return api >= 50 && stringSet && direct && len(iterable.Set) == 1 && iterable.Set[0].Kind == ValueString && iterable.mapKeySetSource == nil &&
+			argument.Kind == ir.ExprLiteral && strings.HasPrefix(argument.Value, "'")
+	case "remove":
+		if len(iterable.Set) != 2 || argument.Kind != ir.ExprVariable || !strings.EqualFold(argument.Name, inst.Name) {
+			return false
+		}
+		if direct {
+			if stringSet && api >= 50 {
+				return true
+			}
+			// API 49 String and legacy field-token captures use a single
+			// remove statement on the set itself in a synchronous saved test.
+			return savedTest && len(inst.Then) == 1 && iterable.mapKeySetSource == nil &&
+				(stringSet || isSObjectFieldTokenType(element))
+		}
+		if api < 50 || !savedTest || !strings.EqualFold(element, "Integer") || iterable.Ref == 0 {
+			return false
+		}
+		alias, err := vm.lookup(receiver)
+		return err == nil && alias.Kind == ValueSet && alias.Ref == iterable.Ref
+	}
+	return false
+}
+
 func (vm *VM) executeForEach(source string, inst ir.Instruction, result *Result) (execOutcome, error) {
+	// The SOQL for-loop iterable has its own grouping exception route.
+	ordered := vm.OrderedGroupFields
+	vm.OrderedGroupFields = false
 	iterable, err := vm.evalHeapNeutralCollection(inst.Expr, result)
+	vm.OrderedGroupFields = ordered
 	if err != nil {
 		return execOutcome{}, dynamicSOQLForLoopError(inst.Expr, err)
 	}
@@ -1346,6 +1587,7 @@ func (vm *VM) executeForEach(source string, inst ir.Instruction, result *Result)
 	releaseTraversal := vm.beginCollectionTraversal(iterable, true)
 	defer releaseTraversal()
 	removalEpoch := vm.collectionTraversalMutationEpochs[iterable.Ref]
+	legacyMutation := vm.legacySetTraversalMutation(inst, iterable)
 	chunked := false
 	if vm.shouldChunkEnhancedForList(inst.Type, iterable) {
 		chunked = true
@@ -1382,8 +1624,14 @@ func (vm *VM) executeForEach(source string, inst ir.Instruction, result *Result)
 			delete(vm.VarTypes, inst.Name)
 		}
 	}()
+	recordLoop := vm.startHeapRecordLoop(inst, iterable)
+	vm.heapCheck.recordLoop = recordLoop
+	defer func() { vm.heapCheck.recordLoop = nil }()
 	for iteration, value := range values {
-		if err := vm.collectionTraversalMutationError(iterable, removalEpoch); err != nil {
+		if recordLoop != nil {
+			recordLoop.index = iteration
+		}
+		if err := vm.collectionTraversalMutationError(iterable, removalEpoch); err != nil && !legacyMutation {
 			return execOutcome{}, err
 		}
 		if err := vm.chargeLoopIteration("enhanced for", iteration); err != nil {
@@ -1400,7 +1648,7 @@ func (vm *VM) executeForEach(source string, inst ir.Instruction, result *Result)
 			vm.coverIteration(source, inst.Pos)
 		}
 		if !chunked && !existed && coerced.Ref == value.Ref {
-			vm.noteHeapLoopBinding(inst.Name, inst.Expr, iterable, coerced)
+			vm.noteHeapLoopBinding(inst.Name, inst.Expr, iterable, coerced, iteration)
 		}
 		out, err := vm.executeBlockScope(ir.Program{Source: source}, inst, result)
 		if err != nil {
@@ -1413,7 +1661,7 @@ func (vm *VM) executeForEach(source string, inst ir.Instruction, result *Result)
 		default:
 			return out, nil
 		}
-		if err := vm.collectionTraversalMutationError(iterable, removalEpoch); err != nil {
+		if err := vm.collectionTraversalMutationError(iterable, removalEpoch); err != nil && !legacyMutation {
 			return execOutcome{}, err
 		}
 	}
@@ -1969,6 +2217,17 @@ func (vm *VM) ensureRunAsUserRecord(user *Value) error {
 				Error: "Required fields are missing: [TimeZoneSidKey]", StatusCode: "REQUIRED_FIELD_MISSING", Fields: []string{"TimeZoneSidKey"},
 			}}, []string{"User"})
 		}
+		// The implicit insert validates a supplied profile reference before
+		// assigning an Id. The native seeded identity tests capture this error.
+		if _, profile, found := objectFieldValue(*user, "ProfileId"); found && vm.testExecutionEntry != nil {
+			if profileID, ok := sObjectIDFromValue(profile); ok && storage.ValidateID(profileID) == nil {
+				if _, exists := vm.findOrgRecord("Profile", profileID); !exists {
+					return statementDMLException("insert", []dml.Result{{
+						Error: "invalid cross reference id", StatusCode: "INVALID_CROSS_REFERENCE_KEY",
+					}}, []string{"User"})
+				}
+			}
+		}
 		prefix := object.Definition.KeyPrefix
 		if prefix == "" {
 			prefix = "005"
@@ -2003,6 +2262,11 @@ func (vm *VM) ensureRunAsUserRecord(user *Value) error {
 		// caller supplied only an Id projection. Keep the caller's value intact.
 		*user = vm.vmValueFromRecord(stored)
 	} else {
+		// In a named test, an Id-only User selects a persisted principal.
+		// Native reports an opaque session error if the User does not exist.
+		if vm.testExecutionEntry != nil && len(record.Fields) == 0 && storage.ValidateID(id) == nil {
+			return NewUncatchablePlatformFault("There is a problem with your session")
+		}
 		// runAs persists a new user without the ordinary insert pipeline.
 		// Store the default so SOQL predicates see the same value as getters.
 		if _, exists := record.Fields["IsActive"]; !exists {

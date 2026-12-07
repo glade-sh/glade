@@ -110,11 +110,24 @@ func TestPrivateOwnerSharesRollbackAndAbsentRuleControls(t *testing.T) {
 		if !inserted[0].Success {
 			t.Fatal(inserted)
 		}
+		const shareName = "OwnedBox__Share"
+		const manualID = storage.ID("a11000000000099")
+		share := org.Objects[shareName]
+		share.PutRecord(manualID, storage.Record{Object: shareName, ID: manualID, Fields: map[string]storage.Value{
+			"ParentId":      storage.IDValue(inserted[0].ID),
+			"UserOrGroupId": storage.IDValue("005000000000002"),
+			"RowCause":      storage.StringValue("Manual"),
+			"AccessLevel":   storage.StringValue("Read"),
+		}})
+		org.Objects[shareName] = share
 		before := org.Clone()
 		rollback := engine.beginRollbackPoint(true)
 		changed := engine.Update([]storage.Record{{Object: "OwnedBox__c", ID: inserted[0].ID, Fields: map[string]storage.Value{"OwnerId": storage.IDValue("005000000000002")}}})
 		if !changed[0].Success {
 			t.Fatal(changed)
+		}
+		if _, exists := org.Objects[shareName].Records[manualID]; exists {
+			t.Fatal("transfer retained a manual share")
 		}
 		if err := engine.restoreRollbackPoint(rollback); err != nil {
 			t.Fatal(err)

@@ -1,0 +1,7 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+R3G3-30_authorization_istest	62.0	istest	false	Fail	compile 4:57 Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)	62.0	n/a	n/a
+R3G3-30_authorization_istest	67.0	istest	false	Fail	compile 4:57 Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)	67.0	n/a	n/a
+R3G3-30_capture_istest	62.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	62.0	n/a	n/a
+R3G3-30_capture_istest	67.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	67.0	n/a	n/a
+R3G3-30_refund_istest	62.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	62.0	n/a	n/a
+R3G3-30_refund_istest	67.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	67.0	n/a	n/a

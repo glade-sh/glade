@@ -1,6 +1,7 @@
 package project
 
 import (
+	"path/filepath"
 	"reflect"
 	"testing"
 )
@@ -81,6 +82,9 @@ func TestPermissionMutingRejectionsGroupMessages(t *testing.T) {
 			[]string{mutingPermissionSetGroupLimitMessage}},
 		"one invalid set": {map[string]string{"a/MuteA.mutingpermissionset": editOnly, "g/G.permissionsetgroup": group("MuteA")},
 			[]string{"To mute Edit, first mute Delete and Modify All Records.", "Cannot create Permission Set Group Components since the following permission set names are invalid: MuteA"}},
+		"absent local set": {map[string]string{"g/G.permissionsetgroup": group("Missing")},
+			[]string{"Cannot create Permission Set Group Components since the following permission set names are invalid: Missing"}},
+		"external set":  {map[string]string{"g/G.permissionsetgroup": group("package__Mute")}, nil},
 		"one valid set": {map[string]string{"a/MuteA.mutingpermissionset": modifyOnly, "g/G.permissionsetgroup": group("MuteA")}, nil},
 	}
 	for name, tc := range cases {
@@ -100,5 +104,48 @@ func TestPermissionMutingRejectionsGroupMessages(t *testing.T) {
 				t.Fatalf("got %q want %q", got, tc.want)
 			}
 		})
+	}
+}
+
+func TestPermissionMutingRejectionsMixedCaseSuffix(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"68.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+	dir := filepath.Join(root, "force-app/main/default")
+	set := filepath.Join(dir, "mutingpermissionsets/MuteA.MUTINGPERMISSIONSET-meta.xml")
+	writeFile(t, set, string(mutingSetXML("<modifyAllRecords>true</modifyAllRecords>")))
+	writeFile(t, filepath.Join(dir, "permissionsetgroups/G.permissionsetgroup-meta.xml"), `<PermissionSetGroup xmlns="http://soap.sforce.com/2006/04/metadata"><label>G</label><mutingPermissionSets>MuteA</mutingPermissionSets><permissionSets>Grant</permissionSets></PermissionSetGroup>`)
+
+	p, err := Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(p.MutingPermissionSetFiles, []string{set}) {
+		t.Fatalf("discovered muting sets %v, want %s", p.MutingPermissionSetFiles, set)
+	}
+	if got := PermissionMutingRejections(p, nil); len(got) != 0 {
+		t.Fatalf("valid muting set rejected: %+v", got)
+	}
+}
+
+func TestPermissionMutingRejectionsDuplicateSet(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"68.0","packageDirectories":[{"path":"a","default":true},{"path":"b"}]}`)
+	invalid := filepath.Join(root, "a/main/default/mutingpermissionsets/MuteA.mutingpermissionset-meta.xml")
+	valid := filepath.Join(root, "b/main/default/mutingpermissionsets/MuteA.mutingpermissionset-meta.xml")
+	group := filepath.Join(root, "a/main/default/permissionsetgroups/G.permissionsetgroup-meta.xml")
+	writeFile(t, invalid, string(mutingSetXML("<allowEdit>true</allowEdit>")))
+	writeFile(t, valid, string(mutingSetXML("<modifyAllRecords>true</modifyAllRecords>")))
+	writeFile(t, group, `<PermissionSetGroup xmlns="http://soap.sforce.com/2006/04/metadata"><label>G</label><mutingPermissionSets>MuteA</mutingPermissionSets><permissionSets>Grant</permissionSets></PermissionSetGroup>`)
+
+	p, err := Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []PermissionMutingRejection{
+		{File: invalid, Message: "To mute Edit, first mute Delete and Modify All Records."},
+		{File: group, Message: "Cannot create Permission Set Group Components since the following permission set names are invalid: MuteA"},
+	}
+	if got := PermissionMutingRejections(p, nil); !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %+v, want %+v", got, want)
 	}
 }

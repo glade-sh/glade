@@ -1,0 +1,7 @@
+api	route	observation
+62.0	anonymous	expanded=true|seed=MALFORMED_ID|matches=true|different=FIELD_INTEGRITY_EXCEPTION|absent=true|missingOrder=FIELD_INTEGRITY_EXCEPTION|missingParent=FIELD_INTEGRITY_EXCEPTION
+62.0	istest	expanded=true|seed=MALFORMED_ID|matches=true|different=FIELD_INTEGRITY_EXCEPTION|absent=true|missingOrder=FIELD_INTEGRITY_EXCEPTION|missingParent=FIELD_INTEGRITY_EXCEPTION
+67.0	anonymous	expanded=true|seed=MALFORMED_ID|matches=true|different=FIELD_INTEGRITY_EXCEPTION|absent=true|missingOrder=FIELD_INTEGRITY_EXCEPTION|missingParent=FIELD_INTEGRITY_EXCEPTION
+67.0	istest	expanded=true|seed=MALFORMED_ID|matches=true|different=FIELD_INTEGRITY_EXCEPTION|absent=true|missingOrder=FIELD_INTEGRITY_EXCEPTION|missingParent=FIELD_INTEGRITY_EXCEPTION
+68.0	anonymous	expanded=true|seed=MALFORMED_ID|matches=true|different=FIELD_INTEGRITY_EXCEPTION|absent=true|missingOrder=FIELD_INTEGRITY_EXCEPTION|missingParent=FIELD_INTEGRITY_EXCEPTION
+68.0	istest	expanded=true|seed=MALFORMED_ID|matches=true|different=FIELD_INTEGRITY_EXCEPTION|absent=true|missingOrder=FIELD_INTEGRITY_EXCEPTION|missingParent=FIELD_INTEGRITY_EXCEPTION

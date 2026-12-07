@@ -511,8 +511,14 @@ func (ctx *expressionValidationContext) expressionType(expr Expression) (string,
 		if err != nil {
 			return "", err
 		}
-		if parts, static := standardStaticFieldPath(expr.target); static && len(parts) == 1 && ctx.standardControllerPath(parts) && keyType == "Number" {
-			return "", fmt.Errorf("Incorrect parameter type for subscript. Expected Text, received Number")
+		if parts, static := standardStaticFieldPath(expr.target); static && len(parts) == 1 {
+			// A $Label subscript supplies the label name at render time.
+			if strings.EqualFold(parts[0], "$Label") {
+				return "Text", nil
+			}
+			if ctx.standardControllerPath(parts) && keyType == "Number" {
+				return "", fmt.Errorf("Incorrect parameter type for subscript. Expected Text, received Number")
+			}
 		}
 		return ctx.expressionType(expr.target)
 	case memberExpr:

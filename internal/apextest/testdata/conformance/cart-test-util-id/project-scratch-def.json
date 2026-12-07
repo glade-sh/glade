@@ -1,0 +1,22 @@
+{
+  "edition": "Enterprise",
+  "features": [
+    "B2BCommerce",
+    "Communities",
+    "OrderManagement"
+  ],
+  "settings": {
+    "commerceSettings": {
+      "commerceEnabled": true
+    },
+    "communitiesSettings": {
+      "enableNetworksEnabled": true
+    },
+    "orderSettings": {
+      "enableNegativeQuantity": false,
+      "enableOrderEvents": false,
+      "enableOrders": true,
+      "enableZeroQuantity": true
+    }
+  }
+}

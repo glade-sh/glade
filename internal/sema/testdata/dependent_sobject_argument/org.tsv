@@ -1,0 +1,19 @@
+api	case	compiled	component	line	column	diagnostic
+62.0	bare	false	Dependent	3	35	Variable does not exist: Contact
+62.0	explicit	true	-	-	-	-
+62.0	shadow	true	-	-	-	-
+62.0	overload_explicit	true	-	-	-	-
+62.0	overload_shadow	true	-	-	-	-
+62.0	overload_bare	false	Dependent	3	35	Variable does not exist: Contact
+67.0	bare	false	Dependent	3	35	Variable does not exist: Contact
+67.0	explicit	true	-	-	-	-
+67.0	shadow	true	-	-	-	-
+67.0	overload_explicit	true	-	-	-	-
+67.0	overload_shadow	true	-	-	-	-
+67.0	overload_bare	false	Dependent	3	35	Variable does not exist: Contact
+68.0	bare	false	Dependent	3	35	Variable does not exist: Contact
+68.0	explicit	true	-	-	-	-
+68.0	shadow	true	-	-	-	-
+68.0	overload_explicit	true	-	-	-	-
+68.0	overload_shadow	true	-	-	-	-
+68.0	overload_bare	false	Dependent	3	35	Variable does not exist: Contact

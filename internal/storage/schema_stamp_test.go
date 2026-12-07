@@ -67,3 +67,43 @@ func TestEnsureStandardObjectKeepsRuntimeSchemaStampOnlyForNoop(t *testing.T) {
 		})
 	}
 }
+
+func TestEnsureMessagingEndUserWithLowercaseOptInFieldKeepsSchemaStamp(t *testing.T) {
+	const object = "MessagingEndUser"
+	org := NewOrgState()
+	org.APIVersion = "67.0"
+	EnsureStandardObject(&org, object)
+	state := org.Objects[object]
+	state.Definition = state.Definition.Clone()
+	field := state.Definition.Fields["IsFullyOptedIn"]
+	delete(state.Definition.Fields, "IsFullyOptedIn")
+	field.APIName = "isfullyoptedin"
+	field.DefaultValue = ""
+	field.DefaultedOnCreate = nil
+	field.Nillable = nil
+	state.Definition.Fields[field.APIName] = field
+	org.Objects[object] = state
+	EnsureStandardObject(&org, object)
+
+	org.RuntimeSchemaStamp = "trusted"
+	generation := org.SchemaGeneration()
+	EnsureStandardObject(&org, object)
+	if org.RuntimeSchemaStamp != "trusted" || org.SchemaGeneration() != generation {
+		t.Fatal("second EnsureStandardObject invalidated the schema of the repaired definition")
+	}
+}
+
+func TestMessagingEndUserOptInSchemaMatchesProductBaseline(t *testing.T) {
+	org := NewOrgState()
+	org.APIVersion = "67.0"
+	EnsureStandardObject(&org, "MessagingEndUser")
+	definition := org.Objects["MessagingEndUser"].Definition
+	name, ok := ResolveFieldName(definition, "", "IsFullyOptedIn")
+	if !ok {
+		t.Fatal("MessagingEndUser.IsFullyOptedIn missing from the baseline schema")
+	}
+	field := definition.Fields[name]
+	if field.DefaultValue != "" || field.DefaultedOnCreate != nil || field.Nillable != nil {
+		t.Fatalf("opt-in schema changed: default %q, defaultedOnCreate %v, nillable %v", field.DefaultValue, field.DefaultedOnCreate, field.Nillable)
+	}
+}

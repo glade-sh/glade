@@ -21,7 +21,7 @@ func TestStandardCustomFieldAnonymousPreservesDenial(t *testing.T) {
 	machine.executionUser = user
 	record := Object("Account")
 	record.Fields["Hidden__c"] = String("value")
-	_, err := machine.userModeDMLRecordAccess("insert", record, "isCreateable", "isCreateable", "")
+	_, err := machine.userModeDMLRecordAccess("insert", record, "isCreateable", "isCreateable", "", false)
 	if err == nil || !strings.Contains(err.Error(), "Access to field 'Account.Hidden__c' denied") {
 		t.Fatalf("anonymous denial = %v", err)
 	}
@@ -47,7 +47,7 @@ func TestStandardCustomFieldStandardUserWithoutRunAsPreservesDenial(t *testing.T
 	machine.currentMethod.APIVersion = "67.0"
 	record := Object("Account")
 	record.Fields["Hidden__c"] = String("value")
-	_, err := machine.userModeDMLRecordAccess("insert", record, "isCreateable", "isCreateable", "")
+	_, err := machine.userModeDMLRecordAccess("insert", record, "isCreateable", "isCreateable", "", false)
 	if err == nil || !strings.Contains(err.Error(), "Access to field 'Account.Hidden__c' denied") {
 		t.Fatalf("uncaptured test-runner denial = %v", err)
 	}

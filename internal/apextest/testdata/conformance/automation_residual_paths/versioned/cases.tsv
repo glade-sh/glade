@@ -1,0 +1,8 @@
+method	source_api	test_setup	observed_fields
+flowApexThrow	50.0-68.0	uncaught Flow action thrown during insert	thrown,msg
+flowApexThrowCaught	50.0-68.0	DML exception detail	code,fields,n,rows,type
+flowApexThrowSave	50.0-68.0	partial insert	code,dup,msg,ok
+flowCallout	50.0-68.0	callout during record-triggered Flow	msg,rows,thrown
+flowCalloutAfterStart	50.0-68.0	same callout inside startTest/stopTest	msg,rows,thrown
+noAction	50.0-68.0	insert whose tag matches neither Flow	ok
+criteria	50.0-68.0	ResidualFields assigned and unassigned	owner or error for each of 103 Lead inserts

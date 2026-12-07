@@ -1,0 +1,7 @@
+api	route	observation
+62.0	anonymous	expanded=true|seed=MALFORMED_ID|absent=true|missing=INVALID_CROSS_REFERENCE_KEY|original=2|linked=true|replaced=true|untouched=true
+62.0	istest	expanded=true|seed=MALFORMED_ID|absent=true|missing=INVALID_CROSS_REFERENCE_KEY|original=2|linked=true|replaced=true|untouched=true
+67.0	anonymous	expanded=true|seed=MALFORMED_ID|absent=true|missing=INVALID_CROSS_REFERENCE_KEY|original=2|linked=true|replaced=true|untouched=true
+67.0	istest	expanded=true|seed=MALFORMED_ID|absent=true|missing=INVALID_CROSS_REFERENCE_KEY|original=2|linked=true|replaced=true|untouched=true
+68.0	anonymous	expanded=true|seed=MALFORMED_ID|absent=true|missing=INVALID_CROSS_REFERENCE_KEY|original=2|linked=true|replaced=true|untouched=true
+68.0	istest	expanded=true|seed=MALFORMED_ID|absent=true|missing=INVALID_CROSS_REFERENCE_KEY|original=2|linked=true|replaced=true|untouched=true

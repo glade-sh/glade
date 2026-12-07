@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <assignments>
+        <name>TraceDates</name><label>Trace dates</label><locationX>0</locationX><locationY>0</locationY>
+        <assignmentItems><assignToReference>ReferenceDate</assignToReference><operator>Assign</operator><value><elementReference>$Flow.CurrentDate</elementReference></value></assignmentItems>
+        <assignmentItems><assignToReference>CutoffDate</assignToReference><operator>Assign</operator><value><elementReference>WindowEnd</elementReference></value></assignmentItems>
+        <assignmentItems><assignToReference>CandidateDate</assignToReference><operator>Assign</operator><value><elementReference>$Record.ReviewDate__c</elementReference></value></assignmentItems>
+        <connector><targetReference>CheckReviewDate</targetReference></connector>
+    </assignments>
+    <customErrors>
+        <name>RejectDate</name><label>Reject date</label><locationX>0</locationX><locationY>0</locationY>
+        <customErrorMessages><errorMessage>Review date exceeds the 365-day window.</errorMessage><fieldSelection>ReviewDate__c</fieldSelection><isFieldError>true</isFieldError></customErrorMessages>
+    </customErrors>
+    <decisions>
+        <name>CheckReviewDate</name><label>Check review date</label><locationX>0</locationX><locationY>0</locationY>
+        <defaultConnectorLabel>In window</defaultConnectorLabel>
+        <rules>
+            <name>BeyondWindow</name><conditionLogic>and</conditionLogic>
+            <conditions><leftValueReference>$Record.ReviewDate__c</leftValueReference><operator>GreaterThan</operator><rightValue><elementReference>WindowEnd</elementReference></rightValue></conditions>
+            <connector><targetReference>RejectDate</targetReference></connector><label>Beyond window</label>
+        </rules>
+    </decisions>
+    <formulas><name>WindowEnd</name><dataType>Date</dataType><expression>{!$Flow.CurrentDate} + 365</expression></formulas>
+    <interviewLabel>Review window {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Review window</label><processType>AutoLaunchedFlow</processType>
+    <start><locationX>0</locationX><locationY>0</locationY><connector><targetReference>TraceDates</targetReference></connector>
+        <object>Account</object><recordTriggerType>CreateAndUpdate</recordTriggerType><triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+    <variables><name>ReferenceDate</name><dataType>Date</dataType><isCollection>false</isCollection><isInput>false</isInput><isOutput>false</isOutput></variables>
+    <variables><name>CutoffDate</name><dataType>Date</dataType><isCollection>false</isCollection><isInput>false</isInput><isOutput>false</isOutput></variables>
+    <variables><name>CandidateDate</name><dataType>Date</dataType><isCollection>false</isCollection><isInput>false</isInput><isOutput>false</isOutput></variables>
+</Flow>

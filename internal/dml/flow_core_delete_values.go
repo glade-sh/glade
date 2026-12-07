@@ -67,8 +67,12 @@ func flowCoreRecordTriggerError(rule storage.FlowRule, err error) error {
 	}
 	var unknownOutput *flowCoreUnknownSubflowOutputError
 	var unstoredInput *flowUnstoredSubflowInputFieldError
-	if errors.As(err, &unknownOutput) || errors.As(err, &unstoredInput) {
-		return &flowCoreSubflowOutputFailure{cause: dmlErrorf("CANNOT_EXECUTE_FLOW_TRIGGER", nil, "We can't save this record because the “%s” process failed. Give your Salesforce admin these details. <b>An unhandled fault has occurred in this flow</b><br>An unhandled fault has occurred while processing the flow.  Please contact your system administrator for more information.", rule.Name)}
+	if missingInput := errors.As(err, &unstoredInput); missingInput || errors.As(err, &unknownOutput) {
+		label := rule.Name
+		if missingInput {
+			label = processFlowLabel(rule)
+		}
+		return &flowCoreSubflowOutputFailure{cause: dmlErrorf("CANNOT_EXECUTE_FLOW_TRIGGER", nil, "We can't save this record because the “%s” process failed. Give your Salesforce admin these details. <b>An unhandled fault has occurred in this flow</b><br>An unhandled fault has occurred while processing the flow.  Please contact your system administrator for more information.", label)}
 	}
 	if !errors.As(err, &noMatch) {
 		return err

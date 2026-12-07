@@ -1,0 +1,10 @@
+Account customer = new Account(Name='Order suffix probe');
+insert customer;
+Id bookId = [SELECT Id FROM Pricebook2 WHERE IsStandard=true LIMIT 1].Id;
+Product2 product = new Product2(Name='Order suffix product', IsActive=true);
+insert product;
+PricebookEntry price = new PricebookEntry(Pricebook2Id=bookId, Product2Id=product.Id, UnitPrice=10, IsActive=true);
+insert price;
+Order original = new Order(AccountId=customer.Id, EffectiveDate=Date.today(), Pricebook2Id=bookId, Status='Draft');
+insert original;
+insert new OrderItem(OrderId=original.Id, PricebookEntryId=price.Id, Quantity=1, UnitPrice=10);

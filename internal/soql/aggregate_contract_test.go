@@ -1,6 +1,7 @@
 package soql
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -82,6 +83,27 @@ func TestExecuteRejectsUngroupedExpandedStandardFields(t *testing.T) {
 	} {
 		if _, err := ParseAndExecute(org, queryText); err != nil {
 			t.Fatalf("valid query %q: %v", queryText, err)
+		}
+	}
+}
+
+// API 68.0 Tooling GET executeAnonymous, grouped_standard_fields/org.tsv.
+func TestExecuteGroupedStandardFieldDiagnostic(t *testing.T) {
+	org := storage.NewOrgState()
+	storage.EnsureStandardObject(&org, "Account")
+	for _, tc := range []struct{ query, field string }{
+		{"SELECT FIELDS(STANDARD) FROM Account WHERE Id=null GROUP BY Id", "IsDeleted"},
+		{"SELECT FIELDS(STANDARD),COUNT(Id) total FROM Account WHERE Id=null", "Id"},
+		{"SELECT FIELDS(STANDARD),MIN(AnnualRevenue) total FROM Account WHERE Id=null", "Id"},
+	} {
+		query, err := Parse(tc.query)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = ExecuteWithCacheAndContext(org, query, nil, ExecutionContext{APIVersion: "68.0", OrderedGroupFields: true})
+		var diagnostic *QueryError
+		if !errors.As(err, &diagnostic) || !diagnostic.Uncatchable || diagnostic.Message != "Field must be grouped or aggregated: "+tc.field {
+			t.Errorf("%s: got %v, want uncatchable grouping error for %s", tc.query, err, tc.field)
 		}
 	}
 }

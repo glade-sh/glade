@@ -1,0 +1,3 @@
+cluster	status	api_versions	evidence
+U0012	ALREADY-MATCHES	50.0-68.0	docs/native-captures/sharing_delete_denial/native-run.md:67
+U0083	ALREADY-MATCHES	50.0-68.0	docs/native-captures/sharing_delete_denial/native-run.md:68

@@ -1,0 +1,9 @@
+Oracle ref: campaign/advisor/version-oracle
+Oracle commit: 1099bcfca9d55def8d7e7a7607d30c15125c7365
+Source directory: advisor/oracle/families/user-insert-email-header-options
+Route: saved Apex @IsTest method at the class API in org.tsv.
+Native observations: org.tsv, copied verbatim with cases.tsv and the probe sources.
+Glade baseline: glade.tsv from the advisor branch. See the source README.md for capture notes.
+Cleanup: the source README.md records verification of scratch-org deletion.
+Native insert succeeds at all four sampled APIs (50.0, 58.0, 62.0, and 68.0).
+The replay exercises the same expectation between captures. No version boundary was observed.

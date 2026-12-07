@@ -1,0 +1,381 @@
+id	api	route	shape	compiled	success	exception_type	outcome
+single	62.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+single	64.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+single	67.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+single	68.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+three	62.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+three	64.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+three	67.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+three	68.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+mixed	62.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+mixed	64.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+mixed	67.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+mixed	68.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+ordinary	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|OK|statements=1|rows=1
+ordinary	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|OK|statements=1|rows=1
+ordinary	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|OK|statements=1|rows=1
+ordinary	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|OK|statements=1|rows=1
+invalid	62.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+invalid	64.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+invalid	67.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+invalid	68.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+single_counts	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_counts	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_counts	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_counts	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+three_counts	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_counts	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_counts	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_counts	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+mixed_counts	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_counts	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_counts	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_counts	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+invalid_counts	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+invalid_counts	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+invalid_counts	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+invalid_counts	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_all_or_none	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_all_or_none	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_all_or_none	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_all_or_none	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_partial	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_partial	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_partial	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_partial	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+three_all_or_none	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_all_or_none	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_all_or_none	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_all_or_none	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_partial	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|statements=1|rows=3
+three_partial	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|statements=1|rows=3
+three_partial	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|statements=1|rows=3
+three_partial	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|statements=1|rows=3
+mixed_all_or_none	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_all_or_none	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_all_or_none	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_all_or_none	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_partial	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|OK|statements=1|rows=2
+mixed_partial	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|OK|statements=1|rows=2
+mixed_partial	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|OK|statements=1|rows=2
+mixed_partial	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|OK|statements=1|rows=2
+refused_rows	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+refused_rows	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+refused_rows	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+refused_rows	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+mixed_rows	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|saved|statements=1|rows=3
+mixed_rows	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|saved|statements=1|rows=3
+mixed_rows	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|saved|statements=1|rows=3
+mixed_rows	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|saved|statements=1|rows=3
+scalar_row	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+scalar_row	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+scalar_row	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+scalar_row	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+control_rows	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|saved|statements=1|rows=2
+control_rows	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|saved|statements=1|rows=2
+control_rows	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|saved|statements=1|rows=2
+control_rows	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|saved|statements=1|rows=2
+single	50.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single	51.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single	52.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single	53.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single	54.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single	55.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single	56.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single	57.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+single	58.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+single	59.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+single	60.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+single	61.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+single	63.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+single	65.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+single	66.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+three	50.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three	51.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three	52.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three	53.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three	54.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three	55.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three	56.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three	57.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+three	58.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+three	59.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+three	60.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+three	61.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+three	63.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+three	65.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+three	66.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+mixed	50.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed	51.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed	52.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed	53.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed	54.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed	55.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed	56.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed	57.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+mixed	58.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+mixed	59.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+mixed	60.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+mixed	61.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+mixed	63.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+mixed	65.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+mixed	66.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+ordinary	50.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|OK|statements=1|rows=1
+ordinary	51.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|OK|statements=1|rows=1
+ordinary	52.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|OK|statements=1|rows=1
+ordinary	53.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|OK|statements=1|rows=1
+ordinary	54.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|OK|statements=1|rows=1
+ordinary	55.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|OK|statements=1|rows=1
+ordinary	56.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|OK|statements=1|rows=1
+ordinary	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|OK|statements=1|rows=1
+ordinary	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|OK|statements=1|rows=1
+ordinary	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|OK|statements=1|rows=1
+ordinary	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|OK|statements=1|rows=1
+ordinary	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|OK|statements=1|rows=1
+ordinary	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|OK|statements=1|rows=1
+ordinary	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|OK|statements=1|rows=1
+ordinary	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|OK|statements=1|rows=1
+invalid	50.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+invalid	51.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+invalid	52.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+invalid	53.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+invalid	54.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+invalid	55.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+invalid	56.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+invalid	57.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+invalid	58.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+invalid	59.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+invalid	60.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+invalid	61.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+invalid	63.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+invalid	65.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+invalid	66.0	anonymous	dev	true	false	System.TypeException	DML not allowed on PrivacyPolicyDefinition
+single_counts	50.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_counts	51.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_counts	52.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_counts	53.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_counts	54.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_counts	55.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_counts	56.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_counts	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_counts	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_counts	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_counts	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_counts	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_counts	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_counts	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_counts	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+three_counts	50.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_counts	51.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_counts	52.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_counts	53.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_counts	54.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_counts	55.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_counts	56.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_counts	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_counts	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_counts	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_counts	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_counts	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_counts	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_counts	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_counts	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+mixed_counts	50.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_counts	51.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_counts	52.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_counts	53.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_counts	54.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_counts	55.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_counts	56.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_counts	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_counts	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_counts	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_counts	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_counts	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_counts	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_counts	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_counts	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+invalid_counts	50.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+invalid_counts	51.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+invalid_counts	52.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+invalid_counts	53.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+invalid_counts	54.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+invalid_counts	55.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+invalid_counts	56.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+invalid_counts	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+invalid_counts	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+invalid_counts	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+invalid_counts	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+invalid_counts	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+invalid_counts	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+invalid_counts	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+invalid_counts	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_all_or_none	50.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_all_or_none	51.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_all_or_none	52.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_all_or_none	53.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_all_or_none	54.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_all_or_none	55.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_all_or_none	56.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_all_or_none	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_all_or_none	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_all_or_none	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_all_or_none	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_all_or_none	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_all_or_none	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_all_or_none	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_all_or_none	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_partial	50.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_partial	51.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_partial	52.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_partial	53.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_partial	54.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_partial	55.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_partial	56.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+single_partial	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_partial	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_partial	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_partial	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_partial	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_partial	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_partial	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+single_partial	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+three_all_or_none	50.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_all_or_none	51.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_all_or_none	52.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_all_or_none	53.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_all_or_none	54.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_all_or_none	55.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_all_or_none	56.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_all_or_none	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_all_or_none	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_all_or_none	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_all_or_none	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_all_or_none	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_all_or_none	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_all_or_none	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_all_or_none	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+three_partial	50.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_partial	51.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_partial	52.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_partial	53.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_partial	54.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_partial	55.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_partial	56.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+three_partial	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|statements=1|rows=3
+three_partial	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|statements=1|rows=3
+three_partial	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|statements=1|rows=3
+three_partial	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|statements=1|rows=3
+three_partial	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|statements=1|rows=3
+three_partial	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|statements=1|rows=3
+three_partial	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|statements=1|rows=3
+three_partial	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|statements=1|rows=3
+mixed_all_or_none	50.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_all_or_none	51.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_all_or_none	52.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_all_or_none	53.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_all_or_none	54.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_all_or_none	55.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_all_or_none	56.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_all_or_none	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_all_or_none	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_all_or_none	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_all_or_none	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_all_or_none	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_all_or_none	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_all_or_none	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_all_or_none	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException|DML not allowed on PrivacyPolicyDefinition|statements=1|rows=2
+mixed_partial	50.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_partial	51.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_partial	52.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_partial	53.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_partial	54.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_partial	55.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_partial	56.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_partial	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|OK|statements=1|rows=2
+mixed_partial	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|OK|statements=1|rows=2
+mixed_partial	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|OK|statements=1|rows=2
+mixed_partial	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|OK|statements=1|rows=2
+mixed_partial	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|OK|statements=1|rows=2
+mixed_partial	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|OK|statements=1|rows=2
+mixed_partial	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|OK|statements=1|rows=2
+mixed_partial	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|OK|statements=1|rows=2
+refused_rows	50.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+refused_rows	51.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+refused_rows	52.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+refused_rows	53.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+refused_rows	54.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+refused_rows	55.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+refused_rows	56.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+refused_rows	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+refused_rows	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+refused_rows	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+refused_rows	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+refused_rows	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+refused_rows	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+refused_rows	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+refused_rows	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=3
+mixed_rows	50.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_rows	51.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_rows	52.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_rows	53.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_rows	54.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_rows	55.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_rows	56.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+mixed_rows	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|saved|statements=1|rows=3
+mixed_rows	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|saved|statements=1|rows=3
+mixed_rows	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|saved|statements=1|rows=3
+mixed_rows	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|saved|statements=1|rows=3
+mixed_rows	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|saved|statements=1|rows=3
+mixed_rows	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|saved|statements=1|rows=3
+mixed_rows	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|saved|statements=1|rows=3
+mixed_rows	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|failed|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:DML not allowed on PrivacyPolicyDefinition|saved|statements=1|rows=3
+scalar_row	50.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+scalar_row	51.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+scalar_row	52.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+scalar_row	53.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+scalar_row	54.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+scalar_row	55.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+scalar_row	56.0	anonymous	dev	true	false	System.NullPointerException	Attempt to de-reference a null object
+scalar_row	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+scalar_row	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+scalar_row	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+scalar_row	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+scalar_row	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+scalar_row	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+scalar_row	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+scalar_row	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|System.TypeException:DML not allowed on PrivacyPolicyDefinition|statements=1|rows=1
+control_rows	50.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|saved|statements=1|rows=2
+control_rows	51.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|saved|statements=1|rows=2
+control_rows	52.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|saved|statements=1|rows=2
+control_rows	53.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|saved|statements=1|rows=2
+control_rows	54.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|saved|statements=1|rows=2
+control_rows	55.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|saved|statements=1|rows=2
+control_rows	56.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|saved|statements=1|rows=2
+control_rows	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|saved|statements=1|rows=2
+control_rows	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|saved|statements=1|rows=2
+control_rows	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|saved|statements=1|rows=2
+control_rows	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|saved|statements=1|rows=2
+control_rows	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|saved|statements=1|rows=2
+control_rows	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|saved|statements=1|rows=2
+control_rows	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|saved|statements=1|rows=2
+control_rows	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|saved|saved|statements=1|rows=2
+policy_describe	50.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|contains=false|present=false
+policy_describe	51.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|contains=false|present=false
+policy_describe	52.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|contains=false|present=false
+policy_describe	53.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|contains=false|present=false
+policy_describe	54.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|contains=false|present=false
+policy_describe	55.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|contains=false|present=false
+policy_describe	56.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|contains=false|present=false
+policy_describe	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|contains=true|present=true
+policy_describe	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|contains=true|present=true
+policy_describe	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|contains=true|present=true
+policy_describe	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|contains=true|present=true
+policy_describe	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|contains=true|present=true
+policy_describe	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|contains=true|present=true
+policy_describe	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|contains=true|present=true
+policy_describe	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|contains=true|present=true
+policy_describe	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|contains=true|present=true
+policy_describe	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|contains=true|present=true
+policy_describe	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|contains=true|present=true
+policy_describe	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|contains=true|present=true

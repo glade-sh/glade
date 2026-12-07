@@ -21,11 +21,21 @@ func (vm *VM) randomUUID() (Value, error) {
 	if _, err := io.ReadFull(vm.uuidRandomSource(), randomBytes[:]); err != nil {
 		return Null, fmt.Errorf("UUID.randomUUID secure random read: %w", err)
 	}
+	return uuidValue(formatUUIDv4(randomBytes)), nil
+}
+
+// Event identities must be unique across transactions, including independent VMs.
+func newEventUUID() string {
+	var randomBytes [16]byte
+	rand.Read(randomBytes[:])
+	return formatUUIDv4(randomBytes)
+}
+
+func formatUUIDv4(randomBytes [16]byte) string {
 	randomBytes[6] = (randomBytes[6] & 0x0f) | 0x40
 	randomBytes[8] = (randomBytes[8] & 0x3f) | 0x80
 	encoded := hex.EncodeToString(randomBytes[:])
-	text := encoded[:8] + "-" + encoded[8:12] + "-" + encoded[12:16] + "-" + encoded[16:20] + "-" + encoded[20:]
-	return uuidValue(text), nil
+	return encoded[:8] + "-" + encoded[8:12] + "-" + encoded[12:16] + "-" + encoded[16:20] + "-" + encoded[20:]
 }
 
 // UUID hashes fold the four 32-bit words, including both halves of each 64-bit component.

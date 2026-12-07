@@ -15,3 +15,8 @@
 - Existing, omitted and soft-deleted lookup targets are controls. Self lookups, required lookups, master-detail, lookup updates, and sparse local schemas keep their existing rules. The separate custom lookup capture covers absent standard parents.
 - The overlong non-key field and deleted parent are controls for attempted-insert upsert failures. The separate external-ID capture covers scalar, padded and supplementary-character keys. Matching-key updates, standard ID-lookup selectors, explicit IDs, access-level overloads and REST responses were outside this supplemental capture.
 - The text cases record caller, stored and trigger values. The fix covers Text, Text Area, and Long Text Area when Apex inserts and updates invoke before triggers. The partial external-ID upsert capture checks non-key values on inserted rows.
+
+2026-12-02 API coverage
+Source APIs 50.0–62.0.
+26 neighbor-g5-8 observations. The running user held JuniperRowAccess and JuniperParentAccess. The anonymous route ran probe.apex within a savepoint and rolled back. The named route deployed JuniperProbeTest at each source API. A count query verified zero fixture residue after each route.
+Salesforce CLI 2.159.7 used one fresh Developer scratch org shared by the five recaptures. Scratch org deletion was verified in the Dev Hub.

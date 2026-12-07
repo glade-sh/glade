@@ -871,11 +871,13 @@ func summaryValueMatchesSingleText(value storage.Value, text string) bool {
 }
 
 type summaryAccumulator struct {
-	count int64
-	sum   *big.Rat
-	has   bool
-	min   storage.Value
-	max   storage.Value
+	count   int64
+	units   int64
+	divisor int64 // Common denominator for fixed-point SUM inputs; zero before the first.
+	sum     *big.Rat
+	has     bool
+	min     storage.Value
+	max     storage.Value
 }
 
 func (a *summaryAccumulator) add(operation string, value storage.Value) bool {
@@ -884,13 +886,17 @@ func (a *summaryAccumulator) add(operation string, value storage.Value) bool {
 		a.count++
 		return true
 	case "", "sum":
+		if a.sum == nil && a.addFixed(value) {
+			a.count++
+			return true
+		}
 		number, ok := summaryNumericRat(value)
 		if !ok {
 			return false
 		}
 		a.count++
 		if a.sum == nil {
-			a.sum = new(big.Rat)
+			a.sum = big.NewRat(a.units, max(a.divisor, 1))
 		}
 		a.sum.Add(a.sum, number)
 		return true
@@ -917,13 +923,54 @@ func (a *summaryAccumulator) add(operation string, value storage.Value) bool {
 	}
 }
 
+// Plain decimal fields usually have the same scale across a roll-up. Keep
+// their exact subtotal in machine integers while both scale and range allow.
+func (a *summaryAccumulator) addFixed(value storage.Value) bool {
+	units, divisor := value.Integer, int64(1)
+	switch value.Kind {
+	case storage.ValueInteger:
+	case storage.ValueDecimal:
+		whole, fraction, point := strings.Cut(value.Decimal, ".")
+		// Leave other numeric spellings and wider inputs to big.Rat.SetString.
+		if whole == "" || len(value.Decimal) > 21 || len(fraction) > 18 {
+			return false
+		}
+		digits := whole
+		if point {
+			digits = whole + fraction
+			for range len(fraction) {
+				divisor *= 10
+			}
+		}
+		var err error
+		units, err = strconv.ParseInt(digits, 10, 64)
+		if err != nil {
+			return false
+		}
+	default:
+		return false
+	}
+	if a.divisor != 0 && a.divisor != divisor {
+		return false
+	}
+	total := a.units + units
+	if (units > 0 && total < a.units) || (units < 0 && total > a.units) {
+		return false
+	}
+	a.units, a.divisor = total, divisor
+	return true
+}
+
 func (a summaryAccumulator) value(operation string) (storage.Value, bool) {
 	switch operation {
 	case "count":
 		return storage.IntegerValue(a.count), true
 	case "", "sum":
 		if a.sum == nil {
-			return storage.DecimalValue("0"), true
+			if a.divisor <= 1 {
+				return storage.DecimalValue(strconv.FormatInt(a.units, 10)), true
+			}
+			return storage.DecimalValue(summaryDecimalString(big.NewRat(a.units, a.divisor))), true
 		}
 		return storage.DecimalValue(summaryDecimalString(a.sum)), true
 	case "max":

@@ -1,0 +1,31 @@
+lookup	configuration	request	allOrNone	source
+default	no Account definition	single	omitted	submit.apex
+default	no Account definition	single	true	submit.apex
+default	no Account definition	single	false	submit.apex
+default	no Account definition	list	omitted	submit.apex
+default	no Account definition	list	true	submit.apex
+default	no Account definition	list	false	submit.apex
+unknown	no Account definition	single	omitted	submit.apex
+unknown	no Account definition	single	true	submit.apex
+unknown	no Account definition	single	false	submit.apex
+unknown	no Account definition	list	omitted	submit.apex
+unknown	no Account definition	list	true	submit.apex
+unknown	no Account definition	list	false	submit.apex
+active	Owned_Active	single	omitted	submit.apex
+active	Owned_Active	single	true	submit.apex
+active	Owned_Active	single	false	submit.apex
+active	Owned_Active	list	omitted	submit.apex
+active	Owned_Active	list	true	submit.apex
+active	Owned_Active	list	false	submit.apex
+foreign_name	Contact names Account.Owned_Active by developer name	single	omitted	submit.apex
+foreign_name	Contact names Account.Owned_Active by developer name	single	true	submit.apex
+foreign_name	Contact names Account.Owned_Active by developer name	single	false	submit.apex
+foreign_name	Contact names Account.Owned_Active by developer name	list	omitted	submit.apex
+foreign_name	Contact names Account.Owned_Active by developer name	list	true	submit.apex
+foreign_name	Contact names Account.Owned_Active by developer name	list	false	submit.apex
+foreign_id	Contact names Account.Owned_Active by 15-character ID	single	omitted	submit.apex
+foreign_id	Contact names Account.Owned_Active by 15-character ID	single	true	submit.apex
+foreign_id	Contact names Account.Owned_Active by 15-character ID	single	false	submit.apex
+foreign_id	Contact names Account.Owned_Active by 15-character ID	list	omitted	submit.apex
+foreign_id	Contact names Account.Owned_Active by 15-character ID	list	true	submit.apex
+foreign_id	Contact names Account.Owned_Active by 15-character ID	list	false	submit.apex

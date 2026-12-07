@@ -1,0 +1,7 @@
+On 2026-12-02 UTC, the linked EntitySharingProbe67 and EntitySharingProbe67Test were deployed with the three custom objects to a fresh Developer scratch org. Only the class names and their metadata versions changed between APIs. Each test ran synchronously with the Salesforce CLI transport version set to the class version. The first 19 data rows in org.tsv preserve the complete native assertion text at APIs 50.0 through 68.0.
+
+Rows 21–26 are repeats in the same org. At 50.0, 51.0, and 53.0 the same test returned two key orders with identical values. The query has no ORDER BY. Rows 27–29 repeat the test at 54.0, 60.0, and 61.0 in a second fresh Developer org. The Dev Hub reported Deleted for both scratch orgs, matched separately by their unique descriptions.
+
+Run `python3 replay.py /absolute/path/to/glade` from `internal/apextest/testdata/conformance/entity_sharing_models/source_versions`. The replay uses the fixture test and two equivalent named wrappers reconstructed from it. It compares the exception type and complete message with a raw native assertion from the same API version. At base 481bd978734143cf23a5b74ae4d25d65e2d151eb all 57 comparisons differed. Account, Case, Order, and User were null in Glade. All three custom objects already returned their declared models.
+
+With the four omitted defaults projected, all 57 comparisons matched a complete native assertion at the same API version. The replay compared raw text, including the order of the JSON keys.

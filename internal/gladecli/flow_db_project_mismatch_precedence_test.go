@@ -14,7 +14,7 @@ func TestFlowDBProjectMismatchPrecedesIdentityGuard(t *testing.T) {
 			writeTestProject(t, first)
 			writeTestProject(t, second)
 			db := filepath.Join(t.TempDir(), "org.sqlite")
-			store, org, err := openDBStore(db, first)
+			store, org, err := openDBStore(nil, db, first)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -27,7 +27,7 @@ func TestFlowDBProjectMismatchPrecedesIdentityGuard(t *testing.T) {
 			if err = store.Close(); err != nil {
 				t.Fatal(err)
 			}
-			store, _, err = openDBStore(db, second)
+			store, _, err = openDBStore(nil, db, second)
 			if err == nil {
 				store.Close()
 				t.Fatal("different project opened")
@@ -36,7 +36,7 @@ func TestFlowDBProjectMismatchPrecedesIdentityGuard(t *testing.T) {
 				t.Fatalf("expected project mismatch: %v", err)
 			}
 			if missingID {
-				store, _, err = openDBStore(db, first)
+				store, _, err = openDBStore(nil, db, first)
 				if err == nil {
 					store.Close()
 					t.Fatal("identityless original project opened")
@@ -45,7 +45,7 @@ func TestFlowDBProjectMismatchPrecedesIdentityGuard(t *testing.T) {
 					t.Fatalf("expected rebuild guidance: %v", err)
 				}
 			} else {
-				store, _, err = openDBStore(db, first)
+				store, _, err = openDBStore(nil, db, first)
 				if err != nil {
 					t.Fatalf("original project no longer opens: %v", err)
 				}

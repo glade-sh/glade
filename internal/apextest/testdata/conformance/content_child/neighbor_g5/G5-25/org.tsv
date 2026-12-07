@@ -1,0 +1,4 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G5-25	62.0	istest	true	Failed	binds:[["note-one","note-two","attachment","file"],["attachment","note-one","note-two"]]; locator:[["note-one","note-two","attachment","file"],["attachment","note-one","note-two"]]	62.0	n/a	0
+G5-25	67.0	istest	true	Failed	binds:[["note-one","note-two","attachment","file"],["attachment","note-one","note-two"]]; locator:[["note-one","note-two","attachment","file"],["attachment","note-one","note-two"]]	67.0	n/a	0
+G5-25	68.0	istest	true	Failed	binds:[["note-one","note-two","attachment","file"],["attachment","note-one","note-two"]]; locator:[["note-one","note-two","attachment","file"],["attachment","note-one","note-two"]]	68.0	n/a	0

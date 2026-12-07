@@ -125,15 +125,16 @@ func (vm *VM) defaultRunAsDMLDenial(op string, value Value) error {
 			vm.currentUserObjectPermission(objectName, "isDeletable")) {
 			continue // The readable denial capture has no create/edit/delete grants.
 		}
-		return readonlyObjectDMLException(op, objectName)
+		return readonlyObjectDMLException(op, objectName, vm.currentSourceExecutionPolicy().APIVersion)
 	}
 	return nil
 }
 
 // readonlyObjectDMLException is the statement failure for a readable object
 // without the operation's grant: upsert reports the field-access DmlException,
-// the other operations a TypeException.
-func readonlyObjectDMLException(op, objectName string) error {
+// insert, update and delete report SecurityException through API 57 and
+// TypeException from API 58.
+func readonlyObjectDMLException(op, objectName, version string) error {
 	if op == "upsert" {
 		message := fmt.Sprintf("Operation failed due to fields being inaccessible on Sobject %s, check errors on Exception or Result! ", objectName)
 		exception := Object("DmlException")
@@ -141,14 +142,22 @@ func readonlyObjectDMLException(op, objectName string) error {
 		exception.Fields["__dmlErrors"] = dmlExceptionErrorDetails([]dml.Result{{Error: message, StatusCode: "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"}}, []string{objectName})
 		return &apexThrowError{value: exception}
 	}
-	return newExceptionError("TypeException", fmt.Sprintf("DML operation %s not allowed on %s", strings.ToUpper(op), objectName))
+	kind := "TypeException"
+	if apexversion.Before(version, 58) {
+		kind = "SecurityException"
+	}
+	return newExceptionError(kind, fmt.Sprintf("DML operation %s not allowed on %s", strings.ToUpper(op), objectName))
 }
 
-// explicitRunAsUserMode reports a runAs block at a source API with explicit
-// USER_MODE DML captures (C137 rows, APIs 59.0 through 68.0).
-func (vm *VM) explicitRunAsUserMode() bool {
-	return vm.testContext != nil && vm.testContext.RunAsDepth > vm.testContext.PackageRunAsDepth && vm.Org != nil &&
-		apexversion.AtLeast(vm.currentSourceExecutionPolicy().APIVersion, 59)
+func (vm *VM) explicitRunAsDMLContext() bool {
+	return vm.testContext != nil && vm.testContext.RunAsDepth > vm.testContext.PackageRunAsDepth && vm.Org != nil
+}
+
+// sharing_access_modes covers ordinary custom-object denials back to API 50.
+// The standard-object DML and sharing captures start at 59.
+func (vm *VM) runAsObjectDenialAtVersion(version, objectName string) bool {
+	return apexversion.AtLeast(version, 59) ||
+		apexversion.AtLeast(version, apexversion.MinSourceMajor) && vm.ordinaryCustomPermissionObject(objectName)
 }
 
 // explicitRunAsMissingGrant resolves a record's object when the running user
@@ -159,7 +168,7 @@ func (vm *VM) explicitRunAsMissingGrant(op string, record Value) (string, bool) 
 		return "", false
 	}
 	objectName, ok := vm.resolveObjectName(record.Type)
-	if !ok || !vm.currentUserObjectPermission(objectName, "isAccessible") {
+	if !ok || !vm.currentUserObjectPermission(objectName, "isAccessible") || vm.portalUpdateDeniedBySharing(op, objectName, record) {
 		return "", false
 	}
 	switch op {
@@ -185,26 +194,32 @@ func undeleteGrantFailure(record Value) dml.Result {
 	return dml.Result{ID: storage.ID(text), Error: "Entity type is not undeletable", StatusCode: "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"}
 }
 
-// Native C137_353-359 and C137_374-380 (readonly grant, APIs 59.0-68.0) and
-// sharing_access_modes d1 rows (readonly, create-only and edit-only grants,
-// APIs 62.0-68.0), all in runAs: explicit USER_MODE DML on a readable object
-// without the operation's grant raises TypeException "DML operation <OP> not
-// allowed on <object>"; upsert raises the field-access DmlException naming the
-// record's written fields. Unreadable objects keep the SecurityException
-// (C137_234).
-func (vm *VM) explicitRunAsObjectDMLDenial(op string, value Value) error {
+// In runAs, explicit USER_MODE operations on a readable custom object without
+// the required grant raise SecurityException through API 57 and TypeException
+// from 58. Upsert reports the inaccessible fields in a DmlException. See the
+// sharing_access_modes d1 rows and C137_353-359/374-380 for read-only grants.
+func (vm *VM) explicitRunAsObjectDMLDenial(op string, value Value, allowLegacyUndelete bool) error {
 	switch op {
 	case "insert", "update", "delete", "upsert", "undelete":
 	default:
 		return nil
 	}
-	if !vm.explicitRunAsUserMode() || op == "undelete" && !apexversion.AtLeast(vm.currentSourceExecutionPolicy().APIVersion, 62) {
+	version := vm.currentSourceExecutionPolicy().APIVersion
+	minVersion := apexversion.MinSourceMajor
+	if op == "undelete" && !allowLegacyUndelete {
+		minVersion = 62
+	}
+	if !vm.explicitRunAsDMLContext() || !apexversion.AtLeast(version, minVersion) {
 		return nil
 	}
+	// The pre-62 captures cover a scalar statement or one ID in an explicit
+	// all-or-none Database.undelete call on an ordinary custom object.
+	legacyUndelete := op == "undelete" && apexversion.Before(version, 62)
 	records := dmlAccessRecords(value)
-	if len(records) == 0 {
+	if len(records) == 0 || legacyUndelete && len(records) != 1 {
 		return nil
 	}
+	defer vm.beginCaseShareLookup()()
 	objectName := ""
 	for _, record := range records {
 		name, denied := vm.explicitRunAsMissingGrant(op, record)
@@ -213,12 +228,23 @@ func (vm *VM) explicitRunAsObjectDMLDenial(op string, value Value) error {
 		}
 		objectName = name
 	}
+	// The childsubq_nonadmin captures also cover standard-object updates from API 50.
+	if op != "update" && op != "undelete" && !vm.runAsObjectDenialAtVersion(version, objectName) {
+		return nil
+	}
 	if op == "undelete" {
+		if legacyUndelete && !vm.ordinaryCustomPermissionObject(objectName) {
+			return nil
+		}
 		results := make([]dml.Result, len(records))
 		for i, record := range records {
 			results[i] = undeleteGrantFailure(record)
 		}
-		return statementDMLException(op, results, []string{objectName})
+		err := statementDMLException(op, results, []string{objectName})
+		if legacyUndelete && apexversion.Before(version, 58) {
+			return legacyUserModeSecurityException(err, "SecurityException")
+		}
+		return err
 	}
 	if op == "upsert" {
 		var fields []string
@@ -229,23 +255,26 @@ func (vm *VM) explicitRunAsObjectDMLDenial(op string, value Value) error {
 		}
 		return userModeFieldDMLException(op, objectName, records[0], fields, 0)
 	}
-	return readonlyObjectDMLException(op, objectName)
+	return readonlyObjectDMLException(op, objectName, version)
 }
 
-// explicitRunAsPartialFailures is the allOrNone=false counterpart in runAs at
-// APIs 59.0-68.0: each row fails without writes. Insert, update and new-record
+// explicitRunAsPartialFailures is the allOrNone=false counterpart in runAs.
+// Each denied row fails without a write, including before the exception type
+// changes at API 58 (sharing_access_modes d1). Insert, update and new-record
 // upsert rows carry CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY and the TypeException
 // text (an upsert of a new record names INSERT); delete rows carry
 // DELETE_FAILED. An unreadable object fails insert rows with the denied-entity
 // text (C137_198/240, d1_10). Mixed lists keep the old path.
 func (vm *VM) explicitRunAsPartialFailures(op string, value Value) ([]dml.Result, bool) {
-	if !vm.explicitRunAsUserMode() {
+	version := vm.currentSourceExecutionPolicy().APIVersion
+	if !vm.explicitRunAsDMLContext() {
 		return nil, false
 	}
 	records := dmlAccessRecords(value)
 	if len(records) == 0 {
 		return nil, false
 	}
+	defer vm.beginCaseShareLookup()()
 	results := make([]dml.Result, len(records))
 	objectName := ""
 	for i, record := range records {
@@ -253,7 +282,8 @@ func (vm *VM) explicitRunAsPartialFailures(op string, value Value) ([]dml.Result
 			return nil, false
 		}
 		canonical, ok := vm.resolveObjectName(record.Type)
-		if !ok || (objectName != "" && objectName != canonical) {
+		if !ok || (objectName != "" && objectName != canonical) ||
+			!vm.runAsObjectDenialAtVersion(version, canonical) {
 			return nil, false
 		}
 		objectName = canonical
@@ -404,13 +434,16 @@ func (vm *VM) defaultRunAsDeleteFailures(value Value) ([]dml.Result, bool) {
 
 // runAsSharingDenialText is the row text for a record the running user cannot
 // write through sharing. Native sharing_access_modes d2 and d6_07 rows (runAs
-// Standard User, custom objects, APIs 62.0-68.0) and C137_180/208/222/250
+// Standard User, custom objects, APIs 50.0-68.0) and C137_180/208/222/250
 // (runAs, Account and a custom object, APIs 59.0-68.0): update reports the
 // cross-reference id, delete the object id. Other contexts keep their text.
 func (vm *VM) runAsSharingDenialText(op, objectName string, id storage.ID) (string, bool) {
 	if vm.testContext == nil || vm.testContext.RunAsDepth <= vm.testContext.PackageRunAsDepth ||
-		!apexversion.AtLeast(vm.currentSourceExecutionPolicy().APIVersion, 59) ||
 		!(hasSuffixFold(objectName, "__c") || strings.EqualFold(objectName, "Account")) {
+		return "", false
+	}
+	version := vm.currentSourceExecutionPolicy().APIVersion
+	if !vm.runAsObjectDenialAtVersion(version, objectName) {
 		return "", false
 	}
 	switch op {
@@ -426,6 +459,22 @@ func (vm *VM) runAsSharingDenialText(op, objectName string, id storage.ID) (stri
 	return "", false
 }
 
+// hidden_record_grid captures this status for non-owner updates of private
+// custom records that predate the test. Rows created by the test keep the
+// cross-reference status.
+func (vm *VM) persistedUpdateUsesReadOnlyStatus(record storage.Record) bool {
+	if !vm.explicitRunAsDMLContext() || !vm.testContext.SeeAllData {
+		return false
+	}
+	switch vm.currentSourceExecutionPolicy().APIVersion {
+	case "62.0", "66.0", "67.0":
+		_, persisted := vm.testPrivateRecordBaseline[record.Object][record.ID]
+		return persisted
+	default:
+		return false
+	}
+}
+
 const (
 	runAsCrossReferenceDenial = "insufficient access rights on cross-reference id: "
 	runAsObjectIDDenial       = "insufficient access rights on object id"
@@ -435,15 +484,42 @@ func isRunAsSharingDenialText(text string) bool {
 	return strings.HasPrefix(text, runAsCrossReferenceDenial) || text == runAsObjectIDDenial
 }
 
+func (vm *VM) runAsCustomSharingDenial(op, objectName string, row dml.Result) bool {
+	if !vm.explicitRunAsDMLContext() || !vm.ordinaryCustomPermissionObject(objectName) {
+		return false
+	}
+	switch op {
+	case "update":
+		return row.StatusCode == "INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY" && strings.HasPrefix(row.Error, runAsCrossReferenceDenial)
+	case "delete":
+		return row.StatusCode == "INSUFFICIENT_ACCESS_OR_READONLY" && row.Error == runAsObjectIDDenial
+	}
+	return false
+}
+
 // explicitRunAsSharingRowFailure reports a captured user-mode update or delete
 // of a hidden custom-object record that fails as a DML row (d2 rows).
 func (vm *VM) explicitRunAsSharingRowFailure(op, objectName string) bool {
-	if !vm.runAsRecordAccessCaptured || (op != "update" && op != "delete") || !hasSuffixFold(objectName, "__c") || vm.testContext == nil ||
-		vm.testContext.RunAsDepth <= vm.testContext.PackageRunAsDepth || !apexversion.AtLeast(vm.currentSourceExecutionPolicy().APIVersion, 62) {
+	if !vm.runAsRecordAccessCaptured || (op != "update" && op != "delete") || !hasSuffixFold(objectName, "__c") || !vm.explicitRunAsDMLContext() {
+		return false
+	}
+	version := vm.currentSourceExecutionPolicy().APIVersion
+	if !apexversion.AtLeast(version, apexversion.MinSourceMajor) || apexversion.Before(version, 62) && !vm.ordinaryCustomPermissionObject(objectName) {
 		return false
 	}
 	permission, _ := userModeDMLPermissions(op)
 	return vm.currentUserObjectPermission(objectName, permission)
+}
+
+// The legacy d6_*_cntu probes use an unfiltered static COUNT() on an
+// unreadable custom object or Account. C137 also covers filtered counts at 59+.
+func (vm *VM) explicitRunAsCountDenial(query soql.Query, objectName string) bool {
+	if !vm.explicitRunAsDMLContext() || !runAsCountDenialShape(query) {
+		return false
+	}
+	version := vm.currentSourceExecutionPolicy().APIVersion
+	return apexversion.AtLeast(version, 59) || query.Where == nil && apexversion.AtLeast(version, apexversion.MinSourceMajor) &&
+		(strings.EqualFold(objectName, "Account") || vm.ordinaryCustomPermissionObject(objectName))
 }
 
 // runAsCountDenialShape is a flat COUNT() with no filter or one positive
@@ -463,18 +539,30 @@ func runAsCountDenialShape(query soql.Query) bool {
 
 const accessLevelClauseConflictMessage = "Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level."
 
-// runAsAccessLevelClauseConflict orders a WITH USER_MODE or WITH SYSTEM_MODE
-// clause against an AccessLevel argument inside runAs at APIs 62.0-68.0
-// (native sharing_access_modes u3 and sharing_access_follow f_u3 rows). The
-// clash raises the SecurityException, except that Database.query and
+// dynamicAccessLevelClauseConflict orders a WITH USER_MODE or WITH SYSTEM_MODE
+// clause against an AccessLevel argument. In runAs (sharing_access_modes u3
+// and sharing_access_follow f_u3; the int5 bucket c00d486db9 and the SamFollow
+// scratch recaptures extend them down to API 50), the clash raises
+// SecurityException. Both
+// runAs and anonymous callers report that conflict for an accessible child
+// projection with WITH USER_MODE (R4G2-3). Anonymous SYSTEM_MODE is rejected
+// first, with or without a clause.
+// For flat queries at API 50 and later, Database.query and
 // queryWithBinds first check a selected field the user cannot read: under a
 // USER_MODE clause the QueryException lists it, under a SYSTEM_MODE clause with
 // a USER_MODE argument the QueryException has no inaccessible map.
 // Database.countQuery with a USER_MODE argument always raises the clash. Two
 // SYSTEM_MODE selections and other contexts keep their existing routes.
-func (vm *VM) runAsAccessLevelClauseConflict(route, queryText string, accessLevel Value) (error, bool) {
-	if vm.testContext == nil || vm.testContext.RunAsDepth <= vm.testContext.PackageRunAsDepth || vm.Org == nil ||
-		!apexversion.AtLeast(vm.currentSourceExecutionPolicy().APIVersion, 62) || !isDatabaseAccessLevelValue(accessLevel) || accessLevelPermissionSetID(accessLevel) != "" {
+func (vm *VM) dynamicAccessLevelClauseConflict(route, queryText string, accessLevel Value) (error, bool) {
+	runAs := vm.testContext != nil && vm.testContext.RunAsDepth > vm.testContext.PackageRunAsDepth
+	anonymous := vm.testContext == nil && vm.currentClass == "" && vm.currentMethod.ClassName == "" && !vm.currentTrigger
+	version := vm.currentSourceExecutionPolicy().APIVersion
+	if vm.Org == nil || (!runAs && !(anonymous && route == "Database.query")) ||
+		!isDatabaseAccessLevelValue(accessLevel) || accessLevelPermissionSetID(accessLevel) != "" {
+		return nil, false
+	}
+	if (!runAs || !apexversion.AtLeast(version, 50)) &&
+		(route != "Database.query" || !strings.Contains(queryText, "(") || !apexversion.AtLeast(version, 50)) {
 		return nil, false
 	}
 	query, err := vm.parseSOQLAt(queryText)
@@ -483,7 +571,17 @@ func (vm *VM) runAsAccessLevelClauseConflict(route, queryText string, accessLeve
 	}
 	clause := strings.ToUpper(strings.TrimSpace(query.SecurityMode))
 	argument := databaseAccessLevelSecurityMode(accessLevel)
-	if clause != "USER_MODE" && clause != "SYSTEM_MODE" || clause == "SYSTEM_MODE" && argument != "USER_MODE" {
+	if route == "Database.query" && len(query.ChildQueries) != 0 {
+		if err := vm.validateExplicitAccessLevel(accessLevel); err != nil {
+			return err, true
+		}
+		if clause == "USER_MODE" && (argument == "USER_MODE" || argument == "SYSTEM_MODE") && vm.enforceSOQLSecurity(query, "") == nil {
+			return newExceptionError("SecurityException", accessLevelClauseConflictMessage), true
+		}
+		return nil, false
+	}
+	if !runAs || !apexversion.AtLeast(version, 50) ||
+		(clause != "USER_MODE" && clause != "SYSTEM_MODE") || (clause == "SYSTEM_MODE" && argument != "USER_MODE") {
 		return nil, false
 	}
 	conflict := newExceptionError("SecurityException", accessLevelClauseConflictMessage)

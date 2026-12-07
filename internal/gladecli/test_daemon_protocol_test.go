@@ -121,7 +121,7 @@ func TestConnectedRunKeepsArtifactPathsClientLocal(t *testing.T) {
 		"--trace", tracePath,
 		"--junit", junitPath,
 	}, &stdout, &stderr)
-	if code != 1 {
+	if code != 100 {
 		t.Fatalf("exit = %d, want failing test exit 1\nstdout=%s\nstderr=%s", code, stdout.String(), stderr.String())
 	}
 	if stderr.Len() != 0 {

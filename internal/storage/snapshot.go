@@ -9,6 +9,7 @@ func (t RuntimeTemplate) CloneSnapshotOrg() OrgState {
 	cloneStats.cloneRuntime.Add(1)
 	out := t.Org
 	out.Features = slices.Clone(t.Org.Features)
+	out.Metadata.FixtureFeatures = slices.Clone(t.Org.Metadata.FixtureFeatures)
 	if t.Org.Objects != nil {
 		out.Objects = make(map[string]ObjectState, len(t.Org.Objects))
 		for name, object := range t.Org.Objects {
@@ -40,6 +41,7 @@ func SnapshotRuntimeOrg(org *OrgState) OrgState {
 	}
 	out := *org
 	out.Features = slices.Clone(org.Features)
+	out.Metadata.FixtureFeatures = slices.Clone(org.Metadata.FixtureFeatures)
 	if org.Objects != nil {
 		out.Objects = make(map[string]ObjectState, len(org.Objects))
 		for name, object := range org.Objects {

@@ -5,13 +5,14 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
 // databaseAccessLevelDenial preserves Database's all-or-none USER_MODE
 // exceptions without changing the statement and trigger security checks.
-func (vm *VM) databaseAccessLevelDenial(op string, value Value, accessLevel Value) error {
+func (vm *VM) databaseAccessLevelDenial(op string, value Value, accessLevel Value, explicitAllOrNoneIDList bool) error {
 	if !isUserModeAccessLevel(accessLevel) || (op != "upsert" && op != "undelete") {
 		return nil
 	}
@@ -29,13 +30,28 @@ func (vm *VM) databaseAccessLevelDenial(op string, value Value, accessLevel Valu
 			if !found || !stored.System.IsDeleted {
 				continue
 			}
+			userID := vm.currentUserID()
 			if vm.currentUserObjectPermissionWithScope(objectName, "isDeletable", scope) &&
-				vm.currentUserCanWriteRecord(objectName, stored, vm.currentUserID(), op) {
+				vm.currentUserCanWriteRecord(objectName, stored, userID, op) {
+				if explicitAllOrNoneIDList && len(value.List) == 1 && scope == "" && vm.foreignRecycleBinUndeleteDenied(stored, userID) {
+					return statementDMLException(op, []dml.Result{{
+						ID: stored.ID, Error: runAsObjectIDDenial, StatusCode: "INSUFFICIENT_ACCESS_OR_READONLY",
+					}}, []string{objectName})
+				}
 				continue
 			}
 			results := make([]dml.Result, index+1)
 			results[index] = dml.Result{ID: stored.ID, Error: "invalid record id", StatusCode: "INVALID_ID_FIELD"}
-			return statementDMLException(op, results, vm.dmlExceptionObjectTypes(value))
+			err := statementDMLException(op, results, vm.dmlExceptionObjectTypes(value))
+			// F5 native userUndelete rows map the denied Case in a singleton
+			// List<SObject> to SecurityException through source API 57.0.
+			if objectName == "Case" && scope == "" && value.Kind == ValueList && strings.EqualFold(value.Type, "List<SObject>") &&
+				len(value.List) == 1 && len(record.Fields) > 1 && vm.explicitRunAsDMLContext() &&
+				vm.currentUserProfileName(vm.testContext.CurrentUser) == "Minimum Access - Salesforce" &&
+				(apexversion.Range{Since: apexversion.MinSourceMajor, Until: 58}).Allows(vm.currentSourceExecutionPolicy().APIVersion) {
+				return legacyUserModeSecurityException(err, "SecurityException")
+			}
+			return err
 		}
 		permission := "isCreateable"
 		if id != "" {
@@ -94,4 +110,26 @@ func (vm *VM) databaseAccessLevelDenial(op string, value Value, accessLevel Valu
 		return newExceptionError("System.DmlException", message)
 	}
 	return nil
+}
+
+// sharing_access_follow f_undelete_sh_user: the owner of a private custom
+// record has Delete but cannot restore the row deleted by a different user.
+// For records created in this transaction, the soft-delete path stamps
+// the deleting user in LastModifiedByID.
+func (vm *VM) foreignRecycleBinUndeleteDenied(stored storage.Record, userID string) bool {
+	switch vm.currentSourceExecutionPolicy().APIVersion {
+	case "62.0", "66.0", "67.0", "68.0":
+	default:
+		return false
+	}
+	return vm.explicitRunAsDMLContext() &&
+		vm.recordCreations != nil && vm.recordCreations.Contains(stored.ID) &&
+		vm.ordinaryCustomPermissionObject(stored.Object) &&
+		strings.EqualFold(vm.objectSharingModel(stored.Object), "Private") &&
+		!stored.System.RecycleBinEmptied && stored.System.CascadeDeletedByID == "" &&
+		stored.System.LastModifiedByID != "" &&
+		storage.IDsEqual(stored.System.OwnerID, storage.ID(userID)) &&
+		!storage.IDsEqual(stored.System.LastModifiedByID, storage.ID(userID)) &&
+		!vm.currentUserBypassesRecordSharingForWrite() &&
+		!vm.currentUserObjectRecordGrant(stored.Object, "PermissionsModifyAllRecords")
 }

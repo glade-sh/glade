@@ -1,0 +1,5 @@
+Native capture date: 2026-11-25 UTC.
+Source commit: 6b224e7b259b87e38ffed021044f0eaf8088fb26.
+org.tsv preserves the header and lines 12 and 14 of advisor/oracle/NEIGHBOR-PROBES-RESULTS-r2-G6.tsv verbatim. Each row reports anonymous and synchronous @IsTest observations across the stated versions. The Glade column describes the earlier review checkout.
+Synthetic sources: advisor/oracle/neighbor-probes-r2/G6/11 and /13. The reusable fixtures replace the per-version class, flow and filter names with FlowProbe and the version in Flow metadata with __API__.
+advisor/oracle/neighbor-probes-r2/G6/native-run.md records matched sources at each version, the Developer scratch capture and verified deletion. Salesforce exposes the 18-character input and resulting Flow output. The 15-character storage key describes Glade.

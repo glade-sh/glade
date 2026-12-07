@@ -3,3 +3,7 @@ map_forward	JSON.serialize string map, insert alpha then beta	one key
 map_reverse	JSON.serialize string map, insert beta then alpha	reversed insertion
 map_nested	JSON.serialize nested string maps	one nested key
 map_null_key	JSON.serialize map with null key	rejection boundary
+literal_order	JSON.serialize maps with reversed literal order	same member values
+encoded_literal_order	UTF-8 URL encoding of both literal orders	exact JSON bytes
+literal_update	JSON.serialize after updating a literal's existing key	position is retained
+unicode_separators	URL-encoded compact and pretty JSON with Unicode separators in keys and values	literal backslash-u2028 member name

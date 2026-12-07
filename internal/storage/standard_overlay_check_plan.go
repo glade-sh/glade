@@ -28,6 +28,8 @@ type standardOverlayCheckPlan struct {
 	stubTimeFields      []string
 	stubReferenceFields []Field
 	stubCurrencyFields  []Field
+	// These captured messaging facets were absent from older persisted stubs.
+	stubRequiredDescribeFields []Field
 	// stubRestrictedPicklists are stub String fields P0 describes as
 	// restricted picklists.
 	stubRestrictedPicklists []string
@@ -114,11 +116,23 @@ func buildStandardOverlayCheckPlan(objectName string) *standardOverlayCheckPlan 
 	plan.hasStubFields = standardSObjectStubHasFields(objectName)
 	plan.readOnlyFields, plan.readOnlyFieldsOK = standardSObjectStubReadOnlyFieldsFor(objectName)
 	if plan.hasStubFields {
-		plan.stubReferenceFields = standardStubReferenceFieldsFromV2Describe(objectName)
-		plan.stubCurrencyFields = standardStubCurrencyCatalogFields(objectName)
+		if facets, ok := catalogOverlayFacets(objectName); ok {
+			for _, ref := range facets.References {
+				if standardStubReferenceTargetsAvailable(ref.ReferenceTo) {
+					plan.stubReferenceFields = append(plan.stubReferenceFields, ref)
+				}
+			}
+			plan.stubCurrencyFields = standardStubCurrencyFields(objectName, facets.Currency)
+		} else {
+			plan.stubReferenceFields = standardStubReferenceFieldsFromV2Describe(objectName)
+			plan.stubCurrencyFields = standardStubCurrencyCatalogFields(objectName)
+		}
 		for name := range standardStubRestrictedPicklistFields(objectName) {
 			plan.stubRestrictedPicklists = append(plan.stubRestrictedPicklists, name)
 		}
+	}
+	if usesMessagingRequiredStubDescribeFields(objectName) {
+		plan.stubRequiredDescribeFields = requiredStandardStubFieldsFromV2Describe(objectName)
 	}
 	entry, ok := standardObjectCatalogEntryForName(objectName)
 	if !ok {
@@ -200,9 +214,16 @@ func standardStubCurrencyCatalogFields(objectName string) []Field {
 	if err != nil || !ok || len(narrow.currency) == 0 {
 		return nil
 	}
+	return standardStubCurrencyFields(objectName, narrow.currency)
+}
+
+func standardStubCurrencyFields(objectName string, currency []string) []Field {
+	if len(currency) == 0 {
+		return nil
+	}
 	stubs, _ := standardSObjectStubFieldsFor(objectName)
 	var fields []Field
-	for _, name := range narrow.currency {
+	for _, name := range currency {
 		stub, exists := stubs[name]
 		if exists && stub.Type == FieldDecimal && strings.EqualFold(stub.DisplayType, "DOUBLE") {
 			fields = append(fields, stub)
@@ -219,8 +240,16 @@ func (plan *standardOverlayCheckPlan) needsRefresh(definition ObjectDefinition, 
 			return true
 		}
 	}
+	if stringsEqualFold(plan.objectName, "Task") && standardTaskSubtypeDefaultNeedsRepair(definition.Fields["TaskSubtype"]) {
+		return true
+	}
 	if plan.isGroup && groupTypePicklistNeedsRepair(definition) {
 		return true
+	}
+	if stringsEqualFold(plan.objectName, "Lead") {
+		if standardLeadStatusNeedsRepair(definition.Fields["Status"]) || standardLeadUnreadDefaultNeedsRepair(definition.Fields["IsUnreadByOwner"]) {
+			return true
+		}
 	}
 	if name := plan.generatedNumberField; name != "" {
 		if field, exists := definition.Fields[name]; exists && !field.AutoNumber {
@@ -253,6 +282,12 @@ func (plan *standardOverlayCheckPlan) needsRefresh(definition ObjectDefinition, 
 			if field.Type == stub.Type && field.DisplayType == stub.DisplayType && field.Formula == "" {
 				return true
 			}
+		}
+	}
+	for _, captured := range plan.stubRequiredDescribeFields {
+		name, exists := ResolveFieldName(definition, "", captured.APIName)
+		if exists && definition.Fields[name].Nillable == nil {
+			return true
 		}
 	}
 	if !plan.catalogOK {

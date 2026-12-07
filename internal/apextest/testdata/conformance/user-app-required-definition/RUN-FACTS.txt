@@ -1,0 +1,3 @@
+# Native DML capture
+
+The `UserAppInfo` insert row in `L1-RULES.tsv` records the first native error. `../nulls_order_user_app_boundary/org.tsv` captures both ordered errors returned by a partial insert at APIs 62.0 and 67.0.

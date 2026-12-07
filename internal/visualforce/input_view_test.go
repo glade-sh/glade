@@ -3,6 +3,9 @@ package visualforce
 import (
 	"os"
 	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/inputview"
@@ -36,4 +39,40 @@ func TestPageNamesReadsThroughProjectView(t *testing.T) {
 	if v.Err() == nil {
 		t.Fatal("page loader bypassed the pinned body")
 	}
+}
+
+func TestVerifiedPageNamesExcludeRetainedDefinitions(t *testing.T) {
+	root := t.TempDir()
+	page := filepath.Join(root, "src", "pages", "Child.page")
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"src","default":true}],"sourceApiVersion":"65.0"}`)
+	writeFile(t, page, `<apex:page><apex:slds lightningStyleMode="SLDS1"/></apex:page>`)
+	writeFile(t, page+"-meta.xml", `<ApexPage><apiVersion>65.0</apiVersion></ApexPage>`)
+	live, err := project.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LoadProject(live); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, page+"-meta.xml", `<ApexPage><apiVersion>64.0</apiVersion></ApexPage>`)
+
+	view := inputview.New()
+	defer view.Close()
+	snapshot, err := project.LoadWithInputs(root, view)
+	if err != nil {
+		t.Fatal(err)
+	}
+	names, rejected := PageNamesWithDiagnostics(snapshot, nil)
+	if err := view.Recheck(); err != nil {
+		t.Fatalf("recheck of current source: %v", err)
+	}
+	if len(names) != 0 || len(rejected) != 1 || rejected[0].Retained ||
+		!strings.Contains(rejected[0].Message, "requires API version 65 or higher") {
+		t.Fatalf("verified snapshot registered %v with rejections %v, want an unretained API rejection", names, rejected)
+	}
+	names, rejected = PageNamesWithDiagnostics(live, nil)
+	if !slices.Equal(names, []string{"Child"}) || len(rejected) != 1 || !rejected[0].Retained {
+		t.Fatalf("live registration returned %v with rejections %v, want retained Child", names, rejected)
+	}
+	runtime.KeepAlive(live)
 }

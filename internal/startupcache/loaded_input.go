@@ -25,7 +25,8 @@ func ValidateLoadedInput(projectRoot string, p project.Project, digests *typesys
 		return nil, err
 	}
 	root = filepath.Clean(root)
-	manifest, err := buildManifestWithSourceDigests(root, p, true, digests, nil)
+	var unproven []string
+	manifest, err := buildManifestTracked(root, p, true, digests, nil, nil, &unproven)
 	if err != nil {
 		return nil, err
 	}
@@ -38,9 +39,11 @@ func ValidateLoadedInput(projectRoot string, p project.Project, digests *typesys
 	}
 	sum := sha256.Sum256(encoded)
 	return &ValidatedInput{
-		projectRoot: root,
-		manifest:    cloneManifest(manifest),
-		digest:      hex.EncodeToString(sum[:]),
+		hasApplicationFiles: len(p.ApplicationFiles) != 0,
+		projectRoot:         root,
+		manifest:            cloneManifest(manifest),
+		digest:              hex.EncodeToString(sum[:]),
+		unproven:            unproven,
 	}, nil
 }
 

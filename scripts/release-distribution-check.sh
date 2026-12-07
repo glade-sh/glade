@@ -12,10 +12,10 @@ trap 'rm -rf "$stage"' EXIT
 cd "$stage"
 
 curl -fsSL --max-time 60 https://downloads.glade.sh/index.json \
-  | jq -e --arg version "$version" '.latest == $version' >/dev/null
+  | jq -e --arg version "$version" '.schemaVersion == 1 and .latest == $version' >/dev/null
 for channel in latest "$version"; do
   curl -fsSL --max-time 60 "https://downloads.glade.sh/$channel/release-manifest.json" \
-    | jq -e --arg version "$version" '.version == $version and (.assets | length) == 4' >/dev/null
+    | jq -e --arg version "$version" '.schemaVersion == 2 and .version == $version and (.assets | length) == 4' >/dev/null
 done
 curl -fsSL --max-time 60 https://glade.sh/site-build.json \
   | jq -e --arg version "$version" '.releaseVersion == $version' >/dev/null

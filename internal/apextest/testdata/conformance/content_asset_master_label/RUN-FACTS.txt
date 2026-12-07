@@ -1,0 +1,4 @@
+Salesforce Developer scratch org, fresh with a 30-day duration, created on a campaign Dev Hub and deleted with deletion verified.
+The run started at 2026-11-25T12:43:06Z and ended at 2026-11-25T12:44:43Z using Salesforce CLI 2.159.7 and capture-v7.
+Saved tests ran as per-version copies. class_api is the deployed ApexClass.ApiVersion.
+The anonymous source rolls back its savepoint before emitting the observation. The capture script could not query ContentDocumentLink without a document-specific filter and recorded those rows as tainted. Only the five saved-test rows are the oracle for the label.

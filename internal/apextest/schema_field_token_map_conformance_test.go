@@ -18,9 +18,9 @@ import (
 )
 
 // All 44 synthetic rows were captured at API 62/67/68 on both routes.
-// One expected value per row serves anonymous and named execution. Hash and
-// diagnostic wording carries retain their native values and stay out of exact
-// match counts; their execution/rejection is still checked on both routes.
+// One expected value per row serves anonymous and named execution. The
+// historical hash carry rows are compared exactly through their debug output.
+// Diagnostic wording carries keep their original classification.
 func TestSchemaFieldTokenMapOrgConformance(t *testing.T) {
 	type familyCase struct {
 		ID, Code, Expected                                  string
@@ -115,12 +115,14 @@ func TestSchemaFieldTokenMapOrgConformance(t *testing.T) {
 		}
 		return prefix + "try {Object r; " + tc.Code + " pq.out('" + tc.ID + "',r);}catch(Exception e){pq.err('" + tc.ID + "',e);}"
 	}
-	logCarry := func(t *testing.T, tc familyCase, debug []string) {
+	assertHashObservation := func(t *testing.T, tc familyCase, debug []string) {
 		t.Helper()
 		if len(debug) != 1 {
 			t.Fatalf("%s carried row did not produce one observation: %q", tc.ID, debug)
 		}
-		t.Logf("%s carried to %s: %s; native <%s> actual <%s>", tc.ID, tc.CarryOwner, tc.CarryReason, tc.Expected, debug[0])
+		if debug[0] != tc.Expected {
+			t.Errorf("%s native <%s>, Glade <%s>", tc.ID, tc.Expected, debug[0])
+		}
 	}
 	for _, api := range data.APIVersions {
 		runConformanceAPIVersion(t, api, func(t *testing.T) {
@@ -182,7 +184,7 @@ func TestSchemaFieldTokenMapOrgConformance(t *testing.T) {
 			for _, tc := range data.Cases {
 				t.Run(tc.ID, func(t *testing.T) {
 					kind := "exact"
-					if tc.CarryOwner != "" || tc.DiagnosticOwner != "" {
+					if tc.DiagnosticOwner != "" {
 						kind = "carried"
 					}
 					source := body(tc)
@@ -204,7 +206,7 @@ func TestSchemaFieldTokenMapOrgConformance(t *testing.T) {
 							t.Fatal(err)
 						}
 						if tc.CarryOwner != "" {
-							logCarry(t, tc, result.Debug)
+							assertHashObservation(t, tc, result.Debug)
 						}
 					})
 					counts.RunKind(t, "@IsTest", tc.ID, "isTest", kind, func(t *testing.T) {
@@ -238,7 +240,7 @@ func TestSchemaFieldTokenMapOrgConformance(t *testing.T) {
 								if err != nil {
 									t.Fatal(err)
 								}
-								logCarry(t, tc, observed.Debug)
+								assertHashObservation(t, tc, observed.Debug)
 							}
 							return
 						}

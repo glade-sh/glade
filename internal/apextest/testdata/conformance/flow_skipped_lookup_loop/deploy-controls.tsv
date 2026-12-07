@@ -1,0 +1,7 @@
+id	api	route	outcome
+undeclared	62.0	validate-deploy	field integrity exception: unknown (Element "AbsentContacts" doesn't exist. Specify an existing collection element, or add one before you reference it.)
+single_record	62.0	validate-deploy	field integrity exception: unknown (GetContacts isn't a collection element. Select an existing collection element or create one first.)
+undeclared	67.0	validate-deploy	field integrity exception: unknown (Element "AbsentContacts" doesn't exist. Specify an existing collection element, or add one before you reference it.)
+single_record	67.0	validate-deploy	field integrity exception: unknown (GetContacts isn't a collection element. Select an existing collection element or create one first.)
+undeclared	68.0	validate-deploy	field integrity exception: unknown (Element "AbsentContacts" doesn't exist. Specify an existing collection element, or add one before you reference it.)
+single_record	68.0	validate-deploy	field integrity exception: unknown (GetContacts isn't a collection element. Select an existing collection element or create one first.)

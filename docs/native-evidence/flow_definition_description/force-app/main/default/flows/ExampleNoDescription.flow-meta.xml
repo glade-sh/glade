@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <assignments>
+        <name>SetResult</name>
+        <label>Set Result</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Result</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>complete</stringValue></value>
+        </assignmentItems>
+    </assignments>
+    <interviewLabel>Example No Description {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Example No Description</label>
+    <processType>AutoLaunchedFlow</processType>
+    <startElementReference>SetResult</startElementReference>
+    <status>Active</status>
+    <variables>
+        <name>Result</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+</Flow>

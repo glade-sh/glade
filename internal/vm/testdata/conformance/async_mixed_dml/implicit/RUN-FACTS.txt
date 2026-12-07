@@ -1,0 +1,4 @@
+Saved test VersionProbe3dee528c78f7.probe, manifest probe loose-1de178294b5d7f79ac6b46a2.
+The rows bind the retained fixture archive and verified scratch deletions.
+Native ledger blob IDs: 56a7166e66486d555cc3ef0fcb92471a9b108522.
+The six dependency classes are the existing async_mixed_dml source fixtures.

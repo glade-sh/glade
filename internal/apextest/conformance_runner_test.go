@@ -52,6 +52,19 @@ type conformanceRunnerOptions struct {
 	RequestRuntime *CompiledProjectRuntime
 }
 
+// projectConformanceOrg builds a fresh execution org from exactly this project.
+// Standard definitions come from the runtime's source-backed catalog as each
+// row needs them. Host-side schema enumeration uses orgFromIndex separately.
+func projectConformanceOrg(t *testing.T, index typesys.Index, api string) storage.OrgState {
+	t.Helper()
+	org, err := orgFromIndexWithError(index)
+	if err != nil {
+		t.Fatal(err)
+	}
+	org.APIVersion = api
+	return org
+}
+
 // The frozen object map identifies the input org. Reject unrelated fixtures
 // before comparing state so a fallback never walks another org's full schema.
 func sameConformanceOrgInput(left, right *storage.OrgState) bool {

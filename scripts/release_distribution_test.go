@@ -13,11 +13,78 @@ import (
 	"net/http/httptest"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
 )
+
+func TestUpgradeGuideBacksUpCommittedWAL(t *testing.T) {
+	guide, err := os.ReadFile(filepath.Join("..", "docs", "release", "v040-upgrade.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const backup = `sqlite3 -readonly .glade/envs/dev.sqlite ".backup 'dev-v03.sqlite'"`
+	if !bytes.Contains(guide, []byte(backup)) {
+		t.Fatal("upgrade guide is missing the SQLite backup command")
+	}
+	if _, err := exec.LookPath("sqlite3"); err != nil {
+		t.Skip("executing the documented backup requires the sqlite3 CLI")
+	}
+	const probe = `
+from pathlib import Path
+import shlex, shutil, sqlite3, subprocess, sys
+
+source = Path(".glade/envs/dev.sqlite")
+source.parent.mkdir(parents=True)
+writer = sqlite3.connect(source)
+writer.execute("pragma journal_mode=wal")
+writer.execute("create table saved(value integer)")
+writer.execute("pragma wal_checkpoint(truncate)")
+
+reader = sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)
+reader.execute("begin")
+assert reader.execute("select count(*) from saved").fetchone() == (0,)
+writer.execute("insert into saved values (42)")
+writer.commit()
+writer.close()
+
+shutil.copyfile(source, "main-only.sqlite")
+assert sqlite3.connect("main-only.sqlite").execute("select count(*) from saved").fetchone() == (0,)
+subprocess.run(shlex.split(sys.argv[1]), check=True)
+assert sqlite3.connect("dev-v03.sqlite").execute("select value from saved").fetchall() == [(42,)]
+reader.close()
+`
+	cmd := exec.Command("python3", "-c", probe, backup)
+	cmd.Dir = t.TempDir()
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("backup with an open WAL snapshot: %v\n%s", err, out)
+	}
+}
+
+func TestUpgradeGuideSelectsSourceBinaryBeforeVerification(t *testing.T) {
+	guide, err := os.ReadFile(filepath.Join("..", "docs", "release", "v040-upgrade.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Project verification runs from another directory in the same shell.
+	remaining := string(guide)
+	for _, command := range []string{
+		`CGO_ENABLED=1 go build -ldflags '-X github.com/glade-sh/glade/internal/gladecli.Version=v0.4.0' -o bin/glade ./cmd/glade`,
+		`export PATH="$PWD/bin:$PATH"`,
+		"glade version",
+		"npm ci --prefix third_party/lwc",
+		"glade toolchain install --from .",
+		"glade doctor --project .",
+	} {
+		var found bool
+		_, remaining, found = strings.Cut(remaining, command)
+		if !found {
+			t.Fatalf("source upgrade is missing or misorders %q", command)
+		}
+	}
+}
 
 func TestReleaseWorkflowMatchesCIToolchain(t *testing.T) {
 	workflowPath := filepath.Join("..", ".github", "workflows", "release.yml")
@@ -213,6 +280,9 @@ func TestReleaseWorkflowDoesNotOverwritePublishedAssets(t *testing.T) {
 	if len(downloads) != 2 || !strings.Contains(downloads[0], "--clobber") {
 		t.Fatal("local release download command must retain --clobber for a clean workspace")
 	}
+	if !strings.Contains(downloads[0], "--pattern 'glade_*.tar.gz.sigstore.json'") {
+		t.Fatal("release checksum assembly must include the published Sigstore bundles")
+	}
 	if !strings.Contains(publish, "VERSION: ${{ github.ref_name }}") {
 		t.Fatal("final publish must bind VERSION before referencing its aggregate tarball")
 	}
@@ -385,8 +455,80 @@ func TestProductLicenseIsCanonicalApache20(t *testing.T) {
 	}
 }
 
+func TestReleaseBuildFromReadOnlyPreparedLWC(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root can write to read-only directories")
+	}
+	root, npmLog := makeReleaseBuildFixture(t)
+	lwc := filepath.Join(root, "third_party", "lwc")
+	if err := os.Mkdir(filepath.Join(lwc, "node_modules"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	const stamp = ".glade-toolchain.sha256"
+	writeReleaseFixtureFile(t, filepath.Join(lwc, stamp), "stale stamp\n")
+	if err := os.Chmod(lwc, 0o555); err != nil {
+		t.Fatal(err)
+	}
+	tmp := t.TempDir()
+	t.Cleanup(func() {
+		runCommand(t, root, "chmod", "u+w", lwc)
+		runCommand(t, root, "find", tmp, "-type", "d", "-exec", "chmod", "u+w", "{}", "+")
+	})
+
+	dist := filepath.Join(root, "dist")
+	runReleaseBuildFixture(t, root, filepath.Join(root, "scripts", "release-build.sh"), npmLog, dist, "shared-payload", false, map[string]string{"TMPDIR": tmp})
+	payload := filepath.Join(dist, "glade-shared-payload.tar.gz")
+	assertReleaseArchiveShareMatchesPayloadManifest(t, payload)
+	files := releaseArchiveFiles(t, payload)
+	const lwcDir = "share/glade/third_party/lwc/"
+	want := fmt.Sprintf("%x  compile.mjs\n", sha256.Sum256(files[lwcDir+"compile.mjs"]))
+	if got := string(files[lwcDir+stamp]); !strings.HasPrefix(got, want) {
+		t.Fatalf("packaged LWC stamp = %q, want prefix %q", got, want)
+	}
+	if info, err := os.Stat(lwc); err != nil || info.Mode().Perm() != 0o555 {
+		t.Fatalf("source LWC directory mode changed: info=%v err=%v", info, err)
+	}
+	if got := string(mustReadFile(t, filepath.Join(lwc, stamp))); got != "stale stamp\n" {
+		t.Fatalf("source LWC stamp changed: %q", got)
+	}
+}
+
+func TestReleaseBuildRejectsLinkedLWCBeforeWritingSource(t *testing.T) {
+	root, npmLog := makeReleaseBuildFixture(t)
+	lwc := filepath.Join(root, "third_party", "lwc")
+	if err := os.Mkdir(filepath.Join(lwc, "node_modules"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	const stamp = ".glade-toolchain.sha256"
+	writeReleaseFixtureFile(t, filepath.Join(lwc, stamp), "source stamp\n")
+	target := filepath.Join(t.TempDir(), "lwc")
+	if err := os.Rename(lwc, target); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(target, lwc); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("bash", filepath.Join(root, "scripts", "release-build.sh"), "shared-payload")
+	cmd.Dir = root
+	cmd.Env = append(os.Environ(),
+		"PATH="+filepath.Join(root, "fake-bin")+":"+os.Getenv("PATH"),
+		"FAKE_NPM_LOG="+npmLog,
+		"FAKE_TAR_LOG="+filepath.Join(root, "tar.log"),
+		"VERSION=vtest",
+		"DIST_DIR="+filepath.Join(root, "dist"),
+	)
+	out, err := cmd.CombinedOutput()
+	if err == nil || !strings.Contains(string(out), "unsupported member") {
+		t.Fatalf("release build with a linked LWC directory: err=%v\n%s", err, out)
+	}
+	if got := string(mustReadFile(t, filepath.Join(target, stamp))); got != "source stamp\n" {
+		t.Fatalf("source LWC stamp changed: %q", got)
+	}
+}
+
 func TestReleaseBuildSharedPlatformAndDefaultModes(t *testing.T) {
 	root, npmLog := makeReleaseBuildFixture(t)
+	writeReleaseFixtureFile(t, filepath.Join(root, "THIRD_PARTY_NOTICES.md"), string(mustReadFile(t, "../THIRD_PARTY_NOTICES.md")))
 	script := filepath.Join(root, "scripts", "release-build.sh")
 
 	sharedDist := filepath.Join(root, "shared-dist")
@@ -398,6 +540,7 @@ func TestReleaseBuildSharedPlatformAndDefaultModes(t *testing.T) {
 			t.Fatalf("shared payload artifact %s: info=%v err=%v", path, info, err)
 		}
 	}
+	runCommandOutput(t, sharedDist, "shasum", "-a", "256", "-c", "SHA256SUMS.txt")
 	payloadBytes := mustReadFile(t, payload)
 	if len(payloadBytes) < 10 {
 		t.Fatalf("shared payload gzip header is too short: %d bytes", len(payloadBytes))
@@ -424,6 +567,7 @@ func TestReleaseBuildSharedPlatformAndDefaultModes(t *testing.T) {
 	for _, want := range []string{
 		"share/glade/editor/vscode-glade.vsix",
 		"share/glade/third_party/lwc/package.json",
+		"share/glade/third_party/lwc/.glade-toolchain.sha256",
 		"share/glade/lwcruntime/src/lightning/probe.js",
 		"share/glade/PAYLOAD-SHA256SUMS.txt",
 	} {
@@ -433,6 +577,22 @@ func TestReleaseBuildSharedPlatformAndDefaultModes(t *testing.T) {
 	}
 	if strings.Contains(sharedListing, "node_modules/.bin") {
 		t.Fatalf("shared payload retained non-runtime npm .bin entries:\n%s", sharedListing)
+	}
+	files := releaseArchiveFiles(t, payload)
+	const lwcDir = "share/glade/third_party/lwc/"
+	var wantStamp strings.Builder
+	for _, name := range []string{
+		"compile.mjs", "graphql-validation.mjs", "object-metadata-adapters.mjs", "salesforce-imports.mjs",
+		"package-lock.json", "../../lwcruntime/src/lightning/graphql-document.mjs", "patches/probe.patch", "patches/subdir/nested.patch",
+	} {
+		data, ok := files[path.Clean(lwcDir+name)]
+		if !ok {
+			t.Fatalf("shared payload missing %s", name)
+		}
+		fmt.Fprintf(&wantStamp, "%x  %s\n", sha256.Sum256(data), name)
+	}
+	if got := string(files[lwcDir+".glade-toolchain.sha256"]); got != wantStamp.String() {
+		t.Fatalf("LWC stamp = %q, want %q", got, wantStamp.String())
 	}
 	assertReleasePayloadOnlyRegularFilesAndDirectories(t, payload)
 	assertReleaseArchiveShareMatchesPayloadManifest(t, payload)
@@ -458,15 +618,29 @@ func TestReleaseBuildSharedPlatformAndDefaultModes(t *testing.T) {
 		t.Fatalf("platform mode reran dependency preparation:\nbefore=%s\nafter=%s", npmBefore, npmAfter)
 	}
 	archive := filepath.Join(platformDist, "glade_vtest_linux_amd64.tar.gz")
+	sbom := mustReadFile(t, archive+".sbom.json")
+	for _, want := range []string{"CycloneDX", "pkg:golang/example.com/linked@v1.2.3", "pkg:npm/vscode-languageclient@10.1.0", "pkg:npm/react@19.2.6"} {
+		if !bytes.Contains(sbom, []byte(want)) {
+			t.Fatalf("platform SBOM missing %q:\n%s", want, sbom)
+		}
+	}
+	for _, dir := range []string{platformDist, filepath.Join(platformDist, "vtest")} {
+		runCommandOutput(t, dir, "shasum", "-a", "256", "-c", "SHA256SUMS.txt")
+	}
 	archiveListing := runCommandOutput(t, root, "tar", "-tzf", archive)
 	assertReleaseArchiveShareMatchesPayloadManifest(t, archive)
 	assertReleaseArchiveGoNotices(t, archive, "glade")
 	archiveFiles := releaseArchiveFiles(t, archive)
+	playgroundNotice := mustReadFile(t, "../third_party/licenses/react-remove-scroll-bar-2.3.8.txt")
+	wantNotice := append([]byte("react-remove-scroll-bar@2.3.8\n\n"), bytes.TrimSpace(playgroundNotice)...)
+	if !bytes.Contains(archiveFiles["THIRD_PARTY_NOTICES/README.md"], wantNotice) {
+		t.Fatal("platform archive omits the full react-remove-scroll-bar@2.3.8 notice")
+	}
 	if notice, ok := archiveFiles["NOTICE"]; !ok || string(notice) != "Glade\nCopyright 2026 Matt Simonis\n" {
 		t.Fatalf("platform archive NOTICE = %q, present=%v", notice, ok)
 	}
 	for _, want := range []string{
-		"glade", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES/NOTICE-MANIFEST.json", "THIRD_PARTY_NOTICES/go/LICENSE",
+		"glade", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES/README.md", "THIRD_PARTY_NOTICES/NOTICE-MANIFEST.json", "THIRD_PARTY_NOTICES/go/LICENSE",
 		"THIRD_PARTY_NOTICES/modules/github.com/glade-sh/apex-parser/@v0.1.0/NOTICE.md",
 		"share/glade/editor/vscode-glade.vsix", "share/glade/third_party/lwc/package.json",
 	} {
@@ -519,6 +693,25 @@ func TestReleaseBuildSharedPlatformAndDefaultModes(t *testing.T) {
 	}
 	if creationCount != 2 {
 		t.Fatalf("platform tar creation count = %d, want 2\n%s", creationCount, tarLog)
+	}
+}
+
+func TestReleaseBuildChecksumsSupportBuildLabels(t *testing.T) {
+	for _, version := range []string{"qa@940fb", "qa~940fb", "qa=review", "qa-café", "qa-cafe\u0301"} {
+		t.Run(version, func(t *testing.T) {
+			root, npmLog := makeReleaseBuildFixture(t)
+			script := filepath.Join(root, "scripts", "release-build.sh")
+			dist := filepath.Join(root, "dist")
+			runReleaseBuildFixture(t, root, script, npmLog, dist, "", false, map[string]string{"VERSION": version})
+			archive := "glade_" + version + "_linux_amd64.tar.gz"
+			for _, dir := range []string{dist, filepath.Join(dist, version)} {
+				manifest := mustReadFile(t, filepath.Join(dir, "SHA256SUMS.txt"))
+				if !bytes.Contains(manifest, []byte("  ./"+archive+"\n")) {
+					t.Fatalf("checksum manifest in %s is missing %s", dir, archive)
+				}
+				runCommandOutput(t, dir, "shasum", "-a", "256", "-c", "SHA256SUMS.txt")
+			}
+		})
 	}
 }
 
@@ -753,21 +946,44 @@ func makeReleaseBuildFixture(t *testing.T) (string, string) {
 	}
 	releaseScript := mustReadFile(t, filepath.Join("release-build.sh"))
 	writeExecutable(t, filepath.Join(root, "scripts", "release-build.sh"), string(releaseScript))
-	writeReleaseFixtureFile(t, filepath.Join(root, "scripts", "release-go-notices.py"), string(mustReadFile(t, filepath.Join("release-go-notices.py"))))
+	for _, name := range []string{"release-go-notices.py", "release-bundle.py", "release-checksums.py"} {
+		writeReleaseFixtureFile(t, filepath.Join(root, "scripts", name), string(mustReadFile(t, name)))
+	}
+	writeReleaseFixtureFile(t, filepath.Join(root, "go.mod"), "module example.com/glade\n\nrequire example.com/linked v1.2.3\n")
 	writeReleaseFixtureFile(t, filepath.Join(root, "LICENSE"), "fixture license\n")
+	writeReleaseFixtureFile(t, filepath.Join(root, "THIRD_PARTY_NOTICES.md"), "fixture license inventory\n")
 	writeReleaseFixtureFile(t, filepath.Join(root, "NOTICE"), "Glade\nCopyright 2026 Matt Simonis\n")
 	writeReleaseFixtureFile(t, filepath.Join(root, "third_party", "glade-apex-parser", "LICENSE"), "parser license\n")
 	writeReleaseFixtureFile(t, filepath.Join(root, "third_party", "glade-apex-parser", "NOTICE.md"), "parser notice\n")
 	writeReleaseFixtureFile(t, filepath.Join(root, "go-mod-cache", "example.com", "linked@v1.2.3", "LICENSE"), "linked license\n")
+	writeReleaseFixtureFile(t, filepath.Join(root, "third_party", "licenses", "go.tsv"),
+		"example.com/linked\tv1.2.3\t-\tMIT\tLinux and macOS\n"+
+			"github.com/glade-sh/apex-parser\tv0.1.0\t./third_party/glade-apex-parser\tMIT\tLinux and macOS\n")
 	if err := os.MkdirAll(filepath.Join(root, "go-install", "libexec"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	writeReleaseFixtureFile(t, filepath.Join(root, "go-install", "LICENSE"), "Go distribution license\n")
 	writeReleaseFixtureFile(t, filepath.Join(root, "third_party", "lwc", "package.json"), "{}\n")
+	writeReleaseFixtureFile(t, filepath.Join(root, "third_party", "lwc", "compile.mjs"), "export default 1;\n")
+	writeReleaseFixtureFile(t, filepath.Join(root, "third_party", "lwc", "package-lock.json"), `{"packages":{"":{}}}`)
+	for _, rel := range []string{
+		"graphql-validation.mjs", "object-metadata-adapters.mjs", "salesforce-imports.mjs",
+		"patches/probe.patch", "patches/subdir/nested.patch",
+	} {
+		writeReleaseFixtureFile(t, filepath.Join(root, "third_party", "lwc", rel), rel+"\n")
+	}
 	writeReleaseFixtureFile(t, filepath.Join(root, "contrib", "vscode-glade", "package.json"), "{}\n")
+	writeReleaseFixtureFile(t, filepath.Join(root, "contrib", "vscode-glade", "package-lock.json"), `{"packages":{"":{},"node_modules/vscode-languageclient":{"version":"10.1.0"}}}`)
+	writeReleaseFixtureFile(t, filepath.Join(root, "internal", "playground", "web", "package-lock.json"), `{"packages":{"":{"dependencies":{"react":"19.2.6"}},"node_modules/react":{"version":"19.2.6","license":"MIT"}}}`)
+	vsixFixture := filepath.Join(root, "fixture.vsix")
+	if err := os.WriteFile(vsixFixture, releaseBundleVSIX(t), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	for _, dir := range []string{"experience", "lightning", "shell", "shims", "slds"} {
 		writeReleaseFixtureFile(t, filepath.Join(root, "lwcruntime", "src", dir, "probe.js"), "export default 1;\n")
 	}
+
+	writeReleaseFixtureFile(t, filepath.Join(root, "lwcruntime", "src", "lightning", "graphql-document.mjs"), "export function parseDocument() {}\n")
 
 	binDir := filepath.Join(root, "fake-bin")
 	if err := os.MkdirAll(binDir, 0o755); err != nil {
@@ -802,6 +1018,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 sequence = int(os.environ["FAKE_VSIX_SEQUENCE"])
 entries = [("extension/z.txt", b"z\n"), ("extension/a.txt", b"a\n")]
+with ZipFile("../../fixture.vsix") as fixture:
+    entries += [(name, fixture.read(name)) for name in fixture.namelist()]
 if sequence % 2 == 0:
     entries.reverse()
 with ZipFile("dist/vscode-glade-fixture.vsix", "w") as archive:
@@ -847,6 +1065,10 @@ dep example.com/linked v1.2.3
 dep github.com/glade-sh/apex-parser v0.1.0
 => ./third_party/glade-apex-parser (devel)
 EOF
+  exit 0
+fi
+if [[ "${1:-}" == "mod" && "${2:-}" == "edit" && "${3:-}" == "-json" && -f "${4:-}" ]]; then
+  printf '%s\n' '{"Module":{"Path":"example.com/glade"},"Require":[{"Path":"example.com/linked","Version":"v1.2.3"}]}'
   exit 0
 fi
 if [[ "${1:-}" == "build" ]]; then
@@ -1328,6 +1550,53 @@ func TestReleaseIndexScriptPreservesHistoryWithReleaseUserAgent(t *testing.T) {
 	}
 }
 
+func TestReleaseManifestAssemblyRejectsOldPlatformSchema(t *testing.T) {
+	workflow, err := os.ReadFile(filepath.Join("..", ".github", "workflows", "release.yml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, block, ok := strings.Cut(string(workflow), "- name: Assemble checksums\n")
+	if !ok {
+		t.Fatal("assemble checksums step missing")
+	}
+	_, block, ok = strings.Cut(block, "python3 <<'PY'\n")
+	if !ok {
+		t.Fatal("assembly program missing")
+	}
+	program, _, ok := strings.Cut(block, "\n          PY\n")
+	if !ok {
+		t.Fatal("assembly program delimiter missing")
+	}
+	lines := strings.Split(program, "\n")
+	for i, line := range lines {
+		lines[i] = strings.TrimPrefix(line, "          ")
+	}
+	for _, schema := range []int{1, 2} {
+		t.Run(fmt.Sprint(schema), func(t *testing.T) {
+			dir := t.TempDir()
+			writeReleaseFixtureFile(t, filepath.Join(dir, "SHA256SUMS.txt"), "")
+			writeReleaseFixtureFile(t, filepath.Join(dir, "required-ci-attestation.json"), `{"sha":"fixture","conclusion":"success"}`)
+			writeReleaseFixtureFile(t, filepath.Join(dir, "salesforce-release-authority.json"), `{"gladeSHA":"fixture"}`)
+			writeReleaseFixtureFile(t, filepath.Join(dir, "release-manifest-linux-amd64.json"),
+				fmt.Sprintf(`{"schemaVersion":%d,"channel":"stable","version":"v1.2.3","assets":[]}`, schema))
+			cmd := exec.Command("python3", "-c", strings.Join(lines, "\n"))
+			cmd.Dir = dir
+			cmd.Env = append(os.Environ(), "VERSION=v1.2.3", "GITHUB_SHA=fixture")
+			output, err := cmd.CombinedOutput()
+			if schema == 1 {
+				if err == nil || !strings.Contains(string(output), "unsupported platform manifest schema") {
+					t.Fatalf("old manifest: error=%v, output=%s", err, output)
+				}
+				if _, err := os.Stat(filepath.Join(dir, "release-manifest.json")); !os.IsNotExist(err) {
+					t.Fatalf("old manifest produced a release manifest: %v", err)
+				}
+			} else if err != nil {
+				t.Fatalf("current manifest: %v\n%s", err, output)
+			}
+		})
+	}
+}
+
 func TestReleaseWorkflowCopiesVersionManifestIntoVersionDirectory(t *testing.T) {
 	workflowPath := filepath.Join("..", ".github", "workflows", "release.yml")
 	workflow, err := os.ReadFile(workflowPath)
@@ -1337,6 +1606,41 @@ func TestReleaseWorkflowCopiesVersionManifestIntoVersionDirectory(t *testing.T) 
 	workflowText := string(workflow)
 	if !strings.Contains(workflowText, `shutil.copyfile("release-manifest.json", os.path.join(version, "release-manifest.json"))`) {
 		t.Fatalf("release.yml should copy the combined manifest into the version directory")
+	}
+}
+
+// Published notes carry measured results only; an unresolved placeholder
+// would reach the GitHub release body through release-notes.sh.
+func TestReleaseNotesHaveNoUnresolvedPlaceholders(t *testing.T) {
+	releaseNotes, err := os.ReadFile(filepath.Join("..", "docs", "RELEASE_NOTES.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for number, line := range strings.Split(string(releaseNotes), "\n") {
+		for _, placeholder := range []string{"TODO", "TBD", "FIXME"} {
+			if strings.Contains(line, placeholder) {
+				t.Errorf("docs/RELEASE_NOTES.md:%d has an unresolved %s placeholder", number+1, placeholder)
+			}
+		}
+	}
+}
+
+func TestReleaseNotesExplainAdministratorFieldPermissionUpgrade(t *testing.T) {
+	notes, err := exec.Command("bash", "release-notes.sh", "v0.4.0").CombinedOutput()
+	if err != nil {
+		t.Fatalf("extract v0.4.0 release notes: %v\n%s", err, notes)
+	}
+	prose := strings.Join(strings.Fields(string(notes)), " ")
+	for _, detail := range []string{
+		"System Administrator", "APIs 50–61", "v0.3.19", "API 62",
+		"fieldPermissions", "No such column", "test.permissionSets",
+	} {
+		if !strings.Contains(prose, detail) {
+			t.Errorf("v0.4.0 field permission upgrade note is missing %q", detail)
+		}
+	}
+	if !bytes.Contains(notes, []byte("\ntest:\n  permissionSets: [")) {
+		t.Error("v0.4.0 release notes are missing the glade.yml permission set example")
 	}
 }
 

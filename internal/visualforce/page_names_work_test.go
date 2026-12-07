@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/project"
@@ -99,5 +101,68 @@ func TestLoadProjectWithoutCacheRecomputes(t *testing.T) {
 	}
 	if apexSourceParses.Load()-before != 3 {
 		t.Fatalf("LoadProject parsed Apex %d times, want 3", apexSourceParses.Load()-before)
+	}
+}
+
+func TestPageNamesRejectedIncludeChainLoadBudget(t *testing.T) {
+	const edges = 128
+	root := t.TempDir()
+	p := project.Project{Root: root, SourceAPIVersion: "65.0"}
+	for i := range edges {
+		path := filepath.Join(root, fmt.Sprintf("Page%03d.page", i))
+		target := fmt.Sprintf("Page%03d", i+1)
+		writeFile(t, path, fmt.Sprintf(`<apex:page><apex:include pageName="%s"/></apex:page>`, target))
+		p.VisualforcePageFiles = append(p.VisualforcePageFiles, path)
+	}
+	leaf := filepath.Join(root, fmt.Sprintf("Page%03d.page", edges))
+	writeFile(t, leaf, `<apex:page><apex:slds lightningStyleMode="SLDS1"/></apex:page>`)
+	writeFile(t, leaf+"-meta.xml", `<ApexPage><apiVersion>64.0</apiVersion></ApexPage>`)
+	sibling := filepath.Join(root, "Sibling.page")
+	writeFile(t, sibling, "<apex:page>Sibling</apex:page>")
+	p.VisualforcePageFiles = append(p.VisualforcePageFiles, leaf, sibling)
+
+	// Both branches lose their common include after the chain is rejected.
+	branches := []struct{ name, markup string }{
+		{"Left", `<apex:include pageName="LeftMiddle"/>`},
+		{"Top", `<apex:include pageName="Right"/><apex:include pageName="Left"/>`},
+		{"Right", `<apex:include pageName="RightMiddle"/>`},
+		{"LeftMiddle", `<apex:include pageName="Page000"/>`},
+		{"RightMiddle", `<apex:include pageName="Page000"/>`},
+	}
+	for _, page := range branches {
+		path := filepath.Join(root, page.name+".page")
+		writeFile(t, path, "<apex:page>"+page.markup+"</apex:page>")
+		p.VisualforcePageFiles = append(p.VisualforcePageFiles, path)
+	}
+
+	// Two project checks plus one load per surviving declaration group.
+	budget := 2 + edges + 1 + len(branches)
+	loads := 0
+	cache := &loadCache{}
+	names, rejected := pageNames(p, func(p project.Project, projectMetadata bool, only map[string]bool, rejectedIncludes map[string]Page) (Index, error) {
+		loads++
+		if loads > budget {
+			t.Fatalf("strict loads exceeded the budget of %d for a %d-edge include chain", budget, edges)
+		}
+		return loadProjectWithControllerCompilation(p, false, true, projectMetadata, nil, only, cache, nil, rejectedIncludes)
+	}, nil)
+	t.Logf("registered a %d-edge include chain with %d strict loads", edges, loads)
+	wantRejections := edges + 1 + len(branches)
+	if !slices.Equal(names, []string{"Sibling"}) || len(rejected) != wantRejections {
+		t.Fatalf("got names %v and %d rejections, want only Sibling and %d rejections", names, len(rejected), wantRejections)
+	}
+
+	branchRejections := rejected[edges+1:]
+	var files []string
+	for _, rejection := range branchRejections {
+		files = append(files, filepath.Base(rejection.File))
+	}
+	wantOrder := []string{"LeftMiddle.page", "RightMiddle.page", "Left.page", "Top.page", "Right.page"}
+	if !slices.Equal(files, wantOrder) {
+		t.Fatalf("branch rejection order = %v, want %v", files, wantOrder)
+	}
+	// Left has failed when Top is visited. Right fails later in the same pass.
+	if got := branchRejections[3].Message; !strings.HasPrefix(got, "Unknown page Left referenced") {
+		t.Fatalf("Top diagnostic = %q, want missing Left", got)
 	}
 }

@@ -11,6 +11,7 @@ import (
 	"hash"
 	"io"
 	"os"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"sort"
@@ -58,7 +59,7 @@ func TestStandardDescribeCatalogV2DigestOracle(t *testing.T) {
 		childRowCount += len(describe.ChildRelationships)
 		recordTypeCount += len(describe.RecordTypeInfos)
 	}
-	if got := []int{len(typedBundle.Describes), fieldCount, childRowCount, recordTypeCount}; !reflect.DeepEqual(got, []int{5330, 82041, 43649, 771}) {
+	if got := []int{len(typedBundle.Describes), fieldCount, childRowCount, recordTypeCount}; !reflect.DeepEqual(got, []int{5330, 82953, 43649, 771}) {
 		t.Fatalf("raw counts objects/fields/childRows/recordTypes = %v", got)
 	}
 
@@ -239,8 +240,8 @@ func TestStandardDescribeCatalogV2DigestOracle(t *testing.T) {
 	// exclusions preserve explicit and native validation rules. The raw, rich,
 	// and reverse catalogs are unchanged by this projection-only addition.
 	wantDigests := map[string]string{
-		"RAW-BROAD-v1":       "3f3c80e921c871add79b787d1d1de92a2c68dbcff121309053adea451e232b52",
-		"PROJECTED-BROAD-v1": "33d69f08396ecabb72a88733395c4271939d13e76d95ecfbb5405ba7de307fe2",
+		"RAW-BROAD-v1":       "b6c7b9de2ee8f1a5180893d80630accd80d9af2f819bdca838a2bd9dcf86db18",
+		"PROJECTED-BROAD-v1": "3d4611102621d9c69c4c6a702315ba8b1ee3e9f246d9ce34d228bdec6c4b5265",
 		"RICH-v1":            "92239c48aed07e0db93739fb128fa64e8ac26d3b22228e79b9cc5fc3d826130f",
 		"REVERSE-v1":         "f3384ddb6255bfc28fd23f827a083e3ddcdc0460e1854b1a48a3ef269c63eeaa",
 	}
@@ -540,7 +541,7 @@ func TestStandardDescribeCatalogStandardPicklistValues(t *testing.T) {
 		}
 		allowed[value] = true
 	}
-	if len(allowed) != 59050 || len(values) != len(allowed) {
+	if len(allowed) != 59040 || len(values) != len(allowed) {
 		t.Fatalf("allowlist count = %d/%d", len(values), len(allowed))
 	}
 	if !allowed["Pickup"] {
@@ -559,6 +560,7 @@ func TestStandardDescribeCatalogStandardPicklistValues(t *testing.T) {
 	var bundle struct {
 		Describes map[string]struct {
 			Fields []struct {
+				Name           string `json:"name"`
 				PicklistValues []struct {
 					Value string `json:"value"`
 				} `json:"picklistValues"`
@@ -570,12 +572,18 @@ func TestStandardDescribeCatalogStandardPicklistValues(t *testing.T) {
 	}
 	entries, fields, objects := 0, 0, 0
 	distinct := map[string]bool{}
-	for _, object := range bundle.Describes {
+	// A value outside the public allowlist also passes when a reviewed-labels
+	// document or the Knowledge baseline binds it to an exact field slot.
+	bound := boundReviewedPicklistValues(t)
+	for _, row := range knowledgePicklistCatalogBaseline(t) {
+		bound[row[0]+"\x00"+row[1]+"\x00"+row[2]] = true
+	}
+	for objectName, object := range bundle.Describes {
 		objectInvalid := false
 		for _, field := range object.Fields {
 			fieldInvalid := false
 			for _, picklist := range field.PicklistValues {
-				if custom.MatchString(picklist.Value) || !allowed[picklist.Value] {
+				if custom.MatchString(picklist.Value) || (!allowed[picklist.Value] && !bound[objectName+"\x00"+field.Name+"\x00"+picklist.Value]) {
 					entries++
 					distinct[picklist.Value] = true
 					fieldInvalid, objectInvalid = true, true
@@ -592,4 +600,31 @@ func TestStandardDescribeCatalogStandardPicklistValues(t *testing.T) {
 	if entries != 0 {
 		t.Fatalf("non-standard picklists: entries=%d distinct=%d fields=%d objects=%d", entries, len(distinct), fields, objects)
 	}
+}
+
+func boundReviewedPicklistValues(t *testing.T) map[string]bool {
+	t.Helper()
+	files, err := filepath.Glob("testdata/standard_feature_fields/reviewed_labels/*.json.gz")
+	if err != nil || len(files) == 0 {
+		t.Fatalf("reviewed labels files: %v %d", err, len(files))
+	}
+	bound := map[string]bool{}
+	for _, file := range files {
+		var document struct {
+			Objects map[string]struct {
+				Fields map[string]struct {
+					Picklist map[string]string `json:"picklist"`
+				} `json:"fields"`
+			} `json:"objects"`
+		}
+		readGzipJSONFile(t, file, &document)
+		for object, entry := range document.Objects {
+			for field, slot := range entry.Fields {
+				for value := range slot.Picklist {
+					bound[object+"\x00"+field+"\x00"+value] = true
+				}
+			}
+		}
+	}
+	return bound
 }

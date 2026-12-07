@@ -1,0 +1,9 @@
+api	route	observation
+61.0	anonymous	[[0,0,4,4],["live",1,"R4g1 A",0,1,true,1,1,0],["deleted",1,"R4g1 B",1,2,true,1,1,0],["last",1,"R4g1 D",0,0,true,1,1,0]]
+62.0	anonymous	[[0,0,4,4],["live",1,"R4g1 A",0,1,true,1,1,0],["deleted",1,"R4g1 B",1,2,true,1,1,0],["last",1,"R4g1 D",0,0,true,1,1,0]]
+65.0	anonymous	[[0,0,4,4],["live",1,"R4g1 A",0,1,true,1,1,0],["deleted",1,"R4g1 B",1,2,true,1,1,0],["last",1,"R4g1 D",0,0,true,1,1,0]]
+66.0	anonymous	[[0,0,4,4],["live",1,"R4g1 A",0,1,true,1,1,0],["deleted",1,"R4g1 B",1,2,true,1,1,0],["last",1,"R4g1 D",0,0,true,1,1,0]]
+66.0	istest	[[0,0,4,4],["live",1,"R4g1 A",0,1,true,1,1,0],["deleted",1,"R4g1 B",1,2,true,1,1,0],["last",1,"R4g1 D",0,0,true,1,1,0]]
+67.0	anonymous	[[0,0,4,4],["live",1,"R4g1 A",0,1,true,1,1,0],["deleted",1,"R4g1 B",1,2,true,1,1,0],["last",1,"R4g1 D",0,0,true,1,1,0]]
+67.0	istest	[[0,0,4,4],["live",1,"R4g1 A",0,1,true,1,1,0],["deleted",1,"R4g1 B",1,2,true,1,1,0],["last",1,"R4g1 D",0,0,true,1,1,0]]
+68.0	anonymous	[[0,0,4,4],["live",1,"R4g1 A",0,1,true,1,1,0],["deleted",1,"R4g1 B",1,2,true,1,1,0],["last",1,"R4g1 D",0,0,true,1,1,0]]

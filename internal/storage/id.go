@@ -2,6 +2,7 @@ package storage
 
 import (
 	"fmt"
+	"iter"
 	"sort"
 	"strconv"
 	"strings"
@@ -24,6 +25,9 @@ const DefaultUserID = "005000000000aBLAAY"
 
 // DefaultProfileID is the seeded running user's profile Id.
 const DefaultProfileID = "00e000000000e2JAAQ"
+
+// DefaultSalesforceLicenseID is the seeded Salesforce user license Id.
+const DefaultSalesforceLicenseID = "100000000000001"
 
 func (id ID) String() string {
 	return string(id)
@@ -50,13 +54,33 @@ func ID18(text string) string {
 	return string(out)
 }
 
-func IDsEqual(left, right ID) bool {
-	leftText := string(left)
-	rightText := string(right)
-	if len(leftText) >= 15 && len(rightText) >= 15 {
-		return leftText[:15] == rightText[:15]
+// IDIdentityKey preserves the case-sensitive record identity used by IDsEqual.
+func IDIdentityKey(id ID) ID {
+	if len(id) >= 15 {
+		return id[:15]
 	}
-	return leftText == rightText
+	return id
+}
+
+func IDsEqual(left, right ID) bool {
+	return IDIdentityKey(left) == IDIdentityKey(right)
+}
+
+var recordIdentityScans atomic.Uint64
+
+// RecordIdentityScanCount counts fallback traversals of record maps.
+func RecordIdentityScanCount() uint64 { return recordIdentityScans.Load() }
+
+// RecordIdentities yields each stored ID and its case-sensitive identity key.
+func (obj *ObjectState) RecordIdentities() iter.Seq2[ID, ID] {
+	return func(yield func(ID, ID) bool) {
+		recordIdentityScans.Add(1)
+		for id := range obj.Records {
+			if !yield(id, IDIdentityKey(id)) {
+				return
+			}
+		}
+	}
 }
 
 func LookupRecordByID(records map[ID]Record, id ID) (ID, Record, bool) {
@@ -66,8 +90,10 @@ func LookupRecordByID(records map[ID]Record, id ID) (ID, Record, bool) {
 	if record, ok := records[id]; ok {
 		return id, record, true
 	}
+	recordIdentityScans.Add(1)
+	key := IDIdentityKey(id)
 	for storedID, record := range records {
-		if IDsEqual(storedID, id) {
+		if IDIdentityKey(storedID) == key {
 			return storedID, record, true
 		}
 	}
@@ -391,7 +417,7 @@ func capturedStandardKeyPrefix(objectName string) string {
 }
 
 func standardKeyPrefixOwner(prefix string) string {
-	return standardKeyPrefixOwnerData[prefix]
+	return standardKeyPrefixOwnerData()[prefix]
 }
 
 const keyPrefixAlphabetSize = 62
@@ -429,7 +455,7 @@ func keyPrefixCharIndex(ch byte) (int, bool) {
 	}
 }
 
-var standardKeyPrefixOwnerData = buildStandardKeyPrefixOwnerData()
+var standardKeyPrefixOwnerData = sync.OnceValue(buildStandardKeyPrefixOwnerData)
 
 func buildStandardKeyPrefixOwnerData() map[string]string {
 	owners := make(map[string]string, len(standardKeyPrefixBaseData)+len(standardObjectKeyPrefixData))
@@ -474,6 +500,9 @@ var standardKeyPrefixBaseData = map[string]string{
 	"PermissionSetAssignment": "0Pa",
 	"PricebookEntry":          "01u",
 	"FieldPermissions":        "0FP",
+	"FlowDefinitionView":      "3dd",
+	"FlowVariableView":        "3ad",
+	"FlowVersionView":         "3vd",
 	"ObjectPermissions":       "110",
 	"SetupEntityAccess":       "0J0",
 }

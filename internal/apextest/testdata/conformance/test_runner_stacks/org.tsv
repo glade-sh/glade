@@ -1,0 +1,393 @@
+api	method	message	stackTrace
+62.0	T001	System.AssertException: Assertion Failed: P|T001|1	Class.A30NativeOracle.T001: line 24, column 1
+62.0	T002	System.AssertException: Assertion Failed: P|T002|setup	Class.A30NativeOracle.T002: line 25, column 1
+62.0	T003	System.AssertException: Assertion Failed: P|T003|changed	Class.A30NativeOracle.T003: line 26, column 1
+62.0	T004	System.AssertException: Assertion Failed: P|T004|0	Class.A30NativeOracle.T004: line 27, column 1
+62.0	T005	System.AssertException: Assertion Failed: P|T005|1	Class.A30NativeOracle.T005: line 28, column 1
+62.0	T006	System.AssertException: Assertion Failed: P|T006|0	Class.A30NativeOracle.T006: line 29, column 1
+62.0	T007	System.AssertException: Assertion Failed: P|T007|0	Class.A30NativeOracle.T007: line 30, column 1
+62.0	T008	System.AssertException: Assertion Failed: P|T008|9	Class.A30NativeOracle.T008: line 31, column 1
+62.0	T009	System.AssertException: Assertion Failed: P|T009|true	Class.A30NativeOracle.T009: line 32, column 1
+62.0	T010	System.AssertException: Assertion Failed: P|T010|1|0|1	Class.A30NativeOracle.T010: line 33, column 1
+62.0	T011	System.AssertException: Assertion Failed: P|T011|2|0|1|2	Class.A30NativeOracle.T011: line 34, column 1
+62.0	T012	System.AssertException: Assertion Failed: P|T012|100|150	Class.A30NativeOracle.T012: line 35, column 1
+62.0	T013	System.AssertException: Assertion Failed: P|T013|true	Class.A30NativeOracle.T013: line 36, column 1
+62.0	T014	System.FinalException: Testing already started	(System Code)\nClass.A30NativeOracle.T014: line 37, column 1
+62.0	T015	System.FinalException: Testing has not started	(System Code)\nClass.A30NativeOracle.T015: line 38, column 1
+62.0	T016	System.FinalException: Testing already stopped	(System Code)\nClass.A30NativeOracle.T016: line 39, column 1
+62.0	T017	System.FinalException: Testing already started	(System Code)\nClass.A30NativeOracle.T017: line 40, column 1
+62.0	T018	System.AssertException: Assertion Failed: P|T018|0|1	Class.A30NativeOracle.T018: line 41, column 1
+62.0	T019	System.AssertException: Assertion Failed: P|T019|0|1|Completed	Class.A30NativeOracle.T019: line 42, column 1
+62.0	T020	System.AssertException: Assertion Failed: P|T020|1	Class.A30NativeOracle.T020: line 43, column 1
+62.0	T021	System.AssertException: Assertion Failed: P|T021|true	Class.A30NativeOracle.T021: line 44, column 1
+62.0	T022	System.AssertException: Assertion Failed: P|T022|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T022: line 45, column 1
+62.0	T023	System.AssertException: Assertion Failed: P|T023|true	Class.A30NativeOracle.T023: line 46, column 1
+62.0	T024	System.AssertException: Assertion Failed: P|T024|true	Class.A30NativeOracle.T024: line 47, column 1
+62.0	T035	System.AssertException: Assertion Failed: P|T035|text|String|String|input|x	Class.A30NativeOracle.T035: line 48, column 1
+62.0	T036	System.AssertException: Assertion Failed: P|T036|text|String|String|input|null	Class.A30NativeOracle.T036: line 49, column 1
+62.0	T037	System.AssertException: Assertion Failed: P|T037|14	Class.A30NativeOracle.T037: line 50, column 1
+62.0	T038	System.AssertException: Assertion Failed: P|T038|null	Class.A30NativeOracle.T038: line 51, column 1
+62.0	T039	System.AssertException: Assertion Failed: P|T039|returned	Class.A30NativeOracle.T039: line 52, column 1
+62.0	T040	System.AssertException: Assertion Failed: P|T040|EXC|System.NullPointerException|stubProvider cannot be null	Class.A30NativeOracle.T040: line 53, column 1
+62.0	T041	System.AssertException: Assertion Failed: P|T041|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T041: line 54, column 1
+62.0	T042	System.AssertException: Assertion Failed: P|T042|EXC|System.TypeException|Test.createStub() can only be invoked on user defined types.	Class.A30NativeOracle.T042: line 55, column 1
+62.0	T043	System.AssertException: Assertion Failed: P|T043|EXC|System.TypeException|Test.createStub() can only be invoked on user defined types.	Class.A30NativeOracle.T043: line 56, column 1
+62.0	T044	System.AssertException: Assertion Failed: P|T044|0	Class.A30NativeOracle.T044: line 57, column 1
+62.0	T045	System.AssertException: Assertion Failed: P|T045|1	Class.A30NativeOracle.T045: line 58, column 1
+62.0	T046	System.AssertException: Assertion Failed: P|T046|1	Class.A30NativeOracle.T046: line 59, column 1
+62.0	T047	System.AssertException: Assertion Failed: P|T047|0	Class.A30NativeOracle.T047: line 60, column 1
+62.0	T048	System.AssertException: Assertion Failed: P|T048|0	Class.A30NativeOracle.T048: line 61, column 1
+62.0	T049	System.AssertException: Assertion Failed: P|T049|2	Class.A30NativeOracle.T049: line 62, column 1
+62.0	T050	System.AssertException: Assertion Failed: P|T050|Loaded Alpha|Loaded Beta	Class.A30NativeOracle.T050: line 63, column 1
+62.0	T051	System.AssertException: Assertion Failed: P|T051|true	Class.A30NativeOracle.T051: line 64, column 1
+62.0	T052	System.AssertException: Assertion Failed: P|T052|2	Class.A30NativeOracle.T052: line 65, column 1
+62.0	T053	System.AssertException: Assertion Failed: P|T053|EXC|System.StringException|Static Resource has no content: A30EmptyRows	Class.A30NativeOracle.T053: line 66, column 1
+62.0	T054	System.AssertException: Assertion Failed: P|T054|EXC|System.StringException|Unknown field: NoSuchField__c	Class.A30NativeOracle.T054: line 67, column 1
+62.0	T055	System.AssertException: Assertion Failed: P|T055|EXC|System.NullPointerException|Static Resource not found: A30MissingRows	Class.A30NativeOracle.T055: line 68, column 1
+62.0	T056	System.AssertException: Assertion Failed: P|T056|EXC|System.NullPointerException|staticResourceName cannot be null	Class.A30NativeOracle.T056: line 69, column 1
+62.0	T057	System.AssertException: Assertion Failed: P|T057|EXC|System.NullPointerException|sObject type token cannot be null	Class.A30NativeOracle.T057: line 70, column 1
+62.0	T058	System.AssertException: Assertion Failed: Expected: Case, Actual: case	Class.A30NativeOracle.T058: line 71, column 1
+62.0	T059	System.AssertException: Assertion Failed: Expected: Case, Actual: case	Class.A30NativeOracle.T059: line 72, column 1
+62.0	T060	System.AssertException: Assertion Failed: native message	External entry point\nClass.A30NativeOracle.T060: line 73, column 1
+62.0	T061	System.AssertException: Assertion Failed: P|T061|returned	Class.A30NativeOracle.T061: line 74, column 1
+62.0	T062	System.AssertException: Assertion Failed: P|T062|returned	Class.A30NativeOracle.T062: line 75, column 1
+62.0	T063	System.AssertException: Assertion Failed: P|T063|returned	Class.A30NativeOracle.T063: line 76, column 1
+62.0	T064	System.AssertException: Assertion Failed: P|T064|EXC|System.NullPointerException|Message parameter cannot be null	Class.A30NativeOracle.T064: line 77, column 1
+62.0	T065	System.AssertException: Assertion Failed	External entry point\nClass.A30NativeOracle.T065: line 78, column 1
+62.0	T066	System.AssertException: Assertion Failed: A30 message	External entry point\nClass.A30NativeOracle.T066: line 79, column 1
+62.0	T067	System.AssertException: Assertion Failed:	External entry point\nClass.A30NativeOracle.T067: line 80, column 1
+62.0	T068	System.AssertException: Assertion Failed: P|T068|EXC|System.NullPointerException|Message parameter cannot be null	Class.A30NativeOracle.T068: line 81, column 1
+62.0	T069	System.AssertException: Assertion Failed: P|T069|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T069: line 82, column 1
+62.0	T070	System.AssertException: Assertion Failed: P|T070|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T070: line 83, column 1
+62.0	T071	System.AssertException: Assertion Failed: P|T071|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T071: line 84, column 1
+62.0	T072	System.AssertException: Assertion Failed: P|T072|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T072: line 85, column 1
+62.0	T073	System.AssertException: Assertion Failed	External entry point\nClass.A30NativeOracle.T073: line 86, column 1
+62.0	T074	System.AssertException: Assertion Failed: A30 message	External entry point\nClass.A30NativeOracle.T074: line 87, column 1
+62.0	T075	System.AssertException: Assertion Failed:	External entry point\nClass.A30NativeOracle.T075: line 88, column 1
+62.0	T076	System.AssertException: Assertion Failed: P|T076|EXC|System.NullPointerException|Message parameter cannot be null	Class.A30NativeOracle.T076: line 89, column 1
+62.0	T077	System.AssertException: Assertion Failed: P|T077|returned	Class.A30NativeOracle.T077: line 90, column 1
+62.0	T078	System.AssertException: Assertion Failed: P|T078|returned	Class.A30NativeOracle.T078: line 91, column 1
+62.0	T079	System.AssertException: Assertion Failed: P|T079|returned	Class.A30NativeOracle.T079: line 92, column 1
+62.0	T080	System.AssertException: Assertion Failed: P|T080|EXC|System.NullPointerException|Message parameter cannot be null	Class.A30NativeOracle.T080: line 93, column 1
+62.0	T081	System.AssertException: Assertion Failed: P|T081|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T081: line 94, column 1
+62.0	T082	System.AssertException: Assertion Failed: P|T082|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T082: line 95, column 1
+62.0	T083	System.AssertException: Assertion Failed: P|T083|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T083: line 96, column 1
+62.0	T084	System.AssertException: Assertion Failed: P|T084|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T084: line 97, column 1
+62.0	T085	System.AssertException: Assertion Failed: P|T085|returned	Class.A30NativeOracle.T085: line 98, column 1
+62.0	T086	System.AssertException: Assertion Failed: P|T086|returned	Class.A30NativeOracle.T086: line 99, column 1
+62.0	T087	System.AssertException: Assertion Failed: P|T087|returned	Class.A30NativeOracle.T087: line 100, column 1
+62.0	T088	System.AssertException: Assertion Failed: P|T088|returned	Class.A30NativeOracle.T088: line 101, column 1
+62.0	T089	System.AssertException: Assertion Failed	Class.A30NativeOracle.T089: line 102, column 1
+62.0	T090	System.AssertException: Assertion Failed: A30 message	Class.A30NativeOracle.T090: line 103, column 1
+62.0	T091	System.AssertException: Assertion Failed:	Class.A30NativeOracle.T091: line 104, column 1
+62.0	T092	System.AssertException: Assertion Failed	Class.A30NativeOracle.T092: line 105, column 1
+62.0	T093	System.AssertException: Assertion Failed: P|T093|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T093: line 106, column 1
+62.0	T094	System.AssertException: Assertion Failed: P|T094|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T094: line 107, column 1
+62.0	T095	System.AssertException: Assertion Failed: P|T095|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T095: line 108, column 1
+62.0	T096	System.AssertException: Assertion Failed: P|T096|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T096: line 109, column 1
+62.0	T097	System.AssertException: Assertion Failed: Expected: Case, Actual: case	Class.A30NativeOracle.T097: line 110, column 1
+62.0	T098	System.AssertException: Assertion Failed: P|T098|returned	Class.A30NativeOracle.T098: line 111, column 1
+62.0	T099	System.AssertException: Assertion Failed: P|T099|returned	Class.A30NativeOracle.T099: line 112, column 1
+62.0	T100	System.AssertException: Assertion Failed: Expected: null, Actual: x	Class.A30NativeOracle.T100: line 113, column 1
+62.0	T101	System.AssertException: Assertion Failed: P|T101|returned	Class.A30NativeOracle.T101: line 114, column 1
+62.0	T102	System.AssertException: Assertion Failed: P|T102|returned	Class.A30NativeOracle.T102: line 115, column 1
+62.0	T103	System.AssertException: Assertion Failed: Expected: 1, Actual: 2	Class.A30NativeOracle.T103: line 116, column 1
+62.0	T104	System.AssertException: Assertion Failed: Expected: true, Actual: false	Class.A30NativeOracle.T104: line 117, column 1
+62.0	T105	System.AssertException: Assertion Failed: Expected: , Actual: null	Class.A30NativeOracle.T105: line 118, column 1
+62.0	T106	System.AssertException: Assertion Failed: P|T106|returned	Class.A30NativeOracle.T106: line 119, column 1
+62.0	T107	System.AssertException: Assertion Failed: P|T107|returned	Class.A30NativeOracle.T107: line 120, column 1
+62.0	T108	System.AssertException: Assertion Failed: Expected: Account:{Name=A}, Actual: Account:{Name=a}	Class.A30NativeOracle.T108: line 121, column 1
+62.0	T109	System.AssertException: Assertion Failed: custom: Expected: 1, Actual: 2	Class.A30NativeOracle.T109: line 122, column 1
+62.0	T110	System.AssertException: Assertion Failed: : Expected: 1, Actual: 2	Class.A30NativeOracle.T110: line 123, column 1
+62.0	T111	System.AssertException: Assertion Failed: P|T111|EXC|System.NullPointerException|Argument 3 cannot be null	Class.A30NativeOracle.T111: line 124, column 1
+62.0	T112	System.AssertException: Assertion Failed: line1\nline2: Expected: 1, Actual: 2	Class.A30NativeOracle.T112: line 125, column 1
+62.0	T113	System.AssertException: Assertion Failed: pipe|tab\tend: Expected: 1, Actual: 2	Class.A30NativeOracle.T113: line 126, column 1
+62.0	T114	System.AssertException: Assertion Failed: P|T114|returned	Class.A30NativeOracle.T114: line 127, column 1
+62.0	T115	System.AssertException: Assertion Failed: Same value: Case	Class.A30NativeOracle.T115: line 128, column 1
+62.0	T116	System.AssertException: Assertion Failed: Same value: null	Class.A30NativeOracle.T116: line 129, column 1
+62.0	T117	System.AssertException: Assertion Failed: P|T117|returned	Class.A30NativeOracle.T117: line 130, column 1
+62.0	T118	System.AssertException: Assertion Failed: Same value: 1	Class.A30NativeOracle.T118: line 131, column 1
+62.0	T119	System.AssertException: Assertion Failed: Same value: 1	Class.A30NativeOracle.T119: line 132, column 1
+62.0	T120	System.AssertException: Assertion Failed: P|T120|returned	Class.A30NativeOracle.T120: line 133, column 1
+62.0	T121	System.AssertException: Assertion Failed: P|T121|returned	Class.A30NativeOracle.T121: line 134, column 1
+62.0	T122	System.AssertException: Assertion Failed: P|T122|returned	Class.A30NativeOracle.T122: line 135, column 1
+62.0	T123	System.AssertException: Assertion Failed: Same value: (1, null)	Class.A30NativeOracle.T123: line 136, column 1
+62.0	T124	System.AssertException: Assertion Failed: Same value: {1, 2}	Class.A30NativeOracle.T124: line 137, column 1
+62.0	T125	System.AssertException: Assertion Failed: P|T125|returned	Class.A30NativeOracle.T125: line 138, column 1
+62.0	T126	System.AssertException: Assertion Failed: P|T126|returned	Class.A30NativeOracle.T126: line 139, column 1
+62.0	T127	System.AssertException: Assertion Failed: P|T127|returned	Class.A30NativeOracle.T127: line 140, column 1
+62.0	T128	System.AssertException: Assertion Failed: P|T128|EXC|System.NullPointerException|Argument 3 cannot be null	Class.A30NativeOracle.T128: line 141, column 1
+62.0	T129	System.AssertException: Assertion Failed: P|T129|returned	Class.A30NativeOracle.T129: line 142, column 1
+62.0	T130	System.AssertException: Assertion Failed: P|T130|returned	Class.A30NativeOracle.T130: line 143, column 1
+62.0	T131	System.AssertException: Assertion Failed: Expected: Case, Actual: case	Class.A30NativeOracle.T131: line 144, column 1
+62.0	T132	System.AssertException: Assertion Failed: P|T132|returned	Class.A30NativeOracle.T132: line 145, column 1
+62.0	T133	System.AssertException: Assertion Failed: P|T133|returned	Class.A30NativeOracle.T133: line 146, column 1
+62.0	T134	System.AssertException: Assertion Failed: Expected: null, Actual: x	Class.A30NativeOracle.T134: line 147, column 1
+62.0	T135	System.AssertException: Assertion Failed: P|T135|returned	Class.A30NativeOracle.T135: line 148, column 1
+62.0	T136	System.AssertException: Assertion Failed: P|T136|returned	Class.A30NativeOracle.T136: line 149, column 1
+62.0	T137	System.AssertException: Assertion Failed: Expected: 1, Actual: 2	Class.A30NativeOracle.T137: line 150, column 1
+62.0	T138	System.AssertException: Assertion Failed: Expected: true, Actual: false	Class.A30NativeOracle.T138: line 151, column 1
+62.0	T139	System.AssertException: Assertion Failed: Expected: , Actual: null	Class.A30NativeOracle.T139: line 152, column 1
+62.0	T140	System.AssertException: Assertion Failed: P|T140|returned	Class.A30NativeOracle.T140: line 153, column 1
+62.0	T141	System.AssertException: Assertion Failed: P|T141|returned	Class.A30NativeOracle.T141: line 154, column 1
+62.0	T142	System.AssertException: Assertion Failed: Expected: Account:{Name=A}, Actual: Account:{Name=a}	Class.A30NativeOracle.T142: line 155, column 1
+62.0	T143	System.AssertException: Assertion Failed: custom: Expected: 1, Actual: 2	Class.A30NativeOracle.T143: line 156, column 1
+62.0	T144	System.AssertException: Assertion Failed: : Expected: 1, Actual: 2	Class.A30NativeOracle.T144: line 157, column 1
+62.0	T145	System.AssertException: Assertion Failed: P|T145|EXC|System.NullPointerException|Argument 3 cannot be null	Class.A30NativeOracle.T145: line 158, column 1
+62.0	T146	System.AssertException: Assertion Failed: line1\nline2: Expected: 1, Actual: 2	Class.A30NativeOracle.T146: line 159, column 1
+62.0	T147	System.AssertException: Assertion Failed: pipe|tab\tend: Expected: 1, Actual: 2	Class.A30NativeOracle.T147: line 160, column 1
+62.0	T148	System.AssertException: Assertion Failed: P|T148|returned	Class.A30NativeOracle.T148: line 161, column 1
+62.0	T149	System.AssertException: Assertion Failed: Same value: Case	Class.A30NativeOracle.T149: line 162, column 1
+62.0	T150	System.AssertException: Assertion Failed: Same value: null	Class.A30NativeOracle.T150: line 163, column 1
+62.0	T151	System.AssertException: Assertion Failed: P|T151|returned	Class.A30NativeOracle.T151: line 164, column 1
+62.0	T152	System.AssertException: Assertion Failed: Same value: 1	Class.A30NativeOracle.T152: line 165, column 1
+62.0	T153	System.AssertException: Assertion Failed: Same value: 1	Class.A30NativeOracle.T153: line 166, column 1
+62.0	T154	System.AssertException: Assertion Failed: P|T154|returned	Class.A30NativeOracle.T154: line 167, column 1
+62.0	T155	System.AssertException: Assertion Failed: P|T155|returned	Class.A30NativeOracle.T155: line 168, column 1
+62.0	T156	System.AssertException: Assertion Failed: P|T156|returned	Class.A30NativeOracle.T156: line 169, column 1
+62.0	T157	System.AssertException: Assertion Failed: Same value: (1, null)	Class.A30NativeOracle.T157: line 170, column 1
+62.0	T158	System.AssertException: Assertion Failed: Same value: {1, 2}	Class.A30NativeOracle.T158: line 171, column 1
+62.0	T159	System.AssertException: Assertion Failed: P|T159|returned	Class.A30NativeOracle.T159: line 172, column 1
+62.0	T160	System.AssertException: Assertion Failed: P|T160|returned	Class.A30NativeOracle.T160: line 173, column 1
+62.0	T161	System.AssertException: Assertion Failed: P|T161|returned	Class.A30NativeOracle.T161: line 174, column 1
+62.0	T162	System.AssertException: Assertion Failed: P|T162|EXC|System.NullPointerException|Argument 3 cannot be null	Class.A30NativeOracle.T162: line 175, column 1
+62.0	T163	System.AssertException: Assertion Failed: P|T163|returned	Class.A30NativeOracle.T163: line 176, column 1
+62.0	T164	System.AssertException: Assertion Failed: P|T164|returned	Class.A30NativeOracle.T164: line 177, column 1
+62.0	T165	System.AssertException: Assertion Failed: P|T165|returned	Class.A30NativeOracle.T165: line 178, column 1
+62.0	T166	System.AssertException: Assertion Failed: P|T166|returned	Class.A30NativeOracle.T166: line 179, column 1
+62.0	T167	System.AssertException: Assertion Failed: Nullable object asserted with non null value	External entry point\nClass.A30NativeOracle.T167: line 180, column 1
+62.0	T168	System.AssertException: Assertion Failed: Nullable object asserted with non null value: null check	External entry point\nClass.A30NativeOracle.T168: line 181, column 1
+62.0	T169	System.AssertException: Assertion Failed: Nullable object asserted with non null value	External entry point\nClass.A30NativeOracle.T169: line 182, column 1
+62.0	T170	System.AssertException: Assertion Failed: Nullable object asserted with non null value: null check	External entry point\nClass.A30NativeOracle.T170: line 183, column 1
+62.0	T171	System.AssertException: Assertion Failed: Nullable object asserted with non null value	External entry point\nClass.A30NativeOracle.T171: line 184, column 1
+62.0	T172	System.AssertException: Assertion Failed: Nullable object asserted with non null value: null check	External entry point\nClass.A30NativeOracle.T172: line 185, column 1
+62.0	T173	System.AssertException: Assertion Failed: Nullable object asserted with non null value	External entry point\nClass.A30NativeOracle.T173: line 186, column 1
+62.0	T174	System.AssertException: Assertion Failed: Nullable object asserted with non null value: null check	External entry point\nClass.A30NativeOracle.T174: line 187, column 1
+62.0	T175	System.AssertException: Assertion Failed: Instance expected to be a non null value	External entry point\nClass.A30NativeOracle.T175: line 188, column 1
+62.0	T176	System.AssertException: Assertion Failed: Instance expected to be a non null value: null check	External entry point\nClass.A30NativeOracle.T176: line 189, column 1
+62.0	T177	System.AssertException: Assertion Failed: P|T177|returned	Class.A30NativeOracle.T177: line 190, column 1
+62.0	T178	System.AssertException: Assertion Failed: P|T178|returned	Class.A30NativeOracle.T178: line 191, column 1
+62.0	T179	System.AssertException: Assertion Failed: P|T179|returned	Class.A30NativeOracle.T179: line 192, column 1
+62.0	T180	System.AssertException: Assertion Failed: P|T180|returned	Class.A30NativeOracle.T180: line 193, column 1
+62.0	T181	System.AssertException: Assertion Failed: P|T181|returned	Class.A30NativeOracle.T181: line 194, column 1
+62.0	T182	System.AssertException: Assertion Failed: P|T182|returned	Class.A30NativeOracle.T182: line 195, column 1
+62.0	T183	System.AssertException: Assertion Failed: P|T183|returned	Class.A30NativeOracle.T183: line 196, column 1
+62.0	T184	System.AssertException: Assertion Failed: P|T184|returned	Class.A30NativeOracle.T184: line 197, column 1
+62.0	T185	System.AssertException: Assertion Failed: P|T185|returned	Class.A30NativeOracle.T185: line 198, column 1
+62.0	T186	System.AssertException: Assertion Failed: The provided object is an instance of class String: type check	External entry point\nClass.A30NativeOracle.T186: line 199, column 1
+62.0	T187	System.AssertException: Assertion Failed: P|T187|returned	Class.A30NativeOracle.T187: line 200, column 1
+62.0	T188	System.AssertException: Assertion Failed: The provided object is an instance of class Integer: type check	External entry point\nClass.A30NativeOracle.T188: line 201, column 1
+62.0	T189	System.AssertException: Assertion Failed: P|T189|returned	Class.A30NativeOracle.T189: line 202, column 1
+62.0	T190	System.AssertException: Assertion Failed: The provided object is an instance of class Long: type check	External entry point\nClass.A30NativeOracle.T190: line 203, column 1
+62.0	T191	System.AssertException: Assertion Failed: P|T191|returned	Class.A30NativeOracle.T191: line 204, column 1
+62.0	T192	System.AssertException: Assertion Failed: The provided object is an instance of class Long: type check	External entry point\nClass.A30NativeOracle.T192: line 205, column 1
+62.0	T193	System.AssertException: Assertion Failed: The provided object is not an instance of class String: type check	External entry point\nClass.A30NativeOracle.T193: line 206, column 1
+62.0	T194	System.AssertException: Assertion Failed: P|T194|returned	Class.A30NativeOracle.T194: line 207, column 1
+62.0	T195	System.AssertException: Assertion Failed: P|T195|returned	Class.A30NativeOracle.T195: line 208, column 1
+62.0	T196	System.AssertException: Assertion Failed: The provided object is an instance of class Account: type check	External entry point\nClass.A30NativeOracle.T196: line 209, column 1
+62.0	T197	System.AssertException: Assertion Failed: P|T197|returned	Class.A30NativeOracle.T197: line 210, column 1
+62.0	T198	System.AssertException: Assertion Failed: The provided object is an instance of class SObject: type check	External entry point\nClass.A30NativeOracle.T198: line 211, column 1
+62.0	T199	System.AssertException: Assertion Failed: P|T199|returned	Class.A30NativeOracle.T199: line 212, column 1
+62.0	T200	System.AssertException: Assertion Failed: The provided object is an instance of class List<Integer>: type check	External entry point\nClass.A30NativeOracle.T200: line 213, column 1
+62.0	T201	System.AssertException: Assertion Failed: Assertion failed: failure	External entry point\nClass.A30NativeOracle.T201: line 214, column 1
+62.0	T202	System.AssertException: Assertion Failed: Assertion failed:	External entry point\nClass.A30NativeOracle.T202: line 215, column 1
+62.0	T203	System.AssertException: Assertion Failed: P|T203|EXC|System.NullPointerException|Message parameter cannot be null	Class.A30NativeOracle.T203: line 216, column 1
+62.0	T204	System.AssertException: Assertion Failed: Assertion failed: a\nb	External entry point\nClass.A30NativeOracle.T204: line 217, column 1
+62.0	T205	System.AssertException: Assertion Failed: Assertion failed: a|b	External entry point\nClass.A30NativeOracle.T205: line 218, column 1
+62.0	T206	System.AssertException: Assertion Failed: Assertion failed	External entry point\nClass.A30NativeOracle.T206: line 219, column 1
+67.0	T001	System.AssertException: Assertion Failed: P|T001|1	Class.A30NativeOracle.T001: line 24, column 1
+67.0	T002	System.AssertException: Assertion Failed: P|T002|setup	Class.A30NativeOracle.T002: line 25, column 1
+67.0	T003	System.AssertException: Assertion Failed: P|T003|changed	Class.A30NativeOracle.T003: line 26, column 1
+67.0	T004	System.AssertException: Assertion Failed: P|T004|0	Class.A30NativeOracle.T004: line 27, column 1
+67.0	T005	System.AssertException: Assertion Failed: P|T005|1	Class.A30NativeOracle.T005: line 28, column 1
+67.0	T006	System.AssertException: Assertion Failed: P|T006|0	Class.A30NativeOracle.T006: line 29, column 1
+67.0	T007	System.AssertException: Assertion Failed: P|T007|0	Class.A30NativeOracle.T007: line 30, column 1
+67.0	T008	System.AssertException: Assertion Failed: P|T008|9	Class.A30NativeOracle.T008: line 31, column 1
+67.0	T009	System.AssertException: Assertion Failed: P|T009|true	Class.A30NativeOracle.T009: line 32, column 1
+67.0	T010	System.AssertException: Assertion Failed: P|T010|1|0|1	Class.A30NativeOracle.T010: line 33, column 1
+67.0	T011	System.AssertException: Assertion Failed: P|T011|2|0|1|2	Class.A30NativeOracle.T011: line 34, column 1
+67.0	T012	System.AssertException: Assertion Failed: P|T012|100|150	Class.A30NativeOracle.T012: line 35, column 1
+67.0	T013	System.AssertException: Assertion Failed: P|T013|true	Class.A30NativeOracle.T013: line 36, column 1
+67.0	T014	System.FinalException: Testing already started	(System Code)\nClass.A30NativeOracle.T014: line 37, column 1
+67.0	T015	System.FinalException: Testing has not started	(System Code)\nClass.A30NativeOracle.T015: line 38, column 1
+67.0	T016	System.FinalException: Testing already stopped	(System Code)\nClass.A30NativeOracle.T016: line 39, column 1
+67.0	T017	System.FinalException: Testing already started	(System Code)\nClass.A30NativeOracle.T017: line 40, column 1
+67.0	T018	System.AssertException: Assertion Failed: P|T018|0|1	Class.A30NativeOracle.T018: line 41, column 1
+67.0	T019	System.AssertException: Assertion Failed: P|T019|0|1|Completed	Class.A30NativeOracle.T019: line 42, column 1
+67.0	T020	System.AssertException: Assertion Failed: P|T020|1	Class.A30NativeOracle.T020: line 43, column 1
+67.0	T021	System.AssertException: Assertion Failed: P|T021|true	Class.A30NativeOracle.T021: line 44, column 1
+67.0	T022	System.AssertException: Assertion Failed: P|T022|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T022: line 45, column 1
+67.0	T023	System.AssertException: Assertion Failed: P|T023|true	Class.A30NativeOracle.T023: line 46, column 1
+67.0	T024	System.AssertException: Assertion Failed: P|T024|true	Class.A30NativeOracle.T024: line 47, column 1
+67.0	T035	System.AssertException: Assertion Failed: P|T035|text|String|String|input|x	Class.A30NativeOracle.T035: line 48, column 1
+67.0	T036	System.AssertException: Assertion Failed: P|T036|text|String|String|input|null	Class.A30NativeOracle.T036: line 49, column 1
+67.0	T037	System.AssertException: Assertion Failed: P|T037|14	Class.A30NativeOracle.T037: line 50, column 1
+67.0	T038	System.AssertException: Assertion Failed: P|T038|null	Class.A30NativeOracle.T038: line 51, column 1
+67.0	T039	System.AssertException: Assertion Failed: P|T039|returned	Class.A30NativeOracle.T039: line 52, column 1
+67.0	T040	System.AssertException: Assertion Failed: P|T040|EXC|System.NullPointerException|stubProvider cannot be null	Class.A30NativeOracle.T040: line 53, column 1
+67.0	T041	System.AssertException: Assertion Failed: P|T041|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T041: line 54, column 1
+67.0	T042	System.AssertException: Assertion Failed: P|T042|EXC|System.TypeException|Test.createStub() can only be invoked on user defined types.	Class.A30NativeOracle.T042: line 55, column 1
+67.0	T043	System.AssertException: Assertion Failed: P|T043|EXC|System.TypeException|Test.createStub() can only be invoked on user defined types.	Class.A30NativeOracle.T043: line 56, column 1
+67.0	T044	System.AssertException: Assertion Failed: P|T044|0	Class.A30NativeOracle.T044: line 57, column 1
+67.0	T045	System.AssertException: Assertion Failed: P|T045|1	Class.A30NativeOracle.T045: line 58, column 1
+67.0	T046	System.AssertException: Assertion Failed: P|T046|1	Class.A30NativeOracle.T046: line 59, column 1
+67.0	T047	System.AssertException: Assertion Failed: P|T047|0	Class.A30NativeOracle.T047: line 60, column 1
+67.0	T048	System.AssertException: Assertion Failed: P|T048|0	Class.A30NativeOracle.T048: line 61, column 1
+67.0	T049	System.AssertException: Assertion Failed: P|T049|2	Class.A30NativeOracle.T049: line 62, column 1
+67.0	T050	System.AssertException: Assertion Failed: P|T050|Loaded Alpha|Loaded Beta	Class.A30NativeOracle.T050: line 63, column 1
+67.0	T051	System.AssertException: Assertion Failed: P|T051|true	Class.A30NativeOracle.T051: line 64, column 1
+67.0	T052	System.AssertException: Assertion Failed: P|T052|2	Class.A30NativeOracle.T052: line 65, column 1
+67.0	T053	System.AssertException: Assertion Failed: P|T053|EXC|System.StringException|Static Resource has no content: A30EmptyRows	Class.A30NativeOracle.T053: line 66, column 1
+67.0	T054	System.AssertException: Assertion Failed: P|T054|EXC|System.StringException|Unknown field: NoSuchField__c	Class.A30NativeOracle.T054: line 67, column 1
+67.0	T055	System.AssertException: Assertion Failed: P|T055|EXC|System.NullPointerException|Static Resource not found: A30MissingRows	Class.A30NativeOracle.T055: line 68, column 1
+67.0	T056	System.AssertException: Assertion Failed: P|T056|EXC|System.NullPointerException|staticResourceName cannot be null	Class.A30NativeOracle.T056: line 69, column 1
+67.0	T057	System.AssertException: Assertion Failed: P|T057|EXC|System.NullPointerException|sObject type token cannot be null	Class.A30NativeOracle.T057: line 70, column 1
+67.0	T058	System.AssertException: Assertion Failed: Expected: Case, Actual: case	Class.A30NativeOracle.T058: line 71, column 1
+67.0	T059	System.AssertException: Assertion Failed: Expected: Case, Actual: case	Class.A30NativeOracle.T059: line 72, column 1
+67.0	T060	System.AssertException: Assertion Failed: native message	External entry point\nClass.A30NativeOracle.T060: line 73, column 1
+67.0	T061	System.AssertException: Assertion Failed: P|T061|returned	Class.A30NativeOracle.T061: line 74, column 1
+67.0	T062	System.AssertException: Assertion Failed: P|T062|returned	Class.A30NativeOracle.T062: line 75, column 1
+67.0	T063	System.AssertException: Assertion Failed: P|T063|returned	Class.A30NativeOracle.T063: line 76, column 1
+67.0	T064	System.AssertException: Assertion Failed: P|T064|EXC|System.NullPointerException|Message parameter cannot be null	Class.A30NativeOracle.T064: line 77, column 1
+67.0	T065	System.AssertException: Assertion Failed	External entry point\nClass.A30NativeOracle.T065: line 78, column 1
+67.0	T066	System.AssertException: Assertion Failed: A30 message	External entry point\nClass.A30NativeOracle.T066: line 79, column 1
+67.0	T067	System.AssertException: Assertion Failed:	External entry point\nClass.A30NativeOracle.T067: line 80, column 1
+67.0	T068	System.AssertException: Assertion Failed: P|T068|EXC|System.NullPointerException|Message parameter cannot be null	Class.A30NativeOracle.T068: line 81, column 1
+67.0	T069	System.AssertException: Assertion Failed: P|T069|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T069: line 82, column 1
+67.0	T070	System.AssertException: Assertion Failed: P|T070|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T070: line 83, column 1
+67.0	T071	System.AssertException: Assertion Failed: P|T071|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T071: line 84, column 1
+67.0	T072	System.AssertException: Assertion Failed: P|T072|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T072: line 85, column 1
+67.0	T073	System.AssertException: Assertion Failed	External entry point\nClass.A30NativeOracle.T073: line 86, column 1
+67.0	T074	System.AssertException: Assertion Failed: A30 message	External entry point\nClass.A30NativeOracle.T074: line 87, column 1
+67.0	T075	System.AssertException: Assertion Failed:	External entry point\nClass.A30NativeOracle.T075: line 88, column 1
+67.0	T076	System.AssertException: Assertion Failed: P|T076|EXC|System.NullPointerException|Message parameter cannot be null	Class.A30NativeOracle.T076: line 89, column 1
+67.0	T077	System.AssertException: Assertion Failed: P|T077|returned	Class.A30NativeOracle.T077: line 90, column 1
+67.0	T078	System.AssertException: Assertion Failed: P|T078|returned	Class.A30NativeOracle.T078: line 91, column 1
+67.0	T079	System.AssertException: Assertion Failed: P|T079|returned	Class.A30NativeOracle.T079: line 92, column 1
+67.0	T080	System.AssertException: Assertion Failed: P|T080|EXC|System.NullPointerException|Message parameter cannot be null	Class.A30NativeOracle.T080: line 93, column 1
+67.0	T081	System.AssertException: Assertion Failed: P|T081|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T081: line 94, column 1
+67.0	T082	System.AssertException: Assertion Failed: P|T082|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T082: line 95, column 1
+67.0	T083	System.AssertException: Assertion Failed: P|T083|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T083: line 96, column 1
+67.0	T084	System.AssertException: Assertion Failed: P|T084|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T084: line 97, column 1
+67.0	T085	System.AssertException: Assertion Failed: P|T085|returned	Class.A30NativeOracle.T085: line 98, column 1
+67.0	T086	System.AssertException: Assertion Failed: P|T086|returned	Class.A30NativeOracle.T086: line 99, column 1
+67.0	T087	System.AssertException: Assertion Failed: P|T087|returned	Class.A30NativeOracle.T087: line 100, column 1
+67.0	T088	System.AssertException: Assertion Failed: P|T088|returned	Class.A30NativeOracle.T088: line 101, column 1
+67.0	T089	System.AssertException: Assertion Failed	Class.A30NativeOracle.T089: line 102, column 1
+67.0	T090	System.AssertException: Assertion Failed: A30 message	Class.A30NativeOracle.T090: line 103, column 1
+67.0	T091	System.AssertException: Assertion Failed:	Class.A30NativeOracle.T091: line 104, column 1
+67.0	T092	System.AssertException: Assertion Failed	Class.A30NativeOracle.T092: line 105, column 1
+67.0	T093	System.AssertException: Assertion Failed: P|T093|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T093: line 106, column 1
+67.0	T094	System.AssertException: Assertion Failed: P|T094|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T094: line 107, column 1
+67.0	T095	System.AssertException: Assertion Failed: P|T095|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T095: line 108, column 1
+67.0	T096	System.AssertException: Assertion Failed: P|T096|EXC|System.NullPointerException|Attempt to de-reference a null object	Class.A30NativeOracle.T096: line 109, column 1
+67.0	T097	System.AssertException: Assertion Failed: Expected: Case, Actual: case	Class.A30NativeOracle.T097: line 110, column 1
+67.0	T098	System.AssertException: Assertion Failed: P|T098|returned	Class.A30NativeOracle.T098: line 111, column 1
+67.0	T099	System.AssertException: Assertion Failed: P|T099|returned	Class.A30NativeOracle.T099: line 112, column 1
+67.0	T100	System.AssertException: Assertion Failed: Expected: null, Actual: x	Class.A30NativeOracle.T100: line 113, column 1
+67.0	T101	System.AssertException: Assertion Failed: P|T101|returned	Class.A30NativeOracle.T101: line 114, column 1
+67.0	T102	System.AssertException: Assertion Failed: P|T102|returned	Class.A30NativeOracle.T102: line 115, column 1
+67.0	T103	System.AssertException: Assertion Failed: Expected: 1, Actual: 2	Class.A30NativeOracle.T103: line 116, column 1
+67.0	T104	System.AssertException: Assertion Failed: Expected: true, Actual: false	Class.A30NativeOracle.T104: line 117, column 1
+67.0	T105	System.AssertException: Assertion Failed: Expected: , Actual: null	Class.A30NativeOracle.T105: line 118, column 1
+67.0	T106	System.AssertException: Assertion Failed: P|T106|returned	Class.A30NativeOracle.T106: line 119, column 1
+67.0	T107	System.AssertException: Assertion Failed: P|T107|returned	Class.A30NativeOracle.T107: line 120, column 1
+67.0	T108	System.AssertException: Assertion Failed: Expected: Account:{Name=A}, Actual: Account:{Name=a}	Class.A30NativeOracle.T108: line 121, column 1
+67.0	T109	System.AssertException: Assertion Failed: custom: Expected: 1, Actual: 2	Class.A30NativeOracle.T109: line 122, column 1
+67.0	T110	System.AssertException: Assertion Failed: : Expected: 1, Actual: 2	Class.A30NativeOracle.T110: line 123, column 1
+67.0	T111	System.AssertException: Assertion Failed: P|T111|EXC|System.NullPointerException|Argument 3 cannot be null	Class.A30NativeOracle.T111: line 124, column 1
+67.0	T112	System.AssertException: Assertion Failed: line1\nline2: Expected: 1, Actual: 2	Class.A30NativeOracle.T112: line 125, column 1
+67.0	T113	System.AssertException: Assertion Failed: pipe|tab\tend: Expected: 1, Actual: 2	Class.A30NativeOracle.T113: line 126, column 1
+67.0	T114	System.AssertException: Assertion Failed: P|T114|returned	Class.A30NativeOracle.T114: line 127, column 1
+67.0	T115	System.AssertException: Assertion Failed: Same value: Case	Class.A30NativeOracle.T115: line 128, column 1
+67.0	T116	System.AssertException: Assertion Failed: Same value: null	Class.A30NativeOracle.T116: line 129, column 1
+67.0	T117	System.AssertException: Assertion Failed: P|T117|returned	Class.A30NativeOracle.T117: line 130, column 1
+67.0	T118	System.AssertException: Assertion Failed: Same value: 1	Class.A30NativeOracle.T118: line 131, column 1
+67.0	T119	System.AssertException: Assertion Failed: Same value: 1	Class.A30NativeOracle.T119: line 132, column 1
+67.0	T120	System.AssertException: Assertion Failed: P|T120|returned	Class.A30NativeOracle.T120: line 133, column 1
+67.0	T121	System.AssertException: Assertion Failed: P|T121|returned	Class.A30NativeOracle.T121: line 134, column 1
+67.0	T122	System.AssertException: Assertion Failed: P|T122|returned	Class.A30NativeOracle.T122: line 135, column 1
+67.0	T123	System.AssertException: Assertion Failed: Same value: (1, null)	Class.A30NativeOracle.T123: line 136, column 1
+67.0	T124	System.AssertException: Assertion Failed: Same value: {1, 2}	Class.A30NativeOracle.T124: line 137, column 1
+67.0	T125	System.AssertException: Assertion Failed: P|T125|returned	Class.A30NativeOracle.T125: line 138, column 1
+67.0	T126	System.AssertException: Assertion Failed: P|T126|returned	Class.A30NativeOracle.T126: line 139, column 1
+67.0	T127	System.AssertException: Assertion Failed: P|T127|returned	Class.A30NativeOracle.T127: line 140, column 1
+67.0	T128	System.AssertException: Assertion Failed: P|T128|EXC|System.NullPointerException|Argument 3 cannot be null	Class.A30NativeOracle.T128: line 141, column 1
+67.0	T129	System.AssertException: Assertion Failed: P|T129|returned	Class.A30NativeOracle.T129: line 142, column 1
+67.0	T130	System.AssertException: Assertion Failed: P|T130|returned	Class.A30NativeOracle.T130: line 143, column 1
+67.0	T131	System.AssertException: Assertion Failed: Expected: Case, Actual: case	Class.A30NativeOracle.T131: line 144, column 1
+67.0	T132	System.AssertException: Assertion Failed: P|T132|returned	Class.A30NativeOracle.T132: line 145, column 1
+67.0	T133	System.AssertException: Assertion Failed: P|T133|returned	Class.A30NativeOracle.T133: line 146, column 1
+67.0	T134	System.AssertException: Assertion Failed: Expected: null, Actual: x	Class.A30NativeOracle.T134: line 147, column 1
+67.0	T135	System.AssertException: Assertion Failed: P|T135|returned	Class.A30NativeOracle.T135: line 148, column 1
+67.0	T136	System.AssertException: Assertion Failed: P|T136|returned	Class.A30NativeOracle.T136: line 149, column 1
+67.0	T137	System.AssertException: Assertion Failed: Expected: 1, Actual: 2	Class.A30NativeOracle.T137: line 150, column 1
+67.0	T138	System.AssertException: Assertion Failed: Expected: true, Actual: false	Class.A30NativeOracle.T138: line 151, column 1
+67.0	T139	System.AssertException: Assertion Failed: Expected: , Actual: null	Class.A30NativeOracle.T139: line 152, column 1
+67.0	T140	System.AssertException: Assertion Failed: P|T140|returned	Class.A30NativeOracle.T140: line 153, column 1
+67.0	T141	System.AssertException: Assertion Failed: P|T141|returned	Class.A30NativeOracle.T141: line 154, column 1
+67.0	T142	System.AssertException: Assertion Failed: Expected: Account:{Name=A}, Actual: Account:{Name=a}	Class.A30NativeOracle.T142: line 155, column 1
+67.0	T143	System.AssertException: Assertion Failed: custom: Expected: 1, Actual: 2	Class.A30NativeOracle.T143: line 156, column 1
+67.0	T144	System.AssertException: Assertion Failed: : Expected: 1, Actual: 2	Class.A30NativeOracle.T144: line 157, column 1
+67.0	T145	System.AssertException: Assertion Failed: P|T145|EXC|System.NullPointerException|Argument 3 cannot be null	Class.A30NativeOracle.T145: line 158, column 1
+67.0	T146	System.AssertException: Assertion Failed: line1\nline2: Expected: 1, Actual: 2	Class.A30NativeOracle.T146: line 159, column 1
+67.0	T147	System.AssertException: Assertion Failed: pipe|tab\tend: Expected: 1, Actual: 2	Class.A30NativeOracle.T147: line 160, column 1
+67.0	T148	System.AssertException: Assertion Failed: P|T148|returned	Class.A30NativeOracle.T148: line 161, column 1
+67.0	T149	System.AssertException: Assertion Failed: Same value: Case	Class.A30NativeOracle.T149: line 162, column 1
+67.0	T150	System.AssertException: Assertion Failed: Same value: null	Class.A30NativeOracle.T150: line 163, column 1
+67.0	T151	System.AssertException: Assertion Failed: P|T151|returned	Class.A30NativeOracle.T151: line 164, column 1
+67.0	T152	System.AssertException: Assertion Failed: Same value: 1	Class.A30NativeOracle.T152: line 165, column 1
+67.0	T153	System.AssertException: Assertion Failed: Same value: 1	Class.A30NativeOracle.T153: line 166, column 1
+67.0	T154	System.AssertException: Assertion Failed: P|T154|returned	Class.A30NativeOracle.T154: line 167, column 1
+67.0	T155	System.AssertException: Assertion Failed: P|T155|returned	Class.A30NativeOracle.T155: line 168, column 1
+67.0	T156	System.AssertException: Assertion Failed: P|T156|returned	Class.A30NativeOracle.T156: line 169, column 1
+67.0	T157	System.AssertException: Assertion Failed: Same value: (1, null)	Class.A30NativeOracle.T157: line 170, column 1
+67.0	T158	System.AssertException: Assertion Failed: Same value: {1, 2}	Class.A30NativeOracle.T158: line 171, column 1
+67.0	T159	System.AssertException: Assertion Failed: P|T159|returned	Class.A30NativeOracle.T159: line 172, column 1
+67.0	T160	System.AssertException: Assertion Failed: P|T160|returned	Class.A30NativeOracle.T160: line 173, column 1
+67.0	T161	System.AssertException: Assertion Failed: P|T161|returned	Class.A30NativeOracle.T161: line 174, column 1
+67.0	T162	System.AssertException: Assertion Failed: P|T162|EXC|System.NullPointerException|Argument 3 cannot be null	Class.A30NativeOracle.T162: line 175, column 1
+67.0	T163	System.AssertException: Assertion Failed: P|T163|returned	Class.A30NativeOracle.T163: line 176, column 1
+67.0	T164	System.AssertException: Assertion Failed: P|T164|returned	Class.A30NativeOracle.T164: line 177, column 1
+67.0	T165	System.AssertException: Assertion Failed: P|T165|returned	Class.A30NativeOracle.T165: line 178, column 1
+67.0	T166	System.AssertException: Assertion Failed: P|T166|returned	Class.A30NativeOracle.T166: line 179, column 1
+67.0	T167	System.AssertException: Assertion Failed: Nullable object asserted with non null value	External entry point\nClass.A30NativeOracle.T167: line 180, column 1
+67.0	T168	System.AssertException: Assertion Failed: Nullable object asserted with non null value: null check	External entry point\nClass.A30NativeOracle.T168: line 181, column 1
+67.0	T169	System.AssertException: Assertion Failed: Nullable object asserted with non null value	External entry point\nClass.A30NativeOracle.T169: line 182, column 1
+67.0	T170	System.AssertException: Assertion Failed: Nullable object asserted with non null value: null check	External entry point\nClass.A30NativeOracle.T170: line 183, column 1
+67.0	T171	System.AssertException: Assertion Failed: Nullable object asserted with non null value	External entry point\nClass.A30NativeOracle.T171: line 184, column 1
+67.0	T172	System.AssertException: Assertion Failed: Nullable object asserted with non null value: null check	External entry point\nClass.A30NativeOracle.T172: line 185, column 1
+67.0	T173	System.AssertException: Assertion Failed: Nullable object asserted with non null value	External entry point\nClass.A30NativeOracle.T173: line 186, column 1
+67.0	T174	System.AssertException: Assertion Failed: Nullable object asserted with non null value: null check	External entry point\nClass.A30NativeOracle.T174: line 187, column 1
+67.0	T175	System.AssertException: Assertion Failed: Instance expected to be a non null value	External entry point\nClass.A30NativeOracle.T175: line 188, column 1
+67.0	T176	System.AssertException: Assertion Failed: Instance expected to be a non null value: null check	External entry point\nClass.A30NativeOracle.T176: line 189, column 1
+67.0	T177	System.AssertException: Assertion Failed: P|T177|returned	Class.A30NativeOracle.T177: line 190, column 1
+67.0	T178	System.AssertException: Assertion Failed: P|T178|returned	Class.A30NativeOracle.T178: line 191, column 1
+67.0	T179	System.AssertException: Assertion Failed: P|T179|returned	Class.A30NativeOracle.T179: line 192, column 1
+67.0	T180	System.AssertException: Assertion Failed: P|T180|returned	Class.A30NativeOracle.T180: line 193, column 1
+67.0	T181	System.AssertException: Assertion Failed: P|T181|returned	Class.A30NativeOracle.T181: line 194, column 1
+67.0	T182	System.AssertException: Assertion Failed: P|T182|returned	Class.A30NativeOracle.T182: line 195, column 1
+67.0	T183	System.AssertException: Assertion Failed: P|T183|returned	Class.A30NativeOracle.T183: line 196, column 1
+67.0	T184	System.AssertException: Assertion Failed: P|T184|returned	Class.A30NativeOracle.T184: line 197, column 1
+67.0	T185	System.AssertException: Assertion Failed: P|T185|returned	Class.A30NativeOracle.T185: line 198, column 1
+67.0	T186	System.AssertException: Assertion Failed: The provided object is an instance of class String: type check	External entry point\nClass.A30NativeOracle.T186: line 199, column 1
+67.0	T187	System.AssertException: Assertion Failed: P|T187|returned	Class.A30NativeOracle.T187: line 200, column 1
+67.0	T188	System.AssertException: Assertion Failed: The provided object is an instance of class Integer: type check	External entry point\nClass.A30NativeOracle.T188: line 201, column 1
+67.0	T189	System.AssertException: Assertion Failed: P|T189|returned	Class.A30NativeOracle.T189: line 202, column 1
+67.0	T190	System.AssertException: Assertion Failed: The provided object is an instance of class Long: type check	External entry point\nClass.A30NativeOracle.T190: line 203, column 1
+67.0	T191	System.AssertException: Assertion Failed: P|T191|returned	Class.A30NativeOracle.T191: line 204, column 1
+67.0	T192	System.AssertException: Assertion Failed: The provided object is an instance of class Long: type check	External entry point\nClass.A30NativeOracle.T192: line 205, column 1
+67.0	T193	System.AssertException: Assertion Failed: The provided object is not an instance of class String: type check	External entry point\nClass.A30NativeOracle.T193: line 206, column 1
+67.0	T194	System.AssertException: Assertion Failed: P|T194|returned	Class.A30NativeOracle.T194: line 207, column 1
+67.0	T195	System.AssertException: Assertion Failed: P|T195|returned	Class.A30NativeOracle.T195: line 208, column 1
+67.0	T196	System.AssertException: Assertion Failed: The provided object is an instance of class Account: type check	External entry point\nClass.A30NativeOracle.T196: line 209, column 1
+67.0	T197	System.AssertException: Assertion Failed: P|T197|returned	Class.A30NativeOracle.T197: line 210, column 1
+67.0	T198	System.AssertException: Assertion Failed: The provided object is an instance of class SObject: type check	External entry point\nClass.A30NativeOracle.T198: line 211, column 1
+67.0	T199	System.AssertException: Assertion Failed: P|T199|returned	Class.A30NativeOracle.T199: line 212, column 1
+67.0	T200	System.AssertException: Assertion Failed: The provided object is an instance of class List<Integer>: type check	External entry point\nClass.A30NativeOracle.T200: line 213, column 1
+67.0	T201	System.AssertException: Assertion Failed: Assertion failed: failure	External entry point\nClass.A30NativeOracle.T201: line 214, column 1
+67.0	T202	System.AssertException: Assertion Failed: Assertion failed:	External entry point\nClass.A30NativeOracle.T202: line 215, column 1
+67.0	T203	System.AssertException: Assertion Failed: P|T203|EXC|System.NullPointerException|Message parameter cannot be null	Class.A30NativeOracle.T203: line 216, column 1
+67.0	T204	System.AssertException: Assertion Failed: Assertion failed: a\nb	External entry point\nClass.A30NativeOracle.T204: line 217, column 1
+67.0	T205	System.AssertException: Assertion Failed: Assertion failed: a|b	External entry point\nClass.A30NativeOracle.T205: line 218, column 1
+67.0	T206	System.AssertException: Assertion Failed: Assertion failed	External entry point\nClass.A30NativeOracle.T206: line 219, column 1

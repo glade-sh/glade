@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"reflect"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -62,6 +63,7 @@ func TestRunAsDefaultSecurityConformance(t *testing.T) {
 	if err := json.Unmarshal(raw, &data); err != nil {
 		t.Fatal(err)
 	}
+	// These counts describe the original fixture import. Replay every native observation.
 	wantCounts := map[string]int{"ASSERTED": 1844, "CARRIED": 16, "NO_ANSWER": 30}
 	if data.ShapeCount != 378 || len(data.Rows) != 378 || !reflect.DeepEqual(data.Counts, wantCounts) ||
 		strings.Join(data.APIVersions, ",") != "59.0,62.0,66.0,67.0,68.0" || len(data.Fixtures) != 5 {
@@ -124,6 +126,7 @@ func TestRunAsDefaultSecurityConformance(t *testing.T) {
 	if !reflect.DeepEqual(actual, wantCounts) {
 		t.Fatalf("native cells = %v, want %v", actual, wantCounts)
 	}
+	recordIDInMessage := regexp.MustCompile(`( with id )[[:alnum:]]{18}(; first error: )`)
 	projects := newConformanceProjectCache(t)
 	for _, api := range data.APIVersions {
 		runConformanceAPIVersion(t, api, func(t *testing.T) {
@@ -150,16 +153,12 @@ func TestRunAsDefaultSecurityConformance(t *testing.T) {
 			for _, row := range data.Rows {
 				t.Run(row.ID+"/"+row.Route, func(t *testing.T) {
 					cell := row.Cells[api]
-					if cell.AssertionStatus != "ASSERTED" {
+					if cell.NativeStatus == "NO_ANSWER" {
 						counts.TrackKind(t, row.Route, "carried", 1)
 						t.Logf("%s: %s", cell.NativeStatus, cell.CarryReason)
 						return
 					}
-					kind := "exact"
-					if len(cell.CarriedFields) != 0 {
-						kind = "partial"
-					}
-					counts.TrackKind(t, row.Route, kind, 1)
+					counts.TrackKind(t, row.Route, "exact", 1)
 					classes := map[string]string{}
 					for name, source := range row.Source.Classes {
 						classes[name] = bind.Replace(source)
@@ -188,11 +187,12 @@ func TestRunAsDefaultSecurityConformance(t *testing.T) {
 					}
 					for field, reason := range cell.CarriedFields {
 						if field != "em" || reason == "" {
-							t.Fatal("invalid carried diagnostic")
+							t.Fatal("invalid native message provenance")
 						}
-						t.Logf("carried %s: %s; native=%v", field, reason, want[field])
-						delete(got, field)
-						delete(want, field)
+					}
+					if message, ok := want["em"].(string); ok && strings.Contains(message, " with id [ID]; first error: ") {
+						local, _ := got["em"].(string)
+						got["em"] = recordIDInMessage.ReplaceAllString(local, `${1}[ID]${2}`)
 					}
 					if !reflect.DeepEqual(got, want) {
 						t.Fatalf("native=%v; Glade=%v", want, got)
@@ -232,7 +232,7 @@ func runAsDefaultSecurityExecute(t *testing.T, api, route string, source userMod
 		t.Fatal(err)
 	}
 	machine.EnableTestContext()
-	return machine.ExecuteInClass(programs[key], cases[0].ClassName)
+	return machine.ExecuteTestInClass(programs[key], cases[0].ClassName)
 }
 
 func runAsDefaultSecurityPayload(t *testing.T, id string, result vm.Result, err error) map[string]any {

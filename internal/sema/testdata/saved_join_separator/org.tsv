@@ -1,0 +1,7 @@
+api	route	separator	outcome	line	column	problem
+50.0	saved @IsTest deploy and run	escaped LF	pass	-	-	-
+50.0	saved @IsTest deploy	physical LF	fail	4	14	Illegal string literal: Line breaks are not allowed in string literals
+50.0	anonymous	escaped LF	pass	-	-	-
+68.0	saved @IsTest deploy and run	escaped LF	pass	-	-	-
+68.0	saved @IsTest deploy	physical LF	fail	4	14	Illegal string literal: Line breaks are not allowed in string literals
+68.0	anonymous	escaped LF	pass	-	-	-

@@ -445,6 +445,8 @@ func TestServerWatchLoopInitialStateMatchesWatcherBaseline(t *testing.T) {
 func TestServerWatchLoopRetriesOrdinaryInitialDrift(t *testing.T) {
 	t.Cleanup(apextest.InvalidateRuntimeCaches)
 	root := t.TempDir()
+	makePackageDirectory(t, root, "force-app")
+	makePackageDirectory(t, root, "other-force-app")
 	manifestPath := filepath.Join(root, "sfdx-project.json")
 	writeFile(t, manifestPath, `{"packageDirectories":[{"path":"force-app","default":true}]}`)
 	d, err := New(root)
@@ -508,6 +510,7 @@ func TestServerWatchLoopRetriesOrdinaryInitialDrift(t *testing.T) {
 func TestServerWatchLoopInitialRegistrationDoesNotRunChangeWarmHook(t *testing.T) {
 	t.Cleanup(apextest.InvalidateRuntimeCaches)
 	root := t.TempDir()
+	makePackageDirectory(t, root, "force-app")
 	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
 	server, err := NewServer(ServerConfig{
 		Root:   root,

@@ -1,0 +1,31 @@
+case	class_api	named_test_route	observed
+raw-null	62.0	@IsTest.boundary	no wrapper
+missing	62.0	@IsTest.boundary	null member=null
+explicit-null	62.0	@IsTest.boundary	null member=null
+empty	62.0	@IsTest.boundary	list=[]
+populated	62.0	@IsTest.boundary	list=["one","two"]
+raw-null	62.0	@IsTest.direct	no wrapper
+missing	62.0	@IsTest.direct	null member=null
+explicit-null	62.0	@IsTest.direct	null member=null
+empty	62.0	@IsTest.direct	list=[]
+populated	62.0	@IsTest.direct	list=["one","two"]
+raw-null	67.0	@IsTest.boundary	no wrapper
+missing	67.0	@IsTest.boundary	null member=null
+explicit-null	67.0	@IsTest.boundary	null member=null
+empty	67.0	@IsTest.boundary	list=[]
+populated	67.0	@IsTest.boundary	list=["one","two"]
+raw-null	67.0	@IsTest.direct	no wrapper
+missing	67.0	@IsTest.direct	null member=null
+explicit-null	67.0	@IsTest.direct	null member=null
+empty	67.0	@IsTest.direct	list=[]
+populated	67.0	@IsTest.direct	list=["one","two"]
+raw-null	68.0	@IsTest.boundary	no wrapper
+missing	68.0	@IsTest.boundary	null member=null
+explicit-null	68.0	@IsTest.boundary	null member=null
+empty	68.0	@IsTest.boundary	list=[]
+populated	68.0	@IsTest.boundary	list=["one","two"]
+raw-null	68.0	@IsTest.direct	no wrapper
+missing	68.0	@IsTest.direct	null member=null
+explicit-null	68.0	@IsTest.direct	null member=null
+empty	68.0	@IsTest.direct	list=[]
+populated	68.0	@IsTest.direct	list=["one","two"]

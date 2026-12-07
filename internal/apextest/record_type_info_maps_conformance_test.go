@@ -20,34 +20,6 @@ var recordTypeInfoMapsPhases = map[string][]string{
 	"std":     {"profile", "std"},
 }
 
-// recordTypeInfoMapsGap lists observations Glade does not yet match. Each must
-// still differ, so a fix removes its entry.
-func recordTypeInfoMapsGap(api, phase, route, user, key string) bool {
-	if strings.Contains(key, ".get.alpha") {
-		// Native map keys are case sensitive; Glade's describe maps are not.
-		return true
-	}
-	name := key[strings.LastIndex(key, ".")+1:]
-	switch {
-	case user == "admin" && phase == "plain":
-		// No profile file: native reports every deployed record type
-		// unavailable; Glade keeps them available (see
-		// applyProjectProfileRecordTypeAvailability).
-		return name == "Alpha" || name == "Beta" || name == "Gamma"
-	case user == "standard":
-		// Glade models the administrator's visibility only; the Standard
-		// User reads the same describe.
-		if phase == "plain" {
-			return name == "Alpha" || name == "Beta" || name == "Gamma"
-		}
-		if phase == "profile" {
-			return name == "Alpha" || name == "Master"
-		}
-		return name == "Beta"
-	}
-	return false
-}
-
 // Native observations: testdata/conformance/record_type_info_maps (ORG-RUN.txt).
 // The describe record type maps list every record type, with isAvailable
 // reporting profile visibility, for the administrator and a Standard User.
@@ -155,12 +127,7 @@ func TestRecordTypeInfoMapsNativeConformance(t *testing.T) {
 			}
 			sort.Strings(keys)
 			for _, key := range keys {
-				gap := recordTypeInfoMapsGap(api, phase, route, user, key)
-				same := reflect.DeepEqual(got[key], want[key])
-				switch {
-				case gap && same:
-					t.Errorf("%s: stale known gap; Glade now matches native=%v", key, want[key])
-				case !gap && !same:
+				if !reflect.DeepEqual(got[key], want[key]) {
 					t.Errorf("%s: native=%v; Glade=%v", key, want[key], got[key])
 				}
 			}

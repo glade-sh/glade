@@ -1,0 +1,4 @@
+shape	api	route	compiled	outcome
+private_trigger	65.0	saved	false	Annotation property, testFor on IsTest, must be in version 66 or higher
+public_class	65.0	saved	false	Annotation property, testFor on IsTest, must be in version 66 or higher
+public_trigger	65.0	saved	false	Annotation property, testFor on IsTest, must be in version 66 or higher

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/glade-sh/glade/internal/flagparse"
 	"io"
 	"io/fs"
 	"net"
@@ -16,6 +17,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glade-sh/glade/internal/cliui"
@@ -33,7 +35,7 @@ func runServer(ctx context.Context, args []string, w io.Writer, progressW io.Wri
 	return runServerForOrg(ctx, args, w, progressW, nil)
 }
 
-func runServerForOrg(ctx context.Context, args []string, w io.Writer, progressW io.Writer, enrollment *orgListenerKey) error {
+func runServerForOrg(ctx context.Context, args []string, w io.Writer, progressW io.Writer, enrollment *orgListenerKey) (runErr error) {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -101,8 +103,10 @@ func runServerForOrg(ctx context.Context, args []string, w io.Writer, progressW 
 			progressJSON = true
 		case "--no-progress", "--quiet":
 			noProgress = true
+		case "--json", "-j":
+			return jsonOutputConflict("server")
 		default:
-			return fmt.Errorf("unknown flag %q", args[i])
+			return usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	renderer := cliui.NewRenderer(cliui.RendererOptions{Stderr: progressW, Mode: progressModeForFlags(false, progress, progressJSON, noProgress)})
@@ -117,12 +121,12 @@ func runServerForOrg(ctx context.Context, args []string, w io.Writer, progressW 
 	var org storage.OrgState
 	var handler http.Handler
 	if dbPath != "" {
-		store, loaded, err := openDBStore(dbPath, root)
+		store, loaded, err := openDBStore(w, dbPath, root)
 		if err != nil {
 			renderer.Finish(cliui.Result{OK: false, Label: "server failed"})
 			return err
 		}
-		defer store.Close()
+		defer func() { runErr = errors.Join(runErr, store.Close()) }()
 		org = loaded
 		source, _ := serverSourceMetadata(root)
 		handler = server.NewWithStoreAndSource(&org, store, source)
@@ -141,7 +145,7 @@ func runServerForOrg(ctx context.Context, args []string, w io.Writer, progressW 
 	}
 	if srv, ok := handler.(*server.Server); ok {
 		srv.PublicDemo = publicDemo
-		defer srv.Close()
+		defer func() { runErr = errors.Join(runErr, srv.Close()) }()
 	}
 	if limitMode != "" {
 		if srv, ok := handler.(*server.Server); ok {
@@ -253,6 +257,7 @@ func runPlayground(ctx context.Context, args []string, w io.Writer, progressW io
 	projectRefs := []playground.ProjectReference{}
 	showExamples := false
 	listExamples := false
+	jsonOut := false
 	exampleID := ""
 	noDB := false
 	resetOnStart := false
@@ -325,10 +330,10 @@ func runPlayground(ctx context.Context, args []string, w io.Writer, progressW io
 			}
 			d, err := time.ParseDuration(value)
 			if err != nil {
-				return err
+				return usageErrorf("--run-timeout: %v", err)
 			}
 			if d <= 0 {
-				return errors.New("--run-timeout must be greater than zero")
+				return flagparse.UsageError("--run-timeout must be greater than zero")
 			}
 			runTimeout = d
 		case "--trusted-proxy":
@@ -337,7 +342,7 @@ func runPlayground(ctx context.Context, args []string, w io.Writer, progressW io
 				return err
 			}
 			if net.ParseIP(value) == nil {
-				return fmt.Errorf("--trusted-proxy requires a single IP address")
+				return usageErrorf("--trusted-proxy requires a single IP address")
 			}
 			trustedProxy = value
 		case "--rate-per-minute":
@@ -347,10 +352,10 @@ func runPlayground(ctx context.Context, args []string, w io.Writer, progressW io
 			}
 			n, err := strconv.Atoi(value)
 			if err != nil {
-				return err
+				return usageErrorf("--rate-per-minute: %v", err)
 			}
 			if n <= 0 {
-				return errors.New("--rate-per-minute must be greater than zero")
+				return flagparse.UsageError("--rate-per-minute must be greater than zero")
 			}
 			ratePerMinute = n
 		case "--data-root":
@@ -391,25 +396,34 @@ func runPlayground(ctx context.Context, args []string, w io.Writer, progressW io
 			progressJSON = true
 		case "--no-progress", "--quiet":
 			noProgress = true
+		case "--json", "-j":
+			jsonOut = true
 		default:
-			return fmt.Errorf("unknown flag %q", args[i])
+			return usageErrorf("unknown flag %q", args[i])
 		}
+	}
+	if jsonOut {
+		// Only the routes that print and exit can produce one JSON result.
+		if !wizard && !once && !listExamples {
+			return jsonOutputConflict("playground")
+		}
+		requestJSONOutput(w, true)
 	}
 	renderer := cliui.NewRenderer(cliui.RendererOptions{Stderr: progressW, Mode: progressModeForFlags(false, progress, progressJSON, noProgress)})
 	if exampleID != "" && !playgroundExampleExists(exampleID) {
-		return fmt.Errorf("unknown playground example %q", exampleID)
+		return usageErrorf("unknown playground example %q", exampleID)
 	}
 	if exampleID != "" && projectRoot != "" {
-		return errors.New("--example requires the managed scratch workspace; remove --project")
+		return flagparse.UsageError("--example requires the managed scratch workspace; remove --project")
 	}
 	if exampleID != "" && len(projectRefs) > 0 {
-		return errors.New("--example cannot be combined with --project-ref")
+		return flagparse.UsageError("--example cannot be combined with --project-ref")
 	}
 	if listExamples {
 		return writePlaygroundExamplesList(w, projectRefs)
 	}
 	if resetOnStart && projectRoot != "" {
-		return errors.New("--reset-on-start refuses --project because it would delete project source")
+		return flagparse.UsageError("--reset-on-start refuses --project because it would delete project source")
 	}
 	if projectRoot == "" {
 		workspaceRoot, err := playgroundWorkspaceRoot(dataRoot, workspaceID)
@@ -503,8 +517,7 @@ func runPlayground(ctx context.Context, args []string, w io.Writer, progressW io
 			fmt.Fprintf(w, "Example   %s loaded\n", exampleID)
 		}
 		if isPublicServerBind(addr) {
-			fmt.Fprintln(w)
-			fmt.Fprintln(w, "WARNING  Public bind requested; --once did not start a network-reachable server.")
+			fmt.Fprintln(progressW, "WARNING  Public bind requested; --once did not start a network-reachable server.")
 		}
 		renderer.Finish(cliui.Result{OK: true, Label: "playground prepared"})
 		return nil
@@ -595,19 +608,41 @@ func serveHTTPWithContext(ctx context.Context, addr string, handler http.Handler
 }
 
 func serveHTTPWithListener(ctx context.Context, listener net.Listener, handler http.Handler) error {
-	httpServer := &http.Server{Handler: handler, ReadHeaderTimeout: localHTTPReadHeaderTimeout, ReadTimeout: localHTTPReadTimeout}
+	serveCtx, cancel := context.WithCancel(ctx)
+	var active sync.RWMutex
+	httpServer := &http.Server{
+		ReadHeaderTimeout: localHTTPReadHeaderTimeout,
+		ReadTimeout:       localHTTPReadTimeout,
+		BaseContext:       func(net.Listener) context.Context { return server.WithServerLifetime(serveCtx) },
+		Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			active.RLock()
+			defer active.RUnlock()
+			if serveCtx.Err() != nil {
+				http.Error(w, "server shutting down", http.StatusServiceUnavailable)
+				return
+			}
+			handler.ServeHTTP(w, r)
+		}),
+	}
+
 	done := make(chan struct{})
-	defer close(done)
-	go func() {
-		select {
-		case <-ctx.Done():
-			shutdownCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-			defer cancel()
-			_ = httpServer.Shutdown(shutdownCtx)
-		case <-done:
+	context.AfterFunc(serveCtx, func() {
+		defer close(done)
+		shutdownCtx, stop := context.WithTimeout(context.Background(), 2*time.Second)
+		defer stop()
+		if err := httpServer.Shutdown(shutdownCtx); err != nil {
+			// Unblock reads and writes on peers that kept their connections open.
+			_ = httpServer.Close()
 		}
-	}()
-	return normalizeDevVFServeError(httpServer.Serve(listener))
+	})
+	err := httpServer.Serve(listener)
+	cancel()
+	<-done
+	// Close unblocks transport I/O but can return before a handler has removed
+	// its upload, reaped its compiler, or finished a SQLite transaction.
+	active.Lock()
+	active.Unlock()
+	return normalizeDevVFServeError(err)
 }
 
 func validateServerBindAllowed(addr string) error {
@@ -758,26 +793,29 @@ func writePlaygroundExamplesList(w io.Writer, refs []playground.ProjectReference
 }
 
 func runExamples(args []string, w io.Writer) error {
-	tag := ""
-	if len(args) > 0 && args[0] == "--tag" {
-		if len(args) < 2 {
-			return errors.New("--tag requires a value")
-		}
-		tag = strings.ToLower(strings.TrimSpace(args[1]))
-		args = args[2:]
+	parsed, err := flagparse.New("glade examples").
+		String("tag", "").
+		Bool("json", "j").
+		AllowPositionals(true).
+		Parse(args)
+	if err != nil {
+		return err
 	}
+	requestJSONOutput(w, parsed.Bool("json"))
+	tag := strings.ToLower(strings.TrimSpace(parsed.String("tag")))
+	args = parsed.Positionals
 	if len(args) == 0 {
 		return writeExamplesList(w, tag)
 	}
 	switch args[0] {
 	case "show":
 		if len(args) != 2 {
-			return errors.New("usage: glade examples show <id>")
+			return flagparse.UsageError("usage: glade examples show <id>")
 		}
 		return writeExampleShow(w, args[1])
 	case "run":
 		if len(args) != 2 {
-			return errors.New("usage: glade examples run <id>")
+			return flagparse.UsageError("usage: glade examples run <id>")
 		}
 		if !playgroundExampleExists(args[1]) {
 			return fmt.Errorf("unknown example %q", args[1])
@@ -787,7 +825,7 @@ func runExamples(args []string, w io.Writer) error {
 		fmt.Fprintf(w, "Run:\n  glade playground --example %s --open\n", args[1])
 		return nil
 	default:
-		return errors.New("usage: glade examples [--tag <tag>] | glade examples show <id> | glade examples run <id>")
+		return flagparse.UsageError("usage: glade examples [--tag <tag>] | glade examples show <id> | glade examples run <id>")
 	}
 }
 
@@ -1057,7 +1095,7 @@ func playgroundWorkspaceRoot(dataRoot, workspaceID string) (string, error) {
 func parsePlaygroundProjectRef(value string) (playground.ProjectReference, error) {
 	parts := strings.SplitN(value, "=", 2)
 	if len(parts) != 2 || strings.TrimSpace(parts[0]) == "" || strings.TrimSpace(parts[1]) == "" {
-		return playground.ProjectReference{}, errors.New("--project-ref must be name=path")
+		return playground.ProjectReference{}, flagparse.UsageError("--project-ref must be name=path")
 	}
 	return playground.ProjectReference{Name: strings.TrimSpace(parts[0]), Path: strings.TrimSpace(parts[1])}, nil
 }

@@ -14,6 +14,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/lsp"
 	"github.com/glade-sh/glade/internal/testreport"
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 func TestContextAssignmentProjectRoutesNativeConformance(t *testing.T) {
@@ -27,9 +28,10 @@ func TestContextAssignmentProjectRoutesNativeConformance(t *testing.T) {
 	reader := csv.NewReader(bytes.NewReader(raw))
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 37 {
-		t.Fatalf("native matrix rows=%d err=%v", len(rows), err)
+	if err != nil {
+		t.Fatal(err)
 	}
+	testutil.RequireAssignmentCaptureRows(t, fixtures, rows)
 	for _, row := range rows[1:] {
 		t.Run(strings.Join(row[:3], "/"), func(t *testing.T) {
 			root := t.TempDir()

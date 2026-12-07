@@ -176,8 +176,8 @@ func ownedIterableNamed(t *testing.T, fixtureRoot, root string, capture ownedIte
 	}
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"test", "--project", root, "--no-cache", "--no-serve", "--no-progress", "--json"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("terminal assertions require exit=1; exit=%d stderr=%s stdout=%s", code, stderr.String(), stdout.String())
+	if code != 100 {
+		t.Fatalf("terminal assertions require exit=100; exit=%d stderr=%s stdout=%s", code, stderr.String(), stdout.String())
 	}
 	run, err := decodeTestRunJSON(stdout.Bytes())
 	if err != nil {

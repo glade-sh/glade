@@ -27,7 +27,7 @@ func renderOutputTextParameters(node *MarkupNode, ctx *RenderContext, pattern st
 			value, _, err = evaluateRenderExpressionValue(raw, ctx)
 		} else {
 			var text string
-			text, err = RenderExpressionTemplate(raw, ctx.Expression)
+			text, err = renderDisplayTemplate(raw, ctx.Expression)
 			value = vm.String(text)
 		}
 		if err != nil {

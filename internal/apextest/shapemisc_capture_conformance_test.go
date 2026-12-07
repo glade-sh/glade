@@ -8,24 +8,11 @@ import (
 	"testing"
 )
 
-// Native rows: testdata/conformance/shapemisc_capture/org.tsv (isTest and
-// anonymous routes, APIs 62.0, 67.0 and 68.0 equal 67.0) and acct-anonymous.tsv.
+// Native rows in shapemisc_capture/org.tsv cover the three named methods at
+// APIs 50.0 through 68.0. acct-anonymous.tsv covers the separate Account probe.
+// NATIVE shapemisc_capture/org.tsv:391 records the failed partial upsert at 50.0.
 // The project replays custom-setting and null SObject member reads (csProbe,
 // cs2Probe) and DML with formula and auto-number values present (fmProbe).
-
-// shapemiscCarries are native rows Glade still differs on. Allowed Glade
-// values are pinned so a change surfaces. All four are USER_MODE
-// Database.insert or Database.upsert with allOrNone=false and a denied
-// writable custom field: native returns a row error
-// (CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, message with a fieldNames suffix);
-// Glade throws. The default-mode 67.0 dbInsertFalse_text row now matches
-// through the admin field policy partial-failure path.
-var shapemiscCarries = map[string]string{
-	"67.0/fmProbe/dbInsertFalseUser_text": "EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Probe_Item__c, check errors on Exception or Result! ",
-	"62.0/fmProbe/dbInsertFalseUser_text": "EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Probe_Item__c, check errors on Exception or Result! ",
-	"67.0/fmProbe/dbUpsertFalseUser_text": "EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Probe_Item__c, check errors on Exception or Result! ",
-	"62.0/fmProbe/dbUpsertFalseUser_text": "EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Probe_Item__c, check errors on Exception or Result! ",
-}
 
 var shapemiscCaseLine = regexp.MustCompile(`^[a-z]\d\d_|^(insert|db|upsert|update)`)
 
@@ -46,7 +33,7 @@ func TestShapemiscNativeConformance(t *testing.T) {
 	dir := filepath.Join("testdata", "conformance", "shapemisc_capture")
 	rows := readShapemiscTSV(t, filepath.Join(dir, "org.tsv"))
 	acct := readShapemiscTSV(t, filepath.Join(dir, "acct-anonymous.tsv"))
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		runConformanceAPIVersion(t, api, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(dir, "project")
@@ -104,7 +91,7 @@ System.assertEquals('', 'OBSERVED\n' + String.join(out, '\n')); } }`)
 				}
 			}
 			checked := 0
-			for _, row := range rows {
+			for n, row := range rows {
 				if row[0] != api {
 					continue
 				}
@@ -117,10 +104,7 @@ System.assertEquals('', 'OBSERVED\n' + String.join(out, '\n')); } }`)
 				if got == row[3] {
 					continue
 				}
-				if want, carried := shapemiscCarries[api+"/"+row[1]+"/"+row[2]]; carried && got == want {
-					continue
-				}
-				t.Errorf("%s %s:\n native: %s\n Glade:  %s", row[1], row[2], row[3], got)
+				t.Errorf("NATIVE shapemisc_capture/org.tsv:%d %s %s %s\n native: %s\n Glade:  %s", n+2, api, row[1], row[2], row[3], got)
 			}
 			if checked != 109 {
 				t.Fatalf("expected 109 native rows at %s, found %d", api, checked)

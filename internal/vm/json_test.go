@@ -208,6 +208,27 @@ System.assertEquals('New', loaded.Name);
 	}
 }
 
+func TestExecJSONSerializeSaveResultPreservesStoredID(t *testing.T) {
+	program, err := CompileAnonymous(`
+Database.SaveResult saved = Database.insert(new Account(Name='Stored ID'), false);
+System.assert(saved.isSuccess());
+Map<String, Object> wire = (Map<String, Object>) JSON.deserializeUntyped(JSON.serialize(saved));
+System.assertEquals(saved.getId().to15(), wire.get('id'));
+String scalar = (String) JSON.deserializeUntyped(JSON.serialize(saved.getId()));
+System.assertEquals(18, scalar.length());
+System.assertEquals(wire.get('id'), scalar.substring(0, 15));
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	machine := New(nil)
+	org := testDataOrg()
+	machine.SetOrg(&org)
+	if _, err := machine.Execute(program); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestExecJSONDeserializeDatabaseResultsPreservesOpaqueIDs(t *testing.T) {
 	program, err := CompileAnonymous(`
 String payload = '{"id":"001000000000000001","success":true}';
@@ -3018,6 +3039,42 @@ System.assertEquals('LeadSource', decoded.rows.get(0).sfField);
 		t.Fatal(err)
 	}
 	if _, err := machine.Execute(program); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestExecJSONMapMemberOrderAndURLEncoding(t *testing.T) {
+	program, err := CompileAnonymous(`
+Map<String,Object> left = new Map<String,Object>{'leaf' => 1, 'stem' => 2};
+Map<String,Object> right = new Map<String,Object>{'stem' => 2, 'leaf' => 1};
+String a = JSON.serialize(left);
+String b = JSON.serialize(right);
+String encodedA = EncodingUtil.urlEncode(a, 'UTF-8');
+String encodedB = EncodingUtil.urlEncode(b, 'UTF-8');
+System.assertEquals('{"stem":2,"leaf":1}', a);
+System.assertEquals('{"leaf":1,"stem":2}', b);
+System.assertEquals('%7B%22stem%22%3A2%2C%22leaf%22%3A1%7D', encodedA);
+System.assertEquals('%7B%22leaf%22%3A1%2C%22stem%22%3A2%7D', encodedB);
+System.assertEquals(left, JSON.deserializeUntyped(a));
+System.assertEquals(JSON.deserializeUntyped(a), JSON.deserializeUntyped(b));
+System.assertEquals(a, EncodingUtil.urlDecode(encodedA, 'UTF-8'));
+System.assertEquals(b, EncodingUtil.urlDecode(encodedB, 'UTF-8'));
+
+right.put('stem', 3);
+String changed = JSON.serialize(right);
+System.assertEquals('{"leaf":1,"stem":3}', changed);
+System.assertNotEquals(JSON.deserializeUntyped(b), JSON.deserializeUntyped(changed));
+
+String separators = String.fromCharArray(new List<Integer>{8232,8233});
+String literalEscape = String.fromCharArray(new List<Integer>{92}) + 'u2028';
+Map<String,Object> unicodeMap = new Map<String,Object>{separators => 1, literalEscape => 2, 'leaf' => separators};
+System.assertEquals('%7B%22leaf%22%3A%22%E2%80%A8%E2%80%A9%22%2C%22%5C%5Cu2028%22%3A2%2C%22%E2%80%A8%E2%80%A9%22%3A1%7D', EncodingUtil.urlEncode(JSON.serialize(unicodeMap), 'UTF-8'));
+System.assertEquals('%7B%0A++%22leaf%22+%3A+%22%E2%80%A8%E2%80%A9%22%2C%0A++%22%5C%5Cu2028%22+%3A+2%2C%0A++%22%E2%80%A8%E2%80%A9%22+%3A+1%0A%7D', EncodingUtil.urlEncode(JSON.serializePretty(unicodeMap), 'UTF-8'));
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := New(nil).Execute(program); err != nil {
 		t.Fatal(err)
 	}
 }

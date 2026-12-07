@@ -53,12 +53,12 @@ var campaignNameTable = []campaignName{
 }
 
 var (
-	campaignTicket         = regexp.MustCompile(`\b(?:RO` + `AD|TA` + `SK)-\d+`)
-	campaignWorkspacePath  = regexp.MustCompile(`(?:\$HOME|\$\{HOME\}|~)/Dev/([A-Za-z0-9._-]*)`)
-	campaignToolPath       = regexp.MustCompile(`(?:^|[\s"'(` + "`" + `=])(?:co` + `ord|sol-` + `runs)/|/ho` + `me/cap` + `ture/`)
+	campaignTicket         = compilePublicTextPattern(`\b(?:RO`+`AD|TA`+`SK)-\d+`, "AD-", "SK-")
+	campaignWorkspacePath  = compilePublicTextPattern(`(?:\$HOME|\$\{HOME\}|~)/Dev/([A-Za-z0-9._-]*)`, "/Dev/")
+	campaignToolPath       = compilePublicTextPattern(`(?:^|[\s"'(`+"`"+`=])(?:co`+`ord|sol-`+`runs)/|/ho`+`me/cap`+`ture/`, "co"+"ord/", "sol-"+"runs/", "/ho"+"me/cap"+"ture/")
 	campaignJobID          = regexp.MustCompile(`1a[0-9a-f]{9,10}`)
-	campaignProseRevision  = regexp.MustCompile(`(?i)\b(?:tools|probe\.py at|packet at)[\s:=` + "`" + `]+[0-9a-f]{7,40}\b`)
-	campaignDatedDirectory = regexp.MustCompile(`\b[a-z][a-z0-9_]*(?:-[a-z0-9_]+)*-20[0-9]{6}[a-z0-9]*/`)
+	campaignProseRevision  = compilePublicTextPattern(`(?i)\b(?:tools|probe\.py at|packet at)[\s:=`+"`"+`]+[0-9a-f]{7,40}\b`, "oo", "oO", "Oo", "OO", " a", " A")
+	campaignDatedDirectory = compilePublicTextPattern(`\b[a-z][a-z0-9_]*(?:-[a-z0-9_]+)*-20[0-9]{6}[a-z0-9]*/`, "-20")
 	campaignHexRevision    = regexp.MustCompile(`^[0-9a-fA-F]{7,40}$`)
 	campaignCapturedFile   = regexp.MustCompile(`(?i)(?:^|/)[^/]*(?:org[^/]*\.tsv|org[-_]run\.txt)(?:$|[?#])`)
 	campaignCamelBoundary  = regexp.MustCompile(`([a-z0-9])([A-Z])`)
@@ -161,7 +161,8 @@ func (m *campaignNameMatch) hit(set *map[int]map[string]bool, name string) bool 
 	}
 	sum := sha256.Sum256([]byte(campaignNameSalt + name))
 	hit := (*set)[len(name)][hex.EncodeToString(sum[:])]
-	seen[name] = hit
+	// A short memo key can be a substring of an entire decoded catalog.
+	seen[strings.Clone(name)] = hit
 	return hit
 }
 
@@ -228,10 +229,10 @@ func publicCampaignFindingsNormalized(names *campaignNameMatch, rel, text string
 	for _, offset := range names.names(text) {
 		add(offset, "private org alias or host name")
 	}
-	for _, span := range campaignTicket.FindAllStringIndex(text, -1) {
+	for _, span := range campaignTicket.matchIndexes(text) {
 		add(span[0], "campaign roadmap reference")
 	}
-	for _, span := range campaignWorkspacePath.FindAllStringSubmatchIndex(text, -1) {
+	for _, span := range campaignWorkspacePath.matchIndexes(text) {
 		name := text[span[2]:span[3]]
 		next := span[3]
 		if name == campaignPublicWorkspace && (next == len(text) || text[next] != '/') {
@@ -239,7 +240,7 @@ func publicCampaignFindingsNormalized(names *campaignNameMatch, rel, text string
 		}
 		add(span[0], "private workspace path")
 	}
-	for _, span := range campaignToolPath.FindAllStringIndex(text, -1) {
+	for _, span := range campaignToolPath.matchIndexes(text) {
 		add(span[0], "campaign tool or capture host path")
 	}
 	for _, span := range campaignJobID.FindAllStringIndex(text, -1) {
@@ -248,10 +249,10 @@ func publicCampaignFindingsNormalized(names *campaignNameMatch, rel, text string
 		}
 		add(span[0], "capture job ID")
 	}
-	for _, span := range campaignProseRevision.FindAllStringIndex(text, -1) {
+	for _, span := range campaignProseRevision.matchIndexes(text) {
 		add(span[0], "capture revision in prose")
 	}
-	for _, span := range campaignDatedDirectory.FindAllStringIndex(text, -1) {
+	for _, span := range campaignDatedDirectory.matchIndexes(text) {
 		add(span[0], "dated capture directory")
 	}
 	if (strings.HasSuffix(rel, ".json") || strings.HasSuffix(rel, ".json.gz")) && json.Valid([]byte(text)) {
@@ -265,12 +266,34 @@ func campaignKeyWords(key string) string {
 	return strings.ToLower(campaignCamelBoundary.ReplaceAllString(strings.ReplaceAll(key, "-", "_"), "${1}_${2}"))
 }
 
+// Large catalogs repeat a small vocabulary of field names across records.
+// Bound per-document memoization even for input with all distinct keys.
+const publicJSONKeyCacheLimit = 1024
+
+type campaignJSONKey struct {
+	private, revision, editorial bool
+}
+
+func classifyCampaignJSONKey(key string) campaignJSONKey {
+	words := campaignKeyWords(key)
+	compact := strings.ReplaceAll(words, "_", "")
+	// Release assurance records a public tools SHA, so SHA keys stay with
+	// the snake_case rule in public_safety_test.go.
+	return campaignJSONKey{
+		private: strings.Contains(compact, "capturejob") || strings.Contains(compact, "orgalias"),
+		revision: strings.HasSuffix(compact, "commit") || strings.Contains(compact, "toolscheckpoint") ||
+			strings.Contains(compact, "toolsrevision"),
+		editorial: editorialMetadata.MatchString(words),
+	}
+}
+
 func campaignJSONFindings(text string, add func(int, string)) {
 	decoder := json.NewDecoder(strings.NewReader(text))
 	position := func() int {
 		offset := int(decoder.InputOffset())
 		return offset + len(text[offset:]) - len(strings.TrimLeft(text[offset:], " \t\r\n:,"))
 	}
+	keys := make(map[string]campaignJSONKey)
 	var scan func(editorial, revision bool)
 	scan = func(editorial, revision bool) {
 		offset := position()
@@ -285,16 +308,18 @@ func campaignJSONFindings(text string, add func(int, string)) {
 					keyOffset := position()
 					token, _ := decoder.Token()
 					key, _ := token.(string)
-					words := campaignKeyWords(key)
-					compact := strings.ReplaceAll(words, "_", "")
-					if strings.Contains(compact, "capturejob") || strings.Contains(compact, "orgalias") {
+					flags, ok := keys[key]
+					if !ok {
+						flags = classifyCampaignJSONKey(key)
+						if len(keys) < publicJSONKeyCacheLimit {
+							keys[key] = flags
+						}
+					}
+					if flags.private {
 						add(keyOffset, "capture job or org alias field")
 					}
-					// Release assurance records a public tools SHA, so SHA keys stay with
-					// the snake_case rule in public_safety_test.go.
-					childRevision := revision || strings.HasSuffix(compact, "commit") || strings.Contains(compact, "toolscheckpoint") ||
-						strings.Contains(compact, "toolsrevision")
-					childEditorial := editorial || editorialMetadata.MatchString(words)
+					childRevision := revision || flags.revision
+					childEditorial := editorial || flags.editorial
 					if key == "source" || key == "Source" || key == "code" || key == "declarations" {
 						childEditorial = false
 					}

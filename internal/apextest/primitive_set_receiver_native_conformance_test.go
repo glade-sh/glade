@@ -35,15 +35,15 @@ func TestPrimitiveSetIterationNativeRoutes(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows := strings.Split(strings.TrimSpace(string(data)), "\n")
-	if len(rows) != 5 {
+	if len(rows) != 17 {
 		t.Fatal("incomplete iteration matrix")
 	}
 	for _, row := range rows[1:] {
 		cells := strings.Split(row, "\t")
-		if len(cells) != 3 || !strings.Contains(cells[2], "System.FinalException") {
+		if len(cells) != 3 {
 			t.Fatal("invalid native row")
 		}
-		api, route := cells[0], cells[1]
+		api, route, want := cells[0], cells[1], cells[2]
 		t.Run(api+"/"+route, func(t *testing.T) {
 			root := t.TempDir()
 			src := "testdata/conformance/primitive_set_receiver/project"
@@ -79,13 +79,21 @@ func TestPrimitiveSetIterationNativeRoutes(t *testing.T) {
 				org.APIVersion = api
 				runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 				_, err = runner.execute(program)
-				if err == nil {
-					t.Fatal("native rejects modifying the iterated Set")
+				if err == nil || !strings.Contains(err.Error(), want) {
+					t.Fatalf("native %q; Glade %v", want, err)
 				}
 			} else {
 				report := Run(index, Options{SelectedClasses: []string{"CollectionWalkProbeTest"}, SelectedMethod: "iteration", NoDiskCache: true, Parallelism: 1})
-				if len(report.Suites) != 1 || len(report.Suites[0].Cases) != 1 || report.Suites[0].Cases[0].Problem == nil {
-					t.Fatalf("native rejects modifying the iterated Set: %+v", report.Summary())
+				if len(report.Suites) != 1 || len(report.Suites[0].Cases) != 1 {
+					t.Fatalf("expected one test result: %+v", report.Summary())
+				}
+				result := report.Suites[0].Cases[0]
+				got := string(result.Status)
+				if result.Problem != nil {
+					got = result.Problem.Type + ": " + result.Problem.ResultMessage()
+				}
+				if got != want {
+					t.Fatalf("native %q; Glade %q", want, got)
 				}
 			}
 		})

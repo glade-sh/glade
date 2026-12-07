@@ -1,0 +1,1 @@
+List<Account> rows = Database.queryWithBinds('SELECT Id FROM Account', new Map<String,Object>{'wrapped'=>String.valueOf(Database.queryWithBinds('SELECT Id FROM Contact', new Map<String,Object>{'needle'=>'Orchid Anvil'}))}, AccessLevel.SYSTEM_MODE);

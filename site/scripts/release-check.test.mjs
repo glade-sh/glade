@@ -80,6 +80,48 @@ test("release check rejects a proof that mutates tracked input without a success
   }
 });
 
+const generatedOutputPaths = [
+  "release-manifest.json",
+  "docs-src/public/apple-touch-icon.png",
+  "docs-src/public/favicon.ico",
+  "docs-src/public/social-card.png"
+];
+
+async function useGeneratingBuild(siteRoot, extraWrites = []) {
+  // Start from a fresh-checkout state: the generated outputs are gitignored.
+  for (const path of generatedOutputPaths) await rm(join(siteRoot, path), { force: true });
+  const writes = [...generatedOutputPaths, ...extraWrites];
+  await writeFile(
+    join(siteRoot, "scripts", "write-generated-outputs.mjs"),
+    `import { appendFile } from 'node:fs/promises'; for (const path of ${JSON.stringify(writes)}) await appendFile(path, 'generated ' + Date.now() + '\\n');\n`
+  );
+  const packagePath = join(siteRoot, "package.json");
+  const packageJSON = JSON.parse(await readFile(packagePath, "utf8"));
+  packageJSON.scripts["build:site"] = "node scripts/write-generated-outputs.mjs";
+  await writeFile(packagePath, `${JSON.stringify(packageJSON, null, 2)}\n`);
+}
+
+test("release check accepts generated outputs on a fresh checkout and rerun, and rejects a checked-in SVG edit", async () => {
+  const fixture = await createFixture();
+  try {
+    await useGeneratingBuild(fixture.siteRoot);
+    const first = await runReleaseCheck({ siteRoot: fixture.siteRoot, summaryPath: fixture.summaryPath, quiet: true });
+    const second = await runReleaseCheck({ siteRoot: fixture.siteRoot, summaryPath: fixture.summaryPath, quiet: true });
+    assert.equal(second.source.digest, first.source.digest);
+    assert.equal(second.source.afterDigest, first.source.digest);
+
+    await useGeneratingBuild(fixture.siteRoot, ["docs-src/public/logo-mark-topo.svg"]);
+    const rejectedSummaryPath = join(fixture.root, "rejected-release-check-summary.json");
+    await assert.rejects(
+      () => runReleaseCheck({ siteRoot: fixture.siteRoot, summaryPath: rejectedSummaryPath, quiet: true }),
+      /site release inputs changed while checks were running/
+    );
+    await assert.rejects(readFile(rejectedSummaryPath, "utf8"), { code: "ENOENT" });
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
 for (const scenario of [
   ["a bad route", async ({ siteRoot }) => {
     const configPath = join(siteRoot, ".vitepress", "config.ts");

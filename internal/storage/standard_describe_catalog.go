@@ -342,7 +342,7 @@ func loadEmbeddedStandardDescribeCatalog() map[string]standardObjectCatalogEntry
 				Label:       firstStorageString(describe.Label, describe.Name),
 				PluralLabel: firstStorageString(describe.LabelPlural, describe.Label+"s", describe.Name+"s"),
 				KeyPrefix:   describe.keyPrefixValue(),
-				Fields:      describeFieldMap(describe.Fields),
+				Fields:      catalogFieldMap(describe.Name, describe.Fields),
 				Relations:   describeRelationships(describe.Name, describe.Fields, childRelationships),
 				RecordTypes: describeRecordTypes(describe.RecordTypeInfos),
 			},
@@ -372,6 +372,31 @@ func describeChildRelationshipMap(describes map[string]standardDescribeObject) m
 		}
 	}
 	return out
+}
+
+// catalogFieldMap is describeFieldMap for a named catalog object. It marks
+// the feature-gated entity entries the catalog supplies, so describe routes
+// tell them from entries an org stores.
+func catalogFieldMap(objectName string, fields []standardDescribeField) map[string]Field {
+	out := describeFieldMap(fields)
+	if stringsEqualFold(objectName, "Name") {
+		for name, field := range out {
+			markCatalogPicklistValues(objectName, &field)
+			out[name] = field
+		}
+	}
+	return out
+}
+
+func markCatalogPicklistValues(objectName string, field *Field) {
+	if !stringsEqualFold(objectName, "Name") || !stringsEqualFold(field.APIName, "Type") {
+		return
+	}
+	for i := range field.PicklistValues {
+		if IsKnowledgeArticleTypePicklistValue(field.PicklistValues[i].Value) {
+			field.PicklistValues[i].CatalogSynthesized = true
+		}
+	}
 }
 
 func describeFieldMap(fields []standardDescribeField) map[string]Field {

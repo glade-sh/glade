@@ -1,0 +1,5 @@
+Native recapture, 2026-12-02 UTC, Developer scratch org.
+Captured source APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 63.0, 64.0, 65.0, 66.0.
+The Tooling executeAnonymous endpoint ran the Contact subquery at each listed API. Saved test methods ran the corresponding queries with ApexClass metadata pinned to the same API. Each Web observation required the projected alias value to equal Web.
+New rows: 168. Scratch org deletion verified in the Dev Hub.
+At 60.0, 62.0 and 67.0 the existing rows cover the exact user-mode alias and its Apex catch control. The default-mode and lowercase controls have narrower historical coverage.

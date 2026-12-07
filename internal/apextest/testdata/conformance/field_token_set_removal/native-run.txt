@@ -1,0 +1,30 @@
+Set removal from a saved Apex helper
+
+Salesforce ran 24 synchronous test methods on 2026-11-30 between 15:17:07 and
+15:17:18 UTC. The fresh Developer scratch org used the default settings and
+an empty features list. The probe uses standard Account field tokens and
+string literals. It needs no record data or permission set assignments.
+
+The project source API was 62.0. Each saved test class used API 50.0.
+For each helper API in cases.tsv, the capture substituted that version in
+the helper metadata and suffixed both class names with its major version so
+the pairs could coexist. A Tooling API query verified all twelve saved
+ApexClass versions. The replay uses the unsuffixed source.
+
+sf project deploy start --source-dir force-app deployed the twelve classes.
+For each pair, sf apex run test --class-names <test-class> --synchronous --json
+ran the four methods. A deliberate assertion reports the remaining set size
+when the helper returns. A traversal exception reaches the test runner before
+that assertion. The rows retain each method's exception type and message.
+
+The during-traversal methods remove the current element directly from the
+two-element set. The after-traversal controls collect the same two elements
+into a list and remove them from the original set in a second loop. In
+org.tsv, the API column is the defining helper's API.
+
+On Glade at e15f33b0d4587649bac58b319829bd2ef8fb708f, the saved-test
+replay differed on four of the 24 rows. During traversal, Glade raised
+System.FinalException for field tokens at 49.0, 50.0 and 61.0, and for
+strings at 49.0. Salesforce returned zero remaining elements in each case.
+All twelve after-traversal controls matched. The scratch org was deleted and
+its absence from the Dev Hub's active scratch orgs was verified.

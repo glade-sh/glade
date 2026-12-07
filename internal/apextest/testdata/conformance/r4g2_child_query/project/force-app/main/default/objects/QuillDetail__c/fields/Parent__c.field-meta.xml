@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Parent__c</fullName><label>Parent</label><referenceTo>QuillParent__c</referenceTo><relationshipLabel>QuillDetails</relationshipLabel><relationshipName>QuillDetails</relationshipName><relationshipOrder>0</relationshipOrder><reparentableMasterDetail>false</reparentableMasterDetail><writeRequiresMasterRead>true</writeRequiresMasterRead><type>MasterDetail</type></CustomField>

@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/storage"
 )
 
 func TestNormalizeScopePreservesDisjointRootsAndCollapsesNestedAliases(t *testing.T) {
@@ -528,6 +529,53 @@ func TestCaptureProjectScopeExcludesNestedNonSourceDependencies(t *testing.T) {
 		if _, ok := snapshot.Files[absPath(t, excluded)]; ok {
 			t.Errorf("CaptureScope included nested non-source dependency %s", excluded)
 		}
+	}
+}
+
+func TestDeletingTransitiveSitePreservesProjectScopeAndSeed(t *testing.T) {
+	base := t.TempDir()
+	root := filepath.Join(base, "consumer")
+	site := filepath.Join(base, "leaf/src/sites/Only.site-meta.xml")
+	for path, content := range map[string]string{
+		"consumer/sfdx-project.json":               `{"packageDirectories":[{"path":"src","dependencies":[{"package":"Middle"}]}]}`,
+		"consumer/glade.yml":                       "project:\n  dependencyPaths: [../middle]\n",
+		"consumer/config/project-scratch-def.json": `{"edition":"Developer","features":["Sites","Communities"]}`,
+		"middle/sfdx-project.json":                 `{"packageDirectories":[{"package":"Middle","path":"src","dependencies":[{"package":"Leaf"}]}]}`,
+		"middle/glade.yml":                         "project:\n  dependencyPaths: [../leaf]\n",
+		"leaf/sfdx-project.json":                   `{"packageDirectories":[{"package":"Leaf","path":"src"}]}`,
+	} {
+		writeWatchFile(t, filepath.Join(base, path), content)
+	}
+	writeWatchFile(t, site, "<CustomSite/>")
+
+	capture := func() Snapshot {
+		t.Helper()
+		p, err := project.Load(root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		scope := ProjectScope(root, p)
+		if !scopeExcludesPath(scope, site) {
+			t.Fatalf("expected the transitive Site to be excluded, scope = %#v", scope)
+		}
+		org := storage.NewOrgState()
+		storage.ApplyProjectOrgShape(&org, project.RuntimeOrgShapeFeatures(p))
+		if got := len(org.Objects["Site"].Records); got != 1 {
+			t.Fatalf("fresh org has %d Site records, want 1", got)
+		}
+		snapshot, err := CaptureScope(scope)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return snapshot
+	}
+
+	before := capture()
+	if err := os.Remove(site); err != nil {
+		t.Fatal(err)
+	}
+	if changes := DiffSnapshots(before, capture()); len(changes) != 0 {
+		t.Fatalf("deleting a transitive Site yielded watch changes: %#v", changes)
 	}
 }
 

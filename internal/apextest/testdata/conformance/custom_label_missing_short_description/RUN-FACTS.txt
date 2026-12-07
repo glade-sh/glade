@@ -1,0 +1,4 @@
+Capture 2026-11-27, Developer scratch org (1 day, deleted and verified gone), Metadata API deploy with sourceApiVersion per row.
+Master labels use language fr; three labels per deploy; Language settings deployed first. Label names carry a per-run prefix.
+Cases: one label without shortDescription; two labels without; all with (control). Errors reported once per offending label.
+Same org also produced the setup_formula_automation rows for 59.0/68.0 and the update_existing_rollup case.

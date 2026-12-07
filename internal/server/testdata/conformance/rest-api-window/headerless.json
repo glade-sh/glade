@@ -1,0 +1,88 @@
+[
+  {
+    "id": "gate-rest-depth",
+    "api": "57.0",
+    "observation": {
+      "rest_error": [
+        {
+          "message": "SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.",
+          "errorCode": "MALFORMED_QUERY"
+        }
+      ]
+    }
+  },
+  {
+    "id": "gate-rest-depth",
+    "api": "58.0",
+    "observation": [
+      {
+        "Name": "Sample Account for Entitlements",
+        "Contacts": null
+      }
+    ]
+  },
+  {
+    "id": "schema-KnowledgeArticle",
+    "api": "58.0",
+    "observation": {
+      "http_status": 200,
+      "fields": {
+        "IsGeneratedByLlm": false
+      }
+    }
+  },
+  {
+    "id": "schema-KnowledgeArticle",
+    "api": "59.0",
+    "observation": {
+      "http_status": 200,
+      "fields": {
+        "IsGeneratedByLlm": true
+      }
+    }
+  },
+  {
+    "id": "schema-KnowledgeArticleVersion",
+    "api": "58.0",
+    "observation": {
+      "http_status": 200,
+      "fields": {
+        "NextReviewDate": true,
+        "LargeLanguageModel": false
+      }
+    }
+  },
+  {
+    "id": "schema-KnowledgeArticleVersion",
+    "api": "59.0",
+    "observation": {
+      "http_status": 200,
+      "fields": {
+        "NextReviewDate": true,
+        "LargeLanguageModel": true
+      }
+    }
+  },
+  {
+    "id": "schema-Knowledge__kav",
+    "api": "58.0",
+    "observation": {
+      "http_status": 200,
+      "fields": {
+        "NextReviewDate": true,
+        "LargeLanguageModel": false
+      }
+    }
+  },
+  {
+    "id": "schema-Knowledge__kav",
+    "api": "59.0",
+    "observation": {
+      "http_status": 200,
+      "fields": {
+        "NextReviewDate": true,
+        "LargeLanguageModel": true
+      }
+    }
+  }
+]

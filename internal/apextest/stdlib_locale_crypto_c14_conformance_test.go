@@ -3,6 +3,7 @@ package apextest
 import (
 	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -10,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testreport"
 )
 
 func TestStdlibLocaleCryptoC14NativeConformance(t *testing.T) {
@@ -84,6 +86,30 @@ func TestStdlibLocaleCryptoC14NativeConformance(t *testing.T) {
 			}
 			if len(seen) != 14 {
 				t.Fatal("incomplete source API observations")
+			}
+		})
+	}
+}
+
+func TestManagedIVAuthenticatedDataAtHistoricalSourceAPIs(t *testing.T) {
+	const class = "DootGcmNull67A1031"
+	const method = "observe"
+	// Native saved-test captures at APIs 50.0 through 61.0 report this same assertion.
+	const want = `Assertion Failed: CAPTURE|A22.null|{"error":{"em":"Argument cannot be null.","et":"System.NullPointerException","stage":"encrypt"}}`
+	path := filepath.Join("testdata", "conformance", "stdlib_locale_crypto_c14", "project", "force-app", "main", "default", "classes", class+".cls")
+	classes := map[string]string{class: readTestFile(t, path)}
+	for major := 50; major <= 61; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		t.Run(api, func(t *testing.T) {
+			index := nativeBoundaryIndex(t, api, classes, nil)
+			run := Run(index, Options{SelectedClasses: []string{class}, SelectedMethod: method, NoDiskCache: true, Parallelism: 1})
+			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
+				t.Fatalf("expected one saved test result, got %+v", run.Summary())
+			}
+			got := run.Suites[0].Cases[0]
+			if got.ClassName != class || got.MethodName != method || got.Status != testreport.StatusFail ||
+				got.Problem == nil || got.Problem.Type != "System.AssertException" || got.Problem.Message != want {
+				t.Fatalf("%s.%s status=%s problem=%+v, want native assertion %q", got.ClassName, got.MethodName, got.Status, got.Problem, want)
 			}
 		})
 	}

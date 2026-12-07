@@ -69,9 +69,11 @@ type standardDescribeCatalogV2CacheEntry struct {
 type standardDescribeCatalogV2RawDecodeFunc func(standardDescribeCatalogV2IndexEntry) (standardDescribeObject, error)
 
 type standardDescribeCatalogV2RawCache struct {
-	entries    sync.Map
-	decode     standardDescribeCatalogV2RawDecodeFunc
-	scalarOnly bool
+	// Only the embedded production pack has a matching overlay projection.
+	packedOverlayFacets bool
+	entries             sync.Map
+	decode              standardDescribeCatalogV2RawDecodeFunc
+	scalarOnly          bool
 	// scalars answers a scalar-only lookup without decoding the member. It
 	// is set for the production pack, whose generated scalar table is checked
 	// against every member; injected decoders keep decoding.
@@ -109,6 +111,7 @@ var standardDescribeCatalogV2RawProductionCache = func() *standardDescribeCatalo
 		standardDescribeFullDecodes.Add(1)
 		return decodeStandardDescribeCatalogV2Member(standardDescribeCatalogV2Pack, entry)
 	})
+	cache.packedOverlayFacets = true
 	cache.scalarOnly = true
 	cache.scalars = lookupStandardDescribeCatalogV2Scalar
 	cache.narrow = func(entry standardDescribeCatalogV2IndexEntry) (standardDescribeNarrow, error) {
@@ -484,7 +487,7 @@ func standardDescribeCatalogV2EntryForResolvedIndexEntry(indexEntry standardDesc
 		Label:       firstStorageString(describe.Label, describe.Name),
 		PluralLabel: firstStorageString(describe.LabelPlural, describe.Label+"s", describe.Name+"s"),
 		KeyPrefix:   describe.keyPrefixValue(),
-		Fields:      describeFieldMap(describe.Fields),
+		Fields:      catalogFieldMap(describe.Name, describe.Fields),
 		Relations:   describeRelationships(describe.Name, describe.Fields, childRelationships),
 		RecordTypes: describeRecordTypes(describe.RecordTypeInfos),
 	}}
@@ -572,15 +575,19 @@ func StandardCatalogReleaseEnabled() bool { return standardCatalogReleaseEnabled
 // result. Callers that already hold an entry keep it. It does nothing unless
 // EnableStandardCatalogRelease ran.
 func ReleaseStandardCatalogCaches() {
+	periodicCatalogRelease.mu.Lock()
+	defer periodicCatalogRelease.mu.Unlock()
 	if !releaseDecodedCatalog() {
 		return
 	}
+	periodicCatalogRelease.pending = false
 	dropPlainSpreadTemplates()
 }
 
 // releaseDecodedCatalog frees the decoded entries without touching templates.
 // The periodic release in spreadTemplate uses it: dropping plain templates there
-// would make every rebuilt cell decode again.
+// would make every rebuilt cell decode again. The caller holds
+// periodicCatalogRelease.mu.
 func releaseDecodedCatalog() bool {
 	if !standardCatalogReleaseEnabled.Load() {
 		return false

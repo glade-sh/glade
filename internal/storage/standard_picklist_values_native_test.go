@@ -44,7 +44,8 @@ func TestStandardPicklistValuesNativeCatalogAndOverlayRoutes(t *testing.T) {
 			if len(want.Entries) == 0 {
 				t.Fatal("empty native list")
 			}
-			for _, route := range []string{"catalog", "packedDescribe", "bareOverlay", "persistedOverlay"} {
+			routes := []string{"catalog", "packedDescribe", "bareOverlay", "persistedOverlay", "deterministicSeed"}
+			for _, route := range routes {
 				t.Run(api+"/"+object+"."+field+"/"+route, func(t *testing.T) {
 					entry, ok := standardObjectCatalogEntryForName(object)
 					if !ok {
@@ -67,7 +68,13 @@ func TestStandardPicklistValuesNativeCatalogAndOverlayRoutes(t *testing.T) {
 							t.Fatal("missing packed field: " + field)
 						}
 					}
-					if route != "catalog" && route != "packedDescribe" {
+					if route == "deterministicSeed" {
+						org := NewOrgState()
+						EnsureDeterministicPlatformData(&org)
+						EnsureStandardObject(&org, object)
+						got = org.Objects[object].Definition.Fields[field]
+					}
+					if route == "bareOverlay" || route == "persistedOverlay" {
 						definition := ObjectDefinition{APIName: object}
 						EnsureStandardObjectFields(&definition)
 						if route == "persistedOverlay" {
@@ -92,4 +99,49 @@ func TestStandardPicklistValuesNativeCatalogAndOverlayRoutes(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestAccountIndustryLegacySnapshotPreservesConfiguredValues(t *testing.T) {
+	// Older importers could persist the configured entries without a
+	// picklistValuesConfigured marker, even when they matched the old seed.
+	const snapshot = `{
+		"apiName": "Account",
+		"fields": {
+			"Industry": {
+				"apiName": "Industry",
+				"type": "picklist",
+				"picklistValues": [
+					{"value": "Technology", "label": "Technology", "active": true},
+					{"value": "Finance", "label": "Finance", "active": true},
+					{"value": "Healthcare", "label": "Healthcare", "active": true}
+				]
+			}
+		}
+	}`
+	var imported ObjectDefinition
+	if err := json.Unmarshal([]byte(snapshot), &imported); err != nil {
+		t.Fatal(err)
+	}
+	want := imported.Fields["Industry"].PicklistValues
+
+	t.Run("overlay", func(t *testing.T) {
+		definition := imported.Clone()
+		EnsureStandardObjectFields(&definition)
+		if got := definition.Fields["Industry"].PicklistValues; !reflect.DeepEqual(got, want) {
+			t.Errorf("Industry entries = %v, want %v", got, want)
+		}
+	})
+
+	t.Run("refresh", func(t *testing.T) {
+		definition := ObjectDefinition{APIName: "Account"}
+		EnsureStandardObjectFields(&definition)
+		definition.Fields["Industry"] = imported.Clone().Fields["Industry"]
+		delete(definition.Fields, "DunsNumber")
+		if !RefreshStandardObjectFieldOverlay(&definition) {
+			t.Fatal("stale overlay was not refreshed")
+		}
+		if got := definition.Fields["Industry"].PicklistValues; !reflect.DeepEqual(got, want) {
+			t.Errorf("Industry entries = %v, want %v", got, want)
+		}
+	})
 }

@@ -1,0 +1,7 @@
+object	api	createable	updateable	deletable
+Report	62.0	false	false	false
+BusinessHours	62.0	true	true	false
+ContentDocument	62.0	false	true	true
+Report	67.0	false	false	false
+BusinessHours	67.0	true	true	false
+ContentDocument	67.0	false	true	true

@@ -82,6 +82,16 @@ type BuildArtifacts struct {
 type ApexMetadataInput struct {
 	Present bool
 	Digest  [sha256.Size]byte
+	// SavedAPIVersion is declared in the sidecar, before project fallback or flooring.
+	SavedAPIVersion string
+}
+
+func capturePresentApexMetadata(data []byte) ApexMetadataInput {
+	return ApexMetadataInput{
+		Present:         true,
+		Digest:          sha256.Sum256(data),
+		SavedAPIVersion: project.EffectiveSourceAPIVersionFromMetadata(data, ""),
+	}
 }
 
 // SourceDigestSet is an immutable, compact snapshot of the exact raw source
@@ -146,7 +156,7 @@ func validateBuildGeneration(index Index, artifacts *BuildArtifacts, live bool) 
 	if artifacts.ApexMetadataInputs == nil {
 		return incompleteSourceSnapshotError("build artifacts are missing Apex metadata inputs")
 	}
-	seen := make(map[sourceOccurrenceKey]bool)
+	seen := make(map[SourceOccurrenceKey]bool)
 	validateType := func(typ TypeSymbol) error {
 		if !typ.HasSourceSnapshot() {
 			return nil
@@ -211,7 +221,7 @@ func refreshBuildArtifacts(index Index, previous *BuildArtifacts, overlay *Sourc
 		artifacts.Sources = newWorkspaceSources(overlay.ReadFile)
 		artifacts.Sources.volatile = overlay.Len() > 0
 	}
-	seen := make(map[sourceOccurrenceKey]bool)
+	seen := make(map[SourceOccurrenceKey]bool)
 	refresh := func(metadata SourceMetadata) error {
 		key := sourceOccurrenceKeyForMetadata(metadata)
 		if seen[key] {
@@ -285,7 +295,7 @@ func ValidateSourceGeneration(index Index, digests *SourceDigestSet) error {
 	if digests == nil {
 		return nil
 	}
-	seen := make(map[sourceOccurrenceKey]bool)
+	seen := make(map[SourceOccurrenceKey]bool)
 	validate := func(typ TypeSymbol) error {
 		if !typ.HasSourceSnapshot() {
 			return nil
@@ -488,10 +498,26 @@ func (s *SourceDigestSet) withoutSource(path string) *SourceDigestSet {
 // SourceForType returns the exact logical source occurrence used to build typ.
 // It never reads the filesystem.
 func (a BuildArtifacts) SourceForType(typ TypeSymbol) (WorkspaceSource, bool) {
+	return a.SourceForOccurrence(typ.SourceOccurrenceKey())
+}
+
+// SourceForTrigger returns the exact logical source occurrence used to build
+// trigger. It never reads the filesystem.
+func (a BuildArtifacts) SourceForTrigger(trigger TriggerSymbol) (WorkspaceSource, bool) {
+	return a.SourceForOccurrence(trigger.SourceOccurrenceKey())
+}
+
+// SourceForOccurrence returns the recorded view for key without reading disk.
+func (a BuildArtifacts) SourceForOccurrence(key SourceOccurrenceKey) (WorkspaceSource, bool) {
 	if a.Sources == nil {
 		return WorkspaceSource{}, false
 	}
-	return a.Sources.sourceForMetadata(SourceMetadata{
+	return a.Sources.sourceForOccurrence(key)
+}
+
+// SourceOccurrenceKey identifies the logical source occurrence of typ.
+func (typ TypeSymbol) SourceOccurrenceKey() SourceOccurrenceKey {
+	return sourceOccurrenceKeyForMetadata(SourceMetadata{
 		RequestedPath:   typ.File,
 		Root:            typ.SourceRoot,
 		Namespace:       typ.Namespace,
@@ -501,13 +527,9 @@ func (a BuildArtifacts) SourceForType(typ TypeSymbol) (WorkspaceSource, bool) {
 	})
 }
 
-// SourceForTrigger returns the exact logical source occurrence used to build
-// trigger. It never reads the filesystem.
-func (a BuildArtifacts) SourceForTrigger(trigger TriggerSymbol) (WorkspaceSource, bool) {
-	if a.Sources == nil {
-		return WorkspaceSource{}, false
-	}
-	return a.Sources.sourceForMetadata(SourceMetadata{
+// SourceOccurrenceKey identifies the logical source occurrence of trigger.
+func (trigger TriggerSymbol) SourceOccurrenceKey() SourceOccurrenceKey {
+	return sourceOccurrenceKeyForMetadata(SourceMetadata{
 		RequestedPath:   trigger.File,
 		Root:            trigger.SourceRoot,
 		Namespace:       trigger.Namespace,
@@ -558,8 +580,8 @@ type WorkspaceSources struct {
 	physicalDirectories  map[string]string
 	physical             map[string]*physicalSource
 	logical              map[logicalSourceKey]*logicalSource
-	occurrence           map[sourceOccurrenceKey]WorkspaceSource
-	apexMetadata         map[sourceOccurrenceKey]ApexMetadataInput
+	occurrence           map[SourceOccurrenceKey]WorkspaceSource
+	apexMetadata         map[SourceOccurrenceKey]ApexMetadataInput
 	all                  []WorkspaceSource
 	physicalReadAttempts uint64
 }
@@ -577,13 +599,20 @@ type logicalSourceKey struct {
 	remapFingerprint [sha256.Size]byte
 }
 
-type sourceOccurrenceKey struct {
+// SourceOccurrenceKey is the comparable identity of a logical source
+// occurrence, including the order of its namespace remaps.
+type SourceOccurrenceKey struct {
 	requestedPath    string
 	root             string
 	namespace        string
 	version          string
 	dependency       bool
 	remapFingerprint [sha256.Size]byte
+}
+
+// RequestedPath returns the path used to look up this occurrence.
+func (key SourceOccurrenceKey) RequestedPath() string {
+	return key.requestedPath
 }
 
 type logicalSource struct {
@@ -600,8 +629,8 @@ func newWorkspaceSources(readFile func(string) ([]byte, error)) *WorkspaceSource
 		physicalDirectories: make(map[string]string),
 		physical:            make(map[string]*physicalSource),
 		logical:             make(map[logicalSourceKey]*logicalSource),
-		occurrence:          make(map[sourceOccurrenceKey]WorkspaceSource),
-		apexMetadata:        make(map[sourceOccurrenceKey]ApexMetadataInput),
+		occurrence:          make(map[SourceOccurrenceKey]WorkspaceSource),
+		apexMetadata:        make(map[SourceOccurrenceKey]ApexMetadataInput),
 	}
 }
 
@@ -611,7 +640,7 @@ func (s *WorkspaceSources) recordApexMetadata(source WorkspaceSource, input Apex
 	}
 	s.mu.Lock()
 	if s.apexMetadata == nil {
-		s.apexMetadata = make(map[sourceOccurrenceKey]ApexMetadataInput)
+		s.apexMetadata = make(map[SourceOccurrenceKey]ApexMetadataInput)
 	}
 	s.apexMetadata[sourceOccurrenceKeyForMetadata(source.metadata)] = input
 	s.mu.Unlock()
@@ -627,13 +656,13 @@ func (s *WorkspaceSources) apexMetadataForMetadata(metadata SourceMetadata) (Ape
 	return input, ok
 }
 
-func (s *WorkspaceSources) apexMetadataInputSet() map[sourceOccurrenceKey]ApexMetadataInput {
+func (s *WorkspaceSources) apexMetadataInputSet() map[SourceOccurrenceKey]ApexMetadataInput {
 	if s == nil {
 		return nil
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	out := make(map[sourceOccurrenceKey]ApexMetadataInput, len(s.apexMetadata))
+	out := make(map[SourceOccurrenceKey]ApexMetadataInput, len(s.apexMetadata))
 	for key, value := range s.apexMetadata {
 		out[key] = value
 	}
@@ -745,14 +774,18 @@ func (s *WorkspaceSources) adopt(source WorkspaceSource, input ApexMetadataInput
 }
 
 func (s *WorkspaceSources) sourceForMetadata(metadata SourceMetadata) (WorkspaceSource, bool) {
+	return s.sourceForOccurrence(sourceOccurrenceKeyForMetadata(metadata))
+}
+
+func (s *WorkspaceSources) sourceForOccurrence(key SourceOccurrenceKey) (WorkspaceSource, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	source, ok := s.occurrence[sourceOccurrenceKeyForMetadata(metadata)]
+	source, ok := s.occurrence[key]
 	return source, ok
 }
 
-func sourceOccurrenceKeyForMetadata(metadata SourceMetadata) sourceOccurrenceKey {
-	return sourceOccurrenceKey{
+func sourceOccurrenceKeyForMetadata(metadata SourceMetadata) SourceOccurrenceKey {
+	return SourceOccurrenceKey{
 		requestedPath:    metadata.RequestedPath,
 		root:             metadata.Root,
 		namespace:        metadata.Namespace,

@@ -1,0 +1,28 @@
+Original capture
+
+Source: campaign/advisor/version-oracle at 1099bcfca9d55def8d7e7a7607d30c15125c7365
+Path: advisor/oracle/families/null-dereference-test-diagnostic
+The Apex sources, cases.tsv, org.tsv and glade.tsv are copied byte for byte.
+The family README and advisor/oracle/RUN-TIER2-2026-11-24.md record verified
+scratch-org cleanup. glade.tsv is the original before report bound to the Tier 1
+binary documented in advisor/oracle/RUN-TIER1-2026-11-24.md. It is not an oracle.
+There are 72 original native results (18 named tests at APIs 50, 58, 62 and 68).
+
+Supplemental capture, 2026-11-25 UTC
+
+org-sweep.tsv adds 270 Salesforce results: all 18 probes at APIs 51–57, 59–61
+and 63–67. A fresh, non-namespaced Developer scratch org had no custom metadata
+or seed data. The 270 Apex classes deployed together with NoTestRun. Each had
+its measured API version in its ApexClass metadata. For coexistence, the class
+declaration and file name had an ND<version>_ prefix. Test bodies and method
+names were copied verbatim. The capture selected all class.method pairs with
+sf apex run test --tests. Each result matched its registered class and method
+once. Outcome was lowercased and Message split at its first ": " into
+exception_type and message. Scratch deletion succeeded and was verified with
+the authenticated scratch-org listing.
+
+No boundary was observed. All 342 saved-test results failed with
+System.NullPointerException and Attempt to de-reference a null object.
+The capture made no assertions about uncaught anonymous execution, caught
+exception accessors, or the intended namespaced custom-object lookups in
+VersionProbe01c790def6fb and VersionProbe197209d79f15.

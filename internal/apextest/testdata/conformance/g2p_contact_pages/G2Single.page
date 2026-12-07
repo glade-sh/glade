@@ -1,0 +1,1 @@
+<apex:page standardController="Contact" showHeader="false" sidebar="false" readOnly="true">G2SINGLE[<apex:outputText value="{!Contact.LastName}"/>]</apex:page>

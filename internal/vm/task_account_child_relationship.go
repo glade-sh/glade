@@ -18,5 +18,5 @@ func (vm *VM) capturedTaskAccountChildRelationship(childObject string, relations
 	if version == "" {
 		version = vm.Org.APIVersion
 	}
-	return apexversion.AtLeast(version, 62) && !apexversion.AtLeast(version, 69)
+	return apexversion.AtLeast(version, 50) && !apexversion.AtLeast(version, 69)
 }

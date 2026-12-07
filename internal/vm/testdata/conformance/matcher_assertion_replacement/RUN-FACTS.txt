@@ -1,0 +1,14 @@
+Anonymous Apex, sf apex run --api-version <api> --file observe.apex.
+Two fresh Developer edition scratch orgs, each requested for one day.
+Before each creation, sf org list identified the connected Dev Hubs. Active
+and daily scratch usage were both zero on the selected hub.
+API 60.0 ran in the first org, from 2026-11-30T04:37:03Z to deletion verification at 2026-11-30T04:37:20Z.
+The first cleanup ran early because a log check counted the echoed Apex source.
+API 64.0 and 68.0 ran in the second org, from 2026-11-30T04:37:52Z to deletion verification at 2026-11-30T04:38:16Z.
+All three logs reported the requested API, successful execution and 116
+USER_DEBUG observations. org.tsv preserves the outcomes in execution order
+and decodes the log's pipe entity. Inputs are indexed from zero in observe.apex.
+units records the returned string as decimal UTF-16 code units. exception
+records the caught Apex exception type. Each operation used a new Matcher.
+Both scratch deletions succeeded. After each deletion, sf org list confirmed
+the created org was absent. The final list was checked against both orgs.

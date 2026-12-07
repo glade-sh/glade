@@ -1,0 +1,4 @@
+Source probe anonfixture-3eea4e4303b0f07b6e08c8b1 from tier2-priority-20261124.jsonl.
+Native C0/C1 ledger replay, API 50.0 through 68.0, deployed Apex test.
+The Enterprise scratch requirements and saved test sources are retained alongside the debug rows.
+The ID in the observations is a synthetic literal supplied by the probe.

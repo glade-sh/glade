@@ -5,6 +5,9 @@ import (
 	"reflect"
 	"sync"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/storage"
 )
 
 // The global describe maps a VM builds (base, named-reference extension,
@@ -357,6 +360,40 @@ func TestGlobalDescribeMapsAcrossAPIVersions(t *testing.T) {
 					}
 				})
 			}
+		}
+	}
+}
+
+// The INT6 direct and saved probes expose PrivacyRTBFRequest from API 59.
+// Crossing that boundary in the same VM must also switch the cached map.
+func TestGlobalDescribePrivacyAPI59CacheBoundary(t *testing.T) {
+	org := describeShareOrg()
+	org.Features = []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape}
+	storage.EnsureStandardObject(&org, "PrivacyRTBFRequest")
+	machine := New(nil)
+	machine.SetOrg(&org)
+	key := mapKey(String("privacyrtbfrequest"))
+	for _, api := range []string{"58.0", "59.0", "58.0", "59.0"} {
+		_, present := globalDescribeMapAtAPI(t, machine, api)[key]
+		if want := api == "59.0"; present != want {
+			t.Fatalf("PrivacyRTBFRequest at API %s = %t, want %t", api, present, want)
+		}
+	}
+}
+
+// NATIVE policy_describe internal/apextest/testdata/conformance/privacy_policy_insert_limits/org.tsv:369 anonymous 56.0
+// NATIVE policy_describe internal/apextest/testdata/conformance/privacy_policy_insert_limits/org.tsv:370 anonymous 57.0
+func TestGlobalDescribePrivacyPolicyAPI57CacheBoundary(t *testing.T) {
+	org := describeShareOrg()
+	org.Features = []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape}
+	storage.EnsureStandardObject(&org, "PrivacyPolicyDefinition")
+	machine := New(nil)
+	machine.SetOrg(&org)
+	key := mapKey(String("privacypolicydefinition"))
+	for _, api := range []string{"57.0", "56.0", "57.0", "56.0"} {
+		_, present := globalDescribeMapAtAPI(t, machine, api)[key]
+		if want := api == "57.0"; present != want {
+			t.Fatalf("PrivacyPolicyDefinition at API %s = %t, want %t", api, present, want)
 		}
 	}
 }

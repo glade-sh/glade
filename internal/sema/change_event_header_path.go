@@ -15,6 +15,9 @@ import (
 // getChangedFields()), the header itself and property reads on a header local
 // compile.
 func semaChangeEventHeaderPathField(name string, scope irSemaScope, model *semaTypeMemberView) (string, bool) {
+	if strings.Count(name, ".") != 2 {
+		return "", false
+	}
 	parts := strings.Split(strings.TrimSpace(name), ".")
 	if len(parts) != 3 || !strings.EqualFold(parts[1], "ChangeEventHeader") || parts[2] == "" {
 		return "", false
