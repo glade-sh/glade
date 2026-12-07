@@ -131,7 +131,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          UNCONDITIONAL: ${{ github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/') }}
+          UNCONDITIONAL: ${{ github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/') || startsWith(github.head_ref, 'release/') }}
         run: |
           set -euo pipefail
           run_expensive=$UNCONDITIONAL
@@ -504,7 +504,7 @@ jobs:
           path: ci-artifacts/apextest-history-input/
           if-no-files-found: error
   gladecli:
-    if: ${{ !cancelled() && needs.history-input.result == 'success' && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/'))) }}
+    if: ${{ !cancelled() && needs.history-input.result == 'success' && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/') || startsWith(github.head_ref, 'release/'))) }}
     needs: history-input
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -574,7 +574,7 @@ jobs:
           if-no-files-found: error
 
   vm:
-    if: ${{ !cancelled() && needs.history-input.result == 'success' && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/'))) }}
+    if: ${{ !cancelled() && needs.history-input.result == 'success' && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/') || startsWith(github.head_ref, 'release/'))) }}
     needs: history-input
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -645,7 +645,7 @@ jobs:
 
   node-integration:
     needs: tree-reuse-gate
-    if: ${{ !cancelled() && ((needs.tree-reuse-gate.result != 'success' || needs.tree-reuse-gate.outputs.reuse != 'true') && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/')))) }}
+    if: ${{ !cancelled() && ((needs.tree-reuse-gate.result != 'success' || needs.tree-reuse-gate.outputs.reuse != 'true') && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/') || startsWith(github.head_ref, 'release/')))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -715,7 +715,7 @@ jobs:
 
   nested-sources:
     needs: tree-reuse-gate
-    if: ${{ !cancelled() && ((needs.tree-reuse-gate.result != 'success' || needs.tree-reuse-gate.outputs.reuse != 'true') && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/')))) }}
+    if: ${{ !cancelled() && ((needs.tree-reuse-gate.result != 'success' || needs.tree-reuse-gate.outputs.reuse != 'true') && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/') || startsWith(github.head_ref, 'release/')))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -743,7 +743,7 @@ jobs:
           test -z "$status"
 
   sema:
-    if: ${{ !cancelled() && needs.test-binaries.result == 'success' && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/'))) }}
+    if: ${{ !cancelled() && needs.test-binaries.result == 'success' && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/') || startsWith(github.head_ref, 'release/'))) }}
     needs: test-binaries
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -875,7 +875,7 @@ jobs:
 
   server-and-playground:
     needs: tree-reuse-gate
-    if: ${{ !cancelled() && ((needs.tree-reuse-gate.result != 'success' || needs.tree-reuse-gate.outputs.reuse != 'true') && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/')))) }}
+    if: ${{ !cancelled() && ((needs.tree-reuse-gate.result != 'success' || needs.tree-reuse-gate.outputs.reuse != 'true') && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/') || startsWith(github.head_ref, 'release/')))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -1210,7 +1210,7 @@ jobs:
   test:
     needs: tree-reuse-gate
     name: ${{ matrix.name }}
-    if: ${{ !cancelled() && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/'))) }}
+    if: ${{ !cancelled() && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/') || startsWith(github.head_ref, 'release/'))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     strategy:
@@ -1354,7 +1354,7 @@ jobs:
           if-no-files-found: error
   lwc-vf:
     name: ${{ matrix.name }}
-    if: ${{ !cancelled() && needs.history-input.result == 'success' && needs.test-binaries.result == 'success' && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/'))) }}
+    if: ${{ !cancelled() && needs.history-input.result == 'success' && needs.test-binaries.result == 'success' && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/') || startsWith(github.head_ref, 'release/'))) }}
     needs: [history-input, test-binaries]
     runs-on: ubuntu-24.04
     timeout-minutes: 100
@@ -1541,7 +1541,7 @@ jobs:
 
   smoke-runtime:
     needs: [tree-reuse-gate, pr-select]
-    if: ${{ !cancelled() && ((needs.tree-reuse-gate.result != 'success' || needs.tree-reuse-gate.outputs.reuse != 'true') && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/') || (needs.pr-select.result == 'success' && needs.pr-select.outputs.smoke == 'true')))) }}
+    if: ${{ !cancelled() && ((needs.tree-reuse-gate.result != 'success' || needs.tree-reuse-gate.outputs.reuse != 'true') && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/') || startsWith(github.head_ref, 'release/') || (needs.pr-select.result == 'success' && needs.pr-select.outputs.smoke == 'true')))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -1591,7 +1591,7 @@ jobs:
 
   smoke-distribution:
     needs: [tree-reuse-gate, pr-select]
-    if: ${{ !cancelled() && ((needs.tree-reuse-gate.result != 'success' || needs.tree-reuse-gate.outputs.reuse != 'true') && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/') || (needs.pr-select.result == 'success' && needs.pr-select.outputs.smoke == 'true')))) }}
+    if: ${{ !cancelled() && ((needs.tree-reuse-gate.result != 'success' || needs.tree-reuse-gate.outputs.reuse != 'true') && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/') || startsWith(github.head_ref, 'release/') || (needs.pr-select.result == 'success' && needs.pr-select.outputs.smoke == 'true')))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -1647,7 +1647,7 @@ jobs:
           key: ${{ steps.restore-go-build-cache.outputs.cache-primary-key }}
 
   apextest:
-    if: ${{ !cancelled() && needs.history-input.result == 'success' && needs.test-binaries-apextest.result == 'success' && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/'))) }}
+    if: ${{ !cancelled() && needs.history-input.result == 'success' && needs.test-binaries-apextest.result == 'success' && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/') || startsWith(github.head_ref, 'release/'))) }}
     needs: [history-input, test-binaries-apextest]
     runs-on: ubuntu-24.04
     timeout-minutes: 100
@@ -1726,7 +1726,7 @@ jobs:
 
   history:
     needs: [gladecli, vm, sema, apextest, lwc-vf]
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/')) }}
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/') || startsWith(github.head_ref, 'release/')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -2021,7 +2021,7 @@ jobs:
           if-no-files-found: error
 
   pr-guards:
-    if: ${{ github.event_name == 'pull_request' && !startsWith(github.head_ref, 'train/') }}
+    if: ${{ github.event_name == 'pull_request' && !startsWith(github.head_ref, 'train/') && !startsWith(github.head_ref, 'release/') }}
     runs-on: ubuntu-24.04
     # The repository guards, scripts tests, CLI build and vendored-parser
     # check used to run on PR worker 22 after its own selection, which made
@@ -2087,7 +2087,7 @@ jobs:
           if-no-files-found: error
 
   pr-select:
-    if: ${{ github.event_name == 'pull_request' && !startsWith(github.head_ref, 'train/') }}
+    if: ${{ github.event_name == 'pull_request' && !startsWith(github.head_ref, 'train/') && !startsWith(github.head_ref, 'release/') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
@@ -2124,7 +2124,7 @@ jobs:
 
   pr-tests:
     name: pr-tests (${{ matrix.shard }})
-    if: ${{ !cancelled() && needs.pr-select.result == 'success' && needs.history-input.result == 'success' && needs.test-binaries-apextest.result == 'success' && needs.test-binaries.result == 'success' && (github.event_name == 'pull_request' && !startsWith(github.head_ref, 'train/')) }}
+    if: ${{ !cancelled() && needs.pr-select.result == 'success' && needs.history-input.result == 'success' && needs.test-binaries-apextest.result == 'success' && needs.test-binaries.result == 'success' && (github.event_name == 'pull_request' && !startsWith(github.head_ref, 'train/') && !startsWith(github.head_ref, 'release/')) }}
     needs: [pr-select, history-input, test-binaries-apextest, test-binaries]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -2452,7 +2452,7 @@ jobs:
           python3 scripts/ci-pr-browser-evidence.py "$RUNNER_TEMP/pr-browser-input" "$RUNNER_TEMP/pr-browser-output" "$RUNNER_TEMP/pr-browser-jobs.json"
 
   pr-browser-full:
-    if: ${{ github.event_name == 'pull_request' && (startsWith(github.head_ref, 'train/')) }}
+    if: ${{ github.event_name == 'pull_request' && (startsWith(github.head_ref, 'train/') || startsWith(github.head_ref, 'release/')) }}
     uses: ./.github/workflows/browser.yml
 
   required-ci:
@@ -2525,9 +2525,9 @@ jobs:
           PR_BROWSER: ${{ needs.pr-select.outputs.browser }}
           TREE_REUSE: ${{ needs.tree-reuse-gate.result == 'success' && needs.tree-reuse-gate.outputs.reuse == 'true' }}
         run: |
-          # Train pull requests run the full suite, not the fast lane.
+          # Train and release pull requests run the full suite, not the fast lane.
           event="$EVENT_NAME"
-          case "$HEAD_REF" in train/*) [[ "$event" != pull_request ]] || event=full ;; esac
+          case "$HEAD_REF" in train/* | release/*) [[ "$event" != pull_request ]] || event=full ;; esac
           planner_failure=""
           if [[ "$event" == pull_request ]] && [[ "$(jq -r '."pr-select".result // "missing"' <<<"$REQUIRED_RESULTS")" != success || ! "${SMOKE_REQUIRED:-}" =~ ^(true|false)$ || ! "${PR_BROWSER:-}" =~ ^(true|false)$ ]]; then
             planner_failure="PR smoke planner failed or returned an invalid decision"
