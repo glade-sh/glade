@@ -5,3 +5,5 @@
 # this file from the base commit, so a pull request cannot add itself here.
 site/docs-src/public/help/screenshots/
 site/docs-src/public/playground-overview.png
+internal/apextest/testdata/conformance/standard_describe_profiles/PU/api67/default/describes.json.gz
+internal/apextest/testdata/conformance/standard_describe_profiles/PU/api67/granted/describes.json.gz
