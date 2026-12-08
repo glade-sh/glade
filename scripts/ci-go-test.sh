@@ -1030,6 +1030,10 @@ PY
 
 run_local_release_lane() {
 	local lane="$1"
+	# The gladecli soak test skips unless GLADE_SOAK is set, and the strict skip check rejects skips.
+	if [[ "${lane}" == "gladecli" ]]; then
+		local -x GLADE_SOAK=1
+	fi
 	# Full server validation requires L08. Ordinary CI explicitly routes it to
 	# the provisioned Browser authority with -skip below.
 	if [[ "${lane}" == "server-and-playground" ]]; then
