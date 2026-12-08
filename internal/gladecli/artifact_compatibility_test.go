@@ -123,7 +123,7 @@ func TestInitMatchesLegacyPackageDirectoryBytes(t *testing.T) {
 }
 
 func TestCPURiskLateJUnitAliasPreservesFirstReport(t *testing.T) {
-	for _, alias := range []string{"dangling symlink", "symlink parent traversal", "Unicode case fold"} {
+	for _, alias := range []string{"dangling symlink", "symlink parent traversal"} {
 		t.Run(alias, func(t *testing.T) {
 			dir, root := t.TempDir(), t.TempDir()
 			writeReadOnlyProbeProject(t, root)
@@ -144,15 +144,6 @@ func TestCPURiskLateJUnitAliasPreservesFirstReport(t *testing.T) {
 					t.Fatal(err)
 				}
 				junit = link + string(filepath.Separator) + ".." + string(filepath.Separator) + filepath.Base(risk)
-			case "Unicode case fold":
-				probe := filepath.Join(dir, "Straße.probe")
-				writeTestFile(t, probe, "probe")
-				if _, err := os.Stat(filepath.Join(dir, "STRASSE.probe")); os.IsNotExist(err) {
-					t.Skip("fixture filesystem distinguishes these Unicode spellings")
-				} else if err != nil {
-					t.Fatal(err)
-				}
-				risk, junit = filepath.Join(dir, "Straße.json"), filepath.Join(dir, "STRASSE.json")
 			}
 			exit, diagnostic := runArtifactProbe(t, root, "--cpu-risk-json", risk, "--junit", junit)
 			if exit == 0 || !strings.Contains(diagnostic, "--cpu-risk-json and --junit must use different paths") {

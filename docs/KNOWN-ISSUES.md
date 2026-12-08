@@ -23,3 +23,7 @@ fail on a Windows filesystem because an Apex test fixture has a directory
 named `aux`, a reserved Windows device name. For a source trial under WSL,
 keep the checkout on the Linux filesystem. The v0.4.0 walkthrough has not
 been verified on Windows or WSL.
+
+## Saved-class Iterable instanceof diagnostic
+
+The `instanceof` diagnostic for a saved-class Iterable at API 60.0 and 61.0 has no native capture yet, so the test does not assert its expectation. A native capture is planned for v0.4.1.

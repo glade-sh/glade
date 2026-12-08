@@ -885,32 +885,7 @@ try:
                     # condition narrow so other skips still reject the result.
                     pr_reason = None
                     pr_explanation = None
-                    # Linux runners are case-sensitive and do not set GLADE_SOAK. Each
-                    # entry names one exact identity and one exact skip message, so any
-                    # other skip still rejects the result.
-                    if os.environ.get("RUNNER_OS") == "Linux":
-                        cpu_risk_case = r"test_cpu_risk_test\.go:\d+: fixture filesystem is case-sensitive"
-                        unicode_case = r"artifact_compatibility_test\.go:\d+: fixture filesystem distinguishes these Unicode spellings"
-                        soak_skip = r"local_servers_soak_test\.go:\d+: set GLADE_SOAK=1 to run the three-minute soak"
-                        home_case = r"lwc_node_view_test\.go:\d+: case-sensitive filesystem"
-                        capture_gap = r"adjacent_version_evidence_test\.go:\d+: capture gap: no native evidence for this saved-class Iterable instanceof case"
-                        if lane == "gladecli-ci" and package == module + "/internal/gladecli":
-                            if test == "TestCPURiskReadOnlyRejectsProjectCaseAlias":
-                                pr_reason = cpu_risk_case
-                                pr_explanation = "fixture needs a case-insensitive filesystem; owner: gladecli maintainers"
-                            elif test == "TestCPURiskLateJUnitAliasPreservesFirstReport/Unicode_case_fold":
-                                pr_reason = unicode_case
-                                pr_explanation = "fixture needs a filesystem that distinguishes Unicode spellings; owner: gladecli maintainers"
-                            elif test == "TestLocalServersSoak" and not os.environ.get("GLADE_SOAK"):
-                                pr_reason = soak_skip
-                                pr_explanation = "three-minute soak runs only with GLADE_SOAK=1; owner: gladecli maintainers"
-                        elif package == module + "/internal/gladehome" and test == "TestOverrideCaseAliasChecksManagedDependencyPins":
-                            pr_reason = home_case
-                            pr_explanation = "case-insensitive filesystem required; owner: gladehome maintainers"
-                        elif package == module + "/internal/sema" and re.fullmatch(r"TestAdjacentVersionEvidenceDiagnosticFallback/capture_gap_.+", test):
-                            pr_reason = capture_gap
-                            pr_explanation = "known capture gap with no native evidence yet; owner: sema maintainers"
-                    if pr_reason is None and lane == "remaining-go" and os.environ.get("RUNNER_OS") == "Linux":
+                    if lane == "remaining-go" and os.environ.get("RUNNER_OS") == "Linux":
                         home_readers = r"(?:EnsureRoot|Root|LWCToolchainDir|ShimsDir|RuntimeAssetDir|ToolchainStatus)"
                         home_case = r"GLADE_(?:HOME|ROOT)_case"
                         home_completed = r"TestHomeReadersCompletedReadOnlyHome/(?:absent|inaccessible|read-only)/" + home_readers + "/" + home_case

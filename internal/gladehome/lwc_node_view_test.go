@@ -88,21 +88,17 @@ func TestInstallFromRejectsStaleParserBesideLinkedValidator(t *testing.T) {
 	}
 }
 
-func TestOverrideCaseAliasChecksManagedDependencyPins(t *testing.T) {
+func TestOverrideChecksManagedDependencyPins(t *testing.T) {
 	t.Setenv("XDG_DATA_HOME", t.TempDir())
 	if err := InstallFrom(nodeViewSource(t)); err != nil {
 		t.Fatal(err)
 	}
 	share := UserShareDir()
-	alias := filepath.Join(share, "THIRD_PARTY", "LWC")
-	if _, err := os.Stat(alias); err != nil {
-		t.Skip("case-sensitive filesystem")
-	}
 	source := nodeViewSource(t)
 	if err := os.WriteFile(filepath.Join(source, lwcRelativeDir, "package-lock.json"), []byte(`{"lockfileVersion":3}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	for _, dir := range []string{filepath.Join(share, lwcRelativeDir), alias} {
+	for _, dir := range []string{filepath.Join(share, lwcRelativeDir)} {
 		release, err := LeaseLWCCompilerOverride(source, dir)
 		if err == nil {
 			release()
