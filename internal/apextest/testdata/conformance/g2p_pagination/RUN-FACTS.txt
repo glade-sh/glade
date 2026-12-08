@@ -1,5 +1,5 @@
 Native Salesforce scratch-org observations archived in commit 14c622a9f3db6d0085fb20ebe914c3966e53a4cd.
-Source directory: advisor/oracle/neighbor-probes-r3/G1. Apex sources are the original synthetic probe bodies.
+Source directory: archived-advisor/oracle/neighbor-probes-r3/G1. Apex sources are the original synthetic probe bodies.
 org.tsv projects the native_observation column of each observations.tsv. All rows reached the reporting assertion.
 The harness bound anonymous and transient execution to the route API and deployed saved classes and triggers at the source API.
 Ordinary and nested classes ran from Execute Anonymous. The trigger stored its observation in Account.Description before insert.

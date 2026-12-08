@@ -66,8 +66,8 @@ clock to the captured second and checks all PDF bytes outside the freshly
 generated trailer identifiers. The separate identity test verifies their
 format and uniqueness, including between repeated renders of the same input.
 
-The archive is commit 5c5dde830e4d1d12ff5f9bb42af1484f826b1e01,
-grid-retriage-int6/chunks/chunk-11.jsonl. Native row ranges refer to org.tsv
+The archive is commit archived-campaign-capture,
+archived-grid/chunks/chunk-11.jsonl. Native row ranges refer to org.tsv
 in this directory and include all seven renders and the null rejection.
 
 api_version	archive_line	native_rows	base_stable_differences	fixed_stable_differences	run_specific_fields

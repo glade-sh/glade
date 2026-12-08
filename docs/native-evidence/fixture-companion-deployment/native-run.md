@@ -1,6 +1,6 @@
 # Fixture companion deployment
 
-The native observations are from commit `5c5dde830e4d1d12ff5f9bb42af1484f826b1e01`. Each range below identifies consecutive per-version rows in `grid-retriage-int6/chunks/`. The `diagnostics.tsv` file groups versions only when every native component, filename, message, line and column agrees, including repeated and dependent-class diagnostics.
+The native observations are from commit `archived-campaign-capture`. Each range below identifies consecutive per-version rows in `archived-grid/chunks/`. The `diagnostics.tsv` file groups versions only when every native component, filename, message, line and column agrees, including repeated and dependent-class diagnostics.
 
 The local replay started at `481bd978734143cf23a5b74ae4d25d65e2d151eb`. It staged the linked repository files, reconstructed the three test methods from their anonymous Apex fixtures, and checked the Git blob identity of every staged source against the capture manifest. Both the project and each Apex class sidecar used the source API under test. Non-class metadata retained its captured bytes. The local commands were `glade check --json --no-cache` and `glade test --class <entry> --json --no-cache --no-serve`.
 
@@ -44,7 +44,7 @@ Native rows are in `chunk-06.jsonl`, line 308.
 | U0344 | 50.0–52.0 | 14 | 0 | 0 | Ran and failed |
 | U0375 | 53.0 | 2 | 0 | 0 | Ran and failed |
 
-Glade staged the object, field, record type, sharing rule, permission set and flow files present in the capture manifests. The repository replay copies these non-class sources in `advisor/oracle/fold11-deployment/replay_deploy_keys.py`, lines 105–115. Its component comparison at lines 169–171 returns no comparison for an unmapped metadata kind.
+Glade staged the object, field, record type, sharing rule, permission set and flow files present in the capture manifests. The repository replay copies these non-class sources in `archived-advisor/oracle/fold11-deployment/replay_deploy_keys.py`, lines 105–115. Its component comparison at lines 169–171 returns no comparison for an unmapped metadata kind.
 
 ## Orchestration acceptance controls
 

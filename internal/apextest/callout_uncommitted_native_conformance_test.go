@@ -200,7 +200,7 @@ func TestCalloutUncommittedNativeConformance(t *testing.T) {
 
 // TestCalloutUncommittedFutureNativeConformance replays the saved tests from
 // round-three bucket de68a8c2fa using the same Apex and metadata as capture.
-// Source: campaign/advisor/oracle-fast-ledger-C1 at 8cd4ff168 (native
+// Source: an archived campaign branch at 8cd4ff168 (native
 // file suffixes f415eacdf2 and b5082a7219). The lexical probe is
 // remaining-67d7e3cc11f540f356c629ac and the qualified probe is
 // remaining-4d182b60631d6b0c2cbb70ab.

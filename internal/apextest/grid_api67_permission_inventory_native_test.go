@@ -8,7 +8,7 @@ import (
 )
 
 func TestGridAPI67PermissionInventoryNativeConformance(t *testing.T) {
-	// Native grid-retriage-int6 chunk 10, fixture-418450f2cfca9a7d1a7d, API 67.0.
+	// Native archived-grid chunk 10, fixture-418450f2cfca9a7d1a7d, API 67.0.
 	// The native log collector repeats the same two lines. The digest in each
 	// expected line covers the complete sorted list of enabled permissions.
 	classes := tier2ProbeClasses(t, "testdata/conformance/profile_permissions_system_administrator/grid_api67")

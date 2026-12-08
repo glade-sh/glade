@@ -1,6 +1,6 @@
 # USER_MODE field resolution by Apex source version
 
-Each entry point ran as a saved Apex test. The archived grid at commit `5c5dde830e4d1d12ff5f9bb42af1484f826b1e01` associates each entry point with its probe in `grid-retriage-int6/oracle-root/manifest-chunk-NN.jsonl`. The table cites the Salesforce outcomes in `grid-retriage-int6/chunks`. All cited rows failed with the intended `System.AssertException` capture. The join probes retain their Apex API label literal when their class metadata version changes. The three execution identity fields are redacted.
+Each entry point ran as a saved Apex test. The archived grid at commit `archived-campaign-capture` associates each entry point with its probe in `archived-grid/oracle-root/manifest-chunk-NN.jsonl`. The table cites the Salesforce outcomes in `archived-grid/chunks`. All cited rows failed with the intended `System.AssertException` capture. The join probes retain their Apex API label literal when their class metadata version changes. The three execution identity fields are redacted.
 
 | Entry point | Source APIs | Archive file and lines |
 | --- | --- | --- |

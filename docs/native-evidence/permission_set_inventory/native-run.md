@@ -6,8 +6,8 @@ APIs the project and all four class metadata versions were set to the request
 API. The Apex source was copied unchanged from the fixture’s `source` directory.
 
 The native digest and archive line come from the named chunk under
-`grid-retriage-int6/chunks` at Git commit
-`5c5dde830e4d1d12ff5f9bb42af1484f826b1e01`. Both methods reached their
+`archived-grid/chunks` at Git commit
+`archived-campaign-capture`. Both methods reached their
 deliberate assertion and returned an ISP_END envelope. Every envelope had
 149 rows, phase A, route test and the fixture's source constant.
 

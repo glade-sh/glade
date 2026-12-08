@@ -1,8 +1,8 @@
-Source: origin/campaign/advisor/version-oracle, commit 3297c1028a8a34d415942a848d10ece4c87ace71
+Source: origin/an archived campaign branch commit 3297c1028a8a34d415942a848d10ece4c87ace71
 Route: saved Apex tests (istest). Native rows: org.tsv; captured comparison: glade.tsv.
 The source README records scratch org deletion and the native sampling details.
 Surrogate family capture of the same probe, with the unencoded pipe delimiter (the rows above carry the same observation):
-Native source: campaign/advisor/version-oracle at 1099bcfca9d55def8d7e7a7607d30c15125c7365, advisor/oracle/families/regex-zero-width-utf16.
-Exact probe source: advisor/oracle-fast-data at 5e7b784dda71579b7352d8def6bc0c7f79e1c78f.
+Native source: an archived campaign branch at 1099bcfca9d55def8d7e7a7607d30c15125c7365, archived-advisor/oracle/families/regex-zero-width-utf16.
+Exact probe source: archived-advisor/oracle-fast-data at 5e7b784dda71579b7352d8def6bc0c7f79e1c78f.
 Saved Apex test in the default scratch shape at the recorded APIs.
 The retained debug rows decode the native pipe delimiter.

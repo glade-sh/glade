@@ -1,5 +1,5 @@
-Native source: campaign/advisor/oracle-fast-ledger-C1 at b5082a7219cf7fb1f0565a58e8ca3bacf6304c9b.
-Exact probe source: advisor/oracle-fast-data at 5e7b784dda71579b7352d8def6bc0c7f79e1c78f.
+Native source: an archived campaign branch at b5082a7219cf7fb1f0565a58e8ca3bacf6304c9b.
+Exact probe source: archived-advisor/oracle-fast-data at 5e7b784dda71579b7352d8def6bc0c7f79e1c78f.
 Saved Apex test in the default scratch shape at APIs 50–68.
 The retained debug rows decode the native pipe delimiter.
 The captured query and exception do not reference the other sweep metadata.

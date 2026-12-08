@@ -1,10 +1,10 @@
 Existing native capture at a74366f386db7a00073b4750facafe53df382a09.
-Source: advisor/oracle/NEIGHBOR-PROBES-RESULTS-r3-G5.tsv lines 2 and 4.
+Source: archived-advisor/oracle/NEIGHBOR-PROBES-RESULTS-r3-G5.tsv lines 2 and 4.
 The source groups identical outcomes for saved tests at class APIs 50.0 through 59.0.
 org.tsv retains those recorded ranges. The <major> in the recorded token
 name is the deployed class name suffix. The test fixture uses the same
 version-specific class and helper names as the native run.
 Scratch definition: plain Developer. Observation transport: intentional
 System.assert(false) from G5Lookup<major>.reserved or .token, payload after G5|.
-The synthetic sources are in advisor/oracle/neighbor-probes-r3/G5/vmcore/01-03-type.
+The synthetic sources are in archived-advisor/oracle/neighbor-probes-r3/G5/vmcore/01-03-type.
 The existing type-lookup-namespace/r3g5-2 sources use the suffix Probe for Version.

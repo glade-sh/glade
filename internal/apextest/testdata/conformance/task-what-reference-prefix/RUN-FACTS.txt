@@ -1,6 +1,5 @@
-Oracle ref: campaign/advisor/version-oracle
-Oracle commit: 1099bcfca9d55def8d7e7a7607d30c15125c7365
-Source directory: advisor/oracle/families/task-what-reference-prefix
+Oracle ref: an archived campaign branch commit: 1099bcfca9d55def8d7e7a7607d30c15125c7365
+Source directory: archived-advisor/oracle/families/task-what-reference-prefix
 Route: saved Apex @IsTest method at the class API in org.tsv.
 Native observations: org.tsv, copied verbatim with cases.tsv and the probe sources.
 Glade baseline: glade.tsv from the advisor branch. See the source README.md for capture notes.

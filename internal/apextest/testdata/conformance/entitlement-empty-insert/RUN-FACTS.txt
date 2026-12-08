@@ -1,4 +1,4 @@
-Source: origin/campaign/advisor/version-oracle, advisor/oracle/families/entitlement-empty-insert.
+Source: origin/an archived campaign branch archived-advisor/oracle/families/entitlement-empty-insert.
 The oracle README records the native scratch cleanup and sampled saved-test API versions.
 Original org.tsv and probes are preserved without recapture.
 Oracle commit: 3297c1028a8a34d415942a848d10ece4c87ace71.

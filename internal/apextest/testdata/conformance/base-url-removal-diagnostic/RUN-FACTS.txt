@@ -1,7 +1,4 @@
-origin_branch=campaign/advisor/version-oracle
-origin_commit=1099bcfca9d55def8d7e7a7607d30c15125c7365
-origin_directory=advisor/oracle/families/base-url-removal-diagnostic
-native_platform=Salesforce scratch org
+origin_branch=an archived campaign branch scratch org
 source_api_binding=ApexClass metadata
 cleanup=verified in the source family README
 route=saved Apex class deployment and selected @IsTest method

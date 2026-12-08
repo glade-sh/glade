@@ -2,7 +2,7 @@
 
 Fixture: `internal/apextest/testdata/conformance/site_path_prefix/` (cases.tsv, org.tsv, RUN-FACTS.txt).
 
-Captured 2026-11-22 with `advisor/ops/v2/capture.sh` (capture-v7, rename mode), fresh 1-day scratch orgs,
+Captured 2026-11-22 with `archived-advisor/ops/v2/capture.sh` (capture-v7, rename mode), fresh 1-day scratch orgs,
 deleted and verified after each run. Probe source: `SiteProbe.cls.txt` (a try/catch wrapper around one
 `Site.*` call, run from anonymous Apex and from one `@IsTest` method per call).
 

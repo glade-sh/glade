@@ -1,4 +1,4 @@
-Native observations and probe sources copied from origin/campaign/advisor/version-oracle, advisor/oracle/families/content-asset-enabled-insert.
+Native observations and probe sources copied from origin/an archived campaign branch archived-advisor/oracle/families/content-asset-enabled-insert.
 Source README reports Salesforce scratch-org captures and verified scratch deletion. The original captures used saved @IsTest methods at API versions 50.0, 58.0, 62.0, and 68.0. org.tsv is the native oracle; glade.tsv records the prior Glade replay.
 The original and Base64-encoded two-record probes are separate controls. Native debug transport converts the pipe delimiter to an HTML entity in unencoded output.
 Oracle commit: 3297c1028a8a34d415942a848d10ece4c87ace71.

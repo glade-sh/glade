@@ -1,4 +1,4 @@
-Source: origin/campaign/advisor/version-oracle at 3297c1028a8a34d415942a848d10ece4c87ace71, advisor/oracle/families/idea-empty-insert.
+Source: origin/an archived campaign branch at 3297c1028a8a34d415942a848d10ece4c87ace71, archived-advisor/oracle/families/idea-empty-insert.
 The oracle README records native scratch deletion verification and saved-test rows at API 50, 58, 62 and 68.
 Original org.tsv and probes are preserved without recapture. No native change was observed at the sampled versions.
 

@@ -2,7 +2,7 @@ Salesforce native calendar observations
 
 Salesforce ran CalendarSettingsObservation.berlin, .german, and .utc at each Apex class API version from 50.0 through 68.0 on 2026-11-25. Each returned a failed test with exception type System.AssertException and message Assertion Failed: CALENDAR_ROW| followed by a JSON array of 20 strings.
 
-native-calendar.tsv preserves the JSON suffix of each of those 57 messages verbatim. The native outcomes are archived at commit 9f9088123a5b99ba7cd7feceac83c962ac56ce40 in grid-retriage-int6/chunks/chunk-02.jsonl (German and UTC) and grid-retriage-int6/chunks/chunk-04.jsonl (Berlin). The archived Apex class, custom object, and four fields match this fixture byte for byte.
+native-calendar.tsv preserves the JSON suffix of each of those 57 messages verbatim. The native outcomes are archived at commit 9f9088123a5b99ba7cd7feceac83c962ac56ce40 in archived-grid/chunks/chunk-02.jsonl (German and UTC) and archived-grid/chunks/chunk-04.jsonl (Berlin). The archived Apex class, custom object, and four fields match this fixture byte for byte.
 
 With the default Glade test clock on 481bd978734143cf23a5b74ae4d25d65e2d151eb, all 57 messages differed at exactly three zero-based positions. Position 0 reports the UTC clock instant, position 11 reports the local date, and position 12 reports the formula field for that date. Glade used 2026-05-13 at 12:00:00 UTC. Salesforce recorded the instant of each execution.
 

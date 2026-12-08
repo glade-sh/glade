@@ -1,1 +1,0 @@
-<apex:page docType="html-5.0"><apex:outputText value="{!$Permission.PsrPerm}" /></apex:page>

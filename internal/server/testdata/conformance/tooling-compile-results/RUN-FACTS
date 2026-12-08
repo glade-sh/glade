@@ -1,4 +1,4 @@
-Source: campaign/advisor/version-oracle, advisor/oracle/families/tooling-compile-results.
+Source: an archived campaign branch archived-advisor/oracle/families/tooling-compile-results.
 Native: empty Developer scratch org, Tooling REST POST apexCompileResults with JSON body {}.
 Versions 50.0-66.0 were captured in a fresh scratch org; 67.0-68.0 were retained from an earlier packet. Both report deletion verification.
 Original rows record HTTP status only; response bodies are not established by those rows.

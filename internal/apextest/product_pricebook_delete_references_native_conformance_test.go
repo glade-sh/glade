@@ -13,8 +13,7 @@ import (
 
 // ProductDeleteProbe62 is the c9308c19df grid source
 // loose-8f16f20e0cfc03d866c021cf. The native observations come from the
-// verified ledger/native-s12-13-14-15of20.jsonl on campaign/advisor/oracle-fast-ledger-C0
-// at a13a222a28fd. They bind both source classes to the default Developer
+// verified ledger/native-s12-13-14-15of20.jsonl on an archived campaign branch at a13a222a28fd. They bind both source classes to the default Developer
 // shape at every captured source API. The Apex probe reports the first 120
 // characters of each error and the surviving line-item reference counts.
 func TestProductPricebookDeleteReferencesNativeConformance(t *testing.T) {

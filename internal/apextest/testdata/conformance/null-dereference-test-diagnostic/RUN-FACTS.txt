@@ -1,11 +1,11 @@
 Original capture
 
-Source: campaign/advisor/version-oracle at 1099bcfca9d55def8d7e7a7607d30c15125c7365
-Path: advisor/oracle/families/null-dereference-test-diagnostic
+Source: an archived campaign branch at 1099bcfca9d55def8d7e7a7607d30c15125c7365
+Path: archived-advisor/oracle/families/null-dereference-test-diagnostic
 The Apex sources, cases.tsv, org.tsv and glade.tsv are copied byte for byte.
-The family README and advisor/oracle/RUN-TIER2-2026-11-24.md record verified
+The family README and archived-advisor/oracle/RUN-TIER2-2026-11-24.md record verified
 scratch-org cleanup. glade.tsv is the original before report bound to the Tier 1
-binary documented in advisor/oracle/RUN-TIER1-2026-11-24.md. It is not an oracle.
+binary documented in archived-advisor/oracle/RUN-TIER1-2026-11-24.md. It is not an oracle.
 There are 72 original native results (18 named tests at APIs 50, 58, 62 and 68).
 
 Supplemental capture, 2026-11-25 UTC

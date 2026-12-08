@@ -2,7 +2,7 @@
 
 The saved Apex tests and metadata come from the three sharing_access fixture projects under `internal/apextest/testdata/conformance`. The versioned observations and case table are in `sharing_access_versions` in that directory. The grid uses the selected source API for the test class and its companions. The assertions return the result of the operation, including the stored field or row count where applicable.
 
-The table below identifies the archived native rows in commit `5c5dde830e4d1d12ff5f9bb42af1484f826b1e01` (2026-11-27). Paths are relative to `grid-retriage-int6/chunks`. The manifest in `grid-retriage-int6/oracle-root/manifest-chunk-NN.jsonl` associates each probe with its entry point. Every cited result has status `fail` and exception type `System.AssertException`.
+The table below identifies the archived native rows in commit `archived-campaign-capture` (2026-11-27). Paths are relative to `archived-grid/chunks`. The manifest in `archived-grid/oracle-root/manifest-chunk-NN.jsonl` associates each probe with its entry point. Every cited result has status `fail` and exception type `System.AssertException`.
 
 | Entry point | API versions | Native rows |
 | --- | --- | --- |

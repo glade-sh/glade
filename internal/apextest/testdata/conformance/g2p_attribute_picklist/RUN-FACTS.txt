@@ -1,4 +1,4 @@
-Historical native observations from 437e7091a05a2d94b606eb7c6c8d15e979c4920a, advisor/oracle/neighbor-probes-r5/G2/org.tsv. Rows preserve the recorded version, route and diagnostic order.
+Historical native observations from 437e7091a05a2d94b606eb7c6c8d15e979c4920a, archived-advisor/oracle/neighbor-probes-r5/G2/org.tsv. Rows preserve the recorded version, route and diagnostic order.
 Captured 2026-12-02T03:29:34.989041+00:00 through 2026-12-02T03:30:00.235022+00:00.
 Fresh Developer scratch org with PaymentPlatform, OrderManagement, Communities, B2BCommerce and PersonAccounts. Orders and communities enabled.
 sf apex run used the API in each row. Saved class and trigger metadata used the class_api and trigger_api columns. Outcomes retain all ordered probe debug messages, excluding their constant routing prefix.

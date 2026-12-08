@@ -9,9 +9,9 @@ an outer rejection also fired those triggers on the surviving rows.
 ## Salesforce observations
 
 The table below identifies the archived Salesforce results at revision
-`5c5dde830e4d1d12ff5f9bb42af1484f826b1e01`. Each range contains one
+`archived-campaign-capture`. Each range contains one
 native row per API from 50.0 through 68.0, in ascending order. Chunk paths
-are relative to `grid-retriage-int6/chunks`. The complete assertion messages
+are relative to `archived-grid/chunks`. The complete assertion messages
 and exception types are preserved in
 `internal/apextest/testdata/conformance/assignment_save_no_default/org.tsv`.
 Each named test deliberately fails its final assertion to report the observation.

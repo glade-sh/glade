@@ -4,7 +4,7 @@ The inputs are the four saved test methods in each of `SamProbe62`, `SamProbe66`
 
 ## APIs 50.0 through 58.0
 
-The archived Salesforce results are in commit `5c5dde830e4d1d12ff5f9bb42af1484f826b1e01`, under `grid-retriage-int6/chunks/chunk-NN.jsonl`. The corresponding `oracle-root/manifest-chunk-NN.jsonl` maps each probe to its class and method. Each range below contains nine consecutive API versions in ascending order. All 144 native outcomes report a failed test with type `System.AssertException`. The test deliberately throws the assertion to return the caught DML exception and its fields. The four class copies agree for each method and API, so `sharing_access_modes/delete_sharing/org.tsv` stores their common message once.
+The archived Salesforce results are in commit `archived-campaign-capture`, under `archived-grid/chunks/chunk-NN.jsonl`. The corresponding `oracle-root/manifest-chunk-NN.jsonl` maps each probe to its class and method. Each range below contains nine consecutive API versions in ascending order. All 144 native outcomes report a failed test with type `System.AssertException`. The test deliberately throws the assertion to return the caught DML exception and its fields. The four class copies agree for each method and API, so `sharing_access_modes/delete_sharing/org.tsv` stores their common message once.
 
 | Class | Method | Chunk | Lines |
 | --- | --- | --- | --- |

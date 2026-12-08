@@ -1,4 +1,4 @@
-Source: campaign/advisor/version-oracle, advisor/oracle/families/tooling-tests.
+Source: an archived campaign branch archived-advisor/oracle/families/tooling-tests.
 Native: Developer scratch org; original capture and cleanup provenance are in the source family README.
 Follow-up: 2026-11-24, empty Developer scratch org, authenticated Salesforce CLI REST transport (Content-Type application/json; no Accept header); bodies.tsv contains full JSON response bodies at the requested boundary and control versions. Scratch deletion succeeded.
 Follow-up intermediate APIs 65.0 and 66.0: empty Developer scratch org, same authenticated CLI GET and Content-Type application/json; scratch deletion succeeded.

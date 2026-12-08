@@ -1,6 +1,6 @@
 Existing native capture at a74366f386db7a00073b4750facafe53df382a09.
-Source: advisor/oracle/NEIGHBOR-PROBES-RESULTS-r3-G5.tsv lines 5 and 7,
-and advisor/oracle/neighbor-probes-r3/G5/vmcore/04-06-task/full-targets.tsv.
+Source: archived-advisor/oracle/NEIGHBOR-PROBES-RESULTS-r3-G5.tsv lines 5 and 7,
+and archived-advisor/oracle/neighbor-probes-r3/G5/vmcore/04-06-task/full-targets.tsv.
 Scratch definition: plain Developer. Each saved class and helper used the
 API indicated by its numeric suffix. The intentional assertion in the test
 returned the displayed target list following G5|.

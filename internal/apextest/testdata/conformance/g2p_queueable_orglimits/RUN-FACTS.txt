@@ -1,4 +1,4 @@
-Existing Salesforce capture, 2026-11-25 UTC. Source commit 20dc6135f938a9e4a8897f331339c1a66942b167, advisor/oracle/NEIGHBOR-PROBES-RESULTS.tsv:74, probe 73.
-summary/org.tsv preserves the original summary row, including the historical Glade comparison. org.tsv preserves the seven individual rows at advisor/oracle/neighbor-probes/org.tsv:56 through 62. The summary covers API 50 and 51 as well.
-The original synthetic class is from advisor/oracle/neighbor-probes/073-project/force-app/main/default/classes/NeighborLimit50Test.cls. Only its class name varies by API. Test.stopTest runs the queueable. Its assertion carries the three observed key flags in order.
+Existing Salesforce capture, 2026-11-25 UTC. Source commit 20dc6135f938a9e4a8897f331339c1a66942b167, archived-advisor/oracle/NEIGHBOR-PROBES-RESULTS.tsv:74, probe 73.
+summary/org.tsv preserves the original summary row, including the historical Glade comparison. org.tsv preserves the seven individual rows at archived-advisor/oracle/neighbor-probes/org.tsv:56 through 62. The summary covers API 50 and 51 as well.
+The original synthetic class is from archived-advisor/oracle/neighbor-probes/073-project/force-app/main/default/classes/NeighborLimit50Test.cls. Only its class name varies by API. Test.stopTest runs the queueable. Its assertion carries the three observed key flags in order.
 The source run records report scratch-org deletion and verification.

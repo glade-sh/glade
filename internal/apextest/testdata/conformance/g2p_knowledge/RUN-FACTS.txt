@@ -1,5 +1,5 @@
 Source commit dfc63f4ebeec1d9d86cab11e67414abe844f85db
-Source table advisor/oracle/NEIGHBOR-PROBES-RESULTS.tsv
+Source table archived-advisor/oracle/NEIGHBOR-PROBES-RESULTS.tsv
 The first five columns are reproduced verbatim. Probe IDs refer to the source table.
 The 2026-11-25 capture used synthetic fixtures and verified deletion of its scratch orgs.
 The Developer definition enabled Knowledge through its setting alone. The seven fields and the enabled reference values are in internal/storage/testdata/knowledge_entity_picklists/org.tsv:27.

@@ -2,7 +2,7 @@ Blob.toPdf trailer IDs
 
 The owned PdfProbeTest.probeB test calls Blob.toPdf('<p>same</p>') twice in one execution. Its assertion records both PDF trailer ID pairs in determinism.info1.id and determinism.info2.id. The table preserves those two fields verbatim at each class API version. All 76 observed 128-bit values are distinct across the 19 executions.
 
-The full Salesforce assertion messages are in commit 5c5dde830e4d1d12ff5f9bb42af1484f826b1e01, file grid-retriage-int6/chunks/chunk-11.jsonl, lines 364–382. The fixture is fixture-0188bdf085d34d12e8ba. The PDF creation dates in those messages are from 2026-11-25 UTC. No scratch org was created for this extraction.
+The full Salesforce assertion messages are in commit archived-campaign-capture, file archived-grid/chunks/chunk-11.jsonl, lines 364–382. The fixture is fixture-0188bdf085d34d12e8ba. The PDF creation dates in those messages are from 2026-11-25 UTC. No scratch org was created for this extraction.
 
 Full assertion comparison before the layout repair
 

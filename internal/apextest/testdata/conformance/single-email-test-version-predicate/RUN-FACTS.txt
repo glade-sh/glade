@@ -1,6 +1,3 @@
-source=campaign/advisor/version-oracle
-source_commit=b136586591bff4825e32c46c934c4c72b8d727b9
-route=istest
-native_scratch_deletion=verified (oracle README)
+source=an archived campaign branch (oracle README)
 native_apis=50.0,58.0,62.0,68.0
 observations=org.tsv; sources and cases.tsv from the same oracle family

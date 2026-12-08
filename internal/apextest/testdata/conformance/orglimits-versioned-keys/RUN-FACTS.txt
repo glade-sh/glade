@@ -1,4 +1,4 @@
-Source: origin/campaign/advisor/version-oracle, commit fd22a5bb0764c4c57dd9dd3c4a7f80a080e04ad4, advisor/oracle/families/orglimits-versioned-keys.
+Source: origin/an archived campaign branch commit fd22a5bb0764c4c57dd9dd3c4a7f80a080e04ad4, archived-advisor/oracle/families/orglimits-versioned-keys.
 Rows are transcribed native observations; cases.tsv maps routes, source files, and API versions. The upstream README records scratch-org cleanup for the follow-up captures.
 Follow-up 2026-11-24: one new Developer scratch org, same saved test class deployed alternately with and without the try/catch, at APIs 52, 59, 68. All six assertions exposed the key list; deletion command succeeded. followup.tsv retains the assertion messages. Both shapes included DailyFunctionsApiCallLimit at all three versions.
 Coordinator decision: the retained no-try key absence is org-specific. The replay preserves and executes all 61 original rows, compares the other keys on 18 conflicting rows, and requires the key to be present in Glade's default org. It also replays all six matched follow-up observations exactly. No inference about a try-block-dependent platform rule is made.

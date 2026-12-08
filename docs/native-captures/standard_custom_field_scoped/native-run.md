@@ -4,7 +4,7 @@ Fresh 30-day Developer scratch org on a campaign Dev Hub, deleted after capture 
 
 The native grid ran the six named administrator tests from the standard custom field scoped fixture at class APIs 50.0–61.0 and 63.0–66.0. The manifest class bodies, Account field definitions and permission set are byte-identical to the fixture. The fixture’s `org.tsv` contains the original native observations at 62.0, 67.0 and 68.0, including the scoped field-grant control.
 
-The rows in the fixture’s `admin_partial/org.tsv` preserve the status, exception type and complete assertion message from the `native` field at revision `5c5dde830e4d1d12ff5f9bb42af1484f826b1e01`, under `grid-retriage-int6/chunks/`. The matching `oracle-root/manifest-chunk-*.jsonl` files identify the class and method for each probe.
+The rows in the fixture’s `admin_partial/org.tsv` preserve the status, exception type and complete assertion message from the `native` field at revision `archived-campaign-capture`, under `archived-grid/chunks/`. The matching `oracle-root/manifest-chunk-*.jsonl` files identify the class and method for each probe.
 
 | Entry | Source | Lines |
 | --- | --- | --- |

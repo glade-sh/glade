@@ -1,6 +1,6 @@
 # Saved Apex secured query captures
 
-The archived Salesforce observations in `org.tsv` come from `grid-retriage-int6/chunks/` at commit `5c5dde830e4d1d12ff5f9bb42af1484f826b1e01` (November 27, 2026). The source column identifies the original file and line. Each row retains the selected method, status, exception type, and assertion message. Environment-specific record IDs in the four JSON slots `orgId`, `profileId`, `userId`, and `Id` use the archive's `<id>` placeholder. Query messages and inaccessible-field collections are preserved in full.
+The archived Salesforce observations in `org.tsv` come from `archived-grid/chunks/` at commit `archived-campaign-capture` (November 27, 2026). The source column identifies the original file and line. Each row retains the selected method, status, exception type, and assertion message. Environment-specific record IDs in the four JSON slots `orgId`, `profileId`, `userId`, and `Id` use the archive's `<id>` placeholder. Query messages and inaccessible-field collections are preserved in full.
 
 | Saved Apex method | Repository fixture | Archived probe |
 | --- | --- | --- |

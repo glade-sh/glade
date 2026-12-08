@@ -15,7 +15,7 @@ The 25 selected methods account for 475 Salesforce deployment failures across so
 
 ## Per-version comparison
 
-[pairs.tsv](../../../internal/apextest/testdata/conformance/g3fix_ledger/deployment_companions/pairs.tsv) indexes the original Salesforce capture by chunk and line, then gives the fresh Glade deployment check and the selected method's execution status. The source archive is `grid-retriage-int6/chunks/` at Git revision `5c5dde830e4d1d12ff5f9bb42af1484f826b1e01`. The receipts span 2026-11-25 18:08 UTC through 2026-11-26 03:48 UTC. Each entry appears once at each integer API from 50.0 through 68.0.
+[pairs.tsv](../../../internal/apextest/testdata/conformance/g3fix_ledger/deployment_companions/pairs.tsv) indexes the original Salesforce capture by chunk and line, then gives the fresh Glade deployment check and the selected method's execution status. The source archive is `archived-grid/chunks/` at Git revision `archived-campaign-capture`. The receipts span 2026-11-25 18:08 UTC through 2026-11-26 03:48 UTC. Each entry appears once at each integer API from 50.0 through 68.0.
 
 [diagnostics.jsonl](../../../internal/apextest/testdata/conformance/g3fix_ledger/deployment_companions/diagnostics.jsonl) contains each distinct set of errors. A pair refers to the same set on both sides only when the component type, full name, filename, message, line, column and multiplicity all agree. The `matched_errors` count includes partial overlaps. Null locations preserve omitted locations in the receipt. JSON string encoding preserves carets, line breaks and leading spaces inside messages. The `none` set has zero errors. No selected Salesforce deployment reports a version-gated method error.
 
@@ -25,7 +25,7 @@ The local run used Glade at `481bd978734143cf23a5b74ae4d25d65e2d151eb`. Each pro
 
 The archive's `oracle_metadata.py` staged identical inputs once per version, yielding 171 distinct deployment bundles. It wrote the project version and the versioned class, trigger and page sidecars. Manual inspection confirmed that non-class metadata reached the staging directory, including object fields, record types, permission sets, pages and triggers where declared. The category group and the two omitted custom objects were absent from their respective input lists.
 
-For each bundle the run used the repository's [deployment oracle build](../../../advisor/oracle/fold11-deployment/tools/build-oracle-glade.py) with `GLADE_ORACLE_DEPLOY_CHECK=1` and `glade check --json --no-cache --no-progress`. The stock binary separately ran `glade test --class <class> --json --read-only --no-cache --no-progress --no-parallel-methods --parallelism 1` on that same project. The method column records the selected method's result, including failures after execution began.
+For each bundle the run used the repository's deployment oracle build (archived outside this repository) with `GLADE_ORACLE_DEPLOY_CHECK=1` and `glade check --json --no-cache --no-progress`. The stock binary separately ran `glade test --class <class> --json --read-only --no-cache --no-progress --no-parallel-methods --parallelism 1` on that same project. The method column records the selected method's result, including failures after execution began.
 
 ## Change-event controls
 

@@ -72,6 +72,7 @@ The supported window is Apex 62.0-68.0, LWC and Visualforce 59.0-67.0.
 Apex source API below 62.0, including legacy 24.0, 29.0, 36.0, 39.0, and 40.0
 behavior, is unsupported. The loader preserves well-formed historical declarations
 from 50.0 onward. Earlier declarations receive an advisory and run at 50.0.
+Behavior at 50.0-61.0 is kept for compatibility and sits outside the supported window.
 Malformed and future source versions fail explicitly.
 
 The ordinary REST versions are 60.0, 65.0, 66.0, 67.0, and 68.0. The project

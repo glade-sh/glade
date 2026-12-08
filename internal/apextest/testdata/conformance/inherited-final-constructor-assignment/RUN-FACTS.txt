@@ -1,2 +1,2 @@
-Source: origin/campaign/advisor/version-oracle, advisor/oracle/families/inherited-final-constructor-assignment.
+Source: origin/an archived campaign branch archived-advisor/oracle/families/inherited-final-constructor-assignment.
 Native org.tsv records saved isTest execution at APIs 50, 58-62, and 68. No native boundary was observed; intermediate versions are not native captures.

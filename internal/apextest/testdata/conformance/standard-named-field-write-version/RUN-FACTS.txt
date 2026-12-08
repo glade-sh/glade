@@ -1,4 +1,4 @@
-Source: origin/campaign/advisor/version-oracle, advisor/oracle/families/standard-named-field-write-version.
+Source: origin/an archived campaign branch archived-advisor/oracle/families/standard-named-field-write-version.
 Native rows and probe sources copied without alteration; see README.md and cases.tsv for routes and capture details.
 Oracle records verified scratch deletion; saved-test rows show 66.0 acceptance and 67.0 rejection for both fields.
 Historical anonymous rows derive from existing standard_assignment_edges captures, not fresh native executions.

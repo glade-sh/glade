@@ -5,7 +5,7 @@ The checked-in Apex projects exercise a change-event trigger, a queueable enqueu
 Each row preserves the native exception type and complete assertion message. The receipt column gives the source file and line. Its prefixes identify these revisions.
 
 - C0 identifies the Salesforce terminal receipts on the oracle-fast-ledger-C0 branch at ea672133b9e83c7ff08af582d1b806ba1c3bec69.
-- INT6 is the native outcome in grid-retriage-int6 at 5c5dde830e4d1d12ff5f9bb42af1484f826b1e01, under the grid-retriage-int6 directory.
+- INT6 is the native outcome in archived-grid at archived-campaign-capture, under the archived-grid directory.
 - base is the visibility capture at 481bd978734143cf23a5b74ae4d25d65e2d151eb. Its observation follows the assertion prefix emitted by the fixture.
 
 [Native observations](../../../internal/apextest/testdata/conformance/test_context_permissions/org.tsv)

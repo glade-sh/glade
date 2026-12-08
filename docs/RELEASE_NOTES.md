@@ -4,7 +4,7 @@
 
 <a name="v040"></a>
 
-## v0.4.0
+## v0.4.0 - 2026-12-08
 
 Since v0.3.19, Glade has expanded coverage of saved Apex, local Salesforce
 API requests, and Visualforce pages. The conformance tests exercise specific
@@ -95,7 +95,8 @@ test:
 
 - A controller-backed Visualforce page can resolve a custom label by name
   inside `apex:repeat`. The page remains available through `Page`, and
-  rendering uses the label value for each iteration.
+  rendering uses the label value for each iteration. This is covered by a
+  synthetic regression test; no native capture exists for this render.
 - Preview and `PageReference.getContent()` use the same set of accepted pages
   when resolving includes. Standard set controller pages load the readable
   fields referenced by their markup.
@@ -143,6 +144,10 @@ test:
 
 - The [v0.4.0 known issues](KNOWN-ISSUES.md) cover test heap
   accounting, safe VS Code local data exports, and Windows installation.
+
+### Release validation
+
+- The release candidate passed the real-project corpus gate with no new outcomes, and the full host run of the candidate passed with zero failures.
 
 ## v0.3.19 - 2026-12-01
 

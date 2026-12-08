@@ -1,3 +1,3 @@
-Source: campaign/advisor/version-oracle at 1099bcfca9d55def8d7e7a7607d30c15125c7365, advisor/oracle/families/profile-field-createable-version.
+Source: an archived campaign branch at 1099bcfca9d55def8d7e7a7607d30c15125c7365, archived-advisor/oracle/families/profile-field-createable-version.
 Route: selected saved Apex test in the default scratch-org shape at each recorded API.
 Only the captured OBS delimiter is decoded for comparison. The original probe class and its called helper are retained.

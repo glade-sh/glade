@@ -1,4 +1,4 @@
-Source: advisor/oracle/families/query-with-binds-overload-diagnostic/ at fd22a5bb0764c4c57dd9dd3c4a7f80a080e04ad4
+Source: archived-advisor/oracle/families/query-with-binds-overload-diagnostic/ at fd22a5bb0764c4c57dd9dd3c4a7f80a080e04ad4
 Native capture identifiers: floor50-qwb-two
 API versions: 50.0 through 68.0
 Native scratch cleanup: verified by oracle report

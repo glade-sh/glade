@@ -1,7 +1,7 @@
 # INT6 neighbor probe conformance
 
 Glade replayed the captured Salesforce operations against candidate `761a77253f5ec15e63ba0d44626e6fd08b963228`.
-The captures are from `7ad7975c0a5a85175b8a460141e777f371c963cb` under `advisor/oracle/neighbor-probes-int6/results/`.
+The captures are from `7ad7975c0a5a85175b8a460141e777f371c963cb` under `archived-advisor/oracle/neighbor-probes-int6/results/`.
 Source fixtures came from the RV design at `d5b4d3b8a7ec44afbcc1ca76c99b27642d4a8c8a`, the advisor design at `a7c424a781119bb8c5fd504db16bccce7d5adf4d`, and the capture branch for the diagnostic and heap reruns.
 
 Passing rows retain the matching `org.tsv` lines under `internal/gladecli/testdata/conformance/int6-probes/`. The aggregate tables identify the rows and the per-request captures identify the phase and outcome. Some aggregate `compile-error` labels represent successful anonymous execution or a runtime exception.

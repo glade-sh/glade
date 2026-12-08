@@ -13,7 +13,7 @@ was deleted.
 
 The API 67.0 and 68.0 results also match the original fixture captures at
 `012d4c2630e18f147f3c0c198d63ba8c10631680`,
-`grid-retriage-int6/chunks/chunk-04.jsonl`, lines 4812–4813.
+`archived-grid/chunks/chunk-04.jsonl`, lines 4812–4813.
 
 Fixture and native observations are under
 `internal/apextest/testdata/conformance/flow_decision_shapes`.

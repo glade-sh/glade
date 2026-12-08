@@ -1,13 +1,13 @@
 # USER_MODE relationship ORDER BY
 
 The native grid archived on 2026-11-27 in commit
-`5c5dde830e4d1d12ff5f9bb42af1484f826b1e01` identifies
+`archived-campaign-capture` identifies
 `V35IaShapesTest.rel_order` in
-`grid-retriage-int6/oracle-root/manifest-chunk-02.jsonl:161`.
+`archived-grid/oracle-root/manifest-chunk-02.jsonl:161`.
 Its Apex class is byte-identical to the class in this fixture.
 
 Rows 314–325 of the fixture’s [org.tsv](../../internal/apextest/testdata/conformance/user_mode_inaccessible_shapes/org.tsv) contain the static and dynamic observations decoded
-from the native capture assertions in `grid-retriage-int6/chunks/chunk-02.jsonl`,
+from the native capture assertions in `archived-grid/chunks/chunk-02.jsonl`,
 lines 2720–2731 of that commit, one per API from 50.0 through 61.0.
 The assertion carries the QueryException type, message and inaccessible-fields
 map for each query. The grid records 50.0 through 61.0 as its difference range.

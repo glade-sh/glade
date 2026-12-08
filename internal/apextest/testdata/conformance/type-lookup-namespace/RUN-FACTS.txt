@@ -1,11 +1,10 @@
-Oracle ref: campaign/advisor/version-oracle
-Oracle commit: 1099bcfca9d55def8d7e7a7607d30c15125c7365
-Source directory: advisor/oracle/families/type-lookup-namespace
+Oracle ref: an archived campaign branch commit: 1099bcfca9d55def8d7e7a7607d30c15125c7365
+Source directory: archived-advisor/oracle/families/type-lookup-namespace
 Route: saved Apex @IsTest method at the class API in org.tsv.
 Native observations: org.tsv, copied verbatim with cases.tsv and the probe sources.
 Glade baseline: glade.tsv from the advisor branch. See the source README.md for capture notes.
 Cleanup: the source README.md records verification of scratch-org deletion.
 Native boundary: API 59.0 resolves the local nested class, API 60.0 returns null.
-The Tier 1 gate-namespace-existing receipt is in advisor/oracle/RECEIPTS-2026-11-24.jsonl.
+The Tier 1 gate-namespace-existing receipt is in archived-advisor/oracle/RECEIPTS-2026-11-24.jsonl.
 Native capture SHA-256: 86a59e36b03e7e0dffcda2bfeff998edc0cb2df870ca4f1d925e7a019571529f
 Scratch cleanup receipt SHA-256: 261572f4762507b08668a01a96d9de9093277c5401262acf798f81bfda486b47
