@@ -1,0 +1,19 @@
+api	batch	anonymous_call	pre_existing	requests	results	seed_success	seed_isCreated	fresh_success	fresh_isCreated	service_succeeded	service_failed	service_created	service_updated	stored_key_name
+62.0	mixed	direct	1	2	2	true	false	true	true					fresh=New,seed=Updated
+62.0	mixed	wrapper	1	2	2	true	false	true	true	2	0	1	1	fresh=New,seed=Updated
+62.0	all-existing	direct	2	2	2	true	false	true	false					fresh=New,seed=Updated
+62.0	all-existing	wrapper	2	2	2	true	false	true	false	2	0	0	2	fresh=New,seed=Updated
+62.0	all-new	direct	0	2	2	true	true	true	true					fresh=New,seed=Updated
+62.0	all-new	wrapper	0	2	2	true	true	true	true	2	0	2	0	fresh=New,seed=Updated
+67.0	mixed	direct	1	2	2	true	false	true	true					fresh=New,seed=Updated
+67.0	mixed	wrapper	1	2	2	true	false	true	true	2	0	1	1	fresh=New,seed=Updated
+67.0	all-existing	direct	2	2	2	true	false	true	false					fresh=New,seed=Updated
+67.0	all-existing	wrapper	2	2	2	true	false	true	false	2	0	0	2	fresh=New,seed=Updated
+67.0	all-new	direct	0	2	2	true	true	true	true					fresh=New,seed=Updated
+67.0	all-new	wrapper	0	2	2	true	true	true	true	2	0	2	0	fresh=New,seed=Updated
+68.0	mixed	direct	1	2	2	true	false	true	true					fresh=New,seed=Updated
+68.0	mixed	wrapper	1	2	2	true	false	true	true	2	0	1	1	fresh=New,seed=Updated
+68.0	all-existing	direct	2	2	2	true	false	true	false					fresh=New,seed=Updated
+68.0	all-existing	wrapper	2	2	2	true	false	true	false	2	0	0	2	fresh=New,seed=Updated
+68.0	all-new	direct	0	2	2	true	true	true	true					fresh=New,seed=Updated
+68.0	all-new	wrapper	0	2	2	true	true	true	true	2	0	2	0	fresh=New,seed=Updated

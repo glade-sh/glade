@@ -1,0 +1,5 @@
+id	api	route	observation
+privateContactWithAssetAccount	62.0	istest	"{""statusCode"":""PRIVATE_CONTACT_ON_ASSET"",""message"":""Cannot parent an asset to an unparented contact"",""fields"":[]}"
+privateContactWithAssetAccount	67.0	istest	"{""statusCode"":""PRIVATE_CONTACT_ON_ASSET"",""message"":""Cannot parent an asset to an unparented contact"",""fields"":[]}"
+privateContactWithoutAssetAccount	62.0	istest	"{""statusCode"":""PRIVATE_CONTACT_ON_ASSET"",""message"":""Cannot parent an asset to an unparented contact"",""fields"":[]}"
+privateContactWithoutAssetAccount	67.0	istest	"{""statusCode"":""PRIVATE_CONTACT_ON_ASSET"",""message"":""Cannot parent an asset to an unparented contact"",""fields"":[]}"

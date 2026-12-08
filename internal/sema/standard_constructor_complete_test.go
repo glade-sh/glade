@@ -25,8 +25,8 @@ func TestStandardConstructorCompleteNativeColdWarmRoutes(t *testing.T) {
 	if err := json.Unmarshal(raw, &rows); err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 54 {
-		t.Fatalf("native matrix=%d, want 54", len(rows))
+	if len(rows) != 19*27 {
+		t.Fatalf("native matrix=%d, want %d", len(rows), 19*27)
 	}
 	for _, row := range rows {
 		t.Run(row.API+"/"+row.Route+"/"+row.Object+"/"+row.Case, func(t *testing.T) {

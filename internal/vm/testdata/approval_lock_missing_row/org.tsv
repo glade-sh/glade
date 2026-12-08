@@ -1,0 +1,12 @@
+api_version	route	case	exception	message
+61.0	anonymous	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+61.0	anonymous	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+61.0	anonymous	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+61.0	anonymous	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+61.0	anonymous	Account without an ID	System.StringException	Invalid id at index 0: null
+61.0	istest	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+61.0	istest	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+61.0	istest	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+61.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+61.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
+61.0	anonymous	stored Account with preference enabled	(none)	(none)

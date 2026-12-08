@@ -53,8 +53,14 @@ separate from each component's explicit metadata version.
 
 ## Starting The Shell
 
+Release installs include the toolchain. For a source build, run
+`npm ci --prefix third_party/lwc` in the Glade checkout, then run
+`glade toolchain install --from /path/to/glade` before starting the shell from
+your Salesforce project. The database and named context examples assume the
+seeded database and configuration described in [Local LWC shell](LWC_LOCAL_SHELL.md).
+
 ```bash
-glade toolchain install
+glade toolchain status
 glade dev lwc --project . --open
 glade dev lwc --project . --db .glade/envs/lwc-preview.sqlite --open
 glade dev lwc --project . --context accountRecord --open
@@ -183,7 +189,7 @@ authenticated Salesforce browser check and a matching local shell browser check:
 ```bash
 cd ../glade-tools
 go run ./cmd/glade-plugin-compat lwc capture \
-  --target-org <target-org> \
+  --target-org "$SF_TARGET_ORG" \
   --project ../glade/testdata/local-tests/lwc-shell \
   --targets app-page,custom-tab,url-addressable-component \
   --local-browser-capture \
@@ -197,7 +203,7 @@ URL:
 
 ```bash
 go run ./cmd/glade-plugin-compat lwc capture \
-  --target-org <target-org> \
+  --target-org local-fixture \
   --project ../glade/testdata/local-tests/lwc-shell \
   --targets community-page,package-phase1-base-components,phase3-base-components \
   --skip-deploy \

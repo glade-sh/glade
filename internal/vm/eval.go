@@ -99,6 +99,9 @@ func unescapeApexStringLiteral(text string) string {
 
 func evalUnary(op string, value Value) (Value, error) {
 	if value.Kind == ValueNull && (op == "-" || op == "+" || op == "~" || op == "!") {
+		if op == "+" && canonicalApexScalarType(value.Type) == "String" {
+			return value, nil
+		}
 		return Null, newNullDereferenceError("unary operand")
 	}
 	switch op {

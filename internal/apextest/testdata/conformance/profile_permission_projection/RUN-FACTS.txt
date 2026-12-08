@@ -1,0 +1,6 @@
+Profile and permission set projections
+
+On 2026-12-01, a fresh Developer scratch org with default features ran the
+same probe through Execute Anonymous and a deployed @IsTest method at source
+APIs 50 through 56, 62, and 68. Each row in org.tsv records the four query
+projections for each object in probe order.

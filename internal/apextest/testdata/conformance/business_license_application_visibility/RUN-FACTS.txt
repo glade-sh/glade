@@ -1,0 +1,22 @@
+Salesforce native run
+
+Source API versions: 62.0, 67.0
+Captured at: 2026-11-30, 2026-12-01
+Observed outcomes: org.tsv
+
+2026-11-30 10:26:22–10:26:29 UTC
+The health-cloud profile used a fresh Enterprise scratch org with
+HealthCloudAddOn. A separate Metadata API deployment of
+BusinessLicenseApplication.ProjectNote__c was rejected because
+BusinessLicenseApplication was absent.
+
+2026-12-01 07:01:09–07:01:19 UTC
+The health-cloud-multi-currency profile used a fresh Enterprise scratch org
+with HealthCloudAddOn and MultiCurrency.
+
+At API 62.0 and 67.0, both profiles reported false for global describe
+membership and qualified and unqualified Type.forName resolution in
+anonymous Apex and saved tests. The TSV records those three checks in that
+order. Anonymous Apex used each row's API version for the request. Saved
+tests pinned the same version in each Apex class's `<apiVersion>` metadata.
+Both scratch orgs were deleted after capture.

@@ -1,0 +1,10 @@
+Native capture on November 24–25, 2026 UTC, test route, saved-source APIs 50.0 and 51.0.
+Source: ScalarEdgesTest.format_controls and ScalarEdgesTest.null_format.
+API 50.0 probe IDs: methodfixture-a0bea33fd1a260c1d61e6c7a and methodfixture-5b9a53f7e17a8921b6ff1955.
+Salesforce evidence: org.tsv records the native outcomes.
+The TSV holds the complete JSON payloads inside the native assertion messages.
+
+Native recapture, 2026-12-02 UTC, Developer scratch org.
+Captured source APIs: 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0.
+ScalarEdgesTest.format_controls and ScalarEdgesTest.null_format ran with the saved class API pinned for each version. The observation column preserves both native JSON assertion payloads.
+New rows: 34. Scratch org deletion verified in the Dev Hub.

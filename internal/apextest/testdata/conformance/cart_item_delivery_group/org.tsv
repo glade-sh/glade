@@ -1,0 +1,13 @@
+api	route	method	outcome
+62.0	istest	direct	System.AssertException: Assertion Failed: OBS|loaded=First/First|siblingBefore=First/First|dbBefore=First|after=Second/Second|fresh=Second/Second|sibling=First/First|dbAfter=First|dbSibling=First
+62.0	istest	matched	System.AssertException: Assertion Failed: OBS|loaded=First/First|siblingBefore=First/First|dbBefore=First|after=Second/Second|fresh=Second/Second|sibling=First/First|dbAfter=First|dbSibling=First
+62.0	istest	retained	pass
+62.0	istest	sameGroup	System.AssertException: Assertion Failed: OBS|loaded=First/First|siblingBefore=First/First|dbBefore=First|after=First/First|fresh=First/First|sibling=First/First|dbAfter=First|dbSibling=First
+67.0	istest	direct	System.AssertException: Assertion Failed: OBS|loaded=First/First|siblingBefore=First/First|dbBefore=First|after=Second/Second|fresh=Second/Second|sibling=First/First|dbAfter=First|dbSibling=First
+67.0	istest	matched	System.AssertException: Assertion Failed: OBS|loaded=First/First|siblingBefore=First/First|dbBefore=First|after=Second/Second|fresh=Second/Second|sibling=First/First|dbAfter=First|dbSibling=First
+67.0	istest	retained	pass
+67.0	istest	sameGroup	System.AssertException: Assertion Failed: OBS|loaded=First/First|siblingBefore=First/First|dbBefore=First|after=First/First|fresh=First/First|sibling=First/First|dbAfter=First|dbSibling=First
+68.0	istest	direct	System.AssertException: Assertion Failed: OBS|loaded=First/First|siblingBefore=First/First|dbBefore=First|after=Second/Second|fresh=Second/Second|sibling=First/First|dbAfter=First|dbSibling=First
+68.0	istest	matched	System.AssertException: Assertion Failed: OBS|loaded=First/First|siblingBefore=First/First|dbBefore=First|after=Second/Second|fresh=Second/Second|sibling=First/First|dbAfter=First|dbSibling=First
+68.0	istest	retained	pass
+68.0	istest	sameGroup	System.AssertException: Assertion Failed: OBS|loaded=First/First|siblingBefore=First/First|dbBefore=First|after=First/First|fresh=First/First|sibling=First/First|dbAfter=First|dbSibling=First

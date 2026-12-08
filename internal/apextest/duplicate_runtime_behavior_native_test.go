@@ -211,7 +211,8 @@ func TestDuplicateRuntimeBehaviorNativeRoutes(t *testing.T) {
 	if len(keys) == 0 {
 		t.Fatal("no native rows")
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			index := loadTestIndex(t, duplicateRuntimeProject(t, api, keys))
 			org := capturedFixtureOrg(t, index, api)
@@ -277,7 +278,8 @@ func TestDuplicateRuntimeBehaviorNativeRoutes(t *testing.T) {
 func TestDuplicateRuntimeBehaviorCommittedReports(t *testing.T) {
 	t.Setenv("GLADE_STANDARD_DUPLICATE_RULES", "on")
 	rows := readDuplicateRuntimeRows(t)
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			version := api[:2]
 			index := loadTestIndex(t, duplicateRuntimeProject(t, api, []string{"NOREG"}))
@@ -327,7 +329,8 @@ func TestDuplicateRuntimeBehaviorSeparateTransactions(t *testing.T) {
 	t.Setenv("GLADE_STANDARD_DUPLICATE_RULES", "on")
 	rows := readDuplicateRuntimeRows(t)
 	phases := []string{"RPTM_1", "RPTM_2", "RPTM_3", "RPTM_4", "RPTM_5", "RPTN_1", "RPTN_2", "RPTN_3", "RPTN_4", "RPTO_1", "RPTO_2", "RPTO_3", "RPTO_4", "RPTO_5"}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			index := loadTestIndex(t, duplicateRuntimeProject(t, api, []string{"NOREG"}))
 			org := capturedFixtureOrg(t, index, api)

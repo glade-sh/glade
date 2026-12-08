@@ -28,27 +28,24 @@ func PaymentRequestDeclarationOutsideTestShape(inst ir.Instruction, apiVersion s
 	if !typesys.PaymentFlowCapturedVersion(apiVersion) {
 		return false
 	}
-	switch paymentRequestAmountType(e, declaredType) {
-	case "double", "integer":
-		return paymentRequestConstructorName(name, len(e.Args)) != ""
-	}
-	if typesys.PaymentFlowCapturedInterface(name, apiVersion) != "commercepayments.PaymentGatewayRequest" ||
-		len(e.Args) == 0 || len(e.NamedArgs) != 0 || paymentRequestConstructorName(name, len(e.Args)) == "" {
+	return paymentRequestSignature(e, name, declaredType)
+}
+
+func paymentRequestSignature(expr ir.Expr, name string, declaredType func(ir.Expr) string) bool {
+	if expr.Kind != ir.ExprCall || expr.Left != nil || len(expr.NamedArgs) != 0 ||
+		paymentRequestConstructorName(name, len(expr.Args)) == "" {
 		return false
 	}
-	if len(e.Args) == 2 && (e.Args[1].Kind != ir.ExprLiteral || declaredType(e.Args[1]) != "String") {
+	amount := strings.ToLower(declaredType(expr.Args[0]))
+	if amount != "double" && amount != "integer" {
 		return false
 	}
-	amount := e.Args[0]
-	if amount.Kind != ir.ExprLiteral &&
-		!(amount.Kind == ir.ExprCall && strings.EqualFold(amount.Callee, "__cast:Double") && len(amount.Args) == 1 && amount.Args[0].Kind == ir.ExprLiteral) {
-		return false
-	}
-	switch declaredType(amount) {
-	case "Double", "Integer":
+	if len(expr.Args) == 1 {
 		return true
 	}
-	return false
+	// These constructors accept an implicit conversion from Id to String.
+	reference := declaredType(expr.Args[1])
+	return strings.EqualFold(reference, "String") || strings.EqualFold(reference, "Id")
 }
 
 // The authorization context fixture passes a directly constructed request as
@@ -62,7 +59,7 @@ func (vm *VM) paymentAuthorizationContextError(e ir.Expr) error {
 	child, kind := e.Args[0], e.Args[1]
 	if !strings.EqualFold(child.Callee, "new:"+request) || len(child.Args) != 1 ||
 		kind.Kind != ir.ExprVariable || !strings.EqualFold(kind.Name, "commercepayments.RequestType.Authorize") ||
-		paymentRequestAmountType(child, vm.paymentRequestArgumentType) != "double" {
+		!paymentRequestSignature(child, request, vm.paymentRequestArgumentType) {
 		return nil
 	}
 	if class, found := vm.lookupClassRaw(context); found && !class.PlatformType {
@@ -71,27 +68,22 @@ func (vm *VM) paymentAuthorizationContextError(e ir.Expr) error {
 	return vm.paymentRequestOutsideTestError(request, len(child.Args))
 }
 
-func paymentRequestAmountType(e ir.Expr, declaredType func(ir.Expr) string) string {
-	if e.Kind != ir.ExprCall || e.Left != nil || len(e.NamedArgs) != 0 || len(e.Args) == 0 {
-		return ""
-	}
-	for _, arg := range e.Args {
-		if arg.Kind != ir.ExprVariable || arg.Name == "" || strings.Contains(arg.Name, ".") {
+func (vm *VM) paymentRequestArgumentType(arg ir.Expr) string {
+	switch arg.Kind {
+	case ir.ExprVariable:
+		name, found := vm.lookupGlobalName(arg.Name)
+		if !found {
 			return ""
 		}
-	}
-	return strings.ToLower(declaredType(e.Args[0]))
-}
-
-func (vm *VM) paymentRequestArgumentType(arg ir.Expr) string {
-	if arg.Kind != ir.ExprVariable {
+		return canonicalRuntimePlatformType(vm.VarTypes[name])
+	case ir.ExprBinary:
+		if arg.Left == nil || arg.Right == nil {
+			return ""
+		}
+		return ir.BinaryResultType(arg.Operator, vm.paymentRequestArgumentType(*arg.Left), vm.paymentRequestArgumentType(*arg.Right))
+	default:
 		return vm.declaredExpressionType(arg)
 	}
-	name, found := vm.lookupGlobalName(arg.Name)
-	if !found {
-		return ""
-	}
-	return canonicalRuntimePlatformType(vm.VarTypes[name])
 }
 
 // These constructor shapes were observed in anonymous Apex at APIs 62 and 67.
@@ -143,6 +135,10 @@ func (vm *VM) bindPassivePaymentConstructor(object *Value, ctor Method, args []V
 		if len(args) == 2 {
 			object.Fields["paymentRequest"] = args[0]
 			object.Fields["paymentRequestType"] = args[1]
+		}
+	case "commercepayments.paymentgatewaynotificationcontext":
+		if len(args) == 1 {
+			object.Fields["paymentGatewayNotificationRequest"] = args[0]
 		}
 	case "commercepayments.capturerequest", "commercepayments.authorizationreversalrequest":
 		if len(args) == 2 {

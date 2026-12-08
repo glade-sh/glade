@@ -1,0 +1,13 @@
+Native Salesforce scratch-org observations archived in commit 14c622a9f3db6d0085fb20ebe914c3966e53a4cd.
+Source directory: archived-advisor/oracle/neighbor-probes-r3/G1. Apex sources are the original synthetic probe bodies.
+org.tsv projects the native_observation column of each observations.tsv. All rows reached the reporting assertion.
+The harness bound anonymous and transient execution to the route API and deployed saved classes and triggers at the source API.
+Ordinary and nested classes ran from Execute Anonymous. The trigger stored its observation in Account.Description before insert.
+The driver read it back and reported it in the terminal assertion. Ordinary transactions rolled back at that assertion.
+R3G1-6 covers unqualified ordinary and nested factories at API 50 through 60 and counters through 61.
+R3G1-8 covers saved tests at API 51 through 59 for the single-string call, 50 through 60 for binds and 50 through 61 for the counters.
+R3G1-10 covers SYSTEM_MODE binds through API 60 and usage before and after creating or fetching through API 61.
+R3G1-12 covers transient instance methods. The access-level overload at API 50 through 60 already appears in ../pagination-cursor-construction/transient/org.tsv, lines 2 through 12.
+R3G1-13 covers the System.Database factories at API 61 through 65. The direct anonymous SYSTEM_MODE rows already appear in ../pagination-cursor-construction/anonymous-access-level/org.tsv, lines 2 through 11.
+The qualified- filename prefix distinguishes R3G1-13 sources. Residue was not measured in the archived observations.
+The R3G1-6 ordinary saved method used SYSTEM_MODE for the two-argument factory. No matching API 50–60 USER_MODE receipt was found for that ordinary method. The configured Dev Hubs had no scratch capacity for an additional control, so the existing USER_MODE diagnostic is retained.

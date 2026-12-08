@@ -1,0 +1,9 @@
+api	field	route	http_status	error_code	error_fields	stored_phone
+62.0	PersonHomePhone	rest	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name	null
+62.0	PersonHomePhone	composite	200	INVALID_FIELD_FOR_INSERT_UPDATE	Name	null
+62.0	PersonMobilePhone	rest	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name	null
+62.0	PersonMobilePhone	composite	200	INVALID_FIELD_FOR_INSERT_UPDATE	Name	null
+67.0	PersonHomePhone	rest	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name	null
+67.0	PersonHomePhone	composite	200	INVALID_FIELD_FOR_INSERT_UPDATE	Name	null
+67.0	PersonMobilePhone	rest	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name	null
+67.0	PersonMobilePhone	composite	200	INVALID_FIELD_FOR_INSERT_UPDATE	Name	null

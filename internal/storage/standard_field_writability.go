@@ -13,6 +13,14 @@ func StandardFieldAssignmentRequiresEmptyID(objectName, fieldName string) bool {
 	return strings.EqualFold(objectName, "PricebookEntry") && strings.EqualFold(fieldName, "Pricebook2Id")
 }
 
+// AccountShareContactFieldReadOnly identifies the child access field whose
+// value is inherited from the Account grant under parent-controlled Contacts.
+// A Developer org uses this Contact sharing model by default.
+func AccountShareContactFieldReadOnly(field, contactModel string) bool {
+	return strings.EqualFold(field, "ContactAccessLevel") &&
+		(contactModel == "" || strings.EqualFold(contactModel, "ControlledByParent"))
+}
+
 // StandardFieldAssignmentReadOnly combines retained accessor metadata with
 // fields assignable when creating or updating a record. An insert-only field
 // can still be assigned in Apex even when its stub omits a setter.
@@ -96,8 +104,8 @@ func StandardFeatureEnabledFieldDynamicPutReadOnly(definition ObjectDefinition, 
 	return enabled && field.Type != FieldID && !FieldFlagValue(field.Createable, false) && !FieldFlagValue(field.Updateable, false)
 }
 
-// These setters compile in named Apex at API 62 and 67. Execute Anonymous
-// applies a stricter read-only check to the same fields.
+// These setters compile in named Apex. Execute Anonymous applies a stricter
+// compile-time check; named direct assignments fail at runtime from API 67.
 func StandardFieldAssignmentRequiresNamedCode(objectName, fieldName string) bool {
 	return strings.EqualFold(objectName, "AccountHistory") && strings.EqualFold(fieldName, "Field") ||
 		strings.EqualFold(objectName, "EventLogFile") && strings.EqualFold(fieldName, "LogDate")

@@ -19,3 +19,173 @@ api	route	case	result
 67.0	seealldata	security-admin	rows=1|describe=ok|run=ok
 67.0	anonymous	security-standard	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
 67.0	seealldata	security-standard	rows=1|describe=ok|run=ok
+50.0	anonymous	timezone-catalog-account	3~Account General~user~4
+50.0	seealldata	timezone-catalog-account	3~Account General~user~4
+50.0	anonymous	timezone-catalog-contact	6~Contact: General~my~5
+50.0	seealldata	timezone-catalog-contact	6~Contact: General~my~5
+50.0	anonymous	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+50.0	seealldata	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+50.0	anonymous	security-admin	rows=1|describe=ok|run=ok
+50.0	seealldata	security-admin	rows=1|describe=ok|run=ok
+50.0	anonymous	security-standard	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
+50.0	seealldata	security-standard	rows=1|describe=ok|run=ok
+51.0	anonymous	timezone-catalog-account	3~Account General~user~4
+51.0	seealldata	timezone-catalog-account	3~Account General~user~4
+51.0	anonymous	timezone-catalog-contact	6~Contact: General~my~5
+51.0	seealldata	timezone-catalog-contact	6~Contact: General~my~5
+51.0	anonymous	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+51.0	seealldata	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+51.0	anonymous	security-admin	rows=1|describe=ok|run=ok
+51.0	seealldata	security-admin	rows=1|describe=ok|run=ok
+51.0	anonymous	security-standard	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
+51.0	seealldata	security-standard	rows=1|describe=ok|run=ok
+52.0	anonymous	timezone-catalog-account	3~Account General~user~4
+52.0	seealldata	timezone-catalog-account	3~Account General~user~4
+52.0	anonymous	timezone-catalog-contact	6~Contact: General~my~5
+52.0	seealldata	timezone-catalog-contact	6~Contact: General~my~5
+52.0	anonymous	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+52.0	seealldata	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+52.0	anonymous	security-admin	rows=1|describe=ok|run=ok
+52.0	seealldata	security-admin	rows=1|describe=ok|run=ok
+52.0	anonymous	security-standard	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
+52.0	seealldata	security-standard	rows=1|describe=ok|run=ok
+53.0	anonymous	timezone-catalog-account	3~Account General~user~4
+53.0	seealldata	timezone-catalog-account	3~Account General~user~4
+53.0	anonymous	timezone-catalog-contact	6~Contact: General~my~5
+53.0	seealldata	timezone-catalog-contact	6~Contact: General~my~5
+53.0	anonymous	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+53.0	seealldata	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+53.0	anonymous	security-admin	rows=1|describe=ok|run=ok
+53.0	seealldata	security-admin	rows=1|describe=ok|run=ok
+53.0	anonymous	security-standard	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
+53.0	seealldata	security-standard	rows=1|describe=ok|run=ok
+54.0	anonymous	timezone-catalog-account	3~Account General~user~4
+54.0	seealldata	timezone-catalog-account	3~Account General~user~4
+54.0	anonymous	timezone-catalog-contact	6~Contact: General~my~5
+54.0	seealldata	timezone-catalog-contact	6~Contact: General~my~5
+54.0	anonymous	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+54.0	seealldata	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+54.0	anonymous	security-admin	rows=1|describe=ok|run=ok
+54.0	seealldata	security-admin	rows=1|describe=ok|run=ok
+54.0	anonymous	security-standard	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
+54.0	seealldata	security-standard	rows=1|describe=ok|run=ok
+55.0	anonymous	timezone-catalog-account	3~Account General~user~4
+55.0	seealldata	timezone-catalog-account	3~Account General~user~4
+55.0	anonymous	timezone-catalog-contact	6~Contact: General~my~5
+55.0	seealldata	timezone-catalog-contact	6~Contact: General~my~5
+55.0	anonymous	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+55.0	seealldata	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+55.0	anonymous	security-admin	rows=1|describe=ok|run=ok
+55.0	seealldata	security-admin	rows=1|describe=ok|run=ok
+55.0	anonymous	security-standard	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
+55.0	seealldata	security-standard	rows=1|describe=ok|run=ok
+56.0	anonymous	timezone-catalog-account	3~Account General~user~4
+56.0	seealldata	timezone-catalog-account	3~Account General~user~4
+56.0	anonymous	timezone-catalog-contact	6~Contact: General~my~5
+56.0	seealldata	timezone-catalog-contact	6~Contact: General~my~5
+56.0	anonymous	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+56.0	seealldata	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+56.0	anonymous	security-admin	rows=1|describe=ok|run=ok
+56.0	seealldata	security-admin	rows=1|describe=ok|run=ok
+56.0	anonymous	security-standard	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
+56.0	seealldata	security-standard	rows=1|describe=ok|run=ok
+57.0	anonymous	timezone-catalog-account	3~Account General~user~4
+57.0	seealldata	timezone-catalog-account	3~Account General~user~4
+57.0	anonymous	timezone-catalog-contact	6~Contact: General~my~5
+57.0	seealldata	timezone-catalog-contact	6~Contact: General~my~5
+57.0	anonymous	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+57.0	seealldata	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+57.0	anonymous	security-admin	rows=1|describe=ok|run=ok
+57.0	seealldata	security-admin	rows=1|describe=ok|run=ok
+57.0	anonymous	security-standard	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
+57.0	seealldata	security-standard	rows=1|describe=ok|run=ok
+58.0	anonymous	timezone-catalog-account	3~Account General~user~4
+58.0	seealldata	timezone-catalog-account	3~Account General~user~4
+58.0	anonymous	timezone-catalog-contact	6~Contact: General~my~5
+58.0	seealldata	timezone-catalog-contact	6~Contact: General~my~5
+58.0	anonymous	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+58.0	seealldata	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+58.0	anonymous	security-admin	rows=1|describe=ok|run=ok
+58.0	seealldata	security-admin	rows=1|describe=ok|run=ok
+58.0	anonymous	security-standard	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
+58.0	seealldata	security-standard	rows=1|describe=ok|run=ok
+59.0	anonymous	timezone-catalog-account	3~Account General~user~4
+59.0	seealldata	timezone-catalog-account	3~Account General~user~4
+59.0	anonymous	timezone-catalog-contact	6~Contact: General~my~5
+59.0	seealldata	timezone-catalog-contact	6~Contact: General~my~5
+59.0	anonymous	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+59.0	seealldata	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+59.0	anonymous	security-admin	rows=1|describe=ok|run=ok
+59.0	seealldata	security-admin	rows=1|describe=ok|run=ok
+59.0	anonymous	security-standard	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
+59.0	seealldata	security-standard	rows=1|describe=ok|run=ok
+60.0	anonymous	timezone-catalog-account	3~Account General~user~4
+60.0	seealldata	timezone-catalog-account	3~Account General~user~4
+60.0	anonymous	timezone-catalog-contact	6~Contact: General~my~5
+60.0	seealldata	timezone-catalog-contact	6~Contact: General~my~5
+60.0	anonymous	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+60.0	seealldata	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+60.0	anonymous	security-admin	rows=1|describe=ok|run=ok
+60.0	seealldata	security-admin	rows=1|describe=ok|run=ok
+60.0	anonymous	security-standard	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
+60.0	seealldata	security-standard	rows=1|describe=ok|run=ok
+61.0	anonymous	timezone-catalog-account	3~Account General~user~4
+61.0	seealldata	timezone-catalog-account	3~Account General~user~4
+61.0	anonymous	timezone-catalog-contact	6~Contact: General~my~5
+61.0	seealldata	timezone-catalog-contact	6~Contact: General~my~5
+61.0	anonymous	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+61.0	seealldata	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+61.0	anonymous	security-admin	rows=1|describe=ok|run=ok
+61.0	seealldata	security-admin	rows=1|describe=ok|run=ok
+61.0	anonymous	security-standard	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
+61.0	seealldata	security-standard	rows=1|describe=ok|run=ok
+63.0	anonymous	timezone-catalog-account	3~Account General~user~4
+63.0	seealldata	timezone-catalog-account	3~Account General~user~4
+63.0	anonymous	timezone-catalog-contact	6~Contact: General~my~5
+63.0	seealldata	timezone-catalog-contact	6~Contact: General~my~5
+63.0	anonymous	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+63.0	seealldata	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+63.0	anonymous	security-admin	rows=1|describe=ok|run=ok
+63.0	seealldata	security-admin	rows=1|describe=ok|run=ok
+63.0	anonymous	security-standard	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
+63.0	seealldata	security-standard	rows=1|describe=ok|run=ok
+64.0	anonymous	timezone-catalog-account	3~Account General~user~4
+64.0	seealldata	timezone-catalog-account	3~Account General~user~4
+64.0	anonymous	timezone-catalog-contact	6~Contact: General~my~5
+64.0	seealldata	timezone-catalog-contact	6~Contact: General~my~5
+64.0	anonymous	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+64.0	seealldata	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+64.0	anonymous	security-admin	rows=1|describe=ok|run=ok
+64.0	seealldata	security-admin	rows=1|describe=ok|run=ok
+64.0	anonymous	security-standard	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
+64.0	seealldata	security-standard	rows=1|describe=ok|run=ok
+65.0	anonymous	timezone-catalog-account	3~Account General~user~4
+65.0	seealldata	timezone-catalog-account	3~Account General~user~4
+65.0	anonymous	timezone-catalog-contact	6~Contact: General~my~5
+65.0	seealldata	timezone-catalog-contact	6~Contact: General~my~5
+65.0	anonymous	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+65.0	seealldata	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+65.0	anonymous	security-admin	rows=1|describe=ok|run=ok
+65.0	seealldata	security-admin	rows=1|describe=ok|run=ok
+65.0	anonymous	security-standard	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
+65.0	seealldata	security-standard	rows=1|describe=ok|run=ok
+66.0	anonymous	timezone-catalog-account	3~Account General~user~4
+66.0	seealldata	timezone-catalog-account	3~Account General~user~4
+66.0	anonymous	timezone-catalog-contact	6~Contact: General~my~5
+66.0	seealldata	timezone-catalog-contact	6~Contact: General~my~5
+66.0	anonymous	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+66.0	seealldata	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+66.0	anonymous	security-admin	rows=1|describe=ok|run=ok
+66.0	seealldata	security-admin	rows=1|describe=ok|run=ok
+66.0	anonymous	security-standard	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
+66.0	seealldata	security-standard	rows=1|describe=ok|run=ok
+68.0	anonymous	timezone-catalog-account	3~Account General~user~4
+68.0	seealldata	timezone-catalog-account	3~Account General~user~4
+68.0	anonymous	timezone-catalog-contact	6~Contact: General~my~5
+68.0	seealldata	timezone-catalog-contact	6~Contact: General~my~5
+68.0	anonymous	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+68.0	seealldata	timezone-catalog-opportunity	7~Opportunity Information~organization~4
+68.0	anonymous	security-admin	rows=1|describe=ok|run=ok
+68.0	seealldata	security-admin	rows=1|describe=ok|run=ok
+68.0	anonymous	security-standard	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
+68.0	seealldata	security-standard	rows=1|describe=ok|run=ok

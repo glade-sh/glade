@@ -219,3 +219,100 @@ func TestStandardDefinitionCacheInstalledCatalogRoute(t *testing.T) {
 		}
 	}
 }
+
+func TestStartupStandardObjectSeedsMatchEnsure(t *testing.T) {
+	names := []string{"Account", "Contact", "Opportunity", "Pricebook2", "Task", "User", "RecordType", "Case", "Profile", "careprogram"}
+	want := NewOrgState()
+	for _, name := range names {
+		EnsureStandardObject(&want, name)
+	}
+
+	const schemaVersion = 101
+	key := standardDefinitionKey{name: "Account", stamp: currentStandardDefinitionGeneration(schemaVersion)}
+	for i := range 3 {
+		got := NewOrgState()
+		SeedStartupStandardObjects(&got, names, schemaVersion)
+		if got.SchemaGeneration() != want.SchemaGeneration() || !reflect.DeepEqual(got.IDSequences, want.IDSequences) {
+			t.Fatal("startup seeds changed schema generation or record ID sequences")
+		}
+		for name, object := range want.Objects {
+			if !reflect.DeepEqual(got.Objects[name], object) {
+				t.Errorf("%s differs from the ordinary ensure", name)
+			}
+		}
+		if len(got.Objects) != len(want.Objects) {
+			t.Fatal("startup seeds changed the object inventory")
+		}
+		if i == 1 {
+			if _, ok := standardDefinitions.Load(key); !ok {
+				t.Fatal("second startup did not cache the completed Account definition")
+			}
+			account := got.Objects["Account"]
+			mutateCatalogValue(reflect.ValueOf(&account.Definition).Elem())
+		}
+	}
+}
+
+func TestStartupStandardObjectSeedInvalidates(t *testing.T) {
+	const name = "CareProgram"
+	original := standardDescribeCatalogV2ProductionCache
+	t.Cleanup(func() { standardDescribeCatalogV2ProductionCache = original })
+	installCatalog := func(label string) {
+		standardDescribeCatalogV2ProductionCache = newStandardDescribeCatalogV2Cache(func(standardDescribeCatalogV2IndexEntry) (standardObjectCatalogEntry, error) {
+			return standardObjectCatalogEntry{Definition: ObjectDefinition{APIName: name, Label: label}}, nil
+		})
+	}
+	seed := func(version int) ObjectDefinition {
+		first := NewOrgState()
+		SeedStartupStandardObjects(&first, []string{name}, version)
+		org := NewOrgState()
+		SeedStartupStandardObjects(&org, []string{name}, version)
+		return org.Objects[name].Definition
+	}
+
+	installCatalog("First catalog")
+	first := seed(16)
+	if first.Label != "First catalog" {
+		t.Fatalf("first seed label = %q", first.Label)
+	}
+	installCatalog("Second catalog")
+	second := seed(16)
+	if second.Label != "Second catalog" {
+		t.Fatalf("replacement seed label = %q", second.Label)
+	}
+
+	newVersion := 17
+	key := standardDefinitionKey{name: name, stamp: currentStandardDefinitionGeneration(newVersion)}
+	if _, ok := standardDefinitions.Load(key); ok {
+		t.Fatal("a different binary schema version reused the old cache key")
+	}
+	if got := seed(newVersion); !reflect.DeepEqual(got, second) {
+		t.Fatal("rebuilding with a different binary schema version changed an identical catalog")
+	}
+	if _, ok := standardDefinitions.Load(key); !ok {
+		t.Fatal("the new binary schema version did not get its own seed")
+	}
+}
+
+func TestStartupStandardObjectSeedRepairsExistingDefinition(t *testing.T) {
+	const schemaVersion = 102
+	names := []string{"Account"}
+	first := NewOrgState()
+	SeedStartupStandardObjects(&first, names, schemaVersion)
+	org := NewOrgState()
+	SeedStartupStandardObjects(&org, names, schemaVersion)
+	key := standardDefinitionKey{name: "Account", stamp: currentStandardDefinitionGeneration(schemaVersion)}
+	if _, ok := standardDefinitions.Load(key); !ok {
+		t.Fatal("repair requires a cached Account definition")
+	}
+	account := org.Objects["Account"]
+	account.Definition.Label = ""
+	account.Definition.Fields["ProjectNote__c"] = Field{APIName: "ProjectNote__c", Type: FieldString}
+	account.Definition.EnableSearch = false
+	org.Objects["Account"] = account
+	SeedStartupStandardObjects(&org, names, schemaVersion)
+	got := org.Objects["Account"].Definition
+	if got.Label == "" || !got.EnableSearch || got.Fields["ProjectNote__c"].APIName == "" {
+		t.Fatal("startup failed to repair the existing definition and preserve its project field")
+	}
+}

@@ -17,6 +17,13 @@ func (e *Engine) flowCurrentUserID() (storage.Value, bool) {
 	return storage.StringValue(string(id)[:15]), true
 }
 
+func (e *Engine) flowCurrentDate(reference string, frame *flowFrame) (storage.Value, bool) {
+	if frame != nil && frame.beforeSaveDecisions && strings.EqualFold(reference, "$Flow.CurrentDate") {
+		return storage.DateValue(formulaToday(e.Org)), true
+	}
+	return storage.Value{}, false
+}
+
 func (e *Engine) flowContextFormulaValue(expression string, frame *flowFrame) (storage.Value, bool) {
 	return e.flowContextFormulaValueWithCapturedBindings(expression, frame, false)
 }
@@ -29,6 +36,10 @@ func (e *Engine) flowContextFormulaValueWithCapturedBindings(expression string, 
 	if captured {
 		record = flowFrameCapturedFormulaRecord(frame, expression)
 	}
+	return e.evaluateFlowContextFormula(expression, frame, record)
+}
+
+func (e *Engine) evaluateFlowContextFormula(expression string, frame *flowFrame, record storage.Record) (storage.Value, bool) {
 	tokens := tokenizeFormula(html.UnescapeString(expression))
 	bound := make([]formulaToken, 0, len(tokens))
 	for i := 0; i < len(tokens); i++ {
@@ -40,6 +51,9 @@ func (e *Engine) flowContextFormulaValueWithCapturedBindings(expression string, 
 		bound = append(bound, token)
 	}
 	resolve := func(reference string) (formulaValue, bool, bool) {
+		if date, ok := e.flowCurrentDate(reference, frame); ok {
+			return formulaStorageValue(date), true, true
+		}
 		if frame.apiTemplateRendering && e.flowFaultInTest() {
 			if value, ok := e.flowAPIReference(reference); ok {
 				return formulaStorageValue(value), true, true

@@ -1,0 +1,14 @@
+capture: standard-feature-fields
+started: 2026-11-23T13:20:00Z
+finished: 2026-11-23T15:35:00Z
+apis: 50.0 to 68.0 (every version)
+routes: REST sobject describe (composite batch of 10 describes per call)
+objects: 5330 names from the embedded catalog; 2498 described by at least one org
+orgs: first pass 1 baseline + 4 multi-feature + 63 attribution orgs (62.0 and 67.0); version pass 17 one-per-group orgs (50.0 to 68.0)
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hubs (scratch orgs, 1 day, every org deleted and verified gone)
+sanitizer: glade-tools scripts/sanitize-standard-describe-catalog.mjs with internal/storage/testdata/standard_picklist_values.json.gz
+rows: 912 fields on 84 objects (759 feature-enabled, 153 baseline); see docs/native-evidence/standard_feature_fields/native-run.md
+versions column: one bit per API version 50.0 to 68.0, 1 when the group's org described the field at that version
+developer pass: 1 plain Developer-edition org, no features, 24 objects, APIs 50.0 to 68.0, deleted and verified; 148 of 153 baseline fields present, 5 Enterprise-only
+label pass: 30 fresh Enterprise orgs (two per group, 15 groups, API 67.0 en_US), generator and sanitizer from glade-tools PR 373; every org deleted and verified

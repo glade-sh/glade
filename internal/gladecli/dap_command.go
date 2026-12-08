@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/glade-sh/glade/internal/flagparse"
 	"io"
 	"os"
 	"strings"
@@ -31,20 +32,22 @@ func runDAP(ctx context.Context, args []string, r io.Reader, w io.Writer) error 
 		switch args[i] {
 		case "--project":
 			if i+1 >= len(args) {
-				return errors.New("--project requires a value")
+				return flagparse.UsageError("--project requires a value")
 			}
 			projectRoot = args[i+1]
 			i++
 		case "--db":
 			if i+1 >= len(args) {
-				return errors.New("--db requires a path")
+				return flagparse.UsageError("--db requires a path")
 			}
 			dbPath = args[i+1]
 			i++
 		case "--dry-run":
 			dryRun = true
+		case "--json", "-j":
+			return jsonOutputConflict("dap")
 		default:
-			return fmt.Errorf("unknown flag %q", args[i])
+			return usageErrorf("unknown flag %q", args[i])
 		}
 	}
 
@@ -86,7 +89,7 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	state, err := awaitDAPStartup(ctx, projectRoot)
+	state, err := awaitDAPStartup(ctx, projectRoot, testLaunch)
 	if err != nil {
 		return err
 	}
@@ -95,12 +98,12 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	preparedAnonymous, err := prepareAnonymousSource(source, apiVersion)
+	preparedAnonymous, err := apextest.PrepareAnonymousSource(source, typesys.Index{}, apiVersion)
 	if err != nil {
 		return err
 	}
-	defer preparedAnonymous.close()
-	program, err := vm.CompileAnonymousWithOptions(preparedAnonymous.body, vm.CompileOptions{APIVersion: preparedAnonymous.apiVersion})
+	defer preparedAnonymous.Close()
+	program, err := vm.CompileAnonymousWithOptions(preparedAnonymous.Body, vm.CompileOptions{APIVersion: preparedAnonymous.APIVersion})
 	if err != nil {
 		return err
 	}
@@ -109,7 +112,7 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 		return err
 	}
 	if dbPath != "" {
-		loadedStore, dbOrg, err := openDBStore(dbPath, projectRoot)
+		loadedStore, dbOrg, err := openDBStore(nil, dbPath, projectRoot)
 		if err != nil {
 			return err
 		}
@@ -131,25 +134,14 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 	if err := apextest.RegisterCompiledProjectRuntimeForRequest(machine, runtime); err != nil {
 		return err
 	}
-	if len(preparedAnonymous.index.Types) > 0 {
-		if err := registerAnonymousRuntime(machine, preparedAnonymous.runtime); err != nil {
-			return err
-		}
+	if err := preparedAnonymous.RegisterRuntime(machine); err != nil {
+		return err
 	}
 	if err := ctx.Err(); err != nil {
 		return err
 	}
 	if testLaunch {
-		var index typesys.Index
-		if state.index != nil {
-			index = *state.index
-		} else if index, err = awaitDAPTestIndex(ctx, projectRoot); err != nil {
-			return err
-		}
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		if err := apextest.RegisterTestMethodForRequest(machine, index, launch.ClassName, launch.MethodName); err != nil {
+		if err := apextest.RegisterTestMethodForRequest(machine, *state.index, launch.ClassName, launch.MethodName); err != nil {
 			return err
 		}
 	}
@@ -165,7 +157,7 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 		if dbPath == "" || execErr != nil || dryRun || testLaunch || machine.Org == nil {
 			return nil
 		}
-		store, _, err := openDBStore(dbPath, projectRoot)
+		store, _, err := openDBStore(nil, dbPath, projectRoot)
 		if err != nil {
 			return err
 		}
@@ -178,24 +170,22 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 	return nil
 }
 
-// dapTestIndexLoader builds the index for a test launch when the startup load
-// did not return one. Tests replace it.
+// dapTestIndexLoader obtains the index for a cached named launch. Tests replace it.
 var dapTestIndexLoader = loadDAPTestIndex
 
 type dapStartup struct {
 	org        storage.OrgState
 	runtime    apextest.CompiledProjectRuntime
 	apiVersion string
-	// index is the project index the load built, nil when the startup cache
-	// answered. A test launch reuses it instead of building the index again.
+	// Named launches retain the index paired with the loaded runtime.
 	index *typesys.Index
 	err   error
 }
 
 // dapStartupLoader builds the launch state for a project root. Tests replace it.
 // It should stop early and publish nothing once ctx ends.
-var dapStartupLoader = func(ctx context.Context, root string) dapStartup {
-	org, runtime, apiVersion, index, err := loadDAPStartupStateWithIndex(ctx, root)
+var dapStartupLoader = func(ctx context.Context, root string, namedTest bool) dapStartup {
+	org, runtime, apiVersion, index, err := loadDAPStartup(ctx, root, namedTest, dapLoadSeams{})
 	return dapStartup{org: org, runtime: runtime, apiVersion: apiVersion, index: index, err: err}
 }
 
@@ -240,30 +230,12 @@ func runCancellable[T any](ctx context.Context, root string, work func(context.C
 	}
 }
 
-func awaitDAPStartup(ctx context.Context, root string) (dapStartup, error) {
-	state, err := runCancellable(ctx, root, func(c context.Context) dapStartup { return dapStartupLoader(c, root) })
+func awaitDAPStartup(ctx context.Context, root string, namedTest bool) (dapStartup, error) {
+	state, err := runCancellable(ctx, root, func(c context.Context) dapStartup { return dapStartupLoader(c, root, namedTest) })
 	if err != nil {
 		return dapStartup{}, err
 	}
 	return state, state.err
-}
-
-type dapIndexResult struct {
-	index typesys.Index
-	err   error
-}
-
-// awaitDAPTestIndex builds the index for a warm test launch without blocking
-// the launch past a cancel.
-func awaitDAPTestIndex(ctx context.Context, root string) (typesys.Index, error) {
-	res, err := runCancellable(ctx, root, func(context.Context) dapIndexResult {
-		index, err := dapTestIndexLoader(root)
-		return dapIndexResult{index, err}
-	})
-	if err != nil {
-		return typesys.Index{}, err
-	}
-	return res.index, res.err
 }
 
 type dapStartupTrace struct {

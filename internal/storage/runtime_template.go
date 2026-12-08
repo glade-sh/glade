@@ -19,7 +19,9 @@ func (t RuntimeTemplate) CloneRuntimeOrg() OrgState {
 	cloneStats.cloneRuntime.Add(1)
 	out := t.Org
 	out.Features = slices.Clone(t.Org.Features)
+	out.Metadata.FixtureFeatures = slices.Clone(t.Org.Metadata.FixtureFeatures)
 	out.Metadata.FeatureParameters = append([]FeatureParameterMetadata(nil), t.Org.Metadata.FeatureParameters...)
+	out.Metadata.ApplicationMenuGrants = cloneApplicationMenuGrants(t.Org.Metadata.ApplicationMenuGrants)
 	out.RuntimeSchemaStamp = t.RuntimeSchemaStamp
 	if t.Org.Objects != nil {
 		out.Objects = make(map[string]ObjectState, len(t.Org.Objects))

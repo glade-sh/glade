@@ -17,41 +17,58 @@ func EscapeVisualforceOutput(raw string, escape bool) string {
 }
 
 func RenderVisualforceText(raw string, ctx *ExpressionContext) (string, error) {
-	return renderVisualforceText(raw, ctx, true, true)
+	return renderVisualforceText(raw, ctx, true, true, true, nil)
 }
 
 func RenderVisualforceRawText(raw string, ctx *ExpressionContext) (string, error) {
-	return renderVisualforceText(raw, ctx, false, false)
+	return renderVisualforceText(raw, ctx, false, false, false, nil)
 }
 
-func renderVisualforceText(raw string, ctx *ExpressionContext, escapeExpressions, escapeLiterals bool) (string, error) {
+func renderVisualforceText(raw string, ctx *ExpressionContext, displayText, escapeExpressions, escapeLiterals bool, cdataEdits []cdataTextEdit) (string, error) {
+	literal := func(start, end int) string {
+		if len(cdataEdits) == 0 || cdataEdits[0].offset > end {
+			return renderVisualforceLiteralText(raw[start:end], ctx, escapeLiterals)
+		}
+		var out strings.Builder
+		for len(cdataEdits) > 0 {
+			edit := cdataEdits[0]
+			if edit.offset+edit.width > end {
+				break
+			}
+			cdataEdits = cdataEdits[1:]
+			if edit.offset < start && edit.width != 0 {
+				continue // This angle was part of an evaluated expression.
+			}
+			pos := max(start, edit.offset)
+			out.WriteString(renderVisualforceLiteralText(raw[start:pos], ctx, escapeLiterals))
+			out.WriteString(edit.replacement)
+			start = pos + edit.width
+		}
+		out.WriteString(renderVisualforceLiteralText(raw[start:end], ctx, escapeLiterals))
+		return out.String()
+	}
 	if !strings.Contains(raw, "{!") {
-		return renderVisualforceLiteralText(raw, ctx, escapeLiterals), nil
+		return literal(0, len(raw)), nil
 	}
 	var out strings.Builder
-	pos := 0
-	for pos < len(raw) {
+	for pos := 0; ; {
 		next := strings.Index(raw[pos:], "{!")
 		if next < 0 {
-			out.WriteString(renderVisualforceLiteralText(raw[pos:], ctx, escapeLiterals))
+			out.WriteString(literal(pos, len(raw)))
 			break
 		}
 		start := pos + next
-		out.WriteString(renderVisualforceLiteralText(raw[pos:start], ctx, escapeLiterals))
+		out.WriteString(literal(pos, start))
 		end := findExpressionTemplateEnd(raw, start+2)
 		if end < 0 {
-			out.WriteString(renderVisualforceLiteralText(raw[start:], ctx, escapeLiterals))
+			out.WriteString(literal(start, len(raw)))
 			break
 		}
-		exprText := strings.TrimSpace(raw[start+2 : end])
-		value, err := EvaluateExpression(exprText, ctx)
+		text, err := evaluateExpressionText(raw[start+2:end], ctx, displayText)
 		if err != nil {
 			return "", err
 		}
-		if escapeExpressions {
-			value = EscapeVisualforceOutput(value, true)
-		}
-		out.WriteString(value)
+		out.WriteString(EscapeVisualforceOutput(text.display(), escapeExpressions))
 		pos = end + 1
 	}
 	return out.String(), nil

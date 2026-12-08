@@ -1,0 +1,5 @@
+# Versioned OrgLimits keys
+
+Native outcomes and routes are retained in `internal/apextest/testdata/conformance/orglimits-versioned-keys/org.tsv` and `cases.tsv`; additional observations are in `followup.tsv` and `RUN-FACTS.txt`. The original saved-test counts were 72 at APIs 50–51, 73 at 52–55, 74 at 56–58 and 75 at 59–68. Repeated key-list tests with a try block observed the three keys at 52, 56 and 59, respectively. Original cleanup and follow-up scratch deletions were verified.
+
+Other saved-test observations omitted `DailyFunctionsApiCallLimit` from 52 onward, while an anonymous control included it. Follow-up tests with and without try blocks both included the key at 52, 59 and 68. The coordinator classified the differing key as org-specific; the replay preserves the conflicting rows and does not infer a try-block rule. The original observations came from version-oracle capture commit `fd22a5bb0764c4c57dd9dd3c4a7f80a080e04ad4`. Used values and other org shapes are not established by these rows.

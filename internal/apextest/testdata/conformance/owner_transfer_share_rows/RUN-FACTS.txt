@@ -1,0 +1,9 @@
+captured in a Developer scratch org via Execute Anonymous and saved @IsTest
+source APIs: 62.0, 67.0, 68.0 for both routes
+metadata: Private Account, Case, Opportunity and TransferItem__c; CapShareGroup; SharingSettings off and on
+setup: seed.apex creates the incoming owner; the public group is the other share recipient
+anonymous: execute transfer.apex and case.apex directly
+isTest: wrap each body in @IsTest(SeeAllData=true), in a single @IsTest static void observe() method
+transfer payload: manual counts before transfer for Account and custom; Account manual counts after for incoming owner and group; custom manual counts after for incoming owner and group and custom Audit__c count; Owner row matches incoming owner, Owner row ID is unchanged
+case payload: manual count before transfer, then incoming owner and group manual counts after
+cleanup: scratch org deleted

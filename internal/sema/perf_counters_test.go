@@ -231,7 +231,7 @@ func TestAnalyzeOptionsFingerprintIsStable(t *testing.T) {
 		ExportTypes:                    true,
 		SuppressPerformanceDiagnostics: true,
 	}
-	const want = "009b9f699f5eee6dba2ab4eff186ab640b33535f061cf97338331e7254f50556"
+	const want = "6c2858ceaa042f9f851ff58386456a927a8d3ff1cd62787dec5e1846d121fe4f"
 	if got := AnalyzeOptionsFingerprint(opts); got != want {
 		t.Fatalf("AnalyzeOptionsFingerprint() = %q, want %q", got, want)
 	}

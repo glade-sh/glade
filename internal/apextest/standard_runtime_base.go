@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"reflect"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -45,6 +46,7 @@ func resetFailedRuntimePlatform() {
 	standardRuntimeBase.used.Store(false)
 	standardRuntimeBase.failed = false
 	passiveStandardRuntimeClassCache.templates.Reset()
+	passiveStandardRuntimeClassCache.complete.Reset()
 	vm.DiscardRuntimePlatformIndexes()
 	projectReferencedStandardFieldCache.Clear()
 	shapedStandardApexTestOrgCache.mu.Lock()
@@ -197,7 +199,7 @@ func RestoreLazyClasses(classes []vm.Class) []vm.Class {
 			continue
 		}
 		if shells == nil {
-			templates := passiveStandardRuntimeClassTemplates()
+			templates := templatesForStoredClasses(classes[i:])
 			shells = make(map[string]vm.Class, len(templates))
 			for _, template := range templates {
 				if template.lazy {
@@ -206,7 +208,9 @@ func RestoreLazyClasses(classes []vm.Class) []vm.Class {
 			}
 		}
 		shell, ok := shells[class.Name]
-		if !ok || shell.Namespace != class.Namespace {
+		// A gated stub can differ from a previously requested native shape.
+		// Only substitute a stub that reconstructs the stored declaration.
+		if !ok || shell.Namespace != class.Namespace || (typesys.IsGatedPlatformTypeName(class.Name) && !matchesStoredPassiveClass(shell, class)) {
 			if out != nil {
 				out[i] = class
 			}
@@ -222,4 +226,36 @@ func RestoreLazyClasses(classes []vm.Class) []vm.Class {
 		return classes
 	}
 	return out
+}
+
+// A VM registers lazy shells from a single LazyClassSet. If the saved
+// registration extends beyond this process's view, use the complete set for
+// every class in the payload without opening a namespace for other runtimes.
+func templatesForStoredClasses(classes []vm.Class) []passiveStandardRuntimeClassTemplate {
+	_, excluded := typesys.StandardPlatformSymbolViewWithExcluded()
+	for _, class := range classes {
+		if class.PlatformType && !class.IsLazy() && len(class.StaticFields) == 0 && excluded.ContainsRuntimeName(class.Name) {
+			return passiveStandardRuntimeClassTemplates()
+		}
+	}
+	return currentPassiveStandardRuntimeClassTemplates()
+}
+
+// A different process may have used the captured ConnectApi shape for the
+// same name. Compare the whole declaration before replacing it with a stub.
+// Gob decodes an empty parameter list as nil. Adjust only the private copy.
+func matchesStoredPassiveClass(shell, stored vm.Class) bool {
+	fresh := shell.FreshClass()
+	for i, ctor := range fresh.Constructors {
+		if len(ctor.Params) == 0 && i < len(stored.Constructors) && stored.Constructors[i].Params == nil {
+			fresh.Constructors[i].Params = nil
+		}
+	}
+	for name, method := range fresh.Methods {
+		if len(method.Params) == 0 && stored.Methods[name].Params == nil {
+			method.Params = nil
+			fresh.Methods[name] = method
+		}
+	}
+	return reflect.DeepEqual(fresh, stored)
 }

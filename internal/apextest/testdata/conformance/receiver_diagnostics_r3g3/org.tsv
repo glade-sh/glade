@@ -1,0 +1,11 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+R3G3-5_string-key_tooling	62.0	tooling	false	false	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>	65.0	n/a	n/a
+R3G3-5_string-key_tooling	65.0	tooling	false	false	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>	65.0	n/a	n/a
+R3G3-8_two-calls_anonymous	50.0	anonymous	false	false	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-8_two-calls_anonymous	62.0	anonymous	false	false	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-8_two-calls_anonymous	63.0	anonymous	false	false	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-8_two-calls_anonymous	64.0	anonymous	false	false	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-8_two-calls_anonymous	65.0	anonymous	false	false	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-8_two-calls_anonymous	66.0	anonymous	false	false	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-8_two-calls_anonymous	67.0	anonymous	false	false	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-8_two-calls_anonymous	68.0	anonymous	false	false	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a

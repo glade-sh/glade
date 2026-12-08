@@ -16,25 +16,67 @@ func (s *SQLiteStore) SaveIfChanged(org OrgState) error {
 	if err != nil {
 		return fmt.Errorf("storage: save org domainUrl: %w", err)
 	}
-	tx, err := s.db.Begin()
+	conn, tx, stamp, err := s.beginRecordSnapshot(nil)
 	if err != nil {
 		return err
 	}
+	defer conn.Close()
 	defer tx.Rollback()
-	same, err := sqliteRowsMatch(tx, org, domain)
+	same, err := sqliteNonRecordRowsMatch(tx, org, domain)
 	if err != nil {
 		return err
 	}
 	if same {
-		return tx.Commit()
+		var digest sqliteRecordDigest
+		var digestValid bool
+		cached := s.recordMatch.Load()
+		if stamp.connection != nil && cached != nil && cached.stamp == stamp {
+			digest, digestValid = digestSQLiteRecords(org.Objects)
+			if digestValid && digest == cached.digest {
+				end := stamp
+				if err := end.read(tx); err != nil {
+					return err
+				}
+				if stamp == end {
+					return tx.Commit()
+				}
+			}
+		}
+		same, err = sqliteRecordRowsMatch(tx, org)
+		if err != nil {
+			return err
+		}
+		if same {
+			end := stamp
+			if stamp.connection != nil {
+				if err := end.read(tx); err != nil {
+					return err
+				}
+			}
+			if err := tx.Commit(); err != nil {
+				return err
+			}
+			if stamp.connection != nil && stamp == end {
+				if cached == nil || cached.stamp != stamp {
+					digest, digestValid = digestSQLiteRecords(org.Objects)
+				}
+				if digestValid {
+					s.recordMatch.Store(&sqliteRecordMatch{stamp: stamp, digest: digest})
+				}
+			}
+			return nil
+		}
 	}
 	if err := tx.Rollback(); err != nil {
+		return err
+	}
+	if err := conn.Close(); err != nil {
 		return err
 	}
 	return s.Save(org)
 }
 
-func sqliteRowsMatch(tx *sql.Tx, org OrgState, domain string) (bool, error) {
+func sqliteNonRecordRowsMatch(tx *sql.Tx, org OrgState, domain string) (bool, error) {
 	rows, err := tx.Query(`select key, value from org_meta`)
 	if err != nil {
 		return false, err
@@ -108,15 +150,44 @@ func sqliteRowsMatch(tx *sql.Tx, org OrgState, domain string) (bool, error) {
 		return false, nil
 	}
 
-	rows, err = tx.Query(`select object_name, id, record_json from records`)
+	rows, err = tx.Query(`select object_name, sequence from id_sequences`)
 	if err != nil {
 		return false, err
 	}
 	count = 0
 	for rows.Next() {
 		var name string
+		var sequence uint64
+		if err = rows.Scan(&name, &sequence); err != nil {
+			break
+		}
+		expected, ok := org.IDSequences[name]
+		if !ok || sequence != expected {
+			rows.Close()
+			return false, nil
+		}
+		count++
+	}
+	if err == nil {
+		err = rows.Err()
+	}
+	rows.Close()
+	if err != nil {
+		return false, err
+	}
+	return count == len(org.IDSequences), nil
+}
+
+func sqliteRecordRowsMatch(tx *sql.Tx, org OrgState) (bool, error) {
+	rows, err := tx.Query(`select object_name, id, record_json from records`)
+	if err != nil {
+		return false, err
+	}
+	count := 0
+	for rows.Next() {
+		var name string
 		var id ID
-		var raw []byte
+		var raw sql.RawBytes
 		if err = rows.Scan(&name, &id, &raw); err != nil {
 			break
 		}
@@ -156,30 +227,5 @@ func sqliteRowsMatch(tx *sql.Tx, org OrgState, domain string) (bool, error) {
 		return false, nil
 	}
 
-	rows, err = tx.Query(`select object_name, sequence from id_sequences`)
-	if err != nil {
-		return false, err
-	}
-	count = 0
-	for rows.Next() {
-		var name string
-		var sequence uint64
-		if err = rows.Scan(&name, &sequence); err != nil {
-			break
-		}
-		expected, ok := org.IDSequences[name]
-		if !ok || sequence != expected {
-			rows.Close()
-			return false, nil
-		}
-		count++
-	}
-	if err == nil {
-		err = rows.Err()
-	}
-	rows.Close()
-	if err != nil {
-		return false, err
-	}
-	return count == len(org.IDSequences), nil
+	return true, nil
 }

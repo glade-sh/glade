@@ -33,6 +33,10 @@ func touchRuntimeCacheKey(key runtimeCacheKey) {
 }
 
 func storeRuntimeCacheEntry(key runtimeCacheKey, entry runtimeCacheEntry) []runtimeCacheKey {
+	if entry.pageRegistry.dependent() {
+		// The same source generation can resolve different pages on the next run.
+		return nil
+	}
 	runtimeCacheMu.Lock()
 	defer runtimeCacheMu.Unlock()
 	return storeRuntimeCacheEntryLocked(key, entry)

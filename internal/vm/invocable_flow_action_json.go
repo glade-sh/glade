@@ -64,6 +64,11 @@ func (vm *VM) invocableFlowActionJSONValue(value Value, suppressObjectNulls bool
 				}
 			}
 		}
+	case strings.EqualFold(value.Type, "Invocable.Action.Error"):
+		if len(value.Fields) != 2 || value.Fields["message"].Kind != ValueString || value.Fields["code"].Kind != ValueString {
+			return nil, false
+		}
+		fields = []string{"message", "code"}
 	case invocableFlowActionJSONShape(value):
 		fields = []string{"version", "type", "namespace", "name", "invokeFromLightningComponent", "invocations", "apiVersion"}
 	default:

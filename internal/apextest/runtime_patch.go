@@ -11,7 +11,6 @@ import (
 	"maps"
 	"os"
 	"reflect"
-	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -27,7 +26,7 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-const runtimePatchABI = "apextest-runtime-patch-v3"
+const runtimePatchABI = "apextest-runtime-patch-v4"
 
 // runtimePatchAuthority is attached only to runtimes compiled from a complete,
 // immutable Index source snapshot. Disk-restored entries intentionally have no
@@ -492,17 +491,23 @@ func runtimeFromIndexTransitionContext(ctx context.Context, previous, current ty
 	var entry runtimeCacheEntry
 	var outcome runtimePatchOutcome
 	var applied bool
-	key, entry, outcome, applied, err = tryRuntimePatchTransitionContext(ctx, previous, current, digests, sources, generation, counters, affected)
+	key, entry, outcome, applied, err = tryRuntimePatchTransitionContext(ctx, previous, current, digests, sources, &generation, counters, affected)
 	if err != nil {
 		return key, runtimeCacheEntry{}, runtimePatchOutcome{Key: key}, err
 	}
 	if applied {
 		return key, entry, outcome, nil
 	}
+	owner := sources.requestDigests.beginSealing()
 	if counters == nil {
 		key, entry, err = runtimeFromIndexWithPreparedGenerationProjected(current, digests, sources, &generation, cloneRuntimeCacheEntryChecked, diskCacheAllowed)
 	} else {
 		key, entry, err = runtimeFromIndexWithPreparedGenerationAndPerfProjected(current, digests, sources, &generation, diskCacheAllowed, counters, cloneRuntimeCacheEntryChecked)
+	}
+	if owner {
+		if sealErr := sealRequestSources(sources, key); sealErr != nil {
+			return key, runtimeCacheEntry{}, runtimePatchOutcome{Key: key}, sealErr
+		}
 	}
 	if err != nil {
 		return key, entry, runtimePatchOutcome{Key: key}, err
@@ -511,7 +516,7 @@ func runtimeFromIndexTransitionContext(ctx context.Context, previous, current ty
 	return key, entry, outcome, err
 }
 
-func tryRuntimePatchTransitionContext(ctx context.Context, previous, current typesys.Index, digests *typesys.SourceDigestSet, sources *sourceCache, generation runtimeGeneration, counters *runPerfCounters, affected []runtimePatchAffectedOwner) (runtimeCacheKey, runtimeCacheEntry, runtimePatchOutcome, bool, error) {
+func tryRuntimePatchTransitionContext(ctx context.Context, previous, current typesys.Index, digests *typesys.SourceDigestSet, sources *sourceCache, generation *runtimeGeneration, counters *runPerfCounters, affected []runtimePatchAffectedOwner) (runtimeCacheKey, runtimeCacheEntry, runtimePatchOutcome, bool, error) {
 	started := time.Now()
 	currentFingerprint, currentOK := runtimePatchIndexFingerprint(current)
 	previousFingerprint, previousOK := runtimePatchIndexFingerprint(previous)
@@ -527,12 +532,16 @@ func tryRuntimePatchTransitionContext(ctx context.Context, previous, current typ
 
 	ambientStarted := time.Now()
 	currentOrg := orgFromIndexLazy(current, sources)
-	currentPageNames := visualforcePageNames(current)
+	// A fallback cache hit also needs the registrations captured by this
+	// caller. A full build collects its own pages.
+	currentPageNames, pageRegistry := collectVisualforcePageNames(current, nil, sources, func(publish func()) {
+		generation.cachedPagePublications = append(generation.cachedPagePublications, publish)
+	})
 	currentAmbientFingerprint, ambientOK := runtimePatchAmbientFingerprint(currentOrg, currentPageNames)
 	if counters != nil {
 		counters.recordObservedPhaseDuration(&counters.phases.orgBuildNS, time.Since(ambientStarted))
 	}
-	if !ambientOK || sources.sourceSnapshotError() != nil {
+	if pageRegistry.dependent() || !ambientOK || sources.sourceSnapshotError() != nil {
 		return currentKey, runtimeCacheEntry{}, runtimePatchOutcome{}, false, nil
 	}
 
@@ -549,6 +558,7 @@ func tryRuntimePatchTransitionContext(ctx context.Context, previous, current typ
 				if counters != nil {
 					counters.phases.memoryCacheHits.Add(1)
 				}
+				generation.publishCachedPages(sources)
 				return currentKey, cached, outcome, true, nil
 			}
 		}
@@ -583,7 +593,7 @@ func tryRuntimePatchTransitionContext(ctx context.Context, previous, current typ
 	}
 
 	result, shared, waitErr := runtimePatchTransitionFlights.do(ctx, flightKey, func(epoch uint64) runtimePatchTransitionFlightResult {
-		key, _, outcome, applied := buildRuntimePatchTransition(previous, current, digests, sources, generation, counters, affected, epoch)
+		key, _, outcome, applied := buildRuntimePatchTransition(previous, current, digests, sources, *generation, counters, affected, epoch)
 		result := runtimePatchTransitionFlightResult{key: key, outcome: outcome, applied: applied}
 		if !applied {
 			return result
@@ -631,6 +641,7 @@ func tryRuntimePatchTransitionContext(ctx context.Context, previous, current typ
 		counters.runtimeTransitionSavedBytes.Add(result.estimatedBytes)
 		counters.phases.memoryCacheHits.Add(1)
 	}
+	generation.publishCachedPages(sources)
 	return result.key, privateEntry, cloneRuntimePatchOutcome(result.outcome), true, nil
 }
 
@@ -687,12 +698,12 @@ func buildRuntimePatchTransition(previous, current typesys.Index, digests *types
 	}
 	ambientStarted := time.Now()
 	currentOrg := orgFromIndexLazy(current, sources)
-	currentPageNames := visualforcePageNames(current)
+	currentPageNames, pageRegistry := collectVisualforcePageNames(current, nil, sources, func(func()) {})
 	currentAmbientFingerprint, ambientOK := runtimePatchAmbientFingerprint(currentOrg, currentPageNames)
 	if counters != nil {
 		counters.recordObservedPhaseDuration(&counters.phases.orgBuildNS, time.Since(ambientStarted))
 	}
-	if !ambientOK || sources.sourceSnapshotError() != nil {
+	if pageRegistry.dependent() || !ambientOK || sources.sourceSnapshotError() != nil {
 		return currentKey, runtimeCacheEntry{}, runtimePatchOutcome{}, false
 	}
 	if cached, ok := validMemoryRuntimeEntry(currentKey); ok {
@@ -757,7 +768,7 @@ func buildRuntimePatchTransition(previous, current typesys.Index, digests *types
 	triggerErrors := append([]error(nil), previousEntry.TriggerErrors...)
 	baseMachine := vm.New(nil)
 	baseMachine.SetTraceEnabled(false)
-	registerVisualforcePages(baseMachine, currentPageNames)
+	registerVisualforcePages(baseMachine, currentPageNames, visualforcePagesDeclared(current))
 	baseErr := registerBaseRuntime(baseMachine, methods, classes, triggers)
 	if counters != nil {
 		counters.recordObservedPhaseDuration(&counters.phases.projectCompileNS, time.Since(compileStarted))
@@ -1182,15 +1193,41 @@ func runtimePatchExprReferenceSafe(expr ir.Expr) bool {
 	return true
 }
 
-var runtimePatchReferencePattern = regexp.MustCompile(`[A-Za-z_][A-Za-z0-9_]*`)
-
+// runtimePatchStaticReferenceFingerprint joins every identifier in source
+// (each leftmost-longest [A-Za-z_][A-Za-z0-9_]* run outside comments) with NUL
+// separators, then appends \x01 and the NUL-joined string literals.
 func runtimePatchStaticReferenceFingerprint(source string) string {
 	withoutComments := runtimePatchStripComments(source)
-	references := runtimePatchReferencePattern.FindAllString(withoutComments, -1)
-	for i := range references {
-		references[i] = strings.Join(strings.Fields(references[i]), "")
+	// Grow with the fingerprint so cached results retain space for emitted bytes.
+	var out strings.Builder
+	first := true
+	for i := 0; i < len(withoutComments); {
+		c := withoutComments[i]
+		if c != '_' && (c|0x20 < 'a' || c|0x20 > 'z') {
+			i++
+			continue
+		}
+		start := i
+		for i++; i < len(withoutComments); i++ {
+			c = withoutComments[i]
+			if c != '_' && (c|0x20 < 'a' || c|0x20 > 'z') && (c < '0' || c > '9') {
+				break
+			}
+		}
+		if !first {
+			out.WriteByte(0)
+		}
+		first = false
+		out.WriteString(withoutComments[start:i])
 	}
-	return strings.Join(references, "\x00") + "\x01" + strings.Join(runtimePatchStringLiterals(withoutComments), "\x00")
+	out.WriteByte(1)
+	for i, literal := range runtimePatchStringLiterals(withoutComments) {
+		if i > 0 {
+			out.WriteByte(0)
+		}
+		out.WriteString(literal)
+	}
+	return out.String()
 }
 
 func runtimePatchStripComments(source string) string {
@@ -1801,7 +1838,7 @@ func runtimePatchCompiledAPIVersionFingerprint(methods map[string]vm.Method) (st
 	h := sha256.New()
 	for _, key := range keys {
 		method := methods[key]
-		for _, value := range []string{key, method.ClassName, method.File, method.APIVersion, method.SourceUnit} {
+		for _, value := range []string{key, method.ClassName, method.File, method.APIVersion, method.SavedAPIVersion, method.SourceUnit} {
 			_, _ = h.Write([]byte(value))
 			_, _ = h.Write([]byte{0})
 		}
@@ -1818,7 +1855,9 @@ func runtimePatchLiveAPIVersionFingerprint(methods map[string]vm.Method, sources
 	live := make(map[string]vm.Method, len(methods))
 	for key, method := range methods {
 		if method.File != "" {
-			method.APIVersion = sources.apexAPIVersion(method.File)
+			versions := sources.apexFileVersions(method.File)
+			method.APIVersion = versions.execution
+			method.SavedAPIVersion = versions.saved
 		}
 		live[key] = method
 	}

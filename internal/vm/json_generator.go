@@ -111,6 +111,9 @@ func (vm *VM) callJSONGeneratorMember(receiver Value, method string, args []Valu
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("JSONGenerator.writeNull expects 0 arguments")
 		}
+		if jsonGeneratorBoolField(receiver, "closed").Bool {
+			return Null, receiver, false, true, &systemMethodFault{cause: jsonGeneratorClosedInternalError(), line: 127}
+		}
 		return jsonGeneratorWriteScalar(receiver, Null)
 	case "writeNullField":
 		if len(args) != 1 || args[0].Kind != ValueString {

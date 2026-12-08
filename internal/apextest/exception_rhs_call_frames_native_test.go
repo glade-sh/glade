@@ -146,6 +146,7 @@ func TestExceptionRHSCallFramesNativeConformance(t *testing.T) {
 							{Symbol: probe + ".fail", File: filepath.Join(classDir, probe+".cls"), Line: 2, Column: 36},
 							{Symbol: className + ".runCase", File: filepath.Join(classDir, className+".cls"), Line: lineNumber, Column: 9},
 						},
+						ApexStackTrace: want,
 					}
 					if gotProblem := decoded.Suites[0].Cases[0].Problem; !reflect.DeepEqual(gotProblem, wantProblem) {
 						t.Errorf("serialized problem = %#v, want %#v", gotProblem, wantProblem)

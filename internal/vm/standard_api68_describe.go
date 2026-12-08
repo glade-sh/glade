@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -54,14 +55,57 @@ func (vm *VM) standardAPI68Profile() (string, bool) {
 	return profile, known
 }
 
+const api68ActivityWhatTarget = "ShiftAllocationRequest"
+
+// Plain Developer captures include this target in both activity reference
+// lists and global describe at API 68, including the scratch variant with
+// EnableSetPasswordInApi and LightningExperience.
+func (vm *VM) hasPlainDeveloperAPI68ActivityTarget() bool {
+	if vm == nil || vm.Org == nil || !vm.Org.HasFeature(project.PlainDeveloperObjectShape) {
+		return false
+	}
+	version := vm.currentMethod.APIVersion
+	if version == "" {
+		version = vm.Org.APIVersion
+	}
+	major, known := apexversion.Major(version)
+	return known && major == 68
+}
+
+// Extend only the captured activity target to the plain Developer settings
+// variant. Its other API 68 describe additions still require an exact profile.
+func (vm *VM) standardAPI68ObjectContext(name string) (profile string, major int, named, known bool) {
+	profile, major, named, known = vm.standardAPI68Context()
+	if !known && strings.EqualFold(name, api68ActivityWhatTarget) && vm.hasPlainDeveloperAPI68ActivityTarget() {
+		profile, known = storage.StandardAPI68DescribeProfile([]string{project.StandardFieldEditionDeveloper})
+		return profile, 68, vm.currentClass != "" && !vm.currentTrigger, known
+	}
+	return profile, major, named, known
+}
+
+func (vm *VM) standardAPI68PermissionInventory(profile, object string) bool {
+	return !vm.currentTrigger && storage.StandardAPI68HasPermissionInventory(profile, object)
+}
+
+func (vm *VM) applyStandardAPI68DescribeCacheContext(key *describeCacheKey, object string) {
+	profile, major, named, known := vm.standardAPI68ObjectContext(object)
+	key.DeveloperPermissionInventoryAPI = vm.developerApexPermissionInventoryAPI(object)
+	key.API68CapturedShape = known && major == 68
+	key.API68NamedRoute = key.API68CapturedShape && named
+	key.API68PermissionInventory = key.API68CapturedShape && vm.standardAPI68PermissionInventory(profile, object)
+}
+
 // Apply the observed global additions to a private per-call view. The cached
 // base remains usable by callers at other source API versions.
 func (vm *VM) projectStandardAPI68Global(value Value) Value {
 	profile, major, named, ok := vm.standardAPI68Context()
-	if !ok {
-		return value
+	var names []string
+	if ok {
+		names = storage.StandardAPI68DescribeObjectNames(profile, named)
+	} else if vm.hasPlainDeveloperAPI68ActivityTarget() {
+		major = 68
+		names = []string{api68ActivityWhatTarget}
 	}
-	names := storage.StandardAPI68DescribeObjectNames(profile, named)
 	if len(names) == 0 {
 		return value
 	}
@@ -96,11 +140,18 @@ func (vm *VM) projectStandardAPI68Global(value Value) Value {
 // Apply field observations only after the shared prepared baseline is loaded,
 // so another API version or source route cannot reuse this projection.
 func (vm *VM) projectStandardAPI68Fields(name string, definition, source storage.ObjectDefinition) storage.ObjectDefinition {
+	if api := vm.developerApexPermissionInventoryAPI(name); api != 0 {
+		return projectDeveloperApexPermissionFields(name, api, definition, source)
+	}
 	profile, major, named, ok := vm.standardAPI68Context()
 	if !ok || major != 68 {
 		return definition
 	}
 	fields := storage.StandardAPI68DescribeFields(profile, name, named)
+	permissionInventory := vm.standardAPI68PermissionInventory(profile, name)
+	if permissionInventory {
+		storage.AddStandardAPI68PermissionFields(fields, profile, name)
+	}
 	if object, exists := storage.StandardAPI68DescribeObjectForRoute(profile, name, named); exists {
 		// A newly advertised object's observed field map supersedes the older
 		// generated baseline. Retain explicit project deltas, which are not
@@ -131,6 +182,16 @@ func (vm *VM) projectStandardAPI68Fields(name string, definition, source storage
 	if definition.Fields == nil {
 		definition.Fields = map[string]storage.Field{}
 	}
+	if permissionInventory {
+		for fieldName := range definition.Fields {
+			// A schema without a provenance snapshot leaves the field's origin
+			// unknown, so only a recorded baseline field is proven absent.
+			configured, recorded := storage.StandardAPI68ConfiguredField(source, fieldName)
+			if storage.StandardAPI68PermissionFieldHidden(profile, name, fieldName) && recorded && !configured {
+				delete(definition.Fields, fieldName)
+			}
+		}
+	}
 	for name, field := range fields {
 		if _, exists := storage.ResolveFieldName(definition, "", name); !exists {
 			definition.Fields[name] = field
@@ -145,7 +206,7 @@ func (vm *VM) isStandardAPI68NewObject(name string) bool {
 }
 
 func (vm *VM) standardAPI68ObjectDefinition(name string) (storage.ObjectDefinition, bool) {
-	profile, major, named, ok := vm.standardAPI68Context()
+	profile, major, named, ok := vm.standardAPI68ObjectContext(strings.TrimSpace(name))
 	if !ok || major != 68 {
 		return storage.ObjectDefinition{}, false
 	}

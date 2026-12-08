@@ -10,7 +10,10 @@ const { chromium: playwrightChromium } = await import(
     : "playwright"
 );
 
-const session = createSharedBrowserSession((options) => playwrightChromium.launch(options));
+const executablePath = process.env.GLADE_LWC_BROWSER_EXECUTABLE;
+const session = createSharedBrowserSession((options) =>
+  playwrightChromium.launch(executablePath ? { executablePath, ...options } : options)
+);
 
 afterEach(() => session.closeContexts());
 after(() => session.close());

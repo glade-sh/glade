@@ -1,0 +1,4 @@
+case	name	source
+canonical	Probe__ChangeEvent	Probe__C parent = new Probe__C(); Probe__ChangeEvent change = null; System.assertEquals(null, change);
+noncanonical	Probe__CChangeEvent	Probe__CChangeEvent change = null; System.assertEquals(null, change);
+payload	Probe__ChangeEvent	Test.enableChangeDataCapture(); Probe__C rec = new Probe__C(); rec.put('Name','P1 probe'); rec.put('Marker__c','captured'); insert as system rec; Test.getEventBus().deliver(); System.assertEquals(1, [SELECT count() FROM Account WHERE Name='P1 CDC audit']);

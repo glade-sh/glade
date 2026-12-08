@@ -1,0 +1,768 @@
+scan/direct/Text/=/12	-		
+scan/direct/Text/=/15	-		
+scan/direct/Text/!=/12	A0,A12,A15		
+scan/direct/Text/!=/15	A0,A12,A15		
+scan/direct/Text/IN/12	-		
+scan/direct/Text/IN/15	-		
+scan/direct/Text/NOT IN/12	A0,A12,A15		
+scan/direct/Text/NOT IN/15	A0,A12,A15		
+scan/direct/Text/IN mixed/12	-		
+scan/direct/Text/IN mixed/15	-		
+scan/direct/Text/LIKE list/12	-		
+scan/direct/Text/LIKE list/15	-		
+scan/direct/Picklist/=/12	-		
+scan/direct/Picklist/=/15	-		
+scan/direct/Picklist/!=/12	A0,A12,A15		
+scan/direct/Picklist/!=/15	A0,A12,A15		
+scan/direct/Picklist/IN/12	-		
+scan/direct/Picklist/IN/15	-		
+scan/direct/Picklist/NOT IN/12	A0,A12,A15		
+scan/direct/Picklist/NOT IN/15	A0,A12,A15		
+scan/direct/Picklist/IN mixed/12	-		
+scan/direct/Picklist/IN mixed/15	-		
+scan/direct/Picklist/LIKE list/12	-		
+scan/direct/Picklist/LIKE list/15	-		
+scan/direct/Currency/=/12	A12		
+scan/direct/Currency/=/15	A15		
+scan/direct/Currency/!=/12	A0,A15		
+scan/direct/Currency/!=/15	A0,A12		
+scan/direct/Currency/IN/12	A12		
+scan/direct/Currency/IN/15	A15		
+scan/direct/Currency/NOT IN/12	A0,A15		
+scan/direct/Currency/NOT IN/15	A0,A12		
+scan/direct/Currency/IN mixed/12	A12		
+scan/direct/Currency/IN mixed/15	A15		
+scan/direct/Currency/LIKE list/12	-		
+scan/direct/Currency/LIKE list/15	-		
+scan/direct/Number/=/12	A12		
+scan/direct/Number/=/15	A15		
+scan/direct/Number/!=/12	A0,A15		
+scan/direct/Number/!=/15	A0,A12		
+scan/direct/Number/IN/12	A12		
+scan/direct/Number/IN/15	A15		
+scan/direct/Number/NOT IN/12	A0,A15		
+scan/direct/Number/NOT IN/15	A0,A12		
+scan/direct/Number/IN mixed/12	A12		
+scan/direct/Number/IN mixed/15	A15		
+scan/direct/Number/LIKE list/12	-		
+scan/direct/Number/LIKE list/15	-		
+scan/direct/Integer/=/12	A12		
+scan/direct/Integer/=/15	A15		
+scan/direct/Integer/!=/12	A0,A15		
+scan/direct/Integer/!=/15	A0,A12		
+scan/direct/Integer/IN/12	A12		
+scan/direct/Integer/IN/15	A15		
+scan/direct/Integer/NOT IN/12	A0,A15		
+scan/direct/Integer/NOT IN/15	A0,A12		
+scan/direct/Integer/IN mixed/12	A12		
+scan/direct/Integer/IN mixed/15	A15		
+scan/direct/Integer/LIKE list/12	-		
+scan/direct/Integer/LIKE list/15	-		
+scan/direct/Percent/=/12	A12		
+scan/direct/Percent/=/15	A15		
+scan/direct/Percent/!=/12	A0,A15		
+scan/direct/Percent/!=/15	A0,A12		
+scan/direct/Percent/IN/12	A12		
+scan/direct/Percent/IN/15	A15		
+scan/direct/Percent/NOT IN/12	A0,A15		
+scan/direct/Percent/NOT IN/15	A0,A12		
+scan/direct/Percent/IN mixed/12	A12		
+scan/direct/Percent/IN mixed/15	A15		
+scan/direct/Percent/LIKE list/12	-		
+scan/direct/Percent/LIKE list/15	-		
+scan/direct/Id/=/12	-	A12	ID-GUARD
+scan/direct/Id/=/15	-	A12	ID-GUARD
+scan/direct/Id/!=/12	A0,A12,A15	A0,A15	ID-GUARD
+scan/direct/Id/!=/15	A0,A12,A15	A0,A15	ID-GUARD
+scan/direct/Id/IN/12	-	A12	ID-GUARD
+scan/direct/Id/IN/15	-	A12	ID-GUARD
+scan/direct/Id/NOT IN/12	A0,A12,A15	A0,A15	ID-GUARD
+scan/direct/Id/NOT IN/15	A0,A12,A15	A0,A15	ID-GUARD
+scan/direct/Id/IN mixed/12	-	A12	ID-GUARD
+scan/direct/Id/IN mixed/15	-	A12	ID-GUARD
+scan/direct/Id/LIKE list/12	-		
+scan/direct/Id/LIKE list/15	-		
+scan/direct/Reference/=/12	-	A12	ID-GUARD
+scan/direct/Reference/=/15	-	A12	ID-GUARD
+scan/direct/Reference/!=/12	A0,A12,A15	A0,A15	ID-GUARD
+scan/direct/Reference/!=/15	A0,A12,A15	A0,A15	ID-GUARD
+scan/direct/Reference/IN/12	-	A12	ID-GUARD
+scan/direct/Reference/IN/15	-	A12	ID-GUARD
+scan/direct/Reference/NOT IN/12	A0,A12,A15	A0,A15	ID-GUARD
+scan/direct/Reference/NOT IN/15	A0,A12,A15	A0,A15	ID-GUARD
+scan/direct/Reference/IN mixed/12	-	A12	ID-GUARD
+scan/direct/Reference/IN mixed/15	-	A12	ID-GUARD
+scan/direct/Reference/LIKE list/12	-		
+scan/direct/Reference/LIKE list/15	-		
+scan/qualified/Text/=/12	-		
+scan/qualified/Text/=/15	-		
+scan/qualified/Text/!=/12	A0,A12,A15		
+scan/qualified/Text/!=/15	A0,A12,A15		
+scan/qualified/Text/IN/12	-		
+scan/qualified/Text/IN/15	-		
+scan/qualified/Text/NOT IN/12	A0,A12,A15		
+scan/qualified/Text/NOT IN/15	A0,A12,A15		
+scan/qualified/Text/IN mixed/12	-		
+scan/qualified/Text/IN mixed/15	-		
+scan/qualified/Text/LIKE list/12	-		
+scan/qualified/Text/LIKE list/15	-		
+scan/qualified/Picklist/=/12	-		
+scan/qualified/Picklist/=/15	-		
+scan/qualified/Picklist/!=/12	A0,A12,A15		
+scan/qualified/Picklist/!=/15	A0,A12,A15		
+scan/qualified/Picklist/IN/12	-		
+scan/qualified/Picklist/IN/15	-		
+scan/qualified/Picklist/NOT IN/12	A0,A12,A15		
+scan/qualified/Picklist/NOT IN/15	A0,A12,A15		
+scan/qualified/Picklist/IN mixed/12	-		
+scan/qualified/Picklist/IN mixed/15	-		
+scan/qualified/Picklist/LIKE list/12	-		
+scan/qualified/Picklist/LIKE list/15	-		
+scan/qualified/Currency/=/12	A12		
+scan/qualified/Currency/=/15	A15		
+scan/qualified/Currency/!=/12	A0,A15		
+scan/qualified/Currency/!=/15	A0,A12		
+scan/qualified/Currency/IN/12	A12		
+scan/qualified/Currency/IN/15	A15		
+scan/qualified/Currency/NOT IN/12	A0,A15		
+scan/qualified/Currency/NOT IN/15	A0,A12		
+scan/qualified/Currency/IN mixed/12	A12		
+scan/qualified/Currency/IN mixed/15	A15		
+scan/qualified/Currency/LIKE list/12	-		
+scan/qualified/Currency/LIKE list/15	-		
+scan/qualified/Number/=/12	A12		
+scan/qualified/Number/=/15	A15		
+scan/qualified/Number/!=/12	A0,A15		
+scan/qualified/Number/!=/15	A0,A12		
+scan/qualified/Number/IN/12	A12		
+scan/qualified/Number/IN/15	A15		
+scan/qualified/Number/NOT IN/12	A0,A15		
+scan/qualified/Number/NOT IN/15	A0,A12		
+scan/qualified/Number/IN mixed/12	A12		
+scan/qualified/Number/IN mixed/15	A15		
+scan/qualified/Number/LIKE list/12	-		
+scan/qualified/Number/LIKE list/15	-		
+scan/qualified/Integer/=/12	A12		
+scan/qualified/Integer/=/15	A15		
+scan/qualified/Integer/!=/12	A0,A15		
+scan/qualified/Integer/!=/15	A0,A12		
+scan/qualified/Integer/IN/12	A12		
+scan/qualified/Integer/IN/15	A15		
+scan/qualified/Integer/NOT IN/12	A0,A15		
+scan/qualified/Integer/NOT IN/15	A0,A12		
+scan/qualified/Integer/IN mixed/12	A12		
+scan/qualified/Integer/IN mixed/15	A15		
+scan/qualified/Integer/LIKE list/12	-		
+scan/qualified/Integer/LIKE list/15	-		
+scan/qualified/Percent/=/12	A12		
+scan/qualified/Percent/=/15	A15		
+scan/qualified/Percent/!=/12	A0,A15		
+scan/qualified/Percent/!=/15	A0,A12		
+scan/qualified/Percent/IN/12	A12		
+scan/qualified/Percent/IN/15	A15		
+scan/qualified/Percent/NOT IN/12	A0,A15		
+scan/qualified/Percent/NOT IN/15	A0,A12		
+scan/qualified/Percent/IN mixed/12	A12		
+scan/qualified/Percent/IN mixed/15	A15		
+scan/qualified/Percent/LIKE list/12	-		
+scan/qualified/Percent/LIKE list/15	-		
+scan/qualified/Id/=/12	-	A12	ID-GUARD
+scan/qualified/Id/=/15	-	A12	ID-GUARD
+scan/qualified/Id/!=/12	A0,A12,A15	A0,A15	ID-GUARD
+scan/qualified/Id/!=/15	A0,A12,A15	A0,A15	ID-GUARD
+scan/qualified/Id/IN/12	-	A12	ID-GUARD
+scan/qualified/Id/IN/15	-	A12	ID-GUARD
+scan/qualified/Id/NOT IN/12	A0,A12,A15	A0,A15	ID-GUARD
+scan/qualified/Id/NOT IN/15	A0,A12,A15	A0,A15	ID-GUARD
+scan/qualified/Id/IN mixed/12	-	A12	ID-GUARD
+scan/qualified/Id/IN mixed/15	-	A12	ID-GUARD
+scan/qualified/Id/LIKE list/12	-		
+scan/qualified/Id/LIKE list/15	-		
+scan/qualified/Reference/=/12	-	A12	ID-GUARD
+scan/qualified/Reference/=/15	-	A12	ID-GUARD
+scan/qualified/Reference/!=/12	A0,A12,A15	A0,A15	ID-GUARD
+scan/qualified/Reference/!=/15	A0,A12,A15	A0,A15	ID-GUARD
+scan/qualified/Reference/IN/12	-	A12	ID-GUARD
+scan/qualified/Reference/IN/15	-	A12	ID-GUARD
+scan/qualified/Reference/NOT IN/12	A0,A12,A15	A0,A15	ID-GUARD
+scan/qualified/Reference/NOT IN/15	A0,A12,A15	A0,A15	ID-GUARD
+scan/qualified/Reference/IN mixed/12	-	A12	ID-GUARD
+scan/qualified/Reference/IN mixed/15	-	A12	ID-GUARD
+scan/qualified/Reference/LIKE list/12	-		
+scan/qualified/Reference/LIKE list/15	-		
+scan/parent/Text/=/12	-		
+scan/parent/Text/=/15	-		
+scan/parent/Text/!=/12	C0,C12,C15		
+scan/parent/Text/!=/15	C0,C12,C15		
+scan/parent/Text/IN/12	-		
+scan/parent/Text/IN/15	-		
+scan/parent/Text/NOT IN/12	C0,C12,C15		
+scan/parent/Text/NOT IN/15	C0,C12,C15		
+scan/parent/Text/IN mixed/12	-		
+scan/parent/Text/IN mixed/15	-		
+scan/parent/Text/LIKE list/12	-		
+scan/parent/Text/LIKE list/15	-		
+scan/parent/Picklist/=/12	-		
+scan/parent/Picklist/=/15	-		
+scan/parent/Picklist/!=/12	C0,C12,C15		
+scan/parent/Picklist/!=/15	C0,C12,C15		
+scan/parent/Picklist/IN/12	-		
+scan/parent/Picklist/IN/15	-		
+scan/parent/Picklist/NOT IN/12	C0,C12,C15		
+scan/parent/Picklist/NOT IN/15	C0,C12,C15		
+scan/parent/Picklist/IN mixed/12	-		
+scan/parent/Picklist/IN mixed/15	-		
+scan/parent/Picklist/LIKE list/12	-		
+scan/parent/Picklist/LIKE list/15	-		
+scan/parent/Currency/=/12	C12		
+scan/parent/Currency/=/15	C15		
+scan/parent/Currency/!=/12	C0,C15		
+scan/parent/Currency/!=/15	C0,C12		
+scan/parent/Currency/IN/12	C12		
+scan/parent/Currency/IN/15	C15		
+scan/parent/Currency/NOT IN/12	C0,C15		
+scan/parent/Currency/NOT IN/15	C0,C12		
+scan/parent/Currency/IN mixed/12	C12		
+scan/parent/Currency/IN mixed/15	C15		
+scan/parent/Currency/LIKE list/12	-		
+scan/parent/Currency/LIKE list/15	-		
+scan/parent/Number/=/12	C12		
+scan/parent/Number/=/15	C15		
+scan/parent/Number/!=/12	C0,C15		
+scan/parent/Number/!=/15	C0,C12		
+scan/parent/Number/IN/12	C12		
+scan/parent/Number/IN/15	C15		
+scan/parent/Number/NOT IN/12	C0,C15		
+scan/parent/Number/NOT IN/15	C0,C12		
+scan/parent/Number/IN mixed/12	C12		
+scan/parent/Number/IN mixed/15	C15		
+scan/parent/Number/LIKE list/12	-		
+scan/parent/Number/LIKE list/15	-		
+scan/parent/Integer/=/12	C12		
+scan/parent/Integer/=/15	C15		
+scan/parent/Integer/!=/12	C0,C15		
+scan/parent/Integer/!=/15	C0,C12		
+scan/parent/Integer/IN/12	C12		
+scan/parent/Integer/IN/15	C15		
+scan/parent/Integer/NOT IN/12	C0,C15		
+scan/parent/Integer/NOT IN/15	C0,C12		
+scan/parent/Integer/IN mixed/12	C12		
+scan/parent/Integer/IN mixed/15	C15		
+scan/parent/Integer/LIKE list/12	-		
+scan/parent/Integer/LIKE list/15	-		
+scan/parent/Percent/=/12	C12		
+scan/parent/Percent/=/15	C15		
+scan/parent/Percent/!=/12	C0,C15		
+scan/parent/Percent/!=/15	C0,C12		
+scan/parent/Percent/IN/12	C12		
+scan/parent/Percent/IN/15	C15		
+scan/parent/Percent/NOT IN/12	C0,C15		
+scan/parent/Percent/NOT IN/15	C0,C12		
+scan/parent/Percent/IN mixed/12	C12		
+scan/parent/Percent/IN mixed/15	C15		
+scan/parent/Percent/LIKE list/12	-		
+scan/parent/Percent/LIKE list/15	-		
+scan/parent/Id/=/12	-	C12	ID-GUARD
+scan/parent/Id/=/15	-	C12	ID-GUARD
+scan/parent/Id/!=/12	C0,C12,C15	C0,C15	ID-GUARD
+scan/parent/Id/!=/15	C0,C12,C15	C0,C15	ID-GUARD
+scan/parent/Id/IN/12	-	C12	ID-GUARD
+scan/parent/Id/IN/15	-	C12	ID-GUARD
+scan/parent/Id/NOT IN/12	C0,C12,C15	C0,C15	ID-GUARD
+scan/parent/Id/NOT IN/15	C0,C12,C15	C0,C15	ID-GUARD
+scan/parent/Id/IN mixed/12	-	C12	ID-GUARD
+scan/parent/Id/IN mixed/15	-	C12	ID-GUARD
+scan/parent/Id/LIKE list/12	-		
+scan/parent/Id/LIKE list/15	-		
+scan/parent/Reference/=/12	-	C12	ID-GUARD
+scan/parent/Reference/=/15	-	C12	ID-GUARD
+scan/parent/Reference/!=/12	C0,C12,C15	C0,C15	ID-GUARD
+scan/parent/Reference/!=/15	C0,C12,C15	C0,C15	ID-GUARD
+scan/parent/Reference/IN/12	-	C12	ID-GUARD
+scan/parent/Reference/IN/15	-	C12	ID-GUARD
+scan/parent/Reference/NOT IN/12	C0,C12,C15	C0,C15	ID-GUARD
+scan/parent/Reference/NOT IN/15	C0,C12,C15	C0,C15	ID-GUARD
+scan/parent/Reference/IN mixed/12	-	C12	ID-GUARD
+scan/parent/Reference/IN mixed/15	-	C12	ID-GUARD
+scan/parent/Reference/LIKE list/12	-		
+scan/parent/Reference/LIKE list/15	-		
+scan/toLabel/Text/=/12	-		
+scan/toLabel/Text/=/15	-		
+scan/toLabel/Text/!=/12	A0,A12,A15		
+scan/toLabel/Text/!=/15	A0,A12,A15		
+scan/toLabel/Text/IN/12	-		
+scan/toLabel/Text/IN/15	-		
+scan/toLabel/Text/NOT IN/12	A0,A12,A15		
+scan/toLabel/Text/NOT IN/15	A0,A12,A15		
+scan/toLabel/Text/IN mixed/12	-		
+scan/toLabel/Text/IN mixed/15	-		
+scan/toLabel/Text/LIKE list/12	-		
+scan/toLabel/Text/LIKE list/15	-		
+scan/toLabel/Picklist/=/12	-		
+scan/toLabel/Picklist/=/15	-		
+scan/toLabel/Picklist/!=/12	A0,A12,A15		
+scan/toLabel/Picklist/!=/15	A0,A12,A15		
+scan/toLabel/Picklist/IN/12	-		
+scan/toLabel/Picklist/IN/15	-		
+scan/toLabel/Picklist/NOT IN/12	A0,A12,A15		
+scan/toLabel/Picklist/NOT IN/15	A0,A12,A15		
+scan/toLabel/Picklist/IN mixed/12	-		
+scan/toLabel/Picklist/IN mixed/15	-		
+scan/toLabel/Picklist/LIKE list/12	-		
+scan/toLabel/Picklist/LIKE list/15	-		
+scan/toLabel/Currency/=/12	A12		
+scan/toLabel/Currency/=/15	A15		
+scan/toLabel/Currency/!=/12	A0,A15		
+scan/toLabel/Currency/!=/15	A0,A12		
+scan/toLabel/Currency/IN/12	A12		
+scan/toLabel/Currency/IN/15	A15		
+scan/toLabel/Currency/NOT IN/12	A0,A15		
+scan/toLabel/Currency/NOT IN/15	A0,A12		
+scan/toLabel/Currency/IN mixed/12	A12		
+scan/toLabel/Currency/IN mixed/15	A15		
+scan/toLabel/Currency/LIKE list/12	-		
+scan/toLabel/Currency/LIKE list/15	-		
+scan/toLabel/Number/=/12	A12		
+scan/toLabel/Number/=/15	A15		
+scan/toLabel/Number/!=/12	A0,A15		
+scan/toLabel/Number/!=/15	A0,A12		
+scan/toLabel/Number/IN/12	A12		
+scan/toLabel/Number/IN/15	A15		
+scan/toLabel/Number/NOT IN/12	A0,A15		
+scan/toLabel/Number/NOT IN/15	A0,A12		
+scan/toLabel/Number/IN mixed/12	A12		
+scan/toLabel/Number/IN mixed/15	A15		
+scan/toLabel/Number/LIKE list/12	-		
+scan/toLabel/Number/LIKE list/15	-		
+scan/toLabel/Integer/=/12	A12		
+scan/toLabel/Integer/=/15	A15		
+scan/toLabel/Integer/!=/12	A0,A15		
+scan/toLabel/Integer/!=/15	A0,A12		
+scan/toLabel/Integer/IN/12	A12		
+scan/toLabel/Integer/IN/15	A15		
+scan/toLabel/Integer/NOT IN/12	A0,A15		
+scan/toLabel/Integer/NOT IN/15	A0,A12		
+scan/toLabel/Integer/IN mixed/12	A12		
+scan/toLabel/Integer/IN mixed/15	A15		
+scan/toLabel/Integer/LIKE list/12	-		
+scan/toLabel/Integer/LIKE list/15	-		
+scan/toLabel/Percent/=/12	A12		
+scan/toLabel/Percent/=/15	A15		
+scan/toLabel/Percent/!=/12	A0,A15		
+scan/toLabel/Percent/!=/15	A0,A12		
+scan/toLabel/Percent/IN/12	A12		
+scan/toLabel/Percent/IN/15	A15		
+scan/toLabel/Percent/NOT IN/12	A0,A15		
+scan/toLabel/Percent/NOT IN/15	A0,A12		
+scan/toLabel/Percent/IN mixed/12	A12		
+scan/toLabel/Percent/IN mixed/15	A15		
+scan/toLabel/Percent/LIKE list/12	-		
+scan/toLabel/Percent/LIKE list/15	-		
+scan/toLabel/Id/=/12	-		
+scan/toLabel/Id/=/15	-		
+scan/toLabel/Id/!=/12	A0,A12,A15		
+scan/toLabel/Id/!=/15	A0,A12,A15		
+scan/toLabel/Id/IN/12	-		
+scan/toLabel/Id/IN/15	-		
+scan/toLabel/Id/NOT IN/12	A0,A12,A15		
+scan/toLabel/Id/NOT IN/15	A0,A12,A15		
+scan/toLabel/Id/IN mixed/12	-		
+scan/toLabel/Id/IN mixed/15	-		
+scan/toLabel/Id/LIKE list/12	-		
+scan/toLabel/Id/LIKE list/15	-		
+scan/toLabel/Reference/=/12	-		
+scan/toLabel/Reference/=/15	-		
+scan/toLabel/Reference/!=/12	A0,A12,A15		
+scan/toLabel/Reference/!=/15	A0,A12,A15		
+scan/toLabel/Reference/IN/12	-		
+scan/toLabel/Reference/IN/15	-		
+scan/toLabel/Reference/NOT IN/12	A0,A12,A15		
+scan/toLabel/Reference/NOT IN/15	A0,A12,A15		
+scan/toLabel/Reference/IN mixed/12	-		
+scan/toLabel/Reference/IN mixed/15	-		
+scan/toLabel/Reference/LIKE list/12	-		
+scan/toLabel/Reference/LIKE list/15	-		
+scan/having/Text/=/12	-		
+scan/having/Text/=/15	-		
+scan/having/Text/!=/12	USD100000000000,USD100000000000000,other		
+scan/having/Text/!=/15	USD100000000000,USD100000000000000,other		
+scan/having/Text/IN/12	-		
+scan/having/Text/IN/15	-		
+scan/having/Text/NOT IN/12	USD100000000000,USD100000000000000,other		
+scan/having/Text/NOT IN/15	USD100000000000,USD100000000000000,other		
+scan/having/Text/IN mixed/12	-		
+scan/having/Text/IN mixed/15	-		
+scan/having/Text/LIKE list/12	-		
+scan/having/Text/LIKE list/15	-		
+scan/having/Picklist/=/12	-		
+scan/having/Picklist/=/15	-		
+scan/having/Picklist/!=/12	USD100000000000,USD100000000000000,other		
+scan/having/Picklist/!=/15	USD100000000000,USD100000000000000,other		
+scan/having/Picklist/IN/12	-		
+scan/having/Picklist/IN/15	-		
+scan/having/Picklist/NOT IN/12	USD100000000000,USD100000000000000,other		
+scan/having/Picklist/NOT IN/15	USD100000000000,USD100000000000000,other		
+scan/having/Picklist/IN mixed/12	-		
+scan/having/Picklist/IN mixed/15	-		
+scan/having/Picklist/LIKE list/12	-		
+scan/having/Picklist/LIKE list/15	-		
+scan/having/Currency/=/12	ERR		
+scan/having/Currency/=/15	ERR		
+scan/having/Currency/!=/12	ERR		
+scan/having/Currency/!=/15	ERR		
+scan/having/Currency/IN/12	ERR		
+scan/having/Currency/IN/15	ERR		
+scan/having/Currency/NOT IN/12	ERR		
+scan/having/Currency/NOT IN/15	ERR		
+scan/having/Currency/IN mixed/12	ERR		
+scan/having/Currency/IN mixed/15	ERR		
+scan/having/Currency/LIKE list/12	ERR		
+scan/having/Currency/LIKE list/15	ERR		
+scan/having/Number/=/12	ERR		
+scan/having/Number/=/15	ERR		
+scan/having/Number/!=/12	ERR		
+scan/having/Number/!=/15	ERR		
+scan/having/Number/IN/12	ERR		
+scan/having/Number/IN/15	ERR		
+scan/having/Number/NOT IN/12	ERR		
+scan/having/Number/NOT IN/15	ERR		
+scan/having/Number/IN mixed/12	ERR		
+scan/having/Number/IN mixed/15	ERR		
+scan/having/Number/LIKE list/12	ERR		
+scan/having/Number/LIKE list/15	ERR		
+scan/having/Integer/=/12	100000000000		
+scan/having/Integer/=/15	100000000000000		
+scan/having/Integer/!=/12	100000000000000,5		
+scan/having/Integer/!=/15	100000000000,5		
+scan/having/Integer/IN/12	100000000000		
+scan/having/Integer/IN/15	100000000000000		
+scan/having/Integer/NOT IN/12	100000000000000,5		
+scan/having/Integer/NOT IN/15	100000000000,5		
+scan/having/Integer/IN mixed/12	100000000000		
+scan/having/Integer/IN mixed/15	100000000000000		
+scan/having/Integer/LIKE list/12	-		
+scan/having/Integer/LIKE list/15	-		
+scan/having/Percent/=/12	ERR		
+scan/having/Percent/=/15	ERR		
+scan/having/Percent/!=/12	ERR		
+scan/having/Percent/!=/15	ERR		
+scan/having/Percent/IN/12	ERR		
+scan/having/Percent/IN/15	ERR		
+scan/having/Percent/NOT IN/12	ERR		
+scan/having/Percent/NOT IN/15	ERR		
+scan/having/Percent/IN mixed/12	ERR		
+scan/having/Percent/IN mixed/15	ERR		
+scan/having/Percent/LIKE list/12	ERR		
+scan/having/Percent/LIKE list/15	ERR		
+scan/having/Id/=/12	ERR		
+scan/having/Id/=/15	ERR		
+scan/having/Id/!=/12	ERR		
+scan/having/Id/!=/15	ERR		
+scan/having/Id/IN/12	ERR		
+scan/having/Id/IN/15	ERR		
+scan/having/Id/NOT IN/12	ERR		
+scan/having/Id/NOT IN/15	ERR		
+scan/having/Id/IN mixed/12	ERR		
+scan/having/Id/IN mixed/15	ERR		
+scan/having/Id/LIKE list/12	ERR		
+scan/having/Id/LIKE list/15	ERR		
+scan/having/Reference/=/12	-		
+scan/having/Reference/=/15	-		
+scan/having/Reference/!=/12	001000000000003,USD100000000000,null		
+scan/having/Reference/!=/15	001000000000003,USD100000000000,null		
+scan/having/Reference/IN/12	-		
+scan/having/Reference/IN/15	-		
+scan/having/Reference/NOT IN/12	001000000000003,USD100000000000,null		
+scan/having/Reference/NOT IN/15	001000000000003,USD100000000000,null		
+scan/having/Reference/IN mixed/12	-		
+scan/having/Reference/IN mixed/15	-		
+scan/having/Reference/LIKE list/12	-		
+scan/having/Reference/LIKE list/15	-		
+scan/havingMax/Text/=/12	ERR		
+scan/havingMax/Text/=/15	ERR		
+scan/havingMax/Text/!=/12	ERR		
+scan/havingMax/Text/!=/15	ERR		
+scan/havingMax/Text/IN/12	ERR		
+scan/havingMax/Text/IN/15	ERR		
+scan/havingMax/Text/NOT IN/12	ERR		
+scan/havingMax/Text/NOT IN/15	ERR		
+scan/havingMax/Text/IN mixed/12	ERR		
+scan/havingMax/Text/IN mixed/15	ERR		
+scan/havingMax/Text/LIKE list/12	ERR		
+scan/havingMax/Text/LIKE list/15	ERR		
+scan/havingMax/Picklist/=/12	-		
+scan/havingMax/Picklist/=/15	-		
+scan/havingMax/Picklist/!=/12	USD100000000000,USD100000000000000,other		
+scan/havingMax/Picklist/!=/15	USD100000000000,USD100000000000000,other		
+scan/havingMax/Picklist/IN/12	-		
+scan/havingMax/Picklist/IN/15	-		
+scan/havingMax/Picklist/NOT IN/12	USD100000000000,USD100000000000000,other		
+scan/havingMax/Picklist/NOT IN/15	USD100000000000,USD100000000000000,other		
+scan/havingMax/Picklist/IN mixed/12	-		
+scan/havingMax/Picklist/IN mixed/15	-		
+scan/havingMax/Picklist/LIKE list/12	-		
+scan/havingMax/Picklist/LIKE list/15	-		
+scan/havingMax/Currency/=/12	USD100000000000		
+scan/havingMax/Currency/=/15	USD100000000000000		
+scan/havingMax/Currency/!=/12	USD100000000000000,other		
+scan/havingMax/Currency/!=/15	USD100000000000,other		
+scan/havingMax/Currency/IN/12	USD100000000000		
+scan/havingMax/Currency/IN/15	USD100000000000000		
+scan/havingMax/Currency/NOT IN/12	USD100000000000000,other		
+scan/havingMax/Currency/NOT IN/15	USD100000000000,other		
+scan/havingMax/Currency/IN mixed/12	USD100000000000		
+scan/havingMax/Currency/IN mixed/15	USD100000000000000		
+scan/havingMax/Currency/LIKE list/12	-		
+scan/havingMax/Currency/LIKE list/15	-		
+scan/havingMax/Number/=/12	USD100000000000		
+scan/havingMax/Number/=/15	USD100000000000000		
+scan/havingMax/Number/!=/12	USD100000000000000,other		
+scan/havingMax/Number/!=/15	USD100000000000,other		
+scan/havingMax/Number/IN/12	USD100000000000		
+scan/havingMax/Number/IN/15	USD100000000000000		
+scan/havingMax/Number/NOT IN/12	USD100000000000000,other		
+scan/havingMax/Number/NOT IN/15	USD100000000000,other		
+scan/havingMax/Number/IN mixed/12	USD100000000000		
+scan/havingMax/Number/IN mixed/15	USD100000000000000		
+scan/havingMax/Number/LIKE list/12	-		
+scan/havingMax/Number/LIKE list/15	-		
+scan/havingMax/Integer/=/12	USD100000000000		
+scan/havingMax/Integer/=/15	USD100000000000000		
+scan/havingMax/Integer/!=/12	USD100000000000000,other		
+scan/havingMax/Integer/!=/15	USD100000000000,other		
+scan/havingMax/Integer/IN/12	USD100000000000		
+scan/havingMax/Integer/IN/15	USD100000000000000		
+scan/havingMax/Integer/NOT IN/12	USD100000000000000,other		
+scan/havingMax/Integer/NOT IN/15	USD100000000000,other		
+scan/havingMax/Integer/IN mixed/12	USD100000000000		
+scan/havingMax/Integer/IN mixed/15	USD100000000000000		
+scan/havingMax/Integer/LIKE list/12	-		
+scan/havingMax/Integer/LIKE list/15	-		
+scan/havingMax/Percent/=/12	USD100000000000		
+scan/havingMax/Percent/=/15	USD100000000000000		
+scan/havingMax/Percent/!=/12	USD100000000000000,other		
+scan/havingMax/Percent/!=/15	USD100000000000,other		
+scan/havingMax/Percent/IN/12	USD100000000000		
+scan/havingMax/Percent/IN/15	USD100000000000000		
+scan/havingMax/Percent/NOT IN/12	USD100000000000000,other		
+scan/havingMax/Percent/NOT IN/15	USD100000000000,other		
+scan/havingMax/Percent/IN mixed/12	USD100000000000		
+scan/havingMax/Percent/IN mixed/15	USD100000000000000		
+scan/havingMax/Percent/LIKE list/12	-		
+scan/havingMax/Percent/LIKE list/15	-		
+scan/havingMax/Id/=/12	-		
+scan/havingMax/Id/=/15	-		
+scan/havingMax/Id/!=/12	USD100000000000,USD100000000000000,other		
+scan/havingMax/Id/!=/15	USD100000000000,USD100000000000000,other		
+scan/havingMax/Id/IN/12	-		
+scan/havingMax/Id/IN/15	-		
+scan/havingMax/Id/NOT IN/12	USD100000000000,USD100000000000000,other		
+scan/havingMax/Id/NOT IN/15	USD100000000000,USD100000000000000,other		
+scan/havingMax/Id/IN mixed/12	-		
+scan/havingMax/Id/IN mixed/15	-		
+scan/havingMax/Id/LIKE list/12	-		
+scan/havingMax/Id/LIKE list/15	-		
+scan/havingMax/Reference/=/12	-		
+scan/havingMax/Reference/=/15	-		
+scan/havingMax/Reference/!=/12	USD100000000000,USD100000000000000,other		
+scan/havingMax/Reference/!=/15	USD100000000000,USD100000000000000,other		
+scan/havingMax/Reference/IN/12	-		
+scan/havingMax/Reference/IN/15	-		
+scan/havingMax/Reference/NOT IN/12	USD100000000000,USD100000000000000,other		
+scan/havingMax/Reference/NOT IN/15	USD100000000000,USD100000000000000,other		
+scan/havingMax/Reference/IN mixed/12	-		
+scan/havingMax/Reference/IN mixed/15	-		
+scan/havingMax/Reference/LIKE list/12	-		
+scan/havingMax/Reference/LIKE list/15	-		
+index/direct/Text/=/12	-		
+index/direct/Text/=/15	-		
+index/direct/Text/!=/12	A0,A12,A15		
+index/direct/Text/!=/15	A0,A12,A15		
+index/direct/Text/IN/12	-		
+index/direct/Text/IN/15	-		
+index/direct/Text/NOT IN/12	A0,A12,A15		
+index/direct/Text/NOT IN/15	A0,A12,A15		
+index/direct/Text/IN mixed/12	-		
+index/direct/Text/IN mixed/15	-		
+index/direct/Text/LIKE list/12	-		
+index/direct/Text/LIKE list/15	-		
+index/direct/Picklist/=/12	-		
+index/direct/Picklist/=/15	-		
+index/direct/Picklist/!=/12	A0,A12,A15		
+index/direct/Picklist/!=/15	A0,A12,A15		
+index/direct/Picklist/IN/12	-		
+index/direct/Picklist/IN/15	-		
+index/direct/Picklist/NOT IN/12	A0,A12,A15		
+index/direct/Picklist/NOT IN/15	A0,A12,A15		
+index/direct/Picklist/IN mixed/12	-		
+index/direct/Picklist/IN mixed/15	-		
+index/direct/Picklist/LIKE list/12	-		
+index/direct/Picklist/LIKE list/15	-		
+index/direct/Currency/=/12	A12		
+index/direct/Currency/=/15	A15		
+index/direct/Currency/!=/12	A0,A15		
+index/direct/Currency/!=/15	A0,A12		
+index/direct/Currency/IN/12	A12		
+index/direct/Currency/IN/15	A15		
+index/direct/Currency/NOT IN/12	A0,A15		
+index/direct/Currency/NOT IN/15	A0,A12		
+index/direct/Currency/IN mixed/12	A12		
+index/direct/Currency/IN mixed/15	A15		
+index/direct/Currency/LIKE list/12	-		
+index/direct/Currency/LIKE list/15	-		
+index/direct/Number/=/12	A12		
+index/direct/Number/=/15	A15		
+index/direct/Number/!=/12	A0,A15		
+index/direct/Number/!=/15	A0,A12		
+index/direct/Number/IN/12	A12		
+index/direct/Number/IN/15	A15		
+index/direct/Number/NOT IN/12	A0,A15		
+index/direct/Number/NOT IN/15	A0,A12		
+index/direct/Number/IN mixed/12	A12		
+index/direct/Number/IN mixed/15	A15		
+index/direct/Number/LIKE list/12	-		
+index/direct/Number/LIKE list/15	-		
+index/direct/Integer/=/12	-		
+index/direct/Integer/=/15	-		
+index/direct/Integer/!=/12	A0,A15		
+index/direct/Integer/!=/15	A0,A12		
+index/direct/Integer/IN/12	-		
+index/direct/Integer/IN/15	-		
+index/direct/Integer/NOT IN/12	A0,A15		
+index/direct/Integer/NOT IN/15	A0,A12		
+index/direct/Integer/IN mixed/12	-		
+index/direct/Integer/IN mixed/15	-		
+index/direct/Integer/LIKE list/12	-		
+index/direct/Integer/LIKE list/15	-		
+index/direct/Percent/=/12	A12		
+index/direct/Percent/=/15	A15		
+index/direct/Percent/!=/12	A0,A15		
+index/direct/Percent/!=/15	A0,A12		
+index/direct/Percent/IN/12	A12		
+index/direct/Percent/IN/15	A15		
+index/direct/Percent/NOT IN/12	A0,A15		
+index/direct/Percent/NOT IN/15	A0,A12		
+index/direct/Percent/IN mixed/12	A12		
+index/direct/Percent/IN mixed/15	A15		
+index/direct/Percent/LIKE list/12	-		
+index/direct/Percent/LIKE list/15	-		
+index/direct/Id/=/12	-	A12	ID-GUARD
+index/direct/Id/=/15	-	A12	ID-GUARD
+index/direct/Id/!=/12	A0,A12,A15	A0,A15	ID-GUARD
+index/direct/Id/!=/15	A0,A12,A15	A0,A15	ID-GUARD
+index/direct/Id/IN/12	-	A12	ID-GUARD
+index/direct/Id/IN/15	-	A12	ID-GUARD
+index/direct/Id/NOT IN/12	A0,A12,A15	A0,A15	ID-GUARD
+index/direct/Id/NOT IN/15	A0,A12,A15	A0,A15	ID-GUARD
+index/direct/Id/IN mixed/12	-	A12	ID-GUARD
+index/direct/Id/IN mixed/15	-	A12	ID-GUARD
+index/direct/Id/LIKE list/12	-		
+index/direct/Id/LIKE list/15	-		
+index/direct/Reference/=/12	-	A12	ID-GUARD
+index/direct/Reference/=/15	-	A12	ID-GUARD
+index/direct/Reference/!=/12	A0,A12,A15	A0,A15	ID-GUARD
+index/direct/Reference/!=/15	A0,A12,A15	A0,A15	ID-GUARD
+index/direct/Reference/IN/12	-	A12	ID-GUARD
+index/direct/Reference/IN/15	-	A12	ID-GUARD
+index/direct/Reference/NOT IN/12	A0,A12,A15	A0,A15	ID-GUARD
+index/direct/Reference/NOT IN/15	A0,A12,A15	A0,A15	ID-GUARD
+index/direct/Reference/IN mixed/12	-	A12	ID-GUARD
+index/direct/Reference/IN mixed/15	-	A12	ID-GUARD
+index/direct/Reference/LIKE list/12	-		
+index/direct/Reference/LIKE list/15	-		
+index/qualified/Text/=/12	-		
+index/qualified/Text/=/15	-		
+index/qualified/Text/!=/12	A0,A12,A15		
+index/qualified/Text/!=/15	A0,A12,A15		
+index/qualified/Text/IN/12	-		
+index/qualified/Text/IN/15	-		
+index/qualified/Text/NOT IN/12	A0,A12,A15		
+index/qualified/Text/NOT IN/15	A0,A12,A15		
+index/qualified/Text/IN mixed/12	-		
+index/qualified/Text/IN mixed/15	-		
+index/qualified/Text/LIKE list/12	-		
+index/qualified/Text/LIKE list/15	-		
+index/qualified/Picklist/=/12	-		
+index/qualified/Picklist/=/15	-		
+index/qualified/Picklist/!=/12	A0,A12,A15		
+index/qualified/Picklist/!=/15	A0,A12,A15		
+index/qualified/Picklist/IN/12	-		
+index/qualified/Picklist/IN/15	-		
+index/qualified/Picklist/NOT IN/12	A0,A12,A15		
+index/qualified/Picklist/NOT IN/15	A0,A12,A15		
+index/qualified/Picklist/IN mixed/12	-		
+index/qualified/Picklist/IN mixed/15	-		
+index/qualified/Picklist/LIKE list/12	-		
+index/qualified/Picklist/LIKE list/15	-		
+index/qualified/Currency/=/12	A12		
+index/qualified/Currency/=/15	A15		
+index/qualified/Currency/!=/12	A0,A15		
+index/qualified/Currency/!=/15	A0,A12		
+index/qualified/Currency/IN/12	A12		
+index/qualified/Currency/IN/15	A15		
+index/qualified/Currency/NOT IN/12	A0,A15		
+index/qualified/Currency/NOT IN/15	A0,A12		
+index/qualified/Currency/IN mixed/12	A12		
+index/qualified/Currency/IN mixed/15	A15		
+index/qualified/Currency/LIKE list/12	-		
+index/qualified/Currency/LIKE list/15	-		
+index/qualified/Number/=/12	A12		
+index/qualified/Number/=/15	A15		
+index/qualified/Number/!=/12	A0,A15		
+index/qualified/Number/!=/15	A0,A12		
+index/qualified/Number/IN/12	A12		
+index/qualified/Number/IN/15	A15		
+index/qualified/Number/NOT IN/12	A0,A15		
+index/qualified/Number/NOT IN/15	A0,A12		
+index/qualified/Number/IN mixed/12	A12		
+index/qualified/Number/IN mixed/15	A15		
+index/qualified/Number/LIKE list/12	-		
+index/qualified/Number/LIKE list/15	-		
+index/qualified/Integer/=/12	A12		
+index/qualified/Integer/=/15	A15		
+index/qualified/Integer/!=/12	A0,A15		
+index/qualified/Integer/!=/15	A0,A12		
+index/qualified/Integer/IN/12	A12		
+index/qualified/Integer/IN/15	A15		
+index/qualified/Integer/NOT IN/12	A0,A15		
+index/qualified/Integer/NOT IN/15	A0,A12		
+index/qualified/Integer/IN mixed/12	A12		
+index/qualified/Integer/IN mixed/15	A15		
+index/qualified/Integer/LIKE list/12	-		
+index/qualified/Integer/LIKE list/15	-		
+index/qualified/Percent/=/12	A12		
+index/qualified/Percent/=/15	A15		
+index/qualified/Percent/!=/12	A0,A15		
+index/qualified/Percent/!=/15	A0,A12		
+index/qualified/Percent/IN/12	A12		
+index/qualified/Percent/IN/15	A15		
+index/qualified/Percent/NOT IN/12	A0,A15		
+index/qualified/Percent/NOT IN/15	A0,A12		
+index/qualified/Percent/IN mixed/12	A12		
+index/qualified/Percent/IN mixed/15	A15		
+index/qualified/Percent/LIKE list/12	-		
+index/qualified/Percent/LIKE list/15	-		
+index/qualified/Id/=/12	-	A12	ID-GUARD
+index/qualified/Id/=/15	-	A12	ID-GUARD
+index/qualified/Id/!=/12	A0,A12,A15	A0,A15	ID-GUARD
+index/qualified/Id/!=/15	A0,A12,A15	A0,A15	ID-GUARD
+index/qualified/Id/IN/12	-	A12	ID-GUARD
+index/qualified/Id/IN/15	-	A12	ID-GUARD
+index/qualified/Id/NOT IN/12	A0,A12,A15	A0,A15	ID-GUARD
+index/qualified/Id/NOT IN/15	A0,A12,A15	A0,A15	ID-GUARD
+index/qualified/Id/IN mixed/12	-	A12	ID-GUARD
+index/qualified/Id/IN mixed/15	-	A12	ID-GUARD
+index/qualified/Id/LIKE list/12	-		
+index/qualified/Id/LIKE list/15	-		
+index/qualified/Reference/=/12	-	A12	ID-GUARD
+index/qualified/Reference/=/15	-	A12	ID-GUARD
+index/qualified/Reference/!=/12	A0,A12,A15	A0,A15	ID-GUARD
+index/qualified/Reference/!=/15	A0,A12,A15	A0,A15	ID-GUARD
+index/qualified/Reference/IN/12	-	A12	ID-GUARD
+index/qualified/Reference/IN/15	-	A12	ID-GUARD
+index/qualified/Reference/NOT IN/12	A0,A12,A15	A0,A15	ID-GUARD
+index/qualified/Reference/NOT IN/15	A0,A12,A15	A0,A15	ID-GUARD
+index/qualified/Reference/IN mixed/12	-	A12	ID-GUARD
+index/qualified/Reference/IN mixed/15	-	A12	ID-GUARD
+index/qualified/Reference/LIKE list/12	-		
+index/qualified/Reference/LIKE list/15	-		

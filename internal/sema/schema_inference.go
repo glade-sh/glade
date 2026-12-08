@@ -1,6 +1,7 @@
 package sema
 
 import (
+	"slices"
 	"strings"
 	"sync"
 
@@ -15,6 +16,9 @@ func enrichIndexWithProjectReferencedSchemaFields(index typesys.Index) typesys.I
 
 func enrichIndexWithProjectReferencedSchemaFieldsWithSources(index typesys.Index, sources *semaSources) typesys.Index {
 	if len(index.Types) == 0 {
+		// Schema-only indexes keep each definition's field inventory and
+		// align only the metadata that generated objects depend on.
+		index.Objects = semaAlignEquivalentSchemaMetadata(index.Objects)
 		return index
 	}
 	index.Objects = semaMergeEquivalentSchemaObjects(index.Objects)
@@ -65,6 +69,80 @@ func semaMergeEquivalentSchemaObjects(objects []schema.Object) []schema.Object {
 	return merged
 }
 
+// semaAlignEquivalentSchemaMetadata gives each case-equivalent definition the
+// sharing and history metadata a full merge would select. A verified complete
+// snapshot also closes every equivalent inventory. Fields, field types, and
+// event metadata stay per definition. The result is always a fresh slice.
+func semaAlignEquivalentSchemaMetadata(objects []schema.Object) []schema.Object {
+	out := append([]schema.Object(nil), objects...)
+	for _, idxs := range semaEquivalentSchemaDefinitionGroups(out) {
+		if len(idxs) < 2 {
+			continue
+		}
+		aligned := out[idxs[0]]
+		closed := aligned.HasCompleteFieldSnapshot()
+		for _, idx := range idxs[1:] {
+			aligned.ApplySharingOverlay(out[idx])
+			aligned.EnableHistory = aligned.EnableHistory || out[idx].EnableHistory
+			closed = closed || out[idx].HasCompleteFieldSnapshot()
+		}
+		for _, idx := range idxs {
+			if closed {
+				out[idx].Partial = false
+			}
+			out[idx].SharingModel = aligned.SharingModel
+			out[idx].ExternalSharingModel = aligned.ExternalSharingModel
+			out[idx].EnableSharing = aligned.EnableSharing
+			out[idx].CustomSettingsType = aligned.CustomSettingsType
+			out[idx].EnableHistory = aligned.EnableHistory
+		}
+	}
+	return out
+}
+
+// semaEquivalentSchemaDefinitionGroups returns the indexes of each named
+// object's case-equivalent definitions, in input order.
+func semaEquivalentSchemaDefinitionGroups(objects []schema.Object) [][]int {
+	var groups [][]int
+	positions := make(map[string]int, len(objects))
+	for i, object := range objects {
+		key := semaProjectReferencedSchemaNameKey(object.Name)
+		if key == "" {
+			continue
+		}
+		position, ok := positions[key]
+		if !ok {
+			position = len(groups)
+			positions[key] = position
+			groups = append(groups, nil)
+		}
+		groups[position] = append(groups[position], i)
+	}
+	return groups
+}
+
+// semaMergedSharingDefinitions returns one object per case-equivalent group of
+// declared definitions. It carries the sharing defaults that select the
+// generated share table and every sharing reason the group declares.
+func semaMergedSharingDefinitions(objects []schema.Object) []schema.Object {
+	groups := semaEquivalentSchemaDefinitionGroups(objects)
+	out := make([]schema.Object, 0, len(groups))
+	for _, idxs := range groups {
+		merged := objects[idxs[0]]
+		merged.SharingReasons = append([]string(nil), merged.SharingReasons...)
+		for _, idx := range idxs[1:] {
+			merged.ApplySharingOverlay(objects[idx])
+			for _, reason := range objects[idx].SharingReasons {
+				if !slices.ContainsFunc(merged.SharingReasons, func(existing string) bool { return strings.EqualFold(existing, reason) }) {
+					merged.SharingReasons = append(merged.SharingReasons, reason)
+				}
+			}
+		}
+		out = append(out, merged)
+	}
+	return out
+}
+
 func semaMergeSchemaObjectDefinitions(existing, incoming schema.Object) schema.Object {
 	primary, supplemental := existing, incoming
 	if existing.Partial && !incoming.Partial {
@@ -80,12 +158,14 @@ func semaMergeSchemaObjectDefinitions(existing, incoming schema.Object) schema.O
 	if primary.PluralLabel == "" {
 		primary.PluralLabel = supplemental.PluralLabel
 	}
-	if primary.SharingModel == "" {
-		primary.SharingModel = supplemental.SharingModel
-	}
-	if primary.CustomSettingsType == "" {
-		primary.CustomSettingsType = supplemental.CustomSettingsType
-	}
+	// Sharing overrides follow input order, independent of the definition
+	// selected for the primary field inventory.
+	primary.SharingModel = existing.SharingModel
+	primary.ExternalSharingModel = existing.ExternalSharingModel
+	primary.EnableSharing = existing.EnableSharing
+	primary.CustomSettingsType = existing.CustomSettingsType
+	primary.ApplySharingOverlay(incoming)
+	primary.EnableHistory = existing.EnableHistory || incoming.EnableHistory
 	if primary.Triggerable == nil {
 		primary.Triggerable = supplemental.Triggerable
 	}

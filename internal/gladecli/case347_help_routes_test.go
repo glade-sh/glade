@@ -12,7 +12,7 @@ func TestHelpContractRoutes(t *testing.T) {
 		args []string
 		want []string
 	}{
-		{[]string{"help", "toolchain"}, []string{"auto-discovered", "GLADE_HOME selects", "executable ancestors"}},
+		{[]string{"help", "toolchain"}, []string{"auto-discovered", "GLADE_HOME selects", "searches the current directory and its ancestors for a checkout"}},
 		{[]string{"help", "dev"}, []string{"substring", "ignored in watch mode"}},
 		{[]string{"help", "debug"}, []string{"always writes parsed-log JSON", "compatibility no-op"}},
 		{[]string{"test", "serve", "--help"}, []string{"--socket <path>", "--no-watch", "--no-warm", "Clients discover only"}},

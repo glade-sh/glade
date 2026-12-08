@@ -7,3 +7,10 @@ api	route	case	observation
 67.0	istest	workflow_actor	false
 67.0	deploy	rollup_setup_formula	rejected: The summarized field in not deterministic.
 67.0	deploy	rollup_constant_control	accepted
+59.0	deploy	rollup_setup_formula	rejected: The summarized field in not deterministic.
+59.0	deploy	rollup_constant_control	accepted
+68.0	deploy	rollup_setup_formula	rejected: The summarized field in not deterministic.
+68.0	deploy	rollup_constant_control	accepted
+59.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.
+62.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.
+68.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.

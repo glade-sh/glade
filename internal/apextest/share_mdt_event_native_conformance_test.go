@@ -13,7 +13,8 @@ import (
 )
 
 // Native rows for four shapes from a corpus run, captured
-// from scratch orgs at API 62.0 and 67.0 (66.0 for the event handler):
+// from scratch orgs, with a complete API 50.0–68.0 matrix for the runAs
+// access and event fixtures:
 //
 //   - SOQL on a custom object's __Share table, as the administrator and as a
 //     runAs user whose profile has no object access of its own;
@@ -107,14 +108,32 @@ func TestShareMdtEventNativeConformance(t *testing.T) {
 					t.Fatalf("org.tsv lacks column %s", name)
 				}
 			}
+			// NATIVE share_mdt_runas_access/org.tsv:7 and :8. The ungranted
+			// mNone and sNone type describes change between 53.0 and 54.0.
+			fullMatrix := fixture.dir == "share_mdt_runas_access" || fixture.dir == "share_mdt_event_runas"
+			missing := map[[2]string]bool{}
+			if fullMatrix {
+				for id := range cases {
+					for _, api := range nativeAPIs50Through68() {
+						missing[[2]string{id, api}] = true
+					}
+				}
+			}
 			indexes := map[string]*shareMdtProject{}
 			asserted := 0
 			for n, line := range lines[1:] {
 				fields := strings.Split(line, "\t")
-				if len(fields) < len(header)-1 {
+				if len(fields) < len(header) {
 					t.Fatalf("org.tsv:%d short row", n+2)
 				}
 				id, api, route := fields[column["id"]], fields[column["api"]], fields[column["route"]]
+				if fullMatrix {
+					key := [2]string{id, api}
+					if !missing[key] || route != cases[id][0] {
+						t.Fatalf("org.tsv:%d unexpected or duplicate case %s/%s/%s", n+2, id, api, route)
+					}
+					delete(missing, key)
+				}
 				outcome, residue := fields[column["outcome"]], fields[column["residue"]]
 				if strings.HasPrefix(residue, "tainted") {
 					continue
@@ -127,6 +146,20 @@ func TestShareMdtEventNativeConformance(t *testing.T) {
 				project := indexes[api]
 				if project == nil {
 					project = loadShareMdtProject(t, dir, api)
+					// NATIVE event subscriber share visibility internal/apextest/testdata/conformance/share_event_trigger_visibility/org.tsv:2 istest 62.0
+					// NATIVE event subscriber share visibility internal/apextest/testdata/conformance/share_event_trigger_visibility/org.tsv:3 istest 67.0
+					if fullMatrix || fixture.dir == "share_event_trigger_visibility" {
+						for _, class := range project.index.Types {
+							if class.EffectiveAPIVersion != fields[column["class_api"]] {
+								t.Fatalf("org.tsv:%d class %s replayed at %s, want %s", n+2, class.Name, class.EffectiveAPIVersion, api)
+							}
+						}
+						for _, trigger := range project.index.Triggers {
+							if trigger.EffectiveAPIVersion != fields[column["trigger_api"]] {
+								t.Fatalf("org.tsv:%d trigger %s replayed at %s, want %s", n+2, trigger.Name, trigger.EffectiveAPIVersion, api)
+							}
+						}
+					}
 					indexes[api] = project
 				}
 				if route == "istest" {
@@ -157,6 +190,9 @@ func TestShareMdtEventNativeConformance(t *testing.T) {
 					}
 				})
 			}
+			if len(missing) > 0 {
+				t.Fatalf("missing native case/API pairs: %v", missing)
+			}
 			if asserted == 0 {
 				t.Fatal("no native row asserted")
 			}
@@ -186,11 +222,8 @@ func loadShareMdtProject(t *testing.T, dir, api string) *shareMdtProject {
 			return err
 		}
 		text := string(raw)
-		if (filepath.Base(dir) == "event_trigger_parent_visibility" || filepath.Base(dir) == "event_subscriber_unrelated_visibility") &&
-			(name == "sfdx-project.json" || strings.HasSuffix(name, ".cls-meta.xml") || strings.HasSuffix(name, ".trigger-meta.xml")) {
-			text = strings.ReplaceAll(text, "67.0", api)
-		} else {
-			text = strings.ReplaceAll(text, "62.0", api)
+		if name == "sfdx-project.json" || strings.HasSuffix(name, ".cls-meta.xml") || strings.HasSuffix(name, ".trigger-meta.xml") {
+			text = strings.NewReplacer("62.0", api, "67.0", api).Replace(text)
 		}
 		writeFile(t, filepath.Join(root, name), text)
 		return nil

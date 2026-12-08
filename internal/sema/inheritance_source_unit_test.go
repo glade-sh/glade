@@ -3,6 +3,7 @@ package sema
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -82,6 +83,58 @@ func TestInheritanceContractsKeepDuplicateSourceUnitsIndependent(t *testing.T) {
 			}
 			if !invalidRejected {
 				t.Fatalf("missing implementation in its own source unit was accepted: %#v", result.Diagnostics)
+			}
+		})
+	}
+}
+
+func TestOmittedOverrideAccessUsesSuperclassFromOwnSourceUnit(t *testing.T) {
+	root := t.TempDir()
+	var paths []string
+	children := make(map[string]string)
+	for _, access := range []string{"public", "protected"} {
+		unit := filepath.Join(root, access)
+		classes := filepath.Join(unit, "force-app", "classes")
+		if err := os.MkdirAll(classes, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		writeSemaFile(t, filepath.Join(unit, "sfdx-project.json"), `{"sourceApiVersion":"67.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+		base, child := filepath.Join(classes, "Base.cls"), filepath.Join(classes, "Child.cls")
+		writeSemaFile(t, base, "public virtual class Base { "+access+" virtual void run() {} }")
+		writeSemaFile(t, child, "public class Child extends Base { override void run() {} }")
+		paths = append(paths, base, child)
+		children[access] = child
+	}
+	index := typesys.Build(project.Project{Root: root, SourceAPIVersion: "67.0", ApexFiles: paths}, schema.Schema{})
+	for _, first := range []string{"public", "protected"} {
+		t.Run(first, func(t *testing.T) {
+			firstBase := filepath.Join(root, first, "force-app", "classes", "Base.cls")
+			sort.SliceStable(index.Types, func(i, j int) bool {
+				return index.Types[i].File == firstBase && index.Types[j].File != firstBase
+			})
+			got := make(map[string][]string)
+			for _, d := range Analyze(index).Diagnostics {
+				if d.Severity == diagnostic.Error {
+					got[d.File] = append(got[d.File], d.Message)
+				}
+			}
+			want := map[string][]string{
+				children["public"]: {
+					"Cannot reduce the visibility of method: void Child.run()",
+					"override methods require at least one of the following global, public, protected",
+				},
+				// apex_access_modifier_boundary/org.tsv rejects a protected base with
+				// the native visibility diagnostic; the explicit-modifier message is
+				// the local trailing diagnostic.
+				children["protected"]: {
+					"Cannot reduce the visibility of method: void Child.run()",
+					`override method "run" requires an explicit protected, public, or global access modifier in API version 65.0 or later`,
+				},
+			}
+			for file, messages := range want {
+				if !slices.Equal(got[file], messages) {
+					t.Errorf("%s diagnostics = %q, want %q", file, got[file], messages)
+				}
 			}
 		})
 	}

@@ -150,3 +150,37 @@ func TestEntitySharingDefaultsRefreshWhenScratchShapeChanges(t *testing.T) {
 	view.Features = []string{project.StandardFieldEditionDeveloper}
 	check(VirtualSchemaView(view), "", "")
 }
+
+func TestEntitySharingDefaultsFollowProjectShape(t *testing.T) {
+	org := storage.NewOrgState()
+	models := map[string]string{"Account": "ReadWrite", "Case": "ReadWriteTransfer", "Order": "ReadWrite", "User": "Read"}
+	for name := range models {
+		storage.EnsureStandardObject(&org, name)
+	}
+	for _, shape := range []string{project.UnspecifiedStandardFieldShape, project.PlainDeveloperObjectShape} {
+		org.Features = []string{shape}
+		org = VirtualSchemaView(org)
+		entities := org.Objects["EntityDefinition"]
+		for name, want := range models {
+			if got := entities.Records[storage.ID(name)].Fields["InternalSharingModel"].String; got != want {
+				t.Errorf("%s %s = %q, want %q", shape, name, got, want)
+			}
+		}
+		org.Features = []string{project.StandardFieldEditionEnterprise}
+		org = VirtualSchemaView(org)
+		for name := range models {
+			if _, present := org.Objects["EntityDefinition"].Records[storage.ID(name)].Fields["InternalSharingModel"]; present {
+				t.Errorf("%s default survived change to a different edition", name)
+			}
+		}
+	}
+
+	org.Features = []string{project.UnspecifiedStandardFieldShape}
+	account := org.Objects["Account"]
+	account.Definition.SharingModel = "Private"
+	org.Objects["Account"] = account
+	view := VirtualSchemaView(org)
+	if got := view.Objects["EntityDefinition"].Records["Account"].Fields["InternalSharingModel"].String; got != "Private" {
+		t.Errorf("declared Account model = %q, want Private", got)
+	}
+}

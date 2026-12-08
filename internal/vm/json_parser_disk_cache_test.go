@@ -52,7 +52,7 @@ func TestJSONParserDiskCachePayloadIdentity(t *testing.T) {
 		t.Fatalf("debug runtime digest %s", got)
 	}
 	got := fmt.Sprintf("%x", sha256.Sum256(data))
-	if got != "8959271f2c664890f86f6846e4a4d982978ed7f2e8f09904b07c785591baa778" {
+	if got != "e62e999486b9cecaf191132e36b2e073896010bc201c9993344a9cc940d74a9e" {
 		t.Fatalf("disk payload digest %s", got)
 	}
 }

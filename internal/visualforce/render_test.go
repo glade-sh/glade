@@ -14,6 +14,33 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
+func TestRenderRepeatResolvesIndexedCustomLabels(t *testing.T) {
+	tree, err := ParseMarkupTree(`<apex:page><apex:repeat value="{!names}" var="name">[{!$Label[name]}]</apex:repeat></apex:page>`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	machine := testRunner(t)
+	machine.Org.Metadata.Labels = []storage.LabelMetadata{
+		{Name: "Greeting", Value: "Hello"},
+		{Name: "Farewell", Value: "Goodbye"},
+	}
+	controller := vm.Object("Controller")
+	controller.Fields["names"] = vmList("Greeting", "Farewell")
+	ctx := RenderContext{
+		VM:         machine,
+		PageName:   "Labels",
+		Expression: &ExpressionContext{VM: machine, Controller: controller},
+		Scope:      NewScopeStack(),
+	}
+	rendered, err := RenderMarkupTree(tree, &ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(rendered, "[Hello][Goodbye]") {
+		t.Fatalf("repeat did not render both label values in order: %q", rendered)
+	}
+}
+
 func TestRenderMarkupTreeRendersOutputTextAndOutputField(t *testing.T) {
 	markup := `<apex:page><apex:outputText value="{!greeting}" /><apex:outputText value="{!$Label.EditTitle}" /><apex:outputField value="{!account.Name}" /></apex:page>`
 	tree, err := ParseMarkupTree(markup)

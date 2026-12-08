@@ -1,11 +1,13 @@
 package apextest
 
 import (
+	"crypto/sha256"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/typesys"
 )
 
 // A packageDirectories entry (from sfdx-project.json or glade.yml
@@ -72,6 +74,35 @@ func TestMetadataPathOutsideEveryPackageRootRejected(t *testing.T) {
 	} {
 		if _, err := readProjectMetadataFile(p, path); err == nil {
 			t.Fatalf("expected %q to be rejected", path)
+		}
+	}
+}
+
+func TestMetadataGenerationRetainsExternalSiteInputs(t *testing.T) {
+	parent := t.TempDir()
+	root := filepath.Join(parent, "project")
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
+	writeFile(t, filepath.Join(root, "glade.yml"), "project:\n  extraMetadataDirs: [../shared]\n")
+	fixtures := map[string]string{
+		filepath.Join(parent, "shared", "experiences", "Demo.site-meta.xml"): "<ExperienceBundle/>",
+		filepath.Join(parent, "shared", "siteDotComSites", "Demo.site"):      "site\x00content",
+	}
+	for path, data := range fixtures {
+		writeFile(t, path, data)
+	}
+
+	sources := newSourceCache()
+	generation := runtimeMetadataGeneration{inputs: map[string]typesys.ApexMetadataInput{}}
+	index := typesys.Index{Project: typesys.ProjectInfo{Root: root}}
+	if err := sources.captureProjectRuntimeMetadata(index, &generation); err != nil {
+		t.Fatal(err)
+	}
+	for path, data := range fixtures {
+		writeFile(t, path, "edited after capture")
+		body, err := sources.readCapturedProjectMetadata(path)
+		input := generation.inputs[path]
+		if err != nil || string(body) != data || !input.Present || input.Digest != sha256.Sum256([]byte(data)) {
+			t.Errorf("missing or stale capture for %s: %v", filepath.Base(path), err)
 		}
 	}
 }

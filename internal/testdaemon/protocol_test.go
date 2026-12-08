@@ -168,7 +168,7 @@ func TestProtocolV1DecodeRejectsUnknownFields(t *testing.T) {
 	}{
 		{
 			name:  "request envelope",
-			frame: `{"version":3,"op":"run","unknownEnvelope":true}` + "\n",
+			frame: `{"version":4,"op":"run","unknownEnvelope":true}` + "\n",
 			decode: func(r io.Reader) error {
 				_, err := DecodeRequestV1(r)
 				return err
@@ -176,7 +176,7 @@ func TestProtocolV1DecodeRejectsUnknownFields(t *testing.T) {
 		},
 		{
 			name:  "request run policy",
-			frame: `{"version":3,"op":"run","run":{"unknownRunPolicy":true}}` + "\n",
+			frame: `{"version":4,"op":"run","run":{"unknownRunPolicy":true}}` + "\n",
 			decode: func(r io.Reader) error {
 				_, err := DecodeRequestV1(r)
 				return err
@@ -184,7 +184,7 @@ func TestProtocolV1DecodeRejectsUnknownFields(t *testing.T) {
 		},
 		{
 			name:  "request limit caps",
-			frame: `{"version":3,"op":"run","run":{"limitCaps":{"unknownLimit":1}}}` + "\n",
+			frame: `{"version":4,"op":"run","run":{"limitCaps":{"unknownLimit":1}}}` + "\n",
 			decode: func(r io.Reader) error {
 				_, err := DecodeRequestV1(r)
 				return err
@@ -192,7 +192,7 @@ func TestProtocolV1DecodeRejectsUnknownFields(t *testing.T) {
 		},
 		{
 			name:  "response envelope",
-			frame: `{"version":3,"op":"run_result","ok":false,"ready":false,"warming":false,"unknownEnvelope":true}` + "\n",
+			frame: `{"version":4,"op":"run_result","ok":false,"ready":false,"warming":false,"unknownEnvelope":true}` + "\n",
 			decode: func(r io.Reader) error {
 				_, err := DecodeResponseV1(r)
 				return err
@@ -200,7 +200,7 @@ func TestProtocolV1DecodeRejectsUnknownFields(t *testing.T) {
 		},
 		{
 			name:  "response run",
-			frame: `{"version":3,"op":"run_result","ok":false,"ready":false,"warming":false,"run":{"summary":{},"suites":[],"unknownRun":true}}` + "\n",
+			frame: `{"version":4,"op":"run_result","ok":false,"ready":false,"warming":false,"run":{"summary":{},"suites":[],"unknownRun":true}}` + "\n",
 			decode: func(r io.Reader) error {
 				_, err := DecodeResponseV1(r)
 				return err
@@ -208,7 +208,7 @@ func TestProtocolV1DecodeRejectsUnknownFields(t *testing.T) {
 		},
 		{
 			name:  "response run summary",
-			frame: `{"version":3,"op":"run_result","ok":false,"ready":false,"warming":false,"run":{"summary":{"unknownSummary":true},"suites":[]}}` + "\n",
+			frame: `{"version":4,"op":"run_result","ok":false,"ready":false,"warming":false,"run":{"summary":{"unknownSummary":true},"suites":[]}}` + "\n",
 			decode: func(r io.Reader) error {
 				_, err := DecodeResponseV1(r)
 				return err
@@ -216,7 +216,7 @@ func TestProtocolV1DecodeRejectsUnknownFields(t *testing.T) {
 		},
 		{
 			name:  "response run suite",
-			frame: `{"version":3,"op":"run_result","ok":false,"ready":false,"warming":false,"run":{"summary":{},"suites":[{"name":"InvoiceTest","cases":[],"unknownSuite":true}]}}` + "\n",
+			frame: `{"version":4,"op":"run_result","ok":false,"ready":false,"warming":false,"run":{"summary":{},"suites":[{"name":"InvoiceTest","cases":[],"unknownSuite":true}]}}` + "\n",
 			decode: func(r io.Reader) error {
 				_, err := DecodeResponseV1(r)
 				return err
@@ -224,7 +224,7 @@ func TestProtocolV1DecodeRejectsUnknownFields(t *testing.T) {
 		},
 		{
 			name:  "response run case",
-			frame: `{"version":3,"op":"run_result","ok":false,"ready":false,"warming":false,"run":{"summary":{"total":1,"passed":1},"suites":[{"name":"InvoiceTest","cases":[{"status":"pass","unknownCase":true}]}]}}` + "\n",
+			frame: `{"version":4,"op":"run_result","ok":false,"ready":false,"warming":false,"run":{"summary":{"total":1,"passed":1},"suites":[{"name":"InvoiceTest","cases":[{"status":"pass","unknownCase":true}]}]}}` + "\n",
 			decode: func(r io.Reader) error {
 				_, err := DecodeResponseV1(r)
 				return err
@@ -232,7 +232,7 @@ func TestProtocolV1DecodeRejectsUnknownFields(t *testing.T) {
 		},
 		{
 			name:  "response shard plan",
-			frame: `{"version":3,"op":"run_result","ok":false,"ready":false,"warming":false,"shardPlan":{"shards":[],"unknownPlan":true}}` + "\n",
+			frame: `{"version":4,"op":"run_result","ok":false,"ready":false,"warming":false,"shardPlan":{"shards":[],"unknownPlan":true}}` + "\n",
 			decode: func(r io.Reader) error {
 				_, err := DecodeResponseV1(r)
 				return err
@@ -240,7 +240,7 @@ func TestProtocolV1DecodeRejectsUnknownFields(t *testing.T) {
 		},
 		{
 			name:  "response class shard",
-			frame: `{"version":3,"op":"run_result","ok":false,"ready":false,"warming":false,"shardPlan":{"shards":[{"index":0,"totalDurationMs":0,"classes":[],"unknownShard":true}]}}` + "\n",
+			frame: `{"version":4,"op":"run_result","ok":false,"ready":false,"warming":false,"shardPlan":{"shards":[{"index":0,"totalDurationMs":0,"classes":[],"unknownShard":true}]}}` + "\n",
 			decode: func(r io.Reader) error {
 				_, err := DecodeResponseV1(r)
 				return err
@@ -292,7 +292,7 @@ func TestProtocolV2RoundTripsExcludedClassesAndRejectsVersion1(t *testing.T) {
 	if err := EncodeResponseV1(&encoded, want); err != nil {
 		t.Fatalf("EncodeResponseV1: %v", err)
 	}
-	if !strings.Contains(encoded.String(), `"version":3,`) || !strings.Contains(encoded.String(), `"excludedClasses":2`) {
+	if !strings.Contains(encoded.String(), `"version":4,`) || !strings.Contains(encoded.String(), `"excludedClasses":2`) {
 		t.Fatalf("encoded frame = %s", encoded.String())
 	}
 	got, err := DecodeResponseV1(bufio.NewReader(&encoded))
@@ -317,7 +317,7 @@ func TestProtocolV2RoundTripsExcludedClassesAndRejectsVersion1(t *testing.T) {
 }
 
 func TestProtocolV1ResponseRejectsInconsistentRunSummary(t *testing.T) {
-	frame := `{"version":3,"op":"run_result","ok":true,"ready":true,"warming":false,"run":{"summary":{"total":2,"passed":2},"suites":[{"name":"InvoiceTest","cases":[{"status":"pass"}]}]}}` + "\n"
+	frame := `{"version":4,"op":"run_result","ok":true,"ready":true,"warming":false,"run":{"summary":{"total":2,"passed":2},"suites":[{"name":"InvoiceTest","cases":[{"status":"pass"}]}]}}` + "\n"
 	_, err := DecodeResponseV1(strings.NewReader(frame))
 	if err == nil {
 		t.Fatal("DecodeResponseV1 accepted a run summary that disagrees with the decoded suites")
@@ -328,8 +328,8 @@ func TestProtocolV1ResponseRejectsInconsistentRunSummary(t *testing.T) {
 }
 
 func TestProtocolV1DecodeRejectsTrailingJSON(t *testing.T) {
-	requestJSON := `{"version":3,"op":"ping"}`
-	responseJSON := `{"version":3,"op":"pong","ok":true,"ready":true,"warming":false}`
+	requestJSON := `{"version":4,"op":"ping"}`
+	responseJSON := `{"version":4,"op":"pong","ok":true,"ready":true,"warming":false}`
 	tests := []struct {
 		name   string
 		frame  string
@@ -414,8 +414,9 @@ func TestProtocolV1RejectsInvalidVersion(t *testing.T) {
 		{name: "zero", version: 0, json: `"version":0,`},
 		{name: "negative", version: -1, json: `"version":-1,`},
 		{name: "legacy", version: 1, json: `"version":1,`},
-		{name: "previous", version: 2, json: `"version":2,`},
-		{name: "unsupported", version: 4, json: `"version":4,`},
+		{name: "legacy v2", version: 2, json: `"version":2,`},
+		{name: "previous", version: 3, json: `"version":3,`},
+		{name: "unsupported", version: 5, json: `"version":5,`},
 	}
 
 	for _, tt := range versions {
@@ -628,7 +629,7 @@ func TestProtocolV1DecodeRequiresPersistentByteReader(t *testing.T) {
 	}{
 		{
 			name:  "request",
-			frame: `{"version":3,"op":"ping"}` + "\n",
+			frame: `{"version":4,"op":"ping"}` + "\n",
 			decode: func(r io.Reader) error {
 				_, err := DecodeRequestV1(r)
 				return err
@@ -636,7 +637,7 @@ func TestProtocolV1DecodeRequiresPersistentByteReader(t *testing.T) {
 		},
 		{
 			name:  "response",
-			frame: `{"version":3,"op":"pong","ok":true,"ready":true,"warming":false}` + "\n",
+			frame: `{"version":4,"op":"pong","ok":true,"ready":true,"warming":false}` + "\n",
 			decode: func(r io.Reader) error {
 				_, err := DecodeResponseV1(r)
 				return err

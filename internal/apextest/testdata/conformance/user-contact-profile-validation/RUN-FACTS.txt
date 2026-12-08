@@ -1,0 +1,3 @@
+# Native DML capture
+
+`../nulls_order_special_lookup/org.tsv` captures the first error on row 1 at both APIs 62.0 and 67.0. The retained `NullCore62.cls` and `NullCore67.cls` use the running internal profile for the test users. Row 0 has an omitted contact. The native portal controls are in `../portal_sharing_timing_c4/`.

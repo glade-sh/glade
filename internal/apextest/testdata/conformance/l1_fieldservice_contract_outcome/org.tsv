@@ -1,0 +1,15 @@
+case	api	status	message	fields	source
+outcomeRequiresFilter	62.0	FIELD_INTEGRITY_EXCEPTION	The Recordset Filter Criteria field is required.	RecordsetFilterCriteriaId	nulls_order_required_lookup/org.tsv
+outcomeRequiresFilter	67.0	FIELD_INTEGRITY_EXCEPTION	The Recordset Filter Criteria field is required.	RecordsetFilterCriteriaId	nulls_order_required_lookup/org.tsv
+outcomeCannotClearFilter	58.0	FIELD_INTEGRITY_EXCEPTION	The Recordset Filter Criteria field is required.	RecordsetFilterCriteriaId	Developer scratch org, FieldService:1, Apex @IsTest
+outcomeCannotClearFilter	62.0	FIELD_INTEGRITY_EXCEPTION	The Recordset Filter Criteria field is required.	RecordsetFilterCriteriaId	Developer scratch org, FieldService:1, Apex @IsTest
+outcomeCannotClearFilter	67.0	FIELD_INTEGRITY_EXCEPTION	The Recordset Filter Criteria field is required.	RecordsetFilterCriteriaId	Developer scratch org, FieldService:1, Apex @IsTest
+outcomeCannotClearFilter	68.0	FIELD_INTEGRITY_EXCEPTION	The Recordset Filter Criteria field is required.	RecordsetFilterCriteriaId	Developer scratch org, FieldService:1, Apex @IsTest
+outcomeRejectsIneligibleFilter	58.0	FIELD_INTEGRITY_EXCEPTION	The filter criteria isn't available for Contract Line Outcomes. Enter a different filter criteria, or remove it.	RecordsetFilterCriteriaId	Developer scratch org, FieldService:1, Apex @IsTest
+outcomeRejectsIneligibleFilter	62.0	FIELD_INTEGRITY_EXCEPTION	The filter criteria isn't available for Contract Line Outcomes. Enter a different filter criteria, or remove it.	RecordsetFilterCriteriaId	Developer scratch org, FieldService:1, Apex @IsTest
+outcomeRejectsIneligibleFilter	67.0	FIELD_INTEGRITY_EXCEPTION	The filter criteria isn't available for Contract Line Outcomes. Enter a different filter criteria, or remove it.	RecordsetFilterCriteriaId	Developer scratch org, FieldService:1, Apex @IsTest
+outcomeRejectsIneligibleFilter	68.0	FIELD_INTEGRITY_EXCEPTION	The filter criteria isn't available for Contract Line Outcomes. Enter a different filter criteria, or remove it.	RecordsetFilterCriteriaId	Developer scratch org, FieldService:1, Apex @IsTest
+parentAssetIsRequiredBeforeFilter	62.0	INVALID_INPUT	The selected Contract Line Item doesn't have an Asset Name.	ContractLineItemId	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+parentAssetIsRequiredBeforeFilter	67.0	INVALID_INPUT	The selected Contract Line Item doesn't have an Asset Name.	ContractLineItemId	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+parentAssetAndDatesAreRequiredBeforeFilter	62.0	INVALID_INPUT	The selected Contract Line Item is missing this information: Start Date, End Date, Asset Name	ContractLineItemId	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+parentAssetAndDatesAreRequiredBeforeFilter	67.0	INVALID_INPUT	The selected Contract Line Item is missing this information: Start Date, End Date, Asset Name	ContractLineItemId	Developer scratch org, FieldService:1, Apex @IsTest and anonymous

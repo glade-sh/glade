@@ -1,0 +1,14 @@
+Source commit dfc63f4ebeec1d9d86cab11e67414abe844f85db
+Source table archived-advisor/oracle/NEIGHBOR-PROBES-RESULTS.tsv
+The first five columns are reproduced verbatim. Probe IDs refer to the source table.
+The 2026-11-25 capture used synthetic fixtures and verified deletion of its scratch orgs.
+The saved classes were deployed individually at their metadata API. Probe 10 used three overloads. Probes 12 and 13 used ApexTrigger:Example and ApexClass:foo:bar. Probe 15 used a public static void method.
+
+2026-12-02. Runs 1 and 2 used separate native invocations for every API from 50.0 through 68.0 on the same fresh Developer scratch org. Historical rows retain their original observations.
+Each run submitted a separate Metadata API check-only deployment of the original class at the row's class, package and endpoint API. Each failed row records every returned component problem and its one-based line and column. Successful validations are recorded as Compiled.
+The Dev Hub confirmed deletion of the scratch org after capture.
+
+2026-12-02 UTC. Independent repeat capture on another fresh Developer scratch org shared across the four families.
+Runs 3 and 4 are separate Salesforce operations at each API from 50.0 through 68.0.
+Each class was validated individually with Metadata API check-only deployments. The endpoint, manifest, and class API matched. The present-target controls used a deployed Apex class and Account trigger. The absent-target controls had no such declaration. Diagnostic positions are line:column.
+The Dev Hub confirmed deletion of the owned org.

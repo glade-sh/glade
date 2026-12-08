@@ -1,0 +1,69 @@
+window	50	68
+G-50-51-02	50	50	run	apex/fmt_quotes.apex		FMT_OBS|lone=[its {0}]|quoted=[a {0} tail]|ctl=[plain Z]
+G-50-51-02	51	68	run	apex/fmt_quotes.apex		FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]
+G-50-51-03	50	68	run	apex/id_hash.apex		IDHASH_OBS|eq=true|hashEq=true
+G-50-51-06	50	68	run	apex/fn_callback.apex		FN_OBS|isFunctionCallback=false
+G-62-63-01	50	62	run	apex/json_exception.apex		SERIALIZED
+G-62-63-01	63	68	run	apex/json_exception.apex		JSON_EXCEPTION:Type unsupported in JSON: SwpException
+G-62-63-02	50	68	run	apex/zip_roundtrip.apex		ZIP_OK 616c706861
+G-62-63-03	50	62	run	apex/reparent.apex		RP1 ok parent=m1
+G-62-63-03	63	66	run	apex/reparent.apex		RP1 System.DmlException|Update failed. First exception on row 0 with id ID; first error: INVALID_FIELD_FOR_INSERT_UPDATE, Unable to create/update fields: Master__c. Please check the security settings of this field and verify that it is read/write for your profile or permission set.: [Master__c]
+G-62-63-03	67	68	run	apex/reparent.apex		RP1 System.DmlException|Operation failed due to fields being inaccessible on Sobject RpChild__c, check errors on Exception or Result!
+G-62-63-04	50	61	compile	compile/scheduled_jobs/		ok
+G-62-63-04	50	68	run	apex/pause_resume.apex		PJ1 state=PAUSED dml=1
+G-62-63-04	50	68	run	apex/resume_and_pause_by_name.apex		PAUSE_RESUME_OBS|WAITING|PAUSED|WAITING
+G-62-63-05	50	51	run	apex/org_limits.apex		KEYS=72
+G-62-63-05	52	55	run	apex/org_limits.apex		KEYS=73
+G-62-63-05	56	58	run	apex/org_limits.apex		KEYS=74
+G-62-63-05	59	68	run	apex/org_limits.apex		KEYS=75
+G-63-64-01	50	68	run	apex/formula_template.apex		A / B
+G-64-65-01-no-boundary	50	68	compile	compile/override_modifier/		Cannot reduce the visibility of method
+G-65-66-01	50	65	compile	compile/invocable_ctor/		ok
+G-65-66-01	66	68	compile	compile/invocable_ctor/		visible no-argument constructor
+G-65-66-04	50	68	run	apex/aura_action.apex		AURA_OK hi
+G-65-66-07	50	65	compile	compile/testfor/		Annotation property, testFor on IsTest, must be in version 66 or higher
+G-65-66-07	66	68	compile	compile/testfor/		ok
+G-66-67-01	50	66	run	apex/user_mode_default.apex		INS_SECRET_OK
+G-66-67-01	67	68	run	apex/user_mode_default.apex		INS_SECRET_EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Gl_Obj__c, check errors on Exception or Result!
+G-66-67-02	50	66	run	apex/sharing_default.apex	helper/sharing_default/	CNT=2
+G-66-67-02	67	68	run	apex/sharing_default.apex	helper/sharing_default/	CNT=1
+G-66-67-07	50	66	run	apex/sharing_default.apex	helper/sharing_default/	CNT=2
+G-66-67-07	67	68	run	apex/sharing_default.apex	helper/sharing_default/	CNT=1
+G-66-67-08	50	66	run	apex/user_mode_default.apex		INS_SECRET_OK
+G-66-67-08	67	68	run	apex/user_mode_default.apex		INS_SECRET_EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Gl_Obj__c, check errors on Exception or Result!
+G-66-67-09	50	66	run	apex/sharing_default.apex	helper/sharing_default/	CNT=2
+G-66-67-09	67	68	run	apex/sharing_default.apex	helper/sharing_default/	CNT=1
+G-66-67-10	50	66	run	apex/user_mode_default.apex		INS_SECRET_OK
+G-66-67-10	67	68	run	apex/user_mode_default.apex		INS_SECRET_EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Gl_Obj__c, check errors on Exception or Result!
+G-66-67-11	50	66	run	apex/user_mode_default.apex		INS_SECRET_OK
+G-66-67-11	67	68	run	apex/user_mode_default.apex		INS_SECRET_EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Gl_Obj__c, check errors on Exception or Result!
+G-66-67-12	50	66	run	apex/user_mode_default.apex		INS_SECRET_OK
+G-66-67-12	67	68	run	apex/user_mode_default.apex		INS_SECRET_EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Gl_Obj__c, check errors on Exception or Result!
+G-66-67-13	50	66	run	apex/user_mode_default.apex		INS_SECRET_OK
+G-66-67-13	67	68	run	apex/user_mode_default.apex		INS_SECRET_EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Gl_Obj__c, check errors on Exception or Result!
+G-52-53-05	50	68	run	apex/dt_format.apex		DT_SWP|fmt=[6/15/2022, 12:00 PM]|fmtS=[2022-06-15 12:00:00]|fmtGmt=[2022-06-15 19:00:00]|parseDst=[System.TypeException:Invalid date/time: 2022-03-13 02:30:00]
+G-52-53-06	50	52	run	apex/getid_fail.apex		GETID_SWP|insert=null|update=null
+G-52-53-06	53	68	run	apex/getid_fail.apex		GETID_SWP|insert=null|update=id
+G-53-54-06	50	52	run	apex/date_valueof.apex		DVO_SWP|2022-06-16 06:00:00
+G-53-54-06	53	53	run	apex/date_valueof.apex		DVO_SWP|2022-06-16 06:00:00
+G-53-54-06	54	68	run	apex/date_valueof.apex		DVO_SWP|2022-06-16 00:00:00
+G-53-54-06	50	68	run	apex/id_assign.apex		ID_SWP|fifteen=System.StringException:Invalid id: abc0000000000xyz|eighteen=System.StringException:Invalid id: abc0000000000xyzZZZ
+G-54-55-01	50	54	compile	compile/aura_overloads/		ok
+G-54-55-01	55	68	compile	compile/aura_overloads/		Overload of AuraEnabled method: ping overload is not permitted
+G-54-55-05	50	54	compile	compile/aura_scope/		AuraEnabled is only valid on methods, fields, and properties with supported property values
+G-54-55-05	55	68	compile	compile/aura_scope/		ok
+G-55-56-01	50	68	run	apex/assert_pilot.apex		ASSERT_SWP|all_ran
+G-57-58-01-main-fallback	50	60	compile	compile/child_depth/		cannot query aggregate relationships more than 1 level
+G-57-58-01-main-fallback	61	68	compile	compile/child_depth/		ok
+G-59-60-06	50	68	run	apex/sp_release.apex		SPREL_SWP|System.TypeException:Savepoint does not exist in this context
+G-59-60-07	50	59	compile	compile/iterable_list/		ok
+G-59-60-07	60	68	compile	compile/iterable_list/		instanceof comparison is always true
+G-59-60-08	50	59	run	apex/callout_rollback.apex	helper/callout_mock/	CORB_SWP|System.CalloutException:You have uncommitted work pending. Please commit or rollback before calling out
+G-59-60-08	60	68	run	apex/callout_rollback.apex	helper/callout_mock/	CORB_SWP|System.CalloutException:All active Savepoints must be released before making callouts.
+G-60-61-05	50	68	compile	compile/private_override/		Non-virtual, non-abstract methods cannot be overridden
+G-59-60-01	50	68	run	apex/null_coalesce.apex		COAL_OBS|fallback
+G-59-60-03	50	68	run	apex/uuid_v4.apex		UUID4_OBS|true
+G-65-66-02	61	68	run	soql/cursor.apex		ok nonnull PaginationCursor:[numRecords=null, queryId=<empty>]
+G-58-59-01	50	58	compile	compile/url_base/		ok
+G-58-59-01	59	68	compile	compile/url_base/		getSalesforceBaseUrl
+G-65-66-02-neighbor	50	60	compile	compile/pagination_two_args/		getPaginationCursor

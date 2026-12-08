@@ -10,6 +10,9 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/apexast"
@@ -53,26 +56,82 @@ func TestMarshalCLIJSONEnvelopeCompatibility(t *testing.T) {
 	}
 }
 
-type parseJSONErrorWriter struct {
-	writes int
-}
-
-func (w *parseJSONErrorWriter) Write(p []byte) (int, error) {
-	w.writes++
-	return 0, io.ErrClosedPipe
-}
-
 func TestWriteParseCLIJSONEnvelopeWriterError(t *testing.T) {
-	w := &parseJSONErrorWriter{}
+	w := &jsonErrorWriter{}
 	err := writeParseCLIJSONEnvelope(w, cliJSONEnvelope{Command: "parse"})
 	if !errors.Is(err, io.ErrClosedPipe) || w.writes != 1 {
 		t.Fatalf("error = %v, writes = %d", err, w.writes)
 	}
-	w = &parseJSONErrorWriter{}
+	w = &jsonErrorWriter{}
 	err = writeParseCLIJSONEnvelope(w, cliJSONEnvelope{Data: math.NaN()})
 	if err == nil || w.writes != 0 {
 		t.Fatalf("marshal error = %v, writes = %d", err, w.writes)
 	}
+}
+
+type dbQueryWriteCapture struct {
+	output   bytes.Buffer
+	maxWrite int
+}
+
+func (w *dbQueryWriteCapture) Write(p []byte) (int, error) {
+	w.maxWrite = max(w.maxWrite, len(p))
+	return w.output.Write(p)
+}
+
+func TestStreamDBQueryJSONEnvelopeCompatibility(t *testing.T) {
+	row := map[string]any{"Name": "<&>\u2028", "Description": nil, "Related": []any{"child"}}
+	env := cliJSONEnvelope{Command: "db query", Status: "passed", Data: dbQueryJSON{
+		Query:     "SELECT Name, Description FROM Account",
+		TotalSize: 256,
+		Done:      true,
+		Columns:   []string{"Name", "Description", "Related"},
+		Records:   slices.Repeat([]map[string]any{row}, 256),
+	}}
+	var want, got bytes.Buffer
+	if err := writeCLIJSONEnvelope(&want, env); err != nil {
+		t.Fatal(err)
+	}
+	if err := streamCLIJSONEnvelope(struct{ io.Writer }{&got}, env); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got.Bytes(), want.Bytes()) {
+		t.Fatalf("output differs: got %x, want %x", sha256.Sum256(got.Bytes()), sha256.Sum256(want.Bytes()))
+	}
+	w := &jsonErrorWriter{}
+	if err := streamCLIJSONEnvelope(w, env); err != io.ErrClosedPipe || w.writes != 1 {
+		t.Fatalf("error = %v, writes = %d", err, w.writes)
+	}
+
+	t.Run("bounded writes", func(t *testing.T) {
+		const rows = 512
+		const maxWrite = 8 << 10
+		const record = `{"fields":{"Name":{"kind":"string","string":"Streaming test account"}}}`
+		root := t.TempDir()
+		db := filepath.Join(root, "stream.sqlite")
+		fixture := filepath.Join(root, "fixture.json")
+		writeTestFile(t, fixture, `{"version":"glade.storage.v1","objects":[{"name":"Account","records":[`+
+			record+strings.Repeat(","+record, rows-1)+`]}]}`)
+
+		var stderr bytes.Buffer
+		if code := Run(t.Context(), []string{"db", "seed", "--project", root, "--db", db, "--json", fixture}, io.Discard, &stderr); code != 0 {
+			t.Fatalf("seed exit code = %d, stderr = %q", code, stderr.String())
+		}
+		var stdout dbQueryWriteCapture
+		if code := Run(t.Context(), []string{"db", "query", "--project", root, "--db", db, "--json", "SELECT Id, Name FROM Account"}, &stdout, &stderr); code != 0 {
+			t.Fatalf("query exit code = %d, stderr = %q", code, stderr.String())
+		}
+
+		var result dbQueryJSON
+		decodeCLIEnvelopeData(t, stdout.output.Bytes(), "db query", &result)
+		if result.TotalSize != rows || len(result.Records) != rows || stdout.output.Len() <= maxWrite {
+			t.Fatalf("expected %d rows and a response larger than %d bytes, got %d records, totalSize %d, %d bytes",
+				rows, maxWrite, len(result.Records), result.TotalSize, stdout.output.Len())
+		}
+		if stdout.maxWrite > maxWrite {
+			t.Fatalf("largest query write = %d bytes, want at most %d (response = %d bytes)", stdout.maxWrite, maxWrite, stdout.output.Len())
+		}
+	})
 }
 
 func BenchmarkWriteCLIJSONEnvelopeParse(b *testing.B) {

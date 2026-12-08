@@ -65,13 +65,20 @@ func (vm *VM) resolveDMLMode(mode ir.DMLMode) string {
 	}
 }
 
+// inTopLevelAnonymousSource identifies the active body, even if a saved
+// class or trigger was invoked by the same Execute Anonymous request.
+func (vm *VM) inTopLevelAnonymousSource() bool {
+	return vm != nil && vm.testContext == nil && vm.currentClass == "" &&
+		vm.currentMethod.ClassName == "" && !vm.currentTrigger
+}
+
 // recordTypeDMLMode: top-level anonymous Apex checks record types like
 // USER_MODE at every API version. It rejects a record type the running
 // user's profile does not see and accepts an explicit null without a default
 // (record_type_visibility anonymous rows at 62.0 and 67.0; a class at 62.0
 // keeps SYSTEM_MODE). Other access checks keep the source policy.
 func (vm *VM) recordTypeDMLMode(mode string) string {
-	if vm != nil && vm.testContext == nil && vm.currentClass == "" && vm.currentMethod.ClassName == "" && !vm.currentTrigger {
+	if vm.inTopLevelAnonymousSource() {
 		return "USER_MODE"
 	}
 	return mode
@@ -80,8 +87,7 @@ func (vm *VM) recordTypeDMLMode(mode string) string {
 // Explicit access arguments have an anonymous-only boundary. Source defaults
 // and a WITH SYSTEM_MODE suffix in a dynamic query are separate contracts.
 func (vm *VM) validateExplicitAccessLevel(accessLevel Value) error {
-	if databaseAccessLevelSecurityMode(accessLevel) == "SYSTEM_MODE" && vm.testContext == nil &&
-		vm.currentClass == "" && vm.currentMethod.ClassName == "" && !vm.currentTrigger {
+	if databaseAccessLevelSecurityMode(accessLevel) == "SYSTEM_MODE" && vm.inTopLevelAnonymousSource() {
 		return newExceptionError("SecurityException", "Cannot use SYSTEM_MODE access level in anonymous execution of Apex.")
 	}
 	return nil
@@ -125,6 +131,12 @@ func (vm *VM) boundLocatorSystemModeCapturedShape(raw string) bool {
 // countQuery SYSTEM_MODE argument rejections at 59/62/66/67/68. The access
 // boundary precedes query execution and Database.query's scalar COUNT error.
 func (vm *VM) validateSOQLAccessLevel(raw string, accessLevel Value) error {
+	if err := vm.validateExplicitAccessLevel(accessLevel); err != nil {
+		if query, parseErr := vm.parseSOQLAt(raw); parseErr == nil && query.SecurityMode == "" &&
+			vm.missingSOQLNamespacedColumn(query) != nil {
+			return err
+		}
+	}
 	if databaseAccessLevelSecurityMode(accessLevel) != "SYSTEM_MODE" || vm.testContext != nil ||
 		vm.currentClass != "" || vm.currentMethod.ClassName != "" || vm.currentTrigger ||
 		!vm.anonymousSystemModeQueryShape(raw) {
@@ -230,6 +242,13 @@ func (vm *VM) validateUserModePermissionSetFeature() error {
 	return newExceptionError("SecurityException", "Custom AccessLevel usage requires ApexUserModeWithPermset enabled in a scratch org.")
 }
 
+// inUserRunAsFrame reports whether the current source opened the active
+// runAs(User) block. A method called by that block has its own sharing policy.
+func (vm *VM) inUserRunAsFrame() bool {
+	n := len(vm.runAsFrameDepths)
+	return n > 0 && vm.runAsFrameDepths[n-1] == len(vm.callStack)
+}
+
 func (vm *VM) currentSharingMode() string {
 	if vm == nil {
 		return "without sharing"
@@ -241,7 +260,7 @@ func (vm *VM) currentSharingMode() string {
 	// statements, whatever the sharing keyword of the class that holds the
 	// block (hidden_record_grid HidWithoutShare rows, APIs 62.0-67.0). Code the
 	// block calls keeps its own declaration.
-	if n := len(vm.runAsFrameDepths); n > 0 && vm.runAsFrameDepths[n-1] == len(vm.callStack) && apexversion.AtLeast(vm.currentMethod.APIVersion, 62) {
+	if vm.inUserRunAsFrame() && apexversion.AtLeast(vm.currentMethod.APIVersion, 62) {
 		return "with sharing"
 	}
 	// Native test invocations enforce sharing in the test method itself,

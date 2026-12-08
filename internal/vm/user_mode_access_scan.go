@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -137,11 +138,11 @@ func (s *userModeAccessScan) query(query soql.Query, objectName string) bool {
 	if !s.selectList(query, objectName) {
 		return false
 	}
-	s.filters(query, objectName)
+	s.filters(query, objectName, true)
 	for len(s.deferred) > 0 {
 		next := s.deferred[0]
 		s.deferred = s.deferred[1:]
-		s.filters(next.query, next.object)
+		s.filters(next.query, next.object, false)
 	}
 	return true
 }
@@ -229,12 +230,12 @@ func userModeSelectExpression(expression string) (name, argument string, functio
 }
 
 func (s *userModeAccessScan) typeof(spec soql.TypeofSpec) {
-	for name, fields := range spec.When {
+	for _, name := range spec.WhenObjects() {
 		objectName, ok := s.vm.resolveObjectName(name)
 		if !ok || !s.vm.currentUserObjectPermissionWithScope(objectName, "isAccessible", "") {
 			continue
 		}
-		for _, field := range fields {
+		for _, field := range spec.When[name] {
 			s.field(objectName, field, userModeColumn, true)
 		}
 	}
@@ -251,18 +252,26 @@ func (s *userModeAccessScan) child(parent string, child soql.ChildQuery) bool {
 	if !s.vm.currentUserObjectPermissionWithScope(childObject, "isAccessible", "") {
 		return false
 	}
+	if s.vm.childRelationshipLookupDenied(parent, childObject, child.Relationship) {
+		// Native childsubq_nonadmin rows (APIs 50.0-66.0): a subquery over a
+		// relationship whose lookup field the user cannot read is not
+		// understood. The rows do not list a field, so the reference only
+		// chooses the message.
+		s.add(userModeAccessRef{message: soql.MissingRelationshipMessage(child.Relationship, "FROM part of query call")})
+		return true
+	}
 	if !s.selectList(child.Query, childObject) {
 		return false
 	}
 	if s.probe {
-		s.filters(child.Query, childObject)
+		s.filters(child.Query, childObject, false)
 		return !s.found
 	}
 	s.deferred = append(s.deferred, userModeDeferredFilters{query: child.Query, object: childObject})
 	return true
 }
 
-func (s *userModeAccessScan) filters(query soql.Query, objectName string) {
+func (s *userModeAccessScan) filters(query soql.Query, objectName string, root bool) {
 	for _, group := range query.GroupBy {
 		name, argument, function := userModeSelectExpression(group)
 		if function {
@@ -277,14 +286,45 @@ func (s *userModeAccessScan) filters(query soql.Query, objectName string) {
 		}
 		if strings.Contains(name, ".") {
 			s.path(objectName, name, userModeColumn, false)
-		} else {
-			s.path(objectName, name, userModeColumn, true)
+			continue
 		}
+		// The secure-default Contact sort check applies to source columns.
+		if !function && root && !s.rootDenied && !soql.IsAggregateOrderAlias(query, order.Field) {
+			if denied := s.vm.ungrantedDefaultContactTextOrder(objectName, name); denied != "" {
+				s.add(userModeAccessRef{message: soql.MissingColumnMessage(name, objectName), object: objectName, field: denied})
+				continue
+			}
+		}
+		s.path(objectName, name, userModeColumn, true)
 	}
 	s.condition(query.Where, objectName, true)
 	for _, having := range query.HavingAggregates {
 		s.path(objectName, having.Field, userModeColumn, true)
 	}
+}
+
+// ungrantedDefaultContactTextOrder returns the canonical sort field if
+// secure defaults hide it from an ungranted administrator. Saved Apex
+// LaneHProbe nullOrder1 captures distinguish 66 from 67/68 and confirm that
+// assigning the field permission restores the query.
+func (vm *VM) ungrantedDefaultContactTextOrder(objectName, fieldName string) string {
+	if !vm.adminStandardFLSRoute || vm.dynamicSOQLBindRoute != "Database.query" ||
+		vm.testContext == nil || vm.testContext.RunAsDepth != 0 ||
+		!(apexversion.Range{Since: 67, Until: 69}).Allows(vm.currentMethod.APIVersion) ||
+		!strings.EqualFold(objectName, "Contact") || !isCustomSchemaName(fieldName) {
+		return ""
+	}
+	_, field, ok := vm.sObjectFieldDefinition(objectName, fieldName)
+	if !ok || field.Type != storage.FieldString || !strings.EqualFold(field.DisplayType, "STRING") ||
+		field.ExternalID || field.Formula != "" || vm.customFieldHasIntrinsicAccess(objectName, field.APIName) {
+		return ""
+	}
+	user := vm.fieldPermissionPrincipal()
+	if vm.currentUserProfileName(user) != "System Administrator" ||
+		vm.adminExplicitFieldGrant(user, stringField(user, "ProfileId"), objectName, field.APIName, "isAccessible") {
+		return ""
+	}
+	return field.APIName
 }
 
 func (s *userModeAccessScan) condition(condition *soql.Condition, objectName string, listed bool) {
@@ -359,7 +399,7 @@ func (s *userModeAccessScan) path(objectName, path string, kind int, listed bool
 				return
 			}
 			definition := s.vm.Org.Objects[target].Definition
-			name, known := storage.ResolveFieldName(definition, s.vm.Org.Namespace, leaf)
+			name, known := storage.ResolveFieldName(definition, s.vm.soqlExecutionNamespace(), leaf)
 			if !known {
 				return
 			}
@@ -385,7 +425,7 @@ func (s *userModeAccessScan) field(objectName, field string, kind int, listed bo
 		return
 	}
 	definition := s.vm.Org.Objects[objectName].Definition
-	name, known := storage.ResolveFieldName(definition, s.vm.Org.Namespace, field)
+	name, known := storage.ResolveFieldName(definition, s.vm.soqlExecutionNamespace(), field)
 	if !known {
 		return
 	}
@@ -410,4 +450,24 @@ func splitUserModePath(parts []string, path string) []string {
 		parts = append(parts, path[:dot])
 		path = path[dot+1:]
 	}
+}
+
+// childRelationshipLookupDenied reports a child relationship whose lookup field
+// the current user cannot read, for source APIs before 67.0.
+func (vm *VM) childRelationshipLookupDenied(parent, childObject, relationship string) bool {
+	if vm.Org == nil || !apexversion.Before(vm.currentSourceExecutionPolicy().APIVersion, 67) {
+		return false
+	}
+	state, ok := vm.Org.Objects[childObject]
+	if !ok {
+		return false
+	}
+	for _, relation := range state.Definition.Relations {
+		if !relationshipTargetsObject(relation, parent) || relation.ChildRelationship == "" ||
+			!vmRelationshipNameMatches(vm.Org.Namespace, relation.ChildRelationship, relationship) {
+			continue
+		}
+		return isCustomSchemaName(relation.Field) && !vm.currentUserFieldPermission(childObject, relation.Field, "isAccessible")
+	}
+	return false
 }

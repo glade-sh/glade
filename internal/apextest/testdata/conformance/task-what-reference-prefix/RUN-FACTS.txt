@@ -1,0 +1,12 @@
+Oracle ref: an archived campaign branch commit: 1099bcfca9d55def8d7e7a7607d30c15125c7365
+Source directory: archived-advisor/oracle/families/task-what-reference-prefix
+Route: saved Apex @IsTest method at the class API in org.tsv.
+Native observations: org.tsv, copied verbatim with cases.tsv and the probe sources.
+Glade baseline: glade.tsv from the advisor branch. See the source README.md for capture notes.
+Cleanup: the source README.md records verification of scratch-org deletion.
+The replay uses the plain Developer scratch definition to reproduce the
+advisor's API 62 and 68 baseline controls. The unspecified local org projects
+additional appointment targets, including AppointmentCategory and AppointmentInvitation.
+Native boundary pairs: 50.0/51.0 and 61.0/62.0 from C126Test.observe.
+The display ends with an ellipsis. Native coverage is limited to the captured prefix.
+The replay also exercises uncaptured APIs with the preceding captured prefix as a regression expectation.

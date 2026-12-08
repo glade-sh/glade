@@ -24,9 +24,6 @@ func TestCase174OrderModifyAllRecordGrant(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, row := range rows[1:] {
-		if row[5] != "relationship" {
-			continue
-		}
 		row := row
 		t.Run(strings.Join(row[:6], "/"), func(t *testing.T) {
 			var want []any
@@ -83,6 +80,15 @@ func TestCase174OrderModifyAllRecordGrant(t *testing.T) {
 				mode = " WITH " + strings.ToUpper(row[1]) + "_MODE"
 			}
 			fmt.Fprintf(&src, "List<SObject> rows=Database.query('SELECT %s FROM Order WHERE Id=\\'%s\\'%s');System.assertEquals(1,rows.size());SObject access=rows[0].getSObject('UserRecordAccess');", "UserRecordAccess."+strings.Join(fields, ",UserRecordAccess."), id, mode)
+			switch row[5] {
+			case "relationship":
+			case "direct":
+				// The native probe reads the same record directly after projecting
+				// UserRecordAccess on Order, within the same runAs block.
+				fmt.Fprintf(&src, "Id rid='%s';Id uid=UserInfo.getUserId();List<UserRecordAccess> direct=[SELECT RecordId,%s FROM UserRecordAccess WHERE UserId=:uid AND RecordId=:rid];System.assertEquals(1,direct.size());access=direct[0];", id, strings.Join(fields, ","))
+			default:
+				t.Fatalf("unknown capture surface %q", row[5])
+			}
 			for i, field := range fields {
 				v := ""
 				if b, ok := want[i].(bool); ok {

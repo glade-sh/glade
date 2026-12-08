@@ -29,15 +29,6 @@ The generator writes `internal/storage/standard_schema_generated.go`. Do not
 edit that file by hand. It preserves the describe `restrictedPicklist` facet.
 The packed-describe decoder carries the same facet into runtime fields.
 
-To refresh only this facet from the authoritative embedded describe input while
-preserving the existing reviewed feature spread and all other field metadata:
-
-```sh
-node ../glade-tools/scripts/generate-standard-schema.mjs internal/storage/standard_describe_catalog.json.gz internal/storage/standard_schema_generated.go --refresh-restricted-picklists
-```
-
-This mode leaves fields without an explicit describe facet unchanged.
-
 Describe restriction and DML enforcement have different scopes. The explicit
 configuration-field table in `internal/storage/standard_picklist_validation.go`
 excludes divisions, currency codes, locale/language/time-zone keys, and state
@@ -81,7 +72,12 @@ From the Glade checkout, with a sibling tools checkout:
 node ../glade-tools/scripts/sanitize-standard-describe-catalog.mjs /tmp/standard-describe-export.json.gz internal/storage/testdata/standard_picklist_values.json.gz internal/storage/standard_describe_catalog.json.gz
 node ../glade-tools/scripts/generate-standard-describe-pack.mjs internal/storage/standard_describe_catalog.json.gz internal/storage/standard_describe_catalog_v2.pack internal/storage/standard_describe_child_relationships_v2.pack internal/storage/standard_describe_catalog_v2_index_generated.go
 python3 scripts/generate-standard-field-order.py
+python3 scripts/generate-standard-overlay-facets.py
 ```
+
+Regenerate the overlay facet projection after refreshing the V2 pack or the
+SObject stub overlay. The runtime checks the projection’s source member digest
+and reads the V2 member directly if the row is missing or stale.
 
 The native Account, Lead, and Order field supplement is captured in
 `internal/apextest/testdata/conformance/standard_field_supplement`. Apply its
@@ -146,16 +142,60 @@ The plain Developer global describe lists in
 are all captured plain Developer shapes sees only those standard objects.
 
 The field-order generator writes `internal/storage/standard_field_order.tsv.gz`
-from the same authoritative catalog. The packed describe format sorts fields;
-this names-only projection preserves the original describe sequence for
-`FIELDS(STANDARD)` whole-SObject JSON. It is decoded lazily on the first field
-sequence lookup, without decoding the broad catalog. Do not edit it by hand.
+from the authoritative catalog. The packed describe format sorts fields.
+This names-only projection preserves the original sequence for
+`FIELDS(STANDARD)` whole-SObject JSON and supplies the fallback order for REST.
+REST describe uses the field sequence for the matching profile, API version,
+and object in `internal/storage/standard_rest_field_order.tsv.gz`. When the
+granted capture contains every default field in the same order, it also
+supplies the positions of fields made visible by a grant.
+The generator loads each captured scratch definition as a project so the
+profile lookup includes features enabled by its settings.
+When that capture is missing, Account, Lead, PermissionSet, and Profile use the
+default-permission P0 sequence at APIs 62.0 and 67.0. Remaining fields follow
+the shared catalog order, then API name order. Both projections load lazily.
+Regenerate them with `scripts/generate-standard-field-order.py`.
 
 See `internal/storage/testdata/standard_picklist_values.md` for the allowlist's
 public provenance and regeneration. Review changes to the allowlist separately
 from new org exports; never derive additions from the export being sanitized.
 All generators are deterministic. Run the storage catalog/digest tests and
 update digest pins only after inspecting the intended data changes.
+
+## Feature-enabled fields
+
+Some standard fields are described only by orgs that enable a scratch-definition
+feature or setting (HealthCloud, DigitalLending, OrderManagement, EventLogFile,
+Pardot and others). `python3 scripts/apply-standard-feature-field-supplement.py`
+adds the rows of `internal/storage/testdata/standard_feature_fields` to the broad
+input and lists each field under `feature_enabled_fields` in
+`internal/storage/standard_field_surfaces.json`. A row's `groups` column holds
+alternative feature groups (`|` between groups, `+` between the features of one
+group). The storage
+policy adds the catalog field to a standard definition only when the project's
+features include one of its groups, and an unknown org shape keeps the earlier field list. Fields that the stub overlay or generated schema already supplies are not listed.
+Run `python3 scripts/remove-custom-entity-picklist-values.py` to strip custom-entity
+and placeholder entries and restore the previous catalog’s Knowledge entries
+at their exact field slots. Then run the pack and field-order generators and
+`GLADE_UPDATE_REFERENCE_ONLY=1 go test -run TestGenerateReferenceOnlyStandardObjectNames ./internal/storage`
+afterwards. The `versions` column records REST describe membership for API 50.0 to 68.0. It does not feed the Apex `fieldVersions` map without Apex-route evidence.
+A row with the `-` group needs no feature. Evidence and gaps are in
+`docs/native-evidence/standard_feature_fields/native-run.md`.
+
+## Feature-gated picklist values
+
+`internal/storage/standard_feature_picklist_values.tsv` lists Knowledge entity
+entries on seven picklists, from `testdata/knowledge_entity_picklists/org.tsv`.
+For the captured Developer shapes, the describe projection requires both the
+`Knowledge` feature and the `KnowledgeEnabled` setting. Setting-only,
+license-only and other uncaptured combinations retain the catalog. Shared object
+definitions retain the catalog values for other consumers. Edit the TSV, not the
+packs. Anonymous Apex and REST describes use the captured API 50-68 rows. Direct
+test methods use only the asserted fields, values, shape, and API versions 62,
+67 and 68. Captured null labels are preserved; other routes, configured lists
+and uncaptured versions retain the existing fallback. REST and Apex observations
+for other fields differ or vary between requests; see
+`docs/native-evidence/knowledge_entity_picklists/native-run.md`.
 
 ## Catalog boundaries
 
@@ -491,7 +531,12 @@ it cannot turn incomplete source metadata into a declared bare org.
 `scripts/generate-standard-feature-describes.py` packs the owned feature-profile
 captures into `internal/storage/standard_feature_describes.json.gz`. Run it after
 updating those captures; use `python3 scripts/generate-standard-feature-describes.py
---check` to verify the committed sidecar without writing it. The bundle carries
+--check` to verify the committed sidecars without writing them. The Apex describe
+catalog fields are packed apart, in
+`internal/storage/standard_apex_describe_catalog_fields.json.gz`, and decoded one
+object at a time on first lookup: they are most of the generated bytes and only
+Apex describe field-map lookups read them, so a process that never asks does not
+pay for them at startup. The bundle carries
 captured object facets, field version and route membership, and explicitly observed
 read-only fields. Describe create/update facets alone do not establish Apex write
 behavior.

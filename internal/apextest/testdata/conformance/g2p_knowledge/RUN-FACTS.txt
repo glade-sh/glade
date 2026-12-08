@@ -1,0 +1,15 @@
+Source commit dfc63f4ebeec1d9d86cab11e67414abe844f85db
+Source table archived-advisor/oracle/NEIGHBOR-PROBES-RESULTS.tsv
+The first five columns are reproduced verbatim. Probe IDs refer to the source table.
+The 2026-11-25 capture used synthetic fixtures and verified deletion of its scratch orgs.
+The Developer definition enabled Knowledge through its setting alone. The seven fields and the enabled reference values are in internal/storage/testdata/knowledge_entity_picklists/org.tsv:27.
+
+2026-12-02. Runs 1 and 2 used separate native invocations for every API from 50.0 through 68.0 on the same fresh Developer scratch org. Historical rows retain their original observations.
+The Developer scratch definition set knowledgeSettings.enableKnowledge=true and omitted features. Each versioned Tooling executeAnonymous request ran the original seven global-describe and field-describe lookups. An assertion returned the original filtered picklist records in order. Values, labels, active flags and default flags were compared with the enabled row at the same API in internal/storage/testdata/knowledge_entity_picklists/org.tsv.
+The Dev Hub confirmed deletion of the scratch org after capture.
+
+2026-12-02 UTC. Independent repeat capture on another fresh Developer scratch org shared across the four families.
+Runs 3 and 4 are separate Salesforce operations at each API from 50.0 through 68.0.
+Anonymous Apex ran the original knowledge_entity_picklists/probe.apex. Each row retains all filtered values, labels, active flags and default flags for the seven fields in probe 22. The Developer scratch definition enabled Knowledge by setting alone.
+Anonymous Apex used the matching version of the SOAP endpoint.
+The Dev Hub confirmed deletion of the owned org.

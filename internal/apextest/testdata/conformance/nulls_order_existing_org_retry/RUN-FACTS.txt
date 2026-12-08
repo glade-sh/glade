@@ -1,0 +1,23 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Captured at: 2026-12-02
+Observed outcomes: org.tsv
+
+The original API 62.0 and 67.0 rows were captured on 2026-11-09. The
+follow-up used one fresh Developer scratch org with the checked-in
+scratch-def.json (LiveAgent and LiveMessage enabled). Each missing source
+API used a copy of NullExisting62 and NullProbe62_00 through NullProbe62_09.
+Only class names, references to those classes and metadata API versions
+changed. All 187 classes deployed successfully.
+
+One asynchronous SeeAllData=true test run executed all 3,162 methods. Each
+method returned one CAPTURE payload through its intentional assertion
+failure. Each class, method, object and field matched the source and the
+186 pairs in refs.json. The Dev Hub confirmed deletion of the scratch org.
+
+Across all 19 source APIs, 53 pairs changed visibility in the describe
+check. The probe records the same absence for a missing object or field.
+Every probe stopped before ORDER BY. Null-child and distinct-parent counts
+depend on the org data. The replay checks describe membership, successful
+queries and the exact exceptions observed on those queries.

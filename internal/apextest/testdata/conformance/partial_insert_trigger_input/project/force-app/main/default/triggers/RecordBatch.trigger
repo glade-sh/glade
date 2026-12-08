@@ -1,0 +1,1 @@
+trigger RecordBatch on Account (before insert, after insert) { if (Trigger.isBefore) { ReviewBatch.befores.add(Trigger.size); } else { ReviewBatch.afters.add(Trigger.size); } }

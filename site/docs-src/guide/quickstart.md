@@ -25,16 +25,13 @@ for prerequisites. Both test routes run without a Salesforce login.
 
 ```bash
 curl -fsSL https://glade.sh/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
 glade version
 ```
 
 Expected: `glade version` prints the installed release. If the shell cannot
-find Glade, add the default install directory for this session and try again:
-
-```bash
-export PATH="$HOME/.local/bin:$PATH"
-glade version
-```
+find Glade in a new terminal, add the default install directory to your shell
+configuration.
 
 ## Choose a route
 
@@ -103,7 +100,7 @@ perl -pi -e "s/'F-100', row.AccountNumber/'F-101', row.AccountNumber/" force-app
 glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow --no-progress
 ```
 
-Expected: the command exits `1`.
+The failed assertion exits `100`. The test output identifies both values.
 
 ```text
 1 selected, 0 passed, 1 failed

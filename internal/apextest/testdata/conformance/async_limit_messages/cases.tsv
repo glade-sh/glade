@@ -22,3 +22,5 @@ a_fgetters_fin	sources/a_fgetters_fin.apex	one	anonymous	a_fgetters_fin.post.ape
 a_fsoql150_fin	sources/a_fsoql150_fin.apex	one	anonymous	a_fsoql150_fin.post.apex
 a_fgetters_fin_t	sources/a_fgetters_fin_t.apex	-	istest	-
 a_fsoql150_fin_t	sources/a_fsoql150_fin_t.apex	-	istest	-
+a_enq1_f	sources/a_enq1_f.apex	-	both	a_enq1_f.post.apex
+a_enq2_f	sources/a_enq2_f.apex	-	both	a_enq2_f.post.apex

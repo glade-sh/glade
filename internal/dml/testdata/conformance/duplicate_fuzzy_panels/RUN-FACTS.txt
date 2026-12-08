@@ -1,6 +1,6 @@
 capture: Datacloud.FindDuplicates verdicts and match confidences for the custom Contact LastName rule G4Last, blind twin of the duplicate_fuzzy_panels keyboard panels
 date: 2026-11-16 (UTC)
-purpose: final review of campaign/v0311-keyboard2 836c54df4c; values were generated before the run and were never used to fit or gate
+purpose: final review of capture branch 836c54df4c; values were generated before the run and were never used to fit or gate
 values: 65 new stems (lengths 7 to 13), 8 random variants each (2 to 6 substitutions from the fifth letter on, some with a dropped or added tail, some pure extensions or truncations) plus one near miss; 22 panels of up to 27 values (tk01 to tk22); 585 values
 selection: variants were picked with a Python port of the 836c54df4c scorer to favour pairs it would newly match; the port ignores the match key
 probe: the duplicate_fuzzy_panels FuzzyPanel.cls and rule metadata, unchanged; each case runs FuzzyPanel.run inside a savepoint and rolls back; the observation is written to the debug log in 200-character frames with a frame count and length check
@@ -25,7 +25,7 @@ result: 6,273 within-panel ordered pairs (self pairs included) scored at cc5916a
 
 third blind panel (group ckeyboard, panels ck01 to ck09 plus the ctl_hk2, ctl_hk2_end and rep_bk03 controls; 12 cases, 4 native rows each)
 date: 2026-11-16 (UTC), 07:06 to 07:09
-purpose: re-review of campaign/v0311-keyboard2 971c8e2382; tests keyboardFallbackMargin 93 on names no capture or fit has seen
+purpose: re-review of capture branch 971c8e2382; tests keyboardFallbackMargin 93 on names no capture or fit has seen
 values: 27 of the review's 65 generated stem groups, the stem plus eight variants that were never captured before (243 values); picked from the Go scorer's output to favour same-stem pairs that reach the fallback at 93 to 95
 predictions: frozen before the org was created; every within-panel ordered pair Glade matches at 971c8e2382 (self, base scorer or fallback at 93 or more); 1,651 lines; sha256 abeddb4ce881982665f13c796cfb10ff38670d9a5379b2afce20a56b2ed90b29
 controls: ctl_hk2 first and last equal the committed hk2 row; rep_bk03 replays the coder's bk03 panel and equals the committed bkeyboard bk03 row
@@ -49,7 +49,7 @@ use: TestLastNameKeyboardFuzzyPanelsNativeRows requires zero extra matches on dk
 
 fifth blind panel set (group rkeyboard, panels rk01 to rk08 plus the ctl_hk2 and ctl_hk2_end controls; 10 cases, 4 native rows each)
 date: 2026-11-16 (UTC), 16:23 to 16:25
-purpose: final review of campaign/v0312-keyboard-k1 b770ecf3e8; tests the flat score (keyboardFlatDistance), which is not gated by shape, at keyboardFallbackMargin 93 on names no capture or fit has seen
+purpose: final review of capture branch b770ecf3e8; tests the flat score (keyboardFlatDistance), which is not gated by shape, at keyboardFallbackMargin 93 on names no capture or fit has seen
 values: 24 new stems (7 to 17 letters), each with up to nine generated variants (187 values): the flat score decides every stem and variant pair; six classes sit at flat 93.0 to about 93.9 (many near substitutions, two or more same-column substitutions, three or more trailing letters, substitutions with one or two trailing letters, one far substitution, a shorter variant), two sit just under 93, and one has same-column substitutions only (flat 100)
 predictions: frozen before the org was created from glade at b770ecf3e8 (fuzzyLastName, every within-panel ordered pair that matches, with the rounded confidence); 637 lines, 416 decided by the flat score; sha256 4c5f45920e2e386fc8c88877fe2cd8bbc19af6dcab79a87727ad29f7819b7294
 controls: ctl_hk2 first and last equal the committed hk2 row

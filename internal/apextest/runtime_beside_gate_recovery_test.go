@@ -3,6 +3,7 @@ package apextest
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -262,7 +263,7 @@ func TestRuntimeBesideGateRejectedPartialBuild(t *testing.T) {
 	index, artifacts, cases := besideGateProject(t, "Object o = new MissingBuildType();")
 	opts := Options{NoDiskCache: true, BuildArtifacts: &artifacts, testBuildHooks: new(runtimeBuildHooks)}
 	old := sharedStandardRuntimePrefix()
-	oldTemplates := passiveStandardRuntimeClassTemplates()
+	oldTemplates := currentPassiveStandardRuntimeClassTemplates()
 	arrived := make(chan struct{})
 	opts.testBuildHooks.stage = func(stage string) {
 		if stage == "after_methods" {
@@ -277,7 +278,7 @@ func TestRuntimeBesideGateRejectedPartialBuild(t *testing.T) {
 	if run.Summary().CompileErrors != 1 || !strings.Contains(log.String(), "(abandoned)") {
 		t.Fatalf("summary %+v, %s", run.Summary(), log.String())
 	}
-	fresh := passiveStandardRuntimeClassTemplates()
+	fresh := currentPassiveStandardRuntimeClassTemplates()
 	if len(fresh) != len(oldTemplates) || &fresh[0] == &oldTemplates[0] {
 		t.Fatal("failed build retained platform templates")
 	}
@@ -320,7 +321,12 @@ func TestGatedPublicationRollbackErrorReachesRun(t *testing.T) {
 		}
 		// Keep the complete payload in this test's temporary directory. A
 		// regular file in its place makes cleanup fail even for privileged users.
-		if injectErr = os.Rename(cacheDir, cacheDir+"-saved"); injectErr == nil {
+		// The build's write waits for the run's seal, so the directory may
+		// not exist yet.
+		if injectErr = os.Rename(cacheDir, cacheDir+"-saved"); errors.Is(injectErr, os.ErrNotExist) {
+			injectErr = os.MkdirAll(filepath.Dir(cacheDir), 0700)
+		}
+		if injectErr == nil {
 			injectErr = os.WriteFile(cacheDir, []byte("closed"), 0600)
 		}
 		panic("interrupted disk publication")

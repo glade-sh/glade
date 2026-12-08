@@ -1,0 +1,72 @@
+{
+  "allOrNone": false,
+  "compositeRequest": [
+    {
+      "method": "POST",
+      "url": "/services/data/v62.0/sobjects/ServiceAppointment",
+      "referenceId": "both_omitted_parent_omitted",
+      "body": {}
+    },
+    {
+      "method": "POST",
+      "url": "/services/data/v62.0/sobjects/ServiceAppointment",
+      "referenceId": "both_omitted_parent_null",
+      "body": {
+        "ParentRecordId": null
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/services/data/v62.0/sobjects/ServiceAppointment",
+      "referenceId": "earliest_only_parent_omitted",
+      "body": {
+        "EarliestStartTime": "2034-03-03T10:00:00.000Z"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/services/data/v62.0/sobjects/ServiceAppointment",
+      "referenceId": "earliest_only_parent_null",
+      "body": {
+        "EarliestStartTime": "2034-03-03T10:00:00.000Z",
+        "ParentRecordId": null
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/services/data/v62.0/sobjects/ServiceAppointment",
+      "referenceId": "due_only_parent_omitted",
+      "body": {
+        "DueDate": "2034-03-03T12:00:00.000Z"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/services/data/v62.0/sobjects/ServiceAppointment",
+      "referenceId": "due_only_parent_null",
+      "body": {
+        "DueDate": "2034-03-03T12:00:00.000Z",
+        "ParentRecordId": null
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/services/data/v62.0/sobjects/ServiceAppointment",
+      "referenceId": "both_supplied_parent_omitted",
+      "body": {
+        "EarliestStartTime": "2034-03-03T10:00:00.000Z",
+        "DueDate": "2034-03-03T12:00:00.000Z"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/services/data/v62.0/sobjects/ServiceAppointment",
+      "referenceId": "both_supplied_parent_null",
+      "body": {
+        "EarliestStartTime": "2034-03-03T10:00:00.000Z",
+        "DueDate": "2034-03-03T12:00:00.000Z",
+        "ParentRecordId": null
+      }
+    }
+  ]
+}

@@ -159,6 +159,30 @@ func TestExcludedClassesInEveryReport(t *testing.T) {
 	}
 }
 
+func TestWriteConsolePreservesMultilineCompileProblems(t *testing.T) {
+	run := Run{ExcludedClasses: []CompileExclusion{{
+		ClassName: "Probe", File: "classes/Probe.cls", Problems: []CompileProblem{
+			{Line: 3, Message: "SELECT Id, (SELECT Id FROM Forms) FROM Account\n                           ^\nERROR at Row:1:Column:28\nDidn't understand relationship 'Forms'"},
+			{Line: 4, Message: "SELECT Id, (SELECT Id FROM Applicants) FROM Account\n                           ^\nERROR at Row:1:Column:28\nDidn't understand relationship 'Applicants'"},
+		},
+	}}}
+	var out bytes.Buffer
+	if err := WriteConsole(&out, run); err != nil {
+		t.Fatal(err)
+	}
+	want := "  Probe  SELECT Id, (SELECT Id FROM Forms) FROM Account (Probe.cls:3)\n" +
+		"                                    ^\n" +
+		"         ERROR at Row:1:Column:28\n" +
+		"         Didn't understand relationship 'Forms'\n" +
+		"         SELECT Id, (SELECT Id FROM Applicants) FROM Account (Probe.cls:4)\n" +
+		"                                    ^\n" +
+		"         ERROR at Row:1:Column:28\n" +
+		"         Didn't understand relationship 'Applicants'\n"
+	if !strings.Contains(out.String(), want) {
+		t.Fatalf("console output missing multiline problems:\n%s", out.String())
+	}
+}
+
 func TestWriteConsoleOmitsLargePassListing(t *testing.T) {
 	run := Run{
 		Name:       "fixture",

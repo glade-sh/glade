@@ -182,7 +182,7 @@ func semaAPI67RejectedPlatformCallAtVersion(version, receiverType, method, recei
 	case "compression.zipentry":
 		return method == "setname" // Compression C023.
 	case "url":
-		return method == "getsalesforcebaseurl" && apexversion.AtLeast(version, 59)
+		return semaSalesforceBaseURLRemoved(version, base, method)
 	case "dataweave.result":
 		return method == "getmimetype"
 	case "date":
@@ -403,6 +403,9 @@ func semaStandardFieldAssignmentReadOnly(model *semaTypeMemberView, receiver, fi
 	}
 	if members, found := model.lookup(normalizeName(receiver)); found && !members.sobject && !members.platform {
 		return false
+	}
+	if strings.EqualFold(receiver, "AccountShare") && storage.AccountShareContactFieldReadOnly(field, model.state.base.contactSharingModel) {
+		return true
 	}
 	// Owned API 52/62/67/68 deployments allow the concrete article setter even
 	// when describe reports no create/update permission. The base

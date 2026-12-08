@@ -92,6 +92,24 @@ func (s *SpreadSuppression) GobDecode(data []byte) error {
 // while its definition passes through gob.
 const spreadSuppressionRebase = "rebase"
 
+func matchesSpreadSuppressionFingerprint(definition ObjectDefinition, saved string) bool {
+	// Try the writer's current layout first. The integration base included
+	// empty grouping strings, and markers written before catalog provenance
+	// had no false CatalogSynthesized field in either grouping layout.
+	for _, format := range [...]spreadFingerprintFormat{
+		{},
+		{includeEmptyGrouping: true},
+		{omitFalseCatalogMarker: true},
+		{includeEmptyGrouping: true, omitFalseCatalogMarker: true},
+	} {
+		fingerprint := fingerprintSpreadDefinition(definition, format)
+		if hex.EncodeToString(fingerprint[:]) == saved {
+			return true
+		}
+	}
+	return false
+}
+
 // SpreadSuppressionForGob returns the registry to persist with a gob-encoded
 // copy of the org. gob drops empty collections and pointers to zero values, so
 // a recorded fingerprint cannot be compared after decode. Untouched entries are
@@ -107,8 +125,7 @@ func (o OrgState) SpreadSuppressionForGob() *SpreadSuppression {
 		if !exists {
 			continue
 		}
-		current := spreadDefinitionFingerprint(object.Definition)
-		if hex.EncodeToString(current[:]) != saved {
+		if !matchesSpreadSuppressionFingerprint(object.Definition, saved) {
 			delete(entries, name)
 			continue
 		}
@@ -180,8 +197,7 @@ func (o OrgState) MarshalJSON() ([]byte, error) {
 			if !exists {
 				continue
 			}
-			current := spreadDefinitionFingerprint(object.Definition)
-			if hex.EncodeToString(current[:]) != saved {
+			if !matchesSpreadSuppressionFingerprint(object.Definition, saved) {
 				delete(entries, name)
 				continue
 			}
@@ -210,6 +226,8 @@ func (o *OrgState) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, (*OrgState)(o)); err != nil {
 		return err
 	}
+	CanonicalizeObjectKeys(o)
+	RefreshGeneratedCurrencyChoices(o)
 	if o.StandardSpreadCapturedPlain && o.StandardSpread != "" {
 		o.ensureSpreadSuppression()
 	}

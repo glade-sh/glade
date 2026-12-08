@@ -10,6 +10,25 @@ import (
 	"github.com/glade-sh/glade/internal/soql"
 )
 
+// Saved and anonymous API 50–60 reject a child projection beside a scalar
+// field inside this semi-join before reporting its two-level nesting.
+func semiJoinHasDeepChildProjection(condition soql.Condition) bool {
+	if query := condition.Subquery; query != nil && len(query.Fields) == 1 && soql.ChildQueryDepth(*query) > 1 {
+		return true
+	}
+	for _, child := range condition.And {
+		if semiJoinHasDeepChildProjection(child) {
+			return true
+		}
+	}
+	for _, child := range condition.Or {
+		if semiJoinHasDeepChildProjection(child) {
+			return true
+		}
+	}
+	return false
+}
+
 func semiJoinCompileDiagnosticMessage(ctx queryTextContext, err error) (string, bool) {
 	var captured *soql.SemiJoinError
 	if errors.As(err, &captured) {

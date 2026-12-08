@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -16,6 +17,13 @@ type reproEntryPoint struct {
 	Namespace string
 	ClassName string
 	Method    string
+	// Line is the source line a stack frame recorded inside Method, or 0. It
+	// selects the overload the frame ran.
+	Line int
+	// Signed reports that the log recorded the parameter list, as METHOD_ENTRY
+	// does; Arity is then its parameter count and selects the overload.
+	Signed bool
+	Arity  int
 }
 
 type reproSetupObject struct {
@@ -72,21 +80,22 @@ func SynthesizeReplayWithOptions(annotated AnnotatedLog, opts ReplayOptions) (Re
 		minConfidence = 0.5
 	}
 	anonymousSource := strings.TrimSpace(annotated.Log.AnonymousApex)
-	entryPoint := inferEntryPoint(annotated)
-	if opts.UseEntryIndex {
-		selected, ok := inferEntryPointAtEntry(annotated, opts.EntryIndex)
-		if !ok {
-			return ReplayPlan{}, fmt.Errorf("log entry %d is not replayable", opts.EntryIndex)
+	var callable func(reproEntryPoint) bool
+	if sourceIndexHasMethods(opts.SourceIndex) {
+		callable = func(point reproEntryPoint) bool {
+			return replayEntryPointLocation(opts.SourceIndex, point, minConfidence).File != ""
 		}
-		if anonymousSource == "" {
-			if !sourceIndexHasMethods(opts.SourceIndex) {
-				return ReplayPlan{}, fmt.Errorf("log entry %d is not replayable without a local source index", opts.EntryIndex)
-			}
-			if replayEntryPointLocation(opts.SourceIndex, selected, minConfidence).File == "" {
-				return ReplayPlan{}, fmt.Errorf("log entry %d is not replayable from local source", opts.EntryIndex)
-			}
+	}
+	entryPoint := inferEntryPoint(annotated, opts.SourceIndex, callable)
+	if opts.UseEntryIndex {
+		// A selection replays only its own call. The captured Execute
+		// Anonymous body can hold sibling statements the selection excludes.
+		selected, err := selectedReplayEntryPoint(annotated, opts.EntryIndex, nil, opts.SourceIndex, minConfidence)
+		if err != nil {
+			return ReplayPlan{}, err
 		}
 		entryPoint = selected
+		anonymousSource = ""
 	} else if anonymousSource == "" {
 		if !sourceIndexHasMethods(opts.SourceIndex) {
 			return ReplayPlan{}, errors.New("replay requires a local source index")
@@ -128,7 +137,7 @@ func SynthesizeReplayWithOptions(annotated AnnotatedLog, opts ReplayOptions) (Re
 
 	return ReplayPlan{
 		Source:       b.String(),
-		EntryPoint:   ReplayEntryPoint(entryPoint),
+		EntryPoint:   ReplayEntryPoint{Namespace: entryPoint.Namespace, ClassName: entryPoint.ClassName, Method: entryPoint.Method},
 		SetupObjects: replaySetupObjects(setups),
 		Warnings:     warnings,
 	}, nil
@@ -141,7 +150,7 @@ func SynthesizeTest(annotated AnnotatedLog, minConfidence float64) (string, erro
 	if len(annotated.Log.Entries) == 0 && len(annotated.Entries) == 0 {
 		return "", errors.New("cannot synthesize repro from an empty log")
 	}
-	entryPoint := inferEntryPoint(annotated)
+	entryPoint := inferEntryPoint(annotated, SourceIndex{}, nil)
 	className := reproClassName(entryPoint)
 	setups := inferSetupObjects(annotated)
 	dml := inferDML(annotated)
@@ -247,75 +256,330 @@ func logContainsKind(entries []apexlog.Entry, kind string) bool {
 	return false
 }
 
-func inferEntryPoint(annotated AnnotatedLog) reproEntryPoint {
-	for _, entry := range annotated.Log.Entries {
+// inferEntryPoint returns the first replay candidate the local source can
+// call. Candidates are ordered by how directly the log names the entry: the
+// code unit, the frames of a thrown exception from the failing frame outward,
+// the method entries in recorded order, then the frames of the fatal stack.
+// A recorded METHOD_ENTRY is the caller the transaction went through, so a
+// callable frame deeper in the fatal stack never displaces it; the fatal stack
+// serves logs that record no usable method entry. A frame or entry that needs
+// arguments yields to the next candidate; with no callable candidate the
+// first one is reported.
+func inferEntryPoint(annotated AnnotatedLog, index SourceIndex, callable func(reproEntryPoint) bool) reproEntryPoint {
+	var first reproEntryPoint
+	found := false
+	accept := func(point reproEntryPoint) bool {
+		if point.ClassName == "" || point.Method == "" {
+			return false
+		}
+		if !found {
+			first, found = point, true
+		}
+		return callable == nil || callable(point)
+	}
+	for i, entry := range annotated.Log.Entries {
 		if entry.Kind != apexlog.EntryCodeUnitStarted {
 			continue
 		}
-		ns, typ, method := parseCodeUnitSymbol(entry.Data.CodeUnit)
-		if typ != "" && method != "" {
-			return reproEntryPoint{Namespace: ns, ClassName: typ, Method: method}
+		if point := codeUnitEntryPoint(annotated.Log.Entries[i:], index); accept(point) {
+			return point
 		}
 	}
-	for _, entry := range annotated.Log.Entries {
-		if entry.Kind != apexlog.EntryExceptionThrown {
-			continue
-		}
-		if len(entry.Data.StackFrames) == 0 {
-			continue
-		}
-		frame := entry.Data.StackFrames[0]
-		return reproEntryPoint{Namespace: frame.Namespace, ClassName: frame.Class, Method: frame.Method}
-	}
-	for _, entry := range annotated.Log.Entries {
-		ns, typ, method := parseMethodEntrySymbol(entry.Raw)
-		if typ != "" && method != "" {
-			if strings.EqualFold(typ, method) {
+	stackEntry := func(kind apexlog.EntryKind) (reproEntryPoint, bool) {
+		for _, entry := range annotated.Log.Entries {
+			if entry.Kind != kind {
 				continue
 			}
-			return reproEntryPoint{Namespace: ns, ClassName: typ, Method: method}
+			if point, ok := entryPointFromStack(entry.Data.StackFrames, accept, true); ok {
+				return point, true
+			}
+		}
+		return reproEntryPoint{}, false
+	}
+	if point, ok := stackEntry(apexlog.EntryExceptionThrown); ok {
+		return point
+	}
+	owners := enclosingReplayFrames(annotated.Log.Entries)
+	for i, entry := range annotated.Log.Entries {
+		if entry.Kind != apexlog.EntryMethodEntry {
+			continue
+		}
+		point := parseMethodEntryPoint(entry.Raw)
+		if strings.EqualFold(point.ClassName, point.Method) {
+			continue
+		}
+		if owner := owners[i]; owner >= 0 {
+			caller := annotated.Log.Entries[owner]
+			switch caller.Kind {
+			case apexlog.EntryMethodEntry:
+				if parseMethodEntryPoint(caller.Raw).sameMethod(point) {
+					continue
+				}
+			case apexlog.EntryCodeUnitStarted:
+				unit := parseCodeUnitPoint(caller.Data.CodeUnit)
+				if point.Signed && unit.matchesMethod(point) && len(unit.methodsAtLine(index, entry.Data.SourceLine)) > 0 {
+					continue
+				}
+			}
+		}
+		if accept(point) {
+			return point
 		}
 	}
-	return reproEntryPoint{}
+	// A fatal frame records no signature, so it is a candidate only when the
+	// local source can confirm a callable overload holds its line.
+	if callable != nil {
+		if point, ok := stackEntry(apexlog.EntryFatalError); ok {
+			return point
+		}
+	}
+	return first
 }
 
-func inferEntryPointAtEntry(annotated AnnotatedLog, entryIndex int) (reproEntryPoint, bool) {
+// enclosingReplayFrames identifies the activation that owns each execution row.
+// A code unit or system call masks the enclosing Apex method until it returns.
+func enclosingReplayFrames(entries []apexlog.Entry) []int {
+	startForExit := map[apexlog.EntryKind]apexlog.EntryKind{
+		apexlog.EntryCodeUnitFinished: apexlog.EntryCodeUnitStarted,
+		apexlog.EntryMethodExit:       apexlog.EntryMethodEntry,
+		apexlog.EntryConstructorExit:  apexlog.EntryConstructorEntry,
+		apexlog.EntrySystemMethodExit: apexlog.EntrySystemMethodEntry,
+	}
+	frames := make([]int, len(entries))
+	var stack []int
+	for i, entry := range entries {
+		frames[i] = -1
+		if len(stack) > 0 {
+			frames[i] = stack[len(stack)-1]
+		}
+		switch entry.Kind {
+		case apexlog.EntryCodeUnitStarted, apexlog.EntryMethodEntry, apexlog.EntryConstructorEntry, apexlog.EntrySystemMethodEntry:
+			stack = append(stack, i)
+		case apexlog.EntryCodeUnitFinished, apexlog.EntryMethodExit, apexlog.EntryConstructorExit, apexlog.EntrySystemMethodExit:
+			for j := len(stack) - 1; j >= 0; j-- {
+				kind := entries[stack[j]].Kind
+				if kind == startForExit[entry.Kind] {
+					stack = stack[:j]
+					break
+				}
+				if kind == apexlog.EntryCodeUnitStarted {
+					break
+				}
+			}
+		case apexlog.EntryExecutionStarted, apexlog.EntryExecutionFinished:
+			stack = stack[:0]
+		case apexlog.EntryUserDebug:
+			if frames[i] >= 0 {
+				owner := entries[frames[i]]
+				method, _, _ := strings.Cut(owner.Data.MethodSymbol, "(")
+				if owner.Kind == apexlog.EntrySystemMethodEntry && strings.EqualFold(method, "System.debug") {
+					// System.debug emits USER_DEBUG on behalf of its Apex caller.
+					frames[i] = frames[frames[i]]
+				}
+			}
+		}
+	}
+	return frames
+}
+
+// selectedReplayEntryPoint resolves the call that replaying one log row runs.
+// The editor action and the CLI both decide through it, so they agree.
+func selectedReplayEntryPoint(annotated AnnotatedLog, entryIndex int, frames []int, index SourceIndex, minConfidence float64) (reproEntryPoint, error) {
+	callable := func(point reproEntryPoint) bool {
+		return replayEntryPointLocation(index, point, minConfidence).File != ""
+	}
+	selected, ok := inferEntryPointAtEntry(annotated, entryIndex, frames, index, callable)
+	if !ok {
+		return reproEntryPoint{}, fmt.Errorf("log entry %d is not replayable", entryIndex)
+	}
+	if !sourceIndexHasMethods(index) {
+		return reproEntryPoint{}, fmt.Errorf("log entry %d is not replayable without a local source index", entryIndex)
+	}
+	if !callable(selected) {
+		return reproEntryPoint{}, fmt.Errorf("log entry %d is not replayable from local source", entryIndex)
+	}
+	return selected, nil
+}
+
+func inferEntryPointAtEntry(annotated AnnotatedLog, entryIndex int, frames []int, index SourceIndex, stackCallable func(reproEntryPoint) bool) (reproEntryPoint, bool) {
 	if entryIndex < 0 || entryIndex >= len(annotated.Log.Entries) {
 		return reproEntryPoint{}, false
 	}
 	entry := annotated.Log.Entries[entryIndex]
 	switch entry.Kind {
 	case apexlog.EntryCodeUnitStarted:
-		ns, typ, method := parseCodeUnitSymbol(entry.Data.CodeUnit)
-		if typ != "" && method != "" {
-			return reproEntryPoint{Namespace: ns, ClassName: typ, Method: method}, true
-		}
+		point := codeUnitEntryPoint(annotated.Log.Entries[entryIndex:], index)
+		return point, point.ClassName != "" && point.Method != ""
 	case apexlog.EntryMethodEntry, apexlog.EntryConstructorEntry:
-		ns, typ, method := parseMethodEntrySymbol(entry.Raw)
-		if typ != "" && method != "" && !strings.EqualFold(typ, method) {
-			return reproEntryPoint{Namespace: ns, ClassName: typ, Method: method}, true
+		point := parseMethodEntryPoint(entry.Raw)
+		if point.ClassName != "" && point.Method != "" && !strings.EqualFold(point.ClassName, point.Method) {
+			return point, true
 		}
 	case apexlog.EntryExceptionThrown, apexlog.EntryFatalError:
-		if len(entry.Data.StackFrames) > 0 {
-			frame := entry.Data.StackFrames[0]
-			if frame.Class != "" && frame.Method != "" {
-				return reproEntryPoint{Namespace: frame.Namespace, ClassName: frame.Class, Method: frame.Method}, true
-			}
-		}
+		return entryPointFromStack(entry.Data.StackFrames, stackCallable, false)
 	}
 	switch entry.Kind {
 	case apexlog.EntryUserDebug, apexlog.EntryStatementExecute:
 	default:
 		return reproEntryPoint{}, false
 	}
+	if frames == nil {
+		frames = enclosingReplayFrames(annotated.Log.Entries[:entryIndex+1])
+	}
+	if frame := frames[entryIndex]; frame >= 0 {
+		owner := annotated.Log.Entries[frame]
+		switch owner.Kind {
+		case apexlog.EntryMethodEntry:
+			point := parseMethodEntryPoint(owner.Raw)
+			if !point.Signed {
+				point.Line = entry.Data.SourceLine
+			}
+			return point, point.Method != "" && !strings.EqualFold(point.ClassName, point.Method)
+		case apexlog.EntryCodeUnitStarted:
+			// The annotation may link a namespaced symbol to an unqualified
+			// checkout. Only the identity recorded in the log can justify replay.
+			if entryIndex < len(annotated.Entries) && annotated.Entries[entryIndex].Best.Symbol != "" {
+				point := parseCodeUnitPoint(owner.Data.CodeUnit)
+				point.Line = entry.Data.SourceLine
+				return point, point.Method != "" && !strings.EqualFold(point.ClassName, point.Method)
+			}
+			return reproEntryPoint{}, false
+		case apexlog.EntryConstructorEntry, apexlog.EntrySystemMethodEntry:
+			return reproEntryPoint{}, false
+		}
+	}
 	if entryIndex < len(annotated.Entries) {
 		candidate := annotated.Entries[entryIndex].Best
 		ns, typ, method := parseMethodEntrySymbol("|METHOD_ENTRY|" + candidate.Symbol)
 		if typ != "" && method != "" && !strings.EqualFold(typ, method) {
-			return reproEntryPoint{Namespace: ns, ClassName: typ, Method: method}, true
+			return reproEntryPoint{Namespace: ns, ClassName: typ, Method: method, Line: entry.Data.SourceLine}, true
 		}
 	}
 	return reproEntryPoint{}, false
+}
+
+func pointFromStackFrame(frame apexlog.StackFrame) reproEntryPoint {
+	return reproEntryPoint{Namespace: frame.Namespace, ClassName: frame.Class, Method: frame.Method, Line: frame.Line}
+}
+
+func entryPointFromStack(frames []apexlog.StackFrame, accept func(reproEntryPoint) bool, automatic bool) (reproEntryPoint, bool) {
+	for i, frame := range frames {
+		point := pointFromStackFrame(frame)
+		if automatic && i+1 < len(frames) && point.sameMethod(pointFromStackFrame(frames[i+1])) {
+			// Replaying a direct same-name callee would bypass its caller's overload.
+			continue
+		}
+		if point.ClassName != "" && point.Method != "" && (accept == nil || accept(point)) {
+			return point, true
+		}
+	}
+	return reproEntryPoint{}, false
+}
+
+func parseCodeUnitPoint(symbol string) reproEntryPoint {
+	ns, typ, method := parseCodeUnitSymbol(symbol)
+	return reproEntryPoint{Namespace: ns, ClassName: typ, Method: method}
+}
+
+func (unit reproEntryPoint) matchesMethod(candidate reproEntryPoint) bool {
+	if candidate.Namespace == "" {
+		candidate.Namespace = unit.Namespace
+	}
+	return unit.sameMethod(candidate)
+}
+
+func (point reproEntryPoint) sameMethod(other reproEntryPoint) bool {
+	return strings.EqualFold(point.ClassName, other.ClassName) && strings.EqualFold(point.Method, other.Method) &&
+		strings.EqualFold(point.Namespace, other.Namespace)
+}
+
+// methodBySymbol returns a fresh slice, so filtering it preserves the index.
+func (point reproEntryPoint) methodsAtLine(index SourceIndex, line int) []sourceMethod {
+	methods := methodBySymbol(index, point.Namespace, point.ClassName, point.Method)
+	return slices.DeleteFunc(methods, func(m sourceMethod) bool {
+		return m.StartLine <= 0 || line < m.StartLine || line > m.EndLine
+	})
+}
+
+// A code unit can name a method without identifying its overload. Use the
+// signature or source line recorded for that method within the same unit.
+func codeUnitEntryPoint(entries []apexlog.Entry, index SourceIndex) reproEntryPoint {
+	point := parseCodeUnitPoint(entries[0].Data.CodeUnit)
+	if point.ClassName == "" || point.Method == "" {
+		return point
+	}
+	evidence := point
+	depth := 0
+	nestedUnits := 0
+	for _, entry := range entries[1:] {
+		switch entry.Kind {
+		case apexlog.EntryExecutionStarted, apexlog.EntryExecutionFinished:
+			return evidence
+		case apexlog.EntryCodeUnitStarted:
+			nestedUnits++
+			continue
+		case apexlog.EntryCodeUnitFinished:
+			if nestedUnits == 0 {
+				return evidence
+			}
+			nestedUnits--
+			continue
+		}
+		if nestedUnits > 0 {
+			continue
+		}
+		switch entry.Kind {
+		case apexlog.EntryMethodExit, apexlog.EntryConstructorExit:
+			if depth > 0 {
+				depth--
+			}
+		case apexlog.EntryMethodEntry, apexlog.EntryConstructorEntry:
+			depth++
+			if depth > 1 || entry.Kind != apexlog.EntryMethodEntry {
+				continue
+			}
+			candidate := parseMethodEntryPoint(entry.Raw)
+			if candidate.Signed && point.matchesMethod(candidate) {
+				// METHOD_ENTRY records the caller's line and the callee's
+				// signature. A call from this unit's own overload identifies
+				// the outer activation by its call site.
+				if len(point.methodsAtLine(index, entry.Data.SourceLine)) > 0 {
+					if evidence.Line == 0 {
+						evidence.Line = entry.Data.SourceLine
+					}
+				} else if evidence.Line == 0 {
+					candidate.Namespace = point.Namespace
+					// This entry identifies the outer overload. An unsigned
+					// stack frame can share its line with another overload.
+					return candidate
+				}
+			}
+		case apexlog.EntryStatementExecute, apexlog.EntryUserDebug:
+			// A row the unit runs itself lies inside the overload it entered.
+			if depth == 0 && evidence.Line == 0 && len(point.methodsAtLine(index, entry.Data.SourceLine)) > 0 {
+				evidence.Line = entry.Data.SourceLine
+			}
+		case apexlog.EntryExceptionThrown, apexlog.EntryFatalError:
+			var outer reproEntryPoint
+			count := 0
+			for _, frame := range entry.Data.StackFrames {
+				candidate := pointFromStackFrame(frame)
+				if frame.Line > 0 && point.matchesMethod(candidate) {
+					outer = candidate
+					count++
+				}
+			}
+			outer.Namespace = point.Namespace
+			// Of multiple same-name activations, the outermost frame ran the unit.
+			if count > 1 {
+				return outer
+			}
+			if count == 1 && evidence.Line == 0 {
+				evidence = outer
+			}
+		}
+	}
+	return evidence
 }
 
 func sourceIndexHasMethods(index SourceIndex) bool {
@@ -326,7 +590,22 @@ func replayEntryPointLocation(index SourceIndex, entry reproEntryPoint, minConfi
 	if entry.ClassName == "" || entry.Method == "" {
 		return EditorLocation{}
 	}
-	for _, method := range methodBySymbol(index, entry.Namespace, entry.ClassName, entry.Method) {
+	var methods []sourceMethod
+	if entry.Line > 0 {
+		methods = entry.methodsAtLine(index, entry.Line)
+	}
+	if len(methods) == 0 {
+		methods = methodBySymbol(index, entry.Namespace, entry.ClassName, entry.Method)
+	}
+	if !entry.Signed && len(methods) > 1 {
+		// Without a signature, the recorded line must identify one overload.
+		return EditorLocation{}
+	}
+	for _, method := range methods {
+		// A recorded signature names the overload with that parameter count.
+		if entry.Signed && method.ParameterCount != entry.Arity {
+			continue
+		}
 		if !sourceMethodCanReplay(method) {
 			continue
 		}
@@ -351,22 +630,57 @@ func sourceMethodCanReplay(method sourceMethod) bool {
 	if strings.EqualFold(method.TypeName, method.Name) {
 		return false
 	}
-	return method.Static
+	return method.PublicStatic && !method.TestOnly
 }
 
 func parseMethodEntrySymbol(raw string) (namespace, typeName, methodName string) {
+	point := parseMethodEntryPoint(raw)
+	return point.Namespace, point.ClassName, point.Method
+}
+
+// parseMethodEntryPoint reads the method a METHOD_ENTRY or CONSTRUCTOR_ENTRY
+// line names, with the parameter count of its recorded signature.
+func parseMethodEntryPoint(raw string) reproEntryPoint {
 	if !strings.Contains(raw, "|METHOD_ENTRY|") && !strings.Contains(raw, "|CONSTRUCTOR_ENTRY|") {
-		return "", "", ""
+		return reproEntryPoint{}
 	}
 	parts := strings.Split(raw, "|")
 	if len(parts) < 3 {
-		return "", "", ""
+		return reproEntryPoint{}
 	}
 	symbol := strings.TrimSpace(parts[len(parts)-1])
+	var point reproEntryPoint
 	if open := strings.Index(symbol, "("); open >= 0 {
+		if end := strings.LastIndex(symbol, ")"); end > open {
+			point.Signed = true
+			point.Arity = signatureArity(symbol[open+1 : end])
+		}
 		symbol = strings.TrimSpace(symbol[:open])
 	}
-	return parseCodeUnitSymbol(symbol)
+	point.Namespace, point.ClassName, point.Method = parseCodeUnitSymbol(symbol)
+	return point
+}
+
+// signatureArity counts the comma-separated parameter types of a signature,
+// ignoring commas inside generic type arguments.
+func signatureArity(params string) int {
+	if strings.TrimSpace(params) == "" {
+		return 0
+	}
+	count, depth := 1, 0
+	for _, r := range params {
+		switch r {
+		case '<':
+			depth++
+		case '>':
+			depth--
+		case ',':
+			if depth == 0 {
+				count++
+			}
+		}
+	}
+	return count
 }
 
 func reproClassName(entry reproEntryPoint) string {

@@ -5,6 +5,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/apexast"
 	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
 )
@@ -31,7 +32,8 @@ func AnalyzeAnonymousDeclarations(index typesys.Index) Result {
 // AnalyzeAnonymousDeclarationsInContext resolves transient declarations against
 // an index that also contains the loaded project symbols and schema. Anonymous
 // nesting rules and reported source diagnostics apply only to transient files.
-func AnalyzeAnonymousDeclarationsInContext(index, transient typesys.Index) Result {
+// Local methods belong to the enclosing anonymous block.
+func AnalyzeAnonymousDeclarationsInContext(index, transient typesys.Index, localMethods ...ir.LocalMethod) Result {
 	if index.HasErrors() {
 		diagnostics := NativeLifecycleDiagnostics(index, index.Diagnostics)
 		diagnostics = anonymousReservedStaticPriority(index, diagnostics)
@@ -44,6 +46,7 @@ func AnalyzeAnonymousDeclarationsInContext(index, transient typesys.Index) Resul
 		transientFiles[typ.File] = true
 	}
 	var diagnostics []diagnostic.Diagnostic
+	sources := newSemaSources(nil, nil)
 	projectTypes := make(map[string]bool)
 	for _, typ := range index.Types {
 		if !typ.Dependency && typ.HasSourceSnapshot() {
@@ -79,7 +82,7 @@ func AnalyzeAnonymousDeclarationsInContext(index, transient typesys.Index) Resul
 			}
 		}
 		if typ.NestingDepth > 1 {
-			diagnostics = append(diagnostics, declarationContractDiagnostic(*typ, typ.Range, "Inner types are not allowed to have inner types"))
+			diagnostics = append(diagnostics, declarationContractDiagnostic(*typ, anonymousTypeKeywordRange(sources, *typ), "Inner types are not allowed to have inner types"))
 		}
 		for _, member := range typ.Members {
 			// C048: anonymous types have a non-global implicit enclosing type.
@@ -100,7 +103,7 @@ func AnalyzeAnonymousDeclarationsInContext(index, transient typesys.Index) Resul
 			case apexast.DeclarationField, apexast.DeclarationProperty:
 				diagnostics = append(diagnostics, declarationContractDiagnostic(*typ, member.Range, "static can only be used on fields of a top level type"))
 			case apexast.DeclarationMethod:
-				diagnostics = append(diagnostics, declarationContractDiagnostic(*typ, member.Range, "static can only be used on methods of a top level type"))
+				diagnostics = append(diagnostics, declarationContractDiagnostic(*typ, methodDeclarationNameRange(sources, *typ, member), "static can only be used on methods of a top level type"))
 			}
 		}
 	}
@@ -112,6 +115,15 @@ func AnalyzeAnonymousDeclarationsInContext(index, transient typesys.Index) Resul
 		// same file, such as a static field after the nested enum.
 		for i, d := range diagnostics {
 			if d.Message == "Inner types are not allowed to have inner types" {
+				// Types are indexed by name. Report the first illegal nested
+				// declaration in this source occurrence.
+				for j := i + 1; j < len(diagnostics); j++ {
+					candidate := diagnostics[j]
+					if candidate.Message == d.Message && candidate.File == d.File &&
+						candidate.Range.Start.Offset < d.Range.Start.Offset {
+						i, d = j, candidate
+					}
+				}
 				copy(diagnostics[1:i+1], diagnostics[:i])
 				diagnostics[0] = d
 				break
@@ -123,6 +135,17 @@ func AnalyzeAnonymousDeclarationsInContext(index, transient typesys.Index) Resul
 		return Result{Project: index.Project, Summary: Summary{Diagnostics: len(diagnostics)}, Diagnostics: NativeLifecycleDiagnostics(context, diagnostics)}
 	}
 	analyzer := NewAnalyzer()
+	if len(localMethods) != 0 {
+		analyzer.anonymousEnclosingMethods = make(map[string][]resolvedMember)
+		for _, local := range localMethods {
+			member := anonymousLocalMethodSignature(local)
+			member.Modifiers = []string{"static", "public"}
+			key := normalizeName(member.Name)
+			analyzer.anonymousEnclosingMethods[key] = append(analyzer.anonymousEnclosingMethods[key], resolvedMember{
+				owner: anonymousLocalTypeName, member: member,
+			})
+		}
+	}
 	result := analyzer.Analyze(context)
 	diagnostics = nil
 	for _, item := range result.Diagnostics {
@@ -149,4 +172,18 @@ func anonymousDiagnosticFollowsNesting(d diagnostic.Diagnostic, rest []diagnosti
 		}
 	}
 	return false
+}
+
+// Illegal nesting points at the declaration keyword, which precedes the AST's
+// type name and can be separated from it by comments.
+func anonymousTypeKeywordRange(sources *semaSources, typ typesys.TypeSymbol) diagnostic.Range {
+	facts, ok := sources.factsForType(typ)
+	if !ok {
+		return typ.Range
+	}
+	positions, ok := sources.declarationPositionsForType(typ)
+	if !ok {
+		return typ.Range
+	}
+	return positions.typeKeywordRange(facts, typ)
 }

@@ -117,22 +117,27 @@ func writeConsoleExcludedClasses(out *strings.Builder, excluded []CompileExclusi
 			if i > 0 {
 				name = ""
 			}
-			detail, _, _ := strings.Cut(problem.Message, "\n")
+			detail, continuation, multiline := strings.Cut(problem.Message, "\n")
 			if entry.File != "" && problem.Line > 0 {
 				detail += fmt.Sprintf(" (%s:%d)", filepath.Base(entry.File), problem.Line)
 			}
 			fmt.Fprintf(out, "  %s  %s\n", cliui.PadVisible(name, width), detail)
+			if multiline {
+				for _, line := range strings.Split(continuation, "\n") {
+					fmt.Fprintf(out, "%*s%s\n", width+4, "", line)
+				}
+			}
 		}
 	}
 }
 
 // rootProblems returns every problem of a root entry: Problems when it lists
-// more than one, otherwise Line and Message.
+// more than one, otherwise the primary location and message.
 func (entry CompileExclusion) rootProblems() []CompileProblem {
 	if len(entry.Problems) > 0 {
 		return entry.Problems
 	}
-	return []CompileProblem{{Line: entry.Line, Message: entry.Message}}
+	return []CompileProblem{{Line: entry.Line, Column: entry.Column, Message: entry.Message}}
 }
 
 func NextCommands(summary Summary) []string {
@@ -257,6 +262,12 @@ func writeStyledConsoleProblem(out *strings.Builder, suiteName string, testCase 
 	}
 	if testCase.Problem.Detail != "" {
 		for _, line := range strings.Split(testCase.Problem.Detail, "\n") {
+			fmt.Fprintf(out, "  %s\n", line)
+		}
+	}
+	if testCase.Problem.ApexStackTrace != "" {
+		out.WriteString("\n")
+		for _, line := range strings.Split(testCase.Problem.ApexStackTrace, "\n") {
 			fmt.Fprintf(out, "  %s\n", line)
 		}
 	}
@@ -431,7 +442,12 @@ func makeJUnitCase(suiteName string, testCase Case) junitTestCase {
 	}
 	switch normalizeStatus(testCase.Status) {
 	case StatusFail:
-		out.Failure = makeJUnitProblem(testCase, "assertion")
+		fallbackType := "assertion"
+		if testCase.Reason == ReasonRuntimeError {
+			// Some runtime failures report only a message.
+			fallbackType = ""
+		}
+		out.Failure = makeJUnitProblem(testCase, fallbackType)
 	case StatusSkipped:
 		out.Skipped = makeJUnitProblem(testCase, "skipped")
 	case StatusCompileError, StatusRuntimeError, StatusUnsupported:

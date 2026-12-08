@@ -1,0 +1,28 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-02
+Observed outcomes: org.tsv
+
+For each API version, both runs deployed the classes in project/ to the same
+fresh Developer scratch org with the class metadata and deployment API set to
+that version. Each run checked the installed test class versions, invoked the
+eight @IsTest classes separately with runTestsSynchronous, and submitted the
+six anonymous controls with executeAnonymous at that version.
+
+Both runs produced the same 14 outcomes at each version. The assertion messages
+carry the saved tests' observations. The anonymous rows record native compile
+errors. The Dev Hub confirmed deletion of the scratch org after the capture.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-02T18:06:32Z, 2026-12-02T18:09:10Z
+Observed outcomes: org.tsv
+
+The timestamps above mark completion of two further passes on one fresh
+Developer scratch org. Each pass redeployed all ten classes at each API,
+verified their installed versions, and ran the eight saved tests and six
+anonymous controls separately. Both passes reproduced every one of the 266
+case, API and route outcomes in org.tsv. After deletion, the Dev Hub returned
+no ActiveScratchOrg record for the capture org.

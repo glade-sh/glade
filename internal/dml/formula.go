@@ -541,6 +541,10 @@ type formulaToken struct {
 	// FlowInternalFormulaMarker prefix. Metadata XML cannot carry that control
 	// character, so a user-written formula never produces one.
 	internal bool
+	// unterminated marks a string literal whose closing quote is absent. The
+	// FormulaEval build rejects it with a syntax diagnostic (62.0/66.0
+	// formula_expression_length rows); other surfaces keep their behavior.
+	unterminated bool
 }
 
 func tokenizeFormula(input string) []formulaToken {
@@ -589,6 +593,8 @@ func tokenizeFormula(input string) []formulaToken {
 				i++
 			} else {
 				b.WriteString(input[start:i])
+				tokens = append(tokens, formulaToken{typ: formulaTokenString, text: b.String(), unterminated: true})
+				continue
 			}
 			tokens = append(tokens, formulaToken{typ: formulaTokenString, text: b.String()})
 			continue
@@ -674,6 +680,10 @@ type formulaParser struct {
 	assignmentActive              func(storage.Record) bool
 	setupUserID                   storage.ID
 	defaultValueFormula           bool
+	// globals names the FormulaEval globals the caller enabled at build
+	// validation (upper-cased enum names, e.g. "USER"). It is nil on every
+	// other formula surface.
+	globals map[string]bool
 }
 
 func (p *formulaParser) setupActor() storage.ID {
@@ -1337,6 +1347,52 @@ func (p *formulaParser) validationSystemFieldValue(record storage.Record, field 
 	return p.formulaSurfaceFieldValue(formulaStorageValueForDefinition(value, fieldDef)), true
 }
 
+// EvaluateFieldDefaultGlobal resolves standalone global references in text
+// defaults from field metadata. Native field defaults spell Ids in 15
+// characters. The other formula surfaces retain their own Id semantics.
+func EvaluateFieldDefaultGlobal(org *storage.OrgState, field storage.Field, runningUser func() string) (storage.Value, bool) {
+	if org == nil || !field.DefaultValueFromMetadata || field.Type != storage.FieldString {
+		return storage.Value{}, false
+	}
+	reference := strings.ToLower(strings.TrimSpace(field.DefaultValue))
+	switch reference {
+	case "$user.id", "$profile.name":
+		userID := storage.ID(runningUser())
+		if userID == "" {
+			userID, _ = org.FormulaContext()
+		}
+		if userID == "" {
+			userID = storage.DefaultUserID
+		}
+		if reference == "$user.id" {
+			return storage.StringValue(string(storage.IDIdentityKey(userID))), true
+		}
+		parser := formulaParser{org: org, userID: userID}
+		if profile := parser.profileNameValue(); profile.kind == formulaString {
+			return storage.StringValue(profile.text), true
+		}
+		return storage.NullValue(), true
+	case "$organization.id", "$organization.name":
+		orgID := storage.ID(strings.TrimSpace(org.OrgID))
+		if orgID == "" {
+			orgID = storage.DefaultOrgID
+		}
+		if reference == "$organization.id" {
+			return storage.StringValue(string(storage.IDIdentityKey(orgID))), true
+		}
+		_, organization, ok := storage.LookupRecordByID(org.Objects["Organization"].Records, orgID)
+		if !ok {
+			return storage.NullValue(), true
+		}
+		if name, ok := organization.GetField("Name"); ok {
+			return name, true
+		}
+		return storage.NullValue(), true
+	default:
+		return storage.Value{}, false
+	}
+}
+
 func (p *formulaParser) profileNameValue() formulaValue {
 	userID := p.userID
 	if userID == "" {
@@ -1775,14 +1831,7 @@ func (p *formulaParser) evaluateFormulaFunction(name string, args []formulaValue
 		if len(args) != 0 {
 			return formulaValue{}, false
 		}
-		now := time.Now().UTC()
-		if p.org != nil && p.org.Now != nil {
-			now = p.org.Now().UTC()
-		}
-		if p.org != nil && p.org.Today != nil {
-			now = p.org.Today()
-		}
-		return formulaValue{kind: formulaDate, text: now.Format("2006-01-02")}, true
+		return formulaValue{kind: formulaDate, text: formulaToday(p.org)}, true
 	case "NOW":
 		if len(args) != 0 {
 			return formulaValue{}, false
@@ -2585,6 +2634,16 @@ func absInt(value int) int {
 		return -value
 	}
 	return value
+}
+
+func formulaToday(org *storage.OrgState) string {
+	if org != nil && org.Today != nil {
+		return org.Today().Format(time.DateOnly)
+	}
+	if org != nil && org.Now != nil {
+		return org.Now().UTC().Format(time.DateOnly)
+	}
+	return time.Now().UTC().Format(time.DateOnly)
 }
 
 func formulaDateAddDays(dateText string, days float64, op string) (formulaValue, bool) {

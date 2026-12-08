@@ -16,9 +16,9 @@ func (o OrgState) PersistedFieldsIdentical(other OrgState) bool {
 // added to OrgState later and missed here keeps its value, which can only make
 // the comparison report false.
 func (o OrgState) persistedView() OrgState {
+	o.TestProjectHasNoPackages = false
 	o.ChangeDataCaptureTestSetup = nil
-	o.formulaUserID = ""
-	o.formulaPermissionFields = nil
+	o.orgQueryContext = orgQueryContext{}
 	o.Now = nil
 	o.Today = nil
 	o.PlatformCache = nil
@@ -32,6 +32,7 @@ func (o OrgState) persistedView() OrgState {
 	o.StandardSpreadSuppressed = cloneSpreadSuppressed(o.StandardSpreadSuppressed)
 	o.keyPrefixesValidated = false
 	o.lazyStandardSpread = false
+	o.legacySpreadCompleted = nil
 	o.eagerStandardSpread = false
 	o.spreadInstalled = nil
 	o.spreadExplicit = nil

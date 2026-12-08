@@ -28,6 +28,9 @@ func WriteGitHubAnnotations(w io.Writer, run Run) error {
 				if testCase.Problem.Message != "" {
 					message = testCase.Problem.ResultMessage()
 				}
+				if testCase.Problem.Detail != "" {
+					message += " " + testCase.Problem.Detail
+				}
 			}
 			props := []string{}
 			if file != "" {
@@ -112,6 +115,9 @@ func WriteHTML(w io.Writer, run Run, opts HTMLReportOptions) error {
 			problem := ""
 			if testCase.Problem != nil {
 				problem = strings.TrimSpace(strings.TrimSpace(testCase.Problem.Type) + " " + strings.TrimSpace(testCase.Problem.Message))
+				if testCase.Problem.Detail != "" {
+					problem = strings.TrimSpace(problem + " " + testCase.Problem.Detail)
+				}
 			}
 			if _, err := fmt.Fprintf(w, "<tr class=\"status-%s\"><td>%s</td><td>%s</td><td>%dms</td><td>%s</td><td>%s</td></tr>\n",
 				html.EscapeString(string(normalizeStatus(testCase.Status))),

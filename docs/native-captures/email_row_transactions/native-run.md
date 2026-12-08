@@ -1,0 +1,13 @@
+# EmailMessage row transactions
+
+Captured on 2026-11-26 in a fresh Developer scratch org with Enhanced Email enabled. The Dev Hub reported the scratch org as Deleted after the captures.
+
+The fixture lives under `internal/apextest/testdata/conformance/email_row_transactions/`. Each integer API from 50.0 through 68.0 was run three ways. Direct anonymous Apex executed the body of `EmailRowTransactionProbe.observe` inline. A saved class compiled at the selected version ran the same body when called from anonymous Apex. A named test compiled at that version returned the observations through an assertion. Runtime captures used a savepoint and rolled back their setup and sample records. Each route returned the same ordered list of observations on repeated addresses, with a version difference for missing and deleted recipient IDs.
+
+`org.tsv` contains representative named-test results. `routes.tsv` maps every captured version and route to its matching full result in that table. For the missing and deleted recipient cases, each result records the save status, stored message count, change in relation count, and sorted relation types with their recipient-ID classifications. In the three-row batches each status is followed by 1 if the message persisted or 0 if it did not. The final number is the change in relation count. The sibling-link case counts links to the contact on the first and second messages after explicitly linking the second.
+
+The additional anonymous probes report their inputs and projected outcomes in `addresses.tsv`. Each listed API was executed. These probes cover address roles and delimiters, display names, per-row syntax errors, batch-wide relation length failures, wrong parent types and a successful insert followed by an explicit savepoint rollback and retry. Salesforce allocated fresh message and relation IDs in the explicit savepoint control. A failed partial insert exposes no allocated ID.
+
+The API 68 saved-method, anonymous and trigger checks in `email_recipient_gate68/` record 27 outcomes in `org.json`. The worker template was deployed at APIs 62 through 67 to compare caller and DML source versions.
+
+Two metadata deployments checked whether the synthetic storage regressions could also run on Salesforce. Salesforce rejected a Case COUNT summary referencing `EmailMessage.ParentId` with “Custom Object Definition ID: bad value for restricted picklist field: EmailMessage”. It rejected an exact-subject matching rule on EmailMessage with “The EmailMessage object is invalid.” The DML tests inject the custom summary, duplicate rule and occupied relation key directly into Glade storage.

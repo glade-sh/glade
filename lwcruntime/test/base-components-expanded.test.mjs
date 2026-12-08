@@ -72,6 +72,11 @@ function serveRuntimeFile(urlPath, res) {
 function startExpandedBaseComponentServer() {
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, "http://localhost");
+    if (url.pathname === "/favicon.ico") {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
     if (url.pathname === "/lightning/wire/getRecord" && req.method === "POST") {
       req.resume();
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });

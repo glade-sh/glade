@@ -26,11 +26,16 @@ func annotateWithSourceIndex(log apexlog.Log, sourceIndex SourceIndex, maxCandid
 		Entries: make([]AnnotatedEntry, 0, len(log.Entries)),
 	}
 
-	currentCodeUnitMethods := []sourceMethod{}
+	// The first slot represents rows outside any code unit.
+	codeUnits := [][]sourceMethod{nil}
 	for _, entry := range log.Entries {
-		if entry.Kind == apexlog.EntryCodeUnitStarted {
-			currentCodeUnitMethods = methodsFromCodeUnit(entry.Data.CodeUnit, sourceIndex)
+		switch entry.Kind {
+		case apexlog.EntryCodeUnitStarted:
+			codeUnits = append(codeUnits, methodsFromCodeUnit(entry.Data.CodeUnit, sourceIndex))
+		case apexlog.EntryExecutionStarted, apexlog.EntryExecutionFinished:
+			codeUnits = codeUnits[:1]
 		}
+		currentCodeUnitMethods := codeUnits[len(codeUnits)-1]
 
 		candidates := matchEntry(entry, sourceIndex, currentCodeUnitMethods)
 		sortCandidates(candidates, preferredFileForEntry(currentCodeUnitMethods, entry))
@@ -45,8 +50,8 @@ func annotateWithSourceIndex(log apexlog.Log, sourceIndex SourceIndex, maxCandid
 		}
 		out.Entries = append(out.Entries, annotated)
 
-		if entry.Kind == apexlog.EntryCodeUnitFinished {
-			currentCodeUnitMethods = []sourceMethod{}
+		if entry.Kind == apexlog.EntryCodeUnitFinished && len(codeUnits) > 1 {
+			codeUnits = codeUnits[:len(codeUnits)-1]
 		}
 	}
 
@@ -57,7 +62,7 @@ func matchEntry(entry apexlog.Entry, index SourceIndex, currentCodeUnitMethods [
 	candidates := map[string]SourceCandidate{}
 
 	for _, frame := range entry.Data.StackFrames {
-		for _, method := range methodBySymbol(index, frame.Namespace, frame.Class, frame.Method) {
+		for _, method := range methodsForSymbol(index, frame.Namespace, frame.Class, frame.Method) {
 			line := frame.Line
 			if line == 0 {
 				line = method.StartLine
@@ -65,7 +70,7 @@ func matchEntry(entry apexlog.Entry, index SourceIndex, currentCodeUnitMethods [
 			addCandidate(candidates, SourceCandidate{
 				File:       method.File,
 				Line:       line,
-				Symbol:     methodSymbol(method.Namespace, method.TypeName, method.MethodKey()),
+				Symbol:     methodSymbol(method.Namespace, method.TypeName, method.Name),
 				Reason:     "stack frame",
 				Confidence: 0.95,
 			})
@@ -338,23 +343,19 @@ func preferredFileForEntry(currentCodeUnitMethods []sourceMethod, entry apexlog.
 
 func methodsFromCodeUnit(codeUnit string, sourceIndex SourceIndex) []sourceMethod {
 	ns, typeName, methodName := parseCodeUnitSymbol(codeUnit)
-	if ns == "" && typeName == "" && methodName == "" {
-		return []sourceMethod{}
-	}
 	return methodsForSymbol(sourceIndex, ns, typeName, methodName)
 }
 
+// Navigation can link a namespaced log to a namespace-free checkout.
 func methodsForSymbol(index SourceIndex, namespace, typeName, methodName string) []sourceMethod {
 	methods := methodBySymbol(index, namespace, typeName, methodName)
-	if namespace == "" {
-		return dedupeMethods(methods)
+	if len(methods) > 0 || namespace == "" {
+		return methods
 	}
-	for _, fallback := range methodLookupKeys(namespace, typeName, methodName) {
-		for _, method := range index.methodsBySymbol[fallback] {
-			methods = append(methods, method)
-		}
-	}
-	return dedupeMethods(methods)
+	// Log parsing puts every qualifier before the innermost type in
+	// namespace. Remove only the package and retain any enclosing type.
+	_, enclosingType, _ := strings.Cut(namespace, ".")
+	return methodBySymbol(index, enclosingType, typeName, methodName)
 }
 
 func parseCodeUnitSymbol(raw string) (namespace, typeName, methodName string) {
@@ -371,11 +372,4 @@ func parseCodeUnitSymbol(raw string) (namespace, typeName, methodName string) {
 	typeName = strings.TrimSpace(parts[len(parts)-2])
 	namespace = strings.Join(parts[:len(parts)-2], ".")
 	return namespace, typeName, methodName
-}
-
-func (m sourceMethod) MethodKey() string {
-	if m.Name == "" || m.TypeName == "" {
-		return ""
-	}
-	return methodSymbol(m.Namespace, m.TypeName, m.Name)
 }

@@ -1,0 +1,44 @@
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>52.0</apiVersion>
+    <interviewLabel>RvPeImmediate Flow</interviewLabel>
+    <label>RvPeImmediate Flow</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <name>WriteLog</name>
+        <label>Write Flow observation</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <inputAssignments>
+            <field>Name</field>
+            <value><stringValue>immediate-flow</stringValue></value>
+        </inputAssignments>
+        <object>RvPeLog__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <decisions>
+        <name>Route</name>
+        <label>Route</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Filtered</defaultConnectorLabel>
+        <rules>
+            <name>IsObserved</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Route__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><stringValue>observe</stringValue></rightValue>
+            </conditions>
+            <connector><targetReference>WriteLog</targetReference></connector>
+            <label>Observed</label>
+        </rules>
+    </decisions>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Route</targetReference></connector>
+        <object>RvPeImmediate__e</object>
+        <triggerType>PlatformEvent</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

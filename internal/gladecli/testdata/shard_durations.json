@@ -1,7 +1,7 @@
 {
  "version": 1,
  "package": "github.com/glade-sh/glade/internal/gladecli",
- "source": "GitHub Actions ubuntu-latest lane ghci-canon-2dcdbbefa (2026-11-02), go test -count=1 -json at canonical capture-revision-1, Go 1.26.10, GOMAXPROCS=2; one matched full-package run; scheduling hints only",
+ "source": "GitHub Actions ubuntu-latest lane ghci-canon-2dcdbbefa (2026-11-02), go test -count=1 -json at canonical capture-revision-1, Go 1.26.10, GOMAXPROCS=2; one matched full-package run; scheduling hints only; native probe and malformed CLI groups from focused Linux runs, Go 1.27.4, GOMAXPROCS=4, elapsed wall including parallel subtests",
  "tests": [
   {
    "name": "TestApplyDevVFProjectDataFixturesIgnoresSFDXDataPlanArrays",
@@ -564,6 +564,10 @@
    "durationMillis": 0
   },
   {
+   "name": "TestInt6ProbeNativeConformance",
+   "durationMillis": 134800
+  },
+  {
    "name": "TestLatestFailedFilterIncludesAllFailures",
    "durationMillis": 0
   },
@@ -1100,12 +1104,12 @@
    "durationMillis": 1410
   },
   {
-   "name": "TestRunDAPLaunchCanExecutePrivateTestMethodInClass",
-   "durationMillis": 1290
-  },
-  {
    "name": "TestRunDAPLaunchEmitsStopped",
    "durationMillis": 2550
+  },
+  {
+   "name": "TestRunDAPLaunchPrivateTestMethodUsesSavedAPIVersion",
+   "durationMillis": 1290
   },
   {
    "name": "TestRunDAPLaunchReferenceOnlyNameAnonymousContextNativeConformance",
@@ -1542,6 +1546,18 @@
   {
    "name": "TestRunLeafCommandUnknownFlagSuggestsClosestMatch",
    "durationMillis": 0
+  },
+  {
+   "name": "TestRunMalformedFlagValuesNeverPanic",
+   "durationMillis": 17210
+  },
+  {
+   "name": "TestRunMalformedProjectMetadataNeverPanics",
+   "durationMillis": 9070
+  },
+  {
+   "name": "TestRunMalformedProjectsAndFlagsNeverPanics",
+   "durationMillis": 14200
   },
   {
    "name": "TestRunOrgAuthPrintsSfCommand",

@@ -36,6 +36,7 @@ type configShowInfo struct {
 }
 
 type configInitOptions struct {
+	jsonOut     bool
 	projectRoot string
 	force       bool
 	yes         bool
@@ -49,19 +50,19 @@ type sfdxInitConfig struct {
 	Namespace          string                     `json:"namespace"`
 }
 
-func runConfig(ctxRoot string, args []string, w io.Writer) error {
+func runConfig(ctxRoot string, args []string, w, promptW io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("usage: glade config show|validate|init")
+		return flagparse.UsageError("usage: glade config show|validate|init")
 	}
 	switch args[0] {
 	case "show":
 		return runConfigShow(args[1:], w)
 	case "validate":
-		return runConfigValidate(args[1:], w)
+		return runConfigValidate(args[1:], w, promptW)
 	case "init":
-		return runConfigInit(ctxRoot, args[1:], w)
+		return runConfigInit(ctxRoot, args[1:], w, promptW)
 	default:
-		return fmt.Errorf("unknown config subcommand %q", args[0])
+		return usageErrorf("unknown config subcommand %q", args[0])
 	}
 }
 
@@ -70,6 +71,7 @@ func runConfigShow(args []string, w io.Writer) error {
 	if err != nil {
 		return err
 	}
+	requestJSONOutput(w, jsonOut)
 	info, err := loadConfigShowInfo(root)
 	if err != nil {
 		return err
@@ -135,14 +137,16 @@ func runConfigShow(args []string, w io.Writer) error {
 	return nil
 }
 
-func runConfigValidate(args []string, w io.Writer) error {
+func runConfigValidate(args []string, w, stderr io.Writer) error {
 	root := "."
 	parsed, err := flagparse.New("glade config validate").
+		Bool("json", "j").
 		String("project", "p").
 		Parse(args)
 	if err != nil {
 		return err
 	}
+	requestJSONOutput(w, parsed.Bool("json"))
 	if parsed.String("project") != "" {
 		root = parsed.String("project")
 	}
@@ -159,17 +163,18 @@ func runConfigValidate(args []string, w io.Writer) error {
 	}
 	fmt.Fprintf(w, "config: %s\n", cfgPath)
 	for _, warning := range project.ScratchDefinitionWarnings(p.Root) {
-		fmt.Fprintf(w, "warning: %s\n", warning)
+		fmt.Fprintf(stderr, "warning: %s\n", warning)
 	}
 	fmt.Fprintln(w, "status: ok")
 	return nil
 }
 
-func runConfigInit(ctxRoot string, args []string, w io.Writer) error {
+func runConfigInit(ctxRoot string, args []string, w, promptW io.Writer) error {
 	opts, err := parseConfigInitOptions(args)
 	if err != nil {
 		return err
 	}
+	requestJSONOutput(w, opts.jsonOut)
 	if opts.projectRoot == "" {
 		opts.projectRoot = ctxRoot
 	}
@@ -185,15 +190,18 @@ func runConfigInit(ctxRoot string, args []string, w io.Writer) error {
 	if !info.IsDir() {
 		return fmt.Errorf("project root is not a directory: %s", absRoot)
 	}
+	path := filepath.Join(absRoot, "glade.yml")
+	if err := rejectCommandJSONArtifactDestinations(w, cliArtifactDestination{Name: "glade.yml", Path: path}); err != nil {
+		return err
+	}
 	if err := fillConfigInitDefaults(absRoot, &opts); err != nil {
 		return err
 	}
 	if !opts.yes && stdinLooksInteractive() {
-		if err := promptConfigInit(os.Stdin, w, &opts); err != nil {
+		if err := promptConfigInit(os.Stdin, promptW, &opts); err != nil {
 			return err
 		}
 	}
-	path := filepath.Join(absRoot, "glade.yml")
 	if _, err := os.Stat(path); err == nil && !opts.force {
 		return fmt.Errorf("%s already exists; pass --force to overwrite", path)
 	} else if err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -213,6 +221,7 @@ func runConfigInit(ctxRoot string, args []string, w io.Writer) error {
 
 func parseConfigInitOptions(args []string) (configInitOptions, error) {
 	parsed, err := flagparse.New("glade config init").
+		Bool("json", "j").
 		String("project", "p").
 		Bool("force", "f").
 		Bool("yes", "y").
@@ -224,6 +233,7 @@ func parseConfigInitOptions(args []string) (configInitOptions, error) {
 		return configInitOptions{}, err
 	}
 	return configInitOptions{
+		jsonOut:     parsed.Bool("json"),
 		projectRoot: parsed.String("project"),
 		force:       parsed.Bool("force"),
 		yes:         parsed.Bool("yes"),

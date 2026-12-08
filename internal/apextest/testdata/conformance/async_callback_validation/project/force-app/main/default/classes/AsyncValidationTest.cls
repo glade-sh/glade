@@ -1,7 +1,7 @@
 @IsTest private class AsyncValidationTest {
  private static Map<String,Object> observe(String shape,Boolean userMode) {
   Account draft=new Account(Name='Async validation');
-  Boolean bounded=shape!='outside';
+  Boolean bounded=!shape.startsWith('outside');
   if(bounded) Test.startTest();
   Integer statements=Limits.getDmlStatements();
   Integer rows=Limits.getDmlRows();
@@ -12,7 +12,7 @@
   try {
    List<Database.SaveResult> saved;
    AccessLevel mode=userMode?AccessLevel.USER_MODE:AccessLevel.SYSTEM_MODE;
-   if(shape=='concrete') {List<SObject> records=new List<Account>{draft};saved=Database.insertAsync(records,new AsyncValidationCallback(),mode);}
+   if(shape=='concrete'||shape=='outside_concrete') {List<SObject> records=new List<Account>{draft};saved=Database.insertAsync(records,new AsyncValidationCallback(),mode);}
    else saved=Database.insertAsync(new List<SObject>{draft},new AsyncValidationCallback(),mode);
    results=saved.size();
    for(Database.SaveResult entry:saved) {
@@ -32,4 +32,6 @@
 @IsTest static void concrete_system() {System.assert(false,'OBSERVED|concrete_system|'+JSON.serialize(observe('concrete',false)));}
 @IsTest static void outside_user() {System.assert(false,'OBSERVED|outside_user|'+JSON.serialize(observe('outside',true)));}
 @IsTest static void outside_system() {System.assert(false,'OBSERVED|outside_system|'+JSON.serialize(observe('outside',false)));}
+@IsTest static void outside_concrete_user() {System.assert(false,'OBSERVED|outside_concrete_user|'+JSON.serialize(observe('outside_concrete',true)));}
+@IsTest static void outside_concrete_system() {System.assert(false,'OBSERVED|outside_concrete_system|'+JSON.serialize(observe('outside_concrete',false)));}
 }

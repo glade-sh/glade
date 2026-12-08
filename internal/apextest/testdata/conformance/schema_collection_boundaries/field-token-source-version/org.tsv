@@ -1,0 +1,3 @@
+class	method	api	observation
+G4Tail17V50	fabric000	50.0	System.SObjectException: Field Account.Tier is inaccessible in this context
+G4Tail17V53	fabric000	53.0	Tier,STRING,Einstein Account Tier,2

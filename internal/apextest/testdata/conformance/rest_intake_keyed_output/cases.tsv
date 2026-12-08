@@ -1,0 +1,25 @@
+api	assignment	method	route	outcome
+62.0	assigned	restPost	named Apex test	pass
+62.0	assigned	directWorker	named Apex test	pass
+62.0	assigned	directOutput	named Apex test	pass
+62.0	assigned	directKeyLookup	named Apex test	pass
+62.0	unassigned	restPost	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+62.0	unassigned	directWorker	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+62.0	unassigned	directOutput	named Apex test	pass
+62.0	unassigned	directKeyLookup	named Apex test	pass
+67.0	assigned	restPost	named Apex test	pass
+67.0	assigned	directWorker	named Apex test	pass
+67.0	assigned	directOutput	named Apex test	pass
+67.0	assigned	directKeyLookup	named Apex test	pass
+67.0	unassigned	restPost	named Apex test	System.QueryException: No such column 'Raw__c' on entity 'SampleIntake__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+67.0	unassigned	directWorker	named Apex test	System.QueryException: No such column 'Raw__c' on entity 'SampleIntake__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+67.0	unassigned	directOutput	named Apex test	System.QueryException: No such column 'ImportKey__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+67.0	unassigned	directKeyLookup	named Apex test	System.QueryException: No such column 'ImportKey__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	assigned	restPost	named Apex test	pass
+68.0	assigned	directWorker	named Apex test	pass
+68.0	assigned	directOutput	named Apex test	pass
+68.0	assigned	directKeyLookup	named Apex test	pass
+68.0	unassigned	restPost	named Apex test	System.QueryException: No such column 'Raw__c' on entity 'SampleIntake__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	unassigned	directWorker	named Apex test	System.QueryException: No such column 'Raw__c' on entity 'SampleIntake__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	unassigned	directOutput	named Apex test	System.QueryException: No such column 'ImportKey__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	unassigned	directKeyLookup	named Apex test	System.QueryException: No such column 'ImportKey__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.

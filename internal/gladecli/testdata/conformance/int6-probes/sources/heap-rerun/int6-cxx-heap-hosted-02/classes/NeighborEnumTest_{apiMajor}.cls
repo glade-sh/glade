@@ -1,0 +1,1 @@
+@IsTest private class NeighborEnumTest_{apiMajor} { private enum Value { ONE, TWO } @IsTest static void observe() { Integer start=Limits.getHeapSize(); Value a=Value.ONE; Integer first=Limits.getHeapSize(); Value b=Value.ONE; Integer second=Limits.getHeapSize(); System.debug(new List<Integer>{first-start,second-first}); System.debug(a==b); } }

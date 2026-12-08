@@ -42,8 +42,9 @@ still use their own JSON shape.
 
 Inspect saved test JSON as well as the process status. The `summary` contains
 `total`, `passed`, `failed`, `errors`, `skipped`, and `unsupported` counts.
-Unsupported test outcomes count as errors and exit with code `1`. An empty
-affected selection can exit with code `0`; run an explicit relevant test or
+Completed test runs with failed assertions or uncaught Apex exceptions exit with
+code `100`. Compile-only failures and unsupported outcomes exit with code
+`1`. An empty affected selection can exit with code `0`; run an explicit relevant test or
 suite when execution evidence is required.
 
 `excludedClasses` names invalid classes, their dependents, and excluded
@@ -54,11 +55,12 @@ when all executed tests passed.
 
 Stdout carries the primary result: JSON, SARIF, JUnit, Markdown, HTML, or terminal text.
 
-Completed result-producing JSON modes keep progress on stderr, including
-`--progress-json` NDJSON events. Early setup failures may leave stdout empty;
-check process status before parsing. Watch modes emit NDJSON on stdout, while
-wizard output and legacy paths such as `glade test failed --json` with no saved
-failures still print human text. See [CLI output modes](/guide/cli-output).
+With `--json`, stdout carries a single JSON document on success or failure.
+Stderr carries human diagnostics and live progress, including JSON progress
+events requested with `--progress-json`. Watch and protocol modes use their
+own output streams and reject `--json`. See [CLI output modes](/guide/cli-output).
+
+`glade test failed --json` with no saved failures writes a JSON result with status `empty`, exit code `0`, and zero tests.
 
 ## CI pattern
 

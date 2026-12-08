@@ -653,9 +653,13 @@ func scanTrackedFileForPublicData(file repoScanFile, names *campaignNameMatch, d
 			entry.campaignPath = append(entry.campaignPath, finding.kind)
 		}
 	}
-	entry.err = decode(file.rel, file.text, func(member, text string) {
-		text = normalizePublicText(text)
-		for _, finding := range publicDataFindingsNormalized(file.rel, text) {
+	entry.err = decode(file.rel, file.text, func(member, raw string) {
+		text := normalizePublicText(raw)
+		mailboxText := text
+		if member == "" {
+			mailboxText = noticeMailboxText(file.rel, raw, text)
+		}
+		for _, finding := range publicDataFindingsNormalized(file.rel, text, mailboxText) {
 			entry.release = append(entry.release, publicScanFinding{member: member, line: finding.line, kind: finding.kind})
 		}
 		if !entry.privateCapture {
@@ -755,16 +759,16 @@ func currentPublicScanRulesetVersion() string {
 // the pool and no lock sits on the scan's hot path.
 func scanTrackedFilesForPublicDataCached(files []repoScanFile, names *campaignNameMatch, decode publicAssetDecoder, cache *publicScanBlobCache, workers int) []publicScanFile {
 	scans := make([]publicScanFile, len(files))
-	blobs := make([]string, len(files))
+	keys := make([]string, len(files))
 	pending := make([]int, 0, len(files))
 	for index, file := range files {
-		blobs[index] = gitBlobHash(file.text)
-		key := publicScanCacheKey(cache.version, file.rel, blobs[index])
+		key := publicScanCacheKey(cache.version, file.rel, gitBlobHash(file.text))
 		cache.live[key] = true
 		if record, ok := cache.records[key]; ok {
 			scans[index] = publicScanFileFromRecord(file.rel, record)
 			continue
 		}
+		keys[index] = key
 		pending = append(pending, index)
 	}
 	if len(pending) == 0 {
@@ -796,7 +800,7 @@ func scanTrackedFilesForPublicDataCached(files []repoScanFile, names *campaignNa
 	// Records land after the pool drains: every scan slot is written by one
 	// worker only, and the shared map is touched from this goroutine alone.
 	for _, index := range pending {
-		cache.records[publicScanCacheKey(cache.version, files[index].rel, blobs[index])] = publicScanFileRecord(scans[index])
+		cache.records[keys[index]] = publicScanFileRecord(scans[index])
 	}
 	return scans
 }

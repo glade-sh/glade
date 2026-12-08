@@ -1,0 +1,8 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G6-31	62.0	named deployment check-only	false	false	Invalid type: G6Absent__c @ 3:15	62.0	n/a	n/a
+G6-31	63.0	named deployment check-only	false	false	Invalid type: G6Absent__c @ 3:15	63.0	n/a	n/a
+G6-31	64.0	named deployment check-only	false	false	Invalid type: G6Absent__c @ 3:15	64.0	n/a	n/a
+G6-31	65.0	named deployment check-only	false	false	Invalid type: G6Absent__c @ 3:15	65.0	n/a	n/a
+G6-31	66.0	named deployment check-only	false	false	Invalid type: G6Absent__c @ 3:15	66.0	n/a	n/a
+G6-31	67.0	named deployment check-only	false	false	Invalid type: G6Absent__c @ 3:15	67.0	n/a	n/a
+G6-31	68.0	named deployment check-only	false	false	Invalid type: G6Absent__c @ 3:15	68.0	n/a	n/a

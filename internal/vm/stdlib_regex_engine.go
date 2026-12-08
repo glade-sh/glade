@@ -27,7 +27,7 @@ func compileRegexp2PatternWithException(callee, source, exceptionType string) (s
 	if err != nil {
 		return "", nil, err
 	}
-	compileSource := regexp2CompileSourceForSyntax(regexp2Source)
+	compileSource := escapeEncodedLoneSurrogates(regexp2CompileSourceForSyntax(regexp2Source))
 	re, err := regexp2.Compile(compileSource, regexp2.None)
 	if err != nil {
 		return "", nil, newRegexSyntaxError(exceptionType, source, err)
@@ -610,11 +610,11 @@ func regexp2MatchByteIndices(input string, match *regexp2.Match, runeOffset int)
 		}
 		startRune := runeOffset + group.Index
 		endRune := startRune + group.Length
-		startByte, err := byteIndexForRuneIndex(input, startRune)
+		startByte, err := byteIndexForUTF8RuneIndex(input, startRune)
 		if err != nil {
 			return nil, err
 		}
-		endByte, err := byteIndexForRuneIndex(input, endRune)
+		endByte, err := byteIndexForUTF8RuneIndex(input, endRune)
 		if err != nil {
 			return nil, err
 		}
@@ -623,50 +623,148 @@ func regexp2MatchByteIndices(input string, match *regexp2.Match, runeOffset int)
 	return indices, nil
 }
 
-func matcherRegexp2MatchIndices(matcher Value, input string, region matcherRegionBounds, op matcherOp) ([]int, bool, bool, error) {
-	indices, hitEnd, requiresEnd, err := matcherRegexp2MatchIndicesByString(matcher, input, region, op)
-	if err != nil {
+func matcherRegexp2MatchIndices(matcher Value, input string, region matcherRegionBounds, op matcherOp, capturedEdgeAPI bool) ([]int, bool, bool, error) {
+	if indices, hitEnd, requiresEnd, handled, err := matcherLoneSurrogateIndices(matcher, input, region, op); handled {
 		return indices, hitEnd, requiresEnd, err
 	}
-	if loneIndices, loneHit, loneRequire, handled, loneErr := matcherLoneSurrogateIndices(matcher, input, region, op); handled && loneErr == nil {
-		return loneIndices, loneHit, loneRequire, nil
-	}
-	return indices, hitEnd, requiresEnd, nil
+	return matcherRegexp2MatchIndicesInBounds(matcher, input, region, op, capturedEdgeAPI)
 }
 
-func matcherRegexp2MatchIndicesByString(matcher Value, input string, region matcherRegionBounds, op matcherOp) ([]int, bool, bool, error) {
+// regexp2SearchInput keeps the engine's rune offsets aligned with the Apex
+// byte offsets used by Matcher regions, groups and cursors.
+type regexp2SearchInput struct {
+	text    string
+	decoded *preparedMatcherInput
+}
+
+func matcherRegexp2SearchWindow(matcher Value, input string, region matcherRegionBounds) (regexp2SearchInput, *regexp2Plan, int, error) {
+	baseByte := 0
 	text := input
-	runeOffset := 0
-	startAt := region.startByte
-	requiredStart := region.startRune
-	requiredEnd := region.endRune
 	if !matcherUsesFullInputBounds(matcher) {
-		text = input[region.startByte:region.endByte]
-		runeOffset = region.startRune
-		startAt = 0
-		requiredStart = 0
-		requiredEnd = region.endRune - region.startRune
+		baseByte = region.startByte
+		text = input[baseByte:region.endByte]
 	}
 	plan, err := matcherRegexp2PlanForInput(matcher, text)
 	if err != nil {
-		return nil, false, false, err
+		return regexp2SearchInput{}, nil, 0, err
 	}
-	match, err := plan.matchStartingAt(text, startAt, requiredEnd, op == matcherOpMatches)
+	subject := regexp2SearchInput{text: text}
+	// Grapheme plans use this window even for whole-input searches. Their
+	// escaped surrogate literals need the same decoded units as regional searches.
+	regional := region.startByte != 0 || region.endByte != len(input)
+	if (plan.grapheme != nil || regional && plan.linear == nil) && hasLoneSurrogate(text) {
+		subject.decoded = prepareLoneSurrogateMatcherInput(text)
+	}
+	return subject, plan, baseByte, nil
+}
+
+func (s regexp2SearchInput) runeAtByte(offset int) int {
+	if s.decoded == nil {
+		return utf8.RuneCountInString(s.text[:offset])
+	}
+	// Region boundaries and saved search cursors are Apex rune boundaries.
+	index, _ := s.decoded.runeAtByte(offset)
+	return index
+}
+
+func (s regexp2SearchInput) runeToByte() func(string, int) (int, error) {
+	if s.decoded != nil {
+		return byteIndexForRuneIndex
+	}
+	return byteIndexForUTF8RuneIndex
+}
+
+func (s regexp2SearchInput) search(re *regexp2.Regexp, startByte int) (*regexp2.Match, error) {
+	return searchRegexp2(re, s.text, func() (*regexp2.Match, error) {
+		if s.decoded == nil {
+			return re.FindStringMatchStartingAt(s.text, startByte)
+		}
+		return re.FindRunesMatchStartingAt(s.decoded.runes, s.runeAtByte(startByte))
+	})
+}
+
+func (s regexp2SearchInput) matchResult(p *regexp2Plan, match *regexp2.Match, baseByte int) ([]int, bool, error) {
+	if s.decoded != nil {
+		indices := p.preparedMatchByteIndices(s.decoded, match)
+		offsetRegexIndices(indices, baseByte)
+		return indices, p.matchRequiresEndRunes(s.decoded.runes, match), nil
+	}
+	indices, err := p.matchByteIndices(s.text, match, 0)
+	offsetRegexIndices(indices, baseByte)
+	return indices, p.matchRequiresEnd(s.text, match), err
+}
+
+func matcherRegexp2MatchIndicesInBounds(matcher Value, input string, region matcherRegionBounds, op matcherOp, capturedEdgeAPI bool) ([]int, bool, bool, error) {
+	subject, plan, baseByte, err := matcherRegexp2SearchWindow(matcher, input, region)
 	if err != nil {
 		return nil, false, false, err
 	}
-	hitEnd, err := plan.operationHitEnd(text, startAt, requiredEnd, true, op == matcherOpMatches)
+	startByte := region.startByte - baseByte
+	endByte := region.endByte - baseByte
+	full := op == matcherOpMatches
+	limitEnd := full
+	// The edge rows cover a one-unit region with more input after the
+	// surrogate. Wider regions and other expressions use the base string view.
+	// No row covers an empty region, where a transparent match could consume
+	// the surrogate after it; the base string view decides.
+	emptyRegion := !full && subject.decoded != nil && region.endByte < len(input) && endByte == startByte
+	if emptyRegion || (!full && subject.decoded != nil && region.endByte < len(input) && endByte-startByte >= 3 && isLoneSurrogateAt(subject.text, endByte-3)) {
+		var supported, lookahead bool
+		if !emptyRegion && capturedEdgeAPI && region.endIndex-region.startIndex == 1 {
+			supported, lookahead = surrogateLookingAtShape(plan.originalSource)
+		}
+		switch {
+		case !supported:
+			// No regional observation for this expression. Use the base string
+			// search and its UTF-8 offsets for the decision, groups and end flags.
+			subject.decoded = nil
+			plan, err = plan.forRawRegion(subject.text)
+			if err != nil {
+				return nil, false, false, err
+			}
+		case lookahead && matcherBoolField(matcher, "transparentBounds", false):
+			limitEnd = true
+		case endByte < len(subject.text):
+			// The engine and its hitEnd observer must see the same consuming
+			// boundary, including attempted reads on abandoned alternatives.
+			end := subject.runeAtByte(endByte)
+			clipped := *subject.decoded
+			clipped.runes = clipped.runes[:end]
+			clipped.bytes = clipped.bytes[:end+1]
+			clipped.units = clipped.units[:end+1]
+			subject = regexp2SearchInput{text: subject.text[:endByte], decoded: &clipped}
+		}
+	}
+	var requiredStart, requiredEnd int
+	if subject.decoded == nil {
+		// Region rune offsets are already known; do not recount a long BMP input.
+		requiredStart, requiredEnd = region.startRune, region.endRune
+		if baseByte != 0 {
+			requiredStart, requiredEnd = 0, region.endRune-region.startRune
+		}
+	} else {
+		requiredStart = subject.runeAtByte(startByte)
+		requiredEnd = subject.runeAtByte(endByte)
+	}
+	runesAfterRegion := 0
+	if limitEnd && endByte < len(subject.text) {
+		runesAfterRegion = subject.runeAtByte(len(subject.text)) - requiredEnd
+	}
+	match, err := plan.matchStartingAt(subject, startByte, runesAfterRegion, full)
+	if err != nil {
+		return nil, false, false, err
+	}
+	hitEnd, err := plan.operationHitEnd(subject, startByte, requiredEnd, true, full)
 	if err != nil || match == nil {
 		return nil, hitEnd, false, err
 	}
 	if match.Index != requiredStart {
 		return nil, hitEnd, false, nil
 	}
-	if op == matcherOpMatches && match.Index+match.Length != requiredEnd {
+	if full && match.Index+match.Length != requiredEnd {
 		return nil, hitEnd, false, nil
 	}
-	indices, err := plan.matchByteIndices(input, match, runeOffset)
-	requiresEnd := plan.matchRequiresEnd(text, match)
+	indices, requiresEnd, err := subject.matchResult(plan, match, baseByte)
 	return indices, hitEnd || requiresEnd, requiresEnd, err
 }
 
@@ -684,7 +782,10 @@ func matcherLoneSurrogateIndices(matcher Value, input string, region matcherRegi
 	}
 	match, offsets, runes, ok, err := plan.loneSurrogateMatch(input, op == matcherOpMatches)
 	if !ok || err != nil {
-		return nil, false, false, false, err
+		// Backend failures retry with the ordinary matcher. An Apex exception
+		// from the decoded match already decides the operation.
+		_, thrown := err.(*apexThrowError)
+		return nil, false, false, thrown, err
 	}
 	observed, err := plan.operationHitEndRunes(runes, true, op == matcherOpMatches)
 	if err != nil {
@@ -699,11 +800,11 @@ func matcherLoneSurrogateIndices(matcher Value, input string, region matcherRegi
 
 // requireEndProbe returns what a failed find keeps so requireEnd can be
 // computed when it is read; nil when the pattern has no end-sensitive node.
-func (p *regexp2Plan) requireEndProbe(text string, start, endRune int) *requireEndProbe {
+func (p *regexp2Plan) requireEndProbe(subject regexp2SearchInput, start, endRune int) *requireEndProbe {
 	if len(p.endAssertionGroups) == 0 {
 		return nil
 	}
-	return &requireEndProbe{text: text, start: start, endRune: endRune}
+	return &requireEndProbe{text: subject.text, start: start, endRune: endRune, decoded: subject.decoded != nil}
 }
 
 // requireEndProbe is what a failed find keeps so requireEnd can be computed
@@ -711,63 +812,40 @@ func (p *regexp2Plan) requireEndProbe(text string, start, endRune int) *requireE
 type requireEndProbe struct {
 	text           string
 	start, endRune int
+	decoded        bool
 }
 
 func matcherRegexp2FindIndices(matcher Value, input string, region matcherRegionBounds, startByte int) ([]int, bool, bool, *requireEndProbe, error) {
-	if !matcherUsesFullInputBounds(matcher) {
-		if startByte < region.startByte {
-			startByte = region.startByte
-		}
-		text := input[region.startByte:region.endByte]
-		plan, err := matcherRegexp2PlanForInput(matcher, text)
-		if err != nil {
-			return nil, false, false, nil, err
-		}
-		match, err := plan.findValidStartingAt(text, startByte-region.startByte)
-		if err != nil {
-			return nil, false, false, nil, err
-		}
-		hitEnd, err := plan.operationHitEnd(text, startByte-region.startByte, region.endRune-region.startRune, false, false)
-		if err != nil {
-			return nil, hitEnd, false, nil, err
-		}
-		if match == nil {
-			return nil, plan.failedFindHitEnd(hitEnd), false, plan.requireEndProbe(text, startByte-region.startByte, region.endRune-region.startRune), nil
-		}
-		indices, err := plan.matchByteIndices(input, match, region.startRune)
-		requiresEnd := plan.matchRequiresEnd(text, match)
-		return indices, hitEnd || requiresEnd, requiresEnd, nil, err
-	}
-	plan, err := matcherRegexp2PlanForInput(matcher, input)
+	subject, plan, baseByte, err := matcherRegexp2SearchWindow(matcher, input, region)
 	if err != nil {
 		return nil, false, false, nil, err
 	}
-	hitEnd, err := plan.operationHitEnd(input, startByte, region.endRune, false, false)
+	startByte = max(startByte, region.startByte) - baseByte
+	endRune := subject.runeAtByte(region.endByte - baseByte)
+	var match *regexp2.Match
+	if subject.decoded != nil {
+		match, err = plan.findValidRunesStartingAt(subject.text, subject.decoded.runes, subject.runeAtByte(startByte))
+	} else {
+		match, err = plan.findValidStartingAt(subject.text, startByte)
+	}
 	if err != nil {
 		return nil, false, false, nil, err
 	}
-	match, err := plan.findValidStartingAt(input, startByte)
-	for match != nil && err == nil {
-		start := match.Index
-		end := match.Index + match.Length
-		if start < region.startRune {
-			match, err = plan.findNextValid(input, match)
-			continue
-		}
-		if start > region.endRune {
-			return nil, plan.failedFindHitEnd(hitEnd), false, plan.requireEndProbe(input, startByte, region.endRune), nil
-		}
-		if end <= region.endRune {
-			indices, err := plan.matchByteIndices(input, match, 0)
-			requiresEnd := plan.matchRequiresEnd(input, match)
-			return indices, hitEnd || requiresEnd, requiresEnd, nil, err
-		}
-		match, err = plan.findNextValid(input, match)
-	}
+	hitEnd, err := plan.operationHitEnd(subject, startByte, endRune, false, false)
 	if err != nil {
 		return nil, hitEnd, false, nil, err
 	}
-	return nil, plan.failedFindHitEnd(hitEnd), false, plan.requireEndProbe(input, startByte, region.endRune), nil
+	for match != nil && match.Index <= endRune {
+		if match.Index+match.Length <= endRune {
+			indices, requiresEnd, err := subject.matchResult(plan, match, baseByte)
+			return indices, hitEnd || requiresEnd, requiresEnd, nil, err
+		}
+		match, err = plan.findNextValidWithOffsets(subject.text, match, subject.runeToByte())
+		if err != nil {
+			return nil, hitEnd, false, nil, err
+		}
+	}
+	return nil, plan.failedFindHitEnd(hitEnd), false, plan.requireEndProbe(subject, startByte, endRune), nil
 }
 
 func splitRegexRegexp2(name, pattern, text string, limit int64) ([]string, error) {
@@ -783,13 +861,33 @@ func splitRegexRegexp2(name, pattern, text string, limit int64) ([]string, error
 	}
 	// Plan searches retry premature timeouts in searchRegexp2. Native
 	// ipv4_validation/literal_splits/org.tsv:2-5 pin the escaped-dot results.
+	loneInput := hasLoneSurrogate(text)
+	var textRunes []rune
+	runeToByte := byteIndexForUTF8RuneIndex
+	if loneInput {
+		textRunes = apexCodeUnitRunes(text)
+		runeToByte = byteIndexForRuneIndex
+	} else {
+		textRunes = []rune(text)
+	}
 	find := func(previous *regexp2.Match) (*regexp2.Match, error) {
 		if previous == nil {
+			if loneInput {
+				return plan.findValidRunesStartingAt(text, textRunes, 0)
+			}
 			return plan.findValidStartingAt(text, 0)
 		}
-		return plan.findNextValid(text, previous)
+		return plan.findNextValidWithOffsets(text, previous, runeToByte)
 	}
-	textRunes := []rune(text)
+	part := func(start, end int) string {
+		runes := textRunes[start:end]
+		if !loneInput {
+			return string(runes)
+		}
+		var out strings.Builder
+		writeApexRunes(&out, runes, true)
+		return out.String()
+	}
 	var parts []string
 	lastEnd := 0
 	splits := int64(0)
@@ -817,7 +915,7 @@ func splitRegexRegexp2(name, pattern, text string, limit int64) ([]string, error
 			}
 			continue
 		}
-		parts = append(parts, string(textRunes[lastEnd:matchStart]))
+		parts = append(parts, part(lastEnd, matchStart))
 		lastEnd = matchEnd
 		splits++
 		if matchStart == len(textRunes) {
@@ -828,7 +926,7 @@ func splitRegexRegexp2(name, pattern, text string, limit int64) ([]string, error
 			return nil, err
 		}
 	}
-	parts = append(parts, string(textRunes[lastEnd:]))
+	parts = append(parts, part(lastEnd, len(textRunes)))
 	if splits == 0 {
 		parts = []string{text}
 	}

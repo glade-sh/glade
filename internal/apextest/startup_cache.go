@@ -6,15 +6,21 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/startupcache"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
+	"github.com/glade-sh/glade/internal/visualforce"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
 var disableDiskCache atomic.Bool
 
-const testRuntimeCacheABI = "apextest-runtime-v58"
+// v65 requires the saved class API version for inherited and reflective initialization.
+const testRuntimeCacheABI = "apextest-runtime-v65"
+
+// TestRuntimeCacheABI is the runtime version used by the test runner and cache status.
+const TestRuntimeCacheABI = testRuntimeCacheABI
 
 func DisableDiskCacheForTesting() func() {
 	wasDisabled := disableDiskCache.Load()
@@ -37,6 +43,47 @@ func EnableDiskCacheForTesting() func() {
 
 func diskCacheEnabled() bool {
 	return !disableDiskCache.Load()
+}
+
+func diskRuntimeCacheKey(index typesys.Index, key runtimeCacheKey, input *startupcache.ValidatedInput) string {
+	diskKey := string(key)
+	if input.HasApplicationFiles() {
+		// Older cached orgs omit the grants for deployed Lightning applications.
+		diskKey += "|application-menu-grants-v1"
+	}
+	if input.HasProfileFiles() {
+		// Older cached orgs omit the profile mappings used by record-type describe.
+		diskKey += "|describe-record-type-profiles-v1"
+	}
+	if input.HasVisualforcePages() {
+		// The index can predate these files. Older readers cannot validate
+		// a cold registration with registry candidates.
+		diskKey += "|visualforce-registry-candidates-v2"
+	}
+	for _, object := range index.Objects {
+		if object.HasCompleteFieldSnapshot() {
+			// Earlier runtimes could share the same content key without
+			// preserving the authority of a verified field inventory.
+			diskKey += "|complete-field-snapshot-v1"
+			break
+		}
+	}
+	// Existing runtimes could have lowered an adjacent inline SOSL parent
+	// path with synthetic spaces when the component compiled before API 62.
+	legacyInlineSOSL := func(api string) bool {
+		return apexversion.AtLeast(api, 50) && apexversion.Before(api, 62)
+	}
+	for _, typ := range index.Types {
+		if typ.HasSourceSnapshot() && legacyInlineSOSL(typ.EffectiveAPIVersion) {
+			return diskKey + "|legacy-inline-sosl-parent-path-v1"
+		}
+	}
+	for _, trigger := range index.Triggers {
+		if trigger.HasSourceSnapshot() && legacyInlineSOSL(trigger.EffectiveAPIVersion) {
+			return diskKey + "|legacy-inline-sosl-parent-path-v1"
+		}
+	}
+	return diskKey
 }
 
 func tryLoadDiskRuntime(index typesys.Index) (runtimeCacheEntry, bool) {
@@ -64,11 +111,11 @@ func tryLoadDiskRuntimeWithValidatedInput(index typesys.Index, key runtimeCacheK
 		return runtimeCacheEntry{}, false
 	}
 	root = filepath.Clean(root)
-	entry, err := startupcache.ReadFreshRuntimeWithValidatedInput(root, startupcache.SubdirTest, startupcache.Version, testRuntimeCacheABI, string(key), input)
-	if err != nil || entry == nil {
+	entry, err := startupcache.ReadFreshRuntimeWithValidatedInput(root, startupcache.SubdirTest, startupcache.Version, testRuntimeCacheABI, diskRuntimeCacheKey(index, key, input), input)
+	if err != nil || entry == nil || staleDiskPageRegistrations(input, entry.Runtime) {
 		return runtimeCacheEntry{}, false
 	}
-	return runtimeCacheEntryFromStartup(*entry)
+	return runtimeCacheEntryFromStartup(*entry, visualforcePagesDeclared(index))
 }
 
 func tryLoadDiskRuntimeWithPerf(index typesys.Index, digests *typesys.SourceDigestSet, key runtimeCacheKey, counters *runPerfCounters) (runtimeCacheEntry, bool) {
@@ -91,13 +138,26 @@ func tryLoadDiskRuntimeWithPerfValidatedInput(index typesys.Index, key runtimeCa
 		return runtimeCacheEntry{}, false
 	}
 	root = filepath.Clean(root)
-	entry, stats, err := startupcache.ReadFreshRuntimeWithValidatedInputAndStats(root, startupcache.SubdirTest, startupcache.Version, testRuntimeCacheABI, string(key), input)
+	entry, stats, err := startupcache.ReadFreshRuntimeWithValidatedInputAndStats(root, startupcache.SubdirTest, startupcache.Version, testRuntimeCacheABI, diskRuntimeCacheKey(index, key, input), input)
 	counters.phases.cacheValidateNS.Add(stats.ValidationNS)
 	counters.phases.cacheDecodeNS.Add(stats.DecodeNS)
-	if err != nil || entry == nil {
+	if err != nil || entry == nil || staleDiskPageRegistrations(input, entry.Runtime) {
 		return runtimeCacheEntry{}, false
 	}
-	return runtimeCacheEntryFromStartupWithPerf(*entry, counters)
+	return runtimeCacheEntryFromStartupWithPerf(*entry, visualforcePagesDeclared(index), counters)
+}
+
+// Unverified registrations may include pages supplied by the accepted registry.
+func staleDiskPageRegistrations(input *startupcache.ValidatedInput, runtime startupcache.CompiledRuntime) bool {
+	if !runtime.PageSourcesValidated && (input.HasVisualforcePages() || len(runtime.PageNames) != 0) {
+		return true
+	}
+	for root, files := range runtime.PageRegistryCandidates {
+		if visualforce.HasAcceptedPageForFiles(root, files) {
+			return true
+		}
+	}
+	return false
 }
 
 func persistDiskRuntime(index typesys.Index, digests *typesys.SourceDigestSet, key runtimeCacheKey, org storage.OrgState, entry runtimeCacheEntry) {
@@ -112,7 +172,7 @@ func persistDiskRuntime(index typesys.Index, digests *typesys.SourceDigestSet, k
 }
 
 func persistDiskRuntimeWithValidatedInput(index typesys.Index, key runtimeCacheKey, org storage.OrgState, entry runtimeCacheEntry, input *startupcache.ValidatedInput) {
-	if !diskCacheEnabled() {
+	if !diskCacheEnabled() || entry.pageRegistry.retained {
 		return
 	}
 	root := strings.TrimSpace(index.Project.Root)
@@ -124,16 +184,18 @@ func persistDiskRuntimeWithValidatedInput(index typesys.Index, key runtimeCacheK
 		return
 	}
 	cacheEntry, err := startupcache.NewEntryWithValidatedInput(input, org, startupcache.CompiledRuntime{
-		Methods:   entry.Methods,
-		Classes:   PersistableClasses(entry.Classes),
-		Triggers:  entry.Triggers,
-		PageNames: entry.PageNames,
+		Methods:                entry.Methods,
+		Classes:                PersistableClasses(entry.Classes),
+		Triggers:               entry.Triggers,
+		PageNames:              entry.PageNames,
+		PageSourcesValidated:   true,
+		PageRegistryCandidates: entry.pageRegistry.candidates,
 	})
 	if err != nil {
 		return
 	}
 	cacheEntry.RuntimeABI = testRuntimeCacheABI
-	cacheEntry.RuntimeKey = string(key)
+	cacheEntry.RuntimeKey = diskRuntimeCacheKey(index, key, input)
 	_ = startupcache.Write(&cacheEntry, startupcache.SubdirTest)
 }
 
@@ -149,7 +211,7 @@ func persistDiskRuntimeWithPerf(index typesys.Index, digests *typesys.SourceDige
 }
 
 func persistDiskRuntimeWithPerfValidatedInput(index typesys.Index, key runtimeCacheKey, org storage.OrgState, entry runtimeCacheEntry, input *startupcache.ValidatedInput, counters *runPerfCounters) {
-	if !diskCacheEnabled() {
+	if !diskCacheEnabled() || entry.pageRegistry.retained {
 		return
 	}
 	root := strings.TrimSpace(index.Project.Root)
@@ -161,16 +223,18 @@ func persistDiskRuntimeWithPerfValidatedInput(index typesys.Index, key runtimeCa
 		return
 	}
 	cacheEntry, err := startupcache.NewEntryWithValidatedInput(input, org, startupcache.CompiledRuntime{
-		Methods:   entry.Methods,
-		Classes:   PersistableClasses(entry.Classes),
-		Triggers:  entry.Triggers,
-		PageNames: entry.PageNames,
+		Methods:                entry.Methods,
+		Classes:                PersistableClasses(entry.Classes),
+		Triggers:               entry.Triggers,
+		PageNames:              entry.PageNames,
+		PageSourcesValidated:   true,
+		PageRegistryCandidates: entry.pageRegistry.candidates,
 	})
 	if err != nil {
 		return
 	}
 	cacheEntry.RuntimeABI = testRuntimeCacheABI
-	cacheEntry.RuntimeKey = string(key)
+	cacheEntry.RuntimeKey = diskRuntimeCacheKey(index, key, input)
 	stats, _ := startupcache.WriteWithStats(&cacheEntry, startupcache.SubdirTest)
 	counters.phases.cacheEncodeNS.Add(stats.EncodeNS)
 }
@@ -205,7 +269,8 @@ func validatedDiskRuntimeInputForPublication(index typesys.Index, digests *types
 	return current, true
 }
 
-func runtimeCacheEntryFromStartup(entry startupcache.Entry) (runtimeCacheEntry, bool) {
+// pagesDeclared is visualforcePagesDeclared for the index that accepted entry.
+func runtimeCacheEntryFromStartup(entry startupcache.Entry, pagesDeclared bool) (runtimeCacheEntry, bool) {
 	runtime := CompiledProjectRuntime{
 		Methods:   entry.Runtime.Methods,
 		Classes:   RestoreLazyClasses(entry.Runtime.Classes),
@@ -215,7 +280,7 @@ func runtimeCacheEntryFromStartup(entry startupcache.Entry) (runtimeCacheEntry, 
 	pageNames := append([]string(nil), runtime.PageNames...)
 	baseMachine := vm.New(nil)
 	baseMachine.SetTraceEnabled(false)
-	registerVisualforcePages(baseMachine, pageNames)
+	registerVisualforcePages(baseMachine, pageNames, pagesDeclared)
 	baseErr := registerBaseRuntime(baseMachine, runtime.Methods, runtime.Classes, runtime.Triggers)
 	org := entry.Org
 	return validateRestoredRuntimeEntry(runtimeCacheEntry{
@@ -224,12 +289,13 @@ func runtimeCacheEntryFromStartup(entry startupcache.Entry) (runtimeCacheEntry, 
 		Triggers:      runtime.Triggers,
 		TriggerErrors: nil,
 		PageNames:     pageNames,
+		pageRegistry:  pageRegistryState{candidates: entry.Runtime.PageRegistryCandidates},
 		BaseErr:       baseErr,
 		restored:      vm.NewRestoredRuntimeTemplate(org, baseMachine),
 	})
 }
 
-func runtimeCacheEntryFromStartupWithPerf(entry startupcache.Entry, counters *runPerfCounters) (runtimeCacheEntry, bool) {
+func runtimeCacheEntryFromStartupWithPerf(entry startupcache.Entry, pagesDeclared bool, counters *runPerfCounters) (runtimeCacheEntry, bool) {
 	projectStarted := time.Now()
 	runtime := CompiledProjectRuntime{
 		Methods:   entry.Runtime.Methods,
@@ -240,7 +306,7 @@ func runtimeCacheEntryFromStartupWithPerf(entry startupcache.Entry, counters *ru
 	pageNames := append([]string(nil), runtime.PageNames...)
 	baseMachine := vm.New(nil)
 	baseMachine.SetTraceEnabled(false)
-	registerVisualforcePages(baseMachine, pageNames)
+	registerVisualforcePages(baseMachine, pageNames, pagesDeclared)
 	baseErr := registerBaseRuntime(baseMachine, runtime.Methods, runtime.Classes, runtime.Triggers)
 	counters.recordObservedPhaseDuration(&counters.phases.projectCompileNS, time.Since(projectStarted))
 
@@ -254,6 +320,7 @@ func runtimeCacheEntryFromStartupWithPerf(entry startupcache.Entry, counters *ru
 		Triggers:      runtime.Triggers,
 		TriggerErrors: nil,
 		PageNames:     pageNames,
+		pageRegistry:  pageRegistryState{candidates: entry.Runtime.PageRegistryCandidates},
 		BaseErr:       baseErr,
 		restored:      restored,
 	})

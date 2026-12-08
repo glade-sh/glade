@@ -549,7 +549,7 @@ func TestRunDevLWCUsesDBForLocalBuilderSearch(t *testing.T) {
   <isExposed>true</isExposed>
 </LightningComponentBundle>`)
 	dbPath := filepath.Join(root, ".glade", "envs", "lwc-preview.sqlite")
-	store, org, err := openDBStore(dbPath, root)
+	store, org, err := openDBStore(nil, dbPath, root)
 	if err != nil {
 		t.Fatal(err)
 	}

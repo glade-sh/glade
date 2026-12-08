@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -62,10 +63,10 @@ func (row soslFidelityRow) check(t *testing.T, got string) {
 }
 
 func TestSOSLFidelityConformance(t *testing.T) {
-	soslFidelityFixture{dir: "testdata/conformance/sosl_fidelity"}.replay(t)
+	soslFidelityFixture{dir: "testdata/conformance/sosl_fidelity"}.replay(t, []string{"62.0", "67.0"})
 }
 
-func (f soslFidelityFixture) replay(t *testing.T) {
+func (f soslFidelityFixture) replay(t *testing.T, apis []string) {
 	releaseRuntimeCachesAfterTest(t)
 	var cases []soslFidelityCase
 	known := map[string]string{}
@@ -85,9 +86,9 @@ func (f soslFidelityFixture) replay(t *testing.T) {
 		}
 		switch route {
 		case "both":
-			expectedRows += 4
+			expectedRows += 2 * len(apis)
 		case "istest":
-			expectedRows += 2
+			expectedRows += len(apis)
 		default:
 			t.Fatalf("unknown route %q for %s", route, fields[0])
 		}
@@ -105,7 +106,7 @@ func (f soslFidelityFixture) replay(t *testing.T) {
 	}
 	results := map[soslFidelityKey]soslFidelityRow{}
 	for i, fields := range f.table(t, "org.tsv") {
-		if len(fields) != 4 || known[fields[0]] == "" || fields[1] != "62.0" && fields[1] != "67.0" ||
+		if len(fields) != 4 || known[fields[0]] == "" || !slices.Contains(apis, fields[1]) ||
 			fields[2] != "anonymous" && fields[2] != "istest" || known[fields[0]] == "istest" && fields[2] != "istest" {
 			t.Fatalf("invalid native org.tsv:%d: %q", i+2, fields)
 		}
@@ -128,7 +129,7 @@ func (f soslFidelityFixture) replay(t *testing.T) {
 		setups["clear"] = setups["set"] + "\n" + setups["clear"]
 		setups["reverse"] = f.read(t, "reverse.apex")
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			var class strings.Builder
 			const name = "SearchFidelityTest"

@@ -43,6 +43,11 @@ names:
 String currency = 'USD';
 ```
 
+Running this example with `glade exec` exits with code 1, leaves stdout empty,
+and reports `GLADESEMA_ANONYMOUS_PARSE: identifier name is reserved: currency at byte 7`
+on stderr. With `glade exec --json`, stdout contains a failed result with the
+same diagnostic.
+
 The same check covers type, constructor, field, property, parameter, local,
 enhanced-for, catch, trigger, and enum-constant declaration names.
 

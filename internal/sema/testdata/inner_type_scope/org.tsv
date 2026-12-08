@@ -33,3 +33,729 @@ static-org_lexical_missing_reject	62.0	named	false	false	Method does not exist o
 static-org_lexical_missing_reject	67.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeMissingReject.EventBus
 review-org_inherited_static_reject	62.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeStore.EventBus.publish(List<SObject>)
 review-org_inherited_static_reject	67.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeStore.EventBus.publish(List<SObject>)
+competing_lexical_publish	62.0	named	true	false	Pass
+competing_lexical_publish	62.0	anonymous	true	true	Pass
+competing_lexical_publish	62.0	isTest	true	true	Pass
+competing_lexical_publish	67.0	named	true	false	Pass
+competing_lexical_publish	67.0	anonymous	true	true	Pass
+competing_lexical_publish	67.0	isTest	true	true	Pass
+unrelated_reader_publish	62.0	named	true	false	Pass
+unrelated_reader_publish	62.0	anonymous	true	true	Pass
+unrelated_reader_publish	62.0	isTest	true	true	Pass
+unrelated_reader_publish	67.0	named	true	false	Pass
+unrelated_reader_publish	67.0	anonymous	true	true	Pass
+unrelated_reader_publish	67.0	isTest	true	true	Pass
+same_named_trigger_publish	62.0	named	true	false	Pass
+same_named_trigger_publish	62.0	anonymous	true	true	Pass
+same_named_trigger_publish	62.0	isTest	true	true	Pass
+same_named_trigger_publish	67.0	named	true	false	Pass
+same_named_trigger_publish	67.0	anonymous	true	true	Pass
+same_named_trigger_publish	67.0	isTest	true	true	Pass
+competing_inherited_publish	62.0	named	true	false	Pass
+competing_inherited_publish	62.0	anonymous	true	true	Pass
+competing_inherited_publish	62.0	isTest	true	true	Pass
+competing_inherited_publish	67.0	named	true	false	Pass
+competing_inherited_publish	67.0	anonymous	true	true	Pass
+competing_inherited_publish	67.0	isTest	true	true	Pass
+competing_inherited_publish_reject	62.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_inherited_publish_reject	67.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_superclass_siblings	62.0	named	true	false	Pass
+competing_superclass_siblings	62.0	anonymous	true	true	Pass
+competing_superclass_siblings	62.0	isTest	true	true	Pass
+competing_superclass_siblings	67.0	named	true	false	Pass
+competing_superclass_siblings	67.0	anonymous	true	true	Pass
+competing_superclass_siblings	67.0	isTest	true	true	Pass
+competing_superclass_siblings_reject	62.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_superclass_siblings_reject	67.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+caller_sibling_enclosing_inherited	62.0	named	true	false	Pass
+caller_sibling_enclosing_inherited	62.0	anonymous	true	true	Pass
+caller_sibling_enclosing_inherited	62.0	isTest	true	true	Pass
+caller_sibling_enclosing_inherited	67.0	named	true	false	Pass
+caller_sibling_enclosing_inherited	67.0	anonymous	true	true	Pass
+caller_sibling_enclosing_inherited	67.0	isTest	true	true	Pass
+enclosing_superclass_sibling	62.0	named	true	false	Pass
+enclosing_superclass_sibling	62.0	anonymous	true	true	Pass
+enclosing_superclass_sibling	62.0	isTest	true	true	Pass
+enclosing_superclass_sibling	67.0	named	true	false	Pass
+enclosing_superclass_sibling	67.0	anonymous	true	true	Pass
+enclosing_superclass_sibling	67.0	isTest	true	true	Pass
+org_project	50.0	named	true	false	Pass
+org_project	51.0	named	true	false	Pass
+org_project	52.0	named	true	false	Pass
+org_project	53.0	named	true	false	Pass
+org_project	54.0	named	true	false	Pass
+org_project	55.0	named	true	false	Pass
+org_project	56.0	named	true	false	Pass
+org_project	57.0	named	true	false	Pass
+org_project	58.0	named	true	false	Pass
+org_project	59.0	named	true	false	Pass
+org_project	60.0	named	true	false	Pass
+org_project	61.0	named	true	false	Pass
+org_project	63.0	named	true	false	Pass
+org_project	64.0	named	true	false	Pass
+org_project	65.0	named	true	false	Pass
+org_project	66.0	named	true	false	Pass
+org_project	68.0	named	true	false	Pass
+org_lexical_static_reject	50.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+org_lexical_static_reject	51.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+org_lexical_static_reject	52.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+org_lexical_static_reject	53.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+org_lexical_static_reject	54.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+org_lexical_static_reject	55.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+org_lexical_static_reject	56.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+org_lexical_static_reject	57.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+org_lexical_static_reject	58.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+org_lexical_static_reject	59.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+org_lexical_static_reject	60.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+org_lexical_static_reject	61.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+org_lexical_static_reject	63.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+org_lexical_static_reject	64.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+org_lexical_static_reject	65.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+org_lexical_static_reject	66.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+org_lexical_static_reject	68.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+org_lexical_mixed_reject	50.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+org_lexical_mixed_reject	51.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+org_lexical_mixed_reject	52.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+org_lexical_mixed_reject	53.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+org_lexical_mixed_reject	54.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+org_lexical_mixed_reject	55.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+org_lexical_mixed_reject	56.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+org_lexical_mixed_reject	57.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+org_lexical_mixed_reject	58.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+org_lexical_mixed_reject	59.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+org_lexical_mixed_reject	60.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+org_lexical_mixed_reject	61.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+org_lexical_mixed_reject	63.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+org_lexical_mixed_reject	64.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+org_lexical_mixed_reject	65.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+org_lexical_mixed_reject	66.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+org_lexical_mixed_reject	68.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+org_anonymous_mixed	50.0	anonymous	true	true	Pass
+org_anonymous_mixed	51.0	anonymous	true	true	Pass
+org_anonymous_mixed	52.0	anonymous	true	true	Pass
+org_anonymous_mixed	53.0	anonymous	true	true	Pass
+org_anonymous_mixed	54.0	anonymous	true	true	Pass
+org_anonymous_mixed	55.0	anonymous	true	true	Pass
+org_anonymous_mixed	56.0	anonymous	true	true	Pass
+org_anonymous_mixed	57.0	anonymous	true	true	Pass
+org_anonymous_mixed	58.0	anonymous	true	true	Pass
+org_anonymous_mixed	59.0	anonymous	true	true	Pass
+org_anonymous_mixed	60.0	anonymous	true	true	Pass
+org_anonymous_mixed	61.0	anonymous	true	true	Pass
+org_anonymous_mixed	63.0	anonymous	true	true	Pass
+org_anonymous_mixed	64.0	anonymous	true	true	Pass
+org_anonymous_mixed	65.0	anonymous	true	true	Pass
+org_anonymous_mixed	66.0	anonymous	true	true	Pass
+org_anonymous_mixed	68.0	anonymous	true	true	Pass
+org_anonymous_qualified	50.0	anonymous	true	true	Pass
+org_anonymous_qualified	51.0	anonymous	true	true	Pass
+org_anonymous_qualified	52.0	anonymous	true	true	Pass
+org_anonymous_qualified	53.0	anonymous	true	true	Pass
+org_anonymous_qualified	54.0	anonymous	true	true	Pass
+org_anonymous_qualified	55.0	anonymous	true	true	Pass
+org_anonymous_qualified	56.0	anonymous	true	true	Pass
+org_anonymous_qualified	57.0	anonymous	true	true	Pass
+org_anonymous_qualified	58.0	anonymous	true	true	Pass
+org_anonymous_qualified	59.0	anonymous	true	true	Pass
+org_anonymous_qualified	60.0	anonymous	true	true	Pass
+org_anonymous_qualified	61.0	anonymous	true	true	Pass
+org_anonymous_qualified	63.0	anonymous	true	true	Pass
+org_anonymous_qualified	64.0	anonymous	true	true	Pass
+org_anonymous_qualified	65.0	anonymous	true	true	Pass
+org_anonymous_qualified	66.0	anonymous	true	true	Pass
+org_anonymous_qualified	68.0	anonymous	true	true	Pass
+org_anonymous_system	50.0	anonymous	true	true	Pass
+org_anonymous_system	51.0	anonymous	true	true	Pass
+org_anonymous_system	52.0	anonymous	true	true	Pass
+org_anonymous_system	53.0	anonymous	true	true	Pass
+org_anonymous_system	54.0	anonymous	true	true	Pass
+org_anonymous_system	55.0	anonymous	true	true	Pass
+org_anonymous_system	56.0	anonymous	true	true	Pass
+org_anonymous_system	57.0	anonymous	true	true	Pass
+org_anonymous_system	58.0	anonymous	true	true	Pass
+org_anonymous_system	59.0	anonymous	true	true	Pass
+org_anonymous_system	60.0	anonymous	true	true	Pass
+org_anonymous_system	61.0	anonymous	true	true	Pass
+org_anonymous_system	63.0	anonymous	true	true	Pass
+org_anonymous_system	64.0	anonymous	true	true	Pass
+org_anonymous_system	65.0	anonymous	true	true	Pass
+org_anonymous_system	66.0	anonymous	true	true	Pass
+org_anonymous_system	68.0	anonymous	true	true	Pass
+org_test_runner	50.0	isTest	true	true	Pass
+org_test_runner	51.0	isTest	true	true	Pass
+org_test_runner	52.0	isTest	true	true	Pass
+org_test_runner	53.0	isTest	true	true	Pass
+org_test_runner	54.0	isTest	true	true	Pass
+org_test_runner	55.0	isTest	true	true	Pass
+org_test_runner	56.0	isTest	true	true	Pass
+org_test_runner	57.0	isTest	true	true	Pass
+org_test_runner	58.0	isTest	true	true	Pass
+org_test_runner	59.0	isTest	true	true	Pass
+org_test_runner	60.0	isTest	true	true	Pass
+org_test_runner	61.0	isTest	true	true	Pass
+org_test_runner	63.0	isTest	true	true	Pass
+org_test_runner	64.0	isTest	true	true	Pass
+org_test_runner	65.0	isTest	true	true	Pass
+org_test_runner	66.0	isTest	true	true	Pass
+org_test_runner	68.0	isTest	true	true	Pass
+enum-org_enum_project	50.0	named	true	false	Pass
+enum-org_enum_project	51.0	named	true	false	Pass
+enum-org_enum_project	52.0	named	true	false	Pass
+enum-org_enum_project	53.0	named	true	false	Pass
+enum-org_enum_project	54.0	named	true	false	Pass
+enum-org_enum_project	55.0	named	true	false	Pass
+enum-org_enum_project	56.0	named	true	false	Pass
+enum-org_enum_project	57.0	named	true	false	Pass
+enum-org_enum_project	58.0	named	true	false	Pass
+enum-org_enum_project	59.0	named	true	false	Pass
+enum-org_enum_project	60.0	named	true	false	Pass
+enum-org_enum_project	61.0	named	true	false	Pass
+enum-org_enum_project	63.0	named	true	false	Pass
+enum-org_enum_project	64.0	named	true	false	Pass
+enum-org_enum_project	65.0	named	true	false	Pass
+enum-org_enum_project	66.0	named	true	false	Pass
+enum-org_enum_project	68.0	named	true	false	Pass
+enum-org_anonymous_enum_publish	50.0	anonymous	true	true	Pass
+enum-org_anonymous_enum_publish	51.0	anonymous	true	true	Pass
+enum-org_anonymous_enum_publish	52.0	anonymous	true	true	Pass
+enum-org_anonymous_enum_publish	53.0	anonymous	true	true	Pass
+enum-org_anonymous_enum_publish	54.0	anonymous	true	true	Pass
+enum-org_anonymous_enum_publish	55.0	anonymous	true	true	Pass
+enum-org_anonymous_enum_publish	56.0	anonymous	true	true	Pass
+enum-org_anonymous_enum_publish	57.0	anonymous	true	true	Pass
+enum-org_anonymous_enum_publish	58.0	anonymous	true	true	Pass
+enum-org_anonymous_enum_publish	59.0	anonymous	true	true	Pass
+enum-org_anonymous_enum_publish	60.0	anonymous	true	true	Pass
+enum-org_anonymous_enum_publish	61.0	anonymous	true	true	Pass
+enum-org_anonymous_enum_publish	63.0	anonymous	true	true	Pass
+enum-org_anonymous_enum_publish	64.0	anonymous	true	true	Pass
+enum-org_anonymous_enum_publish	65.0	anonymous	true	true	Pass
+enum-org_anonymous_enum_publish	66.0	anonymous	true	true	Pass
+enum-org_anonymous_enum_publish	68.0	anonymous	true	true	Pass
+enum-org_enum_test_runner	50.0	isTest	true	true	Pass
+enum-org_enum_test_runner	51.0	isTest	true	true	Pass
+enum-org_enum_test_runner	52.0	isTest	true	true	Pass
+enum-org_enum_test_runner	53.0	isTest	true	true	Pass
+enum-org_enum_test_runner	54.0	isTest	true	true	Pass
+enum-org_enum_test_runner	55.0	isTest	true	true	Pass
+enum-org_enum_test_runner	56.0	isTest	true	true	Pass
+enum-org_enum_test_runner	57.0	isTest	true	true	Pass
+enum-org_enum_test_runner	58.0	isTest	true	true	Pass
+enum-org_enum_test_runner	59.0	isTest	true	true	Pass
+enum-org_enum_test_runner	60.0	isTest	true	true	Pass
+enum-org_enum_test_runner	61.0	isTest	true	true	Pass
+enum-org_enum_test_runner	63.0	isTest	true	true	Pass
+enum-org_enum_test_runner	64.0	isTest	true	true	Pass
+enum-org_enum_test_runner	65.0	isTest	true	true	Pass
+enum-org_enum_test_runner	66.0	isTest	true	true	Pass
+enum-org_enum_test_runner	68.0	isTest	true	true	Pass
+enum-org_lexical_static_reject	50.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+enum-org_lexical_static_reject	51.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+enum-org_lexical_static_reject	52.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+enum-org_lexical_static_reject	53.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+enum-org_lexical_static_reject	54.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+enum-org_lexical_static_reject	55.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+enum-org_lexical_static_reject	56.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+enum-org_lexical_static_reject	57.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+enum-org_lexical_static_reject	58.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+enum-org_lexical_static_reject	59.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+enum-org_lexical_static_reject	60.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+enum-org_lexical_static_reject	61.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+enum-org_lexical_static_reject	63.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+enum-org_lexical_static_reject	64.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+enum-org_lexical_static_reject	65.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+enum-org_lexical_static_reject	66.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+enum-org_lexical_static_reject	68.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeLexicalReject.EventBus.publish(List<SObject>)
+enum-org_lexical_mixed_reject	50.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+enum-org_lexical_mixed_reject	51.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+enum-org_lexical_mixed_reject	52.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+enum-org_lexical_mixed_reject	53.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+enum-org_lexical_mixed_reject	54.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+enum-org_lexical_mixed_reject	55.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+enum-org_lexical_mixed_reject	56.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+enum-org_lexical_mixed_reject	57.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+enum-org_lexical_mixed_reject	58.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+enum-org_lexical_mixed_reject	59.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+enum-org_lexical_mixed_reject	60.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+enum-org_lexical_mixed_reject	61.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+enum-org_lexical_mixed_reject	63.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+enum-org_lexical_mixed_reject	64.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+enum-org_lexical_mixed_reject	65.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+enum-org_lexical_mixed_reject	66.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+enum-org_lexical_mixed_reject	68.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeMixedReject.EVENTBUS.publish(List<SObject>)
+enum-org_lexical_enum_publish_reject	50.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void pUbLiSh(List<SObject>) from the type ScopeEnumReject.EventBus
+enum-org_lexical_enum_publish_reject	51.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void pUbLiSh(List<SObject>) from the type ScopeEnumReject.EventBus
+enum-org_lexical_enum_publish_reject	52.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void pUbLiSh(List<SObject>) from the type ScopeEnumReject.EventBus
+enum-org_lexical_enum_publish_reject	53.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void pUbLiSh(List<SObject>) from the type ScopeEnumReject.EventBus
+enum-org_lexical_enum_publish_reject	54.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void pUbLiSh(List<SObject>) from the type ScopeEnumReject.EventBus
+enum-org_lexical_enum_publish_reject	55.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void pUbLiSh(List<SObject>) from the type ScopeEnumReject.EventBus
+enum-org_lexical_enum_publish_reject	56.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void pUbLiSh(List<SObject>) from the type ScopeEnumReject.EventBus
+enum-org_lexical_enum_publish_reject	57.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void pUbLiSh(List<SObject>) from the type ScopeEnumReject.EventBus
+enum-org_lexical_enum_publish_reject	58.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void pUbLiSh(List<SObject>) from the type ScopeEnumReject.EventBus
+enum-org_lexical_enum_publish_reject	59.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void pUbLiSh(List<SObject>) from the type ScopeEnumReject.EventBus
+enum-org_lexical_enum_publish_reject	60.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void pUbLiSh(List<SObject>) from the type ScopeEnumReject.EventBus
+enum-org_lexical_enum_publish_reject	61.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void pUbLiSh(List<SObject>) from the type ScopeEnumReject.EventBus
+enum-org_lexical_enum_publish_reject	63.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void pUbLiSh(List<SObject>) from the type ScopeEnumReject.EventBus
+enum-org_lexical_enum_publish_reject	64.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void pUbLiSh(List<SObject>) from the type ScopeEnumReject.EventBus
+enum-org_lexical_enum_publish_reject	65.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void pUbLiSh(List<SObject>) from the type ScopeEnumReject.EventBus
+enum-org_lexical_enum_publish_reject	66.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void pUbLiSh(List<SObject>) from the type ScopeEnumReject.EventBus
+enum-org_lexical_enum_publish_reject	68.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumReject.EventBus | Method does not exist or incorrect signature: void pUbLiSh(List<SObject>) from the type ScopeEnumReject.EventBus
+enum-org_lexical_enum_test_reject	50.0	isTest	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumTestReject.EventBus
+enum-org_lexical_enum_test_reject	51.0	isTest	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumTestReject.EventBus
+enum-org_lexical_enum_test_reject	52.0	isTest	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumTestReject.EventBus
+enum-org_lexical_enum_test_reject	53.0	isTest	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumTestReject.EventBus
+enum-org_lexical_enum_test_reject	54.0	isTest	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumTestReject.EventBus
+enum-org_lexical_enum_test_reject	55.0	isTest	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumTestReject.EventBus
+enum-org_lexical_enum_test_reject	56.0	isTest	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumTestReject.EventBus
+enum-org_lexical_enum_test_reject	57.0	isTest	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumTestReject.EventBus
+enum-org_lexical_enum_test_reject	58.0	isTest	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumTestReject.EventBus
+enum-org_lexical_enum_test_reject	59.0	isTest	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumTestReject.EventBus
+enum-org_lexical_enum_test_reject	60.0	isTest	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumTestReject.EventBus
+enum-org_lexical_enum_test_reject	61.0	isTest	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumTestReject.EventBus
+enum-org_lexical_enum_test_reject	63.0	isTest	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumTestReject.EventBus
+enum-org_lexical_enum_test_reject	64.0	isTest	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumTestReject.EventBus
+enum-org_lexical_enum_test_reject	65.0	isTest	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumTestReject.EventBus
+enum-org_lexical_enum_test_reject	66.0	isTest	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumTestReject.EventBus
+enum-org_lexical_enum_test_reject	68.0	isTest	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeEnumTestReject.EventBus
+static-org_inherited_static_success	50.0	named	true	false	Pass
+static-org_inherited_static_success	51.0	named	true	false	Pass
+static-org_inherited_static_success	52.0	named	true	false	Pass
+static-org_inherited_static_success	53.0	named	true	false	Pass
+static-org_inherited_static_success	54.0	named	true	false	Pass
+static-org_inherited_static_success	55.0	named	true	false	Pass
+static-org_inherited_static_success	56.0	named	true	false	Pass
+static-org_inherited_static_success	57.0	named	true	false	Pass
+static-org_inherited_static_success	58.0	named	true	false	Pass
+static-org_inherited_static_success	59.0	named	true	false	Pass
+static-org_inherited_static_success	60.0	named	true	false	Pass
+static-org_inherited_static_success	61.0	named	true	false	Pass
+static-org_inherited_static_success	63.0	named	true	false	Pass
+static-org_inherited_static_success	64.0	named	true	false	Pass
+static-org_inherited_static_success	65.0	named	true	false	Pass
+static-org_inherited_static_success	66.0	named	true	false	Pass
+static-org_inherited_static_success	68.0	named	true	false	Pass
+static-org_lexical_missing_reject	50.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeMissingReject.EventBus
+static-org_lexical_missing_reject	51.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeMissingReject.EventBus
+static-org_lexical_missing_reject	52.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeMissingReject.EventBus
+static-org_lexical_missing_reject	53.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeMissingReject.EventBus
+static-org_lexical_missing_reject	54.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeMissingReject.EventBus
+static-org_lexical_missing_reject	55.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeMissingReject.EventBus
+static-org_lexical_missing_reject	56.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeMissingReject.EventBus
+static-org_lexical_missing_reject	57.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeMissingReject.EventBus
+static-org_lexical_missing_reject	58.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeMissingReject.EventBus
+static-org_lexical_missing_reject	59.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeMissingReject.EventBus
+static-org_lexical_missing_reject	60.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeMissingReject.EventBus
+static-org_lexical_missing_reject	61.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeMissingReject.EventBus
+static-org_lexical_missing_reject	63.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeMissingReject.EventBus
+static-org_lexical_missing_reject	64.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeMissingReject.EventBus
+static-org_lexical_missing_reject	65.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeMissingReject.EventBus
+static-org_lexical_missing_reject	66.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeMissingReject.EventBus
+static-org_lexical_missing_reject	68.0	named	false	false	Method does not exist or incorrect signature: void publish(List<SObject>) from the type ScopeMissingReject.EventBus
+review-org_inherited_static_reject	50.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeStore.EventBus.publish(List<SObject>)
+review-org_inherited_static_reject	51.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeStore.EventBus.publish(List<SObject>)
+review-org_inherited_static_reject	52.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeStore.EventBus.publish(List<SObject>)
+review-org_inherited_static_reject	53.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeStore.EventBus.publish(List<SObject>)
+review-org_inherited_static_reject	54.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeStore.EventBus.publish(List<SObject>)
+review-org_inherited_static_reject	55.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeStore.EventBus.publish(List<SObject>)
+review-org_inherited_static_reject	56.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeStore.EventBus.publish(List<SObject>)
+review-org_inherited_static_reject	57.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeStore.EventBus.publish(List<SObject>)
+review-org_inherited_static_reject	58.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeStore.EventBus.publish(List<SObject>)
+review-org_inherited_static_reject	59.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeStore.EventBus.publish(List<SObject>)
+review-org_inherited_static_reject	60.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeStore.EventBus.publish(List<SObject>)
+review-org_inherited_static_reject	61.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeStore.EventBus.publish(List<SObject>)
+review-org_inherited_static_reject	63.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeStore.EventBus.publish(List<SObject>)
+review-org_inherited_static_reject	64.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeStore.EventBus.publish(List<SObject>)
+review-org_inherited_static_reject	65.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeStore.EventBus.publish(List<SObject>)
+review-org_inherited_static_reject	66.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeStore.EventBus.publish(List<SObject>)
+review-org_inherited_static_reject	68.0	named	false	false	Non static method cannot be referenced from a static context: List<Database.SaveResult> ScopeStore.EventBus.publish(List<SObject>)
+competing_lexical_publish	50.0	named	true	false	Pass
+competing_lexical_publish	50.0	anonymous	true	true	Pass
+competing_lexical_publish	50.0	isTest	true	true	Pass
+competing_lexical_publish	51.0	named	true	false	Pass
+competing_lexical_publish	51.0	anonymous	true	true	Pass
+competing_lexical_publish	51.0	isTest	true	true	Pass
+competing_lexical_publish	52.0	named	true	false	Pass
+competing_lexical_publish	52.0	anonymous	true	true	Pass
+competing_lexical_publish	52.0	isTest	true	true	Pass
+competing_lexical_publish	53.0	named	true	false	Pass
+competing_lexical_publish	53.0	anonymous	true	true	Pass
+competing_lexical_publish	53.0	isTest	true	true	Pass
+competing_lexical_publish	54.0	named	true	false	Pass
+competing_lexical_publish	54.0	anonymous	true	true	Pass
+competing_lexical_publish	54.0	isTest	true	true	Pass
+competing_lexical_publish	55.0	named	true	false	Pass
+competing_lexical_publish	55.0	anonymous	true	true	Pass
+competing_lexical_publish	55.0	isTest	true	true	Pass
+competing_lexical_publish	56.0	named	true	false	Pass
+competing_lexical_publish	56.0	anonymous	true	true	Pass
+competing_lexical_publish	56.0	isTest	true	true	Pass
+competing_lexical_publish	57.0	named	true	false	Pass
+competing_lexical_publish	57.0	anonymous	true	true	Pass
+competing_lexical_publish	57.0	isTest	true	true	Pass
+competing_lexical_publish	58.0	named	true	false	Pass
+competing_lexical_publish	58.0	anonymous	true	true	Pass
+competing_lexical_publish	58.0	isTest	true	true	Pass
+competing_lexical_publish	59.0	named	true	false	Pass
+competing_lexical_publish	59.0	anonymous	true	true	Pass
+competing_lexical_publish	59.0	isTest	true	true	Pass
+competing_lexical_publish	60.0	named	true	false	Pass
+competing_lexical_publish	60.0	anonymous	true	true	Pass
+competing_lexical_publish	60.0	isTest	true	true	Pass
+competing_lexical_publish	61.0	named	true	false	Pass
+competing_lexical_publish	61.0	anonymous	true	true	Pass
+competing_lexical_publish	61.0	isTest	true	true	Pass
+competing_lexical_publish	63.0	named	true	false	Pass
+competing_lexical_publish	63.0	anonymous	true	true	Pass
+competing_lexical_publish	63.0	isTest	true	true	Pass
+competing_lexical_publish	64.0	named	true	false	Pass
+competing_lexical_publish	64.0	anonymous	true	true	Pass
+competing_lexical_publish	64.0	isTest	true	true	Pass
+competing_lexical_publish	65.0	named	true	false	Pass
+competing_lexical_publish	65.0	anonymous	true	true	Pass
+competing_lexical_publish	65.0	isTest	true	true	Pass
+competing_lexical_publish	66.0	named	true	false	Pass
+competing_lexical_publish	66.0	anonymous	true	true	Pass
+competing_lexical_publish	66.0	isTest	true	true	Pass
+competing_lexical_publish	68.0	named	true	false	Pass
+competing_lexical_publish	68.0	anonymous	true	true	Pass
+competing_lexical_publish	68.0	isTest	true	true	Pass
+unrelated_reader_publish	50.0	named	true	false	Pass
+unrelated_reader_publish	50.0	anonymous	true	true	Pass
+unrelated_reader_publish	50.0	isTest	true	true	Pass
+unrelated_reader_publish	51.0	named	true	false	Pass
+unrelated_reader_publish	51.0	anonymous	true	true	Pass
+unrelated_reader_publish	51.0	isTest	true	true	Pass
+unrelated_reader_publish	52.0	named	true	false	Pass
+unrelated_reader_publish	52.0	anonymous	true	true	Pass
+unrelated_reader_publish	52.0	isTest	true	true	Pass
+unrelated_reader_publish	53.0	named	true	false	Pass
+unrelated_reader_publish	53.0	anonymous	true	true	Pass
+unrelated_reader_publish	53.0	isTest	true	true	Pass
+unrelated_reader_publish	54.0	named	true	false	Pass
+unrelated_reader_publish	54.0	anonymous	true	true	Pass
+unrelated_reader_publish	54.0	isTest	true	true	Pass
+unrelated_reader_publish	55.0	named	true	false	Pass
+unrelated_reader_publish	55.0	anonymous	true	true	Pass
+unrelated_reader_publish	55.0	isTest	true	true	Pass
+unrelated_reader_publish	56.0	named	true	false	Pass
+unrelated_reader_publish	56.0	anonymous	true	true	Pass
+unrelated_reader_publish	56.0	isTest	true	true	Pass
+unrelated_reader_publish	57.0	named	true	false	Pass
+unrelated_reader_publish	57.0	anonymous	true	true	Pass
+unrelated_reader_publish	57.0	isTest	true	true	Pass
+unrelated_reader_publish	58.0	named	true	false	Pass
+unrelated_reader_publish	58.0	anonymous	true	true	Pass
+unrelated_reader_publish	58.0	isTest	true	true	Pass
+unrelated_reader_publish	59.0	named	true	false	Pass
+unrelated_reader_publish	59.0	anonymous	true	true	Pass
+unrelated_reader_publish	59.0	isTest	true	true	Pass
+unrelated_reader_publish	60.0	named	true	false	Pass
+unrelated_reader_publish	60.0	anonymous	true	true	Pass
+unrelated_reader_publish	60.0	isTest	true	true	Pass
+unrelated_reader_publish	61.0	named	true	false	Pass
+unrelated_reader_publish	61.0	anonymous	true	true	Pass
+unrelated_reader_publish	61.0	isTest	true	true	Pass
+unrelated_reader_publish	63.0	named	true	false	Pass
+unrelated_reader_publish	63.0	anonymous	true	true	Pass
+unrelated_reader_publish	63.0	isTest	true	true	Pass
+unrelated_reader_publish	64.0	named	true	false	Pass
+unrelated_reader_publish	64.0	anonymous	true	true	Pass
+unrelated_reader_publish	64.0	isTest	true	true	Pass
+unrelated_reader_publish	65.0	named	true	false	Pass
+unrelated_reader_publish	65.0	anonymous	true	true	Pass
+unrelated_reader_publish	65.0	isTest	true	true	Pass
+unrelated_reader_publish	66.0	named	true	false	Pass
+unrelated_reader_publish	66.0	anonymous	true	true	Pass
+unrelated_reader_publish	66.0	isTest	true	true	Pass
+unrelated_reader_publish	68.0	named	true	false	Pass
+unrelated_reader_publish	68.0	anonymous	true	true	Pass
+unrelated_reader_publish	68.0	isTest	true	true	Pass
+same_named_trigger_publish	50.0	named	true	false	Pass
+same_named_trigger_publish	50.0	anonymous	true	true	Pass
+same_named_trigger_publish	50.0	isTest	true	true	Pass
+same_named_trigger_publish	51.0	named	true	false	Pass
+same_named_trigger_publish	51.0	anonymous	true	true	Pass
+same_named_trigger_publish	51.0	isTest	true	true	Pass
+same_named_trigger_publish	52.0	named	true	false	Pass
+same_named_trigger_publish	52.0	anonymous	true	true	Pass
+same_named_trigger_publish	52.0	isTest	true	true	Pass
+same_named_trigger_publish	53.0	named	true	false	Pass
+same_named_trigger_publish	53.0	anonymous	true	true	Pass
+same_named_trigger_publish	53.0	isTest	true	true	Pass
+same_named_trigger_publish	54.0	named	true	false	Pass
+same_named_trigger_publish	54.0	anonymous	true	true	Pass
+same_named_trigger_publish	54.0	isTest	true	true	Pass
+same_named_trigger_publish	55.0	named	true	false	Pass
+same_named_trigger_publish	55.0	anonymous	true	true	Pass
+same_named_trigger_publish	55.0	isTest	true	true	Pass
+same_named_trigger_publish	56.0	named	true	false	Pass
+same_named_trigger_publish	56.0	anonymous	true	true	Pass
+same_named_trigger_publish	56.0	isTest	true	true	Pass
+same_named_trigger_publish	57.0	named	true	false	Pass
+same_named_trigger_publish	57.0	anonymous	true	true	Pass
+same_named_trigger_publish	57.0	isTest	true	true	Pass
+same_named_trigger_publish	58.0	named	true	false	Pass
+same_named_trigger_publish	58.0	anonymous	true	true	Pass
+same_named_trigger_publish	58.0	isTest	true	true	Pass
+same_named_trigger_publish	59.0	named	true	false	Pass
+same_named_trigger_publish	59.0	anonymous	true	true	Pass
+same_named_trigger_publish	59.0	isTest	true	true	Pass
+same_named_trigger_publish	60.0	named	true	false	Pass
+same_named_trigger_publish	60.0	anonymous	true	true	Pass
+same_named_trigger_publish	60.0	isTest	true	true	Pass
+same_named_trigger_publish	61.0	named	true	false	Pass
+same_named_trigger_publish	61.0	anonymous	true	true	Pass
+same_named_trigger_publish	61.0	isTest	true	true	Pass
+same_named_trigger_publish	63.0	named	true	false	Pass
+same_named_trigger_publish	63.0	anonymous	true	true	Pass
+same_named_trigger_publish	63.0	isTest	true	true	Pass
+same_named_trigger_publish	64.0	named	true	false	Pass
+same_named_trigger_publish	64.0	anonymous	true	true	Pass
+same_named_trigger_publish	64.0	isTest	true	true	Pass
+same_named_trigger_publish	65.0	named	true	false	Pass
+same_named_trigger_publish	65.0	anonymous	true	true	Pass
+same_named_trigger_publish	65.0	isTest	true	true	Pass
+same_named_trigger_publish	66.0	named	true	false	Pass
+same_named_trigger_publish	66.0	anonymous	true	true	Pass
+same_named_trigger_publish	66.0	isTest	true	true	Pass
+same_named_trigger_publish	68.0	named	true	false	Pass
+same_named_trigger_publish	68.0	anonymous	true	true	Pass
+same_named_trigger_publish	68.0	isTest	true	true	Pass
+competing_inherited_publish	50.0	named	true	false	Pass
+competing_inherited_publish	50.0	anonymous	true	true	Pass
+competing_inherited_publish	50.0	isTest	true	true	Pass
+competing_inherited_publish	51.0	named	true	false	Pass
+competing_inherited_publish	51.0	anonymous	true	true	Pass
+competing_inherited_publish	51.0	isTest	true	true	Pass
+competing_inherited_publish	52.0	named	true	false	Pass
+competing_inherited_publish	52.0	anonymous	true	true	Pass
+competing_inherited_publish	52.0	isTest	true	true	Pass
+competing_inherited_publish	53.0	named	true	false	Pass
+competing_inherited_publish	53.0	anonymous	true	true	Pass
+competing_inherited_publish	53.0	isTest	true	true	Pass
+competing_inherited_publish	54.0	named	true	false	Pass
+competing_inherited_publish	54.0	anonymous	true	true	Pass
+competing_inherited_publish	54.0	isTest	true	true	Pass
+competing_inherited_publish	55.0	named	true	false	Pass
+competing_inherited_publish	55.0	anonymous	true	true	Pass
+competing_inherited_publish	55.0	isTest	true	true	Pass
+competing_inherited_publish	56.0	named	true	false	Pass
+competing_inherited_publish	56.0	anonymous	true	true	Pass
+competing_inherited_publish	56.0	isTest	true	true	Pass
+competing_inherited_publish	57.0	named	true	false	Pass
+competing_inherited_publish	57.0	anonymous	true	true	Pass
+competing_inherited_publish	57.0	isTest	true	true	Pass
+competing_inherited_publish	58.0	named	true	false	Pass
+competing_inherited_publish	58.0	anonymous	true	true	Pass
+competing_inherited_publish	58.0	isTest	true	true	Pass
+competing_inherited_publish	59.0	named	true	false	Pass
+competing_inherited_publish	59.0	anonymous	true	true	Pass
+competing_inherited_publish	59.0	isTest	true	true	Pass
+competing_inherited_publish	60.0	named	true	false	Pass
+competing_inherited_publish	60.0	anonymous	true	true	Pass
+competing_inherited_publish	60.0	isTest	true	true	Pass
+competing_inherited_publish	61.0	named	true	false	Pass
+competing_inherited_publish	61.0	anonymous	true	true	Pass
+competing_inherited_publish	61.0	isTest	true	true	Pass
+competing_inherited_publish	63.0	named	true	false	Pass
+competing_inherited_publish	63.0	anonymous	true	true	Pass
+competing_inherited_publish	63.0	isTest	true	true	Pass
+competing_inherited_publish	64.0	named	true	false	Pass
+competing_inherited_publish	64.0	anonymous	true	true	Pass
+competing_inherited_publish	64.0	isTest	true	true	Pass
+competing_inherited_publish	65.0	named	true	false	Pass
+competing_inherited_publish	65.0	anonymous	true	true	Pass
+competing_inherited_publish	65.0	isTest	true	true	Pass
+competing_inherited_publish	66.0	named	true	false	Pass
+competing_inherited_publish	66.0	anonymous	true	true	Pass
+competing_inherited_publish	66.0	isTest	true	true	Pass
+competing_inherited_publish	68.0	named	true	false	Pass
+competing_inherited_publish	68.0	anonymous	true	true	Pass
+competing_inherited_publish	68.0	isTest	true	true	Pass
+competing_inherited_publish_reject	50.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_inherited_publish_reject	51.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_inherited_publish_reject	52.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_inherited_publish_reject	53.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_inherited_publish_reject	54.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_inherited_publish_reject	55.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_inherited_publish_reject	56.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_inherited_publish_reject	57.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_inherited_publish_reject	58.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_inherited_publish_reject	59.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_inherited_publish_reject	60.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_inherited_publish_reject	61.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_inherited_publish_reject	63.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_inherited_publish_reject	64.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_inherited_publish_reject	65.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_inherited_publish_reject	66.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_inherited_publish_reject	68.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_superclass_siblings	50.0	named	true	false	Pass
+competing_superclass_siblings	50.0	anonymous	true	true	Pass
+competing_superclass_siblings	50.0	isTest	true	true	Pass
+competing_superclass_siblings	51.0	named	true	false	Pass
+competing_superclass_siblings	51.0	anonymous	true	true	Pass
+competing_superclass_siblings	51.0	isTest	true	true	Pass
+competing_superclass_siblings	52.0	named	true	false	Pass
+competing_superclass_siblings	52.0	anonymous	true	true	Pass
+competing_superclass_siblings	52.0	isTest	true	true	Pass
+competing_superclass_siblings	53.0	named	true	false	Pass
+competing_superclass_siblings	53.0	anonymous	true	true	Pass
+competing_superclass_siblings	53.0	isTest	true	true	Pass
+competing_superclass_siblings	54.0	named	true	false	Pass
+competing_superclass_siblings	54.0	anonymous	true	true	Pass
+competing_superclass_siblings	54.0	isTest	true	true	Pass
+competing_superclass_siblings	55.0	named	true	false	Pass
+competing_superclass_siblings	55.0	anonymous	true	true	Pass
+competing_superclass_siblings	55.0	isTest	true	true	Pass
+competing_superclass_siblings	56.0	named	true	false	Pass
+competing_superclass_siblings	56.0	anonymous	true	true	Pass
+competing_superclass_siblings	56.0	isTest	true	true	Pass
+competing_superclass_siblings	57.0	named	true	false	Pass
+competing_superclass_siblings	57.0	anonymous	true	true	Pass
+competing_superclass_siblings	57.0	isTest	true	true	Pass
+competing_superclass_siblings	58.0	named	true	false	Pass
+competing_superclass_siblings	58.0	anonymous	true	true	Pass
+competing_superclass_siblings	58.0	isTest	true	true	Pass
+competing_superclass_siblings	59.0	named	true	false	Pass
+competing_superclass_siblings	59.0	anonymous	true	true	Pass
+competing_superclass_siblings	59.0	isTest	true	true	Pass
+competing_superclass_siblings	60.0	named	true	false	Pass
+competing_superclass_siblings	60.0	anonymous	true	true	Pass
+competing_superclass_siblings	60.0	isTest	true	true	Pass
+competing_superclass_siblings	61.0	named	true	false	Pass
+competing_superclass_siblings	61.0	anonymous	true	true	Pass
+competing_superclass_siblings	61.0	isTest	true	true	Pass
+competing_superclass_siblings	63.0	named	true	false	Pass
+competing_superclass_siblings	63.0	anonymous	true	true	Pass
+competing_superclass_siblings	63.0	isTest	true	true	Pass
+competing_superclass_siblings	64.0	named	true	false	Pass
+competing_superclass_siblings	64.0	anonymous	true	true	Pass
+competing_superclass_siblings	64.0	isTest	true	true	Pass
+competing_superclass_siblings	65.0	named	true	false	Pass
+competing_superclass_siblings	65.0	anonymous	true	true	Pass
+competing_superclass_siblings	65.0	isTest	true	true	Pass
+competing_superclass_siblings	66.0	named	true	false	Pass
+competing_superclass_siblings	66.0	anonymous	true	true	Pass
+competing_superclass_siblings	66.0	isTest	true	true	Pass
+competing_superclass_siblings	68.0	named	true	false	Pass
+competing_superclass_siblings	68.0	anonymous	true	true	Pass
+competing_superclass_siblings	68.0	isTest	true	true	Pass
+competing_superclass_siblings_reject	50.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_superclass_siblings_reject	51.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_superclass_siblings_reject	52.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_superclass_siblings_reject	53.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_superclass_siblings_reject	54.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_superclass_siblings_reject	55.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_superclass_siblings_reject	56.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_superclass_siblings_reject	57.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_superclass_siblings_reject	58.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_superclass_siblings_reject	59.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_superclass_siblings_reject	60.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_superclass_siblings_reject	61.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_superclass_siblings_reject	63.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_superclass_siblings_reject	64.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_superclass_siblings_reject	65.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_superclass_siblings_reject	66.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+competing_superclass_siblings_reject	68.0	isTest	false	false	Illegal assignment from String to Database.SaveResult
+caller_sibling_enclosing_inherited	50.0	named	true	false	Pass
+caller_sibling_enclosing_inherited	50.0	anonymous	true	true	Pass
+caller_sibling_enclosing_inherited	50.0	isTest	true	true	Pass
+caller_sibling_enclosing_inherited	51.0	named	true	false	Pass
+caller_sibling_enclosing_inherited	51.0	anonymous	true	true	Pass
+caller_sibling_enclosing_inherited	51.0	isTest	true	true	Pass
+caller_sibling_enclosing_inherited	52.0	named	true	false	Pass
+caller_sibling_enclosing_inherited	52.0	anonymous	true	true	Pass
+caller_sibling_enclosing_inherited	52.0	isTest	true	true	Pass
+caller_sibling_enclosing_inherited	53.0	named	true	false	Pass
+caller_sibling_enclosing_inherited	53.0	anonymous	true	true	Pass
+caller_sibling_enclosing_inherited	53.0	isTest	true	true	Pass
+caller_sibling_enclosing_inherited	54.0	named	true	false	Pass
+caller_sibling_enclosing_inherited	54.0	anonymous	true	true	Pass
+caller_sibling_enclosing_inherited	54.0	isTest	true	true	Pass
+caller_sibling_enclosing_inherited	55.0	named	true	false	Pass
+caller_sibling_enclosing_inherited	55.0	anonymous	true	true	Pass
+caller_sibling_enclosing_inherited	55.0	isTest	true	true	Pass
+caller_sibling_enclosing_inherited	56.0	named	true	false	Pass
+caller_sibling_enclosing_inherited	56.0	anonymous	true	true	Pass
+caller_sibling_enclosing_inherited	56.0	isTest	true	true	Pass
+caller_sibling_enclosing_inherited	57.0	named	true	false	Pass
+caller_sibling_enclosing_inherited	57.0	anonymous	true	true	Pass
+caller_sibling_enclosing_inherited	57.0	isTest	true	true	Pass
+caller_sibling_enclosing_inherited	58.0	named	true	false	Pass
+caller_sibling_enclosing_inherited	58.0	anonymous	true	true	Pass
+caller_sibling_enclosing_inherited	58.0	isTest	true	true	Pass
+caller_sibling_enclosing_inherited	59.0	named	true	false	Pass
+caller_sibling_enclosing_inherited	59.0	anonymous	true	true	Pass
+caller_sibling_enclosing_inherited	59.0	isTest	true	true	Pass
+caller_sibling_enclosing_inherited	60.0	named	true	false	Pass
+caller_sibling_enclosing_inherited	60.0	anonymous	true	true	Pass
+caller_sibling_enclosing_inherited	60.0	isTest	true	true	Pass
+caller_sibling_enclosing_inherited	61.0	named	true	false	Pass
+caller_sibling_enclosing_inherited	61.0	anonymous	true	true	Pass
+caller_sibling_enclosing_inherited	61.0	isTest	true	true	Pass
+caller_sibling_enclosing_inherited	63.0	named	true	false	Pass
+caller_sibling_enclosing_inherited	63.0	anonymous	true	true	Pass
+caller_sibling_enclosing_inherited	63.0	isTest	true	true	Pass
+caller_sibling_enclosing_inherited	64.0	named	true	false	Pass
+caller_sibling_enclosing_inherited	64.0	anonymous	true	true	Pass
+caller_sibling_enclosing_inherited	64.0	isTest	true	true	Pass
+caller_sibling_enclosing_inherited	65.0	named	true	false	Pass
+caller_sibling_enclosing_inherited	65.0	anonymous	true	true	Pass
+caller_sibling_enclosing_inherited	65.0	isTest	true	true	Pass
+caller_sibling_enclosing_inherited	66.0	named	true	false	Pass
+caller_sibling_enclosing_inherited	66.0	anonymous	true	true	Pass
+caller_sibling_enclosing_inherited	66.0	isTest	true	true	Pass
+caller_sibling_enclosing_inherited	68.0	named	true	false	Pass
+caller_sibling_enclosing_inherited	68.0	anonymous	true	true	Pass
+caller_sibling_enclosing_inherited	68.0	isTest	true	true	Pass
+enclosing_superclass_sibling	50.0	named	true	false	Pass
+enclosing_superclass_sibling	50.0	anonymous	true	true	Pass
+enclosing_superclass_sibling	50.0	isTest	true	true	Pass
+enclosing_superclass_sibling	51.0	named	true	false	Pass
+enclosing_superclass_sibling	51.0	anonymous	true	true	Pass
+enclosing_superclass_sibling	51.0	isTest	true	true	Pass
+enclosing_superclass_sibling	52.0	named	true	false	Pass
+enclosing_superclass_sibling	52.0	anonymous	true	true	Pass
+enclosing_superclass_sibling	52.0	isTest	true	true	Pass
+enclosing_superclass_sibling	53.0	named	true	false	Pass
+enclosing_superclass_sibling	53.0	anonymous	true	true	Pass
+enclosing_superclass_sibling	53.0	isTest	true	true	Pass
+enclosing_superclass_sibling	54.0	named	true	false	Pass
+enclosing_superclass_sibling	54.0	anonymous	true	true	Pass
+enclosing_superclass_sibling	54.0	isTest	true	true	Pass
+enclosing_superclass_sibling	55.0	named	true	false	Pass
+enclosing_superclass_sibling	55.0	anonymous	true	true	Pass
+enclosing_superclass_sibling	55.0	isTest	true	true	Pass
+enclosing_superclass_sibling	56.0	named	true	false	Pass
+enclosing_superclass_sibling	56.0	anonymous	true	true	Pass
+enclosing_superclass_sibling	56.0	isTest	true	true	Pass
+enclosing_superclass_sibling	57.0	named	true	false	Pass
+enclosing_superclass_sibling	57.0	anonymous	true	true	Pass
+enclosing_superclass_sibling	57.0	isTest	true	true	Pass
+enclosing_superclass_sibling	58.0	named	true	false	Pass
+enclosing_superclass_sibling	58.0	anonymous	true	true	Pass
+enclosing_superclass_sibling	58.0	isTest	true	true	Pass
+enclosing_superclass_sibling	59.0	named	true	false	Pass
+enclosing_superclass_sibling	59.0	anonymous	true	true	Pass
+enclosing_superclass_sibling	59.0	isTest	true	true	Pass
+enclosing_superclass_sibling	60.0	named	true	false	Pass
+enclosing_superclass_sibling	60.0	anonymous	true	true	Pass
+enclosing_superclass_sibling	60.0	isTest	true	true	Pass
+enclosing_superclass_sibling	61.0	named	true	false	Pass
+enclosing_superclass_sibling	61.0	anonymous	true	true	Pass
+enclosing_superclass_sibling	61.0	isTest	true	true	Pass
+enclosing_superclass_sibling	63.0	named	true	false	Pass
+enclosing_superclass_sibling	63.0	anonymous	true	true	Pass
+enclosing_superclass_sibling	63.0	isTest	true	true	Pass
+enclosing_superclass_sibling	64.0	named	true	false	Pass
+enclosing_superclass_sibling	64.0	anonymous	true	true	Pass
+enclosing_superclass_sibling	64.0	isTest	true	true	Pass
+enclosing_superclass_sibling	65.0	named	true	false	Pass
+enclosing_superclass_sibling	65.0	anonymous	true	true	Pass
+enclosing_superclass_sibling	65.0	isTest	true	true	Pass
+enclosing_superclass_sibling	66.0	named	true	false	Pass
+enclosing_superclass_sibling	66.0	anonymous	true	true	Pass
+enclosing_superclass_sibling	66.0	isTest	true	true	Pass
+enclosing_superclass_sibling	68.0	named	true	false	Pass
+enclosing_superclass_sibling	68.0	anonymous	true	true	Pass
+enclosing_superclass_sibling	68.0	isTest	true	true	Pass

@@ -73,6 +73,12 @@ func (NullRenderer) Render(Event)  {}
 func (NullRenderer) Finish(Result) {}
 
 func IsTerminalWriter(w io.Writer) bool {
+	// A pass-through wrapper reports the writer it forwards to.
+	if wrapper, ok := w.(interface{ Unwrap() io.Writer }); ok {
+		if inner := wrapper.Unwrap(); inner != nil {
+			w = inner
+		}
+	}
 	file, ok := w.(*os.File)
 	if !ok || file == nil {
 		return false

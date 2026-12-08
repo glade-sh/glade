@@ -1,0 +1,5 @@
+api	route	null_compound	null_standalone	nonnull_compound
+62.0	anonymous	UNARY_PLUS|compound|null|ok|prefix:null	UNARY_PLUS|standalone|null|ok|true	UNARY_PLUS|compound|text|ok|prefix:text
+62.0	istest	UNARY_PLUS|compound|null|ok|prefix:null	UNARY_PLUS|standalone|null|ok|true	UNARY_PLUS|compound|text|ok|prefix:text
+67.0	anonymous	UNARY_PLUS|compound|null|ok|prefix:null	UNARY_PLUS|standalone|null|ok|true	UNARY_PLUS|compound|text|ok|prefix:text
+67.0	istest	UNARY_PLUS|compound|null|ok|prefix:null	UNARY_PLUS|standalone|null|ok|true	UNARY_PLUS|compound|text|ok|prefix:text

@@ -1884,12 +1884,21 @@ func recordInputStorageValue(definition storage.ObjectDefinition, namespace, fie
 	if raw == nil {
 		return storage.NullValue(), nil
 	}
-	if number, ok := raw.(float64); ok {
+	switch raw.(type) {
+	case json.Number, float64:
 		if field.Type == storage.FieldString && (field.DisplayType == "" || strings.EqualFold(field.DisplayType, "STRING")) {
 			message := fmt.Sprintf("Value for field '%s' in object '%s' with data type 'STRING' should be a String but instead is a BigDecimal.", canonical, definition.APIName)
 			return storage.Value{}, recordParseWireError(operation, "field", message)
 		}
-		if field.Type == storage.FieldInteger {
+	}
+	if field.Type == storage.FieldInteger {
+		switch number := raw.(type) {
+		case json.Number:
+			if value, ok := truncateRecordDecimal(number.String()); ok {
+				return value, nil
+			}
+			return storage.Value{}, recordParseWireError(operation, "number", fmt.Sprintf("Unparseable number: %q", number))
+		case float64:
 			return storage.DecimalValue(strconv.FormatFloat(math.Trunc(number), 'f', -1, 64)), nil
 		}
 	}
@@ -1918,15 +1927,30 @@ func recordInputStorageValue(definition storage.ObjectDefinition, namespace, fie
 			// UI API truncates string inputs at a scale-zero numeric boundary;
 			// raw JSON numbers retain their fraction. Use exact rational parsing
 			// so large decimal strings do not lose digits through float64.
-			if number, err := strconv.ParseFloat(text, 64); err == nil && !math.IsInf(number, 0) && !math.IsNaN(number) {
-				if decimal, ok := new(big.Rat).SetString(text); ok {
-					integer := new(big.Int).Quo(decimal.Num(), decimal.Denom())
-					return storage.DecimalValue(integer.String()), nil
-				}
+			if value, ok := truncateRecordDecimal(text); ok {
+				return value, nil
 			}
 		}
 	}
 	return storageValueFromAny(raw), nil
+}
+
+func truncateRecordDecimal(text string) (storage.Value, bool) {
+	// Bound the exponent before constructing an exact rational. Values whose
+	// magnitude is below one truncate to zero regardless of their exponent.
+	number, err := strconv.ParseFloat(text, 64)
+	if err != nil || math.IsInf(number, 0) || math.IsNaN(number) {
+		return storage.Value{}, false
+	}
+	if math.Abs(number) < 1 {
+		return storage.DecimalValue("0"), true
+	}
+	decimal, ok := new(big.Rat).SetString(text)
+	if !ok {
+		return storage.Value{}, false
+	}
+	integer := new(big.Int).Quo(decimal.Num(), decimal.Denom())
+	return storage.DecimalValue(integer.String()), true
 }
 
 func splitFieldRef(ref string) (objectName, fieldName string, ok bool) {
@@ -2031,6 +2055,8 @@ func storageValueFromAny(raw any) storage.Value {
 		return storage.BooleanValue(value)
 	case float64:
 		return storage.DecimalValue(fmt.Sprint(value))
+	case json.Number:
+		return storage.DecimalValue(value.String())
 	case string:
 		return storage.StringValue(value)
 	default:

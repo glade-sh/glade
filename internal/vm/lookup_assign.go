@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -58,7 +59,7 @@ func (vm *VM) lookup(name string) (Value, error) {
 	if value, ok, err := vm.lookupRestContextField(name); ok || err != nil {
 		return value, err
 	}
-	if className, memberName, ok := vm.splitClassMember(name); ok {
+	if className, memberName, ok := vm.splitStaticFieldMember(name); ok {
 		if value, ok := builtinEnumStaticValue(className, memberName); ok {
 			return value, nil
 		}
@@ -180,10 +181,11 @@ func (vm *VM) lookup(name string) (Value, error) {
 		if actual, ok := vm.lookupGlobalName(parts[0]); ok {
 			return vm.lookupPath(vm.Globals[actual], parts[1:])
 		}
-		if className, memberName, ok := vm.splitClassMember(name); ok {
+		if className, memberName, ok := vm.splitStaticFieldMember(name); ok {
 			if class, ok := vm.lookupClass(className); ok && len(class.EnumValues) > 0 {
 				for _, enumValue := range class.EnumValues {
 					if strings.EqualFold(enumValue, memberName) {
+						vm.rememberHeapEnumClass(class)
 						return Value{Kind: ValueObject, Type: class.Name, Text: enumValue}, nil
 					}
 				}
@@ -277,7 +279,7 @@ func (vm *VM) lookup(name string) (Value, error) {
 				return vm.lookupPath(token, parts[3:])
 			}
 		}
-		if className, memberName, ok := vm.splitClassMember(name); ok {
+		if className, memberName, ok := vm.splitStaticFieldMember(name); ok {
 			if generatedPlatformTypeName(className) {
 				if value, ok := builtinStaticField(className, memberName); ok {
 					return value, nil
@@ -331,13 +333,13 @@ func (vm *VM) lookup(name string) (Value, error) {
 						pageName = strings.ToLower(pageName)
 					}
 				} else if !strings.Contains(pageName, "__") {
-					// An empty registry means the Visualforce loader could not
-					// analyze the project's pages, not that native would keep the
-					// spelling: a page token's URL is lowercase for every
-					// unqualified page (qualified_page_reference, case159_community_page).
+					// No registry means the project declares no page sources to
+					// validate, not that native would keep the spelling: a page
+					// token's URL is lowercase for every unqualified page
+					// (qualified_page_reference, case159_community_page).
 					pageName = strings.ToLower(pageName)
 				}
-				return newPageTokenReference("/apex/" + pageName), nil
+				return vm.rememberHeapPageReference(newPageTokenReference("/apex/" + pageName)), nil
 			}
 		}
 		if len(parts) == 2 {
@@ -373,7 +375,7 @@ func (vm *VM) lookup(name string) (Value, error) {
 				return vm.lookupPath(root, parts[2:])
 			}
 		}
-		if className, memberName, ok := vm.splitClassMember(name); ok {
+		if className, memberName, ok := vm.splitStaticFieldMember(name); ok {
 			if value, ok := builtinStaticField(className, memberName); ok {
 				return value, nil
 			}
@@ -383,6 +385,7 @@ func (vm *VM) lookup(name string) (Value, error) {
 			if class, ok := vm.lookupClass(className); ok {
 				for _, enumValue := range class.EnumValues {
 					if strings.EqualFold(enumValue, memberName) {
+						vm.rememberHeapEnumClass(class)
 						return Value{Kind: ValueObject, Type: class.Name, Text: enumValue}, nil
 					}
 				}
@@ -399,6 +402,7 @@ func (vm *VM) lookup(name string) (Value, error) {
 					}
 					for _, enumValue := range class.EnumValues {
 						if strings.EqualFold(enumValue, memberName) {
+							vm.rememberHeapEnumClass(class)
 							return Value{Kind: ValueObject, Type: class.Name, Text: enumValue}, nil
 						}
 					}
@@ -415,6 +419,7 @@ func (vm *VM) lookup(name string) (Value, error) {
 						}
 						for _, enumValue := range class.EnumValues {
 							if strings.EqualFold(enumValue, nestedMemberName) {
+								vm.rememberHeapEnumClass(class)
 								return Value{Kind: ValueObject, Type: class.Name, Text: enumValue}, nil
 							}
 						}
@@ -820,11 +825,19 @@ func objectFieldValue(object Value, name string) (string, Value, bool) {
 }
 
 func (vm *VM) setObjectFieldValue(object *Value, name string, value Value) {
+	vm.setObjectFieldValueAfterInsertion(object, name, value, nil)
+}
+
+func (vm *VM) setObjectFieldValueAfterInsertion(object *Value, name string, value Value, insertion *scalarInsertionWriteback) {
 	if object == nil {
 		return
 	}
 	previous := object.Fields[name]
-	vm.markCollectionRefsEscapedSince(previous, value)
+	if value.Kind != ValueList && insertion.matches(previous, value) {
+		delete(vm.localOnlyCollectionRefs, value.Ref)
+	} else {
+		vm.markCollectionRefsEscapedSince(previous, value)
+	}
 	vm.setGraphFieldValue(object, name, value)
 	vm.rememberPublishedObjectFieldRefs(*object, previous, value)
 	if object.Kind != ValueObject || vm.isSObjectLikeType(object.Type) {
@@ -922,7 +935,116 @@ func (vm *VM) setExplicitSObjectFieldValue(object *Value, name string, value Val
 	} else {
 		vm.advanceAliasContainmentMutation()
 	}
-	setExplicitSObjectField(object, name, value)
+	setExplicitSObjectFieldKeeping(object, name, value, vm)
+}
+
+// sObjectNamespaceTwinPredicate reports, for a field being set on an sObject
+// value, which alias candidates are its namespace twin: a distinct field of
+// the object definition with the same base name (managed_set_options_standard
+// native rows: Account.Collide__c beside Account.<ns>__Collide__c). Setting
+// one half must leave the other half's value alone. It returns nil when the
+// object has no definition, so ordinary sets pay nothing.
+func (vm *VM) sObjectNamespaceTwinPredicate(object *Value, name string) func(string) bool {
+	if vm == nil || vm.Org == nil || object == nil || object.Kind != ValueObject || strings.Count(name, "__") < 1 {
+		return nil
+	}
+	// The predicate is consulted only for an existing alias candidate. If the
+	// record has no matching field with the opposite namespace shape, there
+	// is no possible twin to protect and no closure is needed.
+	_, qualified := namespaceTokenPrefix(name)
+	base := storage.StripAnyNamespaceToken(name)
+	possibleTwin := false
+	for candidate := range object.Fields {
+		if candidate == name || isInternalSObjectField(candidate) {
+			continue
+		}
+		_, candidateQualified := namespaceTokenPrefix(candidate)
+		if qualified != candidateQualified && strings.EqualFold(storage.StripAnyNamespaceToken(candidate), base) {
+			possibleTwin = true
+			break
+		}
+	}
+	if !possibleTwin {
+		return nil
+	}
+	canonical, ok := vm.resolveObjectName(object.Type)
+	if !ok {
+		return nil
+	}
+	definition := vm.Org.Objects[canonical].Definition
+	if len(definition.Fields) == 0 {
+		return nil
+	}
+	return func(candidate string) bool {
+		left, leftOK := vm.resolveFieldName(definition, name)
+		right, rightOK := vm.resolveFieldName(definition, candidate)
+		if !leftOK || !rightOK || strings.EqualFold(left, right) {
+			return false
+		}
+		_, leftExact := definition.Fields[left]
+		_, rightExact := definition.Fields[right]
+		return leftExact && rightExact
+	}
+}
+
+// packageTwinFieldName maps an unqualified custom field name used by a
+// managed class to its packaged field when the object also holds a
+// subscriber-local twin of that name: inside the package the unqualified name
+// is the packaged field (managed_set_options_standard native rows: dotted
+// read and write from the package probe classes). Everything else, including
+// every class of the org's own namespace, is unchanged.
+func (vm *VM) packageTwinFieldName(object Value, name string) string {
+	if vm != nil && (vm.currentMethod.SourceContextBound && vm.currentMethod.Namespace == "" || !vm.currentMethod.SourceContextBound && vm.currentMethod.ClassName == "") {
+		return name
+	}
+	if vm == nil || vm.Org == nil || object.Kind != ValueObject || object.classInstance ||
+		len(name) < 4 || !strings.EqualFold(name[len(name)-3:], "__c") || strings.Count(name, "__") != 1 {
+		return name
+	}
+	ns := vm.queryExecutingClassNamespace()
+	if ns == "" || strings.EqualFold(ns, vm.Org.Namespace) {
+		return name
+	}
+	canonical, ok := vm.resolveObjectName(object.Type)
+	if !ok {
+		return name
+	}
+	return vm.packageTwinFieldNameIn(vm.Org.Objects[canonical].Definition, name)
+}
+
+func (vm *VM) packageTwinFieldNameIn(definition storage.ObjectDefinition, name string) string {
+	if vm == nil || vm.Org == nil || len(name) < 4 || !strings.EqualFold(name[len(name)-3:], "__c") || strings.Count(name, "__") != 1 {
+		return name
+	}
+	ns := vm.queryExecutingClassNamespace()
+	if ns == "" || strings.EqualFold(ns, vm.Org.Namespace) {
+		return name
+	}
+	qualified := ns + "__" + name
+	packaged, ok := vm.resolveFieldName(definition, qualified)
+	if !ok || !strings.EqualFold(packaged, qualified) || !storage.HasExactFieldName(definition, name) {
+		return name
+	}
+	return packaged
+}
+
+// sObjectTwinAwareFieldValue resolves record fields for dotted access and
+// dynamic get and put. The alias fallback must not hand back a sibling slot
+// when the requested field has a distinct namespace twin
+// (managed_set_options_standard native rows: put on Account.<ns>__Collide__c
+// leaves Account.Collide__c alone).
+func (vm *VM) sObjectTwinAwareFieldValue(object Value, name string) (string, Value, bool) {
+	actual, value, ok := objectFieldValue(object, name)
+	if !ok || object.classInstance || strings.EqualFold(actual, name) {
+		return actual, value, ok
+	}
+	if twin := vm.sObjectNamespaceTwinPredicate(&object, name); twin != nil && twin(actual) {
+		if exact, present := object.Fields[name]; present {
+			return name, exact, true
+		}
+		return "", Null, false
+	}
+	return actual, value, ok
 }
 
 func (vm *VM) distinctExactReceiverFields(typeName, left, right string) bool {
@@ -1153,6 +1275,11 @@ func (vm *VM) callGetter(owner string, field Field, receiver Value) (Value, erro
 	}()
 	value, err := vm.callMethodWithReceiver(*field.Getter, receiver, nil, resultForLookup())
 	if err != nil {
+		var systemFault *systemMethodFault
+		if vm.toolingExecuteAnonymous && errors.As(err, &systemFault) {
+			symbol := vm.qualifyStackFrameSymbol(vm.apexMethodFrameSymbol(*field.Getter))
+			systemFault.projectGetter(symbol, fieldName)
+		}
 		var fault *RuntimeError
 		if vm.activeGetters[key] > 1 &&
 			errors.As(err, &fault) && fault.callStackLimit {
@@ -1329,7 +1456,7 @@ func (vm *VM) assignmentTargetType(name string) string {
 			return vm.fieldPathTargetType(field.Type, parts[1:])
 		}
 	}
-	if className, memberName, ok := vm.splitClassMember(name); ok {
+	if className, memberName, ok := vm.splitStaticFieldMember(name); ok {
 		if field, _, ok := vm.lookupStaticField(className, memberName); ok {
 			return field.Type
 		}
@@ -1656,6 +1783,7 @@ func (vm *VM) lookupSObjectFieldToken(parts []string) (Value, bool) {
 		return Null, false
 	}
 	objectName = canonicalObject
+	fieldName = vm.packageTwinFieldNameIn(definition, fieldName)
 	field := storage.Field{}
 	namespace := ""
 	if vm.Org != nil {
@@ -2157,7 +2285,7 @@ func (vm *VM) sObjectFieldToken(objectName, fieldName string) Value {
 	if vm == nil {
 		return sObjectFieldToken(objectName, fieldName)
 	}
-	return sObjectFieldToken(objectName, vm.describeFieldName(fieldName))
+	return sObjectFieldToken(objectName, vm.describeFieldNameOn(objectName, fieldName))
 }
 
 func sObjectFieldTokenFromField(objectName string, field storage.Field) Value {
@@ -2192,6 +2320,9 @@ func (vm *VM) lookupPath(root Value, parts []string) (Value, error) {
 func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, error) {
 	current := root
 	for i, part := range parts {
+		if vm.currentMethod.SourceContextBound && vm.currentMethod.Namespace != "" || !vm.currentMethod.SourceContextBound && vm.currentMethod.ClassName != "" {
+			part = vm.packageTwinFieldName(current, part)
+		}
 		// Publishing identity is not a readable event Id.
 		if vm.hasPlatformEventMetadata(current.Type) && strings.EqualFold(part, "Id") {
 			if _, published := current.Fields[sobjectPublishedEventIDField]; published {
@@ -2469,13 +2600,13 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 			continue
 		}
 		canonicalPart := vm.resolveSObjectFieldName(current.Type, part)
-		_, value, ok := objectFieldValue(current, canonicalPart)
+		_, value, ok := vm.sObjectTwinAwareFieldValue(current, canonicalPart)
 		if actualName, childValue, hasChild := vm.loadedChildRelationshipValue(current, canonicalPart); hasChild {
 			canonicalPart = actualName
 			value = childValue
 			ok = true
 		} else if !ok && canonicalPart != part {
-			_, value, ok = objectFieldValue(current, part)
+			_, value, ok = vm.sObjectTwinAwareFieldValue(current, part)
 		}
 		if !ok || (!isSObjectSystemField(canonicalPart) && !isParentProjectionSObject(current)) {
 			if err := vm.unqueriedSObjectFieldError(current, canonicalPart, false); err != nil {
@@ -2791,12 +2922,20 @@ func (vm *VM) assign(name string, value Value) error {
 
 // Receiver and DML result stores mutate a reference without rebinding the local.
 func (vm *VM) assignValue(name string, value Value, rebind bool) error {
+	return vm.assignValueAfterInsertion(name, value, rebind, nil)
+}
+
+func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, insertion *scalarInsertionWriteback) error {
 	value = plainNull(value)
 	if actual, ok := vm.lookupGlobalName(name); ok {
 		initialized, final := vm.finalLocals[actual]
 		if rebind && final && initialized {
 			// source syntax and version rules C094/F02/F07/F08/F10: this raw error bypasses Apex catches.
-			return &RuntimeError{Type: "System.FinalException", Message: "Final variable has already been initialized"}
+			err := &RuntimeError{Type: "System.FinalException", Message: "Final variable has already been initialized"}
+			if vm.toolingExecuteAnonymous && vm.currentMethod.Name == "" && vm.hasStatement {
+				err.anonymousFailureLine = vm.currentStatement.Line
+			}
+			return err
 		}
 		if typeName := vm.VarTypes[actual]; typeName != "" {
 			coerced, err := vm.coerceAssignable(typeName, value)
@@ -2866,6 +3005,9 @@ func (vm *VM) assignValue(name string, value Value, rebind bool) error {
 			}
 		}
 		if rootName, ok := vm.lookupGlobalName(parts[0]); ok {
+			if len(parts) == 2 && insertion != nil {
+				return vm.assignPathWithWriteback(vm.Globals[rootName], parts[1:], value, nil, insertion)
+			}
 			return vm.assignPath(vm.Globals[rootName], parts[1:], value)
 		}
 		if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject {
@@ -2924,7 +3066,7 @@ func (vm *VM) assignValue(name string, value Value, rebind bool) error {
 				return vm.assignPath(root, parts[2:], value)
 			}
 		}
-		if className, memberName, ok := vm.splitClassMember(name); ok {
+		if className, memberName, ok := vm.splitStaticFieldMember(name); ok {
 			preferDependency := vm.classMemberReferenceUsesExplicitNamespace(name, className)
 			if field, owner, ok := vm.lookupStaticFieldForReceiver(className, memberName, preferDependency); ok {
 				if err := vm.checkMemberAccess(owner, field.Access, owner+"."+memberName, field.Modifiers); err != nil {
@@ -2966,7 +3108,7 @@ func (vm *VM) assignValue(name string, value Value, rebind bool) error {
 					return nil
 				}
 				class, _ := vm.classEntry(owner)
-				vm.writeStaticFieldValue(owner, memberName, class, field, value)
+				vm.writeStaticFieldAfterInsertion(owner, memberName, class, field, value, insertion)
 				return nil
 			}
 		}
@@ -2975,8 +3117,11 @@ func (vm *VM) assignValue(name string, value Value, rebind bool) error {
 		if this.Fields == nil {
 			this.Fields = make(map[string]Value)
 		}
-		if actualName, field, ok := objectFieldValue(this, name); ok {
+		if actualName, _, ok := objectFieldValue(this, name); ok {
 			if def, owner, ok := vm.lookupReceiverField(this.Type, actualName); ok {
+				if !plainInstanceField(def) {
+					insertion = nil
+				}
 				actualName = sourcePropertyStorageName(def, actualName)
 				actualName = vm.lexicalInstanceFieldStorageName(this, owner, def, actualName)
 				if err := vm.checkMemberAccess(owner, def.Access, owner+"."+name, def.Modifiers); err != nil {
@@ -3026,9 +3171,10 @@ func (vm *VM) assignValue(name string, value Value, rebind bool) error {
 					}
 					return nil
 				}
+			} else {
+				insertion = nil
 			}
-			_ = field
-			vm.setObjectFieldValue(&this, actualName, value)
+			vm.setObjectFieldValueAfterInsertion(&this, actualName, value, insertion)
 			vm.Globals["this"] = this
 			return nil
 		}
@@ -3128,7 +3274,7 @@ func (vm *VM) assignValue(name string, value Value, rebind bool) error {
 				return nil
 			}
 			class, _ := vm.classEntry(owner)
-			vm.writeStaticFieldValue(owner, name, class, field, value)
+			vm.writeStaticFieldAfterInsertion(owner, name, class, field, value, insertion)
 			return nil
 		}
 	}
@@ -3136,6 +3282,10 @@ func (vm *VM) assignValue(name string, value Value, rebind bool) error {
 }
 
 func (vm *VM) writeStaticFieldValue(owner, memberName string, class Class, field Field, value Value) {
+	vm.writeStaticFieldAfterInsertion(owner, memberName, class, field, value, nil)
+}
+
+func (vm *VM) writeStaticFieldAfterInsertion(owner, memberName string, class Class, field Field, value Value, insertion *scalarInsertionWriteback) {
 	if vm.sharedStaticClasses {
 		if mutable, ok := vm.ensureMutableClass(owner); ok {
 			class = mutable
@@ -3158,6 +3308,13 @@ func (vm *VM) writeStaticFieldValue(owner, memberName string, class Class, field
 	vm.storeStaticClassValue(class)
 	location := canonicalStaticFieldLocationForClass(class, owner, fieldKey)
 	vm.replaceStaticValueRefsInField(previous, value, location)
+	if insertion != nil && value.Kind == ValueList && field.Getter == nil && field.Setter == nil &&
+		insertion.matches(previous, value) {
+		index := vm.staticRefIndex()
+		if index.known(value.Ref) && index.locations(value.Ref).contains(location) {
+			insertion.staticListField = location
+		}
+	}
 }
 
 func (vm *VM) assignPath(root Value, parts []string, value Value) error {
@@ -3165,6 +3322,10 @@ func (vm *VM) assignPath(root Value, parts []string, value Value) error {
 }
 
 func (vm *VM) assignPathWithStaticIndexDelta(root Value, parts []string, value Value, delta *staticAliasIndexDelta) error {
+	return vm.assignPathWithWriteback(root, parts, value, delta, nil)
+}
+
+func (vm *VM) assignPathWithWriteback(root Value, parts []string, value Value, delta *staticAliasIndexDelta, insertion *scalarInsertionWriteback) error {
 	if len(parts) == 0 {
 		return fmt.Errorf("empty assignment target")
 	}
@@ -3316,12 +3477,24 @@ func (vm *VM) assignPathWithStaticIndexDelta(root Value, parts []string, value V
 	previousLeafValue = current
 	vm.privatizeSharedDescribeToken(&current)
 	previousLeaf = snapshotAlias(current)
+	if vm.currentMethod.SourceContextBound && vm.currentMethod.Namespace != "" || !vm.currentMethod.SourceContextBound && vm.currentMethod.ClassName != "" {
+		fieldName = vm.packageTwinFieldName(current, fieldName)
+	}
 	if reason, ok := sobjectReadOnlyReason(current); ok {
 		if isTriggerSObject(current) {
 			// Trigger records reject direct field assignment.
 			return &RuntimeError{Type: "System.FinalException", Message: "Record is read-only"}
 		}
 		return fmt.Errorf("cannot modify read-only %s", reason)
+	}
+	// Saved Apex begins rejecting these two direct field setters at API 67.
+	// Anonymous Apex retains its separate compile-time rule.
+	if isSObject && !current.classInstance {
+		if major, known := apexversion.Major(vm.currentSourceExecutionPolicy().APIVersion); known && major >= 67 {
+			if definition, field, ok := vm.sObjectFieldDefinition(current.Type, fieldName); ok && storage.StandardFieldAssignmentRequiresNamedCode(definition.APIName, field.APIName) {
+				return newExceptionError("SObjectException", fmt.Sprintf("Field is not writeable: %s.%s", definition.APIName, field.APIName))
+			}
+		}
 	}
 	if isSObject && sObjectIDFromFields(current.Fields) != "" {
 		if definition, field, ok := vm.sObjectFieldDefinition(current.Type, fieldName); ok && storage.StandardFieldAssignmentRequiresEmptyID(definition.APIName, field.APIName) {
@@ -3438,7 +3611,10 @@ func (vm *VM) assignPathWithStaticIndexDelta(root Value, parts []string, value V
 			markUserSetSObjectField(&current, actualName)
 			markQueriedSObjectField(&current, actualName)
 		} else {
-			vm.setObjectFieldValue(&current, actualName, value)
+			if !plainInstanceField(def) {
+				insertion = nil
+			}
+			vm.setObjectFieldValueAfterInsertion(&current, actualName, value, insertion)
 		}
 		propagate(current)
 		return nil
@@ -3461,7 +3637,7 @@ func (vm *VM) assignPathWithStaticIndexDelta(root Value, parts []string, value V
 		return nil
 	}
 	resolvedField := vm.resolveSObjectFieldName(current.Type, fieldName)
-	if actualName, _, ok := objectFieldValue(current, resolvedField); ok {
+	if actualName, _, ok := vm.sObjectTwinAwareFieldValue(current, resolvedField); ok {
 		resolvedField = actualName
 	}
 	if vm.Org != nil {

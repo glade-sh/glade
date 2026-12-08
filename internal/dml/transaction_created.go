@@ -16,9 +16,12 @@ type RecordCreations struct {
 	// standardPrices caches the standard price index of the pricebook check;
 	// it lives here so the Engine struct, and insertOne's frame, stay unchanged.
 	// flowLookupVisible filters a captured test-isolated lookup result.
-	flowLookupVisible   func(storage.ID) bool
-	standardPrices      *standardPriceIndex
-	standardPriceMisses int
+	flowLookupVisible      func(storage.ID) bool
+	standardPrices         *standardPriceIndex
+	standardPriceMisses    int
+	orderItemNumbers       *orderItemNumberIndex
+	emailRecipients        *emailRecipientIndex
+	emailRecipientMessages *emailRecipientMessageIndex
 }
 
 // MarkDuplicate notes that a created record was inserted as an allowed duplicate.

@@ -59,6 +59,7 @@ func TestDynamicUtilityBrowserExecution(t *testing.T) {
 			script := fmt.Sprintf(`
 const {chromium}=require(%q), http=require('node:http'), fs=require('node:fs'), path=require('node:path');
 const imports=%s, out=%q, engine=%q, shadow=%q;
+const executablePath = process.env.GLADE_LWC_BROWSER_EXECUTABLE || undefined;
 const server=http.createServer((req,res)=>{
   res.setHeader('Content-Type',req.url==='/'?'text/html':'application/javascript');
   if(req.url==='/') return res.end('<!doctype html><script>window.process={env:{NODE_ENV:"production"}}</script><script type="importmap">'+JSON.stringify({imports})+'</script><div id="host"></div><script type="module" src="/entry.js"></script>');
@@ -66,7 +67,7 @@ const server=http.createServer((req,res)=>{
   const f=req.url==='/lwc.js'?engine:req.url==='/shadow.js'?shadow:req.url.startsWith('/modules/')?path.join(out,req.url.substring('/modules/'.length)):null;
   if(!f || !fs.existsSync(f)){res.statusCode=404;return res.end();} res.end(fs.readFileSync(f));
 });
-(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const b=await chromium.launch({headless:true});try {const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message)); await p.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'networkidle'});const n=p.locator('c-probe .status');await n.waitFor();await p.waitForFunction(()=>document.querySelector('c-probe')?.shadowRoot?.querySelector('.status')?.textContent==='loaded');if(errs.length)throw Error(errs.join(';'));}finally{await b.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exit(1)});`, playwright, imports, out, engine, shadow)
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const b=await chromium.launch({headless:true, executablePath});try {const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message)); await p.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'networkidle'});const n=p.locator('c-probe .status');await n.waitFor();await p.waitForFunction(()=>document.querySelector('c-probe')?.shadowRoot?.querySelector('.status')?.textContent==='loaded');if(errs.length)throw Error(errs.join(';'));}finally{await b.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exit(1)});`, playwright, imports, out, engine, shadow)
 			cmd := exec.Command("node", "-e", script)
 			if output, err := cmd.CombinedOutput(); err != nil {
 				t.Fatalf("browser: %v\n%s", err, output)

@@ -1,0 +1,20 @@
+case	source
+array	String[] values = new List<String>(); Boolean result = values instanceof Iterable<String>;
+compound	List<NeighborTypes.Leaf> values = new List<NeighborTypes.Leaf>(); Boolean result = true && values instanceof Iterable<NeighborTypes.Base>;
+compound-if	List<NeighborTypes.Leaf> values = new List<NeighborTypes.Leaf>(); if (true && values instanceof Iterable<NeighborTypes.Base>) {}
+compound-left	List<NeighborTypes.Leaf> values = new List<NeighborTypes.Leaf>(); Boolean result = values instanceof Iterable<NeighborTypes.Base> && true;
+compound-same	List<NeighborTypes.Leaf> values = new List<NeighborTypes.Leaf>(); Boolean result = false || values instanceof Iterable<NeighborTypes.Leaf>;
+generic-record	List<SObject> values = new List<SObject>(); Boolean result = values instanceof Iterable<SObject>;
+nested-list	List<List<String>> values = new List<List<String>>(); Boolean result = values instanceof Iterable<List<String>>;
+operand-call	List<NeighborTypes.Leaf> values = new List<NeighborTypes.Leaf>(); Boolean result = (new List<NeighborTypes.Leaf>()) instanceof Iterable<NeighborTypes.Base>;
+qualified-iterable	List<String> values = new List<String>(); Boolean result = values instanceof System.Iterable<String>;
+record-object	List<Account> values = new List<Account>(); Boolean result = values instanceof Iterable<Object>;
+same	List<NeighborTypes.Leaf> values = new List<NeighborTypes.Leaf>(); Boolean result = values instanceof Iterable<NeighborTypes.Leaf>;
+same-sobject	List<Account> values = new List<Account>(); Boolean result = values instanceof Iterable<Account>;
+same-string	List<String> values = new List<String>(); Boolean result = values instanceof Iterable<String>;
+string-id	List<String> values = new List<String>(); Boolean result = values instanceof Iterable<Id>;
+top-level	List<GladeDgTopLeaf> values = new List<GladeDgTopLeaf>(); Boolean result = values instanceof Iterable<GladeDgTopBase>;
+widen-exception	List<QueryException> values = new List<QueryException>(); Boolean result = values instanceof Iterable<Exception>;
+widen-number	List<Integer> values = new List<Integer>(); Boolean result = values instanceof Iterable<Long>;
+widen-object	List<String> values = new List<String>(); Boolean result = values instanceof Iterable<Object>;
+widen-sobject	List<Account> values = new List<Account>(); Boolean result = true && values instanceof Iterable<SObject>;

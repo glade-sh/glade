@@ -59,6 +59,16 @@ func compileGateMentions(source string, fileOf map[string]string) map[string]boo
 			}
 			i += end + 4
 		case ch == '\'':
+			const delimiter = "'''"
+			body := i + len(delimiter)
+			if body < len(source) && strings.HasPrefix(source[i:], delimiter) && (source[body] == '\n' || source[body] == '\r') {
+				end := strings.Index(source[body:], delimiter)
+				if end < 0 {
+					return out
+				}
+				i = body + end + len(delimiter)
+				continue
+			}
 			i++
 			for i < len(source) && source[i] != '\'' {
 				if source[i] == '\\' {

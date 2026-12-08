@@ -37,7 +37,7 @@ func (vm *VM) freshDefaultedCheckboxGetIsNull(receiver Value, field string, valu
 // inserted caller and a clone, as from a constructed record; dotted reads stay
 // false. Queried, trigger, parent-projection and JSON-origin records keep
 // their separate read paths.
-func (vm *VM) unpopulatedStandardCheckboxGetIsNull(receiver Value, field string) bool {
+func (vm *VM) unpopulatedStandardCheckboxGetIsNull(receiver Value, field string, stringGet bool) bool {
 	if vm == nil || vm.Org == nil || vm.Org.Namespace != "" || vm.currentCallerNamespace() != "" ||
 		isTriggerSObject(receiver) || isParentProjectionSObject(receiver) {
 		return false
@@ -48,16 +48,31 @@ func (vm *VM) unpopulatedStandardCheckboxGetIsNull(receiver Value, field string)
 	if marker := receiver.Fields[sobjectExplicitFieldsField]; marker.Runtime == jsonDeserializedSObjectFieldOrder {
 		return false
 	}
+	// INT6 chunk 07, StdCheckboxProbeTest.dot (APIs 50–68): the
+	// String getter observes an unset IsActive on a fresh Schema Product2.
+	if stringGet && receiver.schemaBlankConstructor && strings.EqualFold(receiver.Type, "Product2") &&
+		strings.EqualFold(field, "IsActive") && vm.testContext != nil && vm.currentMethod.ClassName != "" &&
+		!vm.testContext.Draining && vm.currentAsyncKind == "" && !vm.currentTrigger &&
+		(apexversion.Range{Since: 50, Until: 67}).Allows(vm.currentSourceExecutionPolicy().APIVersion) &&
+		sObjectIDFromFields(receiver.Fields) == "" {
+		if _, cloned := receiver.Fields[sobjectCloneMarkerField]; !cloned {
+			return true
+		}
+	}
 	return vm.observedStandardCheckboxField(receiver, field, false)
 }
 
-// observedStandardCheckboxField checks the API version and that field is a
-// plain standard Boolean of a standard object. API 68 joins 62/67 on the
-// case289_followups recapture: every 68 isTest and anonymous observation,
-// including the OPV3 dynamic get, equals 67 (ORG-RUN.txt, 2026-11-03).
+// observedStandardCheckboxField checks the source API and the underlying standard Boolean field.
 func (vm *VM) observedStandardCheckboxField(receiver Value, field string, checkStored bool) bool {
 	major, known := apexversion.Major(vm.currentSourceExecutionPolicy().APIVersion)
-	if !known || major != 62 && major != 67 && major != 68 {
+	if !known {
+		return false
+	}
+	// case289_followups OPV3: a saved method reads null at APIs 50–55 and
+	// 63–68, whether called by a test or anonymous Apex.
+	historicalViewAllFieldsGet := vm.currentMethod.ClassName != "" &&
+		isObjectPermissionsViewAllFields(receiver.Type, field) && (major >= 50 && major <= 55 || major >= 63 && major <= 66)
+	if major != 62 && major != 67 && major != 68 && !historicalViewAllFieldsGet {
 		return false
 	}
 	definition, fieldDef, ok := vm.sObjectFieldDefinition(receiver.Type, field)

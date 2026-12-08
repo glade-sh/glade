@@ -17,14 +17,14 @@ import (
 // verifies token state was not retained from a preceding pooled worker.
 func TestDescribeHolderProjectConcurrentRoutes(t *testing.T) {
 	old := runtime.GOMAXPROCS(2)
-	defer runtime.GOMAXPROCS(old)
+	t.Cleanup(func() { runtime.GOMAXPROCS(old) })
 	raw, err := os.ReadFile("../vm/testdata/describe_ownership/holder.apex")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, api := range []string{"62.0", "67.0"} {
 		for _, namespace := range []string{"", "zzns"} {
-			t.Run(api+"/"+namespace, func(t *testing.T) {
+			runConformanceSubtestParallel(t, api+"/"+namespace, func(t *testing.T) {
 				root := t.TempDir()
 				writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q,"namespace":%q}`, api, namespace))
 				var methods strings.Builder

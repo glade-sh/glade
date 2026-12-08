@@ -29,6 +29,7 @@ func AnalyzeAnonymousWithCommunityCaseDeletePolicy(index typesys.Index, source, 
 }
 
 func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied bool) Result {
+	requestedAPIVersion, _ := apexversion.NormalizeSource(apiVersion)
 	rng := diagnostic.Range{Start: diagnostic.Position{Line: 1, Column: 1, Offset: 0}, End: diagnostic.Position{Line: 1, Column: 1 + len(source), Offset: len(source)}}
 	apiVersion, err := apexversion.PreserveSource(apiVersion)
 	if err != nil {
@@ -84,6 +85,7 @@ func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied boo
 	index = setup.index
 	model := setup.typeMembers.anonymousView()
 	typ, member := anonymousExecuteSymbols(apiVersion, rng)
+	typ.RequestedAPIVersion = requestedAPIVersion
 	for _, item := range receiverTrivia {
 		if item.kind != receiverFreeName {
 			continue

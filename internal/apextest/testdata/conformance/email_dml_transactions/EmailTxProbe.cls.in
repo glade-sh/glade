@@ -1,0 +1,13 @@
+public class EmailTxProbe__VERSION__ {
+    public static Map<String,Object> probe() {
+__PROBE_BODY__
+        return obs;
+    }
+
+    public static String save(EmailMessage m) {
+        Database.SaveResult s = Database.insert(m, false);
+        return s.isSuccess() ? 'OK' : String.valueOf(s.getErrors()[0].getStatusCode());
+    }
+
+    __CROSS__
+}

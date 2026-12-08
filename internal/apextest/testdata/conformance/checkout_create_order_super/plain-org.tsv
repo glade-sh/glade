@@ -1,0 +1,25 @@
+api	route	case	observed
+62.0	istest	baseNull	System.AssertException: Assertion Failed: OBS|call|System.NullPointerException|Attempt to de-reference a null object
+62.0	istest	directNull	System.AssertException: Assertion Failed: OBS|call|System.NullPointerException|Attempt to de-reference a null object
+62.0	istest	helperNull	System.AssertException: Assertion Failed: OBS|call|System.NullPointerException|Attempt to de-reference a null object
+62.0	istest	ownedNull	System.AssertException: Assertion Failed: OBS|response=present|graph=present
+62.0	deploy	populatedFixture	WebStore is an invalid type
+62.0	deploy	populatedFixture	WebCart is an invalid type
+62.0	deploy	populatedFixture	CartDeliveryGroup is an invalid type
+62.0	deploy	populatedFixture	CartItem is an invalid type
+67.0	istest	baseNull	System.AssertException: Assertion Failed: OBS|call|System.NullPointerException|Attempt to de-reference a null object
+67.0	istest	directNull	System.AssertException: Assertion Failed: OBS|call|System.NullPointerException|Attempt to de-reference a null object
+67.0	istest	helperNull	System.AssertException: Assertion Failed: OBS|call|System.NullPointerException|Attempt to de-reference a null object
+67.0	istest	ownedNull	System.AssertException: Assertion Failed: OBS|response=present|graph=present
+67.0	deploy	populatedFixture	WebStore is an invalid type
+67.0	deploy	populatedFixture	WebCart is an invalid type
+67.0	deploy	populatedFixture	CartDeliveryGroup is an invalid type
+67.0	deploy	populatedFixture	CartItem is an invalid type
+68.0	istest	baseNull	System.AssertException: Assertion Failed: OBS|call|System.NullPointerException|Attempt to de-reference a null object
+68.0	istest	directNull	System.AssertException: Assertion Failed: OBS|call|System.NullPointerException|Attempt to de-reference a null object
+68.0	istest	helperNull	System.AssertException: Assertion Failed: OBS|call|System.NullPointerException|Attempt to de-reference a null object
+68.0	istest	ownedNull	System.AssertException: Assertion Failed: OBS|response=present|graph=present
+68.0	deploy	populatedFixture	WebStore is an invalid type
+68.0	deploy	populatedFixture	WebCart is an invalid type
+68.0	deploy	populatedFixture	CartDeliveryGroup is an invalid type
+68.0	deploy	populatedFixture	CartItem is an invalid type

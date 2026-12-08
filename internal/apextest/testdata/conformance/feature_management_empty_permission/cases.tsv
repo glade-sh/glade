@@ -1,0 +1,13 @@
+case	body
+emptyLiteral	try { Boolean observed = FeatureManagement.checkPermission(''); } catch (Exception e) { System.assert(false, 'Native fault was caught'); } System.assert(false, 'Native fault did not escape');
+emptyComputed	"
+
+
+
+
+try { Boolean observed = System.FeatureManagement.checkPermission(' '.trim()); } catch (Exception e) { System.assert(false, 'Native fault was caught'); } System.assert(false, 'Native fault did not escape');"
+nullName	try { System.assertEquals(false, FeatureManagement.checkPermission(null)); } catch (Exception e) { System.assert(false, 'Native fault was caught'); }
+tabName	try { System.assertEquals(false, FeatureManagement.checkPermission(String.fromCharArray(new List<Integer>{9}))); } catch (Exception e) { System.assert(false, 'Native fault was caught'); }
+emSpaceName	try { System.assertEquals(false, FeatureManagement.checkPermission(String.fromCharArray(new List<Integer>{8195}))); } catch (Exception e) { System.assert(false, 'Native fault was caught'); }
+nonbreakingSpaceName	try { System.assertEquals(false, FeatureManagement.checkPermission(String.fromCharArray(new List<Integer>{160}))); } catch (Exception e) { System.assert(false, 'Native fault was caught'); }
+missingName	try { System.assertEquals(false, FeatureManagement.checkPermission('GladeMissingPermissionProbe')); } catch (Exception e) { System.assert(false, 'Native fault was caught'); }

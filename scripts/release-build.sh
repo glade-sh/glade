@@ -107,6 +107,15 @@ finally:
 PY
 }
 
+# Keep this order in sync with third_party/lwc/pins.go.
+lwc_stamp() {
+	shasum -a 256 compile.mjs graphql-validation.mjs object-metadata-adapters.mjs salesforce-imports.mjs package-lock.json \
+		../../lwcruntime/src/lightning/graphql-document.mjs || return
+	find patches ! -type d -print | LC_ALL=C sort | while IFS= read -r patch; do
+		shasum -a 256 "${patch}" || return
+	done
+}
+
 prepare_shared_payload() {
 	local output_dir="$1"
 	local payload_root="${workdir}/payload-root"
@@ -138,7 +147,14 @@ prepare_shared_payload() {
 		vscode_extension_package="present"
 	fi
 
+	for runtime_dir in experience lightning shell shims slds; do
+		cp -R "${ROOT}/lwcruntime/src/${runtime_dir}" "${share_root}/lwcruntime/src/${runtime_dir}"
+	done
 	cp -R "${ROOT}/third_party/lwc" "${share_root}/third_party/lwc"
+	# A prepared source can be read-only. Make the staged directories writable
+	# so the stamp, npm shim removal, and temporary cleanup can modify the copy.
+	# find does not follow a linked starting point, so this stays in the copy.
+	find "${share_root}/third_party/lwc" -type d -exec chmod u+w {} +
 	# npm creates command shims in every node_modules/.bin, including nested
 	# dependency trees. They are development/build tooling, not installed runtime
 	# files. Remove only those copied .bin directories so every consumer can keep
@@ -148,15 +164,19 @@ prepare_shared_payload() {
 			rm -rf "${npm_bin_dir}"
 		fi
 	done < <(find "${share_root}/third_party/lwc" -type d -name .bin -print0)
-	for runtime_dir in experience lightning shell shims slds; do
-		cp -R "${ROOT}/lwcruntime/src/${runtime_dir}" "${share_root}/lwcruntime/src/${runtime_dir}"
-	done
 	local unsupported_member
 	unsupported_member="$(find "${payload_root}/share/glade" ! -type d ! -type f -print -quit)"
 	if [[ -n "${unsupported_member}" ]]; then
 		echo "ERROR: shared payload producer found unsupported member ${unsupported_member#"${payload_root}/"}" >&2
 		exit 1
 	fi
+	# Stamp only after the copy is known to hold no links, so the write
+	# cannot follow one back into the build checkout.
+	(
+		cd "${share_root}/third_party/lwc"
+		rm -f .glade-toolchain.sha256
+		lwc_stamp >.glade-toolchain.sha256
+	)
 
 	(
 		cd "${payload_root}"
@@ -270,6 +290,13 @@ verify_shared_payload() {
 			echo "ERROR: shared payload manifest does not match extracted file set" >&2
 			exit 1
 		fi
+		if ! (
+			cd "${ROOT}/third_party/lwc"
+			lwc_stamp
+		) | cmp -s - share/glade/third_party/lwc/.glade-toolchain.sha256; then
+			echo "ERROR: shared payload LWC pins do not match the build checkout" >&2
+			exit 1
+		fi
 	)
 }
 
@@ -305,7 +332,7 @@ if not isinstance(components, list) or not components:
     raise SystemExit("ERROR: Go notice manifest has no linked modules")
 if not any(component.get("module") == "github.com/glade-sh/apex-parser" for component in components):
     raise SystemExit("ERROR: Go notice manifest lacks vendored parser")
-paths = [manifest["goLicense"]]
+paths = [manifest["goLicense"], *manifest.get("goNoticeFiles", [])]
 for component in components:
     notices = component.get("noticeFiles")
     if not isinstance(notices, list) or not notices:
@@ -389,10 +416,11 @@ consume_platform_payload() {
 	fi
 	cp "${ROOT}/LICENSE" "${platform_root}/LICENSE"
 	cp "${ROOT}/NOTICE" "${platform_root}/NOTICE"
+	cp "${ROOT}/THIRD_PARTY_NOTICES.md" "${platform_root}/THIRD_PARTY_NOTICES/README.md"
 	if [[ "${goos}" == "windows" ]]; then
 		(
 			cd "${platform_root}"
-			zip -q "${DIST_DIR}/${archive}" "${binary}" LICENSE NOTICE THIRD_PARTY_NOTICES share
+			zip -qr "${DIST_DIR}/${archive}" "${binary}" LICENSE NOTICE THIRD_PARTY_NOTICES share
 		)
 	else
 		tar -C "${platform_root}" -czf "${DIST_DIR}/${archive}" "${binary}" LICENSE NOTICE THIRD_PARTY_NOTICES share
@@ -400,7 +428,6 @@ consume_platform_payload() {
 	(
 		cd "${DIST_DIR}"
 		shasum -a 256 "./${archive}" >"${archive}.sha256"
-		cp "${archive}.sha256" SHA256SUMS.txt
 	)
 	local archive_sha256
 	archive_sha256="$(awk '{print $1}' "${DIST_DIR}/${archive}.sha256")"
@@ -505,9 +532,12 @@ for path in (os.environ["RELEASE_MANIFEST_PATH"], os.environ["RELEASE_PLATFORM_M
     if len(assets) != 1 or assets[0].get("sha256") != os.environ["RELEASE_ARCHIVE_SHA256"]:
         raise SystemExit(f"archive hash missing from {path}")
 PY
-	cp "${DIST_DIR}/${archive}" "${DIST_DIR}/${VERSION}/${archive}"
-	cp "${DIST_DIR}/${archive}.sha256" "${DIST_DIR}/${VERSION}/${archive}.sha256"
-	cp "${DIST_DIR}/SHA256SUMS.txt" "${DIST_DIR}/${VERSION}/SHA256SUMS.txt"
+	python3 "${ROOT}/scripts/release-bundle.py" sbom "${DIST_DIR}/${archive}" \
+		"${DIST_DIR}/${archive}.sbom.json" --source-root "${ROOT}" --version "${VERSION}"
+	python3 "${ROOT}/scripts/release-checksums.py" "${DIST_DIR}"
+	cp "${DIST_DIR}/${archive}" "${DIST_DIR}/${archive}.sha256" \
+		"${DIST_DIR}/${archive}.sbom.json" "${DIST_DIR}/SHA256SUMS.txt" \
+		"${DIST_DIR}/index.json" "${RELEASE_PLATFORM_MANIFEST_PATH}" "${DIST_DIR}/${VERSION}/"
 
 	echo "release artifact written to ${DIST_DIR}/${archive}"
 	echo "release manifest written to ${DIST_DIR}/release-manifest.json"
@@ -518,6 +548,7 @@ mkdir -p "${DIST_DIR}"
 case "${MODE}" in
 	shared-payload)
 		prepare_shared_payload "${DIST_DIR}"
+		python3 "${ROOT}/scripts/release-checksums.py" "${DIST_DIR}"
 		;;
 	platform)
 		consume_platform_payload \

@@ -14,5 +14,7 @@
  "N13_put_bogus_same_ns": "Contact c=new Contact(LastName='x'); c.put('pkgone__NoSuchField__c','v');",
  "N14_account_bogus_same_ns": "List<Account> r=[SELECT pkgone__NoSuchField__c FROM Account LIMIT 1];",
  "N15_soql_installed_field_rel": "List<Contact> r=[SELECT Id FROM Contact WHERE Account.pkgone__NoSuchField__c = null LIMIT 1];",
- "N16_soql_two_underscores_nonns_custom": "List<Contact> r=[SELECT Foo__Bar__c FROM Contact LIMIT 1];"
+ "N16_soql_two_underscores_nonns_custom": "List<Contact> r=[SELECT Foo__Bar__c FROM Contact LIMIT 1];",
+ "N17_parent_depth_at_limit": "List<Account> rows = [SELECT Id,Parent.Parent.Parent.Parent.Parent.pkgone__NoSuchField__c FROM Account];",
+ "N18_parent_depth_over_limit": "List<Account> rows = [SELECT Id,Parent.Parent.Parent.Parent.Parent.Parent.pkgone__NoSuchField__c FROM Account];"
 }

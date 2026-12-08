@@ -1,0 +1,15 @@
+<apex:page controller="PdfMergeCtl" showHeader="false" sidebar="false" applyHtmlTag="false" applyBodyTag="false" renderAs="pdf">
+<html><body>
+<p>TextRaw:({!textValue})</p><p>TextOut:(<apex:outputText value="{!textValue}"/>)</p>
+<p>TrueRaw:({!trueValue})</p><p>TrueOut:(<apex:outputText value="{!trueValue}"/>)</p>
+<p>FalseRaw:({!falseValue})</p><p>FalseOut:(<apex:outputText value="{!falseValue}"/>)</p>
+<p>IntRaw:({!intValue})</p><p>IntOut:(<apex:outputText value="{!intValue}"/>)</p>
+<p>LongRaw:({!longValue})</p><p>LongOut:(<apex:outputText value="{!longValue}"/>)</p>
+<p>DecimalRaw:({!decimalValue})</p><p>DecimalOut:(<apex:outputText value="{!decimalValue}"/>)</p>
+<p>DoubleRaw:({!doubleValue})</p><p>DoubleOut:(<apex:outputText value="{!doubleValue}"/>)</p>
+<p>DateRaw:({!dateValue})</p><p>DateOut:(<apex:outputText value="{!dateValue}"/>)</p>
+<p>DatetimeRaw:({!datetimeValue})</p><p>DatetimeOut:(<apex:outputText value="{!datetimeValue}"/>)</p>
+<p>NullRaw:({!nullValue})</p><p>NullOut:(<apex:outputText value="{!nullValue}"/>)</p>
+<p>LiteralBool:({!1=1})</p><p>LiteralDecimal:({!1234.500})</p>
+</body></html>
+</apex:page>

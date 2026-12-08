@@ -1,0 +1,5 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+neighbor_g2_32_32_multiline_saved_50_0	50.0	saved	false	false	compile error: 3:30 The SOQL FIELDS function is not supported in this version of the API	50.0	n/a	n/a
+neighbor_g2_32_32_nested_saved_50_0	50.0	saved	false	false	compile error: 3:30 SELECT Id, \n                    ^ \n ERROR at Row:1:Column:20 \n The SOQL FIELDS function is not supported in this version of the API	50.0	n/a	n/a
+neighbor_g2_32_32_repeated_saved_50_0	50.0	saved	false	false	compile error: 4:30 SELECT fIeLdS(STANDARD), FIELDS(CUSTOM) \n        ^ \n ERROR at Row:1:Column:8 \n The SOQL FIELDS function is not supported in this version of the API	50.0	n/a	n/a
+neighbor_g2_32_32_competing_saved_50_0	50.0	saved	false	false	compile error: 3:30 SELECT G2AbsentField__c, FIELDS(ALL) \n                          ^ \n ERROR at Row:1:Column:26 \n The SOQL FIELDS function is not supported in this version of the API	50.0	n/a	n/a

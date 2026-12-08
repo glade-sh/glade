@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.Instant__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.TomorrowInstant__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.NextHalfHour__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.NextWeek__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.FixedDate__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.MonthEnd__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.FixedTime__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.Joined__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.FromNumber__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.Uppercase__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.Choice__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.Arithmetic__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.Rounded__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.Remainder__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.Enabled__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.Disabled__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.Logical__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.CurrentUser__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.CurrentProfile__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.CurrentOrgName__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.CurrentOrgId__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>DefaultMatrix__c.Stage__c</field><readable>true</readable></fieldPermissions>
+    <label>Default Matrix Probe</label>
+    <objectPermissions>
+        <allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords><object>DefaultMatrix__c</object><viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <recordTypeVisibilities><recordType>DefaultMatrix__c.Probe</recordType><visible>true</visible></recordTypeVisibilities>
+</PermissionSet>

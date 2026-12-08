@@ -1,0 +1,46 @@
+{
+  "objects": [
+    {
+      "name": "ActionPlanTemplate",
+      "records": [
+        {
+          "alias": "template",
+          "fields": {
+            "Name": {"kind": "string", "string": "Seeded Test Template"},
+            "Status": {"kind": "string", "string": "Final"},
+            "TargetEntityType": {"kind": "string", "string": "Account"},
+            "ActionPlanType": {"kind": "string", "string": "Industries"}
+          }
+        }
+      ]
+    },
+    {
+      "name": "ActionPlanTemplateVersion",
+      "records": [
+        {
+          "alias": "version",
+          "fieldRefs": {
+            "ActionPlanTemplateId": "template"
+          },
+          "fields": {
+            "Status": {"kind": "string", "string": "Final"}
+          }
+        }
+      ]
+    },
+    {
+      "name": "ActionPlanTemplateItem",
+      "records": [
+        {
+          "fieldRefs": {
+            "ActionPlanTemplateVersionId": "version"
+          },
+          "fields": {
+            "Name": {"kind": "string", "string": "Seeded Test Task"},
+            "ItemEntityType": {"kind": "string", "string": "Task"}
+          }
+        }
+      ]
+    }
+  ]
+}

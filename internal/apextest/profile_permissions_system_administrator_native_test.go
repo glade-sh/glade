@@ -96,11 +96,11 @@ func TestProfilePermissionsSystemAdministratorNativeConformance(t *testing.T) {
 	}
 }
 
-// The standard schema Glade ships does not declare these 13 fields, which the
+// The standard schema Glade ships does not declare these 12 fields, which the
 // 67.0 capture lists as true. They are a schema gap, not a seed value.
 func schemaLacksPermission(name string) bool {
 	switch name {
-	case "PermissionsAcceptInboundBundling", "PermissionsCreateWorkBadgeDefinition", "PermissionsFieldServiceAccess",
+	case "PermissionsAcceptInboundBundling", "PermissionsCreateWorkBadgeDefinition",
 		"PermissionsGrantOutboundBundling", "PermissionsManageDataMaskPolicies", "PermissionsManagePackageLicenses",
 		"PermissionsRunGlobalOptimization", "PermissionsRunInDayOptimization", "PermissionsSendExternalEmailAvailable",
 		"PermissionsSetAdvancedOptimizationFilters", "PermissionsViewSALifecycle", "PermissionsViewSetupAuditTrail",

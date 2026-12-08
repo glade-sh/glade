@@ -1,0 +1,13 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+depth2	60.0	anonymous	True	True	DEPTH_OK levels=2 rows=1	n/a	n/a	0
+depth2	61.0	anonymous	True	True	DEPTH_OK levels=2 rows=1	n/a	n/a	0
+depth2	62.0	anonymous	True	True	DEPTH_OK levels=2 rows=1	n/a	n/a	0
+depth3	60.0	anonymous	False	False	SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.	n/a	n/a	0
+depth3	61.0	anonymous	True	True	DEPTH_OK levels=3 rows=1	n/a	n/a	0
+depth3	62.0	anonymous	True	True	DEPTH_OK levels=3 rows=1	n/a	n/a	0
+depth4	60.0	anonymous	False	False	SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.	n/a	n/a	0
+depth4	61.0	anonymous	True	True	DEPTH_OK levels=4 rows=1	n/a	n/a	0
+depth4	62.0	anonymous	True	True	DEPTH_OK levels=4 rows=1	n/a	n/a	0
+depth5	60.0	anonymous	False	False	SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.	n/a	n/a	0
+depth5	61.0	anonymous	True	True	DEPTH_OK levels=5 rows=1	n/a	n/a	0
+depth5	62.0	anonymous	True	True	DEPTH_OK levels=5 rows=1	n/a	n/a	0

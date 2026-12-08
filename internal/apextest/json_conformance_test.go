@@ -88,8 +88,8 @@ func TestJSONOrgConformance(t *testing.T) {
 			t.Logf("%s carried: %s; native=%s", tc.ID, tc.Carry, tc.Expected)
 		}
 	}
-	if carried != 11 {
-		t.Fatalf("JSON carries: %d, want 11", carried)
+	if carried != 10 {
+		t.Fatalf("JSON carries: %d, want 10", carried)
 	}
 	bodyFor := func(tc row, expected string) string {
 		code := tc.Code

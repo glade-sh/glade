@@ -1,0 +1,10 @@
+id	api	observation
+computed	62.0	sourcePresent=true|selectedNull=false|selectedMatches=true|addresses=1|addressNull=false|addressMatches=true|outcomes=1|success=true|errors=0
+literal	62.0	sourcePresent=true|selectedNull=false|selectedMatches=true|addresses=1|addressNull=false|addressMatches=true|outcomes=1|success=true|errors=0
+missing	62.0	sourcePresent=true|selectedNull=true|selectedMatches=false|addresses=1|addressNull=true|addressMatches=false|outcomes=1|success=false|errors=1|status=INVALID_EMAIL_ADDRESS|message=Email address is invalid: null|fields=(toAddresses, null)
+computed	67.0	sourcePresent=true|selectedNull=false|selectedMatches=true|addresses=1|addressNull=false|addressMatches=true|outcomes=1|success=true|errors=0
+literal	67.0	sourcePresent=true|selectedNull=false|selectedMatches=true|addresses=1|addressNull=false|addressMatches=true|outcomes=1|success=true|errors=0
+missing	67.0	sourcePresent=true|selectedNull=true|selectedMatches=false|addresses=1|addressNull=true|addressMatches=false|outcomes=1|success=false|errors=1|status=INVALID_EMAIL_ADDRESS|message=Email address is invalid: null|fields=(toAddresses, null)
+computed	68.0	sourcePresent=true|selectedNull=false|selectedMatches=true|addresses=1|addressNull=false|addressMatches=true|outcomes=1|success=true|errors=0
+literal	68.0	sourcePresent=true|selectedNull=false|selectedMatches=true|addresses=1|addressNull=false|addressMatches=true|outcomes=1|success=true|errors=0
+missing	68.0	sourcePresent=true|selectedNull=true|selectedMatches=false|addresses=1|addressNull=true|addressMatches=false|outcomes=1|success=false|errors=1|status=INVALID_EMAIL_ADDRESS|message=Email address is invalid: null|fields=(toAddresses, null)

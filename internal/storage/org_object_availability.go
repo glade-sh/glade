@@ -5,6 +5,8 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
+	"encoding/json"
+	"maps"
 	"math"
 	"reflect"
 	"slices"
@@ -17,6 +19,8 @@ import (
 
 //go:generate python3 ../../scripts/generate_order_management_objects.py
 //go:generate gofmt -w order_management_objects_generated.go b2bavailable_objects_generated.go b2bunavailable_objects_generated.go network_setting_objects_generated.go plain_developer_objects_generated.go
+
+const businessLicenseApplicationObject = "BusinessLicenseApplication"
 
 // Only feature transitions backed by native A/B rows belong here. Other
 // catalog objects retain their existing policy until native captures establish
@@ -80,29 +84,56 @@ var standardObjectFeatures = []struct{ object, feature string }{
 	{"PendingOrderSummary", "OrderManagement"},
 }
 
-// AllowsStandardObject checks the declared shape, not whether an object is in
-// the catalog or physically hydrated. An unspecified project cannot establish
-// feature absence. Captured provisioning alternatives share the constructor
-// policy so compilation and runtime availability agree.
 // HasCapturedB2BCommerceShape identifies the exact native-probed combination.
 func (o *OrgState) HasCapturedB2BCommerceShape() bool {
 	return o != nil && o.HasFeature("B2BCommerce") && o.HasFeature("Communities") && o.HasFeature("NetworksEnabled") && o.HasFeature("CommerceEnabled")
 }
 
+// AllowsStandardObject checks availability for the declared shape. The
+// physical presence of a catalog definition alone does not establish availability.
 func (o *OrgState) AllowsStandardObject(objectName string) bool {
-	if o != nil && o.HasFeature(project.PlainDeveloperObjectShape) && !PlainDeveloperObjectPresent(objectName, PlainDeveloperAnyRoute) {
+	return o.AllowsStandardObjectWithSchema(objectName, false)
+}
+
+// AllowsStandardObjectWithSchema also considers schema supplied by a caller
+// that has project metadata but has not materialized an org from it yet.
+func (o *OrgState) AllowsStandardObjectWithSchema(objectName string, projectSchema bool) bool {
+	if !o.allowsPlainDeveloperObject(objectName) {
 		return false
+	}
+	if stringsEqualFold(objectName, businessLicenseApplicationObject) {
+		if o == nil {
+			return false
+		}
+		if o.HasFeature("PublicSectorAccess") || o.HasFeature(project.UnspecifiedStandardFieldShape) || projectSchema {
+			return true
+		}
+		// A standalone database can carry application schema materialized
+		// by a fixture. Additive fixture features do not declare a project shape.
+		fixtureOnly := o.Metadata.ProjectFlowRootID == "" && slices.Equal(o.Features, o.Metadata.FixtureFeatures)
+		object, exists := o.Objects[businessLicenseApplicationObject]
+		if len(o.Features) == 0 || fixtureOnly {
+			return exists
+		}
+		return exists && o.isInstalledBusinessLicenseApplicationDefinition(object.Definition)
 	}
 	return o.allowsStandardObjectFeatures(objectName)
 }
 
-// allowsSpreadInventory preserves the eager spread's physical catalog in the
-// exact captured default shape. Route availability remains a separate check.
+func (o *OrgState) allowsPlainDeveloperObject(objectName string) bool {
+	return !o.HasFeature(project.PlainDeveloperObjectShape) || PlainDeveloperObjectPresent(objectName, PlainDeveloperAnyRoute)
+}
+
+// Route visibility alone does not remove a definition from the physical spread.
 func (o *OrgState) allowsSpreadInventory(objectName string) bool {
-	if o != nil && o.StandardSpreadCapturedPlain && !plainDeveloperPrunable(objectName) {
-		return o.allowsStandardObjectFeatures(objectName)
+	preservePlainInventory := o != nil && o.StandardSpreadCapturedPlain && !plainDeveloperPrunable(objectName)
+	if !preservePlainInventory && !o.allowsPlainDeveloperObject(objectName) {
+		return false
 	}
-	return o.AllowsStandardObject(objectName)
+	if stringsEqualFold(objectName, businessLicenseApplicationObject) && o.HasFeature("HealthCloud") {
+		return o.AllowsStandardObject(objectName)
+	}
+	return o.allowsStandardObjectFeatures(objectName)
 }
 
 func (o *OrgState) allowsStandardObjectFeatures(objectName string) bool {
@@ -182,6 +213,123 @@ func (o *OrgState) allowsStandardObjectFeatures(objectName string) bool {
 	return true
 }
 
+const installedProjectSchemaMarker = "gladeInstalledProjectSchema"
+
+// ProjectObjectState installs a definition supplied by project metadata
+// under its canonical key. An application declaration proves installation
+// even when its fields match the catalog exactly. Keep that evidence through
+// schema refresh and reload.
+func ProjectObjectState(definition ObjectDefinition) ObjectState {
+	definition.APIName = CanonicalObjectKey(definition.APIName)
+	if definition.APIName == businessLicenseApplicationObject {
+		definition, _ = definition.withProjectSchemaDeclaration(true)
+	}
+	return ObjectState{Definition: definition, Records: make(map[ID]Record)}
+}
+
+// WithProjectSchemaProvenance reconciles an installed definition's explicit
+// declaration with its current project source. Structural schema is unchanged.
+func (d ObjectDefinition) WithProjectSchemaProvenance(source ObjectDefinition) (ObjectDefinition, bool) {
+	return d.withProjectSchemaDeclaration(source.Metadata[installedProjectSchemaMarker] == "true")
+}
+
+func (d ObjectDefinition) withProjectSchemaDeclaration(declared bool) (ObjectDefinition, bool) {
+	if (d.Metadata[installedProjectSchemaMarker] == "true") == declared {
+		return d, false
+	}
+	d.Metadata = maps.Clone(d.Metadata)
+	if declared {
+		if d.Metadata == nil {
+			d.Metadata = make(map[string]string)
+		}
+		d.Metadata[installedProjectSchemaMarker] = "true"
+	} else {
+		delete(d.Metadata, installedProjectSchemaMarker)
+		if len(d.Metadata) == 0 {
+			d.Metadata = nil
+		}
+	}
+	return d, true
+}
+
+func (o *OrgState) isInstalledBusinessLicenseApplicationDefinition(definition ObjectDefinition) bool {
+	if definition.Metadata[installedProjectSchemaMarker] == "true" {
+		return true
+	}
+	// Older databases stored project overrides without declaration provenance.
+	// Compare persisted definitions so a JSON round trip, a local ID prefix,
+	// or a feature overlay cannot turn catalog schema into a declaration.
+	profile := strings.Split(definition.Metadata[standardFieldsOverlayMarker], ",")
+	baseline := NewOrgState()
+	ensureStandardObjectWithProfile(&baseline, businessLicenseApplicationObject, profile)
+	catalog := baseline.Objects[businessLicenseApplicationObject].Definition
+	if o.HasFeatureReadOnly("MultiCurrency") || hasCanonicalFeature(profile, "MultiCurrency") {
+		// Fixtures can hydrate the catalog before or after the currency
+		// overlay runs. Compare both definitions with the overlay applied.
+		choices := currencyTypeChoices(o)
+		addMultiCurrencyField(&definition, choices)
+		addMultiCurrencyField(&catalog, choices)
+	}
+	catalog.KeyPrefix = definition.KeyPrefix
+	catalog.APIName = definition.APIName
+	// Rules can be attached to a catalog definition without a declaration
+	// of the object or its fields.
+	definition = withoutAttachedObjectRules(definition)
+	catalog = withoutAttachedObjectRules(catalog)
+	if reflect.DeepEqual(definition, catalog) {
+		return false
+	}
+	have, err := json.Marshal(definition)
+	want, catalogErr := json.Marshal(catalog)
+	return err == nil && catalogErr == nil && !bytes.Equal(have, want)
+}
+
+func withoutAttachedObjectRules(definition ObjectDefinition) ObjectDefinition {
+	definition.OwnerSharingRules = nil
+	definition.CriteriaSharingRules = nil
+	definition.ValidationRules = nil
+	definition.AutoResponseRules = nil
+	definition.AssignmentRules = nil
+	definition.DuplicateRules = nil
+	definition.WorkflowRules = nil
+	definition.FlowRules = nil
+	return definition
+}
+
+// adoptAttachedObjectRules fills each rule list the definition lacks from source.
+func adoptAttachedObjectRules(definition *ObjectDefinition, source ObjectDefinition) {
+	if len(definition.OwnerSharingRules) == 0 {
+		definition.OwnerSharingRules = source.OwnerSharingRules
+	}
+	if len(definition.CriteriaSharingRules) == 0 {
+		definition.CriteriaSharingRules = source.CriteriaSharingRules
+	}
+	if len(definition.ValidationRules) == 0 {
+		definition.ValidationRules = source.ValidationRules
+	}
+	if len(definition.AutoResponseRules) == 0 {
+		definition.AutoResponseRules = source.AutoResponseRules
+	}
+	if len(definition.AssignmentRules) == 0 {
+		definition.AssignmentRules = source.AssignmentRules
+	}
+	if len(definition.DuplicateRules) == 0 {
+		definition.DuplicateRules = source.DuplicateRules
+	}
+	if len(definition.WorkflowRules) == 0 {
+		definition.WorkflowRules = source.WorkflowRules
+	}
+	if len(definition.FlowRules) == 0 {
+		definition.FlowRules = source.FlowRules
+	}
+}
+
+func hasAttachedObjectRules(definition ObjectDefinition) bool {
+	return len(definition.OwnerSharingRules)+len(definition.CriteriaSharingRules)+len(definition.ValidationRules)+
+		len(definition.AutoResponseRules)+len(definition.AssignmentRules)+len(definition.DuplicateRules)+
+		len(definition.WorkflowRules)+len(definition.FlowRules) != 0
+}
+
 func refreshOrgFeatureObjects(org *OrgState) {
 	// The plain Developer inventory is a union of the captured API and route
 	// lists. Preserve non-catalog project objects when applying this profile.
@@ -245,6 +393,19 @@ func refreshOrgFeatureObjects(org *OrgState) {
 			EnsureStandardObject(org, gate.object)
 		}
 	}
+
+	// Public Sector provisions the application. Health Cloud alone omits the
+	// catalog definition. Other feature refreshes retain the spread inventory.
+	if org.HasFeature("PublicSectorAccess") && org.AllowsStandardObject(businessLicenseApplicationObject) {
+		if _, exists := org.Objects[businessLicenseApplicationObject]; !exists {
+			EnsureStandardObject(org, businessLicenseApplicationObject)
+		}
+	} else if org.HasFeature("HealthCloud") && !org.AllowsStandardObject(businessLicenseApplicationObject) {
+		object, exists := org.Objects[businessLicenseApplicationObject]
+		if exists && len(object.Records) == 0 && object.OccupiedIDSequence == 0 && !hasAttachedObjectRules(object.Definition) {
+			DeleteObject(org, businessLicenseApplicationObject)
+		}
+	}
 }
 
 func cloneSpreadHiddenAccess(source map[string][]string) map[string][]string {
@@ -297,8 +458,7 @@ func (o *OrgState) SuppressesSpreadObject(name string) bool {
 		if len(object.Records) != 0 {
 			return false
 		}
-		current := spreadDefinitionFingerprint(object.Definition)
-		return hex.EncodeToString(current[:]) == fingerprint
+		return matchesSpreadSuppressionFingerprint(object.Definition, fingerprint)
 	}
 	return !exists && (o.StandardSpread != "" || o.lazyStandardSpread) && !o.AllowsStandardObject(canonical)
 }
@@ -559,16 +719,51 @@ func sameSliceInstance[T any](a, b []T) bool {
 	return len(a) == 0 || &a[0] == &b[0]
 }
 
+var completeFieldSnapshotFingerprintIndex = func() int {
+	field, _ := reflect.TypeFor[ObjectDefinition]().FieldByName("CompleteFieldSnapshot")
+	return field.Index[0]
+}()
+
+var picklistGroupingFingerprintIndex = func() int {
+	field, _ := reflect.TypeFor[PicklistValue]().FieldByName("GroupingString")
+	return field.Index[0]
+}()
+
+var picklistCatalogFingerprintIndex = func() int {
+	field, _ := reflect.TypeFor[PicklistValue]().FieldByName("CatalogSynthesized")
+	return field.Index[0]
+}()
+
+// Persisted picklist snapshots straddle the additions of grouping and catalog
+// provenance. Only a field's old default can be absent from an older encoding.
+type spreadFingerprintFormat struct {
+	includeEmptyGrouping   bool
+	omitFalseCatalogMarker bool
+}
+
 // spreadDefinitionFingerprint snapshots values, including nested collection entries.
 func spreadDefinitionFingerprint(d ObjectDefinition) [32]byte {
+	return fingerprintSpreadDefinition(d, spreadFingerprintFormat{})
+}
+
+func fingerprintSpreadDefinition(d ObjectDefinition, format spreadFingerprintFormat) [32]byte {
 	var data bytes.Buffer
-	hashSpreadValue(&data, reflect.ValueOf(d))
+	definition := reflect.ValueOf(d)
+	data.WriteByte(byte(definition.Kind()))
+	for i := range definition.NumField() {
+		// Older persisted fingerprints have no entry for an unmarked field
+		// inventory. A complete inventory still participates in invalidation.
+		if i == completeFieldSnapshotFingerprintIndex && !d.CompleteFieldSnapshot {
+			continue
+		}
+		hashSpreadValue(&data, definition.Field(i), format)
+	}
 	return sha256.Sum256(data.Bytes())
 }
 
-// hashSpreadValue includes nil markers and all fields rather than JSON's
-// omitempty projection. Maps are ordered so the fingerprint is stable.
-func hashSpreadValue(h *bytes.Buffer, v reflect.Value) {
+// hashSpreadValue includes nil markers and all nested struct fields. Maps are
+// ordered so the fingerprint is stable.
+func hashSpreadValue(h *bytes.Buffer, v reflect.Value, format spreadFingerprintFormat) {
 	h.WriteByte(byte(v.Kind()))
 	writeNumber := func(n uint64) { var b [8]byte; binary.LittleEndian.PutUint64(b[:], n); h.Write(b[:]) }
 	switch v.Kind() {
@@ -578,10 +773,19 @@ func hashSpreadValue(h *bytes.Buffer, v reflect.Value) {
 			return
 		}
 		h.WriteByte(1)
-		hashSpreadValue(h, v.Elem())
+		hashSpreadValue(h, v.Elem(), format)
 	case reflect.Struct:
-		for i := 0; i < v.NumField(); i++ {
-			hashSpreadValue(h, v.Field(i))
+		isPicklistValue := v.Type() == reflect.TypeFor[PicklistValue]()
+		for i := range v.NumField() {
+			field := v.Field(i)
+			// Legacy picklist fingerprints omit the grouping string.
+			if isPicklistValue && i == picklistGroupingFingerprintIndex && !format.includeEmptyGrouping && field.Len() == 0 {
+				continue
+			}
+			if isPicklistValue && i == picklistCatalogFingerprintIndex && format.omitFalseCatalogMarker && !field.Bool() {
+				continue
+			}
+			hashSpreadValue(h, field, format)
 		}
 	case reflect.Map:
 		if v.IsNil() {
@@ -593,8 +797,8 @@ func hashSpreadValue(h *bytes.Buffer, v reflect.Value) {
 		keys := v.MapKeys()
 		sort.Slice(keys, func(i, j int) bool { return keys[i].String() < keys[j].String() })
 		for _, k := range keys {
-			hashSpreadValue(h, k)
-			hashSpreadValue(h, v.MapIndex(k))
+			hashSpreadValue(h, k, format)
+			hashSpreadValue(h, v.MapIndex(k), format)
 		}
 	case reflect.Slice:
 		if v.IsNil() {
@@ -604,12 +808,12 @@ func hashSpreadValue(h *bytes.Buffer, v reflect.Value) {
 		h.WriteByte(1)
 		writeNumber(uint64(v.Len()))
 		for i := 0; i < v.Len(); i++ {
-			hashSpreadValue(h, v.Index(i))
+			hashSpreadValue(h, v.Index(i), format)
 		}
 	case reflect.Array:
 		writeNumber(uint64(v.Len()))
 		for i := 0; i < v.Len(); i++ {
-			hashSpreadValue(h, v.Index(i))
+			hashSpreadValue(h, v.Index(i), format)
 		}
 	case reflect.String:
 		value := v.String()

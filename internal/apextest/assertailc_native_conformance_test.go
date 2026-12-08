@@ -37,7 +37,7 @@ func TestSystemNowBackToBackNativeConformance(t *testing.T) {
 }
 
 func TestGlobalDescribeSubscriberBareAliasNativeConformance(t *testing.T) {
-	runInnerTypeNativeConformance(t, "global_describe_subscriber_bare_alias", "SubscriberDescribeProbeTest", "62.0", "67.0")
+	runInnerTypeNativeMatrix(t, runConformanceSubtestParallel, "global_describe_subscriber_bare_alias", "SubscriberDescribeProbeTest", false, []string{"anonymous", "isTest"}, nil, "62.0", "67.0")
 }
 
 func TestCMDTMetadataRelationshipAssignmentNativeConformance(t *testing.T) {

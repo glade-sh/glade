@@ -447,6 +447,9 @@ func (o *api68NativeOrg) deploy(family, name, nativeOutcome string) string {
 		// turn every later row of the family into the same mismatch.
 		o.deployed = candidate
 		o.generation++
+		// The next execution sees these exact deployed bytes. Retain the
+		// index from this deploy until the next metadata generation.
+		o.index, o.indexGen = index, o.generation
 		if len(errorSet) > 0 {
 			return "rejected: " + strings.Join(api68Sorted(errorSet), "; ")
 		}

@@ -104,12 +104,15 @@ func TestLoadProjectUsesVisualforceSidecarVersionAndProjectFallback(t *testing.T
 	pagePath := filepath.Join(root, "force-app/main/default/pages/Legacy52.page")
 	componentPath := filepath.Join(root, "force-app/main/default/components/LegacyComponent.component")
 	fallbackPath := filepath.Join(root, "force-app/main/default/pages/ProjectFallback.page")
+	admittedPath := filepath.Join(root, "force-app/main/default/pages/Admitted68.page")
 	writeFile(t, pagePath, `<apex:page/>`)
 	// meta_page_api61 accepts the numeric sidecar version at API 59 and 67.
 	writeFile(t, pagePath+"-meta.xml", `<ApexPage><apiVersion>61.0</apiVersion></ApexPage>`)
 	writeFile(t, componentPath, `<apex:component/>`)
 	writeFile(t, componentPath+"-meta.xml", `<ApexComponent><apiVersion>62.0</apiVersion></ApexComponent>`)
 	writeFile(t, fallbackPath, `<apex:page/>`)
+	writeFile(t, admittedPath, `<apex:page/>`)
+	writeFile(t, admittedPath+"-meta.xml", `<ApexPage><apiVersion>68.0</apiVersion></ApexPage>`)
 
 	p, err := project.Load(root)
 	if err != nil {
@@ -130,6 +133,13 @@ func TestLoadProjectUsesVisualforceSidecarVersionAndProjectFallback(t *testing.T
 	fallback, ok := idx.Page("ProjectFallback")
 	if !ok || fallback.APIVersion != "65.0" {
 		t.Fatalf("fallback page = %#v, %v; want project API 65.0", fallback, ok)
+	}
+	// PreserveSource admits any whole major up to 68. The 69.0/67.1
+	// rejection is pinned separately; this row holds the upper edge of the
+	// admitted band, which no other test covers.
+	admitted, ok := idx.Page("Admitted68")
+	if !ok || admitted.APIVersion != "68.0" {
+		t.Fatalf("admitted edge page = %#v, %v; want API 68.0", admitted, ok)
 	}
 }
 
@@ -210,6 +220,59 @@ func TestParsePageToleratesGreaterThanInQuotedAttribute(t *testing.T) {
 	}
 	if !hasMerge(page.MergeReferences, "Label", "$Label", "Filtered") {
 		t.Fatalf("missing label merge reference: %#v", page.MergeReferences)
+	}
+}
+
+func TestLenientPageParseIgnoresControllerInCDATAAndProcessingInstruction(t *testing.T) {
+	for _, tc := range []struct {
+		name, body string
+	}{
+		{"CDATA", `<![CDATA[> <apex:page controller="Ghost"/>]]>`},
+		{"processing instruction", `<?probe > <apex:page controller="Ghost"/> ?>`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "Probe.page")
+			writeFile(t, path, "<apex:page>"+tc.body+"</apex:page>")
+			page, err := parsePageFileLenient(path, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if page.Controller != "" {
+				t.Errorf("page controller = %q, want empty", page.Controller)
+			}
+		})
+	}
+}
+
+func TestParseComponentKeepsAttributeAfterMarkupComment(t *testing.T) {
+	for _, delimiter := range []string{"<?", "<![CDATA["} {
+		t.Run(delimiter, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "Probe.component")
+			writeFile(t, path, `<apex:component><!-- text > `+delimiter+` --><apex:attribute name="value" type="String" description="Probe attribute"/></apex:component>`)
+			component, err := ParseComponentFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(component.Attributes) != 1 || component.Attributes[0].Name != "value" || component.Attributes[0].Type != "String" {
+				t.Fatalf("component attributes = %#v, want one String attribute named value", component.Attributes)
+			}
+		})
+	}
+}
+
+func TestParseComponentKeepsRequiredAttributeAfterScript(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "Probe.component")
+	writeFile(t, path, `<apex:component><script type="text/plain"><?php></script>
+		<apex:attribute name="value" type="Integer" required="true" description="Probe attribute"/>
+	</apex:component>`)
+
+	component, err := ParseComponentFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(component.Attributes) != 1 || component.Attributes[0].Name != "value" ||
+		component.Attributes[0].Type != "Integer" || component.Attributes[0].Required != "true" {
+		t.Fatalf("component attributes = %#v, want one required Integer attribute named value", component.Attributes)
 	}
 }
 

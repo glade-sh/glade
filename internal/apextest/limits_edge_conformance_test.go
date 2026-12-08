@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -39,12 +40,26 @@ func TestTestBoundaryEdgesNativeConformance(t *testing.T) {
 
 func TestSOSLSearchMatrixNativeConformance(t *testing.T) {
 	edgeFamily{dir: "testdata/conformance/sosl_search_matrix", skip: map[string]string{
-		"wi_network/anonymous":      "the scratch org has no Networks; the row records that org's error, not a search shape",
-		"wi_network_find/anonymous": "the scratch org has no Networks; the row records that org's error, not a search shape",
-		"of_0/anonymous":            "equally relevant matches come back in index relevance order, which is not modeled",
-		"dc_nested/anonymous":       "a nested SOQL subquery in a SOSL WHERE clause is not implemented yet",
-		"snip_case/anonymous":       "a Case snippet marks the matched term with <mark> tags; snippet markup is not modeled",
-	}}.replay(t)
+		"of_0/anonymous": "equally relevant matches come back in index relevance order, which is not modeled",
+	}, checkGap: checkSOSLUnorderedWindow}.replay(t, nativeAPIs50Through68()...)
+}
+
+// of_0 requests one Account without ORDER BY. rtd_where records all seeded
+// Account names starting with the same search term. Verify a single candidate
+// on both sides, retaining the exact hosted winner in the matrix.
+func checkSOSLUnorderedWindow(t *testing.T, key edgeKey, got string, rows map[edgeKey]edgeRow) {
+	t.Helper()
+	if key.id != "of_0" || key.route != "anonymous" {
+		return
+	}
+	candidates := rows[edgeKey{"rtd_where", key.api, key.route}]
+	names, ok := strings.CutPrefix(candidates.observation, "1|")
+	allowed := strings.Split(names, ",")
+	for _, winner := range []string{got, rows[key].observation} {
+		if !ok || !slices.Contains(allowed, winner) {
+			t.Errorf("expected one Account from native org.tsv:%d, got %q", candidates.line, winner)
+		}
+	}
 }
 
 func TestSOSLCandidateCapsNativeConformance(t *testing.T) {
@@ -55,17 +70,8 @@ func TestSOSLCandidateCapsNativeConformance(t *testing.T) {
 // transactions. The anonymous rows record the job status the org reported;
 // the @IsTest rows run the same job at stopTest.
 func TestAsyncLimitMessagesNativeConformance(t *testing.T) {
-	edgeFamily{dir: "testdata/conformance/async_limit_messages", normalize: maskAsyncCalloutLimit}.replay(t)
-}
-
-// maskAsyncCalloutLimit masks Limits.getLimitCallouts, the thirteenth field of a
-// limits row. A Queueable or Batch class that does not implement
-// Database.AllowsCallouts reports 0 there natively; Glade reports the shared
-// cap and that rule is not modeled.
-func maskAsyncCalloutLimit(id, observation string) string {
-	fields := strings.Split(observation, "|")
-	if len(fields) == 15 {
-		fields[12] = "*"
-	}
-	return strings.Join(fields, "|")
+	edgeFamily{
+		dir:            "testdata/conformance/async_limit_messages",
+		committedPosts: map[string]bool{"a_enq2_q": true, "a_enq1_f": true, "a_enq2_f": true},
+	}.replay(t)
 }

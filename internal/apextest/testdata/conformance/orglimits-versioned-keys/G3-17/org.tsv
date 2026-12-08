@@ -1,0 +1,10 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G3-17-future-limits	50.0	future via saved test	true	true	functions=false,asyncTests=false,parallelTriggers=false	50.0	n/a	n/a
+G3-17-future-limits	51.0	future via saved test	true	true	functions=false,asyncTests=false,parallelTriggers=false	51.0	n/a	n/a
+G3-17-future-limits	52.0	future via saved test	true	true	functions=false,asyncTests=false,parallelTriggers=false	52.0	n/a	n/a
+G3-17-future-limits	53.0	future via saved test	true	true	functions=false,asyncTests=false,parallelTriggers=false	53.0	n/a	n/a
+G3-17-future-limits	54.0	future via saved test	true	true	functions=false,asyncTests=false,parallelTriggers=false	54.0	n/a	n/a
+G3-17-future-limits	55.0	future via saved test	true	true	functions=false,asyncTests=false,parallelTriggers=false	55.0	n/a	n/a
+G3-17-future-limits	56.0	future via saved test	true	true	functions=false,asyncTests=true,parallelTriggers=false	56.0	n/a	n/a
+G3-17-future-limits	57.0	future via saved test	true	true	functions=false,asyncTests=true,parallelTriggers=false	57.0	n/a	n/a
+G3-17-future-limits	58.0	future via saved test	true	true	functions=false,asyncTests=true,parallelTriggers=false	58.0	n/a	n/a

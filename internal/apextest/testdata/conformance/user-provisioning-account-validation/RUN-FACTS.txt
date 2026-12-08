@@ -1,0 +1,3 @@
+# Native DML capture
+
+The native insert errors at APIs 62.0 and 67.0 are from `../nulls_order_required_lookup/org.tsv` (omitted external ID) and `../nulls_order_varied_setup_lookup/org.tsv` (omitted Salesforce user with an external ID). The staging capture accepts an omitted Salesforce user when the external ID is supplied.

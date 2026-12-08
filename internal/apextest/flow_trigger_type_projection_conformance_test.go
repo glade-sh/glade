@@ -14,16 +14,14 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-// Captured sources remain intact; the explicit local projection carries
-// record-triggered discovery and existing empty-caller mutation separately.
 func TestFlowTriggerTypeProjectionNativeConformance(t *testing.T) {
 	var data struct {
 		APIVersions, Routes                             []string
 		NativeObservationCount, CarriedObservationCount int
 		Fixtures                                        map[string]struct {
-			Files, FileSHA256, Classes, SourceSHA256 map[string]string
-			CapturedClasses, CapturedSourceSHA256    map[string]string
-			ClassMetadata, ClassMetadataSHA256       string
+			Files, FileSHA256                     map[string]string
+			CapturedClasses, CapturedSourceSHA256 map[string]string
+			ClassMetadata, ClassMetadataSHA256    string
 		}
 		Cells []struct {
 			API, TransportAPI, Route, Method, DeploymentID, Status, Cleanup string
@@ -54,7 +52,7 @@ func TestFlowTriggerTypeProjectionNativeConformance(t *testing.T) {
 		t.Fatal("missing partial-copy native evidence")
 	}
 	t.Logf("carried API67 default-DML copy: %s; native=%s", partial.Reason, partial.NativeError)
-	for _, key := range []string{"api67Copy", "anonymous", "api68", "otherMetadata", "recordTriggeredDiscovery", "emptyCaller"} {
+	for _, key := range []string{"api67Copy", "anonymous", "api68", "otherMetadata", "emptyCaller"} {
 		if data.Carried[key] == "" {
 			t.Fatal("carry lacks reason", key)
 		}
@@ -84,20 +82,8 @@ func TestFlowTriggerTypeProjectionNativeConformance(t *testing.T) {
 				if hash(source) != fixture.CapturedSourceSHA256[name] {
 					t.Fatal("captured source digest changed", name)
 				}
-				projected := strings.ReplaceAll(source, "  FlowDefinitionView triggered=[SELECT TriggerType FROM FlowDefinitionView WHERE ApiName='QuietCatalogRecordFlow' AND IsActive=true];\n", "")
-				projected = strings.ReplaceAll(projected, "Kind__c=triggered.TriggerType", "Kind__c='RecordBeforeSave'")
-				projected = strings.ReplaceAll(projected, "'triggered'=>triggered.TriggerType,", "")
-				projected = strings.ReplaceAll(projected, ",'triggered'=>triggered.TriggerType", "")
-				if projected != fixture.Classes[name] {
-					t.Fatal("unexpected source projection", name)
-				}
 			}
-			for name, source := range fixture.Classes {
-				if hash(source) != fixture.SourceSHA256[name] {
-					t.Fatal("source digest changed", name)
-				}
-			}
-			index := flowCoreIndex(t, cell.API, fixture.Classes, fixture.Files)
+			index := flowCoreIndex(t, cell.API, fixture.CapturedClasses, fixture.Files)
 			if index.HasErrors() || sema.Analyze(index).HasErrors() {
 				t.Fatal("native declarations rejected")
 			}
@@ -132,7 +118,7 @@ func TestFlowTriggerTypeProjectionNativeConformance(t *testing.T) {
 			}
 			expected := make(map[string]any, len(cell.Native))
 			for name, value := range cell.Native {
-				if name != "triggered" && name != "emptyCaller" {
+				if name != "emptyCaller" {
 					expected[name] = value
 				}
 			}

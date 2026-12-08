@@ -1,10 +1,12 @@
 package sema
 
 import (
+	"cmp"
 	"fmt"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexast"
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/typesys"
@@ -22,29 +24,49 @@ func checkCustomExceptionNames(index typesys.Index, model *semaTypeMemberView) [
 
 func (a *Analyzer) checkIRStatementContracts(typ typesys.TypeSymbol, member typesys.MemberSymbol, instructions []ir.Instruction, scope irSemaScope, bodyOffset int, source string, model *semaTypeMemberView) []diagnostic.Diagnostic {
 	nativeReachability := typeUsesAPIVersionAtLeast(typ, 62)
-	enforceReachability := !scope.anonymous || !nativeReachability
+	nativeReturnReachability := typeUsesAPIVersionAtLeast(typ, 50)
+	anonymous := scope.anonymous
+	var getterAPI int
+	if !anonymous {
+		getterAPI = semaGetterSourceAPI(typ, member)
+	}
 	scope = cloneIRStatementScope(scope)
 	var diagnostics []diagnostic.Diagnostic
 	var walk func([]ir.Instruction, irStatementContext, *irSemaScope)
 	walk = func(items []ir.Instruction, context irStatementContext, currentScope *irSemaScope) {
 		context.blockDepth++
-		terminated, terminatedByThrow := false, false
-		for _, inst := range items {
+		terminated, nativeExit := false, false
+		for i, inst := range items {
 			// Anonymous top-level successors are accepted. A direct throw
 			// inside a nested block still makes its successor unreachable.
-			if terminated && (enforceReachability || terminatedByThrow) {
+			unreachable := terminated
+			getterReturn := inst.Op == ir.OpReturn && i > 0 && getterAPI >= 20 && getterAPI < 62
+			if getterReturn {
+				// Source APIs 20–41 accept the trailing return. From 42 on,
+				// a direct throw also makes the following return unreachable.
+				switch items[i-1].Op {
+				case ir.OpIf, ir.OpReturn:
+					unreachable = terminated && !semaLegacyGetterReturnAPI(getterAPI)
+				case ir.OpThrow:
+					unreachable = !semaLegacyGetterReturnAPI(getterAPI)
+				}
+			}
+			if inst.Op == ir.OpBreak && context.loopDepth == 0 && context.switchDepth == 0 && (!unreachable || nativeReturnReachability) {
+				d := statementContractDiagnostic(typ, member, "break is only valid inside a loop or switch", bodyOffset+inst.Pos, source)
+				if nativeReturnReachability {
+					d.NativeMessage = "Break statement must be in loop"
+				}
+				diagnostics = append(diagnostics, d)
+			}
+			if unreachable {
 				d := statementContractDiagnostic(typ, member, "instruction is unreachable", bodyOffset+inst.Pos, source)
-				if nativeReachability {
+				if nativeExit || getterReturn {
 					d.NativeMessage = "Unreachable statement"
 				}
 				diagnostics = append(diagnostics, d)
 				continue
 			}
 			switch inst.Op {
-			case ir.OpBreak:
-				if context.loopDepth == 0 && context.switchDepth == 0 {
-					diagnostics = append(diagnostics, statementContractDiagnostic(typ, member, "break is only valid inside a loop or switch", bodyOffset+inst.Pos, source))
-				}
 			case ir.OpContinue:
 				if context.loopDepth == 0 {
 					diagnostics = append(diagnostics, statementContractDiagnostic(typ, member, "continue is only valid inside a loop", bodyOffset+inst.Pos, source))
@@ -209,13 +231,28 @@ func (a *Analyzer) checkIRStatementContracts(typ typesys.TypeSymbol, member type
 				}
 			}
 			if terminates && (nativeReachability || inst.Op != ir.OpThrow) {
-				terminated = true
-				terminatedByThrow = inst.Op == ir.OpThrow && context.blockDepth > 1
+				// The return and conditional-return controls cover API 50 onward.
+				// Try/finally and throw retain their independently captured gates.
+				nativeExit = nativeReachability || nativeReturnReachability && (inst.Op == ir.OpReturn || inst.Op == ir.OpIf)
+				terminated = !anonymous || !nativeExit || (inst.Op == ir.OpThrow && context.blockDepth > 1)
 			}
 		}
 	}
 	walk(instructions, irStatementContext{}, &scope)
 	return diagnostics
+}
+
+// Accessors are analyzed as methods named <property>.get or <property>.set.
+func semaGetterSourceAPI(typ typesys.TypeSymbol, member typesys.MemberSymbol) int {
+	if len(member.Accessors) == 0 || !strings.HasSuffix(member.Name, ".get") {
+		return 0
+	}
+	api, _ := apexversion.Major(cmp.Or(typ.RequestedAPIVersion, typ.EffectiveAPIVersion))
+	return api
+}
+
+func semaLegacyGetterReturnAPI(api int) bool {
+	return api >= 20 && api < 42
 }
 
 func cloneIRStatementScope(scope irSemaScope) irSemaScope {

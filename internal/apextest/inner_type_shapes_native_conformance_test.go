@@ -1,7 +1,6 @@
 package apextest
 
 import (
-	"encoding/csv"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -16,6 +15,7 @@ import (
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/testreport"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
 )
@@ -23,6 +23,7 @@ import (
 type innerShapeCase struct {
 	ID                          string
 	Classes, TestClasses        map[string]string
+	Objects, Triggers           map[string]string
 	Body, TestClass, TestMethod string
 	ExpectedTests               int
 	Routes                      []string
@@ -34,16 +35,16 @@ type innerShapeCase struct {
 }
 
 func TestInnerTypeShapesNativeConformance(t *testing.T) {
-	runInnerShapeNativeRows(t, "testdata/conformance/inner_type_shapes", 20, 84)
+	runInnerShapeNativeRows(t, "testdata/conformance/inner_type_shapes", []string{"62.0", "67.0"}, 20, 84)
 }
 
 func TestInnerTypeScopeRestoredNativeConformance(t *testing.T) {
-	runInnerShapeNativeRows(t, "../sema/testdata/inner_type_scope", 17, 34)
+	runInnerShapeNativeRows(t, "../sema/testdata/inner_type_scope", testutil.ApexCaptureAPIs(), 26, 760)
 }
 
 // Each API and entry route replays the captured body independently. Test wrappers
 // retain the selected native method; unrelated observation methods are omitted.
-func runInnerShapeNativeRows(t *testing.T, dir string, wantCases, wantRows int) {
+func runInnerShapeNativeRows(t *testing.T, dir string, apis []string, wantCases, wantRows int) {
 	t.Helper()
 	raw, err := os.ReadFile(filepath.Join(dir, "cases.json"))
 	if err != nil {
@@ -57,33 +58,31 @@ func runInnerShapeNativeRows(t *testing.T, dir string, wantCases, wantRows int) 
 		t.Fatalf("native case count: got %d, want %d", len(cases), wantCases)
 	}
 	byID := map[string]innerShapeCase{}
-	expected := map[string]string{}
+	// Both fixtures retain a second copy of the original two APIs in cases.json.
+	original := map[string]string{}
+	expected := map[string]bool{}
 	for _, c := range cases {
 		if c.ID == "" || byID[c.ID].ID != "" || len(c.Captures) != 2*len(c.Routes) {
 			t.Fatalf("incomplete source matrix: %s", c.ID)
 		}
 		byID[c.ID] = c
+		for _, api := range apis {
+			for _, route := range c.Routes {
+				expected[c.ID+"/"+api+"/"+route] = true
+			}
+		}
 		for _, row := range c.Captures {
 			key := c.ID + "/" + row.API + "/" + row.Route
 			if (row.API != "62.0" && row.API != "67.0") || !slices.Contains(c.Routes, row.Route) {
 				t.Fatalf("invalid source cell %s", key)
 			}
-			if _, ok := expected[key]; ok {
+			if _, ok := original[key]; ok {
 				t.Fatalf("duplicate source cell %s", key)
 			}
-			expected[key] = strings.Join([]string{strconv.FormatBool(row.Compiled), strconv.FormatBool(row.Success), row.Outcome}, "\t")
+			original[key] = strings.Join([]string{strconv.FormatBool(row.Compiled), strconv.FormatBool(row.Success), row.Outcome}, "\t")
 		}
 	}
-	raw, err = os.ReadFile(filepath.Join(dir, "org.tsv"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	reader := csv.NewReader(strings.NewReader(string(raw)))
-	reader.Comma = '\t'
-	rows, err := reader.ReadAll()
-	if err != nil {
-		t.Fatal(err)
-	}
+	rows := testutil.ReadCaptureTSV(t, filepath.Join(dir, "org.tsv"))
 	if len(rows) != wantRows+1 || len(expected) != wantRows || strings.Join(rows[0], ",") != "id,api,route,compiled,success,outcome" {
 		t.Fatal("incomplete native table")
 	}
@@ -93,8 +92,14 @@ func runInnerShapeNativeRows(t *testing.T, dir string, wantCases, wantRows int) 
 			t.Fatalf("invalid native row %v", row)
 		}
 		key := strings.Join(row[:3], "/")
-		if seen[key] || expected[key] != strings.Join(row[3:], "\t") {
+		if seen[key] || !expected[key] {
+			t.Fatalf("unexpected or duplicate native cell %s", key)
+		}
+		if old, ok := original[key]; ok && old != strings.Join(row[3:], "\t") {
 			t.Fatalf("native table differs from captured cell %s", key)
+		}
+		if (row[3] != "true" && row[3] != "false") || (row[4] != "true" && row[4] != "false") || row[5] == "" {
+			t.Fatalf("invalid native outcome for %s", key)
 		}
 		seen[key] = true
 		c := byID[row[0]]
@@ -110,7 +115,7 @@ func runInnerShapeNativeRows(t *testing.T, dir string, wantCases, wantRows int) 
 			for name, source := range sources {
 				files[name] = source
 			}
-			index := nativeBoundaryIndex(t, row[1], files, nil)
+			index := nativeBoundaryIndexWithClassAPIs(t, row[1], files, c.Objects, nil, nativeBoundaryMetadata{triggers: c.Triggers})
 			analysis := sema.Analyze(index)
 			diagnostics := append([]diagnostic.Diagnostic{}, index.Diagnostics...)
 			var prepared innerShapeAnonymous
@@ -183,6 +188,15 @@ func runInnerShapeNativeRows(t *testing.T, dir string, wantCases, wantRows int) 
 								t.Fatal(err)
 							}
 							runner = newConformanceRunner(t, prepared.transient, conformanceRunnerOptions{Base: runner, RequestRuntime: &runtime, Org: &org})
+						}
+						triggers, failures := compileProjectTriggers(index)
+						if len(failures) != 0 {
+							t.Fatalf("compile project triggers: %v", failures)
+						}
+						for _, trigger := range triggers {
+							if err := runner.base.RegisterTrigger(trigger); err != nil {
+								t.Fatal(err)
+							}
 						}
 						result, err := runner.execute(program)
 						if err != nil {

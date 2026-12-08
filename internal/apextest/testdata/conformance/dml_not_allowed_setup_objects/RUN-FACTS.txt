@@ -1,0 +1,4 @@
+2026-12-02 API coverage
+Source APIs 50.0–61.0, 63.0–65.0.
+30 observations of seven setup objects. DmlNotAllowedProbe and DmlNotAllowedProbeTest used matching class APIs. The anonymous debug marker and the named assertion carried the full JSON results.
+Salesforce CLI 2.159.7 used one fresh Developer scratch org shared by the five recaptures. Scratch org deletion was verified in the Dev Hub.

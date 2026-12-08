@@ -1,0 +1,7 @@
+id	api	route	observation
+missingPicklist	62.0	istest	"{""statusCode"":""INVALID_INPUT"",""message"":""Select a picklist."",""fields"":[""PicklistId""]}"
+missingPicklist	67.0	istest	"{""statusCode"":""INVALID_INPUT"",""message"":""Select a picklist."",""fields"":[""PicklistId""]}"
+unexpectedPicklist	62.0	istest	"{""statusCode"":""INVALID_INPUT"",""message"":""Select a picklist only if you selected the picklist data type."",""fields"":[""PicklistId""]}"
+unexpectedPicklist	67.0	istest	"{""statusCode"":""INVALID_INPUT"",""message"":""Select a picklist only if you selected the picklist data type."",""fields"":[""PicklistId""]}"
+unexpectedUnit	62.0	istest	"{""statusCode"":""INVALID_FIELD_FOR_INSERT_UPDATE"",""message"":""Select a unit only for the Number data type."",""fields"":[""UnitOfMeasureId""]}"
+unexpectedUnit	67.0	istest	"{""statusCode"":""INVALID_FIELD_FOR_INSERT_UPDATE"",""message"":""Select a unit only for the Number data type."",""fields"":[""UnitOfMeasureId""]}"

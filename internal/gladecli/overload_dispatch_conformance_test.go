@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/testreport"
@@ -86,7 +87,7 @@ func ownedOverloadDispatchConformance(t *testing.T, api string, capture ownedOve
 			// Execute the byte-identical captured source, including its deliberate
 			// terminal assertion, and compare the native payload exactly.
 			code := Run(context.Background(), []string{"test", "--project", root, "--class", row.Name, "--no-cache", "--no-serve", "--no-progress", "--json"}, &stdout, &stderr)
-			if code != 1 {
+			if code != 100 {
 				t.Fatalf("want terminal observation; exit=%d stderr=%s stdout=%s", code, stderr.String(), stdout.String())
 			}
 			run, err := decodeTestRunJSON(stdout.Bytes())
@@ -144,7 +145,8 @@ func ownedOverloadDispatchAnonymousConformance(t *testing.T, api string, capture
 			root := ownedThisDispatchAnonymousProject(t, api)
 			var stdout, stderr bytes.Buffer
 			code := Run(context.Background(), []string{"exec", "--project", root, "--json", source}, &stdout, &stderr)
-			if code != 1 || stdout.Len() != 0 {
+			requireCommandJSONFailure(t, stdout.Bytes(), "exec", stderr.String())
+			if code != 1 {
 				t.Fatalf("want native terminal observation/rejection; exit=%d stderr=%s stdout=%s", code, stderr.String(), stdout.String())
 			}
 			if !rejected {
@@ -165,15 +167,15 @@ func ownedOverloadDispatchAnonymousConformance(t *testing.T, api string, capture
 			if load.index.HasErrors() {
 				t.Fatal(load.index.Diagnostics)
 			}
-			prepared, err := prepareAnonymousSourceInContext(source, load.index)
+			prepared, err := apextest.PrepareAnonymousSource(source, load.index, load.index.Project.SourceAPIVersion)
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer prepared.close()
-			if prepared.apiVersion != api {
-				t.Fatalf("prepared API=%q, want %q", prepared.apiVersion, api)
+			defer prepared.Close()
+			if prepared.APIVersion != api {
+				t.Fatalf("prepared API=%q, want %q", prepared.APIVersion, api)
 			}
-			analysis := sema.AnalyzeAnonymous(mergeAnonymousIndex(load.index, prepared.index), prepared.body, prepared.apiVersion)
+			analysis := sema.AnalyzeAnonymous(prepared.Index, prepared.Body, prepared.APIVersion)
 			wantCode := "GLADESEMA009"
 			if row.ID == "C030" {
 				wantCode = "GLADESEMA023"

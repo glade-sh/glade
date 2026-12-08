@@ -1,0 +1,5 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G4-26/authorizationreversal-parameter/istest/62	62.0	istest	true	Failed	true	62.0	n/a	n/a
+G4-26/authorizationreversal-parameter/istest/67	67.0	istest	true	Failed	true	67.0	n/a	n/a
+G4-26/sale-parameter/istest/62	62.0	istest	true	Failed	true	62.0	n/a	n/a
+G4-26/sale-parameter/istest/67	67.0	istest	true	Failed	true	67.0	n/a	n/a

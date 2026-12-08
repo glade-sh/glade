@@ -19,10 +19,8 @@ func (e *Engine) applyOrderItemDerivedFields(record *storage.Record) {
 	}
 	if product, present := record.GetField("Product2Id"); !present || product.Kind == storage.ValueNull {
 		entryID := idFromStorageValue(record.Fields["PricebookEntryId"])
-		if _, entry, found := storage.LookupRecordByID(e.Org.Objects["PricebookEntry"].Records, entryID); found {
-			if product, present := entry.GetField("Product2Id"); present {
-				record.Fields["Product2Id"] = product.Clone()
-			}
+		if product, found := e.pricebookEntryProduct(entryID); found {
+			record.Fields["Product2Id"] = product.Clone()
 		}
 	}
 	if !orderItem {
@@ -33,4 +31,12 @@ func (e *Engine) applyOrderItemDerivedFields(record *storage.Record) {
 	if value, _, resolved := EvaluateRecordFormulaValueInOrgWithOptions(field.Formula, field, e.Org, definition, *record, e.formulaEvaluationOptions()); resolved {
 		record.Fields["TotalPrice"] = value
 	}
+}
+
+func (e *Engine) pricebookEntryProduct(entryID storage.ID) (storage.Value, bool) {
+	_, entry, found := storage.LookupRecordByID(e.Org.Objects["PricebookEntry"].Records, entryID)
+	if !found {
+		return storage.Value{}, false
+	}
+	return entry.GetField("Product2Id")
 }

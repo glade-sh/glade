@@ -1,0 +1,10 @@
+source_api	method	observation
+62.0	construct	{"isFeedItem":true,"nonNull":true}
+62.0	post	{"castNonNull":true,"isFeedItem":true,"nonNull":true,"typeDiagnostic":"Invalid conversion from runtime type ConnectApi.FeedItem to Date"}
+62.0	siloed	{"postException":"System.UnsupportedOperationException"}
+67.0	construct	{"isFeedItem":true,"nonNull":true}
+67.0	post	{"castNonNull":true,"isFeedItem":true,"nonNull":true,"typeDiagnostic":"Invalid conversion from runtime type ConnectApi.FeedItem to Date"}
+67.0	siloed	{"postException":"System.UnsupportedOperationException"}
+68.0	construct	{"isFeedItem":true,"nonNull":true}
+68.0	post	{"castNonNull":true,"isFeedItem":true,"nonNull":true,"typeDiagnostic":"Invalid conversion from runtime type ConnectApi.FeedItem to Date"}
+68.0	siloed	{"postException":"System.UnsupportedOperationException"}

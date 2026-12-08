@@ -131,20 +131,50 @@ func (vm *VM) writeMapKeySetRemovals(keys Value) error {
 	vm.prepareSharedMapMutation(&source)
 	changed := false
 	global := isGlobalDescribeMap(source)
-	for _, raw := range orderedValueMapKeys(source) {
+	orderedKeys := orderedValueMapKeys(source)
+	initialVersion := keys.mapKeySetSource.version
+	var listRemovals []string
+	var listBuckets map[string]int
+	var removalErr error
+	for _, raw := range orderedKeys {
 		stored := mapStoredKey(source, raw)
 		if global {
 			stored = String(strings.ToLower(stored.Text))
 		}
 		keep, err := vm.setContainsValue(keys, stored, &Result{})
 		if err != nil {
-			return err
+			removalErr = err
+			break
 		}
 		if !keep {
+			if base := customListMapBucket(raw); base != "" {
+				if listBuckets == nil {
+					listBuckets = make(map[string]int)
+				}
+				listBuckets[base] = 0
+				// Leave collision slots intact while membership tests can
+				// call Apex and re-enter the source map.
+				listRemovals = append(listRemovals, raw)
+				continue
+			}
 			delete(source.Map, raw)
 			delete(source.MapKeys, raw)
 			changed = true
 		}
+	}
+	if len(listRemovals) != 0 {
+		if keys.mapKeySetSource.version != initialVersion {
+			orderedKeys = orderedValueMapKeys(source)
+		}
+		for _, raw := range listRemovals {
+			delete(source.Map, raw)
+			delete(source.MapKeys, raw)
+		}
+		compactCustomListMapBuckets(&source, orderedKeys, listBuckets)
+		changed = true
+	}
+	if removalErr != nil {
+		return removalErr
 	}
 	if changed {
 		vm.storeGlobalDescribeCacheEntry(source)

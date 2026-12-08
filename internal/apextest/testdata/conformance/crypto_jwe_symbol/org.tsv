@@ -1,0 +1,5 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+jwe-parse-68	67.0	istest	true	Failed	parseJweSymbolShape=Fail System.AssertException: Assertion Failed: JWE_OBS|probe=parseJwe68|EXC|System.SecurityException|Invalid JWE compact serialization. Expected 5 dot-separated parts, got 2	67.0	n/a	n/a
+jwe-parse-68	68.0	istest	true	Failed	parseJweSymbolShape=Fail System.AssertException: Assertion Failed: JWE_OBS|probe=parseJwe68|EXC|System.SecurityException|Invalid JWE compact serialization. Expected 5 dot-separated parts, got 2	68.0	n/a	n/a
+crypto-control	67.0	istest	true	Failed	existingCryptoSurface=Fail System.AssertException: Assertion Failed: JWE_OBS|probe=cryptoControl|OK|aesKeyBytes=16|sha256Bytes=32	67.0	n/a	n/a
+crypto-control	68.0	istest	true	Failed	existingCryptoSurface=Fail System.AssertException: Assertion Failed: JWE_OBS|probe=cryptoControl|OK|aesKeyBytes=16|sha256Bytes=32	68.0	n/a	n/a

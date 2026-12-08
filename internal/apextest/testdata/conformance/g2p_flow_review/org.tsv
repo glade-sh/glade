@@ -1,0 +1,3 @@
+probe_id	source	route	api	native_observation	glade_observation	match
+28	541	anonymous,istest	62.0-67.0	Case after-create Contact.Title: match=yes; nonmatch=no; null title=no; null parent=no	Same four results in both routes at all six versions	yes
+32	541	anonymous,istest	62.0-67.0	18-character Contact source: found|none|none; native storage key representation is not observable	Same results; local generated parent keys are 15 characters	yes

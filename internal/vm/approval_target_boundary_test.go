@@ -1,9 +1,6 @@
 package vm
 
-import (
-	"strings"
-	"testing"
-)
+import "testing"
 
 func TestApprovalNamedTargetObjectBoundary(t *testing.T) {
 	org := testDataOrg()
@@ -12,8 +9,8 @@ func TestApprovalNamedTargetObjectBoundary(t *testing.T) {
 	machine.SetOrg(&org)
 	request := Object("Approval.ProcessSubmitRequest")
 	request.Fields["ProcessDefinitionNameOrId"] = String("Account_Local_Approval")
-	_, _, err := machine.approvalProcessDefinitionForRequest(request, "Contact")
-	if err == nil || !strings.Contains(err.Error(), "hosted approval engine routing") {
-		t.Fatalf("foreign-object process error = %v", err)
+	_, found, err := machine.approvalProcessDefinitionForRequest(request, "Contact")
+	if err != nil || found {
+		t.Fatalf("foreign-object lookup found = %t, error = %v", found, err)
 	}
 }

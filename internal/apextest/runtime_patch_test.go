@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -22,6 +23,7 @@ import (
 	gladeschema "github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
+	"github.com/glade-sh/glade/internal/visualforce"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -2604,4 +2606,138 @@ func runtimeTransitionFirstDifference(got, want string) string {
 		wantEnd = len(want)
 	}
 	return "at " + fmt.Sprint(index) + " got=" + got[start:gotEnd] + " want=" + want[start:wantEnd]
+}
+
+func TestRuntimeTransitionRefreshesLiveVisualforceAPIFallback(t *testing.T) {
+	for _, route := range []string{"normal", "perf"} {
+		t.Run(route, func(t *testing.T) {
+			InvalidateRuntimeCaches()
+			t.Cleanup(InvalidateRuntimeCaches)
+			fixture := newRuntimeTransitionFixture(t)
+			config := filepath.Join(fixture.root, "sfdx-project.json")
+			writeFile(t, config, `{"sourceApiVersion":"65.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+			pages := filepath.Join(fixture.root, "force-app/main/default/pages")
+			writeFile(t, filepath.Join(pages, "Child.page"), `<apex:page><apex:slds lightningStyleMode="SLDS1"/></apex:page>`)
+			writeFile(t, filepath.Join(pages, "Parent.page"), `<apex:page><apex:include pageName="Child"/></apex:page>`)
+			p, err := project.Load(fixture.root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			previous, _ := fixture.fullIndex(t)
+			writeFile(t, fixture.changed, `public class ChangedOwner { public static Integer value() { return 2; } }`)
+			current := fixture.incrementalIndex(t, previous, []string{fixture.changed}, nil)
+			affected, ok := runtimePatchOneModifiedOwner(previous, current)
+			if !ok {
+				t.Fatal("safe Apex transition did not produce affected closure")
+			}
+			warmKey, warm, err := runtimeFromIndexWithSourceDigests(current, nil, newSourceCache(), false)
+			if want := []string{"Child", "Parent"}; err != nil || !slices.Equal(warm.PageNames, want) {
+				t.Fatalf("warm API 65 pages = %v, err = %v, want %v", warm.PageNames, err, want)
+			}
+
+			p.VisualforcePageFiles = nil
+			visualforce.PageNames(p)
+			writeFile(t, config, `{"sourceApiVersion":"64.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+			var counters *runPerfCounters
+			if route == "perf" {
+				counters = &runPerfCounters{}
+			}
+			key, entry, outcome, err := runtimeFromIndexTransition(previous, current, nil, newSourceCache(), false, counters, affected)
+			if err != nil || outcome.Applied || len(entry.PageNames) != 0 {
+				t.Fatalf("API 64 transition pages = %v, applied = %v, err = %v (reused warm key = %t), want an empty full build", entry.PageNames, outcome.Applied, err, key == warmKey)
+			}
+		})
+	}
+}
+
+func TestRuntimeTransitionPublishesAcceptedVisualforcePages(t *testing.T) {
+	InvalidateRuntimeCaches()
+	t.Cleanup(InvalidateRuntimeCaches)
+	fixture := newRuntimeTransitionFixture(t)
+	writeFile(t, filepath.Join(fixture.root, "sfdx-project.json"), `{"sourceApiVersion":"65.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+	pages := filepath.Join(fixture.root, "force-app/main/default/pages")
+	writeFile(t, filepath.Join(pages, "Child.page"), `<apex:page><apex:slds lightningStyleMode="SLDS1"/></apex:page>`)
+	writeFile(t, filepath.Join(pages, "Parent.page"), `<apex:page><apex:include pageName="Child"/></apex:page>`)
+	p, err := project.Load(fixture.root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"Child", "Parent"}
+	if got := visualforce.PageNames(p); !slices.Equal(got, want) {
+		t.Fatalf("initial registration published %v, want %v", got, want)
+	}
+	previous, digests := fixture.fullIndex(t)
+	if _, _, err := runtimeFromIndexWithSourceDigests(previous, digests, newSourceCache(), false); err != nil {
+		t.Fatal(err)
+	}
+	const updatedOwner = `public class ChangedOwner { public static Integer value() { return 2; } }`
+	writeFile(t, fixture.changed, updatedOwner)
+	current := fixture.incrementalIndex(t, previous, []string{fixture.changed}, nil)
+	affected, _ := runtimePatchOneModifiedOwner(previous, current)
+
+	empty := p
+	empty.VisualforcePageFiles = nil
+	rejected := p
+	rejected.SourceAPIVersion = "64.0"
+	for _, route := range []string{"fresh", "cached"} {
+		t.Run(route, func(t *testing.T) {
+			visualforce.PageNames(empty)
+			_, entry, outcome, err := runtimeFromIndexTransition(previous, current, nil, newSourceCache(), false, nil, affected)
+			if err != nil || !outcome.Applied || !slices.Equal(entry.PageNames, want) {
+				t.Fatalf("transition applied=%v, pages=%v, err=%v", outcome.Applied, entry.PageNames, err)
+			}
+			if got := visualforce.PageNames(rejected); !slices.Equal(got, want) {
+				t.Fatalf("rejected update kept pages %v, want %v", got, want)
+			}
+		})
+	}
+
+	t.Run("rejected", func(t *testing.T) {
+		t.Cleanup(func() { writeFile(t, fixture.changed, updatedOwner) })
+		visualforce.PageNames(empty)
+		t.Cleanup(setSnapshotValidationHookForTesting(func(stage string) {
+			if stage == "runtime_patch_before_memory_cache_return" {
+				writeFile(t, fixture.changed, `public class ChangedOwner { public static Integer value() { return 30; } }`)
+			}
+		}))
+		_, _, _, err := runtimeFromIndexTransition(previous, current, nil, newSourceCache(), false, nil, affected)
+		var mismatch *SourceSnapshotMismatchError
+		if !errors.As(err, &mismatch) || mismatch.File != fixture.changed {
+			t.Fatalf("transition error = %v, want a source snapshot mismatch for ChangedOwner", err)
+		}
+		if got := visualforce.PageNames(rejected); len(got) != 0 {
+			t.Fatalf("rejected transition published pages: %v", got)
+		}
+	})
+
+	t.Run("warm disk fallback", func(t *testing.T) {
+		t.Cleanup(EnableDiskCacheForTesting())
+		InvalidateRuntimeCaches()
+		if _, _, err := runtimeFromIndexWithSourceDigests(current, nil, newSourceCache(), true); err != nil {
+			t.Fatal(err)
+		}
+		for _, route := range []string{"normal", "perf"} {
+			t.Run(route, func(t *testing.T) {
+				InvalidateRuntimeCaches()
+				visualforce.PageNames(empty)
+				var counters *runPerfCounters
+				if route == "perf" {
+					counters = &runPerfCounters{}
+				}
+				diskHit := false
+				t.Cleanup(setSnapshotValidationHookForTesting(func(stage string) {
+					if stage == "runtime_before_disk_cache_return" {
+						diskHit = true
+					}
+				}))
+				_, entry, outcome, err := runtimeFromIndexTransition(previous, current, nil, newSourceCache(), true, counters, affected)
+				if err != nil || outcome.Applied || !diskHit || !slices.Equal(entry.PageNames, want) {
+					t.Fatalf("disk fallback: applied=%v, disk hit=%v, pages=%v, err=%v", outcome.Applied, diskHit, entry.PageNames, err)
+				}
+				if got := visualforce.PageNames(rejected); !slices.Equal(got, want) {
+					t.Fatalf("rejected update after disk fallback kept pages %v, want %v", got, want)
+				}
+			})
+		}
+	})
 }

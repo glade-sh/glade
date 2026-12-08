@@ -22,9 +22,13 @@ func TestTriggerExecutableSourceSeparatesImmediateMethods(t *testing.T) {
 		"    System.debug(label);\r\n" +
 		"}"
 	trigger := triggerSymbolForExtraction(t, source)
-	got, names, err := triggerExecutableSource(source, trigger)
+	got, methods, err := triggerExecutableSource(source, trigger)
 	if err != nil {
 		t.Fatal(err)
+	}
+	var names []string
+	for _, method := range methods {
+		names = append(names, method.name)
 	}
 	if !reflect.DeepEqual(names, []string{"Decorate", "CountRows"}) {
 		t.Fatalf("method names=%q", names)
@@ -54,12 +58,12 @@ func TestTriggerExecutableSourceKeepsStatementsAndNestedMembers(t *testing.T) {
 		"trigger LocalMemberProbe on Account (before insert) { class Nested { public void Keep() {} } System.debug('kept'); }",
 	} {
 		trigger := triggerSymbolForExtraction(t, source)
-		got, names, err := triggerExecutableSource(source, trigger)
+		got, methods, err := triggerExecutableSource(source, trigger)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got != source || names != nil {
-			t.Fatalf("non-method trigger source changed: names=%q, source=%q", names, got)
+		if got != source || methods != nil {
+			t.Fatalf("non-method trigger source changed: methods=%v, source=%q", methods, got)
 		}
 	}
 }
@@ -70,9 +74,9 @@ func TestTriggerExecutableSourceRejectsMalformedOrReservedSource(t *testing.T) {
 		"trigger LocalMemberProbe on Account (before insert) { Integer void=1; private void Helper() {} }",
 		"trigger LocalMemberProbe on Account (before insert) { private void Helper() { String currency='USD'; } }",
 	} {
-		got, names, err := triggerExecutableSource(source, typesys.TriggerSymbol{Name: "LocalMemberProbe", File: "LocalMemberProbe.trigger"})
-		if err == nil || got != source || names != nil {
-			t.Fatalf("invalid source was masked: error=%v, names=%q", err, names)
+		got, methods, err := triggerExecutableSource(source, typesys.TriggerSymbol{Name: "LocalMemberProbe", File: "LocalMemberProbe.trigger"})
+		if err == nil || got != source || methods != nil {
+			t.Fatalf("invalid source was masked: error=%v, methods=%v", err, methods)
 		}
 	}
 }
@@ -95,9 +99,9 @@ func TestTriggerExecutableSourceRejectsMismatchedIdentityOrRanges(t *testing.T) 
 			case "bodyRange":
 				trigger.BodyRange.Start.Offset++
 			}
-			got, names, err := triggerExecutableSource(source, trigger)
-			if err == nil || got != source || names != nil {
-				t.Fatalf("mismatched source was masked: error=%v, names=%q", err, names)
+			got, methods, err := triggerExecutableSource(source, trigger)
+			if err == nil || got != source || methods != nil {
+				t.Fatalf("mismatched source was masked: error=%v, methods=%v", err, methods)
 			}
 		})
 	}

@@ -4,8 +4,13 @@ import "sync"
 
 type standardDefinitionKey struct {
 	name, features string
-	catalog        *standardDescribeCatalogV2Cache
-	raw            *standardDescribeCatalogV2RawCache
+	stamp          standardDefinitionGeneration
+}
+
+type standardDefinitionGeneration struct {
+	binarySchemaVersion int
+	catalog             *standardDescribeCatalogV2Cache
+	raw                 *standardDescribeCatalogV2RawCache
 }
 
 type standardDefinitionEntry struct {
@@ -21,17 +26,69 @@ var standardDefinitions sync.Map
 func standardCatalogDefinition(name string, features []string) ObjectDefinition {
 	key := standardDefinitionKey{
 		name: name, features: canonicalFeatureSignature(features),
-		catalog: standardDescribeCatalogV2ProductionCache,
-		raw:     standardDescribeCatalogV2RawProductionCache,
+		stamp: currentStandardDefinitionGeneration(0),
 	}
+	return cachedStandardDefinition(key, features)
+}
+
+// Compiled standard definitions and overlay rules share the lifetime of this
+// process. The stamp also includes the current catalog instances and the
+// caller's binary schema version so either can invalidate a reusable seed.
+func currentStandardDefinitionGeneration(binarySchemaVersion int) standardDefinitionGeneration {
+	return standardDefinitionGeneration{
+		binarySchemaVersion: binarySchemaVersion,
+		catalog:             standardDescribeCatalogV2ProductionCache,
+		raw:                 standardDescribeCatalogV2RawProductionCache,
+	}
+}
+
+// SeedStartupStandardObjects installs the plain catalog seeds before project
+// metadata is applied. Only absent objects can reuse a completed definition.
+// Existing definitions may have in-place edits and always use ordinary ensure.
+func SeedStartupStandardObjects(org *OrgState, names []string, binarySchemaVersion int) {
+	if org == nil || len(names) == 0 {
+		return
+	}
+	stamp := currentStandardDefinitionGeneration(binarySchemaVersion)
+	// A command that starts only one org uses each seed once. Admit templates
+	// when another startup can reuse them, so that first command does not pay
+	// to retain and clone a second copy of every definition.
+	if _, seen := standardDefinitions.LoadOrStore(stamp, struct{}{}); !seen {
+		for _, name := range names {
+			EnsureStandardObject(org, name)
+		}
+		return
+	}
+	for _, name := range names {
+		if name == "" {
+			continue
+		}
+		org.ensureFeatureProfile()
+		canonical, known := ResolveKnownStandardObjectName(name)
+		_, exists := org.Objects[canonical]
+		if !known || exists || org.Objects == nil || org.StandardSpread != "" || len(org.Features) != 0 || binarySchemaVersion <= 0 {
+			ensureStandardObjectWithProfile(org, name, org.Features)
+			continue
+		}
+		state := ObjectState{Definition: cachedStandardDefinition(standardDefinitionKey{name: canonical, stamp: stamp}, nil)}
+		PrepareRelationshipTargets(&state.Definition)
+		storeEnsuredStandardObject(org, canonical, state, false)
+	}
+}
+
+func cachedStandardDefinition(key standardDefinitionKey, features []string) ObjectDefinition {
 	value, ok := standardDefinitions.Load(key)
 	if !ok {
 		value, _ = standardDefinitions.LoadOrStore(key, &standardDefinitionEntry{})
 	}
 	entry := value.(*standardDefinitionEntry)
 	entry.once.Do(func() {
-		entry.definition = ObjectDefinition{APIName: name}
-		ensureStandardObjectFieldsForFeatures(&entry.definition, features)
+		entry.definition = ObjectDefinition{APIName: key.name}
+		if key.stamp.binarySchemaVersion > 0 {
+			completeStandardObjectDefinition(&entry.definition, key.name, features)
+		} else {
+			ensureStandardObjectFieldsForFeatures(&entry.definition, features)
+		}
 	})
 	return cloneStandardCatalogDefinition(entry.definition)
 }

@@ -1,0 +1,9 @@
+Route: native Salesforce executeAnonymous, matching the source API of each row.
+Historical evidence: 437e7091a0, archived-advisor/oracle/neighbor-probes-r5/G2/org.tsv lines 243 through 297.
+Rows 2 through 20 cover activated Order.AccountId and Seller.PartyId update and upsert. The already-null Order.AccountId setup failed on insert at every sampled API, preventing update or upsert on a persisted accountless Order.
+Rows 21 through 37 cover configured Draft and Activated status categories with reduction orders enabled. Rows 38 through 56 cover the zero-quantity linked reduction item and the negative returned quantity.
+Rows 57 through 75 repeat 22.apex with reduction orders disabled at APIs 50 through 68. Rows 76 and 77 run 22-renamed.apex after deploying the settings and OrderStatus standard value set in 22-enabled-project at source APIs 62 and 67. These rows were captured on the same disposable scratch org.
+All Apex sources are synthetic. Each source rolls back its transaction. Outcomes preserve the order of the native debug observations, DML status codes, fields, and message text.
+New capture UTC dates: 2026-12-02
+The fresh scratch org had zero persisted Orders with a null AccountId (SELECT count() FROM Order WHERE AccountId = null).
+Deleted the disposable scratch org after capture and verified its absence from ActiveScratchOrg in the Dev Hub.

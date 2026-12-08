@@ -210,6 +210,12 @@ func (e *Engine) ApplyBeforeSaveFlows(records []storage.Record) error {
 	return nil
 }
 
+const beforeDeleteFlowTrigger = "RecordBeforeDelete"
+
+func activeFlowForTrigger(rule storage.FlowRule, triggerType string) bool {
+	return rule.Active && strings.EqualFold(strings.TrimSpace(rule.TriggerType), triggerType)
+}
+
 func (e *Engine) applyBeforeDeleteFlows(objectName string, record storage.Record) error {
 	if e == nil || e.Org == nil {
 		return nil
@@ -224,7 +230,7 @@ func (e *Engine) applyBeforeDeleteFlows(objectName string, record storage.Record
 	if r.ExplicitNulls == nil {
 		r.ExplicitNulls = make(map[string]bool)
 	}
-	return e.applyTriggeredFlows(objectName, &r, "RecordBeforeDelete", "before-delete")
+	return e.applyTriggeredFlows(objectName, &r, beforeDeleteFlowTrigger, "before-delete")
 }
 
 func (e *Engine) applyBeforeSaveFlowFieldUpdates(record *storage.Record) error {
@@ -252,7 +258,7 @@ func (e *Engine) applyBeforeSaveFlowFieldUpdates(record *storage.Record) error {
 func (e *Engine) applyTriggeredFlows(objectName string, record *storage.Record, triggerType, label string) error {
 	object := e.Org.Objects[objectName]
 	for _, rule := range sortedFlowRules(object.Definition.FlowRules) {
-		if !rule.Active || !strings.EqualFold(strings.TrimSpace(rule.TriggerType), triggerType) {
+		if !activeFlowForTrigger(rule, triggerType) {
 			continue
 		}
 		matches, ok := e.evaluateFlowRule(rule, *record, object.Definition)
@@ -713,7 +719,7 @@ func (e *Engine) selectFlowBranch(rule storage.FlowRule, record storage.Record, 
 			for _, item := range branch.Criteria {
 				if flowGlobalDecisionReference(item.Field) {
 					if flowAfterSaveProfileRule(rule) {
-						if _, _, handled := e.flowAfterCreateProfileRecordCriterion(item, record, definition, strings.EqualFold(strings.TrimSpace(rule.RecordTriggerType), "Create")); handled {
+						if _, _, handled := e.flowAfterCreateProfileRecordCriterion(item, record, definition, strings.EqualFold(strings.TrimSpace(rule.RecordTriggerType), "Create"), rule.APIVersion); handled {
 							profileAfterCreate = true
 							continue
 						}
@@ -722,7 +728,7 @@ func (e *Engine) selectFlowBranch(rule storage.FlowRule, record storage.Record, 
 				}
 			}
 		}
-		matches, ok := e.evaluateFlowBranchWithProfileAfterCreate(branch, record, definition, flowRuleHasSaveDecisions(rule), profileAfterCreate, strings.EqualFold(strings.TrimSpace(rule.RecordTriggerType), "Create"))
+		matches, ok := e.evaluateFlowBranchWithProfileAfterCreate(branch, record, definition, flowRuleHasSaveDecisions(rule), profileAfterCreate, strings.EqualFold(strings.TrimSpace(rule.RecordTriggerType), "Create"), rule.APIVersion)
 		if !ok {
 			for _, item := range branch.Criteria {
 				reference := strings.TrimSpace(item.Field)
@@ -828,6 +834,9 @@ func (e *Engine) newFlowStepFrame(flowName string, record *storage.Record, defin
 			frame.apiVersion = rule.APIVersion
 			frame.stepTargets = rule.StepTargets
 			frame.templateAPIFormulas = rule.TemplateAPIFormulas
+			if !e.InvocableFlow && rule.Active && strings.EqualFold(rule.TriggerType, "RecordAfterSave") && strings.EqualFold(rule.RecordTriggerType, "Update") {
+				frame.declareLoopLookupCollections(rule.RecordLookups)
+			}
 			frame.apiTemplateEnabled = strings.EqualFold(rule.TriggerType, "RecordAfterSave") && (strings.EqualFold(rule.RecordTriggerType, "Create") || strings.EqualFold(rule.RecordTriggerType, "Update"))
 			break
 		}
@@ -901,6 +910,7 @@ type flowFrame struct {
 	lookupOutputs        map[string]flowLookupOutput
 	subflowInputs        map[string]flowLookupOutput
 	lookupCollections    map[string]flowRecordCollection
+	pendingLoopLookups   map[string]bool
 	matchedObjects       map[string]bool
 	variables            map[string]storage.FlowVariable
 	scalars              map[string]storage.Value
@@ -1306,6 +1316,9 @@ func (e *Engine) applyFlowStep(flowName, objectName string, record *storage.Reco
 		}
 		collection, ok := frame.flowCollection(step.Loop.CollectionReference)
 		if !ok {
+			if frame.pendingLoopLookups[flowFrameKey(step.Loop.CollectionReference)] {
+				return false, nil
+			}
 			return false, dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow loop %s references unknown collection %s", step.Loop.Name, step.Loop.CollectionReference)
 		}
 		currentItem := strings.TrimSpace(step.Loop.CurrentItemReference)
@@ -1411,6 +1424,20 @@ func (e *Engine) applyFlowStep(flowName, objectName string, record *storage.Reco
 
 func flowFrameKey(name string) string {
 	return strings.ToLower(strings.TrimSpace(name))
+}
+
+// Only loops can consume an unexecuted automatic Get Records collection.
+func (f *flowFrame) declareLoopLookupCollections(lookups []storage.FlowRecordLookup) {
+	for _, lookup := range lookups {
+		key := flowFrameKey(lookup.Name)
+		if !lookup.StoreOutputAutomatically || lookup.GetFirstRecordOnly || key == "" {
+			continue
+		}
+		if f.pendingLoopLookups == nil {
+			f.pendingLoopLookups = make(map[string]bool)
+		}
+		f.pendingLoopLookups[key] = true
+	}
 }
 
 func (f *flowFrame) flowCollection(name string) ([]storage.Record, bool) {
@@ -1735,12 +1762,19 @@ func (e *Engine) flowFrameFormulaValue(expression string, frame *flowFrame, capt
 }
 
 func flowFrameFormulaRecord(frame *flowFrame) storage.Record {
+	return flowFrameFormulaRecordWithCurrentRecord(frame, nil)
+}
+
+func flowFrameFormulaRecordWithCurrentRecord(frame *flowFrame, currentRecord *storage.Record) storage.Record {
 	record := storage.Record{Fields: make(map[string]storage.Value)}
 	for name, value := range frame.scalars {
 		record.Fields[name] = value.Clone()
 	}
 	for name, source := range frame.records {
 		if name == flowFrameKey("$Record") {
+			if currentRecord != nil {
+				source = *currentRecord
+			}
 			flowFrameFormulaRecordOwner(record.Fields, "", source)
 			for field, value := range source.Fields {
 				record.Fields[field] = value.Clone()
@@ -1872,6 +1906,9 @@ func (e *Engine) flowFrameReferenceValueAudit(reference string, frame *flowFrame
 	reference = strings.TrimSpace(reference)
 	if reference == "" {
 		return storage.Value{}, false
+	}
+	if date, ok := e.flowCurrentDate(reference, frame); ok {
+		return date, true
 	}
 	if strings.EqualFold(reference, "$User.Id") {
 		return e.flowCurrentUserID()
@@ -2182,7 +2219,7 @@ func (e *Engine) executeFlowRecordUpdate(update storage.FlowRecordUpdate, source
 			// apextest api68_native flow FLOW-USERMODE-68: a UserMode Flow run
 			// by a user who cannot see the record updates nothing and raises
 			// no fault.
-			if frame.userMode && e.UserModeRecordVisible != nil && !e.UserModeRecordVisible(targetName, candidate) {
+			if !e.flowRecordVisible(frame, targetName, candidate) {
 				continue
 			}
 			matches, ok := e.evaluateFlowRecordUpdateCriteria(update, candidate, target.Definition, source, sourceDefinition, frame)
@@ -2583,6 +2620,30 @@ func (e *Engine) evaluateFlowFrameBranch(branch storage.FlowBranch, source stora
 	}
 	source = e.flowRecordWithCriteriaFormulas(source, definition, branch.Criteria)
 	for _, item := range branch.Criteria {
+		if item.Formula != "" && frame != nil && frame.beforeSaveDecisions && strings.EqualFold(item.Operation, "GreaterThan") {
+			field, found := storage.ResolveFieldName(definition, e.Org.Namespace, item.Field)
+			if found && definition.Fields[field].Type == storage.FieldDate {
+				// Earlier field updates write the live $Record.
+				bindings := flowFrameFormulaRecordWithCurrentRecord(frame, &source)
+				cutoff, ok := e.evaluateFlowContextFormula(item.Formula, frame, bindings)
+				if !ok || (cutoff.Kind != storage.ValueDate && cutoff.Kind != storage.ValueNull) {
+					return false, false
+				}
+				candidate := formulaValue{kind: formulaNull}
+				if value, present := source.GetField(field); present && !source.HasExplicitNull(field) {
+					candidate = formulaStorageValue(value)
+				}
+				// A populated Date is greater than a blank Date formula in this Decision.
+				matches := candidate.kind == formulaDate
+				if cutoff.Kind == storage.ValueDate {
+					matches = compareFormulaValues(candidate, formulaStorageValue(cutoff), ">")
+				}
+				if !matches {
+					return false, true
+				}
+				continue
+			}
+		}
 		if matches, supported, handled := e.processCriterion(item, source, definition, frame); handled {
 			if !supported || !matches {
 				return matches, supported
@@ -2591,7 +2652,7 @@ func (e *Engine) evaluateFlowFrameBranch(branch storage.FlowBranch, source stora
 		}
 		if flowGlobalDecisionReference(item.Field) && (frame == nil || !frame.beforeSaveDecisions || frame.autolaunched) {
 			if frame != nil && (frame.capturedAfterCreate || frame.afterSaveTrigger != "") {
-				if matches, supported, handled := e.flowAfterCreateProfileRecordCriterion(item, source, definition, frame.capturedAfterCreate); handled {
+				if matches, supported, handled := e.flowAfterCreateProfileRecordCriterion(item, source, definition, frame.capturedAfterCreate, frame.apiVersion); handled {
 					if !supported || !matches {
 						return matches, supported
 					}
@@ -3411,6 +3472,10 @@ func (e *Engine) flowRecordLookupOutputs(lookups []storage.FlowRecordLookup, sou
 }
 
 func (e *Engine) applyFlowRecordLookupStep(lookup storage.FlowRecordLookup, source storage.Record, sourceDefinition storage.ObjectDefinition, frame *flowFrame) error {
+	// Attempting the lookup ends the skipped-lookup case, even if it faults.
+	if frame.pendingLoopLookups != nil {
+		delete(frame.pendingLoopLookups, flowFrameKey(lookup.Name))
+	}
 	if fault := e.flowLookupFault(lookup); fault != nil {
 		return fault
 	}
@@ -3491,7 +3556,13 @@ func (e *Engine) executeFlowRecordCreate(create storage.FlowRecordCreate, source
 	for _, assignment := range create.InputAssignments {
 		fieldName, ok := storage.ResolveFieldName(target.Definition, e.Org.Namespace, assignment.Field)
 		if !ok || fieldName == "Id" {
-			return "", dmlErrorf("INVALID_FIELD_FOR_INSERT_UPDATE", []string{assignment.Field}, "dml: flow record create %s targets unknown or read-only field %s.%s", create.Name, targetName, assignment.Field)
+			failure := dmlErrorf("INVALID_FIELD_FOR_INSERT_UPDATE", []string{assignment.Field}, "dml: flow record create %s targets unknown or read-only field %s.%s", create.Name, targetName, assignment.Field)
+			// An active Flow can outlive the org setting exposing this person name component.
+			_, personAccounts := target.Definition.Fields["IsPersonAccount"]
+			if !ok && personAccounts && targetName == "Account" && strings.EqualFold(assignment.Field, "MiddleName") {
+				return "", &flowElementFault{err: failure, verb: "create", code: "INVALID_FIELD", inTest: e.flowFaultInTest()}
+			}
+			return "", failure
 		}
 		field := target.Definition.Fields[fieldName]
 		if isCalculatedOrSummaryField(field) {
@@ -4143,6 +4214,10 @@ func (e *Engine) applyFlowCollectionProcessorStep(proc storage.FlowCollectionPro
 	return nil
 }
 
+func (e *Engine) flowRecordVisible(frame *flowFrame, objectName string, record storage.Record) bool {
+	return frame == nil || !frame.userMode || e.UserModeRecordVisible == nil || e.UserModeRecordVisible(objectName, record)
+}
+
 func (e *Engine) flowRecordLookupRecords(lookup storage.FlowRecordLookup, source storage.Record, sourceDefinition storage.ObjectDefinition, frame *flowFrame) ([]storage.Record, storage.ObjectDefinition, error) {
 	target, targetName, err := e.object(lookup.ObjectName)
 	if err != nil {
@@ -4171,7 +4246,7 @@ func (e *Engine) flowRecordLookupRecords(lookup storage.FlowRecordLookup, source
 		strings.EqualFold(frame.afterSaveTrigger, "Create") && flowCapturedPricebookNameLookup(lookup, targetName))
 	var records []storage.Record
 	for _, candidate := range target.Records {
-		if candidate.System.IsDeleted {
+		if candidate.System.IsDeleted || !e.flowRecordVisible(frame, targetName, candidate) {
 			continue
 		}
 		disjunction := strings.EqualFold(lookup.CriteriaLogic, "or") && len(lookup.Criteria) > 0
@@ -4589,10 +4664,10 @@ func (e *Engine) evaluateFlowRuleMatch(rule storage.FlowRule, record storage.Rec
 }
 
 func (e *Engine) evaluateFlowBranch(branch storage.FlowBranch, record storage.Record, definition storage.ObjectDefinition, save bool) (bool, bool) {
-	return e.evaluateFlowBranchWithProfileAfterCreate(branch, record, definition, save, false, false)
+	return e.evaluateFlowBranchWithProfileAfterCreate(branch, record, definition, save, false, false, "")
 }
 
-func (e *Engine) evaluateFlowBranchWithProfileAfterCreate(branch storage.FlowBranch, record storage.Record, definition storage.ObjectDefinition, save, profileAfterCreate, allowParent bool) (bool, bool) {
+func (e *Engine) evaluateFlowBranchWithProfileAfterCreate(branch storage.FlowBranch, record storage.Record, definition storage.ObjectDefinition, save, profileAfterCreate, allowParent bool, flowVersion string) (bool, bool) {
 	if strings.TrimSpace(branch.Formula) != "" {
 		if e.Org != nil {
 			matches, ok := evaluateRecordFormulaInOrgWithNamespace(branch.Formula, "", e.Org, definition, record, e.flowPriorRecord(record.ID), false, e.systemUserID(), e.PermissionUserFields)
@@ -4617,7 +4692,7 @@ func (e *Engine) evaluateFlowBranchWithProfileAfterCreate(branch storage.FlowBra
 	prior := e.flowPriorRecord(record.ID)
 	for _, item := range branch.Criteria {
 		if profileAfterCreate {
-			if matches, supported, handled := e.flowAfterCreateProfileRecordCriterion(item, record, definition, allowParent); handled {
+			if matches, supported, handled := e.flowAfterCreateProfileRecordCriterion(item, record, definition, allowParent, flowVersion); handled {
 				if !supported || !matches {
 					return matches, supported
 				}

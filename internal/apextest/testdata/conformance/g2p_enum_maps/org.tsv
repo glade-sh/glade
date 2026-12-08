@@ -1,0 +1,6 @@
+id	route	api	native_observation
+G6-18	named method via anonymous	62.0-68.0	Unnamespaced values(): put 7/size 2, remove 7/size 1, unrelated value 9. Both namespaced routes require a linked namespace; no authorized hub has one.
+G6-19	named method via anonymous	62.0-68.0	valueOf: 7/2/11/9|7/1/false/9
+G6-20	named method via anonymous	62.0-68.0	Direct values seed, putAll and copy: 7/2/11/9|7/1/false/9
+G6-21	named method via anonymous	62.0-68.0	Typed map and wrapped enum: 7/2/11/9|7/1/false/9; direct enum JSON throws System.JSONException (expected '{').
+G6-22	named method via anonymous	62.0-68.0	Nested typed key: 7/2/11/9|7/1/false/9; same-named nested enums preserved identity (null/11/1/7). Cross-namespace route requires a linked namespace.

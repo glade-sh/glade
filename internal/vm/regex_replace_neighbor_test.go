@@ -2,7 +2,6 @@ package vm
 
 import "testing"
 
-// These uncaptured replacement shapes retain the origin/main results.
 func TestRegexReplaceUncapturedNeighbors(t *testing.T) {
 	for _, tc := range []struct {
 		name, input, pattern, replacement, want string
@@ -10,8 +9,9 @@ func TestRegexReplaceUncapturedNeighbors(t *testing.T) {
 	}{
 		{"ascii", "abc", "", "-", "-a-b-c-", true},
 		{"bmp", "aéb", "x*", "-", "-a-é-b-", true},
-		{"assertion", "😀a", "(?=.)", "!", "!😀!a", true},
-		{"assertionAlternative", "😀a", "(?=.)|$", "!", "!😀!a!", true},
+		// Direct String assertion and end alternative: regex_surrogate_edges/org.tsv:770-771 (also 62, 67, 68).
+		{"assertion", "😀a", "(?=.)", "!", "!\xed\xa0\xbd!\xed\xb8\x80!a", true},
+		{"assertionAlternative", "😀a", "(?=.)|$", "!", "!\xed\xa0\xbd!\xed\xb8\x80!a!", true},
 		{"first", "a😀b", "", "-", "-a😀b", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

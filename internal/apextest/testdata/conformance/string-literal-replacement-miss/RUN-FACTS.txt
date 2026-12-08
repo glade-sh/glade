@@ -1,0 +1,5 @@
+Captured 2026-11-26 in a Developer edition scratch org.
+Anonymous Apex ran probe.apex at Tooling API versions 62.0 and 67.0.
+Saved @IsTest classes used the same body with the final debug statement
+replaced by System.assert(false, 'GLADE_OBS=' + observation).
+ApexClass.ApiVersion was verified after deployment.

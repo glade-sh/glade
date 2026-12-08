@@ -33,7 +33,7 @@ func TestCILocalAllRequiredWorkflowMapping(t *testing.T) {
 	if err := yaml.Unmarshal(data, &workflow); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command("python3", "ci-local-all", "--check-mapping")
+	cmd := exec.Command("./ci-local-all", "--check-mapping")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("mapping: %v\n%s", err, out)
@@ -68,7 +68,7 @@ func TestCILocalAllShardInventory(t *testing.T) {
 	if err := yaml.Unmarshal(data, &workflow); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command("python3", "ci-local-all", "--check-shards")
+	cmd := exec.Command("./ci-local-all", "--check-shards")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("shards: %v %s", err, out)

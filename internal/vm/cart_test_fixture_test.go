@@ -59,3 +59,89 @@ func TestCartFixtureAppearsInIndexedQuery(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestCartTestUtilGetCartFromImportedFixture(t *testing.T) {
+	org := cartFixtureStorage(t)
+	fixture := storage.NewFixture()
+	fixture.Objects = []storage.FixtureObject{{
+		Name: "WebCart",
+		Records: []storage.FixtureRecord{{
+			ID:     "001000000000001AAA",
+			Fields: map[string]storage.Value{"Name": storage.StringValue("Imported cart")},
+		}},
+	}}
+	if err := storage.ApplyFixture(&org, fixture); err != nil {
+		t.Fatal(err)
+	}
+
+	program, err := CompileAnonymousWithOptions(`
+CartExtension.Cart cart = CartExtension.CartTestUtil.getCart('001000000000001AAA');
+System.assertEquals('001000000000001AAA', cart.id);
+System.assertEquals('Imported cart', cart.getName());
+`, CompileOptions{APIVersion: "67.0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	machine := New(nil)
+	machine.SetOrg(&org)
+	machine.EnableTestContext()
+	if _, err := machine.Execute(program); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestCartTestUtilGetCartWithProjectOverload(t *testing.T) {
+	program, err := CompileAnonymousWithOptions(`
+CartExtension.Cart cart = CartExtension.CartTestUtil.getCart('001000000000001AAA');
+System.assertEquals('001000000000001AAA', cart.id);
+`, CompileOptions{APIVersion: "67.0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	machine := New(nil)
+	machine.EnableTestContext()
+	if err := machine.RegisterMethod(Method{
+		Name:       "CartExtension.CartTestUtil.getCart",
+		ClassName:  "CartExtension.CartTestUtil",
+		ReturnType: "CartExtension.Cart",
+		Params:     []Param{{Name: "cartId", Type: "String"}},
+		IsStatic:   true,
+		Access:     "public",
+		APIVersion: "67.0",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := machine.Execute(program); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestCartTestUtilGetsStoredWebCartWithSharedFixtureID(t *testing.T) {
+	const sharedID = "001000000000001"
+	org := cartFixtureStorage(t)
+	fixture := storage.NewFixture()
+	fixture.Objects = []storage.FixtureObject{
+		{Name: "Account", Records: []storage.FixtureRecord{{
+			ID: sharedID, Fields: map[string]storage.Value{"Name": storage.StringValue("Fixture account")},
+		}}},
+		{Name: "WebCart", Records: []storage.FixtureRecord{{
+			ID: sharedID, Fields: map[string]storage.Value{"Name": storage.StringValue("Fixture cart")},
+		}}},
+	}
+	if err := storage.ApplyFixture(&org, fixture); err != nil {
+		t.Fatal(err)
+	}
+	machine := New(nil)
+	machine.SetOrg(&org)
+	machine.EnableTestContext()
+	program, err := CompileAnonymous(`
+CartExtension.Cart cart = CartExtension.CartTestUtil.getCart('` + sharedID + `');
+System.assertEquals('Fixture cart', cart.Name);
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := machine.Execute(program); err != nil {
+		t.Fatal(err)
+	}
+}

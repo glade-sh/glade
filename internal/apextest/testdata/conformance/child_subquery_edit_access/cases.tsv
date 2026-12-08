@@ -1,0 +1,13 @@
+id	route	file
+ChildReaderChildrenUser	istest	project/force-app/main/default/classes/ChildEditTest.cls
+ChildReaderChildrenSystem	istest	project/force-app/main/default/classes/ChildEditTest.cls
+ChildReaderParentsUser	istest	project/force-app/main/default/classes/ChildEditTest.cls
+ChildReaderParentsSystem	istest	project/force-app/main/default/classes/ChildEditTest.cls
+ChildReaderParentUser	istest	project/force-app/main/default/classes/ChildEditTest.cls
+ChildReaderParentSystem	istest	project/force-app/main/default/classes/ChildEditTest.cls
+ChildEditorChildrenUser	istest	project/force-app/main/default/classes/ChildEditTest.cls
+ChildEditorChildrenSystem	istest	project/force-app/main/default/classes/ChildEditTest.cls
+ChildEditorParentsUser	istest	project/force-app/main/default/classes/ChildEditTest.cls
+ChildEditorParentsSystem	istest	project/force-app/main/default/classes/ChildEditTest.cls
+ChildEditorParentUser	istest	project/force-app/main/default/classes/ChildEditTest.cls
+ChildEditorParentSystem	istest	project/force-app/main/default/classes/ChildEditTest.cls

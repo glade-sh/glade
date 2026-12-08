@@ -115,7 +115,7 @@ Daemon and watch flows can emit newline-delimited JSON events for editors and au
 A typical event stream contains file-change notices, selection summaries, run starts, per-test outcomes, diagnostics, and run completion records.
 
 ```bash
-glade test --project . --watch --json
+glade test --project . --watch
 ```
 
 ## Practical recipes

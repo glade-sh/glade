@@ -1,0 +1,205 @@
+id	api	route	observation
+exact-case-user-mode	60.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode	60.0	istest	Internal Salesforce Error
+exact-case-user-mode	61.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode	61.0	istest	Internal Salesforce Error
+exact-case-user-mode	62.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode	62.0	istest	Internal Salesforce Error
+exact-case-user-mode	67.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode	67.0	istest	Internal Salesforce Error
+exact-case-user-mode	68.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode	68.0	istest	Internal Salesforce Error
+exact-case-default-mode	61.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode	61.0	istest	Internal Salesforce Error
+exact-case-user-mode-select-only	61.0	anonymous	UNKNOWN_EXCEPTION
+lowercase-user-mode	61.0	anonymous	Web
+distinct-alias-user-mode	61.0	anonymous	Web
+distinct-alias-user-mode	61.0	istest	Web
+exact-case-default-mode	68.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode	68.0	istest	Internal Salesforce Error
+exact-case-user-mode-select-only	68.0	anonymous	UNKNOWN_EXCEPTION
+lowercase-user-mode	68.0	anonymous	Web
+distinct-alias-user-mode	68.0	anonymous	Web
+distinct-alias-user-mode	68.0	istest	Web
+exact-case-user-mode-apex-catch	60.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode-apex-catch	60.0	istest	Internal Salesforce Error
+exact-case-user-mode-apex-catch	61.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode-apex-catch	61.0	istest	Internal Salesforce Error
+exact-case-user-mode-apex-catch	62.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode-apex-catch	62.0	istest	Internal Salesforce Error
+exact-case-user-mode-apex-catch	67.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode-apex-catch	67.0	istest	Internal Salesforce Error
+exact-case-user-mode-apex-catch	68.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode-apex-catch	68.0	istest	Internal Salesforce Error
+exact-case-default-mode-apex-catch	61.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode-apex-catch	61.0	istest	Internal Salesforce Error
+exact-case-default-mode-apex-catch	68.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode-apex-catch	68.0	istest	Internal Salesforce Error
+exact-case-user-mode	50.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode	50.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode-select-only	50.0	anonymous	UNKNOWN_EXCEPTION
+lowercase-user-mode	50.0	anonymous	Web
+distinct-alias-user-mode	50.0	anonymous	Web
+exact-case-user-mode-apex-catch	50.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode-apex-catch	50.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode	50.0	istest	Internal Salesforce Error
+exact-case-default-mode	50.0	istest	Internal Salesforce Error
+distinct-alias-user-mode	50.0	istest	Web
+exact-case-user-mode-apex-catch	50.0	istest	Internal Salesforce Error
+exact-case-default-mode-apex-catch	50.0	istest	Internal Salesforce Error
+exact-case-user-mode	51.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode	51.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode-select-only	51.0	anonymous	UNKNOWN_EXCEPTION
+lowercase-user-mode	51.0	anonymous	Web
+distinct-alias-user-mode	51.0	anonymous	Web
+exact-case-user-mode-apex-catch	51.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode-apex-catch	51.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode	51.0	istest	Internal Salesforce Error
+exact-case-default-mode	51.0	istest	Internal Salesforce Error
+distinct-alias-user-mode	51.0	istest	Web
+exact-case-user-mode-apex-catch	51.0	istest	Internal Salesforce Error
+exact-case-default-mode-apex-catch	51.0	istest	Internal Salesforce Error
+exact-case-user-mode	52.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode	52.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode-select-only	52.0	anonymous	UNKNOWN_EXCEPTION
+lowercase-user-mode	52.0	anonymous	Web
+distinct-alias-user-mode	52.0	anonymous	Web
+exact-case-user-mode-apex-catch	52.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode-apex-catch	52.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode	52.0	istest	Internal Salesforce Error
+exact-case-default-mode	52.0	istest	Internal Salesforce Error
+distinct-alias-user-mode	52.0	istest	Web
+exact-case-user-mode-apex-catch	52.0	istest	Internal Salesforce Error
+exact-case-default-mode-apex-catch	52.0	istest	Internal Salesforce Error
+exact-case-user-mode	53.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode	53.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode-select-only	53.0	anonymous	UNKNOWN_EXCEPTION
+lowercase-user-mode	53.0	anonymous	Web
+distinct-alias-user-mode	53.0	anonymous	Web
+exact-case-user-mode-apex-catch	53.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode-apex-catch	53.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode	53.0	istest	Internal Salesforce Error
+exact-case-default-mode	53.0	istest	Internal Salesforce Error
+distinct-alias-user-mode	53.0	istest	Web
+exact-case-user-mode-apex-catch	53.0	istest	Internal Salesforce Error
+exact-case-default-mode-apex-catch	53.0	istest	Internal Salesforce Error
+exact-case-user-mode	54.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode	54.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode-select-only	54.0	anonymous	UNKNOWN_EXCEPTION
+lowercase-user-mode	54.0	anonymous	Web
+distinct-alias-user-mode	54.0	anonymous	Web
+exact-case-user-mode-apex-catch	54.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode-apex-catch	54.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode	54.0	istest	Internal Salesforce Error
+exact-case-default-mode	54.0	istest	Internal Salesforce Error
+distinct-alias-user-mode	54.0	istest	Web
+exact-case-user-mode-apex-catch	54.0	istest	Internal Salesforce Error
+exact-case-default-mode-apex-catch	54.0	istest	Internal Salesforce Error
+exact-case-user-mode	55.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode	55.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode-select-only	55.0	anonymous	UNKNOWN_EXCEPTION
+lowercase-user-mode	55.0	anonymous	Web
+distinct-alias-user-mode	55.0	anonymous	Web
+exact-case-user-mode-apex-catch	55.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode-apex-catch	55.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode	55.0	istest	Internal Salesforce Error
+exact-case-default-mode	55.0	istest	Internal Salesforce Error
+distinct-alias-user-mode	55.0	istest	Web
+exact-case-user-mode-apex-catch	55.0	istest	Internal Salesforce Error
+exact-case-default-mode-apex-catch	55.0	istest	Internal Salesforce Error
+exact-case-user-mode	56.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode	56.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode-select-only	56.0	anonymous	UNKNOWN_EXCEPTION
+lowercase-user-mode	56.0	anonymous	Web
+distinct-alias-user-mode	56.0	anonymous	Web
+exact-case-user-mode-apex-catch	56.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode-apex-catch	56.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode	56.0	istest	Internal Salesforce Error
+exact-case-default-mode	56.0	istest	Internal Salesforce Error
+distinct-alias-user-mode	56.0	istest	Web
+exact-case-user-mode-apex-catch	56.0	istest	Internal Salesforce Error
+exact-case-default-mode-apex-catch	56.0	istest	Internal Salesforce Error
+exact-case-user-mode	57.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode	57.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode-select-only	57.0	anonymous	UNKNOWN_EXCEPTION
+lowercase-user-mode	57.0	anonymous	Web
+distinct-alias-user-mode	57.0	anonymous	Web
+exact-case-user-mode-apex-catch	57.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode-apex-catch	57.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode	57.0	istest	Internal Salesforce Error
+exact-case-default-mode	57.0	istest	Internal Salesforce Error
+distinct-alias-user-mode	57.0	istest	Web
+exact-case-user-mode-apex-catch	57.0	istest	Internal Salesforce Error
+exact-case-default-mode-apex-catch	57.0	istest	Internal Salesforce Error
+exact-case-user-mode	58.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode	58.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode-select-only	58.0	anonymous	UNKNOWN_EXCEPTION
+lowercase-user-mode	58.0	anonymous	Web
+distinct-alias-user-mode	58.0	anonymous	Web
+exact-case-user-mode-apex-catch	58.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode-apex-catch	58.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode	58.0	istest	Internal Salesforce Error
+exact-case-default-mode	58.0	istest	Internal Salesforce Error
+distinct-alias-user-mode	58.0	istest	Web
+exact-case-user-mode-apex-catch	58.0	istest	Internal Salesforce Error
+exact-case-default-mode-apex-catch	58.0	istest	Internal Salesforce Error
+exact-case-user-mode	59.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode	59.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode-select-only	59.0	anonymous	UNKNOWN_EXCEPTION
+lowercase-user-mode	59.0	anonymous	Web
+distinct-alias-user-mode	59.0	anonymous	Web
+exact-case-user-mode-apex-catch	59.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode-apex-catch	59.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode	59.0	istest	Internal Salesforce Error
+exact-case-default-mode	59.0	istest	Internal Salesforce Error
+distinct-alias-user-mode	59.0	istest	Web
+exact-case-user-mode-apex-catch	59.0	istest	Internal Salesforce Error
+exact-case-default-mode-apex-catch	59.0	istest	Internal Salesforce Error
+exact-case-user-mode	63.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode	63.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode-select-only	63.0	anonymous	UNKNOWN_EXCEPTION
+lowercase-user-mode	63.0	anonymous	Web
+distinct-alias-user-mode	63.0	anonymous	Web
+exact-case-user-mode-apex-catch	63.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode-apex-catch	63.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode	63.0	istest	Internal Salesforce Error
+exact-case-default-mode	63.0	istest	Internal Salesforce Error
+distinct-alias-user-mode	63.0	istest	Web
+exact-case-user-mode-apex-catch	63.0	istest	Internal Salesforce Error
+exact-case-default-mode-apex-catch	63.0	istest	Internal Salesforce Error
+exact-case-user-mode	64.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode	64.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode-select-only	64.0	anonymous	UNKNOWN_EXCEPTION
+lowercase-user-mode	64.0	anonymous	Web
+distinct-alias-user-mode	64.0	anonymous	Web
+exact-case-user-mode-apex-catch	64.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode-apex-catch	64.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode	64.0	istest	Internal Salesforce Error
+exact-case-default-mode	64.0	istest	Internal Salesforce Error
+distinct-alias-user-mode	64.0	istest	Web
+exact-case-user-mode-apex-catch	64.0	istest	Internal Salesforce Error
+exact-case-default-mode-apex-catch	64.0	istest	Internal Salesforce Error
+exact-case-user-mode	65.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode	65.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode-select-only	65.0	anonymous	UNKNOWN_EXCEPTION
+lowercase-user-mode	65.0	anonymous	Web
+distinct-alias-user-mode	65.0	anonymous	Web
+exact-case-user-mode-apex-catch	65.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode-apex-catch	65.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode	65.0	istest	Internal Salesforce Error
+exact-case-default-mode	65.0	istest	Internal Salesforce Error
+distinct-alias-user-mode	65.0	istest	Web
+exact-case-user-mode-apex-catch	65.0	istest	Internal Salesforce Error
+exact-case-default-mode-apex-catch	65.0	istest	Internal Salesforce Error
+exact-case-user-mode	66.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode	66.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode-select-only	66.0	anonymous	UNKNOWN_EXCEPTION
+lowercase-user-mode	66.0	anonymous	Web
+distinct-alias-user-mode	66.0	anonymous	Web
+exact-case-user-mode-apex-catch	66.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-default-mode-apex-catch	66.0	anonymous	UNKNOWN_EXCEPTION
+exact-case-user-mode	66.0	istest	Internal Salesforce Error
+exact-case-default-mode	66.0	istest	Internal Salesforce Error
+distinct-alias-user-mode	66.0	istest	Web
+exact-case-user-mode-apex-catch	66.0	istest	Internal Salesforce Error
+exact-case-default-mode-apex-catch	66.0	istest	Internal Salesforce Error

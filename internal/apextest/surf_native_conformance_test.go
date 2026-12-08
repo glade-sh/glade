@@ -21,7 +21,7 @@ import (
 // Native rows for four surfaces that ordinary code leans on: JSON, Datetime
 // and locale, collections and strings, and async options. Each family holds
 // org.tsv (case, api, route, outcome), the probe project and the anonymous
-// sources. The two repeats and both APIs agreed, so one row per API is kept.
+// sources. Matching repeats share one row per case and API.
 // Outcomes are the full native text with record ids masked to <id>.
 //
 // parkedSurfRows lists rows whose native answer Glade does not match yet. A
@@ -90,10 +90,22 @@ func runSurfFamily(t *testing.T, family string) {
 		if err := json.Unmarshal([]byte(row[3]), &text); err != nil {
 			t.Fatalf("org.tsv:%d outcome must be a JSON string: %v", i+2, err)
 		}
-		native[row[0]+"/"+row[1]] = text
+		key := row[0] + "/" + row[1] + "/" + row[2]
+		if _, exists := native[key]; exists {
+			t.Fatalf("org.tsv:%d duplicate row for %s", i+2, key)
+		}
+		native[key] = text
 	}
-	if len(native) != 2*len(cases) {
-		t.Fatalf("native rows %d, want %d", len(native), 2*len(cases))
+	versions := []string{"62.0", "67.0"}
+	if family == "async_options" {
+		// surf_async_options/org.tsv covers as01 through as14 at every API from 50.0 through 68.0.
+		versions = nil
+		for major := 50; major <= 68; major++ {
+			versions = append(versions, strconv.Itoa(major)+".0")
+		}
+	}
+	if want := len(versions) * len(cases); len(native) != want {
+		t.Fatalf("native rows %d, want %d", len(native), want)
 	}
 	// Queried records carry the org instance's REST version in their url, which
 	// differs from the class API version under test.
@@ -105,7 +117,7 @@ func runSurfFamily(t *testing.T, family string) {
 		}
 	}
 	releaseRuntimeCachesAfterTest(t)
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range versions {
 		t.Run(api, func(t *testing.T) {
 			root := func() string {
 				root := t.TempDir()
@@ -158,7 +170,10 @@ func runSurfFamily(t *testing.T, family string) {
 			}
 			check := func(t *testing.T, c surfCase, got string) {
 				key := family + "/" + c.id + "/" + api
-				want := native[c.id+"/"+api]
+				want, ok := native[c.id+"/"+api+"/"+c.route]
+				if !ok {
+					t.Fatalf("missing native row for %s (%s)", key, c.route)
+				}
 				got = maskSurfGeneratedIDs(got)
 				if strings.HasPrefix(c.id, "dth_") || strings.HasPrefix(c.id, "dec_") {
 					// The test-result message drops trailing whitespace.

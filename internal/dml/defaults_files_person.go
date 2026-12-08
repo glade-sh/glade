@@ -2,6 +2,7 @@ package dml
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -76,6 +77,7 @@ func applyFieldDefaults(org *storage.OrgState, definition storage.ObjectDefiniti
 	if record.Fields == nil {
 		record.Fields = make(map[string]storage.Value)
 	}
+	retainDefaults := definition.APIName == "Lead" || definition.APIName == "Task"
 	for name, field := range definition.Fields {
 		if existing, ok := formulaRecordField(*record, name); ok {
 			if shouldRefreshRecordTypeDerivedDefault(definition, *record, field, existing) {
@@ -91,14 +93,28 @@ func applyFieldDefaults(org *storage.OrgState, definition storage.ObjectDefiniti
 		if record.ExplicitNulls != nil && record.ExplicitNulls[name] {
 			continue
 		}
+		if definition.APIName == "CaseShare" && name == "RowCause" {
+			record.Fields[name] = storage.StringValue("Manual")
+			continue
+		}
 		// A calculated field without a formula is computed by the platform
 		// (for example RegulatoryCode.IsActive); its describe default is not an
 		// insert-time write. industries_standard_objects/org.tsv.
 		if field.Type == storage.FieldCalculated && strings.TrimSpace(field.Formula) == "" {
 			continue
 		}
+		field = storage.FieldWithInsertDefault(org, definition.APIName, field)
+		if definition.APIName == "Task" && name == "TaskSubtype" && field.DefaultValue == "" {
+			field.DefaultValue = "Task"
+		}
 		if value, ok := defaultValueForRecordFieldWithOptions(org, definition, *record, field, FormulaEvaluationOptions{UserID: userID, PermissionUserFields: permissionFields, DefaultValueFormula: true}); ok {
+			if definition.APIName == "Lead" {
+				value = LeadInsertFieldDefault(org, definition, *record, field, value)
+			}
 			record.Fields[name] = value
+			if retainDefaults {
+				record.MarkInsertDefault(name, value)
+			}
 		}
 	}
 }
@@ -226,11 +242,21 @@ func defaultValueForRecordField(org *storage.OrgState, definition storage.Object
 }
 
 func defaultValueForRecordFieldWithOptions(org *storage.OrgState, definition storage.ObjectDefinition, record storage.Record, field storage.Field, options FormulaEvaluationOptions) (storage.Value, bool) {
+	if definition.APIName == "ContentVersion" && field.APIName == "SharingPrivacy" {
+		if value, ok := ContentVersionPrivacyDefault(org, record); ok {
+			return value, true
+		}
+	}
 	if !PersonAccountCustomFieldDefaultAllowed(org, definition, record, field) {
 		return storage.Value{}, false
 	}
 	if value, ok := storage.FeatureInsertDefault(org, definition.APIName, field.APIName); ok && strings.TrimSpace(field.DefaultValue) == "" {
 		return value, true
+	}
+	if options.DefaultValueFormula {
+		if value, ok := EvaluateFieldDefaultGlobal(org, field, func() string { return string(options.UserID) }); ok {
+			return value, true
+		}
 	}
 	rawDefault := strings.TrimSpace(field.DefaultValue)
 	options.LineFeedBR = true
@@ -254,17 +280,18 @@ func defaultValueForRecordFieldWithOptions(org *storage.OrgState, definition sto
 	return value, ok
 }
 
-func applyAutoNumberName(definition storage.ObjectDefinition, sequence uint64, record *storage.Record) {
+func (e *Engine) applyAutoNumberName(object storage.ObjectState, sequence uint64, record *storage.Record) {
 	if record == nil {
 		return
 	}
-	for name, field := range definition.Fields {
-		if !field.AutoNumber {
+	for name, field := range object.Definition.Fields {
+		orderItemNumber := object.Definition.APIName == "OrderItem" && name == "OrderItemNumber"
+		if !field.AutoNumber && !orderItemNumber {
 			continue
 		}
 		// Contract's platform default already handles its number format and
 		// imported-number collisions in applyContractNumberDefault.
-		if definition.APIName == "Contract" && name == "ContractNumber" {
+		if object.Definition.APIName == "Contract" && name == "ContractNumber" {
 			continue
 		}
 		if value, ok := record.Fields[name]; ok && value.Kind == storage.ValueString && strings.TrimSpace(value.String) != "" {
@@ -275,13 +302,95 @@ func applyAutoNumberName(definition storage.ObjectDefinition, sequence uint64, r
 		}
 		// R183 requires generated fields such as CaseNumber, not only Name.
 		format := field.DisplayFormat
-		if format == "" && definition.APIName == "Order" && name == "OrderNumber" {
+		if format == "" && object.Definition.APIName == "Order" && name == "OrderNumber" {
 			format = "{00000000}"
 		}
-		record.Fields[name] = storage.StringValue(formatAutoNumber(format, sequence))
+		var number string
+		if orderItemNumber && strings.TrimSpace(format) == "" {
+			number = e.nextOrderItemNumber(object, sequence)
+		} else {
+			number = formatAutoNumber(format, sequence)
+		}
+		record.Fields[name] = storage.StringValue(number)
 		// A caller's initial null must not hide the generated value on query.
 		delete(record.ExplicitNulls, name)
 	}
+}
+
+// Order product numbers may already be present in imported rows even when
+// their IDs did not advance the local sequence. Include deleted rows so their
+// numbers remain reserved while those rows are still in storage.
+type orderItemNumberIndex struct {
+	token storage.RecordsToken
+	// Each occupied number points to a larger candidate. Compressing these
+	// paths lets later allocations skip an imported run in one lookup.
+	next map[uint64]uint64
+}
+
+func (index *orderItemNumberIndex) add(record storage.Record) {
+	value, _ := record.GetField("OrderItemNumber")
+	if value.Kind != storage.ValueString || len(value.String) < 10 || len(value.String) > 10 && value.String[0] == '0' {
+		return
+	}
+	number, err := strconv.ParseUint(value.String, 10, 64)
+	if err != nil {
+		return
+	}
+	if _, exists := index.next[number]; !exists {
+		index.next[number] = number + 1
+	}
+}
+
+func (index *orderItemNumberIndex) firstFree(start uint64) uint64 {
+	number := start
+	for {
+		next, occupied := index.next[number]
+		if !occupied {
+			break
+		}
+		number = next
+	}
+	for start != number {
+		next := index.next[start]
+		index.next[start] = number
+		start = next
+	}
+	return number
+}
+
+func (e *Engine) nextOrderItemNumber(object storage.ObjectState, sequence uint64) string {
+	token, tracked := object.RecordsToken()
+	cacheable := tracked && e.RecordCreations != nil
+	var index *orderItemNumberIndex
+	if cacheable {
+		index = e.RecordCreations.orderItemNumbers
+	}
+	if index == nil || index.token != token {
+		index = &orderItemNumberIndex{token: token, next: make(map[uint64]uint64, len(object.Records))}
+		for _, record := range object.Records {
+			index.add(record)
+		}
+		if cacheable {
+			e.RecordCreations.orderItemNumbers = index
+		}
+	}
+	return fmt.Sprintf("%010d", index.firstFree(sequence+100000))
+}
+
+func (e *Engine) noteOrderItemNumberInsert(object storage.ObjectState, record storage.Record) {
+	if e.RecordCreations == nil || e.RecordCreations.orderItemNumbers == nil {
+		return
+	}
+	index := e.RecordCreations.orderItemNumbers
+	after, _ := object.RecordsToken()
+	// A replacement or intervening write makes the index stale, including
+	// writes from a nested save or rollback.
+	if !after.FollowsOne(index.token) {
+		e.RecordCreations.orderItemNumbers = nil
+		return
+	}
+	index.add(record)
+	index.token = after
 }
 
 // ContractNumber has a platform-specific format and must avoid collisions with
@@ -359,7 +468,7 @@ func (e *Engine) insertPlatformRecord(record storage.Record) (storage.ID, error)
 	}
 	if record.ID == "" {
 		e.recordJournalSequence(objectName)
-		id, err := e.IDs.Next(objectName)
+		id, err := e.nextInsertID(objectName)
 		if err != nil {
 			return "", err
 		}
@@ -401,6 +510,10 @@ func (e *Engine) insertPlatformRecord(record storage.Record) (storage.ID, error)
 		e.IsolationJournal.RecordInsert(objectName, record.ID)
 	}
 	object.PutRecord(record.ID, record.Clone())
+	if objectName == "EmailMessageRelation" {
+		object.IndexInsertedRecord(record)
+		e.noteEmailRecipientWrite(object, record.ID, storage.Record{}, record)
+	}
 	e.Org.Objects[objectName] = object
 	e.RecordCreations.Record(record.ID)
 	return record.ID, nil

@@ -1,0 +1,5 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+anonymous-control	50.0	anonymous	True	False	System.DmlException: Insert failed. First exception on row 0; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, NRvDmlControl: execution of BeforeInsert\n\ncaused by: System.IllegalArgumentException: GLADE_INT6_TRIGGER_CONTROL\n\nTrigger.NRvDmlControl: line 2, column 1: []	n/a	59.0	0
+anonymous-control	59.0	anonymous	True	False	System.DmlException: Insert failed. First exception on row 0; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, NRvDmlControl: execution of BeforeInsert\n\ncaused by: System.IllegalArgumentException: GLADE_INT6_TRIGGER_CONTROL\n\nTrigger.NRvDmlControl: line 2, column 1: []	n/a	59.0	0
+anonymous-control	68.0	anonymous	True	False	System.DmlException: Insert failed. First exception on row 0; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, NRvDmlControl: execution of BeforeInsert\n\ncaused by: System.IllegalArgumentException: GLADE_INT6_TRIGGER_CONTROL\n\nTrigger.NRvDmlControl: line 2, column 1: []	n/a	59.0	0
+istest-control	59.0	istest	True	True	triggerFailureType=Pass	59.0	59.0	0

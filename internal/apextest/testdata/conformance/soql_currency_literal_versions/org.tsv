@@ -1,0 +1,11 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+ccy_active_currencies	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|active_currencies|RATES=USD:1.000000:true:true	61.0	n/a	n/a
+ccy_active_currencies	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|active_currencies|RATES=USD:1.000000:true:true	62.0	n/a	n/a
+ccy_negative_literal	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|negative_literal|ROWS=0	61.0	n/a	n/a
+ccy_negative_literal	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|negative_literal|ROWS=0	62.0	n/a	n/a
+ccy_positive_literal	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|positive_literal|ROWS=1	61.0	n/a	n/a
+ccy_positive_literal	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|positive_literal|ROWS=1	62.0	n/a	n/a
+ccy_raw_number_control	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	61.0	n/a	n/a
+ccy_raw_number_control	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	62.0	n/a	n/a
+ccy_static_inline	61.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	61.0	n/a	n/a
+ccy_static_inline	62.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	62.0	n/a	n/a

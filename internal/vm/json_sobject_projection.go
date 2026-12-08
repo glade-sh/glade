@@ -11,6 +11,7 @@ import (
 // JSON retains the populated query projection, independently of the readable
 // field set and Apex's record display order. Text stores canonical field names;
 // Fields holds implicit subquery join values without exposing them to getters.
+// List names query aliases replaced by a readable relationship key on the wire.
 const jsonSObjectQueryProjectionField = "__glade_json_query_projection"
 
 func jsonProjectedSObjectValue(value Value) Value {
@@ -54,6 +55,9 @@ func jsonSerializedSObjectFieldNames(value Value) []string {
 	// including assignment of null, appends it (queryThenWrite native rows).
 	for _, field := range explicitSObjectFieldNamesInInsertionOrder(value) {
 		appendField(field)
+	}
+	for _, alias := range projection.List {
+		delete(available, strings.ToLower(alias.Text))
 	}
 	for _, field := range fields {
 		appendField(field)
@@ -109,10 +113,23 @@ func (vm *VM) markJSONQueryProjection(value *Value, paths []string, children []s
 		value.Fields[name] = parent
 		appendField(name)
 	}
+	projection := String("")
 	for _, child := range children {
-		appendField(child.Relationship)
+		name := child.Relationship
+		if canonical := vm.canonicalChildRelationshipName(value.Type, name); canonical != "" && !strings.EqualFold(name, canonical) {
+			// Keep a declared project lookup under its own name even when
+			// the record also exposes a colliding standard relationship.
+			lookup := vm.sObjectChildRelationshipLookup(value.Type, name)
+			if lookup.OK && !vm.jsonAcceptsStandardChildName(value.Type, name, lookup) &&
+				vm.jsonAcceptsStandardChildName(value.Type, canonical, lookup) {
+				projection.List = append(projection.List, String(name))
+				name = canonical
+			}
+		}
+		appendField(name)
 	}
-	value.Fields[jsonSObjectQueryProjectionField] = String(strings.Join(ordered, "\x00"))
+	projection.Text = strings.Join(ordered, "\x00")
+	value.Fields[jsonSObjectQueryProjectionField] = projection
 }
 
 func (vm *VM) markJSONSubqueryProjection(value *Value, parentObject, relationship string, parentID storage.ID) {

@@ -19,7 +19,7 @@ func TestNativeLocaleAPI68DMLControls(t *testing.T) {
 		{"en_BR", true}, {"en_MX", true}, {"en_SA", true}, {"en-GB", false},
 	} {
 		t.Run(row.value, func(t *testing.T) {
-			err := validateRestrictedPicklistField("User", "LocaleSidKey", field, storage.StringValue(row.value))
+			err := validateRestrictedPicklistField(&storage.Record{Object: "User"}, "LocaleSidKey", field, storage.StringValue(row.value))
 			if (err == nil) != row.valid {
 				t.Fatalf("locale %s valid=%v: %v", row.value, row.valid, err)
 			}

@@ -82,11 +82,11 @@ func TestExactDigestRunnerNeighborOutcome(t *testing.T) {
 			t.Fatal(err)
 		}
 		data = []byte(strings.ReplaceAll(string(data), index.Project.Root, "<project>"))
-		// Same fixture on the sequential origin/main control. Durations and
-		// the temporary project root are the only normalized fields.
-		want := "2df387055d80d65136a5d2370df5c808dff3fbf1bb08355df4b695f1bf329c05"
+		// Pin the full report, including the default REST API version. Only
+		// durations and the temporary project root are normalized.
+		want := "4c6cffb4d1b0b7003baf9374b90fb983fe475005aa8bb1054a4bf6c90888fba4"
 		if rejected {
-			want = "49ebfbe3a0ea5b3e53e7683a93f25219aaa8f1b8f29526fb1ebdaa3583cb466e"
+			want = "2161e852d756725685e61e3b65b814aab58dcdd6f5e3f0dfbf1798bd7486b826"
 		}
 		if got := fmt.Sprintf("%x", sha256.Sum256(data)); got != want {
 			t.Fatalf("rejected=%t report=%s, want %s: %s", rejected, got, want, data)

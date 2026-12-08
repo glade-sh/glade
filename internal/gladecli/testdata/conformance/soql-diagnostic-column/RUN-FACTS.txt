@@ -1,0 +1,7 @@
+Source: an archived campaign branch 1099bcfca9d55def8d7e7a7607d30c15125c7365
+Oracle path: archived-advisor/oracle/families/soql-diagnostic-column
+Capture: Salesforce native observations retained in the 2026-11-24 Tier 1 triage. Scratch cleanup verified by the advisor.
+Inputs: cases.tsv and the unchanged Apex sources. Each saved source uses the API version in the row.
+Observation: org.tsv preserves the original route, normalized result, and all captured diagnostic fields.
+Boundaries: FIELDS changes at API 51.0 (version error replaced by a shape error or execution). The four child-query probes compile at API 61.0.
+Replay: glade test --json through the same saved class. Compile rows compare the Apex line and column and the complete message, including the query-relative caret. Successful compilation rows compare the selected test outcome.

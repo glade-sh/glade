@@ -1,0 +1,1 @@
+public class NeighborTypes { public virtual class Base {} public virtual class Mid extends Base {} public class Leaf extends Mid {} public interface Contract {} public class Impl implements Contract {} }

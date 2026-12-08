@@ -17,8 +17,6 @@ func (e *Engine) afterInsertSObject(objectName string, record storage.Record) er
 		return e.afterInsertContentVersion(record)
 	case "ContentDistribution":
 		e.afterInsertContentDistribution(record.ID)
-	case "EmailMessage":
-		return e.afterInsertEmailMessage(record)
 	case "User":
 		e.afterInsertUser(record)
 		e.afterInsertPortalUser(record)

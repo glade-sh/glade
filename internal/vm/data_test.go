@@ -620,7 +620,9 @@ System.assertEquals('board-1', rows[0].External_Key__c);
 
 func TestExecDynamicSOQLFindsStandardObjectFieldsUsedByDeleteRetry(t *testing.T) {
 	program, err := CompileAnonymous(`
-Contact c = new Contact(LastName = 'Hopkins', MobilePhone = 'provider-externalId');
+Account owner = new Account(Name = 'Owner');
+insert owner;
+Contact c = new Contact(LastName = 'Hopkins', MobilePhone = 'provider-externalId', AccountId = owner.Id);
 insert c;
 Asset board = new Asset(Name = '123456');
 board.ExternalIdentifier = 'board-externalId';
@@ -660,6 +662,7 @@ System.assert(byId.containsKey(board.Id));
 			Fields: map[string]storage.Field{
 				"LastName":    {APIName: "LastName", Type: storage.FieldString},
 				"MobilePhone": {APIName: "MobilePhone", Type: storage.FieldString},
+				"AccountId":   {APIName: "AccountId", Type: storage.FieldReference, ReferenceTo: []string{"Account"}, RelationshipName: "Account"},
 			},
 		},
 		Records: make(map[storage.ID]storage.Record),
@@ -1837,7 +1840,8 @@ EmailMessage message = new EmailMessage(
 Database.SaveResult result = Database.insert(message, false);
 System.assert(result.isSuccess(), String.valueOf(result.getErrors()));
 System.assertEquals(1, [SELECT COUNT() FROM EmailMessage]);
-System.assertEquals(1, [SELECT COUNT() FROM EmailMessageRelation]);
+System.assertEquals(2, [SELECT COUNT() FROM EmailMessageRelation WHERE EmailMessageId=:message.Id]);
+System.assertEquals(1, [SELECT COUNT() FROM EmailMessageRelation WHERE EmailMessageId=:message.Id AND RelationType='ToAddress' AND RelationId=null]);
 `)
 	if err != nil {
 		t.Fatal(err)
@@ -2016,7 +2020,7 @@ System.assertEquals(null, holder.CartItem.Customer__c);
 func TestExecSchemaSObjectFieldMapKeySetReturnsCanonicalFieldNames(t *testing.T) {
 	program, err := CompileAnonymous(`
 Map<String, Schema.SObjectField> fields = Schema.SObjectType.Account.fields.getMap();
-System.assertNotEquals(null, fields.get('account.billingaddress'));
+System.assertEquals(null, fields.get('account.billingaddress'));
 System.assertNotEquals(null, fields.get('pkg__BillingAddress'));
 System.assert(fields.keySet().contains('billingaddress'));
 System.assert(!fields.keySet().contains('BillingAddress'));
@@ -11878,6 +11882,7 @@ System.assert(viewingUrl.contains('/' + Widget__c.SObjectType.getDescribe().getK
 		t.Fatal(err)
 	}
 	machine := New(nil)
+	machine.EnableLocalDescribeAliases()
 	org := testDataOrg()
 	// R239/R240 use a tab whose SObject exists in the configured schema.
 	org.Objects["Widget__c"] = storage.ObjectState{
@@ -16295,6 +16300,50 @@ System.assertEquals(0, rows.size());
 	}
 }
 
+func TestExecShiftDmlExceptionCountsFailedRows(t *testing.T) {
+	program, err := CompileAnonymous(`
+Shift missingBoth = new Shift();
+Shift missingStart = new Shift(EndTime = Datetime.newInstanceGmt(2034, 3, 3, 12, 0, 0));
+Database.SaveResult partial = Database.insert(missingBoth, false);
+System.assertEquals(2, partial.getErrors().size());
+System.assertEquals(new List<String>{'StartTime'}, partial.getErrors()[0].getFields());
+System.assertEquals(new List<String>{'EndTime'}, partial.getErrors()[1].getFields());
+
+Boolean singleCaught = false;
+try {
+	insert missingBoth;
+} catch (DmlException e) {
+	singleCaught = true;
+	System.assertEquals(1, e.getNumDml());
+	System.assertEquals(0, e.getDmlIndex(0));
+	System.assertEquals(new List<String>{'StartTime'}, e.getDmlFieldNames(0));
+}
+System.assert(singleCaught);
+Boolean multipleCaught = false;
+try {
+	Database.insert(new List<Shift>{missingBoth, missingStart}, true);
+} catch (DmlException e) {
+	multipleCaught = true;
+	System.assertEquals(2, e.getNumDml());
+	System.assertEquals(0, e.getDmlIndex(0));
+	System.assertEquals(1, e.getDmlIndex(1));
+	System.assertEquals(new List<String>{'StartTime'}, e.getDmlFieldNames(0));
+	System.assertEquals(new List<String>{'StartTime'}, e.getDmlFieldNames(1));
+}
+System.assert(multipleCaught);
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	machine := New(nil)
+	org := storage.NewOrgState()
+	storage.EnsureStandardObject(&org, "Shift")
+	machine.SetOrg(&org)
+	if _, err := machine.Execute(program); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestExecDMLStatementValidationFailureThrowsDmlException(t *testing.T) {
 	program, err := CompileAnonymous(`
 Boolean caught = false;
@@ -19146,7 +19195,7 @@ Object badResult = Database.insert(bad, false);
 System.assert(!badResult.isSuccess(), 'bad lookup insert should fail');
 List<Object> badErrors = badResult.getErrors();
 Object badError = badErrors.get(0);
-System.assertEquals(System.StatusCode.FIELD_INTEGRITY_EXCEPTION, badError.getStatusCode());
+System.assertEquals(System.StatusCode.INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, badError.getStatusCode());
 
 Contact good = new Contact(LastName = 'Jones', AccountId = created.getId());
 insert good;

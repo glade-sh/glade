@@ -26,3 +26,9 @@ func writeParseCLIJSONEnvelope(w io.Writer, env cliJSONEnvelope) error {
 	_, err = w.Write(data)
 	return err
 }
+
+func streamCLIJSONEnvelope(w io.Writer, env cliJSONEnvelope) error {
+	env.SchemaVersion = cliJSONSchemaVersion
+	enc := jsontext.NewEncoder(w, json.DefaultOptionsV1(), jsontext.WithIndent("  "))
+	return jsonv2.MarshalEncode(enc, env)
+}

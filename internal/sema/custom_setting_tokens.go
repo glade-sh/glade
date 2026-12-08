@@ -7,6 +7,10 @@ import "strings"
 // Partial, external-package, value-bound and chained token forms retain their
 // existing policy. Ordinary objects are covered only for SetupOwnerId here.
 func (a *Analyzer) customSettingTokenMessage(name string, scope irSemaScope, model *semaTypeMemberView) string {
+	// Only a two-part name can be a custom setting field token.
+	if strings.Count(name, ".") != 1 {
+		return ""
+	}
 	parts := strings.Split(name, ".")
 	if len(parts) != 2 || strings.EqualFold(parts[1], "class") || !semaLooksLikeSObjectFieldTokenInModel(name, model) {
 		return ""

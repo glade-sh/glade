@@ -51,3 +51,44 @@ System.assertEquals(false, String.valueOf(row.OwnerId).startsWith('00G'));
 		}
 	}
 }
+
+func TestCaseDefaultAssignmentWithoutActiveRule(t *testing.T) {
+	// A default-rule insert succeeds without firing update triggers. An
+	// ordinary update still reaches the trigger and rejects the same Case.
+	for _, api := range []string{"50.0", "68.0"} {
+		t.Run(api, func(t *testing.T) {
+			options := vm.CompileOptions{APIVersion: api}
+			trigger, err := vm.CompileAnonymousWithOptions(
+				"for (Case row : Trigger.new) { row.addError('Update rejected'); }", options)
+			if err != nil {
+				t.Fatal(err)
+			}
+			program, err := vm.CompileAnonymousWithOptions(`
+Case row = new Case(Subject='Reject', Origin='Web', Status='New');
+Database.DMLOptions opts = new Database.DMLOptions();
+opts.assignmentRuleHeader.useDefaultRule = true;
+System.assert(Database.insert(row, opts).isSuccess());
+Database.SaveResult result = Database.update(row, false);
+System.assertEquals(false, result.isSuccess());
+System.assertEquals('Update rejected', result.getErrors()[0].getMessage());
+`, options)
+			if err != nil {
+				t.Fatal(err)
+			}
+			org := storage.NewOrgState()
+			org.APIVersion = api
+			storage.EnsureStandardObject(&org, "Case")
+			machine := vm.New(nil)
+			machine.SetOrg(&org)
+			if err := machine.RegisterTrigger(vm.Trigger{
+				Name: "RejectCaseUpdate", Object: "Case", Operation: "update",
+				Timing: "before", APIVersion: api, Program: trigger,
+			}); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := machine.Execute(program); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}

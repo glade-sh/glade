@@ -12,8 +12,10 @@ import (
 	"runtime"
 	"sort"
 	"strings"
+	"sync/atomic"
 	"time"
 
+	"github.com/glade-sh/glade/internal/filestamp"
 	"github.com/glade-sh/glade/internal/inputview"
 	"github.com/glade-sh/glade/internal/namespaceremap"
 	"github.com/glade-sh/glade/internal/project"
@@ -22,13 +24,16 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-// Version 16 rejects org snapshots without component-tab bundle identities.
-const Version = 16
+// Version 17: the default UserLicense seed gains UsedLicenses.
+const Version = 17
 
 const manifestSchemaVersion = 1
 
-// DAPCacheVersion rejects debugger snapshots without component-tab bundle identities.
-const DAPCacheVersion = 6
+// DAPCacheVersion tracks shared invalidations. DAP was at 27 when Version was 16
+// because it also versions debugger-specific data. Version + 14 also requires
+// numeric execution versions for prefixed Apex sidecars, superseding both the
+// UserLicense seed key (28) and the prefixed-sidecar key (30).
+const DAPCacheVersion = Version + 14
 
 // SubdirTest is the on-disk cache directory used by glade test.
 const SubdirTest = ".glade/test"
@@ -43,6 +48,11 @@ type CompiledRuntime struct {
 	Classes   []vm.Class           `json:"classes,omitempty"`
 	Triggers  []vm.Trigger         `json:"triggers,omitempty"`
 	PageNames []string             `json:"pageNames,omitempty"`
+	// PageSourcesValidated marks registrations validated against source files alone.
+	PageSourcesValidated bool `json:"pageSourcesValidated,omitempty"`
+	// PageRegistryCandidates holds rejected source files that an in-memory
+	// accepted definition could replace, grouped by project root.
+	PageRegistryCandidates map[string][]string `json:"pageRegistryCandidates,omitempty"`
 }
 
 type Entry struct {
@@ -98,10 +108,66 @@ type WriteStats struct {
 // ValidatedInput is an immutable, content-exact startup-cache input
 // generation. Cache readers may share one proof for a request instead of
 // repeating project loading, directory discovery, and file hashing.
+//
+// A source digest snapshot says which bytes an index was built from, not what
+// the files hold now. The proof may carry a snapshot digest for an Apex source
+// without reading the file only when the caller's current-digest lookup
+// returned it; the caller then stands behind it (the test runner's lookup is
+// its generation seal). An Apex digest taken from the snapshot alone is
+// recorded as unproven, and a freshness decision reads that file.
 type ValidatedInput struct {
-	projectRoot string
-	manifest    Manifest
-	digest      string
+	hasApplicationFiles bool
+	projectRoot         string
+	manifest            Manifest
+	digest              string
+	// unproven are the absolute paths whose manifest digest came from the
+	// snapshot with no current-digest lookup behind it.
+	unproven []string
+	// current is the caller's current-digest lookup, kept for the live
+	// comparison a timestamp-only difference falls back to.
+	current currentDigests
+}
+
+// currentDigests is a caller's lookup of digests it holds for the current
+// content of selected paths. A miss means the file must be read.
+type currentDigests struct {
+	eligible func(string) bool
+	lookup   func(string) ([sha256.Size]byte, bool)
+}
+
+func newCurrentDigests(eligible func(string) bool, lookups []func(string) ([sha256.Size]byte, bool)) currentDigests {
+	if len(lookups) == 0 || lookups[0] == nil {
+		return currentDigests{}
+	}
+	return currentDigests{eligible: eligible, lookup: lookups[0]}
+}
+
+func (c currentDigests) digest(path string) ([sha256.Size]byte, bool) {
+	if c.lookup == nil || (c.eligible != nil && !c.eligible(path)) {
+		return [sha256.Size]byte{}, false
+	}
+	return c.lookup(path)
+}
+
+// inputReadHook observes every file this package reads to hash for a manifest
+// or a freshness decision.
+var inputReadHook atomic.Pointer[func(string)]
+
+// SetInputReadHookForTesting observes the files hashed from disk. The
+// returned function restores the previous hook.
+func SetInputReadHookForTesting(hook func(path string)) func() {
+	var next *func(string)
+	if hook != nil {
+		next = &hook
+	}
+	previous := inputReadHook.Swap(next)
+	return func() { inputReadHook.Store(previous) }
+}
+
+func observeInputRead(path string) {
+	if hook := inputReadHook.Load(); hook != nil {
+		(*hook)(path)
+	}
 }
 
 // ValidateInputWithSourceDigests builds one full content-hash proof for the
@@ -138,7 +204,8 @@ func validateInputWithSourceDigestsAndScope(projectRoot string, digests *typesys
 	if err != nil {
 		return nil, err
 	}
-	manifest, err := buildManifestWithSourceDigestsAndScope(root, loaded, true, digests, readFile, eligible, lookups...)
+	var unproven []string
+	manifest, err := buildManifestTracked(root, loaded, true, digests, readFile, eligible, &unproven, lookups...)
 	if err != nil {
 		return nil, err
 	}
@@ -151,9 +218,12 @@ func validateInputWithSourceDigestsAndScope(projectRoot string, digests *typesys
 	}
 	sum := sha256.Sum256(encoded)
 	return &ValidatedInput{
-		projectRoot: root,
-		manifest:    cloneManifest(manifest),
-		digest:      hex.EncodeToString(sum[:]),
+		hasApplicationFiles: len(loaded.ApplicationFiles) != 0,
+		projectRoot:         root,
+		manifest:            cloneManifest(manifest),
+		digest:              hex.EncodeToString(sum[:]),
+		unproven:            unproven,
+		current:             newCurrentDigests(eligible, lookups),
 	}, nil
 }
 
@@ -171,6 +241,41 @@ func (input *ValidatedInput) Digest() string {
 		return ""
 	}
 	return input.digest
+}
+
+// HasVisualforcePages reports whether the validated project inputs include page files.
+func (input *ValidatedInput) HasVisualforcePages() bool {
+	return input != nil && input.manifest.HasVisualforcePages()
+}
+
+// HasVisualforcePages reports whether the manifest lists page files.
+func (manifest Manifest) HasVisualforcePages() bool {
+	for _, file := range manifest.Files {
+		path := strings.ToLower(file.Path)
+		if strings.HasSuffix(path, ".page") || strings.HasSuffix(path, ".page-meta.xml") {
+			return true
+		}
+	}
+	return false
+}
+
+// HasApplicationFiles reports whether the validated project includes application metadata.
+func (input *ValidatedInput) HasApplicationFiles() bool {
+	return input != nil && input.hasApplicationFiles
+}
+
+// HasProfileFiles reports whether the validated project inputs include profiles.
+func (input *ValidatedInput) HasProfileFiles() bool {
+	if input == nil {
+		return false
+	}
+	for _, file := range input.manifest.Files {
+		path := strings.ToLower(file.Path)
+		if strings.HasSuffix(path, ".profile") || strings.HasSuffix(path, ".profile-meta.xml") {
+			return true
+		}
+	}
+	return false
 }
 
 // Manifest returns a detached copy so callers cannot mutate the proof.
@@ -394,7 +499,12 @@ func freshManifest(version int, entryProjectRoot, entryPlatformABI string, manif
 	return freshManifestWithSourceDigests(version, entryProjectRoot, entryPlatformABI, manifest, projectRoot, expectedVersion, nil, nil)
 }
 
-func freshManifestWithSourceDigests(version int, entryProjectRoot, entryPlatformABI string, manifest Manifest, projectRoot string, expectedVersion int, digests *typesys.SourceDigestSet, readFile func(string) ([]byte, error)) bool {
+// freshManifestWithSourceDigests reports whether manifest describes the files
+// on disk. digests, the caller's snapshot, only rejects early: an entry whose
+// Apex digest differs from the snapshot is not the caller's generation. It
+// never stands in for a file's bytes. Every file is read and hashed unless
+// one of current vouches for its digest.
+func freshManifestWithSourceDigests(version int, entryProjectRoot, entryPlatformABI string, manifest Manifest, projectRoot string, expectedVersion int, digests *typesys.SourceDigestSet, readFile func(string) ([]byte, error), current ...currentDigests) bool {
 	if version != expectedVersion || entryPlatformABI == "" || entryPlatformABI != currentPlatformABI() {
 		return false
 	}
@@ -416,30 +526,41 @@ func freshManifestWithSourceDigests(version int, entryProjectRoot, entryPlatform
 	if err != nil {
 		return false
 	}
-	current, err := buildManifestWithSourceDigests(root, loaded, false, digests, readFile)
-	if err != nil || !current.Complete {
+	live, err := buildManifestWithSourceDigests(root, loaded, false, digests, readFile)
+	if err != nil || !live.Complete {
 		return false
 	}
-	if manifest.SourceAPIVersion != current.SourceAPIVersion ||
-		manifest.Namespace != current.Namespace ||
-		manifest.ProjectDigest != current.ProjectDigest ||
-		!reflect.DeepEqual(manifest.Features, current.Features) ||
-		!sameFileMetadataSet(manifest.Files, current.Files) ||
-		!sameFileMetadataSet(manifest.ConfigFiles, current.ConfigFiles) ||
-		!sameDirectorySet(manifest.PackageRoots, current.PackageRoots) {
+	if manifest.SourceAPIVersion != live.SourceAPIVersion ||
+		manifest.Namespace != live.Namespace ||
+		manifest.ProjectDigest != live.ProjectDigest ||
+		!reflect.DeepEqual(manifest.Features, live.Features) ||
+		!sameFileMetadataSet(manifest.Files, live.Files) ||
+		!sameFileMetadataSet(manifest.ConfigFiles, live.ConfigFiles) ||
+		!sameDirectorySet(manifest.PackageRoots, live.PackageRoots) {
 		return false
+	}
+	var vouched currentDigests
+	if len(current) != 0 {
+		vouched = current[0]
 	}
 	apexDigests, useSnapshot := completeApexSourceDigests(loaded, digests)
 	savedFiles := append(append([]File(nil), manifest.Files...), manifest.ConfigFiles...)
-	currentFiles := append(append([]File(nil), current.Files...), current.ConfigFiles...)
+	liveFiles := append(append([]File(nil), live.Files...), live.ConfigFiles...)
 	for i, fp := range savedFiles {
-		// A reused source digest is tied to its original generation. If the
-		// timestamp changed, hash the current file rather than trusting it.
-		sameGeneration := fp.ModTime == currentFiles[i].ModTime
-		fp.ModTime = currentFiles[i].ModTime
+		// The saved timestamp may be from another generation of the same
+		// bytes; the content decides.
+		fp.ModTime = liveFiles[i].ModTime
 		absPath := filepath.Clean(filepath.Join(root, filepath.FromSlash(fp.Path)))
-		digest, isApex := apexDigests[absPath]
-		if !fileFingerprintMatchesWithSourceDigest(root, fp, true, digest, useSnapshot && isApex && sameGeneration, readFile) {
+		if digest, isApex := apexDigests[absPath]; useSnapshot && isApex && hex.EncodeToString(digest[:]) != fp.SHA256 {
+			return false
+		}
+		if digest, ok := vouched.digest(absPath); ok {
+			if len(fp.SHA256) != sha256.Size*2 || hex.EncodeToString(digest[:]) != fp.SHA256 {
+				return false
+			}
+			continue
+		}
+		if !fileFingerprintMatchesWithSourceDigest(root, fp, true, [sha256.Size]byte{}, false, readFile) {
 			return false
 		}
 	}
@@ -459,12 +580,36 @@ func freshManifestWithValidatedInput(version int, entryProjectRoot, entryPlatfor
 		return false
 	}
 	if reflect.DeepEqual(manifest, input.manifest) {
-		return true
+		return input.unprovenMatch(root, manifest)
 	}
 	// A supplied source-digest snapshot can predate a timestamp change.
 	// Validate against live bytes before relaxing cross-generation timestamps.
 	return sameManifestContent(manifest, input.manifest) &&
-		freshManifestWithSourceDigests(version, entryProjectRoot, entryPlatformABI, manifest, root, expectedVersion, nil, nil)
+		freshManifestWithSourceDigests(version, entryProjectRoot, entryPlatformABI, manifest, root, expectedVersion, nil, nil, input.current)
+}
+
+// unprovenMatch reads every file whose digest the proof took from a snapshot
+// on trust and compares it with the saved fingerprint. A proof built with a
+// current-digest lookup for all its Apex sources has none and reads nothing.
+func (input *ValidatedInput) unprovenMatch(root string, saved Manifest) bool {
+	if len(input.unproven) == 0 {
+		return true
+	}
+	fingerprints := make(map[string]File, len(saved.Files))
+	for _, fp := range saved.Files {
+		fingerprints[fp.Path] = fp
+	}
+	for _, path := range input.unproven {
+		rel, err := filepath.Rel(root, path)
+		if err != nil {
+			return false
+		}
+		fp, ok := fingerprints[filepath.ToSlash(filepath.Clean(rel))]
+		if !ok || !fileFingerprintMatches(root, fp, true) {
+			return false
+		}
+	}
+	return true
 }
 
 // sameManifestContent compares fully validated generations without changing
@@ -518,6 +663,13 @@ func buildManifestWithSourceDigests(projectRoot string, p project.Project, inclu
 }
 
 func buildManifestWithSourceDigestsAndScope(projectRoot string, p project.Project, includeHashes bool, digests *typesys.SourceDigestSet, readFile func(string) ([]byte, error), eligible func(string) bool, lookups ...func(string) ([sha256.Size]byte, bool)) (Manifest, error) {
+	return buildManifestTracked(projectRoot, p, includeHashes, digests, readFile, eligible, nil, lookups...)
+}
+
+// buildManifestTracked also appends to unproven the absolute path of every
+// Apex source whose digest it took from the snapshot without a current-digest
+// lookup returning it.
+func buildManifestTracked(projectRoot string, p project.Project, includeHashes bool, digests *typesys.SourceDigestSet, readFile func(string) ([]byte, error), eligible func(string) bool, unproven *[]string, lookups ...func(string) ([sha256.Size]byte, bool)) (Manifest, error) {
 	root, err := filepath.Abs(projectRoot)
 	if err != nil {
 		return Manifest{}, err
@@ -529,11 +681,19 @@ func buildManifestWithSourceDigestsAndScope(projectRoot string, p project.Projec
 		inputs = nil
 	}
 	apexDigests, useSnapshot := completeApexSourceDigests(p, digests)
+	vouched := newCurrentDigests(eligible, lookups)
 	paths := make([]File, 0, 128)
 	for _, manifestProject := range manifestProjects(p) {
 		for _, file := range deduplicateStrings(appendProjectFilesFromProject(manifestProject)) {
 			abs := absoluteProjectPath(manifestProject.Root, file)
 			digest, isApex := apexDigests[filepath.Clean(abs)]
+			if includeHashes && useSnapshot && isApex {
+				if current, ok := vouched.digest(abs); ok {
+					digest = current
+				} else if unproven != nil {
+					*unproven = append(*unproven, filepath.Clean(abs))
+				}
+			}
 			fp, err := fingerprintInputForScope(inputs, root, abs, includeHashes, digest, useSnapshot && isApex, readFile, eligible, lookups...)
 			if err != nil {
 				return incompleteManifest(root, p), err
@@ -614,7 +774,7 @@ func buildManifestWithSourceDigestsAndScope(projectRoot string, p project.Projec
 	// the cached shape and its edits invalidate the entry.
 	features := append([]string(nil), project.StandardFieldPolicyFeatures(project.Project{Root: root})...)
 	if p.Root != "" {
-		features = append([]string(nil), project.StandardFieldPolicyFeatures(p)...)
+		features = append([]string(nil), project.RuntimeOrgShapeFeatures(p)...)
 	}
 	sort.Strings(features)
 	digest, err := semanticProjectDigest(root, p, features)
@@ -794,54 +954,21 @@ func fileFingerprintMatchesWithSourceDigest(projectRoot string, expected File, r
 		if err != nil {
 			return !required && errors.Is(err, os.ErrNotExist)
 		}
-		if info.IsDir() || info.Size() != expected.Size || info.ModTime().UnixNano() != expected.ModTime {
+		if !fingerprintMetadataMatches(info, expected) {
 			return false
 		}
-		return len(expected.SHA256) == sha256.Size*2 && hex.EncodeToString(digest[:]) == expected.SHA256
-	}
-	if readFile == nil {
-		file, err := os.Open(absPath)
+	} else {
+		var err error
+		_, digest, err = hashStartupInput(absPath, readFile, &expected)
 		if err != nil {
 			return !required && errors.Is(err, os.ErrNotExist)
 		}
-		defer file.Close()
-		info, err := file.Stat()
-		if err != nil {
-			return false
-		}
-		if info.IsDir() || info.Size() != expected.Size || info.ModTime().UnixNano() != expected.ModTime {
-			return false
-		}
-		hasher := sha256.New()
-		if _, err := io.Copy(hasher, file); err != nil {
-			return false
-		}
-		after, err := file.Stat()
-		if err != nil || after.Size() != info.Size() || after.ModTime() != info.ModTime() {
-			return false
-		}
-		got := hex.EncodeToString(hasher.Sum(nil))
-		return len(expected.SHA256) == sha256.Size*2 && got == expected.SHA256
 	}
+	return len(expected.SHA256) == sha256.Size*2 && hex.EncodeToString(digest[:]) == expected.SHA256
+}
 
-	info, err := os.Stat(absPath)
-	if err != nil {
-		return !required && errors.Is(err, os.ErrNotExist)
-	}
-	if info.IsDir() || info.Size() != expected.Size || info.ModTime().UnixNano() != expected.ModTime {
-		return false
-	}
-	data, err := readFile(absPath)
-	if err != nil {
-		return false
-	}
-	after, err := os.Stat(absPath)
-	if err != nil || after.Size() != info.Size() || after.ModTime() != info.ModTime() {
-		return false
-	}
-	gotDigest := sha256.Sum256(data)
-	got := hex.EncodeToString(gotDigest[:])
-	return len(expected.SHA256) == sha256.Size*2 && got == expected.SHA256
+func fingerprintMetadataMatches(info os.FileInfo, expected File) bool {
+	return !info.IsDir() && info.Size() == expected.Size && info.ModTime().UnixNano() == expected.ModTime
 }
 
 func statFile(projectRoot, absPath string) (File, bool) {
@@ -857,50 +984,13 @@ func fingerprintFile(projectRoot, path string, includeHash bool) (File, error) {
 }
 
 func fingerprintFileWithSourceDigest(projectRoot, path string, includeHash bool, digest [sha256.Size]byte, useDigest bool, readFile func(string) ([]byte, error)) (File, error) {
-	if useDigest {
-		info, err := os.Stat(path)
-		if err != nil {
-			return File{}, err
-		}
-		fp, err := fileFingerprintFromInfo(projectRoot, path, info)
-		if err != nil {
-			return File{}, err
-		}
-		if includeHash {
-			fp.SHA256 = hex.EncodeToString(digest[:])
-		}
-		return fp, nil
+	var info os.FileInfo
+	var err error
+	if includeHash && !useDigest {
+		info, digest, err = hashStartupInput(path, readFile, nil)
+	} else {
+		info, err = os.Stat(path)
 	}
-	if readFile == nil {
-		file, err := os.Open(path) // #nosec G304 -- callers pass a discovered project input path; this function fingerprints that exact file.
-		if err != nil {
-			return File{}, err
-		}
-		defer file.Close()
-		info, err := file.Stat()
-		if err != nil {
-			return File{}, err
-		}
-		fp, err := fileFingerprintFromInfo(projectRoot, path, info)
-		if err != nil {
-			return File{}, err
-		}
-		if !includeHash {
-			return fp, nil
-		}
-		hasher := sha256.New()
-		if _, err := io.Copy(hasher, file); err != nil {
-			return File{}, err
-		}
-		after, err := file.Stat()
-		if err != nil || after.Size() != info.Size() || after.ModTime() != info.ModTime() {
-			return File{}, errors.New("startup cache input changed while hashing")
-		}
-		fp.SHA256 = hex.EncodeToString(hasher.Sum(nil))
-		return fp, nil
-	}
-
-	info, err := os.Stat(path)
 	if err != nil {
 		return File{}, err
 	}
@@ -908,20 +998,69 @@ func fingerprintFileWithSourceDigest(projectRoot, path string, includeHash bool,
 	if err != nil {
 		return File{}, err
 	}
-	if !includeHash {
-		return fp, nil
+	if includeHash {
+		fp.SHA256 = hex.EncodeToString(digest[:])
 	}
-	data, err := readFile(path)
-	if err != nil {
-		return File{}, err
-	}
-	after, err := os.Stat(path)
-	if err != nil || after.Size() != info.Size() || after.ModTime() != info.ModTime() {
-		return File{}, errors.New("startup cache input changed while hashing")
-	}
-	gotDigest := sha256.Sum256(data)
-	fp.SHA256 = hex.EncodeToString(gotDigest[:])
 	return fp, nil
+}
+
+var errStartupInputChanged = errors.New("startup cache input changed while hashing")
+
+// hashStartupInput retries a read once if the opened file no longer matches
+// the path. A disappearing input on retry is drift, even for an optional file.
+func hashStartupInput(path string, readFile func(string) ([]byte, error), expected *File) (os.FileInfo, [sha256.Size]byte, error) {
+	info, digest, err := hashStartupInputOnce(path, readFile, expected)
+	if !errors.Is(err, errStartupInputChanged) {
+		return info, digest, err
+	}
+	info, digest, err = hashStartupInputOnce(path, readFile, expected)
+	if errors.Is(err, os.ErrNotExist) {
+		err = errStartupInputChanged
+	}
+	return info, digest, err
+}
+
+func hashStartupInputOnce(path string, readFile func(string) ([]byte, error), expected *File) (os.FileInfo, [sha256.Size]byte, error) {
+	var digest [sha256.Size]byte
+	file, err := os.Open(path) // #nosec G304 -- path is a discovered project input.
+	if err != nil {
+		return nil, digest, err
+	}
+	defer file.Close()
+
+	info, before, beforeOK := filestamp.FstatWithInfo(file)
+	if info == nil {
+		return nil, digest, errStartupInputChanged
+	}
+	if info.IsDir() {
+		return nil, digest, errors.New("startup cache input is a directory")
+	}
+	if expected != nil && !fingerprintMetadataMatches(info, *expected) {
+		return nil, digest, errors.New("startup cache input metadata does not match")
+	}
+	if readFile == nil {
+		observeInputRead(path)
+		hasher := sha256.New()
+		if _, err := io.Copy(hasher, file); err != nil {
+			return nil, digest, err
+		}
+		hasher.Sum(digest[:0])
+	} else {
+		data, err := readFile(path)
+		if err != nil {
+			return nil, digest, err
+		}
+		digest = sha256.Sum256(data)
+	}
+
+	// A descriptor is still readable after an atomic save replaces its path.
+	// Compare against the live path to bind both identity and content stamp.
+	live, after, afterOK := filestamp.StatWithInfo(path)
+	if live == nil || !os.SameFile(info, live) || info.Size() != live.Size() ||
+		!info.ModTime().Equal(live.ModTime()) || (beforeOK && (!afterOK || before != after)) {
+		return nil, digest, errStartupInputChanged
+	}
+	return info, digest, nil
 }
 
 func fileFingerprintFromInfo(projectRoot, path string, info os.FileInfo) (File, error) {
@@ -1041,6 +1180,7 @@ func deduplicateFileFingerprints(values []File) []File {
 }
 
 type semanticProject struct {
+	CustomLabelValueSemantics string                     `json:"customLabelValueSemantics,omitempty"`
 	Root                      string                     `json:"root"`
 	Namespace                 string                     `json:"namespace,omitempty"`
 	SourceAPIVersion          string                     `json:"sourceApiVersion,omitempty"`
@@ -1094,6 +1234,10 @@ func projectSemantics(root string, p project.Project, seen map[string]bool) sema
 		SourceAPIVersion:          p.SourceAPIVersion,
 		PackageDirectories:        canonicalPackageDirectories(p.PackageDirectories),
 		NamespaceRemapFingerprint: namespaceremap.Fingerprint(p.NamespaceRemaps),
+	}
+	if len(p.LabelFiles) != 0 {
+		// Older cached orgs lost next-line and nonbreaking spaces from custom labels.
+		out.CustomLabelValueSemantics = "edge-whitespace-v1"
 	}
 	for _, dir := range p.ExtraMetadataDirs {
 		out.ExtraMetadataDirs = append(out.ExtraMetadataDirs, semanticPath(root, dir))

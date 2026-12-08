@@ -1,0 +1,31 @@
+Trigger assertion wrapping in Account before-insert and after-insert triggers
+
+On 2026-12-02 from 07:13 to 07:36 UTC, one fresh Developer edition scratch org
+ran the 197 existing cases at APIs 50.0 through 61.0, 63.0 through 66.0, and 68.0.
+The original API 62.0 and 67.0 rows retain their original values and line numbers.
+
+Each deployment used the checked-in force-app sources. The project, four Apex
+classes, trigger metadata and API requests all used the version under test.
+Tooling queries verified the saved API version of all five deployed components.
+
+At each version, Tooling runTestsSynchronous ran all 112 methods of TWTests.
+For the 86 assertion reporters the value is the text following the first
+"Actual: " in the failure. The 26 uncaught tests retain the full exception
+message and test stack, separated by a pipe.
+
+The 78 anonymous helper calls ran together using sf apex run. cells.apex
+reconstructs their order from TWTests and preserves the blank lines for the
+mixed-list calls that only run in named tests. Each debug marker transported
+the UTF-8 value as base64 to preserve newlines and literal pipe characters.
+Seven separate Tooling executeAnonymous requests ran the uncaught single
+inserts and recorded exceptionMessage verbatim.
+
+Deployment succeeded at all 17 requested versions. The recapture added 3,349 observations.
+The full table contains 3,743 observations across 19 API versions.
+For each case, Salesforce returned the same value at every captured API.
+The scratch org was deleted and its absence verified in the Dev Hub.
+
+An independent capture on 2026-12-02 from 07:45 to 07:55 UTC used one fresh
+Developer scratch org and the same 17 missing API versions. All 3,349 new
+status and value pairs matched by API, context and case. Deletion of that
+scratch org was also verified in the Dev Hub.

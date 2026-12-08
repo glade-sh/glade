@@ -205,10 +205,24 @@ func TestURADirectCarryNative(t *testing.T) {
 		return fmt.Sprint(groups[i]) < fmt.Sprint(groups[j])
 	})
 	seenGap := map[string]bool{}
+	// Groups are ordered by sharing model and API. Keep only the fixtures
+	// for the current pair; every probe still gets its own execution org.
+	fixtures := make(map[[2]string]uraCarryFixture)
+	var previous [2]string
 	for _, g := range groups {
+		if shape := [2]string{g.owd, g.api}; shape != previous {
+			clear(fixtures)
+			previous = shape
+		}
 		g := g
 		t.Run(strings.Join([]string{g.owd, g.api, g.class, g.probe, g.object, g.grant}, "/"), func(t *testing.T) {
-			got := uraCarryRun(t, g.owd, g.api, g.class, g.sharing, g.probe, g.object, g.grant)
+			key := [2]string{g.object, g.grant}
+			seed, ok := fixtures[key]
+			if !ok {
+				seed = prepareURACarryFixture(t, g.owd, g.api, g.object, g.grant)
+				fixtures[key] = seed
+			}
+			got := uraCarryRun(t, seed, g.api, g.class, g.sharing, g.probe, g.object)
 			for key, native := range want[g] {
 				gap := strings.Join([]string{g.owd, g.api, g.class, g.probe, g.object, g.grant, key}, "/")
 				match := reflect.DeepEqual(got[key], native)
@@ -232,11 +246,16 @@ func TestURADirectCarryNative(t *testing.T) {
 	}
 }
 
-func uraCarryRun(t *testing.T, owd, api, class, sharing, probe, object, grant string) map[string]any {
+type uraCarryFixture struct {
+	org                storage.OrgState
+	other, other2, acc storage.ID
+}
+
+const uraCarryActor storage.ID = "005000000000098"
+
+func prepareURACarryFixture(t *testing.T, owd, api, object, grant string) uraCarryFixture {
 	t.Helper()
-	body, _ := uraCarryProbe(probe, object)
-	org := testDataOrg()
-	storage.EnsureDeterministicPlatformData(&org)
+	org := recordAccessPlatformSeed().Clone()
 	storage.EnsureStandardObject(&org, "Account")
 	storage.EnsureStandardObject(&org, object)
 	org.APIVersion = api
@@ -247,7 +266,6 @@ func uraCarryRun(t *testing.T, owd, api, class, sharing, probe, object, grant st
 			break
 		}
 	}
-	const actor storage.ID = "005000000000098"
 	const perm storage.ID = "0PS000000000098"
 	objectPerms := []storage.FixtureRecord{{Fields: map[string]storage.Value{"ParentId": storage.IDValue(perm), "SObjectType": storage.StringValue(object), "PermissionsRead": storage.BooleanValue(true), "PermissionsCreate": storage.BooleanValue(true), "PermissionsEdit": storage.BooleanValue(true), "PermissionsDelete": storage.BooleanValue(grant == "delete")}}}
 	if object != "Account" {
@@ -255,10 +273,10 @@ func uraCarryRun(t *testing.T, owd, api, class, sharing, probe, object, grant st
 	}
 	fixture := storage.NewFixture()
 	fixture.Objects = []storage.FixtureObject{
-		{Name: "User", Records: []storage.FixtureRecord{{ID: actor, Fields: map[string]storage.Value{"Username": storage.StringValue("carry@example.invalid"), "ProfileId": storage.IDValue(profile), "LastName": storage.StringValue("Carry")}}}},
+		{Name: "User", Records: []storage.FixtureRecord{{ID: uraCarryActor, Fields: map[string]storage.Value{"Username": storage.StringValue("carry@example.invalid"), "ProfileId": storage.IDValue(profile), "LastName": storage.StringValue("Carry")}}}},
 		{Name: "PermissionSet", Records: []storage.FixtureRecord{{ID: perm, Fields: map[string]storage.Value{"Name": storage.StringValue("Carry"), "Label": storage.StringValue("Carry")}}}},
 		{Name: "ObjectPermissions", Records: objectPerms},
-		{Name: "PermissionSetAssignment", Records: []storage.FixtureRecord{{Fields: map[string]storage.Value{"AssigneeId": storage.IDValue(actor), "PermissionSetId": storage.IDValue(perm)}}}},
+		{Name: "PermissionSetAssignment", Records: []storage.FixtureRecord{{Fields: map[string]storage.Value{"AssigneeId": storage.IDValue(uraCarryActor), "PermissionSetId": storage.IDValue(perm)}}}},
 	}
 	if err := storage.ApplyFixture(&org, fixture); err != nil {
 		t.Fatal(err)
@@ -284,9 +302,16 @@ func uraCarryRun(t *testing.T, owd, api, class, sharing, probe, object, grant st
 	accID := storage.ID(org.Objects["Account"].Definition.KeyPrefix + "000000000009")
 	put("Account", accID)
 	put(object, other, other2)
+	return uraCarryFixture{org: org, other: other, other2: other2, acc: accID}
+}
+
+func uraCarryRun(t *testing.T, seed uraCarryFixture, api, class, sharing, probe, object string) map[string]any {
+	t.Helper()
+	body, _ := uraCarryProbe(probe, object)
+	org := seed.org.CloneRuntimeFrozenShared()
 	machine := New(nil)
 	machine.SetOrg(&org)
-	machine.SetCurrentUser(org.Objects["User"].Records[admin])
+	machine.SetCurrentUser(org.Objects["User"].Records[storage.ID(storage.DefaultUserID)])
 	anonymous := class == "anonymous"
 	if !anonymous {
 		machine.EnableTestContext()
@@ -300,7 +325,7 @@ func uraCarryRun(t *testing.T, owd, api, class, sharing, probe, object, grant st
 			t.Fatal(err)
 		}
 	}
-	src := fmt.Sprintf("Map<String,Object> p=new Map<String,Object>();Id uid='%s';User r=new User(Id=uid);Id other='%s';Id other2='%s';Id accId='%s';%sSystem.assert(false,'CARRY'+JSON.serialize(p));", actor, other, other2, accID, body)
+	src := fmt.Sprintf("Map<String,Object> p=new Map<String,Object>();Id uid='%s';User r=new User(Id=uid);Id other='%s';Id other2='%s';Id accId='%s';%sSystem.assert(false,'CARRY'+JSON.serialize(p));", uraCarryActor, seed.other, seed.other2, seed.acc, body)
 	prog, err := CompileAnonymousWithOptions(src, CompileOptions{APIVersion: api})
 	if err != nil {
 		t.Fatalf("compile %s: %v", probe, err)

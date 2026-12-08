@@ -1,7 +1,14 @@
 package apextest
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 func TestAsyncCallbackValidationNativeConformance(t *testing.T) {
-	runNativeObservationProject(t, "async_callback_validation", "AsyncValidationTest", []string{"61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}, 6)
+	var apis []string
+	for major := 50; major <= 68; major++ {
+		apis = append(apis, fmt.Sprintf("%d.0", major))
+	}
+	runNativeObservationProject(t, "async_callback_validation", "AsyncValidationTest", apis, 8)
 }

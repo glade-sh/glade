@@ -122,7 +122,7 @@ func replayCapturedEnclosingStaticLWC(t *testing.T, repo, playwright string) {
 	if handler.runtimeErr != nil {
 		t.Fatal(handler.runtimeErr)
 	}
-	if err := handler.ensureLightningLocked(); err != nil {
+	if err := handler.ensureLightningLocked(context.Background()); err != nil {
 		t.Fatal(err)
 	}
 	allowed := map[string]string{}

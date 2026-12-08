@@ -7,6 +7,30 @@ There is no org login, scratch org, source push, or metadata deploy in the
 normal loop. Glade reads the Salesforce DX project on disk, loads supported metadata, and
 runs tests in the local VM.
 
+## Offline operation
+
+`glade init`, local Apex Metadata deployments through `glade exec --db`,
+anonymous Apex, `glade test`, and the LSP use local project files and storage.
+`glade server` accepts inbound requests on its loopback listener by default.
+`glade test` can reuse a running local test daemon over a Unix socket.
+
+Glade has no background update checks or outbound telemetry. Performance
+reports write local files. To download an update, explicitly run
+`GLADE_UPDATE_ALLOW_SHELL=1 glade update`. Remote plugin installs download
+artifacts when requested. `glade org status`, `glade org token`, and
+`glade org auth` contact the configured local org server.
+
+On Linux, run the offline smoke test with Python 3 and a `strace` version that
+supports `--kill-on-exit`. The harness blocks outbound socket calls from Glade
+and its subprocesses and fails on any unexpected attempt, including a failed
+call the command ignores. It checks persisted Apex Metadata through a separate
+Apex invocation and a loopback REST query.
+
+```bash
+CGO_ENABLED=1 go build -o ./bin/glade ./cmd/glade
+scripts/smoke-offline.py ./bin/glade
+```
+
 ## Project setup
 
 Start from a Salesforce-shaped project with `sfdx-project.json` at the root:
@@ -51,15 +75,15 @@ permissions, and hosted services.
 
 ## Permission-gated tests
 
-When a project has no profile metadata, Glade keeps its local running test user
-permissive for custom-object CRUD and field-level security. Salesforce's
+When a project has no profile metadata, the default System Administrator has
+CRUD access to ordinary custom objects. User-mode reads and writes of their
+optional custom fields require a field grant. Salesforce's
 Standard User can have no access to a new custom object. Native restricted-user
 captures show false describe permissions, denied user-mode DML, and an API 67
 plain-DML denial without grants; the captured API 62 plain insert succeeds.
 
-Three captured differences are documented in the configuration guide: the
-permissive no-profile default, `Name` retained by local
-`Security.stripInaccessible(CREATABLE)`, and the API 67 plain `COUNT()` error
+Other captured differences include `Name` retained by local
+`Security.stripInaccessible(CREATABLE)` and the API 67 plain `COUNT()` error
 type (`System.QueryException` locally, `System.SecurityException` natively).
 See [configuration](CONFIG.md#test-user-permissions) for assigning permission
 sets and modeling a restricted user.
@@ -148,21 +172,24 @@ Use `--port 8080` for the common localhost shortcut. Use `--addr` when scripts
 need a full bind address. The selected context is written to the ready file as
 `selectedContext` and `selectedUrl` when you use `--ready-file`.
 
-The startup output still prints raw routes for scripts and browser bookmarks:
+The startup output lists routes for scripts and browser bookmarks. This
+example selects `accountRecord` in the checkout's
+`testdata/local-tests/lwc-shell` project. The watched path depends on where
+you cloned the checkout.
 
 ```text
 LWC dev shell: http://127.0.0.1:8080
-Selected context accountRecord: http://127.0.0.1:8080/lwc/preview/record/Account/001000000000001AAA?page=Account_Record_Page
-Routes: 12 available
-  /lwc
-  /lwc/preview/component/c/contextProbe
-  /lwc/preview/cmp/c/actionProbe?c__name=value
-  /lwc/preview/record/Account/<recordId>?page=Account_Record_Page
+Selected context accountRecord: http://127.0.0.1:8080/lwc/preview/record/Account/001000000000001AAA?app=Sales&formFactor=Large&page=Account_Record_Page&state.c__mode=demo
+Routes: 18 available
+  /lwc/preview/action/Account/<recordId>/Update_Status
+  /lwc/preview/action/global/Global_Status
   /lwc/preview/app/Sales_Dashboard
-  /lwc/preview/home/Custom_Home
-  /lwc/preview/tab/Lwc_Probe
-  /lwc/preview/utility/Support_Utility
-  ... 4 routes omitted. Open /lwc for home or /lwc/builder for the page builder; use --ready-file or /lightning/local/context.json for the complete list.
+  /lwc/preview/cmp/c/actionProbe?c__name=value
+  /lwc/preview/community/Partner_Portal/Account
+  /lwc/preview/component/c/actionProbe
+  /lwc/preview/component/c/baseComponentHost
+  /lwc/preview/component/c/communityProbe
+  ... 10 routes omitted. Open /lwc for home or /lwc/builder for the page builder; use --ready-file or /lightning/local/context.json for the complete list.
 Watching ... for lwc, flexipage, tab, Visualforce, Apex, and static resource changes.
 ```
 
@@ -237,15 +264,22 @@ limits. Read [LWC_SUPPORT.md](LWC_SUPPORT.md) for the support table.
 
 Code intelligence cache files live under `.glade/symbols`. They are separate
 from the test and DAP startup caches. `glade schema import describe --project-cache .`
-can populate schema symbols from captured describe JSON for offline definition,
-reference, and refactor queries.
+can populate schema symbols from captured describe JSON. This example resolves
+`Account.Name` from the imported schema in a project with Apex source and no
+local object metadata.
 
 ```bash
-glade inspect definition --project . --symbol FileRow.label
-glade inspect references --project . --symbol FileRow.label --json
-glade refactor rename --project . --symbol RefinementService --to FileRefinementService --dry-run --json
+mkdir -p schema
 glade schema import describe --input reports/org-describe.json --output schema/local.schema.json --project-cache .
+glade inspect definition --project . --symbol Account.Name
+glade inspect references --project . --symbol RefinementService.createFileRow --json
+glade refactor rename --project . --symbol RefinementService --to FileRefinementService --dry-run --json
 ```
+
+`glade refactor rename` can also locate a symbol by `--file`, `--line`, and
+`--column`. Use a project-relative path and one-based coordinates. Rename
+previews edits by default. Use `--write` to apply the plan after the stale-file
+checks.
 
 ## Run Visualforce pages locally
 
@@ -258,13 +292,13 @@ Start the Visualforce dev server from a Salesforce-shaped project:
 glade dev vf --project . --addr 127.0.0.1:8080
 ```
 
-Startup output lists the local page routes and watched source families:
+The `testdata/local-tests/visualforce-rendering` project produces this
+startup output, with the watched path abbreviated.
 
 ```text
 Visualforce dev server: http://127.0.0.1:8080
-Pages: 2 available
+Pages: 1 available
   /apex/Core
-  /apex/CardHost
 Watching ... for .page, .component, .cls, aura, lwc, and static resource changes.
 ```
 
@@ -318,6 +352,11 @@ glade test --project . --class RefinementServiceTest --json
 glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow --json
 ```
 
+Use `--read-only` for a single local run without project writes. It bypasses
+test-server and cache reuse. Put any requested artifact files outside the
+project. Use the regular local runner for watch, daemon, wizard, debug, UI,
+and class-shard generation modes.
+
 A compile error blocks only the classes it reaches. A class with a compile
 error, and every class that references it directly or through other classes,
 is excluded. Their tests report `compile_error`. A dependent class reports the
@@ -359,6 +398,15 @@ default running test user with `test.user.timeZone`, `test.user.locale`,
 `test.user.language`, and `test.user.defaultCurrencyIsoCode`. Set `test.clock.start`
 to an RFC3339 timestamp to choose the initial test date. See
 [the configuration guide](CONFIG.md#test-user-and-clock) for defaults and validation.
+
+`glade test --runtime-rest-api-version <version>` selects the REST API version
+of the local test org. The default is `68.0`. Source API versions still come
+from the project and class metadata.
+
+Apex tests and anonymous Apex use permissive governor limits by default.
+Use `--limit-mode strict` with `glade test` or `glade exec` to enforce
+supported governor limits. The `--limit-profile` and individual cap flags
+configure local limits independently of the mode.
 
 The checked Winter '27 `Limits.getLimitHeapSize()` values are 10,000,000 bytes
 for synchronous Apex (including tests and Scheduled Apex) and 25,000,000 for
@@ -440,11 +488,12 @@ glade performance scan --project . --format sarif > reports/glade-performance.sa
 Plugin install, archive, and author details are in [PLUGINS.md](PLUGINS.md).
 The short alias `performance` resolves to `@glade/performance`.
 
-Use `--parallelism` to choose the worker count. Method-level parallel execution
-is on by default; use `--no-parallel-methods` only when a project has tests that
-share mutable local state. The scheduler adapts within that fixed worker budget:
-it uses recorded class durations when available and shifts freed capacity to
-methods in the remaining classes. It never exceeds the requested parallelism.
+Use `--parallelism` to set the local worker budget, capped at Go's
+`GOMAXPROCS`. Method-level parallel execution is on by default and uses
+`GOMAXPROCS` workers unless you pass `--parallelism`. `--no-parallel-methods`
+runs methods serially within each class and defaults the worker budget to one.
+The scheduler uses recorded class durations when available and shifts freed
+capacity to methods in the remaining classes.
 
 ```bash
 glade test --project . --parallelism 8 --json
@@ -456,9 +505,11 @@ allow the selected suite to finish. Choose parallelism within the host's memory
 budget. This whole-run cap is separate from Glade's per-test `--test-timeout`.
 
 Classes run longest-first using recorded durations when available; without
-history, classes with more test methods run first. An outer runner that stops
-the process at its cap can leave smaller classes unobserved. Record the selected
-class list, duration history, parallelism, and class ordering alongside each
+history, classes with more test methods run first. Reports list each class at
+its first occurrence in the test selection and keep its methods in selection
+order. An outer runner that stops the process at its cap can leave smaller
+classes unobserved. Record the selected class list, duration history,
+parallelism, and class ordering alongside each
 run's results. Keep completed results separate from canceled or unstarted tests;
 a capped run does not establish a verdict for those tests. Use exact class files
 or balanced shards to finish the remaining selection.
@@ -589,6 +640,9 @@ git fetch origin main
 glade test changed --project . --since origin/main --json --no-progress
 ```
 
+`--since` defaults to `HEAD`. Use `glade test --changed-since <git-ref>` when
+you need one-shot test flags such as `--junit` alongside affected-test selection.
+
 Only the selected classes execute. If the change set hits a trigger or schema,
 the full suite runs automatically.
 
@@ -603,26 +657,31 @@ glade test --project . --watch          # run continuously
 glade test --project . --watch-once     # run the initial selection, then exit
 ```
 
+`--debounce <duration>` groups file changes for 200ms by default. Set
+`--watch-backend` to `native` or `poll` to choose the backend explicitly.
+The default `auto` uses native watching with a polling fallback.
+
 `--watch-once` does not wait for an edit or select from a Git diff. Use
 `glade test changed --since <git-ref>` for a one-shot affected-test run. An empty
 selection is not runtime evidence for the change; inspect the selected and
 executed test counts.
 
-A typical event stream after editing one helper class (`FileRow.cls`)
-that a test class reaches:
+This NDJSON excerpt shows the next run after editing `RefinementService.cls`
+in the Refinement Service sample. The initial run is omitted.
 
 ```json
-{"event":"watch.started","time":"...","config":{...}}
-{"event":"watch.changes","time":"...","changes":[{"path":".../FileRow.cls","op":"modified","kind":"apex_class","name":"FileRow"}]}
-{"event":"watch.tests_selected","time":"...","selection":{"mode":"direct","testClasses":["RefinementServiceTest"],"reason":"changed types reach affected tests"}}
-{"event":"watch.run_started","time":"...","runId":2,"testClasses":["RefinementServiceTest"]}
-{"event":"watch.run_finished","time":"...","runId":2,"summary":{"total":1,"passed":1,"failed":0,"passedAll":true}}
+{"schemaVersion":1,"event":"watch.started","time":"2026-11-28T09:13:06.153918893Z","config":{"root":".","debounceMillis":200,"backend":"poll"}}
+{"schemaVersion":1,"event":"watch.changes","time":"2026-11-28T09:13:07.547216491Z","changes":[{"path":"/path/to/project/force-app/main/default/classes/RefinementService.cls","op":"modified","kind":"apex_class","name":"RefinementService","before":{"modTimeUnixNano":1795856712694754927,"size":332},"after":{"modTimeUnixNano":1795857187514023958,"size":362}}]}
+{"schemaVersion":1,"event":"watch.debounced","time":"2026-11-28T09:13:07.547322158Z","delayMs":200,"changes":[{"path":"/path/to/project/force-app/main/default/classes/RefinementService.cls","op":"modified","kind":"apex_class","name":"RefinementService","before":{"modTimeUnixNano":1795856712694754927,"size":332},"after":{"modTimeUnixNano":1795857187514023958,"size":362}}]}
+{"schemaVersion":1,"event":"watch.tests_selected","time":"2026-11-28T09:13:07.548730224Z","selection":{"mode":"direct","testClasses":["RefinementServiceTest"],"reason":"changed types reach affected tests"}}
+{"schemaVersion":1,"event":"watch.run_started","time":"2026-11-28T09:13:07.548776322Z","runId":2,"testClasses":["RefinementServiceTest"]}
+{"schemaVersion":1,"event":"watch.run_finished","time":"2026-11-28T09:13:08.269903696Z","runId":2,"summary":{"total":1,"passed":1,"failed":0,"compileErrors":0,"unsupported":0,"passedAll":true}}
 ```
 
-Editing a trigger instead falls back to the full suite:
+Editing a trigger selects the full suite:
 
 ```json
-{"event":"watch.tests_selected","time":"...","selection":{"mode":"all","reason":"changed trigger may affect any test"}}
+{"schemaVersion":1,"event":"watch.tests_selected","time":"2026-11-28T09:13:08.269903696Z","selection":{"mode":"all","testClasses":["RefinementServiceTest"],"reason":"changed trigger may affect any test"}}
 ```
 
 ### Startup cache and warm runs
@@ -677,7 +736,8 @@ glade test daemon stop --project .
 ```
 
 Use `--connect` to require the server, or `--no-serve` to force a local cold or
-disk-cache warm build.
+disk-cache warm build. See the [test server options](TEST_STARTUP_CACHE.md#test-server-glade-test-serve)
+for warmup, watching, and socket settings.
 
 ### Keep the index warm inside one watch loop
 
@@ -747,8 +807,10 @@ a mapping from Go changes to native/stdlib methods or semantic diagnostics.
 
 Collection reuses the existing bounded VM trace and test isolation. It adds
 trace/profile allocation and CPU cost during execution, then reduces events to
-sets. Normal results omit these internal events unless `--trace`,
-`--trace-blockers` or slow-test profiling independently requests them.
+sets. `--trace` requests tracing for the whole run. `--trace-blockers`
+retains traces and profiles for non-passing tests with trace events, and
+`--slow-test-ms <n>` retains them for tests taking at least that many
+milliseconds. The slow-test threshold defaults to `0` (off).
 `BenchmarkImpactJSONTestRunner` measures an owned synthetic project with
 collection disabled/enabled and reports output size and allocations. Results
 depend on the project; tight loops can hit the trace bound. The runner retains
@@ -767,6 +829,11 @@ Run a short execute-anonymous snippet against local source:
 ```bash
 glade exec --project . "System.debug('hello from glade');"
 ```
+
+Use `--db <path>` to run against a SQLite local org. With `exec --dry-run` or
+`dap --dry-run`, Glade discards changes made by Apex. Opening the database can
+still create it, run migrations, recover a journal, checkpoint a WAL, or refresh
+project metadata.
 
 Capture a trace when you need to inspect runtime behavior:
 
@@ -789,20 +856,29 @@ glade profile analyze reports/trace.json --format pprof > reports/trace.pb.gz
 - `replay` builds dry-run anonymous Apex for VS Code log replay.
 
 ```bash
-glade debug parse --log logs/apex-debug.log --json
-glade debug profile --log logs/apex-debug.log
+glade debug parse --log logs/apex-debug.log
+glade debug profile --log logs/apex-debug.log --format markdown
 glade debug explain --log logs/apex-debug.log --project .
 glade debug explain --log logs/apex-debug.log --project . --json
 glade debug editor --log logs/apex-debug.log --project . --json
-glade debug repro --log logs/apex-debug.log --project . > ReproTest.cls
+glade debug repro --log logs/apex-debug.log --project . > repro.apex
 glade debug replay --log logs/apex-debug.log --project . --json
-glade debug replay --log logs/apex-debug.log --project . --entry-index 12 --json
+# Set this to a replayable entry index from the editor map for your log.
+entry_index=2
+glade debug replay --log logs/apex-debug.log --project . --entry-index "$entry_index" --json
 ```
 
 `repro` infers setup records from SOQL equality filters, entry-point calls from
 code-unit or stack-frame entries, and baseline assertions from DML and exception
-events. Treat the generated class as the first local reproducer, then tighten
-the assertions after the bug is understood.
+events. Review the generated source, then save it in the project with a
+`.cls` filename that matches its declared class name. Treat it as the first
+local reproducer, then tighten the assertions after the bug is understood.
+
+`profile --format` accepts `text` (the default) or `markdown`. `explain`,
+`repro`, and `replay` default to a `--min-confidence` of `0.50`. `explain`
+applies that threshold to text output. `editor` defaults to `0.35` and uses
+`--max-candidates` to control the maximum number of source candidates,
+which defaults to five.
 
 `editor` uses that same evidence to make `.apexlog` and `.apex.log` files
 easier to scan in VS Code. It folds execution units, methods, constructors,

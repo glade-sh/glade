@@ -459,6 +459,15 @@ func (x ExcludedPlatformTypes) Symbol(i int) *TypeSymbol {
 	return x.dir.symbol(i)
 }
 
+// ContainsRuntimeName reports whether the view left out this qualified stub.
+func (x ExcludedPlatformTypes) ContainsRuntimeName(name string) bool {
+	if x.count == 0 || !IsGatedPlatformTypeName(name) {
+		return false
+	}
+	i, ok := x.dir.runtimeNameIndex()[strings.ToLower(name)]
+	return ok && x.excluded[i]
+}
+
 // WithName returns the indexes of left-out types whose simple name equals
 // name, ignoring case, in view order.
 func (x ExcludedPlatformTypes) WithName(name string) []int {

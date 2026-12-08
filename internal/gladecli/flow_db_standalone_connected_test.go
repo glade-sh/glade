@@ -26,7 +26,7 @@ func TestFlowDBStandaloneLegacyConnectedRoutes(t *testing.T) {
 	writeTestFile(t, filepath.Join(parent, "old/main/default/flows/Old.flow"), string(source))
 	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"../old","default":true}]}`)
 	db := filepath.Join(parent, "org.sqlite")
-	store, org, err := openDBStore(db, root)
+	store, org, err := openDBStore(nil, db, root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -94,7 +94,7 @@ func TestFlowDBUnboundConnectedRoutes(t *testing.T) {
 	writeTestProject(t, root)
 	writeTestFile(t, filepath.Join(root, "force-app/main/default/flows/Old.flow"), string(source))
 	db := filepath.Join(parent, "org.sqlite")
-	store, org, err := openDBStore(db, root)
+	store, org, err := openDBStore(nil, db, root)
 	if err != nil {
 		t.Fatal(err)
 	}

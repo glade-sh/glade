@@ -1,0 +1,11 @@
+case	application	profile	profile_visibility	permission_set	method
+assigned	installed	Standard User	hidden	app-and-tab	visibleApp
+unassigned	installed	Standard User	hidden	app-and-tab	hiddenApp
+no-app	absent	Standard User	omitted	none	hiddenApp
+no-app-assigned	absent	Standard User	omitted	tab-only	visibleApp
+profile-grant	installed	Standard User	visible	app-and-tab	hiddenApp
+default-profile	installed	Standard User	omitted	tab-only	hiddenApp
+tab-only	installed	Standard User	omitted	tab-only	visibleApp
+default-admin	installed	System Administrator	omitted	tab-only	hiddenApp
+explicit-admin	installed	System Administrator	hidden	tab-only	hiddenApp
+app-only	installed	Standard User	omitted	app-only	visibleApp

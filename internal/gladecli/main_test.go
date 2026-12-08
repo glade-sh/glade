@@ -1,6 +1,7 @@
 package gladecli
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"testing"
@@ -18,7 +19,14 @@ const (
 	shardTestPackage       = "github.com/glade-sh/glade/internal/gladecli"
 )
 
+// gladeCLITestBinaryEnv makes the test binary act as the glade CLI, so tests
+// can run printed commands through a real shell.
+const gladeCLITestBinaryEnv = "GLADE_GLADECLI_AS_CLI"
+
 func TestMain(m *testing.M) {
+	if os.Getenv(gladeCLITestBinaryEnv) == "1" {
+		os.Exit(Run(context.Background(), os.Args[1:], os.Stdout, os.Stderr))
+	}
 	if err := testshard.Apply(shardSelectorEnv, shardDurationTablePath, shardTestPackage); err != nil {
 		fmt.Fprintf(os.Stderr, "gladecli: %v\n", err)
 		os.Exit(2)

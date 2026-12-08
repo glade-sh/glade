@@ -55,6 +55,13 @@ type envelope struct {
 // current content identity and the executable identity must match on a hit.
 // It retains no frontend graphs or project aliases between invocations.
 func LoadOrBuild(p project.Project, s schema.Schema, build func() (typesys.Index, typesys.BuildArtifacts)) Result {
+	return LoadOrBuildWithPublicationScope(p, s, build, nil)
+}
+
+// LoadOrBuildWithPublicationScope lets callers drain an in-progress snapshot
+// write without waiting for discovery or the build. A nil release from begin
+// skips publication. A nil begin permits publication without a scope.
+func LoadOrBuildWithPublicationScope(p project.Project, s schema.Schema, build func() (typesys.Index, typesys.BuildArtifacts), begin func() (release func())) Result {
 	publicationFence.RLock()
 	generation := publicationFence.generation
 	publicationFence.RUnlock()
@@ -119,21 +126,29 @@ func LoadOrBuild(p project.Project, s schema.Schema, build func() (typesys.Index
 	saved := envelope{Version: typesys.FrontendSnapshotVersion, Input: inputs.Identity(), Build: fingerprint}
 	saved.Checksum = checksum(saved)
 	publicationFence.RLock()
-	if generation == publicationFence.generation {
-		_ = store(p.Root, func(w io.Writer) error {
-			hash := sha256.New()
-			stream := io.MultiWriter(w, hash)
-			if err := json.NewEncoder(stream).Encode(saved); err != nil {
-				return err
-			}
-			if err := typesys.WriteFrontendSnapshotRecords(stream, index, &artifacts); err != nil {
-				return err
-			}
-			_, err := w.Write(hash.Sum(nil))
-			return err
-		})
+	defer publicationFence.RUnlock()
+	if generation != publicationFence.generation {
+		return result
 	}
-	publicationFence.RUnlock()
+	if begin != nil {
+		release := begin()
+		if release == nil {
+			return result
+		}
+		defer release()
+	}
+	_ = store(p.Root, func(w io.Writer) error {
+		hash := sha256.New()
+		stream := io.MultiWriter(w, hash)
+		if err := json.NewEncoder(stream).Encode(saved); err != nil {
+			return err
+		}
+		if err := typesys.WriteFrontendSnapshotRecords(stream, index, &artifacts); err != nil {
+			return err
+		}
+		_, err := w.Write(hash.Sum(nil))
+		return err
+	})
 
 	return result
 }

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/glade-sh/glade/internal/flagparse"
 	"io"
 	"net"
 	"net/http"
@@ -66,7 +67,7 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 	var store *storage.SQLiteStore
 	if opts.dbPath != "" {
 		renderer.Render(cliui.Event{Kind: cliui.EventPhaseTick, Phase: "dev lwc", Label: "Loading local database", Current: 3, Total: 6})
-		loadedStore, loadedOrg, err := openDBStore(opts.dbPath, p.Root)
+		loadedStore, loadedOrg, err := openDBStore(w, opts.dbPath, p.Root)
 		if err != nil {
 			renderer.Finish(cliui.Result{OK: false, Label: "dev lwc failed"})
 			return err
@@ -313,7 +314,7 @@ func parseDevLWCOptions(args []string) (devLWCOptions, error) {
 			}
 			key, inputValue, ok := strings.Cut(value, "=")
 			if !ok || strings.TrimSpace(key) == "" {
-				return opts, errors.New("--flow-input requires key=value")
+				return opts, flagparse.UsageError("--flow-input requires key=value")
 			}
 			if opts.explicit.preset.Flow.InputVariables == nil {
 				opts.explicit.preset.Flow.InputVariables = map[string]any{}
@@ -327,7 +328,7 @@ func parseDevLWCOptions(args []string) (devLWCOptions, error) {
 			}
 			key, stateValue, ok := strings.Cut(value, "=")
 			if !ok || strings.TrimSpace(key) == "" {
-				return opts, errors.New("--state requires key=value")
+				return opts, flagparse.UsageError("--state requires key=value")
 			}
 			if opts.explicit.preset.State == nil {
 				opts.explicit.preset.State = map[string]string{}
@@ -342,8 +343,10 @@ func parseDevLWCOptions(args []string) (devLWCOptions, error) {
 			noProgress = true
 		case "help", "-h", "--help":
 			return opts, errDevLWCHelp
+		case "--json", "-j":
+			return opts, jsonOutputConflict("dev lwc")
 		default:
-			return opts, fmt.Errorf("unknown flag %q", args[i])
+			return opts, usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	opts.progressMode = progressModeForFlags(false, progress, progressJSON, noProgress)
@@ -656,6 +659,17 @@ Start a local LWC preview development shell with Salesforce-like context.
 Usage:
   glade dev lwc [--project <root>] [--db <path>] [--context <name>] [--open]
   glade dev lwc [--project <root>] [--db <path>] [--target component|record-page|app-page|home-page|tab|url-addressable|record-action|global-action|utility-bar|flow-screen|flow-action] [flags]
+
+
+Listener and progress flags:
+  --project <root>          Project root. Defaults to current directory.
+  --port <port>             Port on 127.0.0.1.
+  --addr <host:port>        Bind address. Network-reachable binds require GLADE_SERVER_PUBLIC=1.
+  --ready-file <path>       Write listener readiness details as JSON.
+  --allow-public-demo       Allow access to a network-exposed disposable demo without a capability or issued credential.
+  --progress                Show progress on stderr.
+  --progress-json           Print NDJSON progress events to stderr.
+  --no-progress, --quiet    Disable progress.
 
 Preview feature:
   Useful local Lightning-style preview routes. Not full hosted Lightning

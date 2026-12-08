@@ -1,0 +1,4 @@
+Source: one fresh Developer scratch org, live committed data, source API 50.0 through 68.0.
+The creator inserted two private Accounts and one parent-controlled Contact on each Account. Both Contacts had identical search prefixes. A manual Read share on just one Account named the observer; ContactAccessLevel was omitted.
+The creator and the observer authenticated independently. A with-sharing Apex REST resource dispatched each request to a with-sharing class compiled at the row's API. The owner control checked search indexing on both records. The observer used the same prefix and target IDs.
+The live route used inline SOSL FIND in name fields returning Contact(Id). The suggest route used Search.suggest with a Contact name prefix and null options. Both counted matches for each seeded Contact. Each TSV observation is the returned payload, with no record IDs retained. Replay sources omit version suffixes; API metadata is set per row.

@@ -324,7 +324,7 @@ func TestRunTestValidKnownFailureJSON(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &envelope); err != nil {
 		t.Fatalf("decode known-failure envelope: %v\nstdout=%s\nstderr=%s", err, stdout.String(), stderr.String())
 	}
-	if code != 1 || envelope.ExitCode != code || envelope.Status != "failed" || envelope.Summary.Total != 1 || envelope.Summary.Failed != 1 || len(envelope.Tests) != 1 || envelope.Tests[0].Status != testreport.StatusFail {
+	if code != 100 || envelope.ExitCode != code || envelope.Status != "failed" || envelope.Summary.Total != 1 || envelope.Summary.Failed != 1 || len(envelope.Tests) != 1 || envelope.Tests[0].Status != testreport.StatusFail {
 		t.Fatalf("known-failure result exit=%d envelope=%#v\nstdout=%s\nstderr=%s", code, envelope, stdout.String(), stderr.String())
 	}
 }
@@ -475,7 +475,7 @@ func TestEmptyClassFileSelectionRejectsProfilingArtifacts(t *testing.T) {
 			output := filepath.Join(t.TempDir(), "profile.out")
 			var stdout, stderr bytes.Buffer
 			code := Run(context.Background(), []string{"test", "--project", root, "--class-file", classFile, flag, output, "--no-progress"}, &stdout, &stderr)
-			if code == 0 || !strings.Contains(stderr.String(), flag+" cannot be combined with an empty --class-file selection") {
+			if code != 2 || !strings.Contains(stderr.String(), flag+" cannot be combined with an empty --class-file selection") {
 				t.Fatalf("exit=%d stdout=%s stderr=%s", code, stdout.String(), stderr.String())
 			}
 			if _, err := os.Stat(output); !os.IsNotExist(err) {
@@ -602,7 +602,7 @@ func TestWriteCLIDurationHistoryMergesObservedDurations(t *testing.T) {
 		}},
 	}}}
 
-	if err := writeCLIDurationHistory(path, run, existing); err != nil {
+	if err := writeCLIDurationHistory(path, run, existing, nil); err != nil {
 		t.Fatal(err)
 	}
 	history, err := loadCLIDurationHistory(path)
@@ -684,7 +684,7 @@ func TestWriteCLIDurationHistoryRecordsSubMillisecondMethods(t *testing.T) {
 		}},
 	}}}
 
-	if err := writeCLIDurationHistory(path, run, cliDurationHistory{}); err != nil {
+	if err := writeCLIDurationHistory(path, run, cliDurationHistory{}, nil); err != nil {
 		t.Fatal(err)
 	}
 	history, err := loadCLIDurationHistory(path)

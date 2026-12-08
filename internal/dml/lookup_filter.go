@@ -12,6 +12,62 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
+func (e *Engine) validateContractLineOutcomeFilter(record storage.Record) error {
+	const field = "RecordsetFilterCriteriaId"
+	filterID := idFromStorageValue(record.Fields[field])
+	if filterID == "" {
+		if record.HasExplicitNull(field) {
+			if err := e.validateContractLineOutcomeParent(record); err != nil {
+				return err
+			}
+			return contractLineOutcomeFilterRequiredError(field)
+		}
+		return nil
+	}
+	_, filter, found := storage.LookupRecordByID(e.Org.Objects["RecordsetFilterCriteria"].Records, filterID)
+	if found {
+		source, _ := filter.GetField("SourceObject")
+		if source.String != "" && !strings.EqualFold(source.String, record.Object) {
+			return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{field}, "The filter criteria isn't available for Contract Line Outcomes. Enter a different filter criteria, or remove it.")
+		}
+	}
+	return nil
+}
+
+// The native captures at APIs 62.0 and 67.0 report an incomplete contract
+// line before an explicitly null filter.
+func (e *Engine) validateContractLineOutcomeParent(record storage.Record) error {
+	lineID, _ := record.GetField("ContractLineItemId")
+	_, line, found := storage.LookupRecordByID(e.Org.Objects["ContractLineItem"].Records, idFromStorageValue(lineID))
+	if !found {
+		return nil
+	}
+
+	var missing []string
+	for _, field := range []struct{ name, label string }{
+		{"StartDate", "Start Date"},
+		{"EndDate", "End Date"},
+	} {
+		if value, present := line.GetField(field.name); !present || value.Kind == storage.ValueNull {
+			missing = append(missing, field.label)
+		}
+	}
+	if asset, present := line.GetField("AssetId"); !present || asset.Kind == storage.ValueNull {
+		if len(missing) == 0 {
+			return dmlErrorf("INVALID_INPUT", []string{"ContractLineItemId"}, "The selected Contract Line Item doesn't have an Asset Name.")
+		}
+		missing = append(missing, "Asset Name")
+	}
+	if len(missing) > 0 {
+		return dmlErrorf("INVALID_INPUT", nil, "The selected Contract Line Item is missing this information: %s.", strings.Join(missing, ", "))
+	}
+	return nil
+}
+
+func contractLineOutcomeFilterRequiredError(field string) error {
+	return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{field}, "The Recordset Filter Criteria field is required.")
+}
+
 func (e *Engine) validateLookupFilters(definition storage.ObjectDefinition, record storage.Record) error {
 	var names []string
 	for name, field := range definition.Fields {

@@ -1,0 +1,12 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+Full41C41	41.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: MIXED_RAN	41.0	n/a	n/a
+Full24C41	41.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: MIXED_RAN	41.0	n/a	n/a
+Full41C24	24.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: MIXED_RAN	24.0	n/a	n/a
+Simple24C42	42.0	istest	false	false	Simple24C42: Variable is not visible: SimpleHolder_24.Instance	42.0	n/a	n/a
+Simple41C42	42.0	istest	false	false	Simple41C42: Variable is not visible: SimpleHolder_41.Instance	42.0	n/a	n/a
+Simple42C24	24.0	istest	false	false	Simple42C24: Variable is not visible: SimpleHolder_42.Instance	24.0	n/a	n/a
+Simple42C42	42.0	istest	false	false	Simple42C42: Variable is not visible: SimpleHolder_42.Instance	42.0	n/a	n/a
+Simple42C41	41.0	istest	false	false	Simple42C41: Variable is not visible: SimpleHolder_42.Instance	41.0	n/a	n/a
+control	24.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	24.0	n/a	n/a
+control	41.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	41.0	n/a	n/a
+control	42.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	42.0	n/a	n/a

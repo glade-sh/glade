@@ -1,0 +1,34 @@
+Captured 2026-11-30 in a Developer scratch org. Metadata deploy, anonymous
+execution, and the test runner used API 67.0. Deleted the scratch org after
+capture. No org default was seeded for these calls.
+
+The probes call hierarchy getOrgDefaults directly in the indicated body.
+Instance field and block probes checked both a boolean comparison and a
+custom-setting-typed field, with the same result. Saved factories supply
+caller APIs 20.0, 21.0 and 22.0. Caller API 67.0 means direct anonymous
+construction or construction in the saved test class, respectively.
+'returns_null' records the comparison of the getter result to null.
+
+The trigger probe inserts an Account and reads the boolean recorded by the
+before-insert trigger. The trigger also asserts its expected result.
+
+On 2026-12-01 a Developer scratch org ran additional factories through
+anonymous Apex and @IsTest at API 67.0, with a missing organization row.
+The scratch org was deleted after capture.
+For caller APIs 20 and 21, both instance initializers returned null through
+callee API 24 and a placeholder at each callee API from 25 through 67.
+Explicit and implicit no-arg constructors agreed.
+
+The inheritance rows name the base and child saved APIs in the shape.
+The saved_api column identifies the class that declares the observed field
+or block. The caller_api column identifies the factory that used new or
+Type.forName(name).newInstance(). Empty denotes a derived class with no
+members. Results agreed across implicit constructors and explicit super()
+calls. The table retains the boundary and mixed-version controls.
+
+On 2026-12-01 a Developer scratch org with no organization row ran
+explicit constructor chains through anonymous Apex and @IsTest at API 67.0.
+The this rows call the no-argument constructor, which delegates to the
+Integer overload through this(1). The superArgs rows call that overload
+directly. It invokes the API 24 base constructor through super(n) in both
+cases. The routes agreed. The scratch org was deleted after capture.

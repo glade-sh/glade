@@ -1,0 +1,33 @@
+api	route	object	loadDefaults	list	field	value	message	status	deniedFields
+62.0	anonymous	FinanceTransaction	false	false	CreationMode	null	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, These required fields must be completed: Reference Entity Type: []	REQUIRED_FIELD_MISSING	-
+62.0	anonymous	FinanceTransaction	false	true	CreationMode	null	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, These required fields must be completed: Reference Entity Type: []	REQUIRED_FIELD_MISSING	-
+62.0	anonymous	FinanceTransaction	true	false	CreationMode	'External'	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, These required fields must be completed: Reference Entity Type: []	REQUIRED_FIELD_MISSING	-
+62.0	anonymous	FinanceTransaction	true	true	CreationMode	'External'	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, These required fields must be completed: Reference Entity Type: []	REQUIRED_FIELD_MISSING	-
+62.0	istest	FinanceTransaction	false	false	CreationMode	null	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, These required fields must be completed: Reference Entity Type: []	REQUIRED_FIELD_MISSING	-
+62.0	istest	FinanceTransaction	false	true	CreationMode	null	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, These required fields must be completed: Reference Entity Type: []	REQUIRED_FIELD_MISSING	-
+62.0	istest	FinanceTransaction	true	false	CreationMode	'External'	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, These required fields must be completed: Reference Entity Type: []	REQUIRED_FIELD_MISSING	-
+62.0	istest	FinanceTransaction	true	true	CreationMode	'External'	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, These required fields must be completed: Reference Entity Type: []	REQUIRED_FIELD_MISSING	-
+67.0	anonymous	FinanceTransaction	false	false	CreationMode	null	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, These required fields must be completed: Reference Entity Type: []	REQUIRED_FIELD_MISSING	-
+67.0	anonymous	FinanceTransaction	false	true	CreationMode	null	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, These required fields must be completed: Reference Entity Type: []	REQUIRED_FIELD_MISSING	-
+67.0	anonymous	FinanceTransaction	true	false	CreationMode	'External'	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, These required fields must be completed: Reference Entity Type: []	REQUIRED_FIELD_MISSING	-
+67.0	anonymous	FinanceTransaction	true	true	CreationMode	'External'	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, These required fields must be completed: Reference Entity Type: []	REQUIRED_FIELD_MISSING	-
+67.0	istest	FinanceTransaction	false	false	CreationMode	null	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, These required fields must be completed: Reference Entity Type: []	REQUIRED_FIELD_MISSING	-
+67.0	istest	FinanceTransaction	false	true	CreationMode	null	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, These required fields must be completed: Reference Entity Type: []	REQUIRED_FIELD_MISSING	-
+67.0	istest	FinanceTransaction	true	false	CreationMode	'External'	Operation failed due to fields being inaccessible on Sobject FinanceTransaction, check errors on Exception or Result! 	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY	CreationMode
+67.0	istest	FinanceTransaction	true	true	CreationMode	'External'	Operation failed due to fields being inaccessible on Sobject FinanceTransaction, check errors on Exception or Result! 	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY	CreationMode
+62.0	anonymous	Order	false	false	TotalAmount	null	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Select an account.: []	REQUIRED_FIELD_MISSING	-
+62.0	anonymous	Order	false	true	TotalAmount	null	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Select an account.: []	REQUIRED_FIELD_MISSING	-
+62.0	anonymous	Order	true	false	TotalAmount	0.0	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Select an account.: []	REQUIRED_FIELD_MISSING	-
+62.0	anonymous	Order	true	true	TotalAmount	0.0	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Select an account.: []	REQUIRED_FIELD_MISSING	-
+62.0	istest	Order	false	false	TotalAmount	null	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Select an account.: []	REQUIRED_FIELD_MISSING	-
+62.0	istest	Order	false	true	TotalAmount	null	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Select an account.: []	REQUIRED_FIELD_MISSING	-
+62.0	istest	Order	true	false	TotalAmount	0.0	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Select an account.: []	REQUIRED_FIELD_MISSING	-
+62.0	istest	Order	true	true	TotalAmount	0.0	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Select an account.: []	REQUIRED_FIELD_MISSING	-
+67.0	anonymous	Order	false	false	TotalAmount	null	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Select an account.: []	REQUIRED_FIELD_MISSING	-
+67.0	anonymous	Order	false	true	TotalAmount	null	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Select an account.: []	REQUIRED_FIELD_MISSING	-
+67.0	anonymous	Order	true	false	TotalAmount	0.0	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Select an account.: []	REQUIRED_FIELD_MISSING	-
+67.0	anonymous	Order	true	true	TotalAmount	0.0	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Select an account.: []	REQUIRED_FIELD_MISSING	-
+67.0	istest	Order	false	false	TotalAmount	null	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Select an account.: []	REQUIRED_FIELD_MISSING	-
+67.0	istest	Order	false	true	TotalAmount	null	Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Select an account.: []	REQUIRED_FIELD_MISSING	-
+67.0	istest	Order	true	false	TotalAmount	0.0	Operation failed due to fields being inaccessible on Sobject Order, check errors on Exception or Result! 	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY	TotalAmount
+67.0	istest	Order	true	true	TotalAmount	0.0	Operation failed due to fields being inaccessible on Sobject Order, check errors on Exception or Result! 	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY	TotalAmount

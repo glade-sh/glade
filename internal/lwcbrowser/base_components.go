@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"sync"
 )
 
 type baseComponentDefinition struct {
@@ -15,9 +16,8 @@ type baseComponentDefinition struct {
 	TemplateJS string
 }
 
-var lightningBaseComponentDefinitions = map[string]baseComponentDefinition{}
-
-func init() {
+var lightningBaseComponentDefinitions = sync.OnceValue(func() map[string]baseComponentDefinition {
+	definitions := make(map[string]baseComponentDefinition)
 	for _, def := range []baseComponentDefinition{
 		baseComponent("button", 1, true, buttonTemplateJS()),
 		baseComponent("buttonIcon", 1, true, iconButtonTemplateJS()),
@@ -123,16 +123,17 @@ func init() {
 		baseComponent("verticalNavigationOverflow", 3, true, verticalNavigationOverflowTemplateJS()),
 		baseComponent("verticalNavigationSection", 3, true, verticalNavigationSectionTemplateJS()),
 	} {
-		lightningBaseComponentDefinitions[normalizeLightningBaseComponentName(def.Name)] = def
+		definitions[normalizeLightningBaseComponentName(def.Name)] = def
 	}
 	for _, name := range unsupportedLightningBaseComponentNames() {
 		key := normalizeLightningBaseComponentName(name)
-		if _, ok := lightningBaseComponentDefinitions[key]; ok {
+		if _, ok := definitions[key]; ok {
 			continue
 		}
-		lightningBaseComponentDefinitions[key] = baseComponent(name, 0, false, "[]")
+		definitions[key] = baseComponent(name, 0, false, "[]")
 	}
-}
+	return definitions
+})
 
 func baseComponent(name string, tier int, supported bool, templateJS string) baseComponentDefinition {
 	return baseComponentDefinition{
@@ -147,7 +148,7 @@ func baseComponent(name string, tier int, supported bool, templateJS string) bas
 
 func SupportedLightningBaseComponentSpecifiers() map[string]string {
 	out := make(map[string]string)
-	for _, def := range lightningBaseComponentDefinitions {
+	for _, def := range lightningBaseComponentDefinitions() {
 		if !def.Supported {
 			continue
 		}
@@ -157,12 +158,12 @@ func SupportedLightningBaseComponentSpecifiers() map[string]string {
 }
 
 func IsLightningBaseComponentModule(name string) bool {
-	_, ok := lightningBaseComponentDefinitions[normalizeLightningBaseComponentName(name)]
+	_, ok := lightningBaseComponentDefinitions()[normalizeLightningBaseComponentName(name)]
 	return ok
 }
 
 func LightningBaseComponentModuleJS(name string) string {
-	def, ok := lightningBaseComponentDefinitions[normalizeLightningBaseComponentName(name)]
+	def, ok := lightningBaseComponentDefinitions()[normalizeLightningBaseComponentName(name)]
 	if !ok {
 		def = baseComponent(name, 0, false, "[]")
 	}

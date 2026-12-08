@@ -1,0 +1,14 @@
+public with sharing class G2QGrouped{{.Major}} {
+    private static Integer groupCount(Id targetId) {
+        Integer countValue = 0;
+        for (AggregateResult bucket : [
+            SELECT AccountId, COUNT(Id) n FROM Contact WHERE Id = :targetId GROUP BY AccountId
+        ]) {
+            countValue += (Integer)bucket.get('n');
+        }
+        return countValue;
+    }
+    public static String observe(Id readableContactId, Id hiddenContactId) {
+        return 'readable=' + groupCount(readableContactId) + ',hidden=' + groupCount(hiddenContactId);
+    }
+}

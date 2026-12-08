@@ -75,9 +75,10 @@ func TestGracefulStopQueuedConnectedRejectsNonStopResponses(t *testing.T) {
 					args = append(args, "--connect")
 				}
 				var stdout, stderr bytes.Buffer
-				if code := Run(context.Background(), args, &stdout, &stderr); code != 1 || stdout.Len() != 0 || stderr.Len() == 0 {
+				if code := Run(context.Background(), args, &stdout, &stderr); code != 1 || stderr.Len() == 0 {
 					t.Fatalf("non-stop response accepted: exit=%d stdout=%s stderr=%s", code, stdout.String(), stderr.String())
 				}
+				requireCommandJSONFailure(t, stdout.Bytes(), "test", stderr.String())
 			})
 		}
 	}

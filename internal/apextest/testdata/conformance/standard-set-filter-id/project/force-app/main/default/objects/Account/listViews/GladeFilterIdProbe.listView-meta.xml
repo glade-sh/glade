@@ -1,0 +1,12 @@
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>GladeFilterIdProbe</fullName>
+    <columns>ACCOUNT.NAME</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>ACCOUNT.NAME</field>
+        <operation>startsWith</operation>
+        <value>StandardSet Filter Scope</value>
+    </filters>
+    <label>Glade Filter ID Probe</label>
+    <sharedTo><allInternalUsers/></sharedTo>
+</ListView>

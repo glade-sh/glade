@@ -57,6 +57,47 @@ type Object struct {
 	ExternalSharingModel string `json:"externalSharingModel,omitempty"`
 }
 
+// ApplySharingOverlay applies sharing metadata from a later definition of the
+// same object. An omitted default does not override a declared default.
+func (o *Object) ApplySharingOverlay(overlay Object) {
+	if overlay.SharingModel != "" {
+		o.SharingModel = overlay.SharingModel
+	}
+	if overlay.ExternalSharingModel != "" {
+		o.ExternalSharingModel = overlay.ExternalSharingModel
+	}
+	o.EnableSharing = o.EnableSharing || overlay.EnableSharing
+	if overlay.CustomSettingsType != "" {
+		o.CustomSettingsType = overlay.CustomSettingsType
+	}
+}
+
+// GeneratedShareName returns the custom share table supplied by the sharing model.
+func (o Object) GeneratedShareName() string {
+	name := strings.TrimSpace(o.Name)
+	if !strings.HasSuffix(strings.ToLower(name), "__c") || o.CustomSettingsType != "" {
+		return ""
+	}
+	switch strings.ToLower(strings.TrimSpace(o.SharingModel)) {
+	case "controlledbyparent", "publicreadwrite":
+		return ""
+	case "readwrite":
+		// ROAD547 exposes a share table when the external model is omitted.
+		// Fully public internal and external defaults have no share table.
+		external := strings.TrimSpace(o.ExternalSharingModel)
+		if strings.EqualFold(external, "ReadWrite") || strings.EqualFold(external, "PublicReadWrite") {
+			return ""
+		}
+	case "", "private", "read", "publicreadonly":
+		// Preserve the generated shape for incomplete project metadata.
+	default:
+		if !o.EnableSharing {
+			return ""
+		}
+	}
+	return name[:len(name)-3] + "__Share"
+}
+
 // SharingReasonLabel returns the authored label without substituting its token.
 func (o Object) SharingReasonLabel(name string) string {
 	if label, ok := o.SharingReasonLabels[name]; ok {
@@ -204,10 +245,11 @@ type SummaryFilter struct {
 }
 
 type PicklistValue struct {
-	FullName string `json:"fullName"`
-	Label    string `json:"label,omitempty"`
-	Default  bool   `json:"default,omitempty"`
-	Active   bool   `json:"active,omitempty"`
+	GroupingString string `json:"groupingString,omitempty"`
+	FullName       string `json:"fullName"`
+	Label          string `json:"label,omitempty"`
+	Default        bool   `json:"default,omitempty"`
+	Active         bool   `json:"active,omitempty"`
 }
 
 type PicklistSetting struct {
@@ -216,6 +258,8 @@ type PicklistSetting struct {
 }
 
 type RecordType struct {
+	// A nil namespace means the snapshot did not record package ownership.
+	Namespace        *string           `json:"namespace,omitempty"`
 	DeveloperName    string            `json:"developerName"`
 	Label            string            `json:"label,omitempty"`
 	Active           bool              `json:"active,omitempty"`
@@ -384,10 +428,11 @@ type valueSetFileXML struct {
 }
 
 type picklistValueXML struct {
-	FullName string `xml:"fullName"`
-	Label    string `xml:"label"`
-	Default  bool   `xml:"default"`
-	IsActive *bool  `xml:"isActive"`
+	GroupingString string `xml:"groupingString"`
+	FullName       string `xml:"fullName"`
+	Label          string `xml:"label"`
+	Default        bool   `xml:"default"`
+	IsActive       *bool  `xml:"isActive"`
 }
 
 type customMetadataXML struct {
@@ -409,6 +454,12 @@ type customMetadataTextXML struct {
 type sharingReasonXML struct {
 	FullName string `xml:"fullName"`
 	Label    string `xml:"label"`
+}
+
+// HasCompleteFieldSnapshot reports whether the pinned snapshot asserted the
+// entire field inventory for this object.
+func (o Object) HasCompleteFieldSnapshot() bool {
+	return !o.Partial && o.FieldsComplete && o.CompleteSnapshot
 }
 
 func LoadProject(p project.Project) (Schema, error) {
@@ -498,6 +549,7 @@ func LoadProject(p project.Project) (Schema, error) {
 		if err != nil {
 			return Schema{}, err
 		}
+		recordType.Namespace = new(p.Namespace)
 		object := byName[objectName]
 		if object == nil {
 			object = &Object{Name: objectName, Partial: true}
@@ -928,6 +980,7 @@ func loadObject(path string, p project.Project) (Object, error) {
 	for _, rawRecordType := range raw.RecordTypes {
 		recordType := recordTypeFromXML(rawRecordType, "")
 		if recordType.DeveloperName != "" {
+			recordType.Namespace = new(p.Namespace)
 			object.RecordTypes = append(object.RecordTypes, recordType)
 		}
 	}
@@ -1361,7 +1414,7 @@ func picklistValues(values []picklistValueXML) []PicklistValue {
 		if label == "" {
 			label = value.FullName
 		}
-		out = append(out, PicklistValue{FullName: value.FullName, Label: label, Default: value.Default, Active: active})
+		out = append(out, PicklistValue{FullName: value.FullName, Label: label, Default: value.Default, Active: active, GroupingString: strings.TrimSpace(value.GroupingString)})
 	}
 	return out
 }

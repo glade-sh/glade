@@ -48,8 +48,11 @@ Platform spec set the required `GLADE_SERVER_PUBLIC=1` network-bind opt-in.
 ## Public-mode flags
 
 ```bash
-GLADE_SERVER_PUBLIC=1 glade playground --examples --public --addr 0.0.0.0:${PORT:-8080}
+GLADE_SERVER_PUBLIC=1 glade playground --examples --public
 ```
+
+With `--public`, the listener defaults to `0.0.0.0` on `PORT`, or port `8080`
+when `PORT` is unset. Pass `--addr` to choose a different bind address.
 
 Public mode enforces:
 
@@ -88,7 +91,8 @@ domain and has automatic deploys disabled.
 
 ```bash
 doctl apps create --spec .do/app.yaml      # first deploy
-doctl apps update <app-id> --spec .do/app.yaml   # subsequent deploys
+# Set app_id to the existing app ID before updating.
+doctl apps update "$app_id" --spec .do/app.yaml   # subsequent deploys
 ```
 
 Update the `github.repo`/`branch` fields in `.do/app.yaml` only for a temporary

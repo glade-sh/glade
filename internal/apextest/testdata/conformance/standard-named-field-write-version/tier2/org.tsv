@@ -1,0 +1,7 @@
+id	api	route	channel	entry	observation_json
+loose-367d2fb105348697ec0ca233	68.0	istest	exception	VersionProbeb74836222490.probe	[{"exception_type":"System.SObjectException","message":"Field is not writeable: AccountHistory.Field","method":"probe","status":"fail"}]
+loose-3d83cf38172653bf28f497be	68.0	istest	exception	VersionProbe2d32dc696e01.probe	[{"exception_type":"System.SObjectException","message":"Field is not writeable: EventLogFile.LogDate","method":"probe","status":"fail"}]
+methodfixture-e2bc096a875c1abfc0a09046	50.0	istest	exception	C1SelfUpdate.byIdProfileId	[{"exception_type":"System.SObjectException","message":"Field is not writeable: User.ProfileId","method":"byIdProfileId","status":"fail"}]
+methodfixture-e2bc096a875c1abfc0a09046	58.0	istest	exception	C1SelfUpdate.byIdProfileId	[{"exception_type":"System.SObjectException","message":"Field is not writeable: User.ProfileId","method":"byIdProfileId","status":"fail"}]
+methodfixture-e2bc096a875c1abfc0a09046	62.0	istest	exception	C1SelfUpdate.byIdProfileId	[{"exception_type":"System.SObjectException","message":"Field is not writeable: User.ProfileId","method":"byIdProfileId","status":"fail"}]
+methodfixture-e2bc096a875c1abfc0a09046	68.0	istest	exception	C1SelfUpdate.byIdProfileId	[{"exception_type":"System.SObjectException","message":"Field is not writeable: User.ProfileId","method":"byIdProfileId","status":"fail"}]

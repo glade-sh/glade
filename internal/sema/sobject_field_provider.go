@@ -498,6 +498,8 @@ func semaCommonSObjectSchemaFields(object schema.Object) []schema.Field {
 	if strings.HasSuffix(strings.ToLower(object.Name), "__mdt") {
 		common = append(common,
 			schema.Field{Name: "DeveloperName", Type: "Text"},
+			schema.Field{Name: "MasterLabel", Type: "Text"},
+			schema.Field{Name: "Label", Type: "Text"},
 			schema.Field{Name: "NamespacePrefix", Type: "Text"},
 			schema.Field{Name: "QualifiedAPIName", Type: "Text"},
 		)

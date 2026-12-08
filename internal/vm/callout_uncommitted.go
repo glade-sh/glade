@@ -1,7 +1,7 @@
 package vm
 
 // Callout eligibility is transaction state, independent of governor counters.
-// Rollback restores pending work, but the active savepoint still blocks callouts.
+// From API 60, rollback restores pending work. An active savepoint still blocks callouts.
 type calloutPendingWork struct {
 	pending    bool
 	savepoints map[string]bool
@@ -13,10 +13,11 @@ func (vm *VM) checkCalloutAllowed() error {
 		// callout=true rejects the callout.
 		return newExceptionError("System.CalloutException", "Callout not allowed from this future method. Please enable callout by annotating the future method. eg: @Future(callout=true)")
 	}
-	if vm.calloutPendingWork.pending {
+	work := &vm.calloutPendingWork
+	if work.pending {
 		return newExceptionError("CalloutException", "You have uncommitted work pending. Please commit or rollback before calling out")
 	}
-	if len(vm.calloutPendingWork.savepoints) > 0 {
+	if len(work.savepoints) > 0 {
 		return newExceptionError("CalloutException", "All active Savepoints must be released before making callouts.")
 	}
 	return nil
@@ -24,8 +25,8 @@ func (vm *VM) checkCalloutAllowed() error {
 
 // Savepoint operations consume DML statements without creating pending writes.
 func (vm *VM) incrementSavepointStatement() error {
-	pending := vm.calloutPendingWork.pending
-	defer func() { vm.calloutPendingWork.pending = pending }()
+	previous := vm.calloutPendingWork
+	defer func() { vm.calloutPendingWork = previous }()
 	return vm.incrementLimit("dmlStatements", 1)
 }
 

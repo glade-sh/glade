@@ -3,6 +3,8 @@ package vm
 import (
 	"fmt"
 	"strings"
+
+	"github.com/glade-sh/glade/internal/apexversion"
 )
 
 // Approval validates its overloads before entering the shared DML path. These
@@ -15,9 +17,6 @@ func (vm *VM) approvalLockInput(value Value, omitNullIDs bool) (Value, error) {
 		return Null, newExceptionError("System.NullPointerException", "Argument 1 cannot be null")
 	}
 	if value.Kind == ValueList {
-		if element, ok := collectionElementType(value.Type); ok && strings.EqualFold(element, "SObject") {
-			return Null, newExceptionError("System.TypeException", "Invalid conversion from runtime type List<SObject> to List<Id>")
-		}
 		filtered := typedList(value.Type)
 		for i, item := range value.List {
 			if item.Kind == ValueNull && omitNullIDs {
@@ -42,11 +41,71 @@ func (vm *VM) approvalLockInput(value Value, omitNullIDs bool) (Value, error) {
 	return value, nil
 }
 
+func approvalGenericSObjectList(value Value) bool {
+	if value.Kind != ValueList {
+		return false
+	}
+	element, ok := collectionElementType(value.Type)
+	return ok && strings.EqualFold(element, "SObject")
+}
+
+const approvalLockPreferenceDisabledMessage = "Apex approval lock/unlock api preference not enabled."
+
+func (vm *VM) approvalLockPreferenceDisabled(op string, args []Value) bool {
+	if vm.Org == nil || vm.Org.HasFeature("ApexApprovalLockUnlock") || vm.currentAsyncKind != "" {
+		return false
+	}
+	version := vm.currentSourceExecutionPolicy().APIVersion
+	if vm.inTopLevelAnonymousSource() {
+		if version != "61.0" {
+			return false
+		}
+	} else {
+		if vm.currentMethod.ClassName == "" || !vm.defaultDeveloperFieldTest() || vm.testContext.Draining {
+			return false
+		}
+		switch version {
+		case "50.0", "62.0", "67.0", "68.0":
+			return true
+		}
+		if op == "isLocked" || !(apexversion.Range{Since: 51, Until: 67}).Allows(version) {
+			return false
+		}
+		// At the intervening APIs, a scalar record must supply its Id before
+		// the preference check. The row itself need not exist.
+		input := args[0]
+		return isApexIDLikeValue(input) || strings.EqualFold(input.Type, "List<Id>") ||
+			(input.Kind == ValueObject && sObjectIDFromFields(input.Fields) != "")
+	}
+	// These scalar locks validate that the record has an ID, then check the
+	// preference before the shared DML path can look up that row.
+	if op != "lock" || args[0].Kind != ValueObject || sObjectIDFromFields(args[0].Fields) == "" {
+		return false
+	}
+	switch strings.ToLower(runtimeObjectType(args[0])) {
+	case "account":
+		return len(args) == 1
+	case "contact", "lead":
+		return len(args) == 2 && args[1].Kind == ValueBool && !args[1].Bool
+	default:
+		return false
+	}
+}
+
 func (vm *VM) executeAutomationLock(op string, args []Value, result *Result) (Value, error) {
 	if len(args) < 1 || len(args) > 2 {
 		return Null, fmt.Errorf("Approval.%s expects record or Id and optional Boolean", op)
 	}
-	value, err := vm.approvalLockInput(args[0], true)
+	input := args[0]
+	// Approval.lock and unlock reject generic SObject lists before checking the preference.
+	if approvalGenericSObjectList(input) {
+		return Null, newExceptionError("System.TypeException", "Unexpected list type: SObject")
+	}
+	// Salesforce reports this preference failure even through catch (Exception).
+	if vm.approvalLockPreferenceDisabled(op, args) {
+		return Null, &RuntimeError{Type: "System.UnexpectedException", Message: approvalLockPreferenceDisabledMessage, Stack: vm.stackFrames()}
+	}
+	value, err := vm.approvalLockInput(input, true)
 	if err != nil {
 		return Null, err
 	}
@@ -66,6 +125,12 @@ func (vm *VM) executeAutomationLock(op string, args []Value, result *Result) (Va
 func (vm *VM) executeAutomationIsLocked(args []Value) (Value, error) {
 	if len(args) != 1 {
 		return Null, fmt.Errorf("Approval.isLocked expects record or Id")
+	}
+	if vm.approvalLockPreferenceDisabled("isLocked", args) {
+		return Null, newExceptionError("System.NoAccessException", approvalLockPreferenceDisabledMessage)
+	}
+	if approvalGenericSObjectList(args[0]) {
+		return Null, newExceptionError("System.TypeException", "Invalid conversion from runtime type List<SObject> to List<Id>")
 	}
 	value, err := vm.approvalLockInput(args[0], false)
 	if err != nil {

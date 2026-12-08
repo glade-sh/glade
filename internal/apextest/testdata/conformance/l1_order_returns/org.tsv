@@ -1,0 +1,19 @@
+api	case	status	message	fields	source
+50.0	account_clear	REQUIRED_FIELD_MISSING	Select an account.		order-account-clear-required/loose-89ff249d8d66d647fe6bb15b
+58.0	account_clear	REQUIRED_FIELD_MISSING	Select an account.		order-account-clear-required/loose-89ff249d8d66d647fe6bb15b
+62.0	account_clear	REQUIRED_FIELD_MISSING	Select an account.		order-account-clear-required/loose-89ff249d8d66d647fe6bb15b; nulls_order_required_more
+68.0	account_clear	REQUIRED_FIELD_MISSING	Select an account.		order-account-clear-required/loose-89ff249d8d66d647fe6bb15b
+62.0	account_missing	REQUIRED_FIELD_MISSING	Select an account.		nulls_order_required_more
+67.0	account_missing	REQUIRED_FIELD_MISSING	Select an account.		nulls_order_required_more
+62.0	original_order	FIELD_INTEGRITY_EXCEPTION	You can specify Original Order on reduction orders only.		nulls_order_business_lookup; nulls_order_reduction_order_lookup
+67.0	original_order	FIELD_INTEGRITY_EXCEPTION	You can specify Original Order on reduction orders only.		nulls_order_business_lookup; nulls_order_reduction_order_lookup
+62.0	return_quantity	FIELD_INTEGRITY_EXCEPTION	Enter a number greater than zero.	QuantityReturned	nulls_order_required_lookup; nulls_order_time_lookup
+67.0	return_quantity	FIELD_INTEGRITY_EXCEPTION	Enter a number greater than zero.	QuantityReturned	nulls_order_required_lookup; nulls_order_time_lookup
+62.0	seller_party_missing	INVALID_INPUT	The seller must have either an account or party field, but not both.		remaining-3f828cfab9d2d134e0d58043, nulls_order_seller_boundary, nulls_order_seller_commerce_boundary
+67.0	seller_party_missing	INVALID_INPUT	The seller must have either an account or party field, but not both.		remaining-3f828cfab9d2d134e0d58043, nulls_order_seller_boundary, nulls_order_seller_commerce_boundary
+62.0	seller_party_clear	INVALID_INPUT	The seller must have either an account or party field, but not both.		loose-9d4c7a424d83192df7e6b3f1
+67.0	seller_party_clear	INVALID_INPUT	The seller must have either an account or party field, but not both.		loose-9d4c7a424d83192df7e6b3f1
+62.0	reduction_quantity	FIELD_INTEGRITY_EXCEPTION	Quantity must be less than zero	Quantity	nulls_order_reduction_item_lookup/positive-quantity.tsv
+67.0	reduction_quantity	FIELD_INTEGRITY_EXCEPTION	Quantity must be less than zero	Quantity	nulls_order_reduction_item_lookup/positive-quantity.tsv
+62.0	draft_original_order	FIELD_INTEGRITY_EXCEPTION	 You can't create a reduction order while the original order is still in Draft status.	OriginalOrderId	nulls_order_reduction_order_lookup/draft-parent.tsv; system-mode list replay
+67.0	draft_original_order	FIELD_INTEGRITY_EXCEPTION	 You can't create a reduction order while the original order is still in Draft status.	OriginalOrderId	nulls_order_reduction_order_lookup/draft-parent.tsv; system-mode list replay

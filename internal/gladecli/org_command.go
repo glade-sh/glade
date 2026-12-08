@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/glade-sh/glade/internal/flagparse"
 	"io"
 	"net"
 	"net/http"
@@ -13,6 +14,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -51,8 +53,9 @@ func runOrg(ctx context.Context, args []string, w io.Writer, progressW io.Writer
 	if err := ctx.Err(); err != nil {
 		return err
 	}
+	args = orgArgsWithLeadingJSON(args)
 	if len(args) == 0 || isHelpArg(args[0]) {
-		return errors.New("usage: glade org create|list|status|start|auth|token|suggest ...")
+		return flagparse.UsageError("usage: glade org create|list|status|start|auth|token|suggest ...")
 	}
 	switch args[0] {
 	case "create":
@@ -66,12 +69,36 @@ func runOrg(ctx context.Context, args []string, w io.Writer, progressW io.Writer
 	case "start":
 		return runOrgStart(ctx, args[1:], w, progressW)
 	case "auth":
-		return runOrgAuth(ctx, args[1:], w)
+		return runOrgAuth(ctx, args[1:], w, progressW)
 	case "token":
 		return runOrgToken(ctx, args[1:], w)
 	default:
-		return errors.New("usage: glade org create|list|status|start|auth|token|suggest ...")
+		return flagparse.UsageError("usage: glade org create|list|status|start|auth|token|suggest ...")
 	}
+}
+
+// orgArgsWithLeadingJSON hands a JSON option written before the subcommand to
+// the subcommand's parser. An alias is the first operand whatever it spells,
+// so the option goes after it; without an alias the subcommand reports its
+// usage and the option stays out of the alias position.
+func orgArgsWithLeadingJSON(args []string) []string {
+	leading := 0
+	for leading < len(args) && (args[leading] == "--json" || args[leading] == "-j") {
+		leading++
+	}
+	if leading == 0 || leading == len(args) {
+		return args
+	}
+	options, rest := args[:leading], args[leading:]
+	operands := 1
+	switch rest[0] {
+	case "create", "status", "start", "auth", "token":
+		if len(rest) == 1 {
+			return rest
+		}
+		operands = 2
+	}
+	return slices.Concat(rest[:operands], options, rest[operands:])
 }
 
 func runOrgSuggest(args []string, w io.Writer) error {
@@ -85,13 +112,13 @@ func runOrgSuggest(args []string, w io.Writer) error {
 				return err
 			}
 			root = value
-		case "--json":
-			jsonOut = true
+		case "--json", "-j":
+			jsonOut = requestJSONOutput(w, true)
 		case "--help", "-h":
 			_, err := fmt.Fprintln(w, "usage: glade org suggest [--project <root>] [--json]")
 			return err
 		default:
-			return fmt.Errorf("unknown flag %q", args[i])
+			return usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	info, err := os.Stat(root)
@@ -134,7 +161,7 @@ func runOrgSuggest(args []string, w io.Writer) error {
 
 func runOrgCreate(args []string, w io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("usage: glade org create <alias> [--project <root>] [--db <path>] [--addr <host:port>] [--json]")
+		return flagparse.UsageError("usage: glade org create <alias> [--project <root>] [--db <path>] [--addr <host:port>] [--json]")
 	}
 	alias := args[0]
 	if err := validateOrgAlias(alias); err != nil {
@@ -164,16 +191,23 @@ func runOrgCreate(args []string, w io.Writer) error {
 				return err
 			}
 			addr = value
-		case "--json":
-			jsonOut = true
+		case "--json", "-j":
+			jsonOut = requestJSONOutput(w, true)
 		default:
-			return fmt.Errorf("unknown flag %q", args[i])
+			return usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	if dbPath == "" {
 		dbPath = filepath.Join(".glade", "orgs", alias+".sqlite")
 	}
 	dbOpenPath := orgDBPath(projectRoot, dbPath)
+	// The org database and configuration are not the CLI response.
+	if err := rejectCommandJSONArtifactDestinations(w,
+		cliArtifactDestination{Name: "--db", Path: sqliteDSNFile(dbOpenPath)},
+		cliArtifactDestination{Name: "the org configuration", Path: orgConfigPath(projectRoot, alias)},
+	); err != nil {
+		return err
+	}
 	if addr == "" {
 		var err error
 		addr, err = nextOrgAddr(projectRoot)
@@ -184,7 +218,7 @@ func runOrgCreate(args []string, w io.Writer) error {
 	if err := validateServerBindAllowed(addr); err != nil {
 		return err
 	}
-	store, _, err := openDBStore(dbOpenPath, projectRoot)
+	store, _, err := openDBStore(w, dbOpenPath, projectRoot)
 	if err != nil {
 		return err
 	}
@@ -218,8 +252,8 @@ func runOrgList(args []string, w io.Writer) error {
 	projectRoot := "."
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
-		case "--json":
-			jsonOut = true
+		case "--json", "-j":
+			jsonOut = requestJSONOutput(w, true)
 		case "--project":
 			value, err := takeFlagValue(args, &i, "--project requires a value")
 			if err != nil {
@@ -227,7 +261,7 @@ func runOrgList(args []string, w io.Writer) error {
 			}
 			projectRoot = value
 		default:
-			return fmt.Errorf("unknown flag %q", args[i])
+			return usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	orgs, err := loadOrgConfigs(projectRoot)
@@ -250,7 +284,7 @@ func runOrgList(args []string, w io.Writer) error {
 }
 
 func runOrgStatus(ctx context.Context, args []string, w io.Writer) error {
-	alias, projectRoot, jsonOut, err := parseOrgAliasProjectAndJSON("status", args)
+	alias, projectRoot, jsonOut, err := parseOrgAliasProjectAndJSON("status", args, w)
 	if err != nil {
 		return err
 	}
@@ -270,7 +304,7 @@ func runOrgStatus(ctx context.Context, args []string, w io.Writer) error {
 }
 
 func runOrgStart(ctx context.Context, args []string, w io.Writer, progressW io.Writer) error {
-	target, err := parseOrgAliasProject("start", args)
+	target, err := parseOrgAliasProject("start", args, w)
 	if err != nil {
 		return err
 	}
@@ -288,9 +322,9 @@ func runOrgStart(ctx context.Context, args []string, w io.Writer, progressW io.W
 	return runServerForOrg(ctx, serverArgs, w, progressW, cfg.ownerKey)
 }
 
-func runOrgAuth(ctx context.Context, args []string, w io.Writer) error {
+func runOrgAuth(ctx context.Context, args []string, w, stderr io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("usage: glade org auth <alias> [--sf-config-dir <path>] [--print]")
+		return flagparse.UsageError("usage: glade org auth <alias> [--sf-config-dir <path>] [--print]")
 	}
 	alias := args[0]
 	if err := validateOrgAlias(alias); err != nil {
@@ -322,8 +356,10 @@ func runOrgAuth(ctx context.Context, args []string, w io.Writer) error {
 			expectedInstanceURL = value
 		case "--print":
 			printOnly = true
+		case "--json", "-j":
+			requestJSONOutput(w, true)
 		default:
-			return fmt.Errorf("unknown flag %q", args[i])
+			return usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	cfg, err := readOrgConfig(projectRoot, alias)
@@ -365,7 +401,7 @@ func runOrgAuth(ctx context.Context, args []string, w io.Writer) error {
 	}
 	cmd := exec.CommandContext(ctx, commandArgs[0], commandArgs[1:]...)
 	cmd.Stdout = w
-	cmd.Stderr = w
+	cmd.Stderr = stderr
 	cmd.Env = append(os.Environ(), "SF_ACCESS_TOKEN="+sfAccessToken(cfg, token))
 	if sfConfigDir != "" {
 		cmd.Env = append(cmd.Env, "SF_CONFIG_DIR="+sfConfigDir)
@@ -387,7 +423,7 @@ func orgIDOrDefault(cfg orgConfig) string {
 }
 
 func runOrgToken(ctx context.Context, args []string, w io.Writer) error {
-	target, err := parseOrgAliasProject("token", args)
+	target, err := parseOrgAliasProject("token", args, w)
 	if err != nil {
 		return err
 	}
@@ -558,14 +594,14 @@ func takeExpectedInstanceURL(args []string, index *int) (string, error) {
 	const message = "--expect-instance-url requires a value"
 	value, err := takeFlagValue(args, index, message)
 	if err != nil || value == "" {
-		return "", errors.New(message)
+		return "", flagparse.UsageError(message)
 	}
 	return value, nil
 }
 
-func parseOrgAliasProject(command string, args []string) (orgAliasProject, error) {
+func parseOrgAliasProject(command string, args []string, w io.Writer) (orgAliasProject, error) {
 	if len(args) == 0 {
-		return orgAliasProject{}, fmt.Errorf("usage: glade org %s <alias> [--project <root>]", command)
+		return orgAliasProject{}, usageErrorf("usage: glade org %s <alias> [--project <root>]", command)
 	}
 	target := orgAliasProject{alias: args[0], project: "."}
 	if err := validateOrgAlias(target.alias); err != nil {
@@ -581,24 +617,29 @@ func parseOrgAliasProject(command string, args []string) (orgAliasProject, error
 			target.project = value
 		case "--expect-instance-url":
 			if command != "token" {
-				return orgAliasProject{}, fmt.Errorf("unknown flag %q", args[i])
+				return orgAliasProject{}, usageErrorf("unknown flag %q", args[i])
 			}
 			value, err := takeExpectedInstanceURL(args, &i)
 			if err != nil {
 				return orgAliasProject{}, err
 			}
 			target.expectedInstanceURL = value
+		case "--json", "-j":
+			if command == "start" {
+				return orgAliasProject{}, jsonOutputConflict("org start")
+			}
+			requestJSONOutput(w, true)
 		case "--progress", "--progress-json", "--no-progress", "--quiet":
 		default:
-			return orgAliasProject{}, fmt.Errorf("unknown flag %q", args[i])
+			return orgAliasProject{}, usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	return target, nil
 }
 
-func parseOrgAliasProjectAndJSON(command string, args []string) (string, string, bool, error) {
+func parseOrgAliasProjectAndJSON(command string, args []string, w io.Writer) (string, string, bool, error) {
 	if len(args) == 0 {
-		return "", "", false, fmt.Errorf("usage: glade org %s <alias> [--project <root>] [--json]", command)
+		return "", "", false, usageErrorf("usage: glade org %s <alias> [--project <root>] [--json]", command)
 	}
 	alias := args[0]
 	if err := validateOrgAlias(alias); err != nil {
@@ -608,8 +649,8 @@ func parseOrgAliasProjectAndJSON(command string, args []string) (string, string,
 	jsonOut := false
 	for i := 1; i < len(args); i++ {
 		switch args[i] {
-		case "--json":
-			jsonOut = true
+		case "--json", "-j":
+			jsonOut = requestJSONOutput(w, true)
 		case "--project":
 			value, err := takeFlagValue(args, &i, "--project requires a value")
 			if err != nil {
@@ -617,7 +658,7 @@ func parseOrgAliasProjectAndJSON(command string, args []string) (string, string,
 			}
 			projectRoot = value
 		default:
-			return "", "", false, fmt.Errorf("unknown flag %q", args[i])
+			return "", "", false, usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	return alias, projectRoot, jsonOut, nil
@@ -625,10 +666,10 @@ func parseOrgAliasProjectAndJSON(command string, args []string) (string, string,
 
 func validateOrgAlias(alias string) error {
 	if strings.TrimSpace(alias) == "" {
-		return errors.New("org alias is required")
+		return flagparse.UsageError("org alias is required")
 	}
 	if strings.ContainsAny(alias, `/\`) || alias == "." || alias == ".." {
-		return fmt.Errorf("invalid org alias %q", alias)
+		return usageErrorf("invalid org alias %q", alias)
 	}
 	return nil
 }

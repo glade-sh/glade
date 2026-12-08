@@ -1,0 +1,4 @@
+public class Int6NullEmailSaved { public static void observe() {
+System.debug(LoggingLevel.ERROR, 'INT6|r4g1-guided-final-14|render-five-begin|' + JSON.serialize(true));
+try { Messaging.SingleEmailMessage result = Messaging.renderStoredEmailTemplate((Id)null, (Id)null, (Id)null, Messaging.AttachmentRetrievalOption.NONE, false); System.debug(LoggingLevel.ERROR, 'INT6|r4g1-guided-final-14|render-five-result|' + JSON.serialize(result == null ? null : result.getSubject())); } catch (Exception e) { System.debug(LoggingLevel.ERROR, 'INT6|r4g1-guided-final-14|render-five-exception|' + JSON.serialize(new List<Object>{e.getTypeName(), e.getMessage()})); } finally { System.debug(LoggingLevel.ERROR, 'INT6|r4g1-guided-final-14|render-five-finally|' + JSON.serialize(true)); }
+} }

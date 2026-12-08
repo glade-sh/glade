@@ -1,0 +1,8 @@
+Live Salesforce capture in a fresh one-day Developer scratch org.
+API 62.0 window (UTC): 2026-11-30T10:22:09.469796+00:00 to 2026-11-30T10:22:28.009600+00:00
+API 67.0 window (UTC): 2026-11-30T10:22:28.009661+00:00 to 2026-11-30T10:22:50.766308+00:00
+Route: synchronous sf apex run test, two runs per class and API.
+All class metadata and the project source API were pinned per deployment. ApexClass.ApiVersion was verified before each pair of runs.
+ApexTestResult.Message contains the observation from the terminal assertion. The repeat column identifies the two native runs.
+Standard User with parent Read/Edit and either child Read or child Read/Edit. The fixture seeds in explicit system mode. An earlier implicit seed at 67.0 raised System.DmlException while inserting the child before the test method ran.
+Scratch deletion verified by Dev Hub ScratchOrgInfo.Status = Deleted and absence from sf org list --all.

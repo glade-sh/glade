@@ -1,0 +1,12 @@
+JuniperView__c parent = new JuniperView__c(Name='Juniper views');
+insert parent;
+Note noteOne = new Note(ParentId=parent.Id, Title='Alder note', Body='first');
+insert noteOne;
+Attachment attach = new Attachment(ParentId=parent.Id, Name='Willow.txt', Body=Blob.valueOf('second'));
+insert attach;
+Note noteTwo = new Note(ParentId=parent.Id, Title='Cedar note', Body='third');
+insert noteTwo;
+ContentVersion fileVersion = new ContentVersion(Title='Fern', PathOnClient='fern.txt', VersionData=Blob.valueOf('fourth'), FirstPublishLocationId=parent.Id);
+insert fileVersion;
+fileVersion = [SELECT ContentDocumentId FROM ContentVersion WHERE Id=:fileVersion.Id];
+Map<Id,String> backing = new Map<Id,String>{noteOne.Id=>'note-one', attach.Id=>'attachment', noteTwo.Id=>'note-two', fileVersion.ContentDocumentId=>'file'};

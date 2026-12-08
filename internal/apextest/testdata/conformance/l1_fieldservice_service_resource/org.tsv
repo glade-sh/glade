@@ -1,0 +1,25 @@
+case	api	status	message	fields	source
+missingRelatedRecord	62.0	REQUIRED_FIELD_MISSING	Required fields are missing: [RelatedRecordId]	RelatedRecordId	nulls_order_service_lookup/org.tsv
+missingRelatedRecord	67.0	REQUIRED_FIELD_MISSING	Required fields are missing: [RelatedRecordId]	RelatedRecordId	nulls_order_service_lookup/org.tsv
+nonMobileLocation	62.0	INVALID_FIELD	The Location must be an inventory and mobile location.	LocationId	nulls_order_service_lookup/org.tsv
+nonMobileLocation	67.0	INVALID_FIELD	The Location must be an inventory and mobile location.	LocationId	nulls_order_service_lookup/org.tsv
+mobileInventoryLocation	62.0	SUCCESS			nulls_order_staff_retry_lookup/org.tsv
+mobileInventoryLocation	67.0	SUCCESS			nulls_order_staff_retry_lookup/org.tsv
+crewDoesNotRequireRelatedUser	62.0	SUCCESS			nulls_order_crew_retry_lookup/org.tsv
+crewDoesNotRequireRelatedUser	67.0	SUCCESS			nulls_order_crew_retry_lookup/org.tsv
+assignmentRequiresAppointment	62.0	REQUIRED_FIELD_MISSING	Required fields are missing: [ServiceAppointmentId]	ServiceAppointmentId	nulls_order_rule_lookup/org.tsv
+assignmentRequiresAppointment	67.0	REQUIRED_FIELD_MISSING	Required fields are missing: [ServiceAppointmentId]	ServiceAppointmentId	nulls_order_rule_lookup/org.tsv
+technicianCannotHaveCrew	50.0	FIELD_INTEGRITY_EXCEPTION	Invalid Resource Type. Service Resources that are Service Crews must use the Crew resource type.	ResourceType	Developer scratch org, FieldService:1, Apex @IsTest
+technicianCannotHaveCrew	62.0	FIELD_INTEGRITY_EXCEPTION	Invalid Resource Type. Service Resources that are Service Crews must use the Crew resource type.	ResourceType	Developer scratch org, FieldService:1, Apex @IsTest
+technicianCannotHaveCrew	67.0	FIELD_INTEGRITY_EXCEPTION	Invalid Resource Type. Service Resources that are Service Crews must use the Crew resource type.	ResourceType	Developer scratch org, FieldService:1, Apex @IsTest
+technicianCannotHaveCrew	68.0	FIELD_INTEGRITY_EXCEPTION	Invalid Resource Type. Service Resources that are Service Crews must use the Crew resource type.	ResourceType	Developer scratch org, FieldService:1, Apex @IsTest
+activeCrewRequiresActiveMember	62.0	INVALID_FIELD	The Service Resource can't be activated because its related Service Crew has no active Service Crew Members.	IsActive	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+activeCrewRequiresActiveMember	67.0	INVALID_FIELD	The Service Resource can't be activated because its related Service Crew has no active Service Crew Members.	IsActive	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+activeCrewAllowsCurrentMember	62.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+activeCrewAllowsCurrentMember	67.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+activeCrewWithInactiveTechnician	62.0	INVALID_FIELD	The Service Resource can't be activated because its related Service Crew has no active Service Crew Members.	IsActive	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+activeCrewWithInactiveTechnician	67.0	INVALID_FIELD	The Service Resource can't be activated because its related Service Crew has no active Service Crew Members.	IsActive	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+activeCrewWithFutureMember	62.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+activeCrewWithFutureMember	67.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+activeCrewWithExpiredMember	62.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+activeCrewWithExpiredMember	67.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous

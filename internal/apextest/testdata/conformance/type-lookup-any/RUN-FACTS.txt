@@ -1,0 +1,3 @@
+Source: origin/an archived campaign branch commit 3297c1028a8a34d415942a848d10ece4c87ace71
+Route: saved Apex tests (istest). Native rows: org.tsv; captured comparison: glade.tsv.
+The source README records scratch org deletion and the native sampling details.

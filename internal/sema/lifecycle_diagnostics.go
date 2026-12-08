@@ -231,6 +231,7 @@ func nativeLifecycleDiagnostics(index typesys.Index, diagnostics []diagnostic.Di
 				if d.Message == "classes are by default virtual" || d.Message == "Enclosing type for global fields in apex classes must be declared as global" {
 					line := 1
 					d.NativeLine = &line
+					d.NativeLineAbsolute = true
 				}
 				if d.Message == "static can only be used on fields of a top level type" {
 					for _, member := range owner.Members {

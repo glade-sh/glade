@@ -70,3 +70,21 @@ func TestStandardSpreadObjectDefinitionMatchesCompletedSpread(t *testing.T) {
 		t.Fatal("definition read for an unknown object")
 	}
 }
+
+func TestStandardSpreadObjectDefinitionReadsBusinessLicenseApplicationInventory(t *testing.T) {
+	const name = "BusinessLicenseApplication"
+	org := sourceSpreadLazyOrg([]string{"EnableSetPasswordInApi"})
+	if org.AllowsStandardObject(name) {
+		t.Fatal("unrelated feature profile exposed the application to routes")
+	}
+	if _, exists := org.Objects[name]; !exists {
+		t.Fatal("source-backed spread lacks the preloaded catalog definition")
+	}
+	before := len(org.Objects)
+	if definition, ok := StandardSpreadObjectDefinition(&org, name); !ok || definition.APIName != name {
+		t.Fatalf("spread read returned %q, %t for retained application", definition.APIName, ok)
+	}
+	if len(org.Objects) != before {
+		t.Fatal("spread read changed the catalog inventory")
+	}
+}

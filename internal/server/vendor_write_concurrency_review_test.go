@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/glade-sh/glade/internal/testutil/toolchaininstall"
 )
 
 type blockingVendorWriter struct {
@@ -28,10 +30,11 @@ func TestBlockedVendorResponseDoesNotBlockOtherReaders(t *testing.T) {
 		t.Run(first, func(t *testing.T) {
 			base := t.TempDir()
 			root := filepath.Join(base, "glade")
+			toolchaininstall.WriteLWCPinFixture(t, root)
 			t.Setenv("XDG_DATA_HOME", base)
 			t.Setenv("GLADE_HOME", "")
 			t.Setenv("GLADE_ROOT", "")
-			for _, rel := range []string{"third_party/lwc/compile.mjs", "third_party/lwc/node_modules/@lwc/compiler/index.js", "lwcruntime/src/shims/wire-adapter.mjs", "lwcruntime/src/shims/lds-cache.mjs", "lwcruntime/src/shell/app.mjs", "lwcruntime/src/slds/slds-loader.mjs", "lwcruntime/src/lightning/button.mjs", "third_party/lwc/node_modules/@lwc/engine-dom/dist/index.js", "third_party/lwc/node_modules/@lwc/synthetic-shadow/dist/index.js"} {
+			for _, rel := range []string{"third_party/lwc/node_modules/@lwc/compiler/index.js", "lwcruntime/src/shims/wire-adapter.mjs", "lwcruntime/src/shims/lds-cache.mjs", "lwcruntime/src/shell/app.mjs", "lwcruntime/src/slds/slds-loader.mjs", "lwcruntime/src/lightning/button.mjs", "third_party/lwc/node_modules/@lwc/engine-dom/dist/index.js", "third_party/lwc/node_modules/@lwc/synthetic-shadow/dist/index.js"} {
 				p := filepath.Join(root, rel)
 				if e := os.MkdirAll(filepath.Dir(p), 0755); e != nil {
 					t.Fatal(e)

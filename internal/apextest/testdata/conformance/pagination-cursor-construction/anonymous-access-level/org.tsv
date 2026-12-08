@@ -1,0 +1,11 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+R3G1-13_access_anonymous_61	61.0	anonymous	true	false	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.	n/a	n/a	n/a
+R3G1-13_access_anonymous_62	62.0	anonymous	true	false	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.	n/a	n/a	n/a
+R3G1-13_access_anonymous_63	63.0	anonymous	true	false	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.	n/a	n/a	n/a
+R3G1-13_access_anonymous_64	64.0	anonymous	true	false	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.	n/a	n/a	n/a
+R3G1-13_access_anonymous_65	65.0	anonymous	true	false	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.	n/a	n/a	n/a
+R3G1-13_binds_anonymous_61	61.0	anonymous	true	false	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.	n/a	n/a	n/a
+R3G1-13_binds_anonymous_62	62.0	anonymous	true	false	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.	n/a	n/a	n/a
+R3G1-13_binds_anonymous_63	63.0	anonymous	true	false	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.	n/a	n/a	n/a
+R3G1-13_binds_anonymous_64	64.0	anonymous	true	false	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.	n/a	n/a	n/a
+R3G1-13_binds_anonymous_65	65.0	anonymous	true	false	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.	n/a	n/a	n/a

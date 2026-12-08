@@ -1,9 +1,17 @@
 package sema
 
 import (
+	"fmt"
+	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/apexast"
+	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/schema"
+	"github.com/glade-sh/glade/internal/typesys"
 )
 
 func TestAnnotationCatalogRejectsUnknownAnnotationsAndProperties(t *testing.T) {
@@ -258,6 +266,51 @@ func TestIsTestClassRejectsCriticalAndTestForBeforeAPIVersion66(t *testing.T) {
 	}
 }
 
+// istest-testfor-diagnostic/org.tsv records the same rejection at 64 and 65.
+func TestIsTestTestForDiagnosticCapturedBoundary(t *testing.T) {
+	source := "@IsTest(testFor='ApexClass:Probe') private class Probe {}"
+	for _, tc := range []struct{ api, want string }{
+		{"64.0", "Annotation property, testFor on IsTest, must be in version 66 or higher"},
+		{"65.0", "Annotation property, testFor on IsTest, must be in version 66 or higher"},
+	} {
+		t.Run(tc.api, func(t *testing.T) {
+			result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": source}, tc.api)
+			for _, d := range result.Diagnostics {
+				if d.Code == "GLADESEMA032" && d.Message == tc.want {
+					return
+				}
+			}
+			t.Fatalf("API %s missing diagnostic %q: %#v", tc.api, tc.want, result.Diagnostics)
+		})
+	}
+}
+
+func TestIsTestTestForVersionDiagnosticUsesUnicodeCaseFolding(t *testing.T) {
+	const source = "@IsTest(teſtFor='ApexClass:Probe') private class Probe {}"
+	result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": source}, "65.0")
+	assertDiagnosticAt(t, result, "GLADESEMA032", "Annotation property, testFor on IsTest, must be in version 66 or higher", 1, 9)
+}
+
+// Metadata deployments at API 65 capture trigger and public-owner neighbors.
+func TestIsTestTestForNeighborNativeConformance(t *testing.T) {
+	for _, tc := range []struct{ name, access, prefix string }{
+		{"private_trigger", "private", "ApexTrigger"},
+		{"public_class", "public", "ApexClass"},
+		{"public_trigger", "public", "ApexTrigger"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := "@IsTest(testFor='" + tc.prefix + ":Example') " + tc.access + " class Probe { @IsTest static void t() { System.assert(true); } }"
+			result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": source}, "65.0")
+			for _, d := range result.Diagnostics {
+				if d.Code == "GLADESEMA032" && d.Message == "Annotation property, testFor on IsTest, must be in version 66 or higher" {
+					return
+				}
+			}
+			t.Fatalf("missing native diagnostic: %#v", result.Diagnostics)
+		})
+	}
+}
+
 func TestAnnotationCatalogAllowsSuppressWarnings(t *testing.T) {
 	t.Parallel()
 	result := analyzeDeclarationProject(t, map[string]string{
@@ -329,12 +382,14 @@ func TestAnnotationContractsAllowValueReturningTestMethod(t *testing.T) {
 	}
 }
 
-func TestAnnotationContractsGateMethodIsTestSeeAllDataAtAPIVersion24(t *testing.T) {
+// NATIVE see_all_data_historical/org.tsv:2-3: both saved test classes
+// compile and run at their stated API, including SeeAllData=true at 23.0.
+func TestAnnotationContractsMethodIsTestSeeAllDataAtAPIVersions23And24(t *testing.T) {
 	for _, test := range []struct {
 		apiVersion string
 		wantError  bool
 	}{
-		{apiVersion: "23.0", wantError: true},
+		{apiVersion: "23.0", wantError: false},
 		{apiVersion: "24.0", wantError: false},
 	} {
 		t.Run(test.apiVersion, func(t *testing.T) {
@@ -343,6 +398,45 @@ func TestAnnotationContractsGateMethodIsTestSeeAllDataAtAPIVersion24(t *testing.
 			}, test.apiVersion)
 			if got := hasDiagnosticCode(result.Diagnostics, "GLADESEMA032"); got != test.wantError {
 				t.Fatalf("API %s method IsTest(SeeAllData=true) error = %v, want %v: %#v", test.apiVersion, got, test.wantError, result.Diagnostics)
+			}
+		})
+	}
+}
+
+// Uncaptured neighbors retain the base floor behavior.
+func TestHistoricalMethodSeeAllDataUncapturedNeighbors(t *testing.T) {
+	for _, tc := range []struct {
+		name, api, value string
+	}{
+		{name: "earlier-version", api: "22.0", value: "true"},
+		{name: "false-value", api: "23.0", value: "false"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `@IsTest private class Probe { @IsTest(SeeAllData=` + tc.value + `) static void run() {} }`
+			result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": source}, tc.api)
+			if hasDiagnosticCode(result.Diagnostics, "GLADESEMA032") {
+				t.Fatalf("uncaptured API %s SeeAllData=%s changed: %#v", tc.api, tc.value, result.Diagnostics)
+			}
+		})
+	}
+}
+
+// Namespaced and legacy-testmethod owners are not covered by the API 23 row.
+func TestHistoricalMethodSeeAllDataUncapturedOwners(t *testing.T) {
+	for _, tc := range []struct {
+		name, namespace, source string
+	}{
+		{name: "namespaced", namespace: "garden", source: `@IsTest private class Probe { @IsTest(SeeAllData=true) static void run() {} }`},
+		{name: "legacy-testmethod", source: `private class Probe { static testMethod void other() {} @IsTest(SeeAllData=true) static void run() {} }`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			path := filepath.Join(root, "Probe.cls")
+			writeSemaFile(t, path, tc.source)
+			index := typesys.Build(project.Project{Root: root, Namespace: tc.namespace, SourceAPIVersion: "23.0", ApexFiles: []string{path}}, schema.Schema{})
+			result := Analyze(index)
+			if hasDiagnosticCode(result.Diagnostics, "GLADESEMA032") {
+				t.Fatalf("uncaptured owner changed: %#v", result.Diagnostics)
 			}
 		})
 	}
@@ -366,13 +460,16 @@ func TestAnnotationContractsAllowZeroParameterInvocableMethod(t *testing.T) {
 	}
 }
 
+// NATIVE historical_semantic_gates/org.tsv:interface rejects this source at
+// both APIs as a syntax error. The semantic diagnostic below is a local pin,
+// not evidence that the source compiles in Salesforce.
 func TestNamespaceAccessibleMemberIsAPIVersionGatedOnInterfaceOwner(t *testing.T) {
 	source := `@NamespaceAccessible public interface Probe { @NamespaceAccessible void run(); }`
 	for _, test := range []struct {
 		apiVersion string
 		wantError  bool
 	}{
-		{apiVersion: "49.0", wantError: false},
+		{apiVersion: "49.0", wantError: true},
 		{apiVersion: "50.0", wantError: true},
 	} {
 		t.Run(test.apiVersion, func(t *testing.T) {
@@ -487,6 +584,195 @@ func TestAnnotationContractsRejectInvalidTargetsAndValues(t *testing.T) {
 			result := analyzeDeclarationProject(t, map[string]string{"Probe.cls": source})
 			if !hasDiagnosticCode(result.Diagnostics, "GLADESEMA032") && !hasDiagnosticCode(result.Diagnostics, "GLADESEMA033") {
 				t.Fatalf("invalid annotation contract was accepted: %#v", result.Diagnostics)
+			}
+		})
+	}
+}
+
+func TestAuraEnabledScopeOnlyNativeConformance(t *testing.T) {
+	const method = "  @AuraEnabled(scope='global') public static String scoped() { return 'ok'; }\n"
+	for _, route := range []struct {
+		name   string
+		source string
+		line   int
+	}{
+		{"class", "public class Probe {\n" + method + "}\n", 2},
+		{"istest", "@IsTest\nprivate class Probe {\n" + method +
+			"  @IsTest static void testProbe() { System.assertEquals('ok', scoped()); }\n}\n", 3},
+	} {
+		for _, api := range []string{"54.0", "55.0", "62.0", "67.0", "68.0"} {
+			t.Run(route.name+"/"+api, func(t *testing.T) {
+				want := "Invalid combination of values for properties cacheable and scope on AuraEnabled"
+				if api == "54.0" {
+					want = "Annotation property, scope on AuraEnabled, must be in version 55 or higher"
+				}
+				result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": route.source}, api)
+				if len(result.Diagnostics) != 1 {
+					t.Fatalf("expected one diagnostic, got %v", result.Diagnostics)
+				}
+				got := result.Diagnostics[0]
+				if got.Message != want || got.Range == nil || got.Range.Start.Line != route.line || got.Range.Start.Column != 16 {
+					t.Fatalf("expected %q at %d:16, got %+v", want, route.line, got)
+				}
+			})
+		}
+	}
+}
+
+func TestIsTestTestForVersionNativeConformance(t *testing.T) {
+	const source = "@IsTest(testFor='ApexTrigger:Example')\n" +
+		"private class Probe { @IsTest static void testProbe() { System.assert(true); } }"
+	const want = "Annotation property, testFor on IsTest, must be in version 66 or higher"
+	for _, api := range []string{"62.0", "65.0"} {
+		t.Run(api, func(t *testing.T) {
+			result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{
+				"Probe.cls":       source,
+				"Example.trigger": "trigger Example on Account (before insert) {}",
+			}, api)
+			if len(result.Diagnostics) != 1 {
+				t.Fatalf("expected one diagnostic, got %v", result.Diagnostics)
+			}
+			got := result.Diagnostics[0]
+			if got.Message != want || got.Range == nil || got.Range.Start.Line != 1 || got.Range.Start.Column != 9 {
+				t.Fatalf("expected %q at 1:9, got %+v", want, got)
+			}
+		})
+	}
+}
+
+func TestCacheableAuraScopeSavedTestNativeConformance(t *testing.T) {
+	const source = `@IsTest
+private class Probe {
+    // The compiler reports the location of the scope property.
+    @AuraEnabled(cacheable=true scope='global')
+    public static String scoped() { return 'ok'; }
+    @IsTest static void probe() { System.assertEquals('ok', scoped()); }
+}`
+	for _, api := range []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0"} {
+		t.Run(api, func(t *testing.T) {
+			result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": source}, api)
+			if api == "55.0" {
+				if result.HasErrors() {
+					t.Fatalf("valid scope rejected: %v", result.Diagnostics)
+				}
+				return
+			}
+			const message = "Annotation property, scope on AuraEnabled, must be in version 55 or higher"
+			if len(result.Diagnostics) != 1 {
+				t.Fatalf("expected a single scope diagnostic, got %v", result.Diagnostics)
+			}
+			d := result.Diagnostics[0]
+			if d.Message != message || d.Range == nil || d.Range.Start.Line != 4 || d.Range.Start.Column != 33 {
+				t.Fatalf("expected %q at 4:33, got %+v", message, d)
+			}
+		})
+	}
+}
+
+func TestIsTestTestForVersionPrecedesReferenceValidation(t *testing.T) {
+	// ItBad65 in apex_release_gates/compile.tsv reports the API floor here.
+	const source = "@IsTest(testFor='bogus') private class Probe {}"
+	result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": source}, "65.0")
+	assertDiagnosticAt(t, result, "GLADESEMA032", "Annotation property, testFor on IsTest, must be in version 66 or higher", 1, 9)
+}
+
+func TestAuraEnabledScopeOnlyWithMethodParametersRetainsBase(t *testing.T) {
+	const source = "public class Probe {\n  @AuraEnabled(scope='global') public static Integer echo(Integer value) { return value; }\n}"
+	result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": source}, "62.0")
+	// No native row covers a parameterized method; uncaptured shapes retain base.
+	for _, d := range result.Diagnostics {
+		if d.Code == "GLADESEMA032" {
+			t.Fatalf("unexpected %+v", d)
+		}
+	}
+}
+
+// NATIVE scope version diagnostic on void method internal/apextest/testdata/conformance/g2p_annotations/org.tsv:5,128-129 saved class 54.0
+func TestAuraEnabledVoidScopeNativeConformance(t *testing.T) {
+	const source = `public class NeighborScope { @AuraEnabled(scope='global') public static void probe() {} }`
+	result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"NeighborScope.cls": source}, "54.0")
+	if len(result.Diagnostics) != 1 {
+		t.Fatalf("expected one diagnostic, got %v", result.Diagnostics)
+	}
+	got := result.Diagnostics[0]
+	if got.Message != "Annotation property, scope on AuraEnabled, must be in version 55 or higher" || got.Range == nil || got.Range.Start.Line != 1 || got.Range.Start.Column != 43 {
+		t.Fatalf("expected scope version diagnostic at 1:43, got %+v", got)
+	}
+}
+
+// NATIVE internal/apextest/testdata/conformance/g2p_annotations/org.tsv:6-157
+// Both saved-class deployments at each API used the same source and class name.
+func TestSavedAnnotationDeploymentsNativeConformance(t *testing.T) {
+	fixtures := []struct {
+		id, file, source string
+	}{
+		{"10", "NeighborOverloads.cls", `public class NeighborOverloads { @AuraEnabled public static String choose(String v) { return v; } @AuraEnabled public static String choose(Integer v) { return String.valueOf(v); } public static String choose(Boolean v) { return String.valueOf(v); } }`},
+		{"12", "NeighborTest.cls", `@IsTest(testFor='ApexTrigger:Example') private class NeighborTest { @IsTest static void probe() {} }`},
+		{"13", "NeighborTest.cls", `@IsTest(testFor='ApexClass:foo:bar') private class NeighborTest { @IsTest static void probe() {} }`},
+		{"15", "NeighborScope.cls", `public class NeighborScope { @AuraEnabled(scope='global') public static void probe() {} }`},
+	}
+	rows := reviewedCompilerTSV(t, filepath.Join("..", "apextest", "testdata", "conformance", "g2p_annotations", "org.tsv"), 6)
+	type capture struct{ probe, api, run string }
+	native := map[capture]string{}
+	for _, row := range rows {
+		if row[5] == "historical" {
+			continue
+		}
+		key := capture{row[0], row[3], row[5]}
+		if _, exists := native[key]; exists {
+			t.Fatalf("duplicate native deployment %+v", key)
+		}
+		native[key] = row[4]
+	}
+	// Runs 1–2 cover four cases. Runs 3–4 add three target-resolution controls.
+	const deployments = (4 + 7) * 19 * 2
+	if len(native) != deployments {
+		t.Fatalf("got %d native deployments, want %d", len(native), deployments)
+	}
+	for _, fixture := range fixtures {
+		for major := 50; major <= 68; major++ {
+			api := fmt.Sprintf("%d.0", major)
+			t.Run(fixture.id+"/"+api, func(t *testing.T) {
+				result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{fixture.file: fixture.source}, api)
+				var got []string
+				for _, d := range result.Diagnostics {
+					if d.Range == nil || d.Severity != diagnostic.Error {
+						t.Fatalf("unexpected diagnostic: %+v", d)
+					}
+					got = append(got, fmt.Sprintf("%d:%d %s", d.Range.Start.Line, d.Range.Start.Column, d.Message))
+				}
+				slices.Sort(got)
+				for _, run := range []string{"1", "2"} {
+					key := capture{fixture.id, api, run}
+					observation, ok := native[key]
+					if !ok {
+						t.Fatalf("missing native deployment %+v", key)
+					}
+					var want []string
+					if observation != "Compiled" {
+						want = strings.Split(observation, " | ")
+						slices.Sort(want)
+					}
+					if !slices.Equal(got, want) {
+						t.Errorf("deployment %s: got %q, want %q", run, got, want)
+					}
+				}
+			})
+		}
+	}
+}
+
+func TestIsTestTestForResolvesSavedMetadata(t *testing.T) {
+	files := map[string]string{
+		"Example.trigger": "trigger Example on Account (before insert) {}",
+		"Helper.cls":      "public class Helper {}",
+	}
+	for _, target := range []string{"ApexTrigger:Example", "ApexClass:Helper"} {
+		t.Run(target, func(t *testing.T) {
+			files["NeighborTest.cls"] = "@IsTest(testFor='" + target + "') private class NeighborTest { @IsTest static void probe() {} }"
+			result := analyzeDeclarationProjectWithAPIVersion(t, files, "66.0")
+			if len(result.Diagnostics) != 0 {
+				t.Fatalf("declared testFor target rejected: %+v", result.Diagnostics)
 			}
 		})
 	}

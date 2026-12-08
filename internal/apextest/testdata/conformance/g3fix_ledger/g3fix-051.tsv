@@ -1,0 +1,4 @@
+cluster	status	api_versions	evidence
+U0258	FIXED	50.0	internal/apextest/testdata/conformance/automation_residual_paths/versioned/org.tsv:2, internal/apextest/testdata/conformance/automation_residual_paths/versioned/org.tsv:3, internal/apextest/testdata/conformance/automation_residual_paths/versioned/org.tsv:4
+U0274	FIXED	67.0,68.0	internal/apextest/testdata/conformance/automation_residual_paths/versioned/org.tsv:144, internal/apextest/testdata/conformance/automation_residual_paths/versioned/org.tsv:145, internal/apextest/testdata/conformance/automation_residual_paths/versioned/org.tsv:152, internal/apextest/testdata/conformance/automation_residual_paths/versioned/org.tsv:153
+U0331	FIXED	50.0	internal/apextest/testdata/conformance/automation_residual_paths/versioned/org.tsv:5

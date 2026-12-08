@@ -16,7 +16,7 @@ or a per-version counter in the same PR, with the reason in the message.
 - `SemanticABI` and `PlatformABI`: `internal/sema/sema.go`.
 - `testRuntimeCacheABI`: `internal/apextest/startup_cache.go`. Bump it with
   every `SemanticABI` bump.
-- `dapCacheVersion`: `internal/gladecli/dap_cache.go`, only when the debug
+- `DAPCacheVersion`: `internal/startupcache/cache.go`, only when the debug
   adapter cache layout changes.
 
 Path rules for each class are in `docs/WORKFLOW.md` section 4. `scripts/pr-check.sh`

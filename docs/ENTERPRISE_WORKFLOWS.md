@@ -59,8 +59,9 @@ The proof report records git diff, parse and semantic status, graph
 impact, affected-test selection, optional trace summary, and public or global API
 warnings.
 
-Use `--fail-on-api-break` when CI should fail on public or global API
-changes:
+By default, the proof report warns when it detects removed or changed lines
+from an existing public or global Apex surface. Use `--fail-on-api-break`
+when CI should fail on public or global API changes:
 
 ```bash
 glade report refactor-proof --project . --since origin/main --fail-on-api-break --format json
@@ -73,8 +74,8 @@ safe rename:
 
 ```bash
 glade inspect graph --project . --json
-glade inspect definition --project . --symbol FileRow.label
-glade inspect references --project . --symbol FileRow.label --json
+glade inspect definition --project . --symbol RefinementService
+glade inspect references --project . --symbol RefinementService.createFileRow --json
 glade refactor rename --project . --symbol RefinementService --to FileRefinementService --dry-run --json
 ```
 
@@ -106,13 +107,14 @@ Supported first-pass service config keys:
 ```yaml
 version: 0
 mode: strict
-calloutFixtures: [fixtures/callouts/pricing-success.json]
+calloutFixtures: [../fixtures/callouts/pricing-success.json]
 asyncDrain: true
 asyncMaxDepth: 5
 platformEventsOut: reports/platform-events.jsonl
 ```
 
-This validates the file and fixture paths. Runtime fixture injection is not
+Fixture paths resolve from the directory containing `services.yml`. Glade
+validates the file and fixture paths. Runtime fixture injection is not
 enabled by this first packet. Create `reports/` before using
 `platformEventsOut: reports/platform-events.jsonl`.
 

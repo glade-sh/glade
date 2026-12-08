@@ -1,0 +1,8 @@
+id	route	file	method	api
+gate-cursor-fetchAccounting	istest	PaginationCursorFetchTest.cls	fetchAccounting	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+gate-cursor-postCreationDelete	istest	PaginationCursorFetchTest.cls	postCreationDelete	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+methodfixture-0186f5defce28bb304656473	istest	PaginationCursorFetchTest.cls	fetchAccounting	50.0 58.0 62.0
+methodfixture-33c36a8b50695cb6a1d9ed5f	istest	PaginationCursorFetchTest.cls	postCreationDelete	50.0 58.0 62.0
+methodfixture-089f9362fb0e22db93b9ce5d	istest	MinePaginationTest.cls	MinePaginationTest.systemModeMine	50.0 58.0 62.0 68.0
+methodfixture-4e12aead949e5b64a729ecc8	istest	MinePaginationTest.cls	MinePaginationTest.explicitSystemMine	50.0 58.0 62.0 68.0
+methodfixture-a31979b3be9f4725318cd695	istest	MinePaginationTest.cls	MinePaginationTest.userModeMine	50.0 58.0 62.0 68.0

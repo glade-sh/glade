@@ -1,0 +1,26 @@
+capture: capture-setuprows
+started: 2026-11-26T01:04:05Z
+finished: 2026-11-26T01:06:24Z
+apis: 62.0 67.0
+routes: anonymous istest
+cases: 11
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 0 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: phase; phase apis: 62.0 67.0; case runs in phase mode: 22; deferred from rename: 0
+
+capture: capture-setuprows2
+started: 2026-11-26T01:08:38Z
+finished: 2026-11-26T01:09:59Z
+apis: 62.0 67.0
+routes: anonymous istest
+cases: 5
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 0 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: phase; phase apis: 62.0 67.0; case runs in phase mode: 10; deferred from rename: 0
+
+note: org.tsv joins the two captures. The two PISetupOnly anonymous rows are left out: the run charged DML rows and created nothing, so the residue check could not clear them. The isTest rows cover that case.
+note: __API__ in the class and trigger metadata is the deployed version of each row.

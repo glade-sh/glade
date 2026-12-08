@@ -1,0 +1,15 @@
+List<String> results = new List<String>();
+Account a = new Account(Name='Synthetic Id');
+insert a;
+Id full = a.Id;
+String fifteen = String.valueOf(full).substring(0, 15);
+Id shortKey = (Id)fifteen;
+results.add('id=' + (full == shortKey));
+results.add('set=' + new Set<Id>{full,shortKey}.size());
+results.add('map=' + new Map<Id,String>{full => 'found'}.get(shortKey));
+results.add('mapString=' + new Map<Id,String>{full => 'found'}.get(fifteen));
+results.add('idString=' + (full == fifteen));
+results.add('stringId=' + (fifteen == full));
+results.add('list=' + new List<Id>{full}.contains(shortKey));
+results.add('bind=' + [SELECT COUNT() FROM Account WHERE Id = :fifteen]);
+System.assert(false, 'OBS|' + String.join(results, '|'));

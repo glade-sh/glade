@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <decisions>
+        <name>ChoosePath</name><label>Choose path</label><locationX>100</locationX><locationY>100</locationY>
+        <defaultConnector><targetReference>GetContacts</targetReference></defaultConnector>
+        <defaultConnectorLabel>Run lookup</defaultConnectorLabel>
+        <rules>
+            <name>Bypass</name><conditionLogic>and</conditionLogic>
+            <conditions><leftValueReference>$Record.Name</leftValueReference><operator>EqualTo</operator><rightValue><stringValue>Flow bypass probe</stringValue></rightValue></conditions>
+            <connector><targetReference>EachContact</targetReference></connector><label>Bypass lookup</label>
+        </rules>
+    </decisions>
+    <environments>Default</environments>
+    <interviewLabel>Contact lookup loop {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Contact lookup loop</label>
+    <loops>
+        <name>EachContact</name><label>Each contact</label><locationX>100</locationX><locationY>300</locationY>
+        <collectionReference>GetContacts</collectionReference><iterationOrder>Asc</iterationOrder>
+        <nextValueConnector><targetReference>MarkIteration</targetReference></nextValueConnector>
+        <noMoreValuesConnector><targetReference>MarkCompletion</targetReference></noMoreValuesConnector>
+    </loops>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <name>MarkIteration</name><label>Mark iteration</label><locationX>0</locationX><locationY>400</locationY>
+        <connector><targetReference>EachContact</targetReference></connector>
+        <inputAssignments><field>AccountId</field><value><elementReference>$Record.Id</elementReference></value></inputAssignments>
+        <inputAssignments><field>LastName</field><value><stringValue>Iteration</stringValue></value></inputAssignments>
+        <object>Contact</object><storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <name>MarkCompletion</name><label>Mark completion</label><locationX>200</locationX><locationY>400</locationY>
+        <inputAssignments><field>AccountId</field><value><elementReference>$Record.Id</elementReference></value></inputAssignments>
+        <inputAssignments><field>LastName</field><value><stringValue>Completion</stringValue></value></inputAssignments>
+        <object>Contact</object><storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordLookups>
+        <name>GetContacts</name><label>Get contacts</label><locationX>100</locationX><locationY>200</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>EachContact</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters><field>AccountId</field><operator>EqualTo</operator><value><elementReference>$Record.Id</elementReference></value></filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly><object>Contact</object><storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>100</locationX><locationY>0</locationY><connector><targetReference>ChoosePath</targetReference></connector>
+        <object>Account</object><recordTriggerType>Update</recordTriggerType><triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

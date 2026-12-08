@@ -129,7 +129,7 @@ func (s *Server) handleDBManagerRecords(w http.ResponseWriter, r *http.Request, 
 		if rejectOversizeRequestBody(w, r) {
 			return
 		}
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxLocalRequestBodyBytes)).Decode(&payload); err != nil {
+		if err := decodeJSONDocument(json.NewDecoder(http.MaxBytesReader(w, r.Body, maxLocalRequestBodyBytes)), &payload); err != nil {
 			if writeRequestBodyLimitError(w, err) {
 				return
 			}
@@ -159,7 +159,7 @@ func (s *Server) handleDBManagerRecord(w http.ResponseWriter, r *http.Request, o
 		if rejectOversizeRequestBody(w, r) {
 			return
 		}
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxLocalRequestBodyBytes)).Decode(&payload); err != nil {
+		if err := decodeJSONDocument(json.NewDecoder(http.MaxBytesReader(w, r.Body, maxLocalRequestBodyBytes)), &payload); err != nil {
 			if writeRequestBodyLimitError(w, err) {
 				return
 			}

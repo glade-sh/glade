@@ -1,0 +1,32 @@
+# Cart billing address on the named Apex test route
+
+On 2026-11-30, Salesforce CLI 2.159.7 deployed the synthetic getter and
+empty-address classes at 11:09:39 UTC and the direct-property classes in a
+separate deployment at 11:09:43 UTC. Both deployments succeeded. Each class
+had a separate copy for API 62.0, 67.0 and 68.0. The org reported the
+requested ApexClass.ApiVersion for every copy, including the data helper.
+
+The scratch org used Enterprise edition, B2BCommerce and Communities,
+with commerceSettings.commerceEnabled and communitiesSettings.enableNetworksEnabled
+both true. The test data helper enabled OptionsCartCalculateEnabled on its
+WebStore. The empty cart omitted both billing components. Each delivery
+control set its street and city through the loaded delivery group. Each
+Account control selected BillingAddress in SOQL after inserting the Account.
+
+The class names in the capture had their integer API version appended to
+keep the copies distinct. To repeat the capture at one version, set the
+project and class metadata to that API. Deploy BillingAddressData, the
+three getter classes and AddressCartEmpty with `sf project deploy start`.
+Deploy the three property classes separately. Run `sf apex run test` with
+`--tests <class>.observe` for each of the seven probes. The run started at
+11:10:11 UTC and passed all 21 methods. The scratch org was deleted after
+the run.
+
+On Glade commit e15f33b0d4587649bac58b319829bd2ef8fb708f, each isolated
+project passed `glade check`. Running `glade test --class <class> --no-cache`
+selected one test per project. All 12 Account and delivery-group controls
+passed. At each API, the populated cart getter returned null for the street,
+the direct read failed with `unknown field "Street" on System.Address`, and
+the empty cart returned a non-null address. On Salesforce, both populated
+reads returned `12 Sample Lane`, the getter also returned `Sample City`,
+and the empty cart returned null.

@@ -1,0 +1,60 @@
+source_api	case	observation
+50.0	generic_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+50.0	concrete_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+51.0	generic_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+51.0	concrete_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+52.0	generic_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+52.0	concrete_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+53.0	generic_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+53.0	concrete_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+54.0	generic_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+54.0	concrete_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+55.0	generic_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+55.0	concrete_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+56.0	generic_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+56.0	concrete_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+57.0	generic_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+57.0	concrete_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+58.0	generic_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+58.0	concrete_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+59.0	generic_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+59.0	concrete_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":1,"size":1,"statements":1,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+60.0	generic_USER_MODE	{"callbacks":0,"exception":"System.TypeException","exceptionMessage":"Invalid entity type in input for this operation","hasId":false,"records":0,"rows":0,"statements":0}
+60.0	concrete_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":0,"size":1,"statements":0,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+60.0	generic_SYSTEM_MODE	{"callbacks":0,"exception":"System.SecurityException","exceptionMessage":"Cannot use SYSTEM_MODE access level in anonymous execution of Apex.","hasId":false,"records":0,"rows":0,"statements":0}
+61.0	generic_USER_MODE	{"callbacks":0,"exception":"System.TypeException","exceptionMessage":"Invalid entity type in input for this operation","hasId":false,"records":0,"rows":0,"statements":0}
+61.0	concrete_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":0,"size":1,"statements":0,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+62.0	generic_USER_MODE	{"callbacks":0,"exception":"System.TypeException","exceptionMessage":"Invalid entity type in input for this operation","hasId":false,"records":0,"rows":0,"statements":0}
+62.0	concrete_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":0,"size":1,"statements":0,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+63.0	generic_USER_MODE	{"callbacks":0,"exception":"System.TypeException","exceptionMessage":"Invalid entity type in input for this operation","hasId":false,"records":0,"rows":0,"statements":0}
+63.0	concrete_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":0,"size":1,"statements":0,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+64.0	generic_USER_MODE	{"callbacks":0,"exception":"System.TypeException","exceptionMessage":"Invalid entity type in input for this operation","hasId":false,"records":0,"rows":0,"statements":0}
+64.0	concrete_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":0,"size":1,"statements":0,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+65.0	generic_USER_MODE	{"callbacks":0,"exception":"System.TypeException","exceptionMessage":"Invalid entity type in input for this operation","hasId":false,"records":0,"rows":0,"statements":0}
+65.0	concrete_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":0,"size":1,"statements":0,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+66.0	generic_USER_MODE	{"callbacks":0,"exception":"System.TypeException","exceptionMessage":"Invalid entity type in input for this operation","hasId":false,"records":0,"rows":0,"statements":0}
+66.0	concrete_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":0,"size":1,"statements":0,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+67.0	generic_USER_MODE	{"callbacks":0,"exception":"System.TypeException","exceptionMessage":"Invalid entity type in input for this operation","hasId":false,"records":0,"rows":0,"statements":0}
+67.0	concrete_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":0,"size":1,"statements":0,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+68.0	generic_USER_MODE	{"callbacks":0,"exception":"System.TypeException","exceptionMessage":"Invalid entity type in input for this operation","hasId":false,"records":0,"rows":0,"statements":0}
+68.0	concrete_USER_MODE	{"callbacks":0,"fields":[],"hasId":false,"hasLocator":false,"message":"Asynchronous DML not allowed on Account","records":0,"resultHasId":false,"rows":0,"size":1,"statements":0,"status":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","success":false}
+50.0	direct_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}
+51.0	direct_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}
+52.0	direct_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}
+53.0	direct_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}
+54.0	direct_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}
+55.0	direct_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}
+56.0	direct_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}
+57.0	direct_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}
+58.0	direct_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}
+59.0	direct_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}
+60.0	direct_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}
+61.0	direct_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}
+62.0	direct_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}
+63.0	direct_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}
+64.0	direct_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}
+65.0	direct_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}
+66.0	direct_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}
+67.0	direct_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}
+68.0	direct_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}
+60.0	inline_USER_MODE	{"compileProblem":"Argument must be of virtual sObject type."}

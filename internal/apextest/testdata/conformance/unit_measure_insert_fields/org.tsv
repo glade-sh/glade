@@ -1,0 +1,37 @@
+id	api	route	shape	compiled	success	exception_type	outcome
+unitofmeasure_type	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=false
+unitofmeasure_type	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=false
+unitofmeasure_category	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|field absent
+unitofmeasure_category	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|REQUIRED_FIELD_MISSING|Required fields are missing: [Type]
+insert_missing	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|REQUIRED_FIELD_MISSING|Required fields are missing: [Type]
+insert_custom	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_custom	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_period	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	62.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+insert_invalid	67.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+unitofmeasure_type	62.0	anonymous	hconly	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=true|Custom*
+unitofmeasure_type	67.0	anonymous	hconly	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=true|Custom*
+unitofmeasure_category	62.0	anonymous	hconly	true	false	System.AssertException	Assertion Failed: OBS|field absent
+unitofmeasure_category	67.0	anonymous	hconly	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	62.0	anonymous	hconly	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_missing	67.0	anonymous	hconly	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_custom	62.0	anonymous	hconly	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_custom	67.0	anonymous	hconly	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	62.0	anonymous	hconly	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_period	67.0	anonymous	hconly	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	62.0	anonymous	hconly	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+insert_invalid	67.0	anonymous	hconly	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+unitofmeasure_type	62.0	anonymous	psa	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=true|Period*|Not Applicable
+unitofmeasure_type	67.0	anonymous	psa	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=true|Period*|Not Applicable
+unitofmeasure_category	62.0	anonymous	psa	true	false	System.AssertException	Assertion Failed: OBS|field absent
+unitofmeasure_category	67.0	anonymous	psa	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	62.0	anonymous	psa	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_missing	67.0	anonymous	psa	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_custom	62.0	anonymous	psa	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_custom	67.0	anonymous	psa	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	62.0	anonymous	psa	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_period	67.0	anonymous	psa	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	62.0	anonymous	psa	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+insert_invalid	67.0	anonymous	psa	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind

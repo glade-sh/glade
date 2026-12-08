@@ -1,0 +1,11 @@
+capture: set-options-duplicate-field
+started: 2026-11-23T14:39:44Z
+finished: 2026-11-23T14:43:18Z
+apis: 62.0 67.0 68.0 (probe classes DupSel62/67/68, ApexClass.ApiVersion verified through Tooling)
+routes: istest, one class per API version, every method seeding its own row inside the test
+namespace note: the fixture replays under its own namespace gladens004; the captured org used the campaign packaging namespace, templated out of the committed rows (same token shape, no behavior depends on the value)
+org: persistent namespaced campaign dev org (owner-approved); the org is never deleted by this driver — the object, field, probe classes and the DupSelAccess permission set this run deploys are deleted and verified gone after the run
+cycles: each probe class deploys in its own cycle, with the DupSelAccess permission set assigned to the running user after the deploy (classes saved at 67.0/68.0 run DML and queries in user mode by default, and a fresh field in this packaging org has no profile FLS — without the grant the 67/68 seeds answered fields-inaccessible and the one-name controls answered missing-column; the duplicate-field error itself fired identically with and without the grant)
+sf: @salesforce/cli/2.158.7 darwin-arm64 node-v26.13.0
+mode: executed
+residue: n/a (istest rows roll back; the deployed components are deleted and verified gone after the run)

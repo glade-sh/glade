@@ -1,0 +1,21 @@
+2026-11-30 Salesforce scratch org. The temporary org was deleted.
+Flow metadata, Apex class, and request API versions were pinned to 62.0,
+65.0, and 67.0 for their respective observations.
+
+The active QuietCatalogRecordFlow and QuietCatalogRecord__c metadata come
+from the owned flow_trigger_type_projection fixture. The assignment target
+was changed to PrivateValue and three Boolean, noncollection Flow variables
+were declared (IsInput / IsOutput):
+  PrivateValue false / false
+  InputValue   true  / false
+  OutputValue  false / true
+
+Both Apex routes queried active FlowDefinitionView rows by API name and used
+ActiveVersionId to query FlowVariableView by FlowVersionViewId. The projected
+fields were ApiName, IsInput, and IsOutput, ordered by ApiName. The active
+definition returned TriggerType RecordBeforeSave in all six observations.
+
+CatalogAfterDelete was a separate metadata deployment of the same flow
+shape, with triggerType RecordAfterDelete and recordTriggerType Delete.
+Each deployment was rejected while parsing the FlowTriggerType enum. Both
+Apex routes also queried for its active definition and returned no row.

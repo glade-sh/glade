@@ -54,12 +54,20 @@ glade exec --json "System.debug('local');"
 glade debug profile --log apex.log --json
 ```
 
-Completed result-producing JSON modes write JSON to stdout and progress to
-stderr. For `glade doctor --json`, recognized flags also keep missing-project
-and malformed-config setup failures in JSON. Flag syntax errors are CLI usage
-errors and remain human diagnostics on stderr. Watch modes emit NDJSON events.
-Wizard output and legacy paths such as `glade test failed --json` with no saved
-failures still print human text; do not parse those as a result envelope.
+With `--json`, a built-in command writes exactly one JSON document to stdout,
+including on failure. Progress and human diagnostics go to stderr. Native
+JSON payloads keep their existing format. Text-only results, including help
+and wizards, use a result envelope with text in `data.output`.
+
+Glade reads `--json` as a flag of the command. In a flag value position or after `--`, the same text is an ordinary value such as a file name.
+
+A command exits with `2` when stdout is one of its own files, such as the `--db` database or an artifact path. If stdout is open over that file's existing contents, the refusal goes only to stderr and the file is left unchanged.
+
+`glade test failed --json` with no saved failures writes a JSON result with status `empty`, exit code `0`, and zero tests.
+
+Watch modes use NDJSON on stdout. Interactive and streaming modes such as
+watch, DAP, LSP, and live servers return a JSON usage error if you add
+`--json`.
 
 ## Progress
 

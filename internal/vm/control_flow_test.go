@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"reflect"
 	"testing"
 	"time"
 
+	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/trace"
 )
@@ -95,5 +97,27 @@ func TestAppendResultTraceCapsAndCoalesces(t *testing.T) {
 	}
 	if got := last.Args["dropped"]; got != 3 {
 		t.Fatalf("dropped trace count = %#v, want 3", got)
+	}
+}
+
+func TestStatementTraceEventPayload(t *testing.T) {
+	ops := []ir.Op{ir.Op(""), ir.Op("unknown")}
+	for op := range statementTraceOps {
+		ops = append(ops, op)
+	}
+	for _, op := range ops {
+		inst := ir.Instruction{Op: op, Name: "x", Type: "Integer", Pos: 5}
+		want := trace.Instant("apex.statement."+string(op), "apex.statement", 7, map[string]any{
+			"op": string(op), "sourceOffset": 5, "line": 2, "column": 3, "name": "x", "type": "Integer",
+		})
+		got := statementTraceEvent(7, inst, "α\n  x;")
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("event for %q = %#v, want %#v", op, got, want)
+		}
+		got.Args["op"] = "modified"
+		other := statementTraceEvent(7, inst, "α\n  x;")
+		if !reflect.DeepEqual(other, want) {
+			t.Fatalf("mutating one %q event changed another: %#v", op, other)
+		}
 	}
 }

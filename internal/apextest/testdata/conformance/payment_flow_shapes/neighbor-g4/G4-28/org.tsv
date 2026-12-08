@@ -1,0 +1,13 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G4-28/authorizationreversal-later/istest/62	62.0	istest	true	Failed	true	62.0	n/a	n/a
+G4-28/authorizationreversal-later/istest/67	67.0	istest	true	Failed	true	67.0	n/a	n/a
+G4-28/sale-later/istest/62	62.0	istest	true	Failed	true	62.0	n/a	n/a
+G4-28/sale-later/istest/67	67.0	istest	true	Failed	true	67.0	n/a	n/a
+G4-28/binary-context/anonymous/62	62.0	anonymous	true	false	runtime: System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	n/a	n/a	n/a
+G4-28/binary-context/istest/62	62.0	istest	true	Failed	true	62.0	n/a	n/a
+G4-28/binary-context/anonymous/67	67.0	anonymous	true	false	runtime: System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	n/a	n/a	n/a
+G4-28/binary-context/istest/67	67.0	istest	true	Failed	true	67.0	n/a	n/a
+G4-28/binary-request/anonymous/62	62.0	anonymous	true	false	runtime: System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	n/a	n/a	n/a
+G4-28/binary-request/istest/62	62.0	istest	true	Failed	true	62.0	n/a	n/a
+G4-28/binary-request/anonymous/67	67.0	anonymous	true	false	runtime: System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	n/a	n/a	n/a
+G4-28/binary-request/istest/67	67.0	istest	true	Failed	true	67.0	n/a	n/a

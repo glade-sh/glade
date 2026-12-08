@@ -1,0 +1,5 @@
+Source: origin/an archived campaign branch commit fd22a5bb0764c4c57dd9dd3c4a7f80a080e04ad4, archived-advisor/oracle/families/set-mutation-iteration.
+19 saved @IsTest method outcomes, APIs 50.0 through 68.0, from a scratch org. The upstream README reports verified scratch cleanup. Assertion failures expose the observed value; FinalException is the observed uncaught result.
+
+Follow-up 2026-11-24: scratch org, API 61 ordinary helper called from saved test and anonymous Apex; both removed both elements. Scratch org deleted. Anonymous helper execution is an existing Glade parity gap.
+Follow-up version sweep: saved-test and anonymous helper routes also observed the same result at each API 50–60. Both scratch orgs deleted.

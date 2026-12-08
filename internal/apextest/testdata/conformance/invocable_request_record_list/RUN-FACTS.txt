@@ -1,0 +1,10 @@
+Invocable request record lists
+
+Anonymous Apex and Apex test methods ran in a Salesforce Developer scratch org
+at APIs 62.0, 67.0, and 68.0. Each probe's source API matched its transport API.
+Both routes exposed their observations through assertion payloads.
+
+The records probe compared list binding to a DTO field with a direct-record
+control. The defaults probe observed constructor and initializer execution
+with omitted and explicit inputs. The rows in org.tsv omit error message
+text because it can contain record IDs and runtime object identities.

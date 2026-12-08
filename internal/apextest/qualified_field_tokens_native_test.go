@@ -10,6 +10,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/testreport"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -24,9 +25,8 @@ func runCapturedSemanticBodyProjects(t *testing.T, dir string) {
 		t.Fatal(err)
 	}
 	var cases []struct {
-		ID, Body       string
-		Reject         bool
-		CarryAnonymous string
+		ID, Body string
+		Reject   bool
 	}
 	if err := json.Unmarshal(raw, &cases); err != nil {
 		t.Fatal(err)
@@ -38,20 +38,16 @@ func runCapturedSemanticBodyProjects(t *testing.T, dir string) {
 	reader := csv.NewReader(strings.NewReader(string(raw)))
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 1+6*len(cases) {
-		t.Fatal("incomplete native matrix", err)
+	if err != nil {
+		t.Fatal(err)
 	}
+	var caseIDs []string
+	for _, c := range cases {
+		caseIDs = append(caseIDs, c.ID)
+	}
+	testutil.RequireBodyCaptureRows(t, rows, testutil.BodyCaptureAPIs(dir), caseIDs)
+
 	for _, row := range rows[1:] {
-		carry := ""
-		for _, c := range cases {
-			if c.ID == row[2] {
-				carry = c.CarryAnonymous
-			}
-		}
-		if row[1] == "anonymous" && carry != "" {
-			t.Logf("carried native row %s: %s", strings.Join(row[:3], "/"), carry)
-			continue
-		}
 		t.Run(strings.Join(row[:3], "/"), func(t *testing.T) {
 			body := ""
 			for _, c := range cases {

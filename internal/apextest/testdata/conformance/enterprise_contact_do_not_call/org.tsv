@@ -1,0 +1,5 @@
+source_api	route	observation
+62.0	anonymous	{"describe":[true,true,true],"query":"ok","insert":"ok"}
+62.0	isTest	{"describe":[true,true,true],"query":"ok","insert":"ok"}
+67.0	anonymous	{"describe":[true,true,true],"query":"ok","insert":"ok"}
+67.0	isTest	{"describe":[true,true,true],"query":"ok","insert":"ok"}

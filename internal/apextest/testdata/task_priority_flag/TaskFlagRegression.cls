@@ -25,10 +25,13 @@
   System.assertEquals(expected,selected.IsHighPriority);
  }
  @IsTest static void ordinaryLeadCheckboxPersists(){
-  Lead parent=new Lead(LastName='Flag',Company='Probe',HasOptedOutOfEmail=true);insert parent;
-  System.assertEquals(true,[SELECT HasOptedOutOfEmail FROM Lead WHERE Id=:parent.Id].HasOptedOutOfEmail);
-  parent.HasOptedOutOfEmail=false;update parent;
-  System.assertEquals(false,[SELECT HasOptedOutOfEmail FROM Lead WHERE Id=:parent.Id].HasOptedOutOfEmail);
+  // The administrator's opt-out field is hidden in the native describe
+  // captures (standard_profile_object_crud/tier2-admin and load_defaults_permissions).
+  // The lead_convert_field_mapping capture writes this checkbox in system mode.
+  Lead parent=new Lead(LastName='Flag',Company='Probe',HasOptedOutOfEmail=true);insert as system parent;
+  System.assertEquals(true,[SELECT HasOptedOutOfEmail FROM Lead WHERE Id=:parent.Id WITH SYSTEM_MODE].HasOptedOutOfEmail);
+  parent.HasOptedOutOfEmail=false;update as system parent;
+  System.assertEquals(false,[SELECT HasOptedOutOfEmail FROM Lead WHERE Id=:parent.Id WITH SYSTEM_MODE].HasOptedOutOfEmail);
  }
  @IsTest static void loadedCheckboxEqualityIsPreserved(){
   SObject left=LyricTile__c.SObjectType.newSObject(null,true);

@@ -1,0 +1,5 @@
+Source: an archived campaign branch archived-advisor/oracle/families/email-error-json-order
+Route: deployed Apex @IsTest selected method in a Salesforce scratch org at the API recorded per row.
+Native oracle: org.tsv (40 rows); captured method sources and case matrix retained alongside it.
+Glade comparison: glade.tsv from the bound Tier 1 binary, before the fix.
+Collector normalized record IDs; source family README records capture and scratch cleanup scope.

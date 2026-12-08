@@ -1,6 +1,10 @@
 package storage
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/glade-sh/glade/internal/project"
+)
 
 // HasFeature reads the resolved org profile without exposing implementation
 // flags as fields on the Salesforce Organization object.
@@ -39,28 +43,92 @@ func (o *OrgState) ensureFeatureProfile() {
 	}
 }
 
-func (o *OrgState) restoreLegacyFeatureProfile() {
+// HasFeatureReadOnly answers HasFeature without ever initializing the feature
+// profile, so callers holding only a read lock cannot race on Organization state.
+func (o *OrgState) HasFeatureReadOnly(feature string) bool {
+	if o == nil {
+		return false
+	}
+	features := o.Features
+	if features == nil {
+		features = o.legacyFeatureList()
+	}
+	return hasCanonicalFeature(features, canonicalFeatureName(feature))
+}
+
+// ResolvedFeaturesReadOnly returns the feature profile HasFeatureReadOnly
+// answers from: the stored profile, or the one a legacy org's overlay markers
+// and Organization flags imply. It never initializes the profile. Callers that
+// admit a request with HasFeatureReadOnly must build from this same list.
+func (o *OrgState) ResolvedFeaturesReadOnly() []string {
+	if o == nil {
+		return nil
+	}
+	if o.Features != nil {
+		return o.Features
+	}
+	return o.legacyFeatureList()
+}
+
+// legacyFeatureList only reads. Resolving a name through the source-backed
+// spread would install Organization, and installation asks for the feature
+// profile this function is still computing.
+func (o *OrgState) legacyFeatureList() []string {
 	features := append([]string(nil), o.Features...)
 	for _, object := range o.Objects {
-		features = append(features, strings.Split(object.Definition.Metadata[standardFieldsOverlayMarker], ",")...)
+		for _, feature := range strings.Split(object.Definition.Metadata[standardFieldsOverlayMarker], ",") {
+			if feature != "" {
+				features = append(features, feature)
+			}
+		}
 	}
 	legacyFeatures := []string{"MultiCurrency", "Chatter", "LightningExperience", "EnableSetPasswordInApi", "HealthCloud", "AnalyticsAdminPerms"}
-	if name, exists := ResolveObjectName(*o, "Organization"); exists {
-		object := o.Objects[name]
-		for _, record := range object.Records {
+	if name, exists := resolveObjectName(*o, "Organization"); exists {
+		for _, record := range o.Objects[name].Records {
 			for i, field := range organizationFeatureFlagFields {
 				if value, ok := record.GetField(field); ok && value.Kind == ValueBoolean && value.Boolean {
 					features = append(features, legacyFeatures[i])
 				}
 			}
 		}
+	}
+	return features
+}
+
+func (o *OrgState) restoreLegacyFeatureProfile() {
+	features := o.legacyFeatureList()
+	initialized := o.Features != nil
+	if !initialized {
+		// Installing Organization queries the profile, so publish it before
+		// resolution to prevent recursive restoration.
+		o.setFeatureProfile(features)
+	}
+	if name, exists := ResolveObjectName(*o, "Organization"); exists {
+		object := o.Objects[name]
 		if organizationFeatureFlagsNeedRepair(object.Definition) {
 			definition, _ := EnsureMutableObjectDefinition(o, name)
 			removeOrganizationFeatureFlagFields(definition)
 		}
 	}
-	o.setFeatureProfile(features)
+	if initialized {
+		// A legacy fixture import installs Organization with the destination's
+		// existing profile, then merges the recovered features.
+		o.setFeatureProfile(features)
+	}
 	clearOrganizationFeatureFlagRecords(o)
+}
+
+// CapturedDeveloperShapeWithoutKnowledge reports a declared Developer shape
+// that the Knowledge captures cover and that has Knowledge off. Enterprise,
+// unspecified and undeclared shapes cannot establish that absence. It only
+// reads the profile.
+func (o *OrgState) CapturedDeveloperShapeWithoutKnowledge() bool {
+	if o == nil {
+		return false
+	}
+	signature := canonicalFeatureSignature(o.ResolvedFeaturesReadOnly())
+	return featureSignatureHas(signature, project.StandardFieldEditionDeveloper) &&
+		standardFeaturePicklistValuesApply(signature) && !standardFeaturePicklistValuesEnabled(signature)
 }
 
 func organizationFeatureFlagsNeedRepair(definition ObjectDefinition) bool {

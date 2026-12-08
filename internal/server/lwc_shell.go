@@ -30,7 +30,7 @@ func (s *Server) handleLWCShell(w http.ResponseWriter, r *http.Request, parts []
 		return
 	}
 	if len(parts) == 0 || (len(parts) == 1 && parts[0] == "preview") || (len(parts) == 1 && parts[0] == "builder") {
-		cfg, ok, err := s.lightningBootstrapConfigLocked()
+		cfg, ok, err := s.lightningBootstrapConfigLocked(r.Context())
 		if err != nil {
 			writeSalesforceError(w, errUnsupportedFeature, err.Error())
 			return
@@ -80,7 +80,7 @@ func (s *Server) handleLWCShell(w http.ResponseWriter, r *http.Request, parts []
 		}
 		shell.Diagnostics = appendLWCShellDiagnosticsUnique(shell.Diagnostics, diagnostics...)
 	}
-	cfg, ok, err := s.lightningBootstrapConfigLocked()
+	cfg, ok, err := s.lightningBootstrapConfigLocked(r.Context())
 	if err != nil {
 		writeSalesforceError(w, errUnsupportedFeature, err.Error())
 		return
@@ -133,7 +133,7 @@ func (s *Server) resolveLWCShellRequest(r *http.Request, parts []string) (lwcshe
 		if diag, ok := lwcShellInvalidURLAddressableStateDiagnostic(r); ok {
 			return lwcshell.ShellPage{}, "", []lwcshell.Diagnostic{diag}, fmt.Errorf("%s", diag.Message)
 		}
-		ctx.Kind = lwcshell.RenderTargetComponent
+		ctx.Kind = lwcshell.RenderTargetURLAddressable
 		ctx.ComponentName = parts[1] + ":" + parts[2]
 		shell, diagnostics, err := s.validateLWCShellPageWithTarget(lwcshell.ShellPage{Context: ctx}, nil, nil, "lightning__UrlAddressable")
 		return shell, "", diagnostics, err
@@ -1131,6 +1131,15 @@ func lwcShellPageReference(shell lwcshell.ShellPage) map[string]any {
 			"attributes": attrs,
 			"state":      state,
 		}
+	case lwcshell.RenderTargetURLAddressable:
+		// The native CurrentPageReference on /lightning/cmp/<ns>__<Component>
+		// delivers a standard__component page reference whose componentName
+		// is namespace__Component (url_addressable_navigation org.tsv rows).
+		return map[string]any{
+			"type":       "standard__component",
+			"attributes": map[string]any{"componentName": urlAddressableComponentName(shell.Context.ComponentName)},
+			"state":      state,
+		}
 	default:
 		attrs := map[string]any{}
 		if shell.Context.ComponentName != "" {
@@ -1171,6 +1180,25 @@ func lwcShellPageReferenceWithState(in map[string]any, state map[string]string) 
 	}
 	out["state"] = merged
 	return out
+}
+
+// urlAddressableComponentName renders a qualified component name in the
+// namespace__Component shape the native CurrentPageReference delivers on
+// the /lightning/cmp route (url_addressable_navigation org.tsv rows: the
+// componentName is c__navProbe60 for a c-namespace component).
+func urlAddressableComponentName(qualified string) string {
+	qualified = strings.TrimSpace(qualified)
+	if namespace, name, ok := strings.Cut(qualified, ":"); ok {
+		namespace = strings.TrimSpace(namespace)
+		if namespace == "" {
+			namespace = "c"
+		}
+		return namespace + "__" + strings.TrimSpace(name)
+	}
+	if namespace, name, ok := strings.Cut(qualified, "__"); ok && namespace != "" {
+		return namespace + "__" + name
+	}
+	return "c__" + qualified
 }
 
 func lwcShellMounts(shell lwcshell.ShellPage) []lwcShellMount {

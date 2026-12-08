@@ -1,0 +1,3 @@
+id	source	sha10	route	api	native_observation	glade_observation	match
+G6-11	541	d0437b5aac	anonymous,istest	49.0-61.0,68.0	Both routes: yes|no|no for matching, different, and absent account	Both routes: yes|no|no; API 49 below the API 50 checked floor	yes
+G6-13	541	d0437b5aac	anonymous,istest	49.0-61.0,68.0	18-character source Contact ID: found|none|none in both routes; native storage key is unobservable	18-character source Contact ID with a 15-character Glade storage key: found|none|none in both routes	yes

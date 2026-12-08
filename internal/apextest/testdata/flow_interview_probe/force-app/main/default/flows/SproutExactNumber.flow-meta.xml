@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+  <apiVersion>67.0</apiVersion>
+  <assignments>
+    <name>SetResult</name>
+    <label>Set Result</label>
+    <locationX>0</locationX>
+    <locationY>0</locationY>
+    <assignmentItems>
+      <assignToReference>Result</assignToReference>
+      <operator>Assign</operator>
+      <value>
+        <numberValue>9007199254740993</numberValue>
+      </value>
+    </assignmentItems>
+  </assignments>
+  <interviewLabel>SproutExactNumber {!$Flow.CurrentDateTime}</interviewLabel>
+  <label>SproutExactNumber</label>
+  <processType>AutoLaunchedFlow</processType>
+  <startElementReference>SetResult</startElementReference>
+  <status>Active</status>
+  <variables>
+    <name>Result</name>
+    <dataType>Number</dataType>
+    <isCollection>false</isCollection>
+    <isInput>false</isInput>
+    <isOutput>true</isOutput>
+    <scale>0</scale>
+  </variables>
+</Flow>

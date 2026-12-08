@@ -5,12 +5,17 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"fmt"
+	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"sync"
 	"testing"
 
+	"modernc.org/libc"
 	"modernc.org/sqlite"
+	"modernc.org/sqlite/lib"
 )
 
 func TestSQLiteSaveIfChanged(t *testing.T) {
@@ -92,6 +97,115 @@ func TestSQLiteSaveIfChanged(t *testing.T) {
 	}
 	if loaded.IDSequences["Account"] != org.IDSequences["Account"] {
 		t.Fatal("stale save incorrectly skipped")
+	}
+}
+
+func TestSQLiteSaveIfChangedWithIgnoredUpdateTrigger(t *testing.T) {
+	store, err := OpenSQLite(filepath.Join(t.TempDir(), "org.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	org := benchmarkFixtureOrg()
+	if err := ApplyFixture(&org, benchmarkFixture(1)); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Save(org); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.db.Exec(`create table ignored_updates (id text);
+		create trigger ignore_record_update before update on records begin
+			insert into ignored_updates values (old.id);
+			select raise(ignore);
+		end`); err != nil {
+		t.Fatal(err)
+	}
+	const updatedName = "Updated"
+	var key ID
+	for id, record := range org.Objects["Account"].Records {
+		key = id
+		record.Fields["Name"] = StringValue(updatedName)
+		org.Objects["Account"].Records[id] = record
+	}
+	if err := store.SaveIfChanged(org); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := store.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := loaded.Objects["Account"].Records[key].Fields["Name"]; got.Kind != ValueString || got.String != updatedName {
+		t.Errorf("saved Name = %q (%s), want %q", got.String, got.Kind, updatedName)
+	}
+	var ignoredUpdates int
+	if err := store.db.QueryRow(`select count(*) from ignored_updates`).Scan(&ignoredUpdates); err != nil {
+		t.Fatal(err)
+	}
+	if ignoredUpdates != 0 {
+		t.Errorf("persisted %d side effects of the ignored update", ignoredUpdates)
+	}
+}
+
+func TestSQLiteSaveIfChangedMatchesSaveWithUpdateTriggers(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		trigger string
+	}{
+		{"before update aborts", `create trigger probe_update before update on records
+			begin select raise(abort, 'unexpected update'); end`},
+		{"after update reverts and deletes", `create trigger probe_update after update on records
+			begin
+				update records set record_json = old.record_json where rowid = new.rowid;
+				delete from records where rowid <> new.rowid;
+			end`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			org := benchmarkFixtureOrg()
+			if err := ApplyFixture(&org, benchmarkFixture(2)); err != nil {
+				t.Fatal(err)
+			}
+			open := func(name string) *SQLiteStore {
+				t.Helper()
+				store, err := OpenSQLite(filepath.Join(t.TempDir(), name))
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(func() { store.Close() })
+				if err := store.Save(org); err != nil {
+					t.Fatal(err)
+				}
+				if _, err := store.db.Exec(tc.trigger); err != nil {
+					t.Fatal(err)
+				}
+				return store
+			}
+			baseline := open("baseline.db")
+			candidate := open("candidate.db")
+
+			for _, record := range org.Objects["Account"].Records {
+				record.Fields["Name"] = StringValue("Updated")
+				break
+			}
+			// origin/main uses a full save when any record has changed.
+			if err := baseline.Save(org); err != nil {
+				t.Fatalf("full save: %v", err)
+			}
+			if err := candidate.SaveIfChanged(org); err != nil {
+				t.Fatalf("changed save: %v", err)
+			}
+			want, err := baseline.Load()
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := candidate.Load()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !got.PersistedFieldsIdentical(want) {
+				t.Fatalf("changed save persisted %d records, full save persisted %d, or payloads differed",
+					len(got.Objects["Account"].Records), len(want.Objects["Account"].Records))
+			}
+		})
 	}
 }
 
@@ -280,12 +394,106 @@ func TestSQLiteSaveIfChangedReadOnlyDatabase(t *testing.T) {
 	}
 }
 
+func TestSQLiteSaveIfChangedUTF16ReadOnly(t *testing.T) {
+	for _, encoding := range []string{"UTF-16le", "UTF-16be"} {
+		t.Run(encoding, func(t *testing.T) {
+			path := "file:" + filepath.ToSlash(filepath.Join(t.TempDir(), "org.db"))
+			store, err := OpenSQLite(path + "?_pragma=encoding('" + encoding + "')")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer store.Close()
+
+			// These names and IDs can sort differently in UTF-8 and UTF-16.
+			org := NewOrgState()
+			for _, name := range []string{"A", "Ā", "\ue000", "\U00010000"} {
+				object := ObjectState{Definition: ObjectDefinition{APIName: name}}
+				for _, key := range []ID{"A", "Ā", "\ue000", "\U00010000"} {
+					object.PutRecord(key, Record{ID: key, Object: name})
+				}
+				org.Objects[name] = object
+			}
+			if err := store.Save(org); err != nil {
+				t.Fatal(err)
+			}
+			if err := store.Close(); err != nil {
+				t.Fatal(err)
+			}
+			readonly, err := OpenSQLite(path + "?mode=ro")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer readonly.Close()
+			if err := readonly.SaveIfChanged(org); err != nil {
+				t.Fatalf("unchanged UTF-16 read-only save: %v", err)
+			}
+		})
+	}
+}
+
+func TestSQLiteSaveIfChangedUTF16HeapLimit(t *testing.T) {
+	const child = "GLADE_TEST_SQLITE_HEAP_LIMIT"
+	// SQLite's memory accounting and heap limit are process-wide.
+	if os.Getenv(child) == "" {
+		executable, err := os.Executable()
+		if err != nil {
+			t.Fatal(err)
+		}
+		cmd := exec.CommandContext(t.Context(), executable, "-test.run=^"+t.Name()+"$")
+		cmd.Env = append(os.Environ(), child+"=1")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("heap limit subprocess: %v\n%s", err, out)
+		}
+		return
+	}
+
+	tls := libc.NewTLS()
+	defer tls.Close()
+	args := tls.Alloc(8)
+	rc := sqlite3.Xsqlite3_config(tls, sqlite3.SQLITE_CONFIG_MEMSTATUS, libc.VaList(args, int32(1)))
+	tls.Free(8)
+	if rc != sqlite3.SQLITE_OK {
+		t.Fatalf("enable SQLite memory accounting: %d", rc)
+	}
+
+	path := "file:" + filepath.ToSlash(filepath.Join(t.TempDir(), "org.db"))
+	writer, err := OpenSQLite(path + "?_pragma=encoding('UTF-16le')")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer writer.Close()
+	org := benchmarkFixtureOrg()
+	account := org.Objects["Account"]
+	payload := StringValue(strings.Repeat("a", 16*1024))
+	for i := range 768 {
+		id := ID(fmt.Sprintf("001%015d", i))
+		account.PutRecord(id, Record{ID: id, Object: "Account", Fields: map[string]Value{"Name": payload}})
+	}
+	if err := writer.Save(org); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	reader, err := OpenSQLite(path + "?mode=ro&_pragma=cache_size(-512)&_pragma=temp_store(memory)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reader.Close()
+	sqlite3.Xsqlite3_hard_heap_limit64(tls, 8*1024*1024)
+	if err := reader.SaveIfChanged(org); err != nil {
+		t.Fatalf("unchanged UTF-16 read-only save under an 8 MiB SQLite heap limit: %v", err)
+	}
+}
+
 // commitHookConnector lets the writer commit after SaveIfChanged has compared
 // its snapshot and before the read transaction commits.
 type commitHookConnector struct {
-	driver driver.Driver
-	name   string
-	hook   func() error
+	driver  driver.Driver
+	name    string
+	hook    func() error
+	prepare func(string)
 }
 
 func (c *commitHookConnector) Connect(context.Context) (driver.Conn, error) {
@@ -293,17 +501,25 @@ func (c *commitHookConnector) Connect(context.Context) (driver.Conn, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &commitHookConn{Conn: conn, hook: c.hook}, nil
+	return &commitHookConn{Conn: conn, hook: c.hook, prepare: c.prepare}, nil
 }
 func (c *commitHookConnector) Driver() driver.Driver { return c.driver }
 
 type commitHookConn struct {
 	driver.Conn
-	hook func() error
+	hook    func() error
+	prepare func(string)
 }
 
-func (c *commitHookConn) Begin() (driver.Tx, error) {
-	tx, err := c.Conn.Begin()
+func (c *commitHookConn) Prepare(query string) (driver.Stmt, error) {
+	if c.prepare != nil {
+		c.prepare(query)
+	}
+	return c.Conn.Prepare(query)
+}
+
+func (c *commitHookConn) BeginTx(ctx context.Context, opts driver.TxOptions) (driver.Tx, error) {
+	tx, err := c.Conn.(driver.ConnBeginTx).BeginTx(ctx, opts)
 	if err != nil {
 		return nil, err
 	}

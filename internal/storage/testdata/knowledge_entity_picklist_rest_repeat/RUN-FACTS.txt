@@ -1,0 +1,1 @@
+The first REST describe at API 57.0 in the Knowledge-enabled org listed four Knowledge values for AIInsightValue.SobjectType. Three subsequent same-org repeats omitted all four. Native was nondeterministic on first touch; the first observation and repeats are retained in org.tsv. The initial full facets are in knowledge_entity_picklist_rest/org.tsv:149.

@@ -110,8 +110,9 @@ func TestRunPlaygroundPublicOptInWarns(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit code = %d, want 0; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
-	if !strings.Contains(stdout.String(), "WARNING") || !strings.Contains(stdout.String(), "network-reachable") {
-		t.Fatalf("stdout missing public warning: %q", stdout.String())
+	// Warnings are human diagnostics and go to stderr (cli-output contract).
+	if !strings.Contains(stderr.String(), "WARNING") || !strings.Contains(stderr.String(), "network-reachable") {
+		t.Fatalf("stderr missing public warning: %q", stderr.String())
 	}
 }
 
@@ -133,7 +134,7 @@ func TestRunPlaygroundRejectsDisabledPublicSafeguards(t *testing.T) {
 			code := Run(context.Background(), []string{
 				"playground", "--public", "--once", "--no-open", "--data-root", t.TempDir(), test.flag, test.value,
 			}, &stdout, &stderr)
-			if code != 1 || !strings.Contains(stderr.String(), test.want) {
+			if code != 2 || !strings.Contains(stderr.String(), test.want) {
 				t.Fatalf("code=%d stdout=%q stderr=%q, want %q", code, stdout.String(), stderr.String(), test.want)
 			}
 		})

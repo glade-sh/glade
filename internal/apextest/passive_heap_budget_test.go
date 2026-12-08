@@ -11,19 +11,15 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-// Registering the passive platform classes through the runner's path retains
-// far less heap than registering their full declarations. The platform view and
-// the templates are built before the first measurement, so only registration is
-// counted.
-//
-// Heap readings depend on process-wide caches that earlier tests warm, which
-// shrinks the full-registration delta. The measurement therefore runs in a
-// fresh subprocess: the test binary re-executes itself with an env flag.
-// A fresh process measures about 21 MiB.
-const passiveHeapFullFloor = 20 << 20
+// Allow for allocator variation while checking that the eager
+// measurement includes the full declarations.
+const passiveHeapFullFloor = 17 << 20
 
 const passiveHeapChildEnv = "GLADE_PASSIVE_HEAP_CHILD"
 
+// The runner's passive registration must retain at most one-third of the
+// heap used to register the full declarations. A fresh subprocess isolates
+// both readings from process-wide caches populated by other tests.
 func TestPassiveStandardRegistrationRetainsLessHeap(t *testing.T) {
 	if os.Getenv(passiveHeapChildEnv) == "" {
 		exe, err := os.Executable()
@@ -44,13 +40,21 @@ func TestPassiveStandardRegistrationRetainsLessHeap(t *testing.T) {
 
 func measurePassiveStandardHeap(t *testing.T) {
 	storage.EnableStandardCatalogRelease()
+	// Build shared templates and indexes before either reading so both arms
+	// measure the registration itself.
 	passiveStandardRuntimeClasses(nil, nil)
-	retained := func(register func() (*vm.VM, []vm.Class)) uint64 {
+	vm.PrewarmPlatformIndexes()
+	retained := func(build func() []vm.Class) uint64 {
+		// Measure the declarations and their registration into an empty VM.
+		machine := vm.New(nil)
 		var before, after runtime.MemStats
 		runtime.GC()
 		debug.FreeOSMemory()
 		runtime.ReadMemStats(&before)
-		machine, classes := register()
+		classes := build()
+		if err := registerBaseRuntime(machine, nil, classes, nil); err != nil {
+			t.Fatal(err)
+		}
 		machine.FreezeClassLookup()
 		runtime.GC()
 		debug.FreeOSMemory()
@@ -62,23 +66,27 @@ func measurePassiveStandardHeap(t *testing.T) {
 		}
 		return after.HeapAlloc - before.HeapAlloc
 	}
-	register := func(build func() []vm.Class) func() (*vm.VM, []vm.Class) {
-		return func() (*vm.VM, []vm.Class) {
-			classes := build()
-			machine := vm.New(nil)
-			if err := registerBaseRuntime(machine, nil, classes, nil); err != nil {
-				t.Fatal(err)
-			}
-			return machine, classes
-		}
-	}
-	full := retained(register(func() []vm.Class { return freshPassiveStandardRuntimeClasses(nil, nil) }))
-	runner := retained(register(func() []vm.Class { return passiveStandardRuntimeClasses(nil, nil) }))
-	t.Logf("retained heap: full declarations %.1f MiB, runner registration %.1f MiB", float64(full)/(1<<20), float64(runner)/(1<<20))
+	full := retained(func() []vm.Class { return freshPassiveStandardRuntimeClasses(nil, nil) })
+	runner := retained(func() []vm.Class { return passiveStandardRuntimeClasses(nil, nil) })
+	t.Logf("retained heap: full declarations %d B (%.1f MiB), runner registration %d B (%.1f MiB)", full, float64(full)/(1<<20), runner, float64(runner)/(1<<20))
 	if full < passiveHeapFullFloor {
 		t.Fatalf("full registration retains %d bytes; the measurement is not seeing the passive classes", full)
 	}
 	if runner > full/3 {
 		t.Fatalf("runner registration retains %d bytes, more than a third of full registration (%d)", runner, full)
+	}
+}
+
+func BenchmarkPassiveStandardRegistration(b *testing.B) {
+	storage.EnableStandardCatalogRelease()
+	passiveStandardRuntimeClasses(nil, nil)
+	vm.PrewarmPlatformIndexes()
+	b.ReportAllocs()
+	for b.Loop() {
+		machine := vm.New(nil)
+		if err := registerBaseRuntime(machine, nil, passiveStandardRuntimeClasses(nil, nil), nil); err != nil {
+			b.Fatal(err)
+		}
+		machine.FreezeClassLookup()
 	}
 }

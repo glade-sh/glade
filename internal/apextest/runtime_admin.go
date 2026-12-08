@@ -33,6 +33,18 @@ func WarmRuntimeWithBuildArtifacts(ctx context.Context, index typesys.Index, art
 		return err
 	}
 	sources := newSourceCache()
+	sources.requestDigests.beginSealing()
+	var key runtimeCacheKey
+	err := warmRuntimeGeneration(ctx, index, artifacts, sources, &key)
+	// The warm-up reports nothing about the generation, a compile diagnostic
+	// included, and publishes nothing, until the seal accepts it.
+	if sealErr := sealRequestSources(sources, key); sealErr != nil {
+		return sealErr
+	}
+	return err
+}
+
+func warmRuntimeGeneration(ctx context.Context, index typesys.Index, artifacts *typesys.BuildArtifacts, sources *sourceCache, key *runtimeCacheKey) error {
 	if err := sources.seedBuildArtifacts(index, artifacts); err != nil {
 		return err
 	}
@@ -44,6 +56,7 @@ func WarmRuntimeWithBuildArtifacts(ctx context.Context, index typesys.Index, art
 	if err != nil {
 		return err
 	}
+	*key = generation.key
 	if err := semanticCompileErrorWithHooks(ctx, index, artifacts, sources, generation, semanticGateHooks{}, true); err != nil {
 		return err
 	}
@@ -54,6 +67,14 @@ func WarmRuntimeWithBuildArtifacts(ctx context.Context, index typesys.Index, art
 // InvalidateRuntimeCaches drops compiled runtime and test caches. Call after
 // incremental index updates when source files change.
 func InvalidateRuntimeCaches() {
+	// A watcher can invalidate a generation before a same-size save has a
+	// distinguishable stamp. Retire the clock proofs used for recent files
+	// so the next lookup validates their bytes again.
+	clock := activeFileClock()
+	clock.mu.Lock()
+	clock.discardTicksLocked()
+	clock.mu.Unlock()
+
 	semanticResults.Reset()
 
 	runtimePatchTransitionFlights.reset(func() {

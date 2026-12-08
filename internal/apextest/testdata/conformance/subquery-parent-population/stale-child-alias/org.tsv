@@ -1,0 +1,3 @@
+id	api	route	observation
+stale-child-alias	67.0	istest	"[{""debug"":[],""exception_type"":null,""message"":null,""method"":""probe"",""status"":""pass""}]"
+stale-child-alias	68.0	istest	"[{""debug"":[],""exception_type"":null,""message"":null,""method"":""probe"",""status"":""pass""}]"

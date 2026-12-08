@@ -34,7 +34,7 @@ func normalizePersonAccountFields(objectName string, definition storage.ObjectDe
 		return
 	}
 	record.Fields["IsPersonAccount"] = storage.BooleanValue(true)
-	normalizeFirstLastName(definition, record)
+	normalizeCompoundName(definition, record, stringField(record.Fields, "MiddleName"))
 }
 
 // Reviewed business-account contact rows reject populated values after before

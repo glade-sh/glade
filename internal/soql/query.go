@@ -1,6 +1,9 @@
 package soql
 
 import (
+	"maps"
+	"slices"
+	"strings"
 	"sync"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -38,9 +41,17 @@ type Query struct {
 	HavingAggregates     []Aggregate
 	GroupBy              []string
 	GroupMode            string
+
+	// FieldsFunctionOffset is the byte offset of the first FIELDS() projection
+	// in this SELECT list, or zero when absent.
+	FieldsFunctionOffset int `json:"-"`
+
 	// TimeZoneID is the user zone the query was parsed for; convertTimezone()
 	// in grouped date functions shifts into it.
 	TimeZoneID string
+
+	// fromRelationships is immutable source metadata shared by cached copies.
+	fromRelationships []fromRelationship
 
 	// orderAggregates contains execution-only values for ORDER BY expressions
 	// absent from SELECT. They are removed after sorting and windowing.
@@ -53,7 +64,46 @@ type Query struct {
 	// LegacyRestrictedPicklistNullOrder extends the legacy policy to restricted
 	// picklists; native source-version rows place the transition at 66.0.
 	LegacyRestrictedPicklistNullOrder bool `json:"-"`
+	// ExplicitOnlyField can be queried by name but is omitted from FIELDS().
+	// It is set on the execution's query copy.
+	ExplicitOnlyField string `json:"-"`
 }
+
+// fromRelationship retains an additional FROM path in source order.
+type fromRelationship struct {
+	written string
+	path    string
+	offset  int
+	aliased bool
+}
+
+// SingleAliasedRootFromRelationship returns the unqualified name of a direct
+// root-qualified FROM relationship with an alias and no other FROM paths.
+func (q Query) SingleAliasedRootFromRelationship() string {
+	if len(q.fromRelationships) != 1 || !q.fromRelationships[0].aliased || q.childHasFromRelationships() {
+		return ""
+	}
+	root, relationship, qualified := strings.Cut(q.fromRelationships[0].written, ".")
+	if !qualified || !strings.EqualFold(root, q.Object) || strings.Contains(relationship, ".") {
+		return ""
+	}
+	return relationship
+}
+
+// HasFromRelationships reports additional FROM paths anywhere in the query.
+func (q Query) HasFromRelationships() bool {
+	return len(q.fromRelationships) > 0 || q.childHasFromRelationships()
+}
+
+func (q Query) childHasFromRelationships() bool {
+	for _, child := range q.ChildQueries {
+		if child.Query.HasFromRelationships() {
+			return true
+		}
+	}
+	return false
+}
+
 type OrderSpec struct {
 	Field string
 	Desc  bool
@@ -78,8 +128,26 @@ type TypeofSpec struct {
 	When         map[string][]string
 	Else         []string
 	// After is the number of plain select-list entries written before TYPEOF.
-	After int
+	After     int
+	whenOrder []string
 }
+
+// WhenObjects returns WHEN operands in source order while the map has its
+// parsed keys. Other specs use lexical object API-name order.
+// Treat the result as read-only.
+func (spec TypeofSpec) WhenObjects() []string {
+	if len(spec.whenOrder) == len(spec.When) {
+		missing := slices.ContainsFunc(spec.whenOrder, func(object string) bool {
+			_, present := spec.When[object]
+			return !present
+		})
+		if !missing {
+			return spec.whenOrder
+		}
+	}
+	return slices.Sorted(maps.Keys(spec.When))
+}
+
 type Aggregate struct {
 	Func  string
 	Field string
@@ -103,14 +171,30 @@ type Condition struct {
 	Value     storage.Value
 	Value2    storage.Value
 	Range     bool
+	// ZeroWeekComparison records the captured = LAST_N_WEEKS:0 and != NEXT_N_WEEKS:0 predicates.
+	ZeroWeekComparison bool
 	// DateLiteralTimeZoneID records the execution user's timezone for a
 	// date-literal range. Date values are retained in Value/Value2 for
 	// Date-field comparisons; DateTime fields use this context to convert the
 	// local midnight bounds to UTC.
 	DateLiteralTimeZoneID string
-	Values                []storage.Value
-	Subquery              *Query
-	semiJoinIDs           *semiJoinIDMembership
+	// CurrencyISO records the ISO code of a currency literal comparison
+	// value such as USD5000 or EUR-100. The signed amount stays in Value;
+	// a currency-field comparison converts both sides to the corporate
+	// currency through the org's CurrencyType rates (captured at
+	// testdata/conformance/soql_currency_literal).
+	CurrencyISO string
+	Values      []storage.Value
+	Subquery    *Query
+	semiJoinIDs *semiJoinIDMembership
+	// bareIDSpellings maps a list amount such as 100000000000 (authored as
+	// USD100000000000) to the record IDs the same tokens spell. Values keeps
+	// the amounts; only an Id or reference comparison reads the IDs.
+	bareIDSpellings map[string][]storage.Value
+	// bareIDValues is Values with those amounts read as IDs, resolved once at
+	// parse time for the bareIDSourceLen values the list then held.
+	bareIDValues    []storage.Value
+	bareIDSourceLen int
 }
 type Result struct {
 	Records []storage.Record `json:"records"`
@@ -146,6 +230,7 @@ type UnsupportedFeatureError struct {
 	Message string
 }
 type childRelationshipQueryCache struct {
+	predicates        predicateScratch
 	indexes           map[string]map[storage.ID][]string
 	prepared          map[string]preparedChildRelationshipQuery
 	execution         *ExecutionCache
@@ -159,4 +244,122 @@ type preparedChildRelationshipQuery struct {
 	query                 Query
 	projection            []projectionField
 	emptyAttachmentSource bool
+}
+
+// ChildQueryDepth is the number of child levels below the root query.
+func ChildQueryDepth(query Query) int {
+	depth := 0
+	for _, child := range query.ChildQueries {
+		if d := 1 + ChildQueryDepth(child.Query); d > depth {
+			depth = d
+		}
+	}
+	return depth
+}
+
+// ReferencesStandardField reports whether a query can read a standard field
+// matched by name, including fields implicitly selected by a FIELDS expansion.
+// Relationship paths contribute their terminal field name.
+func (query Query) ReferencesStandardField(matches func(string) bool) bool {
+	for _, field := range query.Fields {
+		if queryStandardFieldReference(field, matches) {
+			return true
+		}
+	}
+	for _, field := range query.GroupBy {
+		if queryStandardFieldReference(field, matches) {
+			return true
+		}
+	}
+	if len(query.Order) == 0 && queryStandardFieldReference(query.OrderBy, matches) {
+		return true
+	}
+	for _, order := range query.Order {
+		if !order.RewrittenAggregate && queryStandardFieldReference(order.Field, matches) {
+			return true
+		}
+	}
+	for _, aggregates := range [][]Aggregate{query.Aggregates, query.HavingAggregates, query.orderAggregates} {
+		for _, aggregate := range aggregates {
+			if queryStandardFieldReference(aggregate.Field, matches) {
+				return true
+			}
+		}
+	}
+	for _, child := range query.ChildQueries {
+		if child.Query.ReferencesStandardField(matches) {
+			return true
+		}
+	}
+	for _, spec := range query.Typeofs {
+		for _, field := range spec.Else {
+			if queryStandardFieldReference(field, matches) {
+				return true
+			}
+		}
+		for _, fields := range spec.When {
+			for _, field := range fields {
+				if queryStandardFieldReference(field, matches) {
+					return true
+				}
+			}
+		}
+	}
+	return conditionReferencesStandardField(query.Where, matches) || conditionReferencesStandardField(query.Having, matches)
+}
+
+func conditionReferencesStandardField(condition *Condition, matches func(string) bool) bool {
+	if condition == nil {
+		return false
+	}
+	if !condition.RewrittenAggregate && queryStandardFieldReference(condition.Field, matches) {
+		return true
+	}
+	if formula := condition.Formula; formula != nil &&
+		(queryStandardFieldReference(formula.Left, matches) || queryStandardFieldReference(formula.Right, matches)) {
+		return true
+	}
+	if condition.Subquery != nil && condition.Subquery.ReferencesStandardField(matches) {
+		return true
+	}
+	for i := range condition.And {
+		if conditionReferencesStandardField(&condition.And[i], matches) {
+			return true
+		}
+	}
+	for i := range condition.Or {
+		if conditionReferencesStandardField(&condition.Or[i], matches) {
+			return true
+		}
+	}
+	return false
+}
+
+func queryStandardFieldReference(expression string, matches func(string) bool) bool {
+	if expression == "" {
+		return false
+	}
+	if strings.ContainsRune(expression, '(') {
+		if mode, ok := fieldsFunctionMode(expression); ok {
+			return mode == "ALL" || mode == "STANDARD"
+		}
+		if aggregate, ok, _ := parseAggregateField(expression); ok {
+			return queryStandardFieldReference(aggregate.Field, matches)
+		}
+		if function, ok := parseSelectFieldExpression(expression); ok {
+			for _, argument := range function.Args {
+				if queryStandardFieldReference(selectFunctionFieldArg(argument), matches) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	if strings.ContainsAny(expression, " \t\n\r") {
+		if raw, _, ok := splitSelectFieldAlias(expression); ok {
+			expression = raw
+		}
+	}
+	field := expression[strings.LastIndexByte(expression, '.')+1:]
+	return matches(field)
 }

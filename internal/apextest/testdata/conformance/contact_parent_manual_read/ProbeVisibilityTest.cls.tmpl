@@ -1,0 +1,62 @@
+@IsTest private class ProbeVisibilityTest {
+ static User actor(String key, Id roleId, Id profileId) {
+  String addr=key+String.valueOf(Crypto.getRandomLong())+'@example.invalid';
+  return new User(Alias=key, LastName=key, Email=addr, Username=addr,
+   UserRoleId=roleId, ProfileId=profileId, TimeZoneSidKey='GMT', LocaleSidKey='en_US',
+   EmailEncodingKey='UTF-8', LanguageLocaleKey='en_US');
+ }
+ @TestSetup static void users() {
+  Id profileId=[SELECT Id FROM Profile WHERE Name='Standard User' LIMIT 1].Id;
+  UserRole senior=[SELECT Id FROM UserRole WHERE DeveloperName='VisSenior'];
+  UserRole junior=[SELECT Id, ParentRoleId FROM UserRole WHERE DeveloperName='VisJunior'];
+  System.assertEquals(senior.Id,junior.ParentRoleId);
+  insert new List<User>{actor('visowner',senior.Id,profileId),actor('visread',junior.Id,profileId)};
+ }
+ static String snapshot(User observer, Id owner, Id parent, Id otherParent, Set<Id> accounts, Map<Id,String> labels) {
+  List<String> a=new List<String>(), c=new List<String>(), u=new List<String>(), controls=new List<String>();
+  System.runAs(observer) {
+   System.assertEquals(observer.Id,UserInfo.getUserId());
+   for(Account row:ProbeVisibility.parents(accounts)) a.add(labels.get(row.Id));
+   for(Contact row:ProbeVisibility.find(parent)) c.add(labels.get(row.Id)+'/'+(row.OwnerId==owner?'owner':(row.OwnerId==observer.Id?'observer':'other')));
+   for(Contact row:ProbeVisibility.find(otherParent)) controls.add(labels.get(row.Id)+'/'+(row.OwnerId==owner?'owner':(row.OwnerId==observer.Id?'observer':'other')));
+   for(UserRecordAccess row:ProbeVisibility.access(observer.Id,labels.keySet())) {
+    u.add(labels.get(row.RecordId)+'/'+row.HasReadAccess+'/'+row.HasEditAccess+'/'+row.HasDeleteAccess+'/'+row.HasTransferAccess+'/'+row.HasAllAccess+'/'+row.MaxAccessLevel);
+   }
+  }
+  a.sort();c.sort();u.sort();
+  return 'accounts='+String.join(a,',')+';contacts='+String.join(c,',')+';controls='+String.join(controls,',')+';access='+String.join(u,',');
+ }
+ @IsTest static void observe() {
+  User owner=[SELECT Id FROM User WHERE Alias='visowner' AND LastName='visowner'];
+  User observer=[SELECT Id FROM User WHERE Alias='visread' AND LastName='visread'];
+  List<Account> accounts=new List<Account>();
+  for(Integer n=1;n<=3;n++) accounts.add(new Account(Name='Synthetic '+n,OwnerId=owner.Id));
+  insert accounts;
+  Map<Id,String> labels=new Map<Id,String>();
+  List<AccountShare> shares=new List<AccountShare>();
+  for(Integer i=0;i<accounts.size();i++) {
+   Account acct=accounts[i]; labels.put(acct.Id,'A'+(i+1));
+   AccountShare share=new AccountShare(AccountId=acct.Id,UserOrGroupId=observer.Id,
+    AccountAccessLevel='Read',CaseAccessLevel='None',OpportunityAccessLevel='None',RowCause='Manual');
+   {{if .Private}}share.ContactAccessLevel='None';{{end}}
+   shares.add(share);
+  }
+  insert shares;
+  Set<Id> accountIds=new Map<Id,Account>(accounts).keySet();
+  List<Contact> children=new List<Contact>();
+  for(String key:new List<String>{'target','sibling','shared'}) {
+   children.add(new Contact(AccountId=(key=='shared'?accounts[1].Id:accounts[0].Id),OwnerId=owner.Id,LastName=key));
+  }
+  insert children;
+  for(Contact child:children) labels.put(child.Id,child.LastName);
+  {{if .Private}}insert new ContactShare(ContactId=children[2].Id,UserOrGroupId=observer.Id,ContactAccessLevel='Read',RowCause='Manual');{{end}}
+  String before=snapshot(observer,owner.Id,accounts[0].Id,accounts[1].Id,accountIds,labels);
+  update new Contact(Id=children[0].Id,OwnerId=observer.Id);
+  Id parentId=accounts[0].Id;
+  List<Contact> committed=[SELECT Id,OwnerId FROM Contact WHERE AccountId=:parentId];
+  System.assertEquals(2,committed.size());
+  for(Contact check:committed) System.assertEquals(check.Id==children[0].Id?observer.Id:owner.Id,check.OwnerId);
+  String after=snapshot(observer,owner.Id,accounts[0].Id,accounts[1].Id,accountIds,labels);
+  System.assert(false,'CAP|'+before+'|'+after+'|END');
+ }
+}

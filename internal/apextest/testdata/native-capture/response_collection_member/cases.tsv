@@ -1,0 +1,6 @@
+case	direct_json_body	boundary_setup
+raw-null	null	Put a null response in the response map.
+missing	{}	Construct the wrapper and leave items unassigned.
+explicit-null	{"items":null}	Construct the wrapper and assign null to items.
+empty	{"items":[]}	Assign an empty list to items.
+populated	{"items":["one","two"]}	Assign the ordered two-element list to items.

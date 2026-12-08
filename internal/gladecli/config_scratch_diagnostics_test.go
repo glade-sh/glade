@@ -17,7 +17,7 @@ func TestRunConfigValidateReportsUnreadScratchSettings(t *testing.T) {
 			name:       "default definition",
 			configFile: "config/project-scratch-def.json",
 			definition: `{"features":["MultiCurrency"],"settings":{"currencySettings":{"enableMultiCurrency":true,"enableUnmodeledCurrencyOption":false},"nameSettings":{"enableNameSuffix":true}}}`,
-			warnings:   []string{"settings.currencySettings.enableUnmodeledCurrencyOption", "settings.nameSettings.enableNameSuffix"},
+			warnings:   []string{"settings.currencySettings.enableUnmodeledCurrencyOption"},
 		},
 		{
 			name:       "alternate definition",
@@ -57,10 +57,11 @@ func TestRunConfigValidateReportsUnreadScratchSettings(t *testing.T) {
 			if code != 0 {
 				t.Fatalf("exit=%d stderr=%s", code, stderr.String())
 			}
-			got := stdout.String()
-			if !strings.Contains(got, "status: ok") {
-				t.Fatalf("validation status missing: %s", got)
+			if !strings.Contains(stdout.String(), "status: ok") {
+				t.Fatalf("validation status missing: %s", stdout.String())
 			}
+			// Warnings are human diagnostics and go to stderr (cli-output contract).
+			got := stderr.String()
 			if count := strings.Count(got, "warning:"); count != len(tc.warnings) {
 				t.Errorf("warning count=%d, want %d: %s", count, len(tc.warnings), got)
 			}
@@ -69,7 +70,7 @@ func TestRunConfigValidateReportsUnreadScratchSettings(t *testing.T) {
 					t.Errorf("missing warning %q with source %s: %s", warning, tc.configFile, got)
 				}
 			}
-			if strings.Contains(got, "opaque-setting-value") {
+			if strings.Contains(got+stdout.String(), "opaque-setting-value") {
 				t.Fatal("diagnostic exposed a setting value")
 			}
 		})

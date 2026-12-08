@@ -1,0 +1,29 @@
+api	class	method	outcome	value
+62.0	GovernorEdgeProbeTest	C300	success	EDGE|75|300|0|0
+62.0	GovernorEdgeProbeTest	C304	exception	System.LimitException: Too many SOQL aggregate queries: 301
+62.0	GovernorEdgeProbeTest	Q100	success	EDGE|100|0|0|0
+62.0	GovernorEdgeProbeTest	Q101	exception	System.LimitException: Too many SOQL queries: 101
+62.0	GovernorEdgeProbeTest	D150	success	EDGE|0|0|150|150
+62.0	GovernorEdgeProbeTest	D151	exception	System.LimitException: Too many DML statements: 151
+62.0	GovernorEdgeProbeTest	D000	success	EDGE|0|0|0|0
+62.0	HeapLimitThrowTest	listFuture	Fail	System.LimitException: Apex heap size too large: 52504866
+62.0	HeapLimitThrowTest	listQueueable	Fail	System.LimitException: Apex heap size too large: 52504904
+62.0	HeapLimitThrowTest	listSync	Fail	System.LimitException: Apex heap size too large: 52504747
+62.0	HeapLimitThrowTest	mapFuture	Fail	System.LimitException: Apex heap size too large: 52508416
+62.0	HeapLimitThrowTest	mapQueueable	Fail	System.LimitException: Apex heap size too large: 52508454
+62.0	HeapLimitThrowTest	mapSync	Fail	System.LimitException: Apex heap size too large: 52508297
+62.0	SetupLimitFail	first	Fail	System.LimitException: Too many SOQL queries: 101
+67.0	GovernorEdgeProbeTest	C300	success	EDGE|75|300|0|0
+67.0	GovernorEdgeProbeTest	C304	exception	System.LimitException: Too many SOQL aggregate queries: 301
+67.0	GovernorEdgeProbeTest	Q100	success	EDGE|100|0|0|0
+67.0	GovernorEdgeProbeTest	Q101	exception	System.LimitException: Too many SOQL queries: 101
+67.0	GovernorEdgeProbeTest	D150	success	EDGE|0|0|150|150
+67.0	GovernorEdgeProbeTest	D151	exception	System.LimitException: Too many DML statements: 151
+67.0	GovernorEdgeProbeTest	D000	success	EDGE|0|0|0|0
+67.0	HeapLimitThrowTest	listFuture	Fail	System.LimitException: Apex heap size too large: 52504876
+67.0	HeapLimitThrowTest	listQueueable	Fail	System.LimitException: Apex heap size too large: 52504914
+67.0	HeapLimitThrowTest	listSync	Fail	System.LimitException: Apex heap size too large: 52504757
+67.0	HeapLimitThrowTest	mapFuture	Fail	System.LimitException: Apex heap size too large: 52508426
+67.0	HeapLimitThrowTest	mapQueueable	Fail	System.LimitException: Apex heap size too large: 52508464
+67.0	HeapLimitThrowTest	mapSync	Fail	System.LimitException: Apex heap size too large: 52508307
+67.0	SetupLimitFail	first	Fail	System.LimitException: Too many SOQL queries: 101

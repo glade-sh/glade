@@ -245,6 +245,44 @@ func TestCILocalReleaseLanePreservesNativeFailureAndRejectsIncompleteResults(t *
 	}
 }
 
+func TestCILocalReleaseLaneRecordsMacOSTimeOutput(t *testing.T) {
+	const metrics = "        0.12 real         0.08 user         0.02 sys\n" +
+		"             5439488  maximum resident set size\n"
+	// The lane stores time's report verbatim. Supply the macOS command in
+	// the fixture shell so the same artifact contract runs on every host.
+	shellEnv := filepath.Join(t.TempDir(), "time.bash")
+	const timer = `function /usr/bin/time {
+  [[ "$1" == -l ]] || return 91
+  shift
+  if [[ "$FIXTURE_LANE" == apex-0 ]]; then
+    [[ "$1" == -a ]] || return 92
+    shift
+  fi
+  [[ "$1" == -o && "$3" == go ]] || return 93
+  printf '%s' "$FIXTURE_METRICS" >> "$2"
+  shift 2
+  "$@"
+}
+`
+	if err := os.WriteFile(shellEnv, []byte(timer), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, lane := range []string{"guard", "apex-0"} {
+		t.Run(lane, func(t *testing.T) {
+			out, err, _, artifacts := runLocalReleaseLaneFixture(t, []string{"local-release-lane", lane}, localReleaseLaneFixture{
+				env: []string{"CI_LOCAL_RELEASE_METRICS=1", "BASH_ENV=" + shellEnv, "FIXTURE_LANE=" + lane, "FIXTURE_METRICS=" + metrics},
+			})
+			if err != nil {
+				t.Fatalf("metrics lane failed: %v\n%s", err, out)
+			}
+			data, err := os.ReadFile(filepath.Join(artifacts, lane, "events.time.txt"))
+			if err != nil || string(data) != metrics {
+				t.Fatalf("metrics artifact = %q, %v; want %q", data, err, metrics)
+			}
+		})
+	}
+}
+
 func TestCILocalReleaseLaneMetricsIncludeApexShards(t *testing.T) {
 	if runtime.GOOS != "darwin" {
 		t.Skip("local-release resource metrics use macOS /usr/bin/time -l")

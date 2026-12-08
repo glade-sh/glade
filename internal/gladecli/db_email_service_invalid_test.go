@@ -79,3 +79,36 @@ func TestDBOrgSkipsInvalidEmailServicesWithWarnings(t *testing.T) {
 		t.Errorf("seeded services = %v, want [GoodService]", names)
 	}
 }
+
+func TestDBOrgLoadsEmailServiceWithSites(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"67.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+	writeTestFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer","features":["Sites"]}`)
+	dir := filepath.Join(root, "force-app/main/default")
+	// A source-backed User definition lets the Sites shape seed the guest
+	// before project metadata is applied.
+	writeTestFile(t, filepath.Join(dir, "objects/User/fields/OwnedMarker__c.field-meta.xml"), `<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>OwnedMarker__c</fullName><label>Owned Marker</label><type>Text</type><length>40</length></CustomField>`)
+	writeTestFile(t, filepath.Join(dir, "classes/SyntheticHandler.cls"), `global class SyntheticHandler implements Messaging.InboundEmailHandler {
+    global Messaging.InboundEmailResult handleInboundEmail(Messaging.InboundEmail email, Messaging.InboundEnvelope envelope) { return new Messaging.InboundEmailResult(); }
+}`)
+	writeTestFile(t, filepath.Join(dir, "classes/SyntheticHandler.cls-meta.xml"), `<ApexClass><apiVersion>67.0</apiVersion><status>Active</status></ApexClass>`)
+	writeTestFile(t, filepath.Join(dir, "emailservices/GoodService.xml"), dbEmailServiceXML("GoodService", "SyntheticHandler", "system@example.invalid", "good"))
+
+	org, err := orgForProject(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	functions := org.Objects["EmailServicesFunction"].Records
+	addresses := org.Objects["EmailServicesAddress"].Records
+	if len(functions) != 1 || len(addresses) != 1 {
+		t.Fatalf("seeded %d email service functions and %d addresses, want one of each", len(functions), len(addresses))
+	}
+	for _, address := range addresses {
+		if got := functions[address.Fields["FunctionId"].ID].Fields["FunctionName"].String; got != "GoodService" {
+			t.Errorf("address service = %q, want GoodService", got)
+		}
+		if got := org.Objects["User"].Records[address.Fields["RunAsUserId"].ID].Fields["UserType"].String; got != "Standard" {
+			t.Errorf("address run-as user type = %q, want Standard", got)
+		}
+	}
+}

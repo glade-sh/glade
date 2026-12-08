@@ -84,12 +84,17 @@ func TestSummaryCountConstructorConformance(t *testing.T) {
 				if !strings.HasPrefix(typ.File, root) || typ.NestingDepth != 0 {
 					continue
 				}
-				want := api
 				if fixed, ok := data.FixedSourcePins[typ.Name]; ok {
-					want = strconv.Itoa(fixed) + ".0"
+					// The LEGACY_FALSE and LEGACY_TRUE observations retain their
+					// original metadata pins even when Glade applies its source floor.
+					want := strconv.Itoa(fixed) + ".0"
+					if typ.RequestedAPIVersion != want {
+						t.Fatalf("%s requested source API=%s, want %s", typ.Name, typ.RequestedAPIVersion, want)
+					}
+					continue
 				}
-				if typ.EffectiveAPIVersion != want {
-					t.Fatalf("%s source API=%s, want %s", typ.Name, typ.EffectiveAPIVersion, want)
+				if typ.EffectiveAPIVersion != api {
+					t.Fatalf("%s effective source API=%s, want %s", typ.Name, typ.EffectiveAPIVersion, api)
 				}
 			}
 			analysis := sema.Analyze(index)

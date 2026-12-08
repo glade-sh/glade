@@ -1,0 +1,7 @@
+api	route	observation
+62.0	istest	line=false|blank=true|linked=true|error=FIELD_INTEGRITY_EXCEPTION:Leave the Work Order Line Item field blank:(WorkOrderLineItemId)
+62.0	anonymous	line=false|blank=true|linked=true|error=FIELD_INTEGRITY_EXCEPTION:Leave the Work Order Line Item field blank: Work Order Line Item ID:(WorkOrderLineItemId)
+67.0	istest	line=false|blank=true|linked=true|error=FIELD_INTEGRITY_EXCEPTION:Leave the Work Order Line Item field blank:(WorkOrderLineItemId)
+67.0	anonymous	line=false|blank=true|linked=true|error=FIELD_INTEGRITY_EXCEPTION:Leave the Work Order Line Item field blank: Work Order Line Item ID:(WorkOrderLineItemId)
+68.0	istest	line=false|blank=true|linked=true|error=FIELD_INTEGRITY_EXCEPTION:Leave the Work Order Line Item field blank:(WorkOrderLineItemId)
+68.0	anonymous	line=false|blank=true|linked=true|error=FIELD_INTEGRITY_EXCEPTION:Leave the Work Order Line Item field blank: Work Order Line Item ID:(WorkOrderLineItemId)

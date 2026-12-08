@@ -9,6 +9,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -375,9 +376,9 @@ func (vm *VM) propagateCollectionMutation(previous, updated Value) {
 	vm.propagateValueMutationToStatics(previous, updated)
 }
 func (vm *VM) propagateCollectionMutationFromSnapshot(previous aliasSnapshot, updated Value) {
-	vm.propagateCollectionMutationFromSnapshotWithStaticIndexDelta(previous, updated, nil)
+	vm.propagateCollectionMutationFromSnapshotWithStaticIndexDelta(previous, updated, nil, nil)
 }
-func (vm *VM) propagateCollectionMutationFromSnapshotWithStaticIndexDelta(previous aliasSnapshot, updated Value, delta *staticAliasIndexDelta) {
+func (vm *VM) propagateCollectionMutationFromSnapshotWithStaticIndexDelta(previous aliasSnapshot, updated Value, delta *staticAliasIndexDelta, insertion *scalarInsertionWriteback) {
 	vm.updateMapKeySetBacking(updated)
 	if !previous.valid() {
 		return
@@ -396,10 +397,21 @@ func (vm *VM) propagateCollectionMutationFromSnapshotWithStaticIndexDelta(previo
 	localOnly := vm.localOnlyAlias(previous)
 	if !localOnly {
 		vm.rememberEscapedCollectionMutation(updated)
-		vm.propagateAliasSnapshotToScope(vm.Globals, previous, updated)
-	}
-	if !localOnly {
-		vm.propagateAliasSnapshotToStaticsWithIndexDelta(previous, updated, delta)
+		var rows *listRowAliases
+		if insertion != nil && insertion.indexedSet {
+			if index := vm.staticRefIndex(); !index.known(updated.Ref) {
+				rows = vm.publishScalarRow(updated, insertion.rows)
+			}
+		}
+		if rows == nil {
+			vm.propagateAliasSnapshotToScope(vm.Globals, previous, updated)
+		}
+		vm.propagateAliasSnapshotToStaticsAfterWriteback(previous, updated, delta, insertion)
+		if rows != nil {
+			if index := vm.staticRefIndex(); !index.known(updated.Ref) {
+				vm.rowAliases = rows
+			}
+		}
 	}
 }
 func (vm *VM) rememberLocalOnlyCollection(value Value) {
@@ -430,6 +442,49 @@ func (vm *VM) markCollectionRefsEscaped(values ...Value) {
 	defer aliasRefSetPool.Put(seenPtr)
 	for _, value := range values {
 		vm.markCollectionRefsEscapedSeen(value, seen)
+	}
+}
+
+// scalarInsertionWriteback describes one collection mutation that stored only
+// scalar leaves. The field already published the receiver's original contents.
+// If assignment kept both backings, only the root itself needs marking.
+type scalarInsertionWriteback struct {
+	before, after   insertionBacking
+	staticListField staticFieldRef
+	indexedSet      bool
+	rows            *listRowAliases
+}
+
+// Keep the backing headers alive through assignment without retaining the
+// receiver variable itself on every call to the collection dispatcher.
+type insertionBacking struct {
+	aliasRuntimeBacking
+	ref      uint64
+	typeName string
+}
+
+func insertionBackingOf(value Value) insertionBacking {
+	return insertionBacking{aliasRuntimeBacking: aliasBackingOf(value), ref: value.Ref, typeName: value.Type}
+}
+
+func (w *scalarInsertionWriteback) matches(stored, value Value) bool {
+	return w != nil && sameStaticCollectionWriteback(stored, value) &&
+		w.before.matchesInsertion(stored) && w.after.matchesInsertion(value)
+}
+
+func (backing insertionBacking) matchesInsertion(value Value) bool {
+	if backing.kind != value.Kind || backing.ref != value.Ref || backing.typeName != value.Type {
+		return false
+	}
+	switch value.Kind {
+	case ValueList:
+		return sameSliceBacking(backing.items, value.List)
+	case ValueSet:
+		return sameSliceBacking(backing.items, value.Set) && sameSliceBacking(backing.setInsertionHashes, value.setInsertionHashes)
+	case ValueMap:
+		return sameMapBacking(backing.fieldsOrMap, value.Map) && sameMapBacking(backing.mapKeys, value.MapKeys) && sameSliceBacking(backing.mapOrder, value.MapOrder)
+	default:
+		return false
 	}
 }
 
@@ -901,6 +956,7 @@ func snapshotAlias(value Value) aliasSnapshot {
 func valueSameHeaderAndBacking(before, after Value) bool {
 	return before.scaleZeroNumberTokenDouble == after.scaleZeroNumberTokenDouble &&
 		before.datetimeWeekTerm == after.datetimeWeekTerm &&
+		before.soqlEmptyCurrencyDisplay == after.soqlEmptyCurrencyDisplay &&
 		before.loadedReferenceSnapshot == after.loadedReferenceSnapshot &&
 		before.jsonGeneratorBuffer == after.jsonGeneratorBuffer &&
 		before.platformHTTPDTO == after.platformHTTPDTO &&
@@ -909,8 +965,9 @@ func valueSameHeaderAndBacking(before, after Value) bool {
 		before.jsonDecodedPropertyBacking == after.jsonDecodedPropertyBacking &&
 		before.lexicalClassLiteral == after.lexicalClassLiteral &&
 		before.dependencyClassLiteral == after.dependencyClassLiteral &&
+		before.jsonCompoundAddressClassLiteral == after.jsonCompoundAddressClassLiteral &&
 		before.exceptionAnonymousCallerLine == after.exceptionAnonymousCallerLine &&
-		before.exceptionMessageConstructor == after.exceptionMessageConstructor &&
+		before.exceptionFlags == after.exceptionFlags &&
 		before.idOriginalDisplay == after.idOriginalDisplay &&
 		before.reportEmptyDimension == after.reportEmptyDimension &&
 		before.describeKeySetText == after.describeKeySetText &&
@@ -927,7 +984,7 @@ func valueSameHeaderAndBacking(before, after Value) bool {
 		before.ExplicitScale == after.ExplicitScale &&
 		before.nativeListMembership == after.nativeListMembership &&
 		before.genericSObjectList == after.genericSObjectList &&
-		before.schemaIDConstructor == after.schemaIDConstructor &&
+		before.schemaConstructorOrigin == after.schemaConstructorOrigin &&
 		before.pluginBatchableDetached == after.pluginBatchableDetached &&
 		before.sobjectListNullMapKey == after.sobjectListNullMapKey &&
 		before.mapBackingShared == after.mapBackingShared &&
@@ -939,7 +996,9 @@ func valueSameHeaderAndBacking(before, after Value) bool {
 		before.mapKeySetSource == after.mapKeySetSource &&
 		before.mapKeySetHashes == after.mapKeySetHashes &&
 		before.nativeListElement == after.nativeListElement &&
+		before.omitMetadataSystemModstamp == after.omitMetadataSystemModstamp &&
 		sameMapIdentity(before.Fields, after.Fields) &&
+		sameMapIdentity(before.aggregateNullLabelAliases, after.aggregateNullLabelAliases) &&
 		sameSliceHeaderBacking(before.List, after.List) &&
 		sameSliceHeaderBacking(before.Set, after.Set) &&
 		sameMapIdentity(before.Map, after.Map) &&
@@ -1158,6 +1217,10 @@ func (vm *VM) propagateAliasSnapshotToScope(scope map[string]Value, previous ali
 	vm.propagateAliasSnapshotToScopeWithMapPutParent(scope, previous, updated, nil)
 }
 func (vm *VM) propagateAliasSnapshotToScopeWithMapPutParent(scope map[string]Value, previous aliasSnapshot, updated Value, delta *staticAliasIndexDelta) {
+	vm.propagateScopeAlias(scope, previous, updated, delta, nil)
+}
+
+func (vm *VM) propagateScopeAlias(scope map[string]Value, previous aliasSnapshot, updated Value, delta *staticAliasIndexDelta, direct *dmlListAliases) {
 	recorder := vm.perfRecorder
 	// Callee-frame assignments are inputs to the method-return traversal, not
 	// additional caller-root visits. Keep the scope-alias counters aligned with
@@ -1211,7 +1274,27 @@ func (vm *VM) propagateAliasSnapshotToScopeWithMapPutParent(scope map[string]Val
 		if value.Kind == ValueList || value.Kind == ValueSet {
 			handled, changed := false, false
 			if value.Kind == ValueList {
-				handled, changed = vm.tryIndexedFlatObjectAliasRoot(value, previous, updated, probePtr)
+				if direct != nil {
+					handled, changed = direct.replace(value, previous, updated)
+				} else if loop := vm.heapCheck.recordLoop; loop != nil && previous.kind == ValueObject && sameScope(scope, vm.Globals) &&
+					heapRootSigOf(value) == heapRootSigOf(loop.list) && previous.ref == loop.list.List[loop.index].Ref && vm.heapCheck.rowWrite {
+					// The disjoint-tree check found exactly one slot for this row.
+					slot := &value.List[loop.index]
+					if slot.Static == "" || slot.Static == updated.Static {
+						*slot = updated
+						handled, changed = true, true
+					}
+				}
+				if handled {
+					// These slots may also back a cached flat-list index.
+					// Publishing a boxed Id, for example, ends its flat proof.
+					vm.prepareFlatObjectAliasReplacement(previous, updated)
+					if probePtr != nil {
+						probePtr.shortcutVisits++
+					}
+				} else {
+					handled, changed = vm.tryIndexedFlatObjectAliasRoot(value, previous, updated, probePtr)
+				}
 			}
 			if !handled {
 				vm.prepareFlatObjectAliasReplacement(previous, updated)
@@ -1277,6 +1360,10 @@ func (vm *VM) tryIndexedStaticObjectAliasRoot(value Value, previous aliasSnapsho
 }
 
 func (vm *VM) propagateAliasSnapshotToStaticsWithIndexDelta(previous aliasSnapshot, updated Value, delta *staticAliasIndexDelta) {
+	vm.propagateAliasSnapshotToStaticsAfterWriteback(previous, updated, delta, nil)
+}
+
+func (vm *VM) propagateAliasSnapshotToStaticsAfterWriteback(previous aliasSnapshot, updated Value, delta *staticAliasIndexDelta, insertion *scalarInsertionWriteback) {
 	vm.prepareFlatObjectAliasReplacement(previous, updated)
 	if !previous.valid() {
 		return
@@ -1351,7 +1438,16 @@ func (vm *VM) propagateAliasSnapshotToStaticsWithIndexDelta(previous aliasSnapsh
 			field.Value = aliasReplacementKeepingSlotView(field.Value, updated)
 			class.StaticFields[location.FieldName] = field
 			vm.storeMutableClassAtAlias(location.ClassName, class)
-			if !vm.rememberStaticIndexDeltaInField(delta, location) {
+			// This exact static field already indexed the original list. A scalar
+			// append or replacement introduces no references. Other aliases can
+			// have different backing and must still discover the updated contents.
+			indexUnchanged := insertion != nil && insertion.staticListField == location &&
+				sameAliasRuntimeBacking(previousFieldValue, updated)
+			if indexUnchanged {
+				if perfOn {
+					recorder.recordStaticAliasRefScanVisits(1)
+				}
+			} else if !vm.rememberStaticIndexDeltaInField(delta, location) {
 				vm.rememberAdditionalStaticValueRefsInField(previousFieldValue, updated, location)
 			}
 			recordFieldPerf(true)
@@ -4700,8 +4796,13 @@ func (vm *VM) refreshCallerEscapedCollectionAliases(caller map[string]Value, sin
 		// No escaped collection was mutated during the call.
 		return
 	}
+	refreshObjectLists := (apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion)
 	budget := 4096
 	for name, local := range caller {
+		if refreshObjectLists && local.Kind == ValueObject && local.projectClass {
+			vm.refreshCallerEscapedObjectLists(local, since)
+			continue
+		}
 		if !mutableCollectionKind(local.Kind) {
 			continue
 		}
@@ -4726,6 +4827,44 @@ func (vm *VM) refreshCallerEscapedCollectionAliases(caller map[string]Value, sin
 	}
 }
 
+// Grid row anonfixture-8e10eebb4045b4d4f8b818e9 captures two instances
+// sharing a List<Integer> through a plain Object field. Appending through the
+// static holder must update the caller's instance before its next list write.
+func (vm *VM) refreshCallerEscapedObjectLists(local Value, since uint64) {
+	index := vm.staticRefIndex()
+	for name, item := range local.Fields {
+		if item.Kind != ValueList || item.Ref == 0 || !strings.EqualFold(item.Type, "List<Integer>") {
+			continue
+		}
+		latest, ok := vm.escapedCollectionLatest[item.Ref]
+		if !ok || latest.seq <= since || latest.value.Kind != ValueList || len(latest.value.List) != len(item.List)+1 {
+			continue
+		}
+		locations := index.locations(item.Ref)
+		if locations.empty() {
+			continue
+		}
+		class, ok := vm.lookupClass(runtimeObjectType(local))
+		if !ok || class.Namespace != "" {
+			return
+		}
+		field, ok := class.Fields[name]
+		if !ok || !plainInstanceField(field) || !strings.EqualFold(field.Type, "Object") {
+			continue
+		}
+		locations.forEach(func(location staticFieldRef) {
+			owner, ok := vm.classEntry(location.ClassName)
+			if !ok {
+				return
+			}
+			holder := owner.StaticFields[location.FieldName].Value
+			if holder.Kind == ValueObject && holder.Ref != local.Ref && holder.Type == local.Type && holder.Fields[name].Ref == item.Ref {
+				local.Fields[name] = methodReturnAliasBatchValueWithBacking(item, latest.value)
+			}
+		})
+	}
+}
+
 // refreshEscapedNestedCollections replaces, inside a caller's local Map or List,
 // the collections that a callee mutated through a static field or a returned
 // reference since the call began (rollup_trigger_timing x_alias: a static List
@@ -4744,6 +4883,7 @@ func (vm *VM) refreshEscapedNestedCollections(container Value, since uint64, bud
 		}
 		if item.Ref != 0 {
 			if latest, ok := vm.escapedCollectionLatest[item.Ref]; ok && latest.seq > since && latest.value.Kind == item.Kind {
+				vm.rowAliases = nil
 				*item = latest.value
 				return
 			}

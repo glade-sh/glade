@@ -1,0 +1,6 @@
+probe_id	route	configuration_or_test	fixture
+7	anonymous	mixed	observe.apex
+7	istest	mixed	NeighborSite62Test.cls
+8	anonymous	inactive	observe.apex
+8	istest	inactive	NeighborSite62Test.cls
+9	queueable via istest	inactive	NeighborQueue62Test.cls

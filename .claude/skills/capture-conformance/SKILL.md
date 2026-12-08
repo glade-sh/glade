@@ -1,6 +1,6 @@
 ---
 name: capture-conformance
-description: Use when a change alters Salesforce-observable behavior, or a ticket says "capture needed". Covers writing cases.tsv, capturing org.tsv and native-run.md from a scratch org, writing the data-driven conformance test, and citing NATIVE lines. Not for Glade-only behavior (CLI, server, tooling).
+description: Use when a change alters Salesforce-observable behavior, or a ticket says "capture needed". Covers writing cases.tsv, capturing org.tsv and RUN-FACTS.txt from a scratch org, writing the data-driven conformance test, and citing NATIVE lines. Not for Glade-only behavior (CLI, server, tooling).
 ---
 
 # Capture and conformance
@@ -41,6 +41,20 @@ modifiers, case-insensitive names, each overload.
 
 ## 3. Capture
 
+For the Python Salesforce capture driver, use the following command from
+the repository root. Supply the existing private output directory, driver,
+an importable Python case module (`case_module.py`), the authorized target,
+and the API versions. Use the module to supply the driver with the cases
+described in `cases.tsv`.
+
+    bash .claude/skills/capture-conformance/capture-run.sh "$private_dir" "$driver" "$case_module" "$target" "${apis[@]}"
+
+Each API gets a private run directory containing the observed rows, the
+driver's raw `ORG-RUN.txt`, and a sanitized `RUN-FACTS.txt`. Export the
+reviewed rows and public facts in the format their consumer expects. To
+combine runs for a prose `RUN-FACTS.txt`, pass each private driver's raw
+`ORG-RUN.txt` to the writer with a separate `--from-run` option.
+
 Use only an org the ticket or maintainer authorized. Create a fresh scratch
 org, deploy only synthetic metadata you wrote, run every case at every API,
 then delete the org and verify the deletion.
@@ -58,8 +72,24 @@ captured row; add a superseding row and cite both.
 - `org.tsv`: one row per observed outcome. Columns vary by family; copy the
   header of an `org.tsv` in the same package and keep the case ids of
   `cases.tsv`.
-- `native-run.md`: API versions and timestamps. The name `ORG-RUN.txt` is
-  rejected by `internal/repoguard`.
+- Preserve the provenance format the fixture's consumer reads (WORKFLOW.md
+  section 3.3). Mandatory standard-field policy inputs use
+  `docs/native-captures/<family>/native-run.md`. Tooling anonymous
+  system-fault conformance reads its Apex helper from `native-run.md` beside
+  the TSV files. Custom-metadata owner namespace fixtures use JSON in
+  `RUN-FACTS.txt`.
+- For prose provenance, generate `RUN-FACTS.txt` beside `org.tsv` with source
+  API versions and capture dates or UTC timestamps. Repeat the options for
+  all observed values. Update structured plaintext such as `key=value`
+  records in the format its consumer requires.
+
+      python3 scripts/write-native-run.py <family-dir> --api 62.0 --api 67.0 --captured-at <YYYY-MM-DD>
+
+  For a follow-up capture, rerun the writer with the new observations'
+  versions and dates. The writer appends to its own summaries. Use
+  `--append-to-prose` when the existing summary is handwritten prose.
+  Add any public route, setup or cleanup facts the replay needs.
+  Keep `ORG-RUN.txt` and other raw run logs outside the checkout.
 
 ## 5. Scrub before the first commit
 
@@ -76,7 +106,7 @@ History is public. A later "normalize" commit does not remove a leak.
 Copy the nearest `*_conformance_test.go` in that package: one data-driven Go
 test that reads `cases.tsv` and `org.tsv`. CI runs it without credentials.
 
-Commit fixture, `org.tsv`, `native-run.md` and the test together, without the
+Commit fixture, `org.tsv`, public provenance and the test together, without the
 fix. Run the test: it must fail. Then commit the fix.
 
 Before the fix commit, write the table of what the fix admits or rejects and

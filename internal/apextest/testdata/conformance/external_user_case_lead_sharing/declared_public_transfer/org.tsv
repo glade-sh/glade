@@ -1,0 +1,3 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+R3G3-23_public-transfer_istest	62.0	istest	true	Fail	ORACLE rows=1 true/true/false	62.0	n/a	n/a
+R3G3-23_public-transfer_istest	67.0	istest	true	Fail	ORACLE rows=1 true/true/false	67.0	n/a	n/a

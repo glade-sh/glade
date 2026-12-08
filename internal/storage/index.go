@@ -46,6 +46,22 @@ func rebuildObjectIndexes(org *OrgState, objectName string, object ObjectState) 
 	org.Objects[objectName] = object
 }
 
+// IndexInsertedRecord adds a new record to each built index. Callers must
+// ensure the object's records and indexes are mutable before inserting.
+func (object *ObjectState) IndexInsertedRecord(record Record) {
+	for name, index := range object.Indexes {
+		key, ok := indexRecordKey(record, index.Definition, object.Definition)
+		if !ok {
+			continue
+		}
+		if index.Entries == nil {
+			index.Entries = make(map[string][]ID)
+			object.Indexes[name] = index
+		}
+		index.Entries[key] = append(index.Entries[key], record.ID)
+	}
+}
+
 func LookupIndex(object ObjectState, field string, value Value) ([]ID, bool) {
 	for _, index := range object.Indexes {
 		if len(index.Definition.Fields) != 1 || !strings.EqualFold(index.Definition.Fields[0], field) {

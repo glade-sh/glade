@@ -1,0 +1,16 @@
+Source commit dfc63f4ebeec1d9d86cab11e67414abe844f85db
+Source table archived-advisor/oracle/NEIGHBOR-PROBES-RESULTS.tsv
+The first five columns are reproduced verbatim. Probe IDs refer to the source table.
+The 2026-11-25 capture used synthetic fixtures and verified deletion of its scratch orgs.
+The active configuration included an active Site and an inactive Site. The inactive configuration had only inactive Sites. The named and queueable tests used intentional assertion failures to expose the prefix and Site ID.
+
+2026-12-02. Runs 1 and 2 used separate native invocations for every API from 50.0 through 68.0 on the same fresh Developer scratch org. Historical rows retain their original observations.
+Both synthetic CustomSites and the landing page came from the original Site projects. The first configuration had one active and one inactive Site. The same two Sites were both inactive in the second. A Site query verified each configuration. The anonymous check ran via versioned Tooling executeAnonymous. The named test and Queueable were saved with the row's class API and invoked through versioned runTestsSynchronous. The Queueable ran at Test.stopTest(). Intentional assertions returned the prefix and ID classifications.
+The Dev Hub confirmed deletion of the scratch org after capture.
+
+2026-12-02 UTC. Independent repeat capture on another fresh Developer scratch org shared across the four families.
+Runs 3 and 4 are separate Salesforce operations at each API from 50.0 through 68.0.
+CustomSite metadata established two Visualforce Sites. The Site query confirmed one active and one inactive Site for probe 7, then two inactive Sites for probes 8 and 9. Ordinary and queueable tests deliberately failed to expose the OBS marker. The anonymous route evaluated the same expression.
+Anonymous Apex used the matching version of the SOAP endpoint.
+Each named test ran at its deployed ApexClass.ApiVersion, verified by Tooling API.
+The Dev Hub confirmed deletion of the owned org.

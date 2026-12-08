@@ -17,8 +17,16 @@ import (
 //go:embed standard_field_order.tsv.gz
 var standardFieldOrderGZIP []byte
 
-var standardFieldOrderOnce sync.Once
-var standardFieldOrder map[string]string
+//go:embed standard_rest_field_order.tsv.gz
+var standardRESTFieldOrderGZIP []byte
+
+var standardFieldOrder = sync.OnceValue(func() map[string]string {
+	return loadStandardFieldOrder(standardFieldOrderGZIP)
+})
+
+var standardRESTFieldOrder = sync.OnceValue(func() map[string]string {
+	return loadStandardFieldOrder(standardRESTFieldOrderGZIP)
+})
 
 // VisitStandardFields preserves the field sequence in the owned describe
 // catalog. Query FIELDS(STANDARD) JSON uses that sequence, filtered to fields
@@ -28,38 +36,80 @@ func VisitStandardFields(objectName string, visit func(string)) bool {
 	if !ok {
 		return false
 	}
-	standardFieldOrderOnce.Do(loadStandardFieldOrder)
-	fields, found := standardFieldOrder[canonical]
-	if !found {
-		return false
+	fields, found := standardFieldOrder()[canonical]
+	visitFieldOrder(fields, visit)
+	return found
+}
+
+// AppendOrderedStandardFields appends the selected schema fields in describe
+// order, followed by any fields absent from the catalog in their input order.
+func AppendOrderedStandardFields(dst []string, objectName string, selected []string) []string {
+	remaining := make(map[string]bool, len(selected))
+	for _, name := range selected {
+		remaining[name] = true
 	}
+	VisitStandardFields(objectName, func(name string) {
+		if remaining[name] {
+			dst = append(dst, name)
+			delete(remaining, name)
+		}
+	})
+	for _, name := range selected {
+		if remaining[name] {
+			dst = append(dst, name)
+		}
+	}
+	return dst
+}
+
+// VisitStandardRESTDescribeFields visits the versioned REST sequence for the
+// captured org profile, falling back to the default REST sequence if present.
+func VisitStandardRESTDescribeFields(objectName, api string, features []string, visit func(string)) {
+	orders := standardRESTFieldOrder()
+	profile := "P0"
+	if len(features) != 0 {
+		profile = orders["profile/"+canonicalFeatureSignature(features)]
+		if profile == "" {
+			// Keep the existing lookup for orgs using the earlier feature lists.
+			profile, _ = StandardAPI68DescribeProfile(features)
+		}
+	}
+	key := api + "/" + objectName
+	fields, found := orders[profile+"/"+key]
+	if !found {
+		fields = orders[key]
+	}
+	visitFieldOrder(fields, visit)
+}
+
+func visitFieldOrder(fields string, visit func(string)) {
 	for fields != "" {
 		var field string
 		field, fields, _ = strings.Cut(fields, ",")
 		visit(field)
 	}
-	return true
 }
 
-func loadStandardFieldOrder() {
-	reader, err := gzip.NewReader(bytes.NewReader(standardFieldOrderGZIP))
+func loadStandardFieldOrder(compressed []byte) map[string]string {
+	reader, err := gzip.NewReader(bytes.NewReader(compressed))
 	if err != nil {
-		return
+		return nil
 	}
 	defer reader.Close()
 	data, err := io.ReadAll(reader)
 	if err != nil {
-		return
+		return nil
 	}
-	orders := make(map[string]string, len(standardDescribeCatalogObjectNames))
-	for remaining := string(data); remaining != ""; {
+	remaining := string(data)
+	orders := make(map[string]string, strings.Count(remaining, "\n"))
+	for remaining != "" {
 		var line string
 		line, remaining, _ = strings.Cut(remaining, "\n")
 		object, fields, found := strings.Cut(line, "\t")
 		if !found || object == "" {
-			return
+			return nil
 		}
 		orders[object] = fields
 	}
-	standardFieldOrder = orders
+	return orders
 }

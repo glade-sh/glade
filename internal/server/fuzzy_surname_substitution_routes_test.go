@@ -53,37 +53,51 @@ func TestFuzzySurnameSubstitutionHostRoutes(t *testing.T) {
 		"m_K_Contact_noemail_fwd", "m_K_Lead_diffemail_rev",
 		"m_K_Contact_diffname_rev", "m_K_Lead_phone_fwd",
 	}
+	// All requests read the same sources for their API. Only their server,
+	// org and request VM may change during replay.
+	tmp := t.TempDir()
+	for _, key := range []string{"TMPDIR", "TMP", "TEMP"} {
+		t.Setenv(key, tmp)
+	}
+	requests := make(chan struct{}, 4)
 	for _, api := range []string{"62.0", "67.0"} {
+		root := t.TempDir()
+		writeServerTestFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
+		base := filepath.Join(root, "force-app/main/default")
+		writeServerTestFile(t, filepath.Join(base, "classes/AjaxController.cls"), controller)
+		writeServerTestFile(t, filepath.Join(base, "classes/AjaxController.cls-meta.xml"), "<ApexClass><apiVersion>"+api+"</apiVersion></ApexClass>")
+		writeServerTestFile(t, filepath.Join(base, "pages/Remote.page"), `<apex:page controller="AjaxController"></apex:page>`)
+		p, err := project.Load(root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		source, err := NewSourceMetadataFromProject(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		schema, err := gladeschema.LoadProject(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		index := typesys.Build(p, schema)
+		seed := apextest.OrgFromIndex(index)
+		seed.APIVersion = api
+		seed.StandardDuplicateRules = true
+		runtime, runtimeErr := apextest.NewProjectRuntimeForRequest(index)
 		for _, method := range methods {
 			for _, route := range []string{"tooling", "lightning", "visualforce"} {
 				t.Run(api+"/"+route+"/"+method, func(t *testing.T) {
+					t.Parallel()
+					requests <- struct{}{}
+					defer func() { <-requests }()
+
 					want := rows[api+"/"+method]
 					if want == "" {
 						t.Fatal("missing native row")
 					}
-					root := t.TempDir()
-					writeServerTestFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
-					base := filepath.Join(root, "force-app/main/default")
-					writeServerTestFile(t, filepath.Join(base, "classes/AjaxController.cls"), controller)
-					writeServerTestFile(t, filepath.Join(base, "classes/AjaxController.cls-meta.xml"), "<ApexClass><apiVersion>"+api+"</apiVersion></ApexClass>")
-					writeServerTestFile(t, filepath.Join(base, "pages/Remote.page"), `<apex:page controller="AjaxController"></apex:page>`)
-					p, err := project.Load(root)
-					if err != nil {
-						t.Fatal(err)
-					}
-					source, err := NewSourceMetadataFromProject(p)
-					if err != nil {
-						t.Fatal(err)
-					}
-					schema, err := gladeschema.LoadProject(p)
-					if err != nil {
-						t.Fatal(err)
-					}
-					index := typesys.Build(p, schema)
-					org := apextest.OrgFromIndex(index)
-					org.APIVersion = api
-					org.StandardDuplicateRules = true
-					srv := newLightningTestServer(t, &org, source)
+					org := seed.Clone()
+					org.InvalidateRuntimeGeneration()
+					srv := NewWithSource(&org, source)
 					configureVisualforceTestPrincipal(t, srv)
 					// Match the capture's administrator principal and complete standard
 					// schema/defaults, including Lead Status and Phone.
@@ -92,7 +106,7 @@ func TestFuzzySurnameSubstitutionHostRoutes(t *testing.T) {
 					profile.Fields["Name"] = storage.StringValue("System Administrator")
 					profiles.Records[visualforceTestProfileID] = profile
 					srv.Org.Objects["Profile"] = profiles
-					srv.SetProjectIndex(index)
+					srv.SetProjectRuntime(index, runtime, runtimeErr)
 					if srv.runtimeErr != nil {
 						t.Fatal(srv.runtimeErr)
 					}

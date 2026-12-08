@@ -39,7 +39,14 @@ func TestDefaultAdminFieldAPIFloor(t *testing.T) {
 				t.Fatal(err)
 			}
 			path := filepath.Join(root, "force-app/main/default/classes/AdminFieldFloor.cls")
-			writeFile(t, path, `@IsTest private class AdminFieldFloor { @IsTest static void observe(){ System.assertEquals(`+tc.want+`, AccessNote__c.Detail__c.getDescribe().isAccessible()); } }`)
+			writeFile(t, path, `@IsTest private class AdminFieldFloor {
+				@IsTest static void observe() {
+					Schema.DescribeFieldResult field = AccessNote__c.Detail__c.getDescribe();
+					System.assertEquals(`+tc.want+`, field.isAccessible());
+					System.assertEquals(`+tc.want+`, field.isCreateable());
+					System.assertEquals(`+tc.want+`, field.isUpdateable());
+				}
+			}`)
 			writeFile(t, path+"-meta.xml", `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+tc.api+`</apiVersion><status>Active</status></ApexClass>`)
 			index := loadTestIndex(t, root)
 			run := Run(index, Options{SelectedClasses: []string{"AdminFieldFloor"}, NoDiskCache: true, Parallelism: 1})

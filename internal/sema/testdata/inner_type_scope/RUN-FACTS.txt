@@ -1,0 +1,12 @@
+captured_on=2026-12-02
+apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0
+recaptured_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,63.0,64.0,65.0,66.0,68.0
+routes=named,anonymous,isTest
+cases=26
+rows=760
+new_rows=680
+native_complete=true
+environment=one fresh disposable Salesforce scratch org
+method=Metadata API deploy with matching class, trigger and request API. Anonymous bodies used versioned executeAnonymous. Saved tests used versioned runTestsSynchronous.
+source_sha256 cases.json 1720624d713e243ee2bc528a23791194141167c3fe705d33f1beff90d2040bd5
+Scratch cleanup verified by the Dev Hub: ScratchOrgInfo.Status=Deleted and zero matching ActiveScratchOrg rows.

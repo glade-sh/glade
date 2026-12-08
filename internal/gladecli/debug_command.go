@@ -3,10 +3,11 @@ package gladecli
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
+	"github.com/glade-sh/glade/internal/flagparse"
 	"io"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -18,15 +19,30 @@ import (
 )
 
 func runDebug(ctx context.Context, args []string, w io.Writer, progressW io.Writer) error {
-	if err := ctx.Err(); err != nil {
-		return err
+	// The subcommand's value flags are declared before a cancellation is
+	// reported, so the error is written in the mode the line asks for.
+	canceled := ctx.Err()
+	if canceled != nil && len(args) == 0 {
+		return canceled
 	}
 	if len(args) == 0 {
-		return errors.New("usage: glade debug parse|profile|explain|editor|repro|replay --log <path> [--json]")
+		return flagparse.UsageError("usage: glade debug parse|profile|explain|editor|repro|replay --log <path> [--json]")
 	}
 
+	// No operand can precede the subcommand, so a JSON option written there
+	// is read with the subcommand's own flags.
+	leadingJSON := 0
+	for leadingJSON < len(args)-1 && (args[leadingJSON] == "--json" || args[leadingJSON] == "-j") {
+		leadingJSON++
+	}
+	if leadingJSON > 0 {
+		args = slices.Concat(args[leadingJSON:leadingJSON+1], args[:leadingJSON], args[leadingJSON+1:])
+	}
 	subcommand := args[0]
-	subcommandArgs, progressMode := splitDebugProgressArgs(args[1:])
+	if canceled != nil {
+		return canceled
+	}
+	subcommandArgs, progressMode := splitDebugProgressArgs(subcommand, args[1:])
 	renderer := cliui.NewRenderer(cliui.RendererOptions{Stderr: progressW, Mode: progressMode})
 	switch subcommand {
 	case "parse":
@@ -42,17 +58,52 @@ func runDebug(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 	case "replay":
 		return runDebugReplay(ctx, subcommandArgs, w, renderer)
 	default:
-		return errors.New("usage: glade debug parse|profile|explain|editor|repro|replay --log <path> [--json]")
+		return flagparse.UsageError("usage: glade debug parse|profile|explain|editor|repro|replay --log <path> [--json]")
 	}
 }
 
-func splitDebugProgressArgs(args []string) ([]string, cliui.ProgressMode) {
+// debugLiteralValueFlags names the flags of a debug subcommand that take the
+// next token as their value whatever it spells.
+func debugLiteralValueFlags(subcommand string) []string {
+	var literal []string
+	for _, flag := range []string{"--log", "--project", "--format", "--min-confidence", "--max-candidates", "--entry-index"} {
+		if debugOptionTakesValue(subcommand, flag) {
+			literal = append(literal, flag)
+		}
+	}
+	return literal
+}
+
+func debugOptionTakesValue(subcommand, arg string) bool {
+	switch subcommand {
+	case "parse":
+		return arg == "--log"
+	case "profile":
+		return arg == "--log" || arg == "--format"
+	case "explain", "repro":
+		return arg == "--log" || arg == "--project" || arg == "--min-confidence"
+	case "editor":
+		return arg == "--log" || arg == "--project" || arg == "--min-confidence" || arg == "--max-candidates"
+	case "replay":
+		return arg == "--log" || arg == "--project" || arg == "--min-confidence" || arg == "--entry-index"
+	default:
+		return false
+	}
+}
+
+func splitDebugProgressArgs(subcommand string, args []string) ([]string, cliui.ProgressMode) {
 	progress := false
 	progressJSON := false
 	noProgress := false
 	jsonOut := false
 	filtered := make([]string, 0, len(args))
-	for _, arg := range args {
+	for i := 0; i < len(args); i++ {
+		arg := args[i]
+		if debugOptionTakesValue(subcommand, arg) && i+1 < len(args) {
+			filtered = append(filtered, arg, args[i+1])
+			i++
+			continue
+		}
 		switch arg {
 		case "--progress":
 			progress = true
@@ -60,7 +111,7 @@ func splitDebugProgressArgs(args []string) ([]string, cliui.ProgressMode) {
 			progressJSON = true
 		case "--no-progress", "--quiet":
 			noProgress = true
-		case "--json":
+		case "--json", "-j":
 			jsonOut = true
 			filtered = append(filtered, arg)
 		default:
@@ -75,7 +126,7 @@ func runDebugParse(ctx context.Context, args []string, w io.Writer, renderer cli
 		return err
 	}
 
-	logPath, _, err := parseDebugCommandArgs(args)
+	logPath, _, err := parseDebugCommandArgs(args, w)
 	if err != nil {
 		return err
 	}
@@ -94,7 +145,7 @@ func runDebugProfile(ctx context.Context, args []string, w io.Writer, renderer c
 		return err
 	}
 
-	logPath, jsonOut, format, err := parseDebugProfileArgs(args)
+	logPath, jsonOut, format, err := parseDebugProfileArgs(args, w)
 	if err != nil {
 		return err
 	}
@@ -131,7 +182,7 @@ func runDebugExplain(ctx context.Context, args []string, w io.Writer, renderer c
 		return err
 	}
 
-	logPath, jsonOut, minConfidence, projectRoot, err := parseDebugExplainArgs(args)
+	logPath, jsonOut, minConfidence, projectRoot, err := parseDebugExplainArgs(args, w)
 	if err != nil {
 		return err
 	}
@@ -167,7 +218,7 @@ func runDebugEditor(ctx context.Context, args []string, w io.Writer, renderer cl
 		return err
 	}
 
-	logPath, jsonOut, minConfidence, maxCandidates, projectRoot, err := parseDebugEditorArgs(args)
+	logPath, jsonOut, minConfidence, maxCandidates, projectRoot, err := parseDebugEditorArgs(args, w)
 	if err != nil {
 		return err
 	}
@@ -222,7 +273,7 @@ func runDebugRepro(ctx context.Context, args []string, w io.Writer, renderer cli
 		return err
 	}
 
-	logPath, _, minConfidence, projectRoot, err := parseDebugExplainArgs(args)
+	logPath, _, minConfidence, projectRoot, err := parseDebugExplainArgs(args, w)
 	if err != nil {
 		return err
 	}
@@ -258,7 +309,7 @@ func runDebugReplay(ctx context.Context, args []string, w io.Writer, renderer cl
 		return err
 	}
 
-	logPath, jsonOut, minConfidence, projectRoot, entryIndex, err := parseDebugReplayArgs(args)
+	logPath, jsonOut, minConfidence, projectRoot, entryIndex, err := parseDebugReplayArgs(args, w)
 	if err != nil {
 		return err
 	}
@@ -301,7 +352,7 @@ func runDebugReplay(ctx context.Context, args []string, w io.Writer, renderer cl
 	return err
 }
 
-func parseDebugEditorArgs(args []string) (logPath string, jsonOut bool, minConfidence float64, maxCandidates int, projectRoot string, err error) {
+func parseDebugEditorArgs(args []string, w io.Writer) (logPath string, jsonOut bool, minConfidence float64, maxCandidates int, projectRoot string, err error) {
 	minConfidence = 0.35
 	maxCandidates = 5
 	logSeen := false
@@ -309,20 +360,20 @@ func parseDebugEditorArgs(args []string) (logPath string, jsonOut bool, minConfi
 		switch args[i] {
 		case "--log":
 			if i+1 >= len(args) {
-				return "", false, 0, 0, "", errors.New("--log requires a path")
+				return "", false, 0, 0, "", flagparse.UsageError("--log requires a path")
 			}
 			logPath = args[i+1]
 			logSeen = true
 			i++
 		case "--project":
 			if i+1 >= len(args) {
-				return "", false, 0, 0, "", errors.New("--project requires a value")
+				return "", false, 0, 0, "", flagparse.UsageError("--project requires a value")
 			}
 			projectRoot = args[i+1]
 			i++
 		case "--min-confidence":
 			if i+1 >= len(args) {
-				return "", false, 0, 0, "", errors.New("--min-confidence requires a value")
+				return "", false, 0, 0, "", flagparse.UsageError("--min-confidence requires a value")
 			}
 			var parseErr error
 			minConfidence, parseErr = parseDebugFloat(args[i+1], "--min-confidence")
@@ -332,27 +383,27 @@ func parseDebugEditorArgs(args []string) (logPath string, jsonOut bool, minConfi
 			i++
 		case "--max-candidates":
 			if i+1 >= len(args) {
-				return "", false, 0, 0, "", errors.New("--max-candidates requires a value")
+				return "", false, 0, 0, "", flagparse.UsageError("--max-candidates requires a value")
 			}
 			parsed, parseErr := strconv.Atoi(strings.TrimSpace(args[i+1]))
 			if parseErr != nil || parsed <= 0 {
-				return "", false, 0, 0, "", errors.New("--max-candidates must be a positive integer")
+				return "", false, 0, 0, "", flagparse.UsageError("--max-candidates must be a positive integer")
 			}
 			maxCandidates = parsed
 			i++
-		case "--json":
-			jsonOut = true
+		case "--json", "-j":
+			jsonOut = requestJSONOutput(w, true)
 		default:
-			return "", false, 0, 0, "", fmt.Errorf("unknown flag %q", args[i])
+			return "", false, 0, 0, "", usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	if !logSeen {
-		return "", false, 0, 0, "", errors.New("--log is required")
+		return "", false, 0, 0, "", flagparse.UsageError("--log is required")
 	}
 	return logPath, jsonOut, minConfidence, maxCandidates, projectRoot, nil
 }
 
-func parseDebugReplayArgs(args []string) (logPath string, jsonOut bool, minConfidence float64, projectRoot string, entryIndex int, err error) {
+func parseDebugReplayArgs(args []string, w io.Writer) (logPath string, jsonOut bool, minConfidence float64, projectRoot string, entryIndex int, err error) {
 	projectRoot = "."
 	minConfidence = 0.50
 	entryIndex = -1
@@ -361,20 +412,20 @@ func parseDebugReplayArgs(args []string) (logPath string, jsonOut bool, minConfi
 		switch args[i] {
 		case "--log":
 			if i+1 >= len(args) {
-				return "", false, 0, "", -1, errors.New("--log requires a path")
+				return "", false, 0, "", -1, flagparse.UsageError("--log requires a path")
 			}
 			logPath = args[i+1]
 			logSeen = true
 			i++
 		case "--project":
 			if i+1 >= len(args) {
-				return "", false, 0, "", -1, errors.New("--project requires a value")
+				return "", false, 0, "", -1, flagparse.UsageError("--project requires a value")
 			}
 			projectRoot = args[i+1]
 			i++
 		case "--min-confidence":
 			if i+1 >= len(args) {
-				return "", false, 0, "", -1, errors.New("--min-confidence requires a value")
+				return "", false, 0, "", -1, flagparse.UsageError("--min-confidence requires a value")
 			}
 			var parseErr error
 			minConfidence, parseErr = parseDebugFloat(args[i+1], "--min-confidence")
@@ -384,81 +435,81 @@ func parseDebugReplayArgs(args []string) (logPath string, jsonOut bool, minConfi
 			i++
 		case "--entry-index":
 			if i+1 >= len(args) {
-				return "", false, 0, "", -1, errors.New("--entry-index requires a value")
+				return "", false, 0, "", -1, flagparse.UsageError("--entry-index requires a value")
 			}
 			parsed, parseErr := strconv.Atoi(strings.TrimSpace(args[i+1]))
 			if parseErr != nil || parsed < 0 {
-				return "", false, 0, "", -1, errors.New("--entry-index must be a non-negative integer")
+				return "", false, 0, "", -1, flagparse.UsageError("--entry-index must be a non-negative integer")
 			}
 			entryIndex = parsed
 			i++
-		case "--json":
-			jsonOut = true
+		case "--json", "-j":
+			jsonOut = requestJSONOutput(w, true)
 		default:
-			return "", false, 0, "", -1, fmt.Errorf("unknown flag %q", args[i])
+			return "", false, 0, "", -1, usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	if !logSeen {
-		return "", false, 0, "", -1, errors.New("--log is required")
+		return "", false, 0, "", -1, flagparse.UsageError("--log is required")
 	}
 	return logPath, jsonOut, minConfidence, projectRoot, entryIndex, nil
 }
 
-func parseDebugCommandArgs(args []string) (logPath string, jsonOut bool, err error) {
+func parseDebugCommandArgs(args []string, w io.Writer) (logPath string, jsonOut bool, err error) {
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--log":
 			if i+1 >= len(args) {
-				return "", false, errors.New("--log requires a path")
+				return "", false, flagparse.UsageError("--log requires a path")
 			}
 			logPath = args[i+1]
 			i++
-		case "--json":
-			jsonOut = true
+		case "--json", "-j":
+			jsonOut = requestJSONOutput(w, true)
 		default:
-			return "", false, fmt.Errorf("unknown flag %q", args[i])
+			return "", false, usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	if logPath == "" {
-		return "", jsonOut, errors.New("--log is required")
+		return "", jsonOut, flagparse.UsageError("--log is required")
 	}
 	return logPath, jsonOut, nil
 }
 
-func parseDebugProfileArgs(args []string) (logPath string, jsonOut bool, format string, err error) {
+func parseDebugProfileArgs(args []string, w io.Writer) (logPath string, jsonOut bool, format string, err error) {
 	format = "text"
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--log":
 			if i+1 >= len(args) {
-				return "", false, "", errors.New("--log requires a path")
+				return "", false, "", flagparse.UsageError("--log requires a path")
 			}
 			logPath = args[i+1]
 			i++
-		case "--json":
-			jsonOut = true
+		case "--json", "-j":
+			jsonOut = requestJSONOutput(w, true)
 		case "--format":
 			if i+1 >= len(args) {
-				return "", false, "", errors.New("--format requires a value")
+				return "", false, "", flagparse.UsageError("--format requires a value")
 			}
 			format = strings.ToLower(strings.TrimSpace(args[i+1]))
 			i++
 		default:
-			return "", false, "", fmt.Errorf("unknown flag %q", args[i])
+			return "", false, "", usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	if logPath == "" {
-		return "", jsonOut, format, errors.New("--log is required")
+		return "", jsonOut, format, flagparse.UsageError("--log is required")
 	}
 	switch format {
 	case "text", "markdown":
 	default:
-		return "", false, "", fmt.Errorf("--format must be text or markdown")
+		return "", false, "", usageErrorf("--format must be text or markdown")
 	}
 	return logPath, jsonOut, format, nil
 }
 
-func parseDebugExplainArgs(args []string) (logPath string, jsonOut bool, minConfidence float64, projectRoot string, err error) {
+func parseDebugExplainArgs(args []string, w io.Writer) (logPath string, jsonOut bool, minConfidence float64, projectRoot string, err error) {
 	projectRoot = "."
 	minConfidence = 0.50
 	logSeen := false
@@ -466,20 +517,20 @@ func parseDebugExplainArgs(args []string) (logPath string, jsonOut bool, minConf
 		switch args[i] {
 		case "--log":
 			if i+1 >= len(args) {
-				return "", false, 0, "", errors.New("--log requires a path")
+				return "", false, 0, "", flagparse.UsageError("--log requires a path")
 			}
 			logPath = args[i+1]
 			logSeen = true
 			i++
 		case "--project":
 			if i+1 >= len(args) {
-				return "", false, 0, "", errors.New("--project requires a value")
+				return "", false, 0, "", flagparse.UsageError("--project requires a value")
 			}
 			projectRoot = args[i+1]
 			i++
 		case "--min-confidence":
 			if i+1 >= len(args) {
-				return "", false, 0, "", errors.New("--min-confidence requires a value")
+				return "", false, 0, "", flagparse.UsageError("--min-confidence requires a value")
 			}
 			var parseErr error
 			minConfidence, parseErr = parseDebugFloat(args[i+1], "--min-confidence")
@@ -487,14 +538,14 @@ func parseDebugExplainArgs(args []string) (logPath string, jsonOut bool, minConf
 				return "", false, 0, "", parseErr
 			}
 			i++
-		case "--json":
-			jsonOut = true
+		case "--json", "-j":
+			jsonOut = requestJSONOutput(w, true)
 		default:
-			return "", false, 0, "", fmt.Errorf("unknown flag %q", args[i])
+			return "", false, 0, "", usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	if !logSeen {
-		return "", false, 0, "", errors.New("--log is required")
+		return "", false, 0, "", flagparse.UsageError("--log is required")
 	}
 	return logPath, jsonOut, minConfidence, projectRoot, nil
 }
@@ -514,7 +565,7 @@ func parseDebugLogFile(path string) (apexlog.Log, error) {
 func parseDebugFloat(raw, flag string) (float64, error) {
 	value, err := strconv.ParseFloat(strings.TrimSpace(raw), 64)
 	if err != nil {
-		return 0, fmt.Errorf("%s must be a number", flag)
+		return 0, usageErrorf("%s must be a number", flag)
 	}
 	return value, nil
 }

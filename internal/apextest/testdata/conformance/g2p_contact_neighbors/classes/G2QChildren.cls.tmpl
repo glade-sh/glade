@@ -1,0 +1,10 @@
+public with sharing class G2QChildren{{.Major}} {
+    public static String observe(Id readableContactId, Id hiddenContactId) {
+        Set<Id> targets = new Set<Id>{readableContactId, hiddenContactId};
+        List<Id> found = new List<Id>();
+        for (Account parent : [SELECT Id, (SELECT Id FROM Contacts WHERE Id IN :targets) FROM Account]) {
+            for (Contact child : parent.Contacts) found.add(child.Id);
+        }
+        return G2QRows{{.Major}}.counts(found, readableContactId, hiddenContactId);
+    }
+}

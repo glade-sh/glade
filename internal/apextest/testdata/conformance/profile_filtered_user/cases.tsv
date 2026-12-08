@@ -1,0 +1,5 @@
+id	source_api	route	source	expected
+absent_profile	67.0	anonymous	ProfileFilteredUserProbe.observe	Zero rows and System.ListException with message List index out of bounds: 0
+eligible_profile	67.0	anonymous	ProfileFilteredUserProbe.observe	The running user's profile name is present and the owner selected by ID matches the running user
+absent_profile	67.0	isTest	ProfileFilteredUserProbeTest.observe	Zero rows and System.ListException with message List index out of bounds: 0
+eligible_profile	67.0	isTest	ProfileFilteredUserProbeTest.observe	The running user's profile name is present and the owner selected by ID matches the running user

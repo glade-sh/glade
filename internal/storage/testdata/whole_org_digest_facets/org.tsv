@@ -1,0 +1,82 @@
+api	shape	object	field	in_global	describe_type	nillable	createable	updateable	picklist_count	field_definition_type	field_definition_nillable
+62.0	Developer	Account	CurrencyIsoCode	true	-	-	-	-	-	-	-
+62.0	Developer	Opportunity	CurrencyIsoCode	true	-	-	-	-	-	-	-
+62.0	Developer	DigestProbe__c	CurrencyIsoCode	true	-	-	-	-	-	-	-
+62.0	Developer	FinanceTransaction	CurrencyIsoCode	true	-	-	-	-	-	-	-
+62.0	Developer	FinanceTransaction	ReferenceEntityType	true	picklist	true	true	false	27	Picklist	true
+62.0	Developer	FinanceTransaction	CreationMode	true	picklist	false	false	false	2	Picklist	false
+62.0	Developer	FinanceTransaction	TotalAmountWithTax	true	currency	false	true	false	0	Currency(16, 2)	false
+62.0	Developer	FinanceTransaction	TransactionDate	true	datetime	false	true	false	0	Date/Time	false
+62.0	Developer	FinanceTransaction	EffectiveDate	true	datetime	false	true	false	0	Date/Time	false
+67.0	Developer	Account	CurrencyIsoCode	true	-	-	-	-	-	-	-
+67.0	Developer	Opportunity	CurrencyIsoCode	true	-	-	-	-	-	-	-
+67.0	Developer	DigestProbe__c	CurrencyIsoCode	true	-	-	-	-	-	-	-
+67.0	Developer	FinanceTransaction	CurrencyIsoCode	true	-	-	-	-	-	-	-
+67.0	Developer	FinanceTransaction	ReferenceEntityType	true	picklist	true	true	false	27	Picklist	true
+67.0	Developer	FinanceTransaction	CreationMode	true	picklist	false	false	false	2	Picklist	false
+67.0	Developer	FinanceTransaction	TotalAmountWithTax	true	currency	false	true	false	0	Currency(16, 2)	false
+67.0	Developer	FinanceTransaction	TransactionDate	true	datetime	false	true	false	0	Date/Time	false
+67.0	Developer	FinanceTransaction	EffectiveDate	true	datetime	false	true	false	0	Date/Time	false
+68.0	Developer	Account	CurrencyIsoCode	true	-	-	-	-	-	-	-
+68.0	Developer	Opportunity	CurrencyIsoCode	true	-	-	-	-	-	-	-
+68.0	Developer	DigestProbe__c	CurrencyIsoCode	true	-	-	-	-	-	-	-
+68.0	Developer	FinanceTransaction	CurrencyIsoCode	true	-	-	-	-	-	-	-
+68.0	Developer	FinanceTransaction	ReferenceEntityType	true	picklist	true	true	false	27	Picklist	true
+68.0	Developer	FinanceTransaction	CreationMode	true	picklist	false	false	false	2	Picklist	false
+68.0	Developer	FinanceTransaction	TotalAmountWithTax	true	currency	false	true	false	0	Currency(16, 2)	false
+68.0	Developer	FinanceTransaction	TransactionDate	true	datetime	false	true	false	0	Date/Time	false
+68.0	Developer	FinanceTransaction	EffectiveDate	true	datetime	false	true	false	0	Date/Time	false
+62.0	MultiCurrency	Account	CurrencyIsoCode	true	picklist	true	true	true	1	Picklist	false
+62.0	MultiCurrency	Opportunity	CurrencyIsoCode	true	picklist	true	true	true	1	Picklist	false
+62.0	MultiCurrency	DigestProbe__c	CurrencyIsoCode	true	picklist	true	true	true	1	Picklist	false
+62.0	MultiCurrency	FinanceTransaction	CurrencyIsoCode	true	picklist	false	true	false	1	Picklist	false
+62.0	MultiCurrency	FinanceTransaction	ReferenceEntityType	true	picklist	true	true	false	27	Picklist	true
+62.0	MultiCurrency	FinanceTransaction	CreationMode	true	picklist	false	false	false	2	Picklist	false
+62.0	MultiCurrency	FinanceTransaction	TotalAmountWithTax	true	currency	false	true	false	0	Currency(16, 2)	false
+62.0	MultiCurrency	FinanceTransaction	TransactionDate	true	datetime	false	true	false	0	Date/Time	false
+62.0	MultiCurrency	FinanceTransaction	EffectiveDate	true	datetime	false	true	false	0	Date/Time	false
+67.0	MultiCurrency	Account	CurrencyIsoCode	true	picklist	true	true	true	1	Picklist	false
+67.0	MultiCurrency	Opportunity	CurrencyIsoCode	true	picklist	true	true	true	1	Picklist	false
+67.0	MultiCurrency	DigestProbe__c	CurrencyIsoCode	true	picklist	true	true	true	1	Picklist	false
+67.0	MultiCurrency	FinanceTransaction	CurrencyIsoCode	true	picklist	false	true	false	1	Picklist	false
+67.0	MultiCurrency	FinanceTransaction	ReferenceEntityType	true	picklist	true	true	false	27	Picklist	true
+67.0	MultiCurrency	FinanceTransaction	CreationMode	true	picklist	false	false	false	2	Picklist	false
+67.0	MultiCurrency	FinanceTransaction	TotalAmountWithTax	true	currency	false	true	false	0	Currency(16, 2)	false
+67.0	MultiCurrency	FinanceTransaction	TransactionDate	true	datetime	false	true	false	0	Date/Time	false
+67.0	MultiCurrency	FinanceTransaction	EffectiveDate	true	datetime	false	true	false	0	Date/Time	false
+68.0	MultiCurrency	Account	CurrencyIsoCode	true	picklist	true	true	true	1	Picklist	false
+68.0	MultiCurrency	Opportunity	CurrencyIsoCode	true	picklist	true	true	true	1	Picklist	false
+68.0	MultiCurrency	DigestProbe__c	CurrencyIsoCode	true	picklist	true	true	true	1	Picklist	false
+68.0	MultiCurrency	FinanceTransaction	CurrencyIsoCode	true	picklist	false	true	false	1	Picklist	false
+68.0	MultiCurrency	FinanceTransaction	ReferenceEntityType	true	picklist	true	true	false	27	Picklist	true
+68.0	MultiCurrency	FinanceTransaction	CreationMode	true	picklist	false	false	false	2	Picklist	false
+68.0	MultiCurrency	FinanceTransaction	TotalAmountWithTax	true	currency	false	true	false	0	Currency(16, 2)	false
+68.0	MultiCurrency	FinanceTransaction	TransactionDate	true	datetime	false	true	false	0	Date/Time	false
+68.0	MultiCurrency	FinanceTransaction	EffectiveDate	true	datetime	false	true	false	0	Date/Time	false
+62.0	OrderManagement	Account	CurrencyIsoCode	true	-	-	-	-	-	-	-
+62.0	OrderManagement	Opportunity	CurrencyIsoCode	true	-	-	-	-	-	-	-
+62.0	OrderManagement	DigestProbe__c	CurrencyIsoCode	true	-	-	-	-	-	-	-
+62.0	OrderManagement	FinanceTransaction	CurrencyIsoCode	true	-	-	-	-	-	-	-
+62.0	OrderManagement	FinanceTransaction	ReferenceEntityType	true	picklist	true	true	false	27	Picklist	true
+62.0	OrderManagement	FinanceTransaction	CreationMode	true	picklist	false	false	false	2	Picklist	false
+62.0	OrderManagement	FinanceTransaction	TotalAmountWithTax	true	currency	false	true	false	0	Currency(16, 2)	false
+62.0	OrderManagement	FinanceTransaction	TransactionDate	true	datetime	false	true	false	0	Date/Time	false
+62.0	OrderManagement	FinanceTransaction	EffectiveDate	true	datetime	false	true	false	0	Date/Time	false
+67.0	OrderManagement	Account	CurrencyIsoCode	true	-	-	-	-	-	-	-
+67.0	OrderManagement	Opportunity	CurrencyIsoCode	true	-	-	-	-	-	-	-
+67.0	OrderManagement	DigestProbe__c	CurrencyIsoCode	true	-	-	-	-	-	-	-
+67.0	OrderManagement	FinanceTransaction	CurrencyIsoCode	true	-	-	-	-	-	-	-
+67.0	OrderManagement	FinanceTransaction	ReferenceEntityType	true	picklist	true	true	false	27	Picklist	true
+67.0	OrderManagement	FinanceTransaction	CreationMode	true	picklist	false	false	false	2	Picklist	false
+67.0	OrderManagement	FinanceTransaction	TotalAmountWithTax	true	currency	false	true	false	0	Currency(16, 2)	false
+67.0	OrderManagement	FinanceTransaction	TransactionDate	true	datetime	false	true	false	0	Date/Time	false
+67.0	OrderManagement	FinanceTransaction	EffectiveDate	true	datetime	false	true	false	0	Date/Time	false
+68.0	OrderManagement	Account	CurrencyIsoCode	true	-	-	-	-	-	-	-
+68.0	OrderManagement	Opportunity	CurrencyIsoCode	true	-	-	-	-	-	-	-
+68.0	OrderManagement	DigestProbe__c	CurrencyIsoCode	true	-	-	-	-	-	-	-
+68.0	OrderManagement	FinanceTransaction	CurrencyIsoCode	true	-	-	-	-	-	-	-
+68.0	OrderManagement	FinanceTransaction	ReferenceEntityType	true	picklist	true	true	false	27	Picklist	true
+68.0	OrderManagement	FinanceTransaction	CreationMode	true	picklist	false	false	false	2	Picklist	false
+68.0	OrderManagement	FinanceTransaction	TotalAmountWithTax	true	currency	false	true	false	0	Currency(16, 2)	false
+68.0	OrderManagement	FinanceTransaction	TransactionDate	true	datetime	false	true	false	0	Date/Time	false
+68.0	OrderManagement	FinanceTransaction	EffectiveDate	true	datetime	false	true	false	0	Date/Time	false

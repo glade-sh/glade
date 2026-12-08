@@ -64,7 +64,7 @@ func TestApproxValueSizeUserBlobDirectRoute(t *testing.T) {
 	if got := approxValueSize(held); got < 100000 {
 		t.Fatalf("user class fields omitted: %d", got)
 	}
-	if got := approxValueSize(NewBlobValue(strings.Repeat("x", 100000))); got != 8 {
-		t.Fatalf("platform handle size=%d; want 8", got)
+	if got := approxValueSize(NewBlobValue(strings.Repeat("x", 100000))); got != heapHandleSize {
+		t.Fatalf("platform handle size=%d; want %d", got, heapHandleSize)
 	}
 }

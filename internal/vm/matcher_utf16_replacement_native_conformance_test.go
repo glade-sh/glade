@@ -54,3 +54,35 @@ String observation = String.valueOf(a.length()) + '|' + a.replace('\uD83D','H').
 		})
 	}
 }
+
+// Replay replacement with zero-width matches both before and after consuming text.
+func TestMatcherAlternatingUTF16ReplacementNativeConformance(t *testing.T) {
+	const folder = "testdata/conformance/matcher_utf16_replacement/r3g5/"
+	oracle, err := os.ReadFile(folder + "org.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := os.ReadFile(folder + "alternate.apex")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, line := range strings.Split(strings.TrimSpace(string(oracle)), "\n")[1:] {
+		row := strings.Split(line, "\t")
+		if row[2] != "anonymous" {
+			continue
+		}
+		t.Run(row[1], func(t *testing.T) {
+			program, err := CompileAnonymousWithOptions(string(source), CompileOptions{APIVersion: row[1]})
+			if err != nil {
+				t.Fatal(err)
+			}
+			machine := New(nil)
+			if _, err := machine.Execute(program); err != nil {
+				t.Fatal(err)
+			}
+			if got := machine.Globals["observed"].Text; got != row[5] {
+				t.Fatalf("got %s, native %s", got, row[5])
+			}
+		})
+	}
+}

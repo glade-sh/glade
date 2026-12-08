@@ -12,6 +12,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 	"unicode/utf16"
 
@@ -312,21 +313,22 @@ func v04SortDiagnostics(values []v04Diagnostic) {
 	})
 }
 
+const v04UserID storage.ID = "005000000000004AAA"
+
 // The capture used the same administrator-owned Account and current principal
 // for every row. Local IDs are synthetic; no org values or credentials are used.
-func v04Org() (storage.OrgState, storage.Record) {
+var v04OrgSeed = sync.OnceValue(func() storage.OrgState {
 	org := storage.NewOrgState()
 	for _, object := range []string{"Account", "Contact", "User", "Profile", "ObjectPermissions", "FieldPermissions"} {
 		storage.EnsureStandardObject(&org, object)
 	}
-	const userID storage.ID = "005000000000004AAA"
 	const profileID storage.ID = "00e000000000004AAA"
-	user := storage.Record{ID: userID, Object: "User", Fields: map[string]storage.Value{
+	user := storage.Record{ID: v04UserID, Object: "User", Fields: map[string]storage.Value{
 		"Name": storage.StringValue("Standard controller Current Principal"), "Username": storage.StringValue("v04@example.test"),
 		"UserType": storage.StringValue("Standard"), "ProfileId": storage.IDValue(profileID),
 	}}
 	users := org.Objects["User"]
-	users.Records[userID] = user
+	users.Records[v04UserID] = user
 	org.Objects["User"] = users
 	profiles := org.Objects["Profile"]
 	profiles.Records[profileID] = storage.Record{ID: profileID, Object: "Profile", Fields: map[string]storage.Value{
@@ -336,10 +338,10 @@ func v04Org() (storage.OrgState, storage.Record) {
 	org.Objects["Profile"] = profiles
 	account := org.Objects["Account"]
 	const seedID storage.ID = "001000000000004AAA"
-	account.Records[seedID] = storage.Record{ID: seedID, Object: "Account", System: storage.SystemFields{OwnerID: userID}, Fields: map[string]storage.Value{
+	account.Records[seedID] = storage.Record{ID: seedID, Object: "Account", System: storage.SystemFields{OwnerID: v04UserID}, Fields: map[string]storage.Value{
 		"Name": storage.StringValue("V04_OWNED"), "Phone": storage.StringValue("4155550104"),
 		"Description": storage.StringValue("V04_DESCRIPTION"), "NumberOfEmployees": storage.IntegerValue(7),
-		"AnnualRevenue": storage.DecimalValue("12.50"), "BillingCity": storage.NullValue(), "OwnerId": storage.IDValue(userID),
+		"AnnualRevenue": storage.DecimalValue("12.50"), "BillingCity": storage.NullValue(), "OwnerId": storage.IDValue(v04UserID),
 	}}
 	org.Objects["Account"] = account
 	objects, fields := org.Objects["ObjectPermissions"], org.Objects["FieldPermissions"]
@@ -366,7 +368,13 @@ func v04Org() (storage.OrgState, storage.Record) {
 		}
 	}
 	org.Objects["ObjectPermissions"], org.Objects["FieldPermissions"] = objects, fields
-	return org, user
+	return org
+})
+
+func v04Org() (storage.OrgState, storage.Record) {
+	org := v04OrgSeed().Clone()
+	org.InvalidateRuntimeGeneration()
+	return org, org.Objects["User"].Records[v04UserID]
 }
 
 func v04Render(t *testing.T, p project.Project, vf visualforce.Index, index typesys.Index, name string, c v04Case) string {

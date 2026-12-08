@@ -1,0 +1,8 @@
+id	route	file	api
+sweep-6843a43a98640dec	istest	Gate6843a43a98640dec.cls	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+orglimits-keys-with-try-1	istest	OrgLimitsKeysWithTry1Test.cls	51.0 52.0 55.0 56.0 58.0 59.0 68.0
+orglimits-keys-with-try-2	istest	OrgLimitsKeysWithTry2Test.cls	51.0 52.0 55.0 56.0 58.0 59.0 68.0
+orglimits-keys-without-try-1	istest	OrgLimitsKeysWithoutTry1Test.cls	51.0 52.0 55.0 56.0 58.0 59.0 68.0
+orglimits-keys-without-try-2	istest	OrgLimitsKeysWithoutTry2Test.cls	51.0 52.0 55.0 56.0 58.0 59.0 68.0
+orglimits-keys-anonymous	anonymous	control.apex	51.0 52.0 55.0 56.0 58.0 59.0 68.0
+orglimits-keys-test	istest	OrgLimitsKeyControlTest.cls	51.0 52.0 55.0 56.0 58.0 59.0 68.0

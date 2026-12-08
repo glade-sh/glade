@@ -1,0 +1,83 @@
+Capture date: 2026-11-30 UTC
+Route: named Apex tests (istest). Class source API versions: 62.0 and 67.0.
+Source: fresh Developer scratch orgs on the environment-provided Dev Hubs.
+Observation transport: repository oracle-native scratch_session, deploy_project,
+run_test and test_debug. Only synthetic classes and GroupOrderAccess were
+deployed. Class metadata selected the source version independently of the
+Tooling API used to retrieve test results and logs.
+
+Inputs and serialization
+Each data method inserted 27 Accounts in one transaction and 27 Contacts in
+the same logical order. The forward permutation was (11*n+5) mod 27. Reverse
+used n=26..0. Logical records had identical field values in both permutations.
+Three owners were inserted in test setup. Each owner had nine Accounts.
+Test.setCreatedDate assigned seven distinct years. Eight logical Accounts
+served as Contact parents. Owner and Account IDs were mapped to synthetic
+labels before logging. Real key nulls and ROLLUP/CUBE nulls are distinguished
+by the two GROUPING bits. Each observation preserves the returned sequence of
+keys, bits and aggregates. An empty observation denotes zero rows.
+Negative LIMIT used a separate 27-Account seed and recorded the caught error.
+
+Runs
+05:14 UTC, first org (_pilot). Both API 62.0 methods emitted all 19 valid
+observations in their first iteration, then terminated on GROUP BY Description.
+All 40 outcomes are retained. Subsequent runs put each invalid query in an
+isolated test method using the same seed.
+05:16 UTC, second org (_partial). Retained all 120 API 62.0 observations.
+At 67.0 the Contact insert failed with inaccessible fields before any query ran.
+05:17 UTC, third org (_otherOrg). Assigned GroupOrderAccess to the test user
+before the API 62.0 run and kept all 120 observations. The synchronous 67.0
+batch returned HTTP 500 without method results.
+05:19 UTC onward, fourth org (unsuffixed). Assigned GroupOrderAccess. Captured
+the 62.0 and 67.0 data methods and negative LIMIT controls under both insert
+orders, three queries per shape per order. The 62.0 data class was deployed
+under the name GroupedOrderPairedTest to coexist with the identical 67.0 class.
+At 67.0, each of the six isolated Description test requests returned HTTP 500
+with "An internal server error has occurred". Those six rows preserve the
+transport status and common error text. There was no Apex exception type in
+these responses. The other data methods completed and returned their debug rows.
+An asynchronous retry returned only a run reference after the 15-minute
+wait. The same six Description methods at 62.0 returned a terminal Apex exception.
+Neither API used the external HTTP error as a SOQL sort observation.
+
+Cleanup at 05:35 UTC: four scratch orgs created and four deleted. Final
+org list contained none of the four. Each Dev Hub ScratchOrgInfo status was Deleted.
+
+Comparison with Glade
+Rows were compared as complete ordered sequences before computing the guards.
+"Sequences" counts distinct native observations across all runs. Keys, counts,
+rollup/cube grouping bits and duplicates are included in every comparison.
+
+Shape             Rows   Exact matches   Sequences
+industry            26               0           2
+date                26               0           2
+checkbox            26              26           1
+owner               26               3           5
+number              26               0           1
+year                26               0           1
+pairs               26               0           4
+having              26               0           2
+where               26               0           2
+limited             26               0           2
+rollup              26               0           2
+cube                26               0           4
+global              26              26           1
+distinct            26              26           1
+groupedDistinct     26              20           2
+parent              26               0           2
+child               26               0          10
+ordered             26              26           1
+empty               26              26           1
+rejected            26              20           2
+negativeLimit       12              12           1
+Total              532             185
+
+On the paired org, the null Industry group moved from fourth to first across
+versions. Reversing inserts changed Date, compound-key and CUBE sequences.
+The Number sequence (7, 3, 12, 100) and the year sequence repeated. Neither
+ascending nor descending key order accounts for them. COUNT_DISTINCT grouped
+by Industry returned the same keys in a different sequence from COUNT(Id).
+Every LIMIT 3 result was the first three complete rows of its unbounded query,
+including when the native and Glade prefixes contained different groups.
+Every complete unordered multiset of successful, unbounded results matched
+Glade. No family-wide default order was established.

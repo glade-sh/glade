@@ -3,6 +3,7 @@ package sobject
 import (
 	"fmt"
 	"maps"
+	"slices"
 	"sort"
 	"strings"
 
@@ -149,7 +150,8 @@ type DescribeSObjectResult struct {
 	RecordTypes     []DescribeRecordTypeInfo       `json:"recordTypes,omitempty"`
 	ValidationRules []storage.ValidationRule       `json:"validationRules,omitempty"`
 
-	ExternalSharingModel string `json:"externalSharingModel,omitempty"`
+	ExternalSharingModel  string `json:"externalSharingModel,omitempty"`
+	completeFieldSnapshot bool
 }
 
 type DescribeFieldResult struct {
@@ -216,6 +218,8 @@ type DescribeFieldResult struct {
 }
 
 type DescribeRecordTypeInfo struct {
+	namespaceUnknown bool
+	namespace        string
 	ID               storage.ID        `json:"id,omitempty"`
 	DeveloperName    string            `json:"developerName"`
 	Name             string            `json:"name,omitempty"`
@@ -227,7 +231,7 @@ type DescribeRecordTypeInfo struct {
 }
 
 func BuildDescribeRegistry(s schema.Schema) DescribeRegistry {
-	objects, inheritedFields := inheritActivityFields(mergeSchemaObjects(s.Objects))
+	objects, inheritedFields := inheritActivityFields(MergeSchemaObjects(s.Objects))
 	baseObjectNames := objectNames(objects)
 	objects = schema.WithGeneratedHistoryObjects(objects)
 	objects, generatedShareParents := appendGeneratedShareObjects(objects)
@@ -264,6 +268,7 @@ func BuildDescribeRegistry(s schema.Schema) DescribeRegistry {
 			Fields:       make(map[string]DescribeFieldResult, len(object.Fields)),
 		}
 		describe.ExternalSharingModel = object.ExternalSharingModel
+		describe.completeFieldSnapshot = object.HasCompleteFieldSnapshot()
 
 		if parent, generated := generatedShareParents[strings.ToLower(object.Name)]; generated {
 			describe.Metadata = map[string]string{"kind": "generatedShare", "parentObject": parent}
@@ -458,7 +463,13 @@ func BuildDescribeRegistry(s schema.Schema) DescribeRegistry {
 			if err != nil {
 				id = ""
 			}
+			var namespace string
+			if recordType.Namespace != nil {
+				namespace = *recordType.Namespace
+			}
 			describe.RecordTypes = append(describe.RecordTypes, DescribeRecordTypeInfo{
+				namespace:        namespace,
+				namespaceUnknown: recordType.Namespace == nil,
 				ID:               id,
 				DeveloperName:    recordType.DeveloperName,
 				Name:             recordType.Label,
@@ -546,22 +557,11 @@ func appendGeneratedShareObjects(objects []schema.Object) ([]schema.Object, map[
 	}
 	out := append([]schema.Object(nil), objects...)
 	for _, object := range objects {
+		shareName := object.GeneratedShareName()
+		if shareName == "" {
+			continue
+		}
 		name := strings.TrimSpace(object.Name)
-		if !strings.HasSuffix(strings.ToLower(name), "__c") {
-			continue
-		}
-		if object.CustomSettingsType != "" {
-			continue
-		}
-		// Metadata exported from Salesforce includes enableSharing. The
-		// sharing-model fallback handles older/minimal metadata that records
-		// a share-capable OWD without the platform flag. An empty model is
-		// unknown metadata, not evidence that Salesforce omitted the generated
-		// share table.
-		if !object.EnableSharing && object.SharingModel != "" && !shareCapableSharingModel(object.SharingModel) {
-			continue
-		}
-		shareName := name[:len(name)-3] + "__Share"
 		key := strings.ToLower(shareName)
 		if seen[key] {
 			continue
@@ -622,16 +622,11 @@ func stringSliceContainsFold(values []string, want string) bool {
 	return false
 }
 
-func shareCapableSharingModel(model string) bool {
-	switch strings.ToLower(strings.TrimSpace(model)) {
-	case "private", "read", "publicreadonly", "readwrite":
-		return true
-	default:
-		return false
-	}
-}
-
-func mergeSchemaObjects(objects []schema.Object) []schema.Object {
+// MergeSchemaObjects folds case-equivalent definitions into the one object the
+// runtime describes. A later field definition replaces an earlier one. The
+// first definition keeps its inventory state unless a later complete snapshot
+// closes it. The result is always a fresh slice.
+func MergeSchemaObjects(objects []schema.Object) []schema.Object {
 	if len(objects) < 2 {
 		out := make([]schema.Object, len(objects))
 		copy(out, objects)
@@ -656,6 +651,11 @@ func mergeSchemaObjects(objects []schema.Object) []schema.Object {
 }
 
 func mergeSchemaObject(base, overlay schema.Object) schema.Object {
+	if overlay.HasCompleteFieldSnapshot() {
+		base.Partial = false
+		base.FieldsComplete = true
+		base.CompleteSnapshot = true
+	}
 	if strings.TrimSpace(base.Name) == "" {
 		base.Name = overlay.Name
 	}
@@ -665,15 +665,10 @@ func mergeSchemaObject(base, overlay schema.Object) schema.Object {
 	if overlay.PluralLabel != "" {
 		base.PluralLabel = overlay.PluralLabel
 	}
-	if overlay.SharingModel != "" {
-		base.SharingModel = overlay.SharingModel
-	}
-	if overlay.ExternalSharingModel != "" {
-		base.ExternalSharingModel = overlay.ExternalSharingModel
-	}
-	if overlay.EnableSharing {
-		base.EnableSharing = true
-	}
+	base.ApplySharingOverlay(overlay)
+	base.EnableHistory = base.EnableHistory || overlay.EnableHistory
+	// An appended reason must not write into capacity owned by the input.
+	base.SharingReasons = slices.Clip(base.SharingReasons)
 	for _, reason := range overlay.SharingReasons {
 		if !stringSliceContainsFold(base.SharingReasons, reason) {
 			base.SharingReasons = append(base.SharingReasons, reason)
@@ -694,9 +689,6 @@ func mergeSchemaObject(base, overlay schema.Object) schema.Object {
 			labels[name] = label
 		}
 		base.SharingReasonLabels = labels
-	}
-	if overlay.CustomSettingsType != "" {
-		base.CustomSettingsType = overlay.CustomSettingsType
 	}
 	if overlay.EnableSearch {
 		base.EnableSearch = true
@@ -830,6 +822,7 @@ func ToObjectDefinition(describe DescribeSObjectResult) storage.ObjectDefinition
 		ValidationRules: append([]storage.ValidationRule(nil), describe.ValidationRules...),
 	}
 	definition.ExternalSharingModel = describe.ExternalSharingModel
+	definition.CompleteFieldSnapshot = describe.completeFieldSnapshot
 
 	if describe.Metadata != nil {
 		definition.Metadata = make(map[string]string, len(describe.Metadata))
@@ -900,6 +893,8 @@ func ToObjectDefinition(describe DescribeSObjectResult) storage.ObjectDefinition
 	}
 	for _, recordType := range describe.RecordTypes {
 		definition.RecordTypes = append(definition.RecordTypes, storage.RecordTypeInfo{
+			Namespace:        recordType.namespace,
+			NamespaceUnknown: recordType.namespaceUnknown,
 			ID:               recordType.ID,
 			DeveloperName:    recordType.DeveloperName,
 			Name:             recordType.Name,
@@ -932,6 +927,7 @@ func FromObjectDefinition(definition storage.ObjectDefinition) DescribeSObjectRe
 		ValidationRules: append([]storage.ValidationRule(nil), definition.ValidationRules...),
 	}
 	describe.ExternalSharingModel = definition.ExternalSharingModel
+	describe.completeFieldSnapshot = definition.CompleteFieldSnapshot
 
 	if definition.Metadata != nil {
 		describe.Metadata = make(map[string]string, len(definition.Metadata))
@@ -1002,6 +998,8 @@ func FromObjectDefinition(definition storage.ObjectDefinition) DescribeSObjectRe
 	}
 	for _, recordType := range definition.RecordTypes {
 		describe.RecordTypes = append(describe.RecordTypes, DescribeRecordTypeInfo{
+			namespace:        recordType.Namespace,
+			namespaceUnknown: recordType.NamespaceUnknown,
 			ID:               recordType.ID,
 			DeveloperName:    recordType.DeveloperName,
 			Name:             recordType.Name,
@@ -1063,10 +1061,11 @@ func storagePicklistValues(values []schema.PicklistValue) []storage.PicklistValu
 	out := make([]storage.PicklistValue, 0, len(values))
 	for _, value := range values {
 		out = append(out, storage.PicklistValue{
-			Value:   value.FullName,
-			Label:   value.Label,
-			Default: value.Default,
-			Active:  value.Active,
+			Value:          value.FullName,
+			GroupingString: value.GroupingString,
+			Label:          value.Label,
+			Default:        value.Default,
+			Active:         value.Active,
 		})
 	}
 	return out

@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/testutil/toolchaininstall"
 )
 
 func TestValidateRootFindsRepoCheckout(t *testing.T) {
@@ -139,6 +141,10 @@ func TestInstallFromCopiesEditorVSIX(t *testing.T) {
 
 func writeMinimalToolchainFile(t *testing.T, root, rel string) {
 	t.Helper()
+	if rel == "third_party/lwc/compile.mjs" {
+		toolchaininstall.WriteLWCPinFixture(t, root)
+		return
+	}
 	path := filepath.Join(root, filepath.FromSlash(rel))
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		t.Fatal(err)

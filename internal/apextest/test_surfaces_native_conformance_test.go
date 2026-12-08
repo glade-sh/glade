@@ -40,6 +40,7 @@ type testSurfaceObservation struct {
 	method  string
 	message string
 	debug   string
+	stack   string
 }
 
 var testSurfaceIDPattern = regexp.MustCompile(`\b(?:001|003|005|006|00D|00G|00Q|00e|01p|0Hp|0HM|707|a0[0-9A-Za-z])[0-9A-Za-z]{12}(?:[0-9A-Za-z]{3})?\b`)
@@ -82,6 +83,8 @@ func parseTestSurfaceObservations(t *testing.T, path string) map[string]map[stri
 			current.message = strings.TrimPrefix(line, "message=")
 		case strings.HasPrefix(line, "debug="):
 			current.debug = strings.TrimPrefix(line, "debug=")
+		case strings.HasPrefix(line, "stack="):
+			current.stack = strings.TrimPrefix(line, "stack=")
 		}
 	}
 	flush()
@@ -183,6 +186,9 @@ func TestTestSurfacesNativeConformance(t *testing.T) {
 									return
 								}
 								compare(want.message, problem.Type+": "+problem.Message)
+								if want.stack != "" {
+									compare(want.stack, problem.ApexStackTrace)
+								}
 							case "anonymous":
 								body, err := os.ReadFile(filepath.Join(apiDir, row[2]))
 								if err != nil {

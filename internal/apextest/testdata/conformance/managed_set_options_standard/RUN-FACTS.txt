@@ -1,0 +1,16 @@
+capture: set01-managed-standard-field (subscriber and package-class matrix, standard-object packaged field with a subscriber-local twin)
+started: 2026-11-23T19:46:03Z
+finished: 2026-11-23T19:48:04Z
+apis: 62.0 66.0 67.0 68.0 (subscriber caller classes); package probes saved 67.0 and 68.0
+routes: istest (subscriber callers saved at each API)
+cases: 61 per API (4 subscriber-local controls and 22 SOQL probes against the two package classes; 13 subscriber dotted/describe cases and 22 package-class dotted/describe cases)
+sf: @salesforce/cli/2.159.7 darwin-arm64 node-v26.13.0
+hub: campaign Dev Hub (scratch org, 1 day, deleted and verified after the run)
+provider: persistent namespaced packaging org (owner-approved); managed Beta 1.0 (Beta 10, build 10, ReleaseState Beta, never promoted to released) carrying Account.Collide__c and the probe classes AcctProbe67/68 and AcctDot67/68. An earlier Beta (build 9) carried only AcctProbe67/68; its 26 SOQL cases, re-captured on build 10, came out identical
+subscriber: the Beta was installed (securityType AdminsOnly), then a subscriber-local Account.Collide__c twin and a permission set granting both fields were deployed; describe listed both Collide__c fields
+seed: every method seeds one Account (local twin 'sub', packaged field 'pkg') inside the test; all 244 rows report seed=SEEDED
+namespace note: the fixture replays under its own namespace gladens004; the captured org used the campaign packaging namespace, templated out of the committed rows
+package install note: a freshly uploaded Beta is not visible to subscriber orgs for 25 minutes or more ("version number does not exist"); the install succeeded once it propagated
+uninstall: after the matrix the run unassigned the permission set, deleted the subscriber classes, twin field and permission set, and uninstalled the package (installed packages: 0) before deleting the org
+residue: each test method seeds its own Account (rolled back with the test); the post-run count of Accounts named like the seed was 0
+residue rows: 0=244

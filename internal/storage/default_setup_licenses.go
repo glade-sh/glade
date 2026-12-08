@@ -44,10 +44,16 @@ func ensureDefaultPackageLicenses(org *OrgState) {
 // status and capacity. Allocate only absent natural keys and never reuse an ID
 // occupied by an unrelated record.
 func putDefaultSetupRecord(org *OrgState, objectName, keyField string, firstSequence uint64, fields map[string]Value) ID {
+	return putDefaultSetupRecordMatching(org, objectName, firstSequence, fields, func(record Record) bool {
+		return strings.EqualFold(record.Fields[keyField].String, fields[keyField].String)
+	})
+}
+
+func putDefaultSetupRecordMatching(org *OrgState, objectName string, firstSequence uint64, fields map[string]Value, matches func(Record) bool) ID {
 	EnsureStandardObject(org, objectName)
 	state := org.Objects[objectName]
 	for id, record := range state.Records {
-		if strings.EqualFold(record.Fields[keyField].String, fields[keyField].String) {
+		if matches(record) {
 			putSeedRecord(org, objectName, Record{ID: id, Object: objectName, Fields: fields})
 			return id
 		}

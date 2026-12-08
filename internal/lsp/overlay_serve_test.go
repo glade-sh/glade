@@ -19,7 +19,7 @@ import (
 
 // overlayServeProject writes an sfdx project and returns its loaded project
 // and the URI of each class.
-func overlayServeProject(t *testing.T, sources map[string]string) (project.Project, map[string]DocumentURI) {
+func overlayServeProject(t testing.TB, sources map[string]string) (project.Project, map[string]DocumentURI) {
 	t.Helper()
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, "sfdx-project.json"), []byte(`{"packageDirectories":[{"path":"classes","default":true}],"sourceApiVersion":"67.0"}`), 0644); err != nil {
@@ -219,6 +219,7 @@ func TestOverlayTypingWhileSaving(t *testing.T) {
 		time.Sleep(5 * time.Millisecond)
 	}
 	c.send(map[string]any{"id": 99, "method": "shutdown"})
+	c.send(map[string]any{"method": "exit"})
 	if err := <-c.served; err != nil {
 		t.Fatal(err)
 	}

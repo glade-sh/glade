@@ -1,0 +1,19 @@
+ledger_row	status	evidence
+2075	ANSWERED-EXISTING	internal/apextest/testdata/conformance/contact_parent_manual_read/org.tsv:8 internal/apextest/testdata/conformance/contact_parent_manual_read/org.tsv:10 internal/apextest/testdata/conformance/contact_parent_manual_read/org.tsv:12
+2076	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:21 internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:440
+2077	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:2
+2078	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:311 internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:312 internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:313
+2079	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_contact_share_field/org.tsv:2 internal/apextest/testdata/conformance/g2p_contact_share_field/org.tsv:21 internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:307 internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:308 internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:309 internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:459 internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:460 internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:461
+2080	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:310 internal/apextest/testdata/conformance/filtered_contact_visibility/org.tsv:3 internal/apextest/testdata/conformance/filtered_contact_visibility/org.tsv:5 internal/apextest/testdata/conformance/filtered_contact_visibility/org.tsv:7
+2081	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:52 internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:53
+2082	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:49 internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:46 internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:50
+2083	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:45 internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:48
+2084	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:44 internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:51
+2085	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:43 internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:281
+2086	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:47 internal/apextest/testdata/conformance/g2p_contact_search/org.tsv:2 internal/apextest/testdata/conformance/g2p_contact_search/org.tsv:3
+2087	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_contact_search/org.tsv:4 internal/apextest/testdata/conformance/g2p_contact_search/org.tsv:5
+2088	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:40
+2089	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_contact_flow_mode/org.tsv:2 internal/apextest/testdata/conformance/g2p_contact_flow_mode/org.tsv:20 internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:295
+2090	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:42
+2091	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_contact_neighbors/org.tsv:41 internal/apextest/testdata/conformance/g2p_contact_pages/org.tsv:3 internal/apextest/testdata/conformance/g2p_contact_pages/org.tsv:5 internal/apextest/testdata/conformance/g2p_contact_pages/org.tsv:6 internal/apextest/testdata/conformance/g2p_contact_pages/org.tsv:7
+2092	NOT-CAPTURABLE	internal/apextest/testdata/conformance/g2p_contact_neighbors/RUN-FACTS.txt:17

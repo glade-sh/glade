@@ -43,3 +43,31 @@ func TestParseCronTriggerIDWithNumericExponentPrefix(t *testing.T) {
 		t.Fatalf("scientific decimal literal = %#v, want ValueDecimal 1e3", decimal.Where)
 	}
 }
+
+func TestExecuteBareIDWithUppercasePrefix(t *testing.T) {
+	const id = "USD100000000000"
+	org := storage.NewOrgState()
+	org.Objects["Widget__c"] = storage.ObjectState{
+		Definition: storage.ObjectDefinition{
+			APIName: "Widget__c",
+			Fields: map[string]storage.Field{
+				"Id": {APIName: "Id", Type: storage.FieldID},
+			},
+		},
+		Records: map[storage.ID]storage.Record{
+			id: {ID: id, Object: "Widget__c"},
+		},
+	}
+
+	for _, predicate := range []string{"Id = " + id, "Id IN (" + id + ")"} {
+		t.Run(predicate, func(t *testing.T) {
+			result, err := ParseAndExecute(org, "SELECT Id FROM Widget__c WHERE "+predicate)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if result.Rows != 1 {
+				t.Fatalf("got %d rows, want 1", result.Rows)
+			}
+		})
+	}
+}

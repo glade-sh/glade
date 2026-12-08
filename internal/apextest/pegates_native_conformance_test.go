@@ -117,16 +117,17 @@ func TestAsyncOutsideEventTriggerStillRunsAtStopTest(t *testing.T) {
 	}
 }
 
-// automated_process_deliver: with an explicit Test.getEventBus().deliver()
-// before Test.stopTest(), the queueable and future jobs enqueued by the event
-// trigger run at stopTest (as Automated Process); only stopTest-time delivery
-// drops them (automated_process_user_mode).
+// automated_process_deliver observes the trigger, flow and asynchronous work
+// after explicit delivery. It includes the saved-source API 58/59 change in
+// the trigger's async principal and API 64/65 change in Automated Process
+// USER_MODE field checks.
 func TestAutomatedProcessDeliverNativeConformance(t *testing.T) {
 	runInnerTypeNativeRoutes(t, "automated_process_deliver", "APProbeTest", []string{"isTest"}, func(t *testing.T, got, want any) {
 		if diffs := observationDiffs("", got, want); len(diffs) != 0 {
 			t.Fatalf("native/Glade differences: %s", strings.Join(diffs, "; "))
 		}
-	}, "62.0", "66.0", "67.0", "68.0")
+	}, "50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0",
+		"60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0")
 }
 
 // cdc_async_chain: Change Data Capture trigger delivery and async work at

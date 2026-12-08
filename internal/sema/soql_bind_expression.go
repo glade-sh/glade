@@ -145,7 +145,7 @@ func (c querySemanticsChecker) soqlBindExpressionType(expr ir.Expr, bindings map
 		}
 	case ir.ExprBinary:
 		if expr.Left != nil && expr.Right != nil {
-			return semaBinaryType(expr.Operator, c.soqlBindExpressionType(*expr.Left, bindings), c.soqlBindExpressionType(*expr.Right, bindings))
+			return ir.BinaryResultType(expr.Operator, c.soqlBindExpressionType(*expr.Left, bindings), c.soqlBindExpressionType(*expr.Right, bindings))
 		}
 	case ir.ExprCall:
 		if strings.HasPrefix(expr.Callee, "__cast:") {

@@ -1,0 +1,6 @@
+id	route	file	api
+original	anonymous	probe.apex	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+control-anon-1	anonymous	control.apex	53.0 54.0 62.0 67.0 68.0
+control-test-1	istest	IdRouteControl1Test.cls	53.0 54.0 62.0 67.0 68.0
+control-anon-2	anonymous	control.apex	53.0 54.0 62.0 67.0 68.0
+control-test-2	istest	IdRouteControl2Test.cls	53.0 54.0 62.0 67.0 68.0

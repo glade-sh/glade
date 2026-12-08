@@ -1,4 +1,8 @@
 {
+  "internal/lwc/compile/testdata/bundle_compile_boundaries/bundles/css58/css58.css": "6663632cc06ac5b46c8be7437097ffdc6f0d2fcaf68bc644f00ffd3d47de4c0d",
+  "internal/lwc/compile/testdata/bundle_compile_boundaries/bundles/css59/css59.css": "6663632cc06ac5b46c8be7437097ffdc6f0d2fcaf68bc644f00ffd3d47de4c0d",
+  "internal/lwc/compile/testdata/bundle_render_boundaries/bundles/rtCss58/rtCss58.css": "6663632cc06ac5b46c8be7437097ffdc6f0d2fcaf68bc644f00ffd3d47de4c0d",
+  "internal/lwc/compile/testdata/bundle_render_boundaries/bundles/rtCss59/rtCss59.css": "6663632cc06ac5b46c8be7437097ffdc6f0d2fcaf68bc644f00ffd3d47de4c0d",
   "internal/lwc/compile/testdata/pr163_stylesheet/probe.css": "2bc457df1938d99b0dbbcece23b4a8bf471bc4d6fad7b6ef7d62652b420eeea6",
   "internal/lwc/compile/testdata/pr163_stylesheet/sharedStyles.css": "20950f7feec2d5a981768b1f5da1ce0e299ff6ce08790d6c4a0471c6afb360d2",
   "testdata/local-tests/lightning-out-vf/force-app/main/default/lwc/counter/counter.css": "eedd3d8be97441f6e48594f650a1365bc842be9e82c54a2fe35c90ad45e406e1",

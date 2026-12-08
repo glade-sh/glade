@@ -1,0 +1,9 @@
+One fresh Developer edition scratch org, requested for 30 days.
+Anonymous Apex via sf apex run --api-version, with no deployed metadata or DML.
+The eight successful debug logs reported the requested API (50.0, 62.0, 67.0, 68.0).
+Capture started 2026-11-26T15:12:25Z. Deletion verified 2026-11-26T15:15:44Z.
+The owning Dev Hub reported one matching ActiveScratchOrg before deletion and zero after.
+org.tsv contains each GLADE_OBS value in execution order, with the log's pipe entity decoded.
+looking_at records the input unit, start, width, transparent bounds, anchoring bounds and expression.
+Its result records lookingAt, hitEnd, requireEnd and, on success, start, end and group UTF-16 units.
+replace_all records the input index in replace_all.apex, expression and output UTF-16 units.

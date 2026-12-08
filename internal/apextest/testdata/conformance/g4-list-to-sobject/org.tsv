@@ -1,0 +1,7 @@
+probe	api	entry	observation
+methodfixture-495377eec615e5b9254be63c	50.0	ScalarListTest62.h55_date1	{"accepted":false,"exceptionMessage":"Invalid conversion from runtime type List<Date> to Account","exceptionType":"System.TypeException","size":1}
+methodfixture-135c04d8c71e21b561bb68e9	51.0	ScalarListTest62.h54_boolean1	{"accepted":false,"exceptionMessage":"Invalid conversion from runtime type List<Boolean> to Account","exceptionType":"System.TypeException","size":1}
+methodfixture-b173ad2689af66ca90f90e90	52.0	ScalarListTest68.h53_datetime1	{"accepted":false,"exceptionMessage":"Invalid conversion from runtime type List<Datetime> to Account","exceptionType":"System.TypeException","size":1}
+methodfixture-617a7a850397c02d9a67970d	51.0	ScalarListTest62.h55_datetime0	{"accepted":false,"exceptionMessage":"Invalid conversion from runtime type List<Datetime> to Account","exceptionType":"System.TypeException","size":0}
+methodfixture-5e8ffeecc7083993a512ac7e	52.0	ScalarListTest67.h55_datetime0	{"accepted":false,"exceptionMessage":"Invalid conversion from runtime type List<Datetime> to Account","exceptionType":"System.TypeException","size":0}
+methodfixture-e97093e5a9ca76ad9b4daae7	52.0	ScalarListTest68.h53_boolean0	{"accepted":false,"exceptionMessage":"Invalid conversion from runtime type List<Boolean> to Account","exceptionType":"System.TypeException","size":0}

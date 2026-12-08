@@ -1,0 +1,2 @@
+cluster	status	api_versions	evidence
+U0185	FIXED	50.0-61.0	internal/apextest/testdata/conformance/user_mode_inaccessible_shapes/org.tsv:314

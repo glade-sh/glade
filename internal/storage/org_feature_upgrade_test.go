@@ -2,6 +2,8 @@ package storage
 
 import (
 	"encoding/json"
+	"runtime/debug"
+	"slices"
 	"testing"
 )
 
@@ -76,6 +78,104 @@ func TestLegacyOrgFeatureProfileUpgrade(t *testing.T) {
 		}
 		check(t, org)
 	})
+}
+
+func TestLegacyFeatureProfileRestoresOnSourceSpread(t *testing.T) {
+	org := NewOrgState()
+	org.StandardSpread = standardSpreadPlain
+	org.Objects["Account"] = ObjectState{Definition: ObjectDefinition{
+		APIName:  "Account",
+		Metadata: map[string]string{standardFieldsOverlayMarker: "MultiCurrency"},
+	}}
+
+	// Bound the stack used if installing the missing Organization recurses.
+	previousLimit := debug.SetMaxStack(8 << 20)
+	defer debug.SetMaxStack(previousLimit)
+
+	if !org.HasFeature("MultiCurrency") {
+		t.Fatal("legacy overlay feature was lost")
+	}
+	if org.HasFeature("Chatter") {
+		t.Fatal("feature absent from the legacy org was enabled")
+	}
+}
+
+func legacyFeatureSpread(phase, feature string) OrgState {
+	org := NewOrgState()
+	org.APIVersion = "67.0"
+	org.StandardSpread = phase
+	org.Objects["Account"] = ObjectState{Definition: ObjectDefinition{
+		APIName:  "Account",
+		Metadata: map[string]string{standardFieldsOverlayMarker: feature},
+	}}
+	return org
+}
+
+func TestLegacySpreadLookupsLeaveOrgUntouched(t *testing.T) {
+	assertUnchanged := func(t *testing.T, org OrgState) {
+		t.Helper()
+		if _, installed := org.Objects["Organization"]; installed {
+			t.Error("lookup installed Organization")
+		}
+		if org.Features != nil || len(org.Objects) != 1 {
+			t.Error("lookup changed the feature profile or installed object set")
+		}
+	}
+
+	t.Run("Contact definition", func(t *testing.T) {
+		org := legacyFeatureSpread(standardSpreadPlain, "StateAndCountryPicklist")
+		StandardSpreadObjectDefinition(&org, "Contact")
+		assertUnchanged(t, org)
+	})
+	t.Run("shaped definition", func(t *testing.T) {
+		org := legacyFeatureSpread(standardSpreadShaped, "StateAndCountryPicklist")
+		definition, ok := StandardSpreadObjectDefinition(&org, "Organization")
+		if _, present := ResolveFieldName(definition, "", "CountryCode"); !ok || !present {
+			t.Error("Organization definition did not use the legacy overlay feature")
+		}
+		assertUnchanged(t, org)
+	})
+	t.Run("shaped owed names", func(t *testing.T) {
+		org := legacyFeatureSpread(standardSpreadShaped, "StateAndCountryPicklist")
+		if !slices.Contains(SpreadOwedObjectNames(&org), "Organization") {
+			t.Error("Organization missing from the owed names")
+		}
+		assertUnchanged(t, org)
+	})
+	t.Run("shaped owed name", func(t *testing.T) {
+		org := legacyFeatureSpread(standardSpreadShaped, "StateAndCountryPicklist")
+		if got, owed := LazyStandardObjectName(&org, "Organization"); got != "Organization" || !owed {
+			t.Errorf("Organization owed lookup = %q, %t", got, owed)
+		}
+		assertUnchanged(t, org)
+	})
+}
+
+func TestLegacyFixturePreservesOrganizationFieldsOnShapedSpread(t *testing.T) {
+	org := NewOrgState()
+	org.APIVersion = "67.0"
+	org.Features = []string{}
+	org.StandardSpread = standardSpreadShaped
+	org.Objects["Account"] = ObjectState{Definition: ObjectDefinition{
+		APIName:  "Account",
+		Metadata: map[string]string{standardFieldsOverlayMarker: "StateAndCountryPicklist"},
+	}}
+
+	if err := ApplyFixture(&org, NewFixture()); err != nil {
+		t.Fatal(err)
+	}
+	if !org.HasFeature("StateAndCountryPicklist") {
+		t.Error("legacy overlay feature was lost")
+	}
+	organization, exists := org.Objects["Organization"]
+	if !exists {
+		t.Fatal("fixture import did not load Organization")
+	}
+	for _, field := range []string{"CountryCode", "StateCode"} {
+		if _, exists := ResolveFieldName(organization.Definition, "", field); exists {
+			t.Errorf("fixture import exposed Organization.%s", field)
+		}
+	}
 }
 
 func TestApplyOrgShapeKeepsFrozenDefinitionPrivate(t *testing.T) {

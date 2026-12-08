@@ -2,6 +2,7 @@ package vm
 
 import (
 	"errors"
+	"strconv"
 	"testing"
 )
 
@@ -79,5 +80,35 @@ func TestQueueableChildExplicitDepthRetainsExistingAdmission(t *testing.T) {
 	}
 	if len(machine.testContext.AsyncJobs) != 1 || machine.testContext.AsyncJobs[0].Deferred || machine.testContext.AsyncJobs[0].QueueableMaxDepth != 2 {
 		t.Fatal("explicit child cap admission changed")
+	}
+}
+
+// surf_async_options/org.tsv, case as03, APIs 50.0 through 68.0: both signed
+// child submissions during stopTest report the same catchable depth error.
+func TestQueueableChildRepeatDepthRejection(t *testing.T) {
+	for major := 50; major <= 68; major++ {
+		api := strconv.Itoa(major) + ".0"
+		t.Run(api, func(t *testing.T) {
+			machine := New(nil)
+			machine.currentMethod.APIVersion = api
+			machine.SetLimitMode(LimitModeStrict)
+			machine.EnableTestContext()
+			machine.testContext.Started = true
+			machine.testContext.Stopped = true
+			machine.testContext.Draining = true
+			machine.currentAsyncKind = "Queueable"
+			machine.currentQueueableDepth = 1
+			signature := Object("QueueableDuplicateSignature")
+			signature.Fields["value"] = String("'X'")
+			options := Object("AsyncOptions")
+			options.Fields["DuplicateSignature"] = signature
+			for attempt := 1; attempt <= 2; attempt++ {
+				_, err := machine.enqueueJob([]Value{Object("ChildWorker"), options}, &Result{})
+				var failure *apexThrowError
+				if !errors.As(err, &failure) || failure.value.Type != "System.AsyncException" || failure.value.Fields["message"].Text != "Maximum stack depth has been reached." {
+					t.Fatalf("attempt %d: got %v, want the native stack-depth exception", attempt, err)
+				}
+			}
+		})
 	}
 }

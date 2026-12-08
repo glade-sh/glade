@@ -411,3 +411,67 @@ func (vm *VM) tryPublishDMLScopeAliasBatch(targets []*Value, results []dml.Resul
 	}
 	return true
 }
+
+// The per-row publication fallback may still have a single flat list in the
+// caller. Record its direct target slots once for this callback-free chunk.
+// Other roots and statics retain their ordinary per-row publication order.
+type dmlListAliases struct {
+	root      heapRootSig
+	positions map[uint64]int
+}
+
+func prepareDMLListAliases(scope map[string]Value, targets []*Value) *dmlListAliases {
+	var list Value
+	for _, root := range scope {
+		if root.Kind == ValueList && len(root.List) >= 32 {
+			if list.Kind == ValueList && heapRootSigOf(root) != heapRootSigOf(list) {
+				return nil
+			}
+			list = root
+		}
+	}
+	if list.Ref == 0 || len(list.List) > flatObjectAliasIndexMaxListSize || len(targets) > dmlScopeAliasBatchMaxTargets {
+		return nil
+	}
+	writes := make(map[methodReturnAliasTargetKey]int, len(targets))
+	for _, t := range targets {
+		if t == nil || t.Kind != ValueObject || t.Ref == 0 {
+			return nil
+		}
+		writes[methodReturnAliasTargetKey{kind: ValueObject, ref: t.Ref}] = 1
+	}
+	for _, t := range targets {
+		if !dmlFlatRecord(*t, writes) {
+			return nil
+		}
+	}
+	index := &dmlListAliases{root: heapRootSigOf(list), positions: make(map[uint64]int, len(targets))}
+	for i, row := range list.List {
+		if !dmlFlatRecord(row, writes) {
+			return nil
+		}
+		if _, hit := writes[methodReturnAliasTargetKey{kind: ValueObject, ref: row.Ref}]; hit {
+			if _, duplicate := index.positions[row.Ref]; duplicate {
+				return nil
+			}
+			index.positions[row.Ref] = i
+		}
+	}
+	return index
+}
+
+func (index *dmlListAliases) replace(list Value, previous aliasSnapshot, updated Value) (bool, bool) {
+	if heapRootSigOf(list) != index.root || previous.kind != ValueObject || updated.Ref != previous.ref {
+		return false, false
+	}
+	i, ok := index.positions[previous.ref]
+	if !ok {
+		return true, false
+	}
+	slot := &list.List[i]
+	if slot.Kind != ValueObject || slot.Ref != previous.ref || slot.Static != "" && slot.Static != updated.Static {
+		return false, false
+	}
+	*slot = updated
+	return true, true
+}

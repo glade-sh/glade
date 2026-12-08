@@ -175,9 +175,24 @@ func TestAbstractOverrideOrgConformance(t *testing.T) {
 			t.Fatalf("native compilation\n%s\nlocal\n%s", strings.Join(want, "\n"), strings.Join(got, "\n"))
 		}
 	}
-	total := 0
-	for _, api := range data.APIVersions {
-		t.Run(api, func(t *testing.T) {
+	// Keep cache invalidation in the serial parent, outside the API subtests.
+	InvalidateRuntimeCaches()
+	releaseRuntimeCachesAfterTest(t)
+
+	// Each API owns its project roots, org and count. The matrix is read-only,
+	// and the parent checks the sum after the parallel API subtests finish.
+	totals := make([]int, len(data.APIVersions))
+	t.Cleanup(func() {
+		total := 0
+		for _, count := range totals {
+			total += count
+		}
+		if total != len(data.Rows) {
+			t.Fatalf("rows outside the API matrix: %d of %d", len(data.Rows)-total, len(data.Rows))
+		}
+	})
+	for i, api := range data.APIVersions {
+		runConformanceAPIVersion(t, api, func(t *testing.T) {
 			counts := newConformanceCountLog(t, "abstract override", api)
 			baseIndex := build(t, api, nil, nil)
 			org := orgFromIndex(baseIndex)
@@ -193,7 +208,7 @@ func TestAbstractOverrideOrgConformance(t *testing.T) {
 					t.Fatalf("duplicate native row %s", key)
 				}
 				seen[key] = true
-				total++
+				totals[i]++
 				rejected := len(row.ExpectedErrors) != 0
 				executes := row.TestClass != "" || row.Source != ""
 				if rejected && row.ExpectedRuntime != "" || executes && !rejected && row.ExpectedRuntime == "" || !executes && row.ExpectedRuntime != "" {
@@ -219,12 +234,12 @@ func TestAbstractOverrideOrgConformance(t *testing.T) {
 							t.Fatalf("captured anonymous row declares %d types, want %d", len(files), want)
 						}
 						index := sema.WithAnonymousDeclarationContext(build(t, api, files, nil))
-						analysisIndex, requestBase := index, base
+						analysisIndex := index
+						var projectIndex typesys.Index
 						if len(row.Sources) != 0 {
-							projectIndex := build(t, api, row.Sources, row.ClassApis)
+							projectIndex = build(t, api, row.Sources, row.ClassApis)
 							analysisIndex = projectIndex
 							analysisIndex.Types = append(append([]typesys.TypeSymbol(nil), projectIndex.Types...), index.Types...)
-							requestBase = newConformanceRunner(t, projectIndex, conformanceRunnerOptions{Base: base, LinkProject: true, Org: &org})
 						}
 						local := errorsOf(sema.NativeLifecycleDiagnostics(index, index.Diagnostics))
 						if len(local) == 0 {
@@ -236,6 +251,10 @@ func TestAbstractOverrideOrgConformance(t *testing.T) {
 						compare(t, row, local)
 						if rejected {
 							return
+						}
+						requestBase := base
+						if len(row.Sources) != 0 {
+							requestBase = newConformanceRunner(t, projectIndex, conformanceRunnerOptions{Base: base, LinkProject: true, Org: &org})
 						}
 						body = observe(t, row, body)
 						if analysis := sema.AnalyzeAnonymous(analysisIndex, body, api); analysis.HasErrors() {
@@ -296,8 +315,5 @@ func TestAbstractOverrideOrgConformance(t *testing.T) {
 				})
 			}
 		})
-	}
-	if total != len(data.Rows) {
-		t.Fatalf("rows outside the API matrix: %d of %d", len(data.Rows)-total, len(data.Rows))
 	}
 }

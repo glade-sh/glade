@@ -122,3 +122,58 @@ func TestLocalFieldWritebackDoesNotAllocatePath(t *testing.T) {
 		t.Fatalf("dotted writeback allocated %.0f times, split path allocated %.0f times", dotted, direct)
 	}
 }
+
+func TestScalarInsertionWritebackRequiresMatchingBackings(t *testing.T) {
+	for _, kind := range []ValueKind{ValueMap, ValueSet} {
+		t.Run(string(kind), func(t *testing.T) {
+			root := func(child Value) Value {
+				if kind == ValueSet {
+					return Set(child)
+				}
+				m := Map()
+				m.Map["k"] = child
+				return m
+			}
+			old := root(Int(1))
+			updated := root(Int(2))
+			updated.Ref = old.Ref
+			insertion := scalarInsertionWriteback{before: insertionBackingOf(old), after: insertionBackingOf(updated)}
+			if !insertion.matches(old, updated) {
+				t.Fatal("insertion rejected its original field and result")
+			}
+
+			for _, changed := range []string{"stored", "result"} {
+				t.Run(changed, func(t *testing.T) {
+					machine := New(nil)
+					child := Object("Child")
+					machine.rememberLocalOnlyObject(child)
+					// Even an anonymous container without a Ref can publish a child.
+					nested := Value{Kind: ValueList, List: []Value{child}}
+					field, result := old, updated
+					if changed == "stored" {
+						field = root(Int(3))
+						field.Ref = old.Ref
+						// A different field backing previously saw none of this subtree.
+						if kind == ValueSet {
+							result.Set[0] = nested
+						} else {
+							result.Map["k"] = nested
+						}
+					} else {
+						result = root(nested)
+						result.Ref = old.Ref
+					}
+					if insertion.matches(field, result) {
+						t.Fatal("insertion accepted a different backing")
+					}
+					holder := Object("Holder")
+					holder.Fields["items"] = field
+					machine.setObjectFieldValueAfterInsertion(&holder, "items", result, &insertion)
+					if machine.localOnlyAlias(snapshotAlias(child)) {
+						t.Fatal("writeback hid a newly reachable child")
+					}
+				})
+			}
+		})
+	}
+}

@@ -304,113 +304,86 @@ func (vm *VM) resolveNestedTypeInClassHierarchy(className, typeName string) (str
 	return name, ok
 }
 func (vm *VM) resolveNestedTypeInClassHierarchyUncached(className, typeName string) (string, bool) {
-	for owner := className; owner != ""; {
-		var ownerBuf [2]string
-		ownerN := fillLexicalOwnerCandidates(owner, &ownerBuf)
-		for oi := 0; oi < ownerN; oi++ {
-			ownerCandidate := ownerBuf[oi]
-			candidate := ownerCandidate + "." + typeName
-			if class, ok := vm.lookupClass(candidate); ok {
-				if namespacedRuntimeClassMatch(candidate, class) {
-					return runtimeClassName(class), true
-				}
-				if isNamespaceClassAlias(candidate, class) {
-					return class.Name, true
-				}
-				if class.Namespace != "" && !strings.Contains(class.Name, ".") && strings.Contains(candidate, ".") {
-					continue
-				}
-				if strings.Contains(candidate, ".") && !strings.Contains(class.Name, ".") {
-					return candidate, true
-				}
-				return class.Name, true
-			}
+	for owner := className; owner != ""; owner = dottedOuterName(owner) {
+		if resolved, ok := vm.lookupNestedTypeByOwner(owner, typeName); ok {
+			return resolved, true
 		}
-		seenSupers := map[string]bool{}
-		for super := vm.superClassName(owner); super != ""; super = vm.superClassName(super) {
-			key := strings.ToLower(super)
-			if seenSupers[key] {
-				break
-			}
-			seenSupers[key] = true
-			var ownerBuf [2]string
-			ownerN := fillLexicalOwnerCandidates(super, &ownerBuf)
-			for oi := 0; oi < ownerN; oi++ {
-				ownerCandidate := ownerBuf[oi]
-				candidate := ownerCandidate + "." + typeName
-				if class, ok := vm.lookupClass(candidate); ok {
-					if namespacedRuntimeClassMatch(candidate, class) {
-						return runtimeClassName(class), true
-					}
-					if isNamespaceClassAlias(candidate, class) {
-						return class.Name, true
-					}
-					if class.Namespace != "" && !strings.Contains(class.Name, ".") && strings.Contains(candidate, ".") {
-						continue
-					}
-					if strings.Contains(candidate, ".") && !strings.Contains(class.Name, ".") {
-						return candidate, true
-					}
-					return class.Name, true
-				}
-			}
+		if resolved, ok := vm.findTypeInSuperclasses(owner, typeName, vm.lookupNestedTypeByOwner); ok {
+			return resolved, true
 		}
-		dot := strings.LastIndex(owner, ".")
-		if dot < 0 {
-			break
-		}
-		owner = owner[:dot]
 	}
-	// A nested superclass also brings the types declared beside it into scope.
-	// Keep existing lexical and inherited declarations ahead of this fallback.
+	return vm.findTypeBesideSuperclass(className, typeName, vm.lookupNestedTypeByOwner, dottedOuterName)
+}
+
+func (vm *VM) findTypeInSuperclasses(owner, typeName string, lookup func(string, string) (string, bool)) (string, bool) {
 	seen := make(map[string]bool)
-	for super := vm.superClassName(className); super != ""; super = vm.superClassName(super) {
+	for super := vm.superClassName(owner); super != ""; super = vm.superClassName(super) {
 		key := strings.ToLower(super)
 		if seen[key] {
 			break
 		}
 		seen[key] = true
-		if dot := strings.LastIndexByte(super, '.'); dot > 0 {
-			// Only a declared outer class contributes its nested siblings. A
-			// platform namespace such as Auth does not enter scope.
-			if _, outerOK := vm.lookupClass(super[:dot]); !outerOK {
-				continue
-			}
-			if resolved, ok := vm.resolveLexicalNestedTypeName(super[:dot], typeName); ok {
-				return resolved, true
-			}
+		if resolved, ok := lookup(super, typeName); ok {
+			return resolved, true
 		}
 	}
 	return "", false
 }
+
+func (vm *VM) findTypeBesideSuperclass(owner, typeName string, lookup func(string, string) (string, bool), outerName func(string) string) (string, bool) {
+	return vm.findTypeInSuperclasses(owner, typeName, func(super, name string) (string, bool) {
+		outer := outerName(super)
+		if outer == "" {
+			return "", false
+		}
+		// A platform namespace such as Auth does not contribute siblings.
+		if _, ok := vm.lookupClass(outer); !ok {
+			return "", false
+		}
+		return findLexicalNestedType(outer, name, lookup, outerName)
+	})
+}
+
 func (vm *VM) resolveLexicalNestedTypeName(owner, typeName string) (string, bool) {
-	for owner = strings.TrimSpace(owner); owner != ""; {
-		var ownerBuf [2]string
-		ownerN := fillLexicalOwnerCandidates(owner, &ownerBuf)
-		for oi := 0; oi < ownerN; oi++ {
-			ownerCandidate := ownerBuf[oi]
-			candidate := ownerCandidate + "." + typeName
-			if class, ok := vm.lookupClass(candidate); ok {
-				if namespacedRuntimeClassMatch(candidate, class) {
-					return runtimeClassName(class), true
-				}
-				if isNamespaceClassAlias(candidate, class) {
-					return class.Name, true
-				}
-				if class.Namespace != "" && !strings.Contains(class.Name, ".") && strings.Contains(candidate, ".") {
-					continue
-				}
-				if strings.Contains(candidate, ".") && !strings.Contains(class.Name, ".") {
-					return candidate, true
-				}
+	return findLexicalNestedType(owner, typeName, vm.lookupNestedTypeByOwner, dottedOuterName)
+}
+
+func findLexicalNestedType(owner, typeName string, lookup func(string, string) (string, bool), outerName func(string) string) (string, bool) {
+	for owner = strings.TrimSpace(owner); owner != ""; owner = outerName(owner) {
+		if resolved, ok := lookup(owner, typeName); ok {
+			return resolved, true
+		}
+	}
+	return "", false
+}
+
+func dottedOuterName(name string) string {
+	if dot := strings.LastIndexByte(name, '.'); dot > 0 {
+		return name[:dot]
+	}
+	return ""
+}
+
+func (vm *VM) lookupNestedTypeByOwner(owner, typeName string) (string, bool) {
+	var ownerBuf [2]string
+	ownerN := fillLexicalOwnerCandidates(owner, &ownerBuf)
+	for _, candidateOwner := range ownerBuf[:ownerN] {
+		candidate := candidateOwner + "." + typeName
+		if class, ok := vm.lookupClass(candidate); ok {
+			if namespacedRuntimeClassMatch(candidate, class) {
+				return runtimeClassName(class), true
+			}
+			if isNamespaceClassAlias(candidate, class) {
 				return class.Name, true
 			}
+			if class.Namespace != "" && !strings.Contains(class.Name, ".") && strings.Contains(candidate, ".") {
+				continue
+			}
+			if strings.Contains(candidate, ".") && !strings.Contains(class.Name, ".") {
+				return candidate, true
+			}
+			return class.Name, true
 		}
-		dot := strings.LastIndex(owner, ".")
-		if dot < 0 {
-			break
-		}
-		owner = owner[:dot]
 	}
 	return "", false
 }
@@ -562,7 +535,7 @@ func (vm *VM) typeAssignableTo(from, to string) bool {
 	if base, ok := genericBaseName(to); ok {
 		qualifiedTarget = base
 	}
-	if strings.Contains(qualifiedTarget, ".") && !hasPrefixFold(to, "System.") && vm.typeHasShortAncestor(from, shortTypeName(to), make(map[string]bool)) {
+	if strings.Contains(qualifiedTarget, ".") && !hasPrefixFold(to, "System.") && vm.typeHasShortAncestor(from, to, make(map[string]bool)) {
 		return true
 	}
 	if numericConversionScore(to, from) >= 0 {
@@ -991,7 +964,7 @@ func (vm *VM) typeDistance(typeName, target string, seen map[string]bool) (int, 
 	if strings.EqualFold(typeName, target) || vm.classNamesReferToSameRuntimeType(typeName, target) {
 		return 0, true
 	}
-	if !strings.Contains(target, ".") && strings.EqualFold(shortTypeName(typeName), target) {
+	if !strings.Contains(target, ".") && vm.assignableShortTypeMatch(typeName, target) {
 		return 0, true
 	}
 	seen[typeName] = true
@@ -1146,9 +1119,11 @@ func typeExceptionSystemTypeName(typeName string) (string, bool) {
 	if name == "" || strings.Contains(name, ".") {
 		return "", false
 	}
-	switch strings.ToLower(name) {
-	case "blob", "boolean", "date", "datetime", "decimal", "double", "id", "integer", "long", "object", "string", "time":
-		return canonicalTypeValueText(name), true
+	if strings.EqualFold(name, "Object") {
+		return "Object", true
+	}
+	if primitive := apexPrimitiveTypeName(name); primitive != "" {
+		return primitive, true
 	}
 	for known := range builtinExceptionParents {
 		if strings.EqualFold(known, name) {
@@ -1162,6 +1137,18 @@ func typeExceptionSystemTypeName(typeName string) (string, bool) {
 		return "System." + canonical, true
 	}
 	return "", false
+}
+
+func apexPrimitiveTypeName(name string) string {
+	if unqualified, ok := stripLeadingSystemNamespace(name); ok {
+		name = unqualified
+	}
+	switch strings.ToLower(name) {
+	case "blob", "boolean", "date", "datetime", "decimal", "double", "id", "integer", "long", "string", "time":
+		return canonicalTypeValueText(name)
+	default:
+		return ""
+	}
 }
 
 func runtimeValueTypeName(value Value) string {
@@ -1241,7 +1228,7 @@ func (vm *VM) typeMatches(typeName, target string, seen map[string]bool) bool {
 			return true
 		}
 	}
-	if !strings.Contains(target, ".") && strings.EqualFold(shortTypeName(typeName), target) {
+	if !strings.Contains(target, ".") && vm.unresolvedShortTypeMatch(typeName, target) {
 		return true
 	}
 	if platformTokenTypeAlias(typeName, target) {
@@ -1256,7 +1243,7 @@ func (vm *VM) typeMatches(typeName, target string, seen map[string]bool) bool {
 	seen[typeName] = true
 	class, ok := vm.lookupClassRaw(typeName)
 	if !ok {
-		return false
+		return vm.generatedPlatformTypeMatches(typeName, target, seen)
 	}
 	if superName := vm.resolvedSuperClassName(class); superName != "" {
 		if !strings.Contains(superName, ".") {
@@ -1270,7 +1257,7 @@ func (vm *VM) typeMatches(typeName, target string, seen map[string]bool) bool {
 	}
 	for _, iface := range class.Interfaces {
 		resolvedInterface := vm.resolvedInterfaceName(class, iface)
-		if strings.EqualFold(shortTypeName(resolvedInterface), shortTypeName(target)) {
+		if strings.EqualFold(resolvedInterface, target) || vm.unresolvedShortTypeMatch(resolvedInterface, target) {
 			return true
 		}
 		if vm.typeMatches(resolvedInterface, target, seen) {
@@ -1282,6 +1269,52 @@ func (vm *VM) typeMatches(typeName, target string, seen map[string]bool) bool {
 	}
 	return false
 }
+
+// Without a linked project the platform classes are not registered. Their
+// catalog superclass and interfaces give the same hierarchy that linked
+// platform classes carry.
+func (vm *VM) generatedPlatformTypeMatches(typeName, target string, seen map[string]bool) bool {
+	generated, ok := lookupGeneratedPlatformType(strings.ToLower(typeName))
+	if !ok {
+		return false
+	}
+	for _, parent := range append([]string{generated.SuperClass}, generated.Interfaces...) {
+		if parent != "" && vm.typeMatches(parent, target, seen) {
+			return true
+		}
+	}
+	return false
+}
+
+// Short names can recover unresolved references. Resolved declarations carry
+// their namespace and match by runtime type identity.
+func (vm *VM) unresolvedShortTypeMatch(typeName, target string) bool {
+	if !strings.EqualFold(shortTypeName(typeName), shortTypeName(target)) {
+		return false
+	}
+	return !vm.runtimeTypeKnown(typeName) || !vm.runtimeTypeKnown(target)
+}
+
+func (vm *VM) runtimeTypeKnown(typeName string) bool {
+	if _, ok := vm.lookupClassRaw(typeName); ok {
+		return true
+	}
+	_, ok := lookupGeneratedPlatformType(strings.ToLower(strings.TrimSpace(typeName)))
+	return ok
+}
+
+// Assignment and casts keep the short-name recovery, except that a platform
+// declaration and a project declaration sharing a short name are different
+// types whatever their kind.
+func (vm *VM) assignableShortTypeMatch(typeName, target string) bool {
+	if !strings.EqualFold(shortTypeName(typeName), shortTypeName(target)) {
+		return false
+	}
+	sourceClass, sourceKnown := vm.lookupClassRaw(typeName)
+	targetClass, targetKnown := vm.lookupClassRaw(target)
+	return !sourceKnown || !targetKnown || sourceClass.PlatformType == targetClass.PlatformType
+}
+
 func nestedSiblingTypeName(className, typeName string) (string, bool) {
 	if strings.TrimSpace(typeName) == "" || strings.Contains(typeName, ".") {
 		return "", false
@@ -1371,6 +1404,12 @@ func (vm *VM) coerceAssignable(typeName string, value Value) (Value, error) {
 			case strings.EqualFold(canonicalTypeName, "Date") && strings.EqualFold(strings.TrimSpace(text), "Today()"):
 				return platformScalar("Date", vm.currentLocalNow().Format("2006-01-02")), nil
 			case strings.EqualFold(canonicalTypeName, "Date"):
+				// A pre-54 Date.valueOf(Datetime) result keeps the GMT hour
+				// its captured rows pin (api53_54_changes date_valueof);
+				// rebuilding it here would drop the carried component.
+				if raw, ok := value.Fields[dateLeakedTimeField]; ok && raw.Kind == ValueString && raw.Text != "" {
+					return value, nil
+				}
 				parsed, err := parseDateText(text)
 				if err == nil {
 					return platformScalar("Date", parsed.Format("2006-01-02")), nil
@@ -1461,11 +1500,7 @@ func (vm *VM) coerceAssignable(typeName string, value Value) (Value, error) {
 		}
 		switch typeName {
 		case "Id":
-			if err := vm.validateIDConversionShape(value.Text); err != nil {
-				return Null, newExceptionError("StringException", strings.TrimPrefix(err.Error(), "System.StringException: "))
-			}
-			value.Type = "Id"
-			return value, nil
+			return vm.coerceStringToID(value)
 		case "Date":
 			if strings.EqualFold(strings.TrimSpace(value.Text), "Today()") {
 				return platformScalar("Date", vm.currentLocalNow().Format("2006-01-02")), nil
@@ -2038,6 +2073,7 @@ func sameCoercionRepresentation(left, right Value) bool {
 		return true
 	}
 	if left.idOriginalDisplay != right.idOriginalDisplay ||
+		left.soqlEmptyCurrencyDisplay != right.soqlEmptyCurrencyDisplay ||
 		left.Kind != right.Kind ||
 		left.Int != right.Int ||
 		left.Decimal != right.Decimal ||
@@ -2089,14 +2125,34 @@ func (vm *VM) resolveAssignableTargetType(typeName string) string {
 	return typeName
 }
 
-// Before API 54 native converts a String to an Id on length alone; from API 54
-// the characters must also be alphanumeric (org capture id_literal_conversion).
-func (vm *VM) validateIDConversionShape(text string) error {
-	if apexversion.Before(vm.currentMethod.APIVersion, 54) {
-		if (len(text) != 15 && len(text) != 18) || text == "000000000000000" {
-			return fmt.Errorf("System.StringException: Invalid id: %s", text)
+// Direct 15-character Id literals require alphanumeric characters at APIs
+// 50–53 (invalid-id-literal/G3-16). Other inputs use the versioned conversion.
+func (vm *VM) coerceLiteralDeclaration(typeName string, value Value, literal bool) (Value, error) {
+	if literal && strings.EqualFold(typeName, "Id") && value.Kind == ValueString && len(value.Text) == 15 &&
+		apexversion.AtLeast(vm.currentMethod.APIVersion, 50) && apexversion.Before(vm.currentMethod.APIVersion, 54) {
+		if err := validateApexIDShape(value.Text); err != nil {
+			return Null, newExceptionError("StringException", strings.TrimPrefix(err.Error(), "System.StringException: "))
 		}
-		return nil
+	}
+	return vm.coerceAssignable(typeName, value)
+}
+
+// coerceStringToID applies the built-in Id conversion without project type lookup.
+func (vm *VM) coerceStringToID(value Value) (Value, error) {
+	if strings.EqualFold(value.Type, "Id") || strings.EqualFold(value.Type, "System.Id") {
+		return value, nil
+	}
+	if err := vm.validateIDConversionShape(value.Text); err != nil {
+		return Null, newExceptionError("StringException", strings.TrimPrefix(err.Error(), "System.StringException: "))
+	}
+	value.Type = "Id"
+	return value, nil
+}
+
+func (vm *VM) validateIDConversionShape(text string) error {
+	api := vm.currentMethod.APIVersion
+	if apexversion.Before(api, 54) {
+		return validateLegacyApexIDConversionShape(text, api)
 	}
 	return validateApexIDConversionShape(text)
 }

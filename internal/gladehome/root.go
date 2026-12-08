@@ -102,6 +102,14 @@ var installMu sync.RWMutex
 // EnsureRoot returns the active toolchain root, installing a missing standalone
 // toolchain from a discovered source checkout when needed.
 func EnsureRoot() (string, error) {
+	return EnsureRootContext(context.Background())
+}
+
+// EnsureRootContext allows cancellation while waiting or staging an install.
+func EnsureRootContext(ctx context.Context) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
 	if HomebrewRoot() != "" {
 		return Root()
 	}
@@ -109,19 +117,27 @@ func EnsureRoot() (string, error) {
 		if hasGoMod(root) {
 			return root, nil
 		}
-		return Root()
+		root, release, err := leaseActiveRootContext(ctx, false, os.OpenFile, installFileLocker(ctx), false)
+		if err == nil {
+			defer release()
+		}
+		return root, err
 	}
 	if err := requireManagedShare(); err != nil {
 		return "", err
 	}
-	installMu.Lock()
+	if ctx.Done() == nil {
+		installMu.Lock()
+	} else if err := waitTryLock(ctx, installMu.TryLock); err != nil {
+		return "", err
+	}
 	defer installMu.Unlock()
-	if root, ok, err := readyInstalledRoot(); err != nil {
+	if root, ok, err := readyInstalledRoot(ctx); err != nil {
 		return "", err
 	} else if ok {
 		return root, nil
 	}
-	lock, err := lockInstall()
+	lock, err := lockInstallContext(ctx)
 	if err != nil {
 		return "", err
 	}
@@ -130,17 +146,16 @@ func EnsureRoot() (string, error) {
 		return "", fmt.Errorf("recover toolchain install: %w", err)
 	}
 	// Another process may have installed between verification and the write lock.
-	if root, ok := explicitToolchainRoot(); ok {
-		return root, nil
-	}
-	if root, ok := userShareRoot(); ok {
+	if root, ok, err := checkedInstalledRoot(); err != nil {
+		return "", err
+	} else if ok {
 		return root, nil
 	}
 	src, err := findInstallSourceCandidates(executableCandidateRoots(false))
 	if err != nil {
 		return "", err
 	}
-	if err := installFrom(src, lock); err != nil {
+	if err := installFromContext(ctx, src, lock); err != nil {
 		return "", err
 	}
 	root, ok := userShareRoot()
@@ -152,19 +167,29 @@ func EnsureRoot() (string, error) {
 
 // readyInstalledRoot verifies a completed home while holding an existing read
 // lock when available. It releases that lock before EnsureRoot becomes a writer.
-func readyInstalledRoot() (string, bool, error) {
-	lock, err := readInstallLock()
+func readyInstalledRoot(ctx context.Context) (string, bool, error) {
+	lock, err := readInstallLockAtWithMode(ctx, selectedInstallDir(), os.OpenFile, installFileLocker(ctx), false)
 	if err != nil {
 		return "", false, err
 	}
 	if lock != nil {
 		defer lock.Close()
 	}
-	if root, ok := explicitToolchainRoot(); ok {
-		return root, true, nil
+	return checkedInstalledRoot()
+}
+
+func checkedInstalledRoot() (string, bool, error) {
+	root, ok := explicitToolchainRoot()
+	if !ok {
+		root, ok = userShareRoot()
 	}
-	root, ok := userShareRoot()
-	return root, ok, nil
+	if !ok {
+		return "", false, nil
+	}
+	if err := verifyInstalledLWC(root); err != nil {
+		return "", false, err
+	}
+	return root, true, nil
 }
 
 // sameDirectory compares filesystem identity so relative paths, symlinks and
@@ -429,6 +454,10 @@ func ToolchainStatus() (path string, ok bool, detail string) {
 	if err == nil {
 		return root, true, detail
 	}
+	var integrity *lwcIntegrityError
+	if errors.As(err, &integrity) {
+		return integrity.root, false, integrity.Error()
+	}
 	if keg := HomebrewRoot(); keg != "" {
 		return homebrewAssetRoot(keg), false, err.Error()
 	}
@@ -471,6 +500,10 @@ func ToolchainStatusBounded(ctx context.Context) (string, bool, string) {
 			return root, true, detail
 		}
 		err = findErr
+	}
+	var integrity *lwcIntegrityError
+	if errors.As(err, &integrity) {
+		return integrity.root, false, integrity.Error()
 	}
 	keg := HomebrewRoot()
 	if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) {

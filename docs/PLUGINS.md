@@ -88,8 +88,10 @@ glade plugins install ./glade-plugin-compat_X.Y.Z_darwin_arm64.tar.gz
 
 Install a remote archive with a required digest:
 
+Set `archive_sha256` to the publisher-provided SHA-256 digest.
+
 ```bash
-glade plugins install https://github.com/acme/glade-plugin-quality/releases/download/v1.2.0/glade-plugin-quality_1.2.0_darwin_arm64.tar.gz --sha256 <hash>
+glade plugins install https://github.com/acme/glade-plugin-quality/releases/download/v1.2.0/glade-plugin-quality_1.2.0_darwin_arm64.tar.gz --sha256 "$archive_sha256"
 ```
 
 Link a development binary without copying it:
@@ -225,7 +227,7 @@ checksums.txt
 bin/glade-plugin-quality
 ```
 
-`checksums.txt` contains SHA-256 rows for each archived file. Archives may
+`checksums.txt` contains SHA-256 rows for each other archived regular file. Archives may
 contain only regular files and directories; links and special entries are
 rejected. Glade extracts accepted entries through rooted install confinement,
 then rejects absolute paths, parent directory traversal, checksum mismatches,

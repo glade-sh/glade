@@ -49,7 +49,7 @@ func TestCase349SameValueTriggerAssignmentHydration(t *testing.T) {
 				t.Fatal(err)
 			}
 			original := []storage.Record{{Object: "Account", ID: before[0].ID}}
-			removeUnchangedHydratedPersonFields(records, original, before)
+			removeUnchangedHydratedDMLFields(records, original, before)
 			if _, ok := records[0].GetField(field); ok != (field == "RecordTypeId") {
 				t.Errorf("trigger assignment presence for %s = %v", field, ok)
 			}

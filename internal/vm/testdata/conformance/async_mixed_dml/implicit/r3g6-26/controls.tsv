@@ -1,0 +1,7 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+R3G6-26-queueable	62.0	istest	true	Fail	CallbackException: queueable	62.0	n/a	n/a
+R3G6-26-finalizer	62.0	istest	true	Fail	CallbackException: finalizer	62.0	n/a	n/a
+R3G6-26-queueable	67.0	istest	true	Fail	CallbackException: queueable	67.0	n/a	n/a
+R3G6-26-finalizer	67.0	istest	true	Fail	CallbackException: finalizer	67.0	n/a	n/a
+R3G6-28-futureJob	62.0	istest	true	Fail	CallbackException: future	62.0	n/a	n/a
+R3G6-28-futureJob	67.0	istest	true	Fail	CallbackException: future	67.0	n/a	n/a

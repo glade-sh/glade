@@ -1225,7 +1225,8 @@ func TestStringRegexReplacementUsesSharedMatcherSemantics(t *testing.T) {
 		{"A1 B22", `([A-Z]+)([0-9]+)`, "$10", "A0 B0", true},
 		{"A1 B22", `([A-Z]+)([0-9]+)`, `\$1`, "$1 B22", false},
 		{"abc", `(?=.)`, "!", "!a!b!c", true},
-		{"😀a", `(?=.)`, "!", "!😀!a", true},
+		// Native direct String.replaceAll: regex_surrogate_edges/org.tsv:770,815,860,905.
+		{"😀a", `(?=.)`, "!", "!\xed\xa0\xbd!\xed\xb8\x80!a", true},
 		{"unchanged", `z(?=z)`, "x", "unchanged", true},
 	} {
 		got, err := stringRegexReplace("String.replaceAll", tc.input, []Value{String(tc.pattern), String(tc.replacement)}, tc.all)

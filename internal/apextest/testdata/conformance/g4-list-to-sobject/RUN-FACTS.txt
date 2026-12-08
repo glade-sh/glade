@@ -1,0 +1,11 @@
+Capture route: saved Apex test with OBSERVED assertion transport
+Audit ref: ca7751d169115055a03fccabd993495380b0eac5
+Grid buckets: grid-record-list-cast-runtime-type-incomplete-or-intermittent-69ba0533
+              grid-record-list-cast-query-context-incomplete-or-intermittent-f5a462c5
+
+The briefs identify these six probe/API pairs and classify their native
+observations as typed list conversion rejections. The retained priority
+manifest binds the probe IDs to the ScalarListTest and ScalarListView sources.
+The exact inner observation is also recorded for each method in the existing
+primitive_list_version_boundaries/org.tsv mixed-version capture. The local
+replay uses those same Apex sources and the grid's uniform class API staging.

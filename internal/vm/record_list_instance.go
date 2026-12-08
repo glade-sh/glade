@@ -11,7 +11,7 @@ import (
 // Other record and collection pairs remain outside these observations.
 func (vm *VM) genericRecordListObservedInstance(value Value, target string) bool {
 	major, known := apexversion.Major(vm.currentSourceExecutionPolicy().APIVersion)
-	if !known || major != 62 && major != 67 && major != 68 {
+	if !known || major < 50 || major > 68 {
 		return false
 	}
 	if value.Kind != ValueList || collectionBase(target) != "List" {
@@ -47,5 +47,5 @@ func (vm *VM) recordListAssertionRuntimeTypeSupported(element string) bool {
 		return true
 	}
 	major, known := apexversion.Major(vm.currentSourceExecutionPolicy().APIVersion)
-	return known && (major == 62 || major == 67 || major == 68) && strings.EqualFold(element, "Lead")
+	return known && major >= 50 && major <= 68 && strings.EqualFold(element, "Lead")
 }

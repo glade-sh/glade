@@ -122,9 +122,9 @@ func runConformanceAPIVersion(t *testing.T, api string, run func(*testing.T)) {
 	runConformanceSubtestParallel(t, api, run)
 }
 
-func runConformanceSubtestParallel(t *testing.T, name string, run func(*testing.T)) {
+func runConformanceSubtestParallel(t *testing.T, name string, run func(*testing.T)) bool {
 	t.Helper()
-	t.Run(name, func(t *testing.T) {
+	return t.Run(name, func(t *testing.T) {
 		t.Parallel()
 		conformanceSubtestSlots <- struct{}{}
 		defer func() { <-conformanceSubtestSlots }()

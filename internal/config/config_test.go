@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -370,4 +371,87 @@ func TestDuplicateRulesStandardSetting(t *testing.T) {
 	if _, err := parseYAMLSubset("duplicateRules:\n  standard: maybe\n"); err == nil {
 		t.Error("an unknown value must be rejected")
 	}
+}
+
+func TestInlineListPreservesLegacyBackslashes(t *testing.T) {
+	cfg, err := parseYAMLSubset("project:\n  packageDirs: [\"src\\test\", \"src\\new\"]\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := cfg.Project.PackageDirs; len(got) != 2 || got[0] != `src\test` || got[1] != `src\new` {
+		t.Fatalf("package dirs = %#v", got)
+	}
+}
+
+func TestInlineListCommentAfterLegacyTrailingBackslash(t *testing.T) {
+	cfg, err := parseYAMLSubset(`project:
+  packageDirs: ["src\", force-app] # comment
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := cfg.Project.PackageDirs; len(got) != 2 || got[0] != `src\` || got[1] != "force-app" {
+		t.Fatalf("package dirs = %#v", got)
+	}
+}
+
+func TestCommentAfterPlainApostrophes(t *testing.T) {
+	cfg, err := parseYAMLSubset("project:\n  root: O'Brien's project # comment\n")
+	if err != nil || cfg.Project.Root != "O'Brien's project" {
+		t.Errorf("root = %q, error = %v", cfg.Project.Root, err)
+	}
+}
+
+func TestCommentAfterColonInPlainValue(t *testing.T) {
+	for _, value := range []string{`dir: 'draft`, `dir: "draft`} {
+		t.Run(value, func(t *testing.T) {
+			cfg, err := parseYAMLSubset("project:\n  root: " + value + " # comment\n")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cfg.Project.Root != value {
+				t.Errorf("root = %q; want %q", cfg.Project.Root, value)
+			}
+		})
+	}
+}
+
+func TestCommentAfterDashInPlainProjectRoot(t *testing.T) {
+	for _, value := range []string{`- 'scratch`, `- "scratch`} {
+		t.Run(value, func(t *testing.T) {
+			cfg, err := parseYAMLSubset("project:\n  root: " + value + " # comment\n")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cfg.Project.Root != value {
+				t.Errorf("root = %q; want %q", cfg.Project.Root, value)
+			}
+		})
+	}
+}
+
+// These inputs and results are accepted by the legacy config parser.
+func TestLegacyConfigComments(t *testing.T) {
+	for _, value := range []string{`'scratch # comment`, `"scratch # comment`, `'scratch # comment'`, `"scratch # comment"`} {
+		t.Run(value, func(t *testing.T) {
+			cfg, err := parseYAMLSubset("project:\n  root: " + value + "\n")
+			if err != nil || cfg.Project.Root != "scratch" {
+				t.Fatalf("root = %q, error = %v; want scratch", cfg.Project.Root, err)
+			}
+		})
+	}
+	t.Run("features", func(t *testing.T) {
+		cfg, err := parseYAMLSubset("org:\n  features: [PersonAccounts, 'MultiCurrency] # comment\n")
+		want := []string{"PersonAccounts", "MultiCurrency"}
+		if err != nil || !reflect.DeepEqual(cfg.Org.Features, want) {
+			t.Fatalf("features = %#v, error = %v; want %#v", cfg.Org.Features, err, want)
+		}
+	})
+	t.Run("package directories", func(t *testing.T) {
+		cfg, err := parseYAMLSubset("project:\n  packageDirs: ['src] # comment\n")
+		want := []string{"src"}
+		if err != nil || !reflect.DeepEqual(cfg.Project.PackageDirs, want) {
+			t.Fatalf("package directories = %#v, error = %v; want %#v", cfg.Project.PackageDirs, err, want)
+		}
+	})
 }

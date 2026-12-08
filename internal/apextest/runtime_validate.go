@@ -83,7 +83,8 @@ func validateRuntimeCacheEntryStructure(entry runtimeCacheEntry) bool {
 		}
 	}
 	for _, trigger := range entry.Triggers {
-		if !runtimePatchProgramStructurallyValid(trigger.Program, &exprState, 0) {
+		if !runtimePatchProgramStructurallyValid(trigger.Program, &exprState, 0) ||
+			!runtimePatchMethodsStructurallyValid(trigger.LocalMethods, &exprState) {
 			return false
 		}
 	}

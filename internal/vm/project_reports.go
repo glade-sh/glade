@@ -216,10 +216,7 @@ func projectReportExtendedMetadata(report storage.ProjectReportMetadata) Value {
 	return extended
 }
 
-// projectReportAccess applies captured direct user folder shares. Unknown
-// share kinds retain an explicit boundary rather than granting access.
-func (vm *VM) projectReportAccess(report storage.ProjectReportMetadata) error {
-	userID := vm.currentUserID()
+func (vm *VM) projectReportUser() Value {
 	user := vm.executionUser
 	if vm.testContext != nil && vm.testContext.CurrentUser.Kind != "" {
 		user = vm.testContext.CurrentUser
@@ -227,6 +224,28 @@ func (vm *VM) projectReportAccess(report storage.ProjectReportMetadata) error {
 	if user.Kind == "" || user.Kind == ValueNull {
 		user = vm.defaultOrgUser()
 	}
+	return user
+}
+
+// An unshared project report folder uses the ViewPublicReports permission.
+// A folder with explicit shares follows the separately captured sharing rules.
+func (vm *VM) unsharedProjectReportFolder(id storage.ID) bool {
+	if id == "" {
+		return false
+	}
+	for _, share := range vm.Org.Metadata.ReportFolderShares {
+		if storage.IDsEqual(share.FolderID, id) {
+			return false
+		}
+	}
+	return true
+}
+
+// projectReportAccess applies captured direct user folder shares. Unknown
+// share kinds retain an explicit boundary rather than granting access.
+func (vm *VM) projectReportAccess(report storage.ProjectReportMetadata) error {
+	userID := vm.currentUserID()
+	user := vm.projectReportUser()
 	// A bare local VM without a User row uses the existing synthetic system
 	// principal; a real or runAs user with an ID still needs explicit access.
 	if isPlaceholderCurrentUser(user) || (userID == "" && (user.Kind == "" || user.Kind == ValueNull)) {
@@ -237,6 +256,15 @@ func (vm *VM) projectReportAccess(report storage.ProjectReportMetadata) error {
 	}
 	if report.FolderID == "" {
 		return reportsReportBoundary("reports.ReportManager", databaseResultIDValue(report.ID))
+	}
+	if vm.unsharedProjectReportFolder(report.FolderID) && vm.currentUserProfileName(user) == "Standard User" &&
+		vm.currentUserBypassesRecordSharingWithPermissions("PermissionsViewPublicReports") {
+		if vm.testContext == nil {
+			return newExceptionError("System.SecurityException", "Required permissions are not enabled.")
+		}
+		if vm.testContext.SeeAllData {
+			return nil
+		}
 	}
 	username := vm.currentUserInfoField("Username", "")
 	unknown := false

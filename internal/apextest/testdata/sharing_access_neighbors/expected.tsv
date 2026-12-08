@@ -5,13 +5,13 @@ api	method	observation
 54.0	n_count_like	n=1
 54.0	n_count_two_filters	n=1
 54.0	n_create_only_ups_user	EX System.SecurityException: Access to entity 'Sam_RO__c' denied
-54.0	n_field_user_dml	EX System.SecurityException: Access to field 'Sam_Obj__c.Secret__c' denied
-54.0	n_hidden_upd_user	EX System.SecurityException: Access to record '[ID]' denied
+54.0	n_field_user_dml	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+54.0	n_hidden_upd_user	EX System.SecurityException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: []
 54.0	n_hidden_ups_user	EX System.SecurityException: Access to record '[ID]' denied
 54.0	n_missing_name_db_user	EX System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name] | n=1 st=REQUIRED_FIELD_MISSING f=(Name)
-54.0	n_missing_name_user_dml	EX System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name] | n=1 st=REQUIRED_FIELD_MISSING f=(Name)
+54.0	n_missing_name_user_dml	EX System.SecurityException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name]
 54.0	n_readonly_dbups_t	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=0
-54.0	n_readonly_ins_user	EX System.SecurityException: Access to entity 'Sam_RO__c' denied
+54.0	n_readonly_ins_user	EX System.SecurityException: DML operation INSERT not allowed on Sam_RO__c
 54.0	n_strip_creatable_child	rm=Account=Sam_Nones__r,sam_nones__r; recs=Id,Name; mod={0}
 54.0	n_strip_outside_runas	rm= recs=Id,Name,Sam_Nones__r; mod={}
 54.0	n_suggest_fixed	n=1
@@ -22,13 +22,13 @@ api	method	observation
 58.0	n_count_like	n=1
 58.0	n_count_two_filters	n=1
 58.0	n_create_only_ups_user	EX System.SecurityException: Access to entity 'Sam_RO__c' denied
-58.0	n_hidden_del_sys_text	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on record: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
-58.0	n_hidden_upd_user	EX System.SecurityException: Access to record '[ID]' denied
+58.0	n_hidden_del_sys_text	EX System.DmlException: Delete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+58.0	n_hidden_upd_user	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=()
 58.0	n_hidden_ups_user	EX System.SecurityException: Access to record '[ID]' denied
 58.0	n_missing_name_db_user	EX System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name] | n=1 st=REQUIRED_FIELD_MISSING f=(Name)
 58.0	n_missing_name_user_dml	EX System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name] | n=1 st=REQUIRED_FIELD_MISSING f=(Name)
 58.0	n_readonly_dbups_t	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_RO__c, check errors on Exception or Result!  | n=0
-58.0	n_readonly_ins_user	EX System.SecurityException: Access to entity 'Sam_RO__c' denied
+58.0	n_readonly_ins_user	EX System.TypeException: DML operation INSERT not allowed on Sam_RO__c
 58.0	n_strip_creatable_child	rm=Account=Sam_Nones__r,sam_nones__r; recs=Id,Name; mod={0}
 58.0	n_strip_outside_runas	rm= recs=Id,Name,Sam_Nones__r; mod={}
 58.0	n_suggest_fixed	n=1
@@ -39,7 +39,7 @@ api	method	observation
 61.0	n_count_like	n=1
 61.0	n_count_two_filters	n=1
 61.0	n_create_only_ups_user	EX System.SecurityException: Access to entity 'Sam_RO__c' denied
-61.0	n_hidden_upd_user	EX System.SecurityException: Access to record '[ID]' denied
+61.0	n_hidden_upd_user	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=()
 61.0	n_hidden_ups_user	EX System.SecurityException: Access to record '[ID]' denied
 61.0	n_missing_name_db_user	EX System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name] | n=1 st=REQUIRED_FIELD_MISSING f=(Name)
 61.0	n_missing_name_user_dml	EX System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name] | n=1 st=REQUIRED_FIELD_MISSING f=(Name)

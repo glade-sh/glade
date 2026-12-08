@@ -1,0 +1,5 @@
+api	route	observation
+62.0	anonymous	region-find=true:1-2|whole-looking-at=true:0-2|transparent-looking-at=true:1-2|string-split=a,b|pattern-split=a,b|comments-replace=true|linear-no-match=true|linear-match=true
+62.0	istest	region-find=true:1-2|whole-looking-at=true:0-2|transparent-looking-at=true:1-2|string-split=a,b|pattern-split=a,b|comments-replace=true|linear-no-match=true|linear-match=true
+67.0	anonymous	region-find=true:1-2|whole-looking-at=true:0-2|transparent-looking-at=true:1-2|string-split=a,b|pattern-split=a,b|comments-replace=true|linear-no-match=true|linear-match=true
+67.0	istest	region-find=true:1-2|whole-looking-at=true:0-2|transparent-looking-at=true:1-2|string-split=a,b|pattern-split=a,b|comments-replace=true|linear-no-match=true|linear-match=true

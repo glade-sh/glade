@@ -324,9 +324,23 @@ func childRelFilterName(set []string) string {
 	return "[" + strings.Join(set, ",") + "]"
 }
 
+func retainChildRelationshipTestCatalog(t *testing.T) {
+	t.Helper()
+	// Every shape starts with the same immutable catalog. Keep its decoded
+	// members through this matrix, then release them before the next test.
+	release := storage.SetStandardCatalogReleaseEnabled(false)
+	t.Cleanup(func() {
+		storage.SetStandardCatalogReleaseEnabled(release)
+		if release {
+			storage.ReleaseStandardCatalogCaches()
+		}
+	})
+}
+
 // The staleness guard: every pair an org holds is in the filter. The eager org
 // and the completed lazy org both stand in for the runtime's complete org.
 func TestChildRelationshipFilterCoversEagerOrgs(t *testing.T) {
+	retainChildRelationshipTestCatalog(t)
 	filter := loadChildRelFilter()
 	if filter == nil {
 		t.Fatal("filter data does not decode against this catalog; regenerate it")
@@ -359,7 +373,6 @@ func TestChildRelationshipFilterCoversEagerOrgs(t *testing.T) {
 				t.Fatalf("%s %s: %d pairs missing", kind, childRelFilterName(set), missing)
 			}
 		}
-		runtime.GC()
 	}
 }
 
@@ -370,6 +383,7 @@ func TestChildRelationshipFilterCoversFeaturePairSample(t *testing.T) {
 	if testing.Short() {
 		t.Skip("pair sample builds several complete orgs")
 	}
+	retainChildRelationshipTestCatalog(t)
 	filter := loadChildRelFilter()
 	if filter == nil {
 		t.Fatal("filter data does not decode against this catalog; regenerate it")

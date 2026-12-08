@@ -56,6 +56,17 @@ func TestStandardFieldSupplementQueryNativeRoutes(t *testing.T) {
 			}
 			writeFile(t, filepath.Join(root, "force-app/main/default/classes", class+".cls"), strings.ReplaceAll(string(source), sourceClass, class))
 			writeFile(t, filepath.Join(root, "force-app/main/default/classes", class+".cls-meta.xml"), fmt.Sprintf(`<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>%s</apiVersion><status>Active</status></ApexClass>`, api))
+			if row[1] == "istest" {
+				// Replay the read grant supplied with the original successful
+				// Case251 capture. The version-oracle capture has no grant.
+				const grant = "Case251Access.permissionset-meta.xml"
+				body, err := os.ReadFile(filepath.Join(dir, grant))
+				if err != nil {
+					t.Fatal(err)
+				}
+				writeFile(t, filepath.Join(root, "force-app/main/default/permissionsets", grant), string(body))
+				writeCapturedAssignments(t, root, "Case251Access")
+			}
 			index := loadTestIndex(t, root)
 			if a := sema.Analyze(index); index.HasErrors() || a.HasErrors() {
 				t.Fatalf("diagnostics: %v %v", index.Diagnostics, a.Diagnostics)

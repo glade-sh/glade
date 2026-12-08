@@ -1,0 +1,50 @@
+public with sharing class G2ContactDuplicate{{.Major}} {
+    private static String emailFor(Id contactId) {
+        return 'g2' + String.valueOf(contactId) + '@probe.invalid';
+    }
+    public static void seed(Id readableContactId, Id hiddenContactId) {
+        update new List<Contact>{
+            new Contact(Id=readableContactId, Email=emailFor(readableContactId)),
+            new Contact(Id=hiddenContactId, Email=emailFor(hiddenContactId))
+        };
+    }
+    private static String hits(Datacloud.DuplicateResult result, Id contactId) {
+        Boolean included = false;
+        Integer total = 0;
+        for (Datacloud.MatchResult match : result.getMatchResults()) {
+            for (Datacloud.MatchRecord hit : match.getMatchRecords()) {
+                total++;
+                if (hit.getRecord().Id == contactId) included = true;
+            }
+        }
+        return String.valueOf(total) + '/' + included;
+    }
+    private static String probe(Id contactId) {
+        Contact candidate = new Contact(LastName='G2 duplicate candidate', Email=emailFor(contactId));
+        List<Datacloud.FindDuplicatesResult> found = Datacloud.FindDuplicates.findDuplicates(new List<SObject>{candidate});
+        String find = 'no-rule';
+        for (Datacloud.DuplicateResult rule : found[0].getDuplicateResults()) {
+            if (rule.getDuplicateRule() == 'G2VisibleDuplicate') find = hits(rule, contactId);
+        }
+        Savepoint point = Database.setSavepoint();
+        String dml;
+        try {
+            Database.SaveResult saved = Database.insert(candidate, false);
+            dml = saved.isSuccess() ? 'saved' : 'failed';
+            for (Database.Error err : saved.getErrors()) {
+                if (err instanceof Database.DuplicateError) {
+                    Datacloud.DuplicateResult rule = ((Database.DuplicateError)err).getDuplicateResult();
+                    if (rule.getDuplicateRule() == 'G2VisibleDuplicate') dml = 'blocked/' + hits(rule, contactId);
+                } else {
+                    dml = String.valueOf(err.getStatusCode());
+                }
+            }
+        } finally {
+            Database.rollback(point);
+        }
+        return 'find=' + find + ',dml=' + dml;
+    }
+    public static String observe(Id readableContactId, Id hiddenContactId) {
+        return 'readable:' + probe(readableContactId) + '|hidden:' + probe(hiddenContactId);
+    }
+}

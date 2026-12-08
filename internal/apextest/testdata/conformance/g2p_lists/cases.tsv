@@ -1,0 +1,206 @@
+id	body	helpers	ledger_rows	apis	routes
+empty_op	"List<SObject> rows = new List<SObject>();
+System.assert(false, 'OBS|' + String.valueOf(rows instanceof List<Lead>) + '|' + String.valueOf(rows instanceof List<Case>));"		107,108	50.0-68.0	anonymous,istest
+empty_is_lead	"List<SObject> rows = new List<SObject>();
+Assert.isInstanceOfType(rows, List<Lead>.class);
+System.assert(false, 'OBS|passed');"		107,108	50.0-68.0	anonymous,istest
+empty_is_case	"List<SObject> rows = new List<SObject>();
+Assert.isInstanceOfType(rows, List<Case>.class);
+System.assert(false, 'OBS|passed');"		111	50.0-68.0	anonymous,istest
+empty_isnot_lead	"List<SObject> rows = new List<SObject>();
+Assert.isNotInstanceOfType(rows, List<Lead>.class);
+System.assert(false, 'OBS|passed');"		107,108	50.0-68.0	anonymous,istest
+empty_isnot_case	"List<SObject> rows = new List<SObject>();
+Assert.isNotInstanceOfType(rows, List<Case>.class);
+System.assert(false, 'OBS|passed');"		111	50.0-68.0	anonymous,istest
+filled_op	"List<SObject> rows = new List<SObject>(); rows.addAll(new List<Lead>{new Lead(LastName='Probe', Company='Probe')});
+System.assert(false, 'OBS|' + String.valueOf(rows instanceof List<Lead>) + '|' + String.valueOf(rows instanceof List<Case>));"		107,108	50.0-68.0	anonymous,istest
+filled_is_lead	"List<SObject> rows = new List<SObject>(); rows.addAll(new List<Lead>{new Lead(LastName='Probe', Company='Probe')});
+Assert.isInstanceOfType(rows, List<Lead>.class);
+System.assert(false, 'OBS|passed');"		107,108	50.0-68.0	anonymous,istest
+filled_is_case	"List<SObject> rows = new List<SObject>(); rows.addAll(new List<Lead>{new Lead(LastName='Probe', Company='Probe')});
+Assert.isInstanceOfType(rows, List<Case>.class);
+System.assert(false, 'OBS|passed');"		111	50.0-68.0	anonymous,istest
+filled_isnot_lead	"List<SObject> rows = new List<SObject>(); rows.addAll(new List<Lead>{new Lead(LastName='Probe', Company='Probe')});
+Assert.isNotInstanceOfType(rows, List<Lead>.class);
+System.assert(false, 'OBS|passed');"		107,108	50.0-68.0	anonymous,istest
+filled_isnot_case	"List<SObject> rows = new List<SObject>(); rows.addAll(new List<Lead>{new Lead(LastName='Probe', Company='Probe')});
+Assert.isNotInstanceOfType(rows, List<Case>.class);
+System.assert(false, 'OBS|passed');"		111	50.0-68.0	anonymous,istest
+mixed_op	"List<SObject> rows = new List<SObject>{new Lead(), new Case()};
+System.assert(false, 'OBS|' + String.valueOf(rows instanceof List<Lead>) + '|' + String.valueOf(rows instanceof List<Case>));"		109,110	50.0-68.0	anonymous,istest
+nullentry_op	"List<SObject> rows = new List<SObject>{null};
+System.assert(false, 'OBS|' + String.valueOf(rows instanceof List<Lead>) + '|' + String.valueOf(rows instanceof List<Case>));"		109,110	50.0-68.0	anonymous,istest
+genericref_op	"Type token = List<SObject>.class; List<SObject> rows = (List<SObject>)token.newInstance();
+System.assert(false, 'OBS|' + String.valueOf(rows instanceof List<Lead>) + '|' + String.valueOf(rows instanceof List<Case>));"		109,110	50.0-68.0	anonymous,istest
+genericbox_op	"Object boxed = new List<SObject>{new Lead()}; List<SObject> rows = (List<SObject>)boxed;
+System.assert(false, 'OBS|' + String.valueOf(rows instanceof List<Lead>) + '|' + String.valueOf(rows instanceof List<Case>));"		109,110	50.0-68.0	anonymous,istest
+genericqry_op	"List<SObject> rows = Database.query('SELECT Id FROM Lead WHERE Id = null');
+System.assert(false, 'OBS|' + String.valueOf(rows instanceof List<Lead>) + '|' + String.valueOf(rows instanceof List<Case>));"		109,110	50.0-68.0	anonymous,istest
+querycopy_op	"List<SObject> rows = new List<SObject>(); rows.addAll([SELECT Id FROM Lead WHERE Id = null]);
+System.assert(false, 'OBS|' + String.valueOf(rows instanceof List<Lead>) + '|' + String.valueOf(rows instanceof List<Case>));"		109,110	50.0-68.0	anonymous,istest
+direct_is_lead	"List<SObject> rows = new List<Lead>();
+Assert.isInstanceOfType(rows, List<Lead>.class);
+System.assert(false, 'OBS|passed');"		112,113	50.0-68.0	anonymous,istest
+direct_isnot_lead	"List<SObject> rows = new List<Lead>();
+Assert.isNotInstanceOfType(rows, List<Lead>.class);
+System.assert(false, 'OBS|passed');"		112,113	50.0-68.0	anonymous,istest
+directfilled_is_lead	"List<SObject> rows = new List<Lead>{new Lead(LastName='Probe', Company='Probe')};
+Assert.isInstanceOfType(rows, List<Lead>.class);
+System.assert(false, 'OBS|passed');"		112,113	50.0-68.0	anonymous,istest
+directfilled_isnot_lead	"List<SObject> rows = new List<Lead>{new Lead(LastName='Probe', Company='Probe')};
+Assert.isNotInstanceOfType(rows, List<Lead>.class);
+System.assert(false, 'OBS|passed');"		112,113	50.0-68.0	anonymous,istest
+leadref_is_lead	"Type token = List<Lead>.class; List<SObject> rows = (List<SObject>)token.newInstance();
+Assert.isInstanceOfType(rows, List<Lead>.class);
+System.assert(false, 'OBS|passed');"		112,113	50.0-68.0	anonymous,istest
+leadref_isnot_lead	"Type token = List<Lead>.class; List<SObject> rows = (List<SObject>)token.newInstance();
+Assert.isNotInstanceOfType(rows, List<Lead>.class);
+System.assert(false, 'OBS|passed');"		112,113	50.0-68.0	anonymous,istest
+leadret_is_lead	"List<SObject> rows = G2Helpers.get_leadret_is_lead();
+Assert.isInstanceOfType(rows, List<Lead>.class);
+System.assert(false, 'OBS|passed');"	public static List<SObject> get_leadret_is_lead() { return new List<Lead>{new Lead(LastName='Probe', Company='Probe')}; }	114,115	50.0-68.0	anonymous,istest
+leadret_isnot_lead	"List<SObject> rows = G2Helpers.get_leadret_isnot_lead();
+Assert.isNotInstanceOfType(rows, List<Lead>.class);
+System.assert(false, 'OBS|passed');"	public static List<SObject> get_leadret_isnot_lead() { return new List<Lead>{new Lead(LastName='Probe', Company='Probe')}; }	114,115	50.0-68.0	anonymous,istest
+leadret_is_case	"List<SObject> rows = G2Helpers.get_leadret_is_case();
+Assert.isInstanceOfType(rows, List<Case>.class);
+System.assert(false, 'OBS|passed');"	public static List<SObject> get_leadret_is_case() { return new List<Lead>{new Lead(LastName='Probe', Company='Probe')}; }	114,115	50.0-68.0	anonymous,istest
+leadret_isnot_case	"List<SObject> rows = G2Helpers.get_leadret_isnot_case();
+Assert.isNotInstanceOfType(rows, List<Case>.class);
+System.assert(false, 'OBS|passed');"	public static List<SObject> get_leadret_isnot_case() { return new List<Lead>{new Lead(LastName='Probe', Company='Probe')}; }	114,115	50.0-68.0	anonymous,istest
+leadqry_is_lead	"List<SObject> rows = [SELECT Id FROM Lead WHERE Id = null];
+Assert.isInstanceOfType(rows, List<Lead>.class);
+System.assert(false, 'OBS|passed');"		114,115	50.0-68.0	anonymous,istest
+leadqry_isnot_lead	"List<SObject> rows = [SELECT Id FROM Lead WHERE Id = null];
+Assert.isNotInstanceOfType(rows, List<Lead>.class);
+System.assert(false, 'OBS|passed');"		114,115	50.0-68.0	anonymous,istest
+leadqry_is_case	"List<SObject> rows = [SELECT Id FROM Lead WHERE Id = null];
+Assert.isInstanceOfType(rows, List<Case>.class);
+System.assert(false, 'OBS|passed');"		114,115	50.0-68.0	anonymous,istest
+leadqry_isnot_case	"List<SObject> rows = [SELECT Id FROM Lead WHERE Id = null];
+Assert.isNotInstanceOfType(rows, List<Case>.class);
+System.assert(false, 'OBS|passed');"		114,115	50.0-68.0	anonymous,istest
+leadbox_is_lead	"Object boxed = new List<Lead>(); List<SObject> rows = (List<SObject>)boxed;
+Assert.isInstanceOfType(rows, List<Lead>.class);
+System.assert(false, 'OBS|passed');"		114,115	50.0-68.0	anonymous,istest
+leadbox_isnot_lead	"Object boxed = new List<Lead>(); List<SObject> rows = (List<SObject>)boxed;
+Assert.isNotInstanceOfType(rows, List<Lead>.class);
+System.assert(false, 'OBS|passed');"		114,115	50.0-68.0	anonymous,istest
+leadbox_is_case	"Object boxed = new List<Lead>(); List<SObject> rows = (List<SObject>)boxed;
+Assert.isInstanceOfType(rows, List<Case>.class);
+System.assert(false, 'OBS|passed');"		114,115	50.0-68.0	anonymous,istest
+leadbox_isnot_case	"Object boxed = new List<Lead>(); List<SObject> rows = (List<SObject>)boxed;
+Assert.isNotInstanceOfType(rows, List<Case>.class);
+System.assert(false, 'OBS|passed');"		114,115	50.0-68.0	anonymous,istest
+cast_direct_string_populated	List<Object> items=new List<Object>{'one','two'}; List<String> narrowed=(List<String>)items; System.assert(false,'OBS|'+String.valueOf(narrowed.size()));		116,117	50.0-68.0	anonymous,istest
+cast_direct_string_empty	List<Object> items=new List<Object>(); List<String> narrowed=(List<String>)items; System.assert(false,'OBS|'+String.valueOf(narrowed.size()));		116,117	50.0-68.0	anonymous,istest
+cast_direct_string_mixed	List<Object> items=new List<Object>{'one',2}; List<String> narrowed=(List<String>)items; System.assert(false,'OBS|'+String.valueOf(narrowed.size()));		118,119	50.0-68.0	anonymous,istest
+cast_direct_string_null_member	List<Object> items=new List<Object>{'one',null}; List<String> narrowed=(List<String>)items; System.assert(false,'OBS|'+String.valueOf(narrowed.size()));		118,119	50.0-68.0	anonymous,istest
+cast_direct_string_json	"List<Object> items=(List<Object>)JSON.deserializeUntyped('[""one"",""two""]'); List<String> narrowed=(List<String>)items; System.assert(false,'OBS|'+String.valueOf(narrowed.size()));"		118,119	50.0-68.0	anonymous,istest
+cast_parameter_string	List<Object> items=new List<Object>{'one','two'}; Integer count=G2Helpers.countNarrowString(items); System.assert(false,'OBS|'+String.valueOf(count));	public static Integer countNarrowString(List<Object> items) { List<String> narrowed=(List<String>)items; return narrowed.size(); }	120	50.0-68.0	anonymous,istest
+cast_object_bridge_string	List<Object> items=new List<Object>{'text'}; List<String> narrowed=(List<String>)(Object)items; System.assert(false,'OBS|'+String.valueOf(narrowed.size()));		120	50.0-68.0	anonymous,istest
+cast_typed_bridge_string_control	Object boxed=new List<String>{'one','two'}; List<String> narrowed=(List<String>)boxed; System.assert(false,'OBS|'+String.valueOf(narrowed.size())+'|'+String.valueOf(narrowed[0]));		116,117,118,119,120	50.0-68.0	anonymous,istest
+cast_direct_integer_populated	List<Object> items=new List<Object>{1,2}; List<Integer> narrowed=(List<Integer>)items; System.assert(false,'OBS|'+String.valueOf(narrowed.size()));		116,117	50.0-68.0	anonymous,istest
+cast_direct_integer_empty	List<Object> items=new List<Object>(); List<Integer> narrowed=(List<Integer>)items; System.assert(false,'OBS|'+String.valueOf(narrowed.size()));		118,119	50.0-68.0	anonymous,istest
+cast_direct_integer_mixed	List<Object> items=new List<Object>{'one',2}; List<Integer> narrowed=(List<Integer>)items; System.assert(false,'OBS|'+String.valueOf(narrowed.size()));		118,119	50.0-68.0	anonymous,istest
+cast_direct_integer_null_member	List<Object> items=new List<Object>{1,null}; List<Integer> narrowed=(List<Integer>)items; System.assert(false,'OBS|'+String.valueOf(narrowed.size()));		118,119	50.0-68.0	anonymous,istest
+cast_direct_integer_json	List<Object> items=(List<Object>)JSON.deserializeUntyped('[1,2]'); List<Integer> narrowed=(List<Integer>)items; System.assert(false,'OBS|'+String.valueOf(narrowed.size()));		118,119	50.0-68.0	anonymous,istest
+cast_parameter_integer	List<Object> items=new List<Object>{1,2}; Integer count=G2Helpers.countNarrowInteger(items); System.assert(false,'OBS|'+String.valueOf(count));	public static Integer countNarrowInteger(List<Object> items) { List<Integer> narrowed=(List<Integer>)items; return narrowed.size(); }	120	50.0-68.0	anonymous,istest
+cast_object_bridge_integer	List<Object> items=new List<Object>{7}; List<Integer> narrowed=(List<Integer>)(Object)items; System.assert(false,'OBS|'+String.valueOf(narrowed.size()));		120	50.0-68.0	anonymous,istest
+cast_typed_bridge_integer_control	Object boxed=new List<Integer>{1,2}; List<Integer> narrowed=(List<Integer>)boxed; System.assert(false,'OBS|'+String.valueOf(narrowed.size())+'|'+String.valueOf(narrowed[0]));		116,117,118,119,120	50.0-68.0	anonymous,istest
+long_final_map_consumed	final Map<String,G2Helpers.FinalCounter> valuesByKey=new Map<String,G2Helpers.FinalCounter>{'k'=>new G2Helpers.FinalCounter()}; Long observed=++valuesByKey.get('k').value; System.assert(false,'OBS|'+String.valueOf(observed)+'|'+String.valueOf(valuesByKey.get('k').value));	public class FinalCounter { public Long value=1; }	128,129	50.0-68.0	anonymous,istest
+long_mutable_map_consumed_control	Map<String,G2Helpers.MutableCounter> valuesByKey=new Map<String,G2Helpers.MutableCounter>{'k'=>new G2Helpers.MutableCounter()}; Long observed=++valuesByKey.get('k').value; System.assert(false,'OBS|'+String.valueOf(observed)+'|'+String.valueOf(valuesByKey.get('k').value));	public class MutableCounter { public Long value=1; }	128,129	50.0-68.0	anonymous,istest
+decimal_ok	final List<Decimal> items=new List<Decimal>{1}; --items[0]; System.assert(false, 'OBS|' + items[0]);		121	50.0-68.0	anonymous,istest
+decimal_bounds	final List<Decimal> items=new List<Decimal>{1}; --items[1]; System.assert(false, 'OBS|' + items[0]);		121	50.0-68.0	anonymous,istest
+double_ok	final List<Double> items=new List<Double>{1}; items[0]--; System.assert(false, 'OBS|' + items[0]);		121	50.0-68.0	anonymous,istest
+double_bounds	final List<Double> items=new List<Double>{1}; items[1]--; System.assert(false, 'OBS|' + items[0]);		121	50.0-68.0	anonymous,istest
+bounds_int_read	List<Integer> items=new List<Integer>{3}; Integer item=items[-1]; System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_int_get	List<Integer> items=new List<Integer>{3}; Integer item=items.get(1); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_int_add	List<Integer> items=new List<Integer>{3}; items.add(2,3); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_int_set	List<Integer> items=new List<Integer>{3}; items.set(-1,3); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_int_remove	List<Integer> items=new List<Integer>{3}; items.remove(1); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_str_read	List<String> items=new List<String>{'g2'}; String item=items[-1]; System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_str_get	List<String> items=new List<String>{'g2'}; String item=items.get(1); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_str_add	List<String> items=new List<String>{'g2'}; items.add(2,'g2'); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_str_set	List<String> items=new List<String>{'g2'}; items.set(-1,'g2'); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_str_remove	List<String> items=new List<String>{'g2'}; items.remove(1); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_sobj_read	List<SObject> items=new List<SObject>{new Lead(LastName='G2',Company='Test')}; SObject item=items[-1]; System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_sobj_get	List<SObject> items=new List<SObject>{new Lead(LastName='G2',Company='Test')}; SObject item=items.get(1); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_sobj_add	List<SObject> items=new List<SObject>{new Lead(LastName='G2',Company='Test')}; items.add(2,new Lead(LastName='G2',Company='Test')); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_sobj_set	List<SObject> items=new List<SObject>{new Lead(LastName='G2',Company='Test')}; items.set(-1,new Lead(LastName='G2',Company='Test')); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_sobj_remove	List<SObject> items=new List<SObject>{new Lead(LastName='G2',Company='Test')}; items.remove(1); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_valid	List<String> items=new List<String>{'a','c'}; String read=items[0]; items.add(1,'b'); items.set(2,'d'); String removed=items.remove(0); System.assert(false, 'OBS|' + read+'|'+removed+'|'+items.get(0)+'|'+items[1]);		122,123	31.0-68.0	anonymous,istest
+picklist_get_negative	VisualEditor.DynamicPickListRows rows=new VisualEditor.DynamicPickListRows(); rows.addRow(new VisualEditor.DataRow('Green','green')); VisualEditor.DataRow row=rows.get(-1); System.assert(false, 'OBS|' + row.getLabel());		124	50.0-68.0	anonymous,istest
+picklist_get_at_size	VisualEditor.DynamicPickListRows rows=new VisualEditor.DynamicPickListRows(); rows.addRow(new VisualEditor.DataRow('Green','green')); VisualEditor.DataRow row=rows.get(1); System.assert(false, 'OBS|' + row.getLabel());		124	50.0-68.0	anonymous,istest
+picklist_get_ok	VisualEditor.DynamicPickListRows rows=new VisualEditor.DynamicPickListRows(); rows.addRow(new VisualEditor.DataRow('Green','green')); VisualEditor.DataRow row=rows.get(0); System.assert(false, 'OBS|' + row.getLabel());		124	50.0-68.0	anonymous,istest
+batch_empty	G2Helpers.GateProvision batch=new G2Helpers.GateProvision(new List<SObject>()); System.assert(false, 'OBS|' + batch.getEventPrefix());	"public class GateProvision extends UserProvisioning.PluginBatchable {
+    public GateProvision(List<SObject> records) { super(records); }
+    public override String getEventPrefix() { return 'gate'; }
+    public override Map<String,Object> flowInputPreprocessing(Map<String,Object> inputs) { return inputs; }
+    public override void flowPostProcessing(UserProvisioning.ProvisioningProcessHandlerOutput result,SObject entry) {}
+    public override void postBatchProcessing() {}
+    public void finish(Database.BatchableContext context) {}
+}"	125	50.0-68.0	anonymous,istest
+batch_one	G2Helpers.GateProvision batch=new G2Helpers.GateProvision(new List<SObject>{new UserProvisioningRequest()}); System.assert(false, 'OBS|' + batch.getEventPrefix());	"public class GateProvision extends UserProvisioning.PluginBatchable {
+    public GateProvision(List<SObject> records) { super(records); }
+    public override String getEventPrefix() { return 'gate'; }
+    public override Map<String,Object> flowInputPreprocessing(Map<String,Object> inputs) { return inputs; }
+    public override void flowPostProcessing(UserProvisioning.ProvisioningProcessHandlerOutput result,SObject entry) {}
+    public override void postBatchProcessing() {}
+    public void finish(Database.BatchableContext context) {}
+}"	125	50.0-68.0	anonymous,istest
+batch_detached	G2Helpers.GateProvision batch=(G2Helpers.GateProvision)JSON.deserialize('{}',G2Helpers.GateProvision.class); System.assert(false, 'OBS|' + batch.getEventPrefix());	"public class GateProvision extends UserProvisioning.PluginBatchable {
+    public GateProvision(List<SObject> records) { super(records); }
+    public override String getEventPrefix() { return 'gate'; }
+    public override Map<String,Object> flowInputPreprocessing(Map<String,Object> inputs) { return inputs; }
+    public override void flowPostProcessing(UserProvisioning.ProvisioningProcessHandlerOutput result,SObject entry) {}
+    public override void postBatchProcessing() {}
+    public void finish(Database.BatchableContext context) {}
+}"	125	50.0-68.0	anonymous,istest
+unexpected_throw	throw new UnexpectedException('sample');		126	50.0-68.0	istest
+unexpected_catch_base	try{throw new UnexpectedException('sample');}catch(Exception e){System.assert(false, 'OBS|' + e.getMessage());}		126	50.0-68.0	istest
+unexpected_catch_exact	try{throw new UnexpectedException('sample');}catch(UnexpectedException e){System.assert(false, 'OBS|' + e.getMessage());}		126	50.0-68.0	istest
+unexpected_message_control	UnexpectedException e=new UnexpectedException('sample'); System.assert(false, 'OBS|' + e.getMessage());		126	50.0-68.0	istest
+unexpected_catch_control	try{throw new IllegalArgumentException('sample');}catch(Exception e){System.assert(false, 'OBS|' + e.getMessage());}		126	50.0-68.0	istest
+publish_direct	 Database.SaveResult r=EventBus.publish(new Contact(LastName='G2')); System.assert(false, 'OBS|' + r.isSuccess());		127	50.0-68.0	istest
+publish_direct_list	 List<Database.SaveResult> r=EventBus.publish(new List<Contact>{new Contact(LastName='G2')}); System.assert(false, 'OBS|' + r.size());		127	50.0-68.0	istest
+publish_generic	SObject entry=new Contact(LastName='G2'); Database.SaveResult r=EventBus.publish(entry); System.assert(false, 'OBS|' + r.isSuccess());		127	50.0-68.0	istest
+publish_generic_list	List<SObject> entries=new List<SObject>{new Contact(LastName='G2'),new Lead(LastName='G2',Company='Test')}; List<Database.SaveResult> r=EventBus.publish(entries); System.assert(false, 'OBS|' + r.size());		127	50.0-68.0	istest
+publish_empty	 List<Database.SaveResult> r=EventBus.publish(new List<SObject>()); System.assert(false, 'OBS|' + r.size());		127	50.0-68.0	istest
+bounds_decimal_read	List<Decimal> items=new List<Decimal>{1.0,2.0}; Decimal value=items[-1]; System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_decimal_get	List<Decimal> items=new List<Decimal>{1.0,2.0}; Decimal value=items.get(2); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_decimal_add	List<Decimal> items=new List<Decimal>{1.0,2.0}; items.add(3,1.0); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_decimal_set	List<Decimal> items=new List<Decimal>{1.0,2.0}; items.set(-1,1.0); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_decimal_remove	List<Decimal> items=new List<Decimal>{1.0,2.0}; items.remove(2); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_double_read	List<Double> items=new List<Double>{1.0,2.0}; Double value=items[-1]; System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_double_get	List<Double> items=new List<Double>{1.0,2.0}; Double value=items.get(2); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_double_add	List<Double> items=new List<Double>{1.0,2.0}; items.add(3,1.0); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_double_set	List<Double> items=new List<Double>{1.0,2.0}; items.set(-1,1.0); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+bounds_double_remove	List<Double> items=new List<Double>{1.0,2.0}; items.remove(2); System.assert(false, 'OBS|' + items.size());		122,123	31.0-68.0	anonymous,istest
+picklist_add_size	VisualEditor.DynamicPickListRows rows=new VisualEditor.DynamicPickListRows(); rows.addRow(new VisualEditor.DataRow('Green','green')); System.assert(false, 'OBS|' + rows.size());		124	50.0-68.0	anonymous,istest
+batch_other_null_id	G2Helpers.GateProvision batch=new G2Helpers.GateProvision(new List<SObject>{new Account()}); System.assert(false,'OBS|'+batch.getEventPrefix());	"public class GateProvision extends UserProvisioning.PluginBatchable {
+    public GateProvision(List<SObject> records) { super(records); }
+    public override String getEventPrefix() { return 'gate'; }
+    public override Map<String,Object> flowInputPreprocessing(Map<String,Object> inputs) { return inputs; }
+    public override void flowPostProcessing(UserProvisioning.ProvisioningProcessHandlerOutput result,SObject entry) {}
+    public override void postBatchProcessing() {}
+    public void finish(Database.BatchableContext context) {}
+}"	125	50.0-68.0	anonymous,istest
+batch_catch_upr	String observed; try { G2Helpers.GateProvision batch=new G2Helpers.GateProvision(new List<SObject>{new UserProvisioningRequest()}); observed='returned'; } catch(Exception ex) { observed='caught|'+ex.getTypeName()+'|'+ex.getMessage(); } System.assert(false,'OBS|'+observed);	"public class GateProvision extends UserProvisioning.PluginBatchable {
+    public GateProvision(List<SObject> records) { super(records); }
+    public override String getEventPrefix() { return 'gate'; }
+    public override Map<String,Object> flowInputPreprocessing(Map<String,Object> inputs) { return inputs; }
+    public override void flowPostProcessing(UserProvisioning.ProvisioningProcessHandlerOutput result,SObject entry) {}
+    public override void postBatchProcessing() {}
+    public void finish(Database.BatchableContext context) {}
+}"	125	50.0-68.0	anonymous,istest
+batch_upr_id	String prefix=UserProvisioningRequest.SObjectType.getDescribe().getKeyPrefix(); UserProvisioningRequest req=new UserProvisioningRequest(Id=(Id)(prefix+'000000000001')); G2Helpers.GateProvision batch=new G2Helpers.GateProvision(new List<SObject>{req}); System.assert(false,'OBS|'+batch.getEventPrefix());	"public class GateProvision extends UserProvisioning.PluginBatchable {
+    public GateProvision(List<SObject> records) { super(records); }
+    public override String getEventPrefix() { return 'gate'; }
+    public override Map<String,Object> flowInputPreprocessing(Map<String,Object> inputs) { return inputs; }
+    public override void flowPostProcessing(UserProvisioning.ProvisioningProcessHandlerOutput result,SObject entry) {}
+    public override void postBatchProcessing() {}
+    public void finish(Database.BatchableContext context) {}
+}"	125	50.0-68.0	anonymous,istest
+long_mutable_concat	Map<String,G2Helpers.MutableCounter> m=new Map<String,G2Helpers.MutableCounter>{'k'=>new G2Helpers.MutableCounter()}; Long snapshot=++m.get('k').value; System.assert(false,'OBS|'+snapshot+'|'+m.get('k').value);	public class MutableCounter { public Long value=1; }	128,129	50.0-68.0	anonymous,istest

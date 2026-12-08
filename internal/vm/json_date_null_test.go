@@ -5,11 +5,10 @@ import (
 	"testing"
 )
 
-// Existing owned named and anonymous API62/63/67 captures observe the same
-// JSONException for a root Date target receiving JSON null. Nested Date nulls
-// and the quoted string "null" are handled as separate boundaries.
+// Exercise the scalar null contract between the saved API 58 and 62 captures
+// as well as the named and anonymous API 62/63/67 observations.
 func TestJSONDeserializeRootDateNullNative(t *testing.T) {
-	for _, api := range []string{"62.0", "63.0", "67.0"} {
+	for _, api := range []string{"61.0", "62.0", "63.0", "67.0"} {
 		for _, isTest := range []bool{false, true} {
 			t.Run(fmt.Sprintf("api%s/isTest=%t", api, isTest), func(t *testing.T) {
 				program, err := CompileAnonymousWithOptions(`
@@ -111,7 +110,7 @@ func TestJSONRootDateNullKeepsUnobservedContexts(t *testing.T) {
 		root, sourceClass bool
 		value             any
 	}{
-		{name: "source61", api: "61.0", target: "Date", root: true},
+		{name: "quoted-source61", api: "61.0", target: "Date", root: true, value: "null"},
 		{name: "unknown-source", target: "Date", root: true},
 		{name: "recursive", api: "63.0", target: "Date"},
 		{name: "recursive-quoted", api: "63.0", target: "Date", value: "null"},

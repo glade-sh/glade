@@ -1,0 +1,12 @@
+{
+  "orgName": "Synthetic person probe",
+  "edition": "Developer",
+  "features": [
+    "PersonAccounts"
+  ],
+  "settings": {
+    "nameSettings": {
+      "enableMiddleName": true
+    }
+  }
+}

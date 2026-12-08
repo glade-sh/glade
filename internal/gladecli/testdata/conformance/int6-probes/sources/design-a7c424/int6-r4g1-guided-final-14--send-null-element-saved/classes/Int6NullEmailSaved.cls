@@ -1,0 +1,4 @@
+public class Int6NullEmailSaved { public static void observe() {
+System.debug(LoggingLevel.ERROR, 'INT6|r4g1-guided-final-14|send-null-element-begin|' + JSON.serialize(true));
+try { List<Messaging.SendEmailResult> result = Messaging.sendEmailMessage(new List<Id>{null}, false); System.debug(LoggingLevel.ERROR, 'INT6|r4g1-guided-final-14|send-null-element-result|' + JSON.serialize(result)); } catch (Exception e) { System.debug(LoggingLevel.ERROR, 'INT6|r4g1-guided-final-14|send-null-element-exception|' + JSON.serialize(new List<Object>{e.getTypeName(), e.getMessage()})); } finally { System.debug(LoggingLevel.ERROR, 'INT6|r4g1-guided-final-14|send-null-element-finally|' + JSON.serialize(true)); }
+} }

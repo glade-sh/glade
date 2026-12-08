@@ -1,0 +1,3 @@
+api	route	method	status	exception_type	message
+67.0	istest	probe	fail	System.QueryException	No such column 'SetupFlag__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	istest	probe	fail	System.QueryException	No such column 'SetupFlag__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.

@@ -48,7 +48,7 @@ func TestScheduledDetailAbortQueuedAndRecordedRoutes(t *testing.T) {
 						machine.recordAsyncJob(AsyncJob{ID: job.ID, Kind: kind, Object: job.Object}, "Completed", "")
 						machine.testContext.AsyncJobs = nil
 					}
-					// Queried IDs are 18 characters, while enqueue returns the 15-character form.
+					// Abort with the 18-character ID exposed by a CronTrigger query.
 					if _, err := machine.abortJob([]Value{String(apexIDTo18(string(cronID)))}); err != nil {
 						t.Fatal(err)
 					}

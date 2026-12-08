@@ -27,13 +27,21 @@ func TestJSONLoneSurrogateC4OrgRows(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 29 {
+	if err != nil || len(rows) != 32 {
 		t.Fatalf("rows=%d err=%v", len(rows), err)
 	}
 	observed := map[string]map[string]any{}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range []string{"62.0", "67.0", "68.0"} {
 		observed[api] = map[string]any{}
-		for _, probe := range []struct{ file, prefix string }{{"probe.apex", "CAP|json|"}, {"literal.apex", "CAP|json_lit|"}} {
+		type probeSource struct{ file, prefix, name string }
+		probes := []probeSource{{"id.apex", "CAP|json_id|", "id_serialize"}}
+		if api != "68.0" {
+			probes = append(probes,
+				probeSource{"probe.apex", "CAP|json|", ""},
+				probeSource{"literal.apex", "CAP|json_lit|", "literal_escape"},
+			)
+		}
+		for _, probe := range probes {
 			source, err := os.ReadFile(dir + probe.file)
 			if err != nil {
 				t.Fatal(err)
@@ -56,8 +64,8 @@ func TestJSONLoneSurrogateC4OrgRows(t *testing.T) {
 			if err := json.Unmarshal([]byte(captured), &got); err != nil {
 				t.Fatalf("api %s %s: %v: %q", api, probe.file, err, captured)
 			}
-			if probe.file == "literal.apex" {
-				observed[api]["literal_escape"] = got
+			if probe.name != "" {
+				observed[api][probe.name] = got
 				continue
 			}
 			for key, value := range got.(map[string]any) {

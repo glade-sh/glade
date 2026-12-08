@@ -314,8 +314,9 @@ def qualified_constructor_objects(inputs):
     rows = inputs.tsv(f"{prefix}/org.tsv")
     observations = inputs.json(f"{prefix}/observations.json")
     inputs.provenance(f"{prefix}")
+    constructor_apis = [f"{v}.0" for v in range(50, 69)]
     if (sorted(plan["constructor_complete_objects"]) != sorted(COMPLETE_CONSTRUCTOR_OBJECTS)
-            or plan["apis"] != list(APIS)
+            or plan["apis"] != constructor_apis
             or plan["routes"] != ["anonymous", "named", "test-runner"]):
         raise ValueError("constructor qualification requires the explicit captured object/API/route allowlist")
     cases = {(case["object"], case["id"]): case for case in plan["cases"]}
@@ -323,7 +324,7 @@ def qualified_constructor_objects(inputs):
                       for case in ("missing-constructor", "boundary-constructor", "missing-put")}
     if set(cases) != expected_cases or len(cases) != len(plan["cases"]):
         raise ValueError("constructor qualification case table is incomplete or duplicated")
-    expected = {(api, obj, case, route) for api in APIS for obj, case in expected_cases
+    expected = {(api, obj, case, route) for api in constructor_apis for obj, case in expected_cases
                 for route in plan["routes"]}
     key = lambda row: (row["api"], row["object"], row["case"], row["route"])
     by_key = {key(row): row for row in observations}

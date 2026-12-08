@@ -126,7 +126,7 @@ content-addressed temporary file and activated atomically.
 ## Freshness: how the cache stays up to date
 
 Each cache entry carries a schema-versioned **manifest** of fingerprints
-recorded at write time. The current cache version is **16** and the current
+recorded at write time. The current cache version is **17** and the current
 manifest schema is **1**. On load, `Fresh()` requires:
 
 - Cache version, manifest schema, and platform ABI match the running Glade
@@ -186,6 +186,97 @@ trusted from the stored header. Relevant files below those roots are compared
 as a deterministic sorted set. The manifest also records a canonical semantic
 digest, so an effective API version, namespace, remap, dependency, artifact,
 shim, package-directory, or feature change cannot reuse the old harness.
+
+## Source generations and the seal
+
+A test run, a warm-up, and a daemon request each work on one **generation**:
+the Apex source and `-meta.xml` companion bytes captured when the index was
+built, with the SHA-256 of each file taken from those same bytes.
+
+**Identity.** The content digests are the generation's identity. The runtime
+key, the semantic result identity, and the startup-cache manifest are all
+derived from them, so a cache entry can only be found by a request that holds
+the same bytes. A file's stamp (device, inode, size, mtime, ctime) is not part
+of the identity. It is evidence that a file still holds the captured bytes.
+
+**Evidence.** A stamp is only evidence for a file that was already quiet when
+it was read: any later write moves mtime or ctime past that read. A file
+touched within two seconds of the read is *racy*. A same-size write inside one
+timestamp tick can leave every stamp field unchanged, so for a racy file only
+its bytes are evidence. No digest is ever reused for a racy file on the
+strength of its stamp, in one request or across requests.
+
+**Capture and consumers.** Compilation, semantic analysis, diagnostics, test
+planning, and execution read only the captured bytes. Nothing after capture
+reads a source from disk to compile, analyze, or plan it.
+
+**The seal.** Each request keeps one seal for its generation
+(`internal/apextest/generation_seal.go`). Every validation boundary observes
+the files through it:
+
+- a quiet file is read once, at its first boundary, unless a digest for its
+  exact stamp is already trusted; later boundaries compare its stamp;
+- a recently saved file that the filesystem clock has already ticked past is
+  read once, at its first boundary, like a quiet file. The request measures
+  the clock with a probe: it writes one byte to a file of its own on the same
+  device (in the temporary or user cache directory, never in the project) and
+  reads that file's ctime back. The process keeps the greatest fresh reading
+  per device for up to one second of monotonic time. A detected wall clock
+  rollback discards those readings. While the clock advances, a later write
+  on the device gets a ctime no earlier than the probe's, so a file with a
+  strictly earlier ctime cannot change again without its stamp moving. A
+  missing, expired, or insufficient reading can be refreshed for the device.
+  Requests can share a digest while its exact stamp and original probe
+  both remain valid. If that probe expires or a rollback invalidates it,
+  an open request reads the file again at the seal. Only digests verified
+  independently of the probe can enter the Visualforce disk cache.
+  A changed source with a proven stamp fails the request at its first
+  boundary;
+- a racy file, one still in the probe's own tick or on a device with no
+  probe location, is accepted on its captured digest at every boundary
+  without a read. A racy source whose size is not the captured size is the exception:
+  it cannot hold the captured bytes, so the boundary reads it at once and the
+  request fails before it compiles anything.
+
+After its last boundary the request seals. The seal reads every racy file
+once. A quiet file is decided by the stamp comparison of the last boundary,
+which runs just before the seal. Each read must come from
+the file the path still names when the read ends, under the stamp that file
+had before its first byte was read. An editor's atomic save (write a temporary
+file, rename it over the source) is therefore seen even while the old file is
+still open. A file that is replaced under three reads in a row is
+rejected.
+
+Acceptance means each file matched its captured digest at that file's last
+validation. The seal checks pending files in sequence. A file can change
+after its check while the seal is still checking another file. The request
+continues to use its captured bytes. The files may have matched those bytes
+at different times.
+
+An unchanged file normally needs at most one read per request. The seal
+rereads a file if the hash did not establish trust, or if the original clock
+proof expired or was revoked.
+
+**Results.** A request reports nothing derived from its generation until the
+seal has accepted it. That covers passes, failures, compile diagnostics, and
+a warm-up's success. A rejected request reports a source snapshot mismatch
+instead. The daemon then rebuilds the generation from disk and runs again.
+
+**Publication.** Every write of generation-derived state to a shared cache
+goes through the seal: the in-memory runtime, setup, test, and diagnostic
+caches, the semantic result (memory and `.glade/semantic/`), and the
+startup-cache runtime under `.glade/test/`. Before the seal the write is
+queued. An accepted seal runs the queue in order. A rejected seal drops it. The
+background disk writer is handed its write only at acceptance, so it never
+holds a write for a generation that can still be rejected.
+
+**Startup-cache lookups.** A source digest snapshot says what was compiled,
+not what is on disk. A freshness decision uses a digest in place of reading a
+file only when the caller's current-digest lookup returns it. The test runner
+passes its seal as that lookup. Without a lookup, the file is read and hashed.
+
+File systems without a trustworthy ctime (exFAT, network mounts) have no
+stamps. There every boundary reads and hashes every file, as before.
 
 ## Cache boundaries
 
@@ -252,17 +343,19 @@ is reachable.
 With `--watch` (the default), the server watches project files. On Apex class or
 trigger changes it reloads the index, drops in-process caches, and rebuilds the
 warm runtime. That rebuild also writes a new split startup cache when the
-harness completes.
+harness completes. Use `--no-watch` to disable background watching.
 
-`glade test serve --no-warm` skips the initial warm on startup. The first client
-run pays the cold cost.
+`--warm` is enabled by default. `glade test serve --no-warm` skips the initial
+warmup, so the first client run pays the cold cost. `--socket <path>` changes the
+server's listening socket. CLI clients still discover the server through the
+standard project socket.
 
 Use `--connect` to require the server. Use `--no-serve` to force a local build
 even when a server is running.
 
 ## Upgrading a test server
 
-The persistent test server uses daemon protocol **3**. Stop a server started by
+The persistent test server uses daemon protocol **4**. Stop a server started by
 an older binary before upgrading, then restart it with the new binary:
 
 ```bash

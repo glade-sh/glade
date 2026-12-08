@@ -1,0 +1,6 @@
+Ledger 56 introduces three anonymous Apex questions about inserting an empty BatchApexErrorEvent.
+The source is commit 20dc6135f938a9e4a8897f331339c1a66942b167, archived-advisor/oracle/NEIGHBOR-PROBES.jsonl, lines 38–41.
+The native observations are from archived-advisor/oracle/NEIGHBOR-PROBES-RESULTS.tsv, lines 40–42 of the same commit. Each source row lists both API versions. org.tsv gives each version its own row.
+The apex column contains the corresponding synthetic input from archived-advisor/oracle/neighbor-probes/039.apex through 041.apex.
+The historical capture record in archived-advisor/oracle/neighbor-probes/native-run.md dates the Salesforce runs to 2026-11-25 UTC and records verified removal of the scratch orgs.
+Glade at 481bd978734143cf23a5b74ae4d25d65e2d151eb returned exit status 1 and the captured compile diagnostic on all six rows via glade exec --project with the sourceApiVersion set to the row API.

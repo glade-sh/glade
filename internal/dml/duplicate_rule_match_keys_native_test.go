@@ -69,14 +69,38 @@ var ruleMatchKeysResiduals = map[string]string{
 	// The custom First Name method scores "Kristen" and "Cristen" 100 natively
 	// (Jaro-Winkler 0.90 here).
 	"C1.Kone.f3": "1@95.0", "C1.Ksix.f3": "1@98.0", "C1.Keight.f3": "1@99.0",
-	// "Kate" and "Katie" score 100 natively behind the initial key; here
-	// Jaro-Winkler 0.95.
-	"C1.Kthree.f6": "1@99.0", "C1.Kfour.f6": "1@99.0", "C1.Kseven.f6": "1@99.0", "C1.Keight.f6": "1@99.0", "C1.Knine.f6": "1@99.0",
 	// "Alex" and "Xander" are a Name Variant pair natively on the standard
 	// rule only (standardNameVariants); the custom table lacks it.
 	"C1.Keight.f4": "1@95.0",
 	// Keyboard Distance of "Test 1" and "Last 1" (96 natively).
 	"C1.Ktwo.l5b": "1@97.0", "C1.Kthree.l5b": "1@99.0", "C1.Kfive.l5b": "1@99.0",
+}
+
+// The initial-keyed first name used Jaro-Winkler for these five rows.
+// Compare that approximation with its pinned result separately, while
+// the production path must now equal the native observation for each row.
+var initialKeyedEarlierResults = map[string]string{
+	"C1.Kthree.f6": "1@99.0", "C1.Kfour.f6": "1@99.0", "C1.Kseven.f6": "1@99.0", "C1.Keight.f6": "1@99.0", "C1.Knine.f6": "1@99.0",
+}
+
+func checkEarlierInitialKeyedResult(t *testing.T, rule ruleMatchKeysRule, stored, candidate map[string]string, want string) {
+	t.Helper()
+	matches := make([]bool, len(rule.Items))
+	scores := make([]float64, len(rule.Items))
+	for i, item := range rule.Items {
+		x, y := strings.ToLower(candidate[item.Field]), strings.ToLower(stored[item.Field])
+		if item.Method == "FirstName" {
+			matches[i], scores[i] = firstNameAlgorithms(x, y, foldLowered(x), foldLowered(y))
+		} else if x != "" && x == y {
+			matches[i], scores[i] = true, 100
+		} else {
+			t.Fatalf("expected corroborating %s values to agree", item.Field)
+		}
+	}
+	matched, score, ok := filterRuleConfidence(rule.Filter, matches, scores)
+	if !ok || !matched || fmt.Sprintf("1@%.1f", math.Floor(score+0.5)) != want {
+		t.Errorf("%s: earlier rule result (%t, %g), want %s", rule.Filter, matched, score, want)
+	}
 }
 
 // Native C1 and B2 stage 2 rows: the match key belongs to the rule. A custom
@@ -128,6 +152,9 @@ func TestDuplicateRuleMatchKeysNativeRows(t *testing.T) {
 				t.Fatalf("%s: unknown rule %s", id, row.Rule)
 			}
 			got[id] = ruleMatchKeysFind(t, row.Rule, rule, row.Stored, row.Candidate)
+			if earlier, ok := initialKeyedEarlierResults[id]; ok {
+				checkEarlierInitialKeyedResult(t, rule, row.Stored, row.Candidate, earlier)
+			}
 		}
 		total++
 		want := row.Find
@@ -142,6 +169,11 @@ func TestDuplicateRuleMatchKeysNativeRows(t *testing.T) {
 		}
 		if got[id] != want {
 			t.Errorf("%s/%s/%s %s: native %s, want %s, got %s", cells[0], cells[1], cells[2], id, row.Find, want, got[id])
+		}
+	}
+	for id := range initialKeyedEarlierResults {
+		if _, ok := got[id]; !ok {
+			t.Errorf("missing initial-keyed native row %s", id)
 		}
 	}
 	for id := range ruleMatchKeysResiduals {

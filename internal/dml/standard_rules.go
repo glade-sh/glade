@@ -6,6 +6,8 @@ import (
 	"strings"
 	"unicode"
 
+	"golang.org/x/net/publicsuffix"
+
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -712,8 +714,28 @@ func standardEmailDomain(email string) string {
 	return ""
 }
 
-// standardCompanyPath is the company branch: the company or the email domain
-// is the same (NATIVE: two addresses at one domain stand in for the company),
+// The standard Contact and Lead company path also matches an email at a
+// registrable domain with an email at an immediate subdomain.
+func standardCompanyDomainsMatch(a, b string) bool {
+	if a == "" || b == "" {
+		return false
+	}
+	if a == b {
+		return true
+	}
+	if len(a) < len(b) {
+		a, b = b, a
+	}
+	label, parent, _ := strings.Cut(a, ".")
+	if label == "" || parent != b {
+		return false
+	}
+	base, err := publicsuffix.EffectiveTLDPlusOne(a)
+	return err == nil && base == b
+}
+
+// standardCompanyPath is the company branch: the company names or email domains
+// match (NATIVE Standard.Contact.FreeMailDomains and Standard.Lead.FreeMailDomains),
 // and the title is the same or the street and a city or ZIP code are. A lead
 // candidate's company text never equals a contact's account.
 func standardCompanyPath(candidate, existing standardPerson) (float64, bool) {
@@ -727,8 +749,7 @@ func standardCompanyPath(candidate, existing standardPerson) (float64, bool) {
 		sameCompany, confidence = company.ok(), company.confidence
 	}
 	if !sameCompany {
-		domain := standardEmailDomain(candidate.email)
-		if domain == "" || domain != standardEmailDomain(existing.email) {
+		if !standardCompanyDomainsMatch(standardEmailDomain(candidate.email), standardEmailDomain(existing.email)) {
 			return 0, false
 		}
 		confidence = 100

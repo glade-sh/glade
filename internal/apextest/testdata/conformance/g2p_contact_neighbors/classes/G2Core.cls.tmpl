@@ -1,0 +1,10 @@
+public with sharing class G2Core{{.Major}} {
+ public static String snapshot(Id yes,Id no) {
+  Set<Id> ids=new Set<Id>{yes,no}; Set<Id> found=new Set<Id>();
+  for(Contact c:[SELECT Id FROM Contact WHERE Id IN :ids])found.add(c.Id);
+  Id who=UserInfo.getUserId();Map<Id,String> results=new Map<Id,String>();
+  for(UserRecordAccess a:[SELECT RecordId,HasReadAccess,HasEditAccess,HasDeleteAccess,HasTransferAccess,HasAllAccess,MaxAccessLevel FROM UserRecordAccess WHERE UserId=:who AND RecordId IN :ids])
+   results.put(a.RecordId,String.valueOf(a.HasReadAccess)+'/'+a.HasEditAccess+'/'+a.HasDeleteAccess+'/'+a.HasTransferAccess+'/'+a.HasAllAccess+'/'+a.MaxAccessLevel);
+  return 'visible='+found.contains(yes)+'/'+found.contains(no)+',read='+results.get(yes)+',hidden='+results.get(no);
+ }
+}

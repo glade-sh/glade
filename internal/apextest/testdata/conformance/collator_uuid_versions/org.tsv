@@ -1,0 +1,5 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+CollatorProbe	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: COLLATOR_OBS|a,b	58.0	n/a	n/a
+CollatorProbe	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: COLLATOR_OBS|a,b	59.0	n/a	n/a
+UuidV4Probe	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UUID4_OBS|true	59.0	n/a	n/a
+UuidV4Probe	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UUID4_OBS|true	60.0	n/a	n/a

@@ -9,7 +9,7 @@ import (
 // Features read only through the embedded standard-field policy data cite that
 // data file and are checked against storage.PolicyFeatureNames.
 type FeatureConsumer struct {
-	Component string // "storage", "vm", "resource", "project", "sema" or "storage-policy-data"
+	Component string // "storage", "vm", "resource", "project", "sema", "dml" or "storage-policy-data"
 	File      string // path relative to the repository root
 }
 
@@ -23,6 +23,12 @@ type ScratchFeatureDescriptor struct {
 }
 
 var scratchFeatureRegistry = []ScratchFeatureDescriptor{
+	{
+		Name: "ApexApprovalLockUnlock",
+		Consumers: []FeatureConsumer{
+			{"vm", "internal/vm/automation_runtime.go"},
+		},
+	},
 	{
 		Name: "Knowledge",
 		Consumers: []FeatureConsumer{
@@ -120,6 +126,12 @@ var scratchFeatureRegistry = []ScratchFeatureDescriptor{
 		Consumers: []FeatureConsumer{
 			{"storage", "internal/storage/org_features.go"},
 			{"project", "internal/project/project.go"},
+		},
+	},
+	{
+		Name: "EinsteinVisits",
+		Consumers: []FeatureConsumer{
+			{"dml", "internal/dml/assessment_task.go"},
 		},
 	},
 	{
@@ -222,10 +234,24 @@ var scratchFeatureRegistry = []ScratchFeatureDescriptor{
 		},
 	},
 	{
+		Name: "NameSuffixEnabled",
+		Consumers: []FeatureConsumer{
+			{"project", "internal/project/project.go"},
+		},
+	},
+	{
 		Name: "EnhancedCommerceOrders",
 		Consumers: []FeatureConsumer{
 			{"storage-policy-data", "internal/storage/standard_field_policy.json"},
 			{"project", "internal/project/project.go"},
+		},
+	},
+	{
+		Name: "ReductionOrders",
+		Consumers: []FeatureConsumer{
+			{"project", "internal/project/project.go"},
+			{"dml", "internal/dml/commerce_validation.go"},
+			{"dml", "internal/dml/order_status.go"},
 		},
 	},
 	{
@@ -248,6 +274,13 @@ var scratchFeatureRegistry = []ScratchFeatureDescriptor{
 		Consumers: []FeatureConsumer{{"storage", "internal/storage/org_object_availability.go"}},
 	},
 	{
+		Name: "LiveMessage",
+		Consumers: []FeatureConsumer{
+			{"storage", "internal/storage/standard_fields.go"},
+			{"vm", "internal/vm/child_relationship_filter.go"},
+		},
+	},
+	{
 		Name: "LiveAgent",
 		Consumers: []FeatureConsumer{
 			{"storage-policy-data", "internal/storage/standard_field_policy.json"},
@@ -264,6 +297,13 @@ var scratchFeatureRegistry = []ScratchFeatureDescriptor{
 		Consumers: []FeatureConsumer{
 			{"storage-policy-data", "internal/storage/standard_field_policy.json"},
 			{"project", "internal/project/project.go"},
+		},
+	},
+	{
+		Name: "LiveMessageEnabled",
+		Consumers: []FeatureConsumer{
+			{"project", "internal/project/project.go"},
+			{"dml", "internal/dml/validation.go"},
 		},
 	},
 	{

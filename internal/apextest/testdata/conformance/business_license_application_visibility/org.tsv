@@ -1,0 +1,5 @@
+profile	api	anonymous	is-test
+health-cloud	62.0	false|false|false	false|false|false
+health-cloud	67.0	false|false|false	false|false|false
+health-cloud-multi-currency	62.0	false|false|false	false|false|false
+health-cloud-multi-currency	67.0	false|false|false	false|false|false

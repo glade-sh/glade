@@ -1,0 +1,8 @@
+project:
+  root: .
+  packageDirs: [force-app]
+  dependencies: []
+  managedPackageDependencies: []
+  dependencyPaths: []
+org:
+  features: [PersonAccounts]

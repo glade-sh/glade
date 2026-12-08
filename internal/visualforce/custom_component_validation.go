@@ -47,10 +47,10 @@ type customComponentValidation struct {
 }
 
 func validateCustomComponentProject(p project.Project) error {
-	return validateCustomComponentProjectWith(p, nil)
+	return validateCustomComponentProjectWith(p, nil, false)
 }
 
-func validateCustomComponentProjectWith(p project.Project, cache *loadCache) error {
+func validateCustomComponentProjectWith(p project.Project, cache *loadCache, renderingPage bool) error {
 	v := customComponentValidation{definitions: map[string]customComponentDefinition{}, knownTypes: map[string]bool{}, namespace: p.Namespace}
 	view, excluded := typesys.StandardPlatformSymbolViewWithExcluded()
 	for _, typ := range view {
@@ -96,6 +96,10 @@ func validateCustomComponentProjectWith(p project.Project, cache *loadCache) err
 		}
 		name := nameFromPath(path, ".page")
 		tree, err := parseMarkupTree(string(source), name)
+		if renderingPage && isProcessingInstructionError(err) {
+			// The render index reports the diagnostic if this page is requested.
+			continue
+		}
 		if err == nil {
 			err = v.invocationError(tree, string(source), name, map[string]bool{})
 		} else {

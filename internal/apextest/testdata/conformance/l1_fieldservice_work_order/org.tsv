@@ -1,0 +1,25 @@
+case	api	status	message	fields	source
+productDirect	62.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+productDirect	67.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+productDirect	68.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+productRealDirect	62.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+productRealDirect	67.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+productRealDirect	68.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+productNullBatch	62.0	SUCCESS			Developer scratch org, FieldService:1, Apex anonymous
+productNullBatch	68.0	SUCCESS			Developer scratch org, FieldService:1, Apex anonymous
+productNullBeforeProductInBatch	62.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+productNullBeforeProductInBatch	68.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+productFromEntry	62.0	SUCCESS			nulls_order_workline_product_lookup/org.tsv
+productFromEntry	67.0	SUCCESS			nulls_order_workline_product_lookup/org.tsv
+entryMustBelongToOrderPricebook	50.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+entryMustBelongToOrderPricebook	62.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+entryMustBelongToOrderPricebook	67.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+entryMustBelongToOrderPricebook	68.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+firstLineWithNullEntryAndNoOrderPricebook	62.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+standaloneNullEntryWithNoOrderPricebookSucceeds	62.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+compatibleEntrySurvivesPartialInsert	62.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+firstLineWithNullEntryAndNoOrderPricebook	67.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+standaloneNullEntryWithNoOrderPricebookSucceeds	67.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+compatibleEntrySurvivesPartialInsert	67.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+queriedProductAfterEntryUpdate	62.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, Apex @IsTest and anonymous
+queriedProductAfterEntryUpdate	67.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, Apex @IsTest and anonymous

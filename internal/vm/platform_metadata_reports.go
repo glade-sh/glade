@@ -1274,6 +1274,7 @@ func (vm *VM) callProjectEnumStaticMember(class Class, typeName, method string, 
 		if len(args) != 0 {
 			return Null, true, fmt.Errorf("%s.values expects 0 arguments", typeName)
 		}
+		vm.rememberHeapEnumClass(class)
 		values := make([]Value, 0, len(class.EnumValues))
 		for i, name := range class.EnumValues {
 			value := Value{Kind: ValueObject, Type: class.Name, Text: name}
@@ -1297,6 +1298,7 @@ func (vm *VM) callProjectEnumStaticMember(class Class, typeName, method string, 
 		}
 		for i, name := range class.EnumValues {
 			if strings.EqualFold(name, argText) {
+				vm.rememberHeapEnumClass(class)
 				value := Value{Kind: ValueObject, Type: class.Name, Text: name}
 				value.Fields = map[string]Value{"ordinal": Int(int64(i))}
 				return value, true, nil

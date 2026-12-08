@@ -84,7 +84,7 @@ func TestSOQLIdLiteralKeepsIdColumnSemantics(t *testing.T) {
 	primitive := String("001A00000000001")
 	primitive.Type = "Id"
 	query := "SELECT Id FROM Account WHERE Name=:wanted AND Id=:wanted"
-	expanded, err := machine.expandSOQLBindsWith(query, func(string) (Value, error) { return primitive, nil }, nil)
+	expanded, err := machine.expandSOQLBindsWith(query, func(string) (Value, error) { return primitive, nil }, nil, "")
 	if err != nil {
 		t.Fatal(err)
 	}

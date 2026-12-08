@@ -1,0 +1,11 @@
+api	route	observation
+50.0	anonymous	[false,true,"REQUIRED_FIELD_MISSING",false,true,"REQUIRED_FIELD_MISSING",true,true]
+50.0	istest	[false,true,"REQUIRED_FIELD_MISSING",false,true,"REQUIRED_FIELD_MISSING",true,true]
+51.0	anonymous	[false,true,"REQUIRED_FIELD_MISSING",false,true,"REQUIRED_FIELD_MISSING",true,true]
+51.0	istest	[false,true,"REQUIRED_FIELD_MISSING",false,true,"REQUIRED_FIELD_MISSING",true,true]
+52.0	anonymous	[false,true,"REQUIRED_FIELD_MISSING",false,true,"REQUIRED_FIELD_MISSING",true,true]
+52.0	istest	[false,true,"REQUIRED_FIELD_MISSING",false,true,"REQUIRED_FIELD_MISSING",true,true]
+53.0	anonymous	[false,false,"REQUIRED_FIELD_MISSING",false,false,"REQUIRED_FIELD_MISSING",true,true]
+53.0	istest	[false,false,"REQUIRED_FIELD_MISSING",false,false,"REQUIRED_FIELD_MISSING",true,true]
+62.0	anonymous	[false,false,"REQUIRED_FIELD_MISSING",false,false,"REQUIRED_FIELD_MISSING",true,true]
+62.0	istest	[false,false,"REQUIRED_FIELD_MISSING",false,false,"REQUIRED_FIELD_MISSING",true,true]

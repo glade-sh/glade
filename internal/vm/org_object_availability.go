@@ -15,6 +15,14 @@ func (vm *VM) allowsStandardObject(name string) bool {
 	if vm == nil || vm.Org == nil {
 		return true
 	}
+	// R5G2-10: both payment objects enter the global inventory at API 51.
+	if (strings.EqualFold(name, "AlternativePaymentMethod") || strings.EqualFold(name, "PaymentAuthAdjustment")) &&
+		apexversion.Before(vm.currentMethod.APIVersion, 51) {
+		return false
+	}
+	if strings.EqualFold(name, "Seller") && apexversion.Before(vm.currentMethod.APIVersion, 53) {
+		return false
+	}
 	if vm.Org.HasFeature(project.PlainDeveloperObjectShape) && (!storage.PlainDeveloperObjectPresent(name, vm.plainDeveloperObjectMask()) || vm.plainDeveloperObjectBeforeCapturedAPI(name)) {
 		return false
 	}
@@ -24,6 +32,12 @@ func (vm *VM) allowsStandardObject(name string) bool {
 	}
 	if (vm.Org.HasFeature("OrderManagement") || vm.Org.HasCapturedB2BCommerceShape()) && !vm.Org.HasFeature(project.UnspecifiedStandardFieldShape) {
 		switch {
+		case strings.EqualFold(name, "OrderDeliveryMethod"):
+			// checkout_create_order_super: the Commerce scratch shape without
+			// Order Management cannot describe or query an order delivery method.
+			if vm.Org.HasCapturedB2BCommerceShape() && !vm.Org.HasFeature("OrderManagement") {
+				return false
+			}
 		case strings.EqualFold(name, "WebCartCredit"):
 			if apexversion.Before(vm.currentMethod.APIVersion, 64) {
 				return false
@@ -40,23 +54,48 @@ func (vm *VM) allowsStandardObject(name string) bool {
 // Global describe is shared only between caller versions with the same
 // captured commerce-object availability. Unspecified shapes retain fallback.
 func (vm *VM) globalDescribeAvailabilityKey() string {
+	suffix := ""
+	if vm != nil && apexversion.Before(vm.currentMethod.APIVersion, 51) {
+		suffix = "@payments-before51"
+	}
+	if vm.omitHistoricalDeveloperPrivacyRequest() {
+		suffix += "@privacy-before59"
+	}
+	versionKey := ""
+	if vm != nil && apexversion.Before(vm.currentMethod.APIVersion, 53) {
+		versionKey = "before53"
+	}
 	if vm != nil && vm.Org != nil && vm.Org.HasFeature(project.PlainDeveloperObjectShape) {
 		key := "plain" + strconv.Itoa(int(vm.plainDeveloperObjectMask()))
+		if apexversion.Before(vm.currentMethod.APIVersion, 57) {
+			key += "@before57"
+		} else if apexversion.Before(vm.currentMethod.APIVersion, 59) {
+			key += "@before59"
+		}
 		if major, ok := apexversion.Major(vm.currentMethod.APIVersion); ok && major > 62 && major < 67 {
 			key += "@" + strconv.Itoa(major)
 		}
-		return key
+		return versionKey + key + suffix
 	}
 	if vm == nil || vm.Org == nil || (!vm.Org.HasFeature("OrderManagement") && !vm.Org.HasCapturedB2BCommerceShape()) || vm.Org.HasFeature(project.UnspecifiedStandardFieldShape) {
-		return ""
+		return versionKey + suffix
 	}
 	if apexversion.Before(vm.currentMethod.APIVersion, 64) {
-		return "before64"
+		return versionKey + "before64" + suffix
 	}
 	if apexversion.Before(vm.currentMethod.APIVersion, 65) {
-		return "api64"
+		return "api64" + suffix
 	}
-	return "api65plus"
+	return "api65plus" + suffix
+}
+
+// INT6 chunk 01, LaneHProbe67Test.taskWhat: the named Developer test's
+// global map first lists PrivacyRTBFRequest at 59. Its WhatId targets match.
+func (vm *VM) omitHistoricalDeveloperPrivacyRequest() bool {
+	return vm != nil && vm.currentMethod.ClassName != "" &&
+		vm.currentAsyncKind == "" &&
+		(apexversion.Range{Since: 50, Until: 59}).Allows(vm.currentMethod.APIVersion) &&
+		vm.defaultDeveloperFieldTest() && !vm.testContext.Draining
 }
 
 // plainDeveloperObjectMask selects the captured plain Developer inventory for
@@ -81,20 +120,20 @@ func (vm *VM) plainDeveloperObjectMask() uint8 {
 	return anonymous
 }
 
-// plainDeveloperObjectMinimumAPI: the first API whose plain Developer global
-// describe and Task/Event WhatId targets list the object
-// (whatid_targets_tiebreak global8 rows, orgs A and B, anonymous 62.0 to 68.0).
-// The 62.0 and 67.0 lists already decide the endpoints; this splits the
-// union used between them for the captured objects only.
+// First API at which each object appears in plain Developer global describe.
+// Sources include whatid_targets_tiebreak global8, the INT6 privacy rows,
+// and privacy_policy_insert_limits/policy_describe.
 var plainDeveloperObjectMinimumAPI = map[string]int{
-	"devopsenvironment":      64,
-	"devopsactivitylog":      65,
-	"devopsenvdeployment":    65,
-	"devopsenvdeploymentmbr": 65,
-	"devopsrequestinfo":      65,
-	"sfdcpartnersbscroffer":  65,
-	"paygroup":               66,
-	"payperiod":              66,
+	"privacypolicydefinition": 57,
+	"privacyrtbfrequest":      59,
+	"devopsenvironment":       64,
+	"devopsactivitylog":       65,
+	"devopsenvdeployment":     65,
+	"devopsenvdeploymentmbr":  65,
+	"devopsrequestinfo":       65,
+	"sfdcpartnersbscroffer":   65,
+	"paygroup":                66,
+	"payperiod":               66,
 }
 
 func (vm *VM) plainDeveloperObjectBeforeCapturedAPI(name string) bool {

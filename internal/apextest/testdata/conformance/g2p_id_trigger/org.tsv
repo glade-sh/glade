@@ -1,0 +1,5 @@
+variant	api	status	observation	match
+trigger	50.0	observed	System.StringException	yes
+trigger	51.0	observed	System.StringException	yes
+trigger	52.0	observed	System.StringException	yes
+trigger	53.0	observed	System.StringException	yes

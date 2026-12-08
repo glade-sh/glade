@@ -82,10 +82,14 @@ CPU. For example, `darwin_arm64` is for Apple silicon and `linux_amd64` is for
 64-bit x86 Linux. The audit archive contains release records. Install Glade
 from the platform archive.
 
-1. Match the platform archive's SHA-256 to its entry in `SHA256SUMS.txt`.
-2. Open that archive's `.sbom.json` file to see the packaged components and
-   their versions. Check the binary's `go version -m` output for its embedded
-   source revision when reviewing an already trusted binary.
+1. Verify the platform archive against its entry in `SHA256SUMS.txt` before
+   extraction. Stop if verification fails.
+2. When `SHA256SUMS.txt` includes an SBOM entry, verify the checksum of
+   `<archive>.sbom.json` before reviewing the Go and bundled JavaScript
+   inventory. For older releases with archive-only checksums, use the verified
+   CycloneDX predicate in step 3 as the inventory. Check the binary's
+   `go version -m` output for its embedded source revision when reviewing a
+   trusted binary.
 3. Verify the archive's build provenance and CycloneDX attestation against the
    release tag and Glade's release workflow. The build provenance identifies
    the source and workflow. The CycloneDX attestation verifies the origin of
@@ -95,8 +99,11 @@ from the platform archive.
 
 ### Release assets
 
-- Platform archives for macOS and Linux, with per-archive `.sha256` files and
-  `SHA256SUMS.txt`.
+- Platform archives for macOS and Linux, each with a `.sha256` file.
+- `SHA256SUMS.txt` with SHA-256 entries for the published files. The current
+  GitHub Release inventory includes the audit bundle. The pinned mirror
+  inventory covers versioned download files. Older lists cover platform
+  archives only.
 - `release-manifest.json`, platform manifests, and `index.json`.
 - A CycloneDX software bill of materials (SBOM) for each platform archive.
 - Build provenance and CycloneDX attestations in GitHub.
@@ -180,13 +187,18 @@ base="https://downloads.glade.sh/${version}"
 
 fetch "${base}/${archive}" "$archive" 900 --retry 3
 fetch "${base}/SHA256SUMS.txt" SHA256SUMS.txt 60
-awk -v wanted="./$archive" '
-	$2 == wanted {
+LC_ALL=C awk -v wanted="$archive" '
+	{
+		name = $2
+		sub(/^\*/, "", name)
+	}
+	name == wanted || name == "./" wanted {
 		n++
-		if (NF != 2 || length($1) != 64 || $1 ~ /[^0-9a-fA-F]/) bad=1
+		if (NF != 2 || length($1) != 64 || $1 ~ /[^0-9a-fA-F]/ ||
+		    substr($0, 65, 2) !~ /^ [ *]$/ || substr($0, 67) != name) bad=1
 		digest=tolower($1)
 	}
-	END { if (n != 1 || bad) exit 1; printf "%s  %s\n", digest, wanted }
+	END { if (n != 1 || bad) exit 1; printf "%s  ./%s\n", digest, wanted }
 ' SHA256SUMS.txt >selected-checksum.txt \
 	|| fail 'expected exactly one valid checksum entry for this archive'
 

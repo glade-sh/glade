@@ -1,0 +1,5 @@
+Source: archived-advisor/oracle/families/query-with-binds-overload-diagnostic/ at fd22a5bb0764c4c57dd9dd3c4a7f80a080e04ad4
+Native capture identifiers: floor50-qwb-two
+API versions: 50.0 through 68.0
+Native scratch cleanup: verified by oracle report
+Review captures: multiple literal entries and a variable value, APIs 60.0 and 68.0, test deployment and anonymous execution. The scratch org was deleted. All hubs reported LIMIT_EXCEEDED on the follow-up version sweep.

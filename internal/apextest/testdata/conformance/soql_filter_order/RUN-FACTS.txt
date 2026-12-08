@@ -1,0 +1,48 @@
+Capture date (UTC) 2026-11-30, 05:17:56 through 05:21:47.
+Route istest. Two fresh Developer scratch orgs on the configured Dev Hub.
+Each org ran one insert permutation at APIs 62.0 and 67.0. All four class
+metadata versions were set to the API under test before each deployment.
+The corresponding test class ran each query three times at each API.
+
+@TestSetup bulk-inserted 14 Accounts, Contacts, Opportunities, Leads and
+Cases per object in the order in OrderFilterOneTest or OrderFilterTwoTest.
+The reader checked all five counts in each method. Description holds the
+synthetic label r0 through r13. The probe maps Ids to labels separately
+from the measured query. It preserves the returned sequence and uses an
+assertion message to carry each batch, including empty results and the
+full QueryException text. LIMIT 5 is inside the subquery for child reads.
+
+Each cases.tsv id identifies an insert order, API and repeat. org.tsv
+keeps one observation per case, shape and window. The first batch covers
+35 shapes. The second adds four unfiltered child controls and Lead.FirstName.
+The third measures explicit Id and name ordering for the protected shapes.
+Corresponding allN and fiveN istest methods exercise the two windows.
+The 44 shapes yield 1,056 observations. An earlier anonymous pilot included
+scratch sample records. Only the isolated, count-checked istest runs supply
+the oracle.
+
+For each insert order all repeats agreed at both APIs. For all 27 target
+shapes, the unrestricted sequence matched the corresponding explicit Id
+control restricted to the returned labels. LIMIT 5 returned its first five.
+All 27 sequences changed with the insert permutation. These rows cannot
+distinguish insertion order from Id order or establish a new index rule.
+
+The single-predicate Account.Name and Account.Contacts.LastName controls
+also followed Id order in this fixture. The matching explicit field-order
+queries distinguish that result from Glade's previously captured behavior
+for both windows. The regression compares Glade directly with the captured sequence, and
+checks that the explicit native controls distinguish the orders.
+
+Both scratch orgs were deleted. Separate Dev Hub ScratchOrgInfo queries
+returned Deleted for both and the final org list contained neither.
+
+Follow-up on November 30 reran all 12 original cases and matched all 1,056
+observations, including the 48 prefix observations. A differential replay
+with eight rows kept the matched rows constant while varying the LIKE prefix.
+For both anonymous Apex and @IsTest at APIs 62.0 and 67.0, one- and
+two-character prefixes matched explicit Id order for Account.Name and
+Account.Contacts.LastName. On the same data, the three-character Account.Name
+prefix retained field order. Each query ran without a limit and with LIMIT 5.
+The four differential runs contribute 120 observations including explicit
+controls. The earlier re_order_default capture supplies the longer-prefix
+Contact.LastName field-order control. Both follow-up scratch orgs were deleted.

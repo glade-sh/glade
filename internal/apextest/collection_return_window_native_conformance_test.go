@@ -1,20 +1,9 @@
 package apextest
 
-import (
-	"reflect"
-	"testing"
-)
+import "testing"
 
 func TestCollectionReturnWindowNativeConformance(t *testing.T) {
-	runInnerTypeNativeConformanceWithComparison(t, "collection_return_window", "ReturnWindowProbeTest", func(t *testing.T, got, want any) {
-		local, native := got.(map[string]any), want.(map[string]any)
-		for _, key := range []string{"alias", "callee", "callback", "mapList", "mapClear", "unrelated"} {
-			if !reflect.DeepEqual(local[key], native[key]) {
-				t.Errorf("%s: native=%v; local=%v", key, native[key], local[key])
-			}
-		}
-		// Keep the static-only mismatch visible without asserting a known
-		// unsupported observation as conformance. The complete native row is retained.
-		t.Logf("static-only alias observation (not conformance credit): native=%v; local=%v", native["static"], local["static"])
-	}, "62.0", "67.0")
+	// Grid row anonfixture-8e10eebb4045b4d4f8b818e9 also captures the
+	// static-field alias append at every API version from 50.0 through 68.0.
+	runInnerTypeNativeConformance(t, "collection_return_window", "ReturnWindowProbeTest", "62.0", "67.0")
 }

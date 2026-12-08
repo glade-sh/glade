@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/glade-sh/glade/internal/flagparse"
 	"io"
 	"io/fs"
 	"os"
@@ -85,8 +86,10 @@ func runDevStatus(args []string, w io.Writer) error {
 				return err
 			}
 			root = value
+		case "--json", "-j":
+			requestJSONOutput(w, true)
 		default:
-			return fmt.Errorf("unknown flag %q", args[i])
+			return usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	p, err := project.Load(root)
@@ -137,7 +140,6 @@ func devDisplayRoot(inputRoot, loadedRoot string) string {
 }
 
 func shellPathArg(path string) string {
-	path = strings.TrimSpace(path)
 	if path == "" {
 		return "."
 	}
@@ -165,7 +167,7 @@ func countDevApexTypes(index typesys.Index) (classes int, tests int) {
 	return classes, tests
 }
 
-func runDevTest(ctx context.Context, args []string, w io.Writer, progressW io.Writer) (testreport.Run, error) {
+func runDevTest(ctx context.Context, args []string, w io.Writer, progressW io.Writer) (finalRun testreport.Run, finalErr error) {
 	root := "."
 	outRoot := filepath.Join(".glade", "runs")
 	filter := ""
@@ -173,6 +175,7 @@ func runDevTest(ctx context.Context, args []string, w io.Writer, progressW io.Wr
 	failed := false
 	watchMode := false
 	watchOnce := false
+	jsonOut := false
 	progressArgs := []string{}
 	timeoutValue := ""
 	timeoutSet := false
@@ -218,6 +221,8 @@ func runDevTest(ctx context.Context, args []string, w io.Writer, progressW io.Wr
 		case "--watch-once":
 			watchMode = true
 			watchOnce = true
+		case "--json", "-j":
+			jsonOut = requestJSONOutput(w, true)
 		case "--progress", "--progress-json", "--no-progress", "--quiet":
 			progressArgs = append(progressArgs, args[i])
 		default:
@@ -225,15 +230,21 @@ func runDevTest(ctx context.Context, args []string, w io.Writer, progressW io.Wr
 				timeoutValue, timeoutSet = strings.TrimPrefix(args[i], "--test-timeout="), true
 				continue
 			}
-			return testreport.Run{}, fmt.Errorf("unknown flag %q", args[i])
+			return testreport.Run{}, usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	if watchMode {
+		if jsonOut {
+			return testreport.Run{}, jsonOutputConflict("dev test watch mode")
+		}
 		duration, source, err := resolveTestTimeout(timeoutValue, timeoutSet)
 		if err != nil {
 			return testreport.Run{}, err
 		}
 		return runDevWatch(ctx, root, outRoot, watchOnce, testTimeoutOptions(duration, source), w)
+	}
+	if err := rejectCommandJSONArtifactDestinations(w, cliArtifactDestination{Name: "latest.json", Path: filepath.Join(outRoot, "latest.json")}); err != nil {
+		return testreport.Run{}, err
 	}
 	testArgs := []string{"--project", root}
 	if timeoutSet {
@@ -248,6 +259,11 @@ func runDevTest(ctx context.Context, args []string, w io.Writer, progressW io.Wr
 			return testreport.Run{}, err
 		}
 		if failedFilter == "" {
+			if jsonOut {
+				env := testJSONEnvelope(testreport.Run{}, "", "")
+				env.Command = "dev test"
+				return testreport.Run{}, writeCLIJSONEnvelope(w, env)
+			}
 			fmt.Fprint(w, "No failed tests in latest run.\n")
 			return testreport.Run{}, nil
 		}
@@ -256,13 +272,40 @@ func runDevTest(ctx context.Context, args []string, w io.Writer, progressW io.Wr
 	if changed {
 		testArgs = append(testArgs, "--changed-since", "HEAD")
 	}
+	if jsonOut {
+		testArgs = append(testArgs, "--no-progress")
+	}
 	testArgs = append(testArgs, progressArgs...)
-	result, runErr := runTest(ctx, testArgs, io.Discard, progressW)
+	var progressReporter *cliTestProgressReporter
+	defer func() {
+		if output, ok := w.(*commandJSONBuffer); ok {
+			output.testProgress = progressReporter
+			return
+		}
+		progressReporter.finish(testCommandExitCode(finalRun, finalErr))
+	}()
+	// The nested run's report is discarded, but under --json its artifact
+	// checks must still see the real stdout.
+	var nestedW io.Writer = io.Discard
+	if output, ok := stagedJSONOutput(w); ok {
+		nestedW = &commandJSONBuffer{destination: output.destination, staged: true}
+	}
+	result, runErr := runTestWithProgress(ctx, testArgs, nestedW, progressW, func(reporter *cliTestProgressReporter) {
+		progressReporter = reporter
+	}, nil)
 	stopReason := testRunStopReason(ctx, result, runErr)
 	if runErr != nil && stopReason == "" {
 		return result, runErr
 	}
 	run, err := writeDevTestArtifacts(outRoot, root, result, nil)
+	if stopReason != "" && runErr == nil {
+		runErr = ctx.Err()
+	}
+	if jsonOut {
+		env := testJSONEnvelope(result, "", stopReason)
+		env.Command = "dev test"
+		return result, errors.Join(runErr, err, writeCLIJSONEnvelope(w, env))
+	}
 	if stopReason != "" {
 		return result, errors.Join(runErr, err, writeTestStoppedResult(w, result, "console", "", stopReason))
 	}
@@ -394,49 +437,49 @@ func watchDisplayRoot(root string) string {
 
 func runReport(ctx context.Context, args []string, w io.Writer, progressW io.Writer) error {
 	if len(args) == 0 || isHelpArg(args[0]) {
-		return errors.New("usage: glade report assess|cruft|refactor-proof|list|show latest|export latest|clean")
+		return flagparse.UsageError("usage: glade report assess|cruft|refactor-proof|list|show latest|export latest|clean")
 	}
 	switch args[0] {
 	case "assess", "cruft", "refactor-proof":
 		return runEnterpriseReport(ctx, args[0], args[1:], w, progressW)
 	case "list":
-		runsDir, err := parseReportRunsDirArgs(args[1:])
+		runsDir, err := parseReportRunsDirArgs(args[1:], w)
 		if err != nil {
 			return err
 		}
 		return runReportList(runsDir, w)
 	case "show":
 		if len(args) < 2 || args[1] != "latest" {
-			return errors.New("usage: glade report show latest [--runs-dir <path>] [--json]")
+			return flagparse.UsageError("usage: glade report show latest [--runs-dir <path>] [--json]")
 		}
-		runsDir, jsonOut, err := parseReportShowArgs(args[2:])
+		runsDir, jsonOut, err := parseReportShowArgs(args[2:], w)
 		if err != nil {
 			return err
 		}
 		return runReportShowLatest(runsDir, jsonOut, w)
 	case "github":
 		if len(args) < 2 || args[1] != "latest" {
-			return errors.New("usage: glade report github latest [--runs-dir <path>]")
+			return flagparse.UsageError("usage: glade report github latest [--runs-dir <path>]")
 		}
-		runsDir, err := parseReportRunsDirArgs(args[2:])
+		runsDir, err := parseReportRunsDirArgs(args[2:], w)
 		if err != nil {
 			return err
 		}
 		return runReportGitHubLatest(runsDir, w)
 	case "export":
 		if len(args) < 2 || args[1] != "latest" {
-			return errors.New("usage: glade report export latest --output <path> [--format zip|html] [--runs-dir <path>]")
+			return flagparse.UsageError("usage: glade report export latest --output <path> [--format zip|html] [--runs-dir <path>]")
 		}
-		runsDir, output, format, err := parseReportExportArgs(args[2:])
+		runsDir, output, format, err := parseReportExportArgs(args[2:], w)
 		if err != nil {
 			return err
 		}
 		if output == "" {
-			return errors.New("--output is required")
+			return flagparse.UsageError("--output is required")
 		}
 		return runReportExportLatest(runsDir, output, format, w)
 	case "clean":
-		runsDir, keep, err := parseReportCleanArgs(args[1:])
+		runsDir, keep, err := parseReportCleanArgs(args[1:], w)
 		if err != nil {
 			return err
 		}
@@ -447,11 +490,11 @@ func runReport(ctx context.Context, args []string, w io.Writer, progressW io.Wri
 		fmt.Fprintf(w, "Removed %d %s.\n", removed, pluralRun(removed))
 		return nil
 	default:
-		return fmt.Errorf("unknown report command %q", args[0])
+		return usageErrorf("unknown report command %q", args[0])
 	}
 }
 
-func parseReportShowArgs(args []string) (runsDir string, jsonOut bool, err error) {
+func parseReportShowArgs(args []string, w io.Writer) (runsDir string, jsonOut bool, err error) {
 	runsDir = filepath.Join(".glade", "runs")
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
@@ -461,16 +504,16 @@ func parseReportShowArgs(args []string) (runsDir string, jsonOut bool, err error
 				return "", false, err
 			}
 			runsDir = value
-		case "--json":
-			jsonOut = true
+		case "--json", "-j":
+			jsonOut = requestJSONOutput(w, true)
 		default:
-			return "", false, fmt.Errorf("unknown flag %q", args[i])
+			return "", false, usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	return runsDir, jsonOut, nil
 }
 
-func parseReportExportArgs(args []string) (runsDir string, output string, format string, err error) {
+func parseReportExportArgs(args []string, w io.Writer) (runsDir string, output string, format string, err error) {
 	runsDir = filepath.Join(".glade", "runs")
 	format = "zip"
 	for i := 0; i < len(args); i++ {
@@ -493,19 +536,21 @@ func parseReportExportArgs(args []string) (runsDir string, output string, format
 				return "", "", "", err
 			}
 			format = strings.ToLower(strings.TrimSpace(value))
+		case "--json", "-j":
+			requestJSONOutput(w, true)
 		default:
-			return "", "", "", fmt.Errorf("unknown flag %q", args[i])
+			return "", "", "", usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	switch format {
 	case "zip", "html":
 	default:
-		return "", "", "", errors.New("--format must be zip or html")
+		return "", "", "", flagparse.UsageError("--format must be zip or html")
 	}
 	return runsDir, output, format, nil
 }
 
-func parseReportRunsDirArgs(args []string) (runsDir string, err error) {
+func parseReportRunsDirArgs(args []string, w io.Writer) (runsDir string, err error) {
 	runsDir = filepath.Join(".glade", "runs")
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
@@ -515,14 +560,16 @@ func parseReportRunsDirArgs(args []string) (runsDir string, err error) {
 				return "", err
 			}
 			runsDir = value
+		case "--json", "-j":
+			requestJSONOutput(w, true)
 		default:
-			return "", fmt.Errorf("unknown flag %q", args[i])
+			return "", usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	return runsDir, nil
 }
 
-func parseReportCleanArgs(args []string) (runsDir string, keep int, err error) {
+func parseReportCleanArgs(args []string, w io.Writer) (runsDir string, keep int, err error) {
 	runsDir = filepath.Join(".glade", "runs")
 	keep = 10
 	for i := 0; i < len(args); i++ {
@@ -540,11 +587,13 @@ func parseReportCleanArgs(args []string) (runsDir string, keep int, err error) {
 			}
 			parsed, parseErr := strconv.Atoi(value)
 			if parseErr != nil || parsed < 0 {
-				return "", 0, errors.New("--keep must be a non-negative integer")
+				return "", 0, flagparse.UsageError("--keep must be a non-negative integer")
 			}
 			keep = parsed
+		case "--json", "-j":
+			requestJSONOutput(w, true)
 		default:
-			return "", 0, fmt.Errorf("unknown flag %q", args[i])
+			return "", 0, usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	return runsDir, keep, nil
@@ -637,6 +686,9 @@ func runReportGitHubLatest(runsDir string, w io.Writer) error {
 }
 
 func runReportExportLatest(runsDir, output string, format string, w io.Writer) error {
+	if err := rejectCommandJSONArtifactDestinations(w, cliArtifactDestination{Name: "--output", Path: output}); err != nil {
+		return err
+	}
 	latest, err := readLatest(runsDir)
 	if err != nil {
 		return err
@@ -1716,7 +1768,7 @@ func parseWatchBackend(value string) (watch.Backend, error) {
 	case watch.BackendPoll:
 		return watch.BackendPoll, nil
 	default:
-		return "", fmt.Errorf("unknown watch backend %q (expected auto, native, or poll)", value)
+		return "", usageErrorf("unknown watch backend %q (expected auto, native, or poll)", value)
 	}
 }
 

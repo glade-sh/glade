@@ -1,0 +1,20 @@
+@IsTest private class FilterProbe__API__ {
+ static String obs(String columns, String mode) {
+  try {
+   List<List<SObject>> rows=Search.query('FIND \'quotednumericnomatch\' IN ALL FIELDS RETURNING Account('+columns+')'+mode);
+   return String.valueOf(rows[0].size());
+  } catch(Exception e) { return e.getTypeName()+'|'+e.getMessage(); }
+ }
+ @IsTest static void capture() {
+  Map<String,String> r=new Map<String,String>();
+  r.put('filter',obs('Id WHERE Note__c = \'3\'',''));
+  r.put('visible',obs('Id WHERE Name = \'3\'',''));
+  r.put('projection',obs('Note__c',''));
+  r.put('combined',obs('Note__c WHERE Note__c = \'3\'',''));
+  if (__API__ >= 57) {
+   r.put('user',obs('Id WHERE Note__c = \'3\'',' WITH USER_MODE'));
+   r.put('system',obs('Id WHERE Note__c = \'3\'',' WITH SYSTEM_MODE'));
+  }
+  System.assert(false,'OBS|'+JSON.serialize(r));
+ }
+}

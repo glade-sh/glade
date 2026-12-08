@@ -8,6 +8,7 @@ export GOMAXPROCS="${GOMAXPROCS:-2}"
 
 git diff --check
 scripts/release-tools-lockstep.sh "$ROOT" "${GLADE_TOOLS_DIR:-$ROOT/../glade-tools}"
+python3 scripts/release-licenses.py
 npm run release:check --prefix site
 scripts/ci-go-test.sh local-release
 scripts/smoke.sh

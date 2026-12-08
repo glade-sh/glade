@@ -1,0 +1,9 @@
+origin_branch=an archived campaign branch scratch org
+source_api_binding=ApexClass metadata
+cleanup=verified in the source family README
+route=saved Apex class deployment and selected @IsTest method
+api_versions=50.0-68.0
+native_boundary=none observed
+758ee529024a8bc621395a1132bf8662b22f65341f3ddd76dfc6d9f7201ab342  cases.tsv
+c0ddf34b3fc5d213ba063415fdf10812c501054596ba8bc8955c4c674618415e  org.tsv
+88ac94cae3ba7fdb3e909f26869115b55d2d8445feaebd4d910da6d996a15966  ./Gatef153fc40f5b67f12.cls

@@ -1,0 +1,7 @@
+# Order account validation
+
+The November 24–25, 2026 native grid retained the explicit-clear outcomes at APIs 50.0, 58.0, 62.0, and 68.0 in `order-account-clear-required.md` (`loose-89ff249d8d66d647fe6bb15b`).
+The API 67.0 explicit-clear outcome is from `../nulls_order_clear_update_boundary/org.tsv`.
+The omission outcomes, including the complete field list, are from `../nulls_order_required_more/org.tsv` at APIs 62.0 and 67.0.
+The clear probe recorded only status and message.
+The API 62.0 and 67.0 saved default and system insert rows replay the three-row dynamic construction from ../nulls_order_standard_lookups_followup. The API 67.0 default-mode exception identifies the loaded TotalAmount field. In native anonymous Apex at both versions, a loaded Order has TotalAmount 0.0 and a missing AccountId reports Select an account. A plain constructor leaves TotalAmount null and returns the missing-account error in both routes.

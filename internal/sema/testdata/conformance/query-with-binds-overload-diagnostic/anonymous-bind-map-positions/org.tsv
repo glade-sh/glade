@@ -1,0 +1,5 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+neighbor_048_pairs	60.0	anonymous	false	false	line=1;column=31;Method does not exist or incorrect signature: void queryWithBinds(String, Map<String,Object>) from the type Database	n/a	n/a	n/a
+neighbor_048_pairs	68.0	anonymous	false	false	line=1;column=31;Method does not exist or incorrect signature: void queryWithBinds(String, Map<String,Object>) from the type Database	n/a	n/a	n/a
+neighbor_048_variable	60.0	anonymous	false	false	line=1;column=49;Method does not exist or incorrect signature: void queryWithBinds(String, Map<String,Object>) from the type Database	n/a	n/a	n/a
+neighbor_048_variable	68.0	anonymous	false	false	line=1;column=49;Method does not exist or incorrect signature: void queryWithBinds(String, Map<String,Object>) from the type Database	n/a	n/a	n/a

@@ -1,0 +1,12 @@
+List<String> results = new List<String>();
+String upper = '001' + '00000000000A';
+String lower = upper.toLowerCase();
+Id one = (Id)upper;
+Id two = (Id)lower;
+results.add('id=' + (one == two));
+results.add('string=' + (upper == lower));
+results.add('idString=' + (one == lower));
+results.add('set=' + new Set<Id>{one,two}.size());
+results.add('map=' + new Map<Id,String>{one => 'found'}.get(two));
+results.add('list=' + new List<Id>{one}.contains(two));
+System.assert(false, 'OBS|' + String.join(results, '|'));

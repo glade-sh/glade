@@ -3,8 +3,8 @@ package gladecli
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
+	"github.com/glade-sh/glade/internal/flagparse"
 	"io"
 	"os"
 	"os/exec"
@@ -44,12 +44,12 @@ func runEditorWithCommandDeps(ctx context.Context, args []string, w io.Writer, d
 		return err
 	}
 	if len(args) < 2 {
-		return errors.New("usage: glade editor <install|doctor> vscode [--vsix <path>] [--editor <code|cursor|windsurf>] [--force] [--json]")
+		return flagparse.UsageError("usage: glade editor <install|doctor> vscode [--vsix <path>] [--editor <code|cursor|windsurf>] [--force] [--json]")
 	}
 	command := args[0]
 	target := args[1]
 	if target != "vscode" {
-		return fmt.Errorf("unsupported editor target %q", target)
+		return usageErrorf("unsupported editor target %q", target)
 	}
 	switch command {
 	case "install":
@@ -57,7 +57,7 @@ func runEditorWithCommandDeps(ctx context.Context, args []string, w io.Writer, d
 	case "doctor":
 		return runEditorDoctor(args[2:], w, deps)
 	default:
-		return fmt.Errorf("unknown editor command %q", command)
+		return usageErrorf("unknown editor command %q", command)
 	}
 }
 
@@ -68,21 +68,23 @@ func runEditorInstall(ctx context.Context, args []string, w io.Writer, deps edit
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--editor":
-			if i+1 >= len(args) {
-				return errors.New("--editor requires a value")
+			value, err := takeFlagValue(args, &i, "--editor requires a value")
+			if err != nil {
+				return err
 			}
-			editor = args[i+1]
-			i++
+			editor = value
 		case "--vsix":
-			if i+1 >= len(args) {
-				return errors.New("--vsix requires a value")
+			value, err := takePathFlagValue(args, &i, "--vsix requires a value")
+			if err != nil {
+				return err
 			}
-			vsix = args[i+1]
-			i++
+			vsix = value
 		case "--force":
 			force = true
+		case "--json", "-j":
+			requestJSONOutput(w, true)
 		default:
-			return fmt.Errorf("unknown flag %q", args[i])
+			return usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	if vsix == "" {
@@ -108,8 +110,9 @@ func runEditorInstall(ctx context.Context, args []string, w io.Writer, deps edit
 	}
 	out, err := deps.run(ctx, editorPath, installArgs...)
 	if err != nil {
-		if len(out) > 0 {
-			fmt.Fprint(w, string(out))
+		// The editor's own diagnostic belongs with the error on stderr.
+		if detail := strings.TrimSpace(string(out)); detail != "" {
+			return fmt.Errorf("%s --install-extension failed: %w: %s", editorPath, err, detail)
 		}
 		return fmt.Errorf("%s --install-extension failed: %w", editorPath, err)
 	}
@@ -123,15 +126,15 @@ func runEditorDoctor(args []string, w io.Writer, deps editorCommandDeps) error {
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--editor":
-			if i+1 >= len(args) {
-				return errors.New("--editor requires a value")
+			value, err := takeFlagValue(args, &i, "--editor requires a value")
+			if err != nil {
+				return err
 			}
-			editor = args[i+1]
-			i++
-		case "--json":
-			jsonOut = true
+			editor = value
+		case "--json", "-j":
+			jsonOut = requestJSONOutput(w, true)
 		default:
-			return fmt.Errorf("unknown flag %q", args[i])
+			return usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	report := editorDoctorReport{Target: "vscode"}
@@ -196,7 +199,7 @@ type editorBundledVSIX struct {
 func resolveEditorCommand(editor string, deps editorCommandDeps) (string, error) {
 	name := editorCommandName(editor)
 	if name == "" {
-		return "", fmt.Errorf("unsupported editor %q", editor)
+		return "", usageErrorf("unsupported editor %q", editor)
 	}
 	path, err := deps.lookPath(name)
 	if err != nil {

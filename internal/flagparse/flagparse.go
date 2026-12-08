@@ -5,6 +5,11 @@ import (
 	"strings"
 )
 
+// UsageError reports invalid command-line syntax.
+type UsageError string
+
+func (e UsageError) Error() string { return string(e) }
+
 type Flag struct {
 	Name     string
 	Short    string
@@ -66,12 +71,15 @@ func (p *Parser) Parse(args []string) (Result, error) {
 	for i := 0; i < len(args); i++ {
 		arg := args[i]
 		if arg == "--" {
+			if !p.allowPositionals && i+1 < len(args) {
+				return result, UsageError(fmt.Sprintf("unexpected argument %q", args[i+1]))
+			}
 			result.Positionals = append(result.Positionals, args[i+1:]...)
 			return result, nil
 		}
 		if !strings.HasPrefix(arg, "-") || arg == "-" {
 			if !p.allowPositionals {
-				return result, fmt.Errorf("unexpected argument %q", arg)
+				return result, UsageError(fmt.Sprintf("unexpected argument %q", arg))
 			}
 			result.Positionals = append(result.Positionals, arg)
 			continue
@@ -90,10 +98,10 @@ func (p *Parser) Parse(args []string) (Result, error) {
 			value := inlineValue
 			if !hasInlineValue {
 				if i+1 >= len(args) {
-					return result, fmt.Errorf("%s requires a value", canonical)
+					return result, UsageError(fmt.Sprintf("%s requires a value", canonical))
 				}
 				if strings.HasPrefix(args[i+1], "-") && args[i+1] != "-" {
-					return result, fmt.Errorf("%s requires a value", canonical)
+					return result, UsageError(fmt.Sprintf("%s requires a value", canonical))
 				}
 				value = args[i+1]
 				i++
@@ -103,7 +111,7 @@ func (p *Parser) Parse(args []string) (Result, error) {
 			continue
 		}
 		if hasInlineValue {
-			return result, fmt.Errorf("%s does not take a value", canonical)
+			return result, UsageError(fmt.Sprintf("%s does not take a value", canonical))
 		}
 		result.bools[canonical] = true
 	}
@@ -155,9 +163,9 @@ func (p *Parser) canonicalName(name string) (string, bool) {
 func (p *Parser) unknownFlag(name string) error {
 	normalized := normalizeInputFlag(name)
 	if suggestion := closestFlag(normalized, p.knownFlags()); suggestion != "" {
-		return fmt.Errorf("unknown flag %q; did you mean %q?", name, suggestion)
+		return UsageError(fmt.Sprintf("unknown flag %q; did you mean %q?", name, suggestion))
 	}
-	return fmt.Errorf("unknown flag %q", name)
+	return UsageError(fmt.Sprintf("unknown flag %q", name))
 }
 
 func (p *Parser) knownFlags() []string {

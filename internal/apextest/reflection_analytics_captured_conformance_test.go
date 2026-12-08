@@ -49,6 +49,13 @@ func runReflectionAnalyticsCaptured(t *testing.T, family string, matched, carrie
 	}
 	seen := map[string]bool{}
 	actualMatched, actualCarried := 0, 0
+	// Consecutive observations often change only the anonymous body. Keep the
+	// last project alive across its rows. Bound retained indexes and linked VMs
+	// to one fixture, independent of the size of the native matrix.
+	newProjectRoot := t.TempDir
+	var previous *reflectionAnalyticsCell
+	var index typesys.Index
+	var runner *conformanceRunner
 	for _, cell := range data.Cells {
 		key := cell.Context + "/" + cell.API + "/" + cell.Route + "/" + cell.ID
 		if cell.ID == "" || seen[key] || !json.Valid(cell.Native) {
@@ -88,9 +95,19 @@ func runReflectionAnalyticsCaptured(t *testing.T, family string, matched, carrie
 				kind = "category"
 			}
 			counts.TrackKind(t, cell.Route, kind, 1)
-			index := reflectionAnalyticsIndex(t, cell)
-			org := orgFromIndex(index)
-			org.APIVersion = cell.API
+			if previous == nil || previous.API != cell.API || previous.Context != cell.Context || !reflect.DeepEqual(previous.Source.Classes, cell.Source.Classes) {
+				index = reflectionAnalyticsIndex(t, newProjectRoot(), cell)
+				previous = &cell
+				runner = nil
+			}
+			rowMachine := func() *vm.VM {
+				t.Helper()
+				if runner == nil {
+					org := projectConformanceOrg(t, index, cell.API)
+					runner = newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
+				}
+				return runner.newMachine()
+			}
 			analysis := sema.Analyze(index)
 			diagnostics := append(append([]diagnostic.Diagnostic{}, index.Diagnostics...), analysis.Diagnostics...)
 			want := listSObjectCastExpected{Outcome: cell.Outcome, Primary: cell.Primary}
@@ -103,8 +120,7 @@ func runReflectionAnalyticsCaptured(t *testing.T, family string, matched, carrie
 				if cell.Outcome == "reject" {
 					return
 				}
-				runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-				_, execErr = runner.execute(program)
+				_, execErr = rowMachine().Execute(program)
 			} else if cell.Route == "istest" {
 				listSObjectCastCompile(t, want, diagnostics, nil)
 				if cell.Outcome == "reject" {
@@ -120,8 +136,7 @@ func runReflectionAnalyticsCaptured(t *testing.T, family string, matched, carrie
 				if methodErrors[key] != nil || programErrors[key] != nil {
 					t.Fatalf("named compile: %v %v", methodErrors[key], programErrors[key])
 				}
-				runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-				machine := runner.newMachine()
+				machine := rowMachine()
 				if err := machine.RegisterMethod(methods[key]); err != nil {
 					t.Fatal(err)
 				}
@@ -138,7 +153,7 @@ func runReflectionAnalyticsCaptured(t *testing.T, family string, matched, carrie
 	}
 }
 
-func reflectionAnalyticsIndex(t *testing.T, cell reflectionAnalyticsCell) typesys.Index {
+func reflectionAnalyticsIndex(t *testing.T, root string, cell reflectionAnalyticsCell) typesys.Index {
 	t.Helper()
 	namespace := ""
 	if cell.Context == "sameNamespace" {
@@ -146,7 +161,6 @@ func reflectionAnalyticsIndex(t *testing.T, cell reflectionAnalyticsCell) typesy
 	} else if cell.Context != "unpackaged" {
 		t.Fatalf("invalid context: %s", cell.Context)
 	}
-	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"namespace":%q,"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, namespace, cell.API))
 	for name, source := range cell.Source.Classes {
 		path := filepath.Join(root, "force-app/main/default/classes", name+".cls")

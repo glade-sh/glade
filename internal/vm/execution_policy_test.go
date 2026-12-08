@@ -76,6 +76,25 @@ func TestElasticAsyncLimitKeysAPI67(t *testing.T) {
 	}
 }
 
+// The API 63 release note scales the concurrent long-running Apex requests
+// limit by org licenses. Native OrgLimits carries no concurrent long-running
+// entry at either API 62.0 or 63.0 (org-limits-concurrent capture: 75 keys at
+// both versions, the same concurrent-named entries, no Apex-requests key), so
+// the scaling is org state with no API-version-gated Apex-readable surface.
+// NATIVE OrgLimits no concurrent long-running key org-limits-concurrent/org.tsv anonymous 62.0 63.0
+func TestOrgLimitsNoConcurrentLongRunningEntry(t *testing.T) {
+	for _, version := range []string{"62.0", "63.0"} {
+		machine := New(io.Discard)
+		machine.currentMethod = Method{APIVersion: version}
+		for _, limit := range machine.orgLimitValues() {
+			name := strings.ToLower(limit.Fields["name"].String())
+			if strings.Contains(name, "concurrent") && strings.Contains(name, "long") {
+				t.Fatalf("API %s lists %s; native lists no concurrent long-running entry", version, name)
+			}
+		}
+	}
+}
+
 func TestDefaultSharingAndInheritedSharingResolution(t *testing.T) {
 	machine := New(io.Discard)
 	machine.currentMethod = Method{APIVersion: "67.0"}

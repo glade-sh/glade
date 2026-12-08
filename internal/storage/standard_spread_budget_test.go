@@ -26,14 +26,14 @@ func setSpreadBudget(t *testing.T, fields int) {
 // liveTemplateFields counts the fields held by cells that are built and not
 // evicted. groups counts the groups with at least one such cell.
 func liveTemplateFields() (fields, groups int) {
-	seen := map[[4]any]bool{}
+	seen := map[[5]any]bool{}
 	spreadTemplates.Range(func(k, v any) bool {
 		cell := v.(*spreadTemplateCell)
 		if cell.evicted || !cell.done.Load() || !cell.ok {
 			return true
 		}
 		key := k.(spreadTemplateKey)
-		seen[[4]any{key.phase, key.signature, key.multiCurr, key.recordType}] = true
+		seen[[5]any{key.phase, key.signature, key.multiCurr, key.recordType, key.legacy}] = true
 		fields += len(cell.state.Definition.Fields)
 		return true
 	})
@@ -71,7 +71,7 @@ func groupCellNames(probe *OrgState) []string {
 	var names []string
 	spreadTemplates.Range(func(k, _ any) bool {
 		key := k.(spreadTemplateKey)
-		if key.phase == want.phase && key.signature == want.signature && key.multiCurr == want.multiCurr && key.recordType == want.recordType {
+		if key.phase == want.phase && key.signature == want.signature && key.multiCurr == want.multiCurr && key.recordType == want.recordType && key.legacy == want.legacy {
 			names = append(names, key.object)
 		}
 		return true
@@ -216,6 +216,43 @@ func TestSpreadObjectUntouchedAcrossEviction(t *testing.T) {
 	}
 	if after := answer(); !reflect.DeepEqual(before, after) {
 		t.Fatalf("untouched answers changed across eviction:\nbefore %v\nafter  %v", before, after)
+	}
+}
+
+func TestLegacySpreadUntouchedRebuildKeepsTemplateProfilesSeparate(t *testing.T) {
+	resetSpreadMemos(t)
+	legacy := legacyFeatureSpread(standardSpreadShaped, "StateAndCountryPicklist")
+	legacy.Features = []string{"StateAndCountryPicklist"}
+	if _, ok := installSpreadObject(&legacy, "User"); !ok {
+		t.Fatal("could not install User in the legacy org")
+	}
+	if _, ok := ResolveFieldName(legacy.Objects["User"].Definition, "", "CountryCode"); !ok {
+		t.Fatal("enabled User template lacks CountryCode")
+	}
+	legacy.Features = nil
+
+	// Model both groups having been evicted without materializing the spread.
+	offKey := spreadTemplateKey{phase: standardSpreadShaped, object: "User"}
+	onKey := offKey
+	onKey.signature = "StateAndCountryPicklist"
+	spreadTemplates.Store(offKey, spreadTemplateTombstone)
+	spreadTemplates.Store(onKey, spreadTemplateTombstone)
+
+	if !legacy.SpreadObjectUntouched("User") {
+		t.Error("installed User no longer matches its template after eviction")
+	}
+	if _, installed := legacy.Objects["Organization"]; installed {
+		t.Error("untouched check installed Organization")
+	}
+
+	disabled := NewOrgState()
+	disabled.StandardSpread = standardSpreadShaped
+	disabled.Features = []string{}
+	if _, ok := installSpreadObject(&disabled, "User"); !ok {
+		t.Fatal("could not install User in the disabled org")
+	}
+	if _, ok := ResolveFieldName(disabled.Objects["User"].Definition, "", "CountryCode"); ok {
+		t.Error("legacy User template exposed CountryCode in the disabled org")
 	}
 }
 

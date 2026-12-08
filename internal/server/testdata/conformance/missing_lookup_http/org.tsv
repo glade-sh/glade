@@ -1,0 +1,19 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G5-12	62.0	REST POST	n/a	false	HTTP 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	62.0	Composite	n/a	false	HTTP 200 / subrequest 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	62.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; ID15	n/a	n/a	0
+G5-12	62.0	Lightning UI API	n/a	false	HTTP 403; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY in output.errors; fieldErrors {}; ID15	n/a	n/a	0
+G5-12	62.0	REST query	n/a	true	HTTP 200; zero matching parents before create and no named rows persisted	n/a	n/a	0
+G5-12-placeholder	62.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	62.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	62.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
+G5-12-placeholder	62.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0
+G5-12	67.0	REST POST	n/a	false	HTTP 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	67.0	Composite	n/a	false	HTTP 200 / subrequest 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	67.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; ID15	n/a	n/a	0
+G5-12	67.0	Lightning UI API	n/a	false	HTTP 403; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY in output.errors; fieldErrors {}; ID15	n/a	n/a	0
+G5-12	67.0	REST query	n/a	true	HTTP 200; zero matching parents before create and no named rows persisted	n/a	n/a	0
+G5-12-placeholder	67.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	67.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	67.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
+G5-12-placeholder	67.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0

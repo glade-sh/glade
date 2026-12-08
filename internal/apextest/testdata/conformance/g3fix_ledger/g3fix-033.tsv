@@ -1,0 +1,3 @@
+cluster	status	api_versions	evidence
+U0043	FIXED	50.0-61.0,63.0-66.0	internal/apextest/testdata/conformance/standard_custom_field_admin/partial_insert/org.tsv:2, internal/apextest/testdata/conformance/standard_custom_field_admin/partial_insert/org.tsv:3, internal/apextest/testdata/conformance/standard_custom_field_admin/partial_insert/org.tsv:4
+U0167	FIXED	50.0-61.0,63.0-66.0	internal/apextest/testdata/conformance/standard_custom_field_admin/partial_insert/org.tsv:5

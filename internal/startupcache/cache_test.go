@@ -81,3 +81,38 @@ func TestValidatedInputDigestDetectsMetadataPreservingConfigMutation(t *testing.
 		t.Fatal("metadata-preserving config mutation did not create a new validated input generation")
 	}
 }
+
+func TestCustomLabelValueSemanticsRejectsLegacyProjectCache(t *testing.T) {
+	root := t.TempDir()
+	writeStartupCacheTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"62.0"}`)
+	writeStartupCacheTestFile(t, filepath.Join(root, "force-app/main/default/labels/CustomLabels.labels-meta.xml"),
+		`<CustomLabels><labels><fullName>Greeting</fullName><value>&#160;Hello</value></labels></CustomLabels>`)
+	loaded, err := project.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	proof, err := ValidateInputWithSourceDigests(root, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entry, err := NewEntryWithValidatedInput(proof, storage.NewOrgState(), CompiledRuntime{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !Fresh(&entry, root, Version) ||
+		!freshManifestWithValidatedInput(entry.Version, entry.ProjectRoot, entry.PlatformABI, entry.Manifest, root, Version, proof) {
+		t.Fatal("current custom label manifest must be fresh")
+	}
+
+	// Omit the label semantics from the project digest to model an old entry
+	// whose saved file fingerprints still match the same files on disk.
+	loaded.LabelFiles = nil
+	entry.Manifest.ProjectDigest, err = semanticProjectDigest(root, loaded, entry.Manifest.Features)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if Fresh(&entry, root, Version) ||
+		freshManifestWithValidatedInput(entry.Version, entry.ProjectRoot, entry.PlatformABI, entry.Manifest, root, Version, proof) {
+		t.Fatal("legacy custom label manifest must be stale")
+	}
+}

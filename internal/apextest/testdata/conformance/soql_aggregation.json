@@ -1672,12 +1672,6 @@
   ],
   "remaining": [
     {
-      "id": "R218",
-      "owner": "query locators",
-      "reason": "FOR UPDATE requires query row locking; the native backend rejection differs from Glade's explicit unsupported locking boundary.",
-      "expected": "UNCAUGHT|System.UnexpectedException: common.exception.SfdcSqlException: ERROR: column \"_SAYONARA_ALIAS0.t.ID\" must appear in the GROUP BY clause or be used in an aggregate function"
-    },
-    {
       "id": "N015",
       "owner": "security access",
       "reason": "Explicit SYSTEM_MODE countQueryWithBinds is rejected in native anonymous Apex; Glade permits it, requiring access-mode enforcement outside aggregation.",
@@ -1703,7 +1697,7 @@
       "R218",
       "R219"
     ],
-    "orgTSVMissingReason": "The API 68.0 org.tsv records no answer for these rows. R218 is also carried.",
+    "orgTSVMissingReason": "The original API 68.0 org.tsv records no answer for these rows. The uncaught recapture records all six.",
     "controlsUnobserved": [
       "N001",
       "N002",
@@ -1760,16 +1754,14 @@
         "R212",
         "R213",
         "R217",
+        "R218",
         "R219",
         "Q007"
       ],
-      "carried": [
-        "R218"
-      ],
-      "carriedReason": "R218 keeps its existing query locators and cursors carry; its native text also carries a per-connection identifier that is not deterministic.",
       "source": "native-capture",
       "sha256": "7094d729dfb3c868b810c4b000f3693d2a24b38d6ed47582ecd7c9c98bd91b20"
     },
+    "aggregateLockTSV": "native-capture",
     "orgTSV": "native-capture",
     "orgRowsSHA256": "49af6d3b99581b35429d64b153d31b9c671b053abafaea8f4238b4436ab44189"
   }

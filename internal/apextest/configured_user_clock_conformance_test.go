@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/testreport"
 )
 
 const calendarFixture = "testdata/conformance/configured_user_clock"
@@ -94,6 +96,57 @@ func TestConfiguredUserClockNativeConformance(t *testing.T) {
 				if s := run.Summary(); s.Total != 1 || s.Passed != 1 {
 					data, _ := json.Marshal(run)
 					t.Fatalf("native %s: %s", r[2], data)
+				}
+			})
+		}
+	}
+}
+
+// Replay each named test at its captured UTC instant. The fixture signals its
+// observation with an assertion, so compare the original failure verbatim.
+func TestConfiguredUserClockCaptureReplay(t *testing.T) {
+	rows, err := readTSV(filepath.Join(calendarFixture, "native-calendar.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const methodCount = 3
+	const versionCount = 68 - 50 + 1
+	if len(rows) != 1+methodCount*versionCount {
+		t.Fatalf("got %d native rows, want %d", len(rows)-1, methodCount*versionCount)
+	}
+	payloads := make(map[[2]string]string)
+	for _, row := range rows[1:] {
+		if len(row) != 3 {
+			t.Fatalf("malformed native row %q", row)
+		}
+		payloads[[2]string{row[0], row[1]}] = row[2]
+	}
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
+		for _, method := range []string{"berlin", "german", "utc"} {
+			t.Run(api+"/"+method, func(t *testing.T) {
+				payload, ok := payloads[[2]string{api, method}]
+				if !ok {
+					t.Fatal("missing native observation")
+				}
+				var values []string
+				if err := json.Unmarshal([]byte(payload), &values); err != nil || len(values) != 20 {
+					t.Fatalf("invalid native calendar row %s", payload)
+				}
+				root := calendarSettingsFixture(t, api)
+				start := strings.Replace(values[0], " ", "T", 1) + "Z"
+				writeFile(t, filepath.Join(root, "glade.yml"), "test:\n  clock:\n    start: '"+start+"'\n")
+				const class = "CalendarSettingsObservation"
+				run := Run(loadTestIndex(t, root), Options{SelectedClasses: []string{class}, SelectedMethod: method, NoDiskCache: true})
+				if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
+					t.Fatalf("expected one named result, got %+v", run.Summary())
+				}
+				got := run.Suites[0].Cases[0]
+				if got.ClassName != class || got.MethodName != method || got.Status != testreport.StatusFail || got.Problem == nil || got.Problem.Type != "System.AssertException" {
+					t.Fatalf("unexpected calendar observation %+v", got)
+				}
+				if want := "Assertion Failed: CALENDAR_ROW|" + payload; got.Problem.Message != want {
+					t.Fatalf("got %q, want %q", got.Problem.Message, want)
 				}
 			})
 		}

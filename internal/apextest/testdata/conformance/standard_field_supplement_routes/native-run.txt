@@ -1,0 +1,19 @@
+# Lead inline SOQL capture
+
+The developer scratch-org capture ran saved Apex test classes sourced at
+67.0 and 68.0. Each inline query runs independently and reports its result
+through an assertion. The stock missing-column diagnostic was captured
+through the object name.
+
+Source: advisor commit 470754e2193c3a6d96cd64b3d24f52e1e54bf8c7,
+`archived-advisor/oracle/neighbor-probes-r3/G4/005/observations.tsv`.
+
+Explicit mode SELECT controls: `007/observations.tsv`.
+
+Implicit SELECT after the runtime field grant: `008/observations.tsv`.
+
+The Developer scratch-org recapture on 2026-11-26 ran an Account inline query
+whose bind helper calls `Database.query` against Lead. Both `ORDER BY` and
+`WHERE` on `LastTransferDate` succeeded at 66.0. Both raised the missing-column
+QueryException at 67.0 and 68.0 in anonymous Apex and saved @IsTest. Calling the
+helper directly produced the same native outcomes.

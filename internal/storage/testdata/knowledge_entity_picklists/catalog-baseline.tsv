@@ -1,0 +1,12 @@
+AIRecordInsight	TargetSobjectType	Knowledge__ka	-	UniversalAnomalyEventStoreFeed
+AIRecordInsight	TargetSobjectType	Knowledge__Feed	-	Knowledge__ka
+AIRecordInsight	TargetSobjectType	Knowledge__VoteStat	-	Knowledge__Feed
+AIRecordInsight	TargetSobjectType	Knowledge__ViewStat	-	Knowledge__VoteStat
+AIRecordInsight	TargetSobjectType	Knowledge__kav	-	Knowledge__ViewStat
+FieldPermissions	SobjectType	Knowledge__kav	Knowledge	JobProfile
+KnowledgeArticleVersion	ArticleType	Knowledge__kav	-	-
+MacroInstruction	Target	Tab.Knowledge__kav	Active Knowledge Tab	Tab.JobProfile
+Name	Type	Knowledge__ka	-	JobProfile
+Name	Type	Knowledge__kav	-	Knowledge__ka
+RecentlyViewed	Type	Knowledge__ka	-	JobProfile
+RecentlyViewed	Type	Knowledge__kav	-	Knowledge__ka

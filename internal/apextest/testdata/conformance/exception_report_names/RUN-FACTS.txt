@@ -1,0 +1,6 @@
+The table retains native Apex test failure rows captured November 24–25,
+2026, at source APIs 62.0 and 67.0. The VersionProbe files preserve the
+original source. The C1SelfUpdate case uses the source in the
+user_self_update fixture. ApprovalWithoutProcess exercises the recorded
+approval failure when no active process applies. The source column in
+org.tsv points to corresponding observations.

@@ -1,0 +1,4 @@
+id	api	route	observation
+fixture-60d3a4a28fc10fbc22fa	50.0	istest	"[{""exception_type"":""System.TypeException"",""message"":""Unsupported sobject type and/or version"",""method"":""observe"",""status"":""fail""}]"
+fixture-60d3a4a28fc10fbc22fa	51.0	istest	"[{""exception_type"":""System.AssertException"",""message"":""Assertion Failed: Expected: SENTINEL, Actual: api=62.0|present=true|absent=null|insertPresent=true|presentStatus=none|insertDisabled=true|hits=1|insertAbsent=false|status=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"",""method"":""observe"",""status"":""fail""}]"
+fixture-60d3a4a28fc10fbc22fa	62.0	istest	"[{""exception_type"":""System.AssertException"",""message"":""Assertion Failed: Expected: SENTINEL, Actual: api=62.0|present=true|absent=null|insertPresent=true|presentStatus=none|insertDisabled=true|hits=1|insertAbsent=false|status=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"",""method"":""observe"",""status"":""fail""}]"

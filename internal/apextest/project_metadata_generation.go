@@ -29,11 +29,14 @@ func (cache *sourceCache) captureProjectRuntimeMetadata(index typesys.Index, gen
 		if loaded, err := cache.capturedProjectSnapshot(index.Project.Root); err == nil {
 			capturedProject = &loaded
 			generation.standardDuplicateRules = loaded.StandardDuplicateRules
+			generation.orgShapeFeatures = project.RuntimeOrgShapeFeatures(loaded)
 			paths := append([]string(nil), loaded.ListViewFiles...)
 			paths = append(paths, resource.LayoutMetadataFiles(loaded)...)
 			paths = append(paths, resource.FolderItemMetadataFiles(loaded)...)
 			paths = append(paths, loaded.FlowFiles...)
 			paths = append(paths, loaded.NetworkFiles...)
+			paths = append(paths, loaded.SiteFiles...)
+			paths = append(paths, loaded.ExperienceBundleMetaFiles...)
 			paths = append(paths, loaded.PaymentGatewayProviderFiles...)
 			paths = append(paths, resource.NamedCredentialMetadataFiles(loaded)...)
 			paths = append(paths, loaded.PermissionSetGroupFiles...)
@@ -45,12 +48,22 @@ func (cache *sourceCache) captureProjectRuntimeMetadata(index typesys.Index, gen
 			paths = append(paths, resource.StandardValueSetTranslationMetadataFiles(loaded)...)
 			paths = append(paths, resource.SetupRecordMetadataFiles(loaded)...)
 			paths = append(paths, project.EmailServiceMetadataFiles(loaded)...)
-			if err := captureProviderAdapterGeneration(loaded, paths, bodies, generation, func(path string) ([]byte, error) { return readProjectMetadataFile(loaded, path) }); err != nil {
+			read := func(path string) ([]byte, error) { return readProjectMetadataFile(loaded, path) }
+			if err := captureProviderAdapterGeneration(loaded, paths, bodies, generation, read); err != nil {
 				return err
+			}
+			// Apps and unassigned permission sets use fallback records when
+			// unreadable. Capture readable files so their edits refresh app grants.
+			for _, files := range [][]string{loaded.ApplicationFiles, loaded.PermissionSetFiles} {
+				for _, path := range files {
+					_ = captureProjectMetadataInput(path, bodies, generation, read)
+				}
 			}
 			if err := captureVisualforceRuntimeInputs(loaded, generation); err != nil {
 				return err
 			}
+		} else {
+			generation.orgShapeFeatures = project.StandardFieldPolicyFeatures(project.Project{Root: index.Project.Root})
 		}
 	}
 	var loadedRoots []string
@@ -67,6 +80,7 @@ func (cache *sourceCache) captureProjectRuntimeMetadata(index typesys.Index, gen
 	defer cache.mu.Unlock()
 	cache.projectMetadataBodies = bodies
 	cache.projectMetadataPrepared = true
+	cache.projectOrgShapeFeatures = generation.orgShapeFeatures
 	cache.capturedProject = capturedProject
 	cache.runtimeSourceUnits = units
 	cache.recentVisualforce = generation.recentVisualforce
@@ -99,12 +113,23 @@ func captureVisualforceRuntimeInputs(p project.Project, generation *runtimeMetad
 		}
 	}
 	visit(p)
-	hasPages := false
+	// The Apex index can outlive a project config edit. Pages without their
+	// own API version use the fallback from the captured project.
 	for _, q := range projects {
-		hasPages = hasPages || len(q.VisualforcePageFiles) != 0
+		if len(q.VisualforcePageFiles) == 0 {
+			continue
+		}
+		if generation.visualforceAPIFallbacks == nil {
+			generation.visualforceAPIFallbacks = make(map[string]string)
+		}
+		generation.visualforceAPIFallbacks[q.Root] = q.SourceAPIVersion
+		if digest, exists, captured := q.SFDXManifestDigest(); captured {
+			path := filepath.Join(q.Root, "sfdx-project.json")
+			generation.inputs[path] = typesys.ApexMetadataInput{Present: exists, Digest: digest}
+		}
 	}
-	generation.hasVisualforcePages = hasPages
-	if !hasPages {
+	generation.hasVisualforcePages = len(generation.visualforceAPIFallbacks) != 0
+	if !generation.hasVisualforcePages {
 		return nil
 	}
 	var diskInputs []string
@@ -222,20 +247,24 @@ func dependencyAdminProfileFiles(p project.Project) []string {
 	return files
 }
 
+func captureProjectMetadataInput(path string, bodies map[string]string, generation *runtimeMetadataGeneration, read func(string) ([]byte, error)) error {
+	if _, exists := bodies[path]; exists {
+		return nil
+	}
+	data, err := read(path)
+	if err != nil {
+		return err
+	}
+	bodies[path] = string(data)
+	generation.inputs[path] = typesys.ApexMetadataInput{Present: true, Digest: sha256.Sum256(data)}
+	return nil
+}
+
 // captureProviderAdapterGeneration derives adapter paths from the same metadata
 // bytes stored in the generation, never a second read of a changing file.
 func captureProviderAdapterGeneration(p project.Project, paths []string, bodies map[string]string, generation *runtimeMetadataGeneration, read func(string) ([]byte, error)) error {
 	capture := func(path string) error {
-		if _, exists := bodies[path]; exists {
-			return nil
-		}
-		data, err := read(path)
-		if err != nil {
-			return err
-		}
-		bodies[path] = string(data)
-		generation.inputs[path] = typesys.ApexMetadataInput{Present: true, Digest: sha256.Sum256(data)}
-		return nil
+		return captureProjectMetadataInput(path, bodies, generation, read)
 	}
 	for _, path := range paths {
 		if err := capture(path); err != nil {

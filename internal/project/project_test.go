@@ -146,7 +146,7 @@ func TestLoadPreservesValidApexSourceAPIVersion(t *testing.T) {
 		wantError bool
 	}{
 		{raw: "", want: "65.0"},
-		{raw: "43.0", want: "43.0"},
+		{raw: "43.0", want: "50.0"},
 		{raw: "61.0", want: "61.0"},
 		{raw: "67.0", want: "67.0"},
 		{raw: "68.0", want: "68.0"},
@@ -166,6 +166,44 @@ func TestLoadPreservesValidApexSourceAPIVersion(t *testing.T) {
 				t.Fatalf("Load = %q, %v; want %q", got.SourceAPIVersion, err, test.want)
 			}
 		})
+	}
+}
+
+// A source version below the checked window floor runs at the floor's
+// behavior with one clear diagnostic naming the requested version, so no
+// silent parity claim is made for a version Glade has not checked.
+func TestLoadRunsBelowFloorSourceAtFloorWithOneWarning(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"43.0"}`)
+	got, err := Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.SourceAPIVersion != "50.0" {
+		t.Fatalf("Load source API version = %q, want the floor 50.0", got.SourceAPIVersion)
+	}
+	if len(got.SourceWarnings) != 1 {
+		t.Fatalf("SourceWarnings = %#v, want exactly one floor diagnostic", got.SourceWarnings)
+	}
+	for _, want := range []string{"43.0", "50.0"} {
+		if !strings.Contains(got.SourceWarnings[0], want) {
+			t.Fatalf("floor warning %q does not name %q", got.SourceWarnings[0], want)
+		}
+	}
+}
+
+func TestLoadKeepsAtFloorSourceSilent(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"50.0"}`)
+	got, err := Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.SourceAPIVersion != "50.0" {
+		t.Fatalf("Load source API version = %q, want 50.0", got.SourceAPIVersion)
+	}
+	if len(got.SourceWarnings) != 0 {
+		t.Fatalf("SourceWarnings = %#v, want none at the floor", got.SourceWarnings)
 	}
 }
 

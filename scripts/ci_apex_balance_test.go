@@ -112,14 +112,17 @@ func nShardHistoryFixture(t *testing.T, elapsed []float64) (string, []string) {
 		shards[i] = map[string]any{"index": i, "tests": names[i],
 			"estimatedDurationMillis": 0, "regex": "^(?:" + strings.Join(names[i], "|") + ")$"}
 	}
-	plan := map[string]any{"version": 1, "package": fixturePackage, "historyUsed": false, "shards": shards}
+	plan := marshalJSONFixture(t, map[string]any{"version": 1, "package": fixturePackage, "historyUsed": false, "shards": shards})
+	discovery := strings.Join(all, "\n") + "\n"
 	dirs := make([]string, len(elapsed))
 	for i := range dirs {
 		dirs[i] = filepath.Join(root, fmt.Sprint(i))
 		if err := os.Mkdir(dirs[i], 0700); err != nil {
 			t.Fatal(err)
 		}
-		writeJSONFixture(t, filepath.Join(dirs[i], "plan.json"), plan)
+		if err := os.WriteFile(filepath.Join(dirs[i], "plan.json"), plan, 0600); err != nil {
+			t.Fatal(err)
+		}
 		writeJSONFixture(t, filepath.Join(dirs[i], "selected-shard.json"), shards[i])
 		writeJSONFixture(t, filepath.Join(dirs[i], "validation-summary.json"), map[string]any{
 			"valid": true, "expected": names[i], "passed": names[i], "errors": []string{},
@@ -130,7 +133,7 @@ func nShardHistoryFixture(t *testing.T, elapsed []float64) (string, []string) {
 				fixturePackage, name, elapsed[i]/balanceFixtureTests)
 		}
 		for file, data := range map[string]string{
-			"discovery.txt": strings.Join(all, "\n") + "\n",
+			"discovery.txt": discovery,
 			"events.json":   events.String(),
 		} {
 			if err := os.WriteFile(filepath.Join(dirs[i], file), []byte(data), 0600); err != nil {

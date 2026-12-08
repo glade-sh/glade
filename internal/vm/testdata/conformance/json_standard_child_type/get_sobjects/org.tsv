@@ -1,0 +1,15 @@
+api	route	result
+62.0	anonymous	System.SObjectException: Invalid aggregate relationship Histories for User
+62.0	istest	System.SObjectException: Invalid aggregate relationship Histories for User
+63.0	anonymous	System.SObjectException: Invalid aggregate relationship Histories for User
+63.0	istest	System.SObjectException: Invalid aggregate relationship Histories for User
+64.0	anonymous	System.SObjectException: Invalid aggregate relationship Histories for User
+64.0	istest	System.SObjectException: Invalid aggregate relationship Histories for User
+65.0	anonymous	UserHistory
+65.0	istest	UserHistory
+66.0	anonymous	UserHistory
+66.0	istest	UserHistory
+67.0	anonymous	UserHistory
+67.0	istest	UserHistory
+68.0	anonymous	UserHistory
+68.0	istest	UserHistory

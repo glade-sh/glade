@@ -40,6 +40,10 @@ func TestLeadConvertFieldMappingNativeConformance(t *testing.T) {
 	runInnerTypeNativeConformance(t, "lead_convert_field_mapping", "LeadConvertMapProbeTest", "62.0", "67.0")
 }
 
+func TestLeadConvertTriggerErrorsNativeConformance(t *testing.T) {
+	runInnerTypeNativeConformance(t, "lead_convert_trigger_errors", "G4LeadConversionTest", "65.0")
+}
+
 func TestScratchCountryLocaleNativeConformance(t *testing.T) {
 	// The country in the scratch definition sets the default user's locale and
 	// time zone on the named test route and on the anonymous routes alike.

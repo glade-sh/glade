@@ -163,7 +163,7 @@ func TestInnerTypeReceiverNativeIRAndTextRoutes(t *testing.T) {
 									scopes, diags := a.collectBodyScopesWithLocalDeclMatches(typ, member, body, offset, string(source), base, typeModel, scan.localDeclMatches)
 									diagnostics = append(diagnostics, diags...)
 									diagnostics = append(diagnostics, a.checkBodyAssignments(typ, member, scan, offset, string(source), scopes, typeModel)...)
-									diagnostics = append(diagnostics, a.checkBodyReturns(typ, member, scan, offset, string(source), scopes, typeModel)...)
+									diagnostics = append(diagnostics, a.checkBodyReturns(typ, member, scan, offset, string(source), scopes, typeModel, nil)...)
 									diagnostics = append(diagnostics, a.checkBodyCalls(typ, member, body, offset, string(source), scopes, typeModel)...)
 								}
 							}

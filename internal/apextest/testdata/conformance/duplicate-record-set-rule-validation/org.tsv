@@ -1,0 +1,5 @@
+id	api	route	observation
+missingRule	62.0	istest	"{""statusCode"":""REQUIRED_FIELD_MISSING"",""message"":""Specify a value for the Duplicate Rule ID field."",""fields"":[]}"
+missingRule	67.0	istest	"{""statusCode"":""REQUIRED_FIELD_MISSING"",""message"":""Specify a value for the Duplicate Rule ID field."",""fields"":[]}"
+clearedRule	62.0	istest	"{""statusCode"":""REQUIRED_FIELD_MISSING"",""message"":""Specify a value for the Duplicate Rule ID field.""}"
+clearedRule	67.0	istest	"{""statusCode"":""REQUIRED_FIELD_MISSING"",""message"":""Specify a value for the Duplicate Rule ID field.""}"

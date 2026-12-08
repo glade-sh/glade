@@ -1,0 +1,1 @@
+Savepoint sp = Database.setSavepoint(); try { insert new Account(Name='INT6 null email probe'); } finally { Database.rollback(sp); }

@@ -345,3 +345,48 @@ func TestManagerByteLimitIncludesRetainedContainers(t *testing.T) {
 		t.Fatalf("container overhead did not participate in byte bound: %#v", stats)
 	}
 }
+
+// A request with Publish receives the cache write instead of having it
+// applied. The result is returned either way; the cache holds it only once
+// the caller runs the write.
+func TestManagerPublishDefersMemoryAndDiskWrites(t *testing.T) {
+	root := t.TempDir()
+	manager := NewManager(Limits{})
+	identity := testIdentity()
+	const relative = ".glade/semantic/result.json"
+	var writes []func()
+	request := Request{
+		Identity:     identity,
+		ProjectRoot:  root,
+		RelativePath: relative,
+		Publish:      func(write func()) { writes = append(writes, write) },
+	}
+	builds := 0
+	build := func() (sema.Result, error) {
+		builds++
+		return sema.Result{}, nil
+	}
+	if _, access, err := manager.GetOrCompute(context.Background(), request, build); err != nil || access.Source != SourceBuild {
+		t.Fatalf("first request: access=%+v err=%v", access, err)
+	}
+	if len(writes) != 1 || manager.Stats().Entries != 0 {
+		t.Fatalf("deferred writes = %d, entries = %d, want 1 and 0", len(writes), manager.Stats().Entries)
+	}
+	if _, err := Load(root, relative, identity); err == nil {
+		t.Fatal("result reached disk before its write was released")
+	}
+	// A dropped write leaves nothing behind: the next request builds again.
+	if _, _, err := manager.GetOrCompute(context.Background(), request, build); err != nil || builds != 2 {
+		t.Fatalf("second request: builds=%d err=%v", builds, err)
+	}
+	writes[1]()
+	if manager.Stats().Entries != 1 {
+		t.Fatalf("entries after the released write = %d, want 1", manager.Stats().Entries)
+	}
+	if _, err := Load(root, relative, identity); err != nil {
+		t.Fatalf("released write did not reach disk: %v", err)
+	}
+	if _, access, err := manager.GetOrCompute(context.Background(), request, build); err != nil || access.Source != SourceMemory || builds != 2 {
+		t.Fatalf("third request: access=%+v builds=%d err=%v", access, builds, err)
+	}
+}

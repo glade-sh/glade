@@ -1,0 +1,7 @@
+api	route	case	apex	native_observation
+62.0	anonymous	standalone_block	{ insert new BatchApexErrorEvent(); }	Compile error: DML operation Insert not allowed on BatchApexErrorEvent
+67.0	anonymous	standalone_block	{ insert new BatchApexErrorEvent(); }	Compile error: DML operation Insert not allowed on BatchApexErrorEvent
+62.0	anonymous	enhanced_for	for (Integer n : new List<Integer>{1}) { insert new BatchApexErrorEvent(); }	Compile error: DML operation Insert not allowed on BatchApexErrorEvent
+67.0	anonymous	enhanced_for	for (Integer n : new List<Integer>{1}) { insert new BatchApexErrorEvent(); }	Compile error: DML operation Insert not allowed on BatchApexErrorEvent
+62.0	anonymous	run_as	System.runAs(new User(Id = UserInfo.getUserId())) { insert new BatchApexErrorEvent(); }	Compile error: DML operation Insert not allowed on BatchApexErrorEvent
+67.0	anonymous	run_as	System.runAs(new User(Id = UserInfo.getUserId())) { insert new BatchApexErrorEvent(); }	Compile error: DML operation Insert not allowed on BatchApexErrorEvent

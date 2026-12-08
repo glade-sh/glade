@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"slices"
 	"sort"
 	"strings"
 
@@ -93,6 +94,21 @@ func applyProjectSecurityEntityGrants(org *storage.OrgState, p project.Project, 
 		return
 	}
 	applyProjectApexClassGrants(org, parent, metadata.ClassAccesses, generator)
+	for _, entry := range metadata.ApplicationVisibilities {
+		if !entry.Visible {
+			continue
+		}
+		id, ok := recordFieldID(org.Objects["CustomApplication"], "DeveloperName", strings.TrimSpace(entry.Application))
+		if !ok {
+			continue
+		}
+		key := storage.IDIdentityKey(id)
+		grants, tracked := org.Metadata.ApplicationMenuGrants[key]
+		parentKey := storage.IDIdentityKey(parent)
+		if tracked && !slices.Contains(grants, parentKey) {
+			org.Metadata.ApplicationMenuGrants[key] = append(grants, parentKey)
+		}
+	}
 	for _, entry := range metadata.PageAccesses {
 		if !entry.Enabled || strings.Contains(entry.ApexPage, ".") {
 			continue

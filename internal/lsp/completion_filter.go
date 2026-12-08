@@ -1,30 +1,49 @@
 package lsp
 
-import "strings"
+import (
+	"unicode"
+	"unicode/utf8"
+)
 
 func filterCompletionCatalog(catalog []CompletionItem, prefix string) ([]CompletionItem, bool) {
-	prefix = strings.ToLower(prefix)
-	items := make([]CompletionItem, 0, min(len(catalog), 2000))
-	incomplete := prefix != ""
+	limit := min(len(catalog), 2000)
+	if prefix == "" {
+		items := make([]CompletionItem, limit)
+		copy(items, catalog)
+		return items, len(catalog) > limit
+	}
+
+	items := make([]CompletionItem, 0, limit)
 	for _, item := range catalog {
-		if prefix != "" && !completionSubsequence(strings.ToLower(item.Label), prefix) {
+		if !completionSubsequence(item.Label, prefix) {
 			continue
 		}
-		if len(items) == 2000 {
-			incomplete = true
+		items = append(items, item)
+		if len(items) == limit {
 			break
 		}
-		items = append(items, item)
 	}
-	return items, incomplete
+	return items, true
 }
 
+// Fold runes as they are read so a completion request never needs to allocate
+// a lowercased string for each catalog entry.
 func completionSubsequence(label, prefix string) bool {
-	remaining := []rune(prefix)
-	for _, r := range label {
-		if len(remaining) > 0 && r == remaining[0] {
-			remaining = remaining[1:]
-		}
+	if prefix == "" {
+		return true
 	}
-	return len(remaining) == 0
+	next, width := utf8.DecodeRuneInString(prefix)
+	next = unicode.ToLower(next)
+	for _, r := range label {
+		if unicode.ToLower(r) != next {
+			continue
+		}
+		prefix = prefix[width:]
+		if prefix == "" {
+			return true
+		}
+		next, width = utf8.DecodeRuneInString(prefix)
+		next = unicode.ToLower(next)
+	}
+	return false
 }

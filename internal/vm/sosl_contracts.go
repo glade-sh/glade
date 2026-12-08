@@ -2,6 +2,7 @@ package vm
 
 import (
 	"errors"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -90,7 +91,16 @@ func (vm *VM) validateSOSLSelections(query sosl.Query, original *sosl.Query) err
 				}
 				seen[key] = true
 			}
-			fields = append(fields, field.Field)
+		}
+		// Validate each referenced field once. Function projections may refer
+		// to a field already selected plainly or by another function.
+		validated := map[string]bool{}
+		for _, field := range spec.Fields {
+			key := strings.ToLower(field.Field)
+			if !validated[key] {
+				fields = append(fields, field.Field)
+				validated[key] = true
+			}
 		}
 		object, ok := specVM.resolveObjectName(spec.Object)
 		if !ok {
@@ -266,4 +276,46 @@ func soslSelectionCondition(condition *sosl.Condition) *soql.Condition {
 		out.Values = append(out.Values, literal)
 	}
 	return out
+}
+
+// Resolve the unfiltered lookup subquery once per search, before scanning its
+// candidates. Only non-null lookups visible at the search's access level
+// participate in Id membership (sosl_search_matrix dc_nested).
+func (vm *VM) resolveSOSLSemiJoin(outer string, where *sosl.Condition, access Value) error {
+	if where == nil || where.Subquery == nil || vm.Org == nil {
+		return nil
+	}
+	inner := *where.Subquery
+	object, ok := vm.resolveObjectName(inner.Object)
+	if !ok {
+		return newExceptionError("QueryException", soslMissingObjectMessage(inner.Object))
+	}
+	inner.Object = object
+	field, definition, ok := storage.ResolveFieldDefinition(vm.Org.Objects[object].Definition, vm.Org.Namespace, inner.Fields[0])
+	if !ok {
+		return newExceptionError("QueryException", soql.MissingColumnMessage(inner.Fields[0], object))
+	}
+	parent, _ := vm.resolveObjectName(outer)
+	if definition.Type != storage.FieldReference || !slices.ContainsFunc(definition.ReferenceTo, func(target string) bool {
+		return strings.EqualFold(target, parent)
+	}) {
+		return unsupportedCallError("SOSL semi-join without a lookup to the returning object")
+	}
+	inner.Fields = []string{field}
+	inner.SecurityMode = databaseAccessLevelSecurityMode(access)
+	if err := vm.enforceSOQLSecurity(inner, accessLevelPermissionSetID(access)); err != nil {
+		return err
+	}
+	state := vm.Org.Objects[object]
+	sharing := vm.recordSharingApplies(access)
+	reader := vm.currentUserID()
+	for _, child := range state.Records {
+		if child.System.IsDeleted || (sharing && !vm.userModeRecordVisible(object, child, reader)) {
+			continue
+		}
+		if value, ok := child.GetField(field); ok && value.Kind != storage.ValueNull {
+			where.Values = append(where.Values, storageValueIDText(value))
+		}
+	}
+	return nil
 }

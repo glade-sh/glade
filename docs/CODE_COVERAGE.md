@@ -12,7 +12,11 @@ two versions agree on every row.
 
 ## Commands
 
+Create `reports/` for the JUnit output. For the class-file example, put the
+names of the tests you deployed in `tests.txt`, one class per line.
+
 ```bash
+mkdir -p reports
 glade test --code-coverage
 glade test --code-coverage --json
 glade test --class RefinementServiceTest --code-coverage --junit reports/junit.xml
@@ -170,7 +174,8 @@ Coverage gate RunLocalTests: failed (11%)
 ### JSON
 
 `--json` adds `data.coverage` to the run and `coverage` to each test case.
-Line arrays list line numbers, not hit counts.
+Line arrays list line numbers, not hit counts. This excerpt shows the
+`CvShapeA` row from the `cv1a-leftBranch` capture.
 
 ```json
 {
@@ -183,7 +188,8 @@ Line arrays list line numbers, not hit counts.
       {
         "name": "CvShapeA", "type": "class", "file": "force-app/main/default/classes/CvShapeA.cls",
         "totalLines": 34, "totalCovered": 17, "coveredPercent": 50,
-        "coveredLines": [2, 4, 18], "uncoveredLines": [6, 7, 8]
+        "coveredLines": [2, 4, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 37],
+        "uncoveredLines": [6, 7, 8, 10, 14, 15, 35, 39, 40, 41, 43, 44, 45, 47, 50, 51, 52]
       }
     ],
     "gate": {
@@ -194,12 +200,16 @@ Line arrays list line numbers, not hit counts.
 }
 ```
 
-Each case carries its own rows:
+Each case carries its own coverage rows. This excerpt shows the
+`CvShapeA` row for `CvShapeATest.leftBranch`.
 
 ```json
-"coverage": [
-  {"name": "CvShapeA", "type": "class", "numLinesCovered": 17, "numLinesUncovered": 17, "coveredLines": [2, 4, 18]}
-]
+{
+  "coverage": [
+    {"name": "CvShapeA", "type": "class", "numLinesCovered": 17, "numLinesUncovered": 17,
+      "coveredLines": [2, 4, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 37]}
+  ]
+}
 ```
 
 A test's uncovered lines are the component's executable lines (its

@@ -1,0 +1,6 @@
+# Salesforce Files insert validation
+
+The native grid capture on November 24–25, 2026 recorded missing source errors at APIs 50.0, 58.0, 62.0 and 68.0 in `contentversion-publish-required-fields.md` (`loose-46235e2f845fe41be7f1d02a`).
+See `../nulls_order_unreported_lookup/org.tsv` for matching 62.0 and 67.0 errors, `../nulls_order_contentversion_retry/org.tsv` for valid files, and `../nulls_order_required_lookup/org.tsv` for the missing delivery version at 62.0 and 67.0.
+The reduced probes keep the failing first row and validate that the error is available through Apex DML exception accessors.
+The missing Image name and title error is from `../nulls_order_document_setup_lookup/org.tsv`. `../nulls_order_image_retry_lookup/org.tsv` records accepted named images at both APIs.

@@ -25,10 +25,12 @@ func TestStubRecordListArgumentsNativeAnonymousAndProjectIsTestRoutes(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 13 {
-		t.Fatalf("native rows=%d, want 12", len(rows)-1)
+	const wantRows = 19 * 2 * 3
+	if len(rows) != 1+wantRows {
+		t.Fatalf("native rows=%d, want %d", len(rows)-1, wantRows)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		root := t.TempDir()
 		if err := os.CopyFS(root, os.DirFS(filepath.Join(fixture, "project"))); err != nil {
 			t.Fatal(err)

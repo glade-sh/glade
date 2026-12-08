@@ -3,6 +3,7 @@ package apextest
 import (
 	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -17,7 +18,7 @@ import (
 // type, message and QueryException.getInaccessibleFields() map for 104 query
 // shapes (field counts, WHERE, ORDER BY, GROUP BY, HAVING, LIMIT, aggregates,
 // relationships, child subqueries, TYPEOF), static and dynamic, at API 62, 67
-// and 68. Native rows are in testdata/conformance/user_mode_inaccessible_shapes.
+// and 68. The relationship ORDER BY denial is also checked at every API from 50 to 68.
 func TestUserModeInaccessibleShapesNativeConformance(t *testing.T) {
 	dir := filepath.Join("testdata", "conformance", "user_mode_inaccessible_shapes")
 	file, err := os.Open(filepath.Join(dir, "org.tsv"))
@@ -32,7 +33,12 @@ func TestUserModeInaccessibleShapesNativeConformance(t *testing.T) {
 	if err != nil || len(rows) < 2 {
 		t.Fatalf("invalid native observations: %v", err)
 	}
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		wantCount := 1
+		if major == 62 || major == 67 || major == 68 {
+			wantCount = 104
+		}
 		runConformanceAPIVersion(t, api, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(dir, "project")
@@ -67,7 +73,7 @@ func TestUserModeInaccessibleShapesNativeConformance(t *testing.T) {
 				if len(row) != 5 {
 					t.Fatal("malformed native row")
 				}
-				if row[0] != api {
+				if row[0] != api || (wantCount == 1 && row[2] != "rel_order") {
 					continue
 				}
 				seen++
@@ -94,7 +100,7 @@ func TestUserModeInaccessibleShapesNativeConformance(t *testing.T) {
 					}
 				})
 			}
-			if seen != 104 {
+			if seen != wantCount {
 				t.Fatalf("incomplete source API observations: %d", seen)
 			}
 		})

@@ -81,7 +81,7 @@ func renderApexPageBlock(node *MarkupNode, ctx *RenderContext) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	title, err := RenderExpressionTemplate(node.Attribute("title"), ctx.Expression)
+	title, err := renderDisplayTemplate(node.Attribute("title"), ctx.Expression)
 	if err != nil {
 		return "", err
 	}
@@ -153,19 +153,19 @@ func renderApexPageBlockSection(node *MarkupNode, ctx *RenderContext) (string, e
 	if id != "" {
 		attrs["id"] = id
 	}
-	title, err := RenderExpressionTemplate(node.Attribute("title"), ctx.Expression)
+	title, err := renderExpressionTemplate(node.Attribute("title"), ctx.Expression, true)
 	if err != nil {
 		return "", err
 	}
 	var out strings.Builder
 	out.WriteString("<div" + presentationAttributeText(attrs) + ">")
-	if title != "" {
+	if title.plain != "" {
 		icon := map[string]string{
-			"alt": "Hide Section - " + title, "class": "hideListButton", "id": "img_" + id,
-			"name": title, "onclick": "twistSection(this);", "onkeypress": "if (event.keyCode=='13')twistSection(this);",
-			"role": "button", "src": "/img/s.gif", "style": "cursor:pointer;", "tabindex": "0", "title": "Hide Section - " + title,
+			"alt": "Hide Section - " + title.plain, "class": "hideListButton", "id": "img_" + id,
+			"name": title.plain, "onclick": "twistSection(this);", "onkeypress": "if (event.keyCode=='13')twistSection(this);",
+			"role": "button", "src": "/img/s.gif", "style": "cursor:pointer;", "tabindex": "0", "title": "Hide Section - " + title.plain,
 		}
-		out.WriteString(`<div class="pbSubheader brandTertiaryBgr first tertiaryPalette"><img` + presentationAttributeText(icon) + ` /><h3>` + html.EscapeString(title) + `</h3></div>`)
+		out.WriteString(`<div class="pbSubheader brandTertiaryBgr first tertiaryPalette"><img` + presentationAttributeText(icon) + ` /><h3>` + html.EscapeString(title.display()) + `</h3></div>`)
 	}
 	out.WriteString(`<div class="pbSubsection"><table class="detailList" border="0" cellpadding="0" cellspacing="0">`)
 	dataClass := "dataCol"
@@ -196,7 +196,7 @@ func renderApexPageBlockSection(node *MarkupNode, ctx *RenderContext) (string, e
 			} else {
 				var label string
 				if isApexStructureTag(values[0], "outputLabel") {
-					value, err := RenderExpressionTemplate(values[0].Attribute("value"), ctx.Expression)
+					value, err := renderDisplayTemplate(values[0].Attribute("value"), ctx.Expression)
 					if err != nil {
 						return "", err
 					}

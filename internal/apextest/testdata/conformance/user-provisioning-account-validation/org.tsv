@@ -1,0 +1,7 @@
+id	api	route	observation
+missingExternalId	62.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""Required parameter should not be null"",""fields"":[""ExternalUserId""]}"
+missingExternalId	67.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""Required parameter should not be null"",""fields"":[""ExternalUserId""]}"
+missingSalesforceUser	62.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""Required parameter should not be null"",""fields"":[""SalesforceUserId""]}"
+missingSalesforceUser	67.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""Required parameter should not be null"",""fields"":[""SalesforceUserId""]}"
+missingStagingExternalId	62.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""Required parameter should not be null"",""fields"":[""ExternalUserId""]}"
+missingStagingExternalId	67.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""Required parameter should not be null"",""fields"":[""ExternalUserId""]}"

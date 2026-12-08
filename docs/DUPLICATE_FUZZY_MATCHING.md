@@ -1,6 +1,8 @@
 # Duplicate fuzzy matching: public spec, native rows and the model
 
-Four fixtures hold the native rows. The Apex save and search routes are
+The [native row index](DUPLICATE_MATCHING_EVIDENCE.md) lists the Apex and DML fixtures by shape, API and route.
+
+The Apex save and search routes are
 covered by `duplicate_save_behavior/`, including default and custom rule
 actions, error members, Person Accounts, upsert, and controlled surname panels. `duplicate_standard_rules/` (second fixture,
 described under "Standard rules" below) covers the standard Account, Contact
@@ -19,6 +21,53 @@ are `TestFuzzyMatchingNativeRows` (`internal/dml/fuzzy_conformance_test.go`),
 `TestFuzzyNameTablesMatchNativeRows` (`fuzzy_tables_test.go`). The scorers are
 in `internal/dml/fuzzy_match.go`, the phonetic key and Jaro-Winkler in
 `fuzzy_metaphone.go`, the row-proven dictionaries in `fuzzy_tables.go`.
+
+## Matching rule coverage
+
+| Shape | Disposition | Evidence |
+|---|---|---|
+| Standard Account, Contact and Lead equations | Implemented for activated rules. Field-level residuals remain. | `Standard.*`, `Holdout.Structure.*`, and the Find and save rows below. |
+| Fuzzy items under OR | Implemented for the captured disjunctions and nested groups. Some raw item confidences remain approximate. | `Custom.OrNameCity`, `Custom.EmailOrLast`, `Custom.OrFLP`, `Custom.MixOr`, `C1.Keight`, and edit group R4. |
+| Three fuzzy items | Implemented for the measured Account, Contact and Lead rules. | `Custom.Three`, `C1.Kseven`, `C1.Knine` and the nested OR rules. |
+| Initial-keyed custom First Name | Candidate Katie against stored Kate scores 100 on all five captured compound rules. The ordinary single-item key keeps them apart. | `C1.Kthree/Kfour/Kseven/Keight/Knine.f6`, with `Kone/Ksix.f6` as controls. |
+| Metaphone 3 | Implemented with the published encoder. Salesforce's combined surname decision still has residuals. | `P4.LN.*`, `N4.LN.Var.*`, and surname holdouts. |
+| Company Syllable Alignment | Implemented for the measured word shapes, including the two-word vowel change below. General syllable scoring needs capture. | `Company.Syllable.*`, `Holdout.Syllable.*` and `company_name_fit`. |
+| Four or more fuzzy items and other unmeasured compound rules | NEEDS-CAPTURE. The existing generic evaluator runs these expressions. Local four-item scan assertions require matching results. There is no four-fuzzy native row in the index. | `TestDuplicateScanOutcomes` pins local behavior. See the probe definitions below. |
+
+The 73-pair regression panel checks the rule verdict and rounded confidence
+against every applicable observation in the primary custom field-method fixture.
+It covers nicknames, transpositions, phonetic variants, non-English names,
+diacritics, one-letter names and a blank candidate. A missing self-match leaves
+indexing of a stored blank unknown. [Name panel](../internal/dml/duplicate_name_panel_test.go)
+
+The primary fixture supplies 454 directed observations across 65 rows. Another
+312 comparable observations occur in `C1.Kone.f2`, `C1.Ktwo.l1a/l1b/l4/l6b`,
+`fuzzy_title_variant/c9n1–c9n5`, `fuzzy_residual_panels/f1t_p1`,
+`fuzzy_first_alias_keys/i1a`, `duplicate_fuzzy_panels/f2` and
+`company_name_fit/B3_calhelp`. All agree with the primary oracle. The existing
+fixture suites replay those rows.
+
+## NEEDS-CAPTURE probes
+
+Run each definition at **62.0 and 67.0**, in anonymous Apex and a named
+`@IsTest`. Activate one same-object duplicate rule at a time with Block on
+create and the indicated matching rule. Use NullNotAllowed for every custom
+item. For each ordered pair use an isolated stored record, confirm that it
+finds itself, call `Datacloud.FindDuplicates.findDuplicates` on the unsaved
+candidate, then call `Database.insert(candidate, false)`. Record deployment
+or validation errors, matched member and rule, engine, integer confidence
+for each returned member, field differences, and save status. Repeat with
+candidate and stored roles exchanged. Use panel indexes for member identity.
+
+| Shape | Rule and synthetic seed/candidate probes |
+|---|---|
+| Four fuzzy items, including two OR groups | Lead fields in order: FirstName (FirstName), LastName (LastName), Company (CompanyName), Street (Street). Deploy three separate definitions: implicit AND, `(1 AND 2) OR (3 AND 4)`, and `1 OR 2` with all four items declared (record any deployment rejection). Seed `Vorkel / Harlow / Orbel Freight / 123 Fern Rd`. Candidates: identical seed; `Volkel / Harlow / Orbel Freight / 123 Fern Rd`; `Vorkel / Harlow / Quasar Kiln / 515 Rook St`; `Zeba / Ross / Orbel Freight / 123 Fern Rd`; `Zeba / Ross / Quasar Kiln / 515 Rook St`. |
+| Five to eight fuzzy items | Extend the four-item Lead definition above in order with City (City), PostalCode (Zip), Phone (Phone), Title (Title). Deploy a separate conjunction for each prefix of five to eight items. Extend the seed with `Bellford / 94105 / 4155550100 / Sales Director`. For each prefix, test the unchanged seed and a candidate differing only in its final field, using `Quend / 10005 / 2125550199 / Clerk` for the respective replacements. Record which definitions activate. |
+| Independent first-name and last-name OR keys | Contact `FirstName(FirstName) OR LastName(LastName)`. Seed `Kate / Harlow`. Test candidates `Katie / Harlow`, `Katie / Ross`, `Kate / Ross`, `Zeba / Harlow` and `Zeba / Ross`. |
+| Standard Account phone in isolation | Activate `Standard_Account_Match_Rule_v1_0`. Set BillingCity=`Bellford` and Website=`probe.example.invalid` on both. Use seed Name=`Meridian Glass`, candidate Name=`Quasar Kiln`. Omit street and ZIP. With seed Phone=`4155550100`, compare candidate phones `4155550100`, `4155550199`, `2125550199` and blank. Repeat with the candidate website omitted to isolate the website path. |
+| Below-threshold contributions in fuzzy OR | Account `Name(CompanyName) OR BillingCity(City)`. Seed `Meridian Homestead / Bellford`; candidates `Meridian Homestiad / Bellford`, `Meridian Harmonic / Bellford`, `Quasar Kiln / Bellford`, `Meridian Homestiad / Quend`, `Quasar Kiln / Quend`. Contact `LastName(Exact) OR Title(Title)`: seed `Keld / Director of Engineering`, candidates `Keld / Director of Sales`, `Keld / Clerk`, `Thorn / Director of Sales`, `Thorn / Clerk`. |
+| Surname phonetic residuals | Contact LastName (LastName) only. Use `Kowalczyk/Kowalsky`, `Robards/Robertz`, `Waalker/Walkker`, `Fitzgerald/Fitzgerald-Lee`, `Fenwickler/Fenwickellar`, and `Mardenkel/Mardengell` as seed/candidate surnames. Repeat under the standard Contact rule with FirstName=`Quill` and Email=`quill@example.invalid` on both records, then change only the candidate email to `other@example.invalid`. Record the Find and save outcomes for each setup. |
+| Syllable boundaries and version coverage | Account Name (CompanyName) only. Re-run the six positive SY2/SY4 pairs in `TestDuplicateCompanySecondWordVowels` at both APIs. Compare `Marden Silverlane` with `Marden Silverline`, `Marden Silvarlane`, `Marden Silverlant`, `Marden Silverlanton` and `Marden Silverline East`. Also compare `Meridian Silverbarton / Meridian Silverberton`, `Quarven Bottling / Quarven Battling`, `Department of Energy / Department of Labor` and `Orbel Trade (East) / Orbel Trade - West`. Keep the observed rule confidence separate from the published algorithm example. |
 
 ## Public documentation read (own words)
 
@@ -65,8 +114,11 @@ Double Metaphone and Jaro-Winkler are public algorithms; Glade implements both
 from their published descriptions. Metaphone 3 is the Go port
 `github.com/dlclark/metaphone3` (BSD 3-Clause, from Lawrence Philips's
 published reference code; the release bundle carries its LICENSE and ATTRIB
-notices). Syllable Alignment is named by the help pages but Glade does not
-carry it (see Gaps).
+notices). Salesforce describes Syllable Alignment as an edit comparison of
+syllables and gives one example score. It does not publish the syllable
+boundaries, edit costs or normalization needed to reproduce its scores.
+Glade uses the captured word rules and a directional alignment in
+`companySAPS` for specific company-name forms. [Salesforce matching algorithms](https://help.salesforce.com/s/articleView?id=sf.matching_rules_matching_algorithms.htm&language=en_US&type=5)
 
 ## Capture
 
@@ -316,12 +368,9 @@ first five characters of each of the first two words. With the same key:
 identical words score 100, as do words that differ only by doubled letters
 and the word pairs in `companyWordPairs`; one extra or different third word
 scores 91; one extra fourth word after three equal words scores 93; two extra
-words do not match. Syllable Alignment itself is not recovered: native
-scores some single-word pairs in one direction only (`Nordstrom` finds
-`Nordstroms`, not the reverse) and matches word pairs Glade does not
-(`Lakeside Hospital`/`Lakeside Hospitality` 100,
-`Acme Logistic`/`Acme Logistics` 100) while keeping others apart
-(`Partners`/`Partner`, `Marine`/`Marin`).
+words do not match. Company matching is directional. For example,
+`Nordstrom` finds `Nordstroms` in one direction only. See the Syllable
+Alignment section for the two-word comparisons and remaining differences.
 
 Custom Company Name rules score some shapes with a fitted directional model
 (NATIVE `internal/dml/testdata/company_name_fit`): names with digits
@@ -682,8 +731,7 @@ unbiased holdout 193/201 (96.0%, 0.041), all with 0 false matches. The
   is a miss. A dictionary name outside those rows whose alias key differs
   from its own key can match a near spelling by Jaro-Winkler in Glade and not
   natively.
-- Syllable Alignment is modeled only where the second fixture proves a rule
-  (see "Syllable Alignment"). Native confidences of one-word plurals vary with
+- Syllable Alignment is modeled for the company-name shapes described above. Native confidences of one-word plurals vary with
   the word beyond what the length and last letter explain; vowel variants, an
   `&` inside a word against the joined spelling (`AT&T` finds `ATT` one way)
   and acronyms outside the proven entries are misses.
@@ -733,7 +781,7 @@ limitation for the stated reason. No separate parked tickets are required.
 | Unknown fuzzy methods | Rules using an unknown method are left unenforced. | Their matching semantics are not known. |
 | Field differences | Fuzzy custom and Person Account field differences are empty; `FDIFF2` confidence is checked only for records both sides return. | The field sets are not captured and unmatched records have no comparable confidence. |
 | Update gate and reports | Some repeat-edit baselines retain stored values; flow updates, standard-rule update reports and `runAsCurrentUser` remain unmeasured. | The existing rows do not establish these routes and sequences. |
-| Standard rules | The standard-rule gaps below include missed first and last names, approximate Street and raw scores, phone attribution and the inactive Person Account rule. | Their individual residuals or missing captures do not prove a broader replacement. |
+| Standard rules | The standard-rule gaps below include missed first and last names, approximate Street and raw scores, phone attribution and other Person Account corroboration paths. | Their individual residuals or missing captures do not prove a broader replacement. |
 
 ### Test-visible divergence history
 
@@ -950,7 +998,7 @@ another object, joined by an `objectMapping`) are enforced for the captured
 shape: NATIVE `XMAP` (`duplicate_runtime_behavior/`) maps one input field onto
 one output field, the matching rule reads the mapped values, and every unmapped
 field counts as blank. Mappings of several fields, mappings between standard
-objects and Person Account custom rules are not captured and stay unenforced.
+objects and other cross-object Person Account shapes lack a native row.
 
 An Allow+Report rule commits one set for records that match each other.
 Glade lists the matches enforcement found first, then the peers inserted
@@ -973,16 +1021,16 @@ Company Name and Title are not recovered and count 50.
 
 NATIVE `Custom.PersonAccount`: a custom matching rule on `PersonAccount`
 compares person accounts with each other and a person account is checked only
-against Person Account rules. The standard Person Account matching rule ships
-inactive and cannot be activated by metadata deploy, so no row covers it and
-Glade leaves it unenforced.
+against Person Account rules. The standard rule ships inactive. A later capture activated it in Setup.
+Glade enforces the measured path with exact surname and email and a matching
+first name or initial. [Activated rule captures](DUPLICATE_RULE_EVALUATION.md)
 
 ### Syllable Alignment
 
 NATIVE `Company.Syllable.*`: for two names whose first words are the same, the
 second words match at 100 in both directions when they share their first six
-letters and one is the other with more letters after the prefix, or they
-differ in one letter after it (`Hospital`/`Hospitality`, `Baseline`/`Baselinu`);
+letters and one is the other with more letters after the prefix, or only the
+final letter changes (`Hospital`/`Hospitality`, `Baseline`/`Baselinu`);
 words of five letters or fewer never match, and `Hillcrest`/`Hillcrset`
 (two letters) does not. For a one-word name only the plural is matched, in
 one direction (`Nordstrom` finds `Nordstroms`, not the reverse) for a word of
@@ -992,9 +1040,20 @@ itself included, and `Prairie` does not find `Prairies`. The native scores
 vary with the word beyond these features (`Walgreen` finds `Walgreens` at 100,
 `Evergreen` finds `Evergreens` at 95), which Glade does not reproduce.
 
+A further custom Account shape matches at 100 in both directions. Both names
+have two ASCII words with the same first word. The second words agree in
+their first six letters and differ by one vowel (a, e, i, o or u), followed
+by one or two identical letters. `SY2.05` and `SY4.02/.04/.06/.07` supply
+12 directed observations at API 67.0, including Western Silverline/Silverlane
+and Ridgeline Glenwood/Glenwoid. The earlier primary panels supply 14 more
+observations with Acme Momentum/Momentem/Momentom and Harley Davidson/Davidsan.
+The earlier scorer already returned 100 for those. The new comparison runs
+only on plain names that the custom scorer would otherwise miss.
+
 ### Glade fit
 
-API 67.0 rows, every ordered pair of every row. "fit" is every row the model
+This table records the historical fit before the two-word vowel correction,
+using every ordered pair of each API 67.0 row. "fit" is every row the model
 was read from; "holdout" rows were written without sight of the model. Recall
 is the share of native matching pairs Glade also matches, extra the pairs Glade
 matches and native does not (the bar is 0 on every row), MAE the mean absolute
@@ -1168,14 +1227,14 @@ on both sides), so no row covers blank Account names or Contact last names.
   `Calloway`/`Callowiys` and `Pemberton`/`Pembertzb`, and reports some
   confidences one point away; `residuals.tsv` in that fixture pins every such
   pair. The test reports no surname pair that native does not.
-- Standard Person Account matching rule: not activatable by metadata deploy,
-  so not captured; unenforced in Glade.
+- Standard Person Account matching rule: activation and the exact surname/email
+  path are captured. Other corroboration paths need native rows.
 - Raw (below threshold) item scores for Company Name and Title count 50 in an
   OR rule's confidence, and the Keyboard Distance score of two unlike last names
   is approximate (OR rules report 0.2 to 0.4 points of confidence error).
-- Syllable Alignment: only the two-word second-word rule and the one-word plural
-  are modeled; first-word variants, three-word names, vowel substitutions and
-  the varying plural confidences are misses.
+- Syllable Alignment remains partial. The company-name sections describe the
+  measured word, vowel and qualifier cases. Other substitutions, three-word
+  comparisons and plural confidences still have residuals.
 
 ## Custom rule panels
 
@@ -1354,6 +1413,5 @@ Street suffix and title changes are limited to the following shapes:
   holds a stop word or a repeated word. Other shapes retain the existing
   confidence table.
 
-First Name and Company Name retain the origin/main scorers. The panel fixture
-records native results for these methods, including cases that baseline matches
-falsely. Those cases remain open while rule-level matching is investigated.
+The panel fixture also records First Name and Company Name cases that Glade
+matches falsely. Its residual list pins the outstanding differences.

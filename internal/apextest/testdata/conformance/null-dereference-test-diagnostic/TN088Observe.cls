@@ -1,0 +1,1 @@
+@IsTest private class TN088Observe{@IsTest static void observe(){String r;List<String> values=null;r=values.get(0);System.assert(false,'C156_RESULT|C156TN_088|'+JSON.serialize(new Map<String,Object>{'r'=>r}));}}

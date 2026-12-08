@@ -9,6 +9,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
@@ -23,9 +24,10 @@ func TestContextAssignmentNativeConformance(t *testing.T) {
 	reader := csv.NewReader(strings.NewReader(string(raw)))
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 37 {
-		t.Fatalf("native matrix rows=%d err=%v", len(rows), err)
+	if err != nil {
+		t.Fatal(err)
 	}
+	testutil.RequireAssignmentCaptureRows(t, fixtures, rows)
 	if strings.Join(rows[0], "\t") != "api\troute\tcase\taccepted\tobservation" {
 		t.Fatal("invalid native header")
 	}
@@ -35,7 +37,7 @@ func TestContextAssignmentNativeConformance(t *testing.T) {
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
-		if len(row) != 5 || (row[0] != "62.0" && row[0] != "67.0") || (row[1] != "anonymous" && row[1] != "named" && row[1] != "istest") || (row[3] != "true" && row[3] != "false") || row[4] == "" {
+		if len(row) != 5 || (row[1] != "anonymous" && row[1] != "named" && row[1] != "istest") || (row[3] != "true" && row[3] != "false") || row[4] == "" {
 			t.Fatalf("invalid native row: %v", row)
 		}
 		key := strings.Join(row[:3], "/")

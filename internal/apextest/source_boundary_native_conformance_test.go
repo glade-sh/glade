@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"os"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testreport"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -36,45 +38,105 @@ func sourceBoundaryRows(t *testing.T, group string) []sourceBoundaryRow {
 	if err != nil {
 		t.Fatal(err)
 	}
-	seen := map[string]bool{}
+	answers := map[string]json.RawMessage{}
+	for _, line := range strings.Split(strings.TrimSuffix(string(native), "\n"), "\n")[1:] {
+		fields := strings.SplitN(line, "\t", 4)
+		if len(fields) != 4 || !json.Valid([]byte(fields[3])) {
+			t.Fatal("invalid native row", line)
+		}
+		key := strings.Join(fields[:3], "\t")
+		if _, ok := answers[key]; ok {
+			t.Fatal("duplicate native row", key)
+		}
+		answers[key] = json.RawMessage(fields[3])
+	}
+	templates := make([]sourceBoundaryRow, 0)
 	for _, row := range rows {
-		key := row.API + "\t" + row.Route + "\t" + row.ID
-		if seen[key] || (row.API != "62.0" && row.API != "67.0") {
-			t.Fatal("duplicate or unsupported native row", key)
+		key := strings.Join([]string{row.API, row.Route, row.ID}, "\t")
+		var want, got any
+		if json.Unmarshal(answers[key], &want) != nil || json.Unmarshal(row.Native, &got) != nil || !reflect.DeepEqual(want, got) {
+			t.Fatal("missing or different native answer", key)
 		}
-		seen[key] = true
-		bound := false
-		for _, line := range strings.Split(string(native), "\n") {
-			fields := strings.SplitN(line, "\t", 4)
-			if len(fields) != 4 || strings.Join(fields[:3], "\t") != key {
-				continue
+		delete(answers, key)
+		switch row.API {
+		case "62.0":
+			templates = append(templates, row)
+		case "67.0", "68.0":
+		default:
+			t.Fatal("unexpected source fixture version", row.API)
+		}
+	}
+	for version := 50; version <= 68; version++ {
+		if version == 62 || version == 67 || (version == 68 && group == "heap") {
+			continue
+		}
+		for _, template := range templates {
+			row := template.atVersion(version)
+			key := strings.Join([]string{row.API, row.Route, row.ID}, "\t")
+			if row.Native = answers[key]; row.Native == nil {
+				t.Fatal("missing native answer", key)
 			}
-			var want, got any
-			bound = json.Unmarshal([]byte(fields[3]), &want) == nil && json.Unmarshal(row.Native, &got) == nil && reflect.DeepEqual(want, got)
+			rows = append(rows, row)
+			delete(answers, key)
 		}
-		if !bound {
-			t.Fatal("missing native answer", key)
-		}
+	}
+	if len(answers) != 0 {
+		t.Fatalf("%d native answers lack source fixtures", len(answers))
 	}
 	return rows
 }
 
-func TestMissingBindSourceNativeConformance(t *testing.T) {
-	runSourceBoundaryNativeConformance(t, "bind", 24)
+// The source fixtures suffix versioned class and trigger names with the API
+// major. All other source, metadata, and line breaks are preserved.
+func (row sourceBoundaryRow) atVersion(version int) sourceBoundaryRow {
+	major := strconv.Itoa(version)
+	row.API = major + ".0"
+	names := []string{row.ClassName}
+	for name := range row.Triggers {
+		names = append(names, name)
+	}
+	for name := range row.Classes {
+		names = append(names, name)
+	}
+	var pairs []string
+	for _, name := range names {
+		if base, ok := strings.CutSuffix(name, "62"); ok {
+			pairs = append(pairs, name, base+major)
+		}
+	}
+	rename := strings.NewReplacer(pairs...).Replace
+	components := func(original map[string]string) map[string]string {
+		versioned := make(map[string]string, len(original))
+		for name, source := range original {
+			versioned[rename(name)] = rename(source)
+		}
+		return versioned
+	}
+	row.ClassName, row.Source = rename(row.ClassName), rename(row.Source)
+	row.Classes, row.Triggers = components(row.Classes), components(row.Triggers)
+	row.Native = nil
+	return row
 }
+
+func TestMissingBindSourceNativeConformance(t *testing.T) {
+	runSourceBoundaryNativeConformance(t, "bind", 228)
+}
+
+// NATIVE testdata/conformance/source_boundary/observations/org.tsv rows 3 and 115:
+// the API 50.0 and 66.0 anonymous callers appear after FrameSample.observe.
 func TestSparseObjectSourceNativeConformance(t *testing.T) {
-	runSourceBoundaryNativeConformance(t, "observations", 14)
+	runSourceBoundaryNativeConformance(t, "observations", 133)
 }
 func TestProjectionSourceNativeConformance(t *testing.T) {
-	runSourceBoundaryNativeConformance(t, "projection", 4)
+	runSourceBoundaryNativeConformance(t, "projection", 38)
 }
 
 func TestSourceDefaultsNativeConformance(t *testing.T) {
-	runSourceBoundaryNativeConformance(t, "defaults", 4)
+	runSourceBoundaryNativeConformance(t, "defaults", 38)
 }
 
 func TestHeapGrowthSourceNativeConformance(t *testing.T) {
-	runSourceBoundaryNativeConformance(t, "heap", 4)
+	runSourceBoundaryNativeConformance(t, "heap", 55)
 }
 
 func runSourceBoundaryNativeConformance(t *testing.T, group string, count int) {
@@ -105,9 +167,9 @@ func runSourceBoundaryNativeConformance(t *testing.T, group string, count int) {
 					Problem                  string
 					LineNumber, ColumnNumber int
 				}
-				Tests []struct{ MethodName, Outcome, Message string }
+				Tests []struct{ MethodName, Outcome, Message, StackTrace string }
 			}
-			if row.Route == "isTest" && group == "observations" || row.Route == "queueable" {
+			if row.Route == "queueable" || row.Route == "isTest" && (group == "observations" || group == "heap") {
 				if err := json.Unmarshal(row.Native, &native.Tests); err != nil {
 					t.Fatal(err)
 				}
@@ -140,6 +202,7 @@ func runSourceBoundaryNativeConformance(t *testing.T, group string, count int) {
 				t.Fatalf("native compiled; Glade diagnostics=%v %v", index.Diagnostics, analysis.Diagnostics)
 			}
 			want := native.ExceptionMessage
+			var wantStack string
 			if len(native.Tests) > 0 {
 				method := "observe"
 				if group == "observations" {
@@ -148,6 +211,7 @@ func runSourceBoundaryNativeConformance(t *testing.T, group string, count int) {
 				for _, test := range native.Tests {
 					if test.MethodName == method {
 						want = test.Message
+						wantStack = test.StackTrace
 					}
 				}
 			}
@@ -172,6 +236,18 @@ func runSourceBoundaryNativeConformance(t *testing.T, group string, count int) {
 					t.Fatalf("native execution failed <%s>; Glade=%v", want, err)
 				}
 				got = runtimeErr.Type + ": " + runtimeErr.ExceptionMessage()
+				var nativeStack struct{ ExceptionStackTrace *string }
+				if err := json.Unmarshal(row.Native, &nativeStack); err != nil {
+					t.Fatal(err)
+				}
+				if group == "heap" {
+					if nativeStack.ExceptionStackTrace == nil {
+						t.Fatal("missing native anonymous stack")
+					}
+					if stack, ok := runtimeErr.CapturedAnonymousStackTrace(); !ok || stack != *nativeStack.ExceptionStackTrace || runtimeErr.ApexStackTraceString() != stack {
+						t.Fatalf("anonymous stack=%q captured=%v log=%q, native %q", stack, ok, runtimeErr.ApexStackTraceString(), *nativeStack.ExceptionStackTrace)
+					}
+				}
 			} else {
 				method := "observe"
 				if group == "observations" {
@@ -187,6 +263,9 @@ func runSourceBoundaryNativeConformance(t *testing.T, group string, count int) {
 				}
 				problem := run.Suites[0].Cases[0].Problem
 				got = problem.Type + ": " + problem.Message
+				if len(native.Tests) > 0 {
+					assertNativeReportStack(t, run, wantStack)
+				}
 			}
 			normalize := func(s string) string {
 				if _, payload, found := strings.Cut(s, "OBS|"); found {
@@ -216,10 +295,38 @@ func runSourceBoundaryNativeConformance(t *testing.T, group string, count int) {
 	}
 }
 
+func assertNativeReportStack(t *testing.T, run testreport.Run, want string) {
+	t.Helper()
+	if want == "" {
+		t.Fatal("missing native Apex stack")
+	}
+	var report bytes.Buffer
+	if err := testreport.WriteJSON(&report, run); err != nil {
+		t.Fatal(err)
+	}
+	var decoded testreport.Run
+	if err := json.Unmarshal(report.Bytes(), &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if len(decoded.Suites) != 1 || len(decoded.Suites[0].Cases) != 1 || decoded.Suites[0].Cases[0].Problem == nil {
+		t.Fatal("missing serialized Apex failure")
+	}
+	if got := decoded.Suites[0].Cases[0].Problem.ApexStackTrace; got != want {
+		t.Errorf("JSON Apex stack = %q, want %q", got, want)
+	}
+	report.Reset()
+	if err := testreport.WriteConsole(&report, run); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(report.String(), "\n  "+want+"\n") {
+		t.Errorf("console report is missing Apex stack %q", want)
+	}
+}
+
 func TestTriggerSourceNativeConformance(t *testing.T) {
 	rows := sourceBoundaryRows(t, "trigger")
-	if len(rows) != 8 {
-		t.Fatalf("native trigger rows=%d, want 8", len(rows))
+	if len(rows) != 76 {
+		t.Fatalf("native trigger rows=%d, want 76", len(rows))
 	}
 	for _, row := range rows {
 		t.Run(row.API+"/"+row.ID, func(t *testing.T) {

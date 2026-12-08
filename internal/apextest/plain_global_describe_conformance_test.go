@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -20,7 +21,7 @@ const plainGlobalDescribeFixture = "testdata/conformance/plain_global_describe"
 // the list is stale.
 var plainGlobalDescribeCatalogOmissions = map[string][]string{
 	"62": {"aggregateresult", "analyticstaskstatusevent", "approvalworkitemshare", "asyncoperationevent", "asyncoperationstatus", "curatedexpjobevent", "curatedexpplanevent", "customreporttype", "emailbounceevent", "mlengagementevent", "mobilepushservicedevice", "msgsessstatuschangedevent", "orglifecyclenotification", "packageconversion", "productconsumptionschedule", "quotetemplaterichtextdata", "sourcechangenotification", "workforcecapacityshare", "workloadshare"},
-	"67": {"actorreactiveaskrespevent", "aggregateresult", "analyticstaskstatusevent", "approvalworkitemshare", "asyncoperationevent", "asyncoperationstatus", "curatedexpjobevent", "curatedexpplanevent", "customreporttype", "devopsrequestinfoevent", "emailbounceevent", "featureusageevent", "fieldmappingconfig", "fieldmappingconfigitem", "gisprvdcnctrjobobjrun", "mlengagementevent", "mobilepushservicedevice", "msgsessstatuschangedevent", "orglifecyclenotification", "outboundengagementtmplview", "outboundengmtcontentrsrc", "outboundengmtcontentrsrcfeed", "outboundengmtcontentrsrcshare", "packageconversion", "productconsumptionschedule", "quotetemplaterichtextdata", "reporthierarchyobjectfield", "sfdcpartnersbscrofferitemhistory", "sourcechangenotification", "universalanomalyevent", "workforcecapacityshare", "workitemevent", "workloadshare"},
+	"67": {"actorreactiveaskrespevent", "aggregateresult", "analyticstaskstatusevent", "approvalworkitemshare", "asyncoperationevent", "asyncoperationstatus", "curatedexpjobevent", "curatedexpplanevent", "customreporttype", "devopsrequestinfoevent", "emailbounceevent", "featureusageevent", "fieldmappingconfig", "fieldmappingconfigitem", "gisprvdcnctrjobobjrun", "mlengagementevent", "mobilepushservicedevice", "msgsessstatuschangedevent", "orglifecyclenotification", "outboundengagementtmplview", "outboundengmtcontentrsrcfeed", "outboundengmtcontentrsrcshare", "packageconversion", "productconsumptionschedule", "quotetemplaterichtextdata", "reporthierarchyobjectfield", "sfdcpartnersbscrofferitemhistory", "sourcechangenotification", "universalanomalyevent", "workforcecapacityshare", "workitemevent", "workloadshare"},
 }
 
 // plainGlobalDescribeTestOmissions adds the isTest-only native keys the
@@ -55,6 +56,9 @@ private class PlainKeysTest {
         List<String> ks = new List<String>(Schema.getGlobalDescribe().keySet());
         ks.sort();
         System.assert(false, 'OBS|' + JSON.serialize(ks));
+    }
+    @IsTest static void privacyMembership() {
+        System.assert(false, 'OBS|' + Schema.getGlobalDescribe().containsKey('PrivacyRTBFRequest'));
     }
 }`
 
@@ -312,6 +316,26 @@ func TestPlainPrivacyRTBFRequestNativeConformance(t *testing.T) {
 				if !listed || !targets[field] {
 					t.Errorf("%s: native lists PrivacyRTBFRequest %v; Glade %v", field, listed, targets[field])
 				}
+			}
+		})
+	}
+}
+
+func TestHistoricalPrivacyRTBFRequestNativeConformance(t *testing.T) {
+	// INT6 chunk 01, fixture-a6d6208a39fc57a3df92, LaneHProbe67Test.taskWhat.
+	for _, tc := range []struct {
+		api     string
+		present bool
+	}{{"50.0", false}, {"58.0", false}, {"59.0", true}} {
+		t.Run(tc.api, func(t *testing.T) {
+			index := plainGlobalDescribeProject(t, tc.api, `{"edition":"Developer"}`)
+			if got := plainGlobalDescribeIsTest(t, index)["privacyrtbfrequest"]; got != tc.present {
+				t.Fatalf("PrivacyRTBFRequest present = %t, native %t", got, tc.present)
+			}
+			run := Run(index, Options{SelectedClasses: []string{"PlainKeysTest"}, SelectedMethod: "privacyMembership", NoDiskCache: true, Parallelism: 1})
+			want := "Assertion Failed: OBS|" + strconv.FormatBool(tc.present)
+			if got := firstRunProblem(run); got != want {
+				t.Fatalf("PrivacyRTBFRequest membership: Glade %q, native %q", got, want)
 			}
 		})
 	}

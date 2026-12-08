@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/storage"
 )
 
 func TestAsyncLifecycleC14NativeConformance(t *testing.T) {
@@ -102,6 +103,14 @@ func TestAsyncLifecycleC14NativeConformance(t *testing.T) {
 					if err := json.Unmarshal([]byte(row[4]), &want); err != nil {
 						t.Fatal(err)
 					}
+					// Check the serialized scheduleBatch return before normalizing generated IDs.
+					switch row[3] {
+					case "Y5.control", "Y8.oversized":
+						assertScheduledBatchCronID(t, got["cron"])
+					case "Y5.finishSchedules":
+						callback, _ := got["cb"].(map[string]any)
+						assertScheduledBatchCronID(t, callback["cron"])
+					}
 					got = normalizeCaptureIdentities(got).(map[string]any)
 					if !reflect.DeepEqual(got, want) {
 						t.Fatalf("native=%v; Glade=%v", want, got)
@@ -112,5 +121,13 @@ func TestAsyncLifecycleC14NativeConformance(t *testing.T) {
 				t.Fatal("incomplete source API observations")
 			}
 		})
+	}
+}
+
+func assertScheduledBatchCronID(t *testing.T, value any) {
+	t.Helper()
+	id, ok := value.(string)
+	if !ok || len(id) != 18 || !strings.HasPrefix(id, "08e") || storage.ID18(id[:15]) != id {
+		t.Errorf("serialized scheduleBatch Id = %v, want an 18-character CronTrigger ID with its checksum", value)
 	}
 }

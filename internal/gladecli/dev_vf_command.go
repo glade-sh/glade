@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/glade-sh/glade/internal/flagparse"
 	"io"
 	"net"
 	"net/http"
@@ -38,7 +39,7 @@ func runDevVF(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 		switch args[i] {
 		case "--port":
 			if i+1 >= len(args) {
-				return errors.New("--port requires a value")
+				return flagparse.UsageError("--port requires a value")
 			}
 			addr = "127.0.0.1:" + args[i+1]
 			i++
@@ -46,19 +47,19 @@ func runDevVF(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 			publicDemo = true
 		case "--addr":
 			if i+1 >= len(args) {
-				return errors.New("--addr requires a value")
+				return flagparse.UsageError("--addr requires a value")
 			}
 			addr = args[i+1]
 			i++
 		case "--project":
 			if i+1 >= len(args) {
-				return errors.New("--project requires a value")
+				return flagparse.UsageError("--project requires a value")
 			}
 			root = args[i+1]
 			i++
 		case "--ready-file":
 			if i+1 >= len(args) {
-				return errors.New("--ready-file requires a value")
+				return flagparse.UsageError("--ready-file requires a value")
 			}
 			readyFile = args[i+1]
 			i++
@@ -71,8 +72,10 @@ func runDevVF(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 		case "help", "-h", "--help":
 			printDevVFHelp(w)
 			return nil
+		case "--json", "-j":
+			return jsonOutputConflict("dev vf")
 		default:
-			return fmt.Errorf("unknown flag %q", args[i])
+			return usageErrorf("unknown flag %q", args[i])
 		}
 	}
 	if err := validateServerBindAllowed(addr); err != nil {
@@ -389,7 +392,7 @@ func readDevVFProjectDataFixture(path string) (storage.Fixture, bool, error) {
 	if err := json.Unmarshal(trimmed, &header); err != nil {
 		return storage.Fixture{}, false, err
 	}
-	if strings.TrimSpace(header.Version) != storage.FixtureVersion {
+	if !strings.HasPrefix(strings.TrimSpace(header.Version), "glade.storage.") {
 		return storage.Fixture{}, false, nil
 	}
 	fixture, err := storage.ReadFixture(bytes.NewReader(trimmed))
@@ -529,6 +532,17 @@ Start a local Visualforce preview development server with hot reload.
 
 Usage:
   glade dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file <path>]
+
+
+Listener and progress flags:
+  --project <root>          Project root. Defaults to current directory.
+  --port <port>             Port on 127.0.0.1.
+  --addr <host:port>        Bind address. Network-reachable binds require GLADE_SERVER_PUBLIC=1.
+  --ready-file <path>       Write listener readiness details as JSON.
+  --allow-public-demo       Allow access to a network-exposed disposable demo without a capability or issued credential.
+  --progress                Show progress on stderr.
+  --progress-json           Print NDJSON progress events to stderr.
+  --no-progress, --quiet    Disable progress.
 
 Preview feature:
   Useful local /apex rendering for development. Not full hosted Salesforce

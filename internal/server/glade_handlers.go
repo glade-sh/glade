@@ -37,16 +37,16 @@ func (s *Server) handleGLADE(w http.ResponseWriter, r *http.Request, parts []str
 			return
 		}
 		next := s.Org.Clone()
-		applyResetScopes(&next, scopes)
+		resetData, resetPlatform := applyResetScopes(&next, scopes)
 		if err := s.commitOrg(next); err != nil {
 			writeSalesforceError(w, errStoreFailure, err.Error())
 			return
 		}
-		for _, scope := range scopes {
-			if scope == "all" || scope == "users" || scope == "platform" {
-				revokeServerTokens(s)
-				break
-			}
+		if resetData || resetPlatform {
+			s.clearBulkIngestJobs()
+		}
+		if resetPlatform {
+			revokeServerTokens(s)
 		}
 		writeJSON(w, http.StatusOK, gladeResetPayload{
 			Success:    true,
@@ -100,6 +100,7 @@ func (s *Server) handleGLADE(w http.ResponseWriter, r *http.Request, parts []str
 			return
 		}
 		if mode == fixtureLoadModeReplace {
+			s.clearBulkIngestJobs()
 			revokeServerTokens(s)
 		} else {
 			revokeFixtureUserTokens(s, fixture)
@@ -302,19 +303,19 @@ func resetBodyScopes(r *http.Request) ([]string, error) {
 	return nil, fmt.Errorf("reset body must contain a single JSON object")
 }
 
-func applyResetScopes(org *storage.OrgState, scopes []string) {
+func applyResetScopes(org *storage.OrgState, scopes []string) (resetData, resetPlatform bool) {
 	for _, scope := range scopes {
 		if scope == "all" {
 			storage.ResetData(org)
 			removeAutomatedProcessUsers(org)
-			return
+			return true, true
 		}
 	}
-	resetPlatform := false
 	for _, scope := range scopes {
 		switch scope {
 		case "data":
 			storage.ResetNonPlatformData(org)
+			resetData = true
 		case "users", "platform":
 			resetPlatform = true
 		case "limits", "async":
@@ -325,6 +326,7 @@ func applyResetScopes(org *storage.OrgState, scopes []string) {
 		storage.ResetPlatformData(org)
 	}
 	removeAutomatedProcessUsers(org)
+	return resetData, resetPlatform
 }
 
 func removeAutomatedProcessUsers(org *storage.OrgState) {

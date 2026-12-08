@@ -1,0 +1,153 @@
+api	permission_set	method	observation
+50.0	unassigned	projectedField	0
+50.0	unassigned	quotedFilter	0
+50.0	unassigned	standardFilter	0
+50.0	unassigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+51.0	unassigned	projectedField	0
+51.0	unassigned	quotedFilter	0
+51.0	unassigned	standardFilter	0
+51.0	unassigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+52.0	unassigned	projectedField	0
+52.0	unassigned	quotedFilter	0
+52.0	unassigned	standardFilter	0
+52.0	unassigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+53.0	unassigned	projectedField	0
+53.0	unassigned	quotedFilter	0
+53.0	unassigned	standardFilter	0
+53.0	unassigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+54.0	unassigned	projectedField	0
+54.0	unassigned	quotedFilter	0
+54.0	unassigned	standardFilter	0
+54.0	unassigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+55.0	unassigned	projectedField	0
+55.0	unassigned	quotedFilter	0
+55.0	unassigned	standardFilter	0
+55.0	unassigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+56.0	unassigned	projectedField	0
+56.0	unassigned	quotedFilter	0
+56.0	unassigned	standardFilter	0
+56.0	unassigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+57.0	unassigned	projectedField	0
+57.0	unassigned	quotedFilter	0
+57.0	unassigned	standardFilter	0
+57.0	unassigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+58.0	unassigned	projectedField	0
+58.0	unassigned	quotedFilter	0
+58.0	unassigned	standardFilter	0
+58.0	unassigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+59.0	unassigned	projectedField	0
+59.0	unassigned	quotedFilter	0
+59.0	unassigned	standardFilter	0
+59.0	unassigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+60.0	unassigned	projectedField	0
+60.0	unassigned	quotedFilter	0
+60.0	unassigned	standardFilter	0
+60.0	unassigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+61.0	unassigned	projectedField	0
+61.0	unassigned	quotedFilter	0
+61.0	unassigned	standardFilter	0
+61.0	unassigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+62.0	unassigned	projectedField	0
+62.0	unassigned	quotedFilter	0
+62.0	unassigned	standardFilter	0
+62.0	unassigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+63.0	unassigned	projectedField	0
+63.0	unassigned	quotedFilter	0
+63.0	unassigned	standardFilter	0
+63.0	unassigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+64.0	unassigned	projectedField	0
+64.0	unassigned	quotedFilter	0
+64.0	unassigned	standardFilter	0
+64.0	unassigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+65.0	unassigned	projectedField	0
+65.0	unassigned	quotedFilter	0
+65.0	unassigned	standardFilter	0
+65.0	unassigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+66.0	unassigned	projectedField	0
+66.0	unassigned	quotedFilter	0
+66.0	unassigned	standardFilter	0
+66.0	unassigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	unassigned	projectedField	0
+67.0	unassigned	quotedFilter	{"message":"No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+67.0	unassigned	standardFilter	0
+67.0	unassigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	unassigned	projectedField	0
+68.0	unassigned	quotedFilter	{"message":"No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+68.0	unassigned	standardFilter	0
+68.0	unassigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+50.0	assigned	projectedField	0
+50.0	assigned	quotedFilter	0
+50.0	assigned	standardFilter	0
+50.0	assigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+51.0	assigned	projectedField	0
+51.0	assigned	quotedFilter	0
+51.0	assigned	standardFilter	0
+51.0	assigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+52.0	assigned	projectedField	0
+52.0	assigned	quotedFilter	0
+52.0	assigned	standardFilter	0
+52.0	assigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+53.0	assigned	projectedField	0
+53.0	assigned	quotedFilter	0
+53.0	assigned	standardFilter	0
+53.0	assigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+54.0	assigned	projectedField	0
+54.0	assigned	quotedFilter	0
+54.0	assigned	standardFilter	0
+54.0	assigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+55.0	assigned	projectedField	0
+55.0	assigned	quotedFilter	0
+55.0	assigned	standardFilter	0
+55.0	assigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+56.0	assigned	projectedField	0
+56.0	assigned	quotedFilter	0
+56.0	assigned	standardFilter	0
+56.0	assigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+57.0	assigned	projectedField	0
+57.0	assigned	quotedFilter	0
+57.0	assigned	standardFilter	0
+57.0	assigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+58.0	assigned	projectedField	0
+58.0	assigned	quotedFilter	0
+58.0	assigned	standardFilter	0
+58.0	assigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+59.0	assigned	projectedField	0
+59.0	assigned	quotedFilter	0
+59.0	assigned	standardFilter	0
+59.0	assigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+60.0	assigned	projectedField	0
+60.0	assigned	quotedFilter	0
+60.0	assigned	standardFilter	0
+60.0	assigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+61.0	assigned	projectedField	0
+61.0	assigned	quotedFilter	0
+61.0	assigned	standardFilter	0
+61.0	assigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+62.0	assigned	projectedField	0
+62.0	assigned	quotedFilter	0
+62.0	assigned	standardFilter	0
+62.0	assigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+63.0	assigned	projectedField	0
+63.0	assigned	quotedFilter	0
+63.0	assigned	standardFilter	0
+63.0	assigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+64.0	assigned	projectedField	0
+64.0	assigned	quotedFilter	0
+64.0	assigned	standardFilter	0
+64.0	assigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+65.0	assigned	projectedField	0
+65.0	assigned	quotedFilter	0
+65.0	assigned	standardFilter	0
+65.0	assigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+66.0	assigned	projectedField	0
+66.0	assigned	quotedFilter	0
+66.0	assigned	standardFilter	0
+66.0	assigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	projectedField	0
+67.0	assigned	quotedFilter	0
+67.0	assigned	standardFilter	0
+67.0	assigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	projectedField	0
+68.0	assigned	quotedFilter	0
+68.0	assigned	standardFilter	0
+68.0	assigned	unquotedFilter	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}

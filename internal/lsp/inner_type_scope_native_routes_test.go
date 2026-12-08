@@ -2,14 +2,16 @@ package lsp
 
 import (
 	"encoding/json"
-	"github.com/glade-sh/glade/internal/diagnostic"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
@@ -26,19 +28,37 @@ func TestInnerTypeScopeNativeLSPRoutes(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		type captureRow struct {
+			API, Route, Outcome string
+			Compiled            bool
+		}
 		var cases []struct {
 			ID          string            `json:"id"`
 			Classes     map[string]string `json:"classes"`
 			TestClasses map[string]string `json:"testClasses"`
-			Captures    []struct {
-				API      string `json:"api"`
-				Route    string `json:"route"`
-				Compiled bool   `json:"compiled"`
-				Outcome  string `json:"outcome"`
-			} `json:"captures"`
+			Objects     map[string]string `json:"objects"`
+			Triggers    map[string]string `json:"triggers"`
+			Captures    []captureRow      `json:"-"`
 		}
 		if err := json.Unmarshal(data, &cases); err != nil {
 			t.Fatal(err)
+		}
+		rows := testutil.ReadCaptureTSV(t, filepath.Join(fixture, "org.tsv"))
+		if strings.Join(rows[0], ",") != "id,api,route,compiled,success,outcome" {
+			t.Fatal("invalid native table header")
+		}
+		indices := map[string]int{}
+		for i, tc := range cases {
+			indices[tc.ID] = i
+		}
+		for _, row := range rows[1:] {
+			i, found := indices[row[0]]
+			if !found || (row[3] != "true" && row[3] != "false") {
+				t.Fatalf("invalid native cell %v", row)
+			}
+			cases[i].Captures = append(cases[i].Captures, captureRow{
+				API: row[1], Route: row[2], Compiled: row[3] == "true", Outcome: row[5],
+			})
 		}
 		for _, tc := range cases {
 			for _, capture := range tc.Captures {
@@ -52,16 +72,45 @@ func TestInnerTypeScopeNativeLSPRoutes(t *testing.T) {
 					if capture.Route == "isTest" && len(tc.TestClasses) > 0 {
 						classes = tc.TestClasses
 					}
+					// The captures deployed the fixture's object and trigger
+					// metadata beside its classes.
 					root := t.TempDir()
-					var paths []string
-					for name, source := range classes {
-						path := filepath.Join(root, name+".cls")
+					write := func(path, source string) {
+						t.Helper()
+						path = filepath.Join(root, path)
+						if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+							t.Fatal(err)
+						}
 						if err := os.WriteFile(path, []byte(source), 0600); err != nil {
 							t.Fatal(err)
 						}
-						paths = append(paths, path)
 					}
-					index := typesys.Build(project.Project{Root: root, SourceAPIVersion: capture.API, ApexFiles: paths}, schema.Schema{})
+					write("sfdx-project.json", fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, capture.API))
+					classPath := func(name string) string {
+						return filepath.Join(root, "force-app/main/default/classes", name+".cls")
+					}
+					for name, source := range classes {
+						target := filepath.Join("force-app/main/default/classes", name+".cls")
+						write(target, source)
+						write(target+"-meta.xml", "<ApexClass><apiVersion>"+capture.API+"</apiVersion></ApexClass>")
+					}
+					for name, source := range tc.Objects {
+						write(filepath.Join("force-app/main/default/objects", name, name+".object-meta.xml"), source)
+					}
+					for name, source := range tc.Triggers {
+						target := filepath.Join("force-app/main/default/triggers", name+".trigger")
+						write(target, source)
+						write(target+"-meta.xml", "<ApexTrigger><apiVersion>"+capture.API+"</apiVersion><status>Active</status></ApexTrigger>")
+					}
+					p, err := project.Load(root)
+					if err != nil {
+						t.Fatal(err)
+					}
+					s, err := schema.LoadProject(p)
+					if err != nil {
+						t.Fatal(err)
+					}
+					index := typesys.Build(p, s)
 					if index.HasErrors() {
 						t.Fatal(index.Diagnostics)
 					}
@@ -71,7 +120,7 @@ func TestInnerTypeScopeNativeLSPRoutes(t *testing.T) {
 					matchedNative := false
 					var nativeErrors []string
 					for name, source := range classes {
-						notes := handler.DidOpen(DidOpenTextDocumentParams{TextDocument: TextDocumentItem{URI: uriFromPath(filepath.Join(root, name+".cls")), Version: 1, Text: source}})
+						notes := handler.DidOpen(DidOpenTextDocumentParams{TextDocument: TextDocumentItem{URI: uriFromPath(classPath(name)), Version: 1, Text: source}})
 						for _, note := range notes {
 							if payload, ok := note.Params.(PublishDiagnosticsParams); ok {
 								for _, d := range payload.Diagnostics {
@@ -83,7 +132,7 @@ func TestInnerTypeScopeNativeLSPRoutes(t *testing.T) {
 						}
 					}
 					for name := range classes {
-						for _, d := range handler.diagnosticsForDocument(uriFromPath(filepath.Join(root, name+".cls"))) {
+						for _, d := range handler.diagnosticsForDocument(uriFromPath(classPath(name))) {
 							if d.Severity != diagnostic.Error {
 								continue
 							}
@@ -92,7 +141,7 @@ func TestInnerTypeScopeNativeLSPRoutes(t *testing.T) {
 								message = d.Message
 							}
 							nativeErrors = append(nativeErrors, message)
-							if strings.Contains(capture.Outcome, message) && d.Range != nil && d.File == filepath.Join(root, name+".cls") {
+							if strings.Contains(capture.Outcome, message) && d.Range != nil && d.File == classPath(name) {
 								matchedNative = true
 							}
 						}

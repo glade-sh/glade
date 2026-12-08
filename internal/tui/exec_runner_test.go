@@ -2,9 +2,12 @@ package tui
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
 
 func shellRunner(t *testing.T) ExecRunner {
@@ -151,5 +154,173 @@ func TestProgressReaders(t *testing.T) {
 	}
 	if _, err := ReadProgressEvents(strings.NewReader("garbage\n")); err == nil {
 		t.Fatal("invalid JSON must fail")
+	}
+}
+
+func TestExecRunnerRunStreamingDrainsBeforeResult(t *testing.T) {
+	runner := shellRunner(t)
+	// More lines than the update channel can buffer, including a partial last line.
+	script := `i=0
+while [ "$i" -lt 1024 ]; do
+	printf 'line\n' >&2
+	i=$((i+1))
+done
+printf 'last' >&2
+printf 'done'`
+	updates, err := runner.RunStreaming(t.Context(), []string{"-c", script})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var lines []string
+	var final *RunResult
+	for update := range updates {
+		if final != nil {
+			t.Fatal("received an update after the final result")
+		}
+		if update.Err != nil {
+			t.Fatal(update.Err)
+		}
+		if update.Result != nil {
+			final = update.Result
+		} else {
+			lines = append(lines, update.Stderr)
+		}
+	}
+	wantStderr := strings.Repeat("line\n", 1024) + "last\n"
+	if got := strings.Join(lines, "\n") + "\n"; got != wantStderr {
+		t.Fatalf("received %d stderr lines, want 1024 lines followed by last", len(lines))
+	}
+	if final == nil || final.ExitCode != 0 || final.Stdout != "done" || final.Stderr != wantStderr {
+		t.Fatal("incomplete final result")
+	}
+}
+
+func TestExecRunnerRunStreamingDrainsWhileReaderPaused(t *testing.T) {
+	runner := shellRunner(t)
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	script := `i=0
+while [ "$i" -lt 256 ]; do
+	printf 'line\n' >&2
+	i=$((i+1))
+done
+while [ ! -f release ]; do sleep 0.01; done
+printf 'child tail\n' >&2
+: > done`
+	updates, err := runner.RunStreaming(ctx, []string{"-c", script})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		cancel()
+		for range updates {
+		}
+	})
+	waitFor := func(ready func() bool, failure string) {
+		t.Helper()
+		tick := time.NewTicker(5 * time.Millisecond)
+		defer tick.Stop()
+		for !ready() {
+			select {
+			case <-tick.C:
+			case <-ctx.Done():
+				t.Fatal(failure)
+			}
+		}
+	}
+	waitFor(func() bool { return len(updates) == cap(updates) }, "update channel did not fill")
+	if err := os.WriteFile(filepath.Join(runner.Dir, "release"), nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(func() bool {
+		_, err := os.Stat(filepath.Join(runner.Dir, "done"))
+		return err == nil
+	}, "child did not write its final stderr line")
+	// Keep delivery paused beyond the command's 250 ms pipe drain deadline.
+	time.Sleep(500 * time.Millisecond)
+
+	var live strings.Builder
+	var final *RunResult
+	for update := range updates {
+		if final != nil {
+			t.Fatal("received an update after the final result")
+		}
+		if update.Err != nil {
+			t.Fatal(update.Err)
+		}
+		if update.Result != nil {
+			final = update.Result
+		} else {
+			live.WriteString(update.Stderr)
+			live.WriteByte('\n')
+		}
+	}
+	want := strings.Repeat("line\n", 256) + "child tail\n"
+	if live.String() != want {
+		t.Errorf("live stderr: got %d bytes, want %d, final line received: %t", live.Len(), len(want), strings.HasSuffix(live.String(), "child tail\n"))
+	}
+	if final == nil {
+		t.Fatal("no final result")
+	}
+	if final.ExitCode != 0 || final.Stderr != want {
+		t.Errorf("final result: exit %d, got %d stderr bytes, want %d, final line captured: %t", final.ExitCode, len(final.Stderr), len(want), strings.HasSuffix(final.Stderr, "child tail\n"))
+	}
+}
+
+func TestExecRunnerRunStreamingWithInheritedPipe(t *testing.T) {
+	for _, pipe := range []struct {
+		name   string
+		script string
+	}{
+		{name: "stderr", script: "sleep 3 >/dev/null &"},
+		{name: "stdout", script: "sleep 3 2>/dev/null &"},
+	} {
+		t.Run(pipe.name, func(t *testing.T) {
+			runner := shellRunner(t)
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			updates, err := runner.RunStreaming(ctx, []string{"-c", pipe.script + " exit 0"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			select {
+			case update, ok := <-updates:
+				if !ok || update.Result == nil || update.Result.ExitCode != 0 || update.Err != nil {
+					t.Fatalf("expected a successful result, got %+v", update)
+				}
+				if _, ok := <-updates; ok {
+					t.Fatal("received an update after the final result")
+				}
+			case <-time.After(time.Second):
+				t.Fatal("runner did not finish after the shell exited")
+			}
+		})
+		t.Run(pipe.name+"/canceled", func(t *testing.T) {
+			runner := shellRunner(t)
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			updates, err := runner.RunStreaming(ctx, []string{"-c", pipe.script + " echo ready >&2; wait"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			deadline := time.After(time.Second)
+			select {
+			case update := <-updates:
+				if update.Stderr != "ready" {
+					t.Fatalf("expected the shell to report readiness, got %+v", update)
+				}
+			case <-deadline:
+				t.Fatal("shell did not report readiness")
+			}
+			cancel()
+			select {
+			case update, ok := <-updates:
+				if !ok || update.Result == nil || update.Result.ExitCode == 0 || update.Err == nil {
+					t.Fatalf("expected a canceled result, got %+v", update)
+				}
+			case <-time.After(time.Second):
+				t.Fatal("runner did not finish after cancellation")
+			}
+		})
 	}
 }

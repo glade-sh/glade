@@ -6,7 +6,9 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 )
 
@@ -142,6 +144,62 @@ exit 91
 		"vet -trimpath=false ./... GOCACHE=" + cache + " GOFLAGS=-p=1 -trimpath\n"
 	if err != nil || string(calls) != want {
 		t.Fatalf("cache/flags changed or fallback missing: %v\n%s\nwant:\n%s", err, calls, want)
+	}
+}
+
+func TestCIVetCancellationDoesNotStartFallback(t *testing.T) {
+	dir := t.TempDir()
+	started := filepath.Join(dir, "started")
+	fallback := filepath.Join(dir, "fallback")
+	goScript := `#!/usr/bin/env bash
+case "$2" in
+  -trimpath) : > "$VET_STARTED" ;;
+  -trimpath=false) printf '%s\n' "$$" > "$VET_FALLBACK" ;;
+  *) exit 91 ;;
+esac
+exec sleep 30
+`
+	writeApexFixtureExecutable(t, filepath.Join(dir, "go"), goScript)
+	output, err := os.Create(filepath.Join(dir, "output"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer output.Close()
+	cmd := exec.CommandContext(t.Context(), "bash", "ci-go-test.sh", "local-release-lane", "vet")
+	cmd.Env = append(os.Environ(),
+		"PATH="+dir+string(os.PathListSeparator)+os.Getenv("PATH"),
+		"TMPDIR="+dir, "LOCAL_GO_TEST_JOBS=1", "CI_GO_TEST_HEARTBEAT_SECONDS=30",
+		"VET_STARTED="+started, "VET_FALLBACK="+fallback,
+	)
+	cmd.Stdout, cmd.Stderr = output, output
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if cmd.ProcessState == nil {
+			_ = cmd.Process.Kill()
+			_ = cmd.Wait()
+		}
+	}()
+
+	descendants := waitForDescendants(t, cmd.Process.Pid, 3, started)
+	if err := cmd.Process.Signal(syscall.SIGTERM); err != nil {
+		t.Fatal(err)
+	}
+	err = cmd.Wait()
+	if exit, ok := err.(*exec.ExitError); !ok || exit.ExitCode() != 143 {
+		log, _ := os.ReadFile(output.Name())
+		t.Fatalf("wrapper exit = %v, want 143\n%s", err, log)
+	}
+	if data, err := os.ReadFile(fallback); !os.IsNotExist(err) {
+		if pid, parseErr := strconv.Atoi(strings.TrimSpace(string(data))); parseErr == nil && pid > 0 {
+			_ = syscall.Kill(pid, syscall.SIGKILL)
+		}
+		t.Fatalf("untrimmed vet ran during cancellation: %q (%v)", data, err)
+	}
+	assertProcessesExit(t, descendants)
+	if paths, err := filepath.Glob(filepath.Join(dir, "glade-ci-vet.*")); err != nil || len(paths) != 0 {
+		t.Fatalf("temporary vet diagnostics remain: %v (%v)", paths, err)
 	}
 }
 

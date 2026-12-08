@@ -57,13 +57,18 @@ base="https://downloads.glade.sh/${version}"
 
 fetch "${base}/${archive}" "$archive" 900 --retry 3
 fetch "${base}/SHA256SUMS.txt" SHA256SUMS.txt 60
-awk -v wanted="./$archive" '
-	$2 == wanted {
+LC_ALL=C awk -v wanted="$archive" '
+	{
+		name = $2
+		sub(/^\*/, "", name)
+	}
+	name == wanted || name == "./" wanted {
 		n++
-		if (NF != 2 || length($1) != 64 || $1 ~ /[^0-9a-fA-F]/) bad=1
+		if (NF != 2 || length($1) != 64 || $1 ~ /[^0-9a-fA-F]/ ||
+		    substr($0, 65, 2) !~ /^ [ *]$/ || substr($0, 67) != name) bad=1
 		digest=tolower($1)
 	}
-	END { if (n != 1 || bad) exit 1; printf "%s  %s\n", digest, wanted }
+	END { if (n != 1 || bad) exit 1; printf "%s  ./%s\n", digest, wanted }
 ' SHA256SUMS.txt >selected-checksum.txt \
 	|| fail 'expected exactly one valid checksum entry for this archive'
 

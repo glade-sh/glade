@@ -49,7 +49,7 @@ func TestAssertionMapOrderNativeConformance(t *testing.T) {
 					}
 				}
 			}
-			if len(expected) != 5 || !named {
+			if len(expected) != 12 || !named {
 				t.Fatal("incomplete native observations")
 			}
 			t.Run("anonymous", func(t *testing.T) {

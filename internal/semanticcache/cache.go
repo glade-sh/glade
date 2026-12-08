@@ -18,7 +18,8 @@ import (
 	"github.com/glade-sh/glade/internal/sema"
 )
 
-const EnvelopeVersion = 1
+// EnvelopeVersion 2 requires semantic snapshots that preserve native diagnostic positions.
+const EnvelopeVersion = 2
 
 // maxEnvelopeBytes bounds data accepted from the untrusted disk cache. It
 // matches the initial maximum completed semantic-result residency from the

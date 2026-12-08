@@ -1,0 +1,1 @@
+public class C126Key {public Integer n;public C126Key(Integer v){n=v;}public Boolean equals(Object x){return x instanceof C126Key && ((C126Key)x).n==n;}public Integer hashCode(){return 37;}}

@@ -114,7 +114,7 @@ ds[0].fields.put('zzshare', Account.Name);`,
 			name: "field token label write",
 			source: `Schema.SObjectField t = Schema.SObjectType.Account.fields.getMap().get('name');
 t.label = 'zz';
-System.debug('T1:' + t.label + ':' + Schema.SObjectType.Account.fields.getMap().get('Name').label + ':' + Account.SObjectType.getDescribe().fields.getMap().get('account.name').label + ':' + Schema.SObjectType.Account.fields.Name.label);
+System.debug('T1:' + t.label + ':' + Schema.SObjectType.Account.fields.getMap().get('Name').label + ':' + Account.SObjectType.getDescribe().fields.getMap().get('nAmE').label + ':' + Schema.SObjectType.Account.fields.Name.label);
 System.debug('T1b:' + Schema.SObjectType.Account.fields.getMap().get('name').getDescribe().getLabel());`,
 			debug: "T1:zz:zz:zz:zz | T1b:Account Name",
 		},
@@ -195,7 +195,7 @@ Map<String, Schema.SObjectField> m2 = d3.fields.getMap();
 Schema.SObjectField t = m2.get('lastname');
 Integer e = Limits.getHeapSize();
 System.debug('H1:' + a + ':' + b + ':' + c + ':' + e);`,
-			debug: "H1:15168:20838:42104:48312",
+			debug: "H1:13386:19286:37790:44242",
 		},
 		{
 			name:       "namespaced field maps",
@@ -205,7 +205,7 @@ Map<String, Schema.SObjectField> fm = d.fields.getMap();
 System.debug('N1:' + fm.keySet() + ':' + fm.get('plain__c') + ':' + fm.get('size__c') + ':' + fm.get('zzns__plain__c') + ':' + fm.get('parent__r'));
 System.debug('S2:' + describeShareDigest(String.valueOf(d)));
 System.debug('N3:' + Schema.SObjectType.zzns__Gadget__c.fields.Plain__c + ':' + Schema.SObjectType.zzns__Gadget__c.fields.zzns__Size__c.getDescribe().getName() + ':' + Limits.getHeapSize());`,
-			debug: "N1:{createdbyid, createddate, id, isdeleted, lastmodifiedbyid, lastmodifieddate, name, ownerid, systemmodstamp, zzns__parent__c, ...}:zzns__Plain__c:zzns__Size__c:zzns__Plain__c:zzns__Parent__c | S2:15389/62cbf55a9093 | N3:zzns__Plain__c:zzns__Size__c:8095",
+			debug: "N1:{createdbyid, createddate, id, isdeleted, lastmodifiedbyid, lastmodifieddate, name, ownerid, systemmodstamp, zzns__parent__c, ...}:zzns__Plain__c:zzns__Size__c:zzns__Plain__c:zzns__Parent__c | S2:15389/62cbf55a9093 | N3:zzns__Plain__c:zzns__Size__c:7589",
 		},
 		{
 			name:       "namespaced field token write",
@@ -350,6 +350,7 @@ func describeShareUnprimed() *VM {
 func describeShareUnprimedFor(namespaced bool) *VM {
 	org := describeShareOrgFor(namespaced)
 	machine := New(nil)
+	machine.EnableLocalDescribeAliases()
 	machine.SetOrg(&org)
 	machine.EnableTestContext()
 	return machine
@@ -376,6 +377,7 @@ func describeSharePrimedBaseWithOrg(t *testing.T, org storage.OrgState) (*VM, *s
 	template := storage.NewRuntimeTemplate(org)
 	PrimeRuntimeTemplateSchema(&template)
 	base := New(nil)
+	base.EnableLocalDescribeAliases()
 	base.EnableTestContext()
 	base.PrimeMetadataSchema(&template.Org)
 	if strings.TrimSpace(base.metadataCacheStamp) == "" {

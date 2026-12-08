@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -34,7 +35,7 @@ func TestSchemaTypeFactoryNativeConformance(t *testing.T) {
 	runSettingsJSONBoundaryNativeConformance(t, "schema_type_factory_boundaries", "RuntimeSchemaFactoryCases", "RuntimeSchemaFactoryProbe")
 }
 
-func runSettingsJSONBoundaryNativeConformance(t *testing.T, family, observer, probe string) {
+func runSettingsJSONBoundaryNativeConformance(t *testing.T, family, observer, probe string, additionalNamedAPIs ...string) {
 	t.Helper()
 	fixture := filepath.Join("testdata", "conformance", family)
 	file, err := os.Open(filepath.Join(fixture, "org.tsv"))
@@ -48,8 +49,8 @@ func runSettingsJSONBoundaryNativeConformance(t *testing.T, family, observer, pr
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 5 {
-		t.Fatal("expected API 62/67 anonymous and named observations")
+	if len(rows) != 5+len(additionalNamedAPIs) {
+		t.Fatal("incomplete native observations")
 	}
 	header := strings.Join(rows[0], ",")
 	mixedSource := header == "source_api,caller_api,route,observation"
@@ -69,7 +70,9 @@ func runSettingsJSONBoundaryNativeConformance(t *testing.T, family, observer, pr
 			callerAPI = row[1]
 			row = []string{row[0], row[2], row[3]}
 		}
-		if len(row) != 3 || (row[0] != "62.0" && row[0] != "67.0") || (row[1] != "anonymous" && row[1] != "isTest") || seen[row[0]+"/"+row[1]] {
+		recordedAPI := row[0] == "62.0" || row[0] == "67.0" ||
+			(!mixedSource && row[1] == "isTest" && slices.Contains(additionalNamedAPIs, row[0]))
+		if len(row) != 3 || !recordedAPI || (row[1] != "anonymous" && row[1] != "isTest") || seen[row[0]+"/"+row[1]] {
 			t.Fatalf("invalid native row: %v", row)
 		}
 		seen[row[0]+"/"+row[1]] = true

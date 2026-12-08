@@ -1,0 +1,3 @@
+case	api	status	message	fields	source
+needsProductItemOrPricebookEntry	62.0	FIELD_INTEGRITY_EXCEPTION	One of Product Item and Price Book Entry must be selected.	Product2Id	nulls_order_workparent_lookup/org.tsv
+needsProductItemOrPricebookEntry	67.0	FIELD_INTEGRITY_EXCEPTION	One of Product Item and Price Book Entry must be selected.	Product2Id	nulls_order_workparent_lookup/org.tsv

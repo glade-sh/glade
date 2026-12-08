@@ -66,7 +66,7 @@ func TestStandardVirtualFieldPolicyNativeLSPNamedConstructorRoutes(t *testing.T)
 			}
 		})
 	}
-	if count != 8 {
+	if count != 19*4 {
 		t.Fatal("incomplete native named constructor matrix")
 	}
 }

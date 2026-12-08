@@ -1,0 +1,1 @@
+@IsTest private class Full41C24 { @IsTest static void run() { FullHolder_41 value = new FullHolder_41(); value.marker='owned'; FullHolder_41.Instance = value; System.assertEquals('owned', FullHolder_41.Instance.marker); System.assert(false, 'MIXED_RAN'); } }

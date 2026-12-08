@@ -1,0 +1,1 @@
+@IsTest private class ComparatorProbe { class Cmp implements Comparator<String> { public Integer compare(String a, String b) { return a.compareTo(b); } } @IsTest static void probe() { List<String> a=new List<String>{'b','a'}; a.sort(new Cmp()); System.assert(false, 'CMP_OBS|'+String.join(a,',')); } }

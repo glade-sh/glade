@@ -76,7 +76,7 @@ export async function publishRelease(bucket, root, version, expectedSHA, expecte
   }
   assert.deepEqual(manifest.assets.map(a => `${a.os}/${a.arch}`).sort(), ['darwin/amd64', 'darwin/arm64', 'linux/amd64', 'linux/arm64'])
   const checksums = (await stage('SHA256SUMS.txt')).toString().trim().split('\n').sort()
-  const expectedChecksums = []
+  const archiveChecksums = []
   for (const asset of manifest.assets) {
     const name = `glade_${version}_${asset.os}_${asset.arch}.tar.gz`
     assert.equal(asset.url, `https://downloads.glade.sh/${version}/${name}`)
@@ -85,9 +85,16 @@ export async function publishRelease(bucket, root, version, expectedSHA, expecte
     const checksum = `${asset.sha256}  ./${name}`
     assert.equal((await stage(`${name}.sha256`)).toString().trim(), checksum)
     JSON.parse(await stage(`${name}.sbom.json`))
-    expectedChecksums.push(checksum)
+    archiveChecksums.push(checksum)
   }
-  assert.deepEqual(checksums, expectedChecksums.sort(), 'release checksum inventory mismatch')
+  const expectedChecksums = [...files].flatMap(([key, bytes]) => {
+    const name = path.basename(key)
+    return name === 'SHA256SUMS.txt' ? [] : [`${sha256(bytes)}  ./${name}`]
+  })
+  // Immutable legacy releases checksum only the archives. The authority
+  // verifier still checks their SBOMs against the signed attestations.
+  const inventory = checksums.length === archiveChecksums.length ? archiveChecksums : expectedChecksums
+  assert.deepEqual(checksums, inventory.sort(), 'release checksum inventory mismatch')
   const indexBytes = await readFile(path.join(root, 'index.json'))
   const index = JSON.parse(indexBytes)
   assert.equal(index.latest, version)

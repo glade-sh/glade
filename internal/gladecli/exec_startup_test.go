@@ -108,7 +108,7 @@ func TestRunExecCanceledDuringProjectLoadJoinsAndPreservesErrors(t *testing.T) {
 			// Without mid-load cancellation this follows canonical's ordinary
 			// DB/source/compilation path. Cancellation must leave that result
 			// unchanged, including success and the exact diagnostic text.
-			want := runExecWithProjectLoader(context.Background(), args, io.Discard,
+			want := runExecWithProjectLoader(context.Background(), args, io.Discard, io.Discard,
 				func(string, bool) execProjectLoad { return load })
 			if (want != nil) != test.wantError || errors.Is(want, context.Canceled) {
 				t.Fatalf("uncancelled control error = %v, wantError = %v", want, test.wantError)
@@ -129,7 +129,7 @@ func TestRunExecCanceledDuringProjectLoadJoinsAndPreservesErrors(t *testing.T) {
 			defer unblock()
 			result := make(chan error, 1)
 			go func() {
-				result <- runExecWithProjectLoader(ctx, args, io.Discard,
+				result <- runExecWithProjectLoader(ctx, args, io.Discard, io.Discard,
 					func(gotRoot string, gotLoadOrg bool) execProjectLoad {
 						defer close(finished)
 						if gotRoot != root || gotLoadOrg != loadOrg {

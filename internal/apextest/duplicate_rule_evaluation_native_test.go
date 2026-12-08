@@ -61,7 +61,7 @@ func TestDuplicateRuleEvaluationNativeRoutes(t *testing.T) {
 	for _, group := range slices.Sorted(maps.Keys(groups)) {
 		cases := groups[group]
 		for _, api := range []string{"62.0", "67.0"} {
-			t.Run(group+"/"+api, func(t *testing.T) {
+			runConformanceSubtestParallel(t, group+"/"+api, func(t *testing.T) {
 				root := t.TempDir()
 				base := filepath.Join(root, "force-app/main/default")
 				writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))

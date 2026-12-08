@@ -120,7 +120,16 @@ func TestStandardStubSupplementApplied(t *testing.T) {
 				continue
 			}
 			if len(entry.Values) == 0 {
-				if len(field.PicklistValues) != 0 {
+				// The captured describe facets of the messaging required fields
+				// carry their own value lists (MessageType). The native
+				// messaging-session-required-fields rows depend on them.
+				describeSupplied := false
+				for _, captured := range standardOverlayCheckPlanFor(canonical).stubRequiredDescribeFields {
+					if stringsEqualFold(captured.APIName, name) && len(captured.PicklistValues) != 0 {
+						describeSupplied = true
+					}
+				}
+				if len(field.PicklistValues) != 0 && !describeSupplied {
 					t.Errorf("%s.%s: P0 list withheld; glade lists %d values", object, name, len(field.PicklistValues))
 				}
 				continue

@@ -13,7 +13,7 @@ local Glade shell DOM and live Salesforce DOM for deployed Lightning paths:
 
 ```bash
 go run ./cmd/glade-plugin-compat lwc capture \
-  --target-org <target-org> \
+  --target-org local-fixture \
   --project ../glade/testdata/local-tests/lwc-shell \
   --include-hosts lightning-shell,visualforce-lightning-out \
   --skip-deploy \
@@ -26,7 +26,7 @@ Two-sided browser proof still uses the smaller deployed Lightning path set:
 
 ```bash
 go run ./cmd/glade-plugin-compat lwc capture \
-  --target-org <target-org> \
+  --target-org "$SF_TARGET_ORG" \
   --project ../glade/testdata/local-tests/lwc-shell \
   --targets app-page,custom-tab,url-addressable-component \
   --local-browser-capture \
@@ -55,7 +55,7 @@ Local-only browser proof covers routes with no direct stable Salesforce URL:
 
 ```bash
 go run ./cmd/glade-plugin-compat lwc capture \
-  --target-org <target-org> \
+  --target-org local-fixture \
   --project ../glade/testdata/local-tests/lwc-shell \
   --targets community-page,package-phase1-base-components,phase3-base-components \
   --skip-deploy \

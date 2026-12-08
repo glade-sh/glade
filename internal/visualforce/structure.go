@@ -40,31 +40,36 @@ func validateVisualforceFileStructure(path, expected string, projects ...project
 		return fmt.Errorf("read Visualforce source for structure validation: %w", err)
 	}
 	original := string(source)
-	source = []byte(normalizeExpressionQuotes(original))
-	if err := validateSourceTagBalance(string(source)); err != nil {
+	name := nameFromPath(path, filepath.Ext(path))
+	normalized := normalizeExpressionQuotes(original)
+	if err := validateSourceTagBalance(normalized); err != nil {
 		return err
 	}
-	if err := validateFormSource(string(source), nameFromPath(path, filepath.Ext(path))); err != nil {
+	prevalidation, _ := maskMarkupProcessingInstructions(normalized, true)
+	prevalidation = rewriteMarkupCDATA(prevalidation, func(raw string, _, _ bool) string {
+		return hideOpaqueMarkup(raw)
+	})
+	if err := validateFormSource(prevalidation, name); err != nil {
 		return err
 	}
-	if err := validateInputValueSource(string(source), nameFromPath(path, filepath.Ext(path))); err != nil {
+	if err := validateInputValueSource(prevalidation, name); err != nil {
 		return err
 	}
-	if err := validateSelectSource(string(source), nameFromPath(path, filepath.Ext(path))); err != nil {
+	if err := validateSelectSource(prevalidation, name); err != nil {
 		return err
 	}
-	if err := validatePresentationSource(string(source), nameFromPath(path, filepath.Ext(path))); err != nil {
+	if err := validatePresentationSource(prevalidation, name); err != nil {
 		return err
 	}
-	if err := validateRemoteObjectsSource(string(source), nameFromPath(path, filepath.Ext(path))); err != nil {
+	if err := validateRemoteObjectsSource(prevalidation, name); err != nil {
 		return err
 	}
-	if err := validateAjaxSource(string(source), nameFromPath(path, filepath.Ext(path))); err != nil {
+	if err := validateAjaxSource(prevalidation, name); err != nil {
 		return err
 	}
 	// parseMarkupTree normalizes quotes itself and needs the original text to
 	// tell a written entity from a rewritten quote.
-	root, err := parseMarkupTree(original, nameFromPath(path, filepath.Ext(path)))
+	root, err := parseMarkupTree(original, name)
 	if err != nil {
 		return err
 	}
@@ -81,6 +86,10 @@ func validateVisualforceFileStructure(path, expected string, projects ...project
 		return err
 	}
 	return validateMarkupComponents(root, nil, "")
+}
+
+func cyclicPageReferenceError(name string) error {
+	return fmt.Errorf("Cyclic page or component references '/apex/%s' are not allowed", name)
 }
 
 func validateDocumentRootWhenPresent(root *MarkupNode, sourceName string) error {
@@ -115,7 +124,7 @@ func validateDocumentRootWhenPresent(root *MarkupNode, sourceName string) error 
 	for _, nested := range documentRoots[1:] {
 		if !isApexStructureTag(documentRoots[0], "component") || !isApexStructureTag(nested, "component") {
 			if isApexStructureTag(documentRoots[0], "page") && isApexStructureTag(nested, "page") {
-				return fmt.Errorf("Cyclic page or component references '/apex/%s' are not allowed", sourceName)
+				return cyclicPageReferenceError(sourceName)
 			}
 			return fmt.Errorf("<apex:%s> cannot be used inside <apex:%s> in the markup%s", nested.Name, documentRoots[0].Name, markupDiagnosticLocation(nested, sourceName))
 		}
@@ -139,13 +148,15 @@ func validateAttributeDeclarations(node, parent *MarkupNode) error {
 }
 
 func markupDiagnosticLocation(node *MarkupNode, sourceName string) string {
+	return markupSourceLocation(sourceName, node.NameEndLine, node.NameEndColumn)
+}
+
+func markupSourceLocation(sourceName string, line, column int) string {
 	location := ""
 	if sourceName != "" {
 		location = " in " + sourceName
 	}
-	// Native nested-page/component and missing-facet-name diagnostics locate
-	// the character after the element name, before attributes or the '>'.
-	return fmt.Sprintf("%s at line %d column %d", location, node.NameEndLine, node.NameEndColumn)
+	return fmt.Sprintf("%s at line %d column %d", location, line, column)
 }
 
 type markupStructureContext struct {
@@ -157,9 +168,46 @@ type markupStructureContext struct {
 	repeatParent    *MarkupNode
 }
 
+const relaxedContentAngleError = "The value of attribute \"text\" associated with an element type \"apex:relaxedContent\" must not contain the '<' character."
+
+func relaxedContentParsingError(sourceName string, line int, reason string) error {
+	prefix := ""
+	if sourceName != "" {
+		prefix = "Error Parsing /apex/" + sourceName + ": "
+	}
+	return fmt.Errorf("%sError Traced[line: %d] %s", prefix, line, reason)
+}
+
+// Visualforce lowers style body text to an apex:relaxedContent text
+// attribute. An instruction containing '<' cannot go into that attribute.
+func validateStyleProcessingInstructions(node *MarkupNode, sourceName string) error {
+	for _, child := range node.Children {
+		if child.Type != MarkupNodeText {
+			continue
+		}
+		for offset := 0; offset < len(child.Text); {
+			start, end := nextRawTextProcessingInstruction(child.Text[offset:])
+			if start < 0 {
+				break
+			}
+			if strings.Contains(child.Text[offset+start+len("<?"):offset+end-len("?>")], "<") {
+				line := node.tagEndLine + strings.Count(child.Text[:offset+start], "\n")
+				return processingInstructionError{relaxedContentParsingError(sourceName, line, relaxedContentAngleError)}
+			}
+			offset += end
+		}
+	}
+	return nil
+}
+
 func validateMarkupStructureChildren(node, parent *MarkupNode, context markupStructureContext) error {
 	if node == nil || node.Type != MarkupNodeElement {
 		return nil
+	}
+	if node.Namespace == "" && node.Name == "style" {
+		if err := validateStyleProcessingInstructions(node, context.sourceName); err != nil {
+			return err
+		}
 	}
 	if isApexStructureTag(node, "componentBody") && !context.insideComponent {
 		return &componentBodyOutsideError{node: node, sourceName: context.sourceName}
@@ -185,7 +233,11 @@ func validateMarkupStructureChildren(node, parent *MarkupNode, context markupStr
 	}
 	if isApexStructureTag(node, "facet") {
 		if _, declared := node.Attributes["name"]; !declared {
-			return fmt.Errorf("Missing required attribute name in <apex:facet>%s", markupDiagnosticLocation(node, context.sourceName))
+			line, column := node.NameEndLine, node.NameEndColumn
+			if node.selfClosing {
+				line, column = node.tagEndLine, node.tagEndColumn
+			}
+			return fmt.Errorf("Missing required attribute name in <apex:facet>%s", markupSourceLocation(context.sourceName, line, column))
 		}
 	}
 	if (isApexStructureTag(node, "selectOption") || isApexStructureTag(node, "selectOptions")) && !validSelectOptionStructureParent(parent) {

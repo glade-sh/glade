@@ -1,0 +1,9 @@
+origin_branch=an archived campaign branch scratch org
+source_api_binding=ApexClass metadata
+cleanup=verified in the source family README
+route=saved Apex class deployment and selected @IsTest method
+api_versions=50.0-68.0
+native_boundary=59.0 (last accepted 58.0)
+20a86aab73af928c18df478ca31349ddc5ca1dd5489d9678ad843a1933ba3501  cases.tsv
+709c36adcb7f91fb5758ca50b5acd3846d39a27033dd8636f88e10cf5ef8fd47  org.tsv
+ea4ec08a4b28ff1f1aba0e677739a6e9e505584b936585ac10f4e59d81b238c1  ./GateUrlBase.cls

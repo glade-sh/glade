@@ -69,3 +69,163 @@ forredeclare_corrected	66.0	metadata-deploy	accepted
 forredeclare_corrected	67.0	metadata-deploy	accepted
 outerruntime	62.0	anonymous	passed
 outerruntime	67.0	anonymous	passed
+outerstatic	51.0	metadata-deploy	Identifier name is reserved: Inner
+outerinstance	51.0	metadata-deploy	Identifier name is reserved: Inner; Method does not exist or incorrect signature: void onlyInstance() from the type Probe.Inner
+outermissing	51.0	metadata-deploy	Identifier name is reserved: Inner; Method does not exist or incorrect signature: void absent() from the type Probe.Inner
+outershadow	51.0	metadata-deploy	static can only be used on methods of a top level type; Identifier name is reserved: Inner
+privateoverride	51.0	metadata-deploy	accepted
+protectedoverride	51.0	metadata-deploy	accepted
+forredeclare	51.0	metadata-deploy	Duplicate variable: i
+forcontrol	51.0	metadata-deploy	accepted
+siblingscope	51.0	metadata-deploy	accepted
+nestedreject	51.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+modifiers	51.0	metadata-deploy	accepted
+badmodifier	51.0	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+comparison	51.0	metadata-deploy	accepted
+badcomparison	51.0	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+outerstatic_corrected	51.0	metadata-deploy	accepted
+outerruntime	51.0	anonymous	passed
+outerinstance_corrected	51.0	metadata-deploy	Method does not exist or incorrect signature: void onlyInstance() from the type Probe.Adapter
+outermissing_corrected	51.0	metadata-deploy	Method does not exist or incorrect signature: void absent() from the type Probe.Adapter
+outeroverload_corrected	51.0	metadata-deploy	accepted
+forredeclare_corrected	51.0	metadata-deploy	accepted
+outerstatic	52.0	metadata-deploy	Identifier name is reserved: Inner
+outerinstance	52.0	metadata-deploy	Identifier name is reserved: Inner; Method does not exist or incorrect signature: void onlyInstance() from the type Probe.Inner
+outermissing	52.0	metadata-deploy	Identifier name is reserved: Inner; Method does not exist or incorrect signature: void absent() from the type Probe.Inner
+outershadow	52.0	metadata-deploy	static can only be used on methods of a top level type; Identifier name is reserved: Inner
+privateoverride	52.0	metadata-deploy	accepted
+protectedoverride	52.0	metadata-deploy	accepted
+forredeclare	52.0	metadata-deploy	Duplicate variable: i
+forcontrol	52.0	metadata-deploy	accepted
+siblingscope	52.0	metadata-deploy	accepted
+nestedreject	52.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+modifiers	52.0	metadata-deploy	accepted
+badmodifier	52.0	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+comparison	52.0	metadata-deploy	accepted
+badcomparison	52.0	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+outerstatic_corrected	52.0	metadata-deploy	accepted
+outerruntime	52.0	anonymous	passed
+outerinstance_corrected	52.0	metadata-deploy	Method does not exist or incorrect signature: void onlyInstance() from the type Probe.Adapter
+outermissing_corrected	52.0	metadata-deploy	Method does not exist or incorrect signature: void absent() from the type Probe.Adapter
+outeroverload_corrected	52.0	metadata-deploy	accepted
+forredeclare_corrected	52.0	metadata-deploy	accepted
+outerstatic	53.0	metadata-deploy	Identifier name is reserved: Inner
+outerinstance	53.0	metadata-deploy	Identifier name is reserved: Inner; Method does not exist or incorrect signature: void onlyInstance() from the type Probe.Inner
+outermissing	53.0	metadata-deploy	Identifier name is reserved: Inner; Method does not exist or incorrect signature: void absent() from the type Probe.Inner
+outershadow	53.0	metadata-deploy	static can only be used on methods of a top level type; Identifier name is reserved: Inner
+privateoverride	53.0	metadata-deploy	accepted
+protectedoverride	53.0	metadata-deploy	accepted
+forredeclare	53.0	metadata-deploy	Duplicate variable: i
+forcontrol	53.0	metadata-deploy	accepted
+siblingscope	53.0	metadata-deploy	accepted
+nestedreject	53.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+modifiers	53.0	metadata-deploy	accepted
+badmodifier	53.0	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+comparison	53.0	metadata-deploy	accepted
+badcomparison	53.0	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+outerstatic_corrected	53.0	metadata-deploy	accepted
+outerruntime	53.0	anonymous	passed
+outerinstance_corrected	53.0	metadata-deploy	Method does not exist or incorrect signature: void onlyInstance() from the type Probe.Adapter
+outermissing_corrected	53.0	metadata-deploy	Method does not exist or incorrect signature: void absent() from the type Probe.Adapter
+outeroverload_corrected	53.0	metadata-deploy	accepted
+forredeclare_corrected	53.0	metadata-deploy	accepted
+outerstatic	54.0	metadata-deploy	Identifier name is reserved: Inner
+outerinstance	54.0	metadata-deploy	Identifier name is reserved: Inner; Method does not exist or incorrect signature: void onlyInstance() from the type Probe.Inner
+outermissing	54.0	metadata-deploy	Identifier name is reserved: Inner; Method does not exist or incorrect signature: void absent() from the type Probe.Inner
+outershadow	54.0	metadata-deploy	static can only be used on methods of a top level type; Identifier name is reserved: Inner
+privateoverride	54.0	metadata-deploy	accepted
+protectedoverride	54.0	metadata-deploy	accepted
+forredeclare	54.0	metadata-deploy	Duplicate variable: i
+forcontrol	54.0	metadata-deploy	accepted
+siblingscope	54.0	metadata-deploy	accepted
+nestedreject	54.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+modifiers	54.0	metadata-deploy	accepted
+badmodifier	54.0	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+comparison	54.0	metadata-deploy	accepted
+badcomparison	54.0	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+outerstatic_corrected	54.0	metadata-deploy	accepted
+outerruntime	54.0	anonymous	passed
+outerinstance_corrected	54.0	metadata-deploy	Method does not exist or incorrect signature: void onlyInstance() from the type Probe.Adapter
+outermissing_corrected	54.0	metadata-deploy	Method does not exist or incorrect signature: void absent() from the type Probe.Adapter
+outeroverload_corrected	54.0	metadata-deploy	accepted
+forredeclare_corrected	54.0	metadata-deploy	accepted
+outerstatic	56.0	metadata-deploy	Identifier name is reserved: Inner
+outerinstance	56.0	metadata-deploy	Identifier name is reserved: Inner; Method does not exist or incorrect signature: void onlyInstance() from the type Probe.Inner
+outermissing	56.0	metadata-deploy	Identifier name is reserved: Inner; Method does not exist or incorrect signature: void absent() from the type Probe.Inner
+outershadow	56.0	metadata-deploy	static can only be used on methods of a top level type; Identifier name is reserved: Inner
+privateoverride	56.0	metadata-deploy	accepted
+protectedoverride	56.0	metadata-deploy	accepted
+forredeclare	56.0	metadata-deploy	Duplicate variable: i
+forcontrol	56.0	metadata-deploy	accepted
+siblingscope	56.0	metadata-deploy	accepted
+nestedreject	56.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+modifiers	56.0	metadata-deploy	accepted
+badmodifier	56.0	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+comparison	56.0	metadata-deploy	accepted
+badcomparison	56.0	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+outerstatic_corrected	56.0	metadata-deploy	accepted
+outerruntime	56.0	anonymous	passed
+outerinstance_corrected	56.0	metadata-deploy	Method does not exist or incorrect signature: void onlyInstance() from the type Probe.Adapter
+outermissing_corrected	56.0	metadata-deploy	Method does not exist or incorrect signature: void absent() from the type Probe.Adapter
+outeroverload_corrected	56.0	metadata-deploy	accepted
+forredeclare_corrected	56.0	metadata-deploy	accepted
+outerstatic	57.0	metadata-deploy	Identifier name is reserved: Inner
+outerinstance	57.0	metadata-deploy	Identifier name is reserved: Inner; Method does not exist or incorrect signature: void onlyInstance() from the type Probe.Inner
+outermissing	57.0	metadata-deploy	Identifier name is reserved: Inner; Method does not exist or incorrect signature: void absent() from the type Probe.Inner
+outershadow	57.0	metadata-deploy	static can only be used on methods of a top level type; Identifier name is reserved: Inner
+privateoverride	57.0	metadata-deploy	accepted
+protectedoverride	57.0	metadata-deploy	accepted
+forredeclare	57.0	metadata-deploy	Duplicate variable: i
+forcontrol	57.0	metadata-deploy	accepted
+siblingscope	57.0	metadata-deploy	accepted
+nestedreject	57.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+modifiers	57.0	metadata-deploy	accepted
+badmodifier	57.0	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+comparison	57.0	metadata-deploy	accepted
+badcomparison	57.0	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+outerstatic_corrected	57.0	metadata-deploy	accepted
+outerruntime	57.0	anonymous	passed
+outerinstance_corrected	57.0	metadata-deploy	Method does not exist or incorrect signature: void onlyInstance() from the type Probe.Adapter
+outermissing_corrected	57.0	metadata-deploy	Method does not exist or incorrect signature: void absent() from the type Probe.Adapter
+outeroverload_corrected	57.0	metadata-deploy	accepted
+forredeclare_corrected	57.0	metadata-deploy	accepted
+outerstatic	58.0	metadata-deploy	Identifier name is reserved: Inner
+outerinstance	58.0	metadata-deploy	Identifier name is reserved: Inner; Method does not exist or incorrect signature: void onlyInstance() from the type Probe.Inner
+outermissing	58.0	metadata-deploy	Identifier name is reserved: Inner; Method does not exist or incorrect signature: void absent() from the type Probe.Inner
+outershadow	58.0	metadata-deploy	static can only be used on methods of a top level type; Identifier name is reserved: Inner
+privateoverride	58.0	metadata-deploy	accepted
+protectedoverride	58.0	metadata-deploy	accepted
+forredeclare	58.0	metadata-deploy	Duplicate variable: i
+forcontrol	58.0	metadata-deploy	accepted
+siblingscope	58.0	metadata-deploy	accepted
+nestedreject	58.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+modifiers	58.0	metadata-deploy	accepted
+badmodifier	58.0	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+comparison	58.0	metadata-deploy	accepted
+badcomparison	58.0	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+outerstatic_corrected	58.0	metadata-deploy	accepted
+outerruntime	58.0	anonymous	passed
+outerinstance_corrected	58.0	metadata-deploy	Method does not exist or incorrect signature: void onlyInstance() from the type Probe.Adapter
+outermissing_corrected	58.0	metadata-deploy	Method does not exist or incorrect signature: void absent() from the type Probe.Adapter
+outeroverload_corrected	58.0	metadata-deploy	accepted
+forredeclare_corrected	58.0	metadata-deploy	accepted
+outerstatic	68.0	metadata-deploy	Identifier name is reserved: Inner
+outerinstance	68.0	metadata-deploy	Identifier name is reserved: Inner; Method does not exist or incorrect signature: void onlyInstance() from the type Probe.Inner
+outermissing	68.0	metadata-deploy	Identifier name is reserved: Inner; Method does not exist or incorrect signature: void absent() from the type Probe.Inner
+outershadow	68.0	metadata-deploy	static can only be used on methods of a top level type; Identifier name is reserved: Inner
+privateoverride	68.0	metadata-deploy	override methods require at least one of the following global, public, protected
+protectedoverride	68.0	metadata-deploy	accepted
+forredeclare	68.0	metadata-deploy	Duplicate variable: i
+forcontrol	68.0	metadata-deploy	accepted
+siblingscope	68.0	metadata-deploy	accepted
+nestedreject	68.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+modifiers	68.0	metadata-deploy	accepted
+badmodifier	68.0	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+comparison	68.0	metadata-deploy	accepted
+badcomparison	68.0	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+outerstatic_corrected	68.0	metadata-deploy	accepted
+outerruntime	68.0	anonymous	passed
+outerinstance_corrected	68.0	metadata-deploy	Method does not exist or incorrect signature: void onlyInstance() from the type Probe.Adapter
+outermissing_corrected	68.0	metadata-deploy	Method does not exist or incorrect signature: void absent() from the type Probe.Adapter
+outeroverload_corrected	68.0	metadata-deploy	accepted
+forredeclare_corrected	68.0	metadata-deploy	accepted

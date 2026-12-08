@@ -1,0 +1,38 @@
+Salesforce scratch org with Developer edition, EinsteinVisits, and no namespace.
+Both routes ran at each API version from 62.0 through 68.0 inclusive.
+
+The anonymous route called the matching version's Tooling API executeAnonymous
+endpoint. The test route ran @IsTest methods in classes deployed at the matching
+metadata API version. Each invocation first caught the JSONException from
+JSON.deserializeStrict('{"F22UnknownField":1}', Account.class).
+
+For each parent and relationship spelling, the probe replaced REL in the
+following one-record envelope with the exact spelling under test.
+
+    {"REL":{"totalSize":1,"done":true,"records":[{}]}}
+
+It called (SObject)JSON.deserialize(envelope, Type.forName(parent)), serialized
+the result, then used JSON.deserializeUntyped to inspect the returned field
+name and the first record's attributes.type. On User.Histories it also called
+row.getSObjects('Histories')[0].getSObjectType(). Each route reported the
+observations in an intentional assertion.
+
+Before the custom lookup deployment, JSON deserialization rejected each of
+these inputs on both routes at all seven API versions.
+
+    Account.Notes__r    System.JSONException
+    Account.pkg__Notes  System.JSONException
+    User.Notes          System.JSONException
+    User.Calendars      System.JSONException
+    User.Histories__r   System.JSONException
+
+The message was "No field name specified on column for sobject of type Account"
+or "No field name specified on column for sobject of type User" according to
+the parent. The Assessment probe passed Type.forName('Assessment') to the
+deserializer and raised System.NullPointerException before yielding a child type.
+
+The custom_lookup capture used the same org after deploying the included
+Contact.AlternateAccount__c lookup field. Both routes repeated the Account.Notes
+and Account.Notes__r round trips at every version. Salesforce returned the exact
+input field spelling and serialized Note and Contact, respectively. The scratch
+org was deleted after capture.

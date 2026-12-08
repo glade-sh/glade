@@ -139,12 +139,14 @@ Unsupported test outcomes exit 1 and remain unvalidated behavior.
 Check the Glade support map before treating unsupported platform services as bugs.
 ```
 
-For a review or refactor prompt, ask the agent to produce a proof artifact:
+For a review or refactor prompt, set `base_ref` to the intended comparison
+ref and produce a proof artifact:
 
 ```bash
+base_ref=origin/main
 mkdir -p reports
-glade report refactor-proof --project . --since <base-ref> --format html --out reports/glade-refactor-proof.html
-glade report refactor-proof --project . --since <base-ref> --fail-on-api-break --format json > reports/glade-refactor-proof.json
+glade report refactor-proof --project . --since "$base_ref" --format html --out reports/glade-refactor-proof.html
+glade report refactor-proof --project . --since "$base_ref" --fail-on-api-break --format json > reports/glade-refactor-proof.json
 ```
 
 The proof report records the git diff, parse and semantic status, graph impact,
@@ -154,7 +156,7 @@ tests separately and retain their results with the report.
 
 ## Upgrading a test server
 
-The persistent test server uses daemon protocol **3**. Stop a server started by
+The persistent test server uses daemon protocol **4**. Stop a server started by
 an older binary before upgrading, then restart it with the new binary:
 
 ```bash
@@ -192,7 +194,7 @@ Create `reports/` before running commands that write report files.
 | Opportunity | Command |
 | --- | --- |
 | Explain a saved Salesforce debug log against local source | `glade debug explain --log apex.log --project .` |
-| Generate a starter local repro test from a log | `glade debug repro --log apex.log --project . > ReproTest.cls` |
+| Generate a starter local repro test from a log | `glade debug repro --log apex.log --project . > reports/repro.apex` |
 | Render local Visualforce preview pages | `glade dev vf --project . --addr 127.0.0.1:8080` |
 | Render local LWC preview routes | `glade dev lwc --project . --context accountRecord --open` |
 | Run a Salesforce-shaped local API | `glade server --project . --addr 127.0.0.1:8080` |

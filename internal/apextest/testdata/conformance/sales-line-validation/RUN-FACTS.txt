@@ -1,0 +1,5 @@
+# Sales record insert validation
+
+The API 62.0 and 67.0 observations are from `../nulls_order_required_more/org.tsv` for missing PricebookEntryId and `../nulls_order_business_lookup/org.tsv` for OriginalOrderId on a non-reduction Order.
+The corresponding accepted reduction orders were captured in `../nulls_order_reduction_order_lookup/org.tsv`.
+The missing-prices rows normalize the first DML exception from the saved OpportunityLineItem captures in `../nulls_order_required_lookup/org.tsv` (62.0 and 67.0).

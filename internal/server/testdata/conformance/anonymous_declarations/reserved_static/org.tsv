@@ -1,0 +1,5 @@
+id	api	route	compiled	success	compileProblem	line	column	source
+C115W4_001A	67.0	tooling-rest	false	false	static can only be used on methods of a top level type	1	36	"class Inner {public static Integer count(){return 1;}}
+System.assert(false,'P|C115W4_001A|compiled');"
+C115W4_005A	67.0	tooling-rest	false	false	static can only be used on fields of a top level type	1	36	"class Inner {public static Integer n=1;}
+System.assert(false,'P|C115W4_005A|compiled');"

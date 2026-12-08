@@ -7,14 +7,29 @@ import (
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
-// These interface edges were captured in anonymous Apex and direct test
-// methods. Source classes and other API versions keep the base hierarchy.
+// Sale and reversal responses satisfy GatewayResponse in type tests and casts,
+// including when the concrete platform object is held as Object.
+func (vm *VM) paymentGatewayResponseInterfaceMatch(concreteType, targetType string) bool {
+	if !strings.EqualFold(targetType, "commercepayments.GatewayResponse") ||
+		!strings.EqualFold(typesys.PaymentAdapterInterface(concreteType), targetType) {
+		return false
+	}
+	concrete, foundConcrete := vm.lookupClassRaw(concreteType)
+	target, foundTarget := vm.lookupClassRaw(targetType)
+	return (!foundConcrete || concrete.PlatformType) && (!foundTarget || target.PlatformType)
+}
+
+// These interface edges were captured in anonymous Apex and test classes.
+// The request edge is used by constructors in direct test methods.
 func (vm *VM) paymentFlowCapturedInterface(name string) string {
 	if vm == nil || vm.currentTrigger {
 		return ""
 	}
 	version := vm.currentSourceExecutionPolicy().APIVersion
 	edge := typesys.PaymentFlowCapturedInterface(name, version)
+	if version == "68.0" && vm.testContext != nil && typesys.PaymentAdapterInterface(name) == "commercepayments.PaymentGatewayRequest" {
+		edge = "commercepayments.PaymentGatewayRequest"
+	}
 	if edge == "" {
 		return ""
 	}
@@ -34,7 +49,7 @@ func (vm *VM) paymentFlowCapturedInterface(name string) string {
 		className = vm.currentClass
 	}
 	class, ok := vm.lookupClass(className)
-	if vm.testContext != nil && ok && class.IsTest && (methodHasModifier(vm.currentMethod.Modifiers, "istest") || methodHasModifier(vm.currentMethod.Modifiers, "testmethod")) {
+	if vm.testContext != nil && ok && class.IsTest && (edge == "commercepayments.GatewayResponse" || methodHasModifier(vm.currentMethod.Modifiers, "istest") || methodHasModifier(vm.currentMethod.Modifiers, "testmethod")) {
 		return edge
 	}
 	return ""
@@ -73,11 +88,9 @@ func (vm *VM) convertPaymentFlowContextRequest(args []Value) {
 	args[0].Static = requestInterface
 }
 
-// Only a direct local declaration with the recorded variable and enum shapes
-// may use the temporary constructor conversion.
-func paymentFlowContextDeclaration(inst ir.Instruction) bool {
-	e := inst.Expr
-	if !strings.EqualFold(inst.Type, "commercepayments.PaymentGatewayContext") || e.Kind != ir.ExprCall || !strings.EqualFold(e.Callee, "new:commercepayments.PaymentGatewayContext") || len(e.Args) != 2 || len(e.NamedArgs) != 0 {
+// A direct context assignment can pass a typed request to the constructor.
+func paymentFlowContextInitializer(targetType string, e ir.Expr) bool {
+	if !strings.EqualFold(targetType, "commercepayments.PaymentGatewayContext") || e.Kind != ir.ExprCall || !strings.EqualFold(e.Callee, "new:commercepayments.PaymentGatewayContext") || len(e.Args) != 2 || len(e.NamedArgs) != 0 {
 		return false
 	}
 	if e.Args[0].Kind != ir.ExprVariable || e.Args[0].Name == "" || strings.Contains(e.Args[0].Name, ".") || e.Args[1].Kind != ir.ExprVariable {

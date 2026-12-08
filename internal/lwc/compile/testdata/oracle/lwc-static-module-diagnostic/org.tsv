@@ -1,0 +1,5 @@
+id	api	route	observation
+module-availability-static	58.0	metadata-deploy	"{""errors"":[{""message"":""The API version of this bundle must be set to '66' or later to use component 'markup://experience:blockBuilderApi'""}],""success"":false}"
+module-availability-static	65.0	metadata-deploy	"{""errors"":[{""message"":""The API version of this bundle must be set to '66' or later to use component 'markup://experience:blockBuilderApi'""}],""success"":false}"
+module-availability-static	66.0	metadata-deploy	"{""success"":true}"
+module-availability-static	68.0	metadata-deploy	"{""success"":true}"

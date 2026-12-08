@@ -1,0 +1,138 @@
+{
+  "Account": [
+    {
+      "apiName": "Tier",
+      "label": "Einstein Account Tier",
+      "type": "STRING",
+      "displayType": "STRING",
+      "length": 2,
+      "nillable": true,
+      "accessible": false,
+      "createable": false,
+      "updateable": false,
+      "permissionable": false,
+      "filterable": true,
+      "sortable": true,
+      "groupable": true
+    }
+  ],
+  "CalendarView": [
+    {
+      "apiName": "PublisherId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "relationshipName": "Publisher",
+      "referenceTo": [
+        "Calendar",
+        "ListView",
+        "User"
+      ]
+    }
+  ],
+  "MessagingChannel": [
+    {
+      "apiName": "FallbackQueueId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "relationshipName": "FallbackQueue",
+      "referenceTo": [
+        "Group"
+      ]
+    },
+    {
+      "apiName": "SessionHandlerId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "relationshipName": "SessionHandler",
+      "referenceTo": [
+        "Group",
+        "User"
+      ]
+    }
+  ],
+  "MessagingEndUser": [
+    {
+      "apiName": "LeadId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "relationshipName": "Lead",
+      "referenceTo": [
+        "Lead"
+      ]
+    }
+  ],
+  "OutboundEngmtContentRsrc": [
+    {
+      "apiName": "ResourceReferenceRecordId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "relationshipName": "ResourceReferenceRecord",
+      "referenceTo": [
+        "Campaign"
+      ]
+    },
+    {
+      "apiName": "TargetReferenceRecordId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "relationshipName": "TargetReferenceRecord",
+      "referenceTo": [
+        "Campaign"
+      ]
+    }
+  ],
+  "ServiceResource": [
+    {
+      "apiName": "PayGroupId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "relationshipName": "PayGroup",
+      "referenceTo": [
+        "PayGroup"
+      ]
+    }
+  ],
+  "ApptBundleAggrPolicy": [
+    {
+      "apiName": "ShouldUpdateOnCreationOnly",
+      "type": "BOOLEAN",
+      "displayType": "BOOLEAN",
+      "defaultedOnCreate": true,
+      "defaultValue": "false",
+      "createable": true,
+      "updateable": true,
+      "filterable": true,
+      "groupable": true,
+      "sortable": true
+    },
+    {
+      "apiName": "DownscaleSortDirection",
+      "type": "PICKLIST",
+      "displayType": "PICKLIST",
+      "createable": true,
+      "updateable": true,
+      "filterable": true,
+      "groupable": true,
+      "sortable": true,
+      "nillable": true,
+      "restrictedPicklist": true,
+      "picklistValues": [
+        {
+          "value": "Ascending",
+          "label": "Ascending",
+          "active": true
+        },
+        {
+          "value": "Descending",
+          "label": "Descending",
+          "active": true
+        }
+      ]
+    }
+  ],
+  "ListEmail": [
+    {
+      "apiName": "PardotExternalId"
+    }
+  ]
+}

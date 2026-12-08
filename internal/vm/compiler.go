@@ -1628,6 +1628,7 @@ func (p *parser) parseEquality() (ir.Expr, error) {
 }
 
 func (p *parser) parseComparison() (ir.Expr, error) {
+	start := p.pos
 	left, err := p.parseShift()
 	if err != nil {
 		return ir.Expr{}, err
@@ -1639,6 +1640,11 @@ func (p *parser) parseComparison() (ir.Expr, error) {
 				return ir.Expr{}, err
 			}
 			left = binary("instanceof", left, ir.Expr{Kind: ir.ExprVariable, Name: typeName})
+			// Use the expression's first token inside grouping parentheses.
+			for p.tokens[start].kind == tokenSymbol && p.tokens[start].text == "(" {
+				start++
+			}
+			left.InstanceofOperandPos = p.tokens[start].pos
 			continue
 		}
 		op := ""
@@ -2173,7 +2179,7 @@ func (p *parser) parseSOQLLiteral(pos int) (ir.Expr, error) {
 				if depth == 0 {
 					parts = compactSOQLDateLiteralParts(parts)
 					if len(parts) > 0 && strings.EqualFold(parts[0], "FIND") {
-						parts = compactCapturedInlineReturningParts(parts, queryTokens, p.apiVersion)
+						parts = compactInlineReturningPaths(parts, queryTokens, p.apiVersion)
 						parts = compactSOSLWindowParts(parts)
 					}
 					text := strings.Join(parts, " ")

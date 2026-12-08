@@ -1,0 +1,2 @@
+Captured in a Developer scratch org on 2026-11-26 through REST GET query at API 62.0 and 68.0. Both forms returned the same typed error and field position, with different query excerpts.
+The NOT IN controls change the projection to measure the excerpt as the filtered field moves left or right.

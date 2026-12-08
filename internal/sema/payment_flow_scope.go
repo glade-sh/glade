@@ -10,10 +10,7 @@ import (
 
 // Give only captured method bodies a private view of these interface edges.
 // The shared platform table and hydration cache remain at their base shape.
-func semaPaymentFlowView(model *semaTypeMemberView, api string, capturedRoute bool) *semaTypeMemberView {
-	if model == nil || !capturedRoute || !typesys.PaymentFlowCapturedVersion(api) {
-		return model
-	}
+func semaPaymentFlowView(model *semaTypeMemberView) *semaTypeMemberView {
 	result := *model
 	result.current = make(map[string]typeMembers, len(model.current)+4)
 	for key, value := range model.current {
@@ -27,7 +24,7 @@ func semaPaymentFlowView(model *semaTypeMemberView, api string, capturedRoute bo
 		if !ok || !members.platform {
 			continue
 		}
-		edge := typesys.PaymentFlowCapturedInterface(name, api)
+		edge := typesys.PaymentAdapterInterface(name)
 		target, ok := model.lookup(normalizeName(edge))
 		if !ok || !target.platform {
 			continue
@@ -39,11 +36,14 @@ func semaPaymentFlowView(model *semaTypeMemberView, api string, capturedRoute bo
 }
 
 func semaPaymentFlowRoute(typ typesys.TypeSymbol, member typesys.MemberSymbol, model *semaTypeMemberView) bool {
-	return (model.anonymous || (typ.IsTest && member.IsTest)) && typesys.PaymentFlowCapturedVersion(typ.EffectiveAPIVersion)
+	if model.anonymous {
+		return typesys.PaymentFlowCapturedVersion(typ.EffectiveAPIVersion)
+	}
+	return typ.IsTest && member.IsTest && (typesys.PaymentFlowCapturedVersion(typ.EffectiveAPIVersion) || typ.EffectiveAPIVersion == "68.0")
 }
 
-func semaPaymentFlowResponseAssignment(typ typesys.TypeSymbol, member typesys.MemberSymbol, model *semaTypeMemberView, target, value string) bool {
-	if !semaPaymentFlowRoute(typ, member, model) || !strings.EqualFold(target, "commercepayments.GatewayResponse") || !strings.EqualFold(typesys.PaymentFlowCapturedInterface(value, typ.EffectiveAPIVersion), target) {
+func semaPaymentFlowResponseAssignment(typ typesys.TypeSymbol, model *semaTypeMemberView, target, value string) bool {
+	if !(model.anonymous || typ.IsTest) || !strings.EqualFold(target, "commercepayments.GatewayResponse") || !strings.EqualFold(typesys.PaymentFlowCapturedInterface(value, typ.EffectiveAPIVersion), target) {
 		return false
 	}
 	targetMembers, ok := model.lookup(normalizeName(target))
@@ -54,10 +54,9 @@ func semaPaymentFlowResponseAssignment(typ typesys.TypeSymbol, member typesys.Me
 	return ok && valueMembers.platform
 }
 
-func (a *Analyzer) semaPaymentFlowContextInitializer(typ typesys.TypeSymbol, member typesys.MemberSymbol, inst ir.Instruction, scope irSemaScope, model *semaTypeMemberView) bool {
+func (a *Analyzer) semaPaymentFlowContextInitializer(typ typesys.TypeSymbol, member typesys.MemberSymbol, targetType string, expr ir.Expr, scope irSemaScope, model *semaTypeMemberView) bool {
 	const context = "commercepayments.PaymentGatewayContext"
-	expr := inst.Expr
-	if inst.Op != ir.OpDeclare || !strings.EqualFold(inst.Type, context) ||
+	if !strings.EqualFold(targetType, context) ||
 		expr.Kind != ir.ExprCall || !strings.EqualFold(expr.Callee, "new:"+context) ||
 		len(expr.Args) != 2 || len(expr.NamedArgs) != 0 || expr.Args[0].Kind != ir.ExprVariable ||
 		!simpleIdentifierPattern.MatchString(expr.Args[0].Name) || expr.Args[1].Kind != ir.ExprVariable ||
@@ -132,12 +131,12 @@ func (a *Analyzer) semaPaymentFlowDecimalLiteralInitializer(typ typesys.TypeSymb
 			return ""
 		}
 	}
-	return semaPaymentDecimalConstructorMessage(typ, member, model, resolved, irCallArgTypes(a, expr.Args, scope, model, typ.Name), len(expr.NamedArgs))
+	return semaPaymentDecimalConstructorMessage(typ, model, resolved, irCallArgTypes(a, expr.Args, scope, model, typ.Name), len(expr.NamedArgs))
 }
 
 // Native rejects Decimal amounts for these request signatures.
-func semaPaymentDecimalConstructorMessage(typ typesys.TypeSymbol, member typesys.MemberSymbol, model *semaTypeMemberView, name string, args []string, named int) string {
-	if !semaPaymentFlowRoute(typ, member, model) || named != 0 || len(args) == 0 || !strings.EqualFold(args[0], "Decimal") {
+func semaPaymentDecimalConstructorMessage(typ typesys.TypeSymbol, model *semaTypeMemberView, name string, args []string, named int) string {
+	if !(model.anonymous || typ.IsTest) || !typesys.PaymentFlowCapturedVersion(typ.EffectiveAPIVersion) || named != 0 || len(args) == 0 || !strings.EqualFold(args[0], "Decimal") {
 		return ""
 	}
 	canonical := ""
@@ -164,4 +163,21 @@ func semaPaymentDecimalConstructorMessage(typ typesys.TypeSymbol, member typesys
 		return ""
 	}
 	return "Constructor not defined: [" + canonical + "].<Constructor>(" + strings.Join(args, ", ") + ")"
+}
+
+// The adapter receives and returns interface views of concrete payment DTOs.
+func semaPaymentAdapterInterface(target, value string, model *semaTypeMemberView) bool {
+	if target == "" || !strings.EqualFold(typesys.PaymentAdapterInterface(value), target) {
+		return false
+	}
+	source, ok := model.lookup(normalizeName(value))
+	destination, found := model.lookup(normalizeName(target))
+	return ok && found && source.platform && destination.platform
+}
+
+// Returning a concrete response exposes it through the gateway interface;
+// ordinary assignments still follow the scoped payment flow rules.
+func semaReturnAssignableToType(target, value string, model *semaTypeMemberView) bool {
+	return semaAssignableToType(target, value, model) ||
+		(strings.EqualFold(target, "commercepayments.GatewayResponse") && semaPaymentAdapterInterface(target, value, model))
 }

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
@@ -39,8 +40,6 @@ func TestSiteContextRoutesNativeConformance(t *testing.T) {
 		for _, api := range []string{"62.0", "67.0"} {
 			t.Run(state+"/"+api, func(t *testing.T) {
 				root := t.TempDir()
-				writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)
-				writeFile(t, filepath.Join(root, "glade.yml"), "org:\n  features: [Sites]\n")
 				count := 0
 				if state == "present" {
 					count = 1
@@ -81,14 +80,73 @@ func TestSiteContextRoutesNativeConformance(t *testing.T) {
 	}
 }
 
+// NATIVE testdata/conformance/g2p_site/org.tsv:5-194, API 50.0 through 68.0.
+// Probes 7 and 8 observed both synchronous routes in mixed and inactive-only
+// Site configurations. Probe 9 observed the Queueable route in the latter.
+func TestSiteContextWithTwoSitesNativeConformance(t *testing.T) {
+	const fixture = "testdata/conformance/nulls_order_prompt_experience_two/synthetic"
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
+		for _, state := range []string{"mixed", "inactive"} {
+			t.Run(api+"/"+state, func(t *testing.T) {
+				root := t.TempDir()
+				meta := filepath.Join(root, "force-app/main/default")
+				for _, dir := range []string{"sites", "pages"} {
+					if err := os.CopyFS(filepath.Join(meta, dir), os.DirFS(filepath.Join(fixture, dir))); err != nil {
+						t.Fatal(err)
+					}
+				}
+				active := 0
+				if state == "mixed" {
+					active = 1
+					path := filepath.Join(meta, "sites/Synthetic.site-meta.xml")
+					writeFile(t, path, strings.Replace(readTestFile(t, path), "<active>false</active>", "<active>true</active>", 1))
+				}
+				body := fmt.Sprintf(`System.assertEquals(2, [SELECT COUNT() FROM Site]);
+System.assertEquals(%d, [SELECT COUNT() FROM Site WHERE IsActive = true]);
+System.assert(Site.getPathPrefix() != null);
+System.assertEquals('', Site.getPathPrefix());
+System.assertEquals(null, Site.getSiteId());`, active)
+				runSiteContextRoutes(t, root, api, state, body)
+			})
+		}
+	}
+}
+
 // Exercise the captured anonymous and @IsTest routes against independent
-// clones of the same Sites-enabled org. The project runner otherwise rebuilds
-// the seeded Site, so the no-record shape must be supplied explicitly.
+// clones of the same Sites-enabled org. The absent route clears the local
+// fallback Site to replay the native org before metadata deployment.
 func runSiteContextRoutes(t *testing.T, root, api, state, body string) {
 	t.Helper()
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)
+	writeFile(t, filepath.Join(root, "glade.yml"), "org:\n  features: [Sites]\n")
 	const class = "SiteContextEvidenceTest"
+	if state == "present" {
+		const fixture = "testdata/conformance/nulls_order_prompt_experience/synthetic"
+		for _, dir := range []string{"sites", "pages"} {
+			if err := os.CopyFS(filepath.Join(root, "force-app/main/default", dir), os.DirFS(filepath.Join(fixture, dir))); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
 	path := filepath.Join(root, "force-app/main/default/classes", class+".cls")
-	writeFile(t, path, "@IsTest private class "+class+" { @IsTest static void sample(){System.assertEquals(true, Test.isRunningTest());"+body+"} }")
+	members := ""
+	sample := "System.assertEquals(true, Test.isRunningTest());" + body
+	if state == "inactive" {
+		// Record the Queueable result so a job that never executed cannot pass.
+		members = `private class ProbeJob implements Queueable {
+			public void execute(QueueableContext context) {
+				String prefix = Site.getPathPrefix();
+				String observed = (prefix == null ? 'NULL' : prefix == '' ? 'EMPTY' : 'NONEMPTY') +
+					'|' + (Site.getSiteId() == null ? 'NULL' : 'NONNULL');
+				insert new Account(Name='Site queue result', Description=observed);
+			}
+		}`
+		sample += `Test.startTest(); System.enqueueJob(new ProbeJob()); Test.stopTest();
+			Account observed = [SELECT Description FROM Account WHERE Name = 'Site queue result'];
+			System.assertEquals('EMPTY|NULL', observed.Description);`
+	}
+	writeFile(t, path, "@IsTest private class "+class+" { "+members+" @IsTest static void sample(){"+sample+"} }")
 	writeFile(t, path+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion></ApexClass>")
 	index := loadTestIndex(t, root)
 	anonymous := "System.assertEquals(false, Test.isRunningTest());" + body
@@ -103,29 +161,13 @@ func runSiteContextRoutes(t *testing.T, root, api, state, body string) {
 		t.Fatal("Sites feature is not enabled")
 	}
 	site := org.Objects["Site"]
-	if len(site.Records) != 1 {
-		t.Fatalf("seed Site records = %d, want 1", len(site.Records))
+	if state == "absent" {
+		site.SetRecords(map[storage.ID]storage.Record{})
+		site.Indexes = nil
+		site.RecordsShared = false
+		site.IndexesShared = false
+		org.Objects["Site"] = site
 	}
-	records := map[storage.ID]storage.Record{}
-	if state == "present" {
-		// The captured CustomSite metadata is inactive and Visualforce, with
-		// the label and prefix below (see RUN-FACTS.txt). Do not use the
-		// unrelated active ChatterNetwork defaults of the local seed.
-		for id := range site.Records {
-			records[id] = storage.Record{ID: id, Object: "Site", Fields: map[string]storage.Value{
-				"Name":          storage.StringValue("Synthetic"),
-				"MasterLabel":   storage.StringValue("Synthetic Site"),
-				"SiteType":      storage.StringValue("Visualforce"),
-				"IsActive":      storage.BooleanValue(false),
-				"UrlPathPrefix": storage.StringValue("synthetic"),
-			}}
-		}
-	}
-	site.SetRecords(records)
-	site.Indexes = nil
-	site.RecordsShared = false
-	site.IndexesShared = false
-	org.Objects["Site"] = site
 	runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 	program, err := vm.CompileAnonymousWithOptions(anonymous, vm.CompileOptions{APIVersion: api})
 	if err != nil {

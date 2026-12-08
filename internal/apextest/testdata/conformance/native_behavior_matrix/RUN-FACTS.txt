@@ -1,0 +1,21 @@
+Recapture date (UTC): 2026-12-01
+Salesforce CLI: 2.159.7
+Org: one disposable Developer Edition scratch org with an empty namespace.
+Deletion verified by querying ActiveScratchOrg in its Dev Hub.
+
+New API versions: 50.0-61.0, 63.0-66.0, 68.0.
+Each version yielded ten anonymous and three test-method observations.
+The 221 new rows supplement the existing API 62.0 and 67.0 observations.
+
+The project metadata was deployed in two stages at API 67.0. Kid__c
+lookups Ee and Mm preceded Aa, Cc, Dd and Qq. The setup script assigned
+MatrixFieldAccess to the running user before executing the probes.
+At each requested API the Apex helper and test classes were redeployed
+with matching class metadata. The test class used the NativeBehaviorProbe62
+source and an additional method reporting CreationOrderProbe.observe().
+
+sf apex run executed core_observations.apex, schema_observations.apex and
+creation_order_observations.apex at each requested API. sf apex run test
+ran the three methods synchronously at the same API. Debug messages and
+intentional assertion failures supplied the observations. Clock rows retain
+the actual counts and maximum deltas for both sets of 2,000 sample pairs.

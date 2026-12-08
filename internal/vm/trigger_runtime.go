@@ -3,6 +3,8 @@ package vm
 import (
 	"errors"
 	"fmt"
+	"maps"
+	"path/filepath"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/dml"
@@ -109,10 +111,7 @@ func (vm *VM) wrapTriggerExecutionError(trigger Trigger, err error) error {
 	if errors.As(err, &assertion) && assertion.Type == "System.AssertException" && assertion.stackText != "" {
 		// An assertion fails the DML like any trigger exception (native rows,
 		// APIs 62 and 67); no Apex catch inside the trigger can intercept it.
-		frames := assertion.stackText
-		if assertion.externalEntry {
-			frames = "External entry point\n" + frames
-		}
+		frames := assertion.stackTraceText(false)
 		event := strings.ToUpper(trigger.Timing[:1]) + trigger.Timing[1:] + strings.ToUpper(trigger.Operation[:1]) + trigger.Operation[1:]
 		detail := trigger.Name + ": execution of " + event + "\n\ncaused by: System.AssertException: " + assertion.Message + "\n\n" + frames
 		return &triggerExecutionError{cause: err, detail: detail}
@@ -140,17 +139,19 @@ func (vm *VM) wrapTriggerExecutionError(trigger Trigger, err error) error {
 // id in the DmlException text or the SaveResult (native rows, APIs 62 and 67).
 func triggerSObjectFailures(trigger Trigger, records []storage.Record, values []Value) []dml.Result {
 	failures := dmlResultsFromSObjectErrors(records, values)
-	if trigger.Timing == triggerTimingAfter && trigger.Operation == "insert" {
-		for i := range failures {
-			if !failures[i].Success {
-				failures[i].ID = ""
-			}
+	for i := range failures {
+		if failures[i].Error == "" {
+			continue
+		}
+		failures[i].TriggerAddError = true
+		if trigger.Timing == triggerTimingAfter && trigger.Operation == "insert" {
+			failures[i].ID = ""
 		}
 	}
 	return failures
 }
 
-func (vm *VM) triggerDMLFailure(op string, allOrNone bool, records []storage.Record, prior []dml.Result, input Value, err error) ([]dml.Result, error) {
+func (vm *VM) triggerDMLFailure(op string, allOrNone bool, records []storage.Record, prior []dml.Result, input Value, rowOffset int, err error) ([]dml.Result, error) {
 	var failure *triggerExecutionError
 	if !errors.As(err, &failure) {
 		return nil, dmlExceptionFromTriggerError(op, err)
@@ -168,7 +169,18 @@ func (vm *VM) triggerDMLFailure(op string, allOrNone bool, records []storage.Rec
 	// The DmlException belongs to the DML statement: its stack is the caller's
 	// and it has no cause. The trigger exception's frames appear only in the
 	// message text (C11 capture, APIs 62 and 67).
-	return nil, rowDMLException(op, failures, vm.dmlExceptionObjectTypes(input))
+	dmlErr := rowDMLExceptionAt(op, failures, vm.dmlExceptionObjectTypes(input), rowOffset)
+	return nil, vm.qualifyAnonymousTriggerDMLException(dmlErr)
+}
+
+// Both a failed trigger and a trigger's addError surface as System.DmlException
+// at the anonymous DML statement (trigger_assert_wrap/org.tsv, anonunc_*).
+func (vm *VM) qualifyAnonymousTriggerDMLException(dmlErr error) error {
+	if vm.testContext == nil && vm.currentClass == "" && vm.currentMethod.ClassName == "" && !vm.currentTrigger {
+		thrown := dmlErr.(*apexThrowError)
+		thrown.value.Type = exceptionQualifiedTypeName(thrown.value.Type)
+	}
+	return dmlErr
 }
 
 func dmlExceptionFromTriggerError(op string, err error) error {
@@ -556,6 +568,21 @@ func (vm *VM) hydrateUpdateTriggerRecords(records, before []storage.Record) []st
 			definition = object.Definition
 		}
 		merged := before[i].Clone()
+		if strings.EqualFold(objectName, "Order") {
+			// A stored null AccountId reads as null but is not a request to
+			// clear the account. Overlay the caller's fields below so an
+			// explicit clear or a subsequent automation assignment survives.
+			for field := range merged.ExplicitNulls {
+				if strings.EqualFold(field, "AccountId") {
+					delete(merged.ExplicitNulls, field)
+				}
+			}
+			for field, value := range merged.Fields {
+				if value.Kind == storage.ValueNull && strings.EqualFold(field, "AccountId") {
+					delete(merged.Fields, field)
+				}
+			}
+		}
 		if record.DMLNameUnassigned() {
 			merged.MarkDMLNameUnassigned()
 		}
@@ -702,7 +729,10 @@ func (vm *VM) populateCalculatedTriggerFields(record *storage.Record) {
 		}
 	}
 }
-func (vm *VM) runTriggers(timing, op string, records, oldRecords []storage.Record, result *Result) ([]dml.Result, error) {
+
+type triggerWriteObserver func(trigger Trigger, index int, before, after storage.Record)
+
+func (vm *VM) runTriggers(timing, op string, records, oldRecords []storage.Record, result *Result, observers ...triggerWriteObserver) ([]dml.Result, error) {
 	if len(records) == 0 {
 		return nil, nil
 	}
@@ -739,7 +769,7 @@ func (vm *VM) runTriggers(timing, op string, records, oldRecords []storage.Recor
 	}()
 	failures := make([]dml.Result, len(records))
 	for _, trigger := range triggers {
-		triggerFailures, err := vm.runTrigger(trigger, records, oldRecords, result)
+		triggerFailures, err := vm.runTrigger(trigger, records, oldRecords, result, observers...)
 		if err != nil {
 			var unwind *triggerDepthUnwind
 			if vm.triggerDepth == 2 && errors.As(err, &unwind) {
@@ -854,7 +884,7 @@ func (vm *VM) normalizeBeforeUpdateTriggerText(records []storage.Record) {
 	}
 }
 
-func (vm *VM) runTriggersByObject(timing, op string, records, oldRecords []storage.Record, result *Result) ([]dml.Result, []storage.Record, error) {
+func (vm *VM) runTriggersByObject(timing, op string, records, oldRecords []storage.Record, groupLimit int, result *Result) ([]dml.Result, []storage.Record, error) {
 	if len(records) == 0 {
 		return nil, records, nil
 	}
@@ -864,7 +894,7 @@ func (vm *VM) runTriggersByObject(timing, op string, records, oldRecords []stora
 		}
 		return vm.runTriggers(timing, op, records, oldRecords, result)
 	}
-	if recordsShareSingleObject(records) {
+	if (groupLimit == 0 || len(records) <= groupLimit || hasSuffixFold(records[0].Object, "__e")) && recordsShareSingleObject(records) {
 		groupFailures, err := runGroup(records, oldRecords)
 		if err != nil {
 			return nil, records, err
@@ -873,7 +903,7 @@ func (vm *VM) runTriggersByObject(timing, op string, records, oldRecords []stora
 	}
 	failures := make([]dml.Result, len(records))
 	updated := append([]storage.Record(nil), records...)
-	for _, indices := range groupedRecordIndicesByObject(records) {
+	for _, indices := range groupedRecordIndicesByObject(records, groupLimit) {
 		groupRecords := make([]storage.Record, 0, len(indices))
 		groupOldRecords := make([]storage.Record, 0, len(indices))
 		for _, index := range indices {
@@ -900,7 +930,21 @@ func (vm *VM) runTriggersByObject(timing, op string, records, oldRecords []stora
 	}
 	return nil, updated, nil
 }
-func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, result *Result) ([]dml.Result, error) {
+
+// SetTriggerSourceErrors installs request-specific compile errors for trigger files.
+func (vm *VM) SetTriggerSourceErrors(errorsByFile map[string]error) {
+	vm.triggerSourceErrors = maps.Clone(errorsByFile)
+}
+
+func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, result *Result, observers ...triggerWriteObserver) ([]dml.Result, error) {
+	if vm.triggerSourceErrors != nil {
+		if err := vm.triggerSourceErrors[filepath.Clean(trigger.File)]; err != nil {
+			return nil, err
+		}
+	}
+	if err := vm.checkSourceUnit(trigger.File); err != nil {
+		return nil, err
+	}
 	vm.work.triggerRuns++
 	appendTraceLazy(result, "apex.trigger."+trigger.Name, "apex.trigger", func() map[string]any {
 		return vm.traceTriggerArgs(trigger, len(records))
@@ -912,6 +956,7 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 	callerTypes := vm.VarTypes
 	callerFinals := vm.finalLocals
 	callerClosedLocals, callerBindRoute, callerBindFrame := vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame
+	callerHeapForIntegers := vm.heapForIntegers
 	callerClass := vm.currentClass
 	callerNamespace := vm.currentNamespace
 	callerMethod := vm.currentMethod
@@ -924,17 +969,15 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 	callerSource := vm.currentSource
 	callerCallPos := vm.callPos
 	vm.callPos = 0
-	frame := make(map[string]Value)
-	ctx := triggerContext(trigger, records, oldRecords)
-	vm.applyTriggerFormulaSurface(trigger.Object, ctx, records)
-	vm.materializePlatformEventTriggerNumbers(trigger.Object, ctx)
-	for key, value := range ctx {
-		frame[key] = value
-	}
+	frame := triggerContext(trigger, records, oldRecords)
+	vm.applyOrderBeforeInsertTriggerStatusCode(trigger, frame["Trigger.new"].List, records)
+	vm.applyTriggerFormulaSurface(trigger.Object, frame, records)
+	vm.materializePlatformEventTriggerNumbers(trigger.Object, frame)
 	vm.Globals = frame
 	vm.VarTypes = make(map[string]string)
 	vm.finalLocals = nil
 	vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame = nil, "", bindFrameState{}
+	vm.heapForIntegers = nil
 	vm.triggerGlobals = frame
 	vm.currentClass = trigger.Name
 	vm.currentNamespace = strings.TrimSpace(trigger.Namespace)
@@ -943,7 +986,9 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 		ClassName:           trigger.Name,
 		File:                trigger.File,
 		APIVersion:          trigger.APIVersion,
+		SavedAPIVersion:     trigger.SavedAPIVersion,
 		triggerLocalMethods: trigger.LocalMethods,
+		isTrigger:           true,
 	}
 	vm.currentTrigger = true
 	vm.eventBusTriggerContext = nil
@@ -966,15 +1011,19 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 		vm.activeTriggerNamespaces = append(vm.activeTriggerNamespaces, vm.currentNamespace)
 	}
 	vm.callStack = append(vm.callStack, callFrame{Symbol: trigger.Name, File: trigger.File, Line: trigger.Line, Column: trigger.Column, APIVersion: trigger.APIVersion, SharingMode: "without sharing"})
+	frameHeap := heapFrameCost(trigger.APIVersion)
+	vm.heapFrameTotal += frameHeap
 	defer func() {
 		lastCall := len(vm.callStack) - 1
 		vm.callStack[lastCall] = callFrame{}
 		vm.callStack = vm.callStack[:lastCall]
+		vm.heapFrameTotal -= frameHeap
 		vm.Globals = caller
 		vm.refreshCallerEscapedCollectionAliases(caller, mutationSeqBefore)
 		vm.VarTypes = callerTypes
 		vm.finalLocals = callerFinals
 		vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame = callerClosedLocals, callerBindRoute, callerBindFrame
+		vm.heapForIntegers = callerHeapForIntegers
 		vm.triggerGlobals = callerTriggerGlobals
 		vm.activeTriggerNamespaces = callerTriggerNamespaces
 		vm.currentClass = callerClass
@@ -1027,11 +1076,16 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 				preserveMissingSystemFields(&record, records[i].System)
 				preserveMissingRecordFields(&record, records[i])
 				preserveMissingExplicitNulls(&record, records[i])
+				for field, value := range records[i].InsertDefaults {
+					if !isUserSetSObjectFieldAlias(item, field) {
+						record.MarkInsertDefault(field, value)
+					}
+				}
 				if records[i].DMLRecordTypeDefaulted() && !isUserSetSObjectFieldAlias(item, "RecordTypeId") {
 					record.MarkDMLRecordTypeDefaulted()
 				}
 				if trigger.Operation == "update" {
-					for _, field := range []string{"Name", "RecordTypeId"} {
+					for _, field := range []string{"Name", "RecordTypeId", "LocaleSidKey"} {
 						if records[i].DMLTriggerAssigned(field) || isUserSetSObjectFieldAlias(item, field) {
 							record.MarkDMLTriggerAssignment(field)
 						}
@@ -1041,6 +1095,9 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 				if records[i].ID != "" && record.ID == "" {
 					record.ID = records[i].ID
 				}
+				for _, observe := range observers {
+					observe(trigger, i, records[i], record)
+				}
 				records[i] = record
 			}
 		}
@@ -1049,6 +1106,26 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 		}
 	}
 	return nil, nil
+}
+
+// Native before-insert Order rows expose their status category. The category
+// belongs to the trigger snapshot and must not enter DML as a field assignment.
+func (vm *VM) applyOrderBeforeInsertTriggerStatusCode(trigger Trigger, rows []Value, records []storage.Record) {
+	if trigger.Timing != triggerTimingBefore || trigger.Operation != "insert" || !strings.EqualFold(trigger.Object, "Order") || vm.Org == nil {
+		return
+	}
+	const field = "StatusCode"
+	definition := vm.Org.Objects["Order"].Definition
+	for i, record := range records {
+		if _, _, present := objectFieldValue(rows[i], field); present {
+			continue
+		}
+		category := dml.OrderStatusCategory(definition, record)
+		if category != "" {
+			rows[i].Fields[field] = String(category)
+			markDefaultedSObjectField(&rows[i], field)
+		}
+	}
 }
 
 func preserveMissingRecordFields(record *storage.Record, original storage.Record) {
@@ -1129,8 +1206,11 @@ func nullifyEmptyTriggerStrings(value *Value) {
 }
 
 func triggerContext(trigger Trigger, records, oldRecords []storage.Record) map[string]Value {
+	showNew := trigger.Operation == "insert" || trigger.Operation == "update" || trigger.Operation == "undelete"
+	showNewMap := showNew && (trigger.Operation != "insert" || trigger.Timing == triggerTimingAfter)
+	showOld := trigger.Operation == "update" || trigger.Operation == "delete"
 	newValues := make([]Value, 0, len(records))
-	newMap := Map()
+	newMap := triggerContextMap(showNewMap)
 	for _, record := range records {
 		value := vmValueFromRecord(record)
 		if trigger.Timing == triggerTimingBefore {
@@ -1142,53 +1222,43 @@ func triggerContext(trigger Trigger, records, oldRecords []storage.Record) map[s
 		}
 		newValues = append(newValues, value)
 		if record.ID != "" {
-			key := platformScalar("Id", string(record.ID))
-			encodedKey := mapKey(key)
-			newMap.Map[encodedKey] = value
-			newMap.MapKeys[encodedKey] = key
+			putTriggerContextRecord(newMap, record.ID, value)
 		}
 	}
 	oldValues := make([]Value, 0, len(oldRecords))
-	oldMap := Map()
+	oldMap := triggerContextMap(showOld)
 	for _, record := range oldRecords {
 		value := vmValueFromRecord(record)
 		markTriggerSObject(&value)
 		value.Fields[sobjectReadOnlyField] = String("trigger record")
 		oldValues = append(oldValues, value)
 		if record.ID != "" {
-			key := platformScalar("Id", string(record.ID))
-			encodedKey := mapKey(key)
-			oldMap.Map[encodedKey] = value
-			oldMap.MapKeys[encodedKey] = key
+			putTriggerContextRecord(oldMap, record.ID, value)
 		}
 	}
 	newListValue := Null
-	newMapValue := Null
-	if trigger.Operation == "insert" || trigger.Operation == "update" || trigger.Operation == "undelete" {
+	if showNew {
 		newListValue = List(newValues...)
 		newListValue.Type = "List<" + trigger.Object + ">"
 		newListValue.Runtime = "List<SObject>"
-		if trigger.Operation != "insert" || trigger.Timing == triggerTimingAfter {
-			newMap.Type = "Map<Id," + trigger.Object + ">"
-			newMap.Runtime = "Map<Id,SObject>"
-			newMapValue = newMap
-		}
+	}
+	if showNewMap {
+		newMap.Type = "Map<Id," + trigger.Object + ">"
+		newMap.Runtime = "Map<Id,SObject>"
 	}
 	oldListValue := Null
-	oldMapValue := Null
-	if trigger.Operation == "update" || trigger.Operation == "delete" {
+	if showOld {
 		oldListValue = List(oldValues...)
 		oldListValue.Type = "List<" + trigger.Object + ">"
 		oldListValue.Runtime = "List<SObject>"
 		oldMap.Type = "Map<Id," + trigger.Object + ">"
 		oldMap.Runtime = "Map<Id,SObject>"
-		oldMapValue = oldMap
 	}
 	ctx := map[string]Value{
 		"Trigger.new":           newListValue,
 		"Trigger.old":           oldListValue,
-		"Trigger.newMap":        newMapValue,
-		"Trigger.oldMap":        oldMapValue,
+		"Trigger.newMap":        newMap,
+		"Trigger.oldMap":        oldMap,
 		"Trigger.isExecuting":   Bool(true),
 		"Trigger.isBefore":      Bool(trigger.Timing == triggerTimingBefore),
 		"Trigger.isAfter":       Bool(trigger.Timing == triggerTimingAfter),
@@ -1201,6 +1271,27 @@ func triggerContext(trigger Trigger, records, oldRecords []storage.Record) map[s
 		"Trigger.size":          Int(int64(len(records))),
 	}
 	return ctx
+}
+
+// Reserve the references that a hidden map and its Id key objects would
+// have consumed, keeping the allocation order of the visible context values.
+func triggerContextMap(visible bool) Value {
+	if visible {
+		return Map()
+	}
+	newValueRef()
+	return Null
+}
+
+func putTriggerContextRecord(contextMap Value, id storage.ID, value Value) {
+	if contextMap.Kind == ValueNull {
+		newValueRef()
+		return
+	}
+	key := platformScalar("Id", string(id))
+	encodedKey := mapKey(key)
+	contextMap.Map[encodedKey] = value
+	contextMap.MapKeys[encodedKey] = key
 }
 
 func (vm *VM) isTriggerContextList(value Value) bool {
@@ -1251,7 +1342,16 @@ func (vm *VM) recordsFromTriggerRetryInput(value Value) ([]storage.Record, []*Va
 	return records, targets, nil
 }
 
-func (vm *VM) retryPartialTriggerDML(op string, input Value, externalIDField string, options dml.Options, result *Result, checkRecordAccess, checkApexIdentity bool, resolvedMode string, results []dml.Result, rollback vmDMLRollbackPoint, attempt, operationSize int) ([]dml.Result, error) {
+// dmlTriggerPass retains the original statement's rollup scope and row
+// positions across chunks. Each chunk has its own partial retry budget.
+type dmlTriggerPass struct {
+	attempt       int
+	operationSize int
+	rowOffset     int
+	mixedInsert   bool
+}
+
+func (vm *VM) retryPartialTriggerDML(op string, input Value, externalIDField string, options dml.Options, result *Result, checkRecordAccess, checkApexIdentity bool, resolvedMode string, results []dml.Result, rollback vmDMLRollbackPoint, pass dmlTriggerPass) ([]dml.Result, error) {
 	// Complete the first trigger cycle,
 	// roll back its writes, then rerun both events on the surviving inputs.
 	// Apex static observations remain visible across these storage rollbacks.
@@ -1261,7 +1361,7 @@ func (vm *VM) retryPartialTriggerDML(op string, input Value, externalIDField str
 	if !hasDMLSuccess(results) {
 		return results, nil
 	}
-	if attempt >= 2 {
+	if pass.attempt >= 2 {
 		message := "Too many retries of batch save in the presence of Apex triggers with failures: when triggers are present partial save requires that some subset of rows save without any errors in order to avoid inconsistent side effects from those triggers. Number of retries: 2"
 		code := "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"
 		if op == "delete" {
@@ -1287,7 +1387,8 @@ func (vm *VM) retryPartialTriggerDML(op string, input Value, externalIDField str
 			next.List = append(next.List, row)
 		}
 	}
-	retried, err := vm.applyDMLWithAccessPolicy(op, next, false, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, attempt+1, operationSize)
+	pass.attempt++
+	retried, err := vm.applyDMLWithAccessPolicy(op, next, false, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, 0, pass)
 	if err != nil {
 		return nil, err
 	}
@@ -1308,20 +1409,85 @@ func (vm *VM) snapshotTriggerDMLInput(value Value, targets []*Value) Value {
 	return out
 }
 
-func (vm *VM) applyTriggerDMLChunks(op string, value Value, targets []*Value, allOrNone bool, externalIDField string, options dml.Options, result *Result, checkRecordAccess, checkApexIdentity bool, resolvedMode string, operationSize int) ([]dml.Result, error) {
+func insertTypeChunkEnds(records []storage.Record) []int {
+	var ends []int
+	for i := 1; i < len(records); i++ {
+		if !strings.EqualFold(records[i-1].Object, records[i].Object) {
+			ends = append(ends, i)
+		}
+	}
+	if len(ends) == 0 {
+		return nil
+	}
+	return append(ends, len(records))
+}
+
+func (vm *VM) hasCrossRunInsertParentReference(records []storage.Record, targets []*Value, chunkEnds []int) bool {
+	type runSpan struct{ first, last int }
+	runs := make(map[string]runSpan)
+	start := 0
+	for run, end := range chunkEnds {
+		for _, record := range records[start:end] {
+			span, exists := runs[record.Object]
+			if !exists {
+				span.first = run
+			}
+			span.last = run
+			runs[record.Object] = span
+		}
+		start = end
+	}
+	start = 0
+	for run, end := range chunkEnds {
+		for i := start; i < end; i++ {
+			if targets[i] == nil {
+				continue
+			}
+			for relationship, parent := range targets[i].Fields {
+				if _, ok := vm.unresolvedDMLParentLookup(records[i], relationship, parent); !ok {
+					continue
+				}
+				object, ok := vm.resolveObjectName(parent.Type)
+				if !ok {
+					continue
+				}
+				if span, exists := runs[object]; exists && (span.first != run || span.last != run) {
+					return true
+				}
+			}
+		}
+		start = end
+	}
+	return false
+}
+
+func (vm *VM) applyTriggerDMLChunks(op string, value Value, targets []*Value, chunkEnds []int, chunkSize int, allOrNone bool, externalIDField string, options dml.Options, result *Result, checkRecordAccess, checkApexIdentity bool, resolvedMode string, pass dmlTriggerPass) ([]dml.Result, error) {
 	// Only insert/update split here, and each
 	// chunk completes its before/after cycle before the next chunk begins.
 	input := vm.snapshotTriggerDMLInput(value, targets)
 	rollback := vm.beginDMLRollbackPoint(true, false)
 	defer vm.finishDMLRollbackPoint(rollback)
 	results := make([]dml.Result, 0, len(input.List))
-	for start := 0; start < len(input.List); start += 200 {
+	// A run can end at an object change or a refused setup row. The inner
+	// call still applies the per-object size limit to each run.
+	pass.attempt = 0
+	next := 0
+	for start := 0; start < len(input.List); {
+		for next < len(chunkEnds) && chunkEnds[next] <= start {
+			next++
+		}
+		end := min(start+chunkSize, len(input.List))
+		if next < len(chunkEnds) {
+			end = min(end, chunkEnds[next])
+		}
 		chunk := input
 		chunk.Ref = 0
-		chunk.List = input.List[start:min(start+200, len(input.List))]
+		chunk.List = input.List[start:end]
 		// The outer call already counted the full DML operation. Attempt zero
 		// gives this chunk its own native two-retry budget without recounting it.
-		saved, err := vm.applyDMLWithAccessPolicy(op, chunk, allOrNone, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, 0, operationSize)
+		chunkPass := pass
+		chunkPass.rowOffset += start
+		saved, err := vm.applyDMLWithAccessPolicy(op, chunk, allOrNone, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, 0, chunkPass)
 		if err != nil {
 			if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
 				return nil, rollbackErr
@@ -1335,6 +1501,7 @@ func (vm *VM) applyTriggerDMLChunks(op string, value Value, targets []*Value, al
 			}
 			return results, nil
 		}
+		start = end
 	}
 	return results, nil
 }

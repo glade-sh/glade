@@ -96,11 +96,9 @@ func (vm *VM) namedStandardEventPublishMode(value Value) int {
 		return 0
 	}
 	switch {
-	case major >= 62 && major < platformEventTestSaveResultAPIVersion:
-		if vm.testContext != nil {
-			return 1
-		}
-	case major == platformEventTestSaveResultAPIVersion:
+	case vm.testContext != nil && major >= 50 && major < platformEventTestSaveResultAPIVersion:
+		return 1
+	case major == platformEventTestSaveResultAPIVersion, vm.testContext != nil && major > platformEventTestSaveResultAPIVersion:
 		return -1
 	}
 	return 0

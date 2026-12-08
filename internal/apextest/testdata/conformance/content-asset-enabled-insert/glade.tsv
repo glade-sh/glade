@@ -1,0 +1,13 @@
+id	api	route	observation
+anonfixture-63a4b89e9808f26686efc1f1	50.0	istest	"[{""debug"":[],""exception_type"":""QueryException"",""message"":""List has no rows for assignment to SObject"",""method"":""probe"",""status"":""fail""}]"
+anonfixture-63a4b89e9808f26686efc1f1	58.0	istest	"[{""debug"":[],""exception_type"":""QueryException"",""message"":""List has no rows for assignment to SObject"",""method"":""probe"",""status"":""fail""}]"
+anonfixture-63a4b89e9808f26686efc1f1	62.0	istest	"[{""debug"":[],""exception_type"":""QueryException"",""message"":""List has no rows for assignment to SObject"",""method"":""probe"",""status"":""fail""}]"
+anonfixture-63a4b89e9808f26686efc1f1	68.0	istest	"[{""debug"":[],""exception_type"":""QueryException"",""message"":""List has no rows for assignment to SObject"",""method"":""probe"",""status"":""fail""}]"
+anonfixture-f6960ba02bb8b739ba42c34c	50.0	istest	"[{""debug"":[""ASSET|""],""exception_type"":null,""message"":null,""method"":""probe"",""status"":""pass""}]"
+anonfixture-f6960ba02bb8b739ba42c34c	58.0	istest	"[{""debug"":[""ASSET|""],""exception_type"":null,""message"":null,""method"":""probe"",""status"":""pass""}]"
+anonfixture-f6960ba02bb8b739ba42c34c	62.0	istest	"[{""debug"":[""ASSET|""],""exception_type"":null,""message"":null,""method"":""probe"",""status"":""pass""}]"
+anonfixture-f6960ba02bb8b739ba42c34c	68.0	istest	"[{""debug"":[""ASSET|""],""exception_type"":null,""message"":null,""method"":""probe"",""status"":""pass""}]"
+anonfixture-f6960ba02bb8b739ba42c34c-encoded	50.0	istest	"[{""debug"":[""QVNTRVR8""],""exception_type"":null,""message"":null,""method"":""probe"",""status"":""pass""}]"
+anonfixture-f6960ba02bb8b739ba42c34c-encoded	58.0	istest	"[{""debug"":[""QVNTRVR8""],""exception_type"":null,""message"":null,""method"":""probe"",""status"":""pass""}]"
+anonfixture-f6960ba02bb8b739ba42c34c-encoded	62.0	istest	"[{""debug"":[""QVNTRVR8""],""exception_type"":null,""message"":null,""method"":""probe"",""status"":""pass""}]"
+anonfixture-f6960ba02bb8b739ba42c34c-encoded	68.0	istest	"[{""debug"":[""QVNTRVR8""],""exception_type"":null,""message"":null,""method"":""probe"",""status"":""pass""}]"

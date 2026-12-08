@@ -252,6 +252,8 @@ func nativeBoundaryIndex(t *testing.T, api string, classes, objects map[string]s
 
 type nativeBoundaryMetadata struct {
 	roles, groups, sharingRules map[string]string
+	triggers                    map[string]string
+	scratchDefinition           string
 	// permissionSets are deployed and assigned to the running user, as the
 	// fixture's capture recorded.
 	permissionSets map[string]string
@@ -274,6 +276,14 @@ func nativeBoundaryIndexWithClassAPIs(t *testing.T, api string, classes, objects
 		writeFile(t, filepath.Join(root, "force-app/main/default/objects", name, name+".object-meta.xml"), source)
 	}
 	for _, setup := range metadata {
+		for name, source := range setup.triggers {
+			path := filepath.Join(root, "force-app/main/default/triggers", name+".trigger")
+			writeFile(t, path, source)
+			writeFile(t, path+"-meta.xml", "<ApexTrigger><apiVersion>"+api+"</apiVersion><status>Active</status></ApexTrigger>")
+		}
+		if setup.scratchDefinition != "" {
+			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), setup.scratchDefinition)
+		}
 		for name, source := range setup.sharingRules {
 			writeFile(t, filepath.Join(root, "force-app/main/default/sharingRules", name+".sharingRules-meta.xml"), source)
 		}

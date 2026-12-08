@@ -1,0 +1,5 @@
+captured_utc=2026-11-24/2026-11-25
+context=istest
+rows=3
+apis=50.0,51.0,62.0
+receipt:fixture-60d3a4a28fc10fbc22fa@50.0=an archived campaign branch

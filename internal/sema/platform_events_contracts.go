@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/typesys"
 )
@@ -56,7 +57,8 @@ func semaPlatformEventWriteMessage(receiver, field string, model *semaTypeMember
 	return ""
 }
 
-func semaPlatformEventCallMessage(receiver, method, mode string, args []string, model *semaTypeMemberView, namedSource bool) string {
+func semaPlatformEventCallMessage(receiver, method, mode string, args []string, model *semaTypeMemberView, typ typesys.TypeSymbol) string {
+	namedSource := typ.File != ""
 	if !semaDMLPlatformType(model, receiver) {
 		return ""
 	}
@@ -90,12 +92,48 @@ func semaPlatformEventCallMessage(receiver, method, mode string, args []string, 
 				}
 				return "DML operation Insert not allowed on BatchApexErrorEvent"
 			}
-			if semaDMLRecordType(arg, model) {
-				standardName := arg
-				if schemaName, ok := semaSchemaQualifiedTypeName(arg); ok {
+			name := recordType
+			if schemaName, ok := semaSchemaQualifiedTypeName(recordType); ok {
+				name = schemaName
+			}
+			if strings.EqualFold(base, "List") && len(elements) == 1 && strings.EqualFold(name, "FileEvent") && !semaProjectTypeShadowsPlatform(model, recordType) {
+				beforeFileEvent := apexversion.Before(typ.EffectiveAPIVersion, 57)
+				if !namedSource {
+					if beforeFileEvent {
+						return "Invalid type: FileEvent"
+					}
+					return "DML operation Insert not allowed on FileEvent"
+				}
+				if beforeFileEvent {
+					signature := "List<FileEvent>"
+					if len(args) == 2 {
+						signature += ", " + resolveNestedTypeReference(model, typ.Name, args[1])
+					}
+					return "Method does not exist or incorrect signature: void publish(" + signature + ") from the type EventBus"
+				}
+				return ""
+			}
+			if strings.EqualFold(base, "List") && len(elements) == 1 && semaDMLConcreteRecordType(recordType, model) {
+				standardName := name
+				if members, _, known := semaLookupTypeMembers(model, recordType); known && members.sobject {
+					standardName = members.name
+				}
+				if _, changeEvent := semaChangeEventBaseObjectName(standardName); changeEvent {
+					if !namedSource {
+						return "DML operation Insert not allowed on " + standardName
+					}
+					return ""
+				}
+				if !strings.EqualFold(standardName, "FlowOrchestrationEvent") && !semaPlatformEventType(recordType, model) {
+					return "Argument must be a Platform Event sObject type."
+				}
+			}
+			if semaDMLRecordType(recordType, model) {
+				standardName := recordType
+				if schemaName, ok := semaSchemaQualifiedTypeName(recordType); ok {
 					standardName = schemaName
 				}
-				// Named Apex accepts scalar FileEvent publication with one argument
+				// Named Apex accepts FileEvent publication with one argument
 				// or a null callback. Anonymous and other event types differ.
 				if namedSource && strings.EqualFold(standardName, "FileEvent") &&
 					(len(args) == 1 || len(args) == 2 && strings.EqualFold(args[1], "null")) {
@@ -103,10 +141,10 @@ func semaPlatformEventCallMessage(receiver, method, mode string, args []string, 
 				}
 				// This standard event is publishable without the custom platform-event marker.
 				standardEvent := strings.EqualFold(standardName, "FlowOrchestrationEvent")
-				if !strings.EqualFold(arg, "SObject") && !semaPlatformEventType(arg, model) && !standardEvent {
+				if !strings.EqualFold(standardName, "SObject") && !semaPlatformEventType(recordType, model) && !standardEvent {
 					return "Argument must be a Platform Event sObject type."
 				}
-			} else if !strings.EqualFold(arg, "null") && !(strings.EqualFold(base, "List") && len(elements) == 1 && semaDMLRecordType(elements[0], model)) {
+			} else if !strings.EqualFold(arg, "null") {
 				rejected = true
 			}
 		}

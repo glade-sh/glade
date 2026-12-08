@@ -116,7 +116,7 @@ func TestFlowFormulaFrameRejectLegacyDiskRuntime(t *testing.T) {
 			if err != nil || legacy == nil {
 				t.Fatalf("legacy fixture is not otherwise fresh: entry=%v err=%v", legacy != nil, err)
 			}
-			if _, ok := runtimeCacheEntryFromStartup(*legacy); !ok {
+			if _, ok := runtimeCacheEntryFromStartup(*legacy, false); !ok {
 				t.Fatal("legacy fixture has invalid runtime structure")
 			}
 			InvalidateRuntimeCaches()

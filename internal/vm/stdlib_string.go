@@ -331,7 +331,11 @@ func callStringMemberWithPolicy(receiver Value, method string, args []Value, asc
 		if !ok {
 			return Null, true, fmt.Errorf("String.replace expects target and replacement Strings")
 		}
-		return String(strings.ReplaceAll(receiver.Text, target, replacement)), true, nil
+		replaced := replaceApexLiteral(receiver.Text, target, replacement)
+		if replaced == receiver.Text {
+			return receiver, true, nil
+		}
+		return String(normalizeApexSurrogatePairs(replaced)), true, nil
 	case "replaceAll":
 		replaced, err := stringRegexReplaceWithPolicy("String.replaceAll", receiver.Text, args, true, capturedAPI)
 		if err != nil {
@@ -339,7 +343,7 @@ func callStringMemberWithPolicy(receiver Value, method string, args []Value, asc
 		}
 		return String(replaced), true, nil
 	case "replaceFirst":
-		replaced, err := stringRegexReplaceWithPolicy("String.replaceFirst", receiver.Text, args, false, capturedAPI)
+		replaced, err := stringRegexReplace("String.replaceFirst", receiver.Text, args, false)
 		if err != nil {
 			return Null, true, err
 		}
@@ -508,8 +512,12 @@ func callStringMemberWithPolicy(receiver Value, method string, args []Value, asc
 		if len(args) != 0 {
 			return Null, true, fmt.Errorf("String.%s expects 0 arguments", method)
 		}
-		text, err := unescapeJavaLike("String.getChars", receiver.Text)
+		getChars := method == "getChars"
+		text, err := decodeJavaEscapes("String.getChars", receiver.Text, getChars)
 		if err != nil {
+			if getChars {
+				return Null, true, &RuntimeError{Type: "System.UnexpectedException", Message: "Salesforce System Error"}
+			}
 			return Null, true, err
 		}
 		units := apexStringUTF16Units(text)

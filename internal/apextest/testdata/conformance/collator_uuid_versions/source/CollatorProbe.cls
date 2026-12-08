@@ -1,0 +1,1 @@
+@IsTest private class CollatorProbe { @IsTest static void probe() { List<String> a=new List<String>{'b','a'}; a.sort(Collator.getInstance()); System.assert(false,'COLLATOR_OBS|'+String.join(a,',')); } }

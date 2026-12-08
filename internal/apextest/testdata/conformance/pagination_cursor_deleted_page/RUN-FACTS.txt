@@ -1,0 +1,3 @@
+Captured on a Developer scratch org on 2026-11-26.
+Anonymous uses the listed Tooling API version. Saved tests use the listed class version.
+Creation columns: queries, query rows, pagination rows, snapshot size. Page columns: case, live row count, first name, deleted row count, next index, done, queries, query rows, pagination rows.

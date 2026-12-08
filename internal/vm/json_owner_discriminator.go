@@ -20,7 +20,7 @@ func (vm *VM) capturedOwnerValueFromJSON(containingType, relationship string, ra
 	if version == "" {
 		version = vm.Org.APIVersion
 	}
-	if !apexversion.AtLeast(version, 62) || apexversion.AtLeast(version, 69) {
+	if !apexversion.AtLeast(version, 50) || apexversion.AtLeast(version, 69) {
 		return Null, false, nil
 	}
 	if containingType == "Case" && apexversion.AtLeast(version, 65) && !apexversion.AtLeast(version, 66) {

@@ -1,0 +1,21 @@
+public with sharing class G2QLookup{{.Major}} {
+    public static void seed(Id readableContactId, Id hiddenContactId) {
+        Contact target = [SELECT AccountId FROM Contact WHERE Id = :readableContactId];
+        insert new List<Contact>{
+            new Contact(AccountId=target.AccountId, LastName='G2 Mirror Read', ReportsToId=readableContactId),
+            new Contact(AccountId=target.AccountId, LastName='G2 Mirror Hidden', ReportsToId=hiddenContactId)
+        };
+    }
+    public static String observe(Id readableContactId, Id hiddenContactId) {
+        List<Id> found = new List<Id>();
+        Integer sourceRows = 0;
+        for (Contact child : [
+            SELECT Id, ReportsTo.Id, ReportsTo.LastName FROM Contact
+            WHERE LastName IN ('G2 Mirror Read', 'G2 Mirror Hidden')
+        ]) {
+            sourceRows++;
+            if (child.ReportsTo != null && child.ReportsTo.LastName != null) found.add(child.ReportsTo.Id);
+        }
+        return 'sourceRows=' + sourceRows + ',' + G2QRows{{.Major}}.counts(found, readableContactId, hiddenContactId);
+    }
+}

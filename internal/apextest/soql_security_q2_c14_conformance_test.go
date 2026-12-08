@@ -3,6 +3,7 @@ package apextest
 import (
 	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -24,10 +25,11 @@ func TestSOQLSecurityQ2C14NativeConformance(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 7 {
+	if err != nil || len(rows) != 58 {
 		t.Fatalf("invalid native observations: %v", err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		runConformanceAPIVersion(t, api, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(dir, "project")

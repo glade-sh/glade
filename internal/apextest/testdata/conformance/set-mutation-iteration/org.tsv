@@ -1,0 +1,68 @@
+id	api	route	observation
+gate-set-iterator	50.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: MUTATION|size=0\",\"method\":\"probe\",\"status\":\"fail\"}]
+gate-set-iterator	51.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: MUTATION|size=0\",\"method\":\"probe\",\"status\":\"fail\"}]
+gate-set-iterator	52.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: MUTATION|size=0\",\"method\":\"probe\",\"status\":\"fail\"}]
+gate-set-iterator	53.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: MUTATION|size=0\",\"method\":\"probe\",\"status\":\"fail\"}]
+gate-set-iterator	54.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: MUTATION|size=0\",\"method\":\"probe\",\"status\":\"fail\"}]
+gate-set-iterator	55.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: MUTATION|size=0\",\"method\":\"probe\",\"status\":\"fail\"}]
+gate-set-iterator	56.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: MUTATION|size=0\",\"method\":\"probe\",\"status\":\"fail\"}]
+gate-set-iterator	57.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: MUTATION|size=0\",\"method\":\"probe\",\"status\":\"fail\"}]
+gate-set-iterator	58.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: MUTATION|size=0\",\"method\":\"probe\",\"status\":\"fail\"}]
+gate-set-iterator	59.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: MUTATION|size=0\",\"method\":\"probe\",\"status\":\"fail\"}]
+gate-set-iterator	60.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: MUTATION|size=0\",\"method\":\"probe\",\"status\":\"fail\"}]
+gate-set-iterator	61.0	istest	[{\"exception_type\":\"System.AssertException\",\"message\":\"Assertion Failed: MUTATION|size=0\",\"method\":\"probe\",\"status\":\"fail\"}]
+gate-set-iterator	62.0	istest	[{\"exception_type\":\"System.FinalException\",\"message\":\"Cannot modify a collection while it is being iterated.\",\"method\":\"probe\",\"status\":\"fail\"}]
+gate-set-iterator	63.0	istest	[{\"exception_type\":\"System.FinalException\",\"message\":\"Cannot modify a collection while it is being iterated.\",\"method\":\"probe\",\"status\":\"fail\"}]
+gate-set-iterator	64.0	istest	[{\"exception_type\":\"System.FinalException\",\"message\":\"Cannot modify a collection while it is being iterated.\",\"method\":\"probe\",\"status\":\"fail\"}]
+gate-set-iterator	65.0	istest	[{\"exception_type\":\"System.FinalException\",\"message\":\"Cannot modify a collection while it is being iterated.\",\"method\":\"probe\",\"status\":\"fail\"}]
+gate-set-iterator	66.0	istest	[{\"exception_type\":\"System.FinalException\",\"message\":\"Cannot modify a collection while it is being iterated.\",\"method\":\"probe\",\"status\":\"fail\"}]
+gate-set-iterator	67.0	istest	[{\"exception_type\":\"System.FinalException\",\"message\":\"Cannot modify a collection while it is being iterated.\",\"method\":\"probe\",\"status\":\"fail\"}]
+gate-set-iterator	68.0	istest	[{\"exception_type\":\"System.FinalException\",\"message\":\"Cannot modify a collection while it is being iterated.\",\"method\":\"probe\",\"status\":\"fail\"}]
+helper-mutation	61.0	istest	Assertion Failed: MUTATION|0
+helper-mutation	61.0	anonymous	PROBE|MUTATION=0
+helper-mutation	50.0	istest	Assertion Failed: MUTATION|0
+helper-mutation	50.0	anonymous	PROBE|MUTATION=0
+helper-mutation	51.0	istest	Assertion Failed: MUTATION|0
+helper-mutation	51.0	anonymous	PROBE|MUTATION=0
+helper-mutation	52.0	istest	Assertion Failed: MUTATION|0
+helper-mutation	52.0	anonymous	PROBE|MUTATION=0
+helper-mutation	53.0	istest	Assertion Failed: MUTATION|0
+helper-mutation	53.0	anonymous	PROBE|MUTATION=0
+helper-mutation	54.0	istest	Assertion Failed: MUTATION|0
+helper-mutation	54.0	anonymous	PROBE|MUTATION=0
+helper-mutation	55.0	istest	Assertion Failed: MUTATION|0
+helper-mutation	55.0	anonymous	PROBE|MUTATION=0
+helper-mutation	56.0	istest	Assertion Failed: MUTATION|0
+helper-mutation	56.0	anonymous	PROBE|MUTATION=0
+helper-mutation	57.0	istest	Assertion Failed: MUTATION|0
+helper-mutation	57.0	anonymous	PROBE|MUTATION=0
+helper-mutation	58.0	istest	Assertion Failed: MUTATION|0
+helper-mutation	58.0	anonymous	PROBE|MUTATION=0
+helper-mutation	59.0	istest	Assertion Failed: MUTATION|0
+helper-mutation	59.0	anonymous	PROBE|MUTATION=0
+helper-mutation	60.0	istest	Assertion Failed: MUTATION|0
+helper-mutation	60.0	anonymous	PROBE|MUTATION=0
+trigger-mutation	54.0	istest	RESULT|54|mutation|MUTATION|0
+trigger-mutation	55.0	istest	RESULT|55|mutation|MUTATION|0
+trigger-mutation	51.0	istest	RESULT|51|mutation|MUTATION|0
+trigger-mutation	59.0	istest	RESULT|59|mutation|MUTATION|0
+trigger-mutation	57.0	istest	RESULT|57|mutation|MUTATION|0
+trigger-mutation	60.0	istest	RESULT|60|mutation|MUTATION|0
+trigger-mutation	61.0	istest	RESULT|61|mutation|MUTATION|0
+trigger-mutation	56.0	istest	RESULT|56|mutation|MUTATION|0
+trigger-mutation	53.0	istest	RESULT|53|mutation|MUTATION|0
+trigger-mutation	50.0	istest	RESULT|50|mutation|MUTATION|0
+trigger-mutation	58.0	istest	RESULT|58|mutation|MUTATION|0
+trigger-mutation	52.0	istest	RESULT|52|mutation|MUTATION|0
+trigger-mutation	50.0	anonymous	ORACLE|50|mutation|MUTATION|0
+trigger-mutation	51.0	anonymous	ORACLE|51|mutation|MUTATION|0
+trigger-mutation	52.0	anonymous	ORACLE|52|mutation|MUTATION|0
+trigger-mutation	53.0	anonymous	ORACLE|53|mutation|MUTATION|0
+trigger-mutation	54.0	anonymous	ORACLE|54|mutation|MUTATION|0
+trigger-mutation	55.0	anonymous	ORACLE|55|mutation|MUTATION|0
+trigger-mutation	56.0	anonymous	ORACLE|56|mutation|MUTATION|0
+trigger-mutation	57.0	anonymous	ORACLE|57|mutation|MUTATION|0
+trigger-mutation	58.0	anonymous	ORACLE|58|mutation|MUTATION|0
+trigger-mutation	59.0	anonymous	ORACLE|59|mutation|MUTATION|0
+trigger-mutation	60.0	anonymous	ORACLE|60|mutation|MUTATION|0
+trigger-mutation	61.0	anonymous	ORACLE|61|mutation|MUTATION|0

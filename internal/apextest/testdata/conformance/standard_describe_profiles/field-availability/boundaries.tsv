@@ -1,0 +1,7 @@
+id	api	route	observation
+standard-describe-isolation-gender	56.0	istest	"[{""exception_type"":""System.AssertException"",""message"":""Assertion Failed: FIELD|Lead.GenderIdentity|absent"",""method"":""gender"",""status"":""fail""}]"
+standard-describe-isolation-gender	57.0	istest	"[{""exception_type"":""System.AssertException"",""message"":""Assertion Failed: FIELD|Lead.GenderIdentity|false:false:false"",""method"":""gender"",""status"":""fail""}]"
+standard-describe-isolation-pronouns	56.0	istest	"[{""exception_type"":""System.AssertException"",""message"":""Assertion Failed: FIELD|Lead.Pronouns|absent"",""method"":""pronouns"",""status"":""fail""}]"
+standard-describe-isolation-pronouns	57.0	istest	"[{""exception_type"":""System.AssertException"",""message"":""Assertion Failed: FIELD|Lead.Pronouns|false:false:false"",""method"":""pronouns"",""status"":""fail""}]"
+account-tier-isolation	52.0	istest	"[{""exception_type"":""System.AssertException"",""message"":""Assertion Failed: FIELD|Account.Tier|false"",""method"":""observe"",""status"":""fail""}]"
+account-tier-isolation	53.0	istest	"[{""exception_type"":""System.AssertException"",""message"":""Assertion Failed: FIELD|Account.Tier|true"",""method"":""observe"",""status"":""fail""}]"

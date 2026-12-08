@@ -1,0 +1,6 @@
+# Historical ObjectPermissions field access
+
+The saved tests capture string and field-map token access from 56.0 through
+61.0. Static field-token references were compiled independently.
+
+Source: advisor commit 470754e2193c3a6d96cd64b3d24f52e1e54bf8c7, R3G4-11.

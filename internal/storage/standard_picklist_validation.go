@@ -6,16 +6,17 @@ import "strings"
 // insert and update observations. The describe facet remains available for all
 // fields; it is not by itself proof of a complete DML value set.
 var nativeRestrictedPicklistFields = map[string]map[string]bool{
-	"account":        {"billinggeocodeaccuracy": true, "shippinggeocodeaccuracy": true},
-	"contact":        {"mailinggeocodeaccuracy": true},
-	"lead":           {"geocodeaccuracy": true},
-	"task":           {"calltype": true, "recurrencetype": true, "recurrenceinstance": true, "recurrencemonthofyear": true},
-	"opportunity":    {"forecastcategoryname": true},
-	"event":          {"showas": true, "recurrencetype": true},
-	"contract":       {"ownerexpirationnotice": true, "status": true, "billinggeocodeaccuracy": true},
-	"order":          {"status": true, "billinggeocodeaccuracy": true},
-	"quote":          {"billinggeocodeaccuracy": true},
-	"contentversion": {"sharingoption": true, "sharingprivacy": true},
+	"account":             {"billinggeocodeaccuracy": true, "shippinggeocodeaccuracy": true},
+	"contact":             {"mailinggeocodeaccuracy": true},
+	"lead":                {"geocodeaccuracy": true},
+	"task":                {"calltype": true, "recurrencetype": true, "recurrenceinstance": true, "recurrencemonthofyear": true},
+	"opportunity":         {"forecastcategoryname": true},
+	"event":               {"showas": true, "recurrencetype": true},
+	"contract":            {"ownerexpirationnotice": true, "status": true, "billinggeocodeaccuracy": true},
+	"order":               {"status": true, "billinggeocodeaccuracy": true},
+	"quote":               {"billinggeocodeaccuracy": true},
+	"maintenanceworkrule": {"type": true},
+	"contentversion":      {"sharingoption": true, "sharingprivacy": true},
 }
 
 // StandardPicklistCatalogValidationExcluded limits new catalog enforcement to

@@ -7,11 +7,16 @@ import (
 	"runtime/debug"
 	"syscall"
 
+	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/gladecli"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
 func main() {
+	os.Exit(run())
+}
+
+func run() int {
 	tuneExecGC(os.Args[1:])
 	gladecli.EnableTestGCFloor(os.Args[1:])
 	// One process builds one org shape. Free the decoded describe catalogs and
@@ -19,7 +24,10 @@ func main() {
 	storage.EnableStandardCatalogRelease()
 	ctx, stop := rootContext()
 	defer stop()
-	os.Exit(gladecli.Run(ctx, os.Args[1:], os.Stdout, os.Stderr))
+	// A canceled test can return while a shared cache computation still owns
+	// a temporary file. Drain those computations before main calls os.Exit.
+	defer apextest.WaitForRuntimeCacheWork()
+	return gladecli.Run(ctx, os.Args[1:], os.Stdout, os.Stderr)
 }
 
 // Tune only the standalone exec process. Library callers and test binaries keep

@@ -1,0 +1,1 @@
+@IsTest private class C166Observe130{@IsTest static void observe(){String r;final Map<String,Account> a=new Map<String,Account>{'k'=>null};--a.get('k').AnnualRevenue;r=String.valueOf(a.get('k').AnnualRevenue);System.assert(false,'C126_RESULT|C166PF_130|'+JSON.serialize(new Map<String,Object>{'value'=>r}));}}

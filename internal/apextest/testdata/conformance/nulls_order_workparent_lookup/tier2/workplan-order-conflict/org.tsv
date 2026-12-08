@@ -1,0 +1,5 @@
+api	route	observation
+62.0	istest	same=true|different=false|error=FIELD_INTEGRITY_EXCEPTION:Select the same work order in the Parent Record and Work Order fields:(WorkOrderId)
+62.0	anonymous	same=true|different=false|error=FIELD_INTEGRITY_EXCEPTION:Select the same work order in the Parent Record and Work Order fields: Work Order ID:(WorkOrderId)
+67.0	istest	same=true|different=false|error=FIELD_INTEGRITY_EXCEPTION:Select the same work order in the Parent Record and Work Order fields:(WorkOrderId)
+67.0	anonymous	same=true|different=false|error=FIELD_INTEGRITY_EXCEPTION:Select the same work order in the Parent Record and Work Order fields: Work Order ID:(WorkOrderId)

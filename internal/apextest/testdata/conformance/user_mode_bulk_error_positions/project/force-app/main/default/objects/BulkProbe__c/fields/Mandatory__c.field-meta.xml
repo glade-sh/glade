@@ -1,0 +1,7 @@
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Mandatory__c</fullName>
+    <label>Mandatory</label>
+    <length>20</length>
+    <required>true</required>
+    <type>Text</type>
+</CustomField>

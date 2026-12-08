@@ -47,3 +47,36 @@ func TestStaticScalarCollectionWalkMatchesFullWalk(t *testing.T) {
 		t.Fatal("a Map is not a scalar-only List or Set")
 	}
 }
+
+// Propagating a scalar append can replace a different backing at a second
+// static field. Reindex that field even when the original field needs no scan.
+func TestStaticListScalarAppendIndexesDetachedAlias(t *testing.T) {
+	machine := New(nil)
+	child := Object("Child")
+	current := List(child)
+	current.Type = "List<Object>"
+	detached := current
+	detached.List = []Value{Int(1)}
+	class := Class{Name: "Buffers", StaticFields: map[string]Field{
+		"primary": {Name: "primary", Type: current.Type, Value: current, Static: true},
+		"other":   {Name: "other", Type: current.Type, Value: detached, Static: true},
+	}}
+	machine.Classes[class.Name] = class
+	machine.buildStaticValueRefs()
+	location := staticFieldRef{ClassName: class.Name, FieldName: "other"}
+	if machine.staticValueRefFields[child.Ref].contains(location) {
+		t.Fatal("detached alias already indexes the child")
+	}
+
+	updated := current
+	updated.List = append(updated.List, Int(2))
+	insertion := scalarInsertionWriteback{before: insertionBackingOf(current), after: insertionBackingOf(updated)}
+	machine.writeStaticFieldAfterInsertion(class.Name, "primary", class, class.StaticFields["primary"], updated, &insertion)
+	if insertion.staticListField.FieldName != "primary" {
+		t.Fatal("scalar append did not establish the indexed field")
+	}
+	machine.propagateCollectionMutationFromSnapshotWithStaticIndexDelta(snapshotAlias(current), updated, nil, &insertion)
+	if !machine.staticValueRefFields[child.Ref].contains(location) {
+		t.Fatal("scalar append failed to index the child gained by the detached alias")
+	}
+}

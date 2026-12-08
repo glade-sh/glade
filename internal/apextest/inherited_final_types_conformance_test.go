@@ -118,8 +118,7 @@ func TestInheritedFinalTypesOrgConformance(t *testing.T) {
 					if nativeObservationHasErrors(diagnostics) {
 						t.Fatalf("native executes; local diagnostics=%v", diagnostics)
 					}
-					org := orgFromIndex(index)
-					org.APIVersion = api
+					org := projectConformanceOrg(t, index, api)
 					var execErr error
 					if row.Route == "anonymous" {
 						runtime, err := CompileProjectRuntimeForRequestWithSourceDigests(index, nil)

@@ -2,6 +2,8 @@ package repoguard
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -59,4 +61,21 @@ func syntheticRepoGuardTexts(count int) []string {
 	}
 	files[count/2] = `Namespace: "Zq" SetCurrentNamespace("Zq") desk-kit-tools Object.zq__Thing`
 	return files
+}
+
+func BenchmarkPublicCatalogScan(b *testing.B) {
+	const rel = "internal/apextest/testdata/conformance/standard_describe_profiles/P5/api62/default/describes.json.gz"
+	data, err := os.ReadFile(filepath.Join(canonicalRepoRoot, rel))
+	if err != nil {
+		b.Fatal(err)
+	}
+	file := repoScanFile{rel: rel, text: string(data)}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for b.Loop() {
+		scan := scanTrackedFileForPublicData(file, campaignNameMatcher(campaignNameTable), scanPublicAsset)
+		if scan.err != nil || len(scan.campaign)+len(scan.release)+len(scan.campaignPath) != 0 {
+			b.Fatal("unexpected public catalog findings or decode error")
+		}
+	}
 }

@@ -281,7 +281,7 @@ func TestRedirectedCacheParentOracle(t *testing.T) {
 		wantCode int
 	}{
 		{"default warm", false, "", 0}, {"single warm", true, "", 0},
-		{"stale failing test", true, `@IsTest private class ExampleTest { @IsTest static void passes() { System.assert(false, 'changed'); } }`, 1},
+		{"stale failing test", true, `@IsTest private class ExampleTest { @IsTest static void passes() { System.assert(false, 'changed'); } }`, 100},
 		{"invalid source", false, `@IsTest private class ExampleTest { invalid syntax }`, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -290,13 +290,20 @@ func TestRedirectedCacheParentOracle(t *testing.T) {
 			}
 			restoreCache(initial)
 			want, wantFiles := run(parent, tc.single)
-			if want.Code != tc.wantCode {
+			// An explicitly supplied parent may predate the Salesforce test
+			// exit code. The other fields still compare byte for byte.
+			legacyFailure := parent != os.Args[0] && tc.wantCode == 100 && want.Code == 1
+			if want.Code != tc.wantCode && !legacyFailure {
 				t.Fatalf("parent exit=%d, want %d; stdout=%q stderr=%q", want.Code, tc.wantCode, want.Stdout, want.Stderr)
 			}
 			wantEntry, wantErr := startupcache.Read(root, startupcache.SubdirTest)
 			restoreCache(initial)
 			got, gotFiles := run(os.Args[0], tc.single)
 			gotEntry, gotErr := startupcache.Read(root, startupcache.SubdirTest)
+			if got.Code != tc.wantCode {
+				t.Fatalf("current exit=%d, want %d; stdout=%q stderr=%q", got.Code, tc.wantCode, got.Stdout, got.Stderr)
+			}
+			want.Code = tc.wantCode
 			if !reflect.DeepEqual(got, want) {
 				t.Errorf("result differs from parent\nparent: %+v\nbranch: %+v", want, got)
 			}

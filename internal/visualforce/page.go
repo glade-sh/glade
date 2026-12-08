@@ -4,8 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"net/url"
-	"os"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -37,6 +38,9 @@ type PageRenderRequest struct {
 	Debug              bool
 	LightningBootstrap *lwcbrowser.PageConfig
 	ViewStateSecret    []byte
+	HTMLFragment       bool // The response remains HTML even when renderAs is PDF.
+	forcePDF           bool
+	requireRecord      bool
 }
 
 type PageRenderResult struct {
@@ -80,20 +84,46 @@ func (e *RenderError) Error() string {
 	return e.Message
 }
 
+// A render can be the first time a project loads a page. Record the
+// definitions it actually reads so a failed update can retain them.
+func (i Index) readPageMarkup(page Page) (string, error) {
+	markup, err := page.ReadMarkup()
+	if err == nil && i.renderedPages != nil {
+		page.markup = markup
+		i.renderedPages[page.Name] = page
+	}
+	return markup, err
+}
+
 func RenderPage(req PageRenderRequest) (PageRenderResult, error) {
+	if req.VFIndex.publication.registry == nil {
+		return renderPage(req)
+	}
+	// Keep the read set local to this request, including internal navigation.
+	req.VFIndex.renderedPages = make(map[string]Page)
+	result, err := renderPage(req)
+	if err == nil && result.Error == nil {
+		req.VFIndex.publication.publish(slices.Collect(maps.Values(req.VFIndex.renderedPages)), nil)
+	}
+	return result, err
+}
+
+func renderPage(req PageRenderRequest) (PageRenderResult, error) {
 	pageMeta, ok := req.VFIndex.Page(req.PageName)
 	if !ok {
 		return PageRenderResult{}, fmt.Errorf("unknown Visualforce page %q", req.PageName)
 	}
-	markup, err := os.ReadFile(pageMeta.File)
+	markup, err := req.VFIndex.readPageMarkup(pageMeta)
 	if err != nil {
 		return PageRenderResult{}, fmt.Errorf("read page markup: %w", err)
 	}
-	tree, err := ParseMarkupTree(string(markup))
+	tree, err := ParseMarkupTree(markup)
 	if err != nil {
 		return PageRenderResult{}, fmt.Errorf("parse markup: %w", err)
 	}
-	spliceIncludedPages(tree, &req.VFIndex, map[string]bool{strings.ToLower(req.PageName): true})
+	if err := spliceIncludedPages(tree, &req.VFIndex, map[string]bool{strings.ToLower(req.PageName): true}); err != nil {
+		return PageRenderResult{}, err
+	}
 	machine := req.Machine
 	if machine == nil {
 		machine = vm.New(nil)
@@ -133,7 +163,7 @@ func RenderPage(req PageRenderRequest) (PageRenderResult, error) {
 		}
 	}
 	if req.ViewState == nil {
-		required, err := visualforceConfirmationTokenRequired(pageMeta.File)
+		required, err := visualforceConfirmationTokenRequired(pageMeta)
 		if err != nil {
 			return PageRenderResult{}, err
 		}
@@ -238,7 +268,7 @@ func RenderPage(req PageRenderRequest) (PageRenderResult, error) {
 				nextReq.Action = ""
 				nextReq.FormValues = nil
 				nextReq.ViewState = nil
-				return RenderPage(nextReq)
+				return renderPage(nextReq)
 			} else if targetPage := apexPageNameFromURL(navURL); strings.EqualFold(targetPage, req.PageName) {
 				machine.SetCurrentPageURL(navURL)
 			}
@@ -268,7 +298,7 @@ func RenderPage(req PageRenderRequest) (PageRenderResult, error) {
 				nextReq.Action = ""
 				nextReq.FormValues = nil
 				nextReq.ViewState = nil
-				return RenderPage(nextReq)
+				return renderPage(nextReq)
 			} else if targetPage := apexPageNameFromURL(navURL); strings.EqualFold(targetPage, req.PageName) {
 				machine.SetCurrentPageURL(navURL)
 			}
@@ -287,6 +317,7 @@ func RenderPage(req PageRenderRequest) (PageRenderResult, error) {
 	if err != nil {
 		return PageRenderResult{}, err
 	}
+	exprCtx.pdfOutput = !req.HTMLFragment && (req.forcePDF || strings.EqualFold(strings.TrimSpace(renderAs), "pdf"))
 	exprCtx.escapeLiteralAmpersands = pageEscapesLiteralAmpersands(headerOptions, renderAs)
 	if err := validateLiteralFlowInputs(tree, req.Project); err != nil {
 		return PageRenderResult{}, err
@@ -305,6 +336,7 @@ func RenderPage(req PageRenderRequest) (PageRenderResult, error) {
 		Defines:            make(map[string]*MarkupNode),
 		Metrics:            &metrics,
 		Debug:              req.Debug,
+		nonHTML:            !exprCtx.escapeLiteralAmpersands,
 		LightningBootstrap: req.LightningBootstrap,
 		formLifecycle:      formState,
 	}
@@ -649,27 +681,33 @@ func RenderPageURL(machine *vm.VM, pageURL string, asPDF bool) (vm.Value, error)
 	if env.Project.Root == "" {
 		return vm.Null, vm.UnsupportedFeature("PageReference.getContent local Visualforce page rendering surface")
 	}
-	idx, err := LoadProjectForRender(env.Project)
+	render := renderLoad{name: pageName, snapshotMarkup: true}
+	idx, err := render.load(env.Project, false)
 	if err != nil {
+		var rejected rejectedRenderPageError
+		if !asPDF && errors.As(err, &rejected) {
+			return vm.Null, missingPageReferenceError(pageName, false)
+		}
 		return vm.Null, err
 	}
 	if _, ok := idx.Page(pageName); !ok {
-		message := fmt.Sprintf("Page %s does not exist", pageName)
-		if asPDF {
-			// Native getContentAsPDF terminates execution before an Apex catch.
-			return vm.Null, vm.NewUncatchablePlatformFault(message)
-		}
-		return vm.Null, vm.NewVisualforceException(message)
+		return vm.Null, missingPageReferenceError(pageName, asPDF)
 	}
 	result, err := RenderPage(PageRenderRequest{
-		Project:  env.Project,
-		VFIndex:  idx,
-		Org:      machine.Org,
-		Machine:  machine,
-		PageName: pageName,
-		PageURL:  pageURL,
+		Project:       env.Project,
+		VFIndex:       idx,
+		Org:           machine.Org,
+		Machine:       machine,
+		PageName:      pageName,
+		PageURL:       pageURL,
+		forcePDF:      asPDF,
+		requireRecord: !asPDF,
 	})
 	if err != nil {
+		var rejected *rejectedPageIncludeError
+		if !asPDF && errors.As(err, &rejected) && rejected.rejectsRegistration {
+			return vm.Null, missingPageReferenceError(pageName, false)
+		}
 		return vm.Null, pageReferenceRenderError(err)
 	}
 	if asPDF || strings.EqualFold(strings.TrimSpace(result.RenderAs), "pdf") {
@@ -688,7 +726,21 @@ func RenderPageURL(machine *vm.VM, pageURL string, asPDF bool) (vm.Value, error)
 	return vm.NewBlobValue(result.HTML), nil
 }
 
+func missingPageReferenceError(pageName string, asPDF bool) error {
+	message := fmt.Sprintf("Page %s does not exist", pageName)
+	if asPDF {
+		// Native getContentAsPDF terminates execution before an Apex catch.
+		return vm.NewUncatchablePlatformFault(message)
+	}
+	return vm.NewVisualforceException(message)
+}
+
+var errStandardRecordUnavailable = errors.New("Unable to retrieve object")
+
 func pageReferenceRenderError(err error) error {
+	if errors.Is(err, errStandardRecordUnavailable) {
+		return vm.NewVisualforceException(err.Error())
+	}
 	if err == nil {
 		return nil
 	}
@@ -784,7 +836,7 @@ func pageRenderAs(root *MarkupNode, ctx *ExpressionContext) (string, error) {
 	return strings.TrimSpace(value), err
 }
 
-func bootstrapControllers(machine *vm.VM, page Page, saved *ViewStatePayload) (vm.Value, []vm.Value, vm.Value, error) {
+func bootstrapControllers(machine *vm.VM, page Page, saved *ViewStatePayload, requireRecord bool) (vm.Value, []vm.Value, vm.Value, error) {
 	var controller vm.Value
 	var extensions []vm.Value
 	var stdController vm.Value
@@ -814,6 +866,12 @@ func bootstrapControllers(machine *vm.VM, page Page, saved *ViewStatePayload) (v
 			record, err := standardControllerRecord(machine, page.StandardController)
 			if err != nil {
 				return vm.Null, nil, vm.Null, err
+			}
+			if requireRecord {
+				_, loaded := record.Fields["Id"]
+				if id, ok := pageParameterString(machine.CurrentPage(), "id"); ok && id != "" && !loaded {
+					return vm.Null, nil, vm.Null, errStandardRecordUnavailable
+				}
 			}
 			stdController = vm.Object("ApexPages.StandardController")
 			stdController.Fields["record"] = record
@@ -876,11 +934,11 @@ func visualforceConstructorParamMatches(paramType string, value vm.Value) bool {
 }
 
 func standardSetController(machine *vm.VM, page Page) (vm.Value, error) {
-	records, err := standardSetControllerRecords(machine, page.StandardController)
+	filterFields, err := standardSetControllerPageFields(page)
 	if err != nil {
 		return vm.Null, err
 	}
-	filterFields, err := standardSetControllerPageFields(page)
+	records, err := standardSetControllerRecords(machine, page.StandardController, filterFields)
 	if err != nil {
 		return vm.Null, err
 	}
@@ -893,11 +951,11 @@ func standardSetController(machine *vm.VM, page Page) (vm.Value, error) {
 // standardSetControllerPageFields retains the page's direct row bindings.
 // List-view display columns do not add queried fields to a native controller.
 func standardSetControllerPageFields(page Page) ([]string, error) {
-	markup, err := os.ReadFile(page.File)
+	markup, err := page.ReadMarkup()
 	if err != nil {
 		return nil, err
 	}
-	tree, err := ParseMarkupTree(string(markup))
+	tree, err := ParseMarkupTree(markup)
 	if err != nil {
 		return nil, err
 	}
@@ -981,11 +1039,11 @@ func standardSetControllerPageFields(page Page) ([]string, error) {
 	return fields, nil
 }
 
-func standardSetControllerRecords(machine *vm.VM, objectName string) (vm.Value, error) {
+func standardSetControllerRecords(machine *vm.VM, objectName string, fields []string) (vm.Value, error) {
 	if machine == nil {
 		return vm.Null, fmt.Errorf("Visualforce set record read requires a VM")
 	}
-	records, err := machine.ReadVisualforceRecords(objectName)
+	records, err := machine.ReadVisualforceRecords(objectName, fields...)
 	if err != nil {
 		return vm.Null, err
 	}

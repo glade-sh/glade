@@ -11,11 +11,15 @@ import (
 	"github.com/glade-sh/glade/internal/project"
 )
 
-func validateVisualforceMetadata(path, resource string, projects ...project.Project) error {
-	metaPath := path
-	if !strings.HasSuffix(strings.ToLower(path), "-meta.xml") {
-		metaPath += "-meta.xml"
+func visualforceMetadataPath(path string) string {
+	if strings.HasSuffix(strings.ToLower(path), "-meta.xml") {
+		return path
 	}
+	return path + "-meta.xml"
+}
+
+func validateVisualforceMetadata(path, resource string, page *Page, projects ...project.Project) error {
+	metaPath := visualforceMetadataPath(path)
 	data, err := inputProject(projects).ReadFile(metaPath)
 	if os.IsNotExist(err) {
 		return nil
@@ -52,8 +56,12 @@ func validateVisualforceMetadata(path, resource string, projects ...project.Proj
 			if resource != "ApexPage" {
 				return fmt.Errorf("%s: unsupported %s metadata field %s", metaPath, resource, name)
 			}
-			switch strings.TrimSpace(field.Text) {
+			value := strings.TrimSpace(field.Text)
+			switch value {
 			case "true", "false", "0", "1":
+				if name == "confirmationTokenRequired" && page != nil {
+					page.confirmationTokenRequired = value == "true" || value == "1"
+				}
 			default:
 				return fmt.Errorf("Error parsing file: '%s' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'", strings.TrimSpace(field.Text))
 			}
@@ -77,12 +85,11 @@ func validateVisualforceMetadata(path, resource string, projects ...project.Proj
 	return nil
 }
 
-func visualforceConfirmationTokenRequired(path string) (bool, error) {
-	metaPath := path
-	if !strings.HasSuffix(strings.ToLower(metaPath), "-meta.xml") {
-		metaPath += "-meta.xml"
+func visualforceConfirmationTokenRequired(page Page) (bool, error) {
+	if page.markup != "" {
+		return page.confirmationTokenRequired, nil
 	}
-	data, err := os.ReadFile(metaPath)
+	data, err := os.ReadFile(visualforceMetadataPath(page.File))
 	if os.IsNotExist(err) {
 		return false, nil
 	}

@@ -1,0 +1,5 @@
+api	object	case	route	source
+62.0	MessagingChannel	disabled	Saved Apex insert	messaging_channel_dml_native_conformance_test.go
+62.0	MessagingChannel	enabled	Saved Apex insert	messaging_channel_dml_native_conformance_test.go
+67.0	MessagingChannel	disabled	Saved Apex insert	messaging_channel_dml_native_conformance_test.go
+67.0	MessagingChannel	enabled	Saved Apex insert	messaging_channel_dml_native_conformance_test.go

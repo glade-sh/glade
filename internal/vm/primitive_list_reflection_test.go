@@ -96,22 +96,12 @@ System.assertEquals(null,(Account)absent);
 	}
 }
 
-// These are local unchanged controls for the candidate's scope, not claims
-// that the legacy cardinality behavior matches the platform in these shapes.
+// These local controls cover cast paths outside the boxed scalar list rule.
 func TestPrimitiveListReflectionKeepsUncapturedCastPaths(t *testing.T) {
 	for _, tc := range []struct {
 		name, api, target, view, static string
 		query                           bool
 	}{
-		{"below-helper-floor", "52.0", "Account", "List<Object>", "Object", false},
-		{"uncaptured-helper56", "56.0", "Account", "List<Object>", "Object", false},
-		{"uncaptured-helper61", "61.0", "Account", "List<Object>", "Object", false},
-		{"uncaptured-helper62", "62.0", "Account", "List<Object>", "Object", false},
-		{"uncaptured-helper67", "67.0", "Account", "List<Object>", "Object", false},
-		{"uncaptured-helper68", "68.0", "Account", "List<Object>", "Object", false},
-		{"above-candidate-window", "69.0", "Account", "List<Object>", "Object", false},
-		{"different-record-target", "54.0", "Contact", "List<Object>", "Object", false},
-		{"generic-record-target", "54.0", "SObject", "List<Object>", "Object", false},
 		{"typed-list-view", "54.0", "Account", "List<Id>", "Object", false},
 		{"unboxed-list-view", "54.0", "Account", "List<Object>", "List<Object>", false},
 		{"direct-query-operand", "54.0", "Account", "List<Object>", "Object", true},

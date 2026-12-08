@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"strconv"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -72,5 +73,91 @@ func TestFlowInterviewCannotExposeUndeclaredVariable(t *testing.T) {
 	value, _, _, handled, err := machine.callPlatformObjectMember(interview, "getVariableValue", []Value{String("absent")}, &Result{})
 	if err != nil || !handled || value.Kind != ValueNull {
 		t.Fatalf("absent variable = %#v, handled=%v, err=%v; want null", value, handled, err)
+	}
+}
+
+func TestFlowInterviewNumberOutputPreservesLargeInteger(t *testing.T) {
+	for _, want := range []int64{
+		20000000000000010, // Rounded by binary64.
+		20000000000000008, // Exact in binary64, but rounded by Double's JSON spelling.
+	} {
+		text := strconv.FormatInt(want, 10)
+		t.Run(text, func(t *testing.T) {
+			org := storage.NewOrgState()
+			org.Metadata.Flows = []storage.FlowRule{{
+				Name: "ExactNumber", Active: true, ProcessType: "AutoLaunchedFlow",
+				Variables: []storage.FlowVariable{
+					{Name: "Result", DataType: "Number", IsOutput: true},
+				},
+				Steps: []storage.FlowStep{{Kind: "assignment", Assignment: storage.FlowAssignment{
+					Name: "SetResult", Target: "Result", Operator: "Assign", Formula: text,
+				}}},
+			}}
+			machine := New(nil)
+			machine.SetOrg(&org)
+			program, err := CompileAnonymous(`
+				Flow.Interview interview = Flow.Interview.createInterview('ExactNumber', new Map<String, Object>());
+				interview.start();
+				Object output = interview.getVariableValue('Result');
+				String encoded = JSON.serialize(output);
+			`)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := machine.Execute(program); err != nil {
+				t.Fatal(err)
+			}
+			if got := machine.Globals["encoded"]; got.Kind != ValueString || got.Text != text {
+				t.Errorf("JSON.serialize(output) = %q; want %q", got.Text, text)
+			}
+			output := machine.Globals["output"]
+			got, _, _, handled, err := callStdlibMember(output, "longValue", nil, false)
+			if err != nil || !handled || got.Kind != ValueInt || got.Int != want {
+				t.Fatalf("output.longValue() = %v, handled = %v, error = %v; want %d", got, handled, err, want)
+			}
+		})
+	}
+}
+
+func TestFlowInterviewNumberDefaultsNativeTypes(t *testing.T) {
+	zero := storage.IntegerValue(0)
+	scaled := storage.DecimalValue("1.50")
+	org := storage.NewOrgState()
+	org.Metadata.Flows = []storage.FlowRule{{
+		Name: "NumberDefaults", Active: true, ProcessType: "AutoLaunchedFlow",
+		Variables: []storage.FlowVariable{
+			{Name: "Zero", DataType: "Number", IsOutput: true, DefaultValue: &zero},
+			{Name: "Scaled", DataType: "Number", IsOutput: true, DefaultValue: &scaled},
+		},
+	}}
+	for _, api := range []string{"62.0", "67.0"} {
+		t.Run(api, func(t *testing.T) {
+			machine := New(nil)
+			machine.SetOrg(&org)
+			program, err := CompileAnonymousWithOptions(`
+				Flow.Interview interview = Flow.Interview.createInterview('NumberDefaults', new Map<String, Object>());
+				interview.start();
+
+				Object zero = interview.getVariableValue('Zero');
+				System.assertEquals('0.0', JSON.serialize(zero));
+				Boolean castFailed = false;
+				try {
+					Integer integerZero = (Integer)zero;
+				} catch (TypeException e) {
+					castFailed = true;
+				}
+				System.assert(castFailed);
+
+				Object scaled = interview.getVariableValue('Scaled');
+				System.assertEquals('1.5', JSON.serialize(scaled));
+				System.assertEquals(1, ((Decimal)scaled).scale());
+			`, CompileOptions{APIVersion: api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := machine.Execute(program); err != nil {
+				t.Fatal(err)
+			}
+		})
 	}
 }

@@ -202,6 +202,7 @@ func (writer *runtimePatchFingerprintWriter) method(method vm.Method, depth int)
 	writer.string(0x0e, method.Unsupported)
 	writer.boolean(0x0f, method.Dependency)
 	writer.string(0x10, method.SourceUnit)
+	writer.string(0x11, method.SavedAPIVersion)
 }
 
 func (writer *runtimePatchFingerprintWriter) params(tag byte, params []vm.Param) {
@@ -349,6 +350,7 @@ func (writer *runtimePatchFingerprintWriter) class(class vm.Class) {
 	writer.string(0x02, class.Namespace)
 	writer.string(0x03, class.SuperClass)
 	writer.string(0x14, class.APIVersion)
+	writer.string(0x17, class.SavedAPIVersion)
 	writer.strings(0x04, class.Interfaces, true)
 	writer.fields(0x05, class.Fields)
 	writer.fields(0x06, class.StaticFields)
@@ -432,10 +434,14 @@ func (writer *runtimePatchFingerprintWriter) triggers(tag byte, triggers []vm.Tr
 		writer.string(0x04, trigger.Timing)
 		writer.string(0x05, trigger.Operation)
 		writer.string(0x0a, trigger.APIVersion)
+		writer.string(0x0c, trigger.SavedAPIVersion)
 		writer.program(0x06, trigger.Program, 0)
 		writer.string(0x07, trigger.File)
 		writer.integer(0x08, int64(trigger.Line))
 		writer.integer(0x09, int64(trigger.Column))
+		if trigger.LocalMethods != nil {
+			writer.methods(0x0b, trigger.LocalMethods)
+		}
 	}
 }
 

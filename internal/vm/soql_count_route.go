@@ -27,12 +27,17 @@ func (vm *VM) scalarCountRouteError(raw string, expand func(string) (string, err
 		if err != nil {
 			return err
 		}
+		var definition storage.ObjectDefinition
 		if vm.Org != nil {
 			name, ok := storage.ResolveObjectName(*vm.Org, query.Object)
 			if !ok {
 				return newExceptionError("QueryException", soql.MissingObjectMessage(query.Object))
 			}
-			err = soql.ValidateReferences(*vm.Org, vm.Org.Objects[name].Definition, query)
+			definition = vm.Org.Objects[name].Definition
+		}
+		err = soql.ValidateScalarCountRowLocking(query)
+		if err == nil && vm.Org != nil {
+			err = soql.ValidateReferences(*vm.Org, definition, query)
 		}
 	}
 	if err != nil {

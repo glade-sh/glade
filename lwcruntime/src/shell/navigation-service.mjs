@@ -250,7 +250,10 @@ export function buildLocalUrl(pageReference) {
 }
 
 function preserveLWR(destination, reference) {
-  if (typeof document === "undefined" || !destination.startsWith("/lwc/preview/")) return destination;
+  if (typeof document === "undefined") return destination;
+  // The standard__component target now mirrors the native /lightning/cmp
+  // route; LWR host-mode preservation (the b11 rows) follows the target.
+  if (!destination.startsWith("/lwc/preview/") && !destination.startsWith("/lightning/cmp/")) return destination;
   const community = readShellContext().community || {};
   if (!community.lwr && !community.isLwr) return destination;
   const url = new URL(destination, "http://glade.invalid");
@@ -297,7 +300,10 @@ function buildLocalUrlUnscoped(pageReference) {
     case "standard__namedPage":
       return namedPageUrl(attrs, state, ref);
     case "standard__component":
-      return requiredUrl(attrs.componentName, "GLADELWC040", ref, () => withState(`/lwc/preview/cmp/${componentPath(attrs.componentName)}`, state));
+      // NATIVE generate_urls org.tsv:navProbe60: a standard__component
+      // GenerateUrl emits the native route /lightning/cmp/<componentName>
+      // (the c__ input shape is canonical; the colon shape percent-encodes).
+      return requiredUrl(attrs.componentName, "GLADELWC040", ref, () => withState(`/lightning/cmp/${enc(attrs.componentName)}`, state));
     case "standard__quickAction":
       return quickActionUrl(attrs, state, ref);
     case "standard__webPage":
@@ -531,18 +537,6 @@ function navigationError(code, message, pageReference) {
 
 function currentPath() {
   return window.location.pathname + window.location.search;
-}
-
-function componentPath(componentName) {
-  const value = String(componentName || "");
-  if (value.includes(":")) {
-    return value.split(":").map(enc).join("/");
-  }
-  const double = value.indexOf("__");
-  if (double > 0) {
-    return `${enc(value.slice(0, double))}/${enc(value.slice(double + 2))}`;
-  }
-  return `c/${enc(value)}`;
 }
 
 function objectFromQuickAction(apiName) {

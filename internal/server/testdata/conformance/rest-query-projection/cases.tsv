@@ -1,0 +1,54 @@
+case	source
+mixed-aggregate	SELECT Industry, COUNT(Id) n, COUNT(Name) FROM Account GROUP BY Industry
+qualified-relationship-id	SELECT contact.Account.Id FROM Contact
+relationship-label-alias	SELECT toLabel(Account.Industry) Id FROM Contact
+alias-control	SELECT toLabel(Account.Industry) label FROM Contact
+alias-id-with-name	SELECT Account.Name, toLabel(Account.Industry) Id FROM Contact
+custom-locator	SELECT Name FROM Neighbor__c ORDER BY Name
+label-expr0	SELECT toLabel(Industry) expr0, COUNT(Id) n FROM Account
+grouped-label-expr0	SELECT toLabel(Industry) expr0, COUNT(Id) n FROM Account GROUP BY Industry
+label-expr-prefix	SELECT toLabel(Industry) expr0a, COUNT(Id) n FROM Account
+relationship-attributes-alias	SELECT Account.Name, toLabel(Account.Industry) attributes FROM Contact
+relationship-attributes-control	SELECT Account.Name, toLabel(Account.Industry) industryLabel FROM Contact
+automated-user-equals	SELECT Name, Profile.Name FROM User WHERE UserType = 'AutomatedProcess' ORDER BY Name
+automated-user-in	SELECT Name, Profile.Name FROM User WHERE UserType IN ('AutomatedProcess') ORDER BY Name
+automated-user-type-equals	SELECT Name, UserType FROM User WHERE UserType = 'AutomatedProcess' ORDER BY Name
+automated-user-type-in	SELECT Name, UserType FROM User WHERE UserType IN ('AutomatedProcess') ORDER BY Name
+automated-user-name-filter	SELECT Name, UserType FROM User WHERE Name IN ('Automated Process','Data.com Clean') ORDER BY Name
+automated-user-or	SELECT Name, UserType FROM User WHERE UserType = 'AutomatedProcess' OR Name = 'Glade probe missing user' ORDER BY Name
+automated-user-unfiltered	SELECT Name, UserType FROM User ORDER BY Name
+label-aggregate-alias-collision	SELECT toLabel(Industry) n, COUNT(Id) n FROM Account
+older-query-parent	SELECT Contact.Account.Id FROM Contact
+older-query-parent-name	SELECT Id, Account.Name FROM Contact
+older-query-parent-alias	SELECT toLabel(Account.Industry) Id FROM Contact
+older-query-semijoin	SELECT Id, Name FROM Account WHERE Id IN (SELECT AccountId FROM Contact)
+account-page-first	SELECT Id, Name FROM Account WHERE Name LIKE 'Glade pagination%' ORDER BY Name
+account-page-cross-version	GET the API 62.0 Account locator at 63.0, then the returned locator at 64.0
+account-page-replay	Repeat the terminal API 64.0 GET in the cross-version Account query
+locator-error-not-a-locator	GET /query/not-a-locator
+locator-error-0r8000000000000-2000	GET /query/0r8000000000000-2000
+locator-error-bogus	GET /query/bogus
+locator-error-0r8000000000000	GET /query/0r8000000000000
+locator-error-0r8000000000000-x	GET /query/0r8000000000000-x
+locator-error-0r8000000000000--1	GET /query/0r8000000000000--1
+locator-error-0r8000000000000-0	GET /query/0r8000000000000-0
+account-query-all-first	Run account-page-first through queryAll
+account-query-all-continue	Follow the account-query-all-first URL with query replaced by queryAll
+query-options-first	Run account-page-first with LIMIT 620 and Sforce-Query-Options: batchSize=260
+query-options-second	Follow query-options-first nextRecordsUrl without the header
+query-options-override-first	Run query-options-first again on query
+query-options-override-continue	Follow query-options-override-first with Sforce-Query-Options: batchSize=200
+query-options-control-batchSize=1	Run account-page-first with LIMIT 620 and Sforce-Query-Options: batchSize=1
+query-options-control-batchSize=0	Run account-page-first with LIMIT 620 and Sforce-Query-Options: batchSize=0
+query-options-control-batchSize=-1	Run account-page-first with LIMIT 620 and Sforce-Query-Options: batchSize=-1
+query-options-control-batchSize=2001	Run account-page-first with LIMIT 620 and Sforce-Query-Options: batchSize=2001
+query-options-control-batchSize=bogus	Run account-page-first with LIMIT 620 and Sforce-Query-Options: batchSize=bogus
+query-options-control-batchSize = 260	Run account-page-first with LIMIT 620 and Sforce-Query-Options: batchSize = 260
+query-options-control-batchSize=260,ignored=1	Run account-page-first with LIMIT 620 and Sforce-Query-Options: batchSize=260,ignored=1
+query-options-control-BatchSize=260	Run account-page-first with LIMIT 620 and Sforce-Query-Options: BatchSize=260
+query-options-control-ignored=1	Run account-page-first with LIMIT 620 and Sforce-Query-Options: ignored=1
+count-sites	SELECT COUNT() FROM Site
+count-site-ids	SELECT COUNT(Id) FROM Site
+count-accounts	SELECT COUNT() FROM Account WHERE Name IN ('Glade REST projection probe','Sample account')
+count-account-ids	SELECT COUNT(Id) FROM Account WHERE Name IN ('Glade REST projection probe','Sample account')
+count-accounts-limit	SELECT COUNT() FROM Account WHERE Name IN ('Glade REST projection probe','Sample account') LIMIT 1

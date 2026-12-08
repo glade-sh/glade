@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -41,8 +42,14 @@ func TestFlowRecordRoutingNativeConformance(t *testing.T) {
 		seen[api] = true
 		t.Run(api+"/istest", func(t *testing.T) {
 			var want map[string]map[string]any
-			if err := json.Unmarshal([]byte(columns[2]), &want); err != nil {
+			native := json.NewDecoder(strings.NewReader(columns[2]))
+			native.UseNumber()
+			if err := native.Decode(&want); err != nil {
 				t.Fatal(err)
+			}
+			var trailing json.RawMessage
+			if native.Decode(&trailing) != io.EOF {
+				t.Fatal("trailing data in native observation")
 			}
 			if len(want) != 3 || len(want["guide"]) != 9 || len(want["Guide"]) != 9 || len(want["GUIDE"]) != 9 {
 				t.Fatal("native observation must cover all three case variants and nine routing cells")
@@ -87,8 +94,13 @@ func TestFlowRecordRoutingNativeConformance(t *testing.T) {
 			}
 			_, payload, found := strings.Cut(result.Problem.Message, "OBSERVED|recordRouting|")
 			var got map[string]map[string]any
-			if !found || json.Unmarshal([]byte(payload), &got) != nil {
+			observed := json.NewDecoder(strings.NewReader(payload))
+			observed.UseNumber()
+			if !found || observed.Decode(&got) != nil {
 				t.Fatalf("invalid Glade observation: %s", result.Problem.Message)
+			}
+			if observed.Decode(&trailing) != io.EOF {
+				t.Fatal("trailing data in Glade observation")
 			}
 			if !reflect.DeepEqual(got, want) {
 				t.Fatalf("native=%s; Glade=%s", columns[2], payload)

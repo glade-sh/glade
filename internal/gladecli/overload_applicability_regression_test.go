@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/testreport"
@@ -133,19 +134,20 @@ func TestOwnedOverloadApplicability(t *testing.T) {
 						source := ownedOverloadCaptureSource(t, filepath.Join(anonymousRoot, "compile", row.ID+".apex"), fixture.AnonymousSourceSHA256[row.ID])
 						var stdout, stderr bytes.Buffer
 						code := Run(context.Background(), []string{"exec", "--project", root, "--json", source}, &stdout, &stderr)
-						if code != 1 || stdout.Len() != 0 || !strings.Contains(stderr.String(), row.Code+":") {
+						requireCommandJSONFailure(t, stdout.Bytes(), "exec", stderr.String())
+						if code != 1 || !strings.Contains(stderr.String(), row.Code+":") {
 							t.Fatalf("anonymous %s: want %s before execution; exit=%d stderr=%s stdout=%s", row.ID, row.Code, code, stderr.String(), stdout.String())
 						}
-						prepared, err := prepareAnonymousSourceInContext(source, load.index)
+						prepared, err := apextest.PrepareAnonymousSource(source, load.index, load.index.Project.SourceAPIVersion)
 						if err != nil {
 							t.Fatal(err)
 						}
-						defer prepared.close()
-						if prepared.apiVersion != api {
-							t.Fatalf("prepared API=%q, want %q", prepared.apiVersion, api)
+						defer prepared.Close()
+						if prepared.APIVersion != api {
+							t.Fatalf("prepared API=%q, want %q", prepared.APIVersion, api)
 						}
-						analysisIndex := mergeAnonymousIndex(load.index, prepared.index)
-						analysis := sema.AnalyzeAnonymous(analysisIndex, prepared.body, prepared.apiVersion)
+						analysisIndex := prepared.Index
+						analysis := sema.AnalyzeAnonymous(analysisIndex, prepared.Body, prepared.APIVersion)
 						got := ownedOverloadCompileObservation(t, analysis.Diagnostics, row.Code, true)
 						for _, item := range analysis.Diagnostics {
 							if item.Severity == diagnostic.Error && stderr.String() != "glade: "+item.Code+": "+item.Message+"\n" {

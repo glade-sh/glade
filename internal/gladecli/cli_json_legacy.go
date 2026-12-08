@@ -13,3 +13,7 @@ func writeParseCLIJSONEnvelope(w io.Writer, env cliJSONEnvelope) error {
 	enc.SetIndent("", "  ")
 	return enc.Encode(env)
 }
+
+func streamCLIJSONEnvelope(w io.Writer, env cliJSONEnvelope) error {
+	return writeCLIJSONEnvelope(w, env)
+}

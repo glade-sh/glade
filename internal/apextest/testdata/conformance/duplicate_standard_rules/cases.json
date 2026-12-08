@@ -131,9 +131,9 @@
    "min_recall": 0.9999
   },
   "62/Standard.Contact.FreeMailDomains": {
-   "max_conf_mae": 0.001,
+   "max_conf_mae": 0,
    "max_extra": 0,
-   "min_recall": 0.8181
+   "min_recall": 1
   },
   "62/Standard.Contact.NameConfidence": {
    "max_conf_mae": 0.174,
@@ -246,9 +246,9 @@
    "min_recall": 0.9999
   },
   "62/Standard.Lead.FreeMailDomains": {
-   "max_conf_mae": 0.001,
+   "max_conf_mae": 0,
    "max_extra": 0,
-   "min_recall": 0.8181
+   "min_recall": 1
   },
   "62/Standard.Lead.NameConfidence": {
    "max_conf_mae": 0.174,
@@ -836,9 +836,9 @@
    "min_recall": 0.9999
   },
   "67/Standard.Contact.FreeMailDomains": {
-   "max_conf_mae": 0.001,
+   "max_conf_mae": 0,
    "max_extra": 0,
-   "min_recall": 0.8181
+   "min_recall": 1
   },
   "67/Standard.Contact.NameConfidence": {
    "max_conf_mae": 0.174,
@@ -956,9 +956,9 @@
    "min_recall": 0.9999
   },
   "67/Standard.Lead.FreeMailDomains": {
-   "max_conf_mae": 0.001,
+   "max_conf_mae": 0,
    "max_extra": 0,
-   "min_recall": 0.8181
+   "min_recall": 1
   },
   "67/Standard.Lead.NameConfidence": {
    "max_conf_mae": 0.174,

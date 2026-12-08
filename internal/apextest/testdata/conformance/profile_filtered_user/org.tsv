@@ -1,0 +1,3 @@
+source_api	route	observation
+67.0	anonymous	{"absentCount":0,"absentIndexError":"System.ListException: List index out of bounds: 0","ownerMatches":true,"profileNamePresent":true,"runningUserEligible":true}
+67.0	isTest	{"absentCount":0,"absentIndexError":"System.ListException: List index out of bounds: 0","ownerMatches":true,"profileNamePresent":true,"runningUserEligible":true}

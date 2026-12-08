@@ -19,7 +19,7 @@ func (e *Engine) validateDeleteReferences(objectName string, id storage.ID, ctx 
 			// validateAccountDeleteChildren holds the native Case rule.
 			continue
 		}
-		childrenByParent := e.referenceIndexForRelation(relation.childObject, relation.field, ctx)
+		childrenByParent := e.referenceIndexForRelation(relation, ctx)
 		for _, childID := range childrenByParent[id] {
 			childObject := e.Org.Objects[relation.childObject]
 			childRecord, ok := childObject.Records[childID]
@@ -41,7 +41,7 @@ func (e *Engine) validateDeleteReferences(objectName string, id storage.ID, ctx 
 func (e *Engine) cascadeDeleteChildren(objectName string, id storage.ID, seen map[string]bool, ctx *deleteContext) error {
 	relations := e.cascadeDeleteRelations(objectName, ctx)
 	for _, relation := range relations {
-		childrenByParent := e.referenceIndexForRelation(relation.childObject, relation.field, ctx)
+		childrenByParent := e.referenceIndexForRelation(relation, ctx)
 		for _, childID := range childrenByParent[id] {
 			childObject := e.Org.Objects[relation.childObject]
 			childRecord, ok := childObject.Records[childID]
@@ -148,34 +148,16 @@ func (e *Engine) buildDeleteContext() *deleteContext {
 		restrictedByParent: make(map[string][]deleteRelation),
 		cascadeByParent:    make(map[string][]deleteRelation),
 		setNullByParent:    make(map[string][]deleteRelation),
-		referenceIndex:     make(map[string]map[storage.ID][]storage.ID),
+		referenceIndex:     make(map[deleteRelation]map[storage.ID][]storage.ID),
 	}
 	for childObjectName, childObject := range e.Org.Objects {
 		for _, relation := range childObject.Definition.Relations {
 			if !relation.RestrictedDelete && !relation.CascadeDelete && !relation.SetNullOnDelete {
 				continue
 			}
-			index := make(map[storage.ID][]storage.ID)
-			for childID, child := range childObject.Records {
-				if child.System.IsDeleted {
-					continue
-				}
-				value, ok := child.GetField(relation.Field)
-				if !ok {
-					continue
-				}
-				parentID := idFromStorageValue(value)
-				if parentID == "" {
-					continue
-				}
-				if relation.SetNullOnDelete {
-					parentID = setNullReferenceID(parentID)
-				}
-				index[parentID] = append(index[parentID], childID)
-			}
-			ctx.referenceIndex[deleteRelationKey(childObjectName, relation.Field)] = index
+			rel := deleteRelation{childObject: childObjectName, field: relation.Field, setNull: relation.SetNullOnDelete}
+			ctx.referenceIndex[rel] = e.referenceIndexForRelation(rel, nil)
 			for _, parentObject := range relation.ParentObjects {
-				rel := deleteRelation{childObject: childObjectName, field: relation.Field}
 				if relation.RestrictedDelete {
 					ctx.restrictedByParent[parentObject] = append(ctx.restrictedByParent[parentObject], rel)
 				}
@@ -191,10 +173,6 @@ func (e *Engine) buildDeleteContext() *deleteContext {
 		}
 	}
 	return ctx
-}
-
-func deleteRelationKey(childObject, field string) string {
-	return childObject + "|" + field
 }
 
 func (e *Engine) restrictedDeleteRelations(objectName string, ctx *deleteContext) []deleteRelation {
@@ -233,20 +211,16 @@ func (e *Engine) cascadeDeleteRelations(objectName string, ctx *deleteContext) [
 	return out
 }
 
-func (e *Engine) referenceIndexForRelation(childObject, field string, ctx *deleteContext) map[storage.ID][]storage.ID {
+func (e *Engine) referenceIndexForRelation(relation deleteRelation, ctx *deleteContext) map[storage.ID][]storage.ID {
 	if ctx != nil {
-		if index, ok := ctx.referenceIndex[deleteRelationKey(childObject, field)]; ok {
-			return index
-		}
-		return nil
+		return ctx.referenceIndex[relation]
 	}
-	childState := e.Org.Objects[childObject]
 	index := make(map[storage.ID][]storage.ID)
-	for childID, child := range childState.Records {
+	for childID, child := range e.Org.Objects[relation.childObject].Records {
 		if child.System.IsDeleted {
 			continue
 		}
-		value, ok := child.Fields[field]
+		value, ok := child.GetField(relation.field)
 		if !ok {
 			continue
 		}
@@ -254,9 +228,38 @@ func (e *Engine) referenceIndexForRelation(childObject, field string, ctx *delet
 		if parentID == "" {
 			continue
 		}
+		if relation.setNull {
+			parentID = deleteReferenceID(parentID)
+		}
 		index[parentID] = append(index[parentID], childID)
 	}
 	return index
+}
+
+func (e *Engine) applyBeforeDeleteFlowsWithReferences(objectName string, record storage.Record, ctx *deleteContext) error {
+	if ctx == nil {
+		return e.applyBeforeDeleteFlows(objectName, record)
+	}
+	// Ordinary delete and set-null writes only remove candidates, which the
+	// readers already recheck. Flow can also add or move them.
+	before := make(map[string]storage.RecordsToken)
+	for relation := range ctx.referenceIndex {
+		if _, captured := before[relation.childObject]; !captured {
+			before[relation.childObject], _ = e.Org.Objects[relation.childObject].RecordsToken()
+		}
+	}
+	if err := e.applyBeforeDeleteFlows(objectName, record); err != nil {
+		return err
+	}
+	for relation := range ctx.referenceIndex {
+		token, versioned := e.Org.Objects[relation.childObject].RecordsToken()
+		if versioned && token == before[relation.childObject] {
+			continue
+		}
+		ctx.referenceIndex[relation] = e.referenceIndexForRelation(relation, nil)
+		ctx.referenceRefreshes++
+	}
+	return nil
 }
 
 func upsertExternalID(definition storage.ObjectDefinition, namespace string, record storage.Record, externalIDField string, allowIDLookup bool) (string, storage.Value, bool, error) {
@@ -300,8 +303,8 @@ func (e *Engine) clearDeletedParentReferences(objectName string, id storage.ID, 
 		ctx = e.buildDeleteContext()
 	}
 	for _, relation := range ctx.setNullByParent[objectName] {
-		index := ctx.referenceIndex[deleteRelationKey(relation.childObject, relation.field)]
-		for _, childID := range index[setNullReferenceID(id)] {
+		index := e.referenceIndexForRelation(relation, ctx)
+		for _, childID := range index[deleteReferenceID(id)] {
 			childObject := e.Org.Objects[relation.childObject]
 			child, ok := childObject.Records[childID]
 			if !ok || child.System.IsDeleted {
@@ -310,6 +313,12 @@ func (e *Engine) clearDeletedParentReferences(objectName string, id storage.ID, 
 			value, present := child.GetField(relation.field)
 			if !present || !storage.IDsEqual(idFromStorageValue(value), id) {
 				continue
+			}
+			// A spelling that is another stored record's exact ID names that record.
+			if reference := idFromStorageValue(value); reference != id {
+				if _, other := e.Org.Objects[objectName].Records[reference]; other {
+					continue
+				}
 			}
 			storage.EnsureMutableObjectRecords(e.Org, relation.childObject)
 			childObject = e.Org.Objects[relation.childObject]
@@ -414,7 +423,7 @@ func (e *Engine) restoreDeletedParentReferences(objectName string, id storage.ID
 	}
 }
 
-func setNullReferenceID(id storage.ID) storage.ID {
+func deleteReferenceID(id storage.ID) storage.ID {
 	if len(id) >= 15 {
 		return id[:15]
 	}

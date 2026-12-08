@@ -505,3 +505,30 @@ func legacySourceFactsTokens(source string) []sourceToken {
 	}
 	return tokens
 }
+
+func TestIncrementalSourceFactsMatchCapturedText(t *testing.T) {
+	const source = "class Local { void run() { } }"
+	typ := typesys.TypeSymbol{File: "Local.cls"}
+	current := func(text string) *semaSources {
+		return newSemaSourcesWithCaptured(nil, func(string) (string, bool) { return text, true }, nil)
+	}
+	first := current(source)
+	want, ok := first.factsForType(typ)
+	if !ok {
+		t.Fatal("initial facts lookup missed")
+	}
+	next := current(source)
+	next.previousFacts = first.facts
+	if got, ok := next.factsForType(typ); !ok || got != want {
+		t.Fatal("unchanged text did not reuse its immutable facts")
+	}
+	const edit = "class Local { void run() { x; } }"
+	changed := current(edit)
+	changed.previousFacts = next.facts
+	if got, ok := changed.factsForType(typ); !ok || got == want || !reflect.DeepEqual(got, newSourceFacts(edit)) {
+		t.Fatal("edited text did not produce fresh lexical facts")
+	}
+	if want.sourceText() != source {
+		t.Fatal("the edit changed the prior snapshot")
+	}
+}

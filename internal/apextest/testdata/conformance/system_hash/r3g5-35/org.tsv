@@ -1,0 +1,6 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+r3g5_35_dispatch_test	51.0	istest	true	Passed	direct=431;calls=1;throw=thorn hash;calls=1;map=reed;hashCalled=true;mapThrow=thorn hash;mapThrowCalled=true	51.0	n/a	n/a
+r3g5_35_dispatch_saved	50.0	saved class	true	true	direct=431;calls=1;throw=thorn hash;calls=1;map=reed;hashCalled=true;mapThrow=thorn hash;mapThrowCalled=true	50.0	n/a	n/a
+r3g5_35_dispatch_saved	51.0	saved class	true	true	direct=431;calls=1;throw=thorn hash;calls=1;map=reed;hashCalled=true;mapThrow=thorn hash;mapThrowCalled=true	51.0	n/a	n/a
+r3g5_35_dispatch_anonymous	50.0	anonymous	true	true	direct=431;calls=1;throw=thorn hash;calls=1;map=reed;hashCalled=true;mapThrow=thorn hash;mapThrowCalled=true	n/a	n/a	n/a
+r3g5_35_dispatch_anonymous	51.0	anonymous	true	true	direct=431;calls=1;throw=thorn hash;calls=1;map=reed;hashCalled=true;mapThrow=thorn hash;mapThrowCalled=true	n/a	n/a	n/a

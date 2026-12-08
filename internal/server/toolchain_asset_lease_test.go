@@ -13,6 +13,8 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"github.com/glade-sh/glade/internal/testutil/toolchaininstall"
 )
 
 func TestManagedShimReadHoldsLease(t *testing.T)    { managedAssetLease(t, "shim") }
@@ -47,7 +49,8 @@ func managedAssetLease(t *testing.T, route string) {
 		share = filepath.Join(root, "external")
 		lockDir = share
 	}
-	for _, rel := range []string{"third_party/lwc/compile.mjs", "third_party/lwc/node_modules/@lwc/compiler/index.js", "lwcruntime/src/shims/wire-adapter.mjs", "lwcruntime/src/shims/lds-cache.mjs", "lwcruntime/src/shell/app.mjs", "lwcruntime/src/slds/slds-loader.mjs", "lwcruntime/src/lightning/button.mjs", ".install.lock"} {
+	toolchaininstall.WriteLWCPinFixture(t, share)
+	for _, rel := range []string{"third_party/lwc/node_modules/@lwc/compiler/index.js", "lwcruntime/src/shims/wire-adapter.mjs", "lwcruntime/src/shims/lds-cache.mjs", "lwcruntime/src/shell/app.mjs", "lwcruntime/src/slds/slds-loader.mjs", "lwcruntime/src/lightning/button.mjs", ".install.lock"} {
 		name := filepath.Join(share, rel)
 		if err := os.MkdirAll(filepath.Dir(name), 0755); err != nil {
 			t.Fatal(err)

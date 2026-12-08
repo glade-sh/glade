@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"reflect"
 	"testing"
+	"time"
 )
 
 // These are local configuration contracts. They do not assert Salesforce CPU
@@ -115,7 +116,7 @@ System.debug('caps checked');`, want.Queries, want.CPUTimeMS, want.HeapSize)
 		class.Methods["finish"] = Method{Name: "CapsWorker.finish", ClassName: class.Name, ReturnType: "void", Params: []Param{{Name: "context", Type: "Database.BatchableContext"}}, Program: worker}
 		start = "Database.executeBatch(new CapsWorker(), 1);"
 		if route == "ScheduledBatch" {
-			start = "System.scheduleBatch(new CapsWorker(), 'caps', 1, 1);"
+			start = "System.scheduleBatch(new CapsWorker(), 'caps', 60, 1);"
 		}
 		wantCallbacks = 4
 	default:
@@ -138,6 +139,19 @@ System.debug('caps checked');`, want.Queries, want.CPUTimeMS, want.HeapSize)
 		t.Fatal(err)
 	}
 	result, err := machine.Execute(program)
+	if err == nil && route == "ScheduledBatch" {
+		due := machine.fakeNow.Add(time.Hour)
+		for _, now := range []time.Time{machine.fakeNow, due.Add(-time.Nanosecond)} {
+			machine.fakeNow = now
+			if err := machine.DrainAsync(&result); err != nil {
+				t.Fatal(err)
+			}
+			if len(result.Debug) != 0 || !machine.HasPendingAsyncWork() {
+				t.Fatalf("scheduled batch ran before due time: %v", result.Debug)
+			}
+		}
+		machine.fakeNow = due
+	}
 	if err == nil && !testContext {
 		err = machine.DrainAsync(&result)
 	}

@@ -76,3 +76,40 @@ func TestRecordSaveResidualsNativeConformance(t *testing.T) {
 		t.Fatalf("ran %d probe cases, want 12: %+v", seen, run.Summary())
 	}
 }
+
+func TestTaskDefaultQueryFieldAccessNativeConformance(t *testing.T) {
+	const fixture = "testdata/conformance/record_save_residuals/project"
+	const missingColumn = "No such column 'Cedar_Account__c' on entity 'Task'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."
+	for _, api := range []string{"67.0", "68.0"} {
+		t.Run(api, func(t *testing.T) {
+			root := t.TempDir()
+			if err := os.CopyFS(root, os.DirFS(fixture)); err != nil {
+				t.Fatal(err)
+			}
+			// The grid's fresh PersonAccounts org had the fixture deployed
+			// without its permission-set assignment.
+			if err := os.Remove(filepath.Join(root, "glade.yml")); err != nil {
+				t.Fatal(err)
+			}
+			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer","features":["PersonAccounts"],"settings":{"lightningExperienceSettings":{"enableS1DesktopEnabled":true}}}`)
+			classes := filepath.Join(root, "force-app/main/default/classes")
+			files, err := os.ReadDir(classes)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, entry := range files {
+				if strings.HasSuffix(entry.Name(), ".cls-meta.xml") {
+					writeFile(t, filepath.Join(classes, entry.Name()), "<ApexClass><apiVersion>"+api+"</apiVersion><status>Active</status></ApexClass>")
+				}
+			}
+			run := Run(loadTestIndex(t, root), Options{SelectedClasses: []string{"CedarSave67Test"}, SelectedMethod: "flow", NoDiskCache: true, Parallelism: 1})
+			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
+				t.Fatalf("expected one Task test, got %+v", run.Summary())
+			}
+			result := run.Suites[0].Cases[0]
+			if result.Problem == nil || result.Problem.Type != "System.QueryException" || result.Problem.Message != missingColumn {
+				t.Fatalf("status %s, problem %+v", result.Status, result.Problem)
+			}
+		})
+	}
+}

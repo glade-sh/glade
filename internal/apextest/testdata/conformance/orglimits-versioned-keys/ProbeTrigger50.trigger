@@ -1,0 +1,1 @@
+trigger ProbeTrigger50 on Account (before insert) { if (ProbeState.target == 50) { if (ProbeState.mode == 'count') ProbeState.value = 'COUNT|' + OrgLimits.getMap().keySet().size(); else { Set<String> values = new Set<String>{'a','b'}; for(String item : values) { values.remove(item); } ProbeState.value = 'MUTATION|' + values.size(); } } }

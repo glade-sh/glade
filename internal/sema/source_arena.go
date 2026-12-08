@@ -41,11 +41,13 @@ type semaSourceResult struct {
 // phase. An attached build artifact is authoritative: a miss never falls back
 // to the filesystem.
 type semaSources struct {
-	artifacts      *typesys.BuildArtifacts
-	capturedSource func(string) (string, bool)
-	fallback       map[string]semaSourceResult
-	facts          map[string]*sourceFacts
-	recorder       *perfRecorder
+	artifacts            *typesys.BuildArtifacts
+	capturedSource       func(string) (string, bool)
+	fallback             map[typesys.SourceOccurrenceKey]semaSourceResult
+	facts                map[typesys.SourceOccurrenceKey]*sourceFacts
+	previousFacts        map[typesys.SourceOccurrenceKey]*sourceFacts // read-only facts from the prior incremental analysis
+	declarationPositions map[typesys.SourceOccurrenceKey]*semaDeclarationPositions
+	recorder             *perfRecorder
 }
 
 func newSemaSources(artifacts *typesys.BuildArtifacts, recorder *perfRecorder) *semaSources {
@@ -65,56 +67,56 @@ func newSemaSourcesWithCaptured(artifacts *typesys.BuildArtifacts, capturedSourc
 	return &semaSources{
 		artifacts:      artifacts,
 		capturedSource: capturedSource,
-		fallback:       make(map[string]semaSourceResult),
-		facts:          make(map[string]*sourceFacts),
+		fallback:       make(map[typesys.SourceOccurrenceKey]semaSourceResult),
+		facts:          make(map[typesys.SourceOccurrenceKey]*sourceFacts),
 		recorder:       recorder,
 	}
 }
 
 func (s *semaSources) normalizedForType(typ typesys.TypeSymbol) (string, bool) {
-	text, ok := s.forType(typ)
+	text, _, ok := s.forType(typ)
 	return text.normalized, ok
 }
 
 func (s *semaSources) rawForType(typ typesys.TypeSymbol) (string, bool) {
-	text, ok := s.forType(typ)
+	text, _, ok := s.forType(typ)
 	return text.raw, ok
 }
 
 func (s *semaSources) factsForType(typ typesys.TypeSymbol) (*sourceFacts, bool) {
-	text, ok := s.forType(typ)
+	text, key, ok := s.forType(typ)
 	if !ok {
 		return nil, false
 	}
-	key := semaSourceCacheKey(typ.File, typ.Namespace, typ.SourceNamespaceRemaps)
 	if facts, exists := s.facts[key]; exists {
 		return facts, true
 	}
-	facts := newSourceFacts(text.normalized)
+	facts := s.previousFacts[key]
+	if facts == nil || facts.sourceText() != text.normalized {
+		facts = newSourceFacts(text.normalized)
+	}
 	s.facts[key] = facts
 	return facts, true
 }
 
 func (s *semaSources) normalizedForTrigger(trigger typesys.TriggerSymbol) (string, bool) {
-	text, ok := s.forOccurrence(trigger.File, trigger.Namespace, trigger.SourceNamespaceRemaps, func() (typesys.WorkspaceSource, bool) {
-		return s.artifacts.SourceForTrigger(trigger)
-	})
+	text, ok := s.forOccurrence(trigger.SourceOccurrenceKey(), trigger.File, trigger.Namespace, trigger.SourceNamespaceRemaps)
 	return text.normalized, ok
 }
 
-func (s *semaSources) forType(typ typesys.TypeSymbol) (semaSourceText, bool) {
-	return s.forOccurrence(typ.File, typ.Namespace, typ.SourceNamespaceRemaps, func() (typesys.WorkspaceSource, bool) {
-		return s.artifacts.SourceForType(typ)
-	})
+func (s *semaSources) forType(typ typesys.TypeSymbol) (semaSourceText, typesys.SourceOccurrenceKey, bool) {
+	key := typ.SourceOccurrenceKey()
+	text, ok := s.forOccurrence(key, typ.File, typ.Namespace, typ.SourceNamespaceRemaps)
+	return text, key, ok
 }
 
-func (s *semaSources) forOccurrence(file, namespace string, remaps []namespaceremap.Rule, fromArtifacts func() (typesys.WorkspaceSource, bool)) (semaSourceText, bool) {
+func (s *semaSources) forOccurrence(key typesys.SourceOccurrenceKey, file, namespace string, remaps []namespaceremap.Rule) (semaSourceText, bool) {
 	if file == "" {
 		s.miss()
 		return semaSourceText{}, false
 	}
 	if s.artifacts != nil {
-		source, ok := fromArtifacts()
+		source, ok := s.artifacts.SourceForOccurrence(key)
 		if !ok {
 			s.miss()
 			return semaSourceText{}, false
@@ -122,7 +124,6 @@ func (s *semaSources) forOccurrence(file, namespace string, remaps []namespacere
 		s.hit()
 		return semaSourceText{raw: source.RawString(), normalized: source.NormalizedString()}, true
 	}
-	key := semaSourceCacheKey(file, namespace, remaps)
 	if result, resolved := s.fallback[key]; resolved {
 		if result.ok {
 			s.hit()

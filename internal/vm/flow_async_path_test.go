@@ -114,3 +114,56 @@ func TestFlowAsyncPathTransactionDrainAnonymousAndIsTestAPIRoutes(t *testing.T) 
 		}
 	}
 }
+
+func TestFailedCommittedFlowAsyncPathDrainsImmediateEvent(t *testing.T) {
+	org := testDataOrg()
+	const event = "ImmediateSignal__e"
+	create := func(name, object, field, value string) storage.FlowStep {
+		return storage.FlowStep{Kind: "recordCreate", RecordCreate: storage.FlowRecordCreate{
+			Name: name, ObjectName: object,
+			InputAssignments: []storage.WorkflowFieldUpdate{{Field: field, LiteralValue: value}},
+		}}
+	}
+	account := org.Objects["Account"]
+	account.Definition.FlowRules = []storage.FlowRule{{
+		Name: "PublishFromAccount", Active: true, TriggerType: "RecordAfterSave", RecordTriggerType: "Create",
+		Criteria: []storage.WorkflowCriteriaItem{{Field: "Name", Operation: "equals", Value: "source"}},
+		Paths: []storage.FlowPath{{Name: "PublishLater", Kind: "async", Steps: []storage.FlowStep{
+			create("WriteBeforeFault", "Account", "Name", "rolled back"),
+			create("Publish", event, "Token__c", "immediate"),
+			{Kind: "customError", CustomError: storage.FlowCustomError{Messages: []storage.FlowCustomErrorMessage{{Message: "publisher failed"}}}},
+		}}},
+	}}
+	org.Objects["Account"] = account
+	org.Objects[event] = storage.ObjectState{Definition: storage.ObjectDefinition{
+		APIName: event, KeyPrefix: "e00", Metadata: map[string]string{"publishBehavior": "PublishImmediately"},
+		Fields: map[string]storage.Field{"Token__c": {APIName: "Token__c", Type: storage.FieldString, Length: 80}},
+		FlowRules: []storage.FlowRule{{Name: "RecordSignal", Active: true, TriggerType: "PlatformEvent",
+			Steps: []storage.FlowStep{create("WriteDelivery", "Account", "Name", "delivered")},
+		}},
+	}}
+	machine := New(nil)
+	machine.SetOrg(&org)
+	program, err := CompileAnonymous("insert new Account(Name='source');")
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := machine.Execute(program)
+	if err != nil {
+		t.Fatal(err)
+	}
+	persistedDeliveries := 0
+	err = machine.DrainCommittedAsync(&result, func() error {
+		persistedDeliveries = countRecordsByName(t, *machine.Org, "Account", "delivered")
+		return nil
+	})
+	if err == nil || !strings.Contains(err.Error(), "publisher failed") {
+		t.Fatalf("expected publisher failure, got %v", err)
+	}
+	if got := countRecordsByName(t, *machine.Org, "Account", "rolled back"); got != 0 {
+		t.Errorf("failed path retained %d writes", got)
+	}
+	if persistedDeliveries != 1 || len(machine.localAsyncJobs) != 0 {
+		t.Errorf("persisted deliveries = %d, pending jobs = %d; want 1 and 0", persistedDeliveries, len(machine.localAsyncJobs))
+	}
+}

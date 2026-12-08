@@ -80,6 +80,7 @@ type spreadTemplateKey struct {
 	signature  string
 	multiCurr  bool
 	recordType bool
+	legacy     bool // A legacy entry stores the post-pruning definition of a fresh catalog object.
 	object     string
 }
 
@@ -108,6 +109,7 @@ type spreadTemplateGroupKey struct {
 	signature  string
 	multiCurr  bool
 	recordType bool
+	legacy     bool // A legacy entry stores the post-pruning definition of a fresh catalog object.
 }
 
 // spreadTemplateGroup records when a group's cells were last used. The live
@@ -118,7 +120,7 @@ type spreadTemplateGroup struct {
 }
 
 func (k spreadTemplateKey) group() spreadTemplateGroupKey {
-	return spreadTemplateGroupKey{phase: k.phase, signature: k.signature, multiCurr: k.multiCurr, recordType: k.recordType}
+	return spreadTemplateGroupKey{phase: k.phase, signature: k.signature, multiCurr: k.multiCurr, recordType: k.recordType, legacy: k.legacy}
 }
 
 // spreadTemplateTombstone stands in for every evicted cell. It carries no
@@ -232,7 +234,11 @@ func enforceSpreadTemplateBudget(caller spreadTemplateGroupKey) {
 		}
 		spreadTemplates.Range(func(k, v any) bool {
 			if k.(spreadTemplateKey).group() == victim {
-				if cell := v.(*spreadTemplateCell); !cell.evicted {
+				if k.(spreadTemplateKey).legacy {
+					// Legacy installs consult only positive entries. They
+					// have no source-backed presence proof to remember.
+					spreadTemplates.CompareAndDelete(k, v)
+				} else if cell := v.(*spreadTemplateCell); !cell.evicted {
 					spreadTemplates.CompareAndSwap(k, cell, spreadTemplateTombstone)
 				}
 			}
@@ -272,6 +278,7 @@ var spreadTemplates sync.Map // spreadTemplateKey -> *spreadTemplateCell
 // at this org's phase and feature shape. The result is shared: callers install
 // a frozen copy and never write to it.
 func spreadTemplate(org *OrgState, canonical string) (ObjectState, bool) {
+	org.ensureFeatureProfile()
 	_, hasRecordType := org.Objects["RecordType"]
 	key := spreadTemplateKey{
 		phase:      org.StandardSpread,
@@ -283,19 +290,66 @@ func spreadTemplate(org *OrgState, canonical string) (ObjectState, bool) {
 	cell := liveSpreadTemplateCell(key)
 	buildSpreadTemplateOnce(cell, key, org.OrgID, org.Features, hasRecordType)
 	cell.touch()
-	return cell.state, cell.ok
+	return key.withOrgCurrencyChoices(cell.state, org), cell.ok
+}
+
+func (key spreadTemplateKey) withOrgCurrencyChoices(state ObjectState, org *OrgState) ObjectState {
+	// Shared templates depend on features. Currency choices depend on the
+	// individual org's active CurrencyType records.
+	if key.multiCurr && key.phase == standardSpreadShaped && hasGeneratedCurrencyFacets(state.Definition.APIName) {
+		addMultiCurrencyField(&state.Definition, currencyTypeChoices(org))
+	}
+	return state
 }
 
 // noteSpreadTemplateBuilt counts a built template and releases the decoded
 // catalog every spreadTemplateReleaseEvery builds. A lazily growing org decodes
-// catalog members one by one; this bounds what they leave behind. A later
-// template decodes again, same bytes. Plain templates stay: dropping them here
-// would make each rebuilt cell decode again.
+// catalog members one by one; this bounds what they leave behind. Plain
+// templates stay so they can be reused without decoding the catalog again.
 func noteSpreadTemplateBuilt(key spreadTemplateKey) {
 	if StandardCatalogReleaseEnabled() && spreadTemplatesBuilt.Add(1)%spreadTemplateReleaseEvery == 0 {
-		releaseDecodedCatalog()
+		releaseCatalogPeriodically()
 	}
 	enforceSpreadTemplateBudget(key.group())
+}
+
+// Use the same lock for hold transitions and the whole cache clear so a hold
+// cannot start after a periodic release has committed to clearing the cache.
+var periodicCatalogRelease struct {
+	mu      sync.Mutex
+	holds   int
+	pending bool
+}
+
+func releaseCatalogPeriodically() {
+	periodicCatalogRelease.mu.Lock()
+	defer periodicCatalogRelease.mu.Unlock()
+	if periodicCatalogRelease.holds != 0 {
+		periodicCatalogRelease.pending = true
+		return
+	}
+	releaseDecodedCatalog()
+}
+
+// HoldPeriodicStandardCatalogRelease delays periodic catalog releases until the
+// last hold ends. Builders that apply a shape after installing its objects can
+// reuse their decoded members and release them explicitly when finished. An
+// explicit release satisfies any pending periodic release. If none occurs,
+// ending the last hold runs the deferred release so other lazy orgs' decoded
+// members do not stay above the cache bound.
+func HoldPeriodicStandardCatalogRelease() (end func()) {
+	periodicCatalogRelease.mu.Lock()
+	periodicCatalogRelease.holds++
+	periodicCatalogRelease.mu.Unlock()
+	return sync.OnceFunc(func() {
+		periodicCatalogRelease.mu.Lock()
+		defer periodicCatalogRelease.mu.Unlock()
+		periodicCatalogRelease.holds--
+		if periodicCatalogRelease.holds == 0 && periodicCatalogRelease.pending {
+			periodicCatalogRelease.pending = false
+			releaseDecodedCatalog()
+		}
+	})
 }
 
 // spreadTemplateReleaseEvery is how many built templates pass between catalog
@@ -375,7 +429,7 @@ func dropPlainSpreadTemplates() {
 
 // rebuiltPlainTemplate returns the cell for a key that dropPlainSpreadTemplates
 // removed, rebuilding it. It reports false for a key that never had a cell.
-func rebuiltPlainTemplate(key spreadTemplateKey, org OrgState, hasRecordType bool) (*spreadTemplateCell, bool) {
+func rebuiltPlainTemplate(key spreadTemplateKey, org *OrgState, hasRecordType bool) (*spreadTemplateCell, bool) {
 	droppedPlainTemplates.mu.Lock()
 	_, dropped := droppedPlainTemplates.keys[key]
 	droppedPlainTemplates.mu.Unlock()
@@ -400,10 +454,21 @@ func spreadObjectOwed(org *OrgState, name string) (string, bool) {
 	if _, exists := org.Objects[canonical]; exists {
 		return "", false
 	}
-	if org.StandardSpread == standardSpreadShaped && !org.allowsSpreadInventory(canonical) {
+	if org.StandardSpread == standardSpreadShaped && !spreadReadView(org).allowsSpreadInventory(canonical) {
 		return "", false
 	}
 	return canonical, true
+}
+
+// spreadReadView resolves legacy features on a copy so read-only lookups can
+// reuse the spread policy without triggering Organization repair.
+func spreadReadView(org *OrgState) *OrgState {
+	if org.Features != nil {
+		return org
+	}
+	view := *org
+	view.setFeatureProfile(org.ResolvedFeaturesReadOnly())
+	return &view
 }
 
 // StandardSpreadObjectDefinition returns the definition the org's complete
@@ -420,7 +485,8 @@ func StandardSpreadObjectDefinition(org *OrgState, name string) (ObjectDefinitio
 	if !ok || !standardSpreadIncludes(canonical) {
 		return ObjectDefinition{}, false
 	}
-	if org.StandardSpread == standardSpreadShaped && !org.AllowsStandardObject(canonical) {
+	org = spreadReadView(org)
+	if org.StandardSpread == standardSpreadShaped && !org.allowsSpreadInventory(canonical) {
 		return ObjectDefinition{}, false
 	}
 	template, ok := spreadTemplate(org, canonical)
@@ -428,6 +494,29 @@ func StandardSpreadObjectDefinition(org *OrgState, name string) (ObjectDefinitio
 		return ObjectDefinition{}, false
 	}
 	return template.Definition, true
+}
+
+// HasDMLKeyPrefix recognizes installed objects and cold DML dependencies.
+func (o *OrgState) HasDMLKeyPrefix(prefix string) bool {
+	for _, object := range o.Objects {
+		if object.Definition.KeyPrefix == prefix {
+			return true
+		}
+	}
+	// Feature-backed DML dependencies exist even in lean server and database
+	// orgs. An installed definition already contributed its actual prefix above.
+	for name, feature := range standardSpreadFeatureCoreObjects {
+		if _, installed := o.Objects[name]; installed || !o.HasFeatureReadOnly(feature) {
+			continue
+		}
+		if o.StandardSpread != standardSpreadPlain && !spreadReadView(o).allowsSpreadInventory(name) {
+			continue
+		}
+		if o.spreadInstallKeyPrefix(name, StandardKeyPrefix(name), nil) == prefix {
+			return true
+		}
+	}
+	return false
 }
 
 // SpreadOwedObjectNames lists, in name order, the canonical name of every
@@ -439,6 +528,7 @@ func SpreadOwedObjectNames(org *OrgState) []string {
 	if !org.LazyStandardSpreadEnabled() {
 		return nil
 	}
+	org = spreadReadView(org)
 	var owed []string
 	seen := make(map[string]struct{})
 	for _, name := range KnownStandardObjectNames() {
@@ -477,19 +567,24 @@ func installSpreadObjectWithPlan(org *OrgState, name string, plan map[string]str
 		return "", false
 	}
 	installed := template.CloneRuntimeFrozenDefinition()
-	if org.spreadPlanApplies() {
-		// The org's prefixes are already unique; the object arrives with the
-		// prefix the full assignment gives it.
-		if plan == nil {
-			plan = spreadKeyPrefixPlan(org)
-		}
-		if prefix, ok := plan[canonical]; ok {
-			installed.Definition.KeyPrefix = prefix
-		}
-	}
+	installed.Definition.KeyPrefix = org.spreadInstallKeyPrefix(canonical, installed.Definition.KeyPrefix, plan)
 	org.Objects[canonical] = installed
 	recordSuppressedSpreadObject(org, canonical, suppressed)
 	return canonical, true
+}
+
+// Both lazy loaders install catalog prefixes. The source-backed loader also
+// honors the full spread's unique assignment after prefix validation.
+func (o *OrgState) spreadInstallKeyPrefix(canonical, catalogPrefix string, plan map[string]string) string {
+	if o.StandardSpreadSourceBacked() && o.spreadPlanApplies() {
+		if plan == nil {
+			plan = spreadKeyPrefixPlan(o)
+		}
+		if prefix, ok := plan[canonical]; ok {
+			return prefix
+		}
+	}
+	return catalogPrefix
 }
 
 // materializeSpreadSource installs every owed object, then marks the org
@@ -570,6 +665,7 @@ func spreadCatalogName(name string) bool {
 }
 
 func spreadKeyPrefixPlan(org *OrgState) map[string]string {
+	org = spreadReadView(org)
 	spreadPlanKeyBuilds.Add(1)
 	var key strings.Builder
 	key.WriteString(org.StandardSpread)
@@ -669,11 +765,12 @@ func (o OrgState) SpreadObjectUntouched(name string) bool {
 	if !ok || len(state.Records) != 0 || len(state.Indexes) != 0 {
 		return false
 	}
-	_, hasRecordType := o.Objects["RecordType"]
+	org := spreadReadView(&o)
+	_, hasRecordType := org.Objects["RecordType"]
 	key := spreadTemplateKey{
-		phase:      o.StandardSpread,
-		signature:  canonicalFeatureSignature(o.Features),
-		multiCurr:  o.HasFeature("MultiCurrency"),
+		phase:      org.StandardSpread,
+		signature:  canonicalFeatureSignature(org.Features),
+		multiCurr:  org.HasFeature("MultiCurrency"),
 		recordType: hasRecordType,
 		object:     name,
 	}
@@ -684,10 +781,10 @@ func (o OrgState) SpreadObjectUntouched(name string) bool {
 			// The group was evicted for the budget. The template is a pure
 			// function of the key, so build it again and compare as usual.
 			cell = liveSpreadTemplateCell(key)
-			buildSpreadTemplateOnce(cell, key, o.OrgID, o.Features, hasRecordType)
+			buildSpreadTemplateOnce(cell, key, org.OrgID, org.Features, hasRecordType)
 		}
 		cell.touch()
-	} else if rebuilt, ok := rebuiltPlainTemplate(key, o, hasRecordType); ok {
+	} else if rebuilt, ok := rebuiltPlainTemplate(key, org, hasRecordType); ok {
 		cell = rebuilt
 	} else {
 		return false
@@ -696,19 +793,20 @@ func (o OrgState) SpreadObjectUntouched(name string) bool {
 	if !built && cell.replacement {
 		// Another goroutine is building the cell that replaced a tombstone.
 		// Wait for it so an eviction does not change the answer.
-		buildSpreadTemplateOnce(cell, key, o.OrgID, o.Features, hasRecordType)
+		buildSpreadTemplateOnce(cell, key, org.OrgID, org.Features, hasRecordType)
 		template, built = cell.peek()
 	}
 	if !built {
 		// A replacement for a dropped plain cell may already be building.
 		// Wait for it, but preserve the nonblocking answer for other cells.
-		if rebuilt, dropped := rebuiltPlainTemplate(key, o, hasRecordType); dropped {
+		if rebuilt, dropped := rebuiltPlainTemplate(key, org, hasRecordType); dropped {
 			template, built = rebuilt.peek()
 		}
 		if !built {
 			return false
 		}
 	}
+	template = key.withOrgCurrencyChoices(template, org)
 	if reflect.ValueOf(template.Definition.Fields).Pointer() == reflect.ValueOf(state.Definition.Fields).Pointer() {
 		return true
 	}

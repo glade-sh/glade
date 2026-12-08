@@ -124,6 +124,9 @@ func TestToolingSourceMetadataUsesVisualforceSidecarVersionAndFallback(t *testin
 	writeServerTestFile(t, componentPath, `<apex:component/>`)
 	writeServerTestFile(t, componentPath+"-meta.xml", `<ApexComponent><apiVersion>62.0</apiVersion></ApexComponent>`)
 	writeServerTestFile(t, metadataOnlyPath, `<ApexPage><apiVersion>60.0</apiVersion></ApexPage>`)
+	admittedPath := filepath.Join(root, "force-app/main/default/pages/Admitted68.page")
+	writeServerTestFile(t, admittedPath, `<apex:page/>`)
+	writeServerTestFile(t, admittedPath+"-meta.xml", `<ApexPage><apiVersion>68.0</apiVersion></ApexPage>`)
 
 	p, err := project.Load(root)
 	if err != nil {
@@ -140,6 +143,53 @@ func TestToolingSourceMetadataUsesVisualforceSidecarVersionAndFallback(t *testin
 
 	if got := source.ToolingOrg.Objects["ApexPage"].Records[findToolingVisualforceRecord(t, source, "ApexPage", "MetadataOnly")].Fields["Markup"].String; got != "" {
 		t.Fatalf("metadata-only page markup = %q, want empty", got)
+	}
+}
+
+func TestToolingReportsCapturedVisualforce49Version(t *testing.T) {
+	// Salesforce Tooling reported 49.0 for both resources in the API floor capture.
+	root := t.TempDir()
+	writeServerTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"68.0"}`)
+	base := filepath.Join(root, "force-app", "main", "default")
+	rows := []struct{ object, name, file, markup string }{
+		{"ApexPage", "VfFloorPage", "pages/VfFloorPage.page", `<apex:page/>`},
+		{"ApexComponent", "VfFloorComponent", "components/VfFloorComponent.component", `<apex:component/>`},
+	}
+	for _, row := range rows {
+		path := filepath.Join(base, row.file)
+		writeServerTestFile(t, path, row.markup)
+		writeServerTestFile(t, path+"-meta.xml", "<"+row.object+"><apiVersion>49.0</apiVersion><label>VF floor probe</label></"+row.object+">")
+	}
+	p, err := project.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewSourceMetadataFromProject(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	org := testOrg()
+	handler := NewWithSource(&org, source)
+	for _, row := range rows {
+		t.Run(row.object, func(t *testing.T) {
+			query := "SELECT ApiVersion FROM " + row.object + " WHERE Name = '" + row.name + "'"
+			reply := httptest.NewRecorder()
+			handler.ServeHTTP(reply, httptest.NewRequest(http.MethodGet, serverTestDataPath+"/tooling/query?q="+url.QueryEscape(query), nil))
+			if reply.Code != http.StatusOK {
+				t.Fatalf("Tooling query status = %d, body = %s", reply.Code, reply.Body)
+			}
+			var payload struct {
+				Records []struct {
+					APIVersion json.Number `json:"ApiVersion"`
+				} `json:"records"`
+			}
+			if err := json.Unmarshal(reply.Body.Bytes(), &payload); err != nil {
+				t.Fatal(err)
+			}
+			if len(payload.Records) != 1 || payload.Records[0].APIVersion != "49.0" {
+				t.Fatalf("Tooling records = %+v, want one record at API 49.0", payload.Records)
+			}
+		})
 	}
 }
 

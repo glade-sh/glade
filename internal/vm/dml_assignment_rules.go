@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/dml"
@@ -50,12 +51,21 @@ func (vm *VM) applyAssignmentRuleUpdates(engine *dml.Engine, inputs []storage.Re
 		if !assignmentRuleRequested(input.Object, selection) {
 			continue
 		}
+		state := vm.Org.Objects[input.Object]
+		// A default assignment header starts a second save only when the
+		// object has an active rule. Explicit rule IDs are resolved below.
+		if selection.UseDefault && selection.ID == "" &&
+			!slices.ContainsFunc(state.Definition.AssignmentRules, func(rule storage.AssignmentRule) bool {
+				return rule.Active
+			}) {
+			continue
+		}
 		input.ID = results[i].ID
 		owner, err := engine.AssignmentRuleOwner(input)
 		if err != nil {
 			return nil, err
 		}
-		_, stored, exists := storage.LookupRecordByID(vm.Org.Objects[input.Object].Records, input.ID)
+		_, stored, exists := storage.LookupRecordByID(state.Records, input.ID)
 		if !exists || (owner != "" && storage.IDsEqual(owner, stored.System.OwnerID)) {
 			continue
 		}
@@ -100,7 +110,7 @@ func (vm *VM) applyAssignmentRuleUpdateChunk(engine *dml.Engine, inputs, before 
 	for i, record := range inputs {
 		working[i] = record.Clone()
 	}
-	failures, working, err := vm.runTriggersByObject(triggerTimingBefore, "update", working, before, result)
+	failures, working, err := vm.runTriggersByObject(triggerTimingBefore, "update", working, before, 0, result)
 	if err != nil {
 		return nil, dmlExceptionFromTriggerError("update", err)
 	}
@@ -117,7 +127,7 @@ func (vm *VM) applyAssignmentRuleUpdateChunk(engine *dml.Engine, inputs, before 
 	if err != nil {
 		return nil, err
 	}
-	afterFailures, _, err := vm.runTriggersByObject(triggerTimingAfter, "update", after, updateBefore, result)
+	afterFailures, _, err := vm.runTriggersByObject(triggerTimingAfter, "update", after, updateBefore, 0, result)
 	if err != nil {
 		return nil, dmlExceptionFromTriggerError("update", err)
 	}

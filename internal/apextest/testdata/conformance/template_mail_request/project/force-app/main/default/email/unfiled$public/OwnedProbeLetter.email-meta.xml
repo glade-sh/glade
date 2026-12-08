@@ -1,0 +1,1 @@
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata"><available>true</available><encodingKey>UTF-8</encodingKey><name>Owned Probe Letter</name><style>none</style><subject>Owned example</subject><type>text</type></EmailTemplate>

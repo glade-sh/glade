@@ -25,6 +25,17 @@ func requireStamps(t *testing.T) {
 	}
 }
 
+// Go creates the TempDir leaf with permissions inherited from the process
+// umask. Set the cache permissions explicitly, as the production cache does.
+func privateCacheDir(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	if err := os.Chmod(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}
+
 func sha(content string) string {
 	sum := sha256.Sum256([]byte(content))
 	return hex.EncodeToString(sum[:])
@@ -67,7 +78,7 @@ func countHashes(t *testing.T) *int {
 func TestExecutableDigestMatchesSHA256WithAndWithoutCache(t *testing.T) {
 	path := writeExe(t, "executable bytes")
 	want := sha("executable bytes")
-	for name, dir := range map[string]string{"no cache dir": "", "cache dir": t.TempDir(), "unusable cache dir": filepath.Join(path, "nope")} {
+	for name, dir := range map[string]string{"no cache dir": "", "cache dir": privateCacheDir(t), "unusable cache dir": filepath.Join(path, "nope")} {
 		for pass := range 2 {
 			if got := digestOf(t, path, dir, inAnHour); got != want {
 				t.Fatalf("%s pass %d: digest %q, want %q", name, pass, got, want)
@@ -79,7 +90,7 @@ func TestExecutableDigestMatchesSHA256WithAndWithoutCache(t *testing.T) {
 func TestExecutableDigestIsReusedAcrossCalls(t *testing.T) {
 	requireStamps(t)
 	path := writeExe(t, "executable bytes")
-	cacheDir := t.TempDir()
+	cacheDir := privateCacheDir(t)
 	hashes := countHashes(t)
 	for range 4 {
 		if got := digestOf(t, path, cacheDir, inAnHour); got != sha("executable bytes") {
@@ -95,6 +106,11 @@ func TestExecutableDigestNeverServesStaleEntry(t *testing.T) {
 	requireStamps(t)
 	for name, edit := range map[string]func(t *testing.T, path string){
 		"rewrite same size and restore mtime": func(t *testing.T, path string) {
+			if stamp, ok := filestamp.Stat(path); ok && stamp.Ctime%int64(time.Second) == 0 {
+				// The injected clock treats this file as old. Let a whole-second
+				// filesystem clock cross a tick before changing the content.
+				time.Sleep(time.Second)
+			}
 			info, _ := os.Stat(path)
 			if err := os.WriteFile(path, []byte("executable BYTES"), 0o700); err != nil {
 				t.Fatal(err)
@@ -129,7 +145,7 @@ func TestExecutableDigestNeverServesStaleEntry(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			path := writeExe(t, "executable bytes")
-			cacheDir := t.TempDir()
+			cacheDir := privateCacheDir(t)
 			if got := digestOf(t, path, cacheDir, inAnHour); got != sha("executable bytes") {
 				t.Fatalf("first digest = %q", got)
 			}
@@ -146,10 +162,49 @@ func TestExecutableDigestNeverServesStaleEntry(t *testing.T) {
 	}
 }
 
+func TestExecutableDigestRejectsCacheHitForRecentStamp(t *testing.T) {
+	requireStamps(t)
+	path := writeExe(t, "executable BYTES")
+	cacheDir := privateCacheDir(t)
+	stamp, ok := filestamp.Stat(path)
+	if !ok {
+		t.Fatal("executable stamp unavailable")
+	}
+	// A coarse stamp can survive a same-size edit while its clock tick
+	// is still current. Model a previous cache entry for that stamp.
+	entry := filepath.Join(cacheDir, executableStampName(stamp))
+	if err := os.WriteFile(entry, []byte(sha("executable bytes")), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	observedAt := time.Unix(0, max(stamp.Mtime, stamp.Ctime))
+	if got := digestOf(t, path, cacheDir, func() time.Time { return observedAt }); got != sha("executable BYTES") {
+		t.Fatalf("digest for recent stamp = %q, want the current executable digest", got)
+	}
+}
+
+func TestExecutableDigestRechecksCachedStamp(t *testing.T) {
+	requireStamps(t)
+	path := writeExe(t, "original executable")
+	cacheDir := privateCacheDir(t)
+	if got := digestOf(t, path, cacheDir, inAnHour); got != sha("original executable") {
+		t.Fatalf("first digest = %q", got)
+	}
+	clock := func() time.Time {
+		// Simulate another writer after the initial stamp observation.
+		if err := os.WriteFile(path, []byte("replacement executable"), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		return inAnHour()
+	}
+	if got := digestOf(t, path, cacheDir, clock); got != sha("replacement executable") {
+		t.Fatalf("digest for changed executable = %q", got)
+	}
+}
+
 func TestExecutableDigestIgnoresDamagedEntries(t *testing.T) {
 	requireStamps(t)
 	path := writeExe(t, "executable bytes")
-	cacheDir := t.TempDir()
+	cacheDir := privateCacheDir(t)
 	want := sha("executable bytes")
 	if got := digestOf(t, path, cacheDir, inAnHour); got != want {
 		t.Fatalf("digest = %q", got)
@@ -190,7 +245,7 @@ func TestExecutableDigestIgnoresDamagedEntries(t *testing.T) {
 func TestExecutableDigestSkipsCachingRecentFiles(t *testing.T) {
 	requireStamps(t)
 	path := writeExe(t, "executable bytes")
-	cacheDir := t.TempDir()
+	cacheDir := privateCacheDir(t)
 	hashes := countHashes(t)
 	for range 3 {
 		if got := digestOf(t, path, cacheDir, time.Now); got != sha("executable bytes") {
@@ -207,7 +262,7 @@ func TestExecutableDigestSkipsCachingRecentFiles(t *testing.T) {
 
 func TestExecutableDigestPrunesOldEntries(t *testing.T) {
 	requireStamps(t)
-	cacheDir := t.TempDir()
+	cacheDir := privateCacheDir(t)
 	stale := filepath.Join(cacheDir, "stale")
 	if err := os.WriteFile(stale, []byte(sha("x")), 0o600); err != nil {
 		t.Fatal(err)
@@ -255,7 +310,7 @@ func TestExecutableDigestCacheDirIsEmptyInTests(t *testing.T) {
 
 func TestExecutableDigestPrunesPastFirstHundreds(t *testing.T) {
 	requireStamps(t)
-	cacheDir := t.TempDir()
+	cacheDir := privateCacheDir(t)
 	old := time.Now().Add(-90 * 24 * time.Hour)
 	for i := range 1500 {
 		stale := filepath.Join(cacheDir, fmt.Sprintf("stale-%04d", i))

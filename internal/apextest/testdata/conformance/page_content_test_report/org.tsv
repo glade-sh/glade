@@ -1,0 +1,5 @@
+source_api	route	case	observation
+55.0	anonymous	direct_missing_page_getContent	{"outcome":"uncaught-runtime","message":"Page ContentProbe does not exist","type":"System.VisualforceException"}
+55.0	isTest	direct_missing_page_getContent	{"outcome":"Fail","message":"Methods defined as TestMethod do not support getContent call"}
+64.0	anonymous	direct_missing_page_getContent	{"outcome":"uncaught-runtime","message":"Page ContentProbe does not exist","type":"System.VisualforceException"}
+64.0	isTest	direct_missing_page_getContent	{"outcome":"Fail","message":"Methods defined as TestMethod do not support getContent call"}

@@ -52,7 +52,7 @@ func (vm *VM) coverSourcePos(source string, pos int) {
 	if pos <= 0 || source == "" || vm.currentMethod.Name == "" || vm.coverageSuppressed() {
 		return
 	}
-	line, column := vm.sourceLineColumnCached(source, pos)
+	line, column := vm.currentMethod.sourcePosition(vm.sourceLineColumnCached(source, pos))
 	vm.coverage.CoverStatement(vm.currentMethod.File, line, column)
 }
 
@@ -69,7 +69,7 @@ func (vm *VM) coverIteration(source string, pos int) {
 	if pos <= 0 || source == "" || vm.currentMethod.Name == "" || vm.coverageSuppressed() {
 		return
 	}
-	line, column := vm.sourceLineColumnCached(source, pos)
+	line, column := vm.currentMethod.sourcePosition(vm.sourceLineColumnCached(source, pos))
 	vm.coverage.CoverIteration(vm.currentMethod.File, line, column)
 }
 

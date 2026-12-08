@@ -6,4 +6,6 @@
     @IsTest static void megabytePlus() { System.assert(false, 'CAPTURE|'+JSON.serialize(PdfRenderingProbe.observe('megabytePlus'))); }
     @IsTest static void page() { System.assert(false, 'CAPTURE|'+JSON.serialize(PdfRenderingProbe.observe('page'))); }
     @IsTest static void missingPage() { System.assert(false, 'CAPTURE|'+JSON.serialize(PdfRenderingProbe.observe('missingPage'))); }
+    @IsTest static void mergeForced() { System.assert(false, 'CAPTURE|'+JSON.serialize(PdfRenderingProbe.observe('mergeForced'))); }
+    @IsTest static void mergeDeclared() { System.assert(false, 'CAPTURE|'+JSON.serialize(PdfRenderingProbe.observe('mergeDeclared'))); }
 }

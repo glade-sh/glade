@@ -21,6 +21,9 @@ func TestCIArtifactRetention(t *testing.T) {
 			if got := step.With["retention-days"]; got != want {
 				t.Errorf("%s: artifact %s retention = %q, want %s", jobName, name, got, want)
 			}
+			if (want == "7" || name == "ci-tree") && !strings.Contains(name, "github.run_attempt") && step.With["overwrite"] != "true" {
+				t.Errorf("%s: retained artifact %s must allow its producer to rerun", jobName, name)
+			}
 		}
 	}
 	if count == 0 {

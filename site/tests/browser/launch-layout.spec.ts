@@ -127,7 +127,7 @@ test('fenced code exposes a full copy target without covering its language or so
     value: { writeText: async (value: string) => { (window as any).__launchCopied = value } }
   }))
   await copy.click()
-  await expect.poll(() => page.evaluate(() => (window as any).__launchCopied)).toBe('curl -fsSL https://glade.sh/install.sh | sh\nglade version')
+  await expect.poll(() => page.evaluate(() => (window as any).__launchCopied)).toBe('curl -fsSL https://glade.sh/install.sh | sh\nexport PATH="$HOME/.local/bin:$PATH"\nglade version')
   await expect.poll(() => copy.evaluate((button) => getComputedStyle(button, '::before').content)).toContain('Copied')
 })
 

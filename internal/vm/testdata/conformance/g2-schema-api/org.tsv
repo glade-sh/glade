@@ -1,0 +1,950 @@
+probe	api	surface	object	field	observed
+account-tier-isolation	50.0	describe	Account	Tier	false
+account-tier-isolation	51.0	describe	Account	Tier	false
+account-tier-isolation	52.0	describe	Account	Tier	false
+account-tier-isolation	53.0	describe	Account	Tier	true
+account-tier-isolation	54.0	describe	Account	Tier	true
+account-tier-isolation	55.0	describe	Account	Tier	true
+account-tier-isolation	56.0	describe	Account	Tier	true
+account-tier-isolation	57.0	describe	Account	Tier	true
+account-tier-isolation	58.0	describe	Account	Tier	true
+account-tier-isolation	59.0	describe	Account	Tier	true
+account-tier-isolation	60.0	describe	Account	Tier	true
+account-tier-isolation	61.0	describe	Account	Tier	true
+account-tier-isolation	62.0	describe	Account	Tier	true
+account-tier-isolation	63.0	describe	Account	Tier	true
+account-tier-isolation	64.0	describe	Account	Tier	true
+account-tier-isolation	65.0	describe	Account	Tier	true
+account-tier-isolation	66.0	describe	Account	Tier	true
+account-tier-isolation	67.0	describe	Account	Tier	true
+account-tier-isolation	68.0	describe	Account	Tier	true
+anonfixture-3271aeab8c62b23078db4fbd	50.0	inline-select	Lead	LastTransferDate	ok
+anonfixture-3271aeab8c62b23078db4fbd	58.0	inline-select	Lead	LastTransferDate	ok
+anonfixture-3271aeab8c62b23078db4fbd	62.0	inline-select	Lead	LastTransferDate	ok
+anonfixture-3271aeab8c62b23078db4fbd	63.0	inline-select	Lead	LastTransferDate	ok
+anonfixture-3271aeab8c62b23078db4fbd	64.0	inline-select	Lead	LastTransferDate	ok
+anonfixture-3271aeab8c62b23078db4fbd	65.0	inline-select	Lead	LastTransferDate	ok
+anonfixture-3271aeab8c62b23078db4fbd	66.0	inline-select	Lead	LastTransferDate	ok
+anonfixture-3271aeab8c62b23078db4fbd	67.0	inline-select	Lead	LastTransferDate	System.QueryException: No such column 'LastTransferDate' on entity 'Lead'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+anonfixture-3271aeab8c62b23078db4fbd	68.0	inline-select	Lead	LastTransferDate	System.QueryException: No such column 'LastTransferDate' on entity 'Lead'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+anonfixture-94d234f1dfce2abe25639184	50.0	createable	Profile	Description	false
+anonfixture-94d234f1dfce2abe25639184	50.0	createable	Profile	Name	false
+anonfixture-94d234f1dfce2abe25639184	50.0	createable	Profile	PermissionsApiEnabled	false
+anonfixture-94d234f1dfce2abe25639184	50.0	createable	Profile	UserLicenseId	false
+anonfixture-94d234f1dfce2abe25639184	51.0	createable	Profile	Description	false
+anonfixture-94d234f1dfce2abe25639184	51.0	createable	Profile	Name	false
+anonfixture-94d234f1dfce2abe25639184	51.0	createable	Profile	PermissionsApiEnabled	false
+anonfixture-94d234f1dfce2abe25639184	51.0	createable	Profile	UserLicenseId	false
+anonfixture-94d234f1dfce2abe25639184	52.0	createable	Profile	Description	false
+anonfixture-94d234f1dfce2abe25639184	52.0	createable	Profile	Name	false
+anonfixture-94d234f1dfce2abe25639184	52.0	createable	Profile	PermissionsApiEnabled	false
+anonfixture-94d234f1dfce2abe25639184	52.0	createable	Profile	UserLicenseId	false
+anonfixture-94d234f1dfce2abe25639184	53.0	createable	Profile	Description	true
+anonfixture-94d234f1dfce2abe25639184	53.0	createable	Profile	Name	true
+anonfixture-94d234f1dfce2abe25639184	53.0	createable	Profile	PermissionsApiEnabled	true
+anonfixture-94d234f1dfce2abe25639184	53.0	createable	Profile	UserLicenseId	true
+anonfixture-94d234f1dfce2abe25639184	54.0	createable	Profile	Description	true
+anonfixture-94d234f1dfce2abe25639184	54.0	createable	Profile	Name	true
+anonfixture-94d234f1dfce2abe25639184	54.0	createable	Profile	PermissionsApiEnabled	true
+anonfixture-94d234f1dfce2abe25639184	54.0	createable	Profile	UserLicenseId	true
+anonfixture-94d234f1dfce2abe25639184	55.0	createable	Profile	Description	true
+anonfixture-94d234f1dfce2abe25639184	55.0	createable	Profile	Name	true
+anonfixture-94d234f1dfce2abe25639184	55.0	createable	Profile	PermissionsApiEnabled	true
+anonfixture-94d234f1dfce2abe25639184	55.0	createable	Profile	UserLicenseId	true
+anonfixture-94d234f1dfce2abe25639184	56.0	createable	Profile	Description	true
+anonfixture-94d234f1dfce2abe25639184	56.0	createable	Profile	Name	true
+anonfixture-94d234f1dfce2abe25639184	56.0	createable	Profile	PermissionsApiEnabled	true
+anonfixture-94d234f1dfce2abe25639184	56.0	createable	Profile	UserLicenseId	true
+anonfixture-94d234f1dfce2abe25639184	57.0	createable	Profile	Description	true
+anonfixture-94d234f1dfce2abe25639184	57.0	createable	Profile	Name	true
+anonfixture-94d234f1dfce2abe25639184	57.0	createable	Profile	PermissionsApiEnabled	true
+anonfixture-94d234f1dfce2abe25639184	57.0	createable	Profile	UserLicenseId	true
+anonfixture-94d234f1dfce2abe25639184	58.0	createable	Profile	Description	true
+anonfixture-94d234f1dfce2abe25639184	58.0	createable	Profile	Name	true
+anonfixture-94d234f1dfce2abe25639184	58.0	createable	Profile	PermissionsApiEnabled	true
+anonfixture-94d234f1dfce2abe25639184	58.0	createable	Profile	UserLicenseId	true
+anonfixture-94d234f1dfce2abe25639184	62.0	createable	Profile	Description	true
+anonfixture-94d234f1dfce2abe25639184	62.0	createable	Profile	Name	true
+anonfixture-94d234f1dfce2abe25639184	62.0	createable	Profile	PermissionsApiEnabled	true
+anonfixture-94d234f1dfce2abe25639184	62.0	createable	Profile	UserLicenseId	true
+anonfixture-94d234f1dfce2abe25639184	68.0	createable	Profile	Description	true
+anonfixture-94d234f1dfce2abe25639184	68.0	createable	Profile	Name	true
+anonfixture-94d234f1dfce2abe25639184	68.0	createable	Profile	PermissionsApiEnabled	true
+anonfixture-94d234f1dfce2abe25639184	68.0	createable	Profile	UserLicenseId	true
+auth-flow-direct-fields	64.0	source	AuthProvider	FlowDefaultAccountId	true
+auth-flow-direct-fields	64.0	source	AuthProvider	FlowDefaultProfileId	true
+auth-flow-direct-fields	65.0	source	AuthProvider	FlowDefaultAccountId	true
+auth-flow-direct-fields	65.0	source	AuthProvider	FlowDefaultProfileId	true
+auth-flow-direct-fields	66.0	source	AuthProvider	FlowDefaultAccountId	true
+auth-flow-direct-fields	66.0	source	AuthProvider	FlowDefaultProfileId	true
+auth-flow-direct-fields	67.0	source	AuthProvider	FlowDefaultAccountId	true
+auth-flow-direct-fields	67.0	source	AuthProvider	FlowDefaultProfileId	true
+dynamicdata-field-isolation	50.0	describe	DynamicDataCapture	PausedFlowInterviewId	false
+dynamicdata-field-isolation	51.0	describe	DynamicDataCapture	PausedFlowInterviewId	false
+dynamicdata-field-isolation	52.0	describe	DynamicDataCapture	PausedFlowInterviewId	false
+dynamicdata-field-isolation	53.0	describe	DynamicDataCapture	PausedFlowInterviewId	false
+dynamicdata-field-isolation	54.0	describe	DynamicDataCapture	PausedFlowInterviewId	false
+dynamicdata-field-isolation	55.0	describe	DynamicDataCapture	PausedFlowInterviewId	false
+dynamicdata-field-isolation	56.0	describe	DynamicDataCapture	PausedFlowInterviewId	false
+dynamicdata-field-isolation	57.0	describe	DynamicDataCapture	PausedFlowInterviewId	false
+dynamicdata-field-isolation	58.0	describe	DynamicDataCapture	PausedFlowInterviewId	false
+dynamicdata-field-isolation	59.0	describe	DynamicDataCapture	PausedFlowInterviewId	false
+dynamicdata-field-isolation	60.0	describe	DynamicDataCapture	PausedFlowInterviewId	false
+dynamicdata-field-isolation	61.0	describe	DynamicDataCapture	PausedFlowInterviewId	false
+dynamicdata-field-isolation	62.0	describe	DynamicDataCapture	PausedFlowInterviewId	true
+dynamicdata-field-isolation	63.0	describe	DynamicDataCapture	PausedFlowInterviewId	true
+dynamicdata-field-isolation	64.0	describe	DynamicDataCapture	PausedFlowInterviewId	true
+dynamicdata-field-isolation	65.0	describe	DynamicDataCapture	PausedFlowInterviewId	true
+dynamicdata-field-isolation	66.0	describe	DynamicDataCapture	PausedFlowInterviewId	true
+dynamicdata-field-isolation	67.0	describe	DynamicDataCapture	PausedFlowInterviewId	true
+dynamicdata-field-isolation	68.0	describe	DynamicDataCapture	PausedFlowInterviewId	true
+fixture-123d660547e24a2d6fa9	56.0	access	ObjectPermissions	PermissionsViewAllFields	System.SObjectException: Invalid field PermissionsViewAllFields for ObjectPermissions
+fixture-123d660547e24a2d6fa9	57.0	access	ObjectPermissions	PermissionsViewAllFields	System.SObjectException: Invalid field PermissionsViewAllFields for ObjectPermissions
+fixture-123d660547e24a2d6fa9	58.0	access	ObjectPermissions	PermissionsViewAllFields	System.SObjectException: Invalid field PermissionsViewAllFields for ObjectPermissions
+fixture-123d660547e24a2d6fa9	59.0	access	ObjectPermissions	PermissionsViewAllFields	System.SObjectException: Invalid field PermissionsViewAllFields for ObjectPermissions
+fixture-123d660547e24a2d6fa9	60.0	access	ObjectPermissions	PermissionsViewAllFields	System.SObjectException: Invalid field PermissionsViewAllFields for ObjectPermissions
+fixture-123d660547e24a2d6fa9	61.0	access	ObjectPermissions	PermissionsViewAllFields	System.SObjectException: Invalid field PermissionsViewAllFields for ObjectPermissions
+fixture-123d660547e24a2d6fa9	62.0	access	ObjectPermissions	PermissionsViewAllFields	System.SObjectException: Invalid field PermissionsViewAllFields for ObjectPermissions
+fixture-39268920e1409d873571	56.0	dynamic-select	ObjectPermissions	PermissionsViewAllFields	System.QueryException: No such column 'PermissionsViewAllFields' on entity 'ObjectPermissions'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-39268920e1409d873571	57.0	dynamic-select	ObjectPermissions	PermissionsViewAllFields	System.QueryException: No such column 'PermissionsViewAllFields' on entity 'ObjectPermissions'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-39268920e1409d873571	58.0	dynamic-select	ObjectPermissions	PermissionsViewAllFields	System.QueryException: No such column 'PermissionsViewAllFields' on entity 'ObjectPermissions'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-39268920e1409d873571	59.0	dynamic-select	ObjectPermissions	PermissionsViewAllFields	System.QueryException: No such column 'PermissionsViewAllFields' on entity 'ObjectPermissions'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-39268920e1409d873571	60.0	dynamic-select	ObjectPermissions	PermissionsViewAllFields	System.QueryException: No such column 'PermissionsViewAllFields' on entity 'ObjectPermissions'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-39268920e1409d873571	61.0	dynamic-select	ObjectPermissions	PermissionsViewAllFields	System.QueryException: No such column 'PermissionsViewAllFields' on entity 'ObjectPermissions'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-39268920e1409d873571	62.0	dynamic-select	ObjectPermissions	PermissionsViewAllFields	System.QueryException: No such column 'PermissionsViewAllFields' on entity 'ObjectPermissions'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-c9d79746ce637f8c99a9	50.0	describe	ObjectPermissions	PermissionsViewAllFields	false
+fixture-c9d79746ce637f8c99a9	51.0	describe	ObjectPermissions	PermissionsViewAllFields	false
+fixture-c9d79746ce637f8c99a9	52.0	describe	ObjectPermissions	PermissionsViewAllFields	false
+fixture-c9d79746ce637f8c99a9	53.0	describe	ObjectPermissions	PermissionsViewAllFields	false
+fixture-c9d79746ce637f8c99a9	54.0	describe	ObjectPermissions	PermissionsViewAllFields	false
+fixture-c9d79746ce637f8c99a9	55.0	describe	ObjectPermissions	PermissionsViewAllFields	false
+fixture-c9d79746ce637f8c99a9	56.0	describe	ObjectPermissions	PermissionsViewAllFields	false
+fixture-c9d79746ce637f8c99a9	57.0	describe	ObjectPermissions	PermissionsViewAllFields	false
+fixture-c9d79746ce637f8c99a9	58.0	describe	ObjectPermissions	PermissionsViewAllFields	false
+fixture-c9d79746ce637f8c99a9	59.0	describe	ObjectPermissions	PermissionsViewAllFields	false
+fixture-c9d79746ce637f8c99a9	60.0	describe	ObjectPermissions	PermissionsViewAllFields	false
+fixture-c9d79746ce637f8c99a9	61.0	describe	ObjectPermissions	PermissionsViewAllFields	false
+fixture-c9d79746ce637f8c99a9	62.0	describe	ObjectPermissions	PermissionsViewAllFields	false
+fixture-c9d79746ce637f8c99a9	63.0	describe	ObjectPermissions	PermissionsViewAllFields	true
+fixture-c9d79746ce637f8c99a9	64.0	describe	ObjectPermissions	PermissionsViewAllFields	true
+fixture-c9d79746ce637f8c99a9	65.0	describe	ObjectPermissions	PermissionsViewAllFields	true
+fixture-c9d79746ce637f8c99a9	66.0	describe	ObjectPermissions	PermissionsViewAllFields	true
+fixture-c9d79746ce637f8c99a9	67.0	describe	ObjectPermissions	PermissionsViewAllFields	true
+fixture-c9d79746ce637f8c99a9	68.0	describe	ObjectPermissions	PermissionsViewAllFields	true
+fixture-fb870f2aa1924f9777ad	50.0	dynamic-order	AuthProvider	FlowDefaultAccountId	System.QueryException: No such column 'FlowDefaultAccountId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	50.0	dynamic-order	AuthProvider	FlowDefaultProfileId	System.QueryException: No such column 'FlowDefaultProfileId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	50.0	dynamic-select	AuthProvider	FlowDefaultAccountId	System.QueryException: No such column 'FlowDefaultAccountId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	50.0	dynamic-select	AuthProvider	FlowDefaultProfileId	System.QueryException: No such column 'FlowDefaultProfileId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	50.0	dynamic-where	AuthProvider	FlowDefaultAccountId	System.QueryException: No such column 'FlowDefaultAccountId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	50.0	dynamic-where	AuthProvider	FlowDefaultProfileId	System.QueryException: No such column 'FlowDefaultProfileId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	58.0	dynamic-order	AuthProvider	FlowDefaultAccountId	System.QueryException: No such column 'FlowDefaultAccountId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	58.0	dynamic-order	AuthProvider	FlowDefaultProfileId	System.QueryException: No such column 'FlowDefaultProfileId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	58.0	dynamic-select	AuthProvider	FlowDefaultAccountId	System.QueryException: No such column 'FlowDefaultAccountId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	58.0	dynamic-select	AuthProvider	FlowDefaultProfileId	System.QueryException: No such column 'FlowDefaultProfileId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	58.0	dynamic-where	AuthProvider	FlowDefaultAccountId	System.QueryException: No such column 'FlowDefaultAccountId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	58.0	dynamic-where	AuthProvider	FlowDefaultProfileId	System.QueryException: No such column 'FlowDefaultProfileId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	62.0	dynamic-order	AuthProvider	FlowDefaultAccountId	System.QueryException: No such column 'FlowDefaultAccountId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	62.0	dynamic-order	AuthProvider	FlowDefaultProfileId	System.QueryException: No such column 'FlowDefaultProfileId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	62.0	dynamic-select	AuthProvider	FlowDefaultAccountId	System.QueryException: No such column 'FlowDefaultAccountId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	62.0	dynamic-select	AuthProvider	FlowDefaultProfileId	System.QueryException: No such column 'FlowDefaultProfileId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	62.0	dynamic-where	AuthProvider	FlowDefaultAccountId	System.QueryException: No such column 'FlowDefaultAccountId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	62.0	dynamic-where	AuthProvider	FlowDefaultProfileId	System.QueryException: No such column 'FlowDefaultProfileId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	63.0	dynamic-order	AuthProvider	FlowDefaultAccountId	System.QueryException: No such column 'FlowDefaultAccountId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	63.0	dynamic-order	AuthProvider	FlowDefaultProfileId	System.QueryException: No such column 'FlowDefaultProfileId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	63.0	dynamic-select	AuthProvider	FlowDefaultAccountId	System.QueryException: No such column 'FlowDefaultAccountId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	63.0	dynamic-select	AuthProvider	FlowDefaultProfileId	System.QueryException: No such column 'FlowDefaultProfileId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	63.0	dynamic-where	AuthProvider	FlowDefaultAccountId	System.QueryException: No such column 'FlowDefaultAccountId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	63.0	dynamic-where	AuthProvider	FlowDefaultProfileId	System.QueryException: No such column 'FlowDefaultProfileId' on entity 'AuthProvider'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+fixture-fb870f2aa1924f9777ad	64.0	dynamic-order	AuthProvider	FlowDefaultAccountId	ok
+fixture-fb870f2aa1924f9777ad	64.0	dynamic-order	AuthProvider	FlowDefaultProfileId	ok
+fixture-fb870f2aa1924f9777ad	64.0	dynamic-select	AuthProvider	FlowDefaultAccountId	ok
+fixture-fb870f2aa1924f9777ad	64.0	dynamic-select	AuthProvider	FlowDefaultProfileId	ok
+fixture-fb870f2aa1924f9777ad	64.0	dynamic-where	AuthProvider	FlowDefaultAccountId	ok
+fixture-fb870f2aa1924f9777ad	64.0	dynamic-where	AuthProvider	FlowDefaultProfileId	ok
+fixture-fb870f2aa1924f9777ad	65.0	dynamic-order	AuthProvider	FlowDefaultAccountId	ok
+fixture-fb870f2aa1924f9777ad	65.0	dynamic-order	AuthProvider	FlowDefaultProfileId	ok
+fixture-fb870f2aa1924f9777ad	65.0	dynamic-select	AuthProvider	FlowDefaultAccountId	ok
+fixture-fb870f2aa1924f9777ad	65.0	dynamic-select	AuthProvider	FlowDefaultProfileId	ok
+fixture-fb870f2aa1924f9777ad	65.0	dynamic-where	AuthProvider	FlowDefaultAccountId	ok
+fixture-fb870f2aa1924f9777ad	65.0	dynamic-where	AuthProvider	FlowDefaultProfileId	ok
+fixture-fb870f2aa1924f9777ad	66.0	dynamic-order	AuthProvider	FlowDefaultAccountId	ok
+fixture-fb870f2aa1924f9777ad	66.0	dynamic-order	AuthProvider	FlowDefaultProfileId	ok
+fixture-fb870f2aa1924f9777ad	66.0	dynamic-select	AuthProvider	FlowDefaultAccountId	ok
+fixture-fb870f2aa1924f9777ad	66.0	dynamic-select	AuthProvider	FlowDefaultProfileId	ok
+fixture-fb870f2aa1924f9777ad	66.0	dynamic-where	AuthProvider	FlowDefaultAccountId	ok
+fixture-fb870f2aa1924f9777ad	66.0	dynamic-where	AuthProvider	FlowDefaultProfileId	ok
+fixture-fb870f2aa1924f9777ad	67.0	dynamic-order	AuthProvider	FlowDefaultAccountId	ok
+fixture-fb870f2aa1924f9777ad	67.0	dynamic-order	AuthProvider	FlowDefaultProfileId	ok
+fixture-fb870f2aa1924f9777ad	67.0	dynamic-select	AuthProvider	FlowDefaultAccountId	ok
+fixture-fb870f2aa1924f9777ad	67.0	dynamic-select	AuthProvider	FlowDefaultProfileId	ok
+fixture-fb870f2aa1924f9777ad	67.0	dynamic-where	AuthProvider	FlowDefaultAccountId	ok
+fixture-fb870f2aa1924f9777ad	67.0	dynamic-where	AuthProvider	FlowDefaultProfileId	ok
+fixture-fb870f2aa1924f9777ad	68.0	dynamic-order	AuthProvider	FlowDefaultAccountId	ok
+fixture-fb870f2aa1924f9777ad	68.0	dynamic-order	AuthProvider	FlowDefaultProfileId	ok
+fixture-fb870f2aa1924f9777ad	68.0	dynamic-select	AuthProvider	FlowDefaultAccountId	ok
+fixture-fb870f2aa1924f9777ad	68.0	dynamic-select	AuthProvider	FlowDefaultProfileId	ok
+fixture-fb870f2aa1924f9777ad	68.0	dynamic-where	AuthProvider	FlowDefaultAccountId	ok
+fixture-fb870f2aa1924f9777ad	68.0	dynamic-where	AuthProvider	FlowDefaultProfileId	ok
+loose-029f4083df8c4566039d7ca1	56.0	describe	TimeSlot	RecordsetFilterCriteriaId	false
+loose-029f4083df8c4566039d7ca1	57.0	describe	TimeSlot	RecordsetFilterCriteriaId	true
+loose-034d4171d8d061e63b61dbf8	51.0	describe	WorkCapacityLimit	ServiceTerritoryId	false
+loose-034d4171d8d061e63b61dbf8	52.0	describe	WorkCapacityLimit	ServiceTerritoryId	false
+loose-034d4171d8d061e63b61dbf8	53.0	describe	WorkCapacityLimit	ServiceTerritoryId	false
+loose-034d4171d8d061e63b61dbf8	54.0	describe	WorkCapacityLimit	ServiceTerritoryId	false
+loose-03abd93693f12bb16f23bbef	50.0	describe	DevopsEnvDeployment	CheckDeployRequestInfoId	false
+loose-03abd93693f12bb16f23bbef	51.0	describe	DevopsEnvDeployment	CheckDeployRequestInfoId	false
+loose-03abd93693f12bb16f23bbef	52.0	describe	DevopsEnvDeployment	CheckDeployRequestInfoId	false
+loose-03abd93693f12bb16f23bbef	53.0	describe	DevopsEnvDeployment	CheckDeployRequestInfoId	false
+loose-03abd93693f12bb16f23bbef	54.0	describe	DevopsEnvDeployment	CheckDeployRequestInfoId	false
+loose-03abd93693f12bb16f23bbef	55.0	describe	DevopsEnvDeployment	CheckDeployRequestInfoId	false
+loose-03abd93693f12bb16f23bbef	56.0	describe	DevopsEnvDeployment	CheckDeployRequestInfoId	false
+loose-03abd93693f12bb16f23bbef	57.0	describe	DevopsEnvDeployment	CheckDeployRequestInfoId	false
+loose-03abd93693f12bb16f23bbef	58.0	describe	DevopsEnvDeployment	CheckDeployRequestInfoId	false
+loose-03abd93693f12bb16f23bbef	59.0	describe	DevopsEnvDeployment	CheckDeployRequestInfoId	false
+loose-03abd93693f12bb16f23bbef	60.0	describe	DevopsEnvDeployment	CheckDeployRequestInfoId	false
+loose-03abd93693f12bb16f23bbef	61.0	describe	DevopsEnvDeployment	CheckDeployRequestInfoId	false
+loose-03abd93693f12bb16f23bbef	62.0	describe	DevopsEnvDeployment	CheckDeployRequestInfoId	false
+loose-03abd93693f12bb16f23bbef	63.0	describe	DevopsEnvDeployment	CheckDeployRequestInfoId	false
+loose-03abd93693f12bb16f23bbef	64.0	describe	DevopsEnvDeployment	CheckDeployRequestInfoId	false
+loose-06d330f66bb3ab641d21db5e	56.0	describe	ApptBundleConfig	CriteriaForAutoUnbundlingId	true
+loose-08634138b5941117cbebce2c	63.0	describe	OutboundEngmtContentRsrc	ResourceReferenceRecordId	true
+loose-08634138b5941117cbebce2c	63.0	describe	OutboundEngmtContentRsrc	TargetReferenceRecordId	true
+loose-0c7250986a37a93dc81f4390	50.0	describe	AssetAttribute	AttributePicklistValueId	false
+loose-0c7250986a37a93dc81f4390	51.0	describe	AssetAttribute	AttributePicklistValueId	false
+loose-0c7250986a37a93dc81f4390	52.0	describe	AssetAttribute	AttributePicklistValueId	false
+loose-0c7250986a37a93dc81f4390	53.0	describe	AssetAttribute	AttributePicklistValueId	false
+loose-0c7250986a37a93dc81f4390	54.0	describe	AssetAttribute	AttributePicklistValueId	false
+loose-0c7250986a37a93dc81f4390	55.0	describe	AssetAttribute	AttributePicklistValueId	false
+loose-0c7250986a37a93dc81f4390	56.0	describe	AssetAttribute	AttributePicklistValueId	false
+loose-111dbbbb062744baa3545074	50.0	describe	OauthTokenExchHandlerApp	ConnectedApplicationId	false
+loose-111dbbbb062744baa3545074	50.0	describe	OauthTokenExchHandlerApp	ExternalClientApplicationId	false
+loose-111dbbbb062744baa3545074	51.0	describe	OauthTokenExchHandlerApp	ConnectedApplicationId	false
+loose-111dbbbb062744baa3545074	51.0	describe	OauthTokenExchHandlerApp	ExternalClientApplicationId	false
+loose-111dbbbb062744baa3545074	52.0	describe	OauthTokenExchHandlerApp	ConnectedApplicationId	false
+loose-111dbbbb062744baa3545074	52.0	describe	OauthTokenExchHandlerApp	ExternalClientApplicationId	false
+loose-111dbbbb062744baa3545074	53.0	describe	OauthTokenExchHandlerApp	ConnectedApplicationId	false
+loose-111dbbbb062744baa3545074	53.0	describe	OauthTokenExchHandlerApp	ExternalClientApplicationId	false
+loose-111dbbbb062744baa3545074	54.0	describe	OauthTokenExchHandlerApp	ConnectedApplicationId	false
+loose-111dbbbb062744baa3545074	54.0	describe	OauthTokenExchHandlerApp	ExternalClientApplicationId	false
+loose-111dbbbb062744baa3545074	55.0	describe	OauthTokenExchHandlerApp	ConnectedApplicationId	false
+loose-111dbbbb062744baa3545074	55.0	describe	OauthTokenExchHandlerApp	ExternalClientApplicationId	false
+loose-111dbbbb062744baa3545074	56.0	describe	OauthTokenExchHandlerApp	ConnectedApplicationId	false
+loose-111dbbbb062744baa3545074	56.0	describe	OauthTokenExchHandlerApp	ExternalClientApplicationId	false
+loose-111dbbbb062744baa3545074	57.0	describe	OauthTokenExchHandlerApp	ConnectedApplicationId	false
+loose-111dbbbb062744baa3545074	57.0	describe	OauthTokenExchHandlerApp	ExternalClientApplicationId	false
+loose-111dbbbb062744baa3545074	58.0	describe	OauthTokenExchHandlerApp	ConnectedApplicationId	false
+loose-111dbbbb062744baa3545074	58.0	describe	OauthTokenExchHandlerApp	ExternalClientApplicationId	false
+loose-111dbbbb062744baa3545074	59.0	describe	OauthTokenExchHandlerApp	ConnectedApplicationId	false
+loose-111dbbbb062744baa3545074	59.0	describe	OauthTokenExchHandlerApp	ExternalClientApplicationId	false
+loose-111dbbbb062744baa3545074	60.0	describe	OauthTokenExchHandlerApp	ConnectedApplicationId	true
+loose-111dbbbb062744baa3545074	60.0	describe	OauthTokenExchHandlerApp	ExternalClientApplicationId	true
+loose-1302a795cfeaf39faadd7267	50.0	describe	OutboundEngmtContentRsrc	ResourceReferenceRecordId	false
+loose-1302a795cfeaf39faadd7267	51.0	describe	OutboundEngmtContentRsrc	ResourceReferenceRecordId	false
+loose-1302a795cfeaf39faadd7267	52.0	describe	OutboundEngmtContentRsrc	ResourceReferenceRecordId	false
+loose-1302a795cfeaf39faadd7267	53.0	describe	OutboundEngmtContentRsrc	ResourceReferenceRecordId	false
+loose-1302a795cfeaf39faadd7267	54.0	describe	OutboundEngmtContentRsrc	ResourceReferenceRecordId	false
+loose-1302a795cfeaf39faadd7267	55.0	describe	OutboundEngmtContentRsrc	ResourceReferenceRecordId	false
+loose-1302a795cfeaf39faadd7267	56.0	describe	OutboundEngmtContentRsrc	ResourceReferenceRecordId	false
+loose-1302a795cfeaf39faadd7267	57.0	describe	OutboundEngmtContentRsrc	ResourceReferenceRecordId	false
+loose-1302a795cfeaf39faadd7267	58.0	describe	OutboundEngmtContentRsrc	ResourceReferenceRecordId	false
+loose-1302a795cfeaf39faadd7267	59.0	describe	OutboundEngmtContentRsrc	ResourceReferenceRecordId	false
+loose-1302a795cfeaf39faadd7267	60.0	describe	OutboundEngmtContentRsrc	ResourceReferenceRecordId	false
+loose-1302a795cfeaf39faadd7267	61.0	describe	OutboundEngmtContentRsrc	ResourceReferenceRecordId	false
+loose-1302a795cfeaf39faadd7267	62.0	describe	OutboundEngmtContentRsrc	ResourceReferenceRecordId	false
+loose-161795109f6c6d05633c48d9	50.0	describe	Seller	PartyId	false
+loose-161795109f6c6d05633c48d9	51.0	describe	Seller	PartyId	false
+loose-161795109f6c6d05633c48d9	52.0	describe	Seller	PartyId	false
+loose-180421c3748b3d7b09d561cc	50.0	describe	AuthProvParamFwdAllowlist	AuthProviderId	false
+loose-180421c3748b3d7b09d561cc	51.0	describe	AuthProvParamFwdAllowlist	AuthProviderId	false
+loose-180421c3748b3d7b09d561cc	52.0	describe	AuthProvParamFwdAllowlist	AuthProviderId	false
+loose-180421c3748b3d7b09d561cc	53.0	describe	AuthProvParamFwdAllowlist	AuthProviderId	false
+loose-180421c3748b3d7b09d561cc	54.0	describe	AuthProvParamFwdAllowlist	AuthProviderId	false
+loose-180421c3748b3d7b09d561cc	55.0	describe	AuthProvParamFwdAllowlist	AuthProviderId	false
+loose-180421c3748b3d7b09d561cc	56.0	describe	AuthProvParamFwdAllowlist	AuthProviderId	false
+loose-180421c3748b3d7b09d561cc	57.0	describe	AuthProvParamFwdAllowlist	AuthProviderId	false
+loose-180421c3748b3d7b09d561cc	58.0	describe	AuthProvParamFwdAllowlist	AuthProviderId	false
+loose-180421c3748b3d7b09d561cc	59.0	describe	AuthProvParamFwdAllowlist	AuthProviderId	false
+loose-180421c3748b3d7b09d561cc	60.0	describe	AuthProvParamFwdAllowlist	AuthProviderId	false
+loose-180421c3748b3d7b09d561cc	61.0	describe	AuthProvParamFwdAllowlist	AuthProviderId	false
+loose-1b153ab726cb5c6724ea3bf9	50.0	describe	FlowOrchestrationWorkItem	StepInstanceId	false
+loose-1b153ab726cb5c6724ea3bf9	51.0	describe	FlowOrchestrationWorkItem	StepInstanceId	false
+loose-1b153ab726cb5c6724ea3bf9	52.0	describe	FlowOrchestrationWorkItem	StepInstanceId	false
+loose-1b153ab726cb5c6724ea3bf9	53.0	describe	FlowOrchestrationWorkItem	StepInstanceId	false
+loose-1b153ab726cb5c6724ea3bf9	54.0	describe	FlowOrchestrationWorkItem	StepInstanceId	true
+loose-1ceb153f4c55fc65860f22fc	50.0	describe	ServiceTerritoryMember	TravelModeId	false
+loose-1ceb153f4c55fc65860f22fc	51.0	describe	ServiceTerritoryMember	TravelModeId	false
+loose-1ceb153f4c55fc65860f22fc	52.0	describe	ServiceTerritoryMember	TravelModeId	false
+loose-1ceb153f4c55fc65860f22fc	53.0	describe	ServiceTerritoryMember	TravelModeId	true
+loose-1d7f7f8b21a1d0ce10b0d053	50.0	describe	AttributeDefinition	UnitOfMeasureId	false
+loose-1d7f7f8b21a1d0ce10b0d053	51.0	describe	AttributeDefinition	UnitOfMeasureId	false
+loose-1d7f7f8b21a1d0ce10b0d053	52.0	describe	AttributeDefinition	UnitOfMeasureId	false
+loose-1d7f7f8b21a1d0ce10b0d053	53.0	describe	AttributeDefinition	UnitOfMeasureId	false
+loose-1d7f7f8b21a1d0ce10b0d053	54.0	describe	AttributeDefinition	UnitOfMeasureId	false
+loose-20a60219012f5315f06cd856	50.0	describe	WorkOrder	ProductServiceCampaignItemId	false
+loose-2153ae3e353d94448a5301be	56.0	describe	ApptBundleAggrPolicy	FilterCriteriaId	true
+loose-21b5b90fdb26bc348c8144fa	52.0	describe	AppointmentTopicTimeSlot	WorkTypeGroupId	true
+loose-21b5b90fdb26bc348c8144fa	52.0	describe	AppointmentTopicTimeSlot	WorkTypeId	true
+loose-24d1f827d60f990525ace668	50.0	describe	WorkCapacityAvailability	ServiceTerritoryId	false
+loose-24d1f827d60f990525ace668	51.0	describe	WorkCapacityAvailability	ServiceTerritoryId	false
+loose-24d1f827d60f990525ace668	52.0	describe	WorkCapacityAvailability	ServiceTerritoryId	false
+loose-24d1f827d60f990525ace668	53.0	describe	WorkCapacityAvailability	ServiceTerritoryId	false
+loose-24d1f827d60f990525ace668	54.0	describe	WorkCapacityAvailability	ServiceTerritoryId	false
+loose-24d1f827d60f990525ace668	55.0	describe	WorkCapacityAvailability	ServiceTerritoryId	false
+loose-24d1f827d60f990525ace668	56.0	describe	WorkCapacityAvailability	ServiceTerritoryId	false
+loose-24d1f827d60f990525ace668	57.0	describe	WorkCapacityAvailability	ServiceTerritoryId	false
+loose-26ed3ff62543f03f4ac9f65c	51.0	describe	WorkOrderLineItem	ProductServiceCampaignItemId	true
+loose-27e25fb643dce683e6941d33	50.0	describe	AttributeDefinition	PicklistId	false
+loose-27e25fb643dce683e6941d33	51.0	describe	AttributeDefinition	PicklistId	false
+loose-27e25fb643dce683e6941d33	52.0	describe	AttributeDefinition	PicklistId	false
+loose-27e25fb643dce683e6941d33	53.0	describe	AttributeDefinition	PicklistId	false
+loose-27e25fb643dce683e6941d33	54.0	describe	AttributeDefinition	PicklistId	false
+loose-27e25fb643dce683e6941d33	55.0	describe	AttributeDefinition	PicklistId	false
+loose-27e25fb643dce683e6941d33	56.0	describe	AttributeDefinition	PicklistId	false
+loose-288c7e54cae0131ce2791708	50.0	describe	TimeSlot	RecordsetFilterCriteriaId	false
+loose-288c7e54cae0131ce2791708	51.0	describe	TimeSlot	RecordsetFilterCriteriaId	false
+loose-288c7e54cae0131ce2791708	52.0	describe	TimeSlot	RecordsetFilterCriteriaId	false
+loose-288c7e54cae0131ce2791708	53.0	describe	TimeSlot	RecordsetFilterCriteriaId	false
+loose-288c7e54cae0131ce2791708	54.0	describe	TimeSlot	RecordsetFilterCriteriaId	false
+loose-288c7e54cae0131ce2791708	55.0	describe	TimeSlot	RecordsetFilterCriteriaId	false
+loose-2b019b941c18b14d019ce58a	50.0	describe	FlowOrchestrationWorkItem	RelatedRecordId	false
+loose-2b019b941c18b14d019ce58a	51.0	describe	FlowOrchestrationWorkItem	RelatedRecordId	false
+loose-2b019b941c18b14d019ce58a	52.0	describe	FlowOrchestrationWorkItem	RelatedRecordId	false
+loose-2b019b941c18b14d019ce58a	53.0	describe	FlowOrchestrationWorkItem	RelatedRecordId	false
+loose-2b019b941c18b14d019ce58a	54.0	describe	FlowOrchestrationWorkItem	RelatedRecordId	true
+loose-2b69f74b8c493034ff154078	50.0	describe	CommSubscriptionChannelType	MessagingChannelId	false
+loose-2b69f74b8c493034ff154078	50.0	describe	CommSubscriptionChannelType	MessagingChannelUsageId	false
+loose-2b69f74b8c493034ff154078	58.0	describe	CommSubscriptionChannelType	MessagingChannelId	false
+loose-2b69f74b8c493034ff154078	58.0	describe	CommSubscriptionChannelType	MessagingChannelUsageId	false
+loose-30d18f3e0f78891b1312a05d	50.0	describe	ListEmail	RelatedToId	false
+loose-30d18f3e0f78891b1312a05d	51.0	describe	ListEmail	RelatedToId	false
+loose-30d18f3e0f78891b1312a05d	52.0	describe	ListEmail	RelatedToId	false
+loose-30d18f3e0f78891b1312a05d	53.0	describe	ListEmail	RelatedToId	false
+loose-30d18f3e0f78891b1312a05d	54.0	describe	ListEmail	RelatedToId	false
+loose-30d18f3e0f78891b1312a05d	55.0	describe	ListEmail	RelatedToId	false
+loose-30d18f3e0f78891b1312a05d	56.0	describe	ListEmail	RelatedToId	false
+loose-30d18f3e0f78891b1312a05d	57.0	describe	ListEmail	RelatedToId	false
+loose-30d18f3e0f78891b1312a05d	58.0	describe	ListEmail	RelatedToId	false
+loose-30d18f3e0f78891b1312a05d	59.0	describe	ListEmail	RelatedToId	false
+loose-30d18f3e0f78891b1312a05d	60.0	describe	ListEmail	RelatedToId	true
+loose-323d7a559c2df61a91ace7ef	53.0	describe	Seller	PartyId	true
+loose-35b3ed9316c08b3f2fdccaf2	57.0	describe	AssetAttribute	AttributePicklistValueId	true
+loose-35fb8102c608d9123de66b77	56.0	describe	ContractLineOutcome	RecordsetFilterCriteriaId	false
+loose-35fb8102c608d9123de66b77	57.0	describe	ContractLineOutcome	RecordsetFilterCriteriaId	false
+loose-35fb8102c608d9123de66b77	58.0	describe	ContractLineOutcome	RecordsetFilterCriteriaId	true
+loose-370cdcbce075f7197fc762c9	50.0	describe	AlternativePaymentMethod	PaymentGatewayId	false
+loose-37d324dd8a03a2f08a1951fe	51.0	describe	WorkCapacityUsage	ServiceTerritoryId	false
+loose-37d324dd8a03a2f08a1951fe	52.0	describe	WorkCapacityUsage	ServiceTerritoryId	false
+loose-37d324dd8a03a2f08a1951fe	53.0	describe	WorkCapacityUsage	ServiceTerritoryId	false
+loose-37d324dd8a03a2f08a1951fe	54.0	describe	WorkCapacityUsage	ServiceTerritoryId	false
+loose-391d0756e8ae20e034d026ef	50.0	describe	ApptBundleConfig	CriteriaForAutoUnbundlingId	false
+loose-3e1edd10d6ab65ba0cb8d868	50.0	describe	ApptBundlePolicy	FilterCriteriaId	false
+loose-403e90092edbc98c555918d9	50.0	describe	AppointmentTopicTimeSlot	WorkTypeId	false
+loose-403e90092edbc98c555918d9	51.0	describe	AppointmentTopicTimeSlot	WorkTypeId	false
+loose-41bc8b8c06134ef5449c21fd	50.0	describe	PromptVersion	TargetRecordTypeId	false
+loose-41bc8b8c06134ef5449c21fd	51.0	describe	PromptVersion	TargetRecordTypeId	false
+loose-41bc8b8c06134ef5449c21fd	52.0	describe	PromptVersion	TargetRecordTypeId	false
+loose-447623e59cbd5e6de88d0bdf	51.0	describe	AlternativePaymentMethod	PaymentGatewayId	true
+loose-4bbf5bc3dd576c39c511c6b0	50.0	describe	ContractLineOutcome	RecordsetFilterCriteriaId	false
+loose-56e9c3361f0a1947b5c3824b	55.0	describe	MessagingSession	ConversationId	true
+loose-57a23322731dc386a09a7702	50.0	describe	ServiceAppointment	RelatedBundleId	false
+loose-57a23322731dc386a09a7702	51.0	describe	ServiceAppointment	RelatedBundleId	false
+loose-57a23322731dc386a09a7702	52.0	describe	ServiceAppointment	RelatedBundleId	false
+loose-5c252b6926abb10f2af97d81	50.0	describe	Skill	TypeId	false
+loose-5c252b6926abb10f2af97d81	51.0	describe	Skill	TypeId	false
+loose-5c252b6926abb10f2af97d81	52.0	describe	Skill	TypeId	false
+loose-5c252b6926abb10f2af97d81	53.0	describe	Skill	TypeId	false
+loose-5c252b6926abb10f2af97d81	54.0	describe	Skill	TypeId	false
+loose-5c252b6926abb10f2af97d81	55.0	describe	Skill	TypeId	false
+loose-5c252b6926abb10f2af97d81	56.0	describe	Skill	TypeId	false
+loose-5c252b6926abb10f2af97d81	57.0	describe	Skill	TypeId	false
+loose-5e5fd1f6de56f96c6207a26a	50.0	describe	MessagingEndUser	LeadId	false
+loose-5e5fd1f6de56f96c6207a26a	51.0	describe	MessagingEndUser	LeadId	false
+loose-5e5fd1f6de56f96c6207a26a	52.0	describe	MessagingEndUser	LeadId	false
+loose-5e5fd1f6de56f96c6207a26a	53.0	describe	MessagingEndUser	LeadId	false
+loose-5e5fd1f6de56f96c6207a26a	54.0	describe	MessagingEndUser	LeadId	false
+loose-5e5fd1f6de56f96c6207a26a	55.0	describe	MessagingEndUser	LeadId	false
+loose-5e5fd1f6de56f96c6207a26a	56.0	describe	MessagingEndUser	LeadId	false
+loose-5e5fd1f6de56f96c6207a26a	57.0	describe	MessagingEndUser	LeadId	true
+loose-627f66eb52bc8a1767399d03	50.0	describe	OutboundEngmtContentRsrc	TargetReferenceRecordId	false
+loose-627f66eb52bc8a1767399d03	51.0	describe	OutboundEngmtContentRsrc	TargetReferenceRecordId	false
+loose-627f66eb52bc8a1767399d03	52.0	describe	OutboundEngmtContentRsrc	TargetReferenceRecordId	false
+loose-627f66eb52bc8a1767399d03	53.0	describe	OutboundEngmtContentRsrc	TargetReferenceRecordId	false
+loose-627f66eb52bc8a1767399d03	54.0	describe	OutboundEngmtContentRsrc	TargetReferenceRecordId	false
+loose-627f66eb52bc8a1767399d03	55.0	describe	OutboundEngmtContentRsrc	TargetReferenceRecordId	false
+loose-627f66eb52bc8a1767399d03	56.0	describe	OutboundEngmtContentRsrc	TargetReferenceRecordId	false
+loose-627f66eb52bc8a1767399d03	57.0	describe	OutboundEngmtContentRsrc	TargetReferenceRecordId	false
+loose-627f66eb52bc8a1767399d03	58.0	describe	OutboundEngmtContentRsrc	TargetReferenceRecordId	false
+loose-627f66eb52bc8a1767399d03	59.0	describe	OutboundEngmtContentRsrc	TargetReferenceRecordId	false
+loose-627f66eb52bc8a1767399d03	60.0	describe	OutboundEngmtContentRsrc	TargetReferenceRecordId	false
+loose-627f66eb52bc8a1767399d03	61.0	describe	OutboundEngmtContentRsrc	TargetReferenceRecordId	false
+loose-627f66eb52bc8a1767399d03	62.0	describe	OutboundEngmtContentRsrc	TargetReferenceRecordId	false
+loose-63ea3de0e3879dd7a1dc3bc8	50.0	referenceTo	PaymentGatewayLog	ReferencedEntityId	"[""CardPaymentMethod"",""Payment"",""PaymentAuthorization"",""Refund""]"
+loose-63ea3de0e3879dd7a1dc3bc8	51.0	referenceTo	PaymentGatewayLog	ReferencedEntityId	"[""AlternativePaymentMethod"",""CardPaymentMethod"",""Payment"",""PaymentAuthAdjustment"",""PaymentAuthorization"",""Refund""]"
+loose-63ea3de0e3879dd7a1dc3bc8	52.0	referenceTo	PaymentGatewayLog	ReferencedEntityId	"[""AlternativePaymentMethod"",""CardPaymentMethod"",""Payment"",""PaymentAuthAdjustment"",""PaymentAuthorization"",""Refund""]"
+loose-63ea3de0e3879dd7a1dc3bc8	53.0	referenceTo	PaymentGatewayLog	ReferencedEntityId	"[""AlternativePaymentMethod"",""CardPaymentMethod"",""Payment"",""PaymentAuthAdjustment"",""PaymentAuthorization"",""Refund""]"
+loose-63ea3de0e3879dd7a1dc3bc8	54.0	referenceTo	PaymentGatewayLog	ReferencedEntityId	"[""AlternativePaymentMethod"",""CardPaymentMethod"",""Payment"",""PaymentAuthAdjustment"",""PaymentAuthorization"",""Refund""]"
+loose-63ea3de0e3879dd7a1dc3bc8	55.0	referenceTo	PaymentGatewayLog	ReferencedEntityId	"[""AlternativePaymentMethod"",""CardPaymentMethod"",""Payment"",""PaymentAuthAdjustment"",""PaymentAuthorization"",""Refund""]"
+loose-63ea3de0e3879dd7a1dc3bc8	56.0	referenceTo	PaymentGatewayLog	ReferencedEntityId	"[""AlternativePaymentMethod"",""CardPaymentMethod"",""Payment"",""PaymentAuthAdjustment"",""PaymentAuthorization"",""Refund""]"
+loose-63ea3de0e3879dd7a1dc3bc8	57.0	referenceTo	PaymentGatewayLog	ReferencedEntityId	"[""AlternativePaymentMethod"",""CardPaymentMethod"",""Payment"",""PaymentAuthAdjustment"",""PaymentAuthorization"",""Refund""]"
+loose-63ea3de0e3879dd7a1dc3bc8	58.0	referenceTo	PaymentGatewayLog	ReferencedEntityId	"[""AlternativePaymentMethod"",""CardPaymentMethod"",""Payment"",""PaymentAuthAdjustment"",""PaymentAuthorization"",""Refund""]"
+loose-63ea3de0e3879dd7a1dc3bc8	59.0	referenceTo	PaymentGatewayLog	ReferencedEntityId	"[""AlternativePaymentMethod"",""CardPaymentMethod"",""Payment"",""PaymentAuthAdjustment"",""PaymentAuthorization"",""Refund""]"
+loose-63ea3de0e3879dd7a1dc3bc8	60.0	referenceTo	PaymentGatewayLog	ReferencedEntityId	"[""AlternativePaymentMethod"",""CardPaymentMethod"",""Payment"",""PaymentAuthAdjustment"",""PaymentAuthorization"",""Refund""]"
+loose-63ea3de0e3879dd7a1dc3bc8	61.0	referenceTo	PaymentGatewayLog	ReferencedEntityId	"[""AlternativePaymentMethod"",""CardPaymentMethod"",""Payment"",""PaymentAuthAdjustment"",""PaymentAuthorization"",""Refund""]"
+loose-63ea3de0e3879dd7a1dc3bc8	62.0	referenceTo	PaymentGatewayLog	ReferencedEntityId	"[""AlternativePaymentMethod"",""CardPaymentMethod"",""Payment"",""PaymentAuthAdjustment"",""PaymentAuthorization"",""Refund""]"
+loose-63ea3de0e3879dd7a1dc3bc8	63.0	referenceTo	PaymentGatewayLog	ReferencedEntityId	"[""AlternativePaymentMethod"",""CardPaymentMethod"",""Payment"",""PaymentAuthAdjustment"",""PaymentAuthorization"",""Refund""]"
+loose-63ea3de0e3879dd7a1dc3bc8	64.0	referenceTo	PaymentGatewayLog	ReferencedEntityId	"[""AlternativePaymentMethod"",""CardPaymentMethod"",""Payment"",""PaymentAuthAdjustment"",""PaymentAuthorization"",""Refund""]"
+loose-63ea3de0e3879dd7a1dc3bc8	65.0	referenceTo	PaymentGatewayLog	ReferencedEntityId	"[""AlternativePaymentMethod"",""CardPaymentMethod"",""Payment"",""PaymentAuthAdjustment"",""PaymentAuthorization"",""Refund""]"
+loose-63ea3de0e3879dd7a1dc3bc8	66.0	referenceTo	PaymentGatewayLog	ReferencedEntityId	"[""AlternativePaymentMethod"",""CardPaymentMethod"",""Payment"",""PaymentAuthAdjustment"",""PaymentAuthorization"",""Refund""]"
+loose-63ea3de0e3879dd7a1dc3bc8	67.0	referenceTo	PaymentGatewayLog	ReferencedEntityId	"[""AlternativePaymentMethod"",""CardPaymentMethod"",""Payment"",""PaymentAuthAdjustment"",""PaymentAuthorization"",""Refund""]"
+loose-63ea3de0e3879dd7a1dc3bc8	68.0	referenceTo	PaymentGatewayLog	ReferencedEntityId	"[""AlternativePaymentMethod"",""CardPaymentMethod"",""Payment"",""PaymentAuthAdjustment"",""PaymentAuthorization"",""Refund""]"
+loose-6518a075c8f65c288372ca29	51.0	describe	WorkOrder	ProductServiceCampaignItemId	true
+loose-66120326095f8043fbf0d73e	50.0	describe	ScorecardMetric	ReportId	false
+loose-66120326095f8043fbf0d73e	51.0	describe	ScorecardMetric	ReportId	false
+loose-66120326095f8043fbf0d73e	52.0	describe	ScorecardMetric	ReportId	false
+loose-69d7366549f216e4f8b3f434	50.0	describe	ServiceAppointment	BundlePolicyId	false
+loose-69d7366549f216e4f8b3f434	51.0	describe	ServiceAppointment	BundlePolicyId	false
+loose-69d7366549f216e4f8b3f434	52.0	describe	ServiceAppointment	BundlePolicyId	false
+loose-6d38a982f26b07fc5159433f	50.0	describe	ApptBundleAggrPolicy	FilterCriteriaId	false
+loose-6e346c490b73dfc3c8705c27	50.0	describe	PromptVersion	ImageId	false
+loose-6f57c0fc0eb986b908abd37c	53.0	describe	ServiceAppointment	RelatedBundleId	true
+loose-6fa47a647ea543de33a2ca14	51.0	describe	ContractLineOutcome	RecordsetFilterCriteriaId	false
+loose-6fa47a647ea543de33a2ca14	52.0	describe	ContractLineOutcome	RecordsetFilterCriteriaId	false
+loose-6fa47a647ea543de33a2ca14	53.0	describe	ContractLineOutcome	RecordsetFilterCriteriaId	false
+loose-6fa47a647ea543de33a2ca14	54.0	describe	ContractLineOutcome	RecordsetFilterCriteriaId	false
+loose-6fa47a647ea543de33a2ca14	55.0	describe	ContractLineOutcome	RecordsetFilterCriteriaId	false
+loose-7182ac68013a793398b53950	50.0	describe	PromptVersion	ExperienceContextId	false
+loose-7182ac68013a793398b53950	51.0	describe	PromptVersion	ExperienceContextId	false
+loose-7182ac68013a793398b53950	52.0	describe	PromptVersion	ExperienceContextId	false
+loose-7182ac68013a793398b53950	53.0	describe	PromptVersion	ExperienceContextId	false
+loose-7182ac68013a793398b53950	54.0	describe	PromptVersion	ExperienceContextId	false
+loose-7182ac68013a793398b53950	55.0	describe	PromptVersion	ExperienceContextId	false
+loose-7182ac68013a793398b53950	56.0	describe	PromptVersion	ExperienceContextId	false
+loose-7182ac68013a793398b53950	57.0	describe	PromptVersion	ExperienceContextId	false
+loose-74652f038190b6ba0c900c0a	50.0	describe	ServiceResource	PayGroupId	false
+loose-74652f038190b6ba0c900c0a	51.0	describe	ServiceResource	PayGroupId	false
+loose-74652f038190b6ba0c900c0a	52.0	describe	ServiceResource	PayGroupId	false
+loose-74652f038190b6ba0c900c0a	53.0	describe	ServiceResource	PayGroupId	false
+loose-74652f038190b6ba0c900c0a	54.0	describe	ServiceResource	PayGroupId	false
+loose-74652f038190b6ba0c900c0a	55.0	describe	ServiceResource	PayGroupId	false
+loose-74652f038190b6ba0c900c0a	56.0	describe	ServiceResource	PayGroupId	false
+loose-74652f038190b6ba0c900c0a	57.0	describe	ServiceResource	PayGroupId	false
+loose-74652f038190b6ba0c900c0a	58.0	describe	ServiceResource	PayGroupId	false
+loose-74652f038190b6ba0c900c0a	59.0	describe	ServiceResource	PayGroupId	false
+loose-74652f038190b6ba0c900c0a	60.0	describe	ServiceResource	PayGroupId	false
+loose-74652f038190b6ba0c900c0a	61.0	describe	ServiceResource	PayGroupId	false
+loose-74652f038190b6ba0c900c0a	62.0	describe	ServiceResource	PayGroupId	false
+loose-74652f038190b6ba0c900c0a	63.0	describe	ServiceResource	PayGroupId	false
+loose-74652f038190b6ba0c900c0a	64.0	describe	ServiceResource	PayGroupId	false
+loose-74652f038190b6ba0c900c0a	65.0	describe	ServiceResource	PayGroupId	false
+loose-78fd03faa7013da24d47213e	50.0	describe	MessagingSession	ConversationId	false
+loose-78fd03faa7013da24d47213e	51.0	describe	MessagingSession	ConversationId	false
+loose-78fd03faa7013da24d47213e	52.0	describe	MessagingSession	ConversationId	false
+loose-78fd03faa7013da24d47213e	53.0	describe	MessagingSession	ConversationId	false
+loose-78fd03faa7013da24d47213e	54.0	describe	MessagingSession	ConversationId	false
+loose-794fe3bdc918033855d94063	50.0	describe	MessagingSession	CampaignId	false
+loose-794fe3bdc918033855d94063	51.0	describe	MessagingSession	CampaignId	false
+loose-794fe3bdc918033855d94063	52.0	describe	MessagingSession	CampaignId	false
+loose-794fe3bdc918033855d94063	53.0	describe	MessagingSession	CampaignId	false
+loose-794fe3bdc918033855d94063	54.0	describe	MessagingSession	CampaignId	false
+loose-794fe3bdc918033855d94063	55.0	describe	MessagingSession	CampaignId	false
+loose-794fe3bdc918033855d94063	56.0	describe	MessagingSession	CampaignId	false
+loose-794fe3bdc918033855d94063	57.0	describe	MessagingSession	CampaignId	false
+loose-794fe3bdc918033855d94063	58.0	describe	MessagingSession	CampaignId	false
+loose-794fe3bdc918033855d94063	59.0	describe	MessagingSession	CampaignId	false
+loose-794fe3bdc918033855d94063	60.0	describe	MessagingSession	CampaignId	false
+loose-794fe3bdc918033855d94063	61.0	describe	MessagingSession	CampaignId	false
+loose-794fe3bdc918033855d94063	62.0	describe	MessagingSession	CampaignId	false
+loose-794fe3bdc918033855d94063	63.0	describe	MessagingSession	CampaignId	false
+loose-794fe3bdc918033855d94063	64.0	describe	MessagingSession	CampaignId	false
+loose-794fe3bdc918033855d94063	65.0	describe	MessagingSession	CampaignId	false
+loose-794fe3bdc918033855d94063	66.0	describe	MessagingSession	CampaignId	true
+loose-7970c24e7287588987489cc3	50.0	describe	MsgChannelLanguageKeyword	MessagingChannelUsageId	false
+loose-7970c24e7287588987489cc3	51.0	describe	MsgChannelLanguageKeyword	MessagingChannelUsageId	false
+loose-7970c24e7287588987489cc3	52.0	describe	MsgChannelLanguageKeyword	MessagingChannelUsageId	false
+loose-7970c24e7287588987489cc3	53.0	describe	MsgChannelLanguageKeyword	MessagingChannelUsageId	false
+loose-7970c24e7287588987489cc3	54.0	describe	MsgChannelLanguageKeyword	MessagingChannelUsageId	false
+loose-7970c24e7287588987489cc3	55.0	describe	MsgChannelLanguageKeyword	MessagingChannelUsageId	false
+loose-7970c24e7287588987489cc3	56.0	describe	MsgChannelLanguageKeyword	MessagingChannelUsageId	false
+loose-7970c24e7287588987489cc3	57.0	describe	MsgChannelLanguageKeyword	MessagingChannelUsageId	false
+loose-7970c24e7287588987489cc3	58.0	describe	MsgChannelLanguageKeyword	MessagingChannelUsageId	false
+loose-7970c24e7287588987489cc3	59.0	describe	MsgChannelLanguageKeyword	MessagingChannelUsageId	false
+loose-7970c24e7287588987489cc3	60.0	describe	MsgChannelLanguageKeyword	MessagingChannelUsageId	false
+loose-7970c24e7287588987489cc3	61.0	describe	MsgChannelLanguageKeyword	MessagingChannelUsageId	false
+loose-7970c24e7287588987489cc3	62.0	describe	MsgChannelLanguageKeyword	MessagingChannelUsageId	true
+loose-7a896b3d1b2a044235337d0e	50.0	describe	WorkOrderLineItem	ProductServiceCampaignItemId	false
+loose-807c95915c3e5f228aef4e6f	50.0	describe	WorkCapacityLimit	ServiceTerritoryId	false
+loose-888cfb87cae7077d71d02d2d	50.0	describe	DevopsEnvDeploymentMbr	ChangedById	false
+loose-888cfb87cae7077d71d02d2d	51.0	describe	DevopsEnvDeploymentMbr	ChangedById	false
+loose-888cfb87cae7077d71d02d2d	52.0	describe	DevopsEnvDeploymentMbr	ChangedById	false
+loose-888cfb87cae7077d71d02d2d	53.0	describe	DevopsEnvDeploymentMbr	ChangedById	false
+loose-888cfb87cae7077d71d02d2d	54.0	describe	DevopsEnvDeploymentMbr	ChangedById	false
+loose-888cfb87cae7077d71d02d2d	55.0	describe	DevopsEnvDeploymentMbr	ChangedById	false
+loose-888cfb87cae7077d71d02d2d	56.0	describe	DevopsEnvDeploymentMbr	ChangedById	false
+loose-888cfb87cae7077d71d02d2d	57.0	describe	DevopsEnvDeploymentMbr	ChangedById	false
+loose-888cfb87cae7077d71d02d2d	58.0	describe	DevopsEnvDeploymentMbr	ChangedById	false
+loose-888cfb87cae7077d71d02d2d	59.0	describe	DevopsEnvDeploymentMbr	ChangedById	false
+loose-888cfb87cae7077d71d02d2d	60.0	describe	DevopsEnvDeploymentMbr	ChangedById	false
+loose-888cfb87cae7077d71d02d2d	61.0	describe	DevopsEnvDeploymentMbr	ChangedById	false
+loose-888cfb87cae7077d71d02d2d	62.0	describe	DevopsEnvDeploymentMbr	ChangedById	false
+loose-888cfb87cae7077d71d02d2d	63.0	describe	DevopsEnvDeploymentMbr	ChangedById	false
+loose-888cfb87cae7077d71d02d2d	64.0	describe	DevopsEnvDeploymentMbr	ChangedById	false
+loose-92bdfb94ea05be9d485c2af5	55.0	describe	WorkCapacityUsage	ServiceTerritoryId	true
+loose-a47770a46f94c915918022be	57.0	describe	AttributeDefinition	PicklistId	true
+loose-a4e6a370a20cda612fefa0be	65.0	describe	DevopsEnvDeploymentMbr	ChangedById	true
+loose-a67791f1c77bb7aa1810a77b	58.0	describe	Skill	TypeId	true
+loose-abf09aa5afb9fbc55f455187	50.0	describe	AppointmentTopicTimeSlot	WorkTypeGroupId	false
+loose-abf09aa5afb9fbc55f455187	51.0	describe	AppointmentTopicTimeSlot	WorkTypeGroupId	false
+loose-b32fac5246ab57e8b03bd522	50.0	describe	DevopsEnvDeployment	DeployRequestInfoId	false
+loose-b32fac5246ab57e8b03bd522	51.0	describe	DevopsEnvDeployment	DeployRequestInfoId	false
+loose-b32fac5246ab57e8b03bd522	52.0	describe	DevopsEnvDeployment	DeployRequestInfoId	false
+loose-b32fac5246ab57e8b03bd522	53.0	describe	DevopsEnvDeployment	DeployRequestInfoId	false
+loose-b32fac5246ab57e8b03bd522	54.0	describe	DevopsEnvDeployment	DeployRequestInfoId	false
+loose-b32fac5246ab57e8b03bd522	55.0	describe	DevopsEnvDeployment	DeployRequestInfoId	false
+loose-b32fac5246ab57e8b03bd522	56.0	describe	DevopsEnvDeployment	DeployRequestInfoId	false
+loose-b32fac5246ab57e8b03bd522	57.0	describe	DevopsEnvDeployment	DeployRequestInfoId	false
+loose-b32fac5246ab57e8b03bd522	58.0	describe	DevopsEnvDeployment	DeployRequestInfoId	false
+loose-b32fac5246ab57e8b03bd522	59.0	describe	DevopsEnvDeployment	DeployRequestInfoId	false
+loose-b32fac5246ab57e8b03bd522	60.0	describe	DevopsEnvDeployment	DeployRequestInfoId	false
+loose-b32fac5246ab57e8b03bd522	61.0	describe	DevopsEnvDeployment	DeployRequestInfoId	false
+loose-b32fac5246ab57e8b03bd522	62.0	describe	DevopsEnvDeployment	DeployRequestInfoId	false
+loose-b32fac5246ab57e8b03bd522	63.0	describe	DevopsEnvDeployment	DeployRequestInfoId	false
+loose-b32fac5246ab57e8b03bd522	64.0	describe	DevopsEnvDeployment	DeployRequestInfoId	false
+loose-b39b11543631390c33823985	66.0	describe	ServiceResource	PayGroupId	true
+loose-b63c4d6a8aad0fc4a68399fd	50.0	describe	Swarm	CollaborationRoomId	false
+loose-b63c4d6a8aad0fc4a68399fd	51.0	describe	Swarm	CollaborationRoomId	false
+loose-b63c4d6a8aad0fc4a68399fd	52.0	describe	Swarm	CollaborationRoomId	true
+loose-b68ca2b397fa266b1e85990b	50.0	namePointing	UserAppMenuCustomization	ApplicationId	false
+loose-b68ca2b397fa266b1e85990b	50.0	referenceTo	UserAppMenuCustomization	ApplicationId	"[""ConnectedApplication""]"
+loose-b68ca2b397fa266b1e85990b	50.0	relationshipOrder	UserAppMenuCustomization	ApplicationId	null
+loose-b68ca2b397fa266b1e85990b	51.0	namePointing	UserAppMenuCustomization	ApplicationId	false
+loose-b68ca2b397fa266b1e85990b	51.0	referenceTo	UserAppMenuCustomization	ApplicationId	"[""ConnectedApplication""]"
+loose-b68ca2b397fa266b1e85990b	52.0	namePointing	UserAppMenuCustomization	ApplicationId	false
+loose-b68ca2b397fa266b1e85990b	52.0	referenceTo	UserAppMenuCustomization	ApplicationId	"[""ConnectedApplication""]"
+loose-b68ca2b397fa266b1e85990b	52.0	relationshipOrder	UserAppMenuCustomization	ApplicationId	null
+loose-b68ca2b397fa266b1e85990b	53.0	namePointing	UserAppMenuCustomization	ApplicationId	true
+loose-b68ca2b397fa266b1e85990b	53.0	referenceTo	UserAppMenuCustomization	ApplicationId	"[""ConnectedApplication""]"
+loose-b68ca2b397fa266b1e85990b	53.0	relationshipOrder	UserAppMenuCustomization	ApplicationId	null
+loose-b68ca2b397fa266b1e85990b	54.0	namePointing	UserAppMenuCustomization	ApplicationId	true
+loose-b68ca2b397fa266b1e85990b	54.0	referenceTo	UserAppMenuCustomization	ApplicationId	"[""ConnectedApplication""]"
+loose-b68ca2b397fa266b1e85990b	55.0	namePointing	UserAppMenuCustomization	ApplicationId	true
+loose-b68ca2b397fa266b1e85990b	55.0	referenceTo	UserAppMenuCustomization	ApplicationId	"[""ConnectedApplication""]"
+loose-b68ca2b397fa266b1e85990b	56.0	namePointing	UserAppMenuCustomization	ApplicationId	true
+loose-b68ca2b397fa266b1e85990b	56.0	referenceTo	UserAppMenuCustomization	ApplicationId	"[""ConnectedApplication"",""ExternalClientApplication""]"
+loose-b68ca2b397fa266b1e85990b	56.0	relationshipOrder	UserAppMenuCustomization	ApplicationId	null
+loose-b68ca2b397fa266b1e85990b	57.0	namePointing	UserAppMenuCustomization	ApplicationId	true
+loose-b68ca2b397fa266b1e85990b	57.0	referenceTo	UserAppMenuCustomization	ApplicationId	"[""ConnectedApplication"",""ExternalClientApplication""]"
+loose-b68ca2b397fa266b1e85990b	58.0	namePointing	UserAppMenuCustomization	ApplicationId	true
+loose-b68ca2b397fa266b1e85990b	58.0	referenceTo	UserAppMenuCustomization	ApplicationId	"[""ConnectedApplication"",""ExternalClientApplication""]"
+loose-b68ca2b397fa266b1e85990b	59.0	namePointing	UserAppMenuCustomization	ApplicationId	true
+loose-b68ca2b397fa266b1e85990b	59.0	referenceTo	UserAppMenuCustomization	ApplicationId	"[""ConnectedApplication"",""ExternalClientApplication""]"
+loose-b68ca2b397fa266b1e85990b	60.0	namePointing	UserAppMenuCustomization	ApplicationId	true
+loose-b68ca2b397fa266b1e85990b	60.0	referenceTo	UserAppMenuCustomization	ApplicationId	"[""ConnectedApplication"",""ExternalClientApplication""]"
+loose-b68ca2b397fa266b1e85990b	61.0	namePointing	UserAppMenuCustomization	ApplicationId	true
+loose-b68ca2b397fa266b1e85990b	61.0	referenceTo	UserAppMenuCustomization	ApplicationId	"[""ConnectedApplication"",""ExternalClientApplication""]"
+loose-b68ca2b397fa266b1e85990b	62.0	namePointing	UserAppMenuCustomization	ApplicationId	true
+loose-b68ca2b397fa266b1e85990b	62.0	referenceTo	UserAppMenuCustomization	ApplicationId	"[""ConnectedApplication"",""ExternalClientApplication""]"
+loose-b68ca2b397fa266b1e85990b	63.0	namePointing	UserAppMenuCustomization	ApplicationId	true
+loose-b68ca2b397fa266b1e85990b	63.0	referenceTo	UserAppMenuCustomization	ApplicationId	"[""ConnectedApplication"",""ExternalClientApplication""]"
+loose-b68ca2b397fa266b1e85990b	64.0	namePointing	UserAppMenuCustomization	ApplicationId	true
+loose-b68ca2b397fa266b1e85990b	64.0	referenceTo	UserAppMenuCustomization	ApplicationId	"[""ConnectedApplication"",""ExternalClientApplication""]"
+loose-b68ca2b397fa266b1e85990b	65.0	namePointing	UserAppMenuCustomization	ApplicationId	true
+loose-b68ca2b397fa266b1e85990b	65.0	referenceTo	UserAppMenuCustomization	ApplicationId	"[""ConnectedApplication"",""ExternalClientApplication""]"
+loose-b68ca2b397fa266b1e85990b	66.0	namePointing	UserAppMenuCustomization	ApplicationId	true
+loose-b68ca2b397fa266b1e85990b	66.0	referenceTo	UserAppMenuCustomization	ApplicationId	"[""ConnectedApplication"",""ExternalClientApplication""]"
+loose-b68ca2b397fa266b1e85990b	67.0	namePointing	UserAppMenuCustomization	ApplicationId	true
+loose-b68ca2b397fa266b1e85990b	67.0	referenceTo	UserAppMenuCustomization	ApplicationId	"[""ConnectedApplication"",""ExternalClientApplication""]"
+loose-b68ca2b397fa266b1e85990b	68.0	namePointing	UserAppMenuCustomization	ApplicationId	true
+loose-b68ca2b397fa266b1e85990b	68.0	referenceTo	UserAppMenuCustomization	ApplicationId	"[""ConnectedApplication"",""ExternalClientApplication""]"
+loose-c46b2907b8665ba64ffcad03	50.0	describe	FlowOrchestrationWorkItem	ParentWorkItemId	false
+loose-c46b2907b8665ba64ffcad03	51.0	describe	FlowOrchestrationWorkItem	ParentWorkItemId	false
+loose-c46b2907b8665ba64ffcad03	52.0	describe	FlowOrchestrationWorkItem	ParentWorkItemId	false
+loose-c46b2907b8665ba64ffcad03	53.0	describe	FlowOrchestrationWorkItem	ParentWorkItemId	false
+loose-c46b2907b8665ba64ffcad03	54.0	describe	FlowOrchestrationWorkItem	ParentWorkItemId	false
+loose-c46b2907b8665ba64ffcad03	55.0	describe	FlowOrchestrationWorkItem	ParentWorkItemId	false
+loose-c46b2907b8665ba64ffcad03	56.0	describe	FlowOrchestrationWorkItem	ParentWorkItemId	false
+loose-c46b2907b8665ba64ffcad03	57.0	describe	FlowOrchestrationWorkItem	ParentWorkItemId	false
+loose-c46b2907b8665ba64ffcad03	58.0	describe	FlowOrchestrationWorkItem	ParentWorkItemId	false
+loose-c46b2907b8665ba64ffcad03	59.0	describe	FlowOrchestrationWorkItem	ParentWorkItemId	false
+loose-c46b2907b8665ba64ffcad03	60.0	describe	FlowOrchestrationWorkItem	ParentWorkItemId	false
+loose-c46b2907b8665ba64ffcad03	61.0	describe	FlowOrchestrationWorkItem	ParentWorkItemId	false
+loose-c46b2907b8665ba64ffcad03	62.0	describe	FlowOrchestrationWorkItem	ParentWorkItemId	false
+loose-c46b2907b8665ba64ffcad03	63.0	describe	FlowOrchestrationWorkItem	ParentWorkItemId	false
+loose-c46b2907b8665ba64ffcad03	64.0	describe	FlowOrchestrationWorkItem	ParentWorkItemId	false
+loose-c46b2907b8665ba64ffcad03	65.0	describe	FlowOrchestrationWorkItem	ParentWorkItemId	false
+loose-c46b2907b8665ba64ffcad03	66.0	describe	FlowOrchestrationWorkItem	ParentWorkItemId	false
+loose-c46b2907b8665ba64ffcad03	67.0	describe	FlowOrchestrationWorkItem	ParentWorkItemId	true
+loose-c8b9f64ca917e9a74f3af34a	50.0	describe	MaintenanceWorkRule	ParentMaintenancePlanId	false
+loose-ce97ea265cfa341edc1c6c67	50.0	referenceTo	ThreatDetectionFeedback	ThreatDetectionEventId	"[""ApiAnomalyEventStore"",""CredentialStuffingEventStore"",""ReportAnomalyEventStore"",""SessionHijackingEventStore""]"
+loose-ce97ea265cfa341edc1c6c67	51.0	referenceTo	ThreatDetectionFeedback	ThreatDetectionEventId	"[""ApiAnomalyEventStore"",""CredentialStuffingEventStore"",""ReportAnomalyEventStore"",""SessionHijackingEventStore""]"
+loose-ce97ea265cfa341edc1c6c67	52.0	referenceTo	ThreatDetectionFeedback	ThreatDetectionEventId	"[""ApiAnomalyEventStore"",""CredentialStuffingEventStore"",""ReportAnomalyEventStore"",""SessionHijackingEventStore""]"
+loose-ce97ea265cfa341edc1c6c67	53.0	referenceTo	ThreatDetectionFeedback	ThreatDetectionEventId	"[""ApiAnomalyEventStore"",""CredentialStuffingEventStore"",""ReportAnomalyEventStore"",""SessionHijackingEventStore""]"
+loose-ce97ea265cfa341edc1c6c67	54.0	referenceTo	ThreatDetectionFeedback	ThreatDetectionEventId	"[""ApiAnomalyEventStore"",""CredentialStuffingEventStore"",""ReportAnomalyEventStore"",""SessionHijackingEventStore""]"
+loose-ce97ea265cfa341edc1c6c67	55.0	referenceTo	ThreatDetectionFeedback	ThreatDetectionEventId	"[""ApiAnomalyEventStore"",""CredentialStuffingEventStore"",""ReportAnomalyEventStore"",""SessionHijackingEventStore""]"
+loose-ce97ea265cfa341edc1c6c67	56.0	referenceTo	ThreatDetectionFeedback	ThreatDetectionEventId	"[""ApiAnomalyEventStore"",""CredentialStuffingEventStore"",""ReportAnomalyEventStore"",""SessionHijackingEventStore""]"
+loose-ce97ea265cfa341edc1c6c67	57.0	referenceTo	ThreatDetectionFeedback	ThreatDetectionEventId	"[""ApiAnomalyEventStore"",""CredentialStuffingEventStore"",""ReportAnomalyEventStore"",""SessionHijackingEventStore""]"
+loose-ce97ea265cfa341edc1c6c67	58.0	referenceTo	ThreatDetectionFeedback	ThreatDetectionEventId	"[""ApiAnomalyEventStore"",""CredentialStuffingEventStore"",""ReportAnomalyEventStore"",""SessionHijackingEventStore""]"
+loose-ce97ea265cfa341edc1c6c67	59.0	referenceTo	ThreatDetectionFeedback	ThreatDetectionEventId	"[""ApiAnomalyEventStore"",""CredentialStuffingEventStore"",""ReportAnomalyEventStore"",""SessionHijackingEventStore""]"
+loose-ce97ea265cfa341edc1c6c67	60.0	referenceTo	ThreatDetectionFeedback	ThreatDetectionEventId	"[""ApiAnomalyEventStore"",""CredentialStuffingEventStore"",""GuestUserAnomalyEventStore"",""ReportAnomalyEventStore"",""SessionHijackingEventStore""]"
+loose-ce97ea265cfa341edc1c6c67	61.0	referenceTo	ThreatDetectionFeedback	ThreatDetectionEventId	"[""ApiAnomalyEventStore"",""CredentialStuffingEventStore"",""GuestUserAnomalyEventStore"",""ReportAnomalyEventStore"",""SessionHijackingEventStore""]"
+loose-ce97ea265cfa341edc1c6c67	62.0	referenceTo	ThreatDetectionFeedback	ThreatDetectionEventId	"[""ApiAnomalyEventStore"",""CredentialStuffingEventStore"",""GuestUserAnomalyEventStore"",""ReportAnomalyEventStore"",""SessionHijackingEventStore""]"
+loose-ce97ea265cfa341edc1c6c67	63.0	referenceTo	ThreatDetectionFeedback	ThreatDetectionEventId	"[""ApiAnomalyEventStore"",""CredentialStuffingEventStore"",""GuestUserAnomalyEventStore"",""ReportAnomalyEventStore"",""SessionHijackingEventStore""]"
+loose-ce97ea265cfa341edc1c6c67	64.0	referenceTo	ThreatDetectionFeedback	ThreatDetectionEventId	"[""ApiAnomalyEventStore"",""CredentialStuffingEventStore"",""GuestUserAnomalyEventStore"",""LoginAnomalyEventStore"",""ReportAnomalyEventStore"",""SessionHijackingEventStore""]"
+loose-ce97ea265cfa341edc1c6c67	65.0	referenceTo	ThreatDetectionFeedback	ThreatDetectionEventId	"[""ApiAnomalyEventStore"",""CredentialStuffingEventStore"",""GuestUserAnomalyEventStore"",""LoginAnomalyEventStore"",""ReportAnomalyEventStore"",""SessionHijackingEventStore""]"
+loose-ce97ea265cfa341edc1c6c67	66.0	referenceTo	ThreatDetectionFeedback	ThreatDetectionEventId	"[""ApiAnomalyEventStore"",""CredentialStuffingEventStore"",""GuestUserAnomalyEventStore"",""LoginAnomalyEventStore"",""ReportAnomalyEventStore"",""SessionHijackingEventStore"",""UniversalAnomalyEventStore""]"
+loose-ce97ea265cfa341edc1c6c67	67.0	referenceTo	ThreatDetectionFeedback	ThreatDetectionEventId	"[""ApiAnomalyEventStore"",""CredentialStuffingEventStore"",""GuestUserAnomalyEventStore"",""LoginAnomalyEventStore"",""ReportAnomalyEventStore"",""SessionHijackingEventStore"",""UniversalAnomalyEventStore""]"
+loose-ce97ea265cfa341edc1c6c67	68.0	referenceTo	ThreatDetectionFeedback	ThreatDetectionEventId	"[""ApiAnomalyEventStore"",""CredentialStuffingEventStore"",""GuestUserAnomalyEventStore"",""LoginAnomalyEventStore"",""ReportAnomalyEventStore"",""SessionHijackingEventStore"",""UniversalAnomalyEventStore""]"
+loose-d3fbdb8b73201b9114827e4e	50.0	describe	WorkCapacityUsage	ServiceTerritoryId	false
+loose-db7f8d565ef254815d57e6f0	50.0	describe	ReturnOrderLineItem	ProductServiceCampaignItemId	false
+loose-e19ba18342a6e09f1131ae30	53.0	describe	ScorecardMetric	ReportId	true
+loose-e61b2f5fce9e57b2fc49bb3d	50.0	describe	ProductServiceCampaignItem	SerializedProductId	false
+loose-e61b2f5fce9e57b2fc49bb3d	51.0	describe	ProductServiceCampaignItem	SerializedProductId	true
+loose-fd50552050c985ba827ec67f	50.0	describe	MaintenanceWorkRule	RecordsetFilterCriteriaId	false
+loose-fd50552050c985ba827ec67f	51.0	describe	MaintenanceWorkRule	RecordsetFilterCriteriaId	false
+remaining-01a09513dcd00a12ac0a222a	51.0	describe	MaintenanceWorkRule	ParentMaintenancePlanId	true
+remaining-01a09513dcd00a12ac0a222a	52.0	describe	MaintenanceWorkRule	RecordsetFilterCriteriaId	true
+remaining-0610eae318a815ce670b0b35	50.0	object-query	PrivacyRTBFRequest		System.QueryException: sObject type 'PrivacyRTBFRequest' is not supported.
+remaining-0610eae318a815ce670b0b35	51.0	object-query	PrivacyRTBFRequest		System.QueryException: sObject type 'PrivacyRTBFRequest' is not supported.
+remaining-0610eae318a815ce670b0b35	52.0	object-query	PrivacyRTBFRequest		System.QueryException: sObject type 'PrivacyRTBFRequest' is not supported.
+remaining-0610eae318a815ce670b0b35	53.0	object-query	PrivacyRTBFRequest		System.QueryException: sObject type 'PrivacyRTBFRequest' is not supported.
+remaining-0610eae318a815ce670b0b35	54.0	object-query	PrivacyRTBFRequest		System.QueryException: sObject type 'PrivacyRTBFRequest' is not supported.
+remaining-0610eae318a815ce670b0b35	55.0	object-query	PrivacyRTBFRequest		System.QueryException: sObject type 'PrivacyRTBFRequest' is not supported.
+remaining-0610eae318a815ce670b0b35	56.0	object-query	PrivacyRTBFRequest		System.QueryException: sObject type 'PrivacyRTBFRequest' is not supported.
+remaining-0610eae318a815ce670b0b35	57.0	object-query	PrivacyRTBFRequest		System.QueryException: sObject type 'PrivacyRTBFRequest' is not supported.
+remaining-0610eae318a815ce670b0b35	58.0	object-query	PrivacyRTBFRequest		System.QueryException: sObject type 'PrivacyRTBFRequest' is not supported.
+remaining-097a47f6542e89975c8e9d5a	50.0	dynamic-column	MessagingSession	CampaignId	System.QueryException: No such column 'CampaignId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	50.0	dynamic-column	MessagingSession	ConversationId	System.QueryException: No such column 'ConversationId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	51.0	dynamic-column	MessagingSession	CampaignId	System.QueryException: No such column 'CampaignId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	51.0	dynamic-column	MessagingSession	ConversationId	System.QueryException: No such column 'ConversationId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	52.0	dynamic-column	MessagingSession	CampaignId	System.QueryException: No such column 'CampaignId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	52.0	dynamic-column	MessagingSession	ConversationId	System.QueryException: No such column 'ConversationId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	53.0	dynamic-column	MessagingSession	CampaignId	System.QueryException: No such column 'CampaignId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	53.0	dynamic-column	MessagingSession	ConversationId	System.QueryException: No such column 'ConversationId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	54.0	dynamic-column	MessagingSession	CampaignId	System.QueryException: No such column 'CampaignId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	54.0	dynamic-column	MessagingSession	ConversationId	System.QueryException: No such column 'ConversationId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	55.0	dynamic-column	MessagingSession	CampaignId	System.QueryException: No such column 'CampaignId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	56.0	dynamic-column	MessagingSession	CampaignId	System.QueryException: No such column 'CampaignId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	57.0	dynamic-column	MessagingSession	CampaignId	System.QueryException: No such column 'CampaignId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	58.0	dynamic-column	MessagingSession	CampaignId	System.QueryException: No such column 'CampaignId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	59.0	dynamic-column	MessagingSession	CampaignId	System.QueryException: No such column 'CampaignId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	60.0	dynamic-column	MessagingSession	CampaignId	System.QueryException: No such column 'CampaignId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	61.0	dynamic-column	MessagingSession	CampaignId	System.QueryException: No such column 'CampaignId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	62.0	dynamic-column	MessagingSession	CampaignId	System.QueryException: No such column 'CampaignId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	63.0	dynamic-column	MessagingSession	CampaignId	System.QueryException: No such column 'CampaignId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	64.0	dynamic-column	MessagingSession	CampaignId	System.QueryException: No such column 'CampaignId' on entity 'MessagingSession'.
+remaining-097a47f6542e89975c8e9d5a	65.0	dynamic-column	MessagingSession	CampaignId	System.QueryException: No such column 'CampaignId' on entity 'MessagingSession'.
+remaining-0c72a3260cffc2b19520a3f9	50.0	describe	CalendarView	PublisherId	false
+remaining-0c72a3260cffc2b19520a3f9	51.0	describe	CalendarView	PublisherId	true
+remaining-10b927d04e3e88755bcbeb1e	50.0	object-query	ApptBundleConfig		System.QueryException: sObject type 'ApptBundleConfig' is not supported.
+remaining-12a27520f55cc8a8c8a714a1	50.0	describe	MessagingChannel	FallbackQueueId	false
+remaining-12a27520f55cc8a8c8a714a1	50.0	describe	MessagingChannel	SessionHandlerId	false
+remaining-12a27520f55cc8a8c8a714a1	51.0	describe	MessagingChannel	FallbackQueueId	false
+remaining-12a27520f55cc8a8c8a714a1	51.0	describe	MessagingChannel	SessionHandlerId	false
+remaining-12a27520f55cc8a8c8a714a1	52.0	describe	MessagingChannel	FallbackQueueId	false
+remaining-12a27520f55cc8a8c8a714a1	52.0	describe	MessagingChannel	SessionHandlerId	false
+remaining-12a27520f55cc8a8c8a714a1	53.0	describe	MessagingChannel	FallbackQueueId	false
+remaining-12a27520f55cc8a8c8a714a1	53.0	describe	MessagingChannel	SessionHandlerId	false
+remaining-12a27520f55cc8a8c8a714a1	54.0	describe	MessagingChannel	FallbackQueueId	false
+remaining-12a27520f55cc8a8c8a714a1	54.0	describe	MessagingChannel	SessionHandlerId	false
+remaining-12a27520f55cc8a8c8a714a1	55.0	describe	MessagingChannel	FallbackQueueId	false
+remaining-12a27520f55cc8a8c8a714a1	55.0	describe	MessagingChannel	SessionHandlerId	false
+remaining-12a27520f55cc8a8c8a714a1	56.0	describe	MessagingChannel	FallbackQueueId	false
+remaining-12a27520f55cc8a8c8a714a1	56.0	describe	MessagingChannel	SessionHandlerId	false
+remaining-12a27520f55cc8a8c8a714a1	57.0	describe	MessagingChannel	FallbackQueueId	false
+remaining-12a27520f55cc8a8c8a714a1	57.0	describe	MessagingChannel	SessionHandlerId	false
+remaining-12a27520f55cc8a8c8a714a1	58.0	describe	MessagingChannel	FallbackQueueId	false
+remaining-12a27520f55cc8a8c8a714a1	58.0	describe	MessagingChannel	SessionHandlerId	false
+remaining-12a27520f55cc8a8c8a714a1	59.0	describe	MessagingChannel	FallbackQueueId	false
+remaining-12a27520f55cc8a8c8a714a1	59.0	describe	MessagingChannel	SessionHandlerId	false
+remaining-12a27520f55cc8a8c8a714a1	60.0	describe	MessagingChannel	FallbackQueueId	false
+remaining-12a27520f55cc8a8c8a714a1	60.0	describe	MessagingChannel	SessionHandlerId	false
+remaining-12a27520f55cc8a8c8a714a1	61.0	describe	MessagingChannel	FallbackQueueId	false
+remaining-12a27520f55cc8a8c8a714a1	61.0	describe	MessagingChannel	SessionHandlerId	false
+remaining-12a27520f55cc8a8c8a714a1	62.0	describe	MessagingChannel	FallbackQueueId	true
+remaining-12a27520f55cc8a8c8a714a1	62.0	describe	MessagingChannel	SessionHandlerId	true
+remaining-18fcebfe2544d940951b0441	50.0	namePointing	FinanceTransaction	LegalEntityId	false
+remaining-18fcebfe2544d940951b0441	50.0	relationshipOrder	FinanceTransaction	LegalEntityId	null
+remaining-18fcebfe2544d940951b0441	51.0	namePointing	FinanceTransaction	LegalEntityId	false
+remaining-18fcebfe2544d940951b0441	52.0	namePointing	FinanceTransaction	LegalEntityId	false
+remaining-18fcebfe2544d940951b0441	52.0	relationshipOrder	FinanceTransaction	LegalEntityId	null
+remaining-18fcebfe2544d940951b0441	53.0	namePointing	FinanceTransaction	LegalEntityId	true
+remaining-18fcebfe2544d940951b0441	53.0	relationshipOrder	FinanceTransaction	LegalEntityId	null
+remaining-18fcebfe2544d940951b0441	54.0	namePointing	FinanceTransaction	LegalEntityId	true
+remaining-18fcebfe2544d940951b0441	55.0	namePointing	FinanceTransaction	LegalEntityId	true
+remaining-18fcebfe2544d940951b0441	56.0	namePointing	FinanceTransaction	LegalEntityId	true
+remaining-18fcebfe2544d940951b0441	56.0	relationshipOrder	FinanceTransaction	LegalEntityId	null
+remaining-18fcebfe2544d940951b0441	57.0	namePointing	FinanceTransaction	LegalEntityId	true
+remaining-18fcebfe2544d940951b0441	58.0	namePointing	FinanceTransaction	LegalEntityId	true
+remaining-18fcebfe2544d940951b0441	59.0	namePointing	FinanceTransaction	LegalEntityId	true
+remaining-18fcebfe2544d940951b0441	60.0	namePointing	FinanceTransaction	LegalEntityId	true
+remaining-18fcebfe2544d940951b0441	61.0	namePointing	FinanceTransaction	LegalEntityId	true
+remaining-18fcebfe2544d940951b0441	62.0	namePointing	FinanceTransaction	LegalEntityId	true
+remaining-18fcebfe2544d940951b0441	63.0	namePointing	FinanceTransaction	LegalEntityId	true
+remaining-18fcebfe2544d940951b0441	64.0	namePointing	FinanceTransaction	LegalEntityId	true
+remaining-18fcebfe2544d940951b0441	65.0	namePointing	FinanceTransaction	LegalEntityId	true
+remaining-18fcebfe2544d940951b0441	66.0	namePointing	FinanceTransaction	LegalEntityId	true
+remaining-18fcebfe2544d940951b0441	67.0	namePointing	FinanceTransaction	LegalEntityId	true
+remaining-18fcebfe2544d940951b0441	68.0	namePointing	FinanceTransaction	LegalEntityId	true
+remaining-1b3348cc7176860e3e3b0062	50.0	describe	Shift	ShiftTemplateId	false
+remaining-1b3348cc7176860e3e3b0062	51.0	describe	Shift	ShiftTemplateId	false
+remaining-1b3348cc7176860e3e3b0062	52.0	describe	Shift	ShiftTemplateId	false
+remaining-1b3348cc7176860e3e3b0062	53.0	describe	Shift	ShiftTemplateId	true
+remaining-213e58e58ff2e4afc7b465b6	50.0	dynamic-column	ReturnOrderLineItem	ProductServiceCampaignItemId	System.QueryException: No such column 'ProductServiceCampaignItemId' on entity 'ReturnOrderLineItem'.
+remaining-263ed230ca9df5b57e3a9842	50.0	object-query	AttributeDefinition		System.QueryException: sObject type 'AttributeDefinition' is not supported.
+remaining-263ed230ca9df5b57e3a9842	51.0	object-query	AttributeDefinition		System.QueryException: sObject type 'AttributeDefinition' is not supported.
+remaining-263ed230ca9df5b57e3a9842	52.0	object-query	AttributeDefinition		System.QueryException: sObject type 'AttributeDefinition' is not supported.
+remaining-263ed230ca9df5b57e3a9842	53.0	object-query	AttributeDefinition		System.QueryException: sObject type 'AttributeDefinition' is not supported.
+remaining-263ed230ca9df5b57e3a9842	54.0	object-query	AttributeDefinition		System.QueryException: sObject type 'AttributeDefinition' is not supported.
+remaining-2db122a8f2099a19f5ba894d	50.0	dynamic-column	MaintenanceWorkRule	ParentMaintenancePlanId	System.QueryException: No such column 'ParentMaintenancePlanId' on entity 'MaintenanceWorkRule'.
+remaining-2db122a8f2099a19f5ba894d	50.0	dynamic-column	MaintenanceWorkRule	RecordsetFilterCriteriaId	System.QueryException: No such column 'RecordsetFilterCriteriaId' on entity 'MaintenanceWorkRule'.
+remaining-2db122a8f2099a19f5ba894d	51.0	dynamic-column	MaintenanceWorkRule	RecordsetFilterCriteriaId	System.QueryException: No such column 'RecordsetFilterCriteriaId' on entity 'MaintenanceWorkRule'.
+remaining-2dd292aaa697b7e997d5042f	50.0	dynamic-column	ServiceResource	PayGroupId	System.QueryException: No such column 'PayGroupId' on entity 'ServiceResource'.
+remaining-2dd292aaa697b7e997d5042f	51.0	dynamic-column	ServiceResource	PayGroupId	System.QueryException: No such column 'PayGroupId' on entity 'ServiceResource'.
+remaining-2dd292aaa697b7e997d5042f	52.0	dynamic-column	ServiceResource	PayGroupId	System.QueryException: No such column 'PayGroupId' on entity 'ServiceResource'.
+remaining-2dd292aaa697b7e997d5042f	53.0	dynamic-column	ServiceResource	PayGroupId	System.QueryException: No such column 'PayGroupId' on entity 'ServiceResource'.
+remaining-2dd292aaa697b7e997d5042f	54.0	dynamic-column	ServiceResource	PayGroupId	System.QueryException: No such column 'PayGroupId' on entity 'ServiceResource'.
+remaining-2dd292aaa697b7e997d5042f	55.0	dynamic-column	ServiceResource	PayGroupId	System.QueryException: No such column 'PayGroupId' on entity 'ServiceResource'.
+remaining-2dd292aaa697b7e997d5042f	56.0	dynamic-column	ServiceResource	PayGroupId	System.QueryException: No such column 'PayGroupId' on entity 'ServiceResource'.
+remaining-2dd292aaa697b7e997d5042f	57.0	dynamic-column	ServiceResource	PayGroupId	System.QueryException: No such column 'PayGroupId' on entity 'ServiceResource'.
+remaining-2dd292aaa697b7e997d5042f	58.0	dynamic-column	ServiceResource	PayGroupId	System.QueryException: No such column 'PayGroupId' on entity 'ServiceResource'.
+remaining-2dd292aaa697b7e997d5042f	59.0	dynamic-column	ServiceResource	PayGroupId	System.QueryException: No such column 'PayGroupId' on entity 'ServiceResource'.
+remaining-2dd292aaa697b7e997d5042f	60.0	dynamic-column	ServiceResource	PayGroupId	System.QueryException: No such column 'PayGroupId' on entity 'ServiceResource'.
+remaining-2dd292aaa697b7e997d5042f	61.0	dynamic-column	ServiceResource	PayGroupId	System.QueryException: No such column 'PayGroupId' on entity 'ServiceResource'.
+remaining-2dd292aaa697b7e997d5042f	62.0	dynamic-column	ServiceResource	PayGroupId	System.QueryException: No such column 'PayGroupId' on entity 'ServiceResource'.
+remaining-2dd292aaa697b7e997d5042f	63.0	dynamic-column	ServiceResource	PayGroupId	System.QueryException: No such column 'PayGroupId' on entity 'ServiceResource'.
+remaining-2dd292aaa697b7e997d5042f	64.0	dynamic-column	ServiceResource	PayGroupId	System.QueryException: No such column 'PayGroupId' on entity 'ServiceResource'.
+remaining-2dd292aaa697b7e997d5042f	65.0	dynamic-column	ServiceResource	PayGroupId	System.QueryException: No such column 'PayGroupId' on entity 'ServiceResource'.
+remaining-30e2a872147166d55bba84ae	50.0	object-query	PaymentAuthAdjustment		System.QueryException: sObject type 'PaymentAuthAdjustment' is not supported.
+remaining-36ee80a3e9a56925901068fa	50.0	source	AuthProvider	FlowDefaultAccountId	false
+remaining-36ee80a3e9a56925901068fa	50.0	source	AuthProvider	FlowDefaultProfileId	false
+remaining-36ee80a3e9a56925901068fa	51.0	source	AuthProvider	FlowDefaultAccountId	false
+remaining-36ee80a3e9a56925901068fa	51.0	source	AuthProvider	FlowDefaultProfileId	false
+remaining-36ee80a3e9a56925901068fa	52.0	source	AuthProvider	FlowDefaultAccountId	false
+remaining-36ee80a3e9a56925901068fa	52.0	source	AuthProvider	FlowDefaultProfileId	false
+remaining-36ee80a3e9a56925901068fa	53.0	source	AuthProvider	FlowDefaultAccountId	false
+remaining-36ee80a3e9a56925901068fa	53.0	source	AuthProvider	FlowDefaultProfileId	false
+remaining-36ee80a3e9a56925901068fa	54.0	source	AuthProvider	FlowDefaultAccountId	false
+remaining-36ee80a3e9a56925901068fa	54.0	source	AuthProvider	FlowDefaultProfileId	false
+remaining-36ee80a3e9a56925901068fa	55.0	source	AuthProvider	FlowDefaultAccountId	false
+remaining-36ee80a3e9a56925901068fa	55.0	source	AuthProvider	FlowDefaultProfileId	false
+remaining-36ee80a3e9a56925901068fa	56.0	source	AuthProvider	FlowDefaultAccountId	false
+remaining-36ee80a3e9a56925901068fa	56.0	source	AuthProvider	FlowDefaultProfileId	false
+remaining-36ee80a3e9a56925901068fa	57.0	source	AuthProvider	FlowDefaultAccountId	false
+remaining-36ee80a3e9a56925901068fa	57.0	source	AuthProvider	FlowDefaultProfileId	false
+remaining-36ee80a3e9a56925901068fa	58.0	source	AuthProvider	FlowDefaultAccountId	false
+remaining-36ee80a3e9a56925901068fa	58.0	source	AuthProvider	FlowDefaultProfileId	false
+remaining-36ee80a3e9a56925901068fa	59.0	source	AuthProvider	FlowDefaultAccountId	false
+remaining-36ee80a3e9a56925901068fa	59.0	source	AuthProvider	FlowDefaultProfileId	false
+remaining-36ee80a3e9a56925901068fa	60.0	source	AuthProvider	FlowDefaultAccountId	false
+remaining-36ee80a3e9a56925901068fa	60.0	source	AuthProvider	FlowDefaultProfileId	false
+remaining-36ee80a3e9a56925901068fa	61.0	source	AuthProvider	FlowDefaultAccountId	false
+remaining-36ee80a3e9a56925901068fa	61.0	source	AuthProvider	FlowDefaultProfileId	false
+remaining-36ee80a3e9a56925901068fa	62.0	source	AuthProvider	FlowDefaultAccountId	false
+remaining-36ee80a3e9a56925901068fa	62.0	source	AuthProvider	FlowDefaultProfileId	false
+remaining-36ee80a3e9a56925901068fa	63.0	source	AuthProvider	FlowDefaultAccountId	false
+remaining-36ee80a3e9a56925901068fa	63.0	source	AuthProvider	FlowDefaultProfileId	false
+remaining-3d2cab59497198385f91b77f	50.0	object-query	OauthTokenExchHandlerApp		System.QueryException: sObject type 'OauthTokenExchHandlerApp' is not supported.
+remaining-3d2cab59497198385f91b77f	51.0	object-query	OauthTokenExchHandlerApp		System.QueryException: sObject type 'OauthTokenExchHandlerApp' is not supported.
+remaining-3d2cab59497198385f91b77f	52.0	object-query	OauthTokenExchHandlerApp		System.QueryException: sObject type 'OauthTokenExchHandlerApp' is not supported.
+remaining-3d2cab59497198385f91b77f	53.0	object-query	OauthTokenExchHandlerApp		System.QueryException: sObject type 'OauthTokenExchHandlerApp' is not supported.
+remaining-3d2cab59497198385f91b77f	54.0	object-query	OauthTokenExchHandlerApp		System.QueryException: sObject type 'OauthTokenExchHandlerApp' is not supported.
+remaining-3d2cab59497198385f91b77f	55.0	object-query	OauthTokenExchHandlerApp		System.QueryException: sObject type 'OauthTokenExchHandlerApp' is not supported.
+remaining-3d2cab59497198385f91b77f	56.0	object-query	OauthTokenExchHandlerApp		System.QueryException: sObject type 'OauthTokenExchHandlerApp' is not supported.
+remaining-3d2cab59497198385f91b77f	57.0	object-query	OauthTokenExchHandlerApp		System.QueryException: sObject type 'OauthTokenExchHandlerApp' is not supported.
+remaining-3d2cab59497198385f91b77f	58.0	object-query	OauthTokenExchHandlerApp		System.QueryException: sObject type 'OauthTokenExchHandlerApp' is not supported.
+remaining-3d2cab59497198385f91b77f	59.0	object-query	OauthTokenExchHandlerApp		System.QueryException: sObject type 'OauthTokenExchHandlerApp' is not supported.
+remaining-412a7c8e7176275155171944	50.0	object-query	OutboundEngmtContentRsrc		System.QueryException: sObject type 'OutboundEngmtContentRsrc' is not supported.
+remaining-412a7c8e7176275155171944	51.0	object-query	OutboundEngmtContentRsrc		System.QueryException: sObject type 'OutboundEngmtContentRsrc' is not supported.
+remaining-412a7c8e7176275155171944	52.0	object-query	OutboundEngmtContentRsrc		System.QueryException: sObject type 'OutboundEngmtContentRsrc' is not supported.
+remaining-412a7c8e7176275155171944	53.0	object-query	OutboundEngmtContentRsrc		System.QueryException: sObject type 'OutboundEngmtContentRsrc' is not supported.
+remaining-412a7c8e7176275155171944	54.0	object-query	OutboundEngmtContentRsrc		System.QueryException: sObject type 'OutboundEngmtContentRsrc' is not supported.
+remaining-412a7c8e7176275155171944	55.0	object-query	OutboundEngmtContentRsrc		System.QueryException: sObject type 'OutboundEngmtContentRsrc' is not supported.
+remaining-412a7c8e7176275155171944	56.0	object-query	OutboundEngmtContentRsrc		System.QueryException: sObject type 'OutboundEngmtContentRsrc' is not supported.
+remaining-412a7c8e7176275155171944	57.0	object-query	OutboundEngmtContentRsrc		System.QueryException: sObject type 'OutboundEngmtContentRsrc' is not supported.
+remaining-412a7c8e7176275155171944	58.0	object-query	OutboundEngmtContentRsrc		System.QueryException: sObject type 'OutboundEngmtContentRsrc' is not supported.
+remaining-412a7c8e7176275155171944	59.0	object-query	OutboundEngmtContentRsrc		System.QueryException: sObject type 'OutboundEngmtContentRsrc' is not supported.
+remaining-412a7c8e7176275155171944	60.0	object-query	OutboundEngmtContentRsrc		System.QueryException: sObject type 'OutboundEngmtContentRsrc' is not supported.
+remaining-412a7c8e7176275155171944	61.0	object-query	OutboundEngmtContentRsrc		System.QueryException: sObject type 'OutboundEngmtContentRsrc' is not supported.
+remaining-412a7c8e7176275155171944	62.0	object-query	OutboundEngmtContentRsrc		System.QueryException: sObject type 'OutboundEngmtContentRsrc' is not supported.
+remaining-4b3fe77466424e4571955617	50.0	referenceTo	ServiceAppointment	ParentRecordId	"[""Account"",""Asset"",""Case"",""Lead"",""Opportunity"",""WorkOrder"",""WorkOrderLineItem""]"
+remaining-4b3fe77466424e4571955617	51.0	referenceTo	ServiceAppointment	ParentRecordId	"[""Account"",""Asset"",""Case"",""Lead"",""Opportunity"",""ProductServiceCampaignItem"",""WorkOrder"",""WorkOrderLineItem""]"
+remaining-4b3fe77466424e4571955617	52.0	referenceTo	ServiceAppointment	ParentRecordId	"[""Account"",""Asset"",""Case"",""Lead"",""Opportunity"",""ProductServiceCampaignItem"",""WorkOrder"",""WorkOrderLineItem""]"
+remaining-4b3fe77466424e4571955617	53.0	describe	ServiceAppointment	BundlePolicyId	true
+remaining-4b3fe77466424e4571955617	53.0	referenceTo	ServiceAppointment	ParentRecordId	"[""Account"",""Asset"",""Case"",""Lead"",""Opportunity"",""ProductServiceCampaignItem"",""WorkOrder"",""WorkOrderLineItem""]"
+remaining-4b3fe77466424e4571955617	54.0	referenceTo	ServiceAppointment	ParentRecordId	"[""Account"",""Asset"",""Case"",""Lead"",""Opportunity"",""ProductServiceCampaignItem"",""WorkOrder"",""WorkOrderLineItem""]"
+remaining-4b3fe77466424e4571955617	55.0	referenceTo	ServiceAppointment	ParentRecordId	"[""Account"",""Asset"",""Case"",""Lead"",""Opportunity"",""ProductServiceCampaignItem"",""WorkOrder"",""WorkOrderLineItem""]"
+remaining-4b3fe77466424e4571955617	56.0	referenceTo	ServiceAppointment	ParentRecordId	"[""Account"",""Asset"",""Case"",""Lead"",""Opportunity"",""ProductServiceCampaignItem"",""WorkOrder"",""WorkOrderLineItem""]"
+remaining-4b3fe77466424e4571955617	57.0	referenceTo	ServiceAppointment	ParentRecordId	"[""Account"",""Asset"",""Case"",""Lead"",""Opportunity"",""ProductServiceCampaignItem"",""WorkOrder"",""WorkOrderLineItem""]"
+remaining-4b3fe77466424e4571955617	58.0	referenceTo	ServiceAppointment	ParentRecordId	"[""Account"",""Asset"",""Case"",""Lead"",""Opportunity"",""ProductServiceCampaignItem"",""WorkOrder"",""WorkOrderLineItem""]"
+remaining-4b3fe77466424e4571955617	59.0	referenceTo	ServiceAppointment	ParentRecordId	"[""Account"",""Asset"",""Case"",""Lead"",""Opportunity"",""ProductServiceCampaignItem"",""WorkOrder"",""WorkOrderLineItem""]"
+remaining-4b3fe77466424e4571955617	60.0	referenceTo	ServiceAppointment	ParentRecordId	"[""Account"",""Asset"",""Case"",""Lead"",""Opportunity"",""ProductServiceCampaignItem"",""WorkOrder"",""WorkOrderLineItem""]"
+remaining-4b3fe77466424e4571955617	61.0	referenceTo	ServiceAppointment	ParentRecordId	"[""Account"",""Asset"",""Case"",""Lead"",""Opportunity"",""ProductServiceCampaignItem"",""WorkOrder"",""WorkOrderLineItem""]"
+remaining-4b3fe77466424e4571955617	62.0	referenceTo	ServiceAppointment	ParentRecordId	"[""Account"",""Asset"",""Case"",""Lead"",""Opportunity"",""ProductServiceCampaignItem"",""WorkOrder"",""WorkOrderLineItem""]"
+remaining-4b3fe77466424e4571955617	63.0	referenceTo	ServiceAppointment	ParentRecordId	"[""Account"",""Asset"",""Case"",""Lead"",""Opportunity"",""ProductServiceCampaignItem"",""WorkOrder"",""WorkOrderLineItem""]"
+remaining-4b3fe77466424e4571955617	64.0	referenceTo	ServiceAppointment	ParentRecordId	"[""Account"",""Asset"",""Case"",""Lead"",""Opportunity"",""ProductServiceCampaignItem"",""WorkOrder"",""WorkOrderLineItem""]"
+remaining-4b3fe77466424e4571955617	65.0	referenceTo	ServiceAppointment	ParentRecordId	"[""Account"",""Asset"",""Case"",""Lead"",""Opportunity"",""ProductServiceCampaignItem"",""WorkOrder"",""WorkOrderLineItem""]"
+remaining-4b3fe77466424e4571955617	66.0	referenceTo	ServiceAppointment	ParentRecordId	"[""Account"",""Asset"",""Case"",""Lead"",""Opportunity"",""ProductServiceCampaignItem"",""WorkOrder"",""WorkOrderLineItem""]"
+remaining-4b3fe77466424e4571955617	67.0	referenceTo	ServiceAppointment	ParentRecordId	"[""Account"",""Asset"",""Case"",""Lead"",""Opportunity"",""ProductServiceCampaignItem"",""WorkOrder"",""WorkOrderLineItem""]"
+remaining-4b3fe77466424e4571955617	68.0	referenceTo	ServiceAppointment	ParentRecordId	"[""Account"",""Asset"",""Case"",""Lead"",""Opportunity"",""ProductServiceCampaignItem"",""WorkOrder"",""WorkOrderLineItem""]"
+remaining-4da8f659673c0fa9a316bcd6	50.0	dynamic-column	ServiceAppointment	BundlePolicyId	System.QueryException: No such column 'BundlePolicyId' on entity 'ServiceAppointment'.
+remaining-4da8f659673c0fa9a316bcd6	50.0	dynamic-column	ServiceAppointment	RelatedBundleId	System.QueryException: No such column 'RelatedBundleId' on entity 'ServiceAppointment'.
+remaining-4da8f659673c0fa9a316bcd6	51.0	dynamic-column	ServiceAppointment	BundlePolicyId	System.QueryException: No such column 'BundlePolicyId' on entity 'ServiceAppointment'.
+remaining-4da8f659673c0fa9a316bcd6	51.0	dynamic-column	ServiceAppointment	RelatedBundleId	System.QueryException: No such column 'RelatedBundleId' on entity 'ServiceAppointment'.
+remaining-4da8f659673c0fa9a316bcd6	52.0	dynamic-column	ServiceAppointment	BundlePolicyId	System.QueryException: No such column 'BundlePolicyId' on entity 'ServiceAppointment'.
+remaining-4da8f659673c0fa9a316bcd6	52.0	dynamic-column	ServiceAppointment	RelatedBundleId	System.QueryException: No such column 'RelatedBundleId' on entity 'ServiceAppointment'.
+remaining-5ace487c52c02ae0fab0d78b	50.0	dynamic-column	WorkOrder	ProductServiceCampaignItemId	System.QueryException: No such column 'ProductServiceCampaignItemId' on entity 'WorkOrder'.
+remaining-619b07dc3e2b2e346319c585	50.0	object-query	Seller		System.QueryException: sObject type 'Seller' is not supported.
+remaining-619b07dc3e2b2e346319c585	51.0	object-query	Seller		System.QueryException: sObject type 'Seller' is not supported.
+remaining-619b07dc3e2b2e346319c585	52.0	object-query	Seller		System.QueryException: sObject type 'Seller' is not supported.
+remaining-643c207df4fd39c92b9618da	50.0	dynamic-column	PromptVersion	ExperienceContextId	System.QueryException: No such column 'ExperienceContextId' on entity 'PromptVersion'.
+remaining-643c207df4fd39c92b9618da	50.0	dynamic-column	PromptVersion	ImageId	System.QueryException: No such column 'ImageId' on entity 'PromptVersion'.
+remaining-643c207df4fd39c92b9618da	50.0	dynamic-column	PromptVersion	TargetRecordTypeId	System.QueryException: No such column 'TargetRecordTypeId' on entity 'PromptVersion'.
+remaining-643c207df4fd39c92b9618da	51.0	dynamic-column	PromptVersion	ExperienceContextId	System.QueryException: No such column 'ExperienceContextId' on entity 'PromptVersion'.
+remaining-643c207df4fd39c92b9618da	51.0	dynamic-column	PromptVersion	TargetRecordTypeId	System.QueryException: No such column 'TargetRecordTypeId' on entity 'PromptVersion'.
+remaining-643c207df4fd39c92b9618da	52.0	dynamic-column	PromptVersion	ExperienceContextId	System.QueryException: No such column 'ExperienceContextId' on entity 'PromptVersion'.
+remaining-643c207df4fd39c92b9618da	52.0	dynamic-column	PromptVersion	TargetRecordTypeId	System.QueryException: No such column 'TargetRecordTypeId' on entity 'PromptVersion'.
+remaining-643c207df4fd39c92b9618da	53.0	dynamic-column	PromptVersion	ExperienceContextId	System.QueryException: No such column 'ExperienceContextId' on entity 'PromptVersion'.
+remaining-643c207df4fd39c92b9618da	54.0	dynamic-column	PromptVersion	ExperienceContextId	System.QueryException: No such column 'ExperienceContextId' on entity 'PromptVersion'.
+remaining-643c207df4fd39c92b9618da	55.0	dynamic-column	PromptVersion	ExperienceContextId	System.QueryException: No such column 'ExperienceContextId' on entity 'PromptVersion'.
+remaining-643c207df4fd39c92b9618da	56.0	dynamic-column	PromptVersion	ExperienceContextId	System.QueryException: No such column 'ExperienceContextId' on entity 'PromptVersion'.
+remaining-643c207df4fd39c92b9618da	57.0	dynamic-column	PromptVersion	ExperienceContextId	System.QueryException: No such column 'ExperienceContextId' on entity 'PromptVersion'.
+remaining-64cf6d99503de2cbd8ad04e5	50.0	dynamic-column	ServiceTerritoryMember	TravelModeId	System.QueryException: No such column 'TravelModeId' on entity 'ServiceTerritoryMember'.
+remaining-64cf6d99503de2cbd8ad04e5	51.0	dynamic-column	ServiceTerritoryMember	TravelModeId	System.QueryException: No such column 'TravelModeId' on entity 'ServiceTerritoryMember'.
+remaining-64cf6d99503de2cbd8ad04e5	52.0	dynamic-column	ServiceTerritoryMember	TravelModeId	System.QueryException: No such column 'TravelModeId' on entity 'ServiceTerritoryMember'.
+remaining-6be137cede50d00a8444e2cc	50.0	dynamic-column	Shift	ShiftTemplateId	System.QueryException: No such column 'ShiftTemplateId' on entity 'Shift'.
+remaining-6be137cede50d00a8444e2cc	51.0	dynamic-column	Shift	ShiftTemplateId	System.QueryException: No such column 'ShiftTemplateId' on entity 'Shift'.
+remaining-6be137cede50d00a8444e2cc	52.0	dynamic-column	Shift	ShiftTemplateId	System.QueryException: No such column 'ShiftTemplateId' on entity 'Shift'.
+remaining-6dcba0a6b0f7787e3920ea50	50.0	object-query	ScorecardMetric		System.QueryException: sObject type 'ScorecardMetric' is not supported.
+remaining-6dcba0a6b0f7787e3920ea50	51.0	object-query	ScorecardMetric		System.QueryException: sObject type 'ScorecardMetric' is not supported.
+remaining-6dcba0a6b0f7787e3920ea50	52.0	object-query	ScorecardMetric		System.QueryException: sObject type 'ScorecardMetric' is not supported.
+remaining-72065b40a6c447726830ae9e	50.0	object-query	Swarm		System.QueryException: sObject type 'Swarm' is not supported.
+remaining-72065b40a6c447726830ae9e	51.0	object-query	Swarm		System.QueryException: sObject type 'Swarm' is not supported.
+remaining-764a5ba2d6c3649144c6b5d5	51.0	describe	ReturnOrderLineItem	ProductServiceCampaignItemId	true
+remaining-7d306069abd9f5809484552a	50.0	object-query	WorkCapacityUsage		System.QueryException: sObject type 'WorkCapacityUsage' is not supported.
+remaining-7d306069abd9f5809484552a	51.0	object-query	WorkCapacityUsage		System.QueryException: sObject type 'WorkCapacityUsage' is not supported.
+remaining-7d306069abd9f5809484552a	52.0	object-query	WorkCapacityUsage		System.QueryException: sObject type 'WorkCapacityUsage' is not supported.
+remaining-7d306069abd9f5809484552a	53.0	object-query	WorkCapacityUsage		System.QueryException: sObject type 'WorkCapacityUsage' is not supported.
+remaining-7d306069abd9f5809484552a	54.0	object-query	WorkCapacityUsage		System.QueryException: sObject type 'WorkCapacityUsage' is not supported.
+remaining-82fc86255f673adbc152d1e7	65.0	describe	DevopsEnvDeployment	CheckDeployRequestInfoId	true
+remaining-82fc86255f673adbc152d1e7	65.0	describe	DevopsEnvDeployment	DeployRequestInfoId	true
+remaining-838b9fa8ac6d9d21503d1867	50.0	dynamic-column	MessagingChannel	FallbackQueueId	System.QueryException: No such column 'FallbackQueueId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	50.0	dynamic-column	MessagingChannel	SessionHandlerId	System.QueryException: No such column 'SessionHandlerId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	51.0	dynamic-column	MessagingChannel	FallbackQueueId	System.QueryException: No such column 'FallbackQueueId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	51.0	dynamic-column	MessagingChannel	SessionHandlerId	System.QueryException: No such column 'SessionHandlerId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	52.0	dynamic-column	MessagingChannel	FallbackQueueId	System.QueryException: No such column 'FallbackQueueId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	52.0	dynamic-column	MessagingChannel	SessionHandlerId	System.QueryException: No such column 'SessionHandlerId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	53.0	dynamic-column	MessagingChannel	FallbackQueueId	System.QueryException: No such column 'FallbackQueueId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	53.0	dynamic-column	MessagingChannel	SessionHandlerId	System.QueryException: No such column 'SessionHandlerId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	54.0	dynamic-column	MessagingChannel	FallbackQueueId	System.QueryException: No such column 'FallbackQueueId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	54.0	dynamic-column	MessagingChannel	SessionHandlerId	System.QueryException: No such column 'SessionHandlerId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	55.0	dynamic-column	MessagingChannel	FallbackQueueId	System.QueryException: No such column 'FallbackQueueId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	55.0	dynamic-column	MessagingChannel	SessionHandlerId	System.QueryException: No such column 'SessionHandlerId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	56.0	dynamic-column	MessagingChannel	FallbackQueueId	System.QueryException: No such column 'FallbackQueueId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	56.0	dynamic-column	MessagingChannel	SessionHandlerId	System.QueryException: No such column 'SessionHandlerId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	57.0	dynamic-column	MessagingChannel	FallbackQueueId	System.QueryException: No such column 'FallbackQueueId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	57.0	dynamic-column	MessagingChannel	SessionHandlerId	System.QueryException: No such column 'SessionHandlerId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	58.0	dynamic-column	MessagingChannel	FallbackQueueId	System.QueryException: No such column 'FallbackQueueId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	58.0	dynamic-column	MessagingChannel	SessionHandlerId	System.QueryException: No such column 'SessionHandlerId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	59.0	dynamic-column	MessagingChannel	FallbackQueueId	System.QueryException: No such column 'FallbackQueueId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	59.0	dynamic-column	MessagingChannel	SessionHandlerId	System.QueryException: No such column 'SessionHandlerId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	60.0	dynamic-column	MessagingChannel	FallbackQueueId	System.QueryException: No such column 'FallbackQueueId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	60.0	dynamic-column	MessagingChannel	SessionHandlerId	System.QueryException: No such column 'SessionHandlerId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	61.0	dynamic-column	MessagingChannel	FallbackQueueId	System.QueryException: No such column 'FallbackQueueId' on entity 'MessagingChannel'.
+remaining-838b9fa8ac6d9d21503d1867	61.0	dynamic-column	MessagingChannel	SessionHandlerId	System.QueryException: No such column 'SessionHandlerId' on entity 'MessagingChannel'.
+remaining-914fc88fd8d29f916fa9017b	50.0	object-query	ApptBundlePolicy		System.QueryException: sObject type 'ApptBundlePolicy' is not supported.
+remaining-a72d3977c4147ab8e5d1d3fd	50.0	object-query	ApptBundleAggrPolicy		System.QueryException: sObject type 'ApptBundleAggrPolicy' is not supported.
+remaining-a8e8fe8adf81224f7ff1b129	50.0	object-query	AlternativePaymentMethod		System.QueryException: sObject type 'AlternativePaymentMethod' is not supported.
+remaining-aa06b4226b738e2ee48273fd	50.0	object-query	AuthProvParamFwdAllowlist		System.QueryException: sObject type 'AuthProvParamFwdAllowlist' is not supported.
+remaining-aa06b4226b738e2ee48273fd	51.0	object-query	AuthProvParamFwdAllowlist		System.QueryException: sObject type 'AuthProvParamFwdAllowlist' is not supported.
+remaining-aa06b4226b738e2ee48273fd	52.0	object-query	AuthProvParamFwdAllowlist		System.QueryException: sObject type 'AuthProvParamFwdAllowlist' is not supported.
+remaining-aa06b4226b738e2ee48273fd	53.0	object-query	AuthProvParamFwdAllowlist		System.QueryException: sObject type 'AuthProvParamFwdAllowlist' is not supported.
+remaining-aa06b4226b738e2ee48273fd	54.0	object-query	AuthProvParamFwdAllowlist		System.QueryException: sObject type 'AuthProvParamFwdAllowlist' is not supported.
+remaining-aa06b4226b738e2ee48273fd	55.0	object-query	AuthProvParamFwdAllowlist		System.QueryException: sObject type 'AuthProvParamFwdAllowlist' is not supported.
+remaining-aa06b4226b738e2ee48273fd	56.0	object-query	AuthProvParamFwdAllowlist		System.QueryException: sObject type 'AuthProvParamFwdAllowlist' is not supported.
+remaining-aa06b4226b738e2ee48273fd	57.0	object-query	AuthProvParamFwdAllowlist		System.QueryException: sObject type 'AuthProvParamFwdAllowlist' is not supported.
+remaining-aa06b4226b738e2ee48273fd	58.0	object-query	AuthProvParamFwdAllowlist		System.QueryException: sObject type 'AuthProvParamFwdAllowlist' is not supported.
+remaining-aa06b4226b738e2ee48273fd	59.0	object-query	AuthProvParamFwdAllowlist		System.QueryException: sObject type 'AuthProvParamFwdAllowlist' is not supported.
+remaining-aa06b4226b738e2ee48273fd	60.0	object-query	AuthProvParamFwdAllowlist		System.QueryException: sObject type 'AuthProvParamFwdAllowlist' is not supported.
+remaining-aa06b4226b738e2ee48273fd	61.0	object-query	AuthProvParamFwdAllowlist		System.QueryException: sObject type 'AuthProvParamFwdAllowlist' is not supported.
+remaining-b1398de1e0fbfac33400d004	50.0	object-query	AssetAttribute		System.QueryException: sObject type 'AssetAttribute' is not supported.
+remaining-b1398de1e0fbfac33400d004	51.0	object-query	AssetAttribute		System.QueryException: sObject type 'AssetAttribute' is not supported.
+remaining-b1398de1e0fbfac33400d004	52.0	object-query	AssetAttribute		System.QueryException: sObject type 'AssetAttribute' is not supported.
+remaining-b5b76116569790f4c04e05af	50.0	dynamic-column	WorkOrderLineItem	ProductServiceCampaignItemId	System.QueryException: No such column 'ProductServiceCampaignItemId' on entity 'WorkOrderLineItem'.
+remaining-bdefdcd0dc894a4456d159a0	50.0	object-query	WorkCapacityLimit		System.QueryException: sObject type 'WorkCapacityLimit' is not supported.
+remaining-bdefdcd0dc894a4456d159a0	51.0	object-query	WorkCapacityLimit		System.QueryException: sObject type 'WorkCapacityLimit' is not supported.
+remaining-bdefdcd0dc894a4456d159a0	52.0	object-query	WorkCapacityLimit		System.QueryException: sObject type 'WorkCapacityLimit' is not supported.
+remaining-bdefdcd0dc894a4456d159a0	53.0	object-query	WorkCapacityLimit		System.QueryException: sObject type 'WorkCapacityLimit' is not supported.
+remaining-bdefdcd0dc894a4456d159a0	54.0	object-query	WorkCapacityLimit		System.QueryException: sObject type 'WorkCapacityLimit' is not supported.
+remaining-c2443eb893f73b1d6e7e851e	50.0	dynamic-column	MessagingEndUser	LeadId	System.QueryException: No such column 'LeadId' on entity 'MessagingEndUser'.
+remaining-c2443eb893f73b1d6e7e851e	51.0	dynamic-column	MessagingEndUser	LeadId	System.QueryException: No such column 'LeadId' on entity 'MessagingEndUser'.
+remaining-c2443eb893f73b1d6e7e851e	52.0	dynamic-column	MessagingEndUser	LeadId	System.QueryException: No such column 'LeadId' on entity 'MessagingEndUser'.
+remaining-c2443eb893f73b1d6e7e851e	53.0	dynamic-column	MessagingEndUser	LeadId	System.QueryException: No such column 'LeadId' on entity 'MessagingEndUser'.
+remaining-c2443eb893f73b1d6e7e851e	54.0	dynamic-column	MessagingEndUser	LeadId	System.QueryException: No such column 'LeadId' on entity 'MessagingEndUser'.
+remaining-c2443eb893f73b1d6e7e851e	55.0	dynamic-column	MessagingEndUser	LeadId	System.QueryException: No such column 'LeadId' on entity 'MessagingEndUser'.
+remaining-c2443eb893f73b1d6e7e851e	56.0	dynamic-column	MessagingEndUser	LeadId	System.QueryException: No such column 'LeadId' on entity 'MessagingEndUser'.
+remaining-c831d8656a19803b987cd5f2	50.0	object-query	ProductServiceCampaignItem		System.QueryException: sObject type 'ProductServiceCampaignItem' is not supported.
+remaining-ce60416dc53d604587de7bd6	50.0	dynamic-column	CalendarView	PublisherId	System.QueryException: No such column 'PublisherId' on entity 'CalendarView'.
+remaining-dfd21fa3faebcbec0ff79cf7	50.0	object-query	WorkCapacityAvailability		System.QueryException: sObject type 'WorkCapacityAvailability' is not supported.
+remaining-dfd21fa3faebcbec0ff79cf7	51.0	object-query	WorkCapacityAvailability		System.QueryException: sObject type 'WorkCapacityAvailability' is not supported.
+remaining-dfd21fa3faebcbec0ff79cf7	52.0	object-query	WorkCapacityAvailability		System.QueryException: sObject type 'WorkCapacityAvailability' is not supported.
+remaining-dfd21fa3faebcbec0ff79cf7	53.0	object-query	WorkCapacityAvailability		System.QueryException: sObject type 'WorkCapacityAvailability' is not supported.
+remaining-dfd21fa3faebcbec0ff79cf7	54.0	object-query	WorkCapacityAvailability		System.QueryException: sObject type 'WorkCapacityAvailability' is not supported.
+remaining-dfd21fa3faebcbec0ff79cf7	55.0	object-query	WorkCapacityAvailability		System.QueryException: sObject type 'WorkCapacityAvailability' is not supported.
+remaining-dfd21fa3faebcbec0ff79cf7	56.0	object-query	WorkCapacityAvailability		System.QueryException: sObject type 'WorkCapacityAvailability' is not supported.
+remaining-dfd21fa3faebcbec0ff79cf7	57.0	object-query	WorkCapacityAvailability		System.QueryException: sObject type 'WorkCapacityAvailability' is not supported.
+remaining-e02827a7921752264abd2dad	51.0	describe	PromptVersion	ImageId	true
+remaining-e02827a7921752264abd2dad	53.0	describe	PromptVersion	TargetRecordTypeId	true
+remaining-e02827a7921752264abd2dad	58.0	describe	PromptVersion	ExperienceContextId	true
+remaining-e3ad6186d0b80ce0a64e0644	50.0	dynamic-column	ListEmail	RelatedToId	System.QueryException: No such column 'RelatedToId' on entity 'ListEmail'.
+remaining-e3ad6186d0b80ce0a64e0644	51.0	dynamic-column	ListEmail	RelatedToId	System.QueryException: No such column 'RelatedToId' on entity 'ListEmail'.
+remaining-e3ad6186d0b80ce0a64e0644	52.0	dynamic-column	ListEmail	RelatedToId	System.QueryException: No such column 'RelatedToId' on entity 'ListEmail'.
+remaining-e3ad6186d0b80ce0a64e0644	53.0	dynamic-column	ListEmail	RelatedToId	System.QueryException: No such column 'RelatedToId' on entity 'ListEmail'.
+remaining-e3ad6186d0b80ce0a64e0644	54.0	dynamic-column	ListEmail	RelatedToId	System.QueryException: No such column 'RelatedToId' on entity 'ListEmail'.
+remaining-e3ad6186d0b80ce0a64e0644	55.0	dynamic-column	ListEmail	RelatedToId	System.QueryException: No such column 'RelatedToId' on entity 'ListEmail'.
+remaining-e3ad6186d0b80ce0a64e0644	56.0	dynamic-column	ListEmail	RelatedToId	System.QueryException: No such column 'RelatedToId' on entity 'ListEmail'.
+remaining-e3ad6186d0b80ce0a64e0644	57.0	dynamic-column	ListEmail	RelatedToId	System.QueryException: No such column 'RelatedToId' on entity 'ListEmail'.
+remaining-e3ad6186d0b80ce0a64e0644	58.0	dynamic-column	ListEmail	RelatedToId	System.QueryException: No such column 'RelatedToId' on entity 'ListEmail'.
+remaining-e3ad6186d0b80ce0a64e0644	59.0	dynamic-column	ListEmail	RelatedToId	System.QueryException: No such column 'RelatedToId' on entity 'ListEmail'.
+remaining-f988a55e38815012c83b4c51	50.0	object-query	AppointmentTopicTimeSlot		System.QueryException: sObject type 'AppointmentTopicTimeSlot' is not supported.
+remaining-f988a55e38815012c83b4c51	51.0	object-query	AppointmentTopicTimeSlot		System.QueryException: sObject type 'AppointmentTopicTimeSlot' is not supported.
+standard-describe-isolation-accountPortal	50.0	describe	Account	IsCustomerPortal	false
+standard-describe-isolation-accountPortal	58.0	describe	Account	IsCustomerPortal	false
+standard-describe-isolation-accountPortal	62.0	describe	Account	IsCustomerPortal	false
+standard-describe-isolation-accountPortal	68.0	describe	Account	IsCustomerPortal	false
+standard-describe-isolation-gender	50.0	describe	Lead	GenderIdentity	false
+standard-describe-isolation-gender	51.0	describe	Lead	GenderIdentity	false
+standard-describe-isolation-gender	52.0	describe	Lead	GenderIdentity	false
+standard-describe-isolation-gender	53.0	describe	Lead	GenderIdentity	false
+standard-describe-isolation-gender	54.0	describe	Lead	GenderIdentity	false
+standard-describe-isolation-gender	55.0	describe	Lead	GenderIdentity	false
+standard-describe-isolation-gender	56.0	describe	Lead	GenderIdentity	false
+standard-describe-isolation-gender	57.0	describe	Lead	GenderIdentity	true
+standard-describe-isolation-gender	58.0	describe	Lead	GenderIdentity	true
+standard-describe-isolation-gender	59.0	describe	Lead	GenderIdentity	true
+standard-describe-isolation-gender	60.0	describe	Lead	GenderIdentity	true
+standard-describe-isolation-gender	61.0	describe	Lead	GenderIdentity	true
+standard-describe-isolation-gender	62.0	describe	Lead	GenderIdentity	true
+standard-describe-isolation-gender	63.0	describe	Lead	GenderIdentity	true
+standard-describe-isolation-gender	64.0	describe	Lead	GenderIdentity	true
+standard-describe-isolation-gender	65.0	describe	Lead	GenderIdentity	true
+standard-describe-isolation-gender	66.0	describe	Lead	GenderIdentity	true
+standard-describe-isolation-gender	67.0	describe	Lead	GenderIdentity	true
+standard-describe-isolation-gender	68.0	describe	Lead	GenderIdentity	true
+standard-describe-isolation-pronouns	50.0	describe	Lead	Pronouns	false
+standard-describe-isolation-pronouns	51.0	describe	Lead	Pronouns	false
+standard-describe-isolation-pronouns	52.0	describe	Lead	Pronouns	false
+standard-describe-isolation-pronouns	53.0	describe	Lead	Pronouns	false
+standard-describe-isolation-pronouns	54.0	describe	Lead	Pronouns	false
+standard-describe-isolation-pronouns	55.0	describe	Lead	Pronouns	false
+standard-describe-isolation-pronouns	56.0	describe	Lead	Pronouns	false
+standard-describe-isolation-pronouns	57.0	describe	Lead	Pronouns	true
+standard-describe-isolation-pronouns	58.0	describe	Lead	Pronouns	true
+standard-describe-isolation-pronouns	59.0	describe	Lead	Pronouns	true
+standard-describe-isolation-pronouns	60.0	describe	Lead	Pronouns	true
+standard-describe-isolation-pronouns	61.0	describe	Lead	Pronouns	true
+standard-describe-isolation-pronouns	62.0	describe	Lead	Pronouns	true
+standard-describe-isolation-pronouns	63.0	describe	Lead	Pronouns	true
+standard-describe-isolation-pronouns	64.0	describe	Lead	Pronouns	true
+standard-describe-isolation-pronouns	65.0	describe	Lead	Pronouns	true
+standard-describe-isolation-pronouns	66.0	describe	Lead	Pronouns	true
+standard-describe-isolation-pronouns	67.0	describe	Lead	Pronouns	true
+standard-describe-isolation-pronouns	68.0	describe	Lead	Pronouns	true

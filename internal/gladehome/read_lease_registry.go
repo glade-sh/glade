@@ -43,11 +43,17 @@ func acquireReadLeaseContext(ctx context.Context, dir string, open func(string, 
 	if err := waitTryLock(ctx, installMu.TryRLock); err != nil {
 		return nil, nil, err
 	}
+	return acquireReadLeaseWithGuard(ctx, dir, open, lock, noRecovery, installMu.RUnlock)
+}
+
+// acquireReadLeaseWithGuard takes ownership of releaseGuard, which may be a
+// no-op when the caller is holding one process-wide guard for several roots.
+func acquireReadLeaseWithGuard(ctx context.Context, dir string, open func(string, int, os.FileMode) (*os.File, error), lock func(*os.File, bool) error, noRecovery bool, releaseGuard func()) (*os.File, func(), error) {
 	key := readLeaseKey(dir)
 	dirInfo, _ := os.Stat(dir)
 	lockInfo, _ := os.Stat(filepath.Join(dir, ".install.lock"))
 	if err := waitTryLock(ctx, readLeaseRegistry.mu.TryLock); err != nil {
-		installMu.RUnlock()
+		releaseGuard()
 		return nil, nil, err
 	}
 	var entry *sharedReadLease
@@ -58,7 +64,7 @@ func acquireReadLeaseContext(ctx context.Context, dir string, open func(string, 
 			lockInfo, _ = os.Stat(filepath.Join(dir, ".install.lock"))
 			if lockInfo == nil || !os.SameFile(lockInfo, candidate.lockInfo) {
 				readLeaseRegistry.mu.Unlock()
-				installMu.RUnlock()
+				releaseGuard()
 				return nil, nil, fmt.Errorf("toolchain install lock changed during read lease")
 			}
 		}
@@ -82,7 +88,7 @@ func acquireReadLeaseContext(ctx context.Context, dir string, open func(string, 
 			delete(readLeaseRegistry.roots, entry)
 		}
 		readLeaseRegistry.mu.Unlock()
-		installMu.RUnlock()
+		releaseGuard()
 	}
 	if err := waitTryLock(ctx, entry.mu.TryLock); err != nil {
 		retire()
@@ -101,7 +107,7 @@ func acquireReadLeaseContext(ctx context.Context, dir string, open func(string, 
 			}
 			return file, err
 		}
-		file, err := readInstallLockAtWithMode(dir, trackedOpen, lock, noRecovery)
+		file, err := readInstallLockAtWithMode(ctx, dir, trackedOpen, lock, noRecovery)
 		if err != nil {
 			entry.mu.Unlock()
 			retire()
@@ -129,6 +135,9 @@ func acquireReadLeaseContext(ctx context.Context, dir string, open func(string, 
 }
 
 func waitTryLock(ctx context.Context, try func() bool) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	for !try() {
 		select {
 		case <-ctx.Done():

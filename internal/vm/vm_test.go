@@ -4451,7 +4451,10 @@ Map<Id, Schema.RecordTypeInfo> byId = describe.getRecordTypeInfosById();
 Schema.RecordTypeInfo business = byName.get('Business Account');
 System.assertEquals('Business', business.getDeveloperName());
 System.assertEquals(business, byDeveloperName.get('Business'));
-System.assertEquals(business, byDeveloperName.get('business'));
+System.assertEquals(null, byDeveloperName.get('business'));
+System.assert(!byDeveloperName.containsKey('business'));
+System.assertEquals(null, byName.get('business account'));
+System.assert(!byName.containsKey('business account'));
 System.assertEquals(business, byId.get(business.getRecordTypeId()));
 System.assert(byName.keySet().contains('Business Account'));
 System.assert(byId.containsKey(business.getRecordTypeId()));
@@ -4945,6 +4948,7 @@ func TestExpandSOQLBindsKeepsBooleanAndNullLiterals(t *testing.T) {
 			return Null, errors.New("unexpected lookup")
 		},
 		nil,
+		"",
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -4979,6 +4983,7 @@ func TestExpandSOQLBindsRewritesCollectionNotEqualsToNotIn(t *testing.T) {
 			return Null, errors.New("unexpected lookup")
 		},
 		nil,
+		"",
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -5108,7 +5113,7 @@ Account account = [SELECT Id, LastModifiedById FROM Account WHERE Name = 'Acme' 
 System.assertEquals(null, account.LastModifiedById);
 System.assertEquals(null, account.get('Account.LastModifiedById'));
 System.assertEquals('LastModifiedById', Account.SObjectType.fields.getMap().get('LastModifiedById').getDescribe().getName());
-System.assertEquals('LastModifiedById', Account.SObjectType.fields.getMap().get('Account.LastModifiedById').getDescribe().getName());
+System.assertEquals(null, Account.SObjectType.fields.getMap().get('Account.LastModifiedById'));
 `)
 	if err != nil {
 		t.Fatal(err)
@@ -5131,7 +5136,7 @@ Map<String, Schema.SObjectField> fields = boardCertification.getDescribe().field
 Schema.SObjectField createdBy = fields.get('CreatedById');
 System.assertNotEquals(null, createdBy);
 System.assertEquals('CreatedById', createdBy.getDescribe().getName());
-System.assertEquals('CreatedById', fields.get('Credentialification.CreatedById').getDescribe().getName());
+System.assertEquals(null, fields.get('Credentialification.CreatedById'));
 System.assertEquals(null, fields.get('PractitionerId'));
 `)
 	if err != nil {
@@ -7950,6 +7955,7 @@ func TestTypeTextStubFormattingDoesNotApplyToOrdinaryInstances(t *testing.T) {
 
 func TestTypeTextGlobalDescribePreservesBaseCountsAndOtherDescribeMaps(t *testing.T) {
 	machine := New(nil)
+	machine.EnableLocalDescribeAliases()
 	org := storage.NewOrgState()
 	org.Objects["Widget__c"] = storage.ObjectState{Definition: storage.ObjectDefinition{APIName: "Widget__c"}}
 	machine.SetOrg(&org)

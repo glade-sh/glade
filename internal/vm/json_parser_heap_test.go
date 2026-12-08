@@ -21,7 +21,7 @@ func TestJSONParserStrictHeapIdentity(t *testing.T) {
 		}
 	}
 	got := fmt.Sprintf("%x", sha256.Sum256([]byte(transcript)))
-	if got != "5553aa576f9b7de6771865f175209df601586acebc4a5c4bfb648c8682d0f52d" {
+	if got != "834a669c3bce1250ab65399ea8511a822c58523c82057a49689c079d547fc505" {
 		t.Fatalf("heap digest %s; transcript %s", got, transcript)
 	}
 }

@@ -292,8 +292,14 @@ func IsVersionedPlatformChildRelationship(parent, child, field string) bool {
 }
 
 // PlatformChildRelationshipAvailableAtVersion applies the same source boundary
-// when an edge is already present in a loaded or persisted schema.
+// when an edge is already present in a loaded or persisted schema. It
+// compares the edge name without installing either object.
 func PlatformChildRelationshipAvailableAtVersion(parent, child, field, api string) bool {
+	// Children of an object that does not exist yet are absent too. Native
+	// OutboundEngmtContentRsrc is first present at API 63.0.
+	if strings.EqualFold(child, "outboundengmtcontentrsrc") && !apexversion.AtLeast(strings.TrimPrefix(api, "v"), 63) {
+		return false
+	}
 	for _, edge := range versionedPlatformChildRelationships {
 		if strings.EqualFold(parent, edge.parent) && strings.EqualFold(child, edge.child) && strings.EqualFold(field, edge.field) {
 			return apexversion.AtLeast(strings.TrimPrefix(api, "v"), edge.since)

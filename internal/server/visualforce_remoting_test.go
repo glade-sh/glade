@@ -20,6 +20,7 @@ func TestHandleVisualforceRemotingDispatchesRemoteAction(t *testing.T) {
     return 'echo:' + name;
   }
 }`)
+	srv.Source.Project = visualforceProjectWithRejectedSibling(t, srv.Source.Project.Root)
 
 	body := remotingEnvelopeWithViewState(t, srv, `[{"action":"AjaxController","method":"echo","data":["trail"],"type":"rpc","tid":3}]`)
 	req := httptest.NewRequest(http.MethodPost, "/apex/Remote/remoting", strings.NewReader(body))
@@ -353,6 +354,7 @@ func TestHandleVisualforceRemoteObjectsDispatchesCRUD(t *testing.T) {
     <apex:remoteObjectModel name="Account" fields="Id,Name"/>
   </apex:remoteObjects>
 </apex:page>`, "")
+	srv.Source.Project = visualforceProjectWithRejectedSibling(t, srv.Source.Project.Root)
 	org := testOrg()
 	account := org.Objects["Account"]
 	account.Definition.KeyPrefix = "001"

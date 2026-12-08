@@ -36,6 +36,7 @@ type lspProjectLoader struct {
 	artifacts    typesys.BuildArtifacts
 	cacheAllowed bool
 	state        *sema.IncrementalState
+	cacheScope   func() (release func())
 	mu           sync.Mutex
 }
 
@@ -48,7 +49,16 @@ func loadLSPProject(root string) (typesys.Index, func(typesys.Index) sema.Result
 }
 
 func newLSPProjectLoader(root string) (*lspProjectLoader, error) {
-	l := &lspProjectLoader{root: root, cacheAllowed: apextest.ResolveDiskRuntimeCachePolicy(apextest.Options{}).Enabled, state: sema.NewIncrementalState()}
+	return newLSPProjectLoaderWithCacheScope(root, nil)
+}
+
+func newLSPProjectLoaderWithCacheScope(root string, cacheScope func() func()) (*lspProjectLoader, error) {
+	l := &lspProjectLoader{
+		root:         root,
+		cacheAllowed: apextest.ResolveDiskRuntimeCachePolicy(apextest.Options{}).Enabled,
+		cacheScope:   cacheScope,
+		state:        sema.NewIncrementalState(),
+	}
 	if err := l.load(); err != nil {
 		return nil, err
 	}
@@ -69,7 +79,9 @@ func (l *lspProjectLoader) load() error {
 		return nil
 	}
 	if l.cacheAllowed {
-		frontend := frontendcache.LoadOrBuild(p, schema, func() (typesys.Index, typesys.BuildArtifacts) { return typesys.BuildWithArtifacts(p, schema) })
+		frontend := frontendcache.LoadOrBuildWithPublicationScope(p, schema, func() (typesys.Index, typesys.BuildArtifacts) {
+			return typesys.BuildWithArtifacts(p, schema)
+		}, l.cacheScope)
 		l.index, l.artifacts = frontend.Index, frontend.Artifacts
 	} else {
 		l.index, l.artifacts = typesys.BuildWithArtifacts(p, schema)
@@ -79,6 +91,13 @@ func (l *lspProjectLoader) load() error {
 
 func (l *lspProjectLoader) analyzer(artifacts typesys.BuildArtifacts) func(typesys.Index) sema.Result {
 	return func(index typesys.Index) sema.Result {
+		if l.cacheScope != nil {
+			release := l.cacheScope()
+			if release == nil {
+				return sema.Result{}
+			}
+			defer release()
+		}
 		result, _ := cachedLSPAnalysisWithCompute(index, &artifacts, l.cacheAllowed, lspSemanticResults, func(i typesys.Index, o sema.AnalyzeOptions) sema.Result {
 			result, _ := l.state.Analyze(i, o)
 			return result
@@ -87,11 +106,11 @@ func (l *lspProjectLoader) analyzer(artifacts typesys.BuildArtifacts) func(types
 	}
 }
 
-func (l *lspProjectLoader) refreshIndex(ctx context.Context, paths []string) (typesys.Index, func(typesys.Index) sema.Result, error) {
+func (l *lspProjectLoader) refreshIndex(ctx context.Context, paths []string) (lsp.Base, error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if err := ctx.Err(); err != nil {
-		return typesys.Index{}, nil, err
+		return lsp.Base{}, err
 	}
 	if len(paths) == 1 && (strings.EqualFold(filepath.Ext(paths[0]), ".cls") || strings.EqualFold(filepath.Ext(paths[0]), ".trigger")) {
 		p, err := project.Load(l.root)
@@ -102,31 +121,31 @@ func (l *lspProjectLoader) refreshIndex(ctx context.Context, paths []string) (ty
 				if artifactErr == nil {
 					l.index, l.artifacts = next, artifacts
 					l.project = p
-					return next, l.analyzer(artifacts), nil
+					return l.base(), nil
 				}
 			}
 		}
 		if _, err := os.Stat(paths[0]); os.IsNotExist(err) {
 			if err := l.load(); err != nil {
-				return typesys.Index{}, nil, err
+				return lsp.Base{}, err
 			}
-			return l.index, l.analyzer(l.artifacts), nil
+			return l.base(), nil
 		}
 		data, parseErr := os.ReadFile(paths[0])
 		if parseErr != nil {
-			return typesys.Index{}, nil, parseErr
+			return lsp.Base{}, parseErr
 		}
 		parser := apexast.NewParser()
 		parsed := parser.ParseSource(paths[0], string(data))
 		parser.Close()
 		if len(parsed.Diagnostics) > 0 {
-			return typesys.Index{}, nil, &lsp.ParseDiagnosticsError{Path: paths[0], Digest: sha256.Sum256(data), Diagnostics: parsed.Diagnostics}
+			return lsp.Base{}, &lsp.ParseDiagnosticsError{Path: paths[0], Digest: sha256.Sum256(data), Diagnostics: parsed.Diagnostics}
 		}
 	}
 	if err := l.load(); err != nil {
-		return typesys.Index{}, nil, err
+		return lsp.Base{}, err
 	}
-	return l.index, l.analyzer(l.artifacts), nil
+	return l.base(), nil
 }
 
 func (l *lspProjectLoader) base() lsp.Base {
@@ -139,13 +158,23 @@ func (l *lspProjectLoader) refresh(ctx context.Context, request lsp.RefreshReque
 	if len(request.Created) != 0 || len(request.Deleted) != 0 {
 		paths = nil
 	}
-	_, _, err := l.refreshIndex(ctx, paths)
-	if err != nil {
-		return lsp.Base{}, err
+	// Project reads can block in the filesystem after a save. The stdio
+	// cache gate still drains any publication that started before shutdown.
+	type result struct {
+		base lsp.Base
+		err  error
 	}
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	return l.base(), nil
+	loaded := make(chan result, 1)
+	go func() {
+		base, err := l.refreshIndex(ctx, paths)
+		loaded <- result{base, err}
+	}()
+	select {
+	case r := <-loaded:
+		return r.base, r.err
+	case <-ctx.Done():
+		return lsp.Base{}, ctx.Err()
+	}
 }
 
 func (l *lspProjectLoader) analyzeOverlay(index typesys.Index, artifacts *typesys.BuildArtifacts) sema.Result {

@@ -38,8 +38,9 @@ func TestResultSnapshotDeepCopyClassifiesReferenceFields(t *testing.T) {
 		"Types":       reflect.Map,
 	})
 	assertReferenceFields("Diagnostic", diagnostic.Diagnostic{}, map[string]reflect.Kind{
-		"Range":      reflect.Pointer,
-		"NativeLine": reflect.Pointer,
+		"Range":          reflect.Pointer,
+		"NativeLine":     reflect.Pointer,
+		"NativePosition": reflect.Pointer,
 	})
 	assertReferenceFields("ProjectInfo", typesys.ProjectInfo{}, nil)
 	assertReferenceFields("Summary", Summary{}, nil)
@@ -60,9 +61,26 @@ func TestResultSnapshotDeepCopyClassifiesReferenceFields(t *testing.T) {
 	if second.Diagnostics[0].NativeLine == nil || *second.Diagnostics[0].NativeLine != -1 {
 		t.Fatal("returned mutation reached diagnostic snapshot")
 	}
-	withoutLine := EstimateResultRetainedBytes(Result{Diagnostics: []diagnostic.Diagnostic{{}}})
-	if EstimateResultRetainedBytes(second) <= withoutLine {
+	withoutNativeCoordinates := EstimateResultRetainedBytes(Result{Diagnostics: []diagnostic.Diagnostic{{}}})
+	if EstimateResultRetainedBytes(second) <= withoutNativeCoordinates {
 		t.Fatal("native-line allocation omitted from retained-byte estimate")
+	}
+
+	wantPosition := diagnostic.Position{Line: 6, Column: 14, Offset: 43}
+	position := wantPosition
+	snapshot = SnapshotResult(Result{Diagnostics: []diagnostic.Diagnostic{{NativePosition: &position}}})
+	position = diagnostic.Position{Line: 99}
+	first = snapshot.Result()
+	if got := first.Diagnostics[0].NativePosition; got == nil || *got != wantPosition {
+		t.Fatalf("native position after input mutation = %v, want %v", got, wantPosition)
+	}
+	*first.Diagnostics[0].NativePosition = diagnostic.Position{Column: 42}
+	second = snapshot.Result()
+	if got := second.Diagnostics[0].NativePosition; got == nil || *got != wantPosition {
+		t.Fatalf("native position after result mutation = %v, want %v", got, wantPosition)
+	}
+	if EstimateResultRetainedBytes(second) <= withoutNativeCoordinates {
+		t.Fatal("native-position allocation omitted from retained-byte estimate")
 	}
 }
 
@@ -94,5 +112,32 @@ func TestResultSnapshotPreservesReceiverTriviaDiagnostic(t *testing.T) {
 		if got := restored.Result().ReceiverTriviaDiagnostic; got != flag {
 			t.Fatalf("round-trip flag = %t, want %t", got, flag)
 		}
+	}
+}
+
+func TestResultSnapshotPreservesIncompatibleMethodOwner(t *testing.T) {
+	want := diagnostic.Diagnostic{Code: "GLADESEMA009", IncompatibleMethodOwner: "Dependency"}
+	publicJSON, err := json.Marshal(want)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var publicFields map[string]json.RawMessage
+	if err := json.Unmarshal(publicJSON, &publicFields); err != nil {
+		t.Fatal(err)
+	}
+	if _, present := publicFields["incompatibleMethodOwner"]; present {
+		t.Errorf("public diagnostic JSON includes incompatibleMethodOwner: %s", publicJSON)
+	}
+
+	data, err := json.Marshal(SnapshotResult(Result{Diagnostics: []diagnostic.Diagnostic{want}}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var restored ResultSnapshot
+	if err := json.Unmarshal(data, &restored); err != nil {
+		t.Fatal(err)
+	}
+	if got := restored.Result().Diagnostics; !reflect.DeepEqual(got, []diagnostic.Diagnostic{want}) {
+		t.Fatalf("cached overload diagnostic = %+v, want %+v", got, want)
 	}
 }

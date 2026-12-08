@@ -3,6 +3,7 @@ package vm
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"math/big"
 	"math/bits"
 	"sort"
@@ -12,6 +13,7 @@ import (
 	"time"
 
 	"github.com/glade-sh/glade/internal/apexlang"
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -30,6 +32,47 @@ func apexDatetimeDisplayText(instant time.Time) string {
 		}
 	}
 	return utc.Format("2006-01-02 15:04:05")
+}
+
+// The EvtTest grid rows at source APIs 50–66 concatenate a single queried
+// custom record as a typed list. Render its selected Datetime fields as Apex
+// scalar text while retaining the query's field order and the original row.
+func (vm *VM) queriedCustomDatetimeListForConcat(list Value) Value {
+	if len(list.List) != 1 || vm.testContext == nil || vm.currentTrigger ||
+		!methodHasModifier(vm.currentMethod.Modifiers, "IsTest") ||
+		!(apexversion.Range{Since: 50, Until: 67}).Allows(vm.currentMethod.APIVersion) ||
+		!list.Fields[soqlTypedInlineResultField].Bool {
+		return list
+	}
+	row := list.List[0]
+	element, listTyped := collectionElementType(list.Type)
+	if !listTyped || !strings.EqualFold(element, row.Type) || !vm.customObject(row.Type) {
+		return list
+	}
+	var fields map[string]Value
+	for name, value := range row.Fields {
+		if value.Kind != ValueObject || !strings.EqualFold(value.Type, "Datetime") ||
+			!isCustomSchemaName(name) || !vm.queriedSObjectFieldsIncludes(row, name) {
+			continue
+		}
+		_, definition, found := vm.sObjectFieldDefinition(row.Type, name)
+		if !found || definition.Type != storage.FieldDateTime {
+			continue
+		}
+		instant, err := parsePlatformDatetime(value)
+		if err != nil {
+			continue
+		}
+		if fields == nil {
+			fields = maps.Clone(row.Fields)
+		}
+		fields[name] = String(apexDatetimeDisplayText(instant))
+	}
+	if fields != nil {
+		row.Fields = fields
+		list.List = []Value{row}
+	}
+	return list
 }
 
 func (vm *VM) displayString(value Value, result *Result) (string, error) {
@@ -112,7 +155,7 @@ func (vm *VM) displayStringValue(value Value, result *Result) (Value, error) {
 	}
 	if strings.EqualFold(value.Type, "Date") {
 		if text, err := platformScalarText(value, "Date"); err == nil {
-			return String(text + " 00:00:00"), nil
+			return String(text + " " + dateDisplayTimeComponent(value)), nil
 		}
 	}
 	if strings.EqualFold(value.Type, "Datetime") {
@@ -383,6 +426,10 @@ func (vm *VM) hasDeclaredOrdinaryClassFields(value Value) bool {
 	return true
 }
 
+// dateLeakedTimeField carries the leaked GMT hour text of a pre-54
+// Date.valueOf(Datetime) conversion (api53_54_changes/org.tsv rows).
+const dateLeakedTimeField = "gladeDateLeakedTime"
+
 func stringValueOfDate(value Value) (string, error) {
 	text, err := platformScalarText(value, "Date")
 	if err != nil {
@@ -391,7 +438,20 @@ func stringValueOfDate(value Value) (string, error) {
 	if strings.EqualFold(value.Static, "Object") {
 		return text + " 00:00:00", nil
 	}
+	// Explicit String.valueOf(Date) omits the time component even when
+	// implicit formatting retains it (review_date_string native rows).
 	return text, nil
+}
+
+// dateDisplayTimeComponent reads the leaked GMT hour a pre-54
+// Date.valueOf(Datetime) conversion carries (NATIVE
+// api53_54_changes/org.tsv date_valueof rows); an ordinary Date has none
+// and displays midnight.
+func dateDisplayTimeComponent(value Value) string {
+	if raw, ok := value.Fields[dateLeakedTimeField]; ok && raw.Kind == ValueString && raw.Text != "" {
+		return raw.Text
+	}
+	return "00:00:00"
 }
 
 func (vm *VM) sObjectTypeDisplayName(typeName string) string {
@@ -459,6 +519,9 @@ const (
 	sobjectQueriedFieldsField                = "__glade_queried_fields"
 	sobjectModifiedSinceQueryField           = "__glade_modified_since_query"
 	sobjectSubqueryProjectionField           = "__glade_subquery_projection"
+	sobjectReadOnlyChildLookupField          = "__glade_readonly_child_lookup"
+	sobjectChildLookupAliasField             = "__glade_child_lookup_alias"
+	sobjectRejectChildLookupAliasField       = "__glade_reject_child_lookup_alias"
 	sobjectExplicitFieldsField               = "__glade_explicit_fields"
 	sobjectSetFieldsField                    = "__glade_set_fields"
 	sobjectUserSetFieldsField                = "__glade_user_set_fields"
@@ -470,6 +533,7 @@ const (
 	sobjectParentProjectionField             = "__glade_parent_projection"
 	sobjectStrippedChildRelationshipsField   = "__glade_stripped_child_relationships"
 	sobjectPopulatedFieldsAliasContainsField = "__glade_populated_fields_alias_contains"
+	sobjectPopulatedFieldsOrderField         = "__glade_populated_fields_order"
 	sobjectCloneMarkerField                  = "__glade_clone"
 	sobjectCloneSourceIDField                = "__glade_clone_source_id"
 	sobjectEventOperationIDField             = "__glade_event_operation_id"
@@ -477,7 +541,7 @@ const (
 )
 
 func isInternalSObjectField(field string) bool {
-	if field == sobjectEventSubscriberStorageIDField || field == sobjectPublishedEventIDField || field == jsonCapturedOwnerProjectionField || field == jsonSObjectQueryProjectionField || field == databaseAsyncLocatorField || isLexicalInstanceFieldStorage(field) {
+	if field == sobjectReadOnlyChildLookupField || field == sobjectChildLookupAliasField || field == sobjectRejectChildLookupAliasField || field == sobjectPopulatedFieldsOrderField || field == sobjectEventSubscriberStorageIDField || field == sobjectPublishedEventIDField || field == jsonCapturedOwnerProjectionField || field == jsonSObjectQueryProjectionField || field == databaseAsyncLocatorField || isLexicalInstanceFieldStorage(field) {
 		return true
 	}
 	return field == sobjectLoadedReferencesField || field == sobjectErrorsField || field == sobjectReadOnlyField || field == sobjectQueriedFieldsField || field == sobjectModifiedSinceQueryField || field == sobjectSubqueryProjectionField || field == sobjectExplicitFieldsField || field == sobjectSetFieldsField || field == sobjectUserSetFieldsField || field == sobjectDefaultedFieldsField || field == sobjectLoadedDefaultsField || field == sobjectDMLOptionsField || field == sobjectDMLAccessibleField || field == sobjectTriggerField || field == sobjectParentProjectionField || field == sobjectStrippedChildRelationshipsField || field == sobjectCloneMarkerField || field == sobjectCloneSourceIDField || field == sobjectEventOperationIDField
@@ -557,6 +621,13 @@ func vmImplicitGeneratedFieldValue(field string, value Value) bool {
 	return false
 }
 
+// These internal markers already encode the string field names in Map. Only
+// markers whose readers use MapKeys (such as the user-set and queried markers)
+// need a second map. Retain the ValueMap and its Ref for heap accounting.
+func newSObjectFieldMarker() Value {
+	return Value{Kind: ValueMap, Type: "Map<String,Boolean>", Map: make(map[string]Value), Ref: newValueRef()}
+}
+
 func markExplicitSObjectField(value *Value, field string) {
 	if value == nil || value.Kind != ValueObject || strings.TrimSpace(field) == "" {
 		return
@@ -566,17 +637,15 @@ func markExplicitSObjectField(value *Value, field string) {
 	}
 	selected, ok := value.Fields[sobjectExplicitFieldsField]
 	if !ok || selected.Kind != ValueMap {
-		selected = Map()
-		selected.Type = "Map<String,Boolean>"
+		selected = newSObjectFieldMarker()
 	}
-	keyValue := String(strings.ToLower(field))
-	encoded := mapKey(keyValue)
+	name := strings.ToLower(field)
+	encoded := "string:" + name
 	_, alreadyExplicit := selected.Map[encoded]
 	selected.Map[encoded] = Bool(true)
-	if selected.MapKeys == nil {
-		selected.MapKeys = make(map[string]Value)
+	if selected.MapKeys != nil {
+		selected.MapKeys[encoded] = String(name)
 	}
-	selected.MapKeys[encoded] = keyValue
 	// JSON preserves the first assignment position on update.
 	if !alreadyExplicit {
 		selected.MapOrder = append(selected.MapOrder, encoded)
@@ -657,25 +726,27 @@ func unmarkExplicitSObjectField(value *Value, field string) {
 }
 
 func markSetSObjectField(value *Value, field string) {
+	markUnorderedSObjectField(value, sobjectSetFieldsField, field)
+}
+
+func markUnorderedSObjectField(value *Value, marker, field string) {
 	if value == nil || value.Kind != ValueObject || strings.TrimSpace(field) == "" {
 		return
 	}
 	if value.Fields == nil {
 		value.Fields = make(map[string]Value)
 	}
-	selected, ok := value.Fields[sobjectSetFieldsField]
+	selected, ok := value.Fields[marker]
 	if !ok || selected.Kind != ValueMap {
-		selected = Map()
-		selected.Type = "Map<String,Boolean>"
+		selected = newSObjectFieldMarker()
 	}
-	keyValue := String(strings.ToLower(field))
-	encoded := mapKey(keyValue)
+	name := strings.ToLower(field)
+	encoded := "string:" + name
 	selected.Map[encoded] = Bool(true)
-	if selected.MapKeys == nil {
-		selected.MapKeys = make(map[string]Value)
+	if selected.MapKeys != nil {
+		selected.MapKeys[encoded] = String(name)
 	}
-	selected.MapKeys[encoded] = keyValue
-	value.Fields[sobjectSetFieldsField] = selected
+	value.Fields[marker] = selected
 }
 
 func markUserSetSObjectField(value *Value, field string) {
@@ -702,25 +773,7 @@ func markUserSetSObjectField(value *Value, field string) {
 }
 
 func markDefaultedSObjectField(value *Value, field string) {
-	if value == nil || value.Kind != ValueObject || strings.TrimSpace(field) == "" {
-		return
-	}
-	if value.Fields == nil {
-		value.Fields = make(map[string]Value)
-	}
-	selected, ok := value.Fields[sobjectDefaultedFieldsField]
-	if !ok || selected.Kind != ValueMap {
-		selected = Map()
-		selected.Type = "Map<String,Boolean>"
-	}
-	keyValue := String(strings.ToLower(field))
-	encoded := mapKey(keyValue)
-	selected.Map[encoded] = Bool(true)
-	if selected.MapKeys == nil {
-		selected.MapKeys = make(map[string]Value)
-	}
-	selected.MapKeys[encoded] = keyValue
-	value.Fields[sobjectDefaultedFieldsField] = selected
+	markUnorderedSObjectField(value, sobjectDefaultedFieldsField, field)
 }
 
 func isDefaultedSObjectField(value Value, field string) bool {
@@ -760,6 +813,12 @@ func isSetSObjectField(value Value, field string) bool {
 }
 
 func setExplicitSObjectField(value *Value, field string, fieldValue Value) {
+	setExplicitSObjectFieldKeeping(value, field, fieldValue, nil)
+}
+
+// setExplicitSObjectFieldKeeping is setExplicitSObjectField with a predicate
+// preserving alias candidates that are distinct namespace twins.
+func setExplicitSObjectFieldKeeping(value *Value, field string, fieldValue Value, vm *VM) {
 	if value == nil || value.Kind != ValueObject {
 		return
 	}
@@ -767,7 +826,7 @@ func setExplicitSObjectField(value *Value, field string, fieldValue Value) {
 		value.Fields = make(map[string]Value)
 	}
 	clearScaleZeroNumberDynamicInput(value, field)
-	clearSObjectFieldAliasValues(value, field)
+	clearSObjectFieldAliasValues(value, field, vm)
 	unmarkSObjectFieldMarker(value, sobjectDefaultedFieldsField, field)
 	value.Fields[field] = fieldValue
 	markExplicitSObjectField(value, field)
@@ -776,7 +835,7 @@ func setExplicitSObjectField(value *Value, field string, fieldValue Value) {
 	}
 }
 
-func clearSObjectFieldAliasValues(value *Value, field string) {
+func clearSObjectFieldAliasValues(value *Value, field string, vm *VM) {
 	if value == nil || value.Fields == nil || strings.TrimSpace(field) == "" {
 		return
 	}
@@ -799,6 +858,11 @@ func clearSObjectFieldAliasValues(value *Value, field string) {
 			continue
 		case !fieldNamespaced && candidateNamespaced && objectNamespace != "" && !strings.EqualFold(objectNamespace, candidateNamespace):
 			continue
+		}
+		if vm != nil {
+			if keep := vm.sObjectNamespaceTwinPredicate(value, field); keep != nil && keep(candidate) {
+				continue
+			}
 		}
 		delete(value.Fields, candidate)
 		unmarkSObjectFieldMarker(value, sobjectExplicitFieldsField, candidate)
@@ -1106,7 +1170,7 @@ func (vm *VM) unqueriedStoredDefaultFieldValue(receiver Value, field string) (Va
 		return Null, false
 	}
 	record = stored
-	defaultValue, ok := vm.defaultValueForRecordField(object.Definition, record, fieldDef)
+	defaultValue, ok := vm.defaultValueForRecordField(object.Definition, record, fieldDef, false)
 	if !ok || defaultValue.Kind == storage.ValueNull {
 		return Null, false
 	}
@@ -1833,12 +1897,16 @@ func (vm *VM) sObjectDefinitionForRead(typeName string) (string, storage.ObjectD
 }
 
 func (vm *VM) resolveSObjectFieldName(typeName, field string) string {
+	return vm.resolveSObjectFieldNameInNamespace(typeName, field, vm.OrgNamespace())
+}
+
+func (vm *VM) resolveSObjectFieldNameInNamespace(typeName, field, namespace string) string {
 	if vm.Org == nil {
 		return field
 	}
 	objectName, definition, ok := vm.sObjectDefinitionForRead(typeName)
 	if !ok {
-		return storage.StripNamespaceToken(vm.Org.Namespace, field)
+		return storage.StripNamespaceToken(namespace, field)
 	}
 	if dot := strings.LastIndex(field, "."); dot >= 0 && dot+1 < len(field) {
 		prefix := field[:dot]
@@ -1846,10 +1914,10 @@ func (vm *VM) resolveSObjectFieldName(typeName, field string) string {
 			field = field[dot+1:]
 		}
 	}
-	if canonical, ok := storage.ResolveFieldName(definition, vm.Org.Namespace, field); ok {
+	if canonical, ok := storage.ResolveFieldName(definition, namespace, field); ok {
 		return canonical
 	}
-	return storage.StripNamespaceToken(vm.Org.Namespace, field)
+	return storage.StripNamespaceToken(namespace, field)
 }
 
 func (vm *VM) hasSObjectField(typeName, field string) bool {

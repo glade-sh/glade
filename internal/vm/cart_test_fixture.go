@@ -6,6 +6,42 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
+func (vm *VM) validateCartTestUtilCall(method string, args []Value, platformMethod bool) error {
+	get := strings.EqualFold(method, "getCart")
+	if !get && !strings.EqualFold(method, "createCart") {
+		return nil
+	}
+	if vm.testContext == nil {
+		return newExceptionError("System.TypeException", "Cannot call test methods in non-test context")
+	}
+	if !platformMethod || !get || len(args) != 1 {
+		return nil
+	}
+	id, ok := idValueText(args[0])
+	if !ok || (len(id) != 15 && len(id) != 18) {
+		return nil
+	}
+
+	var webCart storage.ObjectState
+	if vm.Org != nil {
+		webCart = vm.Org.Objects["WebCart"]
+	}
+	prefix := webCart.Definition.KeyPrefix
+	if prefix == "" {
+		if standard, known := storage.StandardObjectDescribeKeyPrefix("WebCart"); known && standard != nil {
+			prefix = *standard
+		}
+	}
+	if prefix == "" || strings.HasPrefix(id, prefix) {
+		return nil
+	}
+	// Imported fixtures can preserve explicit IDs with a different prefix.
+	if _, _, found := storage.LookupRecordByID(webCart.Records, storage.ID(id)); found {
+		return nil
+	}
+	return newExceptionError("System.InvalidParameterValueException", displayIDText(id)+" is not a Cart ID.")
+}
+
 // The B2CE test utility materializes owned test records, independently of the
 // hosted cart service. Each invocation gets its own account, store and cart.
 func (vm *VM) cartTestFixture(method string, args []Value) (Value, bool) {
@@ -22,6 +58,8 @@ func (vm *VM) cartTestFixture(method string, args []Value) (Value, bool) {
 		}
 		if _, record, found := storage.LookupRecordByID(vm.Org.Objects["WebCart"].Records, storage.ID(id)); found {
 			cart := cartTestFixtureValue(record)
+			// Store even an empty compound so the generated getter returns null.
+			cart.Fields["billingAddress"], _ = vm.sObjectCompoundAddressValue(vmValueFromRecord(record), "BillingAddress")
 			vm.seedCartLists(&cart, record.ID)
 			return cart, true
 		}

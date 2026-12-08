@@ -1,0 +1,56 @@
+cluster	apis	component_type	component	file	line	column	problem
+U0151	50.0–68.0	CustomObject	gladens003__ParentRouteTwin__c	objects/gladens003__ParentRouteTwin__c.object			Cannot create a new component with the namespace: gladens003.  Only components in the same namespace as the organization can be created through the API
+U0151	50.0–68.0	CustomField	Contact.gladens001__ParentRouteValue__c	objects/Contact.object	3	13	Cannot create a new component with the namespace: gladens001.  Only components in the same namespace as the organization can be created through the API
+U0151	50.0–68.0	ApexClass	ManagedParentRouteProbe	classes/ManagedParentRouteProbe.cls	3	20	Field does not exist: gladens001__ParentRouteValue__c on Contact
+U0151	50.0–68.0	ApexClass	ManagedParentRouteProbe	classes/ManagedParentRouteProbe.cls	5	3	Invalid type: gladens003__ParentRouteTwin__c
+U0151	50.0–68.0	ApexClass	ManagedParentRouteProbe	classes/ManagedParentRouteProbe.cls	6	3	DML requires SObject or SObject list type: gladens003__ParentRouteTwin__c
+U0151	50.0–68.0	ApexClass	ManagedParentRouteProbe	classes/ManagedParentRouteProbe.cls	7	3	Invalid type: gladens003__ParentRouteTwin__c
+U0151	50.0–68.0	ApexClass	ManagedParentRouteProbe	classes/ManagedParentRouteProbe.cls	8	3	Invalid type: gladens003__ParentRouteTwin__c
+U0151	50.0–68.0	ApexClass	ManagedParentRouteProbe	classes/ManagedParentRouteProbe.cls	9	69	Variable does not exist: constructed.gladens003__Contact__r
+U0151	50.0–68.0	ApexClass	ManagedParentRouteProbe	classes/ManagedParentRouteProbe.cls	9	148	Variable does not exist: queried.gladens003__Contact__r
+U0151	50.0–68.0	ApexClass	ManagedParentRouteProbe	classes/ManagedParentRouteProbe.cls	9	224	Variable does not exist: queried.gladens003__Contact__r
+U0151	50.0–68.0	ApexClass	ManagedParentRouteProbe	classes/ManagedParentRouteProbe.cls	12	3	Invalid type: gladens003__ParentRouteTwin__c
+U0151	50.0–68.0	ApexClass	ManagedParentRouteProbe	classes/ManagedParentRouteProbe.cls	12	92	DML requires SObject or SObject list type: gladens003__ParentRouteTwin__c
+U0151	50.0–68.0	ApexClass	ManagedParentRouteProbe	classes/ManagedParentRouteProbe.cls	13	3	Invalid type: gladens003__ParentRouteTwin__c
+U0151	50.0–68.0	ApexClass	ManagedParentRouteProbe	classes/ManagedParentRouteProbe.cls	14	27	Variable does not exist: boundary
+U0151	50.0–68.0	ApexClass	ManagedParentRouteProbeTest	classes/ManagedParentRouteProbeTest.cls	3	20	"Dependent class is invalid and needs recompilation:
+ Class ManagedParentRouteProbe : Field does not exist: gladens001__ParentRouteValue__c on Contact"
+U0151	50.0–68.0	ApexClass	VersionProbef02a17f3fe98	classes/VersionProbef02a17f3fe98.cls	3	20	"Dependent class is invalid and needs recompilation:
+ Class ManagedParentRouteProbe : Field does not exist: gladens001__ParentRouteValue__c on Contact"
+U0168	50.0–68.0	ApexClass	SameGroupProbeTest	classes/SameGroupProbeTest.cls	11	39	Invalid type: PrivateProbe__c
+U0168	50.0–68.0	ApexClass	SameGroupProbeTest	classes/SameGroupProbeTest.cls	11	103	DML requires SObject or SObject list type: PrivateProbe__c
+U0168	50.0–68.0	ApexClass	SameGroupProbeTest	classes/SameGroupProbeTest.cls	11	121	Variable does not exist: p
+U0168	50.0–68.0	ApexClass	SameGroupProbeTest	classes/SameGroupProbeTest.cls	13	49	Invalid type: Schema.PrivateProbe__c
+U0168	50.0–68.0	ApexClass	SameGroupProbeTest	classes/SameGroupProbeTest.cls	14	45	Invalid type: Schema.PrivateProbe__c
+U0168	50.0–68.0	ApexClass	SameGroupProbeTest	classes/SameGroupProbeTest.cls	15	22	Invalid type: Schema.PrivateProbe__Share
+U0168	50.0–68.0	ApexClass	SameGroupProbeTest	classes/SameGroupProbeTest.cls	16	68	Invalid type: Schema.PrivateProbe__c
+U0168	50.0–68.0	SharingRules	PrivateProbe__c	sharingRules/PrivateProbe__c.sharingRules			Required field is missing: sharingCriteriaRules
+U0170	50.0–68.0	RecordType	BusinessLicenseApplication.RT	objects/BusinessLicenseApplication.object	3	18	Unable to find the SObject type for the record type 'BusinessLicenseApplication.RT'
+U0170	50.0–68.0	ApexClass	R5RtProbe	classes/R5RtProbe.cls	35	3	Invalid type: RegulatoryAuthorizationType
+U0170	50.0–68.0	ApexClass	R5RtProbe	classes/R5RtProbe.cls	35	112	DML requires SObject or SObject list type: RegulatoryAuthorizationType
+U0170	50.0–68.0	ApexClass	R5RtProbe	classes/R5RtProbe.cls	36	11	Variable does not exist: Schema.SObjectType.BusinessLicenseApplication
+U0170	50.0–68.0	ApexClass	R5RtProbe	classes/R5RtProbe.cls	37	3	Invalid type: BusinessLicenseApplication
+U0170	50.0–68.0	ApexClass	R5RtProbe	classes/R5RtProbe.cls	37	131	DML requires SObject or SObject list type: BusinessLicenseApplication
+U0170	50.0–68.0	ApexClass	R5RtProbe	classes/R5RtProbe.cls	38	96	Variable does not exist: b
+U0170	50.0–68.0	ApexClass	R5RtProbe	classes/R5RtProbe.cls	46	3	Invalid type: RegulatoryAuthorizationType
+U0170	50.0–68.0	ApexClass	R5RtProbe	classes/R5RtProbe.cls	46	113	DML requires SObject or SObject list type: RegulatoryAuthorizationType
+U0170	50.0–68.0	ApexClass	R5RtProbe	classes/R5RtProbe.cls	47	3	Invalid type: BusinessLicenseApplication
+U0170	50.0–68.0	ApexClass	R5RtProbe	classes/R5RtProbe.cls	47	114	DML requires SObject or SObject list type: BusinessLicenseApplication
+U0170	50.0–68.0	ApexClass	R5RtProbe	classes/R5RtProbe.cls	48	98	Variable does not exist: b
+U0170	50.0–68.0	PermissionSet	RTP	permissionsets/RTP.permissionset	7	25	In field: recordType - no RecordType named BusinessLicenseApplication.RT found
+U0344	50.0–52.0	ApexClass	NullCore62	classes/NullCore62.cls	165	159	Invalid type: FlowOrchestrationStepInstance
+U0344	50.0–52.0	ApexClass	NullCore62	classes/NullCore62.cls	165	260	Variable does not exist: steps
+U0344	50.0–52.0	ApexClass	NullCore62	classes/NullCore62.cls	165	308	Variable does not exist: Id
+U0344	50.0–52.0	ApexClass	NullCore67	classes/NullCore67.cls	165	159	Invalid type: FlowOrchestrationStepInstance
+U0344	50.0–52.0	ApexClass	NullCore67	classes/NullCore67.cls	165	260	Variable does not exist: steps
+U0344	50.0–52.0	ApexClass	NullCore67	classes/NullCore67.cls	165	308	Variable does not exist: Id
+U0344	50.0–52.0	ApexClass	NullProbe62_00	classes/NullProbe62_00.cls	1	83	Invalid type: FlowOrchestrationStepInstance
+U0344	50.0–52.0	ApexClass	NullProbe62_00	classes/NullProbe62_00.cls	1	225	Invalid type: FlowOrchestrationStepInstance
+U0344	50.0–52.0	ApexClass	NullProbe62_00	classes/NullProbe62_00.cls	1	295	Variable does not exist: FlowOrchestrationWorkItem
+U0344	50.0–52.0	ApexClass	NullProbe62_00	classes/NullProbe62_00.cls	1	379	Variable does not exist: step
+U0344	50.0–52.0	ApexClass	NullProbe67_00	classes/NullProbe67_00.cls	1	83	Invalid type: FlowOrchestrationStepInstance
+U0344	50.0–52.0	ApexClass	NullProbe67_00	classes/NullProbe67_00.cls	1	225	Invalid type: FlowOrchestrationStepInstance
+U0344	50.0–52.0	ApexClass	NullProbe67_00	classes/NullProbe67_00.cls	1	295	Variable does not exist: FlowOrchestrationWorkItem
+U0344	50.0–52.0	ApexClass	NullProbe67_00	classes/NullProbe67_00.cls	1	379	Variable does not exist: step
+U0375	53.0	ApexClass	NullProbe62_00	classes/NullProbe62_00.cls	1	295	Variable does not exist: FlowOrchestrationWorkItem
+U0375	53.0	ApexClass	NullProbe67_00	classes/NullProbe67_00.cls	1	295	Variable does not exist: FlowOrchestrationWorkItem

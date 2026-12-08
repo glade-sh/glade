@@ -23,7 +23,7 @@ func TestFlowDBStandalonePreservesRuntimeFilesInsideProject(t *testing.T) {
 	old := filepath.Join(dir, "Old.flow")
 	writeTestFile(t, old, string(source))
 	db := filepath.Join(parent, "org.sqlite")
-	store, org, err := openDBStore(db, root)
+	store, org, err := openDBStore(nil, db, root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -42,7 +42,7 @@ func TestFlowDBStandalonePreservesRuntimeFilesInsideProject(t *testing.T) {
 	if err = os.Remove(old); err != nil {
 		t.Fatal(err)
 	}
-	store, current, err := openDBStore(db, ".")
+	store, current, err := openDBStore(nil, db, ".")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -70,7 +70,7 @@ func TestFlowDBStandaloneRejectsEmptyReplacementProject(t *testing.T) {
 	writeTestProject(t, root)
 	writeTestFile(t, filepath.Join(root, "force-app/main/default/flows/Old.flow"), string(source))
 	db := filepath.Join(parent, "org.sqlite")
-	store, _, err := openDBStore(db, root)
+	store, _, err := openDBStore(nil, db, root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,7 +83,7 @@ func TestFlowDBStandaloneRejectsEmptyReplacementProject(t *testing.T) {
 	if err = os.Mkdir(root, 0700); err != nil {
 		t.Fatal(err)
 	}
-	store, _, err = openDBStore(db, ".")
+	store, _, err = openDBStore(nil, db, ".")
 	if err == nil {
 		store.Close()
 		t.Fatal("empty replacement project opened")
@@ -94,7 +94,7 @@ func TestFlowDBStandaloneRejectsEmptyReplacementProject(t *testing.T) {
 	if err = os.Rename(root+"-moved", root); err != nil {
 		t.Fatal(err)
 	}
-	store, org, err := openDBStore(db, root)
+	store, org, err := openDBStore(nil, db, root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -124,7 +124,7 @@ func TestFlowDBImplicitProjectRefreshAfterLastSourceChange(t *testing.T) {
 			old := filepath.Join(dir, "Old.flow")
 			writeTestFile(t, old, string(source))
 			db := filepath.Join(parent, "org.sqlite")
-			store, _, err := openDBStore(db, root)
+			store, _, err := openDBStore(nil, db, root)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -139,7 +139,7 @@ func TestFlowDBImplicitProjectRefreshAfterLastSourceChange(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			store, org, err := openDBStore(db, ".")
+			store, org, err := openDBStore(nil, db, ".")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -174,7 +174,7 @@ func TestFlowDBExplicitRejectsEmptyReplacementProject(t *testing.T) {
 	writeTestProject(t, root)
 	writeTestFile(t, filepath.Join(root, "force-app/main/default/flows/Old.flow"), string(source))
 	db := filepath.Join(parent, "org.sqlite")
-	store, _, err := openDBStore(db, root)
+	store, _, err := openDBStore(nil, db, root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -187,7 +187,7 @@ func TestFlowDBExplicitRejectsEmptyReplacementProject(t *testing.T) {
 	if err = os.Mkdir(root, 0700); err != nil {
 		t.Fatal(err)
 	}
-	store, _, err = openDBStore(db, root)
+	store, _, err = openDBStore(nil, db, root)
 	if err == nil {
 		store.Close()
 		t.Fatal("empty replacement project opened")
@@ -198,7 +198,7 @@ func TestFlowDBExplicitRejectsEmptyReplacementProject(t *testing.T) {
 	if err = os.Rename(root+"-moved", root); err != nil {
 		t.Fatal(err)
 	}
-	store, org, err := openDBStore(db, root)
+	store, org, err := openDBStore(nil, db, root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -226,7 +226,7 @@ func TestFlowDBRejectsReplacementWithUnrelatedSource(t *testing.T) {
 			writeTestProject(t, root)
 			writeTestFile(t, filepath.Join(root, "force-app/main/default/flows/Old.flow"), string(source))
 			db := filepath.Join(parent, "org.sqlite")
-			store, _, err := openDBStore(db, root)
+			store, _, err := openDBStore(nil, db, root)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -241,7 +241,7 @@ func TestFlowDBRejectsReplacementWithUnrelatedSource(t *testing.T) {
 			if tc.explicit {
 				openRoot = root
 			}
-			store, _, err = openDBStore(db, openRoot)
+			store, _, err = openDBStore(nil, db, openRoot)
 			if err == nil {
 				store.Close()
 				t.Fatal("unrelated replacement project opened")
@@ -252,7 +252,7 @@ func TestFlowDBRejectsReplacementWithUnrelatedSource(t *testing.T) {
 			if err = os.Rename(root+"-moved", root); err != nil {
 				t.Fatal(err)
 			}
-			store, org, err := openDBStore(db, root)
+			store, org, err := openDBStore(nil, db, root)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -279,14 +279,14 @@ func TestFlowDBRedirectedProjectRootReopens(t *testing.T) {
 	writeTestFile(t, filepath.Join(configRoot, "glade.yml"), "project:\n  root: ../project\n")
 	writeTestFile(t, filepath.Join(root, "force-app/main/default/flows/Old.flow"), string(source))
 	db := filepath.Join(parent, "org.sqlite")
-	store, _, err := openDBStore(db, configRoot)
+	store, _, err := openDBStore(nil, db, configRoot)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err = store.Close(); err != nil {
 		t.Fatal(err)
 	}
-	store, org, err := openDBStore(db, configRoot)
+	store, org, err := openDBStore(nil, db, configRoot)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -316,7 +316,7 @@ func TestFlowDBIdentitylessImplicitSourceAndReplacement(t *testing.T) {
 			}
 			writeTestFile(t, filepath.Join(root, "force-app/main/default/flows/Old.flow"), string(source))
 			db := filepath.Join(parent, "org.sqlite")
-			store, org, err := openDBStore(db, root)
+			store, org, err := openDBStore(nil, db, root)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -333,7 +333,7 @@ func TestFlowDBIdentitylessImplicitSourceAndReplacement(t *testing.T) {
 				}
 				writeTestProject(t, root)
 			}
-			store, _, err = openDBStore(db, root)
+			store, _, err = openDBStore(nil, db, root)
 			if err == nil {
 				store.Close()
 				t.Fatal("identity-less replacement opened without the saved Flow")
@@ -361,7 +361,7 @@ func TestFlowDBIdentitylessRequiresAllProjectFlowSources(t *testing.T) {
 			writeTestFile(t, old, sourceText)
 			writeTestFile(t, other, sourceText)
 			db := filepath.Join(parent, "org.sqlite")
-			store, org, err := openDBStore(db, root)
+			store, org, err := openDBStore(nil, db, root)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -379,7 +379,7 @@ func TestFlowDBIdentitylessRequiresAllProjectFlowSources(t *testing.T) {
 			} else {
 				writeTestFile(t, filepath.Join(dir, "Extra.flow"), sourceText)
 			}
-			store, _, err = openDBStore(db, root)
+			store, _, err = openDBStore(nil, db, root)
 			if err == nil {
 				store.Close()
 				t.Fatal("partial source match accepted")
@@ -404,7 +404,7 @@ func TestFlowDBIdentitylessRebuildMessage(t *testing.T) {
 				flow := filepath.Join(root, "force-app/main/default/flows/Old.flow")
 				writeTestFile(t, flow, string(source))
 				db := filepath.Join(parent, "org.sqlite")
-				store, org, err := openDBStore(db, root)
+				store, org, err := openDBStore(nil, db, root)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -427,7 +427,7 @@ func TestFlowDBIdentitylessRebuildMessage(t *testing.T) {
 				if route == "standalone" {
 					openRoot = "."
 				}
-				store, _, err = openDBStore(db, openRoot)
+				store, _, err = openDBStore(nil, db, openRoot)
 				if err == nil {
 					store.Close()
 					t.Fatal("legacy database accepted without saved identity")
@@ -453,7 +453,7 @@ func TestFlowDBStandaloneMissingBindingFailsClosed(t *testing.T) {
 				writeTestProject(t, root)
 				writeTestFile(t, filepath.Join(root, "force-app/main/default/flows/Old.flow"), string(source))
 				db := filepath.Join(parent, "org.sqlite")
-				store, org, err := openDBStore(db, root)
+				store, org, err := openDBStore(nil, db, root)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -472,7 +472,7 @@ func TestFlowDBStandaloneMissingBindingFailsClosed(t *testing.T) {
 				if err = store.Close(); err != nil {
 					t.Fatal(err)
 				}
-				store, _, err = openDBStore(db, ".")
+				store, _, err = openDBStore(nil, db, ".")
 				if err == nil {
 					store.Close()
 					t.Fatal("unbound legacy Flow database opened")
@@ -503,7 +503,7 @@ func TestFlowDBStandaloneMissingBindingWithSavedIdentityFailsClosed(t *testing.T
 				writeTestProject(t, root)
 				writeTestFile(t, filepath.Join(root, "force-app/main/default/flows/Old.flow"), string(source))
 				db := filepath.Join(parent, "org.sqlite")
-				store, org, err := openDBStore(db, root)
+				store, org, err := openDBStore(nil, db, root)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -524,7 +524,7 @@ func TestFlowDBStandaloneMissingBindingWithSavedIdentityFailsClosed(t *testing.T
 				if err = store.Close(); err != nil {
 					t.Fatal(err)
 				}
-				store, _, err = openDBStore(db, ".")
+				store, _, err = openDBStore(nil, db, ".")
 				if err == nil {
 					store.Close()
 					t.Fatal("unbound legacy Flow database opened")

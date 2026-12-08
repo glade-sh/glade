@@ -1,0 +1,10 @@
+2026-11-25 UTC. Salesforce Developer scratch org. The capture owner recorded deletion and verified removal.
+
+Source commit 6b224e7b259b87e38ffed021044f0eaf8088fb26
+Source table archived-advisor/oracle/NEIGHBOR-PROBES-RESULTS-r2-G6.tsv, lines 19–23.
+Source fixtures archived-advisor/oracle/neighbor-probes-r2/G6/{18,19,20,21,22}/v{62,63,64,65,66,67,68}.
+Source run record archived-advisor/oracle/neighbor-probes-r2/G6/native-run.md, line 3.
+
+Each org.tsv entry preserves the original observation and API range for its named method called through anonymous Apex. G6-18 and G6-22 cover unnamespaced routes. The other routes need a registered namespace linked to the Dev Hub. The release-gate query SELECT Id FROM NamespaceRegistry LIMIT 1 succeeded on each of the eight configured Dev Hubs on 2026-12-01 UTC and returned zero records on every hub.
+
+2026-12-01 UTC. Replayed the original 35 unnamespaced versioned projects and run.apex files with glade exec at 481bd978734143cf23a5b74ae4d25d65e2d151eb. Every result matched the corresponding native observation.

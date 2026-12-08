@@ -27,8 +27,8 @@ func TestStandardConstructorVirtualFieldsNativeProjectRoutes(t *testing.T) {
 	if err := json.Unmarshal(raw, &rows); err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 24 {
-		t.Fatalf("native route matrix=%d, want 24", len(rows))
+	if len(rows) != 19*12 {
+		t.Fatalf("native route matrix=%d, want %d", len(rows), 19*12)
 	}
 	for _, row := range rows {
 		t.Run(row.API+"/"+row.Route+"/"+row.Case, func(t *testing.T) {

@@ -5,6 +5,7 @@ import (
 	"sync"
 
 	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -20,7 +21,23 @@ var standardObjectShapeOrgs sync.Map // feature signature -> *storage.OrgState
 // Type.forName stay run-time answers. An unspecified or empty shape cannot
 // establish absence, so it stays ungated. The runtime
 // predicate is storage.OrgState.AllowsStandardObject.
-func semaStandardObjectAbsentFromShape(features []string, name string) bool {
+func semaStandardObjectAbsentFromShape(features []string, name string, declared ...schema.Object) bool {
+	if !semaStandardObjectAbsentFromShapeWithSchema(features, name, false) {
+		return false
+	}
+	// Check the original project declarations only when the catalog-only
+	// shape would reject the object. The member model also includes objects
+	// inferred from source references, which cannot prove installation.
+	short := standardObjectShapeName(name)
+	for i := range declared {
+		if strings.EqualFold(declared[i].Name, short) {
+			return semaStandardObjectAbsentFromShapeWithSchema(features, short, true)
+		}
+	}
+	return true
+}
+
+func semaStandardObjectAbsentFromShapeWithSchema(features []string, name string, projectSchema bool) bool {
 	if len(features) == 0 {
 		return false
 	}
@@ -29,10 +46,7 @@ func semaStandardObjectAbsentFromShape(features []string, name string) bool {
 			return false
 		}
 	}
-	name = strings.TrimSpace(name)
-	if len(name) > len("schema.") && strings.EqualFold(name[:len("schema.")], "schema.") {
-		name = name[len("schema."):]
-	}
+	name = standardObjectShapeName(name)
 	if name == "" || strings.ContainsAny(name, ".<>[](), ") {
 		return false
 	}
@@ -44,14 +58,22 @@ func semaStandardObjectAbsentFromShape(features []string, name string) bool {
 	if len(runtime) == 0 {
 		return false
 	}
-	if semaShapeOrg(runtime).AllowsStandardObject(canonical) {
+	if semaShapeOrg(runtime).AllowsStandardObjectWithSchema(canonical, projectSchema) {
 		return false
 	}
 	// A feature only an unreferenced definition enables cannot prove absence.
-	if len(staticOnly) > 0 && semaShapeOrg(append(append([]string(nil), runtime...), staticOnly...)).AllowsStandardObject(canonical) {
+	if len(staticOnly) > 0 && semaShapeOrg(append(append([]string(nil), runtime...), staticOnly...)).AllowsStandardObjectWithSchema(canonical, projectSchema) {
 		return false
 	}
 	return true
+}
+
+func standardObjectShapeName(reference string) string {
+	name := strings.TrimSpace(reference)
+	if len(name) > len("schema.") && strings.EqualFold(name[:len("schema.")], "schema.") {
+		return name[len("schema."):]
+	}
+	return name
 }
 
 func splitStaticOnlyShapeFeatures(features []string) (runtime, staticOnly []string) {
@@ -83,13 +105,10 @@ func (a *Analyzer) standardObjectAbsentFromDeclaredShape(model *semaTypeMemberVi
 		return false
 	}
 	features := model.state.base.orgShapeFeatures
-	if len(features) == 0 || !semaStandardObjectAbsentFromShape(features, reference) {
+	if len(features) == 0 || !semaStandardObjectAbsentFromShape(features, reference, a.queryDeclaredObjects...) {
 		return false
 	}
-	short := strings.TrimSpace(reference)
-	if len(short) > len("schema.") && strings.EqualFold(short[:len("schema.")], "schema.") {
-		short = short[len("schema."):]
-	}
+	short := standardObjectShapeName(reference)
 	// Network is also a System class: native compiles the type spelling in a
 	// shape without Networks (standard_object_shape_compile fam_Network_t,
 	// fam_Network_n); only its static SOQL is rejected.

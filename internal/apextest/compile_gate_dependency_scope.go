@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexast"
+	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/testreport"
 	"github.com/glade-sh/glade/internal/typesys"
 )
@@ -35,53 +36,72 @@ func compileGateFilterTriggers(triggers []typesys.TriggerSymbol, excluded map[st
 	return out
 }
 
-func compileGateTriggerDependencyMessage(index typesys.Index, file string, dependency testreport.CompileExclusion, sources *sourceCache) string {
-	dependent := compileGateDependentPrefix + dependency.ClassName + " : " + dependency.Message
+func compileGateDependentProblem(index typesys.Index, file string, dependency testreport.CompileExclusion, sources *sourceCache) testreport.CompileProblem {
+	if message, position := compileGateTriggerDependencyProblem(index, file, dependency.ClassName, sources); position != nil {
+		return testreport.CompileProblem{Line: position.Line, Column: position.Column, Message: message}
+	}
+
+	message := dependency.Message
+	if dependency.DependsOn == "" && dependency.Column > 0 && strings.Contains(message, "\nERROR at Row:") {
+		// Native dependent-class messages put a query excerpt on its own line.
+		message = "\n" + strings.TrimPrefix(message, "\n")
+	}
+	return testreport.CompileProblem{
+		Line: dependency.Line, Column: dependency.Column,
+		Message: compileGateDependentPrefix + dependency.ClassName + " : " + message,
+	}
+}
+
+func compileGateTriggerDependencyProblem(index typesys.Index, file, className string, sources *sourceCache) (string, *diagnostic.Position) {
 	for _, trigger := range index.Triggers {
 		if filepath.Clean(trigger.File) != file {
 			continue
 		}
 		source, err := sources.read(file)
 		if err != nil {
-			return dependent
+			break
 		}
 		// Never-saved trigger source resolves an invalid class as an unavailable
 		// variable in a call qualifier and as an invalid type in a type position.
-		if problem := compileGateTriggerReferenceProblem(file, source, dependency.ClassName); problem != "" {
-			return problem
-		}
+		return compileGateTriggerReferenceProblem(file, source, className)
 	}
-	return dependent
+	return "", nil
 }
 
-func compileGateTriggerReferenceProblem(file, source, className string) string {
+func compileGateTriggerReferenceProblem(file, source, className string) (string, *diagnostic.Position) {
 	parsed := apexast.ParseSourceAST(file, source)
-	var visit func(apexast.ASTNode) string
-	visit = func(node apexast.ASTNode) string {
+	var visit func(node, parent apexast.ASTNode) (string, *diagnostic.Position)
+	visit = func(node, parent apexast.ASTNode) (string, *diagnostic.Position) {
 		if node.Kind == "type_identifier" {
 			start, end := node.Range.Start.Offset, node.Range.End.Offset
 			if start >= 0 && end <= len(source) && strings.EqualFold(source[start:end], className) {
-				return "Invalid type: " + source[start:end]
+				position := diagnostic.Position(node.Range.Start)
+				if parent.Kind == "object_creation_expression" {
+					// Salesforce reports the constructor's new token.
+					position = diagnostic.Position(parent.Range.Start)
+				}
+				return "Invalid type: " + source[start:end], &position
 			}
 		}
 		if node.Kind == "method_invocation" && len(node.Children) > 2 && node.Children[0].Kind == "identifier" {
 			qualifier := node.Children[0]
 			start, end := qualifier.Range.Start.Offset, qualifier.Range.End.Offset
 			if start >= 0 && end <= len(source) && strings.EqualFold(source[start:end], className) {
-				return "Variable does not exist: " + source[start:end]
+				position := diagnostic.Position(qualifier.Range.Start)
+				return "Variable does not exist: " + source[start:end], &position
 			}
 		}
 		for _, child := range node.Children {
-			if problem := visit(child); problem != "" {
-				return problem
+			if problem, position := visit(child, node); problem != "" {
+				return problem, position
 			}
 		}
-		return ""
+		return "", nil
 	}
 	for _, node := range parsed.Nodes {
-		if problem := visit(node); problem != "" {
-			return problem
+		if problem, position := visit(node, apexast.ASTNode{}); problem != "" {
+			return problem, position
 		}
 	}
-	return ""
+	return "", nil
 }

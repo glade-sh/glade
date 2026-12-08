@@ -13,7 +13,7 @@ import (
 
 // Each native row supplies five orderings for a null and two parent IDs.
 // Build an owned local object so this checks query ordering, not just the
-// classification table. Two native setup skips are not treated as results.
+// classification table. Setup failures supply no ordering to replay.
 func TestRequiredLookupNullsNativeOrdering(t *testing.T) {
 	f, err := os.Open("../apextest/testdata/conformance/nulls_order_required_lookup/org.tsv")
 	if err != nil {
@@ -41,6 +41,7 @@ func TestRequiredLookupNullsNativeOrdering(t *testing.T) {
 		t.Run(strings.Join(row[:3], "/"), func(t *testing.T) {
 			object, field := row[1], row[2]
 			org := storage.NewOrgState()
+			org.APIVersion = row[0]
 			definition := storage.ObjectDefinition{APIName: object, Fields: map[string]storage.Field{"Id": {APIName: "Id", Type: storage.FieldID}, "Marker__c": {APIName: "Marker__c", Type: storage.FieldString}, field: {APIName: field, Type: storage.FieldReference, ReferenceTo: []string{"Account"}}}}
 			state := storage.ObjectState{Definition: definition, Records: map[storage.ID]storage.Record{}}
 			for i, label := range []string{"N", "L", "H"} {
@@ -67,7 +68,7 @@ func TestRequiredLookupNullsNativeOrdering(t *testing.T) {
 			}
 		})
 	}
-	if checked != 26 {
-		t.Fatalf("classified observations=%d, want 26", checked)
+	if checked != 232 {
+		t.Fatalf("classified observations=%d, want 232", checked)
 	}
 }

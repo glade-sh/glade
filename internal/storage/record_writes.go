@@ -153,3 +153,20 @@ func (o *ObjectState) TouchRecords() {
 		clock.version.Add(1)
 	}
 }
+
+// sharesRecordsWith reports whether both objects hold the same record map
+// instance. It only reads.
+func (o ObjectState) sharesRecordsWith(other ObjectState) bool {
+	return sameRecordMap(o.Records, other.Records)
+}
+
+// sqliteRecordsEqual reports whether both objects hold equal rows under the
+// SQLite persisted-form comparison. It only reads.
+func (o ObjectState) sqliteRecordsEqual(other ObjectState) bool {
+	return maps.EqualFunc(o.Records, other.Records, sqliteRecordEqual)
+}
+
+// mergeSQLiteRecords applies each changed row through the versioned record API.
+func (o *ObjectState) mergeSQLiteRecords(scope string, before, after ObjectState) error {
+	return mergeSQLiteMap(scope, o.Records, before.Records, after.Records, sqliteRecordEqual, o.PutRecord, o.DeleteRecord)
+}

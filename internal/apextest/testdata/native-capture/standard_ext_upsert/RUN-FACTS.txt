@@ -1,0 +1,12 @@
+Native external-ID upsert capture on Account
+Capture window (UTC): 2026-12-02T01:40:56.000Z through 2026-12-02T01:43:29.000Z (deployment completions)
+Environment: one fresh one-day Developer scratch org shared by the Account and Contact captures.
+Source APIs recaptured: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Original API 62.0 and 67.0 observations retained.
+Source: project/force-app, with the source API in sfdx-project.json and both class metadata files set to each version.
+Field permissions: no explicit grants on Ext__c or Text__c.
+Route: sf project deploy start, then sf apex run test --synchronous --tests ExtProbeTest.extProbe. CLI transport API 68.0.
+Each intentional assertion failure returned the OBSERVED_EXT payload. Split each line at its first equals sign for the case and observation.
+Per source API: 24 upsert operations and 24 post-operation state observations. All 17 deployments succeeded.
+Rows added: 816. Total rows: 912 (48 per API from 50.0 through 68.0).
+Cleanup: scratch org deleted. Dev Hub query confirmed zero matching ActiveScratchOrg records.

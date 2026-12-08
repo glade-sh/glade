@@ -21,28 +21,110 @@ private class PassingTest {
     System.assertEquals(1, 1);
   }
 }`)
+	writeTestFile(t, filepath.Join(root, "force-app/main/default/classes/FailingTest.cls"), `@IsTest
+private class FailingTest {
+  @IsTest static void fails() {
+    System.assertEquals(1, 2);
+  }
+}`)
 	writeTestFile(t, filepath.Join(root, "force-app/main/default/objects/Thing__c/Thing__c.object-meta.xml"), `<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><label>Thing</label></CustomObject>`)
 
 	cases := []struct {
 		name string
 		args []string
+		exit int
 	}{
 		{name: "check", args: []string{"check", "--project", root, "--json", "--progress-json"}},
 		{name: "schema load", args: []string{"schema", "load", "--project", root, "--json", "--progress-json"}},
 		{name: "test", args: []string{"test", "--project", root, "--class", "PassingTest", "--json", "--progress-json"}},
+		{name: "failed test", args: []string{"test", "--project", root, "--class", "FailingTest", "--json", "--progress-json"}, exit: 100},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			var stdout, stderr bytes.Buffer
 			code := Run(context.Background(), tc.args, &stdout, &stderr)
-			if code != 0 {
-				t.Fatalf("exit code = %d, want 0; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
+			if code != tc.exit {
+				t.Fatalf("exit code = %d, want %d; stderr=%q stdout=%q", code, tc.exit, stderr.String(), stdout.String())
 			}
 			if !json.Valid(stdout.Bytes()) {
 				t.Fatalf("stdout is not JSON:\n%s", stdout.String())
 			}
 			assertNDJSONLines(t, stderr.String())
+			if tc.exit != 0 {
+				lines := strings.Split(strings.TrimSpace(stderr.String()), "\n")
+				var event struct {
+					Kind     string `json:"kind"`
+					ExitCode int    `json:"exitCode"`
+				}
+				if err := json.Unmarshal([]byte(lines[len(lines)-1]), &event); err != nil || event.Kind != "done" || event.ExitCode != tc.exit {
+					t.Fatalf("progress exit code = %d, want %d: %v", event.ExitCode, tc.exit, err)
+				}
+			}
 		})
+	}
+}
+
+func TestCLIOutputContractJUnitWriteFailureProgress(t *testing.T) {
+	fixture := newDaemonEquivalenceFixture(t, daemonEquivalenceScenario{classes: map[string]string{
+		"FailingTest": `@IsTest private class FailingTest {
+			@IsTest static void fails() { System.assertEquals(1, 2); }
+		}`,
+	}})
+	for _, mode := range []string{"--no-serve", "--daemon"} {
+		t.Run(mode, func(t *testing.T) {
+			var stdout, stderr bytes.Buffer
+			args := []string{"test", "--project", fixture.projectRoot, mode, "--progress-json", "--json", "--junit", t.TempDir()}
+			if code := Run(t.Context(), args, &stdout, &stderr); code != 1 {
+				t.Fatalf("exit=%d stdout=%s stderr=%s", code, &stdout, &stderr)
+			}
+			result := requireCommandJSON(t, stdout.Bytes(), "test", 1)
+			requireJSONDiagnostic(t, result, "directory")
+			var terminal []setupProgressEvent
+			for _, line := range strings.Split(stderr.String(), "\n") {
+				if !strings.HasPrefix(line, "{") {
+					continue
+				}
+				var event setupProgressEvent
+				if err := json.Unmarshal([]byte(line), &event); err != nil {
+					t.Fatalf("invalid progress event %q: %v", line, err)
+				}
+				if event.Kind == "done" {
+					terminal = append(terminal, event)
+				}
+			}
+			if len(terminal) != 1 || terminal[0].ExitCode != 1 || terminal[0].OK ||
+				!strings.HasPrefix(terminal[0].Label, "0 passed, 1 failed, 0 errors") {
+				t.Fatalf("expected one terminal command failure retaining the failed assertion count, got %+v", terminal)
+			}
+		})
+	}
+}
+
+func TestCLIOutputContractJSONStdoutWriteFailureProgress(t *testing.T) {
+	root := t.TempDir()
+	writeServeTestProject(t, root)
+	stdout := &jsonErrorWriter{}
+	var stderr bytes.Buffer
+	args := []string{"test", "--project", root, "--no-serve", "--no-cache", "--json", "--progress-json"}
+	if code := Run(t.Context(), args, stdout, &stderr); code != 1 || stdout.writes != 1 {
+		t.Fatalf("exit=%d stdout writes=%d stderr=%s", code, stdout.writes, &stderr)
+	}
+	var terminal []setupProgressEvent
+	for _, line := range strings.Split(stderr.String(), "\n") {
+		if !strings.HasPrefix(line, "{") {
+			continue
+		}
+		var event setupProgressEvent
+		if err := json.Unmarshal([]byte(line), &event); err != nil {
+			t.Fatalf("invalid progress event %q: %v", line, err)
+		}
+		if event.Kind == "done" {
+			terminal = append(terminal, event)
+		}
+	}
+	if len(terminal) != 1 || terminal[0].ExitCode != 1 || terminal[0].OK ||
+		!strings.HasPrefix(terminal[0].Label, "1 passed, 0 failed, 0 errors") {
+		t.Fatalf("expected one terminal command failure retaining the passing test count, got %+v", terminal)
 	}
 }
 
@@ -139,5 +221,61 @@ func assertNDJSONLines(t *testing.T, raw string) {
 		if !json.Valid([]byte(line)) {
 			t.Fatalf("stderr line is not JSON: %q\nall stderr:\n%s", line, raw)
 		}
+	}
+}
+
+func TestCLIOutputContractDevTestArtifactWriteFailureProgress(t *testing.T) {
+	fixture := newDaemonEquivalenceFixture(t, daemonEquivalenceScenario{classes: map[string]string{
+		"PassingTest": `@IsTest private class PassingTest {
+			@IsTest static void passes() { System.assertEquals(1, 1); }
+		}`,
+	}})
+	out := filepath.Join(t.TempDir(), "regular-file")
+	writeTestFile(t, out, "existing file")
+
+	var stdout, stderr bytes.Buffer
+	args := []string{"dev", "test", "--project", fixture.projectRoot, "--json", "--progress-json", "--out", out}
+	if code := Run(t.Context(), args, &stdout, &stderr); code != 1 {
+		t.Fatalf("exit=%d stdout=%s stderr=%s", code, &stdout, &stderr)
+	}
+	requireCommandJSON(t, stdout.Bytes(), "dev", 1)
+	requireDevTestFailureProgress(t, stderr.String())
+}
+
+func TestCLIOutputContractDevTestStdoutWriteFailureProgress(t *testing.T) {
+	stdout, err := os.OpenFile("/dev/full", os.O_WRONLY, 0)
+	if err != nil {
+		t.Skipf("opening /dev/full: %v", err)
+	}
+	defer stdout.Close()
+	root := t.TempDir()
+	writeServeTestProject(t, root)
+
+	var stderr bytes.Buffer
+	args := []string{"dev", "test", "--project", root, "--json", "--progress-json", "--out", t.TempDir()}
+	if code := Run(t.Context(), args, stdout, &stderr); code != 1 {
+		t.Fatalf("exit=%d stderr=%s", code, &stderr)
+	}
+	requireDevTestFailureProgress(t, stderr.String())
+}
+
+func requireDevTestFailureProgress(t *testing.T, stderr string) {
+	t.Helper()
+	var terminal []setupProgressEvent
+	for _, line := range strings.Split(stderr, "\n") {
+		if !strings.HasPrefix(line, "{") {
+			continue
+		}
+		var event setupProgressEvent
+		if err := json.Unmarshal([]byte(line), &event); err != nil {
+			t.Fatalf("invalid progress event %q: %v", line, err)
+		}
+		if event.Kind == "done" {
+			terminal = append(terminal, event)
+		}
+	}
+	if len(terminal) != 1 || terminal[0].ExitCode != 1 || terminal[0].OK ||
+		!strings.HasPrefix(terminal[0].Label, "1 passed, 0 failed, 0 errors") {
+		t.Fatalf("expected one terminal command failure retaining the passing test count, got %+v", terminal)
 	}
 }

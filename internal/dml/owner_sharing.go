@@ -90,13 +90,15 @@ func (e *Engine) reconcilePrivateOwnerShares(objectName string, parentID storage
 			continue
 		} // Manual and unrelated managed shares remain untouched.
 		desired, keep := wanted[key]
-		if !keep {
+		sameRecipient := storage.IDsEqual(idFromStorageValue(recipient), desired.recipient)
+		// A new owner gets a new share row, with its own Id.
+		if !keep || (key == "Owner" && !sameRecipient) {
 			changes = append(changes, change{id: id, old: row, remove: true})
 			continue
 		}
 		delete(wanted, key)
 		access, _ := row.GetField("AccessLevel")
-		if storage.IDsEqual(idFromStorageValue(recipient), desired.recipient) && access.String == desired.access {
+		if sameRecipient && access.String == desired.access {
 			continue
 		}
 		next := row.Clone()
@@ -176,27 +178,41 @@ func (e *Engine) ownerIsDirectGroupMember(group, owner storage.ID) bool {
 	return false
 }
 
-// removeManualAccountSharesOnTransfer applies the owner-transfer rule the API
-// 68 capture shows for Account (apextest api68_native sharing-off and
-// sharing-on, source APIs 67.0 and 68.0): a Manual AccountShare to another
-// recipient is removed when the record owner changes, unless the org setting
-// enableKeepManualSharesOnTransfer is on. Other objects, other row causes and
-// owner changes outside update DML were not captured and keep their shares.
-func (e *Engine) removeManualAccountSharesOnTransfer(objectName string, parentID storage.ID) {
-	if e.Org == nil || e.Org.Metadata.KeepManualSharesOnTransfer || !strings.EqualFold(objectName, "Account") {
+// removeManualSharesOnTransfer revokes manual shares on a change of owner.
+// When the org keeps manual shares, the new owner's manual share is still removed.
+func (e *Engine) removeManualSharesOnTransfer(definition storage.ObjectDefinition, parentID, ownerID storage.ID) {
+	if e.Org == nil {
 		return
 	}
-	shareName, ok := storage.ResolveObjectName(*e.Org, "AccountShare")
+	var shareName, parentField string
+	var ok bool
+	switch {
+	case strings.EqualFold(definition.APIName, "Account"):
+		shareName, ok = storage.ResolveObjectName(*e.Org, "AccountShare")
+		parentField = "AccountId"
+	case strings.EqualFold(definition.APIName, "Case"):
+		shareName, ok = storage.ResolveObjectName(*e.Org, "CaseShare")
+		parentField = "CaseId"
+	default:
+		shareName, ok = privateOwnerShareObject(e.Org, definition)
+		parentField = "ParentId"
+	}
 	if !ok {
 		return
 	}
 	var ids []storage.ID
 	for id, row := range e.Org.Objects[shareName].Records {
-		parent, _ := row.GetField("AccountId")
-		cause, _ := row.GetField("RowCause")
-		if !row.System.IsDeleted && storage.IDsEqual(idFromStorageValue(parent), parentID) && strings.EqualFold(cause.String, "Manual") {
-			ids = append(ids, id)
+		parent, _ := row.GetField(parentField)
+		if row.System.IsDeleted || !storage.IDsEqual(idFromStorageValue(parent), parentID) || !storage.IsManualShare(row) {
+			continue
 		}
+		if e.Org.Metadata.KeepManualSharesOnTransfer {
+			recipient, _ := row.GetField("UserOrGroupId")
+			if !storage.IDsEqual(idFromStorageValue(recipient), ownerID) {
+				continue
+			}
+		}
+		ids = append(ids, id)
 	}
 	if len(ids) == 0 {
 		return

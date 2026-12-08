@@ -1,0 +1,324 @@
+api	case	value
+50.0	UW02	ok
+50.0	UW06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+50.0	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+50.0	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+50.0	batch_Alert_options_true	ok,ok|3
+50.0	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+50.0	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+50.0	batch_Block_options_true	ok,ok|3
+50.0	clean	ok
+50.0	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+50.0	rollbackOnlyHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+50.0	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+50.0	rollbackReleaseHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+50.0	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+50.0	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+50.0	trigger_duplicate	DUPLICATES_DETECTED
+50.0	upsert_keyword	DUPLICATES_DETECTED|1
+51.0	UW02	ok
+51.0	UW06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+51.0	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+51.0	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+51.0	batch_Alert_options_true	ok,ok|3
+51.0	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+51.0	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+51.0	batch_Block_options_true	ok,ok|3
+51.0	clean	ok
+51.0	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+51.0	rollbackOnlyHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+51.0	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+51.0	rollbackReleaseHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+51.0	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+51.0	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+51.0	trigger_duplicate	DUPLICATES_DETECTED
+51.0	upsert_keyword	DUPLICATES_DETECTED|1
+52.0	UW02	ok
+52.0	UW06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+52.0	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+52.0	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+52.0	batch_Alert_options_true	ok,ok|3
+52.0	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+52.0	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+52.0	batch_Block_options_true	ok,ok|3
+52.0	clean	ok
+52.0	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+52.0	rollbackOnlyHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+52.0	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+52.0	rollbackReleaseHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+52.0	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+52.0	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+52.0	trigger_duplicate	DUPLICATES_DETECTED
+52.0	upsert_keyword	DUPLICATES_DETECTED|1
+53.0	UW02	ok
+53.0	UW06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+53.0	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+53.0	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+53.0	batch_Alert_options_true	ok,ok|3
+53.0	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+53.0	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+53.0	batch_Block_options_true	ok,ok|3
+53.0	clean	ok
+53.0	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+53.0	rollbackOnlyHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+53.0	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+53.0	rollbackReleaseHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+53.0	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+53.0	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+53.0	trigger_duplicate	DUPLICATES_DETECTED
+53.0	upsert_keyword	DUPLICATES_DETECTED|1
+54.0	UW02	ok
+54.0	UW06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+54.0	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+54.0	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+54.0	batch_Alert_options_true	ok,ok|3
+54.0	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+54.0	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+54.0	batch_Block_options_true	ok,ok|3
+54.0	clean	ok
+54.0	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+54.0	rollbackOnlyHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+54.0	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+54.0	rollbackReleaseHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+54.0	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+54.0	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+54.0	trigger_duplicate	DUPLICATES_DETECTED
+54.0	upsert_keyword	DUPLICATES_DETECTED|1
+55.0	UW02	ok
+55.0	UW06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+55.0	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+55.0	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+55.0	batch_Alert_options_true	ok,ok|3
+55.0	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+55.0	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+55.0	batch_Block_options_true	ok,ok|3
+55.0	clean	ok
+55.0	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+55.0	rollbackOnlyHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+55.0	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+55.0	rollbackReleaseHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+55.0	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+55.0	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+55.0	trigger_duplicate	DUPLICATES_DETECTED
+55.0	upsert_keyword	DUPLICATES_DETECTED|1
+56.0	UW02	ok
+56.0	UW06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+56.0	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+56.0	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+56.0	batch_Alert_options_true	ok,ok|3
+56.0	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+56.0	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+56.0	batch_Block_options_true	ok,ok|3
+56.0	clean	ok
+56.0	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+56.0	rollbackOnlyHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+56.0	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+56.0	rollbackReleaseHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+56.0	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+56.0	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+56.0	trigger_duplicate	DUPLICATES_DETECTED
+56.0	upsert_keyword	DUPLICATES_DETECTED|1
+57.0	UW02	ok
+57.0	UW06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+57.0	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+57.0	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+57.0	batch_Alert_options_true	ok,ok|3
+57.0	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+57.0	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+57.0	batch_Block_options_true	ok,ok|3
+57.0	clean	ok
+57.0	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+57.0	rollbackOnlyHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+57.0	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+57.0	rollbackReleaseHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+57.0	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+57.0	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+57.0	trigger_duplicate	DUPLICATES_DETECTED
+57.0	upsert_keyword	DUPLICATES_DETECTED|1
+58.0	UW02	ok
+58.0	UW06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+58.0	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+58.0	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+58.0	batch_Alert_options_true	ok,ok|3
+58.0	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+58.0	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+58.0	batch_Block_options_true	ok,ok|3
+58.0	clean	ok
+58.0	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+58.0	rollbackOnlyHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+58.0	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+58.0	rollbackReleaseHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+58.0	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+58.0	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+58.0	trigger_duplicate	DUPLICATES_DETECTED
+58.0	upsert_keyword	DUPLICATES_DETECTED|1
+59.0	UW02	ok
+59.0	UW06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+59.0	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+59.0	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+59.0	batch_Alert_options_true	ok,ok|3
+59.0	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+59.0	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+59.0	batch_Block_options_true	ok,ok|3
+59.0	clean	ok
+59.0	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+59.0	rollbackOnlyHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+59.0	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+59.0	rollbackReleaseHttpOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+59.0	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+59.0	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+59.0	trigger_duplicate	DUPLICATES_DETECTED
+59.0	upsert_keyword	DUPLICATES_DETECTED|1
+60.0	UW02	ok
+60.0	UW06	System.CalloutException|All active Savepoints must be released before making callouts.
+60.0	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+60.0	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+60.0	batch_Alert_options_true	ok,ok|3
+60.0	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+60.0	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+60.0	batch_Block_options_true	ok,ok|3
+60.0	clean	ok
+60.0	rollbackOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+60.0	rollbackOnlyHttpOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+60.0	rollbackRelease	ok
+60.0	rollbackReleaseHttpOnly	ok
+60.0	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+60.0	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+60.0	trigger_duplicate	DUPLICATES_DETECTED
+60.0	upsert_keyword	DUPLICATES_DETECTED|1
+61.0	UW02	ok
+61.0	UW06	System.CalloutException|All active Savepoints must be released before making callouts.
+61.0	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+61.0	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+61.0	batch_Alert_options_true	ok,ok|3
+61.0	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+61.0	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+61.0	batch_Block_options_true	ok,ok|3
+61.0	clean	ok
+61.0	rollbackOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+61.0	rollbackOnlyHttpOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+61.0	rollbackRelease	ok
+61.0	rollbackReleaseHttpOnly	ok
+61.0	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+61.0	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+61.0	trigger_duplicate	DUPLICATES_DETECTED
+61.0	upsert_keyword	DUPLICATES_DETECTED|1
+62.0	UW02	ok
+62.0	UW06	System.CalloutException|All active Savepoints must be released before making callouts.
+62.0	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+62.0	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+62.0	batch_Alert_options_true	ok,ok|3
+62.0	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+62.0	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+62.0	batch_Block_options_true	ok,ok|3
+62.0	clean	ok
+62.0	rollbackOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+62.0	rollbackOnlyHttpOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+62.0	rollbackRelease	ok
+62.0	rollbackReleaseHttpOnly	ok
+62.0	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+62.0	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+62.0	trigger_duplicate	DUPLICATES_DETECTED
+62.0	upsert_keyword	DUPLICATES_DETECTED|1
+63.0	UW02	ok
+63.0	UW06	System.CalloutException|All active Savepoints must be released before making callouts.
+63.0	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+63.0	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+63.0	batch_Alert_options_true	ok,ok|3
+63.0	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+63.0	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+63.0	batch_Block_options_true	ok,ok|3
+63.0	clean	ok
+63.0	rollbackOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+63.0	rollbackOnlyHttpOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+63.0	rollbackRelease	ok
+63.0	rollbackReleaseHttpOnly	ok
+63.0	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+63.0	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+63.0	trigger_duplicate	DUPLICATES_DETECTED
+63.0	upsert_keyword	DUPLICATES_DETECTED|1
+64.0	UW02	ok
+64.0	UW06	System.CalloutException|All active Savepoints must be released before making callouts.
+64.0	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+64.0	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+64.0	batch_Alert_options_true	ok,ok|3
+64.0	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+64.0	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+64.0	batch_Block_options_true	ok,ok|3
+64.0	clean	ok
+64.0	rollbackOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+64.0	rollbackOnlyHttpOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+64.0	rollbackRelease	ok
+64.0	rollbackReleaseHttpOnly	ok
+64.0	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+64.0	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+64.0	trigger_duplicate	DUPLICATES_DETECTED
+64.0	upsert_keyword	DUPLICATES_DETECTED|1
+65.0	UW02	ok
+65.0	UW06	System.CalloutException|All active Savepoints must be released before making callouts.
+65.0	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+65.0	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+65.0	batch_Alert_options_true	ok,ok|3
+65.0	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+65.0	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+65.0	batch_Block_options_true	ok,ok|3
+65.0	clean	ok
+65.0	rollbackOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+65.0	rollbackOnlyHttpOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+65.0	rollbackRelease	ok
+65.0	rollbackReleaseHttpOnly	ok
+65.0	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+65.0	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+65.0	trigger_duplicate	DUPLICATES_DETECTED
+65.0	upsert_keyword	DUPLICATES_DETECTED|1
+66.0	UW02	ok
+66.0	UW06	System.CalloutException|All active Savepoints must be released before making callouts.
+66.0	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+66.0	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+66.0	batch_Alert_options_true	ok,ok|3
+66.0	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+66.0	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+66.0	batch_Block_options_true	ok,ok|3
+66.0	clean	ok
+66.0	rollbackOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+66.0	rollbackOnlyHttpOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+66.0	rollbackRelease	ok
+66.0	rollbackReleaseHttpOnly	ok
+66.0	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+66.0	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+66.0	trigger_duplicate	DUPLICATES_DETECTED
+66.0	upsert_keyword	DUPLICATES_DETECTED|1
+67.0	UW02	ok
+67.0	UW06	System.CalloutException|All active Savepoints must be released before making callouts.
+67.0	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+67.0	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+67.0	batch_Alert_options_true	ok,ok|3
+67.0	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+67.0	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+67.0	batch_Block_options_true	ok,ok|3
+67.0	clean	ok
+67.0	rollbackOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+67.0	rollbackOnlyHttpOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+67.0	rollbackRelease	ok
+67.0	rollbackReleaseHttpOnly	ok
+67.0	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+67.0	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+67.0	trigger_duplicate	DUPLICATES_DETECTED
+67.0	upsert_keyword	DUPLICATES_DETECTED|1
+68.0	UW02	ok
+68.0	UW06	System.CalloutException|All active Savepoints must be released before making callouts.
+68.0	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+68.0	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+68.0	batch_Alert_options_true	ok,ok|3
+68.0	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+68.0	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+68.0	batch_Block_options_true	ok,ok|3
+68.0	clean	ok
+68.0	rollbackOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+68.0	rollbackOnlyHttpOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+68.0	rollbackRelease	ok
+68.0	rollbackReleaseHttpOnly	ok
+68.0	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+68.0	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+68.0	trigger_duplicate	DUPLICATES_DETECTED
+68.0	upsert_keyword	DUPLICATES_DETECTED|1

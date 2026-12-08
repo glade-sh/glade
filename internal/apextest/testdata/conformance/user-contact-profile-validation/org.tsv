@@ -1,0 +1,3 @@
+id	api	route	observation
+contactOnInternalUser	62.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""only portal users can be associated to a contact"",""fields"":[]}"
+contactOnInternalUser	67.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""only portal users can be associated to a contact"",""fields"":[]}"

@@ -9,3 +9,25 @@ api	route	observation
 67.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
 59.0	ui-rejection	false
 67.0	ui-rejection	false
+67.0	istest-inline-order	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+67.0	istest-inline-where	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+68.0	istest-inline-order	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+68.0	istest-inline-where	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+67.0	istest-inline-systemmode	query=ok
+67.0	istest-inline-usermode	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+68.0	istest-inline-systemmode	query=ok
+68.0	istest-inline-usermode	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+67.0	istest-inline-explicitgrant	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+68.0	istest-inline-explicitgrant	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+66.0	anonymous-bind-helper	order=ok | where=ok
+66.0	istest-bind-helper	order=ok | where=ok
+67.0	anonymous-bind-helper	order=missing-column | where=missing-column
+67.0	istest-bind-helper	order=missing-column | where=missing-column
+68.0	anonymous-bind-helper	order=missing-column | where=missing-column
+68.0	istest-bind-helper	order=missing-column | where=missing-column
+66.0	anonymous-direct-helper	order=ok | where=ok
+66.0	istest-direct-helper	order=ok | where=ok
+67.0	anonymous-direct-helper	order=missing-column | where=missing-column
+67.0	istest-direct-helper	order=missing-column | where=missing-column
+68.0	anonymous-direct-helper	order=missing-column | where=missing-column
+68.0	istest-direct-helper	order=missing-column | where=missing-column

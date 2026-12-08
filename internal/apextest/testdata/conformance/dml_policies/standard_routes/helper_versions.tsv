@@ -1,0 +1,9 @@
+control	outcome	message_json
+ReleaseTest50V50	Fail	"System.CalloutException: You have uncommitted work pending. Please commit or rollback before calling out"
+RollbackTest50V50	Fail	"System.AssertException: Assertion Failed: Expected: System.CalloutException|false|false|false, Actual: System.CalloutException|true|false|false"
+ReleaseTest59V59	Fail	"System.CalloutException: You have uncommitted work pending. Please commit or rollback before calling out"
+RollbackTest59V59	Fail	"System.AssertException: Assertion Failed: Expected: System.CalloutException|false|false|false, Actual: System.CalloutException|true|false|false"
+ReleaseTest60V60	Pass	""
+RollbackTest60V60	Pass	""
+ReleaseTest50V67	Pass	""
+RollbackTest50V67	Pass	""

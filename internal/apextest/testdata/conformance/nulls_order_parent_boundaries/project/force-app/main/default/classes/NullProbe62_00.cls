@@ -21,4 +21,36 @@
   List<OrderItem> saved=[SELECT Product2Id,PricebookEntryId FROM OrderItem WHERE Id IN :lines];Boolean matches=true;for(OrderItem x:saved)matches=matches && ((x.PricebookEntryId==e[0].Id && x.Product2Id==p[0].Id)||(x.PricebookEntryId==e[1].Id && x.Product2Id==p[1].Id));
   System.assert(false,'CAPTURE|OrderItem|'+JSON.serialize(new Map<String,Object>{'Product2Id'=>new Map<String,Object>{'omittedProductPopulatedFromEntry'=>matches,'savedCount'=>saved.size()}}));
  }
+ @IsTest static void m03(){
+  WorkOrder parent = new WorkOrder(Subject='Synthetic', Status='New');
+  insert parent;
+  Datetime startTime = System.now().addHours(1);
+  Datetime dueDate = startTime.addHours(1);
+  Database.SaveResult missing = Database.insert(new ServiceAppointment(
+      Subject='Null', EarliestStartTime=startTime, DueDate=dueDate, ParentRecordId=null), false);
+  Database.SaveResult control = Database.insert(new ServiceAppointment(
+      Subject='Populated', EarliestStartTime=startTime, DueDate=dueDate, ParentRecordId=parent.Id), false);
+  System.assert(false, 'CAPTURE|ServiceAppointment|' + JSON.serialize(new Map<String,Object>{
+      'ParentRecordId' => new Map<String,Object>{
+          'nullSuccess' => missing.isSuccess(), 'nullErrors' => missing.getErrors(),
+          'controlSuccess' => control.isSuccess(), 'controlErrors' => control.getErrors()
+      }
+  }));
+ }
+ @IsTest static void m04(){
+  WorkOrder parent = new WorkOrder(Subject='Synthetic', Status='New');
+  insert parent;
+  Datetime startTime = System.now().addHours(1);
+  Datetime dueDate = startTime.addHours(1);
+  Database.SaveResult missing = Database.insert(new ServiceAppointment(
+      EarliestStartTime=startTime, DueDate=dueDate, ContactId=null), false);
+  Database.SaveResult control = Database.insert(new ServiceAppointment(
+      EarliestStartTime=startTime, DueDate=dueDate, ContactId=null, ParentRecordId=parent.Id), false);
+  System.assert(false, 'CAPTURE|ServiceAppointment|' + JSON.serialize(new Map<String,Object>{
+      'ParentRecordId' => new Map<String,Object>{
+          'nullSuccess' => missing.isSuccess(), 'nullErrors' => missing.getErrors(),
+          'controlSuccess' => control.isSuccess(), 'controlErrors' => control.getErrors()
+      }
+  }));
+ }
 }

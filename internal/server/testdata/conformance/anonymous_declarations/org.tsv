@@ -1,0 +1,25 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+neighbor_g2_26_26_invalid_class_tooling_rest_65_0	65.0	tooling-rest	false	false	compile error: 1:1 Unexpected token 'class'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_class_tooling_soap_65_0	65.0	tooling-soap	false	false	compile error: 1:1 Unexpected token 'class'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_class_tooling_rest_66_0	66.0	tooling-rest	false	false	compile error: 1:1 Unexpected token 'class'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_class_tooling_soap_66_0	66.0	tooling-soap	false	false	compile error: 1:1 Unexpected token 'class'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_class_tooling_rest_67_0	67.0	tooling-rest	false	false	compile error: 1:1 Unexpected token 'class'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_class_tooling_soap_67_0	67.0	tooling-soap	false	false	compile error: 1:1 Unexpected token 'class'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_class_tooling_rest_68_0	68.0	tooling-rest	false	false	compile error: 1:1 Unexpected token 'class'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_class_tooling_soap_68_0	68.0	tooling-soap	false	false	compile error: 1:1 Unexpected token 'class'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_interface_tooling_rest_65_0	65.0	tooling-rest	false	false	compile error: 1:1 Unexpected token 'interface'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_interface_tooling_soap_65_0	65.0	tooling-soap	false	false	compile error: 1:1 Unexpected token 'interface'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_interface_tooling_rest_66_0	66.0	tooling-rest	false	false	compile error: 1:1 Unexpected token 'interface'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_interface_tooling_soap_66_0	66.0	tooling-soap	false	false	compile error: 1:1 Unexpected token 'interface'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_interface_tooling_rest_67_0	67.0	tooling-rest	false	false	compile error: 1:1 Unexpected token 'interface'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_interface_tooling_soap_67_0	67.0	tooling-soap	false	false	compile error: 1:1 Unexpected token 'interface'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_interface_tooling_rest_68_0	68.0	tooling-rest	false	false	compile error: 1:1 Unexpected token 'interface'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_interface_tooling_soap_68_0	68.0	tooling-soap	false	false	compile error: 1:1 Unexpected token 'interface'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_enum_tooling_rest_65_0	65.0	tooling-rest	false	false	compile error: 1:1 Unexpected token 'enum'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_enum_tooling_soap_65_0	65.0	tooling-soap	false	false	compile error: 1:1 Unexpected token 'enum'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_enum_tooling_rest_66_0	66.0	tooling-rest	false	false	compile error: 1:1 Unexpected token 'enum'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_enum_tooling_soap_66_0	66.0	tooling-soap	false	false	compile error: 1:1 Unexpected token 'enum'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_enum_tooling_rest_67_0	67.0	tooling-rest	false	false	compile error: 1:1 Unexpected token 'enum'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_enum_tooling_soap_67_0	67.0	tooling-soap	false	false	compile error: 1:1 Unexpected token 'enum'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_enum_tooling_rest_68_0	68.0	tooling-rest	false	false	compile error: 1:1 Unexpected token 'enum'.	n/a	n/a	n/a
+neighbor_g2_26_26_invalid_enum_tooling_soap_68_0	68.0	tooling-soap	false	false	compile error: 1:1 Unexpected token 'enum'.	n/a	n/a	n/a

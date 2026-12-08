@@ -1,0 +1,4 @@
+case	source	observation
+valid	probe.apex	static projection, dynamic projection, filtered count
+misspelled	misspelled.apex	uncaught exception type and message
+missing-first-hop	missing-first-hop.apex	uncaught exception identifies unavailable RecordType relationship

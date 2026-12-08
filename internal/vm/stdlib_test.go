@@ -106,6 +106,44 @@ System.assertNotEquals(first, second);
 	}
 }
 
+func TestExecModuloOffsetEndpoints(t *testing.T) {
+	const bounds = `Integer lower = 1; Integer upper = 4;`
+	t.Run("zero offset reaches either endpoint", func(t *testing.T) {
+		program, err := CompileAnonymous(bounds + `
+Integer offset = Math.mod(3, upper - lower);
+System.assertEquals(0, offset);
+System.assertEquals(lower, lower + offset);
+System.assertEquals(upper, upper - offset);
+`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := Execute(program, nil); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("fixture stays strictly interior", func(t *testing.T) {
+		program, err := CompileAnonymous(bounds + `
+// Draw 3 returned zero with the full span as divisor. Draw 4 is the positive control.
+for (Integer draw : new List<Integer>{3, 4}) {
+    Integer offset = 1 + Math.mod(draw, upper - lower - 1);
+    Integer fromLower = lower + offset;
+    Integer fromUpper = upper - offset;
+    System.assert(lower < fromLower && fromLower < upper, 'fromLower for draw ' + draw);
+    System.assert(lower < fromUpper && fromUpper < upper, 'fromUpper for draw ' + draw);
+    System.assertEquals(draw == 3 ? 2 : 1, offset, 'offset for draw ' + draw);
+}
+`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := Execute(program, nil); err != nil {
+			t.Fatal(err)
+		}
+	})
+}
+
 func TestExecStringLiteralUnicodeAndTurkishLocale(t *testing.T) {
 	program, err := CompileAnonymous(`
 String s='\u03A9 is Ω (Omega), and \uD835\uDD0A ' + ' is Fraktur Capital G.';
@@ -3190,11 +3228,13 @@ Exception allCapsDML = new DMLException('caps blocked');
 System.assertEquals('System.DMLException', allCapsDML.getTypeName());
 	Exception aura = new AuraHandledException('aura blocked');
 	System.assertEquals('System.AuraHandledException', aura.getTypeName());
-	System.assertEquals('aura blocked', aura.getMessage());
+	System.assertEquals('Script-thrown exception', aura.getMessage());
+	System.assertEquals('System.AuraHandledException: Script-thrown exception', aura.toString());
 	try {
 		throw aura;
 	} catch (Exception e) {
 		System.assertEquals('Script-thrown exception', e.getMessage());
+		System.assertEquals('System.AuraHandledException: Script-thrown exception', e.toString());
 	}
 	AuraHandledException explicitAura = new AuraHandledException('constructor hidden');
 	explicitAura.setMessage('explicit aura message');
@@ -3202,6 +3242,7 @@ System.assertEquals('System.DMLException', allCapsDML.getTypeName());
 		throw explicitAura;
 	} catch (AuraHandledException e) {
 		System.assertEquals('explicit aura message', e.getMessage());
+		System.assertEquals('System.AuraHandledException: explicit aura message', e.toString());
 	}
 
 	String caught = '';
@@ -6349,11 +6390,27 @@ func TestExecURLMissingProtocolIsCatchable(t *testing.T) {
 func TestExecCartTestUtilInTestContextKeepsStoreTypeAndId(t *testing.T) {
 	program, err := CompileAnonymous(`
 CartExtension.Cart utilCart = CartExtension.CartTestUtil.createCart(CartExtension.WebStoreTypeEnum.B2B);
-CartExtension.Cart fetchedCart = CartExtension.CartTestUtil.getCart('0aB000000000001AAA');
+CartExtension.Cart fetchedCart = CartExtension.CartTestUtil.getCart('0a6000000000001AAA');
 System.assertNotEquals(null, utilCart);
 System.assertNotEquals(null, fetchedCart);
 System.assertEquals(CartExtension.WebStoreTypeEnum.B2B, utilCart.webStoreType);
-System.assertEquals('0aB000000000001AAA', fetchedCart.id);
+System.assertEquals('0a6000000000001AAA', fetchedCart.id);
+Boolean rejected = false;
+try { CartExtension.CartTestUtil.getCart('0aB000000000001AAA'); }
+catch (System.InvalidParameterValueException e) {
+	rejected = true;
+	System.assertEquals('0aB000000000001AAA is not a Cart ID.', e.getMessage());
+}
+System.assert(rejected, 'canonical spelling');
+rejected = false;
+try { cartextension.carttestutil.getcart('0aB000000000001AAA'); }
+catch (System.InvalidParameterValueException e) {
+	rejected = true;
+	System.assertEquals('0aB000000000001AAA is not a Cart ID.', e.getMessage());
+}
+System.assert(rejected, 'lowercase spelling');
+CartExtension.Cart lowercaseCart = cartextension.carttestutil.getcart('0a6000000000001AAA');
+System.assertEquals('0a6000000000001AAA', lowercaseCart.id);
 `)
 	if err != nil {
 		t.Fatal(err)
@@ -6361,6 +6418,36 @@ System.assertEquals('0aB000000000001AAA', fetchedCart.id);
 	machine := New(nil)
 	machine.EnableTestContext()
 	if _, err := machine.Execute(program); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestEmptyTargetPreservesSurrogateUnit(t *testing.T) {
+	program, err := CompileAnonymousWithOptions(`
+String hi = String.fromCharArray(new List<Integer>{55357});
+System.assertEquals(new List<Integer>{45,55357,45}, hi.replace('', '-').getChars());
+`, CompileOptions{APIVersion: "67.0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := New(nil).Execute(program); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestEmptyTargetPreservesQueryParameterBytes(t *testing.T) {
+	program, err := CompileAnonymousWithOptions(`
+String p = new PageReference('/x?p=%FF').getParameters().get('p');
+System.assertEquals('7cff7c', EncodingUtil.convertToHex(Blob.valueOf(p.replace('', '|'))));
+
+String mixed = new PageReference('/x?p=%FF%F0%9F%98%80').getParameters().get('p');
+String low = String.fromCharArray(new List<Integer>{56832});
+System.assertEquals('3fff3ff09f98803f3f', EncodingUtil.convertToHex(Blob.valueOf(mixed.replace('', low))));
+`, CompileOptions{APIVersion: "67.0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := New(nil).Execute(program); err != nil {
 		t.Fatal(err)
 	}
 }

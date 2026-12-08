@@ -96,3 +96,45 @@ func TestObjectPermissionsStaticFieldIsTestSourceVersion(t *testing.T) {
 		}
 	}
 }
+
+func TestObjectPermissionsHistoricalFieldVisibility(t *testing.T) {
+	for _, api := range []string{"50.0", "55.0"} {
+		for _, tc := range []struct{ name, body, want string }{
+			{"token", "Schema.SObjectField f = ObjectPermissions.PermissionsViewAllFields;", "Variable does not exist: PermissionsViewAllFields"},
+			{"query", "List<ObjectPermissions> rows = [SELECT PermissionsViewAllFields FROM ObjectPermissions];", "No such column 'PermissionsViewAllFields' on entity 'ObjectPermissions'"},
+		} {
+			t.Run(api+"/"+tc.name, func(t *testing.T) {
+				source := "public class Probe { public void run() { " + tc.body + " } }"
+				result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": source}, api)
+				if len(result.Diagnostics) != 1 || !result.HasErrors() {
+					t.Fatalf("want one %q error, got %v", tc.want, result.Diagnostics)
+				}
+				d := result.Diagnostics[0]
+				if tc.name == "query" {
+					// Compare the saved-class metadata message at its presentation
+					// boundary. The analyzer reports the field and source range.
+					if d.Code != "GLADESEMA_QUERY_FIELD" || d.Range == nil || source[d.Range.Start.Offset:d.Range.End.Offset] != "PermissionsViewAllFields" {
+						t.Fatalf("unexpected field diagnostic: %+v", d)
+					}
+					d = VisualforceMetadataDiagnostic(d, source)
+				}
+				if !strings.Contains(d.NativeMessage+d.Message, tc.want) {
+					t.Fatalf("want %q error, got %+v", tc.want, d)
+				}
+			})
+		}
+	}
+}
+
+func TestHistoricalObjectPermissionsFieldAvailability(t *testing.T) {
+	for _, api := range []string{"50.0", "55.0", "56.0", "62.0", "63.0"} {
+		for _, body := range []string{"Schema.SObjectField f = ObjectPermissions.PermissionsViewAllFields;", "List<ObjectPermissions> rows = [SELECT PermissionsViewAllFields FROM ObjectPermissions];"} {
+			t.Run(api+"/"+body, func(t *testing.T) {
+				r := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": "public class Probe { public void run(){" + body + "} }"}, api)
+				if r.HasErrors() != (api != "63.0") {
+					t.Fatalf("field availability: %v", r.Diagnostics)
+				}
+			})
+		}
+	}
+}

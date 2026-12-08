@@ -1,0 +1,8 @@
+public class EmailGateVVERSION {
+    public static String own() {
+        EmailMessage msg = new EmailMessage(Subject='Email gate',Status='3',ToIds=new List<String>());
+        Database.SaveResult saved=Database.insert(msg,false);
+        return saved.isSuccess()?'ok':String.valueOf(saved.getErrors()[0].getStatusCode());
+    }
+    public static String via68() { return EmailGateV68.own(); }
+}

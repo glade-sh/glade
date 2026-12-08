@@ -1,0 +1,19 @@
+Native recapture on 2026-12-01 UTC
+Salesforce CLI 2.159.7
+One fresh Developer Edition scratch org shared by all three capture families.
+Source API versions recaptured: 50.0–61.0 and 63.0–66.0.
+279 cases at each of 16 source versions, 4,464 new rows.
+
+The API 67.0 rows supply the full case list. The capture reused anonymous.apex,
+the isolated and sequence scripts, and the adjacent R174 classes and tests.
+Only the class names, their references and their metadata versions varied.
+The case174_grant_context scripts established the object and global grants
+and inserted the other-owner Order before the actor-owned Order. One actor
+ran the Standard User and Minimum Access cases under each grant. The scratch
+administrator ran the admin controls and queried setup permissions.
+Each shape loop, isolated call and sequence ran in its original transaction
+context. Named runAs results came from the tests' R5ISO and R5SEQ assertions.
+The CLI's Apex execution library used the requested anonymous API version.
+
+The Tooling API confirmed the saved class versions. After capture, the
+scratch org was deleted and the Dev Hub returned zero matching active orgs.

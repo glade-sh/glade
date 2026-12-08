@@ -21,18 +21,18 @@ func TestSingleEmailCurrentUserIDNamespace(t *testing.T) {
 				for _, id := range []string{storage.DefaultUserID[:15], storage.DefaultUserID} {
 					message := Object("Messaging.SingleEmailMessage")
 					message.Fields["toAddresses"] = List(String(id))
-					validation, handled := machine.singleEmailIDRecipientValidation(message, String(id))
+					validation, handled := machine.singleEmailIDRecipientValidation(message, String(id), false)
 					if !handled || validation.Kind != ValueNull {
 						t.Fatalf("current User recipient: handled=%t validation=%v", handled, validation)
 					}
 				}
 				message := Object("Messaging.SingleEmailMessage")
 				message.Fields["toAddresses"] = List(String("synthetic@example.invalid"))
-				if _, handled := machine.singleEmailIDRecipientValidation(message, String("synthetic@example.invalid")); handled {
+				if _, handled := machine.singleEmailIDRecipientValidation(message, String("synthetic@example.invalid"), false); handled {
 					t.Fatal("an email address must keep the ordinary validation path")
 				}
 				message.Fields["toAddresses"] = List(String(storage.DefaultUserID), String(storage.DefaultUserID))
-				if _, handled := machine.singleEmailIDRecipientValidation(message, String(storage.DefaultUserID)); handled {
+				if _, handled := machine.singleEmailIDRecipientValidation(message, String(storage.DefaultUserID), false); handled {
 					t.Fatal("multiple recipients must keep the existing validation path")
 				}
 			})

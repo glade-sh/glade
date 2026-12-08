@@ -86,3 +86,31 @@ func (e *Engine) flowRecordNumericArithmetic(assignment storage.FlowAssignment, 
 	frame.assigned[flowFrameKey(assignment.Target)] = true
 	return true, nil
 }
+
+// A whole currency amount assigned in an interview keeps a fractional digit
+// on the returned record. The saved amount still has the field's storage
+// scale (flow_record_routing_native/org.tsv, APIs 62 and 67).
+func (e *Engine) flowInterviewRecordOutput(name string, record storage.Record, frame *flowFrame) storage.Record {
+	result := record.Clone()
+	if e.Org == nil || len(result.Fields) == 0 {
+		return result
+	}
+	objectName, ok := storage.ResolveObjectName(*e.Org, record.Object)
+	if !ok {
+		return result
+	}
+	definition := e.Org.Objects[objectName].Definition
+	for fieldName, value := range result.Fields {
+		if value.Kind != storage.ValueDecimal || strings.ContainsAny(value.Decimal, ".eE") ||
+			!frame.assigned[flowFrameKey(name+"."+fieldName)] {
+			continue
+		}
+		if canonical, ok := storage.ResolveFieldName(definition, e.Org.Namespace, fieldName); ok {
+			field := definition.Fields[canonical]
+			if field.Scale == 0 && strings.EqualFold(field.DisplayType, "CURRENCY") {
+				result.Fields[fieldName] = storage.DecimalValue(value.Decimal + ".0")
+			}
+		}
+	}
+	return result
+}

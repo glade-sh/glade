@@ -84,7 +84,12 @@ func TestSObjectTokenDiagnosticSpanNativeConformance(t *testing.T) {
 				if item.NativeMessage != row[4] && item.Message != row[4] {
 					t.Fatalf("unexpected diagnostic: %#v", item)
 				}
-				matched = matched || item.Range != nil && *item.Range == *want
+				if item.Range != nil && *item.Range == *want {
+					matched = true
+					if item.NativePosition == nil || item.NativePosition.Line != nativeLine || item.NativePosition.Column != nativeColumn {
+						t.Errorf("native diagnostic position %d:%d, Glade %+v", nativeLine, nativeColumn, item.NativePosition)
+					}
+				}
 			}
 			if !matched {
 				t.Fatalf("native rejection at %d:%d belongs to %q at %v; Glade diagnostics: %#v", nativeLine, nativeColumn, expression, want, result.Diagnostics)

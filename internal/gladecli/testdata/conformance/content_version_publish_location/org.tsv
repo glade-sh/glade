@@ -1,0 +1,37 @@
+id	api	route	outcome	versions	documents	target_links_before	target_links_after	original_link_retained
+private	62.0	anonymous	ok	2	2	0	0	false
+publish	62.0	anonymous	ok	2	2	1	2	true
+version	62.0	anonymous	ok	2	1	1	1	true
+version-location	62.0	anonymous	INVALID_ID_FIELD/FirstPublishLocation can only be set for the first version of a document./FirstPublishLocationId	1	1	1	1	true
+version-other	62.0	anonymous	INVALID_ID_FIELD/FirstPublishLocation can only be set for the first version of a document./FirstPublishLocationId	1	1	1	1	true
+version-null	62.0	anonymous	ok	2	1	1	1	true
+private	67.0	anonymous	ok	2	2	0	0	false
+publish	67.0	anonymous	ok	2	2	1	2	true
+version	67.0	anonymous	ok	2	1	1	1	true
+version-location	67.0	anonymous	INVALID_ID_FIELD/FirstPublishLocation can only be set for the first version of a document./FirstPublishLocationId	1	1	1	1	true
+version-other	67.0	anonymous	INVALID_ID_FIELD/FirstPublishLocation can only be set for the first version of a document./FirstPublishLocationId	1	1	1	1	true
+version-null	67.0	anonymous	ok	2	1	1	1	true
+private	68.0	anonymous	ok	2	2	0	0	false
+publish	68.0	anonymous	ok	2	2	1	2	true
+version	68.0	anonymous	ok	2	1	1	1	true
+version-location	68.0	anonymous	INVALID_ID_FIELD/FirstPublishLocation can only be set for the first version of a document./FirstPublishLocationId	1	1	1	1	true
+version-other	68.0	anonymous	INVALID_ID_FIELD/FirstPublishLocation can only be set for the first version of a document./FirstPublishLocationId	1	1	1	1	true
+version-null	68.0	anonymous	ok	2	1	1	1	true
+private	62.0	istest	ok	2	2	0	0	false
+publish	62.0	istest	ok	2	2	1	2	true
+version	62.0	istest	ok	2	1	1	1	true
+version-location	62.0	istest	INVALID_ID_FIELD/FirstPublishLocation can only be set for the first version of a document./FirstPublishLocationId	1	1	1	1	true
+version-other	62.0	istest	INVALID_ID_FIELD/FirstPublishLocation can only be set for the first version of a document./FirstPublishLocationId	1	1	1	1	true
+version-null	62.0	istest	ok	2	1	1	1	true
+private	67.0	istest	ok	2	2	0	0	false
+publish	67.0	istest	ok	2	2	1	2	true
+version	67.0	istest	ok	2	1	1	1	true
+version-location	67.0	istest	INVALID_ID_FIELD/FirstPublishLocation can only be set for the first version of a document./FirstPublishLocationId	1	1	1	1	true
+version-other	67.0	istest	INVALID_ID_FIELD/FirstPublishLocation can only be set for the first version of a document./FirstPublishLocationId	1	1	1	1	true
+version-null	67.0	istest	ok	2	1	1	1	true
+private	68.0	istest	ok	2	2	0	0	false
+publish	68.0	istest	ok	2	2	1	2	true
+version	68.0	istest	ok	2	1	1	1	true
+version-location	68.0	istest	INVALID_ID_FIELD/FirstPublishLocation can only be set for the first version of a document./FirstPublishLocationId	1	1	1	1	true
+version-other	68.0	istest	INVALID_ID_FIELD/FirstPublishLocation can only be set for the first version of a document./FirstPublishLocationId	1	1	1	1	true
+version-null	68.0	istest	ok	2	1	1	1	true

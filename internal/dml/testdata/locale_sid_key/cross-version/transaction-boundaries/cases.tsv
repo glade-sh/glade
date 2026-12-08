@@ -1,0 +1,4 @@
+id	first_source_api	second_source_api	source	expected_counts
+anonymous-separate	62.0	68.0	Direct LocaleSidKey describe in two Execute Anonymous requests	246,282
+anonymous-finalizer	62.0	68.0	Fold9LocaleQueue and Fold9LocaleFinalizer submitted from Execute Anonymous	246,282
+istest-finalizer	62.0	68.0	Fold9LocaleBoundaryTest.observesFinalizer	246,246

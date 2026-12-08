@@ -1,0 +1,4 @@
+The adjacent org.tsv records Developer scratch-org REST and Bulk query observations for the zero-week Birthdate filters.
+The query selects LastName from the four seeded Contacts, filters Birthdate using = LAST_N_WEEKS:0 or != NEXT_N_WEEKS:0, and orders by LastName. The same native outcome applies to both filters.
+G2Pebble has no Birthdate. G2Reed holds a historical date, G2Wren the capture date, and G2Yarrow a future date. The native runner deleted all four records.
+In the 2026-11-26 Developer scratch org replay, ordinary SELECT Id FROM Contact LIMIT 1 completed through Bulk queryAll and returned an Id at 47.0, 65.0, and 68.0.

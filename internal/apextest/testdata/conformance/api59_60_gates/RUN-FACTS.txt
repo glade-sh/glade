@@ -1,0 +1,56 @@
+capture: api59-60-gates
+started: 2026-11-23T19:16:35Z
+finished: 2026-11-23T19:17:25Z
+apis: 59.0 60.0
+routes: istest 
+cases: 3
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+cases.tsv sha256: 4ba22fc701d3dd5e
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 6 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: mixed; phase apis: 60.0; case runs in phase mode: 1; deferred from rename: 1
+residue: no object to check (the request deploys no custom object and lists none in cleanup-objects.txt): records an anonymous case creates are NOT detected
+residue: updates and deletes of pre-existing records are not covered (no restore-records.txt)
+residue: not covered in any case: records written by async jobs after the run, platform events, outbound mail or callouts, org settings, custom metadata, objects not listed, and (without restore-records.txt) any change to a pre-existing record
+residue: every check queries ALL ROWS (records in the recycle bin count); after a cleanup the bin is emptied for the deleted ids and verified by a second emptyRecycleBin (the org keeps showing an emptied record to ALL ROWS as IsDeleted); a bin that cannot be emptied taints the row (tainted:recycle-bin). Cleaned records stay visible to ALL ROWS: a case that uses ALL ROWS needs its own org per API
+residue: before every anonymous run the state is settled; records found there taint that row (tainted:arrived-before-run); a run that committed is judged by its limits block: no block, async or e-mail counters above 0, or DML rows with nothing found are tainted, never 0
+residue rows: n/a=6
+
+## Answer (G-59-60-06/08, G-59-60-07, pair 59->60)
+
+- sp_release: IDENTICAL sides. Rolling back to a savepoint after
+  Test.startTest()/Test.stopTest() throws the same
+  System.TypeException ("Savepoint does not exist in this context") at
+  BOTH 59.0 and 60.0 — the documented 60.0-side release (p.157/p.797)
+  is already the behavior at 59.0 on a current org; the rows pin the
+  identity.
+- callout_rollback: REAL BOUNDARY in the callout guard's answer,
+  B=60.0. After setSavepoint + insert + rollback, a mocked callout
+  throws "You have uncommitted work pending. Please commit or rollback
+  before calling out" at 59.0 (the rolled-back DML still counts) and
+  "All active Savepoints must be released before making callouts." at
+  60.0 (the rolled-back DML no longer counts; the still-active
+  savepoint is the blocker) — Apex Developer Guide p.797. Both are
+  CalloutException; the difference is the guard the platform fires.
+- iterable_list: REAL BOUNDARY, B=60.0 exactly. The expression
+  List<SubClass> instanceof Iterable<BaseClass> compiles and returns
+  true at 59.0 and is REJECTED at compile at 60.0 with "Operation
+  instanceof is always true since an instance of
+  List<IterableList.SubClass> is always an instance of
+  System.Iterable<IterableList.BaseClass>" (Apex Developer Guide p.88).
+
+Missing-version recapture
+started: 2026-12-01T22:08:45Z
+finished: 2026-12-01T22:16:02Z
+apis added: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+rows added: 51 (43 named test results, 8 component compile rejections)
+coverage after merge: 3 cases at every saved-class API 50.0 through 68.0
+source: floor50CProbes in internal/apextest/floor_50_more_gates_conformance_test.go
+sf: @salesforce/cli/2.159.7
+org: one fresh 1-day Developer scratch org shared by the three release-gate captures; deletion verified in the Dev Hub
+setup: list custom setting creation enabled; deployed the two DescribeAccess companion object definitions
+route: istest; Metadata API deployments used the original class names in per-version phases; sf apex run test selected the compiled classes and returned their probe results
+compile outcomes: component name and problem text from the deploy result; repeated identical messages in the same component are shown once
+class_api: verified ApexClass.ApiVersion and stored Body before running compiled classes; for a rejected component, the submitted class metadata API
+residue: n/a (test transactions)

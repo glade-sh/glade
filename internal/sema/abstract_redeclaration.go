@@ -7,14 +7,15 @@ import (
 	"github.com/glade-sh/glade/internal/apexast"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/typesys"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 // The earlier native redeclarations cover public, zero-argument String methods
 // in an abstract subclass of an abstract source class. The hierarchy helper
 // adds the captured void and inner Object shapes; keep other modifier checks.
-func capturedAbstractRedeclarationDiagnostics(views *semaLazyView, typ typesys.TypeSymbol, diagnostics []diagnostic.Diagnostic) []diagnostic.Diagnostic {
+func capturedAbstractRedeclarationDiagnostics(views *semaLazyView, typ typesys.TypeSymbol, diagnostics []diagnostic.Diagnostic, sources *semaSources) []diagnostic.Diagnostic {
 	diagnostics = capturedAbstractHierarchyDiagnostics(views, typ, diagnostics)
-	if typ.Dependency || typ.OwnerName != "" || typ.Namespace != "" || typ.SuperClass == "" || !hasModifier(typ.Modifiers, "abstract") || !typeUsesAPIVersionAtLeast(typ, 62) {
+	if typ.Dependency || typ.OwnerName != "" || typ.Namespace != "" || typ.SuperClass == "" || !hasModifier(typ.Modifiers, "abstract") {
 		return diagnostics
 	}
 	for _, member := range typ.Members {
@@ -33,6 +34,9 @@ func capturedAbstractRedeclarationDiagnostics(views *semaLazyView, typ typesys.T
 		inherited, _, found, objectFallback := overridableInheritedMethod(model, typ, member)
 		allow := found && !objectFallback && strings.EqualFold(inherited.Type, "String") &&
 			hasModifier(inherited.Modifiers, "public") && strings.EqualFold(member.Type, "String")
+		if !typeUsesAPIVersionAtLeast(typ, 62) && (!allow || !hasModifier(typ.Modifiers, vm.AnonymousClassModifier)) {
+			continue
+		}
 		native := ""
 		if found && !objectFallback && hasModifier(inherited.Modifiers, "public") &&
 			strings.EqualFold(inherited.Type, "String") && strings.EqualFold(member.Type, "Integer") {
@@ -61,6 +65,10 @@ func capturedAbstractRedeclarationDiagnostics(views *semaLazyView, typ typesys.T
 					continue
 				}
 				d.NativeMessage = native
+				if hasModifier(typ.Modifiers, vm.AnonymousClassModifier) {
+					position := methodDeclarationNameRange(semaSourcesOrDisk(sources), typ, member).Start
+					d.NativePosition = &position
+				}
 			}
 			out = append(out, d)
 		}

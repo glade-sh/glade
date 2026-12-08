@@ -709,7 +709,7 @@ func l08ObserveDOM(t *testing.T, table l08Table, api string, cases []l08Case, re
 	if handler.runtimeErr != nil {
 		return nil, nil, handler.runtimeErr
 	}
-	if err := handler.ensureLightningLocked(); err != nil {
+	if err := handler.ensureLightningLocked(context.Background()); err != nil {
 		return nil, nil, err
 	}
 	entry, ok := handler.lightning.compiled.Modules["c:"+page]

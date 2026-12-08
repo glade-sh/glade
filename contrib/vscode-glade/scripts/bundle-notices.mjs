@@ -36,6 +36,28 @@ for (const [input, details] of Object.entries(output.inputs)) {
 if (packages.size === 0) throw new Error("esbuild metafile has no bundled package inputs");
 
 const bundled = [...packages.values()].sort((left, right) => left.packagePath.localeCompare(right.packagePath));
+const lockBytes = readFileSync(resolve(root, "package-lock.json"));
+const locked = JSON.parse(lockBytes).packages;
+for (const { packagePath, name, version, license } of bundled) {
+  if (locked[packagePath]?.version !== version || locked[packagePath]?.license !== license ||
+      typeof license !== "string" || !license.trim() || /\b(?:unknown|unlicensed|noassertion)\b|^SEE LICENSE IN/i.test(license)) {
+    throw new Error('bundled dependency has no matching recorded license: ' + name + '@' + version);
+  }
+}
+const inventoryPath = resolve(root, "bundle-license-inventory.json");
+const inventory = {
+  lockSHA256: createHash("sha256").update(lockBytes).digest("hex"),
+  packages: [...packages.keys()].sort(),
+};
+if (process.argv.includes("--record-license-inventory")) {
+  writeFileSync(inventoryPath, JSON.stringify(inventory, null, 2) + "\n");
+} else {
+  const recorded = JSON.parse(readFileSync(inventoryPath, "utf8"));
+  if (recorded.lockSHA256 !== inventory.lockSHA256 ||
+      JSON.stringify(recorded.packages) !== JSON.stringify(inventory.packages)) {
+    throw new Error("VSIX bundle license inventory is stale; run npm run bundle -- --record-license-inventory");
+  }
+}
 const sha256 = createHash("sha256").update(readFileSync(bundlePath)).digest("hex");
 writeFileSync(resolve(root, "out/bundled-dependencies.json"), `${JSON.stringify({
   schemaVersion: 1,

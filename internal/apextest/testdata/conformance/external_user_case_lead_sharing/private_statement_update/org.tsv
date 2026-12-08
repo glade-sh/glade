@@ -1,0 +1,8 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+R3G3-25_standard_istest	62.0	istest	true	Fail	ORACLE object=true field=true dml=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a
+R3G3-25_standard_istest	63.0	istest	true	Fail	ORACLE object=true field=true dml=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	63.0	n/a	n/a
+R3G3-25_standard_istest	64.0	istest	true	Fail	ORACLE object=true field=true dml=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	64.0	n/a	n/a
+R3G3-25_standard_istest	65.0	istest	true	Fail	ORACLE object=true field=true dml=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	65.0	n/a	n/a
+R3G3-25_standard_istest	66.0	istest	true	Fail	ORACLE object=true field=true dml=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	66.0	n/a	n/a
+R3G3-25_standard_istest	67.0	istest	true	Fail	ORACLE object=true field=true dml=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a
+R3G3-25_standard_istest	68.0	istest	true	Fail	ORACLE object=true field=true dml=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a

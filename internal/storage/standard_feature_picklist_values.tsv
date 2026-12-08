@@ -1,0 +1,13 @@
+# object	field	value	label (empty for a null label)	nullLabel	listedInUnspecifiedShape (the generated schema listed it before the gate)
+# Evidence: testdata/knowledge_entity_picklists/org.tsv (Knowledge-enabled, control and MultiCurrency-only Developer orgs), APIs 50.0 through 68.0.
+ListView	SobjectType	Knowledge__ka		null	none
+ListView	SobjectType	Knowledge__kav		null	none
+ListViewChart	SobjectType	Knowledge__ka		null	none
+ListViewChart	SobjectType	Knowledge__kav		null	none
+Macro	StartingContext	Knowledge__kav	Knowledge		none
+ObjectPermissions	SobjectType	Knowledge__ka	Knowledge		none
+ObjectPermissions	SobjectType	Knowledge__kav	Knowledge		none
+RecordType	SobjectType	Knowledge__kav		null	legacy
+UserListView	SobjectType	Knowledge__ka		null	none
+UserListView	SobjectType	Knowledge__kav		null	none
+WebLink	PageOrSobjectType	Knowledge__kav		null	none

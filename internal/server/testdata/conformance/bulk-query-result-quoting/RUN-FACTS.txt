@@ -1,0 +1,5 @@
+Developer scratch org, one fresh org, 2026-12-03. The org was deleted and its removal verified afterwards.
+The org held Accounts Alpha, Beta and "Gamma, Inc" plus the shipped sample Account, two Contacts (LastName Alpha, Beta) and two Leads (LastName Alpha, Beta).
+Each row creates a Bulk API 2.0 query job with POST jobs/query at its own REST version, waits for JobComplete, then reads jobs/query/<job>/results.
+The body column is the raw HTTP response body of that results request, read with the Salesforce CLI REST request command (not a CLI CSV export). The CLI prints one extra newline after the body; it is removed. Record Ids are replaced by <id>.
+Every object and every API version from 47.0 through 68.0 returned every header and value in double quotes, with LF line ends and a final newline. Column order follows the SELECT list at all versions in these single-sorted queries.

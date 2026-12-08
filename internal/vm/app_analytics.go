@@ -36,6 +36,12 @@ func (vm *VM) appAnalyticsLogCustomInteraction(args []Value) (Value, error) {
 					}
 				}
 				if validArgument {
+					if vm.hasNativeSavedHostedHeapSizes() && !vm.limits.heapAppAnalyticsLoaded {
+						// The telemetry class adds 27 bytes on its first valid
+						// call, in addition to any user enum initialization.
+						vm.limits.heapPlatformBytes += 27
+						vm.limits.heapAppAnalyticsLoaded = true
+					}
 					return Null, nil
 				}
 			}

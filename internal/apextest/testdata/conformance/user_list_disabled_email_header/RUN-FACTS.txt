@@ -1,0 +1,5 @@
+Captured on a Developer scratch org on 2026-11-26.
+Anonymous uses the listed Tooling API version. Saved tests use the listed class version.
+Columns per row: result size, first success, first ID matches inserted record, second success, second ID matches inserted record. Anonymous rows use inactive users so scratch-org license availability does not obscure DML behavior.
+
+Both insert aliases rejected the List<User>, DMLOptions overload at compile time in anonymous and saved Apex at API 62.0 on 2026-11-27.

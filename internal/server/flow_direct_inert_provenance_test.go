@@ -35,12 +35,6 @@ func TestFlowDirectInsertInertProvenanceServer(t *testing.T) {
 				req.Header.Set("Content-Type", "application/json")
 				rec := httptest.NewRecorder()
 				New(&org).ServeHTTP(rec, req)
-				if version == "62.0" {
-					if rec.Code != http.StatusNotFound || !strings.Contains(rec.Body.String(), "unsupported API version") {
-						t.Fatalf("status=%d body=%s, want unsupported REST API version", rec.Code, rec.Body.String())
-					}
-					return
-				}
 				if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "REQUIRED_FIELD_MISSING") {
 					t.Fatalf("status=%d body=%s", rec.Code, rec.Body.String())
 				}

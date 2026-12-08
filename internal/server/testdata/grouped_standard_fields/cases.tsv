@@ -1,0 +1,5 @@
+probe	reduced_body
+inline	Integer n = [SELECT FIELDS(STANDARD) FROM Account WHERE Id=null GROUP BY Id].size();
+dynamic	class ReceiptSignalException extends Exception {} try { Id oneId = null; List<SObject> result = Database.query('SELECT FIELDS(STANDARD) FROM Account WHERE Id=:oneId GROUP BY Id'); } catch (Exception ex) { throw new ReceiptSignalException('caught ' + ex.getTypeName() + ' ' + ex.getMessage()); }
+count	class ReceiptSignalException extends Exception {} try { Id oneId = null; List<SObject> result = Database.query('SELECT FIELDS(STANDARD),COUNT(Id) total FROM Account WHERE Id=:oneId'); } catch (Exception ex) { throw new ReceiptSignalException('caught ' + ex.getTypeName() + ' ' + ex.getMessage()); }
+min	class ReceiptSignalException extends Exception {} try { Id oneId = null; List<SObject> result = Database.query('SELECT FIELDS(STANDARD),MIN(AnnualRevenue) total FROM Account WHERE Id=:oneId'); } catch (Exception ex) { throw new ReceiptSignalException('caught ' + ex.getTypeName() + ' ' + ex.getMessage()); }

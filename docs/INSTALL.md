@@ -2,7 +2,8 @@
 
 `glade` is distributed as a CLI binary with bundled runtime and editor assets.
 Release artifacts are parser-capable CGO builds for macOS and Linux on amd64
-and arm64. Each release build also publishes `SHA256SUMS.txt`.
+and arm64. Release tooling writes `SHA256SUMS.txt` and a CycloneDX SBOM for
+each platform archive.
 
 Project home: <https://glade.sh>
 
@@ -86,8 +87,11 @@ The helper requires `curl`, `jq`, `gh`, `awk`, `mktemp`, `uname`, and either
 `shasum` or `sha256sum`. It stops at every failed gate, retains the downloaded
 files for inspection, and does not extract, install, or execute Glade.
 
-Download the matching `*.sbom.json` release asset when your review process
-requires a dependency inventory.
+The matching `<archive>.sbom.json` lists dependencies from `go.mod` and
+the bundled JavaScript lockfiles. When `SHA256SUMS.txt` includes an SBOM entry,
+verify it before reviewing the file. For an older release whose list covers
+only platform archives, verify the archive's CycloneDX attestation and review
+the verified predicate as the dependency inventory.
 
 ## Update
 
@@ -101,7 +105,8 @@ glade version
 
 `glade update` prints an executable update command before it runs. It updates the
 directory that contains the current `glade` binary. The environment guard keeps
-self-replacement explicit.
+self-replacement explicit. For a marked Homebrew installation, `glade update`
+prints `brew upgrade glade-cli`. Run that command to update the formula.
 
 Managed installations use an installation lock to protect files during updates
 and reads. If Glade cannot open or create that lock, it refuses to use the
@@ -145,12 +150,21 @@ For a one-session bash install:
 source <(glade completion bash)
 ```
 
-For zsh, write the generated script into a directory already listed in
-`$fpath`, then restart the shell:
+For zsh, save the completion function in your home directory.
 
 ```bash
 mkdir -p ~/.zsh/completions
 glade completion zsh > ~/.zsh/completions/_glade
+```
+
+Add the directory to `fpath` in `~/.zshrc` before completion is initialized.
+If your shell configuration already calls `compinit`, add only the first line
+before that call. Open a new zsh session after saving.
+
+```zsh
+fpath=("$HOME/.zsh/completions" $fpath)
+autoload -Uz compinit
+compinit
 ```
 
 For fish:
@@ -246,25 +260,57 @@ glade test --project . --json
 ```
 
 The project source default, per-class metadata, LWC bundle version, and local
-HTTP route version are independent. The supported window is Apex 62.0-68.0,
-LWC and Visualforce 59.0-67.0. Glade preserves well-formed older source
-versions outside that support window. Do not change Salesforce metadata only to make a local
-result green. Glade does not log in, deploy, check hosted permissions or
-services, or replace final Salesforce validation.
+HTTP route version are independent. The supported window is Apex 62.0–68.0
+and LWC and Visualforce 59.0–67.0. For older Apex sources, Glade preserves
+declarations from 50.0 onward and reports an advisory when it runs an earlier
+declaration at 50.0. The LWC compiler accepts explicit bundle versions
+49.0–68.0 and uses 58.0 semantics for 49.0–57.0. Keep the project's declared
+Salesforce metadata when checking local results. Glade does not log in, deploy,
+check hosted permissions or services, or replace final Salesforce validation.
 
-Install advisory scanners when needed. They are plugins, not product runtime
-packages:
+### Run the bundled Refinement Service sample
+
+These commands prepare a fresh managed Salesforce DX project and run anonymous
+Apex and its named test from the project root.
 
 ```bash
-# Uses the default public registry. Custom registries, direct archives, and local
-# links are also supported.
+GLADE_EXAMPLE_DIR="$(mktemp -d)"
+glade playground --data-root "$GLADE_EXAMPLE_DIR/playground" --db "$GLADE_EXAMPLE_DIR/org.sqlite" --example refinement-service --once
+cd "$GLADE_EXAMPLE_DIR/playground/workspaces/default"
+test -f glade.yml || glade init --project . --yes
+glade config validate --project .
+glade doctor --project .
+glade check --project .
+glade exec --project . "$(cat anonymous.apex)"
+glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow --json --no-progress
+```
+
+Doctor reports `Ready.`, the anonymous script logs `Refine 01 #F-100`, and
+`RefinementServiceTest.createsAndLabelsFileRow` passes with one executed test.
+For editor startup, configure the editor to run `glade lsp --project .` from
+this project root. The command expects an LSP client on standard input and
+output. See [LSP Wiring](EDITOR.md#lsp-wiring).
+
+From a clean source checkout, [`scripts/smoke-install.sh`](../scripts/smoke-install.sh)
+builds a release archive and checks this workflow in a temporary home. Pass a
+local release distribution directory as its argument to reuse a built archive.
+
+### Continue with your project
+
+The optional examples below use the Glade Tools v0.2.10 registry. Its
+performance and orgpackage archives install on v0.4.0 Linux amd64. The
+v0.2.12 Linux amd64 executables exceed Glade’s 128 MiB limit per archive entry.
+
+```bash
+export GLADE_PLUGIN_REGISTRY_URL=https://github.com/glade-sh/glade-tools/releases/download/v0.2.10/index.json
 glade plugins available
 glade plugins install @glade/performance
 glade performance scan --project . --json
 ```
 
-Capture installed package contracts from an org when a local project depends on
-a package but should not carry its source:
+Package capture needs the Salesforce CLI (`sf`) and an authenticated org
+containing the package. Replace `packaging` and `pkg` with your target alias
+and package namespace.
 
 ```bash
 glade plugins install @glade/orgpackage
@@ -281,12 +327,14 @@ for offline, private, and development use. The first-party plugin catalog,
 local archive install path, and author contract are documented in
 [PLUGINS.md](PLUGINS.md).
 
-Run a focused class or only tests affected by changes since a git ref:
+Set `test_class` to a test class in your project. Save its trace for the
+performance plugin, and use an existing git ref for affected tests:
 
 ```bash
-glade test --project . --class <YourTestClass> --json
-glade test changed --project . --since origin/main --json --no-progress
+test_class=RefinementServiceTest
 mkdir -p reports
+glade test --project . --class "$test_class" --trace reports/slow-test-trace.json --json
+glade test changed --project . --since origin/main --json --no-progress
 glade performance scan --project . --trace reports/slow-test-trace.json > reports/glade-performance.md
 ```
 
@@ -318,13 +366,24 @@ managed assets are replaced together.
 (
   set -e
   archive=glade_vX.Y.Z_linux_amd64.tar.gz
-  awk -v path="./$archive" '$2 == path { print; count++ } END { if (count != 1) exit 1 }' \
-    SHA256SUMS.txt > selected-checksum.txt
+  LC_ALL=C awk -v wanted="$archive" '
+    { name = $2; sub(/^\*/, "", name) }
+    name == wanted || name == "./" wanted {
+      n++
+      if (NF != 2 || length($1) != 64 || $1 ~ /[^0-9a-fA-F]/ ||
+          substr($0, 65, 2) !~ /^ [ *]$/ || substr($0, 67) != name) bad=1
+      digest=tolower($1)
+    }
+    END { if (n != 1 || bad) exit 1; printf "%s  ./%s\n", digest, wanted }
+  ' SHA256SUMS.txt > selected-checksum.txt || {
+    echo "expected exactly one valid checksum entry for $archive" >&2
+    exit 1
+  }
   if command -v shasum >/dev/null 2>&1; then
     shasum -a 256 -c selected-checksum.txt
   else
     sha256sum -c selected-checksum.txt
-  fi
+  fi || exit 1
   tar -xzf "$archive"
   mkdir -p "$HOME/.local/bin" "$HOME/.local/share/glade"
   cp -R share/glade/. "$HOME/.local/share/glade/"
@@ -380,35 +439,32 @@ replaces the parser dependency with its checked-in local module.
 Use `--db` when the local Salesforce-shaped API server should keep org state
 across restarts.
 
-```bash
-glade db reset --db .glade/refinement-local.sqlite --project . --json
-glade server --project . --db .glade/refinement-local.sqlite --addr 127.0.0.1:8080
+From your project root, save this fixture as `data/accounts.json`.
+
+```json
+{
+  "objects": [
+    {
+      "name": "Account",
+      "records": [
+        {"fields": {"Name": {"kind": "string", "string": "Example Account"}}}
+      ]
+    }
+  ]
+}
 ```
 
-Seed and inspect the same file with the DB commands:
+Reset, seed, and inspect the local database before starting the server.
 
 ```bash
-glade db seed --db .glade/refinement-local.sqlite --project . data/file-rows.json --json
+glade db reset --db .glade/refinement-local.sqlite --json
+glade db seed --db .glade/refinement-local.sqlite --project . data/accounts.json --json
 glade db inspect --db .glade/refinement-local.sqlite --json
-glade db query --db .glade/refinement-local.sqlite --project . --json "SELECT Id, Name FROM FileRow__c"
-glade db describe --db .glade/refinement-local.sqlite --project . --json FileRow__c
+glade db query --db .glade/refinement-local.sqlite --project . --json "SELECT Id, Name FROM Account"
+glade db describe --db .glade/refinement-local.sqlite --project . --json Account
 glade db export --db .glade/refinement-local.sqlite > refinement-export.json
+glade server --db .glade/refinement-local.sqlite --project . --addr 127.0.0.1:8080
 ```
-
-The running server exposes fixture and reset endpoints under the REST version
-path. Full reset remains `POST /services/data/v65.0/glade/reset`. Scoped resets
-can target only data or platform state:
-
-Use `glade_curl` from [Owner credentials](#owner-credentials).
-
-```bash
-glade_curl /services/data/v65.0/glade/reset/data -X POST
-glade_curl '/services/data/v65.0/glade/reset?scope=users,limits,async' -X POST
-```
-
-Use `glade db inspect --json` before and after mutating server requests as the
-basic operational check. Counts should change after successful mutations and
-stay fixed after failed mutations.
 
 Private loopback requests first satisfy [owner authentication](#owner-credentials).
 After authentication, the local API can use the default user when `Authorization`
@@ -429,9 +485,9 @@ file's `capability` as the password. Use the reported URL, which includes the
 bound loopback IP and port. Starting the listener again generates a new
 credential.
 
-For automation, pass the capability in the `X-Glade-Capability` header to the
-origin recorded in the same file. Set the path below to the one the listener
-printed. The shell helper requires `jq`.
+Leave the server running. In a second terminal at the project root, set
+`GLADE_CREDENTIALS` to the file path it printed. The helper uses `jq` to send
+the capability to the origin recorded in that file.
 
 ```bash
 GLADE_CREDENTIALS='/path/from/Owner credentials'
@@ -446,13 +502,28 @@ glade_curl() {
 }
 ```
 
+The running server exposes fixture and reset endpoints under the REST version
+path. Use `POST /services/data/v65.0/glade/reset` for a full reset. These
+examples reset data or selected platform state.
+
+Use `glade_curl` from [Owner credentials](#owner-credentials).
+
+```bash
+glade_curl /services/data/v65.0/glade/reset/data -X POST
+glade_curl '/services/data/v65.0/glade/reset?scope=users,limits,async' -X POST
+```
+
+Use `glade db inspect --db .glade/refinement-local.sqlite --json` before and
+after mutating server requests to inspect the same database. Counts should change after successful mutations and
+stay fixed after failed mutations.
+
 Local listeners check the HTTP host and browser origin. A private network
 listener also requires the configured `GLADE_SERVER_CAPABILITY` in
 `X-Glade-Capability` or a token it issued. Set the capability before starting the
 listener and use it to obtain a token. For a wildcard bind, set
 `GLADE_SERVER_ALLOWED_HOSTS` to a comma-separated list of accepted hostnames.
-`--allow-public-demo` permits intentional public demos where anyone who can
-reach the listener can execute project code and read or change its data. Use
+For `glade server`, `--allow-public-demo` permits intentional public demos. Anyone
+who can reach that listener can execute project code and read or change its data. Use
 disposable data in an isolated environment. Treat the capability as a secret
 and keep it out of URLs and preview code. Rendered preview code shares the
 listener's origin with local APIs.
@@ -533,9 +604,10 @@ hidden when project references are supplied. If the folder has no
 glade playground --project-ref "Local Probe=../some-sfdx-project" --open
 ```
 
-It binds to localhost by default. Do not expose it to untrusted networks; it runs
-local Apex through the Glade VM and can mutate the selected local org database in
-persist mode.
+The playground binds to `127.0.0.1:1789` by default. The `--public` flag
+enables public playground sessions. Use disposable data for a public demo.
+A private playground can execute project Apex and update its selected local
+database in persist mode.
 
 ## Homebrew
 

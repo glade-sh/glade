@@ -553,11 +553,7 @@ func loadProject(root string) (project.Project, error) {
 	if strings.TrimSpace(root) == "" {
 		root = "."
 	}
-	p, err := project.Load(root)
-	if err != nil {
-		return project.Project{}, err
-	}
-	return p, nil
+	return project.LoadForBuild(root, nil)
 }
 
 func buildProjectIndex(p project.Project) (typesys.Index, error) {

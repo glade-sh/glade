@@ -1,0 +1,4 @@
+trigger Int6NullEmailTrigger on Account (before insert) {
+System.debug(LoggingLevel.ERROR, 'INT6|r4g1-guided-final-14|render-three-begin|' + JSON.serialize(true));
+try { Messaging.SingleEmailMessage result = Messaging.renderStoredEmailTemplate((Id)null, (Id)null, (Id)null); System.debug(LoggingLevel.ERROR, 'INT6|r4g1-guided-final-14|render-three-result|' + JSON.serialize(result == null ? null : result.getSubject())); } catch (Exception e) { System.debug(LoggingLevel.ERROR, 'INT6|r4g1-guided-final-14|render-three-exception|' + JSON.serialize(new List<Object>{e.getTypeName(), e.getMessage()})); } finally { System.debug(LoggingLevel.ERROR, 'INT6|r4g1-guided-final-14|render-three-finally|' + JSON.serialize(true)); }
+}

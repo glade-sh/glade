@@ -22,7 +22,7 @@ func TestHierarchyAccessDBConfigTransitions(t *testing.T) {
 				{"org:\n  hierarchyAccessObjects: []\n", ""},
 			} {
 				writeTestFile(t, filepath.Join(root, "glade.yml"), step.config)
-				store, org, err := openDBStore(db, root)
+				store, org, err := openDBStore(nil, db, root)
 				if err != nil {
 					t.Fatal(err)
 				}

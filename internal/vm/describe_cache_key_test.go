@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -147,6 +148,22 @@ func TestDescribeCacheKeyScopeControls(t *testing.T) {
 	}
 }
 
+func TestDescribeCacheKeySeparatesLegacyDirectAdministratorRoute(t *testing.T) {
+	machine := describeKeyMachine()
+	machine.currentMethod = Method{ClassName: "FieldDescribeProbe", APIVersion: "53.0"}
+	machine.EnableTestContext()
+
+	customField := machine.fieldDescribeCacheKey("AccessNote__c", "Detail__c")
+	standardField := machine.fieldDescribeCacheKey("AccessNote__c", "Name")
+	machine.testContext.RunAsDepth++
+	if customField == machine.fieldDescribeCacheKey("AccessNote__c", "Detail__c") {
+		t.Fatal("same-user runAs reused a direct administrator field describe")
+	}
+	if standardField != machine.fieldDescribeCacheKey("AccessNote__c", "Name") {
+		t.Fatal("same-user runAs changed an unaffected field describe key")
+	}
+}
+
 func TestDescribeCacheKeyAssignmentMutation(t *testing.T) {
 	machine := describeKeyMachine()
 	before := machine.describeSObjectCacheKey("Account")
@@ -168,6 +185,39 @@ func TestDescribeCacheKeyAssignmentMutation(t *testing.T) {
 	delete(machine.Org.Objects["PermissionSetAssignment"].Records, "0pa000000000001")
 	if got := machine.describeSObjectCacheKey("Account"); got != before {
 		t.Fatal("assignment deletion did not restore key")
+	}
+}
+
+func TestDescribeCacheKeyProfileVersionAndCaptureScope(t *testing.T) {
+	machine := describeKeyMachine()
+	machine.Org.Features = []string{project.PlainDeveloperObjectShape}
+	machine.EnableTestContext()
+	machine.currentMethod = Method{ClassName: "ProfileProbe", APIVersion: "52.0", SourceContextBound: true}
+	legacy := machine.fieldDescribeCacheKey("Profile", "Description")
+	if legacy.CapturedSchemaAPI != "52.0" || !legacy.LegacyProfileFieldCreateDenied {
+		t.Fatalf("API 52 key is missing its captured schema or createability scope: %+v", legacy)
+	}
+
+	machine.currentMethod.APIVersion = "53.0"
+	current := machine.fieldDescribeCacheKey("Profile", "Description")
+	if current.CapturedSchemaAPI != "53.0" || current.LegacyProfileFieldCreateDenied {
+		t.Fatalf("API 53 key has the wrong schema or createability scope: %+v", current)
+	}
+
+	machine.currentMethod.APIVersion = "52.0"
+	machine.currentMethod.ClassName = ""
+	machine.testContext = nil
+	anonymous := machine.fieldDescribeCacheKey("Profile", "Description")
+	if anonymous.CapturedSchemaAPI != "" || anonymous == legacy {
+		t.Fatalf("anonymous describe reused the saved source's captured schema: %+v", anonymous)
+	}
+
+	machine.currentMethod.ClassName = "ProfileProbe"
+	machine.EnableTestContext()
+	machine.Org.Features = nil
+	unconfigured := machine.fieldDescribeCacheKey("Profile", "Description")
+	if unconfigured.CapturedSchemaAPI != "" || unconfigured == legacy {
+		t.Fatalf("unconfigured describe reused the captured Developer schema: %+v", unconfigured)
 	}
 }
 

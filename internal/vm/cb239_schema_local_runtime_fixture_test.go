@@ -20,6 +20,7 @@ System.assertEquals(Schema.getAppDescribe('Sales'), Schema.getModuleDescribe('Sa
 		t.Fatal(err)
 	}
 	machine := New(nil)
+	machine.EnableLocalDescribeAliases()
 	org := testDataOrg()
 	machine.SetOrg(&org)
 	if _, err := machine.Execute(program); err != nil {

@@ -30,7 +30,7 @@ func TestFlowDBSequentialSourceTransitions(t *testing.T) {
 			path := filepath.Join(root, "force-app/main/default/flows/Tracked.flow-meta.xml")
 			writeTestFile(t, path, quote)
 			db := filepath.Join(root, "org.sqlite")
-			store, org, err := openDBStore(db, root)
+			store, org, err := openDBStore(nil, db, root)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -70,7 +70,7 @@ func TestFlowDBSequentialSourceTransitions(t *testing.T) {
 			if mode == "move_then_delete" && firstBinding.SchemaFingerprint == initialBinding.SchemaFingerprint {
 				t.Fatal("fixture first transition did not change schema fingerprint")
 			}
-			store, afterFirst, err := openDBStore(db, root)
+			store, afterFirst, err := openDBStore(nil, db, root)
 			if err != nil {
 				t.Fatalf("first transition: %v", err)
 			}
@@ -102,7 +102,7 @@ func TestFlowDBSequentialSourceTransitions(t *testing.T) {
 			}
 			for _, pass := range []string{"cold", "warm"} {
 				t.Run(pass, func(t *testing.T) {
-					s, current, err := openDBStore(db, root)
+					s, current, err := openDBStore(nil, db, root)
 					if err != nil {
 						t.Fatal(err)
 					}

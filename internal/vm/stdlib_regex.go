@@ -6,9 +6,10 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf16"
-	"unicode/utf8"
 
 	"github.com/dlclark/regexp2"
+
+	"github.com/glade-sh/glade/internal/apexversion"
 )
 
 func callPatternMember(receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
@@ -88,6 +89,26 @@ func callMatcherMemberWithCache(receiver Value, method string, args []Value, cac
 }
 
 func callMatcherMemberWithPolicy(receiver Value, method string, args []Value, cache *preparedMatcherCache, capturedAPI bool) (Value, Value, bool, bool, error) {
+	restart := replacementRestartPolicy{midpoint: capturedAPI, assertion: directReplacementAssertionRestart}
+	return callMatcherMemberWithPolicies(receiver, method, args, cache, capturedAPI, restart)
+}
+
+func (vm *VM) callMatcherMemberWithRuntimePolicy(receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
+	api := vm.currentSourceExecutionPolicy().APIVersion
+	restart := replacementRestartPolicy{
+		midpoint:  apexversion.AtLeast(api, 50) && !apexversion.AtLeast(api, 69),
+		assertion: directReplacementAssertionRestart,
+	}
+	switch api {
+	case "60.0", "64.0", "68.0":
+		if vm.inTopLevelAnonymousSource() {
+			restart.assertion = matcherReplacementAssertionRestart
+		}
+	}
+	return callMatcherMemberWithPolicies(receiver, method, args, &vm.matcherInputCache, vm.regexDateCapturedAPI(), restart)
+}
+
+func callMatcherMemberWithPolicies(receiver Value, method string, args []Value, cache *preparedMatcherCache, capturedAPI bool, restart replacementRestartPolicy) (Value, Value, bool, bool, error) {
 	method = canonicalStdlibMemberName(method,
 		"matches", "lookingAt", "find", "group", "groupCount", "start", "end",
 		"replaceAll", "replaceFirst", "reset", "region", "regionStart", "regionEnd",
@@ -107,7 +128,7 @@ func callMatcherMemberWithPolicy(receiver Value, method string, args []Value, ca
 		if err != nil {
 			return Null, receiver, false, true, err
 		}
-		indices, hitEnd, requiresEnd, err := matcherRegexp2MatchIndices(receiver, input, region, matcherOpMatches)
+		indices, hitEnd, requiresEnd, err := matcherRegexp2MatchIndices(receiver, input, region, matcherOpMatches, capturedAPI)
 		if err != nil {
 			return Null, receiver, false, true, err
 		}
@@ -130,7 +151,7 @@ func callMatcherMemberWithPolicy(receiver Value, method string, args []Value, ca
 		if err != nil {
 			return Null, receiver, false, true, err
 		}
-		indices, hitEnd, requiresEnd, err := matcherRegexp2MatchIndices(receiver, input, region, matcherOpLookingAt)
+		indices, hitEnd, requiresEnd, err := matcherRegexp2MatchIndices(receiver, input, region, matcherOpLookingAt, capturedAPI)
 		if err != nil {
 			return Null, receiver, false, true, err
 		}
@@ -148,7 +169,7 @@ func callMatcherMemberWithPolicy(receiver Value, method string, args []Value, ca
 	case "find":
 		if len(args) == 1 && args[0].Kind == ValueNull {
 			// R232, API 62/67: the native failure bypasses catch(Exception).
-			return Null, receiver, false, true, fmt.Errorf("System.UnexpectedException: Salesforce System Error")
+			return Null, receiver, false, true, &systemMethodFault{cause: unexpectedSystemError, line: 30}
 		}
 		if len(args) != 0 && (len(args) != 1 || args[0].Kind != ValueInt) {
 			return Null, receiver, false, true, fmt.Errorf("Matcher.find expects optional Integer start")
@@ -240,6 +261,9 @@ func callMatcherMemberWithPolicy(receiver Value, method string, args []Value, ca
 				receiver.Fields["requireEndStart"] = Int(int64(probe.start))
 				receiver.Fields["requireEndEnd"] = Int(int64(probe.endRune))
 				receiver.Fields["requireEndSource"] = String(source)
+				if probe.decoded {
+					receiver.Fields["requireEndDecoded"] = Bool(true)
+				}
 			}
 			return Bool(false), receiver, true, true, nil
 		}
@@ -306,12 +330,17 @@ func callMatcherMemberWithPolicy(receiver Value, method string, args []Value, ca
 		if err != nil {
 			return Null, receiver, false, true, err
 		}
-		replaced, err := matcherReplaceRegexp2WithPolicy("Matcher."+method, receiver, input, region, args, method == "replaceAll", capturedAPI)
+		all := method == "replaceAll"
+		resumeAt := region.startByte
+		replaced, err := matcherReplaceRegexp2("Matcher."+method, receiver, input, region, args, all, restart, &resumeAt)
 		if err != nil {
 			return Null, receiver, false, true, err
 		}
 		// K003: replacement leaves the matcher at the last search result.
-		err = matcherReplaceSearchStateWithPolicy(receiver, method == "replaceAll", cache, capturedAPI)
+		// Resume after any match that consumed the low unit on a restart
+		// inside a surrogate pair, which an ordinary find can skip.
+		receiver.Fields["index"] = Int(int64(resumeAt))
+		err = matcherReplaceSearchStateWithPolicy(receiver, all, cache, capturedAPI)
 		if err != nil {
 			return Null, receiver, false, true, err
 		}
@@ -488,11 +517,12 @@ func callMatcherMemberWithPolicy(receiver Value, method string, args []Value, ca
 	}
 }
 
-func matcherReplaceRegexp2(name string, matcher Value, input string, region matcherRegionBounds, args []Value, all bool) (string, error) {
-	return matcherReplaceRegexp2WithPolicy(name, matcher, input, region, args, all, true)
+type replacementRestartPolicy struct {
+	midpoint  bool
+	assertion func(string) bool
 }
 
-func matcherReplaceRegexp2WithPolicy(name string, matcher Value, input string, region matcherRegionBounds, args []Value, all, capturedAPI bool) (string, error) {
+func matcherReplaceRegexp2(name string, matcher Value, input string, region matcherRegionBounds, args []Value, all bool, restart replacementRestartPolicy, resumeAt *int) (string, error) {
 	if len(args) == 1 && args[0].Kind == ValueNull {
 		return "", newExceptionError("System.NullPointerException", "Argument cannot be null.")
 	}
@@ -504,8 +534,18 @@ func matcherReplaceRegexp2WithPolicy(name string, matcher Value, input string, r
 	if err != nil {
 		return "", err
 	}
-	regionRunes := []rune(regionText)
-	match, err := plan.findValidStartingAt(regionText, 0)
+	loneInput := hasLoneSurrogate(regionText)
+	var regionRunes []rune
+	var match *regexp2.Match
+	runeToByte := byteIndexForUTF8RuneIndex
+	if loneInput {
+		regionRunes = apexCodeUnitRunes(regionText)
+		runeToByte = byteIndexForRuneIndex
+		match, err = plan.findValidRunesStartingAt(regionText, regionRunes, 0)
+	} else {
+		regionRunes = []rune(regionText)
+		match, err = plan.findValidStartingAt(regionText, 0)
+	}
 	if err != nil {
 		return "", err
 	}
@@ -534,57 +574,93 @@ func matcherReplaceRegexp2WithPolicy(name string, matcher Value, input string, r
 	}
 	var out strings.Builder
 	last := 0
-	replaced := false
+	lastMidPairEnd := 0
+	normalize := loneInput || hasLoneSurrogate(args[0].Text)
 	var midPair *matcherMidPairSubject
+	var midPairRE *regexp2.Regexp
 	for match != nil {
 		start := match.Index
-		end := match.Index + match.Length
-		if start < last {
-			match, err = plan.findNextValid(regionText, match)
-			if err != nil {
-				return "", err
-			}
-			continue
-		}
-		out.WriteString(string(regionRunes[last:start]))
-		out.WriteString(expandRegexp2PlanReplacement(plan, match, segments))
+		end := start + match.Length
+		writeApexRunes(&out, regionRunes[last:start], loneInput)
+		out.WriteString(expandRegexp2PlanReplacement(plan, match, segments, loneInput))
 		last = end
-		replaced = true
 		if !all {
 			break
 		}
-		// A zero-width match advances by one UTF-16 unit. Check the
-		// otherwise unrepresentable boundary within a supplementary rune.
-		if capturedAPI && region.startByte == 0 && region.endByte == len(input) && matcherCapturedPositionSubject(input) && start == end && start < len(regionRunes) && regionRunes[start] > 0xffff {
-			r := regionRunes[start] - 0x10000
-			hi, lo := rune(0xd800)+(r>>10), rune(0xdc00)+(r&0x3ff)
-			if midPair == nil {
-				midPair = &matcherMidPairSubject{runes: regionRunes, splitAt: -1, valid: utf8.ValidString(regionText)}
+		// Only the restart after a zero-width match advances by one UTF-16
+		// unit. Ordinary consuming matches still see supplementary code points.
+		// Keep the code-point restart for nested unbounded repeats. The split
+		// subject can enter a backtracking branch the ordinary search never sees.
+		atPair := restart.midpoint && start == end && start < len(regionRunes) && regionRunes[start] > 0xffff && !plan.nestedRepeats
+		if atPair && midPair == nil {
+			midPair = &matcherMidPairSubject{runes: regionRunes, splitAt: -1}
+			allowed := restart.assertion != nil && restart.assertion(plan.originalSource)
+			if !allowed {
+				allowed, err = midPair.allows(plan)
+				if err != nil {
+					return "", err
+				}
 			}
-			between, probeErr := matcherEmptyMidPair(plan, regionText, midPair, start, true)
-			if probeErr != nil {
-				return "", probeErr
-			}
-			if between != nil {
-				replacement := expandRegexp2PlanReplacement(plan, between, segments)
-				if replacement != "" {
-					out.WriteString(apexStringFromUTF16Units([]uint16{uint16(hi)}))
-					out.WriteString(replacement)
-					out.WriteString(apexStringFromUTF16Units([]uint16{uint16(lo)}))
-					last = start + 1
+			if allowed {
+				midPairRE = plan.re
+				if name == "Matcher.replaceAll" {
+					// Anchor the Matcher probe so a miss cannot scan the rest of the input.
+					midPairRE, err = regexp2.Compile(`\G(?:`+plan.matchSource+`)`, regexp2.None)
+					if err != nil {
+						return "", err
+					}
+					midPairRE.MatchTimeout = regexp2MatchTimeout
 				}
 			}
 		}
-		match, err = plan.findNextValid(regionText, match)
+		if atPair && midPairRE != nil {
+			probe := midPair.splitAtRune(start)
+			between, err := searchRegexp2(midPairRE, regionText, func() (*regexp2.Match, error) {
+				return midPairRE.FindRunesMatchStartingAt(probe, start+1)
+			})
+			if err != nil {
+				return "", err
+			}
+			if between != nil && between.Index == start+1 && plan.validGraphemeMatchWithOffsets(regionText, between, start, runeToByte) {
+				if err := plan.checkStackDepth(between); err != nil {
+					return "", err
+				}
+				writeApexRunes(&out, probe[start:start+1], true)
+				out.WriteString(expandRegexp2PlanReplacement(plan, between, segments, true))
+				normalize = true
+				if between.Length == 0 {
+					writeApexRunes(&out, probe[start+1:start+2], true)
+					last = start + 1
+				} else {
+					last = start + between.Length
+					lastMidPairEnd = last
+					match, err = plan.findValidRunesStartingAt(regionText, regionRunes, last)
+					if err != nil {
+						return "", err
+					}
+					continue
+				}
+			}
+		}
+		match, err = plan.findNextValidWithOffsets(regionText, match, runeToByte)
 		if err != nil {
 			return "", err
 		}
 	}
-	if !replaced {
-		return input, nil
+	// Only the last consuming interior match is needed for the state replay.
+	if resumeAt != nil && lastMidPairEnd != 0 {
+		endByte, err := runeToByte(regionText, lastMidPairEnd)
+		if err != nil {
+			return "", err
+		}
+		*resumeAt = region.startByte + endByte
 	}
-	out.WriteString(string(regionRunes[last:]))
-	return input[:region.startByte] + out.String() + input[region.endByte:], nil
+	writeApexRunes(&out, regionRunes[last:], loneInput)
+	result := input[:region.startByte] + out.String() + input[region.endByte:]
+	if normalize {
+		result = normalizeApexSurrogatePairs(result)
+	}
+	return result, nil
 }
 
 func matcherReplaceSearchState(matcher Value, all bool) error {
@@ -620,7 +696,7 @@ func expandRegexp2Replacement(match *regexp2.Match, segments []javaReplacementSe
 	return out.String()
 }
 
-func expandRegexp2PlanReplacement(plan *regexp2Plan, match *regexp2.Match, segments []javaReplacementSegment) string {
+func expandRegexp2PlanReplacement(plan *regexp2Plan, match *regexp2.Match, segments []javaReplacementSegment, loneInput bool) string {
 	var out strings.Builder
 	for _, segment := range segments {
 		if segment.group < 0 {
@@ -635,7 +711,7 @@ func expandRegexp2PlanReplacement(plan *regexp2Plan, match *regexp2.Match, segme
 		if group == nil || len(group.Captures) == 0 {
 			continue
 		}
-		out.WriteString(group.String())
+		writeApexRunes(&out, group.Runes(), loneInput)
 	}
 	return out.String()
 }
@@ -688,7 +764,7 @@ func writeRegexObjectText(w *textWriter, v Value) bool {
 // matcherSetRequireEnd records a known requireEnd and drops any deferred probe.
 func matcherSetRequireEnd(receiver Value, value bool) {
 	receiver.Fields["requireEnd"] = Bool(value)
-	for _, key := range []string{"requireEndText", "requireEndStart", "requireEndEnd", "requireEndSource"} {
+	for _, key := range []string{"requireEndText", "requireEndStart", "requireEndEnd", "requireEndSource", "requireEndDecoded"} {
 		delete(receiver.Fields, key)
 	}
 }
@@ -707,7 +783,11 @@ func matcherResolveRequireEnd(receiver Value) {
 	value := false
 	if okStart && okEnd && okSource && start.Kind == ValueInt && end.Kind == ValueInt && source.Kind == ValueString {
 		if plan, err := compileRegexp2PlanForInput("Pattern.compile", source.Text, text.Text); err == nil {
-			value = plan.failedFindRequiresEnd(text.Text, int(start.Int), int(end.Int))
+			subject := regexp2SearchInput{text: text.Text}
+			if receiver.Fields["requireEndDecoded"].Bool {
+				subject.decoded = prepareLoneSurrogateMatcherInput(text.Text)
+			}
+			value = plan.failedFindRequiresEnd(subject, int(start.Int), int(end.Int))
 		}
 	}
 	matcherSetRequireEnd(receiver, value)

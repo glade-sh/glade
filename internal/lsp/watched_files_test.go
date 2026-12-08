@@ -7,10 +7,12 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/typesys"
@@ -179,4 +181,131 @@ func TestExternalChangeUnderDirtyBufferKeepsOverlay(t *testing.T) {
 		time.Sleep(10 * time.Millisecond)
 	}
 	t.Fatal("dirty buffer lost its overlay after an external change")
+}
+
+func TestWatchedDiskFixClearsCanonicalDiagnosticsWhileAliasKeepsBufferError(t *testing.T) {
+	const clean = "public class App {}"
+	const broken = "public class App { void run() { Integer x = 'wrong'; } }"
+	_, _, uris, c := watchedServe(t, map[string]string{"App": clean})
+	uri := uris["App"]
+	alias := DocumentURI(strings.TrimSuffix(string(uri), "App.cls") + "%41pp.cls")
+	changeDisk := func(text string) {
+		t.Helper()
+		if err := os.WriteFile(pathFromURI(uri), []byte(text), 0644); err != nil {
+			t.Fatal(err)
+		}
+		c.send(watchedMessage(FileEvent{URI: uri, Type: fileChanged}))
+	}
+	changeDisk(broken)
+	diskErrors, ok := publishCount(t, c.mustNext(10*time.Second), uri)
+	if !ok || diskErrors != 1 {
+		t.Fatal("expected the disk error on the canonical URI")
+	}
+	c.send(openMessage(alias, broken))
+	bufferErrors, ok := publishCount(t, c.mustNext(10*time.Second), alias)
+	if !ok || bufferErrors != 1 {
+		t.Fatal("expected the buffer error on the alias")
+	}
+
+	changeDisk(clean)
+	if err := c.stdin.Close(); err != nil {
+		t.Fatal(err)
+	}
+	// EOF flushes the watched-file refresh. Keep the last publish per URI,
+	// just as the editor does.
+	for raw := range c.out {
+		var msg map[string]json.RawMessage
+		if err := json.Unmarshal(raw, &msg); err != nil {
+			t.Fatal(err)
+		}
+		if n, ok := publishCount(t, msg, uri); ok {
+			diskErrors = n
+		}
+		if n, ok := publishCount(t, msg, alias); ok {
+			bufferErrors = n
+		}
+	}
+	if err := <-c.served; err != nil {
+		t.Fatal(err)
+	}
+	if diskErrors != 0 || bufferErrors != 1 {
+		t.Fatalf("after disk fix: canonical has %d diagnostics, alias has %d; want 0 and 1", diskErrors, bufferErrors)
+	}
+}
+
+func TestClosingCanonicalURIUsesDiskDiagnosticsBeforeOverlayRefresh(t *testing.T) {
+	const clean = "public class App {}"
+	p, uris := overlayServeProject(t, map[string]string{"App": clean})
+	h := overlayServeHandler(t, p, plainOverlayAnalysis)
+	t.Cleanup(h.parser.Close)
+	uri := uris["App"]
+	alias := DocumentURI(strings.TrimSuffix(string(uri), "App.cls") + "%41pp.cls")
+	overlayOpen(h, alias, clean)
+	broken := "public class App { void run() { Integer x = 'wrong'; } }"
+	if n := diagnosticsCount(t, overlayOpen(h, uri, broken)); n != 1 {
+		t.Fatalf("open canonical URI has %d diagnostics, want 1", n)
+	}
+	h.applyClose(uri)
+	if n := diagnosticsCount(t, h.currentDiagnostics(context.Background(), uri)); n != 0 {
+		t.Fatalf("closed canonical URI has %d diagnostics, want 0", n)
+	}
+}
+
+func TestWatchedDiskSyntaxErrorPublishesCanonicalURIWhileAliasIsOpen(t *testing.T) {
+	const clean = "public class App {}"
+	const broken = "public class App {"
+	p, uris := overlayServeProject(t, map[string]string{"App": clean})
+	h := overlayServeHandler(t, p, plainOverlayAnalysis)
+	r := &recordingRefresher{root: p.Root}
+	// Like the CLI loader, a single unparsable file keeps the semantic base.
+	h.SetRefresher(func(ctx context.Context, request RefreshRequest) (Base, error) {
+		if len(request.Changed) == 1 {
+			if data, err := os.ReadFile(request.Changed[0]); err == nil && string(data) == broken {
+				line := 1
+				return Base{}, &ParseDiagnosticsError{Path: request.Changed[0], Digest: sha256.Sum256(data), Diagnostics: []diagnostic.Diagnostic{{File: request.Changed[0], Severity: diagnostic.Error, Message: "parse error", Range: &diagnostic.Range{}, NativeLine: &line}}}
+			}
+		}
+		return r.refresh(ctx, request)
+	})
+	c := startServe(t, h)
+	uri := uris["App"]
+	alias := DocumentURI(strings.TrimSuffix(string(uri), "App.cls") + "%41pp.cls")
+	c.send(openMessage(alias, clean))
+	if n, ok := publishCount(t, c.mustNext(10*time.Second), alias); !ok || n != 0 {
+		t.Fatal("expected a clean publish for the alias")
+	}
+	changeDisk := func(text string) {
+		t.Helper()
+		if err := os.WriteFile(pathFromURI(uri), []byte(text), 0644); err != nil {
+			t.Fatal(err)
+		}
+		c.send(watchedMessage(FileEvent{URI: uri, Type: fileChanged}))
+	}
+	changeDisk(broken)
+	if n, ok := publishCount(t, c.mustNext(10*time.Second), uri); !ok || n == 0 {
+		t.Fatal("expected the disk syntax error on the closed canonical URI")
+	}
+	changeDisk(clean)
+	if err := c.stdin.Close(); err != nil {
+		t.Fatal(err)
+	}
+	canonical, aliasErrors := -1, 0
+	for raw := range c.out {
+		var msg map[string]json.RawMessage
+		if err := json.Unmarshal(raw, &msg); err != nil {
+			t.Fatal(err)
+		}
+		if n, ok := publishCount(t, msg, uri); ok {
+			canonical = n
+		}
+		if n, ok := publishCount(t, msg, alias); ok {
+			aliasErrors = n
+		}
+	}
+	if err := <-c.served; err != nil {
+		t.Fatal(err)
+	}
+	if canonical != 0 || aliasErrors != 0 {
+		t.Fatalf("after disk fix: canonical has %d diagnostics, alias has %d; want 0 and 0", canonical, aliasErrors)
+	}
 }

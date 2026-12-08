@@ -1,0 +1,26 @@
+INCONCLUSIVE — org.tsv recapture for API 50.0 through 61.0 and 68.0
+
+The 1,491 existing observations cover 349 distinct (profile, route, case)
+combinations. The probes include anonymous Apex, versioned classes and
+tests, and multiple scratch definitions. The scratch definition is part
+of the input to a describe probe.
+
+For example, npc-minimal.json enables Fundraising in Developer Edition.
+At API 62.0 its anonymous RegulatoryCode case returned object-absent
+(org.tsv line 76). publicsector.json provisions PublicSectorAccess in
+Developer Edition. Its anonymous RegulatoryCode.IsActive case returned
+present at the same API (line 88). docgen-minimal.json provisions a
+third isolated Developer configuration. These feature sets are selected
+at org creation. The fundraising-enabled cases also use the Enterprise
+definition in npc-enabled.json.
+
+The complete-field-membership rows store only pass. OwnedDocShape62.cls
+asserts 25 fields on DocumentGenerationProcess and OwnedDocShape67.cls
+asserts 32. The Go shape test loads version-specific field inventories.
+Rebuilding this probe for a missing API requires a native field inventory
+from that API and profile. Neither endpoint supplies it.
+
+Replaying every case requires several Developer scratch orgs in addition
+to the Enterprise org. The permitted single org and different-edition
+exception cannot reproduce these inputs. No scratch org was created,
+no native probe ran, and no rows were added for the requested versions.

@@ -2,6 +2,7 @@ package dml
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"unicode/utf16"
 
@@ -9,6 +10,10 @@ import (
 )
 
 func (e *Engine) updateOne(record storage.Record) error {
+	return e.updateOneWithContactRelation(record, false)
+}
+
+func (e *Engine) updateOneWithContactRelation(record storage.Record, generatedContactRelation bool) (updateErr error) {
 	object, objectName, err := e.object(record.Object)
 	if err != nil {
 		return err
@@ -27,6 +32,13 @@ func (e *Engine) updateOne(record storage.Record) error {
 	normalizeNameFields(objectName, object.Definition, &record)
 	if record.ID == "" {
 		return errUpdateRequiresID
+	}
+	var direct storage.Value
+	var setDirect bool
+	if generatedContactRelation && objectName == accountContactRelation {
+		direct, setDirect = record.Fields["IsDirect"]
+		delete(record.Fields, "IsDirect")
+		delete(record.ExplicitNulls, "IsDirect")
 	}
 	applyUpdateNullRecordTypeDefault(object.Definition, &record)
 	stripImplicitReadOnlyDefaultFields(object.Definition, e.Org.Namespace, &record, false)
@@ -60,11 +72,17 @@ func (e *Engine) updateOne(record storage.Record) error {
 	if err := e.validatePersonAccountCustomFieldWrites(record, existing); err != nil {
 		return err
 	}
+	if err := validateWorkOrderLineProductWrite(record, &existing); err != nil {
+		return err
+	}
 	stripUnchangedNonUpdateableFields(object.Definition, e.Org.Namespace, &record, existing, nullsFromFields)
 	if err := validateFieldWriteability(object.Definition, e.Org.Namespace, record, false); err != nil {
 		return err
 	}
 	stripReadOnlyUpdateFields(object.Definition, e.Org.Namespace, &record)
+	if setDirect {
+		record.Fields["IsDirect"] = direct
+	}
 	normalizeUserNameFields(objectName, object.Definition, &record)
 	if err := e.applyStringLengthRules(object.Definition, &record); err != nil {
 		return err
@@ -102,6 +120,7 @@ func (e *Engine) updateOne(record storage.Record) error {
 		deleteCaseInsensitiveNullAlias(object.Definition, e.Org.Namespace, finalRecord.ExplicitNulls, field)
 		finalRecord.Fields[field] = value.Clone()
 		delete(finalRecord.ExplicitNulls, field)
+		delete(finalRecord.InsertDefaults, field)
 	}
 	for field, isNull := range record.ExplicitNulls {
 		if isNull {
@@ -109,6 +128,7 @@ func (e *Engine) updateOne(record storage.Record) error {
 			deleteCaseInsensitiveNullAlias(object.Definition, e.Org.Namespace, finalRecord.ExplicitNulls, field)
 			delete(finalRecord.Fields, field)
 			finalRecord.ExplicitNulls[field] = true
+			delete(finalRecord.InsertDefaults, field)
 		}
 	}
 	if record.ParentRelationships != nil {
@@ -117,7 +137,29 @@ func (e *Engine) updateOne(record storage.Record) error {
 			finalRecord.ParentRelationships[name] = parent.Clone()
 		}
 	}
-	if err := validateRequiredUpdate(object.Definition, record, finalRecord); err != nil {
+	if err := e.validateAppointmentBundleUpdate(finalRecord); err != nil {
+		return err
+	}
+	if err := validateServiceResourceReferenceUpdate(record, finalRecord); err != nil {
+		return err
+	}
+	if err := validateOrderAndSellerClear(object.Definition, record, existing, finalRecord); err != nil {
+		return err
+	}
+	if err := e.validateRequiredUpdate(object.Definition, record, finalRecord); err != nil {
+		return err
+	}
+	if objectName == "ContractLineOutcome" {
+		const field = "RecordsetFilterCriteriaId"
+		previous, _ := existing.GetField(field)
+		if record.HasExplicitNull(field) && idFromStorageValue(previous) != "" {
+			return contractLineOutcomeFilterRequiredError(field)
+		}
+	}
+	if err := e.validateFieldServiceRecord(finalRecord, false); err != nil {
+		return err
+	}
+	if err := e.validateWorkOrderLineEntryUpdate(finalRecord, existing); err != nil {
 		return err
 	}
 	if err := validatePersonAccountRequiredFields(objectName, finalRecord); err != nil {
@@ -126,7 +168,9 @@ func (e *Engine) updateOne(record storage.Record) error {
 	e.applyTaskPriorityFlag(&finalRecord)
 	e.applyActivityAccountFromWhat(&finalRecord)
 	e.applyContractStatusCode(&finalRecord)
+	applyOrderStatusCode(object.Definition, &finalRecord)
 	e.applyOrderItemDerivedFields(&finalRecord)
+	e.applyWorkOrderLineProduct(&finalRecord, &existing)
 	e.applyRegulatoryCodeActive(&finalRecord)
 	e.applyOpportunityLineItemDerivedFields(&finalRecord, record, existing)
 	e.applyQuoteLineItemDerivedFields(&finalRecord)
@@ -141,9 +185,19 @@ func (e *Engine) updateOne(record storage.Record) error {
 	if err := e.enforceDuplicateRulesOnUpdate(finalRecord, priorRecord); err != nil {
 		return err
 	}
+	relationChanges, err := e.contactRelationChanges(existing, finalRecord)
+	if err != nil {
+		return err
+	}
 	_, hasPrivateShares := privateOwnerShareObject(e.Org, object.Definition)
 	needsRollback := hasPrivateShares || !e.DeferAutomation && hasObjectAutomation(object.Definition)
-	rollback := e.beginRollbackPoint(needsRollback)
+	var rollback rollbackPoint
+	if e.PendingContactRelations == nil && (relationChanges.Former.Operation != "" || relationChanges.Primary.Operation != "") {
+		finish := e.beginDMLTransaction(needsRollback || !storage.StandardObjectPrepared(e.Org, accountContactRelation), true)
+		defer func() { updateErr = finish(updateErr) }()
+	} else {
+		rollback = e.beginRollbackPoint(needsRollback)
+	}
 	if _, cloned := storage.EnsureMutableObjectRecords(e.Org, objectName); cloned {
 		object = e.Org.Objects[objectName]
 		storedID, existing, _ = storage.LookupRecordByID(object.Records, record.ID)
@@ -159,6 +213,7 @@ func (e *Engine) updateOne(record storage.Record) error {
 	existing.ForgetChangedClearedLookups(record)
 	existing.System.OwnerID = finalRecord.System.OwnerID
 	existing.HierarchyNameUsesRecordID = finalRecord.HierarchyNameUsesRecordID
+	existing.InsertDefaults = finalRecord.InsertDefaults
 	for field, value := range record.Fields {
 		deleteCaseInsensitiveFieldAlias(object.Definition, e.Org.Namespace, existing.Fields, field)
 		deleteCaseInsensitiveNullAlias(object.Definition, e.Org.Namespace, existing.ExplicitNulls, field)
@@ -176,12 +231,15 @@ func (e *Engine) updateOne(record storage.Record) error {
 	e.applyTaskPriorityFlag(&existing)
 	e.applyActivityAccountFromWhat(&existing)
 	e.applyContractStatusCode(&existing)
+	applyOrderStatusCode(object.Definition, &existing)
 	stripStoredCalculatedFields(object.Definition, &existing)
 	e.applyOrderItemDerivedFields(&existing)
+	e.applyWorkOrderLineProduct(&existing, &oldRecord)
 	e.applyOpportunityLineItemDerivedFields(&existing, record, oldRecord)
 	e.applyQuoteLineItemDerivedFields(&existing)
 	e.applyQuoteDerivedFields(&existing)
 	materializeEmailMessageName(&existing)
+	e.applyFeedLastEditor(object.Definition, &existing, oldRecord)
 	existing.System.LastModifiedDate = stamp
 	existing.System.SystemModstamp = stamp
 	existing.System.LastModifiedByID = e.systemUserID()
@@ -191,12 +249,17 @@ func (e *Engine) updateOne(record storage.Record) error {
 	existing.ClearDMLNameUnassigned()
 	object.PutRecord(storedID, existing)
 	e.Org.Objects[objectName] = object
+	if objectName == "ContentVersion" {
+		if privacy, ok := record.GetField("SharingPrivacy"); ok {
+			e.syncLatestContentVersionPrivacy(existing, privacy)
+		}
+	}
 	e.removeUniqueIndexRecord(objectName, object.Definition, oldRecord)
 	e.addUniqueIndexRecord(objectName, object.Definition, existing)
 	e.recalculateSummaryFieldsForChildren(objectName, oldRecord, finalRecord)
 	e.refreshActivityAccounts(objectName, object.Definition, storedID, oldRecord, existing)
 	if !storage.IDsEqual(oldRecord.System.OwnerID, existing.System.OwnerID) {
-		e.removeManualAccountSharesOnTransfer(objectName, storedID)
+		e.removeManualSharesOnTransfer(object.Definition, storedID, existing.System.OwnerID)
 		if err := e.reconcilePrivateOwnerShares(objectName, storedID); err != nil {
 			if rollbackErr := e.restoreRollbackPoint(rollback); rollbackErr != nil {
 				return rollbackErr
@@ -211,6 +274,9 @@ func (e *Engine) updateOne(record storage.Record) error {
 			}
 			return err
 		}
+	}
+	if err := e.applyContactRelationChanges(storedID, relationChanges); err != nil {
+		return err
 	}
 	if !e.DeferAutomation {
 		e.flushActivityRefresh()
@@ -281,6 +347,29 @@ func isCalculatedOrSummaryField(field storage.Field) bool {
 	return field.Type == storage.FieldSummary || isFormulaBackedField(field)
 }
 
+// Native feed body edits store the acting user in the LastEditById lookup.
+func (e *Engine) applyFeedLastEditor(definition storage.ObjectDefinition, record *storage.Record, before storage.Record) {
+	var bodyField string
+	switch record.Object {
+	case "FeedItem":
+		bodyField = "Body"
+	case "FeedComment":
+		bodyField = "CommentBody"
+	default:
+		return
+	}
+	body, _ := record.GetField(bodyField)
+	oldBody, _ := before.GetField(bodyField)
+	if body.Kind == oldBody.Kind && body.String == oldBody.String {
+		return
+	}
+	if field, ok := storage.ResolveFieldName(definition, e.Org.Namespace, "LastEditById"); ok {
+		deleteCaseInsensitiveFieldAlias(definition, e.Org.Namespace, record.Fields, field)
+		record.Fields[field] = storage.IDValue(e.systemUserID())
+		deleteExplicitNull(record.ExplicitNulls, field)
+	}
+}
+
 func (e *Engine) deleteOne(record storage.Record) error {
 	return e.deleteOneWithContext(record, nil)
 }
@@ -309,7 +398,41 @@ func (e *Engine) deleteOneWithContext(record storage.Record, ctx *deleteContext)
 	if stored.System.Locked && !e.canEditLockedRecord(objectName) {
 		return lockedRecordError()
 	}
-	return e.deleteRecord(objectName, storedID, make(map[string]bool), ctx, nil)
+	seen := make(map[string]bool)
+	if !hasActiveBeforeDeleteFlow(object.Definition) && len(e.cascadeDeleteRelations(objectName, ctx)) == 0 {
+		return e.deleteRecord(objectName, storedID, seen, ctx, nil)
+	}
+	// A Flow can write records before rejecting the delete, and a child can
+	// reject a cascade after the parent has changed. Roll back the entire row.
+	var publish func(bool)
+	if e.ChangeObserver != nil && e.ChangeCheckpoint == nil {
+		publish = e.bufferChanges()
+	}
+	finish := e.beginDMLTransaction(false, true)
+	var restoreHostEffects func()
+	if e.DeleteSideEffectCheckpoint != nil {
+		restoreHostEffects = e.DeleteSideEffectCheckpoint()
+	}
+	refreshes := 0
+	if ctx != nil {
+		refreshes = ctx.referenceRefreshes
+	}
+	err = finish(e.deleteRecord(objectName, storedID, seen, ctx, nil))
+	if err != nil {
+		if restoreHostEffects != nil {
+			restoreHostEffects()
+		}
+		if ctx != nil && ctx.referenceRefreshes != refreshes {
+			// An index refreshed inside a cascade may reflect effects the row rolled back.
+			for relation := range ctx.referenceIndex {
+				ctx.referenceIndex[relation] = e.referenceIndexForRelation(relation, nil)
+			}
+		}
+	}
+	if publish != nil {
+		publish(err == nil)
+	}
+	return err
 }
 
 type cascadeDeleteParent struct {
@@ -331,11 +454,16 @@ func (e *Engine) deleteRecord(objectName string, id storage.ID, seen map[string]
 	if stored.System.IsDeleted {
 		return dmlErrorf("ENTITY_IS_DELETED", nil, "entity is deleted")
 	}
-	if err := e.validateDeleteReferences(objectName, id, ctx); err != nil {
+	if err := e.validateDeleteTarget(objectName, id, storedID, ctx, cascadeParent); err != nil {
 		return err
 	}
-	if err := e.applyBeforeDeleteFlows(objectName, stored); err != nil {
-		return err
+	if hasActiveBeforeDeleteFlow(object.Definition) {
+		if err := e.applyBeforeDeleteFlowsWithReferences(objectName, stored, ctx); err != nil {
+			return err
+		}
+		if err := e.validateDeleteTarget(objectName, id, storedID, ctx, cascadeParent); err != nil {
+			return err
+		}
 	}
 	object = e.Org.Objects[objectName]
 	if _, cloned := storage.EnsureMutableObjectRecords(e.Org, objectName); cloned {
@@ -358,8 +486,13 @@ func (e *Engine) deleteRecord(objectName string, id storage.ID, seen map[string]
 	stored.System.LastModifiedDate = stamp
 	stored.System.SystemModstamp = stamp
 	stored.System.LastModifiedByID = e.systemUserID()
+	writeToken, _ := object.RecordsToken()
 	object.PutRecord(storedID, stored)
 	e.Org.Objects[objectName] = object
+	if objectName == "Product2" {
+		written, _ := object.RecordsToken()
+		ctx.carryProductWrite(writeToken, written)
+	}
 	e.removeUniqueIndexRecord(objectName, object.Definition, stored)
 	e.recalculateSummaryFieldsForChildren(objectName, stored)
 	e.clearDeletedParentReferences(objectName, storedID, ctx)
@@ -375,7 +508,24 @@ func (e *Engine) deleteRecord(objectName string, id storage.ID, seen map[string]
 	return nil
 }
 
-func (e *Engine) upsertByExternalID(record storage.Record, externalIDField string, statementStamp *string, singleRecord bool) (storage.ID, bool, error) {
+func hasActiveBeforeDeleteFlow(definition storage.ObjectDefinition) bool {
+	return slices.ContainsFunc(definition.FlowRules, func(rule storage.FlowRule) bool {
+		return activeFlowForTrigger(rule, beforeDeleteFlowTrigger)
+	})
+}
+
+func (e *Engine) validateDeleteTarget(objectName string, id, storedID storage.ID, ctx *deleteContext, cascadeParent *cascadeDeleteParent) error {
+	// Line-item diagnostics apply to explicitly deleted products and entries.
+	// Cascade children follow their relationship metadata.
+	if cascadeParent == nil && (objectName == "Product2" || objectName == "PricebookEntry") {
+		if err := e.validateProductDeleteChildren(objectName, storedID, ctx); err != nil {
+			return err
+		}
+	}
+	return e.validateDeleteReferences(objectName, id, ctx)
+}
+
+func (e *Engine) upsertByExternalID(record storage.Record, externalIDField string, statementStamp *string, singleRecord bool, pricebookConflicts map[storage.ID]struct{}) (storage.ID, bool, error) {
 	object, objectName, err := e.object(record.Object)
 	if err != nil {
 		return "", false, err
@@ -390,7 +540,7 @@ func (e *Engine) upsertByExternalID(record storage.Record, externalIDField strin
 	if isExplicitIDUpsertField(object.Definition, e.Org.Namespace, externalIDField) {
 		record = recordWithExplicitIDField(object.Definition, e.Org.Namespace, record)
 		if record.ID == "" {
-			id, err := e.insertUpsertID(record, statementStamp, false)
+			id, err := e.insertUpsertID(record, statementStamp, false, pricebookConflicts)
 			return id, true, err
 		}
 		if err := e.validateUpsertIDReference(record); err != nil {
@@ -406,12 +556,44 @@ func (e *Engine) upsertByExternalID(record storage.Record, externalIDField strin
 		return "", false, err
 	}
 	if !ok {
-		id, err := e.insertUpsertID(record, statementStamp, false)
+		id, err := e.insertUpsertID(record, statementStamp, false, pricebookConflicts)
 		return id, true, err
 	}
 	if err := validateUpsertTextExternalIDLength(objectName, field, object.Definition.Fields[field], value); err != nil {
 		return "", false, err
 	}
+	matches := matchingExternalIDRecords(object, field, value)
+	if len(matches) > 1 {
+		return "", false, dmlErrorf("DUPLICATE_EXTERNAL_ID", []string{field}, "dml: external id %s.%s matched multiple records", objectName, field)
+	}
+	if len(matches) == 0 {
+		// The native rows cover a single record. Preserve the existing behavior
+		// for multi-record custom-key upserts until their semantics are captured.
+		if !singleRecord {
+			id, err := e.insertOneWithInput(record, nil, insertInput{upsert: true, workOrdersMissingPricebook: pricebookConflicts})
+			return id, true, err
+		}
+		id, err := e.insertUpsertID(record, statementStamp, true, pricebookConflicts)
+		return id, true, err
+	}
+	record.ID = matches[0]
+	if err := e.updateOne(record); err != nil {
+		return "", false, err
+	}
+	return record.ID, false, nil
+}
+
+// IsUnmatchedExternalID reports whether a valid incoming key matches no live
+// record after applying the same field normalization as DML upsert.
+func IsUnmatchedExternalID(object storage.ObjectState, field string, value storage.Value) bool {
+	definition := object.Definition.Fields[field]
+	value = normalizeEmailFieldValue(definition, normalizeStoredFieldValue(definition, value))
+	return value.Kind != storage.ValueNull &&
+		validateUpsertTextExternalIDLength(object.Definition.APIName, field, definition, value) == nil &&
+		len(matchingExternalIDRecords(object, field, value)) == 0
+}
+
+func matchingExternalIDRecords(object storage.ObjectState, field string, value storage.Value) []storage.ID {
 	matches := make([]storage.ID, 0, 1)
 	for id, stored := range object.Records {
 		if stored.System.IsDeleted {
@@ -423,24 +605,7 @@ func (e *Engine) upsertByExternalID(record storage.Record, externalIDField strin
 		}
 		matches = append(matches, id)
 	}
-	if len(matches) > 1 {
-		return "", false, dmlErrorf("DUPLICATE_EXTERNAL_ID", []string{field}, "dml: external id %s.%s matched multiple records", objectName, field)
-	}
-	if len(matches) == 0 {
-		// The native rows cover a single record. Preserve the existing behavior
-		// for multi-record custom-key upserts until their semantics are captured.
-		if !singleRecord {
-			id, err := e.insertOne(record, nil)
-			return id, true, err
-		}
-		id, err := e.insertUpsertID(record, statementStamp, true)
-		return id, true, err
-	}
-	record.ID = matches[0]
-	if err := e.updateOne(record); err != nil {
-		return "", false, err
-	}
-	return record.ID, false, nil
+	return matches
 }
 
 // UpsertTextExternalIDLengthFailure checks an explicit text match key before the
@@ -471,7 +636,7 @@ func validateUpsertTextExternalIDLength(objectName, fieldName string, field stor
 	return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", nil, "Specified External ID for %s in entity %s value length is %d which exceeds maximum field length of %d", fieldName, objectName, length, field.Length)
 }
 
-func (e *Engine) insertUpsertID(record storage.Record, statementStamp *string, capturedRulesOnly bool) (storage.ID, error) {
+func (e *Engine) insertUpsertID(record storage.Record, statementStamp *string, capturedRulesOnly bool, pricebookConflicts map[storage.ID]struct{}) (storage.ID, error) {
 	previous := e.Options.EnforceDuplicateRules
 	previousScope := e.Options.UpsertCapturedInsertRulesOnly
 	if e.Options.EnforceUpsertIDInsertDuplicateRules {
@@ -482,7 +647,7 @@ func (e *Engine) insertUpsertID(record storage.Record, statementStamp *string, c
 		e.Options.EnforceDuplicateRules = previous
 		e.Options.UpsertCapturedInsertRulesOnly = previousScope
 	}()
-	return e.insertOne(record, statementStamp)
+	return e.insertOneWithInput(record, statementStamp, insertInput{upsert: true, workOrdersMissingPricebook: pricebookConflicts})
 }
 
 func isExplicitIDUpsertField(definition storage.ObjectDefinition, namespace, fieldName string) bool {

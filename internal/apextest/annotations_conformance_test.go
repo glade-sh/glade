@@ -157,7 +157,10 @@ func TestAnnotationsOrgConformance(t *testing.T) {
 				t.Fatalf("helper semantics: %v", analysis.Diagnostics)
 			}
 			// J009 needs only standard Account metadata, built locally for CI.
-			org := orgFromIndex(index)
+			org, err := orgFromIndexWithError(index)
+			if err != nil {
+				t.Fatal(err)
+			}
 			org.APIVersion = api
 			runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 			compileNamed := func(index typesys.Index, name string) func(*testing.T, string) {
@@ -215,7 +218,7 @@ func TestAnnotationsOrgConformance(t *testing.T) {
 							// The native helper occupies five lines. Keep the row at
 							// line six and configure our already-linked helper inline.
 							code = "P pq=new P();" + configuration(row, want) + strings.Repeat("\n", 5) + row.Code
-							parsed := apexast.NewParser().ParseSource("AnnotationsAnonymous.cls", code)
+							parsed := apexast.ParseSource("AnnotationsAnonymous.cls", code)
 							if (apexast.Result{Diagnostics: parsed.Diagnostics}).HasErrors() {
 								actual := observation(parsed.Diagnostics, true)
 								if actual != want {

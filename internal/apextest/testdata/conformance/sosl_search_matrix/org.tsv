@@ -171,3 +171,1465 @@ snip_case	62.0	anonymous	copper qzx=<mark>copper</mark> qzx/;
 snip_case	67.0	anonymous	copper qzx=<mark>copper</mark> qzx/;
 snip_contact	62.0	anonymous	Cznx qzx=null/null;
 snip_contact	67.0	anonymous	Cznx qzx=null/null;
+dc_nested	50.0	anonymous	
+dc_unknown	50.0	anonymous	System.SearchException|The category group name is not valid for the entities you are searching: Geography
+esc_backslash	50.0	anonymous	back\slash qzx
+esc_brace	50.0	anonymous	brk{ley qzx
+esc_colon	50.0	anonymous	col:on qzx
+esc_qm	50.0	anonymous	q?mark qzx
+esc_quote	50.0	anonymous	quo"te qzx
+esc_star	50.0	anonymous	st*ar qzx
+nf_all	50.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+nf_all_multi	50.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_multi	50.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_name	50.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+of_0	50.0	anonymous	zork two qzx
+of_1999	50.0	anonymous	
+of_2000	50.0	anonymous	
+of_2000o	50.0	anonymous	
+of_2001	50.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001i	50.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001o	50.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_m1	50.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+op_acct	50.0	anonymous	zork one qzx,zork one two qzx
+op_doc	50.0	anonymous	one only qzx,zork one qzx,zork only qzx
+pr_and_or	50.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx
+pr_andnot	50.0	anonymous	zork one qzx
+pr_notchain	50.0	anonymous	zork two qzx
+pr_or_and	50.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one two qzx,zork two qzx
+pr_paren	50.0	anonymous	quux two qzx,zork one two qzx,zork two qzx
+rt1	50.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt1i	50.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt2	50.0	anonymous	System.QueryException|unexpected token: 'LIMIT'
+rt2i	50.0	anonymous	COMPILEERR|Unexpected token 'LIMIT'.
+rt3	50.0	anonymous	System.QueryException|unexpected token: 'WHERE'
+rt3i	50.0	anonymous	COMPILEERR|Unexpected token 'WHERE'.
+rt4	50.0	anonymous	System.QueryException|duplicate field selected: Name
+sw_absent	50.0	anonymous	System.NoDataFoundException|You are trying to retrieve a SObject type that was not part of the search query [Contact]
+sw_snippet_field	50.0	anonymous	null
+wc_aq	50.0	anonymous	System.SearchException|search term must be longer than one character: a?
+wc_aq	50.0	istest	
+wc_astar	50.0	anonymous	System.SearchException|search term must be longer than one character: a*
+wc_astar	50.0	istest	
+wc_cjk	50.0	anonymous	
+wc_cjk	50.0	istest	
+wc_e	50.0	anonymous	System.SearchException|search term must be longer than one character: é
+wc_e	50.0	istest	
+wc_end	50.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_esc	50.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_lead	50.0	anonymous	
+wc_mid	50.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qm	50.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qmstar	50.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qq	50.0	anonymous	System.SearchException|search term must be longer than one character: ??
+wc_qq	50.0	istest	
+wc_starA	50.0	anonymous	System.SearchException|search term must be longer than one character: *a
+wc_starA	50.0	istest	
+wi_meta	50.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_meta_find	50.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_network	50.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_network_find	50.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_snip	50.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000	50.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000_find	50.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip50	50.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip50_find	50.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip_find	50.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_false	50.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_false_find	50.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_true	50.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_true_find	50.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+rt5	50.0	anonymous	1|nP
+rt6	50.0	anonymous	1|Np
+rtd_bare_spec	50.0	anonymous	1|AccountNp:6;
+rtd_inline_nonadj	50.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_limit_first	50.0	anonymous	1|AccountNp:6;
+rtd_limit_last	50.0	anonymous	1|AccountNp:1;
+rtd_nonadj	50.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_same	50.0	anonymous	1|AccountNp:6;
+rtd_spec_bare	50.0	anonymous	1|Accountnp:6;
+rtd_three	50.0	anonymous	1|AccountNp:6;
+rtd_where	50.0	anonymous	1|zork one qzx,zork one two qzx,zork two qzx
+doc_and	50.0	anonymous	zork one qzx
+doc_multi	50.0	anonymous	one only qzx,zork one qzx,zork only qzx ; zork one qzx,zork one two qzx
+doc_multi_rev	50.0	anonymous	zork one qzx,zork one two qzx ; one only qzx,zork one qzx,zork only qzx
+doc_three	50.0	anonymous	one only qzx,zork one qzx,zork only qzx
+snip_acct_fields	50.0	anonymous	Copper Wire qzx=null/null/null/null ; Coppers qzx=null/null/null/null ; Nfx Alpha qzx=null/null/null/null ; Nfx Gamma qzx=null/null/null/null ; copper beta qzx=null/null/null/null ; copper silver qzx=null/null/null/null
+snip_case	50.0	anonymous	copper qzx=<mark>copper</mark> qzx/;
+snip_contact	50.0	anonymous	Cznx qzx=null/null;
+dc_nested	51.0	anonymous	
+dc_unknown	51.0	anonymous	System.SearchException|The category group name is not valid for the entities you are searching: Geography
+esc_backslash	51.0	anonymous	back\slash qzx
+esc_brace	51.0	anonymous	brk{ley qzx
+esc_colon	51.0	anonymous	col:on qzx
+esc_qm	51.0	anonymous	q?mark qzx
+esc_quote	51.0	anonymous	quo"te qzx
+esc_star	51.0	anonymous	st*ar qzx
+nf_all	51.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+nf_all_multi	51.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_multi	51.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_name	51.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+of_0	51.0	anonymous	zork two qzx
+of_1999	51.0	anonymous	
+of_2000	51.0	anonymous	
+of_2000o	51.0	anonymous	
+of_2001	51.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001i	51.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001o	51.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_m1	51.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+op_acct	51.0	anonymous	zork one qzx,zork one two qzx
+op_doc	51.0	anonymous	one only qzx,zork one qzx,zork only qzx
+pr_and_or	51.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx
+pr_andnot	51.0	anonymous	zork one qzx
+pr_notchain	51.0	anonymous	zork two qzx
+pr_or_and	51.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one two qzx,zork two qzx
+pr_paren	51.0	anonymous	quux two qzx,zork one two qzx,zork two qzx
+rt1	51.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt1i	51.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt2	51.0	anonymous	System.QueryException|unexpected token: 'LIMIT'
+rt2i	51.0	anonymous	COMPILEERR|Unexpected token 'LIMIT'.
+rt3	51.0	anonymous	System.QueryException|unexpected token: 'WHERE'
+rt3i	51.0	anonymous	COMPILEERR|Unexpected token 'WHERE'.
+rt4	51.0	anonymous	System.QueryException|duplicate field selected: Name
+sw_absent	51.0	anonymous	System.NoDataFoundException|You are trying to retrieve a SObject type that was not part of the search query [Contact]
+sw_snippet_field	51.0	anonymous	null
+wc_aq	51.0	anonymous	System.SearchException|search term must be longer than one character: a?
+wc_aq	51.0	istest	
+wc_astar	51.0	anonymous	System.SearchException|search term must be longer than one character: a*
+wc_astar	51.0	istest	
+wc_cjk	51.0	anonymous	
+wc_cjk	51.0	istest	
+wc_e	51.0	anonymous	System.SearchException|search term must be longer than one character: é
+wc_e	51.0	istest	
+wc_end	51.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_esc	51.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_lead	51.0	anonymous	
+wc_mid	51.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qm	51.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qmstar	51.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qq	51.0	anonymous	System.SearchException|search term must be longer than one character: ??
+wc_qq	51.0	istest	
+wc_starA	51.0	anonymous	System.SearchException|search term must be longer than one character: *a
+wc_starA	51.0	istest	
+wi_meta	51.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_meta_find	51.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_network	51.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_network_find	51.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_snip	51.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000	51.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000_find	51.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip50	51.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip50_find	51.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip_find	51.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_false	51.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_false_find	51.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_true	51.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_true_find	51.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+rt5	51.0	anonymous	1|nP
+rt6	51.0	anonymous	1|Np
+rtd_bare_spec	51.0	anonymous	1|AccountNp:6;
+rtd_inline_nonadj	51.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_limit_first	51.0	anonymous	1|AccountNp:6;
+rtd_limit_last	51.0	anonymous	1|AccountNp:1;
+rtd_nonadj	51.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_same	51.0	anonymous	1|AccountNp:6;
+rtd_spec_bare	51.0	anonymous	1|Accountnp:6;
+rtd_three	51.0	anonymous	1|AccountNp:6;
+rtd_where	51.0	anonymous	1|zork one qzx,zork one two qzx,zork two qzx
+doc_and	51.0	anonymous	zork one qzx
+doc_multi	51.0	anonymous	one only qzx,zork one qzx,zork only qzx ; zork one qzx,zork one two qzx
+doc_multi_rev	51.0	anonymous	zork one qzx,zork one two qzx ; one only qzx,zork one qzx,zork only qzx
+doc_three	51.0	anonymous	one only qzx,zork one qzx,zork only qzx
+snip_acct_fields	51.0	anonymous	Copper Wire qzx=null/null/null/null ; Coppers qzx=null/null/null/null ; Nfx Alpha qzx=null/null/null/null ; Nfx Gamma qzx=null/null/null/null ; copper beta qzx=null/null/null/null ; copper silver qzx=null/null/null/null
+snip_case	51.0	anonymous	copper qzx=<mark>copper</mark> qzx/;
+snip_contact	51.0	anonymous	Cznx qzx=null/null;
+dc_nested	52.0	anonymous	
+dc_unknown	52.0	anonymous	System.SearchException|The category group name is not valid for the entities you are searching: Geography
+esc_backslash	52.0	anonymous	back\slash qzx
+esc_brace	52.0	anonymous	brk{ley qzx
+esc_colon	52.0	anonymous	col:on qzx
+esc_qm	52.0	anonymous	q?mark qzx
+esc_quote	52.0	anonymous	quo"te qzx
+esc_star	52.0	anonymous	st*ar qzx
+nf_all	52.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+nf_all_multi	52.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_multi	52.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_name	52.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+of_0	52.0	anonymous	zork two qzx
+of_1999	52.0	anonymous	
+of_2000	52.0	anonymous	
+of_2000o	52.0	anonymous	
+of_2001	52.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001i	52.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001o	52.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_m1	52.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+op_acct	52.0	anonymous	zork one qzx,zork one two qzx
+op_doc	52.0	anonymous	one only qzx,zork one qzx,zork only qzx
+pr_and_or	52.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx
+pr_andnot	52.0	anonymous	zork one qzx
+pr_notchain	52.0	anonymous	zork two qzx
+pr_or_and	52.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one two qzx,zork two qzx
+pr_paren	52.0	anonymous	quux two qzx,zork one two qzx,zork two qzx
+rt1	52.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt1i	52.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt2	52.0	anonymous	System.QueryException|unexpected token: 'LIMIT'
+rt2i	52.0	anonymous	COMPILEERR|Unexpected token 'LIMIT'.
+rt3	52.0	anonymous	System.QueryException|unexpected token: 'WHERE'
+rt3i	52.0	anonymous	COMPILEERR|Unexpected token 'WHERE'.
+rt4	52.0	anonymous	System.QueryException|duplicate field selected: Name
+sw_absent	52.0	anonymous	System.NoDataFoundException|You are trying to retrieve a SObject type that was not part of the search query [Contact]
+sw_snippet_field	52.0	anonymous	null
+wc_aq	52.0	anonymous	System.SearchException|search term must be longer than one character: a?
+wc_aq	52.0	istest	
+wc_astar	52.0	anonymous	System.SearchException|search term must be longer than one character: a*
+wc_astar	52.0	istest	
+wc_cjk	52.0	anonymous	
+wc_cjk	52.0	istest	
+wc_e	52.0	anonymous	System.SearchException|search term must be longer than one character: é
+wc_e	52.0	istest	
+wc_end	52.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_esc	52.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_lead	52.0	anonymous	
+wc_mid	52.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qm	52.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qmstar	52.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qq	52.0	anonymous	System.SearchException|search term must be longer than one character: ??
+wc_qq	52.0	istest	
+wc_starA	52.0	anonymous	System.SearchException|search term must be longer than one character: *a
+wc_starA	52.0	istest	
+wi_meta	52.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_meta_find	52.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_network	52.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_network_find	52.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_snip	52.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000	52.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000_find	52.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip50	52.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip50_find	52.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip_find	52.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_false	52.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_false_find	52.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_true	52.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_true_find	52.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+rt5	52.0	anonymous	1|nP
+rt6	52.0	anonymous	1|Np
+rtd_bare_spec	52.0	anonymous	1|AccountNp:6;
+rtd_inline_nonadj	52.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_limit_first	52.0	anonymous	1|AccountNp:6;
+rtd_limit_last	52.0	anonymous	1|AccountNp:1;
+rtd_nonadj	52.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_same	52.0	anonymous	1|AccountNp:6;
+rtd_spec_bare	52.0	anonymous	1|Accountnp:6;
+rtd_three	52.0	anonymous	1|AccountNp:6;
+rtd_where	52.0	anonymous	1|zork one qzx,zork one two qzx,zork two qzx
+doc_and	52.0	anonymous	zork one qzx
+doc_multi	52.0	anonymous	one only qzx,zork one qzx,zork only qzx ; zork one qzx,zork one two qzx
+doc_multi_rev	52.0	anonymous	zork one qzx,zork one two qzx ; one only qzx,zork one qzx,zork only qzx
+doc_three	52.0	anonymous	one only qzx,zork one qzx,zork only qzx
+snip_acct_fields	52.0	anonymous	Copper Wire qzx=null/null/null/null ; Coppers qzx=null/null/null/null ; Nfx Alpha qzx=null/null/null/null ; Nfx Gamma qzx=null/null/null/null ; copper beta qzx=null/null/null/null ; copper silver qzx=null/null/null/null
+snip_case	52.0	anonymous	copper qzx=<mark>copper</mark> qzx/;
+snip_contact	52.0	anonymous	Cznx qzx=null/null;
+dc_nested	53.0	anonymous	
+dc_unknown	53.0	anonymous	System.SearchException|The category group name is not valid for the entities you are searching: Geography
+esc_backslash	53.0	anonymous	back\slash qzx
+esc_brace	53.0	anonymous	brk{ley qzx
+esc_colon	53.0	anonymous	col:on qzx
+esc_qm	53.0	anonymous	q?mark qzx
+esc_quote	53.0	anonymous	quo"te qzx
+esc_star	53.0	anonymous	st*ar qzx
+nf_all	53.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+nf_all_multi	53.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_multi	53.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_name	53.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+of_0	53.0	anonymous	zork two qzx
+of_1999	53.0	anonymous	
+of_2000	53.0	anonymous	
+of_2000o	53.0	anonymous	
+of_2001	53.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001i	53.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001o	53.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_m1	53.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+op_acct	53.0	anonymous	zork one qzx,zork one two qzx
+op_doc	53.0	anonymous	one only qzx,zork one qzx,zork only qzx
+pr_and_or	53.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx
+pr_andnot	53.0	anonymous	zork one qzx
+pr_notchain	53.0	anonymous	zork two qzx
+pr_or_and	53.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one two qzx,zork two qzx
+pr_paren	53.0	anonymous	quux two qzx,zork one two qzx,zork two qzx
+rt1	53.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt1i	53.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt2	53.0	anonymous	System.QueryException|unexpected token: 'LIMIT'
+rt2i	53.0	anonymous	COMPILEERR|Unexpected token 'LIMIT'.
+rt3	53.0	anonymous	System.QueryException|unexpected token: 'WHERE'
+rt3i	53.0	anonymous	COMPILEERR|Unexpected token 'WHERE'.
+rt4	53.0	anonymous	System.QueryException|duplicate field selected: Name
+sw_absent	53.0	anonymous	System.NoDataFoundException|You are trying to retrieve a SObject type that was not part of the search query [Contact]
+sw_snippet_field	53.0	anonymous	null
+wc_aq	53.0	anonymous	System.SearchException|search term must be longer than one character: a?
+wc_aq	53.0	istest	
+wc_astar	53.0	anonymous	System.SearchException|search term must be longer than one character: a*
+wc_astar	53.0	istest	
+wc_cjk	53.0	anonymous	
+wc_cjk	53.0	istest	
+wc_e	53.0	anonymous	System.SearchException|search term must be longer than one character: é
+wc_e	53.0	istest	
+wc_end	53.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_esc	53.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_lead	53.0	anonymous	
+wc_mid	53.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qm	53.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qmstar	53.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qq	53.0	anonymous	System.SearchException|search term must be longer than one character: ??
+wc_qq	53.0	istest	
+wc_starA	53.0	anonymous	System.SearchException|search term must be longer than one character: *a
+wc_starA	53.0	istest	
+wi_meta	53.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_meta_find	53.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_network	53.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_network_find	53.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_snip	53.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000	53.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000_find	53.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip50	53.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip50_find	53.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip_find	53.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_false	53.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_false_find	53.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_true	53.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_true_find	53.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+rt5	53.0	anonymous	1|nP
+rt6	53.0	anonymous	1|Np
+rtd_bare_spec	53.0	anonymous	1|AccountNp:6;
+rtd_inline_nonadj	53.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_limit_first	53.0	anonymous	1|AccountNp:6;
+rtd_limit_last	53.0	anonymous	1|AccountNp:1;
+rtd_nonadj	53.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_same	53.0	anonymous	1|AccountNp:6;
+rtd_spec_bare	53.0	anonymous	1|Accountnp:6;
+rtd_three	53.0	anonymous	1|AccountNp:6;
+rtd_where	53.0	anonymous	1|zork one qzx,zork one two qzx,zork two qzx
+doc_and	53.0	anonymous	zork one qzx
+doc_multi	53.0	anonymous	one only qzx,zork one qzx,zork only qzx ; zork one qzx,zork one two qzx
+doc_multi_rev	53.0	anonymous	zork one qzx,zork one two qzx ; one only qzx,zork one qzx,zork only qzx
+doc_three	53.0	anonymous	one only qzx,zork one qzx,zork only qzx
+snip_acct_fields	53.0	anonymous	Copper Wire qzx=null/null/null/null ; Coppers qzx=null/null/null/null ; Nfx Alpha qzx=null/null/null/null ; Nfx Gamma qzx=null/null/null/null ; copper beta qzx=null/null/null/null ; copper silver qzx=null/null/null/null
+snip_case	53.0	anonymous	copper qzx=<mark>copper</mark> qzx/;
+snip_contact	53.0	anonymous	Cznx qzx=null/null;
+dc_nested	54.0	anonymous	
+dc_unknown	54.0	anonymous	System.SearchException|The category group name is not valid for the entities you are searching: Geography
+esc_backslash	54.0	anonymous	back\slash qzx
+esc_brace	54.0	anonymous	brk{ley qzx
+esc_colon	54.0	anonymous	col:on qzx
+esc_qm	54.0	anonymous	q?mark qzx
+esc_quote	54.0	anonymous	quo"te qzx
+esc_star	54.0	anonymous	st*ar qzx
+nf_all	54.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+nf_all_multi	54.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_multi	54.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_name	54.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+of_0	54.0	anonymous	zork two qzx
+of_1999	54.0	anonymous	
+of_2000	54.0	anonymous	
+of_2000o	54.0	anonymous	
+of_2001	54.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001i	54.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001o	54.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_m1	54.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+op_acct	54.0	anonymous	zork one qzx,zork one two qzx
+op_doc	54.0	anonymous	one only qzx,zork one qzx,zork only qzx
+pr_and_or	54.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx
+pr_andnot	54.0	anonymous	zork one qzx
+pr_notchain	54.0	anonymous	zork two qzx
+pr_or_and	54.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one two qzx,zork two qzx
+pr_paren	54.0	anonymous	quux two qzx,zork one two qzx,zork two qzx
+rt1	54.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt1i	54.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt2	54.0	anonymous	System.QueryException|unexpected token: 'LIMIT'
+rt2i	54.0	anonymous	COMPILEERR|Unexpected token 'LIMIT'.
+rt3	54.0	anonymous	System.QueryException|unexpected token: 'WHERE'
+rt3i	54.0	anonymous	COMPILEERR|Unexpected token 'WHERE'.
+rt4	54.0	anonymous	System.QueryException|duplicate field selected: Name
+sw_absent	54.0	anonymous	System.NoDataFoundException|You are trying to retrieve a SObject type that was not part of the search query [Contact]
+sw_snippet_field	54.0	anonymous	null
+wc_aq	54.0	anonymous	System.SearchException|search term must be longer than one character: a?
+wc_aq	54.0	istest	
+wc_astar	54.0	anonymous	System.SearchException|search term must be longer than one character: a*
+wc_astar	54.0	istest	
+wc_cjk	54.0	anonymous	
+wc_cjk	54.0	istest	
+wc_e	54.0	anonymous	System.SearchException|search term must be longer than one character: é
+wc_e	54.0	istest	
+wc_end	54.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_esc	54.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_lead	54.0	anonymous	
+wc_mid	54.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qm	54.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qmstar	54.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qq	54.0	anonymous	System.SearchException|search term must be longer than one character: ??
+wc_qq	54.0	istest	
+wc_starA	54.0	anonymous	System.SearchException|search term must be longer than one character: *a
+wc_starA	54.0	istest	
+wi_meta	54.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_meta_find	54.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_network	54.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_network_find	54.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_snip	54.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000	54.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000_find	54.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip50	54.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip50_find	54.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip_find	54.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_false	54.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_false_find	54.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_true	54.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_true_find	54.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+rt5	54.0	anonymous	1|nP
+rt6	54.0	anonymous	1|Np
+rtd_bare_spec	54.0	anonymous	1|AccountNp:6;
+rtd_inline_nonadj	54.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_limit_first	54.0	anonymous	1|AccountNp:6;
+rtd_limit_last	54.0	anonymous	1|AccountNp:1;
+rtd_nonadj	54.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_same	54.0	anonymous	1|AccountNp:6;
+rtd_spec_bare	54.0	anonymous	1|Accountnp:6;
+rtd_three	54.0	anonymous	1|AccountNp:6;
+rtd_where	54.0	anonymous	1|zork one qzx,zork one two qzx,zork two qzx
+doc_and	54.0	anonymous	zork one qzx
+doc_multi	54.0	anonymous	one only qzx,zork one qzx,zork only qzx ; zork one qzx,zork one two qzx
+doc_multi_rev	54.0	anonymous	zork one qzx,zork one two qzx ; one only qzx,zork one qzx,zork only qzx
+doc_three	54.0	anonymous	one only qzx,zork one qzx,zork only qzx
+snip_acct_fields	54.0	anonymous	Copper Wire qzx=null/null/null/null ; Coppers qzx=null/null/null/null ; Nfx Alpha qzx=null/null/null/null ; Nfx Gamma qzx=null/null/null/null ; copper beta qzx=null/null/null/null ; copper silver qzx=null/null/null/null
+snip_case	54.0	anonymous	copper qzx=<mark>copper</mark> qzx/;
+snip_contact	54.0	anonymous	Cznx qzx=null/null;
+dc_nested	55.0	anonymous	
+dc_unknown	55.0	anonymous	System.SearchException|The category group name is not valid for the entities you are searching: Geography
+esc_backslash	55.0	anonymous	back\slash qzx
+esc_brace	55.0	anonymous	brk{ley qzx
+esc_colon	55.0	anonymous	col:on qzx
+esc_qm	55.0	anonymous	q?mark qzx
+esc_quote	55.0	anonymous	quo"te qzx
+esc_star	55.0	anonymous	st*ar qzx
+nf_all	55.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+nf_all_multi	55.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_multi	55.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_name	55.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+of_0	55.0	anonymous	zork two qzx
+of_1999	55.0	anonymous	
+of_2000	55.0	anonymous	
+of_2000o	55.0	anonymous	
+of_2001	55.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001i	55.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001o	55.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_m1	55.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+op_acct	55.0	anonymous	zork one qzx,zork one two qzx
+op_doc	55.0	anonymous	one only qzx,zork one qzx,zork only qzx
+pr_and_or	55.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx
+pr_andnot	55.0	anonymous	zork one qzx
+pr_notchain	55.0	anonymous	zork two qzx
+pr_or_and	55.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one two qzx,zork two qzx
+pr_paren	55.0	anonymous	quux two qzx,zork one two qzx,zork two qzx
+rt1	55.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt1i	55.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt2	55.0	anonymous	System.QueryException|unexpected token: 'LIMIT'
+rt2i	55.0	anonymous	COMPILEERR|Unexpected token 'LIMIT'.
+rt3	55.0	anonymous	System.QueryException|unexpected token: 'WHERE'
+rt3i	55.0	anonymous	COMPILEERR|Unexpected token 'WHERE'.
+rt4	55.0	anonymous	System.QueryException|duplicate field selected: Name
+sw_absent	55.0	anonymous	System.NoDataFoundException|You are trying to retrieve a SObject type that was not part of the search query [Contact]
+sw_snippet_field	55.0	anonymous	null
+wc_aq	55.0	anonymous	System.SearchException|search term must be longer than one character: a?
+wc_aq	55.0	istest	
+wc_astar	55.0	anonymous	System.SearchException|search term must be longer than one character: a*
+wc_astar	55.0	istest	
+wc_cjk	55.0	anonymous	
+wc_cjk	55.0	istest	
+wc_e	55.0	anonymous	System.SearchException|search term must be longer than one character: é
+wc_e	55.0	istest	
+wc_end	55.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_esc	55.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_lead	55.0	anonymous	
+wc_mid	55.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qm	55.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qmstar	55.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qq	55.0	anonymous	System.SearchException|search term must be longer than one character: ??
+wc_qq	55.0	istest	
+wc_starA	55.0	anonymous	System.SearchException|search term must be longer than one character: *a
+wc_starA	55.0	istest	
+wi_meta	55.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_meta_find	55.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_network	55.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_network_find	55.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_snip	55.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000	55.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000_find	55.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip50	55.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip50_find	55.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip_find	55.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_false	55.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_false_find	55.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_true	55.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_true_find	55.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+rt5	55.0	anonymous	1|nP
+rt6	55.0	anonymous	1|Np
+rtd_bare_spec	55.0	anonymous	1|AccountNp:6;
+rtd_inline_nonadj	55.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_limit_first	55.0	anonymous	1|AccountNp:6;
+rtd_limit_last	55.0	anonymous	1|AccountNp:1;
+rtd_nonadj	55.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_same	55.0	anonymous	1|AccountNp:6;
+rtd_spec_bare	55.0	anonymous	1|Accountnp:6;
+rtd_three	55.0	anonymous	1|AccountNp:6;
+rtd_where	55.0	anonymous	1|zork one qzx,zork one two qzx,zork two qzx
+doc_and	55.0	anonymous	zork one qzx
+doc_multi	55.0	anonymous	one only qzx,zork one qzx,zork only qzx ; zork one qzx,zork one two qzx
+doc_multi_rev	55.0	anonymous	zork one qzx,zork one two qzx ; one only qzx,zork one qzx,zork only qzx
+doc_three	55.0	anonymous	one only qzx,zork one qzx,zork only qzx
+snip_acct_fields	55.0	anonymous	Copper Wire qzx=null/null/null/null ; Coppers qzx=null/null/null/null ; Nfx Alpha qzx=null/null/null/null ; Nfx Gamma qzx=null/null/null/null ; copper beta qzx=null/null/null/null ; copper silver qzx=null/null/null/null
+snip_case	55.0	anonymous	copper qzx=<mark>copper</mark> qzx/;
+snip_contact	55.0	anonymous	Cznx qzx=null/null;
+dc_nested	56.0	anonymous	
+dc_unknown	56.0	anonymous	System.SearchException|The category group name is not valid for the entities you are searching: Geography
+esc_backslash	56.0	anonymous	back\slash qzx
+esc_brace	56.0	anonymous	brk{ley qzx
+esc_colon	56.0	anonymous	col:on qzx
+esc_qm	56.0	anonymous	q?mark qzx
+esc_quote	56.0	anonymous	quo"te qzx
+esc_star	56.0	anonymous	st*ar qzx
+nf_all	56.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+nf_all_multi	56.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_multi	56.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_name	56.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+of_0	56.0	anonymous	zork two qzx
+of_1999	56.0	anonymous	
+of_2000	56.0	anonymous	
+of_2000o	56.0	anonymous	
+of_2001	56.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001i	56.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001o	56.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_m1	56.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+op_acct	56.0	anonymous	zork one qzx,zork one two qzx
+op_doc	56.0	anonymous	one only qzx,zork one qzx,zork only qzx
+pr_and_or	56.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx
+pr_andnot	56.0	anonymous	zork one qzx
+pr_notchain	56.0	anonymous	zork two qzx
+pr_or_and	56.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one two qzx,zork two qzx
+pr_paren	56.0	anonymous	quux two qzx,zork one two qzx,zork two qzx
+rt1	56.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt1i	56.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt2	56.0	anonymous	System.QueryException|unexpected token: 'LIMIT'
+rt2i	56.0	anonymous	COMPILEERR|Unexpected token 'LIMIT'.
+rt3	56.0	anonymous	System.QueryException|unexpected token: 'WHERE'
+rt3i	56.0	anonymous	COMPILEERR|Unexpected token 'WHERE'.
+rt4	56.0	anonymous	System.QueryException|duplicate field selected: Name
+sw_absent	56.0	anonymous	System.NoDataFoundException|You are trying to retrieve a SObject type that was not part of the search query [Contact]
+sw_snippet_field	56.0	anonymous	null
+wc_aq	56.0	anonymous	System.SearchException|search term must be longer than one character: a?
+wc_aq	56.0	istest	
+wc_astar	56.0	anonymous	System.SearchException|search term must be longer than one character: a*
+wc_astar	56.0	istest	
+wc_cjk	56.0	anonymous	
+wc_cjk	56.0	istest	
+wc_e	56.0	anonymous	System.SearchException|search term must be longer than one character: é
+wc_e	56.0	istest	
+wc_end	56.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_esc	56.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_lead	56.0	anonymous	
+wc_mid	56.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qm	56.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qmstar	56.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qq	56.0	anonymous	System.SearchException|search term must be longer than one character: ??
+wc_qq	56.0	istest	
+wc_starA	56.0	anonymous	System.SearchException|search term must be longer than one character: *a
+wc_starA	56.0	istest	
+wi_meta	56.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_meta_find	56.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_network	56.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_network_find	56.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_snip	56.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000	56.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000_find	56.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip50	56.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip50_find	56.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip_find	56.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_false	56.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_false_find	56.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_true	56.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_true_find	56.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+rt5	56.0	anonymous	1|nP
+rt6	56.0	anonymous	1|Np
+rtd_bare_spec	56.0	anonymous	1|AccountNp:6;
+rtd_inline_nonadj	56.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_limit_first	56.0	anonymous	1|AccountNp:6;
+rtd_limit_last	56.0	anonymous	1|AccountNp:1;
+rtd_nonadj	56.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_same	56.0	anonymous	1|AccountNp:6;
+rtd_spec_bare	56.0	anonymous	1|Accountnp:6;
+rtd_three	56.0	anonymous	1|AccountNp:6;
+rtd_where	56.0	anonymous	1|zork one qzx,zork one two qzx,zork two qzx
+doc_and	56.0	anonymous	zork one qzx
+doc_multi	56.0	anonymous	one only qzx,zork one qzx,zork only qzx ; zork one qzx,zork one two qzx
+doc_multi_rev	56.0	anonymous	zork one qzx,zork one two qzx ; one only qzx,zork one qzx,zork only qzx
+doc_three	56.0	anonymous	one only qzx,zork one qzx,zork only qzx
+snip_acct_fields	56.0	anonymous	Copper Wire qzx=null/null/null/null ; Coppers qzx=null/null/null/null ; Nfx Alpha qzx=null/null/null/null ; Nfx Gamma qzx=null/null/null/null ; copper beta qzx=null/null/null/null ; copper silver qzx=null/null/null/null
+snip_case	56.0	anonymous	copper qzx=<mark>copper</mark> qzx/;
+snip_contact	56.0	anonymous	Cznx qzx=null/null;
+dc_nested	57.0	anonymous	
+dc_unknown	57.0	anonymous	System.SearchException|The category group name is not valid for the entities you are searching: Geography
+esc_backslash	57.0	anonymous	back\slash qzx
+esc_brace	57.0	anonymous	brk{ley qzx
+esc_colon	57.0	anonymous	col:on qzx
+esc_qm	57.0	anonymous	q?mark qzx
+esc_quote	57.0	anonymous	quo"te qzx
+esc_star	57.0	anonymous	st*ar qzx
+nf_all	57.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+nf_all_multi	57.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_multi	57.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_name	57.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+of_0	57.0	anonymous	zork two qzx
+of_1999	57.0	anonymous	
+of_2000	57.0	anonymous	
+of_2000o	57.0	anonymous	
+of_2001	57.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001i	57.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001o	57.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_m1	57.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+op_acct	57.0	anonymous	zork one qzx,zork one two qzx
+op_doc	57.0	anonymous	one only qzx,zork one qzx,zork only qzx
+pr_and_or	57.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx
+pr_andnot	57.0	anonymous	zork one qzx
+pr_notchain	57.0	anonymous	zork two qzx
+pr_or_and	57.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one two qzx,zork two qzx
+pr_paren	57.0	anonymous	quux two qzx,zork one two qzx,zork two qzx
+rt1	57.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt1i	57.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt2	57.0	anonymous	System.QueryException|unexpected token: 'LIMIT'
+rt2i	57.0	anonymous	COMPILEERR|Unexpected token 'LIMIT'.
+rt3	57.0	anonymous	System.QueryException|unexpected token: 'WHERE'
+rt3i	57.0	anonymous	COMPILEERR|Unexpected token 'WHERE'.
+rt4	57.0	anonymous	System.QueryException|duplicate field selected: Name
+sw_absent	57.0	anonymous	System.NoDataFoundException|You are trying to retrieve a SObject type that was not part of the search query [Contact]
+sw_snippet_field	57.0	anonymous	null
+wc_aq	57.0	anonymous	System.SearchException|search term must be longer than one character: a?
+wc_aq	57.0	istest	
+wc_astar	57.0	anonymous	System.SearchException|search term must be longer than one character: a*
+wc_astar	57.0	istest	
+wc_cjk	57.0	anonymous	
+wc_cjk	57.0	istest	
+wc_e	57.0	anonymous	System.SearchException|search term must be longer than one character: é
+wc_e	57.0	istest	
+wc_end	57.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_esc	57.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_lead	57.0	anonymous	
+wc_mid	57.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qm	57.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qmstar	57.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qq	57.0	anonymous	System.SearchException|search term must be longer than one character: ??
+wc_qq	57.0	istest	
+wc_starA	57.0	anonymous	System.SearchException|search term must be longer than one character: *a
+wc_starA	57.0	istest	
+wi_meta	57.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_meta_find	57.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_network	57.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_network_find	57.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_snip	57.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000	57.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000_find	57.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip50	57.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip50_find	57.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip_find	57.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_false	57.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_false_find	57.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_true	57.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_true_find	57.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+rt5	57.0	anonymous	1|nP
+rt6	57.0	anonymous	1|Np
+rtd_bare_spec	57.0	anonymous	1|AccountNp:6;
+rtd_inline_nonadj	57.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_limit_first	57.0	anonymous	1|AccountNp:6;
+rtd_limit_last	57.0	anonymous	1|AccountNp:1;
+rtd_nonadj	57.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_same	57.0	anonymous	1|AccountNp:6;
+rtd_spec_bare	57.0	anonymous	1|Accountnp:6;
+rtd_three	57.0	anonymous	1|AccountNp:6;
+rtd_where	57.0	anonymous	1|zork one qzx,zork one two qzx,zork two qzx
+doc_and	57.0	anonymous	zork one qzx
+doc_multi	57.0	anonymous	one only qzx,zork one qzx,zork only qzx ; zork one qzx,zork one two qzx
+doc_multi_rev	57.0	anonymous	zork one qzx,zork one two qzx ; one only qzx,zork one qzx,zork only qzx
+doc_three	57.0	anonymous	one only qzx,zork one qzx,zork only qzx
+snip_acct_fields	57.0	anonymous	Copper Wire qzx=null/null/null/null ; Coppers qzx=null/null/null/null ; Nfx Alpha qzx=null/null/null/null ; Nfx Gamma qzx=null/null/null/null ; copper beta qzx=null/null/null/null ; copper silver qzx=null/null/null/null
+snip_case	57.0	anonymous	copper qzx=<mark>copper</mark> qzx/;
+snip_contact	57.0	anonymous	Cznx qzx=null/null;
+dc_nested	58.0	anonymous	
+dc_unknown	58.0	anonymous	System.SearchException|The category group name is not valid for the entities you are searching: Geography
+esc_backslash	58.0	anonymous	back\slash qzx
+esc_brace	58.0	anonymous	brk{ley qzx
+esc_colon	58.0	anonymous	col:on qzx
+esc_qm	58.0	anonymous	q?mark qzx
+esc_quote	58.0	anonymous	quo"te qzx
+esc_star	58.0	anonymous	st*ar qzx
+nf_all	58.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+nf_all_multi	58.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_multi	58.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_name	58.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+of_0	58.0	anonymous	zork two qzx
+of_1999	58.0	anonymous	
+of_2000	58.0	anonymous	
+of_2000o	58.0	anonymous	
+of_2001	58.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001i	58.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001o	58.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_m1	58.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+op_acct	58.0	anonymous	zork one qzx,zork one two qzx
+op_doc	58.0	anonymous	one only qzx,zork one qzx,zork only qzx
+pr_and_or	58.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx
+pr_andnot	58.0	anonymous	zork one qzx
+pr_notchain	58.0	anonymous	zork two qzx
+pr_or_and	58.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one two qzx,zork two qzx
+pr_paren	58.0	anonymous	quux two qzx,zork one two qzx,zork two qzx
+rt1	58.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt1i	58.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt2	58.0	anonymous	System.QueryException|unexpected token: 'LIMIT'
+rt2i	58.0	anonymous	COMPILEERR|Unexpected token 'LIMIT'.
+rt3	58.0	anonymous	System.QueryException|unexpected token: 'WHERE'
+rt3i	58.0	anonymous	COMPILEERR|Unexpected token 'WHERE'.
+rt4	58.0	anonymous	System.QueryException|duplicate field selected: Name
+sw_absent	58.0	anonymous	System.NoDataFoundException|You are trying to retrieve a SObject type that was not part of the search query [Contact]
+sw_snippet_field	58.0	anonymous	null
+wc_aq	58.0	anonymous	System.SearchException|search term must be longer than one character: a?
+wc_aq	58.0	istest	
+wc_astar	58.0	anonymous	System.SearchException|search term must be longer than one character: a*
+wc_astar	58.0	istest	
+wc_cjk	58.0	anonymous	
+wc_cjk	58.0	istest	
+wc_e	58.0	anonymous	System.SearchException|search term must be longer than one character: é
+wc_e	58.0	istest	
+wc_end	58.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_esc	58.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_lead	58.0	anonymous	
+wc_mid	58.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qm	58.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qmstar	58.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qq	58.0	anonymous	System.SearchException|search term must be longer than one character: ??
+wc_qq	58.0	istest	
+wc_starA	58.0	anonymous	System.SearchException|search term must be longer than one character: *a
+wc_starA	58.0	istest	
+wi_meta	58.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_meta_find	58.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_network	58.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_network_find	58.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_snip	58.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000	58.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000_find	58.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip50	58.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip50_find	58.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip_find	58.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_false	58.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_false_find	58.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_true	58.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_true_find	58.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+rt5	58.0	anonymous	1|nP
+rt6	58.0	anonymous	1|Np
+rtd_bare_spec	58.0	anonymous	1|AccountNp:6;
+rtd_inline_nonadj	58.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_limit_first	58.0	anonymous	1|AccountNp:6;
+rtd_limit_last	58.0	anonymous	1|AccountNp:1;
+rtd_nonadj	58.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_same	58.0	anonymous	1|AccountNp:6;
+rtd_spec_bare	58.0	anonymous	1|Accountnp:6;
+rtd_three	58.0	anonymous	1|AccountNp:6;
+rtd_where	58.0	anonymous	1|zork one qzx,zork one two qzx,zork two qzx
+doc_and	58.0	anonymous	zork one qzx
+doc_multi	58.0	anonymous	one only qzx,zork one qzx,zork only qzx ; zork one qzx,zork one two qzx
+doc_multi_rev	58.0	anonymous	zork one qzx,zork one two qzx ; one only qzx,zork one qzx,zork only qzx
+doc_three	58.0	anonymous	one only qzx,zork one qzx,zork only qzx
+snip_acct_fields	58.0	anonymous	Copper Wire qzx=null/null/null/null ; Coppers qzx=null/null/null/null ; Nfx Alpha qzx=null/null/null/null ; Nfx Gamma qzx=null/null/null/null ; copper beta qzx=null/null/null/null ; copper silver qzx=null/null/null/null
+snip_case	58.0	anonymous	copper qzx=<mark>copper</mark> qzx/;
+snip_contact	58.0	anonymous	Cznx qzx=null/null;
+dc_nested	59.0	anonymous	
+dc_unknown	59.0	anonymous	System.SearchException|The category group name is not valid for the entities you are searching: Geography
+esc_backslash	59.0	anonymous	back\slash qzx
+esc_brace	59.0	anonymous	brk{ley qzx
+esc_colon	59.0	anonymous	col:on qzx
+esc_qm	59.0	anonymous	q?mark qzx
+esc_quote	59.0	anonymous	quo"te qzx
+esc_star	59.0	anonymous	st*ar qzx
+nf_all	59.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+nf_all_multi	59.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_multi	59.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_name	59.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+of_0	59.0	anonymous	zork two qzx
+of_1999	59.0	anonymous	
+of_2000	59.0	anonymous	
+of_2000o	59.0	anonymous	
+of_2001	59.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001i	59.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001o	59.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_m1	59.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+op_acct	59.0	anonymous	zork one qzx,zork one two qzx
+op_doc	59.0	anonymous	one only qzx,zork one qzx,zork only qzx
+pr_and_or	59.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx
+pr_andnot	59.0	anonymous	zork one qzx
+pr_notchain	59.0	anonymous	zork two qzx
+pr_or_and	59.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one two qzx,zork two qzx
+pr_paren	59.0	anonymous	quux two qzx,zork one two qzx,zork two qzx
+rt1	59.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt1i	59.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt2	59.0	anonymous	System.QueryException|unexpected token: 'LIMIT'
+rt2i	59.0	anonymous	COMPILEERR|Unexpected token 'LIMIT'.
+rt3	59.0	anonymous	System.QueryException|unexpected token: 'WHERE'
+rt3i	59.0	anonymous	COMPILEERR|Unexpected token 'WHERE'.
+rt4	59.0	anonymous	System.QueryException|duplicate field selected: Name
+sw_absent	59.0	anonymous	System.NoDataFoundException|You are trying to retrieve a SObject type that was not part of the search query [Contact]
+sw_snippet_field	59.0	anonymous	null
+wc_aq	59.0	anonymous	System.SearchException|search term must be longer than one character: a?
+wc_aq	59.0	istest	
+wc_astar	59.0	anonymous	System.SearchException|search term must be longer than one character: a*
+wc_astar	59.0	istest	
+wc_cjk	59.0	anonymous	
+wc_cjk	59.0	istest	
+wc_e	59.0	anonymous	System.SearchException|search term must be longer than one character: é
+wc_e	59.0	istest	
+wc_end	59.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_esc	59.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_lead	59.0	anonymous	
+wc_mid	59.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qm	59.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qmstar	59.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qq	59.0	anonymous	System.SearchException|search term must be longer than one character: ??
+wc_qq	59.0	istest	
+wc_starA	59.0	anonymous	System.SearchException|search term must be longer than one character: *a
+wc_starA	59.0	istest	
+wi_meta	59.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_meta_find	59.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_network	59.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_network_find	59.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_snip	59.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000	59.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000_find	59.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip50	59.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip50_find	59.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip_find	59.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_false	59.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_false_find	59.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_true	59.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_true_find	59.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+rt5	59.0	anonymous	1|nP
+rt6	59.0	anonymous	1|Np
+rtd_bare_spec	59.0	anonymous	1|AccountNp:6;
+rtd_inline_nonadj	59.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_limit_first	59.0	anonymous	1|AccountNp:6;
+rtd_limit_last	59.0	anonymous	1|AccountNp:1;
+rtd_nonadj	59.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_same	59.0	anonymous	1|AccountNp:6;
+rtd_spec_bare	59.0	anonymous	1|Accountnp:6;
+rtd_three	59.0	anonymous	1|AccountNp:6;
+rtd_where	59.0	anonymous	1|zork one qzx,zork one two qzx,zork two qzx
+doc_and	59.0	anonymous	zork one qzx
+doc_multi	59.0	anonymous	one only qzx,zork one qzx,zork only qzx ; zork one qzx,zork one two qzx
+doc_multi_rev	59.0	anonymous	zork one qzx,zork one two qzx ; one only qzx,zork one qzx,zork only qzx
+doc_three	59.0	anonymous	one only qzx,zork one qzx,zork only qzx
+snip_acct_fields	59.0	anonymous	Copper Wire qzx=null/null/null/null ; Coppers qzx=null/null/null/null ; Nfx Alpha qzx=null/null/null/null ; Nfx Gamma qzx=null/null/null/null ; copper beta qzx=null/null/null/null ; copper silver qzx=null/null/null/null
+snip_case	59.0	anonymous	copper qzx=<mark>copper</mark> qzx/;
+snip_contact	59.0	anonymous	Cznx qzx=null/null;
+dc_nested	60.0	anonymous	
+dc_unknown	60.0	anonymous	System.SearchException|The category group name is not valid for the entities you are searching: Geography
+esc_backslash	60.0	anonymous	back\slash qzx
+esc_brace	60.0	anonymous	brk{ley qzx
+esc_colon	60.0	anonymous	col:on qzx
+esc_qm	60.0	anonymous	q?mark qzx
+esc_quote	60.0	anonymous	quo"te qzx
+esc_star	60.0	anonymous	st*ar qzx
+nf_all	60.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+nf_all_multi	60.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_multi	60.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_name	60.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+of_0	60.0	anonymous	zork two qzx
+of_1999	60.0	anonymous	
+of_2000	60.0	anonymous	
+of_2000o	60.0	anonymous	
+of_2001	60.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001i	60.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001o	60.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_m1	60.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+op_acct	60.0	anonymous	zork one qzx,zork one two qzx
+op_doc	60.0	anonymous	one only qzx,zork one qzx,zork only qzx
+pr_and_or	60.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx
+pr_andnot	60.0	anonymous	zork one qzx
+pr_notchain	60.0	anonymous	zork two qzx
+pr_or_and	60.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one two qzx,zork two qzx
+pr_paren	60.0	anonymous	quux two qzx,zork one two qzx,zork two qzx
+rt1	60.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt1i	60.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt2	60.0	anonymous	System.QueryException|unexpected token: 'LIMIT'
+rt2i	60.0	anonymous	COMPILEERR|Unexpected token 'LIMIT'.
+rt3	60.0	anonymous	System.QueryException|unexpected token: 'WHERE'
+rt3i	60.0	anonymous	COMPILEERR|Unexpected token 'WHERE'.
+rt4	60.0	anonymous	System.QueryException|duplicate field selected: Name
+sw_absent	60.0	anonymous	System.NoDataFoundException|You are trying to retrieve a SObject type that was not part of the search query [Contact]
+sw_snippet_field	60.0	anonymous	null
+wc_aq	60.0	anonymous	System.SearchException|search term must be longer than one character: a?
+wc_aq	60.0	istest	
+wc_astar	60.0	anonymous	System.SearchException|search term must be longer than one character: a*
+wc_astar	60.0	istest	
+wc_cjk	60.0	anonymous	
+wc_cjk	60.0	istest	
+wc_e	60.0	anonymous	System.SearchException|search term must be longer than one character: é
+wc_e	60.0	istest	
+wc_end	60.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_esc	60.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_lead	60.0	anonymous	
+wc_mid	60.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qm	60.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qmstar	60.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qq	60.0	anonymous	System.SearchException|search term must be longer than one character: ??
+wc_qq	60.0	istest	
+wc_starA	60.0	anonymous	System.SearchException|search term must be longer than one character: *a
+wc_starA	60.0	istest	
+wi_meta	60.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_meta_find	60.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_network	60.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_network_find	60.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_snip	60.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000	60.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000_find	60.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip50	60.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip50_find	60.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip_find	60.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_false	60.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_false_find	60.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_true	60.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_true_find	60.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+rt5	60.0	anonymous	1|nP
+rt6	60.0	anonymous	1|Np
+rtd_bare_spec	60.0	anonymous	1|AccountNp:6;
+rtd_inline_nonadj	60.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_limit_first	60.0	anonymous	1|AccountNp:6;
+rtd_limit_last	60.0	anonymous	1|AccountNp:1;
+rtd_nonadj	60.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_same	60.0	anonymous	1|AccountNp:6;
+rtd_spec_bare	60.0	anonymous	1|Accountnp:6;
+rtd_three	60.0	anonymous	1|AccountNp:6;
+rtd_where	60.0	anonymous	1|zork one qzx,zork one two qzx,zork two qzx
+doc_and	60.0	anonymous	zork one qzx
+doc_multi	60.0	anonymous	one only qzx,zork one qzx,zork only qzx ; zork one qzx,zork one two qzx
+doc_multi_rev	60.0	anonymous	zork one qzx,zork one two qzx ; one only qzx,zork one qzx,zork only qzx
+doc_three	60.0	anonymous	one only qzx,zork one qzx,zork only qzx
+snip_acct_fields	60.0	anonymous	Copper Wire qzx=null/null/null/null ; Coppers qzx=null/null/null/null ; Nfx Alpha qzx=null/null/null/null ; Nfx Gamma qzx=null/null/null/null ; copper beta qzx=null/null/null/null ; copper silver qzx=null/null/null/null
+snip_case	60.0	anonymous	copper qzx=<mark>copper</mark> qzx/;
+snip_contact	60.0	anonymous	Cznx qzx=null/null;
+dc_nested	61.0	anonymous	
+dc_unknown	61.0	anonymous	System.SearchException|The category group name is not valid for the entities you are searching: Geography
+esc_backslash	61.0	anonymous	back\slash qzx
+esc_brace	61.0	anonymous	brk{ley qzx
+esc_colon	61.0	anonymous	col:on qzx
+esc_qm	61.0	anonymous	q?mark qzx
+esc_quote	61.0	anonymous	quo"te qzx
+esc_star	61.0	anonymous	st*ar qzx
+nf_all	61.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+nf_all_multi	61.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_multi	61.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_name	61.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+of_0	61.0	anonymous	zork two qzx
+of_1999	61.0	anonymous	
+of_2000	61.0	anonymous	
+of_2000o	61.0	anonymous	
+of_2001	61.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001i	61.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001o	61.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_m1	61.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+op_acct	61.0	anonymous	zork one qzx,zork one two qzx
+op_doc	61.0	anonymous	one only qzx,zork one qzx,zork only qzx
+pr_and_or	61.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx
+pr_andnot	61.0	anonymous	zork one qzx
+pr_notchain	61.0	anonymous	zork two qzx
+pr_or_and	61.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one two qzx,zork two qzx
+pr_paren	61.0	anonymous	quux two qzx,zork one two qzx,zork two qzx
+rt1	61.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt1i	61.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt2	61.0	anonymous	System.QueryException|unexpected token: 'LIMIT'
+rt2i	61.0	anonymous	COMPILEERR|Unexpected token 'LIMIT'.
+rt3	61.0	anonymous	System.QueryException|unexpected token: 'WHERE'
+rt3i	61.0	anonymous	COMPILEERR|Unexpected token 'WHERE'.
+rt4	61.0	anonymous	System.QueryException|duplicate field selected: Name
+sw_absent	61.0	anonymous	System.NoDataFoundException|You are trying to retrieve a SObject type that was not part of the search query [Contact]
+sw_snippet_field	61.0	anonymous	null
+wc_aq	61.0	anonymous	System.SearchException|search term must be longer than one character: a?
+wc_aq	61.0	istest	
+wc_astar	61.0	anonymous	System.SearchException|search term must be longer than one character: a*
+wc_astar	61.0	istest	
+wc_cjk	61.0	anonymous	
+wc_cjk	61.0	istest	
+wc_e	61.0	anonymous	System.SearchException|search term must be longer than one character: é
+wc_e	61.0	istest	
+wc_end	61.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_esc	61.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_lead	61.0	anonymous	
+wc_mid	61.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qm	61.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qmstar	61.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qq	61.0	anonymous	System.SearchException|search term must be longer than one character: ??
+wc_qq	61.0	istest	
+wc_starA	61.0	anonymous	System.SearchException|search term must be longer than one character: *a
+wc_starA	61.0	istest	
+wi_meta	61.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_meta_find	61.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_network	61.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_network_find	61.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_snip	61.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000	61.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000_find	61.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip50	61.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip50_find	61.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip_find	61.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_false	61.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_false_find	61.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_true	61.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_true_find	61.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+rt5	61.0	anonymous	1|nP
+rt6	61.0	anonymous	1|Np
+rtd_bare_spec	61.0	anonymous	1|AccountNp:6;
+rtd_inline_nonadj	61.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_limit_first	61.0	anonymous	1|AccountNp:6;
+rtd_limit_last	61.0	anonymous	1|AccountNp:1;
+rtd_nonadj	61.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_same	61.0	anonymous	1|AccountNp:6;
+rtd_spec_bare	61.0	anonymous	1|Accountnp:6;
+rtd_three	61.0	anonymous	1|AccountNp:6;
+rtd_where	61.0	anonymous	1|zork one qzx,zork one two qzx,zork two qzx
+doc_and	61.0	anonymous	zork one qzx
+doc_multi	61.0	anonymous	one only qzx,zork one qzx,zork only qzx ; zork one qzx,zork one two qzx
+doc_multi_rev	61.0	anonymous	zork one qzx,zork one two qzx ; one only qzx,zork one qzx,zork only qzx
+doc_three	61.0	anonymous	one only qzx,zork one qzx,zork only qzx
+snip_acct_fields	61.0	anonymous	Copper Wire qzx=null/null/null/null ; Coppers qzx=null/null/null/null ; Nfx Alpha qzx=null/null/null/null ; Nfx Gamma qzx=null/null/null/null ; copper beta qzx=null/null/null/null ; copper silver qzx=null/null/null/null
+snip_case	61.0	anonymous	copper qzx=<mark>copper</mark> qzx/;
+snip_contact	61.0	anonymous	Cznx qzx=null/null;
+dc_nested	63.0	anonymous	
+dc_unknown	63.0	anonymous	System.SearchException|The category group name is not valid for the entities you are searching: Geography
+esc_backslash	63.0	anonymous	back\slash qzx
+esc_brace	63.0	anonymous	brk{ley qzx
+esc_colon	63.0	anonymous	col:on qzx
+esc_qm	63.0	anonymous	q?mark qzx
+esc_quote	63.0	anonymous	quo"te qzx
+esc_star	63.0	anonymous	st*ar qzx
+nf_all	63.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+nf_all_multi	63.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_multi	63.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_name	63.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+of_0	63.0	anonymous	zork two qzx
+of_1999	63.0	anonymous	
+of_2000	63.0	anonymous	
+of_2000o	63.0	anonymous	
+of_2001	63.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001i	63.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001o	63.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_m1	63.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+op_acct	63.0	anonymous	zork one qzx,zork one two qzx
+op_doc	63.0	anonymous	one only qzx,zork one qzx,zork only qzx
+pr_and_or	63.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx
+pr_andnot	63.0	anonymous	zork one qzx
+pr_notchain	63.0	anonymous	zork two qzx
+pr_or_and	63.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one two qzx,zork two qzx
+pr_paren	63.0	anonymous	quux two qzx,zork one two qzx,zork two qzx
+rt1	63.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt1i	63.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt2	63.0	anonymous	System.QueryException|unexpected token: 'LIMIT'
+rt2i	63.0	anonymous	COMPILEERR|Unexpected token 'LIMIT'.
+rt3	63.0	anonymous	System.QueryException|unexpected token: 'WHERE'
+rt3i	63.0	anonymous	COMPILEERR|Unexpected token 'WHERE'.
+rt4	63.0	anonymous	System.QueryException|duplicate field selected: Name
+sw_absent	63.0	anonymous	System.NoDataFoundException|You are trying to retrieve a SObject type that was not part of the search query [Contact]
+sw_snippet_field	63.0	anonymous	null
+wc_aq	63.0	anonymous	System.SearchException|search term must be longer than one character: a?
+wc_aq	63.0	istest	
+wc_astar	63.0	anonymous	System.SearchException|search term must be longer than one character: a*
+wc_astar	63.0	istest	
+wc_cjk	63.0	anonymous	
+wc_cjk	63.0	istest	
+wc_e	63.0	anonymous	System.SearchException|search term must be longer than one character: é
+wc_e	63.0	istest	
+wc_end	63.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_esc	63.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_lead	63.0	anonymous	
+wc_mid	63.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qm	63.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qmstar	63.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qq	63.0	anonymous	System.SearchException|search term must be longer than one character: ??
+wc_qq	63.0	istest	
+wc_starA	63.0	anonymous	System.SearchException|search term must be longer than one character: *a
+wc_starA	63.0	istest	
+wi_meta	63.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_meta_find	63.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_network	63.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_network_find	63.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_snip	63.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000	63.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000_find	63.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip50	63.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip50_find	63.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip_find	63.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_false	63.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_false_find	63.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_true	63.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_true_find	63.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+rt5	63.0	anonymous	1|nP
+rt6	63.0	anonymous	1|Np
+rtd_bare_spec	63.0	anonymous	1|AccountNp:6;
+rtd_inline_nonadj	63.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_limit_first	63.0	anonymous	1|AccountNp:6;
+rtd_limit_last	63.0	anonymous	1|AccountNp:1;
+rtd_nonadj	63.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_same	63.0	anonymous	1|AccountNp:6;
+rtd_spec_bare	63.0	anonymous	1|Accountnp:6;
+rtd_three	63.0	anonymous	1|AccountNp:6;
+rtd_where	63.0	anonymous	1|zork one qzx,zork one two qzx,zork two qzx
+doc_and	63.0	anonymous	zork one qzx
+doc_multi	63.0	anonymous	one only qzx,zork one qzx,zork only qzx ; zork one qzx,zork one two qzx
+doc_multi_rev	63.0	anonymous	zork one qzx,zork one two qzx ; one only qzx,zork one qzx,zork only qzx
+doc_three	63.0	anonymous	one only qzx,zork one qzx,zork only qzx
+snip_acct_fields	63.0	anonymous	Copper Wire qzx=null/null/null/null ; Coppers qzx=null/null/null/null ; Nfx Alpha qzx=null/null/null/null ; Nfx Gamma qzx=null/null/null/null ; copper beta qzx=null/null/null/null ; copper silver qzx=null/null/null/null
+snip_case	63.0	anonymous	copper qzx=<mark>copper</mark> qzx/;
+snip_contact	63.0	anonymous	Cznx qzx=null/null;
+dc_nested	64.0	anonymous	
+dc_unknown	64.0	anonymous	System.SearchException|The category group name is not valid for the entities you are searching: Geography
+esc_backslash	64.0	anonymous	back\slash qzx
+esc_brace	64.0	anonymous	brk{ley qzx
+esc_colon	64.0	anonymous	col:on qzx
+esc_qm	64.0	anonymous	q?mark qzx
+esc_quote	64.0	anonymous	quo"te qzx
+esc_star	64.0	anonymous	st*ar qzx
+nf_all	64.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+nf_all_multi	64.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_multi	64.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_name	64.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+of_0	64.0	anonymous	zork two qzx
+of_1999	64.0	anonymous	
+of_2000	64.0	anonymous	
+of_2000o	64.0	anonymous	
+of_2001	64.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001i	64.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001o	64.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_m1	64.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+op_acct	64.0	anonymous	zork one qzx,zork one two qzx
+op_doc	64.0	anonymous	one only qzx,zork one qzx,zork only qzx
+pr_and_or	64.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx
+pr_andnot	64.0	anonymous	zork one qzx
+pr_notchain	64.0	anonymous	zork two qzx
+pr_or_and	64.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one two qzx,zork two qzx
+pr_paren	64.0	anonymous	quux two qzx,zork one two qzx,zork two qzx
+rt1	64.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt1i	64.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt2	64.0	anonymous	System.QueryException|unexpected token: 'LIMIT'
+rt2i	64.0	anonymous	COMPILEERR|Unexpected token 'LIMIT'.
+rt3	64.0	anonymous	System.QueryException|unexpected token: 'WHERE'
+rt3i	64.0	anonymous	COMPILEERR|Unexpected token 'WHERE'.
+rt4	64.0	anonymous	System.QueryException|duplicate field selected: Name
+sw_absent	64.0	anonymous	System.NoDataFoundException|You are trying to retrieve a SObject type that was not part of the search query [Contact]
+sw_snippet_field	64.0	anonymous	null
+wc_aq	64.0	anonymous	System.SearchException|search term must be longer than one character: a?
+wc_aq	64.0	istest	
+wc_astar	64.0	anonymous	System.SearchException|search term must be longer than one character: a*
+wc_astar	64.0	istest	
+wc_cjk	64.0	anonymous	
+wc_cjk	64.0	istest	
+wc_e	64.0	anonymous	System.SearchException|search term must be longer than one character: é
+wc_e	64.0	istest	
+wc_end	64.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_esc	64.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_lead	64.0	anonymous	
+wc_mid	64.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qm	64.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qmstar	64.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qq	64.0	anonymous	System.SearchException|search term must be longer than one character: ??
+wc_qq	64.0	istest	
+wc_starA	64.0	anonymous	System.SearchException|search term must be longer than one character: *a
+wc_starA	64.0	istest	
+wi_meta	64.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_meta_find	64.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_network	64.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_network_find	64.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_snip	64.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000	64.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000_find	64.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip50	64.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip50_find	64.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip_find	64.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_false	64.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_false_find	64.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_true	64.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_true_find	64.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+rt5	64.0	anonymous	1|nP
+rt6	64.0	anonymous	1|Np
+rtd_bare_spec	64.0	anonymous	1|AccountNp:6;
+rtd_inline_nonadj	64.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_limit_first	64.0	anonymous	1|AccountNp:6;
+rtd_limit_last	64.0	anonymous	1|AccountNp:1;
+rtd_nonadj	64.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_same	64.0	anonymous	1|AccountNp:6;
+rtd_spec_bare	64.0	anonymous	1|Accountnp:6;
+rtd_three	64.0	anonymous	1|AccountNp:6;
+rtd_where	64.0	anonymous	1|zork one qzx,zork one two qzx,zork two qzx
+doc_and	64.0	anonymous	zork one qzx
+doc_multi	64.0	anonymous	one only qzx,zork one qzx,zork only qzx ; zork one qzx,zork one two qzx
+doc_multi_rev	64.0	anonymous	zork one qzx,zork one two qzx ; one only qzx,zork one qzx,zork only qzx
+doc_three	64.0	anonymous	one only qzx,zork one qzx,zork only qzx
+snip_acct_fields	64.0	anonymous	Copper Wire qzx=null/null/null/null ; Coppers qzx=null/null/null/null ; Nfx Alpha qzx=null/null/null/null ; Nfx Gamma qzx=null/null/null/null ; copper beta qzx=null/null/null/null ; copper silver qzx=null/null/null/null
+snip_case	64.0	anonymous	copper qzx=<mark>copper</mark> qzx/;
+snip_contact	64.0	anonymous	Cznx qzx=null/null;
+dc_nested	65.0	anonymous	
+dc_unknown	65.0	anonymous	System.SearchException|The category group name is not valid for the entities you are searching: Geography
+esc_backslash	65.0	anonymous	back\slash qzx
+esc_brace	65.0	anonymous	brk{ley qzx
+esc_colon	65.0	anonymous	col:on qzx
+esc_qm	65.0	anonymous	q?mark qzx
+esc_quote	65.0	anonymous	quo"te qzx
+esc_star	65.0	anonymous	st*ar qzx
+nf_all	65.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+nf_all_multi	65.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_multi	65.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_name	65.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+of_0	65.0	anonymous	zork two qzx
+of_1999	65.0	anonymous	
+of_2000	65.0	anonymous	
+of_2000o	65.0	anonymous	
+of_2001	65.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001i	65.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001o	65.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_m1	65.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+op_acct	65.0	anonymous	zork one qzx,zork one two qzx
+op_doc	65.0	anonymous	one only qzx,zork one qzx,zork only qzx
+pr_and_or	65.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx
+pr_andnot	65.0	anonymous	zork one qzx
+pr_notchain	65.0	anonymous	zork two qzx
+pr_or_and	65.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one two qzx,zork two qzx
+pr_paren	65.0	anonymous	quux two qzx,zork one two qzx,zork two qzx
+rt1	65.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt1i	65.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt2	65.0	anonymous	System.QueryException|unexpected token: 'LIMIT'
+rt2i	65.0	anonymous	COMPILEERR|Unexpected token 'LIMIT'.
+rt3	65.0	anonymous	System.QueryException|unexpected token: 'WHERE'
+rt3i	65.0	anonymous	COMPILEERR|Unexpected token 'WHERE'.
+rt4	65.0	anonymous	System.QueryException|duplicate field selected: Name
+sw_absent	65.0	anonymous	System.NoDataFoundException|You are trying to retrieve a SObject type that was not part of the search query [Contact]
+sw_snippet_field	65.0	anonymous	null
+wc_aq	65.0	anonymous	System.SearchException|search term must be longer than one character: a?
+wc_aq	65.0	istest	
+wc_astar	65.0	anonymous	System.SearchException|search term must be longer than one character: a*
+wc_astar	65.0	istest	
+wc_cjk	65.0	anonymous	
+wc_cjk	65.0	istest	
+wc_e	65.0	anonymous	System.SearchException|search term must be longer than one character: é
+wc_e	65.0	istest	
+wc_end	65.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_esc	65.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_lead	65.0	anonymous	
+wc_mid	65.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qm	65.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qmstar	65.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qq	65.0	anonymous	System.SearchException|search term must be longer than one character: ??
+wc_qq	65.0	istest	
+wc_starA	65.0	anonymous	System.SearchException|search term must be longer than one character: *a
+wc_starA	65.0	istest	
+wi_meta	65.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_meta_find	65.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_network	65.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_network_find	65.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_snip	65.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000	65.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000_find	65.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip50	65.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip50_find	65.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip_find	65.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_false	65.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_false_find	65.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_true	65.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_true_find	65.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+rt5	65.0	anonymous	1|nP
+rt6	65.0	anonymous	1|Np
+rtd_bare_spec	65.0	anonymous	1|AccountNp:6;
+rtd_inline_nonadj	65.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_limit_first	65.0	anonymous	1|AccountNp:6;
+rtd_limit_last	65.0	anonymous	1|AccountNp:1;
+rtd_nonadj	65.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_same	65.0	anonymous	1|AccountNp:6;
+rtd_spec_bare	65.0	anonymous	1|Accountnp:6;
+rtd_three	65.0	anonymous	1|AccountNp:6;
+rtd_where	65.0	anonymous	1|zork one qzx,zork one two qzx,zork two qzx
+doc_and	65.0	anonymous	zork one qzx
+doc_multi	65.0	anonymous	one only qzx,zork one qzx,zork only qzx ; zork one qzx,zork one two qzx
+doc_multi_rev	65.0	anonymous	zork one qzx,zork one two qzx ; one only qzx,zork one qzx,zork only qzx
+doc_three	65.0	anonymous	one only qzx,zork one qzx,zork only qzx
+snip_acct_fields	65.0	anonymous	Copper Wire qzx=null/null/null/null ; Coppers qzx=null/null/null/null ; Nfx Alpha qzx=null/null/null/null ; Nfx Gamma qzx=null/null/null/null ; copper beta qzx=null/null/null/null ; copper silver qzx=null/null/null/null
+snip_case	65.0	anonymous	copper qzx=<mark>copper</mark> qzx/;
+snip_contact	65.0	anonymous	Cznx qzx=null/null;
+dc_nested	66.0	anonymous	
+dc_unknown	66.0	anonymous	System.SearchException|The category group name is not valid for the entities you are searching: Geography
+esc_backslash	66.0	anonymous	back\slash qzx
+esc_brace	66.0	anonymous	brk{ley qzx
+esc_colon	66.0	anonymous	col:on qzx
+esc_qm	66.0	anonymous	q?mark qzx
+esc_quote	66.0	anonymous	quo"te qzx
+esc_star	66.0	anonymous	st*ar qzx
+nf_all	66.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+nf_all_multi	66.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_multi	66.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_name	66.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+of_0	66.0	anonymous	zork two qzx
+of_1999	66.0	anonymous	
+of_2000	66.0	anonymous	
+of_2000o	66.0	anonymous	
+of_2001	66.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001i	66.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001o	66.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_m1	66.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+op_acct	66.0	anonymous	zork one qzx,zork one two qzx
+op_doc	66.0	anonymous	one only qzx,zork one qzx,zork only qzx
+pr_and_or	66.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx
+pr_andnot	66.0	anonymous	zork one qzx
+pr_notchain	66.0	anonymous	zork two qzx
+pr_or_and	66.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one two qzx,zork two qzx
+pr_paren	66.0	anonymous	quux two qzx,zork one two qzx,zork two qzx
+rt1	66.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt1i	66.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt2	66.0	anonymous	System.QueryException|unexpected token: 'LIMIT'
+rt2i	66.0	anonymous	COMPILEERR|Unexpected token 'LIMIT'.
+rt3	66.0	anonymous	System.QueryException|unexpected token: 'WHERE'
+rt3i	66.0	anonymous	COMPILEERR|Unexpected token 'WHERE'.
+rt4	66.0	anonymous	System.QueryException|duplicate field selected: Name
+sw_absent	66.0	anonymous	System.NoDataFoundException|You are trying to retrieve a SObject type that was not part of the search query [Contact]
+sw_snippet_field	66.0	anonymous	null
+wc_aq	66.0	anonymous	System.SearchException|search term must be longer than one character: a?
+wc_aq	66.0	istest	
+wc_astar	66.0	anonymous	System.SearchException|search term must be longer than one character: a*
+wc_astar	66.0	istest	
+wc_cjk	66.0	anonymous	
+wc_cjk	66.0	istest	
+wc_e	66.0	anonymous	System.SearchException|search term must be longer than one character: é
+wc_e	66.0	istest	
+wc_end	66.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_esc	66.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_lead	66.0	anonymous	
+wc_mid	66.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qm	66.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qmstar	66.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qq	66.0	anonymous	System.SearchException|search term must be longer than one character: ??
+wc_qq	66.0	istest	
+wc_starA	66.0	anonymous	System.SearchException|search term must be longer than one character: *a
+wc_starA	66.0	istest	
+wi_meta	66.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_meta_find	66.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_network	66.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_network_find	66.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_snip	66.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000	66.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000_find	66.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip50	66.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip50_find	66.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip_find	66.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_false	66.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_false_find	66.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_true	66.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_true_find	66.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+rt5	66.0	anonymous	1|nP
+rt6	66.0	anonymous	1|Np
+rtd_bare_spec	66.0	anonymous	1|AccountNp:6;
+rtd_inline_nonadj	66.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_limit_first	66.0	anonymous	1|AccountNp:6;
+rtd_limit_last	66.0	anonymous	1|AccountNp:1;
+rtd_nonadj	66.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_same	66.0	anonymous	1|AccountNp:6;
+rtd_spec_bare	66.0	anonymous	1|Accountnp:6;
+rtd_three	66.0	anonymous	1|AccountNp:6;
+rtd_where	66.0	anonymous	1|zork one qzx,zork one two qzx,zork two qzx
+doc_and	66.0	anonymous	zork one qzx
+doc_multi	66.0	anonymous	one only qzx,zork one qzx,zork only qzx ; zork one qzx,zork one two qzx
+doc_multi_rev	66.0	anonymous	zork one qzx,zork one two qzx ; one only qzx,zork one qzx,zork only qzx
+doc_three	66.0	anonymous	one only qzx,zork one qzx,zork only qzx
+snip_acct_fields	66.0	anonymous	Copper Wire qzx=null/null/null/null ; Coppers qzx=null/null/null/null ; Nfx Alpha qzx=null/null/null/null ; Nfx Gamma qzx=null/null/null/null ; copper beta qzx=null/null/null/null ; copper silver qzx=null/null/null/null
+snip_case	66.0	anonymous	copper qzx=<mark>copper</mark> qzx/;
+snip_contact	66.0	anonymous	Cznx qzx=null/null;
+dc_nested	68.0	anonymous	
+dc_unknown	68.0	anonymous	System.SearchException|The category group name is not valid for the entities you are searching: Geography
+esc_backslash	68.0	anonymous	back\slash qzx
+esc_brace	68.0	anonymous	brk{ley qzx
+esc_colon	68.0	anonymous	col:on qzx
+esc_qm	68.0	anonymous	q?mark qzx
+esc_quote	68.0	anonymous	quo"te qzx
+esc_star	68.0	anonymous	st*ar qzx
+nf_all	68.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+nf_all_multi	68.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_multi	68.0	anonymous	Cznx qzx ; Lznx qzx ; copper qzx ; copper qzx
+nf_name	68.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+of_0	68.0	anonymous	zork two qzx
+of_1999	68.0	anonymous	
+of_2000	68.0	anonymous	
+of_2000o	68.0	anonymous	
+of_2001	68.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001i	68.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_2001o	68.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+of_m1	68.0	anonymous	System.SearchException|SOSL offset should be between 0 and 2000
+op_acct	68.0	anonymous	zork one qzx,zork one two qzx
+op_doc	68.0	anonymous	one only qzx,zork one qzx,zork only qzx
+pr_and_or	68.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one qzx,zork one two qzx
+pr_andnot	68.0	anonymous	zork one qzx
+pr_notchain	68.0	anonymous	zork two qzx
+pr_or_and	68.0	anonymous	quux one qzx,quux qzx,quux two qzx,zork one two qzx,zork two qzx
+pr_paren	68.0	anonymous	quux two qzx,zork one two qzx,zork two qzx
+rt1	68.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt1i	68.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+rt2	68.0	anonymous	System.QueryException|unexpected token: 'LIMIT'
+rt2i	68.0	anonymous	COMPILEERR|Unexpected token 'LIMIT'.
+rt3	68.0	anonymous	System.QueryException|unexpected token: 'WHERE'
+rt3i	68.0	anonymous	COMPILEERR|Unexpected token 'WHERE'.
+rt4	68.0	anonymous	System.QueryException|duplicate field selected: Name
+sw_absent	68.0	anonymous	System.NoDataFoundException|You are trying to retrieve a SObject type that was not part of the search query [Contact]
+sw_snippet_field	68.0	anonymous	null
+wc_aq	68.0	anonymous	System.SearchException|search term must be longer than one character: a?
+wc_aq	68.0	istest	
+wc_astar	68.0	anonymous	System.SearchException|search term must be longer than one character: a*
+wc_astar	68.0	istest	
+wc_cjk	68.0	anonymous	
+wc_cjk	68.0	istest	
+wc_e	68.0	anonymous	System.SearchException|search term must be longer than one character: é
+wc_e	68.0	istest	
+wc_end	68.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_esc	68.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_lead	68.0	anonymous	
+wc_mid	68.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qm	68.0	anonymous	Copper Wire qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qmstar	68.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wc_qq	68.0	anonymous	System.SearchException|search term must be longer than one character: ??
+wc_qq	68.0	istest	
+wc_starA	68.0	anonymous	System.SearchException|search term must be longer than one character: *a
+wc_starA	68.0	istest	
+wi_meta	68.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_meta_find	68.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_network	68.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_network_find	68.0	anonymous	UNCATCHED|System.UnexpectedException|Networks are not enabled for your organization. 
+wi_snip	68.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000	68.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip1000_find	68.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip50	68.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_snip50_find	68.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_snip_find	68.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_false	68.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_false_find	68.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+wi_spell_true	68.0	anonymous	Copper Wire qzx,Coppers qzx,Nfx Alpha qzx,Nfx Gamma qzx,copper beta qzx,copper silver qzx
+wi_spell_true_find	68.0	anonymous	Copper Wire qzx=null ; Coppers qzx=null ; Nfx Alpha qzx=null ; Nfx Gamma qzx=null ; copper beta qzx=null ; copper silver qzx=null
+rt5	68.0	anonymous	1|nP
+rt6	68.0	anonymous	1|Np
+rtd_bare_spec	68.0	anonymous	1|AccountNp:6;
+rtd_inline_nonadj	68.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_limit_first	68.0	anonymous	1|AccountNp:6;
+rtd_limit_last	68.0	anonymous	1|AccountNp:1;
+rtd_nonadj	68.0	anonymous	2|AccountnP:6;ContactNp:1;
+rtd_same	68.0	anonymous	1|AccountNp:6;
+rtd_spec_bare	68.0	anonymous	1|Accountnp:6;
+rtd_three	68.0	anonymous	1|AccountNp:6;
+rtd_where	68.0	anonymous	1|zork one qzx,zork one two qzx,zork two qzx
+doc_and	68.0	anonymous	zork one qzx
+doc_multi	68.0	anonymous	one only qzx,zork one qzx,zork only qzx ; zork one qzx,zork one two qzx
+doc_multi_rev	68.0	anonymous	zork one qzx,zork one two qzx ; one only qzx,zork one qzx,zork only qzx
+doc_three	68.0	anonymous	one only qzx,zork one qzx,zork only qzx
+snip_acct_fields	68.0	anonymous	Copper Wire qzx=null/null/null/null ; Coppers qzx=null/null/null/null ; Nfx Alpha qzx=null/null/null/null ; Nfx Gamma qzx=null/null/null/null ; copper beta qzx=null/null/null/null ; copper silver qzx=null/null/null/null
+snip_case	68.0	anonymous	copper qzx=<mark>copper</mark> qzx/;
+snip_contact	68.0	anonymous	Cznx qzx=null/null;

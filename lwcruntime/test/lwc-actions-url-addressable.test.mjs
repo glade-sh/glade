@@ -21,7 +21,10 @@ test("LWC shell serves URL-addressable and quick action contexts", async (t) => 
     const urlAddressable = await server.fetch(`${server.baseURL}/lwc/preview/cmp/c/actionProbe?c__name=value`);
     assert.equal(urlAddressable.status, 200);
     const urlHTML = await urlAddressable.text();
-    assert.match(urlHTML, /"componentName":"c:actionProbe"/);
+    // NATIVE page reference org.tsv:navProbe60: the CurrentPageReference
+    // delivered on the URL-addressable cmp route names the component
+    // `namespace__Component` (url_addressable_navigation rows).
+    assert.match(urlHTML, /"componentName":"c__actionProbe"/);
     assert.match(urlHTML, /"c__name":"value"/);
     assert.match(urlHTML, /"standard__component"/);
 

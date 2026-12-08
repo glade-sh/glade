@@ -19,9 +19,7 @@ import (
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
-// Version 21 records full directory listings where loaders consume hidden
-// metadata. Earlier entries do not prove those inputs.
-const dapCacheVersion = 24
+const dapCacheVersion = startupcache.DAPCacheVersion
 
 // dapLoadAttempts bounds the cold builds one startup makes while project
 // inputs keep changing.
@@ -105,6 +103,10 @@ func (e *DAPInputsChangingError) Error() string {
 func (e *DAPInputsChangingError) Unwrap() error { return e.Last }
 
 func loadDAPStartupStateWithIndexAndSeams(ctx context.Context, projectRoot string, seams dapLoadSeams) (storage.OrgState, apextest.CompiledProjectRuntime, string, *typesys.Index, error) {
+	return loadDAPStartup(ctx, projectRoot, false, seams)
+}
+
+func loadDAPStartup(ctx context.Context, projectRoot string, namedTest bool, seams dapLoadSeams) (storage.OrgState, apextest.CompiledProjectRuntime, string, *typesys.Index, error) {
 	root, err := filepath.Abs(projectRoot)
 	if err != nil {
 		return storage.OrgState{}, apextest.CompiledProjectRuntime{}, "", nil, err
@@ -120,7 +122,20 @@ func loadDAPStartupStateWithIndexAndSeams(ctx context.Context, projectRoot strin
 			return storage.OrgState{}, apextest.CompiledProjectRuntime{}, "", nil, err
 		}
 		if cache != nil && startupcache.Fresh(cache, root, dapCacheVersion) && dapObservationsHold(root, cache) {
-			return cache.Org, compiledRuntimeFromCache(cache.Runtime), cache.Manifest.SourceAPIVersion, nil, nil
+			if !namedTest {
+				return cache.Org, compiledRuntimeFromCache(cache.Runtime, cache.Manifest), cache.Manifest.SourceAPIVersion, nil, nil
+			}
+			index, err := loadDAPWarmTestIndex(root, cache)
+			if err != nil {
+				return storage.OrgState{}, apextest.CompiledProjectRuntime{}, "", nil, err
+			}
+			if err := ctx.Err(); err != nil {
+				return storage.OrgState{}, apextest.CompiledProjectRuntime{}, "", nil, err
+			}
+			if index != nil {
+				return cache.Org, compiledRuntimeFromCache(cache.Runtime, cache.Manifest), cache.Manifest.SourceAPIVersion, index, nil
+			}
+			// The test index observed a different generation. Build both together.
 		}
 	}
 	var last error
@@ -274,23 +289,31 @@ func dapObservationsHold(root string, entry *startupcache.Entry) bool {
 	if len(entry.Inputs) == 0 {
 		return false
 	}
-	verified := make(map[string]bool, len(entry.Manifest.Files)+len(entry.Manifest.ConfigFiles))
-	for _, files := range [][]startupcache.File{entry.Manifest.Files, entry.Manifest.ConfigFiles} {
-		for _, file := range files {
-			verified[filepath.Clean(filepath.Join(root, filepath.FromSlash(file.Path)))] = true
-		}
-	}
+	verified := dapManifestHashes(root, entry.Manifest)
 	return inputview.Verify(entry.Inputs, func(o inputview.Observation) bool {
-		return (o.Kind == "file" || o.Kind == "stat") && o.Exists && o.Err == "" && verified[o.Path]
+		return (o.Kind == "file" || o.Kind == "stat") && o.Exists && o.Err == "" && verified[o.Path] != ""
 	}) == nil
 }
 
-func compiledRuntimeFromCache(runtime startupcache.CompiledRuntime) apextest.CompiledProjectRuntime {
+func dapManifestHashes(root string, manifest startupcache.Manifest) map[string]string {
+	hashes := make(map[string]string, len(manifest.Files)+len(manifest.ConfigFiles))
+	for _, files := range [][]startupcache.File{manifest.Files, manifest.ConfigFiles} {
+		for _, file := range files {
+			hashes[filepath.Join(root, filepath.FromSlash(file.Path))] = file.SHA256
+		}
+	}
+	return hashes
+}
+
+// The manifest that proved the entry fresh says whether the project declares
+// page sources; the cached runtime keeps only the names validation accepted.
+func compiledRuntimeFromCache(runtime startupcache.CompiledRuntime, manifest startupcache.Manifest) apextest.CompiledProjectRuntime {
 	return apextest.CompiledProjectRuntime{
-		Methods:   runtime.Methods,
-		Classes:   apextest.RestoreLazyClasses(runtime.Classes),
-		Triggers:  runtime.Triggers,
-		PageNames: runtime.PageNames,
+		Methods:       runtime.Methods,
+		Classes:       apextest.RestoreLazyClasses(runtime.Classes),
+		Triggers:      runtime.Triggers,
+		PageNames:     runtime.PageNames,
+		PagesDeclared: manifest.HasVisualforcePages(),
 	}
 }
 

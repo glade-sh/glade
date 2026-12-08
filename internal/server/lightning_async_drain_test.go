@@ -93,7 +93,17 @@ type asyncDrainHost struct {
 
 func newAsyncDrainHost(t *testing.T, api string) asyncDrainHost {
 	t.Helper()
+	return newAsyncDrainHostWithFiles(t, api, nil)
+}
+
+// newAsyncDrainHostWithFiles adds project files, keyed by their path under
+// force-app/main/default, to the async drain fixture.
+func newAsyncDrainHostWithFiles(t *testing.T, api string, extra map[string]string) asyncDrainHost {
+	t.Helper()
 	root := t.TempDir()
+	for name, content := range extra {
+		writeLightningFixtureFile(t, filepath.Join(root, "force-app/main/default", name), content)
+	}
 	meta := func(kind string) string {
 		return fmt.Sprintf(`<%s xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>%s</apiVersion><status>Active</status></%s>`, kind, api, kind)
 	}

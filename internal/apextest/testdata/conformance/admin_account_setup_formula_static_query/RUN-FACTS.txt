@@ -1,0 +1,6 @@
+Static Account query of an ungranted hierarchy-setting formula.
+source: the archived native version-oracle capture of this fixture, taken in a default-shape scratch org through the Apex test route at class API 67.0 and 68.0. The org was deployed with the project metadata here. The class was saved at the row's API version. Org ids, usernames and hosts are not recorded.
+metadata: Prefs__c is a public hierarchy custom setting. Account.SetupFlag__c is a Checkbox formula, $Setup.Prefs__c.Flag__c. The SetupProbe permission set grants read on the field. Nothing assigns it to the running user, and no profile metadata is deployed.
+route: one named @IsTest method, no System.runAs. It deletes the setting rows, inserts an Account, then runs [SELECT SetupFlag__c FROM Account WHERE Id=:a.Id].
+observation: at both APIs the method fails with System.QueryException and the missing-column message in org.tsv, which names SetupFlag__c. The query before the setting insert is the first statement that reads the field, so the rows do not observe the query after the insert.
+not observed: API versions below 67.0, the query once the setting holds a row, the same query with the permission set assigned to the running user, other formula return types, other query shapes, and Person Account orgs.

@@ -1,0 +1,8 @@
+Version coverage recapture
+First native deployment (UTC) 2026-12-02T00:29:16.000Z
+Finished (UTC) 2026-12-02T00:34:04.062062+00:00
+One fresh Developer Edition scratch org, shared across the four fixtures. Deletion verified in the Dev Hub.
+Salesforce CLI 2.159.7. Source APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 68.0
+10 cases per API, 160 additional native rows.
+Deployed the checked-in project at each source API. Queried ApexClass.ApiVersion before running the named tests.
+sf apex run test --synchronous ran SetupRunAsVisibilityTest. Intentional assertion messages carried the observations.

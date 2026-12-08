@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"io"
 	"strings"
+
+	"github.com/glade-sh/glade/internal/flagparse"
 )
 
 type HelpCommand struct {
@@ -50,7 +52,7 @@ var commandReferences = []CommandHelp{
 		Name:        "version",
 		Description: "Print the glade version.",
 		Usage:       []string{"glade version [--json]"},
-		Flags:       []FlagHelp{{Name: "--json", Description: "Write version, Go runtime, OS, and architecture as JSON."}},
+		Flags:       []FlagHelp{{Name: "--json", Aliases: []string{"-j"}, Description: "Write version, Go runtime, OS, and architecture as JSON."}},
 		Examples:    []string{"glade version", "glade version --json"},
 	},
 	{
@@ -66,8 +68,8 @@ var commandReferences = []CommandHelp{
 		Description: "Print environment and project configuration status.",
 		Usage:       []string{"glade doctor [--project <root>] [--json]"},
 		Flags: []FlagHelp{
-			{Name: "--project", Value: "<root>", Description: "Project root. Defaults to current directory."},
-			{Name: "--json", Description: "Write doctor status as JSON."},
+			{Name: "--project", Aliases: []string{"-p"}, Value: "<root>", Description: "Project root. Defaults to current directory."},
+			{Name: "--json", Aliases: []string{"-j"}, Description: "Write doctor status as JSON."},
 		},
 		Notes: []string{
 			"Ready means Apex check and test prerequisites passed; Salesforce is not contacted.",
@@ -85,13 +87,13 @@ var commandReferences = []CommandHelp{
 		},
 		Flags: []FlagHelp{
 			{Name: "--from", Value: "<glade-checkout>", Description: "Install from a Glade checkout. Defaults to an auto-discovered checkout."},
-			{Name: "--json", Description: "Write toolchain status as JSON."},
+			{Name: "--json", Aliases: []string{"-j"}, Description: "Write toolchain status as JSON."},
 		},
 		Notes: []string{
 			"DataWeave is unsupported in Glade.",
 			"The toolchain installs to the Glade data directory, normally ~/.local/share/glade.",
 			"GLADE_HOME selects an active toolchain root; the shell installer also uses it as its destination.",
-			"Source discovery checks environment roots, executable ancestors, then current-directory ancestors; use --from to choose explicitly.",
+			"Without --from, glade toolchain install searches the current directory and its ancestors for a checkout. Use --from <glade-checkout> to install from a checkout elsewhere.",
 			"XDG_DATA_HOME overrides the base directory for the global toolchain.",
 		},
 		Examples: []string{"glade toolchain status", "glade toolchain install --from path/to/glade"},
@@ -106,11 +108,11 @@ var commandReferences = []CommandHelp{
 			{Name: "init", Description: "Create a glade.yml starter file."},
 		},
 		Flags: []FlagHelp{
-			{Name: "--project", Value: "<root>", Description: "Project root. Defaults to current directory."},
-			{Name: "--json", Description: "Write config show output as JSON."},
-			{Name: "--yes", Description: "Accept inferred defaults when creating glade.yml."},
-			{Name: "--force", Description: "Overwrite an existing glade.yml."},
-			{Name: "--namespace", Value: "<name>", Description: "Default package namespace."},
+			{Name: "--project", Aliases: []string{"-p"}, Value: "<root>", Description: "Project root. Defaults to current directory."},
+			{Name: "--json", Aliases: []string{"-j"}, Description: "Write config show output as JSON."},
+			{Name: "--yes", Aliases: []string{"-y"}, Description: "Accept inferred defaults when creating glade.yml."},
+			{Name: "--force", Aliases: []string{"-f"}, Description: "Overwrite an existing glade.yml."},
+			{Name: "--namespace", Aliases: []string{"-n"}, Value: "<name>", Description: "Default package namespace."},
 			{Name: "--package-dir", Value: "<path>", Description: "Package directory. Repeat for more than one."},
 			{Name: "--feature", Value: "<name>", Description: "Org feature. Repeat for more than one."},
 		},
@@ -121,10 +123,10 @@ var commandReferences = []CommandHelp{
 		Description: "Create a glade.yml starter file.",
 		Usage:       []string{"glade init [--project <root>] [--yes] [--force] [--namespace <name>] [--package-dir <path>] [--feature <name>]"},
 		Flags: []FlagHelp{
-			{Name: "--project", Value: "<root>", Description: "Project root. Defaults to current directory."},
-			{Name: "--yes", Description: "Accept inferred defaults."},
-			{Name: "--force", Description: "Overwrite an existing glade.yml."},
-			{Name: "--namespace", Value: "<name>", Description: "Default package namespace."},
+			{Name: "--project", Aliases: []string{"-p"}, Value: "<root>", Description: "Project root. Defaults to current directory."},
+			{Name: "--yes", Aliases: []string{"-y"}, Description: "Accept inferred defaults."},
+			{Name: "--force", Aliases: []string{"-f"}, Description: "Overwrite an existing glade.yml."},
+			{Name: "--namespace", Aliases: []string{"-n"}, Value: "<name>", Description: "Default package namespace."},
 			{Name: "--package-dir", Value: "<path>", Description: "Package directory. Repeat for more than one."},
 			{Name: "--feature", Value: "<name>", Description: "Org feature. Repeat for more than one."},
 		},
@@ -148,9 +150,9 @@ var commandReferences = []CommandHelp{
 		Usage: []string{
 			"glade inspect symbols [--project <root>] [--kind <kind>] [--full-paths] [--json]",
 			"glade inspect graph [--project <root>] [--json]",
-			"glade inspect definition --project <root> --symbol <name> [--json]",
-			"glade inspect definition --project <root> --file <path> --line <n> --column <n> [--json]",
-			"glade inspect references --project <root> --symbol <name> [--include-declaration] [--json]",
+			"glade inspect definition [--project <root>] --symbol <name> [--json]",
+			"glade inspect definition [--project <root>] --file <path> --line <n> --column <n> [--json]",
+			"glade inspect references [--project <root>] --symbol <name> [--include-declaration] [--json]",
 		},
 		Subcommands: []SubcommandHelp{
 			{Name: "symbols", Description: "Print indexed Apex, trigger, and metadata symbols."},
@@ -159,22 +161,25 @@ var commandReferences = []CommandHelp{
 			{Name: "references", Description: "Print references for an Apex or schema symbol."},
 		},
 		Flags: []FlagHelp{
+			{Name: "--progress", Description: "Show progress on stderr."},
+			{Name: "--progress-json", Description: "Print NDJSON progress events to stderr."},
+			{Name: "--no-progress", Aliases: []string{"--quiet"}, Description: "Disable progress."},
 			{Name: "--project", Value: "<root>", Description: "Project root. Defaults to current directory."},
-			{Name: "--symbol", Value: "<name>", Description: "Symbol name, such as RefinementService, FileRow.label, or Account.Name."},
+			{Name: "--symbol", Value: "<name>", Description: "Symbol name, such as RefinementService, RefinementService.createFileRow, or Account.Name."},
 			{Name: "--file", Value: "<path>", Description: "Project-relative source file for location lookup."},
 			{Name: "--line", Value: "<n>", Description: "One-based source line for location lookup."},
 			{Name: "--column", Value: "<n>", Description: "One-based source column for location lookup."},
-			{Name: "--kind", Value: "<kind>", Description: "Filter inspect symbols output: class, interface, enum, trigger, object, or sobject."},
-			{Name: "--full-paths", Description: "Print absolute file paths in inspect symbols output."},
+			{Name: "--kind", Value: "<kind>", Description: "Filter the inspect symbols text table by class, interface, enum, trigger, object, or sobject."},
+			{Name: "--full-paths", Description: "Print absolute file paths in the inspect symbols text table."},
 			{Name: "--include-declaration", Description: "Include the declaration in references output."},
-			{Name: "--json", Description: "Write structured output."},
+			{Name: "--json", Description: "Write structured output. For inspect symbols, this includes the complete index."},
 		},
 		Examples: []string{
 			"glade inspect symbols --project .",
 			"glade inspect symbols --project . --kind class",
 			"glade inspect definition --project . --symbol RefinementService",
-			"glade inspect definition --project . --file force-app/main/default/classes/RefinementService.cls --line 6 --column 13",
-			"glade inspect references --project . --symbol FileRow.label --json",
+			"glade inspect definition --project . --file force-app/main/default/classes/RefinementService.cls --line 2 --column 25",
+			"glade inspect references --project . --symbol RefinementService.createFileRow --json",
 			"glade inspect references --project . --symbol Account.Name --include-declaration",
 			"glade inspect graph --project . --json",
 		},
@@ -194,22 +199,26 @@ var commandReferences = []CommandHelp{
 		Examples: []string{
 			"glade schema load --project .",
 			"glade schema load --project . --progress",
-			"glade schema import describe --input reports/org-describe.json --output schema/local.schema.json --project-cache .",
+			"glade schema import describe --input reports/org-describe.json --output local.schema.json --project-cache .",
 		},
 	},
 	{
 		Name:        "refactor",
 		Description: "Plan and apply safe source refactors.",
 		Usage: []string{
-			"glade refactor rename --project <root> --symbol <name> --to <name> [--dry-run|--write] [--json]",
-			"glade refactor rename --project <root> --file <path> --line <n> --column <n> --to <name> [--dry-run|--write] [--json]",
+			"glade refactor rename [--project <root>] --symbol <name> --to <name> [--dry-run|--write] [--json]",
+			"glade refactor rename [--project <root>] --file <path> --line <n> --column <n> --to <name> [--dry-run|--write] [--json]",
 		},
 		Subcommands: []SubcommandHelp{
 			{Name: "rename", Description: "Rename an Apex or schema symbol with codeintel references."},
 		},
 		Flags: []FlagHelp{
+			{Name: "--full", Description: "Show all file edits in the text plan."},
+			{Name: "--progress", Description: "Show progress on stderr."},
+			{Name: "--progress-json", Description: "Print NDJSON progress events to stderr."},
+			{Name: "--no-progress", Aliases: []string{"--quiet"}, Description: "Disable progress."},
 			{Name: "--project", Value: "<root>", Description: "Project root. Defaults to current directory."},
-			{Name: "--symbol", Value: "<name>", Description: "Symbol name or id, such as RefinementService, FileRow.label, or Account.Name."},
+			{Name: "--symbol", Value: "<name>", Description: "Symbol name or id, such as RefinementService, RefinementService.createFileRow, or Account.Name."},
 			{Name: "--file", Value: "<path>", Description: "Project-relative source file for location lookup."},
 			{Name: "--line", Value: "<n>", Description: "One-based source line for location lookup."},
 			{Name: "--column", Value: "<n>", Description: "One-based source column for location lookup."},
@@ -220,7 +229,7 @@ var commandReferences = []CommandHelp{
 		},
 		Examples: []string{
 			"glade refactor rename --project . --symbol RefinementService --to FileRefinementService --dry-run --json",
-			"glade refactor rename --project . --file force-app/main/default/classes/RefinementService.cls --line 2 --column 25 --to createRow --write",
+			"glade refactor rename --project . --file force-app/main/default/classes/RefinementService.cls --line 2 --column 25 --to createRefinedFileRow --dry-run",
 		},
 	},
 	{
@@ -244,7 +253,7 @@ var commandReferences = []CommandHelp{
 		Flags: append([]FlagHelp{
 			{Name: "--project", Aliases: []string{"-p"}, Value: "<root>", Description: "SFDX project root used for metadata and local org shape."},
 			{Name: "--db", Value: "<path>", Description: "SQLite local org path for DB-backed anonymous Apex execution."},
-			{Name: "--dry-run", Description: "Run against the selected local org without saving changes."},
+			{Name: "--dry-run", Description: "Run against the selected local org and discard changes made by Apex."},
 			{Name: "--json", Description: "Write VM result and trace as JSON."},
 			{Name: "--debug", Description: "Serve one DAP snapshot for the run."},
 			{Name: "--trace", Value: "<path>", Description: "Write trace JSON to a file."},
@@ -268,7 +277,10 @@ var commandReferences = []CommandHelp{
 			{Name: "replay", Description: "Build dry-run anonymous Apex for replay debugging."},
 		},
 		Flags: []FlagHelp{
-			{Name: "--log", Value: "<path>", Description: "Debug log path. Use - where supported."},
+			{Name: "--progress", Description: "Show progress on stderr."},
+			{Name: "--progress-json", Description: "Print NDJSON progress events to stderr."},
+			{Name: "--no-progress", Aliases: []string{"--quiet"}, Description: "Disable progress."},
+			{Name: "--log", Value: "<path>", Description: "Debug log path. Use - to read from stdin."},
 			{Name: "--project", Value: "<root>", Description: "Project root for explain, editor, repro, and replay."},
 			{Name: "--min-confidence", Value: "<n>", Description: "Minimum confidence for explain, editor, repro, and replay."},
 			{Name: "--max-candidates", Value: "<n>", Description: "Maximum source candidates for editor analysis."},
@@ -307,7 +319,7 @@ var commandReferences = []CommandHelp{
 		Flags: []FlagHelp{
 			{Name: "--project", Value: "<root>", Description: "Default project root for launch requests."},
 			{Name: "--db", Value: "<path>", Description: "SQLite local org path for DB-backed debug sessions."},
-			{Name: "--dry-run", Description: "Debug against the selected local org without saving changes."},
+			{Name: "--dry-run", Description: "Debug against the selected local org and discard changes made by Apex."},
 		},
 		Examples: []string{"glade dap --project .", "glade dap --project . --db .glade/envs/dev.sqlite"},
 	},
@@ -323,6 +335,8 @@ var commandReferences = []CommandHelp{
 			{Name: "clear-cache", Description: "Remove the startup and semantic caches for a project."},
 		},
 		Flags: append([]FlagHelp{
+			{Name: "--trace-blockers", Description: "Retain trace and profile for non-passing tests."},
+			{Name: "--slow-test-ms", Value: "<n>", Description: "Retain trace and profile for tests meeting this duration in milliseconds. Defaults to 0 (disabled)."},
 			{Name: "--project", Value: "<root>", Description: "Project root. Defaults to current directory."},
 			{Name: "--filter", Value: "<pattern>", Description: "Run matching test classes or methods."},
 			{Name: "--class", Value: "<name>", Description: "Run one exact test class."},
@@ -363,14 +377,14 @@ var commandReferences = []CommandHelp{
 			{Name: "--watch-once", Description: "Run one watch cycle and exit."},
 			{Name: "--changed-since", Value: "<ref>", Description: "Select tests affected since a git ref."},
 			{Name: "--since", Value: "<ref>", Description: "Git ref for glade test changed. Defaults to HEAD."},
-			{Name: "--debounce", Value: "<dur>", Description: "Watch debounce interval."},
+			{Name: "--debounce", Value: "<dur>", Description: "Watch debounce interval. Defaults to 200ms."},
 			{Name: "--watch-backend", Value: "<mode>", Description: "Watch backend: auto, native, or poll."},
 			{Name: "--parallel-methods", Description: "Run test methods in parallel."},
 			{Name: "--no-parallel-methods", Description: "Run methods serially within a class."},
-			{Name: "--parallelism", Value: "<n>", Description: "Worker count."},
+			{Name: "--parallelism", Value: "<n>", Description: "Local worker budget. Defaults to GOMAXPROCS, or 1 with --no-parallel-methods."},
 			{Name: "--test-timeout", Value: "<dur>", Description: "Per-test wall-clock cap; overrides GLADE_TEST_TIMEOUT (10m; 0 disables)."},
 			{Name: "--gc-aggressive", Description: "Follow the soft memory limit; unlimited memory falls back to GOGC=50 (default limit 4 GiB)."},
-			{Name: "--limit-mode", Value: "<mode>", Description: "Governor limit mode: permissive or strict."},
+			{Name: "--limit-mode", Value: "<mode>", Description: "Use strict or permissive governor limits (default permissive)."},
 		}, governorFlagHelp()...),
 		Notes:    governorNotes(),
 		Examples: []string{"glade test serve --project .", "glade test --project . --class RefinementServiceTest", "glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow", "glade test --project . --class-file tests.txt"},
@@ -403,6 +417,10 @@ var commandReferences = []CommandHelp{
 			{Name: "lwc", Description: "Preview features: LWC local shell."},
 		},
 		Flags: []FlagHelp{
+			{Name: "--test-timeout", Value: "<dur>", Description: "Per-test wall-clock cap for test or watch. Overrides GLADE_TEST_TIMEOUT (default 10m; 0 disables)."},
+			{Name: "--progress", Description: "Show progress for a one-shot test run on stderr."},
+			{Name: "--progress-json", Description: "Print NDJSON progress events for a one-shot test run on stderr."},
+			{Name: "--no-progress", Aliases: []string{"--quiet"}, Description: "Disable progress for a one-shot test run."},
 			{Name: "--project", Value: "<root>", Description: "Project root. Defaults to current directory."},
 			{Name: "--out", Value: "<runs-dir>", Description: "Run artifact directory."},
 			{Name: "--all", Description: "Run all tests."},
@@ -430,6 +448,9 @@ var commandReferences = []CommandHelp{
 			{Name: "clean", Description: "Delete old run reports."},
 		},
 		Flags: []FlagHelp{
+			{Name: "--progress", Description: "Show progress on stderr for enterprise reports."},
+			{Name: "--progress-json", Description: "Print NDJSON progress events to stderr for enterprise reports."},
+			{Name: "--no-progress", Aliases: []string{"--quiet"}, Description: "Disable progress."},
 			{Name: "--runs-dir", Value: "<path>", Description: "Run artifact directory."},
 			{Name: "--project", Value: "<root>", Description: "Project root for enterprise reports."},
 			{Name: "--output", Value: "<path>", Description: "Export output path."},
@@ -440,9 +461,9 @@ var commandReferences = []CommandHelp{
 			{Name: "--include-tests", Description: "Include test classes in assessment pattern scans."},
 			{Name: "--strict", Description: "Promote assessment diagnostics to failure findings."},
 			{Name: "--trace", Value: "<path>", Description: "Trace JSON to summarize in refactor proof."},
-			{Name: "--fail-on-api-break", Description: "Fail refactor proof when public/global API changes."},
+			{Name: "--fail-on-api-break", Description: "Fail when an existing public or global Apex surface is removed or changed."},
 			{Name: "--json", Description: "Write latest report metadata and results as JSON."},
-			{Name: "--keep", Value: "<n>", Description: "Number of newest reports to keep."},
+			{Name: "--keep", Value: "<n>", Description: "Number of newest reports to keep. Defaults to 10."},
 		},
 		Examples: []string{"glade report assess --project . --format html --out reports/glade-assessment.html", "glade report cruft --project . --format json", "glade report refactor-proof --project . --since origin/main --format json", "glade report show latest --json"},
 	},
@@ -517,7 +538,7 @@ var commandReferences = []CommandHelp{
 			{Name: "restore", Description: "Restore plugins from glade.plugins.lock.json."},
 		},
 		Flags: []FlagHelp{
-			{Name: "--json", Description: "Write JSON for list and doctor."},
+			{Name: "--json", Aliases: []string{"-j"}, Description: "Write JSON for list and doctor."},
 			{Name: "--registry", Value: "<url>", Description: "Use a plugin registry URL for install."},
 			{Name: "--sha256", Value: "<hash>", Description: "Required for remote archive installs."},
 			{Name: "--yes", Description: "Accept community or unlisted plugin trust prompts in CI."},
@@ -525,7 +546,7 @@ var commandReferences = []CommandHelp{
 			{Name: "--include-linked", Description: "Include locally linked plugins in the lock file."},
 			{Name: "--progress", Description: "Show progress on stderr; uses a progress bar on TTY and line output when redirected."},
 			{Name: "--progress-json", Description: "Print NDJSON progress events to stderr."},
-			{Name: "--no-progress", Description: "Disable progress."},
+			{Name: "--no-progress", Aliases: []string{"--quiet"}, Description: "Disable progress."},
 		},
 		Examples: []string{
 			"glade plugins available",
@@ -583,6 +604,10 @@ var commandReferences = []CommandHelp{
 		Description: "Start the local Salesforce-compatible API baseline.",
 		Usage:       []string{"glade server [--addr <host:port>] [--project <root>] [--db <path>] [--limit-mode <mode>]"},
 		Flags: append([]FlagHelp{
+			{Name: "--allow-public-demo", Description: "Allow access to a network-exposed disposable demo without a capability or issued credential."},
+			{Name: "--progress", Description: "Show progress on stderr."},
+			{Name: "--progress-json", Description: "Print NDJSON progress events to stderr."},
+			{Name: "--no-progress", Aliases: []string{"--quiet"}, Description: "Disable progress."},
 			{Name: "--addr", Value: "<host:port>", Description: "Bind address. Defaults to 127.0.0.1:8080. Network-reachable binds require GLADE_SERVER_PUBLIC=1."},
 			{Name: "--db", Value: "<path>", Description: "Persistent local database."},
 			{Name: "--project", Value: "<root>", Description: "Project root. Defaults to current directory."},
@@ -601,6 +626,7 @@ var commandReferences = []CommandHelp{
 			"glade org status <alias> [--project <root>] [--json]",
 			"glade org start <alias> [--project <root>]",
 			"glade org auth <alias> [--project <root>] [--sf-config-dir <path>] [--print]",
+			"glade org token <alias> [--project <root>]",
 		},
 		Subcommands: []SubcommandHelp{
 			{Name: "create", Description: "Create a local org config and initialize its SQLite database."},
@@ -609,6 +635,7 @@ var commandReferences = []CommandHelp{
 			{Name: "status", Description: "Check the local org userinfo endpoint."},
 			{Name: "start", Description: "Start the local Salesforce-compatible API for an org."},
 			{Name: "auth", Description: "Log the Salesforce CLI into the local org target."},
+			{Name: "token", Description: "Request an access token from a running local org and write it to stdout."},
 		},
 		Flags: []FlagHelp{
 			{Name: "--project", Value: "<root>", Description: "Project root. Defaults to current directory."},
@@ -636,6 +663,10 @@ var commandReferences = []CommandHelp{
 			"glade playground --wizard [--project <root>] [--examples]",
 		},
 		Flags: []FlagHelp{
+			{Name: "--trusted-proxy", Value: "<ip>", Description: "Trust this proxy IP for client addresses used in rate limiting."},
+			{Name: "--progress", Description: "Show progress on stderr."},
+			{Name: "--progress-json", Description: "Print NDJSON progress events to stderr."},
+			{Name: "--no-progress", Aliases: []string{"--quiet"}, Description: "Disable progress."},
 			{Name: "--addr", Value: "<host:port>", Description: "Bind address. Defaults to 127.0.0.1:1789. Network-reachable binds require GLADE_SERVER_PUBLIC=1."},
 			{Name: "--db", Value: "<path>", Description: "Persistent local database."},
 			{Name: "--no-db", Description: "Use memory-only org state and do not write org.sqlite."},
@@ -645,7 +676,7 @@ var commandReferences = []CommandHelp{
 			{Name: "--list-examples", Description: "Print example ids, names, file counts, and tags without serving."},
 			{Name: "--example", Value: "<id>", Description: "Load a bundled example into a fresh managed scratch workspace."},
 			{Name: "--reset-on-start", Description: "Clear scratch workspace and org state before serving; refuses --project."},
-			{Name: "--public", Description: "Bind to PORT on all interfaces; serving requires GLADE_SERVER_PUBLIC=1."},
+			{Name: "--public", Description: "Default to all interfaces on PORT (8080 when unset) unless --addr is explicit. Public serving requires GLADE_SERVER_PUBLIC=1."},
 			{Name: "--run-timeout", Value: "<dur>", Description: "Anonymous Apex run timeout."},
 			{Name: "--rate-per-minute", Value: "<n>", Description: "Request rate limit."},
 			{Name: "--data-root", Value: "<path>", Description: "Playground data directory."},
@@ -690,6 +721,7 @@ var commandReferences = []CommandHelp{
 			{Name: "describe", Description: "Print local object describe metadata as JSON."},
 		},
 		Flags: []FlagHelp{
+			{Name: "--allow-public-demo", Description: "Allow access to a network-exposed disposable demo without a capability or issued credential."},
 			{Name: "--env", Value: "<name>", Description: "Project local data environment. Defaults to dev at .glade/envs/dev.sqlite."},
 			{Name: "--db", Value: "<path>", Description: "Explicit database path override."},
 			{Name: "--project", Value: "<root>", Description: "Project root for schema bootstrap."},
@@ -702,8 +734,8 @@ var commandReferences = []CommandHelp{
 			{Name: "--json", Description: "Write structured JSON output."},
 			{Name: "--wizard", Description: "Print a seed and inspect command pair."},
 			{Name: "--limit", Value: "<n>", Description: "Limit glade db query rows or generated Salesforce import rows. Generated imports default to 25."},
-			{Name: "--query-all", Description: "Include soft-deleted rows when the query supports them."},
-			{Name: "--target-org", Value: "<alias>", Description: "Salesforce CLI target org for import."},
+			{Name: "--query-all", Description: "Include soft-deleted rows in supported local or Salesforce import queries."},
+			{Name: "--target-org", Aliases: []string{"-o"}, Value: "<alias>", Description: "Salesforce CLI target org for import."},
 			{Name: "--object", Value: "<Object>", Description: "Object to import. Can be repeated."},
 			{Name: "--fields", Value: "<list>", Description: "Comma-separated fields for generated import queries. Defaults to Id,Name."},
 			{Name: "--query", Value: "<soql>", Description: "Raw SOQL query for Salesforce import."},
@@ -711,7 +743,7 @@ var commandReferences = []CommandHelp{
 			{Name: "--category", Value: "<name>", Description: "Object list category: all, standard, or custom."},
 			{Name: "--progress", Description: "Show progress on stderr; uses a progress bar on TTY and line output when redirected."},
 			{Name: "--progress-json", Description: "Print NDJSON progress events to stderr."},
-			{Name: "--no-progress", Description: "Disable progress."},
+			{Name: "--no-progress", Aliases: []string{"--quiet"}, Description: "Disable progress."},
 		},
 		Examples: []string{
 			"glade db ui --project .",
@@ -840,6 +872,15 @@ func WriteHelp(w io.Writer) error {
 		return err
 	}
 	if _, err := fmt.Fprintln(w); err != nil {
+		return err
+	}
+	if _, err := io.WriteString(w, `Global flags:
+  --help, -h              Show help.
+  --version               Print the version, commit, and ABI versions.
+  --json, -j              Request JSON output for a command.
+  --sibling-dependencies  Resolve declared dependencies from sibling projects (off by default).
+
+`); err != nil {
 		return err
 	}
 	if _, err := fmt.Fprintln(w, "Start here:"); err != nil {
@@ -998,7 +1039,7 @@ func WriteErrorCodeHelp(w io.Writer, code string) error {
 	}
 	info, ok := explanations[code]
 	if !ok {
-		return fmt.Errorf("unknown error code %q", code)
+		return flagparse.UsageError(fmt.Sprintf("unknown error code %q", code))
 	}
 	if _, err := fmt.Fprintf(w, "%s — %s\n\n", code, info.title); err != nil {
 		return err
@@ -1138,23 +1179,17 @@ func WriteExitCodesHelp(w io.Writer) error {
 	body := strings.TrimSpace(`
 Exit codes
 
-Current built-in command results:
-  0  Command completed without errors.
-  1  Command failed, including diagnostics, test failures, and most usage errors.
-  2  Unknown top-level command.
-  3  Config discovery failed where explicitly reported by config commands.
+  0   Command completed successfully.
+  1   Command failed, including compile diagnostics and internal errors.
+  2   Unknown command or invalid command-line arguments.
+  3   Missing Glade configuration reported by config commands.
+  100 Completed Apex test run with a failed assertion or uncaught Apex exception.
 
-Reserved taxonomy, not consistent current mappings:
-  4  Unsupported local runtime boundary.
-  5  External dependency or toolchain failed.
-  70 Internal Glade error.
-  130 Interrupted by Ctrl-C.
-
-Notes:
-  Treat any nonzero status as failure and inspect command diagnostics.
-  test returns 1 for unsupported test outcomes as well as other failures.
-  A zero-test run can return 0; inspect selected and executed test counts.
-  Plugins may return their own process status.
+With --json, stdout contains one JSON document, including on failure.
+Progress and human diagnostics go to stderr.
+Compile-only and unsupported test runs return 1.
+A zero-test run can return 0. Inspect selected and executed test counts.
+Plugins may return their own process status.
 `)
 	_, err := fmt.Fprintln(w, body)
 	return err
@@ -1166,8 +1201,8 @@ Run local Apex tests.
 
 Usage:
   glade test [--project <root>] [flags]
-  glade test changed [--project <root>] [--since <ref>]
-  glade test failed [--project <root>]
+  glade test changed [--project <root>] [--since <ref>] [--test-timeout <dur>] [--impact-json <path>|--daemon] [--json] [progress flags]
+  glade test failed [--project <root>] [flags]
   glade test serve [--project <root>] [serve flags]
   glade test daemon status|stop [--project <root>]
   glade test clear-cache [--project <root>]
@@ -1209,6 +1244,8 @@ Common flags:
   --cpu-risk                Print an advisory Salesforce CPU risk estimate to stderr (local one-shot).
   --cpu-risk-json <path>    Write the advisory CPU risk report as JSON.
   --trace <path>            Write a Chrome trace JSON document for this run.
+  --trace-blockers         Retain trace and profile for non-passing tests.
+  --slow-test-ms <n>       Retain trace and profile for tests meeting this duration in milliseconds (default 0, disabled).
   --services <path>         Validate a services.yml virtualization config.
   --progress                Show progress on stderr; uses a progress bar on TTY and line output when redirected.
   --progress-json           Print NDJSON progress events to stderr.
@@ -1218,17 +1255,17 @@ Common flags:
   --watch-once              Run one watch cycle and exit.
   --changed-since <ref>     Select tests affected since a git ref.
   --since <ref>             Git ref for glade test changed (default HEAD).
-  --debounce <dur>          Watch debounce interval (default 500ms).
+  --debounce <dur>          Watch debounce interval (default 200ms).
   --watch-backend <mode>    Watch backend: auto, native, or poll.
   --parallel-methods        Run test methods in parallel (default).
   --no-parallel-methods     Force serial method execution within a class.
-  --parallelism <n>         Worker count (default: GOMAXPROCS).
+  --parallelism <n>         Local worker budget (default GOMAXPROCS, or 1 with --no-parallel-methods).
   --test-timeout <dur>      Per-test wall-clock cap; overrides GLADE_TEST_TIMEOUT (default 10m; 0 disables).
   --runtime-rest-api-version <version>
-                           Test org REST context (default 65.0); does not change source API versions.
+                           Test org REST context (default 68.0), independent of source API versions.
   --gc-aggressive           Follow the soft memory limit instead of heap growth;
                            unlimited memory falls back to GOGC=50 (default limit 4 GiB).
-  --limit-mode <mode>       Use strict or permissive governor limits.
+  --limit-mode <mode>       Use strict or permissive governor limits (default permissive).
 
 `) + "\n\n" + GovernorHelpText() + "\n\n" + strings.TrimSpace(`
 Serve flags:

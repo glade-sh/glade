@@ -1,0 +1,12 @@
+case	api	status	message	fields	source
+missingParent	50.0	REQUIRED_FIELD_MISSING	Required fields are missing: [ParentRecordId]	ParentRecordId	Developer scratch org, WorkPlan parent reference capture
+missingParentWithLine	50.0	REQUIRED_FIELD_MISSING	Required fields are missing: [ParentRecordId]	ParentRecordId	Developer scratch org, WorkPlan parent reference capture
+lineOnOrderParent	58.0	FIELD_INTEGRITY_EXCEPTION	Leave the Work Order Line Item field blank	WorkOrderLineItemId	Developer scratch org, WorkPlan parent reference capture
+lineOnOrderParent	62.0	FIELD_INTEGRITY_EXCEPTION	Leave the Work Order Line Item field blank	WorkOrderLineItemId	Developer scratch org, WorkPlan parent reference capture
+lineOnOrderParent	68.0	FIELD_INTEGRITY_EXCEPTION	Leave the Work Order Line Item field blank	WorkOrderLineItemId	Developer scratch org, WorkPlan parent reference capture
+lineOnLineParent	62.0	SUCCESS			nulls_order_workplan_retry_lookup/org.tsv
+lineOnLineParent	67.0	SUCCESS			nulls_order_workplan_retry_lookup/org.tsv
+workOrderMustMatchParent	54.0	FIELD_INTEGRITY_EXCEPTION	Select the same work order in the Parent Record and Work Order fields	WorkOrderId	Developer scratch org, FieldService:1, Apex @IsTest
+workOrderMustMatchParent	62.0	FIELD_INTEGRITY_EXCEPTION	Select the same work order in the Parent Record and Work Order fields	WorkOrderId	Developer scratch org, FieldService:1, Apex @IsTest
+workOrderMustMatchParent	67.0	FIELD_INTEGRITY_EXCEPTION	Select the same work order in the Parent Record and Work Order fields	WorkOrderId	Developer scratch org, FieldService:1, Apex @IsTest
+workOrderMustMatchParent	68.0	FIELD_INTEGRITY_EXCEPTION	Select the same work order in the Parent Record and Work Order fields	WorkOrderId	Developer scratch org, FieldService:1, Apex @IsTest

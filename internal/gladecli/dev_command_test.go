@@ -388,10 +388,20 @@ func TestRunWatchTestsDaemonInitialRunRebuildsAfterWatcherBaseline(t *testing.T)
 	}
 }
 
+func makeWatchPackageDirs(t *testing.T, root string, names ...string) {
+	t.Helper()
+	for _, name := range names {
+		if err := os.Mkdir(filepath.Join(root, name), 0755); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
 // These watch tests change file size so the metadata-based poller can observe
 // the writes even on filesystems with coarse modification timestamps.
 func TestPrepareInitialLocalWatchRetriesOrdinaryDrift(t *testing.T) {
 	root := t.TempDir()
+	makeWatchPackageDirs(t, root, "force-app", "other-app-new")
 	manifestPath := filepath.Join(root, "sfdx-project.json")
 	writeTestFile(t, manifestPath, `{"packageDirectories":[{"path":"force-app","default":true}]}`)
 	captures := 0
@@ -420,6 +430,7 @@ func TestPrepareInitialLocalWatchRetriesOrdinaryDrift(t *testing.T) {
 
 func TestPrepareInitialDaemonWatchRetriesOrdinaryDrift(t *testing.T) {
 	root := t.TempDir()
+	makeWatchPackageDirs(t, root, "force-app", "other-app-new")
 	manifestPath := filepath.Join(root, "sfdx-project.json")
 	writeTestFile(t, manifestPath, `{"packageDirectories":[{"path":"force-app","default":true}]}`)
 	daemon, err := testdaemon.New(root)
@@ -458,6 +469,7 @@ func TestPrepareInitialWatchRetriesRespectContextAndHardErrors(t *testing.T) {
 		}
 		t.Run(name+"/context", func(t *testing.T) {
 			root := t.TempDir()
+			makeWatchPackageDirs(t, root, "force-app", "other-app")
 			manifestPath := filepath.Join(root, "sfdx-project.json")
 			writeTestFile(t, manifestPath, `{"packageDirectories":[{"path":"force-app","default":true}]}`)
 			ctx, cancel := context.WithCancel(context.Background())
@@ -493,6 +505,7 @@ func TestPrepareInitialWatchRetriesRespectContextAndHardErrors(t *testing.T) {
 
 		t.Run(name+"/hard-error", func(t *testing.T) {
 			root := t.TempDir()
+			makeWatchPackageDirs(t, root, "force-app")
 			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
 			marker := errors.New("capture failed")
 			captures := 0

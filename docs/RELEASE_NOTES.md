@@ -2,25 +2,156 @@
 
 ## Unreleased
 
-- Private local HTTP listeners require an owner credential or a server-issued token. Browser and readiness clients use a credential generated per listener, and managed local org commands verify the running listener before sending a capability.
-- Printed login commands for manually started orgs verify that the instance URL still matches before using the issued token. Capability authentication requires enrollment with `glade org start`.
-- The Glade VS Code extension now requires Workspace Trust before it can run commands or start editor services.
-- The shell installer and `glade update` verify release provenance and the SBOM through `gh`, when installed, before extracting a release. `gh` is optional: without it, they verify the SHA-256 checksum and say that release origin was not verified. `GLADE_REQUIRE_PROVENANCE=1` requires `gh`.
-- External Visualforce PDF renderers are configured with `GLADE_PDF_COMMAND` in the process environment. Built-in rendering remains available.
-- SOSL `FIND` expressions that exceed the Boolean parser limits return a `QueryException`.
-- Local org configuration validates stored org IDs, and `glade org auth --print` quotes token prefixes in generated commands.
-- Public playground sessions admit one run at a time. Additional runs receive a busy response while that session has a run in progress.
-- Local previews cap the expanded size of ZIP-backed static resources.
-- `glade server --allow-public-demo` caps request bodies at 32 MiB before routing; smaller route-specific limits still apply. Local mode keeps Bulk ingest, composite and blob uploads unbounded, as Salesforce does.
-- `glade org token` sends `GLADE_SERVER_CAPABILITY` only to loopback `http(s)` org URLs without credentials, and does not follow redirects. Org status checks do not follow redirects either.
-- Plugin installs cap registry responses, archive downloads, extracted content, and archive metadata. Plugin processes receive an explicit environment allowlist that includes documented first-party local paths.
-- Test startup caches rebuild when the legacy cache files have no header.
-- `glade config show` reads project descriptors without walking source or external metadata directories.
-- Public playground example listings no longer expose host filesystem paths from project references.
+<a name="v040"></a>
 
-<a name="v0319"></a>
+## v0.4.0 - 2026-12-08
+
+Since v0.3.19, Glade has expanded coverage of saved Apex, local Salesforce
+API requests, and Visualforce pages. The conformance tests exercise specific
+source versions, execution routes, and org features for each change.
+
+### Behavior changes / upgrading
+
+Apex tests at source APIs 50–61 now check field permissions for the default
+System Administrator when reading or writing optional custom fields on ordinary
+custom objects in user mode. In v0.3.19, this rule started at API 62. When the
+profile has no `fieldPermissions` for a field and no assigned permission set
+grants access, field Describe can return `false` for `isAccessible()`,
+`isCreateable()`, and `isUpdateable()`, matching Salesforce. Tests that assume
+access can fail assertions. A `WITH USER_MODE` query can report `No such column`,
+and a user-mode insert or update can raise a `DmlException` for an inaccessible field.
+
+List the API names of project permission sets that grant the required field
+read or edit access under `test.permissionSets` in `glade.yml`. For example, if
+your project has `Synthetic_Access.permissionset-meta.xml`, this entry assigns
+that set to the user running `glade test` before `@TestSetup`.
+
+```yaml
+test:
+  permissionSets: [Synthetic_Access]
+```
+
+[Test user permissions](CONFIG.md#test-user-permissions)
+
+### Apex, SOQL, and DML
+
+- Saved classes and triggers carry their own API version into helpers and
+  asynchronous work. Historical source versions select the captured behavior
+  for operations such as savepoint rollback, mocked callouts, and hierarchy
+  custom settings. `glade doctor` shows the requested and effective project
+  versions when an older project uses the local compatibility floor.
+- Record access checks follow the running user's grants and sharing mode in
+  the covered `System.runAs`, user-mode DML, and SOQL cases. Partial writes
+  preserve successful rows and return field-specific errors for rejected rows.
+  Child-subquery results retain the parent lookup used by a later update.
+- SOQL respects the API version of fields in filters and qualified projections.
+  Pagination cursors charge their scope at creation and fetched rows at
+  `fetchPage`. SOSL supports a lookup semi-join in `RETURNING` and highlights
+  matching words in Case snippets.
+- Duplicate matching recognizes a company email domain and its immediate
+  subdomain when the other rule fields match. A Case save that requests the
+  default assignment rule avoids an extra update-trigger pass when no rule is active.
+
+### Apex tests, async work, and Flows
+
+- Rolling back a savepoint cancels Queueables submitted after it. Repeated
+  child submissions from an uncapped Queueable during test completion raise
+  the captured stack-depth exception. Platform events published after
+  `Test.stopTest()` wait for explicit delivery in the test.
+- Record-triggered Flows resolve parent fields and the running profile in
+  decisions. A rejected delete rolls back writes made by its before-delete
+  automation. An after-save Flow that bypasses a Get Records step follows the
+  empty-collection branch of its loop.
+- The Apex test org now uses REST API 68.0 by default. Use
+  `--runtime-rest-api-version` to select another REST version independently
+  of the API versions in your project and class metadata.
+- Local Apex tests default to permissive governor limits. Use
+  `glade test --limit-mode strict` to enforce the supported limits. Strict heap
+  accounting can still be slow with large static collections. The governor
+  tests check the captured exceptions with strict mode enabled.
+  [Governor conformance tests](../internal/apextest/g12_governor_defaults_native_conformance_test.go)
+- The [v0.4.0 known issues](KNOWN-ISSUES.md) cover test heap accounting,
+  safe VS Code local data exports, and Windows installation.
+- Test runs, warm-ups, and daemon requests verify recently saved sources
+  before using cached code. JSON failure reports and JUnit output retain the
+  Apex error message. Debug replay can select one logged call by entry index.
+- `glade --help` lists the global flags, including JSON output and sibling
+  package discovery.
+
+### Local Salesforce APIs
+
+- REST describe uses the resolved org feature profile. Record writes,
+  Composite requests, and job creation reject trailing JSON before changing
+  state. UI API preserves decimal input precision.
+- Bulk API 2.0 supports paged queries and ingest results for update, upsert,
+  and delete. Upsert preserves a stored value for an empty CSV cell and
+  clears it for `#N/A`. Query results can be read across API versions that
+  share a CSV column order.
+- Tooling queries paginate on the covered endpoints. Empty project compile
+  requests, built-in symbol options, and the Salesforce CLI's User lookup
+  follow the behavior of the requested endpoint version.
+
+### Visualforce, Lightning, and project metadata
+
+- A controller-backed Visualforce page can resolve a custom label by name
+  inside `apex:repeat`. The page remains available through `Page`, and
+  rendering uses the label value for each iteration. This is covered by a
+  synthetic regression test; no native capture exists for this render.
+- Preview and `PageReference.getContent()` use the same set of accepted pages
+  when resolving includes. Standard set controller pages load the readable
+  fields referenced by their markup.
+- Visualforce validates versioned component attributes against the page's
+  declared API. LWC compilation uses the effective bundle version for
+  module availability and checks that the installed toolchain has the
+  GraphQL parser it needs. URL-addressable Lightning components can open at
+  their local navigation URL.
+- Glade distinguishes CustomSite metadata from ExperienceBundle metadata and
+  SiteDotCom exports that share its file suffixes. All three remain project
+  inputs. Only CustomSite files contribute Site metadata to the local org.
+
+### Editor, debugger, and local services
+
+- Private local HTTP listeners require an owner credential or a
+  server-issued credential. Managed org commands verify the enrolled
+  listener before sending its credential.
+- The language server clears diagnostics for closed files after a fix on disk
+  and handles Windows paths in file URIs. DAP checks anonymous launch source
+  before opening the project database.
+- The VS Code extension requires Workspace Trust before starting services or
+  running commands. Local previews bound the expanded size of ZIP resources,
+  and Apex ZIP readers check archive and entry limits. External Visualforce
+  PDF renderers use the process-level `GLADE_PDF_COMMAND` setting.
+
+### Upgrading and performance
+
+- Stop local servers and test daemons and back up writable SQLite stores
+  before upgrading the binary and toolchain together. Glade reuses the project
+  configuration and database and rebuilds derived caches on demand. Restart
+  the test daemon and editor after the upgrade. The
+  candidate uses `sema-v106`, `salesforce-platform-v83`, and
+  `apextest-runtime-v65`. [Upgrade guide](release/v040-upgrade.md)
+- Release archives target macOS and Linux on AMD64 and ARM64. The installer
+  verifies the archive checksum. With the GitHub CLI installed it also
+  verifies the provenance and CycloneDX attestations. Set
+  `GLADE_REQUIRE_PROVENANCE=1` to require both attestations.
+  [Installation and verification](https://github.com/glade-sh/glade/blob/v0.4.0/docs/INSTALL.md#security-verification)
+- In the bulk DML benchmark that inserts and updates 100 detail records with
+  triggers, duplicate checking, and a parent SUM, the median fell from
+  52.32 ms to 42.78 ms per transaction. The benchmark checks the parent SUM
+  after both writes. [Workload and measurements](perf/v040-phase4-dml.md)
+
+### Known issues
+
+- The [v0.4.0 known issues](KNOWN-ISSUES.md) cover test heap
+  accounting, safe VS Code local data exports, and Windows installation.
+
+### Release validation
+
+- The release candidate passed the real-project corpus gate with no new outcomes, and the full host run of the candidate passed with zero failures.
 
 ## v0.3.19 - 2026-12-01
+
+<a name="v0319"></a>
 
 - Glade recognizes Homebrew-managed installations, uses the LWC and editor assets in the installed keg, and directs `glade update` to `brew upgrade glade-cli`. The public tap follows after its package checks and maintainer review.
 - The same stable archives serve the shell installer and Homebrew. The macOS archives target macOS 15.0 on Apple Silicon and Intel. The Linux archives cover arm64 and x86_64. Each archive has a SHA-256 checksum, build provenance, and a CycloneDX attestation.
@@ -796,7 +927,7 @@ v0.3.5 extends the supported Apex window to API 68.0, tracks the Salesforce Wint
 - **Caches.** The semantic, platform, test-runtime and debug-adapter caches carry new versions (`sema-v83`, `salesforce-platform-v64`, `apextest-runtime-v32`, debug-adapter cache 18), the startup cache moves to version 16, and the test cache format moves to version 4. The first command after upgrading rebuilds them and runs slower once. If an old result persists, run `glade test clear-cache` once.
 - **Default administrator field access (Apex API 62.0 to 68.0).** The default test administrator now needs an effective field grant for optional custom fields on ordinary custom objects, as a fresh Salesforce org does. This affects field describe, `WITH USER_MODE` and `WITH SECURITY_ENFORCED` queries, `Security.stripInaccessible`, and user-mode DML. Explicit `USER_MODE` queries and DML are affected at every API from 62.0; plain statements only at API 67.0 and later. At API 67.0 and later plain DML in triggers and classes defaults to user mode, so an ungranted field fails with `DmlException`; `Database.insert/update(records, false)` returns `CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY` row errors with the field names. Standard fields, required fields, custom settings, system mode and Standard User behavior are unchanged. A permission set in the project is not assigned to the test user on its own: list it under `test.permissionSets` to grant its fields, or grant them in `Admin.profile-meta.xml`. Standard profile file names now map to the real profiles (`Admin` is System Administrator, `Standard` is Standard User, and so on). See [config](CONFIG.md#test-user-permissions). Captured at 59.0 (floor), 62.0, 66.0, 67.0 and 68.0.
 - **Absent custom metadata (Apex API 62.0 and 67.0).** A field read through `X__mdt.getInstance('absent')` or `getAll().get('absent')` now throws `NullPointerException`, as captured. It used to return the field's default.
-- **`glade exec`, server, LWC and Visualforce routes run as the default administrator.** They do not apply `test.permissionSets`. `glade exec` treats a deployed permission set that grants a field as assigned, because it cannot know the assignment. See Known issues.
+- **`glade exec`, server, LWC and Visualforce routes run as the default administrator.** The `test.permissionSets` setting applies to test runs. For field grants without a record-type grant on the same object, `glade exec` has a deployment fallback. See Known issues.
 - **Exposed `glade server` listeners require authentication on every API route.** A non-loopback listener, or one behind a configured public proxy, now requires the server capability or a token the same server issued on every API route, including project Apex REST, Visualforce controllers and Lightning actions. Loopback use is unchanged. `--allow-public-demo` opts out for a disposable demo. `GLADE_SERVER_TOKEN_TTL` sets an optional token lifetime (a Go duration). The versionless OAuth revoke endpoint accepts GET query and POST form and returns 200 for a valid server-issued token and 400 otherwise (shape captured at 62.0 and 67.0). This closes the v0.3.4 known issue.
 - **Playground listener checks.** A non-public playground listener rejects unrecognized Host and cross-origin requests with 403. A direct browser open shows an **Open local preview** confirmation; select **Continue**. HTTP clients without browser origin metadata send `X-Glade-Client: 1`. Public mode keeps its ingress policy. (no native capture)
 - **Org shape gates standard objects.** When a project declares an org shape (a scratch definition, `glade.yml` features or settings), standard objects and fields the shape does not enable are absent, as in Salesforce. Static references fail at compile time ("Invalid type", "Variable does not exist"), `Type.forName` returns null and dynamic SOQL fails at run time. Projects with no declared shape stay ungated. Covered: multi-currency, Territory, Account and Opportunity Teams, Forecasts, Omni-Channel, Survey, Knowledge, Network and NetworkMember, Commerce and Order Management, Fundraising, Document Generation, Public Sector Access, Opportunity Splits and Campaign Influence. Captured at 62.0 and 67.0 (68.0 for Commerce contract pricing). Expect classes that reference an object the shape lacks, and their dependents, to become compile errors.
@@ -889,7 +1020,7 @@ v0.3.5 extends the supported Apex window to API 68.0, tracks the Salesforce Wint
 - **`NULLS FIRST`/`NULLS LAST` on standard lookups.** Salesforce ignores the clause on 31 captured standard lookups (nulls first ascending, last descending) and honors it on custom lookups and other fields. Glade follows the captured list. A standard lookup outside it keeps the clause.
 - **Visualforce server-relative links.** Salesforce writes the org host before server-relative links; Glade keeps them relative. Tests that compare full link text see the difference.
 - **Stricter `Type.forName`.** The nested-class rule above is native for unpackaged code at caller API 28.0 and later. Behavior when the code runs as an installed managed package in a subscriber org was not captured.
-- **`glade exec` permission sets.** `glade exec` assumes every deployed permission set that grants a field is assigned to the running administrator. A script that depends on a permission set not being assigned behaves differently from Salesforce. Use `glade test` with `test.permissionSets` for exact assignment.
+- **`glade exec` permission sets.** `glade exec` assumes a deployed field grant is assigned to the running administrator when the set has no record-type grant on the same object. Project-backed `glade exec --db` uses saved assignments for record-type visibility and defaults. Use `glade test` with `test.permissionSets` to control the assigned sets in a test.
 - **Test clock.** Tests that pinned dates to the old default Saturday clock need `test.clock.start: 2026-05-02T12:00:00Z`.
 - **Uncaptured shapes kept pinned.** Some rows have no native answer yet and keep earlier behavior or a recorded gap:
   - `UserRecordAccess` anonymous direct rows and API 63.0 non-owner rows.

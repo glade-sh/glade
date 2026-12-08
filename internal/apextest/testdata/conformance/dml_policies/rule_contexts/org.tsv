@@ -1,0 +1,476 @@
+rules	api	class	method	observation
+default	50.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+default	51.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+default	52.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+default	53.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+default	54.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+default	55.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+default	56.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+default	57.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+default	58.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+default	59.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+default	60.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+default	61.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+default	62.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+default	63.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+default	64.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+default	65.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+default	66.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+default	67.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+default	68.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+default	50.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+default	51.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+default	52.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+default	53.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+default	54.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+default	55.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+default	56.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+default	57.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+default	58.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+default	59.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+default	60.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+default	61.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+default	62.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+default	63.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+default	64.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+default	65.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+default	66.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+default	67.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+default	68.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+default	50.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+default	51.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+default	52.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+default	53.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+default	54.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+default	55.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+default	56.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+default	57.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+default	58.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+default	59.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+default	60.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+default	61.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+default	62.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+default	63.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+default	64.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+default	65.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+default	66.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+default	67.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+default	68.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+default	50.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+default	51.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+default	52.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+default	53.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+default	54.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+default	55.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+default	56.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+default	57.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+default	58.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+default	59.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+default	60.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+default	61.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+default	62.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+default	63.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+default	64.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+default	65.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+default	66.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+default	67.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+default	68.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+default	50.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+default	51.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+default	52.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+default	53.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+default	54.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+default	55.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+default	56.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+default	57.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+default	58.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+default	59.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+default	60.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+default	61.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+default	62.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+default	63.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+default	64.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+default	65.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+default	66.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+default	67.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+default	68.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+default	50.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,ok|3
+default	51.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,ok|3
+default	52.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,ok|3
+default	53.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,ok|3
+default	54.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,ok|3
+default	55.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,ok|3
+default	56.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,ok|3
+default	57.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,ok|3
+default	58.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,ok|3
+default	59.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,ok|3
+default	60.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,ok|3
+default	61.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,ok|3
+default	62.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,ok|3
+default	63.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,ok|3
+default	64.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,ok|3
+default	65.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,ok|3
+default	66.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,ok|3
+default	67.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,ok|3
+default	68.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,ok|3
+default	50.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+default	51.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+default	52.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+default	53.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+default	54.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+default	55.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+default	56.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+default	57.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+default	58.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+default	59.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+default	60.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+default	61.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+default	62.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+default	63.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+default	64.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+default	65.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+default	66.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+default	67.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+default	68.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	false|false|false|before-update:false,after-update:false
+default	50.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+default	51.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+default	52.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+default	53.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+default	54.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+default	55.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+default	56.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+default	57.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+default	58.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+default	59.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+default	60.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+default	61.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+default	62.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+default	63.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+default	64.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+default	65.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+default	66.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+default	67.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+default	68.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+default	50.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+default	51.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+default	52.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+default	53.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+default	54.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+default	55.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+default	56.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+default	57.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+default	58.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+default	59.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+default	60.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+default	61.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+default	62.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+default	63.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+default	64.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+default	65.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+default	66.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+default	67.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+default	68.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+default	50.0	PendingCalloutObservationTest	clean	ok
+default	51.0	PendingCalloutObservationTest	clean	ok
+default	52.0	PendingCalloutObservationTest	clean	ok
+default	53.0	PendingCalloutObservationTest	clean	ok
+default	54.0	PendingCalloutObservationTest	clean	ok
+default	55.0	PendingCalloutObservationTest	clean	ok
+default	56.0	PendingCalloutObservationTest	clean	ok
+default	57.0	PendingCalloutObservationTest	clean	ok
+default	58.0	PendingCalloutObservationTest	clean	ok
+default	59.0	PendingCalloutObservationTest	clean	ok
+default	60.0	PendingCalloutObservationTest	clean	ok
+default	61.0	PendingCalloutObservationTest	clean	ok
+default	62.0	PendingCalloutObservationTest	clean	ok
+default	63.0	PendingCalloutObservationTest	clean	ok
+default	64.0	PendingCalloutObservationTest	clean	ok
+default	65.0	PendingCalloutObservationTest	clean	ok
+default	66.0	PendingCalloutObservationTest	clean	ok
+default	67.0	PendingCalloutObservationTest	clean	ok
+default	68.0	PendingCalloutObservationTest	clean	ok
+default	50.0	PendingCalloutObservationTest	insideStart	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	51.0	PendingCalloutObservationTest	insideStart	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	52.0	PendingCalloutObservationTest	insideStart	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	53.0	PendingCalloutObservationTest	insideStart	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	54.0	PendingCalloutObservationTest	insideStart	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	55.0	PendingCalloutObservationTest	insideStart	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	56.0	PendingCalloutObservationTest	insideStart	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	57.0	PendingCalloutObservationTest	insideStart	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	58.0	PendingCalloutObservationTest	insideStart	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	59.0	PendingCalloutObservationTest	insideStart	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	60.0	PendingCalloutObservationTest	insideStart	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	61.0	PendingCalloutObservationTest	insideStart	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	62.0	PendingCalloutObservationTest	insideStart	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	63.0	PendingCalloutObservationTest	insideStart	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	64.0	PendingCalloutObservationTest	insideStart	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	65.0	PendingCalloutObservationTest	insideStart	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	66.0	PendingCalloutObservationTest	insideStart	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	67.0	PendingCalloutObservationTest	insideStart	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	68.0	PendingCalloutObservationTest	insideStart	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	50.0	PendingCalloutObservationTest	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	51.0	PendingCalloutObservationTest	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	52.0	PendingCalloutObservationTest	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	53.0	PendingCalloutObservationTest	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	54.0	PendingCalloutObservationTest	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	55.0	PendingCalloutObservationTest	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	56.0	PendingCalloutObservationTest	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	57.0	PendingCalloutObservationTest	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	58.0	PendingCalloutObservationTest	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	59.0	PendingCalloutObservationTest	rollbackOnly	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	60.0	PendingCalloutObservationTest	rollbackOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+default	61.0	PendingCalloutObservationTest	rollbackOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+default	62.0	PendingCalloutObservationTest	rollbackOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+default	63.0	PendingCalloutObservationTest	rollbackOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+default	64.0	PendingCalloutObservationTest	rollbackOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+default	65.0	PendingCalloutObservationTest	rollbackOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+default	66.0	PendingCalloutObservationTest	rollbackOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+default	67.0	PendingCalloutObservationTest	rollbackOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+default	68.0	PendingCalloutObservationTest	rollbackOnly	System.CalloutException|All active Savepoints must be released before making callouts.
+default	50.0	PendingCalloutObservationTest	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	51.0	PendingCalloutObservationTest	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	52.0	PendingCalloutObservationTest	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	53.0	PendingCalloutObservationTest	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	54.0	PendingCalloutObservationTest	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	55.0	PendingCalloutObservationTest	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	56.0	PendingCalloutObservationTest	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	57.0	PendingCalloutObservationTest	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	58.0	PendingCalloutObservationTest	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	59.0	PendingCalloutObservationTest	rollbackRelease	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	60.0	PendingCalloutObservationTest	rollbackRelease	ok
+default	61.0	PendingCalloutObservationTest	rollbackRelease	ok
+default	62.0	PendingCalloutObservationTest	rollbackRelease	ok
+default	63.0	PendingCalloutObservationTest	rollbackRelease	ok
+default	64.0	PendingCalloutObservationTest	rollbackRelease	ok
+default	65.0	PendingCalloutObservationTest	rollbackRelease	ok
+default	66.0	PendingCalloutObservationTest	rollbackRelease	ok
+default	67.0	PendingCalloutObservationTest	rollbackRelease	ok
+default	68.0	PendingCalloutObservationTest	rollbackRelease	ok
+default	50.0	PendingCalloutObservationTest	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+default	51.0	PendingCalloutObservationTest	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+default	52.0	PendingCalloutObservationTest	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+default	53.0	PendingCalloutObservationTest	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+default	54.0	PendingCalloutObservationTest	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+default	55.0	PendingCalloutObservationTest	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+default	56.0	PendingCalloutObservationTest	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+default	57.0	PendingCalloutObservationTest	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+default	58.0	PendingCalloutObservationTest	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+default	59.0	PendingCalloutObservationTest	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+default	60.0	PendingCalloutObservationTest	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+default	61.0	PendingCalloutObservationTest	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+default	62.0	PendingCalloutObservationTest	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+default	63.0	PendingCalloutObservationTest	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+default	64.0	PendingCalloutObservationTest	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+default	65.0	PendingCalloutObservationTest	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+default	66.0	PendingCalloutObservationTest	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+default	67.0	PendingCalloutObservationTest	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+default	68.0	PendingCalloutObservationTest	savepoint	System.CalloutException|All active Savepoints must be released before making callouts.
+default	50.0	PendingWorkObservationTest	uw05	System.CalloutException|All active Savepoints must be released before making callouts.
+default	51.0	PendingWorkObservationTest	uw05	System.CalloutException|All active Savepoints must be released before making callouts.
+default	52.0	PendingWorkObservationTest	uw05	System.CalloutException|All active Savepoints must be released before making callouts.
+default	53.0	PendingWorkObservationTest	uw05	System.CalloutException|All active Savepoints must be released before making callouts.
+default	54.0	PendingWorkObservationTest	uw05	System.CalloutException|All active Savepoints must be released before making callouts.
+default	55.0	PendingWorkObservationTest	uw05	System.CalloutException|All active Savepoints must be released before making callouts.
+default	56.0	PendingWorkObservationTest	uw05	System.CalloutException|All active Savepoints must be released before making callouts.
+default	57.0	PendingWorkObservationTest	uw05	System.CalloutException|All active Savepoints must be released before making callouts.
+default	58.0	PendingWorkObservationTest	uw05	System.CalloutException|All active Savepoints must be released before making callouts.
+default	59.0	PendingWorkObservationTest	uw05	System.CalloutException|All active Savepoints must be released before making callouts.
+default	60.0	PendingWorkObservationTest	uw05	System.CalloutException|All active Savepoints must be released before making callouts.
+default	61.0	PendingWorkObservationTest	uw05	System.CalloutException|All active Savepoints must be released before making callouts.
+default	62.0	PendingWorkObservationTest	uw05	System.CalloutException|All active Savepoints must be released before making callouts.
+default	63.0	PendingWorkObservationTest	uw05	System.CalloutException|All active Savepoints must be released before making callouts.
+default	64.0	PendingWorkObservationTest	uw05	System.CalloutException|All active Savepoints must be released before making callouts.
+default	65.0	PendingWorkObservationTest	uw05	System.CalloutException|All active Savepoints must be released before making callouts.
+default	66.0	PendingWorkObservationTest	uw05	System.CalloutException|All active Savepoints must be released before making callouts.
+default	67.0	PendingWorkObservationTest	uw05	System.CalloutException|All active Savepoints must be released before making callouts.
+default	68.0	PendingWorkObservationTest	uw05	System.CalloutException|All active Savepoints must be released before making callouts.
+default	50.0	PendingWorkObservationTest	uw06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	51.0	PendingWorkObservationTest	uw06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	52.0	PendingWorkObservationTest	uw06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	53.0	PendingWorkObservationTest	uw06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	54.0	PendingWorkObservationTest	uw06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	55.0	PendingWorkObservationTest	uw06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	56.0	PendingWorkObservationTest	uw06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	57.0	PendingWorkObservationTest	uw06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	58.0	PendingWorkObservationTest	uw06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	59.0	PendingWorkObservationTest	uw06	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+default	60.0	PendingWorkObservationTest	uw06	System.CalloutException|All active Savepoints must be released before making callouts.
+default	61.0	PendingWorkObservationTest	uw06	System.CalloutException|All active Savepoints must be released before making callouts.
+default	62.0	PendingWorkObservationTest	uw06	System.CalloutException|All active Savepoints must be released before making callouts.
+default	63.0	PendingWorkObservationTest	uw06	System.CalloutException|All active Savepoints must be released before making callouts.
+default	64.0	PendingWorkObservationTest	uw06	System.CalloutException|All active Savepoints must be released before making callouts.
+default	65.0	PendingWorkObservationTest	uw06	System.CalloutException|All active Savepoints must be released before making callouts.
+default	66.0	PendingWorkObservationTest	uw06	System.CalloutException|All active Savepoints must be released before making callouts.
+default	67.0	PendingWorkObservationTest	uw06	System.CalloutException|All active Savepoints must be released before making callouts.
+default	68.0	PendingWorkObservationTest	uw06	System.CalloutException|All active Savepoints must be released before making callouts.
+fixture	50.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+fixture	51.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+fixture	52.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+fixture	53.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+fixture	54.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+fixture	55.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+fixture	56.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+fixture	57.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+fixture	58.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+fixture	59.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+fixture	60.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+fixture	61.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+fixture	62.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+fixture	63.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+fixture	64.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+fixture	65.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+fixture	66.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+fixture	67.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+fixture	68.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_false	DUPLICATES_DETECTED|1
+fixture	50.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+fixture	51.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+fixture	52.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+fixture	53.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+fixture	54.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+fixture	55.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+fixture	56.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+fixture	57.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+fixture	58.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+fixture	59.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+fixture	60.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+fixture	61.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+fixture	62.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+fixture	63.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+fixture	64.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+fixture	65.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+fixture	66.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+fixture	67.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+fixture	68.0	DmlPolicyRouteObservationTest	batch_Alert_keyword_true	DUPLICATES_DETECTED|1
+fixture	50.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+fixture	51.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+fixture	52.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+fixture	53.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+fixture	54.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+fixture	55.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+fixture	56.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+fixture	57.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+fixture	58.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+fixture	59.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+fixture	60.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+fixture	61.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+fixture	62.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+fixture	63.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+fixture	64.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+fixture	65.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+fixture	66.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+fixture	67.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+fixture	68.0	DmlPolicyRouteObservationTest	batch_Alert_options_true	ok,ok|3
+fixture	50.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+fixture	51.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+fixture	52.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+fixture	53.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+fixture	54.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+fixture	55.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+fixture	56.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+fixture	57.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+fixture	58.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+fixture	59.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+fixture	60.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+fixture	61.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+fixture	62.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+fixture	63.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+fixture	64.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+fixture	65.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+fixture	66.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+fixture	67.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+fixture	68.0	DmlPolicyRouteObservationTest	batch_Block_keyword_false	DUPLICATES_DETECTED|1
+fixture	50.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+fixture	51.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+fixture	52.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+fixture	53.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+fixture	54.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+fixture	55.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+fixture	56.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+fixture	57.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+fixture	58.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+fixture	59.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+fixture	60.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+fixture	61.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+fixture	62.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+fixture	63.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+fixture	64.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+fixture	65.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+fixture	66.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+fixture	67.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+fixture	68.0	DmlPolicyRouteObservationTest	batch_Block_keyword_true	DUPLICATES_DETECTED|1
+fixture	50.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,DUPLICATES_DETECTED|2
+fixture	51.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,DUPLICATES_DETECTED|2
+fixture	52.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,DUPLICATES_DETECTED|2
+fixture	53.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,DUPLICATES_DETECTED|2
+fixture	54.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,DUPLICATES_DETECTED|2
+fixture	55.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,DUPLICATES_DETECTED|2
+fixture	56.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,DUPLICATES_DETECTED|2
+fixture	57.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,DUPLICATES_DETECTED|2
+fixture	58.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,DUPLICATES_DETECTED|2
+fixture	59.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,DUPLICATES_DETECTED|2
+fixture	60.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,DUPLICATES_DETECTED|2
+fixture	61.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,DUPLICATES_DETECTED|2
+fixture	62.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,DUPLICATES_DETECTED|2
+fixture	63.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,DUPLICATES_DETECTED|2
+fixture	64.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,DUPLICATES_DETECTED|2
+fixture	65.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,DUPLICATES_DETECTED|2
+fixture	66.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,DUPLICATES_DETECTED|2
+fixture	67.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,DUPLICATES_DETECTED|2
+fixture	68.0	DmlPolicyRouteObservationTest	batch_Block_options_true	ok,DUPLICATES_DETECTED|2
+fixture	50.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	true|true|true|before-update:false,after-update:false,before-update:true,after-update:true
+fixture	51.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	true|true|true|before-update:false,after-update:false,before-update:true,after-update:true
+fixture	52.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	true|true|true|before-update:false,after-update:false,before-update:true,after-update:true
+fixture	53.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	true|true|true|before-update:false,after-update:false,before-update:true,after-update:true
+fixture	54.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	true|true|true|before-update:false,after-update:false,before-update:true,after-update:true
+fixture	55.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	true|true|true|before-update:false,after-update:false,before-update:true,after-update:true
+fixture	56.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	true|true|true|before-update:false,after-update:false,before-update:true,after-update:true
+fixture	57.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	true|true|true|before-update:false,after-update:false,before-update:true,after-update:true
+fixture	58.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	true|true|true|before-update:false,after-update:false,before-update:true,after-update:true
+fixture	59.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	true|true|true|before-update:false,after-update:false,before-update:true,after-update:true
+fixture	60.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	true|true|true|before-update:false,after-update:false,before-update:true,after-update:true
+fixture	61.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	true|true|true|before-update:false,after-update:false,before-update:true,after-update:true
+fixture	62.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	true|true|true|before-update:false,after-update:false,before-update:true,after-update:true
+fixture	63.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	true|true|true|before-update:false,after-update:false,before-update:true,after-update:true
+fixture	64.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	true|true|true|before-update:false,after-update:false,before-update:true,after-update:true
+fixture	65.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	true|true|true|before-update:false,after-update:false,before-update:true,after-update:true
+fixture	66.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	true|true|true|before-update:false,after-update:false,before-update:true,after-update:true
+fixture	67.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	true|true|true|before-update:false,after-update:false,before-update:true,after-update:true
+fixture	68.0	DmlPolicyRouteObservationTest	trigger_assignment_update_record	true|true|true|before-update:false,after-update:false,before-update:true,after-update:true
+fixture	50.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+fixture	51.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+fixture	52.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+fixture	53.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+fixture	54.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+fixture	55.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+fixture	56.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+fixture	57.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+fixture	58.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+fixture	59.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+fixture	60.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+fixture	61.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+fixture	62.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+fixture	63.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+fixture	64.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+fixture	65.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+fixture	66.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+fixture	67.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+fixture	68.0	DmlPolicyRouteObservationTest	trigger_duplicate	DUPLICATES_DETECTED
+fixture	50.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+fixture	51.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+fixture	52.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+fixture	53.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+fixture	54.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+fixture	55.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+fixture	56.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+fixture	57.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+fixture	58.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+fixture	59.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+fixture	60.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+fixture	61.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+fixture	62.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+fixture	63.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+fixture	64.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+fixture	65.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+fixture	66.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+fixture	67.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1
+fixture	68.0	DmlPolicyRouteObservationTest	upsert_keyword	DUPLICATES_DETECTED|1

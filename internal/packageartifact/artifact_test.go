@@ -60,14 +60,16 @@ func TestBuildRequiresValidSourceAPIVersion(t *testing.T) {
 	}
 }
 
-func TestBuildPreservesHistoricalSourceAPIVersion(t *testing.T) {
-	for _, sourceAPIVersion := range []string{"43.0", "61.0"} {
+func TestBuildAppliesSourceAPIVersionFloor(t *testing.T) {
+	// Versions below the checked window floor (apexversion.MinSourceMajor) run at
+	// the floor; versions inside the window are preserved.
+	for sourceAPIVersion, want := range map[string]string{"43.0": "50.0", "61.0": "61.0"} {
 		artifact, err := Build("pkg", "1.0", project.Project{Root: t.TempDir(), SourceAPIVersion: sourceAPIVersion}, schema.Schema{}, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if artifact.SourceAPIVersion != sourceAPIVersion {
-			t.Fatalf("sourceApiVersion = %q, want %q", artifact.SourceAPIVersion, sourceAPIVersion)
+		if artifact.SourceAPIVersion != want {
+			t.Fatalf("sourceApiVersion for %q = %q, want %q", sourceAPIVersion, artifact.SourceAPIVersion, want)
 		}
 		if issues := Validate(artifact); len(issues) != 0 {
 			t.Fatalf("Validate issues = %#v", issues)

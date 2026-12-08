@@ -1,0 +1,1 @@
+@IsTest private class UuidV4Probe { @IsTest static void probe() { String s=UUID.randomUUID().toString(); Boolean b=Pattern.matches('[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}',s); System.assert(false,'UUID4_OBS|'+b); } }

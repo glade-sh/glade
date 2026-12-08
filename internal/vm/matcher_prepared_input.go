@@ -2,7 +2,6 @@ package vm
 
 import (
 	"sort"
-	"unicode/utf8"
 
 	"github.com/dlclark/regexp2"
 )
@@ -70,9 +69,10 @@ func matcherMidPairSubjectFor(c *preparedMatcherCache, ref uint64, input string)
 }
 
 type preparedMatcherInput struct {
-	runes []rune
-	bytes []uint32
-	units []uint32
+	runes          []rune
+	bytes          []uint32
+	units          []uint32
+	loneSurrogates bool
 }
 
 func (c *preparedMatcherCache) reset() {
@@ -123,11 +123,7 @@ func (c *preparedMatcherCache) use(ref uint64, input string) *preparedMatcherEnt
 	if entry := c.lookup(ref, input); entry != nil {
 		if !entry.checked {
 			entry.checked = true
-			// Glade can hold encoded lone UTF-16 surrogates. The stock path
-			// handles them and every other unusual UTF-8 input.
-			if utf8.ValidString(input) {
-				entry.prepared = prepareMatcherInput(input)
-			}
+			entry.prepared = prepareMatcherInput(input)
 		}
 		return entry
 	}
@@ -138,6 +134,9 @@ func (c *preparedMatcherCache) use(ref uint64, input string) *preparedMatcherEnt
 }
 
 func prepareMatcherInput(text string) *preparedMatcherInput {
+	if hasLoneSurrogate(text) {
+		return prepareLoneSurrogateMatcherInput(text)
+	}
 	s := &preparedMatcherInput{runes: []rune(text)}
 	if len(s.runes) == len(text) {
 		return s // ASCII has identical rune, byte and UTF-16 positions.
@@ -151,6 +150,22 @@ func prepareMatcherInput(text string) *preparedMatcherInput {
 		count += uint32(apexRuneWidth(r))
 	}
 	s.bytes[i], s.units[i] = uint32(len(text)), count
+	return s
+}
+
+func prepareLoneSurrogateMatcherInput(text string) *preparedMatcherInput {
+	s := &preparedMatcherInput{loneSurrogates: true}
+	var units uint32
+	for i := 0; i < len(text); {
+		r, size := decodeApexRune(text[i:])
+		s.runes = append(s.runes, r)
+		s.bytes = append(s.bytes, uint32(i))
+		s.units = append(s.units, units)
+		units += uint32(apexRuneWidth(r))
+		i += size
+	}
+	s.bytes = append(s.bytes, uint32(len(text)))
+	s.units = append(s.units, units)
 	return s
 }
 
@@ -229,21 +244,32 @@ func (p *regexp2Plan) preparedFindObserver() (*regexp2.Regexp, int, error) {
 }
 
 func preparedMatcherFind(c *preparedMatcherCache, e *preparedMatcherEntry, m Value, input string, region matcherRegionBounds, startByte int) ([]int, bool, bool, *requireEndProbe, error) {
-	if c == nil || region.startByte != 0 || region.endByte != len(input) || matcherUsesFullInputBounds(m) {
+	if region.startByte != 0 || region.endByte != len(input) {
+		return matcherRegexp2FindIndices(m, input, region, startByte)
+	}
+	var subject *preparedMatcherInput
+	if e != nil {
+		subject = e.prepared
+	}
+	loneInput := false
+	if subject != nil {
+		loneInput = subject.loneSurrogates
+	} else {
+		loneInput = hasLoneSurrogate(input)
+	}
+	if !loneInput && (c == nil || matcherUsesFullInputBounds(m)) {
 		return matcherRegexp2FindIndices(m, input, region, startByte)
 	}
 	p, err := matcherRegexp2PlanForInput(m, input)
 	if err != nil {
 		return nil, false, false, nil, err
 	}
-	// Keep the grapheme filter, linear observer and every regional variant on
-	// the existing path. The checked subset below follows the same search order.
+	// The shared search window handles grapheme offsets and the linear observer.
 	if p.grapheme != nil || p.linear != nil {
 		return matcherRegexp2FindIndices(m, input, region, startByte)
 	}
-	var subject *preparedMatcherInput
-	if e != nil {
-		subject = e.prepared
+	if subject == nil && loneInput {
+		subject = prepareLoneSurrogateMatcherInput(input)
 	}
 	startRune := 0
 	if subject != nil {
@@ -284,13 +310,24 @@ func preparedMatcherFind(c *preparedMatcherCache, e *preparedMatcherEntry, m Val
 		hit = g != nil && len(g.Captures) > 0
 	}
 	if match == nil {
-		return nil, p.failedFindHitEnd(hit), false, p.requireEndProbe(input, startByte, region.endRune), nil
+		probeSubject := regexp2SearchInput{text: input}
+		endRune := region.endRune
+		if loneInput {
+			probeSubject.decoded = subject
+			endRune = len(subject.runes)
+		}
+		return nil, p.failedFindHitEnd(hit), false, p.requireEndProbe(probeSubject, startByte, endRune), nil
 	}
 	if subject == nil {
 		idx, err := p.matchByteIndices(input, match, 0)
 		req := p.matchRequiresEnd(input, match)
 		return idx, hit || req, req, nil, err
 	}
+	req := p.matchRequiresEndRunes(subject.runes, match)
+	return p.preparedMatchByteIndices(subject, match), hit || req, req, nil, nil
+}
+
+func (p *regexp2Plan) preparedMatchByteIndices(subject *preparedMatcherInput, match *regexp2.Match) []int {
 	indices := make([]int, 0, 2*len(p.publicGroupNumbers))
 	for _, num := range p.publicGroupNumbers {
 		group := match.GroupByNumber(num)
@@ -300,6 +337,5 @@ func preparedMatcherFind(c *preparedMatcherCache, e *preparedMatcherEntry, m Val
 		}
 		indices = append(indices, subject.byteAtRune(group.Index), subject.byteAtRune(group.Index+group.Length))
 	}
-	req := p.matchRequiresEndRunes(subject.runes, match)
-	return indices, hit || req, req, nil, nil
+	return indices
 }

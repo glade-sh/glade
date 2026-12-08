@@ -21,8 +21,8 @@ func (e *Engine) applyOpportunityLineItemDerivedFields(record *storage.Record, i
 		}
 		priorUnit, _ := prior.GetField("UnitPrice")
 		priorTotal, _ := prior.GetField("TotalPrice")
-		unitChanged := !storageValuesEqual(definition.Fields["UnitPrice"], unit, priorUnit)
-		totalChanged := !storageValuesEqual(definition.Fields["TotalPrice"], total, priorTotal)
+		unitChanged := !opportunityLineItemPricesEqual(definition.Fields["UnitPrice"], unit, priorUnit)
+		totalChanged := !opportunityLineItemPricesEqual(definition.Fields["TotalPrice"], total, priorTotal)
 		if unitChanged == totalChanged {
 			quantity, quantityPresent := input.GetField("Quantity")
 			priorQuantity, _ := prior.GetField("Quantity")
@@ -54,4 +54,14 @@ func (e *Engine) applyOpportunityLineItemDerivedFields(record *storage.Record, i
 		}
 		record.Fields[name] = value
 	}
+}
+
+// A queried currency value can have more trailing zeros than the stored value.
+func opportunityLineItemPricesEqual(field storage.Field, left, right storage.Value) bool {
+	if storageValuesEqual(field, left, right) {
+		return true
+	}
+	leftPrice, leftOK := summaryNumericRat(left)
+	rightPrice, rightOK := summaryNumericRat(right)
+	return leftOK && rightOK && leftPrice.Cmp(rightPrice) == 0
 }

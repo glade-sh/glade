@@ -1,0 +1,105 @@
+api	entry	status	exception_type	message
+50.0	LindenProbeTest.t2	fail	System.AssertException	"Assertion Failed: LindenROWS
+VARS|V1-set|a=no|b=no|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=yes
+VARS|V2-null|a=yes|b=yes|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=no
+OUT|O1-bank|j=yes|k=no|l=yes|m=yes
+OUT|O2-energy|j=no|k=yes|l=no|m=no
+OUT|O3-noacct|j=yes|k=yes|l=no|m=no"
+51.0	LindenProbeTest.t2	fail	System.AssertException	"Assertion Failed: LindenROWS
+VARS|V1-set|a=no|b=no|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=yes
+VARS|V2-null|a=yes|b=yes|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=no
+OUT|O1-bank|j=yes|k=no|l=yes|m=yes
+OUT|O2-energy|j=no|k=yes|l=no|m=no
+OUT|O3-noacct|j=yes|k=yes|l=no|m=no"
+52.0	LindenProbeTest.t2	fail	System.AssertException	"Assertion Failed: LindenROWS
+VARS|V1-set|a=no|b=no|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=yes
+VARS|V2-null|a=yes|b=yes|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=no
+OUT|O1-bank|j=yes|k=no|l=yes|m=yes
+OUT|O2-energy|j=no|k=yes|l=no|m=no
+OUT|O3-noacct|j=yes|k=yes|l=no|m=no"
+53.0	LindenProbeTest.t2	fail	System.AssertException	"Assertion Failed: LindenROWS
+VARS|V1-set|a=no|b=no|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=yes
+VARS|V2-null|a=yes|b=yes|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=no
+OUT|O1-bank|j=yes|k=no|l=yes|m=yes
+OUT|O2-energy|j=no|k=yes|l=no|m=no
+OUT|O3-noacct|j=yes|k=yes|l=no|m=no"
+54.0	LindenProbeTest.t2	fail	System.AssertException	"Assertion Failed: LindenROWS
+VARS|V1-set|a=no|b=no|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=yes
+VARS|V2-null|a=yes|b=yes|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=no
+OUT|O1-bank|j=yes|k=no|l=yes|m=yes
+OUT|O2-energy|j=no|k=yes|l=no|m=no
+OUT|O3-noacct|j=yes|k=yes|l=no|m=no"
+55.0	LindenProbeTest.t2	fail	System.AssertException	"Assertion Failed: LindenROWS
+VARS|V1-set|a=no|b=no|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=yes
+VARS|V2-null|a=yes|b=yes|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=no
+OUT|O1-bank|j=yes|k=no|l=yes|m=yes
+OUT|O2-energy|j=no|k=yes|l=no|m=no
+OUT|O3-noacct|j=yes|k=yes|l=no|m=no"
+56.0	LindenProbeTest.t2	fail	System.AssertException	"Assertion Failed: LindenROWS
+VARS|V1-set|a=no|b=no|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=yes
+VARS|V2-null|a=yes|b=yes|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=no
+OUT|O1-bank|j=yes|k=no|l=yes|m=yes
+OUT|O2-energy|j=no|k=yes|l=no|m=no
+OUT|O3-noacct|j=yes|k=yes|l=no|m=no"
+57.0	LindenProbeTest.t2	fail	System.AssertException	"Assertion Failed: LindenROWS
+VARS|V1-set|a=no|b=no|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=yes
+VARS|V2-null|a=yes|b=yes|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=no
+OUT|O1-bank|j=yes|k=no|l=yes|m=yes
+OUT|O2-energy|j=no|k=yes|l=no|m=no
+OUT|O3-noacct|j=yes|k=yes|l=no|m=no"
+58.0	LindenProbeTest.t2	fail	System.AssertException	"Assertion Failed: LindenROWS
+VARS|V1-set|a=no|b=no|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=yes
+VARS|V2-null|a=yes|b=yes|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=no
+OUT|O1-bank|j=yes|k=no|l=yes|m=yes
+OUT|O2-energy|j=no|k=yes|l=no|m=no
+OUT|O3-noacct|j=yes|k=yes|l=no|m=no"
+59.0	LindenProbeTest.t2	fail	System.AssertException	"Assertion Failed: LindenROWS
+VARS|V1-set|a=no|b=no|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=yes
+VARS|V2-null|a=yes|b=yes|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=no
+OUT|O1-bank|j=yes|k=no|l=yes|m=yes
+OUT|O2-energy|j=no|k=yes|l=no|m=no
+OUT|O3-noacct|j=yes|k=yes|l=no|m=no"
+60.0	LindenProbeTest.t2	fail	System.AssertException	"Assertion Failed: LindenROWS
+VARS|V1-set|a=no|b=no|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=yes
+VARS|V2-null|a=yes|b=yes|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=no
+OUT|O1-bank|j=yes|k=no|l=yes|m=yes
+OUT|O2-energy|j=no|k=yes|l=no|m=no
+OUT|O3-noacct|j=yes|k=yes|l=no|m=no"
+61.0	LindenProbeTest.t2	fail	System.AssertException	"Assertion Failed: LindenROWS
+VARS|V1-set|a=no|b=no|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=yes
+VARS|V2-null|a=yes|b=yes|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=no
+OUT|O1-bank|j=yes|k=no|l=yes|m=yes
+OUT|O2-energy|j=no|k=yes|l=no|m=no
+OUT|O3-noacct|j=yes|k=yes|l=no|m=no"
+62.0	LindenProbeTest.t2	fail	System.AssertException	"Assertion Failed: LindenROWS
+VARS|V1-set|a=no|b=no|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=yes
+VARS|V2-null|a=yes|b=yes|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=no
+OUT|O1-bank|j=yes|k=no|l=yes|m=yes
+OUT|O2-energy|j=no|k=yes|l=no|m=no
+OUT|O3-noacct|j=yes|k=yes|l=no|m=no"
+63.0	LindenProbeTest.t2	fail	System.AssertException	"Assertion Failed: LindenROWS
+VARS|V1-set|a=no|b=no|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=yes
+VARS|V2-null|a=yes|b=yes|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=no
+OUT|O1-bank|j=yes|k=no|l=yes|m=yes
+OUT|O2-energy|j=no|k=yes|l=no|m=no
+OUT|O3-noacct|j=yes|k=yes|l=no|m=no"
+64.0	LindenProbeTest.t2	fail	System.AssertException	"Assertion Failed: LindenROWS
+VARS|V1-set|a=no|b=no|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=yes
+VARS|V2-null|a=yes|b=yes|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=no
+OUT|O1-bank|j=yes|k=no|l=yes|m=yes
+OUT|O2-energy|j=no|k=yes|l=no|m=no
+OUT|O3-noacct|j=yes|k=yes|l=no|m=no"
+65.0	LindenProbeTest.t2	fail	System.AssertException	"Assertion Failed: LindenROWS
+VARS|V1-set|a=no|b=no|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=yes
+VARS|V2-null|a=yes|b=yes|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=no
+OUT|O1-bank|j=yes|k=no|l=yes|m=yes
+OUT|O2-energy|j=no|k=yes|l=no|m=no
+OUT|O3-noacct|j=yes|k=yes|l=no|m=no"
+66.0	LindenProbeTest.t2	fail	System.AssertException	"Assertion Failed: LindenROWS
+VARS|V1-set|a=no|b=no|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=yes
+VARS|V2-null|a=yes|b=yes|c=yes|d=yes|e=no|f=no|g=yes|h=_no|i=no
+OUT|O1-bank|j=yes|k=no|l=yes|m=yes
+OUT|O2-energy|j=no|k=yes|l=no|m=no
+OUT|O3-noacct|j=yes|k=yes|l=no|m=no"
+67.0	LindenProbeTest.t2	fail	System.QueryException	No such column 'Linden_A__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	LindenProbeTest.t2	fail	System.QueryException	No such column 'Linden_A__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.

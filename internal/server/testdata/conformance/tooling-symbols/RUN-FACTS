@@ -1,0 +1,4 @@
+Source: an archived campaign branch archived-advisor/oracle/families/tooling-symbols.
+Native: Developer scratch org; original capture and cleanup provenance are in the source family README.
+Follow-up: 2026-11-24, empty Developer scratch org, authenticated Salesforce CLI REST transport (Content-Type application/json; no Accept header); bodies.tsv contains full JSON response bodies at the requested boundary and control versions. Scratch deletion succeeded.
+Follow-up 2026-11-24: authenticated bodyless GETs without Content-Type or Accept, using a new empty Developer scratch org; status and full JSON body matched the corresponding bodies.tsv rows for every headerless.tsv row. Scratch deletion succeeded.

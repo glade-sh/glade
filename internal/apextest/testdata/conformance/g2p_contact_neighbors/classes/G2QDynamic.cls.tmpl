@@ -1,0 +1,9 @@
+public with sharing class G2QDynamic{{.Major}} {
+    public static String observe(Id readableContactId, Id hiddenContactId) {
+        Set<Id> targets = new Set<Id>{readableContactId, hiddenContactId};
+        List<Id> found = new List<Id>();
+        List<Contact> rows = Database.query('SELECT Id FROM Contact WHERE Id IN :targets');
+        for (Contact row : rows) found.add(row.Id);
+        return G2QRows{{.Major}}.counts(found, readableContactId, hiddenContactId);
+    }
+}

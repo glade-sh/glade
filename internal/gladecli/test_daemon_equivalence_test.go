@@ -194,7 +194,7 @@ func TestDaemonEquivalenceMatrix(t *testing.T) {
 }`,
 			},
 			args:               []string{"--limit-mode", "strict", "--limit-queries", "1"},
-			wantExit:           1,
+			wantExit:           100,
 			wantTotal:          1,
 			wantCaseStatus:     testreport.StatusFail,
 			wantProblemType:    "System.LimitException",
@@ -438,7 +438,7 @@ func TestConnectedRunUsesPublishedTestSelection(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &envelope); err != nil {
 		t.Fatalf("decode local control: %v; stdout=%s stderr=%s", err, stdout.String(), stderr.String())
 	}
-	if exit != 1 || envelope.Summary.Total != 2 || envelope.Summary.Passed != 1 || envelope.Summary.Failed != 1 {
+	if exit != 100 || envelope.Summary.Total != 2 || envelope.Summary.Passed != 1 || envelope.Summary.Failed != 1 {
 		t.Fatalf("local control exit=%d summary=%+v; stdout=%s stderr=%s", exit, envelope.Summary, stdout.String(), stderr.String())
 	}
 }

@@ -1,0 +1,5 @@
+api	case	status	message	fields	source
+62.0	nonpicklist_reference	INVALID_INPUT	Select a picklist only if you selected the picklist data type.	PicklistId	L1-RULES.tsv, nulls_order_standard_lookups, control: nulls_order_product_attributes_lookup/org.tsv
+67.0	nonpicklist_reference	INVALID_INPUT	Select a picklist only if you selected the picklist data type.	PicklistId	L1-RULES.tsv, nulls_order_standard_lookups, control: nulls_order_product_attributes_lookup/org.tsv
+62.0	missing_picklist	INVALID_INPUT	Select a picklist.	PicklistId	L1-RULES.tsv, nulls_order_mail_retry_lookup, control: nulls_order_product_attributes_lookup/org.tsv
+67.0	missing_picklist	INVALID_INPUT	Select a picklist.	PicklistId	L1-RULES.tsv, nulls_order_mail_retry_lookup, control: nulls_order_product_attributes_lookup/org.tsv

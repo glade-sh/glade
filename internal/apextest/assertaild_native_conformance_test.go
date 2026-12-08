@@ -17,8 +17,10 @@ func TestJSONUserProfileAccessNativeConformance(t *testing.T) {
 	runInnerTypeNativeConformance(t, "json_user_profile_access", "JsonUserProbeTest", "62.0", "67.0")
 }
 
+// The anonymous and isTest rows at 52.0 and 53.0 in
+// dml_not_allowed_setup_objects/org.tsv bracket the Profile insert-message change.
 func TestDMLNotAllowedSetupObjectsNativeConformance(t *testing.T) {
-	runInnerTypeNativeConformance(t, "dml_not_allowed_setup_objects", "DmlNotAllowedProbeTest", "62.0", "66.0", "67.0", "68.0")
+	runInnerTypeNativeConformance(t, "dml_not_allowed_setup_objects", "DmlNotAllowedProbeTest", nativeAPIs50Through68()...)
 }
 
 func TestUserProfilePermissionSetAssignmentNativeConformance(t *testing.T) {

@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/ir"
 )
 
@@ -28,6 +29,8 @@ type Method struct {
 	Modifiers     []string
 	File          string
 	APIVersion    string
+	// SavedAPIVersion is the declared source version before the execution floor.
+	SavedAPIVersion string `json:",omitempty"`
 	// SourceContextBound preserves the source occurrence context for runners
 	// that compile an entry method outside the shared project class registry.
 	// Namespace and SharingMode are meaningful only when this is true.
@@ -36,12 +39,39 @@ type Method struct {
 	SharingMode        string
 	Line               int
 	Column             int
-	Unsupported        string
-	RuntimeLowering    bool
-	Dependency         bool
-	anonymousLocal     bool
-	// Present only on the executing trigger frame, never ordinary class methods.
-	triggerLocalMethods []string
+	// SourceOrigin locates a request-local program compiled from a source fragment.
+	SourceOrigin    *diagnostic.Position `json:"-"`
+	Unsupported     string
+	RuntimeLowering bool
+	Dependency      bool
+	anonymousLocal  bool
+	// isTrigger identifies the executing trigger body, not a caller of a helper.
+	isTrigger bool
+	// Instance initializers saved before API 25 use the constructing frame's version.
+	isInstanceInitializer                bool
+	instanceInitializerLegacyOrgDefaults bool
+	// Scoped to the executing trigger and its own helper calls.
+	triggerLocalMethods map[string]Method
+}
+
+func (m Method) sourcePosition(line, column int) (int, int) {
+	if m.SourceOrigin != nil {
+		position := (diagnostic.Position{Line: line, Column: column}).WithOrigin(*m.SourceOrigin)
+		return position.Line, position.Column
+	}
+	return line, column
+}
+
+// SetSourceUnitValidator checks saved source before its executable body is used.
+func (vm *VM) SetSourceUnitValidator(validate func(string) error) {
+	vm.validateSourceUnit = validate
+}
+
+func (vm *VM) checkSourceUnit(file string) error {
+	if vm.validateSourceUnit == nil || file == "" {
+		return nil
+	}
+	return vm.validateSourceUnit(file)
 }
 
 func (vm *VM) RegisterMethod(method Method) error {
@@ -145,6 +175,7 @@ type Class struct {
 	Name                 string
 	Namespace            string
 	APIVersion           string
+	SavedAPIVersion      string `json:",omitempty"`
 	SuperClass           string
 	Interfaces           []string
 	Fields               map[string]Field
@@ -427,6 +458,7 @@ func mergeDuplicateClass(existing, incoming Class) Class {
 	}
 	if preferIncoming && incoming.APIVersion != "" {
 		merged.APIVersion = incoming.APIVersion
+		merged.SavedAPIVersion = incoming.SavedAPIVersion
 	}
 	if preferIncoming && incoming.SuperClass != "" {
 		merged.SuperClass = incoming.SuperClass
@@ -668,5 +700,13 @@ func (vm *VM) ensureClassInitialized(className string) error {
 		return err
 	}
 	vm.staticInitState[canonical] = staticInitDone
+	// The native test route charges one byte when it first initializes
+	// a separate Apex class. The entry class is already loaded at the
+	// first sample, and enum loading follows its own path.
+	if vm.testExecutionEntry != nil && vm.currentMethod.ClassName != "" &&
+		!strings.EqualFold(canonical, vm.currentMethod.ClassName) &&
+		!class.PlatformType && len(class.EnumValues) == 0 && vm.hasNativeHostedExpressionSizes() {
+		vm.limits.heapClassBytes++
+	}
 	return nil
 }

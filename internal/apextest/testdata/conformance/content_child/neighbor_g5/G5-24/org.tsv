@@ -1,0 +1,4 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G5-24	62.0	anonymous	true	true	static:[["note-one","note-two","attachment","file"],["attachment","note-one","note-two"]]	n/a	n/a	0
+G5-24	67.0	anonymous	true	true	static:[["note-one","note-two","attachment","file"],["attachment","note-one","note-two"]]	n/a	n/a	0
+G5-24	68.0	anonymous	true	true	static:[["note-one","note-two","attachment","file"],["attachment","note-one","note-two"]]	n/a	n/a	0

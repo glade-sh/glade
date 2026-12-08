@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>{{.Major}}.0</apiVersion>
+    <interviewLabel>G2 Contact Lookup {{.Major}}</interviewLabel>
+    <label>G2 Contact Lookup {{.Major}}</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>FindContact</name>
+        <label>Find Contact</label>
+        <locationX>0</locationX><locationY>100</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <filterLogic>and</filterLogic>
+        <filters><field>Id</field><operator>EqualTo</operator><value><elementReference>TargetId</elementReference></value></filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Contact</object>
+        <outputAssignments><assignToReference>FoundId</assignToReference><field>Id</field></outputAssignments>
+    </recordLookups>
+    <runInMode>UserMode</runInMode>
+    <start><locationX>0</locationX><locationY>0</locationY><connector><targetReference>FindContact</targetReference></connector></start>
+    <status>Active</status>
+    <variables><name>TargetId</name><dataType>String</dataType><isCollection>false</isCollection><isInput>true</isInput><isOutput>false</isOutput></variables>
+    <variables><name>FoundId</name><dataType>String</dataType><isCollection>false</isCollection><isInput>false</isInput><isOutput>true</isOutput></variables>
+</Flow>

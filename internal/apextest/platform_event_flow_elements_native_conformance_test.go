@@ -121,14 +121,20 @@ func eventElementsProject(t *testing.T, api string) string {
 	return root
 }
 
-func compareEventElements(t *testing.T, payload string, want map[string]any) {
+func compareEventElements(t *testing.T, payload string, want map[string]any, ordered bool) {
 	t.Helper()
 	var got map[string]any
 	if want == nil || json.Unmarshal([]byte(payload), &got) != nil {
 		t.Fatalf("missing event observation: %s", payload)
 	}
-	// Subscriber order is not an ordering contract. Preserve the captured order
-	// in the native rows, while asserting every subscriber's effects.
+	// INT6 PE07 deliver and stop rows (including 09-66) capture Flow before
+	// Apex. Only these test delivery routes assert subscriber order.
+	if ordered {
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("native=%v; Glade=%v", want, got)
+		}
+		return
+	}
 	normalize := func(row map[string]any) map[string]any {
 		copy := make(map[string]any, len(row))
 		for key, value := range row {
@@ -196,7 +202,7 @@ func TestPlatformEventElementsNativeConformance(t *testing.T) {
 					if !ok {
 						t.Fatal(fault.ExceptionMessage())
 					}
-					compareEventElements(t, payload, want[parts[0]+"/"+parts[1]])
+					compareEventElements(t, payload, want[parts[0]+"/"+parts[1]], parts[0] == "PE07")
 				})
 			}
 			t.Run("project_test_runner", func(t *testing.T) {
@@ -218,7 +224,7 @@ func TestPlatformEventElementsNativeConformance(t *testing.T) {
 						if !ok {
 							t.Fatal(result.Problem.Message)
 						}
-						compareEventElements(t, payload, want[parts[0]+"/"+parts[1]])
+						compareEventElements(t, payload, want[parts[0]+"/"+parts[1]], parts[0] == "PE07")
 					})
 				}
 			})
@@ -256,7 +262,7 @@ func TestPlatformEventElementsNativeConformance(t *testing.T) {
 						result = execute("anonymous-read.apex")
 						for _, line := range result.Debug {
 							if _, payload, ok := strings.Cut(line, "ELEMENT_OBS|"+cells[0]+"|anonymous|"); ok {
-								compareEventElements(t, payload, want[cells[0]+"/anonymous"])
+								compareEventElements(t, payload, want[cells[0]+"/anonymous"], false)
 								return
 							}
 						}

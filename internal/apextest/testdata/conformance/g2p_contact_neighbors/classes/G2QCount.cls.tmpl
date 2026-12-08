@@ -1,0 +1,7 @@
+public with sharing class G2QCount{{.Major}} {
+    public static String observe(Id readableContactId, Id hiddenContactId) {
+        Integer readable = [SELECT COUNT() FROM Contact WHERE Id = :readableContactId];
+        Integer hidden = [SELECT COUNT() FROM Contact WHERE Id = :hiddenContactId];
+        return 'readable=' + readable + ',hidden=' + hidden;
+    }
+}

@@ -135,7 +135,7 @@ func (e *Engine) restrictedDeleteText(objectName string, id storage.ID) (string,
 	label := ""
 	for _, relation := range e.restrictedDeleteRelations(objectName, nil) {
 		childObject := e.Org.Objects[relation.childObject]
-		for _, childID := range e.referenceIndexForRelation(relation.childObject, relation.field, nil)[id] {
+		for _, childID := range e.referenceIndexForRelation(relation, nil)[id] {
 			child, found := childObject.Records[childID]
 			if !found || child.System.IsDeleted {
 				continue
@@ -231,11 +231,12 @@ const flowUnhandledGeneric = "An unhandled fault has occurred while processing t
 // delete, a lookup or a duplicate-rule rejection (rows in
 // automation_residual_paths) adds an Error ID outside tests.
 func flowUnhandledTriggerError(rule storage.FlowRule, fault *flowElementFault) (error, bool) {
-	if !fault.unhandledCaptured() && !fault.requiredFieldCreateCaptured() {
+	unavailableCreateField := fault.verb == "create" && fault.code == "INVALID_FIELD"
+	if !unavailableCreateField && !fault.unhandledCaptured() && !fault.requiredFieldCreateCaptured() {
 		return nil, false
 	}
 	errorID := ""
-	if !fault.inTest && (fault.verb == "delete" || fault.verb == "look up" || fault.code == "DUPLICATES_DETECTED") {
+	if !fault.inTest && (fault.verb == "delete" || fault.verb == "look up" || unavailableCreateField || fault.code == "DUPLICATES_DETECTED") {
 		errorID = " Error ID: 0-0 (0)"
 	}
 	if fault.verb == flowApexActionVerb || fault.verb == flowEmailActionVerb {
@@ -245,9 +246,9 @@ func flowUnhandledTriggerError(rule storage.FlowRule, fault *flowElementFault) (
 		message := processFailureMessage(rule, "CANNOT_EXECUTE_FLOW_TRIGGER: "+fault.text+"\n"+errorID)
 		return &flowCoreRecordCreateFailure{cause: dmlErrorf(fault.code, nil, "%s", message), saved: true}, true
 	}
-	if fault.verb == "look up" {
+	if fault.verb == "look up" || unavailableCreateField {
 		message := processFailureMessage(rule, "<b>An unhandled fault has occurred in this flow</b><br>"+flowUnhandledGeneric+errorID)
-		return &flowCoreRecordCreateFailure{cause: dmlErrorf("CANNOT_EXECUTE_FLOW_TRIGGER", nil, "%s", message)}, true
+		return &flowCoreRecordCreateFailure{cause: dmlErrorf("CANNOT_EXECUTE_FLOW_TRIGGER", nil, "%s", message), saved: unavailableCreateField}, true
 	}
 	detail := "This error occurred when the flow tried to " + fault.verb + " records: " + fault.code + ": " + fault.text +
 		". You can look up ExceptionCode values in the SOAP API Developer Guide."

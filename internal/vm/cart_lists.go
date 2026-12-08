@@ -138,6 +138,46 @@ func (vm *VM) callCartObjectMember(receiver Value, method string, args []Value) 
 	return Null, false, nil
 }
 
+// checkoutCreateOrderError models the single delivery group of a loaded cart
+// on the @IsTest route (checkout_create_order_super/org.tsv). A selected
+// method with an accessible order delivery service is outside this capture.
+func (vm *VM) checkoutCreateOrderError(request Value) error {
+	if request.Kind == ValueNull {
+		return newExceptionError("System.NullPointerException", "Attempt to de-reference a null object")
+	}
+	cart := request.Fields["cart"]
+	groups := cart.Fields["__cartList_getcartdeliverygroups"].Fields[cartListItemsField].List
+	if len(groups) != 1 {
+		return nil
+	}
+	group := groups[0]
+	id, ok := idValueText(group.Fields["id"])
+	if !ok || id == "" {
+		return nil
+	}
+	items := cart.Fields["__cartList_getcartitems"].Fields[cartListItemsField]
+	if items.Kind != ValueList {
+		return nil
+	}
+	if len(items.List) == 0 {
+		return &RuntimeError{Type: "System.UnexpectedException", Message: "Looks like your cart is empty. Add an item to your cart and try again."}
+	}
+	selected := group.Fields["selectedCartDeliveryGroupMethod"]
+	if selected.Kind == ValueNull {
+		return newExceptionError("System.HandledException", "The Cart Delivery Group '"+displayIDText(id)+"' does not have any associated Delivery Method.")
+	}
+	if selected.Kind == ValueObject && !vm.allowsStandardObject("OrderDeliveryMethod") {
+		reference := selected.Fields["referenceNumber"]
+		if reference.Kind != ValueString {
+			reference = selected.Fields["name"]
+		}
+		if reference.Kind == ValueString {
+			return &RuntimeError{Type: "System.UnexpectedException", Message: "Failed to find OrderDeliveryMethod with ReferenceNumber " + reference.Text + ", error: Failed to retrieve OrderDeliveryMethods"}
+		}
+	}
+	return nil
+}
+
 // cartListIndex finds an element by identity: native lists hold references.
 func cartListIndex(items Value, wanted Value) int {
 	for i, item := range items.List {
@@ -162,6 +202,7 @@ func (vm *VM) seedCartLists(cart *Value, cartID storage.ID) {
 	if vm.Org == nil {
 		return
 	}
+	groupsByID := make(map[storage.ID]Value)
 	seed := func(accessor, listType, object, parentField, elementType string) {
 		rows := cartChildRecords(vm.Org.Objects[object].Records, parentField, cartID)
 		elements := make([]Value, 0, len(rows))
@@ -186,8 +227,16 @@ func (vm *VM) seedCartLists(cart *Value, cartID storage.ID) {
 				// A loaded group has no selected delivery method until one is set
 				// (commerce_cart_loaded_shapes/org.tsv loaded, API 62.0 and 67.0).
 				element.Fields["selectedCartDeliveryGroupMethod"] = Null
+				groupsByID[storage.IDIdentityKey(record.ID)] = element
 			}
 			if elementType == "CartExtension.CartItem" {
+				// getId returns an Apex Id, including when compared directly
+				// with the String from ItemArrange.getCartItemId().
+				element.Fields["id"] = databaseResultIDValue(record.ID)
+				groupID := record.Fields["CartDeliveryGroupId"].ID
+				if group, ok := groupsByID[storage.IDIdentityKey(groupID)]; ok {
+					element.Fields["cartDeliveryGroup"] = group
+				}
 				if quantity, ok := element.Fields["quantity"]; ok && quantity.Kind == ValueDecimal {
 					// The loaded quantity keeps the scale it was written with:
 					// Quantity 3 reads 3 and 3 * 2.5 reads 7.5.
@@ -205,8 +254,8 @@ func (vm *VM) seedCartLists(cart *Value, cartID storage.ID) {
 		}
 		cart.Fields["__cartList_"+accessor] = newCartList(listType, elements)
 	}
-	seed("getcartitems", "CartExtension.CartItemList", "CartItem", "CartId", "CartExtension.CartItem")
 	seed("getcartdeliverygroups", "CartExtension.CartDeliveryGroupList", "CartDeliveryGroup", "CartId", "CartExtension.CartDeliveryGroup")
+	seed("getcartitems", "CartExtension.CartItemList", "CartItem", "CartId", "CartExtension.CartItem")
 	seed("getcartadjustmentbases", "CartExtension.CartAdjustmentBasisList", "WebCartAdjustmentBasis", "WebCartId", "CartExtension.CartAdjustmentBasis")
 	seed("getcartvalidationoutputs", "CartExtension.CartValidationOutputList", "CartValidationOutput", "CartId", "CartExtension.CartValidationOutput")
 }
@@ -227,6 +276,24 @@ var buyerActionFlags = map[string]bool{
 	"isdeliverygroupchanged": true, "isdeliverymethodselected": true,
 	"isevaluateshippingrequested": true, "isevaluatetaxesrequested": true,
 	"isrecalculationrequested": true,
+}
+
+// The default executor consumes the mock's flags in place. Both the request
+// and a previously obtained BuyerActions reference observe the reset.
+func resetCartExecutorBuyerActions(method string, args []Value) bool {
+	if !strings.EqualFold(method, "calculate") || len(args) != 1 || !strings.EqualFold(args[0].Type, "CartExtension.CartCalculateOrchestratorRequest") {
+		return false
+	}
+	_, actions, ok := objectFieldValue(args[0], "buyerActions")
+	if !ok || !strings.EqualFold(actions.Type, "CartExtension.BuyerActionsMock") {
+		return false
+	}
+	for field := range actions.Fields {
+		if buyerActionFlags["is"+strings.ToLower(field)] {
+			actions.Fields[field] = Bool(false)
+		}
+	}
+	return true
 }
 
 func stripCartQuantityScale(value Value) Value {
@@ -379,16 +446,17 @@ func bindCartValidationOutputRelatedEntity(object *Value, args []Value) {
 	}
 }
 
-// bindCommerceInventoryConstructorAliases exposes the collections two
-// commerce_inventory request classes take in their constructors under the
-// names their getters read (commerce_inventory_request_getters/org.tsv,
-// API 62.0 and 67.0: getItems and getItemInventoryLevelRequests return them).
-func bindCommerceInventoryConstructorAliases(object *Value) {
+// bindCommerceConstructorAliases maps captured constructor arguments to the
+// fields read by their public getters. See cart_item_constructor_type/org.tsv
+// and commerce_inventory_request_getters/org.tsv.
+func bindCommerceConstructorAliases(object *Value) {
 	if object == nil || object.Kind != ValueObject || object.Fields == nil {
 		return
 	}
 	var from, to string
 	switch {
+	case strings.EqualFold(object.Type, "CartExtension.CartItem"):
+		from, to = "salesItemType", "type"
 	case strings.EqualFold(object.Type, "commerce_inventory.UpsertItemReservationRequest"):
 		// A null associatedProducts argument reads back as an empty list.
 		if value, ok := object.Fields["associatedProducts"]; !ok || value.Kind == ValueNull {

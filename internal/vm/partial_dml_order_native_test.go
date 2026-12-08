@@ -46,7 +46,7 @@ func TestPartialDMLMultifieldNativeAssignmentOrder(t *testing.T) {
 				record.Fields[field] = String("value")
 				markExplicitSObjectField(&record, field)
 			}
-			got, err := machine.userModeDMLRecordAccess("insert", record, "isCreateable", "isCreateable", "")
+			got, err := machine.userModeDMLRecordAccess("insert", record, "isCreateable", "isCreateable", "", false)
 			if err != nil {
 				t.Fatal(err)
 			}

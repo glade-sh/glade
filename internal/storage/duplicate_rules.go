@@ -7,7 +7,9 @@ type DuplicateRule struct {
 	Subtype string `json:"subtype,omitempty"`
 	// Seeded marks a built-in standard rule Glade created, as opposed to one a
 	// project's metadata defines.
-	Seeded             bool                `json:"seeded,omitempty"`
+	Seeded bool `json:"seeded,omitempty"`
+	// ProjectSourceOwned marks rules loaded from project metadata.
+	ProjectSourceOwned bool                `json:"projectSourceOwned,omitempty"`
 	Name               string              `json:"name"`
 	Label              string              `json:"label,omitempty"`
 	Active             bool                `json:"active"`

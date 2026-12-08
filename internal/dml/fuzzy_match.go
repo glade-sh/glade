@@ -1501,8 +1501,8 @@ var companyAlignedWords = map[string]bool{"partner": true, "partners": true}
 // second word of two names with the same first word (NATIVE: 285 pairs of the
 // two-word probe rows, all API 67.0): two words that share their first six
 // letters match at 100 when one is the other with more letters after the
-// prefix, or when they differ in a single letter after it ("Baseline" and
-// "Baselinu", "Silverline" and "Silverlane", "Hospital" and "Hospitality").
+// prefix, or when only the final letter differs ("Baseline" and "Baselinu",
+// "Hospital" and "Hospitality").
 // Words of five letters or fewer never match, nor do words that differ in two
 // letters ("Hillcrest" and "Hillcrset").
 func companySecondWordMatch(x, y string) bool {
@@ -1713,6 +1713,9 @@ func fuzzyCompanyBase(a, b string, matchBlanks bool) (bool, float64) {
 		return true, 100
 	}
 	if (ma|mb)&(companyMarkDigit|companyMarkJoin|companyMarkQualifier) == 0 {
+		if companySecondWordVowelSwap(a, b) {
+			return true, 100
+		}
 		// NATIVE company_name_fit/org.tsv R4_stem: a first word followed only
 		// by a legal designator is a one-word name and does not match this
 		// way ("Vexlets Inc" does not find "Vexlet Inc" or "Vexlet LLC").
@@ -1740,6 +1743,31 @@ func fuzzyCompanyBase(a, b string, matchBlanks bool) (bool, float64) {
 		}
 	}
 	return ok, score
+}
+
+// The FzName SY2.05 and SY4.02/.04/.06/.07 panels match this edit at 100
+// in both directions. The differing vowel has at least six equal letters
+// before it and one or two after it. Only plain two-word custom names were
+// probed. Call this after the existing scorer so earlier matches keep their
+// confidence.
+func companySecondWordVowelSwap(a, b string) bool {
+	if len(a) != len(b) || !isASCII(a) || !isASCII(b) {
+		return false
+	}
+	first, x, ok := strings.Cut(a, " ")
+	other, y, _ := strings.Cut(b, " ")
+	if !ok || len(x) < 8 || !strings.EqualFold(first, other) {
+		return false
+	}
+	x, y = strings.ToLower(x), strings.ToLower(y)
+	if !companyLetters(strings.ToLower(first)) || !companyLetters(x) || !companyLetters(y) {
+		return false
+	}
+	// At least the first six and the last letter agree. Only the two
+	// positions immediately before the last letter can hold the change.
+	start := max(6, len(x)-3)
+	end := len(x) - 1
+	return x[:start] == y[:start] && x[end] == y[end] && companyVowelSwap(x[start:end], y[start:end])
 }
 
 // companyDoubledEqual reports two multiword ASCII names that differ only by

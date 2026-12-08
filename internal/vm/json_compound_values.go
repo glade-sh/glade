@@ -178,6 +178,9 @@ var systemAddressJSONFieldTypes = map[string]string{
 // systemAddressFromJSON deserializes into System.Address. A project class named
 // Address keeps its own deserialization; only the System type is handled here.
 func (vm *VM) systemAddressFromJSON(typeName string, raw any, input jsonTypedInput) (Value, bool, error) {
+	if input.sObjectRecord {
+		return Null, false, nil
+	}
 	if !strings.EqualFold(typeName, "System.Address") {
 		if !strings.EqualFold(typeName, "Address") {
 			return Null, false, nil
@@ -188,6 +191,29 @@ func (vm *VM) systemAddressFromJSON(typeName string, raw any, input jsonTypedInp
 	}
 	fields, ok := jsonObjectFields(raw)
 	if !ok {
+		switch raw.(type) {
+		case []any:
+			if offset, positioned := jsonArrayInputStart(input); positioned {
+				if !input.root {
+					// The Address reader reports its entry in the enclosing
+					// object before consuming the member name.
+					root := jsonTokenInputStart(input.source, 0)
+					if root < len(input.source) && input.source[root] == '{' {
+						offset = root + 1
+					}
+				}
+				// The native Address reader treats CR and CRLF as
+				// single line breaks, including before the opening token.
+				prefix := input.source[:offset]
+				prefix = strings.ReplaceAll(prefix, "\r\n", "\n")
+				prefix = strings.ReplaceAll(prefix, "\r", "\n")
+				line, column := jsonInputPosition(prefix, len(prefix))
+				return Null, true, jsonDeserializeException("Can not deserialize: unexpected array at [line:%d, column:%d]", line, column)
+			}
+		}
+		if _, quoted := raw.(string); input.root && quoted {
+			return Null, true, jsonDeserializeException("Value does not match expected type.")
+		}
 		return Null, true, jsonTypeMappingError("System.Address", raw)
 	}
 	address := newSystemAddress()

@@ -1,0 +1,3 @@
+# Native DML capture
+
+The insert error is captured at APIs 62.0 and 67.0 in `../nulls_order_remaining_lookup/org.tsv`. The same-parent update and an omitted visitor address are accepted in `../nulls_order_location_address_lookup/org.tsv`.

@@ -1,0 +1,9 @@
+capture: FormulaEval builder withGlobalVariables — enabled USER global evaluation ($User.Id = $User.Id evaluates true), the TRUE control, and the empty-globals rejection
+rows: org.tsv, one row per case id (on, off, ton, toff) per API; the observation is the probe row JSON (v, e) exactly as captured
+native route: an @IsTest probe class saved at each API, deployed and run with a check-only deploy; every observation method ends in System.assert(false) carrying its row, so the native run reports the class as failed by design
+apis: probe class API 62.0 and 66.0 (the rows' source_api); the behavior is runtime, with no saved-class gate
+capture date: 2026-10-31 (UTC)
+org: a campaign dev org used read-only for check-only deploys; org ids, usernames, aliases, hosts and the deployed namespace are not recorded
+baseline: each probe class carries a BASELINE|arithmetic assertEquals method that passed natively at both APIs
+glade replay: internal/apextest/formula_builder_conformance_test.go replays the istest route from these rows; the anonymous route was not captured natively and is replayed as the istest rows' route twin (both routes reach the same builder code)
+note: the empty-globals IllegalArgumentException at the configure stage already matched Glade before this family was added; its rows are kept as controls

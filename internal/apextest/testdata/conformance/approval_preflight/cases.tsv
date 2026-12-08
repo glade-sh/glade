@@ -1,0 +1,7 @@
+target_mode	process_definition	apis	routes
+Owner	Owned_Active	62.0,67.0,68.0	anonymous,istest
+Owner	Probe_Missing_Process	62.0,67.0,68.0	anonymous,istest
+Owner	Owned_Inactive	62.0,67.0,68.0	anonymous,istest
+Unsupported	Owned_Active	62.0,67.0,68.0	anonymous,istest
+Unsupported	Probe_Missing_Process	62.0,67.0,68.0	anonymous,istest
+Unsupported	Owned_Inactive	62.0,67.0,68.0	anonymous,istest

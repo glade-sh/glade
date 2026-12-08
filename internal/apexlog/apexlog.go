@@ -13,7 +13,9 @@
 package apexlog
 
 import (
+	"errors"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/trace"
@@ -45,9 +47,29 @@ const (
 	defaultGMTOffset = "GMT+00:00"
 )
 
+const (
+	debugEscapeHeaderSuffix     = " glade-debug-escapes=1"
+	exceptionEscapeHeaderSuffix = " glade-exception-escapes=1"
+	escapedLogPipe              = "&#124;"
+	escapedLogAmpersand         = "&#38;"
+)
+
+// Glade writes pipes as &#124; and adds a #38; after the leading
+// ampersand of literal forms so they round-trip.
+// Match already nested forms too, and leave other ampersands alone.
+var logPipeEscape = regexp.MustCompile(`&((?:#38;)*#124;)`)
+
+func escapeLogPipes(message string) string {
+	if strings.Contains(message, "&#") {
+		message = logPipeEscape.ReplaceAllString(message, escapedLogAmpersand+"${1}")
+	}
+	return strings.ReplaceAll(message, "|", escapedLogPipe)
+}
+
 // Format renders the result of an anonymous Apex execution as a
 // Salesforce-style debug log. runErr is the error returned by execution (nil on
-// success); a non-nil error is rendered as a FATAL_ERROR line.
+// success). Apex failures with a source location include the throw and fatal
+// events followed by the Apex stack.
 func Format(result *vm.Result, runErr error, opts Options) string {
 	if result == nil {
 		result = &vm.Result{}
@@ -73,15 +95,22 @@ func Format(result *vm.Result, runErr error, opts Options) string {
 
 	var b strings.Builder
 	c := &clock{}
+	fault := locatedApexFault(runErr)
 
-	b.WriteString(opts.APIVersion + " " + headerCategories + "\n")
+	b.WriteString(opts.APIVersion + " " + headerCategories)
+	if fault != nil {
+		b.WriteString(exceptionEscapeHeaderSuffix)
+	}
+	b.WriteString(debugEscapeHeaderSuffix + "\n")
 	writeLine(&b, c, fmt.Sprintf("USER_INFO|[EXTERNAL]|%s|%s|%s|%s", opts.UserID, opts.Username, opts.TimeZone, opts.GMTOffset))
 	writeLine(&b, c, "EXECUTION_STARTED")
 	writeLine(&b, c, "CODE_UNIT_STARTED|[EXTERNAL]|"+opts.CodeUnit)
 
 	emitBody(&b, c, result)
 
-	if runErr != nil {
+	if fault != nil {
+		writeApexFailure(&b, c, fault)
+	} else if runErr != nil {
 		writeLine(&b, c, "FATAL_ERROR|"+sanitize(runErr.Error()))
 	}
 
@@ -89,6 +118,26 @@ func Format(result *vm.Result, runErr error, opts Options) string {
 	writeLine(&b, c, "CODE_UNIT_FINISHED|"+opts.CodeUnit)
 	writeLine(&b, c, "EXECUTION_FINISHED")
 	return b.String()
+}
+
+func locatedApexFault(runErr error) *vm.RuntimeError {
+	var fault *vm.RuntimeError
+	if !errors.As(runErr, &fault) || fault.Type == "" || fault.Type == "RuntimeError" ||
+		fault.Type == "UnsupportedFeature" || len(fault.Stack) == 0 || fault.Stack[0].Line <= 0 {
+		return nil
+	}
+	return fault
+}
+
+func writeApexFailure(b *strings.Builder, c *clock, fault *vm.RuntimeError) {
+	// Native writes a multiline exception message across raw log lines; the
+	// parser reads the continuation lines back before the first stack frame.
+	message := escapeLogPipes(exceptionLogText(fault.Type + ": " + fault.ExceptionMessage()))
+	writeLine(b, c, fmt.Sprintf("EXCEPTION_THROWN|[%d]|%s", fault.Stack[0].Line, message))
+	writeLine(b, c, "FATAL_ERROR|"+message)
+	b.WriteByte('\n')
+	b.WriteString(fault.ApexStackTraceString())
+	b.WriteByte('\n')
 }
 
 // emitBody walks the trace stream and interleaves debug events at their
@@ -102,7 +151,8 @@ func emitBody(b *strings.Builder, c *clock, result *vm.Result) {
 			if line == 0 {
 				line = nearestLine(result.Trace, pos)
 			}
-			writeLine(b, c, fmt.Sprintf("USER_DEBUG|[%d]|%s|%s", line, levelOrDefault(d.Level), sanitize(d.Message)))
+			message := escapeLogPipes(sanitize(d.Message))
+			writeLine(b, c, fmt.Sprintf("USER_DEBUG|[%d]|%s|%s", line, levelOrDefault(d.Level), message))
 		}
 	}
 
@@ -241,6 +291,13 @@ func firstObject(objects []string) string {
 		return "Unknown"
 	}
 	return objects[0]
+}
+
+// exceptionLogText keeps the line breaks of an exception message and writes
+// each as a single newline.
+func exceptionLogText(s string) string {
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	return strings.ReplaceAll(s, "\r", "\n")
 }
 
 func sanitize(s string) string {

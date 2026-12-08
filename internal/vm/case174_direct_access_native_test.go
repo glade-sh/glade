@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -23,6 +24,13 @@ import (
 // relationship query warms the direct Contract and Order rows
 // (ura_direct_carry).
 var case174DirectGaps = map[string][]string{}
+
+// Every access matrix row starts from this same seed and owns its deep clone.
+var recordAccessPlatformSeed = sync.OnceValue(func() storage.OrgState {
+	org := testDataOrg()
+	storage.EnsureDeterministicPlatformData(&org)
+	return org
+})
 
 func TestCase174DirectUserRecordAccessNative(t *testing.T) {
 	f, err := os.Open("../apextest/testdata/conformance/case174_access_matrix/org.tsv")
@@ -47,8 +55,7 @@ func TestCase174DirectUserRecordAccessNative(t *testing.T) {
 			if err := json.Unmarshal([]byte(row[7]), &want); err != nil || len(want) != 6 {
 				t.Fatalf("bad observation %v %v", want, err)
 			}
-			org := testDataOrg()
-			storage.EnsureDeterministicPlatformData(&org)
+			org := recordAccessPlatformSeed().Clone()
 			storage.EnsureStandardObject(&org, row[2])
 			org.APIVersion = row[0]
 			var profile storage.ID

@@ -1,0 +1,11 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G4-1/lead-read/rest/63	63.0	rest	true	true	Case:ReadWrite/Private,Lead:Read/Private	n/a	n/a	n/a
+G4-1/lead-read/rest/64	64.0	rest	true	true	Case:ReadWrite/Private,Lead:Read/Private	n/a	n/a	n/a
+G4-1/read-write/rest/63	63.0	rest	true	true	Case:ReadWrite/Private,Lead:ReadWrite/Private	n/a	n/a	n/a
+G4-1/read-write/rest/64	64.0	rest	true	true	Case:ReadWrite/Private,Lead:ReadWrite/Private	n/a	n/a	n/a
+G4-1/transfer/rest/63	63.0	rest	true	true	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private	n/a	n/a	n/a
+G4-1/transfer/rest/64	64.0	rest	true	true	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private	n/a	n/a	n/a
+G4-3/transfer/rest/62	62.0	rest	true	true	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private	n/a	n/a	n/a
+G4-7/lead-read/rest/62	62.0	rest	true	true	Case:ReadWrite/Private,Lead:Read/Private	n/a	n/a	n/a
+G4-7/read-write/rest/62	62.0	rest	true	true	Case:ReadWrite/Private,Lead:ReadWrite/Private	n/a	n/a	n/a
+G4-7/transfer/rest/62	62.0	rest	true	true	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private	n/a	n/a	n/a

@@ -128,8 +128,8 @@ func TestFlowSubflowRecordLookupNativeConformance(t *testing.T) {
 				for _, suffix := range []string{"_set", "_null"} {
 					id := mode + suffix
 					t.Run(id, func(t *testing.T) {
-						expected, exists := want[id]
-						if !exists || normalizeFlowLookupObservation(got[id]) != expected {
+						expected, exists := observed[id]
+						if !exists || got[id] != expected {
 							t.Fatalf("native %q; Glade %q", expected, got[id])
 						}
 					})
@@ -139,8 +139,8 @@ func TestFlowSubflowRecordLookupNativeConformance(t *testing.T) {
 	}
 }
 
-// Native hosted Flow fault prose includes deployment details. Compare its
-// exception type while retaining the full native message in observation.json.
+// The native TSV summarizes hosted Flow faults by exception type.
+// The runner checks the full message against observation.json.
 func normalizeFlowLookupObservation(value string) string {
 	if strings.HasPrefix(value, "ERROR|") && strings.Count(value, "|") >= 2 {
 		parts := strings.SplitN(value, "|", 3)

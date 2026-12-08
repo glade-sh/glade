@@ -51,7 +51,14 @@ func hasAdminFLSStandardFields(objectName string) bool {
 // adminFieldNeedsExplicitGrant reports a field whose access the default
 // administrator owes to a profile or permission set grant: an optional custom
 // field on an ordinary custom object, or one of adminFLSStandardFields.
+// The managed_set_options test rows at 67.0/68.0 exempt the packaged
+// field, not subscriber-created fields on that object.
 func (vm *VM) adminFieldNeedsExplicitGrant(objectName, fieldName string) bool {
+	// Saved inline test queries reached LastTransferDate in system mode
+	// through API 66. Secure defaults enforce its field grant at API 67.
+	if strings.EqualFold(objectName, "Lead") && strings.EqualFold(fieldName, "LastTransferDate") {
+		return vm.testContext != nil && vm.staticSOQLQuery && vm.adminStandardFLSRoute
+	}
 	if adminFLSStandardField(objectName, fieldName) {
 		// Only the routes the native rows prove apply the standard field rule:
 		// anonymous visibility and default-mode queries (adminStandardFLSRoute).
@@ -59,7 +66,69 @@ func (vm *VM) adminFieldNeedsExplicitGrant(objectName, fieldName string) bool {
 		// keep their earlier behavior (no rows; parked).
 		return vm.adminStandardFLSRoute
 	}
+	if (vm.currentMethod.APIVersion == "67.0" || vm.currentMethod.APIVersion == "68.0") && vm.testContext != nil && vm.installedManagedPackageObject(objectName) {
+		object, _, objectOK := vm.describeObjectDefinition(objectName)
+		_, field, fieldOK := vm.sObjectFieldDefinition(objectName, fieldName)
+		objectNS, objectQualified := namespaceTokenPrefix(object)
+		fieldNS, fieldQualified := namespaceTokenPrefix(field.APIName)
+		if objectOK && fieldOK && objectQualified && fieldQualified && strings.EqualFold(objectNS, fieldNS) {
+			return false
+		}
+	}
 	return vm.ordinaryCustomPermissionObject(objectName) && isCustomSchemaName(fieldName) && !vm.customFieldHasIntrinsicAccess(objectName, fieldName)
+}
+
+// defaultCaseInsertFieldError checks the optional Case fields written by a
+// saved Apex test through a secure-default insert statement. Chunk 04 observes
+// a DmlException at API 67 and 68 when the deployed field grant is unassigned.
+func (vm *VM) defaultCaseInsertFieldError(record Value) error {
+	if record.Kind != ValueObject || vm.Org == nil || vm.testContext == nil || vm.testContext.RunAsDepth != 0 ||
+		vm.currentMethod.ClassName == "" || vm.currentTrigger || vm.currentAsyncKind != "" {
+		return nil
+	}
+	api := vm.currentSourceExecutionPolicy().APIVersion
+	if (api != "67.0" && api != "68.0") || !strings.EqualFold(vm.canonicalSObjectValueType(record), "Case") {
+		return nil
+	}
+	user := vm.fieldPermissionPrincipal()
+	if vm.currentUserProfileName(user) != "System Administrator" {
+		return nil
+	}
+	profileID := stringField(user, "ProfileId")
+	var denied []string
+	for _, field := range explicitSObjectFieldNamesInInsertionOrder(record) {
+		if !isCustomSchemaName(field) {
+			continue
+		}
+		fieldName := vm.resolveSObjectFieldName("Case", field)
+		if !vm.customFieldHasIntrinsicAccess("Case", fieldName) && vm.anyFieldPermissionGrant("Case", fieldName) &&
+			!vm.adminExplicitFieldGrant(user, profileID, "Case", fieldName, "isCreateable") {
+			denied = append(denied, fieldName)
+		}
+	}
+	if len(denied) == 0 {
+		return nil
+	}
+	return userModeFieldDMLException("insert", "Case", record, denied, 0)
+}
+
+// installedManagedPackageObject reports whether objectName's canonical name
+// carries a namespace token other than the org's own: the shape of an object
+// an installed managed package provides in a subscriber org. The packaged
+// fields of such an object keep the administrator's unrestricted access
+// (managed_set_options native rows: the packaged field inserts in a fresh
+// subscriber org with no explicit grant).
+func (vm *VM) installedManagedPackageObject(objectName string) bool {
+	name, _, ok := vm.describeObjectDefinition(objectName)
+	if !ok {
+		return false
+	}
+	namespace, qualified := namespaceTokenPrefix(name)
+	if !qualified {
+
+		return false
+	}
+	return vm.Org == nil || !strings.EqualFold(namespace, vm.Org.Namespace)
 }
 
 // policyHiddenField reports a field the principal cannot read under the field

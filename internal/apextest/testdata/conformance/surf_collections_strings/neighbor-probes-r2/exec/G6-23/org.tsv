@@ -1,0 +1,8 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G6-23	62.0	named deployment	false	false	Method does not exist or incorrect signature: void put(String, Integer) from the type Map<G6Map23V62.Hue,Integer> @ 5:36	62.0	n/a	n/a
+G6-23	63.0	named deployment	false	false	Method does not exist or incorrect signature: void put(String, Integer) from the type Map<G6Map23V63.Hue,Integer> @ 5:36	63.0	n/a	n/a
+G6-23	64.0	named deployment	false	false	Method does not exist or incorrect signature: void put(String, Integer) from the type Map<G6Map23V64.Hue,Integer> @ 5:36	64.0	n/a	n/a
+G6-23	65.0	named deployment	false	false	Method does not exist or incorrect signature: void put(String, Integer) from the type Map<G6Map23V65.Hue,Integer> @ 5:36	65.0	n/a	n/a
+G6-23	66.0	named deployment	false	false	Method does not exist or incorrect signature: void put(String, Integer) from the type Map<G6Map23V66.Hue,Integer> @ 5:36	66.0	n/a	n/a
+G6-23	67.0	named deployment	false	false	Method does not exist or incorrect signature: void put(String, Integer) from the type Map<G6Map23V67.Hue,Integer> @ 5:36	67.0	n/a	n/a
+G6-23	68.0	named deployment	false	false	Method does not exist or incorrect signature: void put(String, Integer) from the type Map<G6Map23V68.Hue,Integer> @ 5:36	68.0	n/a	n/a

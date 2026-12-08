@@ -1,0 +1,22 @@
+Captured on 2026-12-02 between 00:04:25 and 00:15:20 UTC in one fresh Developer Edition scratch org.
+The Dev Hub reported the owned signup as Deleted and returned no matching ActiveScratchOrg after cleanup.
+
+The case table contains 103 synthetic Apex bodies and their optional saved helper members.
+The list-index operations use every API advertised by the org, 31.0 through 68.0. The other
+cases use 50.0 through 68.0. Each case declares its routes, version span and ledger entries.
+The existing evidence table identifies the 207 observations reused from earlier captures.
+The new native table contains 2,175 Execute Anonymous results and 2,330 saved-test results.
+
+Execute Anonymous submitted the body to the corresponding versioned Tooling endpoint.
+For saved tests, the Tooling ApexClass endpoint at the source API saved each test class.
+A readback verified the stored name, body and API version. Synchronous named test runs
+returned one result per selected method. A rejected group was split to isolate each compiler
+diagnostic. The native table contains 38 saved-class compilation rejections.
+
+A helper name is G2V followed by the integer API version and the first 16 hexadecimal
+digits of the SHA-256 of its members. Each body references that name in place of G2Helpers.
+Saved classes group the bodies in static @IsTest methods named for their case IDs.
+Assertions beginning with OBS| carry values on probes that complete their operation.
+The exception_type column preserves the native exception name. The message_json column
+stores the exact message as a JSON string, including whitespace. Each outcome occupies
+one physical line. A case ID joins its outcomes to the source and ledger entries.

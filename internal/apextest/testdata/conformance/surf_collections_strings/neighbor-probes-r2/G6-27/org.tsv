@@ -1,0 +1,13 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G6-27-anon	50.0	anonymous	false	false	Variable does not exist: lastDate @ 2:22	n/a	n/a	n/a
+G6-27-named	50.0	named	false	false	Variable does not exist: lastDate @ 4:30	50.0	n/a	n/a
+G6-27-istest	50.0	istest	false	false	Variable does not exist: lastDate @ 4:30	50.0	n/a	n/a
+G6-27-anon	62.0	anonymous	false	false	Variable does not exist: lastDate @ 2:22	n/a	n/a	n/a
+G6-27-named	62.0	named	false	false	Variable does not exist: lastDate @ 4:30	62.0	n/a	n/a
+G6-27-istest	62.0	istest	false	false	Variable does not exist: lastDate @ 4:30	62.0	n/a	n/a
+G6-27-anon	67.0	anonymous	false	false	Variable does not exist: lastDate @ 2:22	n/a	n/a	n/a
+G6-27-named	67.0	named	false	false	Variable does not exist: lastDate @ 4:30	67.0	n/a	n/a
+G6-27-istest	67.0	istest	false	false	Variable does not exist: lastDate @ 4:30	67.0	n/a	n/a
+G6-27-anon	68.0	anonymous	false	false	Variable does not exist: lastDate @ 2:22	n/a	n/a	n/a
+G6-27-named	68.0	named	false	false	Variable does not exist: lastDate @ 4:30	68.0	n/a	n/a
+G6-27-istest	68.0	istest	false	false	Variable does not exist: lastDate @ 4:30	68.0	n/a	n/a

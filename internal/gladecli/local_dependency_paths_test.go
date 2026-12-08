@@ -149,3 +149,58 @@ func copyLocalDependencyFixture(t *testing.T, source string) string {
 	}
 	return root
 }
+
+func TestLocalDependencyNetworkCreateExternalUserAPI53(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("GLADE_HOME", filepath.Join(root, "glade-home"))
+	consumer := filepath.Join(root, "consumer")
+	provider := filepath.Join(root, "provider")
+	writeTestFile(t, filepath.Join(consumer, "sfdx-project.json"), `{"sourceApiVersion":"53.0","packageDirectories":[{"path":"force-app","default":true,"dependencies":[{"package":"NetworkSupport"}]}]}`)
+	writeTestFile(t, filepath.Join(consumer, "glade.yml"), "project:\n  dependencyPaths: [../provider]\n")
+	writeTestFile(t, filepath.Join(provider, "sfdx-project.json"), `{"sourceApiVersion":"53.0","packageDirectories":[{"path":"force-app","default":true,"package":"NetworkSupport"}]}`)
+	writeTestFile(t, filepath.Join(provider, "force-app", "Network.cls"), `public class Network {
+		public static String createExternalUserAsync(User u, Contact c, Account a) {
+			return 'dependency';
+		}
+	}`)
+	writeTestFile(t, filepath.Join(consumer, "force-app", "NetworkConsumer.cls"), `public class NetworkConsumer {
+		public static String create() {
+			return Network.createExternalUserAsync(new User(), new Contact(), new Account());
+		}
+	}`)
+	writeTestFile(t, filepath.Join(consumer, "force-app", "NetworkDependencyTest.cls"), `@IsTest private class NetworkDependencyTest {
+		@IsTest static void run() {
+			System.assertEquals('dependency', NetworkConsumer.create());
+		}
+	}`)
+
+	t.Run("check", func(t *testing.T) {
+		var stdout, stderr bytes.Buffer
+		args := []string{"check", "--project", consumer, "--no-cache", "--no-progress", "--json"}
+		if code := Run(context.Background(), args, &stdout, &stderr); code != 0 {
+			t.Fatalf("check exit=%d stdout=%s stderr=%s", code, &stdout, &stderr)
+		}
+		var envelope struct{ Diagnostics []json.RawMessage }
+		if err := json.Unmarshal(stdout.Bytes(), &envelope); err != nil {
+			t.Fatal(err)
+		}
+		if len(envelope.Diagnostics) != 0 {
+			t.Fatalf("unexpected diagnostics: %s", &stdout)
+		}
+	})
+
+	t.Run("test_runner", func(t *testing.T) {
+		var stdout, stderr bytes.Buffer
+		args := []string{"test", "--project", consumer, "--no-serve", "--no-cache", "--no-progress", "--json", "--class", "NetworkDependencyTest"}
+		if code := Run(context.Background(), args, &stdout, &stderr); code != 0 {
+			t.Fatalf("test exit=%d stdout=%s stderr=%s", code, &stdout, &stderr)
+		}
+		run, err := decodeTestRunJSON(stdout.Bytes())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if s := run.Summary(); !s.OK() || s.Total != 1 || s.Passed != 1 {
+			t.Fatalf("test summary=%+v", s)
+		}
+	})
+}

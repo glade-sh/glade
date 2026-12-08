@@ -1,0 +1,12 @@
+List<String> outcome = new List<String>();
+try {
+    Messaging.SingleEmailMessage msg = new Messaging.SingleEmailMessage();
+    msg.setSubject('Juniper'); msg.setPlainTextBody('Alder');
+    msg.setToAddresses(new List<String>{null});
+
+    Messaging.SendEmailResult result = Messaging.sendEmail(new Messaging.SingleEmailMessage[]{msg}, false)[0];
+    for (Messaging.SendEmailError err : result.getErrors()) outcome.add(JSON.serialize(err, true));
+} catch (Exception fault) {
+    outcome.add(fault.getTypeName() + ': ' + fault.getMessage());
+}
+System.assert(false, 'JUNIPER_OBSERVE|' + JSON.serialize(outcome));

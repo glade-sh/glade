@@ -1,0 +1,16 @@
+Native recapture on 2026-12-01 UTC
+Salesforce CLI 2.159.7
+One fresh Developer Edition scratch org shared by all three capture families.
+Source API versions recaptured: 50.0–61.0, 63.0–66.0 and 68.0.
+31 cases at each of 17 source versions, 527 new rows.
+
+probe.apex supplied the projections, nested relationships and rejected queries.
+compare.apex supplied the direct access vectors following the relationship
+reads. Both anonymous scripts used probe.apex's synthetic record setup in
+separate transactions at the requested API. Each transaction rolled back.
+The Case174Review class used the API 62.0 project source with a versioned
+name and metadata. Its check method ran after deployment at each source
+version. Nested observations retain the selected UserRecordAccess fields.
+
+The Tooling API confirmed the saved class versions. After capture, the
+scratch org was deleted and the Dev Hub returned zero matching active orgs.

@@ -5,16 +5,21 @@ import (
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexast"
+	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/typesys"
+	"github.com/glade-sh/glade/internal/vm"
 )
+
+type triggerLocalDeclaration struct {
+	name string
+	node apexast.ASTNode
+}
 
 // Trigger members may be method declarations, independently of executable
 // statements: BaseApexParser.g4, triggerBlockMember and triggerMemberDeclaration.
 // https://github.com/apex-dev-tools/apex-parser/blob/main/antlr/BaseApexParser.g4#rows
 // https://github.com/apex-dev-tools/apex-parser/blob/main/antlr/BaseApexParser.g4#L146-L153
-// This separates known syntax only. The caller must retain an explicit boundary
-// for reached helpers; removing a declaration does not establish its semantics.
-func triggerExecutableSource(source string, trigger typesys.TriggerSymbol) (string, []string, error) {
+func triggerExecutableSource(source string, trigger typesys.TriggerSymbol) (string, []triggerLocalDeclaration, error) {
 	parsed := apexast.ParseSourceAST(trigger.File, source)
 	if len(parsed.Diagnostics) != 0 {
 		return source, nil, fmt.Errorf("trigger method extraction: %s", parsed.Diagnostics[0].Message)
@@ -59,8 +64,7 @@ func triggerExecutableSource(source string, trigger typesys.TriggerSymbol) (stri
 		(start != trigger.BodyRange.Start.Offset || end != trigger.BodyRange.End.Offset) {
 		return source, nil, fmt.Errorf("trigger method extraction: trigger body range does not match source")
 	}
-	var methods []apexast.ASTNode
-	var names []string
+	var methods []triggerLocalDeclaration
 	previousEnd := start + 1
 	members := body.Children
 	// The parser wraps a trigger body in one block with the same range.
@@ -84,8 +88,7 @@ func triggerExecutableSource(source string, trigger typesys.TriggerSymbol) (stri
 		if len(identifiers) != 1 {
 			return source, nil, fmt.Errorf("trigger method extraction: ambiguous method identity")
 		}
-		methods = append(methods, node)
-		names = append(names, identifiers[0])
+		methods = append(methods, triggerLocalDeclaration{name: identifiers[0], node: node})
 		previousEnd = methodEnd
 	}
 	if len(methods) == 0 {
@@ -93,13 +96,59 @@ func triggerExecutableSource(source string, trigger typesys.TriggerSymbol) (stri
 	}
 	masked := []byte(source)
 	for _, method := range methods {
-		for i := method.Range.Start.Offset; i < method.Range.End.Offset; i++ {
+		for i := method.node.Range.Start.Offset; i < method.node.Range.End.Offset; i++ {
 			if masked[i] != '\r' && masked[i] != '\n' {
 				masked[i] = ' '
 			}
 		}
 	}
-	return string(masked), names, nil
+	return string(masked), methods, nil
+}
+
+// An empty method reserves a declared name when its signature or body is unsupported.
+// The native invoked case covers a void helper taking one row of the trigger object.
+func compileTriggerLocalMethods(source string, trigger typesys.TriggerSymbol, declarations []triggerLocalDeclaration) map[string]vm.Method {
+	if len(declarations) == 0 {
+		return nil
+	}
+	methods := make(map[string]vm.Method, len(declarations))
+	for _, decl := range declarations {
+		key := strings.ToLower(decl.name)
+		if _, declared := methods[key]; declared {
+			// Overload selection in trigger scope has no native capture yet.
+			methods[key] = vm.Method{}
+			continue
+		}
+		methods[key] = compileTriggerRowMethod(source, trigger, decl)
+	}
+	return methods
+}
+
+func compileTriggerRowMethod(source string, trigger typesys.TriggerSymbol, decl triggerLocalDeclaration) vm.Method {
+	var body *diagnostic.Range
+	var isVoid bool
+	for _, child := range decl.node.Children {
+		switch child.Kind {
+		case "void_type":
+			isVoid = true
+		case "block":
+			body = &diagnostic.Range{Start: diagnostic.Position(child.Range.Start), End: diagnostic.Position(child.Range.End)}
+		}
+	}
+	if !isVoid || body == nil {
+		return vm.Method{}
+	}
+	r := diagnostic.Range{Start: diagnostic.Position(decl.node.Range.Start), End: diagnostic.Position(decl.node.Range.End)}
+	method, err := compileProjectMethod(trigger.Name, decl.name, "void", nil, trigger.File, r, body, source, trigger.EffectiveAPIVersion, nil)
+	if err != nil || len(method.Params) != 1 || !strings.EqualFold(method.Params[0].Type, trigger.ObjectName) {
+		return vm.Method{}
+	}
+	method.IsStatic = true
+	method.SourceContextBound = true
+	method.SharingMode = "without sharing"
+	method.Namespace = trigger.Namespace
+	method.Dependency = trigger.Dependency
+	return method
 }
 
 func triggerDirectIdentifiers(source string, node apexast.ASTNode) ([]string, error) {

@@ -1,0 +1,27 @@
+api	case	status	message	fields	source	route
+62.0	payment_authorization_type	INVALID_FIELD_FOR_INSERT_UPDATE	Payment Authorization can exist only when Type is Capture	PaymentAuthorizationId	nulls_order_payment_lookup; nulls_order_finance_lookup	istest
+67.0	payment_authorization_type	INVALID_FIELD_FOR_INSERT_UPDATE	Payment Authorization can exist only when Type is Capture	PaymentAuthorizationId	nulls_order_payment_lookup; nulls_order_finance_lookup	istest
+62.0	refund_status	FIELD_INTEGRITY_EXCEPTION	The refund's status must be processed		nulls_order_remaining_lookup; nulls_order_refund_link_lookup	istest
+67.0	refund_status	FIELD_INTEGRITY_EXCEPTION	The refund's status must be processed		nulls_order_remaining_lookup; nulls_order_refund_link_lookup	istest
+62.0	finance_entity_type	REQUIRED_FIELD_MISSING	These required fields must be completed: Reference Entity Type		nulls_order_payment_lookup	istest
+67.0	finance_entity_type	REQUIRED_FIELD_MISSING	These required fields must be completed: Reference Entity Type		nulls_order_payment_lookup	istest
+62.0	mode_alternative_payment_method	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	Salesforce is an invalid value for Processing Mode.	ProcessingMode	nulls_order_required_lookup	istest
+67.0	mode_alternative_payment_method	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	Salesforce is an invalid value for Processing Mode.	ProcessingMode	nulls_order_required_lookup	istest
+62.0	mode_card_payment_method	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	Salesforce is an invalid value for Processing Mode.	ProcessingMode	nulls_order_required_lookup	istest
+67.0	mode_card_payment_method	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	Salesforce is an invalid value for Processing Mode.	ProcessingMode	nulls_order_required_lookup	istest
+62.0	mode_digital_wallet	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	Salesforce is an invalid value for Processing Mode.	ProcessingMode	nulls_order_required_lookup	istest
+67.0	mode_digital_wallet	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	Salesforce is an invalid value for Processing Mode.	ProcessingMode	nulls_order_required_lookup	istest
+62.0	mode_payment	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	Salesforce is an invalid value for Processing Mode.	ProcessingMode	nulls_order_required_lookup	istest
+67.0	mode_payment	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	Salesforce is an invalid value for Processing Mode.	ProcessingMode	nulls_order_required_lookup	istest
+62.0	mode_payment_auth_adjustment	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	Salesforce is an invalid value for Processing Mode.	ProcessingMode	nulls_order_required_lookup	istest
+67.0	mode_payment_auth_adjustment	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	Salesforce is an invalid value for Processing Mode.	ProcessingMode	nulls_order_required_lookup	istest
+62.0	mode_payment_authorization	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	Salesforce is an invalid value for Processing Mode.	ProcessingMode	nulls_order_required_lookup	istest
+67.0	mode_payment_authorization	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	Salesforce is an invalid value for Processing Mode.	ProcessingMode	nulls_order_required_lookup	istest
+62.0	mode_refund	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	Salesforce is an invalid value for Processing Mode.	ProcessingMode	nulls_order_required_lookup	istest
+67.0	mode_refund	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	Salesforce is an invalid value for Processing Mode.	ProcessingMode	nulls_order_required_lookup	istest
+62.0	finance_entity_inactive	FIELD_INTEGRITY_EXCEPTION	Inactive picklist value: Order	ReferenceEntityType	nulls_order_finance_lookup, nulls_order_finother_lookup	istest
+67.0	finance_entity_inactive	FIELD_INTEGRITY_EXCEPTION	Inactive picklist value: Order	ReferenceEntityType	nulls_order_finance_lookup, nulls_order_finother_lookup	istest
+62.0	mode_payment_lowercase	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	Salesforce is an invalid value for Processing Mode.	ProcessingMode	PaymentPlatform Developer scratch replay	istest
+62.0	mode_payment_lowercase	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	Salesforce is an invalid value for Processing Mode.	ProcessingMode	PaymentPlatform Developer scratch replay	anonymous
+67.0	mode_payment_lowercase	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	Salesforce is an invalid value for Processing Mode.	ProcessingMode	PaymentPlatform Developer scratch replay	istest
+67.0	mode_payment_lowercase	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	Salesforce is an invalid value for Processing Mode.	ProcessingMode	PaymentPlatform Developer scratch replay	anonymous

@@ -13,8 +13,8 @@ import (
 )
 
 // The same fixture is run on origin/main with ROAD541_BASELINE=1 and on this
-// branch. Only the positive case should change; all other observations remain
-// the unsupported-criteria error from main.
+// branch. The API 68 control has since been captured in g2p_flow_parent.
+// Both captured versions must give the complete native observation.
 func TestFlowProfileParentRHSDifferential(t *testing.T) {
 	for _, tc := range []struct{ name, old, replacement, apexOld, apexNew string }{
 		{name: "captured"},
@@ -84,8 +84,8 @@ func TestFlowProfileParentRHSDifferential(t *testing.T) {
 			if !errors.As(err, &runtimeErr) {
 				t.Fatalf("expected an exception, got %v", err)
 			}
-			if tc.name == "captured" && os.Getenv("ROAD541_BASELINE") != "1" {
-				if flowRefsExceptionType(runtimeErr.Type) != "System.AssertException" || !strings.Contains(runtimeErr.ExceptionMessage(), "OBS=yes|no|no") {
+			if (tc.name == "captured" || tc.name == "api_68") && os.Getenv("ROAD541_BASELINE") != "1" {
+				if flowRefsExceptionType(runtimeErr.Type) != "System.AssertException" || !strings.HasSuffix(runtimeErr.ExceptionMessage(), "OBS=yes|no|no") {
 					t.Fatalf("captured behavior: %v", err)
 				}
 			} else if !strings.Contains(runtimeErr.Error(), "unsupported criteria") {

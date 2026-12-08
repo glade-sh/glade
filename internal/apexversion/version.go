@@ -68,9 +68,13 @@ func ResolveSource(raw string) (string, error) {
 	return normalized, nil
 }
 
-// PreserveSource canonicalizes a positive whole Apex source version without
-// moving historical versions into the checked Salesforce parity window.
-func PreserveSource(raw string) (string, error) {
+// MinSourceMajor is the floor of Glade's checked Salesforce parity window
+// (Apex 50.0-68.0, LWC and Visualforce the same). Source versions below the
+// floor are not parity-checked and receive an advisory diagnostic.
+const MinSourceMajor = 50
+
+// NormalizeSource canonicalizes a source version without applying the floor.
+func NormalizeSource(raw string) (string, error) {
 	requested := strings.TrimSpace(raw)
 	if requested == "" {
 		requested = DefaultSourceAPIVersion
@@ -95,6 +99,35 @@ func PreserveSource(raw string) (string, error) {
 		return "", unsupportedHistoricalSourceVersion(requested)
 	}
 	return normalized, nil
+}
+
+// PreserveSource applies the checked-window floor to a valid source version.
+func PreserveSource(raw string) (string, error) {
+	normalized, err := NormalizeSource(raw)
+	if err != nil {
+		return "", err
+	}
+	major, _ := Major(normalized)
+	if major < MinSourceMajor {
+		return fmt.Sprintf("%d.0", MinSourceMajor), nil
+	}
+	return normalized, nil
+}
+
+// SourceFloorNotice returns the advisory for a historical source version, and ""
+// when the request is at or above the floor (or malformed, which
+// PreserveSource rejects separately).
+func SourceFloorNotice(requested, normalized string) string {
+	requested = strings.TrimSpace(requested)
+	canonical, err := NormalizeSource(requested)
+	if err != nil {
+		return ""
+	}
+	major, ok := Major(canonical)
+	if !ok || major >= MinSourceMajor {
+		return ""
+	}
+	return fmt.Sprintf("Source API version %s is below the checked window floor %d.0; running at %d.0 behavior. Salesforce behavior below %d.0 is not parity-checked.", requested, MinSourceMajor, MinSourceMajor, MinSourceMajor)
 }
 
 func unsupportedSourceVersion(requested string) error {

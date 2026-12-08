@@ -1,0 +1,13 @@
+source_api	method	scenario	settings_rows	enabled	assignee_alias	user_matches	selected_expected	save_status	fresh_success	result_success	saved_tasks	saved_owner_expected
+62.0	enabledRoute	enabled	1	true	routeusr	1	true	inserted	true	true	1	true
+62.0	missingRoute	missing	0	false	null	null	false	unattempted	true	false	0	false
+62.0	missingAssignee	nomatch	1	true	absent	0	false	unattempted	true	false	0	false
+62.0	disabledOverride	override	2	false	routeusr	null	false	unattempted	true	false	0	false
+67.0	enabledRoute	enabled	1	true	routeusr	1	true	inserted	true	true	1	true
+67.0	missingRoute	missing	0	false	null	null	false	unattempted	true	false	0	false
+67.0	missingAssignee	nomatch	1	true	absent	0	false	unattempted	true	false	0	false
+67.0	disabledOverride	override	2	false	routeusr	null	false	unattempted	true	false	0	false
+68.0	enabledRoute	enabled	1	true	routeusr	1	true	inserted	true	true	1	true
+68.0	missingRoute	missing	0	false	null	null	false	unattempted	true	false	0	false
+68.0	missingAssignee	nomatch	1	true	absent	0	false	unattempted	true	false	0	false
+68.0	disabledOverride	override	2	false	routeusr	null	false	unattempted	true	false	0	false

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -220,7 +221,14 @@ func (e *Engine) flowActionError(name string, err error) error {
 		if detail := e.FlowFaultDetail(err); detail != "" && e.recordTriggeredFlow > 0 {
 			// The text stays out of $Flow.FaultMessage, which keeps its earlier
 			// wording; only the unhandled form reports it.
-			return &flowElementFault{err: flowActionFailureError(name, err), verb: flowApexActionVerb, code: "APEX_FAILED", text: detail, inTest: e.flowFaultInTest()}
+			inTest := e.flowFaultInTest()
+			code := "APEX_FAILED"
+			// The DML caller determines the status in named Apex tests, even
+			// when the test entry and invocable action use different APIs.
+			if inTest && (apexversion.Range{Since: 50, Until: 51}).Allows(e.SourceAPIVersion) {
+				code = "UNKNOWN_EXCEPTION"
+			}
+			return &flowElementFault{err: flowActionFailureError(name, err), verb: flowApexActionVerb, code: code, text: detail, inTest: inTest}
 		}
 		return flowActionFailure(name, err)
 	}

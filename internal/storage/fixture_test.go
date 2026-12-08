@@ -2,6 +2,7 @@ package storage
 
 import (
 	"errors"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -30,6 +31,33 @@ func TestApplyFixtureResolvesAliasesAndRelationshipRefs(t *testing.T) {
 		if got := contact.Fields["AccountId"].ID; got != accountID {
 			t.Fatalf("AccountId = %q, want %q", got, accountID)
 		}
+	}
+}
+
+func TestApplyAndDiscardMatchesApplyFixture(t *testing.T) {
+	const input = `{"objects":[
+		{"name":"Account","records":[{"alias":"acme","fields":{
+			"name":{"kind":"string","string":"Acme"},
+			"Description":{"kind":"string","string":"overridden"}},"explicitNulls":["description"]}]},
+		{"name":"Contact","records":[{"fieldRefs":{"AccountId":"Account.acme"}}]}
+	]}`
+	fixture, err := ReadFixture(strings.NewReader(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := fixtureRelationshipOrg()
+	if err := ApplyFixture(&want, fixture); err != nil {
+		t.Fatal(err)
+	}
+	got := fixtureRelationshipOrg()
+	if err := fixture.ApplyAndDiscard(&got); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(fixture, Fixture{}) {
+		t.Fatal("fixture retained input after application")
+	}
+	if !reflect.DeepEqual(FixtureFromOrg(got), FixtureFromOrg(want)) {
+		t.Fatal("applied fixture differs from copying path")
 	}
 }
 
@@ -74,6 +102,24 @@ func TestReadFixtureReportsUnsupportedVersionAsTypedError(t *testing.T) {
 	}
 	if versionErr.Version != "glade.storage.v0" {
 		t.Fatalf("version = %q", versionErr.Version)
+	}
+}
+
+func TestWriteFixtureRejectsUnsupportedVersion(t *testing.T) {
+	var out strings.Builder
+	err := WriteFixture(&out, Fixture{Version: "glade.storage.v0"})
+	var versionErr UnsupportedFixtureVersionError
+	if !errors.As(err, &versionErr) || versionErr.Version != "glade.storage.v0" {
+		t.Fatalf("WriteFixture error = %v", err)
+	}
+	if out.Len() != 0 {
+		t.Fatal("WriteFixture emitted an unsupported fixture")
+	}
+	if err := WriteFixture(&out, Fixture{}); err != nil {
+		t.Fatal(err)
+	}
+	if fixture, err := ReadFixture(strings.NewReader(out.String())); err != nil || fixture.Version != FixtureVersion {
+		t.Fatalf("unversioned fixture round trip: version=%q, error=%v", fixture.Version, err)
 	}
 }
 

@@ -104,6 +104,66 @@ func TestAsyncJobIdentitySharedOrgRoutes(t *testing.T) {
 	}
 }
 
+func TestScheduleBatchPreservesWideCronTriggerIDs(t *testing.T) {
+	const schedule = `String first = System.scheduleBatch(new CedarWorker(), 'first', 60);
+String second = System.scheduleBatch(new CedarWorker(), 'second', 60, 1);
+System.debug(first);
+System.debug(second);`
+	for _, tc := range []struct {
+		name     string
+		sequence uint64
+		ids      []string
+		observe  string
+		json     []string
+	}{
+		{
+			name: "typed JSON",
+			ids:  []string{"08e000000000001", "08e000000000002"},
+			observe: `
+System.debug(JSON.serialize((Id) first));
+System.debug(JSON.serialize((Id) second));`,
+			json: []string{`"08e000000000001AAA"`, `"08e000000000002AAA"`},
+		},
+		{
+			name:     "wide IDs",
+			sequence: 999999999999,
+			ids:      []string{"08e1000000000000", "08e1000000000001"},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			org := storage.NewOrgState()
+			fixture := storage.NewFixture()
+			fixture.IDSequences = map[string]uint64{"AsyncApexJob": tc.sequence}
+			if err := storage.ApplyFixture(&org, fixture); err != nil {
+				t.Fatal(err)
+			}
+			machine := New(nil)
+			machine.SetOrg(&org)
+			if err := machine.RegisterClass(Class{Name: "CedarWorker", Interfaces: []string{"Database.Batchable<SObject>"}}); err != nil {
+				t.Fatal(err)
+			}
+			program, err := CompileAnonymousWithOptions(schedule+tc.observe, CompileOptions{APIVersion: "67.0"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			result, err := machine.Execute(program)
+			if err != nil {
+				t.Fatal(err)
+			}
+			triggers := org.Objects["CronTrigger"].Records
+			for _, id := range tc.ids {
+				if _, exists := triggers[storage.ID(id)]; !exists {
+					t.Fatalf("missing CronTrigger row %s", id)
+				}
+			}
+			want := append(append([]string(nil), tc.ids...), tc.json...)
+			if !reflect.DeepEqual(result.Debug, want) {
+				t.Fatalf("scheduleBatch raw returns and typed JSON = %q, want %q", result.Debug, want)
+			}
+		})
+	}
+}
+
 func TestAsyncJobIdentityRetainedRowsRoutes(t *testing.T) {
 	for _, object := range []string{"AsyncApexJob", "CronTrigger", "CronJobDetail"} {
 		for _, deleted := range []bool{false, true} {

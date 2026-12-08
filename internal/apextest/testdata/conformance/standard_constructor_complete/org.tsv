@@ -53,3 +53,462 @@ api	object	case	route	compiled	success	observation	source_sha256
 67.0	Lead	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	d07b484b55c2c2b7cda7452deddc756ad6aae76bb0ef1c0e151e44f3b21a91f5
 67.0	PricebookEntry	boundary-constructor	test-runner	true	true	accepted	bc3ac7b729a17952adc983741bf6cf1bd3a4a59d1c72ec7562b876849082b171
 67.0	PricebookEntry	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	3c449d6fd76193fca05cb884230eed81f772af2cfd673f422ad971531f92532a
+50.0	Contact	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 15 with the error:  Field does not exist: SyntheticAbsentField on Contact	f0778ef9a7960ca9773e7c66ffb9d703249666fb06442b1927a4981abcb6cd20
+50.0	Contact	boundary-constructor	anonymous	true	true	accepted	82ee76ba0154ca27f43214d2a150e4c8e0045786457abbcf9b11e46374295bbb
+50.0	Contact	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	6547ab1b73b83258468b3c55b4eb392e7a41231ad3c6abfdf28f0c4f969c5701
+50.0	Lead	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 12 with the error:  Field does not exist: SyntheticAbsentField on Lead	62e68ebcde9441453b191708ce804a8cc57dd450d13d0735d176e555a148252c
+50.0	Lead	boundary-constructor	anonymous	true	true	accepted	f7ad0b8f72c960428b6dcb26f06e19032d2eec894c3a0c0bd6f11b032eb26588
+50.0	Lead	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	488fd14d5fa50f258b15246d6b5032c3febaa498634a7330a4a460d6f10b005a
+50.0	PricebookEntry	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 22 with the error:  Field does not exist: SyntheticAbsentField on PricebookEntry	b696644dcd7ccb1d3f2b9f149388c01dca5cdce59a706cbd4309b8de1df04cc8
+50.0	PricebookEntry	boundary-constructor	anonymous	true	true	accepted	5bc1eb25931f670853d57c9f11a82ec2dbafd6d2f7ca8b1c86cc76b7fe76346d
+50.0	PricebookEntry	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	ddaef64745eb9cb961e182af7d6690ff55cd2f4aec1baff7233ce8ee85119080
+50.0	Contact	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Contact	24afb52c0da721aab12656378c601e75bc839423a6e3a5a9616f627cf5baf5da
+50.0	Lead	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Lead	673fe3c97deb2d89e20baf55631eceeaeb5d0dcef87b476578d35b397c07dbd3
+50.0	PricebookEntry	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	9f4e2d2aad48de5c5421e8f0942fbe1b2afe4b9207ecd676296ee82818e01cb4
+50.0	Contact	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Contact	437608ca159b61d1ac3e5a07eec5683a7040270d98b88cc41923e940a9f62305
+50.0	Lead	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Lead	d83ed40c44a6ce0c196337de2fa456d49bb31970ad158b5276d37ed922a34508
+50.0	PricebookEntry	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	d7f5247a7ffe982f8a594403f498b37b7b54d5e7d3a4743ccb3994acaa2ff52d
+50.0	Contact	boundary-constructor	named	true	true	accepted	f549c5a6e46bbe245db1a77e57a6852c1a7749f41e43f68e4ecf4f4d797b41df
+50.0	Contact	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	cb8c6967d67dc818429506335e1d90e91cc0d614ec766aa941e774c9bbc8d35d
+50.0	Lead	boundary-constructor	named	true	true	accepted	98694d303e5c14ded28dae108f2bdb3361d23f419f86ef2a94ea00f9b3fa8569
+50.0	Lead	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	637e1b6305278e0285ff3f0fb20901e7042d3df68f845dc09f7dddfdd8362210
+50.0	PricebookEntry	boundary-constructor	named	true	true	accepted	d6f3860072d71e98e8f29299f6eaa9977c65f159301edefe20c2c821e8009281
+50.0	PricebookEntry	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	c06de5a4515b7c780bace369d45937ff83c8f169e7d9f2422f88c83b001d87f1
+50.0	Contact	boundary-constructor	test-runner	true	true	accepted	6748dc539d42d6f45cf4a9e0817a046bc9d27be69b95401d798b31081558f5f3
+50.0	Contact	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	4ef8b6ecfb169f55b5b6e59254fd9d5267f7b637ee570e548bad6a320d367bca
+50.0	Lead	boundary-constructor	test-runner	true	true	accepted	e5d418bf416cadab96613bf51ac0cdeb690e9c17ccae04263c19fc30c372e3fb
+50.0	Lead	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	567f09f56b87807a0ff60904b722e355469c0a359b465e08ab79d47db6d2aa34
+50.0	PricebookEntry	boundary-constructor	test-runner	true	true	accepted	55505b4d1e5bff626aa14b1ce74c379bd996f5a38d838465298f07bbe4e62782
+50.0	PricebookEntry	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	1671a1a05b875c6d5c23202aac0649086a5a8026d9790cb0e65ee63e7637c36d
+51.0	Contact	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 15 with the error:  Field does not exist: SyntheticAbsentField on Contact	f0778ef9a7960ca9773e7c66ffb9d703249666fb06442b1927a4981abcb6cd20
+51.0	Contact	boundary-constructor	anonymous	true	true	accepted	82ee76ba0154ca27f43214d2a150e4c8e0045786457abbcf9b11e46374295bbb
+51.0	Contact	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	6547ab1b73b83258468b3c55b4eb392e7a41231ad3c6abfdf28f0c4f969c5701
+51.0	Lead	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 12 with the error:  Field does not exist: SyntheticAbsentField on Lead	62e68ebcde9441453b191708ce804a8cc57dd450d13d0735d176e555a148252c
+51.0	Lead	boundary-constructor	anonymous	true	true	accepted	f7ad0b8f72c960428b6dcb26f06e19032d2eec894c3a0c0bd6f11b032eb26588
+51.0	Lead	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	488fd14d5fa50f258b15246d6b5032c3febaa498634a7330a4a460d6f10b005a
+51.0	PricebookEntry	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 22 with the error:  Field does not exist: SyntheticAbsentField on PricebookEntry	b696644dcd7ccb1d3f2b9f149388c01dca5cdce59a706cbd4309b8de1df04cc8
+51.0	PricebookEntry	boundary-constructor	anonymous	true	true	accepted	5bc1eb25931f670853d57c9f11a82ec2dbafd6d2f7ca8b1c86cc76b7fe76346d
+51.0	PricebookEntry	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	ddaef64745eb9cb961e182af7d6690ff55cd2f4aec1baff7233ce8ee85119080
+51.0	Contact	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Contact	597858687d81e411b80700ac1335f5a8ec902b31be75dd933e383403393c3a61
+51.0	Lead	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Lead	f18bcd6ef3c449f0a65944bb326a50c8eccb50ba24f214439dbde10ac45dfd69
+51.0	PricebookEntry	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	88949a9a8d63b164f7b64e1a84979128aece5abbb7d44cc18dbae3e4c4096ce5
+51.0	Contact	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Contact	78a27df8bced9b6da3122daa0fa2b038a29d57ae866cb05f3327e58871f3a335
+51.0	Lead	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Lead	360c2a6a4eb6bcf4b926eadf35cf1a031edeedae6570919cff90877446471a54
+51.0	PricebookEntry	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	009b5083b366f06388bcd543035da366c411fa81f8b3364a2efe26c4be3d4d52
+51.0	Contact	boundary-constructor	named	true	true	accepted	337c0f78fe9e4a8a8fbd09cf013872bd69d229e37f6409672d16b092707a0d98
+51.0	Contact	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	4e2f8fc8c56f398eede394bc41f059fe040e7d7c26ef7afb3a042f8e4438425e
+51.0	Lead	boundary-constructor	named	true	true	accepted	bc9d6ab9383548e49903a4690565ed4152e8a260bcb422690833b71c6ff47a45
+51.0	Lead	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	bebd6343f8984256f4b451961bc2302286262023e81b88dbd22301511b4444f2
+51.0	PricebookEntry	boundary-constructor	named	true	true	accepted	46da186765b384d9ce186226e6f63f3bc9a0b98f545a6cb241c2515973217bee
+51.0	PricebookEntry	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	b5abc0558a11943e04c65e6317092c4155cab9cd165ef3133fecc83e6f1b8c65
+51.0	Contact	boundary-constructor	test-runner	true	true	accepted	31b937d53c9faa47df13c8cc83509259001086e4b161e6b5aa1e192fb503e556
+51.0	Contact	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	d6e753e220a5c33c0c919009b12feb7526edf51c60db8d436f695fb6787870c4
+51.0	Lead	boundary-constructor	test-runner	true	true	accepted	505ba0233f995cee70d84ca24ed72edae7f270161a15819d55f35a38d6ae8226
+51.0	Lead	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	f06d893ac626bc014f0ccfe9cf081c9eb426b77fad76b2ba26bdabe6860401e3
+51.0	PricebookEntry	boundary-constructor	test-runner	true	true	accepted	3a8f181b4427869cdad656d924ff85ef4ef35fab5e38117cf36d0894fd026905
+51.0	PricebookEntry	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	51db3852ce5dc7bb091a12c27ef0b9c28ffca2e154244608d68570be89eb22f8
+52.0	Contact	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 15 with the error:  Field does not exist: SyntheticAbsentField on Contact	f0778ef9a7960ca9773e7c66ffb9d703249666fb06442b1927a4981abcb6cd20
+52.0	Contact	boundary-constructor	anonymous	true	true	accepted	82ee76ba0154ca27f43214d2a150e4c8e0045786457abbcf9b11e46374295bbb
+52.0	Contact	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	6547ab1b73b83258468b3c55b4eb392e7a41231ad3c6abfdf28f0c4f969c5701
+52.0	Lead	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 12 with the error:  Field does not exist: SyntheticAbsentField on Lead	62e68ebcde9441453b191708ce804a8cc57dd450d13d0735d176e555a148252c
+52.0	Lead	boundary-constructor	anonymous	true	true	accepted	f7ad0b8f72c960428b6dcb26f06e19032d2eec894c3a0c0bd6f11b032eb26588
+52.0	Lead	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	488fd14d5fa50f258b15246d6b5032c3febaa498634a7330a4a460d6f10b005a
+52.0	PricebookEntry	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 22 with the error:  Field does not exist: SyntheticAbsentField on PricebookEntry	b696644dcd7ccb1d3f2b9f149388c01dca5cdce59a706cbd4309b8de1df04cc8
+52.0	PricebookEntry	boundary-constructor	anonymous	true	true	accepted	5bc1eb25931f670853d57c9f11a82ec2dbafd6d2f7ca8b1c86cc76b7fe76346d
+52.0	PricebookEntry	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	ddaef64745eb9cb961e182af7d6690ff55cd2f4aec1baff7233ce8ee85119080
+52.0	Contact	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Contact	9ec36132e42749b973affcbe2d03c0ec5f7465a791e650015dc39996314734ae
+52.0	Lead	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Lead	30f5fe6a9c91ec59220e7ba8d9a678002bdcbfd90d128d47d0fb8346285ca363
+52.0	PricebookEntry	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	fb711294220ba5883fd3bdc444323e6fe6c578762a31c79dabd0b0ef553fca6e
+52.0	Contact	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Contact	e68b4ed1a9c7d6586c7c0f0ab1bca8a3f2133ff8bc5978a0baeea981d6a235b9
+52.0	Lead	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Lead	7b79adae5182134235c4ea0acad049e0a623c72ca6d9ebfe46e21121c9b2a2d6
+52.0	PricebookEntry	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	e83fb49473d651f06da49fd8994a406972f06fc88d23f5f352d456f449fab6cf
+52.0	Contact	boundary-constructor	named	true	true	accepted	171d4f3a1c3fc886907fa6fcc01b86e2049894df55d99cb51b6e16432bc51762
+52.0	Contact	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	60bd2f4d3b8700a4d169a62ba03012195d48dfc7c36f3e3cf630b27b82f01872
+52.0	Lead	boundary-constructor	named	true	true	accepted	61866af41853f16e7944711eedb92ee94dcbe0131e0e9d63837b2e1e90b4a3e6
+52.0	Lead	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	a30a712e41340732f182440c500210ee662de71994ecd4ff6a80c03523137256
+52.0	PricebookEntry	boundary-constructor	named	true	true	accepted	8bb9984ac9bb4ad6fdd6c3540985546550073626241a4cffaf43e5d81d27cbe2
+52.0	PricebookEntry	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	9aa8a06c252c33cac85647ce897dc68c5bc1c9ea965a855b6fa1716255244306
+52.0	Contact	boundary-constructor	test-runner	true	true	accepted	df58a3a24af9865b84c92b3039447fb5da070270960a2e542edcbfbbdcbcafa3
+52.0	Contact	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	5b109f8f6d997300f7400e6199d70be5979293bcd2bf6b321491ad89c9d9088e
+52.0	Lead	boundary-constructor	test-runner	true	true	accepted	fbf672f64124cd97bda8fbfef8330ddc295f49f10b9e8d99ed6539af9e14baff
+52.0	Lead	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	f3c752925795f8486aa5a820ddfb11be6e078dc1c5d0ef6bfc7ecd9739c7e5af
+52.0	PricebookEntry	boundary-constructor	test-runner	true	true	accepted	b564626f6f949dd2a1e7792d73fa90746b5455a5d074ab4aa525aa143765ead2
+52.0	PricebookEntry	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	cb3db336ec63a60109430ace9c261d4fa610f5e0b861affef26a0916da1d0b5b
+53.0	Contact	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 15 with the error:  Field does not exist: SyntheticAbsentField on Contact	f0778ef9a7960ca9773e7c66ffb9d703249666fb06442b1927a4981abcb6cd20
+53.0	Contact	boundary-constructor	anonymous	true	true	accepted	82ee76ba0154ca27f43214d2a150e4c8e0045786457abbcf9b11e46374295bbb
+53.0	Contact	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	6547ab1b73b83258468b3c55b4eb392e7a41231ad3c6abfdf28f0c4f969c5701
+53.0	Lead	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 12 with the error:  Field does not exist: SyntheticAbsentField on Lead	62e68ebcde9441453b191708ce804a8cc57dd450d13d0735d176e555a148252c
+53.0	Lead	boundary-constructor	anonymous	true	true	accepted	f7ad0b8f72c960428b6dcb26f06e19032d2eec894c3a0c0bd6f11b032eb26588
+53.0	Lead	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	488fd14d5fa50f258b15246d6b5032c3febaa498634a7330a4a460d6f10b005a
+53.0	PricebookEntry	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 22 with the error:  Field does not exist: SyntheticAbsentField on PricebookEntry	b696644dcd7ccb1d3f2b9f149388c01dca5cdce59a706cbd4309b8de1df04cc8
+53.0	PricebookEntry	boundary-constructor	anonymous	true	true	accepted	5bc1eb25931f670853d57c9f11a82ec2dbafd6d2f7ca8b1c86cc76b7fe76346d
+53.0	PricebookEntry	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	ddaef64745eb9cb961e182af7d6690ff55cd2f4aec1baff7233ce8ee85119080
+53.0	Contact	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Contact	bb6d976c53b7f3f3746edbe23898919aa81a606e085fd458de487d2ca5216678
+53.0	Lead	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Lead	9e98fed0afb4dfa5929fb2fd2e74113de9b07107145e0418035ac815906171bc
+53.0	PricebookEntry	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	cced5815682a7f49267547a14b020c15e2fb507f3f5581280d2877d726d5cbd8
+53.0	Contact	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Contact	46f89e1718810eb8b32c46dde8bd7a46fe7d1a5f8a513159d24ef1b6e8d65a8e
+53.0	Lead	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Lead	80c1c2f2f0c8df7927cb992958a35acaed23fa0bcae7f5cc0bedf6d4bee47d2f
+53.0	PricebookEntry	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	01736b3081a33788a4436d26ee74ea683414265a2f4cb84ff5968032df02e179
+53.0	Contact	boundary-constructor	named	true	true	accepted	25c0ad11feb8c220b16061078593361f61bf168a8c087cf6efd702383b962099
+53.0	Contact	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	22fddea419275eb6155f312b704c0015ee82d837bd617132bf3616e413bde9dd
+53.0	Lead	boundary-constructor	named	true	true	accepted	3e69df23b0400d6a3cabce8f227f628e19a60f31ef7f172d515b0a65044914fc
+53.0	Lead	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	4796e518f99ff30bd77978cabe43c5621f2e38a1c08b60110195ac701e11d0a0
+53.0	PricebookEntry	boundary-constructor	named	true	true	accepted	897136b85155463e9f5d454bfe5c588622d1f9dbedc5d0f7a4203cc3d2a7e739
+53.0	PricebookEntry	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	3a54194d3b2b4b3ab154d1f301d5c84e4c1b8314531f43c6a2a4cc51d6e7726a
+53.0	Contact	boundary-constructor	test-runner	true	true	accepted	cd32fe88cdf0fdd3bea497413467dd1bb773f92a710082484326ea1d4ee1f413
+53.0	Contact	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	5bde44bb2cff7530c746dcf26ea28289bbbca4286a308ca8c7003cc5a5693219
+53.0	Lead	boundary-constructor	test-runner	true	true	accepted	a282c2ec4f58a8ff49805d161e83d645ab027a5b39e74f672dd3263c8db5ed08
+53.0	Lead	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	deb45d409f13086a668b75f590de497a4aa2b52385f9a69195f666d86d512231
+53.0	PricebookEntry	boundary-constructor	test-runner	true	true	accepted	e059b4efe17daa4acedb76c4d9e9309285359b5c07531ba5cdd894121439b270
+53.0	PricebookEntry	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	42a0e6477364cc9caa8ec6216781a899ad97181d520d0d152a4adfe0e5d64604
+54.0	Contact	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 15 with the error:  Field does not exist: SyntheticAbsentField on Contact	f0778ef9a7960ca9773e7c66ffb9d703249666fb06442b1927a4981abcb6cd20
+54.0	Contact	boundary-constructor	anonymous	true	true	accepted	82ee76ba0154ca27f43214d2a150e4c8e0045786457abbcf9b11e46374295bbb
+54.0	Contact	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	6547ab1b73b83258468b3c55b4eb392e7a41231ad3c6abfdf28f0c4f969c5701
+54.0	Lead	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 12 with the error:  Field does not exist: SyntheticAbsentField on Lead	62e68ebcde9441453b191708ce804a8cc57dd450d13d0735d176e555a148252c
+54.0	Lead	boundary-constructor	anonymous	true	true	accepted	f7ad0b8f72c960428b6dcb26f06e19032d2eec894c3a0c0bd6f11b032eb26588
+54.0	Lead	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	488fd14d5fa50f258b15246d6b5032c3febaa498634a7330a4a460d6f10b005a
+54.0	PricebookEntry	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 22 with the error:  Field does not exist: SyntheticAbsentField on PricebookEntry	b696644dcd7ccb1d3f2b9f149388c01dca5cdce59a706cbd4309b8de1df04cc8
+54.0	PricebookEntry	boundary-constructor	anonymous	true	true	accepted	5bc1eb25931f670853d57c9f11a82ec2dbafd6d2f7ca8b1c86cc76b7fe76346d
+54.0	PricebookEntry	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	ddaef64745eb9cb961e182af7d6690ff55cd2f4aec1baff7233ce8ee85119080
+54.0	Contact	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Contact	200752e10fdec911ad2a9bc3f1813c6c3023bfcdc3b4e0a5bbaeee7395299b90
+54.0	Lead	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Lead	9760b3dfe8cdfc02f4fa46d168429632e2e09a97a3790ac16ad5dcc4eea7431c
+54.0	PricebookEntry	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	d9b62cc48580712137ce25592c72d632704cdb681c7b784f7f142ec05c2a67b5
+54.0	Contact	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Contact	fdfca23c72c9c20e4a33e160d4d8623adc8331993cc1e15483c8781713574ab0
+54.0	Lead	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Lead	65fd0c461320e59e33f5fdcd2df01a7f78d54c7a474dce8943f7019621c7730e
+54.0	PricebookEntry	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	00eb0e5f2248af9780ec35b0fdbd1bed18256ef1f910350696eaae9273cc77f9
+54.0	Contact	boundary-constructor	named	true	true	accepted	14fc227f3930fe4505b36eaf5c9740fa179dbebba55bcee56d02a63ea34ac660
+54.0	Contact	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	28648151771ceca46c3e26e7d83b792b03eeb7e770bcae43b5e5a2e98c81dca2
+54.0	Lead	boundary-constructor	named	true	true	accepted	f946a33b2557d5acd953da89b47bee711c3d94e39268ff0f1b2e28c0fa5e2801
+54.0	Lead	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	93d47c0feff4440a22cc044d500fff15906d8efd3dc64f05a2b91d436717dfee
+54.0	PricebookEntry	boundary-constructor	named	true	true	accepted	346ea242651587ed609439b299a471348e1168d3a8689fd00916a67322dc74b0
+54.0	PricebookEntry	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	e39e810c876c6d1f17135be3f7371ae6b05d00e6c9be4e303171b4bc00a42127
+54.0	Contact	boundary-constructor	test-runner	true	true	accepted	7db03d28f528c4962159ce3b1ff91c92a156667e9e1be824a10d8ea45c6efbe9
+54.0	Contact	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	5cc3e40da56e3c6e5dc5a3e0760cbf13e2fc53acd32cd2ed1afc1dabc2e571d7
+54.0	Lead	boundary-constructor	test-runner	true	true	accepted	7185ed9e8de6075b5a2e651d2731a31b39186328c8d0dace44bdc968b9a9eb04
+54.0	Lead	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	e0d5a8aa99fcc5bb2b56bdfd6227e8156a30f3cc1778d7bd459c1ac166ebd027
+54.0	PricebookEntry	boundary-constructor	test-runner	true	true	accepted	95562e97dfb051d825d8d963d2a9b48e2f65ab0a7e1222bfa03558fec21dddd6
+54.0	PricebookEntry	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	82ef6a75aad60e5b5a8525d80b61c3b0a8125fe0024164bad9850772b4392e3c
+55.0	Contact	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 15 with the error:  Field does not exist: SyntheticAbsentField on Contact	f0778ef9a7960ca9773e7c66ffb9d703249666fb06442b1927a4981abcb6cd20
+55.0	Contact	boundary-constructor	anonymous	true	true	accepted	82ee76ba0154ca27f43214d2a150e4c8e0045786457abbcf9b11e46374295bbb
+55.0	Contact	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	6547ab1b73b83258468b3c55b4eb392e7a41231ad3c6abfdf28f0c4f969c5701
+55.0	Lead	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 12 with the error:  Field does not exist: SyntheticAbsentField on Lead	62e68ebcde9441453b191708ce804a8cc57dd450d13d0735d176e555a148252c
+55.0	Lead	boundary-constructor	anonymous	true	true	accepted	f7ad0b8f72c960428b6dcb26f06e19032d2eec894c3a0c0bd6f11b032eb26588
+55.0	Lead	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	488fd14d5fa50f258b15246d6b5032c3febaa498634a7330a4a460d6f10b005a
+55.0	PricebookEntry	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 22 with the error:  Field does not exist: SyntheticAbsentField on PricebookEntry	b696644dcd7ccb1d3f2b9f149388c01dca5cdce59a706cbd4309b8de1df04cc8
+55.0	PricebookEntry	boundary-constructor	anonymous	true	true	accepted	5bc1eb25931f670853d57c9f11a82ec2dbafd6d2f7ca8b1c86cc76b7fe76346d
+55.0	PricebookEntry	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	ddaef64745eb9cb961e182af7d6690ff55cd2f4aec1baff7233ce8ee85119080
+55.0	Contact	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Contact	5cf77771473998f374baf9cae1fe2ed60cf492a984217a6c8aad4c01ac845c65
+55.0	Lead	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Lead	95b119aef80f347a5774f907795113038c7ba5ede1f24bdf669bef99d75c54f7
+55.0	PricebookEntry	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	4419b4954dbc4d1c215e441fb65d96710906e83ac49bac993d080574dc1e655c
+55.0	Contact	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Contact	c505986f1d970fccf34ad2039a2afb30117b70f398114a3fa185b115ee94cce7
+55.0	Lead	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Lead	d59b6cc2d8f84d6cf62f843dc50b0255585419fba58532914d7937aad782c5be
+55.0	PricebookEntry	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	d0056beddb2898f713eee88d254812a5a3c4191b6abedbfb24d34138333cc9f9
+55.0	Contact	boundary-constructor	named	true	true	accepted	f20ad52d34c34bf61290a26dd07d36ed4f43e21be914f6e813d02814a3793c5a
+55.0	Contact	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	9674edc66c62b6dc5a8351db43fa96dccbd2a6facb0e65b8d3eaf398d6a1486e
+55.0	Lead	boundary-constructor	named	true	true	accepted	469c7c58cc6962c3a1b5ad101d2113be030e470d7a319ebdf45ab9a453cb55d2
+55.0	Lead	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	9e6d04891c5d806db4857b20d17e5bfa6ca342254a113f1c43a145b93c74a8cd
+55.0	PricebookEntry	boundary-constructor	named	true	true	accepted	14f15fe7d5fbc32fb6db6327b4ef5305fa818f567a6e80c46eb4fdf343324da4
+55.0	PricebookEntry	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	48f18a35a69b9573437480d8369fb352d490d240d46afc1c8fc019efbddb0fb1
+55.0	Contact	boundary-constructor	test-runner	true	true	accepted	10ef71b6943e22a475678cbdb39c668b5caa23af1cb3cc6940f126d9d45c6839
+55.0	Contact	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	84f19b48871ee5a42a2467f8fff3e778bea032ed2462908783859ed03ba9cfa8
+55.0	Lead	boundary-constructor	test-runner	true	true	accepted	4d2f3bd4c6d2fd206cbb163c0d7e429f0824981bdb3151e4af3b831c3b95bb17
+55.0	Lead	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	c4a761c1c1c05e66ae2f738ec2ed6f54316cc02a4260f8683cb86d1888ec863c
+55.0	PricebookEntry	boundary-constructor	test-runner	true	true	accepted	5c3a3b2193e7dd288025c5e0b77d600936e967422e061af49cf750950a335fd8
+55.0	PricebookEntry	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	0279209687d80b0c9c138c529300dcc668f2e1a45cc60868944aa9f517065731
+56.0	Contact	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 15 with the error:  Field does not exist: SyntheticAbsentField on Contact	f0778ef9a7960ca9773e7c66ffb9d703249666fb06442b1927a4981abcb6cd20
+56.0	Contact	boundary-constructor	anonymous	true	true	accepted	82ee76ba0154ca27f43214d2a150e4c8e0045786457abbcf9b11e46374295bbb
+56.0	Contact	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	6547ab1b73b83258468b3c55b4eb392e7a41231ad3c6abfdf28f0c4f969c5701
+56.0	Lead	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 12 with the error:  Field does not exist: SyntheticAbsentField on Lead	62e68ebcde9441453b191708ce804a8cc57dd450d13d0735d176e555a148252c
+56.0	Lead	boundary-constructor	anonymous	true	true	accepted	f7ad0b8f72c960428b6dcb26f06e19032d2eec894c3a0c0bd6f11b032eb26588
+56.0	Lead	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	488fd14d5fa50f258b15246d6b5032c3febaa498634a7330a4a460d6f10b005a
+56.0	PricebookEntry	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 22 with the error:  Field does not exist: SyntheticAbsentField on PricebookEntry	b696644dcd7ccb1d3f2b9f149388c01dca5cdce59a706cbd4309b8de1df04cc8
+56.0	PricebookEntry	boundary-constructor	anonymous	true	true	accepted	5bc1eb25931f670853d57c9f11a82ec2dbafd6d2f7ca8b1c86cc76b7fe76346d
+56.0	PricebookEntry	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	ddaef64745eb9cb961e182af7d6690ff55cd2f4aec1baff7233ce8ee85119080
+56.0	Contact	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Contact	49e4b28ffafe01d4276382712548782c929ea74a22f30b23213c38160e61713c
+56.0	Lead	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Lead	4016b621a509363a5fc5daec8dc12818815a32efb533e2853d1d0c35b24e2cdb
+56.0	PricebookEntry	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	a6445a0c010fe0fae5d160a2f1dd850e45481159aca1fcf2b02ab4aa92d3dfdb
+56.0	Contact	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Contact	81d4f579af11065742b10ee191e91964ee72079334075d1a5d0a835773415721
+56.0	Lead	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Lead	99b5f035cf0367fd6b18001477ca6c61a41ee394f681d6361d9c1264fdedee58
+56.0	PricebookEntry	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	3cae0f47107af53262ca767031d9ae505fe4cb3c6ceaa59de29b240faee2819d
+56.0	Contact	boundary-constructor	named	true	true	accepted	843510967f76ba24c6cec142396b2806e7764187da88dc4765e9ef0bdb053ffc
+56.0	Contact	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	5629156fc1f4254727c3a34a5208423eca17439b7f8392359f8b8db4556a0337
+56.0	Lead	boundary-constructor	named	true	true	accepted	e2a17a2c1cc061c887f0ae04cb93960b771c68c225e105438b5f375ad4cf571e
+56.0	Lead	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	5033385905aac9d1c855a82800a218c619111a4cca1af0fbe070e7539ae9439e
+56.0	PricebookEntry	boundary-constructor	named	true	true	accepted	cc8b77dc3f52c5fabb451ebf4dac3b6111bd144a2ed0091b2c9aeb52f6faca83
+56.0	PricebookEntry	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	9ff1bd1de7784e2b8b94c096596d488876f8f04d52cebd3022f463467c896849
+56.0	Contact	boundary-constructor	test-runner	true	true	accepted	961d3456339c5b086bf597ff7a1e9b0240dbadc938aa84b2b2e5b442dd309a14
+56.0	Contact	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	59b8f046fbd2fd7c27f5de19bf7186737078c100e7a7baabfb1be3c2be4fb192
+56.0	Lead	boundary-constructor	test-runner	true	true	accepted	cbc407817d79302f2155eea449c83c3756b49b5aef5fb2b07118de556d3d19ec
+56.0	Lead	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	7c0893b46708e68d577264784f54fb5936ce0739033281cdf6723b836a7f14c3
+56.0	PricebookEntry	boundary-constructor	test-runner	true	true	accepted	eda2d35b39e0ce40a7c869906e0fc1420e3d5d00e77e8cb9ce6ca0a0d6cfdee6
+56.0	PricebookEntry	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	005151af13765c682df294cf5cbb2789bb3bd1dd6c57430873b88b2b4a548874
+57.0	Contact	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 15 with the error:  Field does not exist: SyntheticAbsentField on Contact	f0778ef9a7960ca9773e7c66ffb9d703249666fb06442b1927a4981abcb6cd20
+57.0	Contact	boundary-constructor	anonymous	true	true	accepted	82ee76ba0154ca27f43214d2a150e4c8e0045786457abbcf9b11e46374295bbb
+57.0	Contact	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	6547ab1b73b83258468b3c55b4eb392e7a41231ad3c6abfdf28f0c4f969c5701
+57.0	Lead	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 12 with the error:  Field does not exist: SyntheticAbsentField on Lead	62e68ebcde9441453b191708ce804a8cc57dd450d13d0735d176e555a148252c
+57.0	Lead	boundary-constructor	anonymous	true	true	accepted	f7ad0b8f72c960428b6dcb26f06e19032d2eec894c3a0c0bd6f11b032eb26588
+57.0	Lead	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	488fd14d5fa50f258b15246d6b5032c3febaa498634a7330a4a460d6f10b005a
+57.0	PricebookEntry	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 22 with the error:  Field does not exist: SyntheticAbsentField on PricebookEntry	b696644dcd7ccb1d3f2b9f149388c01dca5cdce59a706cbd4309b8de1df04cc8
+57.0	PricebookEntry	boundary-constructor	anonymous	true	true	accepted	5bc1eb25931f670853d57c9f11a82ec2dbafd6d2f7ca8b1c86cc76b7fe76346d
+57.0	PricebookEntry	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	ddaef64745eb9cb961e182af7d6690ff55cd2f4aec1baff7233ce8ee85119080
+57.0	Contact	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Contact	a7b9f56d7a1913514b354c2254753f5d5aeffbcad7e16ff3179bd8a6af87c5dd
+57.0	Lead	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Lead	f9e0454494d21186726b6d3a4e1336ea61987915be49e6e3e1b4bbbda6e9a9fb
+57.0	PricebookEntry	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	4ef2642e702f9fefe7332c42373db44026f30b7cc490cddfdc63729ac961f8e5
+57.0	Contact	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Contact	4d329b8604f2db1109726043f5f5f55590669c6644806c0940164bf08c302657
+57.0	Lead	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Lead	a7fe0c1d223266ccbb96a6b10dfa6cf8b9a6fcc3f730484c71c5c757f8f8ca84
+57.0	PricebookEntry	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	65b54c431d31c8cb821bf29b31322ff92faeefb16d810948ed57df36712fcb39
+57.0	Contact	boundary-constructor	named	true	true	accepted	d47968549220477a99697694a14fe9cd0b09af7601234996cdb10ea3b1b236ec
+57.0	Contact	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	0e5d18f1dd32da848861eecce38ac02b827b98e5cb5d391a8153819117714017
+57.0	Lead	boundary-constructor	named	true	true	accepted	e5731973ae952d5bc63325a871e1559b8589bd02cd034e822f491d69180039b0
+57.0	Lead	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	1ac35d83cc55085ab3e3e4baea82d07013789e4ff180ca9b0e5f169f3da155e6
+57.0	PricebookEntry	boundary-constructor	named	true	true	accepted	7ff919cfccb1fcd20623f30f8b5066cf1ef8e5d39baa33bcfd82a55f47ea0c2e
+57.0	PricebookEntry	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	859e906bc3a1953b9451aad1cafb09f0b514c8125f18ad3fafbdccd410b691c9
+57.0	Contact	boundary-constructor	test-runner	true	true	accepted	c4ad605c7734e1f795c769a7a3b805c7f890b46528e98dcfd471ade4479af137
+57.0	Contact	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	12a7ce27cd3e6dfa81968d4d3d362c436d40d0673616afb041f48888660d6ada
+57.0	Lead	boundary-constructor	test-runner	true	true	accepted	00faaa360e9087142459bfa85b89abb37debb846ac43965dc8caeb2ece848809
+57.0	Lead	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	61876ef036b7f2b6a9a36b9f6aa6a158e5d5a8b96d8e6d7aa4718328da98f5a8
+57.0	PricebookEntry	boundary-constructor	test-runner	true	true	accepted	302b84cbc2822e0473ca5be1ab913e120ebc436ae0afbbd9d1f20d57836e7444
+57.0	PricebookEntry	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	6dba9369693e6ff7f3f76bc4e237cfe510567b7871bd6896b67d1156d78a5b89
+58.0	Contact	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 15 with the error:  Field does not exist: SyntheticAbsentField on Contact	f0778ef9a7960ca9773e7c66ffb9d703249666fb06442b1927a4981abcb6cd20
+58.0	Contact	boundary-constructor	anonymous	true	true	accepted	82ee76ba0154ca27f43214d2a150e4c8e0045786457abbcf9b11e46374295bbb
+58.0	Contact	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	6547ab1b73b83258468b3c55b4eb392e7a41231ad3c6abfdf28f0c4f969c5701
+58.0	Lead	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 12 with the error:  Field does not exist: SyntheticAbsentField on Lead	62e68ebcde9441453b191708ce804a8cc57dd450d13d0735d176e555a148252c
+58.0	Lead	boundary-constructor	anonymous	true	true	accepted	f7ad0b8f72c960428b6dcb26f06e19032d2eec894c3a0c0bd6f11b032eb26588
+58.0	Lead	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	488fd14d5fa50f258b15246d6b5032c3febaa498634a7330a4a460d6f10b005a
+58.0	PricebookEntry	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 22 with the error:  Field does not exist: SyntheticAbsentField on PricebookEntry	b696644dcd7ccb1d3f2b9f149388c01dca5cdce59a706cbd4309b8de1df04cc8
+58.0	PricebookEntry	boundary-constructor	anonymous	true	true	accepted	5bc1eb25931f670853d57c9f11a82ec2dbafd6d2f7ca8b1c86cc76b7fe76346d
+58.0	PricebookEntry	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	ddaef64745eb9cb961e182af7d6690ff55cd2f4aec1baff7233ce8ee85119080
+58.0	Contact	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Contact	cfc8cc2a9bb11790e7e441006c66752922e24251db4cf6b4fb91550dc2df97ee
+58.0	Lead	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Lead	5319c22f0c2d0308410fc736727efeb95d2f693c765b65bf453c33661370433d
+58.0	PricebookEntry	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	6a88ee7b99c881f3c0d3ba00d4e8492299cfa2e3c7870d8130321dc7454289bb
+58.0	Contact	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Contact	7e92f7a5973cc617a1a62fa59c1e5d3c067239b28de3e06220c3c2fc0b9f3544
+58.0	Lead	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Lead	dcf47ea64a2f591ab002714373dd2e45d0ce9823dc633bd63b72868c60e30221
+58.0	PricebookEntry	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	6ae5d9d0412278f4f86e5e1f53916fc7bfdadb644d90e479b3b05fb40ebe7537
+58.0	Contact	boundary-constructor	named	true	true	accepted	3055c84e41be82407ae8dc3eb14c5ed209f64dc58ebba685e59a7a1ad6fb33f9
+58.0	Contact	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	8ff7bfbb29028c438c8ea577930b1ce2b3b163963e10c0ef42ad3b01a390d6f5
+58.0	Lead	boundary-constructor	named	true	true	accepted	a0b8a585c63c3de69cb3c84c1a5b6e4b7a856627202ab048c4a2de1e77ef573e
+58.0	Lead	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	13160ba2a11d33526ee0c3510bac16f91793f4c3217956b4690af0210979e7a3
+58.0	PricebookEntry	boundary-constructor	named	true	true	accepted	25c56c022c88e3212a2a5e3efd0a61a74c5d7269323d37fe392fe71c332ef17d
+58.0	PricebookEntry	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	9cd867f50b8d2cefce2204248db0d43e128c3064536cf8e5f3efb45879b63a61
+58.0	Contact	boundary-constructor	test-runner	true	true	accepted	cefe3f97360e135133dc166917b5250fef49f814184eb1391d209e4e264f9d87
+58.0	Contact	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	02257f024732b001253c97e4d7d8e0a7bfa9de3002371558695d9dd415a42c95
+58.0	Lead	boundary-constructor	test-runner	true	true	accepted	171289736b00adddca913d3f07a18497def4374d15b8799e83585c139e68e34c
+58.0	Lead	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	77c48e01d86b8337d86c5c6d6a82b1f114e4d2fe0b6c87169b5f783aa917a732
+58.0	PricebookEntry	boundary-constructor	test-runner	true	true	accepted	967fca304ee309c850d669def7e88b63149599cf9072a5b127afa6c441b5bc4c
+58.0	PricebookEntry	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	215d25517bdb23e2afaa9f7336f9f21b251b26281b4dfdb084b8978367d534bb
+59.0	Contact	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 15 with the error:  Field does not exist: SyntheticAbsentField on Contact	f0778ef9a7960ca9773e7c66ffb9d703249666fb06442b1927a4981abcb6cd20
+59.0	Contact	boundary-constructor	anonymous	true	true	accepted	82ee76ba0154ca27f43214d2a150e4c8e0045786457abbcf9b11e46374295bbb
+59.0	Contact	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	6547ab1b73b83258468b3c55b4eb392e7a41231ad3c6abfdf28f0c4f969c5701
+59.0	Lead	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 12 with the error:  Field does not exist: SyntheticAbsentField on Lead	62e68ebcde9441453b191708ce804a8cc57dd450d13d0735d176e555a148252c
+59.0	Lead	boundary-constructor	anonymous	true	true	accepted	f7ad0b8f72c960428b6dcb26f06e19032d2eec894c3a0c0bd6f11b032eb26588
+59.0	Lead	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	488fd14d5fa50f258b15246d6b5032c3febaa498634a7330a4a460d6f10b005a
+59.0	PricebookEntry	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 22 with the error:  Field does not exist: SyntheticAbsentField on PricebookEntry	b696644dcd7ccb1d3f2b9f149388c01dca5cdce59a706cbd4309b8de1df04cc8
+59.0	PricebookEntry	boundary-constructor	anonymous	true	true	accepted	5bc1eb25931f670853d57c9f11a82ec2dbafd6d2f7ca8b1c86cc76b7fe76346d
+59.0	PricebookEntry	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	ddaef64745eb9cb961e182af7d6690ff55cd2f4aec1baff7233ce8ee85119080
+59.0	Contact	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Contact	dab5357cc0682be547b66de15fd54571c02d0d787b0f80b6c3fcb1851eb06a0d
+59.0	Lead	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Lead	70af90ad6a8c132111c81177f6a3010ec0fe87b0dfadab31b35f2d007d4afde5
+59.0	PricebookEntry	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	ff4f80759415df43ef052f94de2d9c3601947effa77fc8bcfe5d3c9ef305ceff
+59.0	Contact	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Contact	5ae7cbffb0170916ddf2fd775a151f8eb6e50337688d9f8b57d5c897096d2c5a
+59.0	Lead	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Lead	07288057b41aad368dfd84bf9e54265d86b05984cf060708b9caeb13000bdd94
+59.0	PricebookEntry	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	86f5e80b22dbcbd597a27cf87b6291331caf564624b665a977c5615d5f68f263
+59.0	Contact	boundary-constructor	named	true	true	accepted	9fedb7bf9fcbc4e48cb532f1a65f5a6d81b7ed1ffc29e39e68b961aa204a1b8b
+59.0	Contact	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	323ec490843a7c74834e6b62ecde33647124aa0ff5800d74be09af6317fa16bc
+59.0	Lead	boundary-constructor	named	true	true	accepted	8ead5d339e3270bcc1c0b2f2999925491699b328bfe51af0828dde7760ceef25
+59.0	Lead	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	057006c8b85d68f8f7950673d8d024257a90d078ed94964224d6d2aa25ecf480
+59.0	PricebookEntry	boundary-constructor	named	true	true	accepted	c62383123f89aeae297b0061eacfe7af6f7d2d6ab876709c1ea1585cd9a4b03e
+59.0	PricebookEntry	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	e244e421c0643420fe6e849e1705f4b9998a6e6f3c905b35a507e5c7e9c4b963
+59.0	Contact	boundary-constructor	test-runner	true	true	accepted	d569481455753b56dd3f84364706ad2c6331a83f420aef84fd9a92a56a07ada7
+59.0	Contact	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	e2df53ac75786388cc2ca24101684dfcbe2ec4de8b3258186ddef908316b6fea
+59.0	Lead	boundary-constructor	test-runner	true	true	accepted	288c4470f43b4f2b23888dfa34d9c515ae0ecf96f4cd1cf2bddb44925805c0bc
+59.0	Lead	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	964600cdc7551bf9f2680115cc7a6b897d7ca8826b7fd7b10aa223576ea656e8
+59.0	PricebookEntry	boundary-constructor	test-runner	true	true	accepted	6e3e8273181169dc9a750f73667a5f90a3520da31cd1679433ed182c0b151583
+59.0	PricebookEntry	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	7b14d7b25c1db08161eb880cf2db354d48c88f4558471f96b80e7ad369068ee0
+60.0	Contact	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 15 with the error:  Field does not exist: SyntheticAbsentField on Contact	f0778ef9a7960ca9773e7c66ffb9d703249666fb06442b1927a4981abcb6cd20
+60.0	Contact	boundary-constructor	anonymous	true	true	accepted	82ee76ba0154ca27f43214d2a150e4c8e0045786457abbcf9b11e46374295bbb
+60.0	Contact	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	6547ab1b73b83258468b3c55b4eb392e7a41231ad3c6abfdf28f0c4f969c5701
+60.0	Lead	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 12 with the error:  Field does not exist: SyntheticAbsentField on Lead	62e68ebcde9441453b191708ce804a8cc57dd450d13d0735d176e555a148252c
+60.0	Lead	boundary-constructor	anonymous	true	true	accepted	f7ad0b8f72c960428b6dcb26f06e19032d2eec894c3a0c0bd6f11b032eb26588
+60.0	Lead	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	488fd14d5fa50f258b15246d6b5032c3febaa498634a7330a4a460d6f10b005a
+60.0	PricebookEntry	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 22 with the error:  Field does not exist: SyntheticAbsentField on PricebookEntry	b696644dcd7ccb1d3f2b9f149388c01dca5cdce59a706cbd4309b8de1df04cc8
+60.0	PricebookEntry	boundary-constructor	anonymous	true	true	accepted	5bc1eb25931f670853d57c9f11a82ec2dbafd6d2f7ca8b1c86cc76b7fe76346d
+60.0	PricebookEntry	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	ddaef64745eb9cb961e182af7d6690ff55cd2f4aec1baff7233ce8ee85119080
+60.0	Contact	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Contact	09c3bbfaef207844de3f029e879a7f3231f704186d0436379b6cc9fbf122f117
+60.0	Lead	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Lead	f4b7220bd2f63484e4cfc3de077fa1b9a7afeff342f36514df7cc12962293370
+60.0	PricebookEntry	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	48d3f7aaafd02273d28880a645db71a20d91a54ea5805e42efd9fa41350d97c7
+60.0	Contact	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Contact	63e477f6370315ffd7605da26786bcbce7d03203376c970af16fba7b63467d02
+60.0	Lead	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Lead	c7c35c86e6e11dfbd6f141ad386117ddd1f5a2e538a0ef2d48307ef8b801f8fa
+60.0	PricebookEntry	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	4dfed9b487d45ee2081190d031006dbeedc81c26122e7701ac2ad6466c225851
+60.0	Contact	boundary-constructor	named	true	true	accepted	6d0df8ab6f641f97da33b34cd3d41cace81a882b190ff0e08b31641382605f81
+60.0	Contact	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	177e2d1a6ef62ec3693b346a62950c9997ebd34f71e44721c80af4a1881e493a
+60.0	Lead	boundary-constructor	named	true	true	accepted	f2fdcb891037cff282cf899b1bfcdee84441ee95bed626847b8e2426c01a335c
+60.0	Lead	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	4b27ec2cd54e37fd5b3d47ad0587418ef725de3d68f08cbcd78eca8ff0215a20
+60.0	PricebookEntry	boundary-constructor	named	true	true	accepted	268f94b49e6b838574acf57cd6c7be8aa87f9af89f41d981ef12932b62f06606
+60.0	PricebookEntry	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	d5c3e836ead8a06244389404ede8c0b9f41006064fe2c1966b7c5c67005b6c15
+60.0	Contact	boundary-constructor	test-runner	true	true	accepted	565e002777e23c579621894de3056704b8a11a4f7c8f107089cc41b6723f6802
+60.0	Contact	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	11f9a107c285d1c4cb4b826842e30c635fbf00099f5c11823c058d8df7663c48
+60.0	Lead	boundary-constructor	test-runner	true	true	accepted	b0f44a10ffc54c47976f349dfb2e21faab5a1e9dfddfea2b1063dc8bfa76e108
+60.0	Lead	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	d54da856dd85801c5f78e1b4cc24f08ca9bbb24c8482c0e26262a80175f127d4
+60.0	PricebookEntry	boundary-constructor	test-runner	true	true	accepted	bab27dbedc75c3371b51d900f139b39b8733ab1faf87c8e1863ba82d014110f5
+60.0	PricebookEntry	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	0ee2dc2bbd4d1f4faaacb3a795802c44fc13fe024f5eca709cc699d8609deae2
+61.0	Contact	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 15 with the error:  Field does not exist: SyntheticAbsentField on Contact	f0778ef9a7960ca9773e7c66ffb9d703249666fb06442b1927a4981abcb6cd20
+61.0	Contact	boundary-constructor	anonymous	true	true	accepted	82ee76ba0154ca27f43214d2a150e4c8e0045786457abbcf9b11e46374295bbb
+61.0	Contact	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	6547ab1b73b83258468b3c55b4eb392e7a41231ad3c6abfdf28f0c4f969c5701
+61.0	Lead	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 12 with the error:  Field does not exist: SyntheticAbsentField on Lead	62e68ebcde9441453b191708ce804a8cc57dd450d13d0735d176e555a148252c
+61.0	Lead	boundary-constructor	anonymous	true	true	accepted	f7ad0b8f72c960428b6dcb26f06e19032d2eec894c3a0c0bd6f11b032eb26588
+61.0	Lead	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	488fd14d5fa50f258b15246d6b5032c3febaa498634a7330a4a460d6f10b005a
+61.0	PricebookEntry	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 22 with the error:  Field does not exist: SyntheticAbsentField on PricebookEntry	b696644dcd7ccb1d3f2b9f149388c01dca5cdce59a706cbd4309b8de1df04cc8
+61.0	PricebookEntry	boundary-constructor	anonymous	true	true	accepted	5bc1eb25931f670853d57c9f11a82ec2dbafd6d2f7ca8b1c86cc76b7fe76346d
+61.0	PricebookEntry	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	ddaef64745eb9cb961e182af7d6690ff55cd2f4aec1baff7233ce8ee85119080
+61.0	Contact	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Contact	1ba502d13d113ec8b23843aafee636efc8a60dbea05b295e383ba10f9b925644
+61.0	Lead	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Lead	522f96c85864943d3accacd7f6a9afdf46bdfeffb334316d928074036f5fc383
+61.0	PricebookEntry	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	6302315747b318c418b506297f4b043246b16f0038b8ad85cc561e06584831a7
+61.0	Contact	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Contact	362e4cf34af4154bde0b5b5f9563e678dad2b83a228654475d4b06bab66fc775
+61.0	Lead	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Lead	6cd326a8393a1e8942d75881f620e314bd6996c2763b84e3c00bc6dfb1a3ef16
+61.0	PricebookEntry	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	110d290fcb559db96d565d7a0523b420e0cffe12d945a1af0402950287cd9ea8
+61.0	Contact	boundary-constructor	named	true	true	accepted	a9c859d65eb210a62d9fda3aecae691ef8db263e8ae4f7d15ae7c48afae5fad1
+61.0	Contact	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	d3f5389d200fc470b6fcc1f15b35e82cd45cb0d0ac68999d2bcadd7be34876de
+61.0	Lead	boundary-constructor	named	true	true	accepted	668e0926e95efd8cd1cfc377bee90f92c62cb892430d1e321a84a68d9d2b38d5
+61.0	Lead	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	8c05042e9a858b0500e2ff607ea65ae3ec092c40c645c3552c7b921d45f61a47
+61.0	PricebookEntry	boundary-constructor	named	true	true	accepted	36914e25a771b09e7e56159e9511255e1d93c06ddc6ef171e55bc838ad0b9b3e
+61.0	PricebookEntry	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	2c22f01a448bb7ef1a2f1aa6ab54db3f2aa27cdf25911af2870d364bd7b4fb6f
+61.0	Contact	boundary-constructor	test-runner	true	true	accepted	6b999f371768f2b39f7f12c145087a434836ea2f24f0605da56f30f1a3801c3a
+61.0	Contact	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	173d257b6ed168e56b11c87ee6190f21fe782c887bb5973c1fcda71cb9498a7a
+61.0	Lead	boundary-constructor	test-runner	true	true	accepted	40ae3cd5c0e9e7cd94055381e150f9c60fe51ce273199cf64718ef4eeb797ac8
+61.0	Lead	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	4ec5a5a830ad4040ad123f0e05bd0db35930360d761e7e750034b771b9698afd
+61.0	PricebookEntry	boundary-constructor	test-runner	true	true	accepted	2d6f214cb3ffdb33bdcfa2d1e029e17166ef86f24d9d9608ec12fae80fa424ef
+61.0	PricebookEntry	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	df24bb22f89f4a6787dc7a6f1a859bfb41a80a7ec2e85d57bebfaaaddaffa613
+63.0	Contact	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 15 with the error:  Field does not exist: SyntheticAbsentField on Contact	f0778ef9a7960ca9773e7c66ffb9d703249666fb06442b1927a4981abcb6cd20
+63.0	Contact	boundary-constructor	anonymous	true	true	accepted	82ee76ba0154ca27f43214d2a150e4c8e0045786457abbcf9b11e46374295bbb
+63.0	Contact	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	6547ab1b73b83258468b3c55b4eb392e7a41231ad3c6abfdf28f0c4f969c5701
+63.0	Lead	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 12 with the error:  Field does not exist: SyntheticAbsentField on Lead	62e68ebcde9441453b191708ce804a8cc57dd450d13d0735d176e555a148252c
+63.0	Lead	boundary-constructor	anonymous	true	true	accepted	f7ad0b8f72c960428b6dcb26f06e19032d2eec894c3a0c0bd6f11b032eb26588
+63.0	Lead	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	488fd14d5fa50f258b15246d6b5032c3febaa498634a7330a4a460d6f10b005a
+63.0	PricebookEntry	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 22 with the error:  Field does not exist: SyntheticAbsentField on PricebookEntry	b696644dcd7ccb1d3f2b9f149388c01dca5cdce59a706cbd4309b8de1df04cc8
+63.0	PricebookEntry	boundary-constructor	anonymous	true	true	accepted	5bc1eb25931f670853d57c9f11a82ec2dbafd6d2f7ca8b1c86cc76b7fe76346d
+63.0	PricebookEntry	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	ddaef64745eb9cb961e182af7d6690ff55cd2f4aec1baff7233ce8ee85119080
+63.0	Contact	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Contact	49bb16c46528b076004ae442f0cf04a491ea78b5090c2a322d3cfb279cb0ead3
+63.0	Lead	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Lead	e9bb53e3c0375eccbf970758da1dfc24475ec2466d2229997abda960507e8cb2
+63.0	PricebookEntry	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	0e26c56a5cfdbc0dc81856f883de4cfa8fa70d52b76a4a1b0aeff733912f9303
+63.0	Contact	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Contact	71af624a5b4833dd57b02866fc060c86e0b26c25743dc8ad13edcd2b6ede44bd
+63.0	Lead	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Lead	4960cca21dc5edd810cc666d0f9e630e845fa945fd285934b9d95ce9f2b155bb
+63.0	PricebookEntry	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	2437ff36e884b422bcbed505914047f4da26afe2c0f2e7e5463a01aa63697ecb
+63.0	Contact	boundary-constructor	named	true	true	accepted	91f918cba86661541961edf20e26a338a64257503da40f921d6091a5f78a9388
+63.0	Contact	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	d7bce50cb6001b0254238333e3b43074ceddc475cf402f8a68589fb327a3194e
+63.0	Lead	boundary-constructor	named	true	true	accepted	fb23e06f1837a5df8bb6de89364821dbbe5b57a971de1dd66af9c6894f05d189
+63.0	Lead	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	5517002dfc09c87f572c061d0232972a2da5cac64d9fa2f6d83cee5c7cbb1e0c
+63.0	PricebookEntry	boundary-constructor	named	true	true	accepted	0b25e5f61a6ef6ea71321f499a1bd1b4538e122764d1700138e5331e953abe31
+63.0	PricebookEntry	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	22f78442c4fd3b5cb8ee5495217ae4176cc8953c9a54891f8f158c4aaa752512
+63.0	Contact	boundary-constructor	test-runner	true	true	accepted	e62a29b39d1a8328505d1267a9ac204ab2159191a40234d7325a5b8f3e472acd
+63.0	Contact	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	fe5f85697fc3fe5bd64de5a3a4d7191c5d853e17604f99cb65d509c6852c6435
+63.0	Lead	boundary-constructor	test-runner	true	true	accepted	ecef155ca96873b1e9e10945a3f01f35baf6f7c02dda31ff9c46e8fe1485e065
+63.0	Lead	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	97a3727443ee6ae1d31f9df584e80e851e3384523d7f8e2ee8b10c41dcd9fb5a
+63.0	PricebookEntry	boundary-constructor	test-runner	true	true	accepted	dd3f2e6d9f07b425926e356a57e45827dc2935b34e87e370adae0a99f3435826
+63.0	PricebookEntry	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	ac8c68714840ffec51fd7f5eaf718060265a78bbdcd229ddb8545f4e5b843b82
+64.0	Contact	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 15 with the error:  Field does not exist: SyntheticAbsentField on Contact	f0778ef9a7960ca9773e7c66ffb9d703249666fb06442b1927a4981abcb6cd20
+64.0	Contact	boundary-constructor	anonymous	true	true	accepted	82ee76ba0154ca27f43214d2a150e4c8e0045786457abbcf9b11e46374295bbb
+64.0	Contact	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	6547ab1b73b83258468b3c55b4eb392e7a41231ad3c6abfdf28f0c4f969c5701
+64.0	Lead	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 12 with the error:  Field does not exist: SyntheticAbsentField on Lead	62e68ebcde9441453b191708ce804a8cc57dd450d13d0735d176e555a148252c
+64.0	Lead	boundary-constructor	anonymous	true	true	accepted	f7ad0b8f72c960428b6dcb26f06e19032d2eec894c3a0c0bd6f11b032eb26588
+64.0	Lead	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	488fd14d5fa50f258b15246d6b5032c3febaa498634a7330a4a460d6f10b005a
+64.0	PricebookEntry	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 22 with the error:  Field does not exist: SyntheticAbsentField on PricebookEntry	b696644dcd7ccb1d3f2b9f149388c01dca5cdce59a706cbd4309b8de1df04cc8
+64.0	PricebookEntry	boundary-constructor	anonymous	true	true	accepted	5bc1eb25931f670853d57c9f11a82ec2dbafd6d2f7ca8b1c86cc76b7fe76346d
+64.0	PricebookEntry	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	ddaef64745eb9cb961e182af7d6690ff55cd2f4aec1baff7233ce8ee85119080
+64.0	Contact	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Contact	544495b9e8eea6a15e74d2614ef8b9b5977fccce8a77d2907d0594e0a8a523ad
+64.0	Lead	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Lead	2e32ba9ff67d019a41df5df46d21176ff09ab3c90ed030b80f6688585f5eda5c
+64.0	PricebookEntry	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	dae8633c5b0463134b841f043d06f2fda2911fd54d63d00e023550636bb04495
+64.0	Contact	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Contact	9f25966ae28839c6c2d1f688147be4050c861a1e25cf6b6a72b8c1aa92ae5d11
+64.0	Lead	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Lead	0497e19b7fcca1bc3969f51db4e10ed62de568e7ff787c33e760b7a68364a99c
+64.0	PricebookEntry	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	4c8a457f346fe5272bfeeed60cc7fde3313e0f27e7832141aa1d9c5831d6dd8e
+64.0	Contact	boundary-constructor	named	true	true	accepted	d49be87ac04a9f629863f2f4ca84d171c05adbe1d693adbfb0c753d172a79b17
+64.0	Contact	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	da90a5fb52e9b4eea1e994c14ee4195e833ab28c995937d58d525f060b18dc03
+64.0	Lead	boundary-constructor	named	true	true	accepted	ae1468f4f0b10eb706dbd06c31178f3c385936dd624831cbc2d7477f1616c4e1
+64.0	Lead	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	9d1750d083c6999e2ab27dafd32349ab4d09d03376d3af39bcbe262a75d4cff0
+64.0	PricebookEntry	boundary-constructor	named	true	true	accepted	08e83d24175fc0ecfeb82dccc790a5049fe3cdd0c0157ab594cbb0baf18f58e3
+64.0	PricebookEntry	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	7251cc1ae0862305b5e88f3daea9c94a072b5b5d0bc7d8f94776b816defca940
+64.0	Contact	boundary-constructor	test-runner	true	true	accepted	6f1b04541ee0d7e13f714f34657aa7a370d08d8418247683d25a12824a483b35
+64.0	Contact	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	1f738f3cdfdf91a4d33236e3b823ee9d72558bf2b8816613c9ba02f06078f0f6
+64.0	Lead	boundary-constructor	test-runner	true	true	accepted	7a48d23a61c055621bc66fade9e9e191402ad6c7f1e70d24544b6d53eee61181
+64.0	Lead	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	e03d4ccdc3401cff06e5094213412f1e727b7656aec61c3d6d970fcc2f276515
+64.0	PricebookEntry	boundary-constructor	test-runner	true	true	accepted	bfbf56cea64b593e2af3159f4019b628e14f5c5c883ce8fb8a547b52532c26b3
+64.0	PricebookEntry	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	fe33630d20e5760065e604f7fa71fdcac27fc80f90fe9509b9e0f88c44ffb4c6
+65.0	Contact	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 15 with the error:  Field does not exist: SyntheticAbsentField on Contact	f0778ef9a7960ca9773e7c66ffb9d703249666fb06442b1927a4981abcb6cd20
+65.0	Contact	boundary-constructor	anonymous	true	true	accepted	82ee76ba0154ca27f43214d2a150e4c8e0045786457abbcf9b11e46374295bbb
+65.0	Contact	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	6547ab1b73b83258468b3c55b4eb392e7a41231ad3c6abfdf28f0c4f969c5701
+65.0	Lead	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 12 with the error:  Field does not exist: SyntheticAbsentField on Lead	62e68ebcde9441453b191708ce804a8cc57dd450d13d0735d176e555a148252c
+65.0	Lead	boundary-constructor	anonymous	true	true	accepted	f7ad0b8f72c960428b6dcb26f06e19032d2eec894c3a0c0bd6f11b032eb26588
+65.0	Lead	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	488fd14d5fa50f258b15246d6b5032c3febaa498634a7330a4a460d6f10b005a
+65.0	PricebookEntry	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 22 with the error:  Field does not exist: SyntheticAbsentField on PricebookEntry	b696644dcd7ccb1d3f2b9f149388c01dca5cdce59a706cbd4309b8de1df04cc8
+65.0	PricebookEntry	boundary-constructor	anonymous	true	true	accepted	5bc1eb25931f670853d57c9f11a82ec2dbafd6d2f7ca8b1c86cc76b7fe76346d
+65.0	PricebookEntry	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	ddaef64745eb9cb961e182af7d6690ff55cd2f4aec1baff7233ce8ee85119080
+65.0	Contact	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Contact	d8250d5c3a1d022cf672e7b52d00c532d922c31add0948838371ffdfe66039c6
+65.0	Lead	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Lead	c9bc1915d310c74d0e8c6da0ddd32f7fa40eb4ccc183628eecd3c056de576cd7
+65.0	PricebookEntry	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	303cb85d2ce118e9aa5f08d1b80f45076f99688fe25ff8d1f939d102be49980f
+65.0	Contact	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Contact	b27f92ee7e93b52610cc4ed31d7d8e0e7ab062dd855d3f0df8d3bb92cd119770
+65.0	Lead	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Lead	564b4a1a4cbc24e6393c72a6bf73444ff7293b34ebc794d9e26774739595271b
+65.0	PricebookEntry	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	c5acf7e70af0cb3823503f24fac93a97fe22752bdc6c6cf6819708c83a4e4022
+65.0	Contact	boundary-constructor	named	true	true	accepted	8eb609b7af41372083758a47f19b6fa83135dced7469e3aa2438e3a55cce1f7b
+65.0	Contact	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	40b780135f72e04d43332b55b084f747b121ca08f83c5629813a3850fe086bf1
+65.0	Lead	boundary-constructor	named	true	true	accepted	9eac737a047f4d9518ad3236c3e5aa5ff4a366af4de73eca8e78afd03c3bdde7
+65.0	Lead	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	670b41cde95794ad54d339f414d5a46d7552374569929b10617539f68284ccf2
+65.0	PricebookEntry	boundary-constructor	named	true	true	accepted	35847ce5975bbb26e27df68caf5a172101e6538c74cddd07302eb53fe4a93434
+65.0	PricebookEntry	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	6db9f0dc333eeb5221ddd0923ae0f4a35c27d6e95e77cab2d3332416df34ba4c
+65.0	Contact	boundary-constructor	test-runner	true	true	accepted	cd959c15e0cf97b1d0665d007a4326108d829e8ee11fbb9a288706a675a7c731
+65.0	Contact	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	c36e8ccfd40ca7d15582f8a774092de61ae0fc6cbe459ae0ebd6b79e22777483
+65.0	Lead	boundary-constructor	test-runner	true	true	accepted	5d915e86af2c93b371f25976dbae38e7da8808ce45760c013232cb16591acd66
+65.0	Lead	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	69c8c9e4a788b76a9394522d4757908c61beccebceaa5a21eeafe9063299395a
+65.0	PricebookEntry	boundary-constructor	test-runner	true	true	accepted	5ea1a09de9090d8cd0245fb243ad10cb011184ae78d995ad07ed2eb359c1b264
+65.0	PricebookEntry	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	8a4da3bf6b57ec26d9d8d2b660b41ca3f878705e56d96b8f8bd7960189380df6
+66.0	Contact	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 15 with the error:  Field does not exist: SyntheticAbsentField on Contact	f0778ef9a7960ca9773e7c66ffb9d703249666fb06442b1927a4981abcb6cd20
+66.0	Contact	boundary-constructor	anonymous	true	true	accepted	82ee76ba0154ca27f43214d2a150e4c8e0045786457abbcf9b11e46374295bbb
+66.0	Contact	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	6547ab1b73b83258468b3c55b4eb392e7a41231ad3c6abfdf28f0c4f969c5701
+66.0	Lead	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 12 with the error:  Field does not exist: SyntheticAbsentField on Lead	62e68ebcde9441453b191708ce804a8cc57dd450d13d0735d176e555a148252c
+66.0	Lead	boundary-constructor	anonymous	true	true	accepted	f7ad0b8f72c960428b6dcb26f06e19032d2eec894c3a0c0bd6f11b032eb26588
+66.0	Lead	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	488fd14d5fa50f258b15246d6b5032c3febaa498634a7330a4a460d6f10b005a
+66.0	PricebookEntry	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 22 with the error:  Field does not exist: SyntheticAbsentField on PricebookEntry	b696644dcd7ccb1d3f2b9f149388c01dca5cdce59a706cbd4309b8de1df04cc8
+66.0	PricebookEntry	boundary-constructor	anonymous	true	true	accepted	5bc1eb25931f670853d57c9f11a82ec2dbafd6d2f7ca8b1c86cc76b7fe76346d
+66.0	PricebookEntry	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	ddaef64745eb9cb961e182af7d6690ff55cd2f4aec1baff7233ce8ee85119080
+66.0	Contact	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Contact	b2580277dd2315e6cac26c61a7ede5b2b0aceb18fd6f0b13d731567fad18311c
+66.0	Lead	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Lead	6408a11bf399bfc2881e77fa18969d54d2464b08340e13a14d761e869cff85d0
+66.0	PricebookEntry	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	c7ea007418ac58def989f8cb6da3709e3e8236f29076a947c97444031c161369
+66.0	Contact	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Contact	863a503dff6bc9d0b4cab15ffb494941c6fc95b2fa673a1c61d2fcb60dd6fc26
+66.0	Lead	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Lead	a1e7ac30ec38340f17ecf78d8532c66ff45d14db704beb46eb478c29d6837dee
+66.0	PricebookEntry	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	dd2812253c023429365f13d2915497ca40ebb6cc67685f77cc6c3e8904d5b315
+66.0	Contact	boundary-constructor	named	true	true	accepted	6bb68e8a65f4c6e08e7ff33d390e18fbda052a37ab5ce71456b4c2a5e75f6296
+66.0	Contact	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	2e0f1607e34c3ef7678c9995e6f1e3455ed38781c47f49796470cd08d719ecc1
+66.0	Lead	boundary-constructor	named	true	true	accepted	15f38aa37cbd99854837309cc9e1ee19ad27344531f1112f5a1cd5567d69ca10
+66.0	Lead	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	b410a21173dd4291eb253970f7bd002466190cc2a525c0d3ed93bdcd4fc764ef
+66.0	PricebookEntry	boundary-constructor	named	true	true	accepted	f58f5e6d95d8965577ee5757f57a3f876e771a2726cf3790d40da1ae4b6b80d2
+66.0	PricebookEntry	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	782e6802cb158605b903855663fdfb5cbe98648ad52457478eed4952a233cc6a
+66.0	Contact	boundary-constructor	test-runner	true	true	accepted	02dc3ef90597326b202802ea8a08894b4e20c312bbe22992678d988942b1339c
+66.0	Contact	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	d44d5a3af5a2139b17a01df0f786bdf90abb07de640836f0155b822c45901846
+66.0	Lead	boundary-constructor	test-runner	true	true	accepted	e98ce39c8ee51f7e103e677743c306b8f06276822cb1069c8b54edca513bd862
+66.0	Lead	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	299f9e52e3fdca92011d019aae612c48c27fabc65c3a254742115058c8d7e1c9
+66.0	PricebookEntry	boundary-constructor	test-runner	true	true	accepted	e385b3062b73ec7bfba5a462b24beb05e02f3a07cf06c4e0230d549eb812d8b8
+66.0	PricebookEntry	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	34462e69befcb66892bd45d97f04d6ec27cd353191c261510d7f999d9d540b14
+68.0	Contact	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 15 with the error:  Field does not exist: SyntheticAbsentField on Contact	f0778ef9a7960ca9773e7c66ffb9d703249666fb06442b1927a4981abcb6cd20
+68.0	Contact	boundary-constructor	anonymous	true	true	accepted	82ee76ba0154ca27f43214d2a150e4c8e0045786457abbcf9b11e46374295bbb
+68.0	Contact	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	6547ab1b73b83258468b3c55b4eb392e7a41231ad3c6abfdf28f0c4f969c5701
+68.0	Lead	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 12 with the error:  Field does not exist: SyntheticAbsentField on Lead	62e68ebcde9441453b191708ce804a8cc57dd450d13d0735d176e555a148252c
+68.0	Lead	boundary-constructor	anonymous	true	true	accepted	f7ad0b8f72c960428b6dcb26f06e19032d2eec894c3a0c0bd6f11b032eb26588
+68.0	Lead	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	488fd14d5fa50f258b15246d6b5032c3febaa498634a7330a4a460d6f10b005a
+68.0	PricebookEntry	missing-constructor	anonymous	false	false	Compilation failed at Line 1 column 22 with the error:  Field does not exist: SyntheticAbsentField on PricebookEntry	b696644dcd7ccb1d3f2b9f149388c01dca5cdce59a706cbd4309b8de1df04cc8
+68.0	PricebookEntry	boundary-constructor	anonymous	true	true	accepted	5bc1eb25931f670853d57c9f11a82ec2dbafd6d2f7ca8b1c86cc76b7fe76346d
+68.0	PricebookEntry	missing-put	anonymous	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	ddaef64745eb9cb961e182af7d6690ff55cd2f4aec1baff7233ce8ee85119080
+68.0	Contact	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Contact	ee260dca5cd2600bf21d452108e741402e9195b58e2090a8f8bc4c8430d1b7d7
+68.0	Lead	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on Lead	5624136b490cb8608b979ebb1f94e5d5a43eb68b61730cbf61a577e198270911
+68.0	PricebookEntry	missing-constructor	named	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	af25cf69f96dde8f618704f12178335695d79d61528d2ebca052f0723e811d9f
+68.0	Contact	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Contact	f474e65c56250d3debc30e07a0af9189f65cf2825adc7b57869d9709c7a4fca9
+68.0	Lead	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on Lead	25a9aac10188519a9f99491ee30a17e549173038b4113566271ae1029cd8a7a8
+68.0	PricebookEntry	missing-constructor	test-runner	false	false	Field does not exist: SyntheticAbsentField on PricebookEntry	263e92aa8c1312a80505ee185776bae4241efeedfe61def26089dd66ea678a52
+68.0	Contact	boundary-constructor	named	true	true	accepted	30b777518ca67d6c92e5527c82e81e7131841ba57656952e7524e8d3aa40d351
+68.0	Contact	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	fc1fa1b60ded23a3ab63213f445bbdb83e6b620393effc8baee5119b5d498fe3
+68.0	Lead	boundary-constructor	named	true	true	accepted	5fee30ce33573a7e4f66d2b1faff968db9187ad937e67d288ce07a3b41e76947
+68.0	Lead	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	65f98cdc9c92a8f83d6a79fc74de4add2873728aaf2473dad72d045b63253e15
+68.0	PricebookEntry	boundary-constructor	named	true	true	accepted	102d0482053a69bb860079d4d524950c14e673dcf40d825a394914484ec66a66
+68.0	PricebookEntry	missing-put	named	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	e1df65219ad10e3dd057e50de155d4109d8026c7fccdac49ccc8ec314134593b
+68.0	Contact	boundary-constructor	test-runner	true	true	accepted	6c28ab8e6a28414413cec34da841875849d0c1b8218b82e1ae4f1160b32c69c6
+68.0	Contact	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Contact	37b630c39a18f9c5d43c0e558284fb3638e6c8135d9f78a3335f0e378314d8fd
+68.0	Lead	boundary-constructor	test-runner	true	true	accepted	30cb6c26ff606bdb7028282838167a0d4cd8462e55645aadc1be10e9336b30a8
+68.0	Lead	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for Lead	6d149f58dbbedc3ab3d2cb48567329ffc268b2a82f5f2ece087f72442106aa6a
+68.0	PricebookEntry	boundary-constructor	test-runner	true	true	accepted	c516172c52d6153957e69d24a096f2e4aedd962ba4fdfe4547806c8c9bdbb5cb
+68.0	PricebookEntry	missing-put	test-runner	true	true	System.SObjectException|Invalid field SyntheticAbsentField for PricebookEntry	09670b93dc52518a1a320d8377dafe910f0683ba2324e7bc568309b3dff8ca65

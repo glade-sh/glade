@@ -1,0 +1,5 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+private_override	60.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	60.0	n/a	n/a
+private_override	61.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	61.0	n/a	n/a
+priv_ctl	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	60.0	n/a	n/a
+priv_ctl	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	61.0	n/a	n/a

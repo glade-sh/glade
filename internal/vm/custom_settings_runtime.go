@@ -108,9 +108,12 @@ func unsupportedHierarchyCustomSettingStatic(definition storage.ObjectDefinition
 	}
 	return nil
 }
-func (vm *VM) hierarchyCustomSettingOrgDefaults(objectName, kind string) Value {
+func (vm *VM) hierarchyCustomSettingOrgDefaults(objectName, kind string, nullIfMissing bool) Value {
 	if record, found := vm.hierarchyCustomSettingRecordForOwner(objectName, vm.orgID()); found {
 		return vm.readOnlyCustomDataValue(record, kind)
+	}
+	if nullIfMissing {
+		return typedNull(objectName)
 	}
 	value := vm.readOnlyCustomDataDefaultValue(objectName, kind)
 	// C02-03/06 serialize missing hierarchy org defaults as attributes only.

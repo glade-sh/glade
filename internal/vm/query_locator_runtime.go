@@ -22,6 +22,13 @@ const (
 	soqlPaginationAccounting
 )
 
+type queryHandleSource struct {
+	org               *storage.OrgState
+	namespace, object string
+}
+
+const cursorChildProjectionMessage = "Query contains aggregate relationships, these are not permitted in cursor queries"
+
 // R181/R183/N029/N030: reject locators at the value's serialization point so
 // the same restriction applies inside collections and on the pretty route.
 type queryLocatorJSONError struct{}
@@ -156,11 +163,23 @@ func (vm *VM) databaseQueryHandle(query Value, binds Value, accessLevel Value, c
 		return Null, newExceptionError("InvalidParameterValueException", "System.InvalidParameterValueException: Query must not be empty or null")
 	}
 	mapBinds := binds.Kind == ValueMap
+	if !cursor && isDatabaseAccessLevelValue(accessLevel) {
+		if parsed, err := vm.parseSOQLAt(query.Text); err == nil && parsed.SecurityMode == "" {
+			if missing := vm.missingSOQLNamespacedColumn(parsed); missing != nil {
+				if err := vm.validateExplicitAccessLevel(accessLevel); err != nil {
+					return Null, err
+				}
+				if strings.EqualFold(databaseAccessLevelSecurityMode(accessLevel), "USER_MODE") {
+					return Null, missing
+				}
+			}
+		}
+	}
 	emptySumConstruction := false
 	emptyDateConstruction := false
 	expand := vm.expandSOQLBinds
 	if binds.Kind == ValueMap {
-		expand = func(raw string) (string, error) { return vm.expandSOQLBindsFromMap(raw, binds) }
+		expand = func(raw string) (string, error) { return vm.expandSOQLBindsFromMap(raw, binds, "") }
 	} else {
 		binds = typedMap("Map<String,Object>")
 	}
@@ -173,7 +192,7 @@ func (vm *VM) databaseQueryHandle(query Value, binds Value, accessLevel Value, c
 	// Normal queries still support COUNT, aggregates, OFFSET and FOR UPDATE.
 	if parsed, err := vm.parseSOQLAt(query.Text); err == nil {
 		if parsed.Count {
-			if !cursor && !mapBinds && accessLevel.Kind == ValueNull {
+			if parsed.ForUpdate || !cursor && !mapBinds && accessLevel.Kind == ValueNull {
 				return Null, vm.scalarCountRouteError(query.Text, expand)
 			}
 			return Null, newExceptionError("QueryException", "use countQuery() for [select count()...] queries")
@@ -201,7 +220,7 @@ func (vm *VM) databaseQueryHandle(query Value, binds Value, accessLevel Value, c
 		if cursor && len(parsed.ChildQueries) > 0 {
 			// V006/V008: relationship subqueries are rejected on cursor routes,
 			// including WithBinds. Locators retain their child projections.
-			return Null, newExceptionError("QueryException", "Query contains aggregate relationships, these are not permitted in cursor queries")
+			return Null, newExceptionError("QueryException", cursorChildProjectionMessage)
 		}
 		if parsed.ForUpdate {
 			message := "You cannot lock records in Batch Apex using FOR UPDATE"
@@ -209,6 +228,14 @@ func (vm *VM) databaseQueryHandle(query Value, binds Value, accessLevel Value, c
 				message = "You cannot lock records with Cursor using FOR UPDATE"
 			}
 			return Null, newExceptionError("QueryException", message)
+		}
+		// Anonymous dynamic handles over UserRecordAccess reject an explicit
+		// SYSTEM_MODE argument, just like the query and count overloads.
+		if strings.EqualFold(parsed.Object, "UserRecordAccess") &&
+			(apexversion.Range{Since: 62, Until: 69}).Allows(vm.currentMethod.APIVersion) {
+			if err := vm.validateExplicitAccessLevel(accessLevel); err != nil {
+				return Null, err
+			}
 		}
 	}
 	if !cursor && !mapBinds && !inlineQuery {
@@ -234,12 +261,10 @@ func (vm *VM) databaseQueryHandle(query Value, binds Value, accessLevel Value, c
 		}
 		return text, err
 	}
-	var querySource *storage.OrgState
-	values, err := vm.executeSOQLRowsWithAccountingAndSource(query.Text, result, expandAtCreation, binds, mode, accessLevelPermissionSetID(accessLevel), accounting, func(source *storage.OrgState) {
-		querySource = source
-	})
+	var querySource queryHandleSource
+	values, err := vm.executeSOQLRowsWithAccountingAndSource(query.Text, result, expandAtCreation, binds, mode, accessLevelPermissionSetID(accessLevel), accounting, &querySource)
 	if err != nil {
-		if mapBinds && !cursor && strings.EqualFold(mode, "USER_MODE") && isInaccessibleColumnError(err) {
+		if mapBinds && !cursor && strings.EqualFold(mode, "USER_MODE") && vm.locatorScopeBindPrecedesDenial(err) {
 			if scopeErr := vm.userModeLocatorScopeBindError(query.Text); scopeErr != nil {
 				return Null, scopeErr
 			}
@@ -261,12 +286,16 @@ func (vm *VM) databaseQueryHandle(query Value, binds Value, accessLevel Value, c
 	handle.Fields["__expandedQuery"] = String(expandedQuery)
 	// V013/V014: alternate sources contain rows absent from the raw org.
 	// Keep that exact creation source; ordinary records still refresh live.
-	if querySource != nil && querySource != vm.Org {
+	if querySource.org != nil {
+		handle.Fields["__queryNamespace"] = String(querySource.namespace)
+		handle.Fields["__queryObject"] = String(querySource.object)
+	}
+	if querySource.org != nil && querySource.org != vm.Org {
 		if vm.queryHandleSources == nil {
 			vm.queryHandleSources = make(map[string]*storage.OrgState)
 		}
 		token := strconv.FormatUint(handle.Ref, 16)
-		vm.queryHandleSources[token] = querySource
+		vm.queryHandleSources[token] = querySource.org
 		handle.Fields["__querySource"] = String(token)
 	}
 	if cursor {
@@ -588,10 +617,18 @@ func (vm *VM) databaseQueryHandlePage(handle Value, snapshots []Value) (Value, e
 	query.LimitBind, query.OffsetBind = "", ""
 	query.Order, query.OrderBy = nil, ""
 	query.SecurityMode = ""
-	if object, ok := vm.resolveObjectName(query.Object); ok {
+	if captured := handle.Fields["__queryObject"]; captured.Kind == ValueString {
+		query.Object = captured.Text
+	} else if object, ok := vm.resolveObjectName(query.Object); ok {
 		query.Object = object
 	}
-	fetched, err := soql.ExecuteWithCache(*querySource, query, vm.soqlExecutionCacheForOrg(querySource))
+	// Rebuild the feed using current rows, then execute in the captured namespace.
+	querySource = vm.orgWithRecordFeed(querySource, query.Object, nil)
+	executionOrg := *querySource
+	if namespace := handle.Fields["__queryNamespace"]; namespace.Kind == ValueString {
+		executionOrg.Namespace = namespace.Text
+	}
+	fetched, err := soql.ExecuteWithCache(executionOrg, query, vm.soqlExecutionCacheForOrg(querySource))
 	if err != nil {
 		return Null, err
 	}
@@ -607,7 +644,7 @@ func (vm *VM) databaseQueryHandlePage(handle Value, snapshots []Value) (Value, e
 			continue
 		}
 		row := convertRecord(record)
-		vm.applySOQLRecordProjection(&row, record, query)
+		vm.applySOQLRecordProjection(&row, record, query, &executionOrg, childParentProjection{})
 		vm.hydrateQueriedRecordTypeRelationships(row)
 		page.List = append(page.List, row)
 	}
@@ -681,16 +718,18 @@ func (vm *VM) userModeLocatorScopeBindError(raw string) error {
 		}
 		return Null, newExceptionError("QueryException", "Variable does not exist: "+name)
 	}
-	if _, err := vm.expandSOQLBindsWith(raw, lookup, nil); err != nil {
+	if _, err := vm.expandSOQLBindsWith(raw, lookup, nil, ""); err != nil {
 		return err
 	}
 	return vm.validateDynamicSOQLBindsWith(raw, lookup)
 }
 
-func isInaccessibleColumnError(err error) bool {
+func (vm *VM) locatorScopeBindPrecedesDenial(err error) bool {
 	var thrown *apexThrowError
 	if !errors.As(err, &thrown) || thrown.value.Fields == nil {
 		return false
 	}
-	return strings.HasPrefix(thrown.value.Fields["message"].Text, "No such column ")
+	message := thrown.value.Fields["message"].Text
+	return strings.HasPrefix(message, "No such column ") ||
+		vm.testContext != nil && vm.testContext.RunAsDepth > 0 && strings.HasPrefix(message, "sObject type '")
 }

@@ -163,35 +163,38 @@ func TestSObjectDescribeScalarChainRegisteredGetterKeepsDispatch(t *testing.T) {
 func TestSObjectDescribeScalarChainWarmContextKeys(t *testing.T) {
 	tests := []struct {
 		name, object, field string
-		setup, change       func(*VM)
+		// derived names key components computed from the same input as field;
+		// they move with it and are exempt from the isolation check.
+		derived       []string
+		setup, change func(*VM)
 	}{
-		{"profile", "Widget__c", "ProfileID", nil, func(m *VM) { m.executionUser.Fields["ProfileId"] = String("00e000000000002") }},
-		{"user", "Widget__c", "UserID", nil, func(m *VM) { m.executionUser.Fields["Id"] = String("005000000000002") }},
-		{"permission sets", "Widget__c", "PermissionSets", func(m *VM) {
+		{"profile", "Widget__c", "ProfileID", nil, nil, func(m *VM) { m.executionUser.Fields["ProfileId"] = String("00e000000000002") }},
+		{"user", "Widget__c", "UserID", nil, nil, func(m *VM) { m.executionUser.Fields["Id"] = String("005000000000002") }},
+		{"permission sets", "Widget__c", "PermissionSets", nil, func(m *VM) {
 			permissionIdentityPut(m, "PermissionSet", "0ps000000000001", nil)
 			permissionIdentityPut(m, "PermissionSetAssignment", "0pa000000000001", map[string]storage.Value{"AssigneeId": storage.IDValue("005000000000002"), "PermissionSetId": storage.IDValue("0ps000000000001")})
 		}, func(m *VM) {
 			permissionIdentityPut(m, "PermissionSetAssignment", "0pa000000000001", map[string]storage.Value{"AssigneeId": storage.IDValue("005000000000001"), "PermissionSetId": storage.IDValue("0ps000000000001")})
 		}},
-		{"task order", "Task", "TaskFieldOrder", nil, func(m *VM) { m.currentMethod.APIVersion = "65.0" }},
-		{"permission field omission", "ObjectPermissions", "OmitPermissionViewAllFields", nil, func(m *VM) { m.currentMethod.APIVersion = "62.0" }},
-		{"feature API", "DocumentGenerationProcess", "FeatureAPIVersion", nil, func(m *VM) { m.currentMethod.APIVersion = "66.0" }},
-		{"feature named source", "DocumentGenerationProcess", "FeatureNamedSource", nil, func(m *VM) { m.currentClass = "Reader" }},
-		{"API 68 shape", "Account", "API68CapturedShape", func(m *VM) {
+		{"task order", "Task", "TaskFieldOrder", nil, nil, func(m *VM) { m.currentMethod.APIVersion = "65.0" }},
+		{"permission field omission", "ObjectPermissions", "OmitPermissionViewAllFields", nil, nil, func(m *VM) { m.currentMethod.APIVersion = "62.0" }},
+		{"feature API", "DocumentGenerationProcess", "FeatureAPIVersion", nil, nil, func(m *VM) { m.currentMethod.APIVersion = "66.0" }},
+		{"feature named source", "DocumentGenerationProcess", "FeatureNamedSource", nil, nil, func(m *VM) { m.currentClass = "Reader" }},
+		{"API 68 shape", "Lead", "API68CapturedShape", nil, func(m *VM) {
 			storage.ApplyProjectOrgShape(m.Org, []string{project.StandardFieldEditionDeveloper})
 			m.currentMethod.APIVersion = "67.0"
 		}, func(m *VM) { m.currentMethod.APIVersion = "68.0" }},
-		{"API 68 named route", "Account", "API68NamedRoute", func(m *VM) {
+		{"API 68 named route", "Lead", "API68NamedRoute", nil, func(m *VM) {
 			storage.ApplyProjectOrgShape(m.Org, []string{project.StandardFieldEditionDeveloper})
 			m.currentMethod.APIVersion = "68.0"
 		}, func(m *VM) { m.currentClass = "Reader" }},
-		{"anonymous policy", "Widget__c", "AnonymousFieldPolicy", func(m *VM) { m.currentMethod.APIVersion = "62.0"; m.currentClass = "Reader" }, func(m *VM) { m.currentClass = "" }},
-		{"plain projection", "Account", "PlainDeveloperProjection", func(m *VM) {
+		{"anonymous policy", "Widget__c", "AnonymousFieldPolicy", nil, func(m *VM) { m.currentMethod.APIVersion = "62.0"; m.currentClass = "Reader" }, func(m *VM) { m.currentClass = "" }},
+		{"plain projection", "Account", "PlainDeveloperProjection", []string{"OmitAccountPortal"}, func(m *VM) {
 			m.Org.Features = []string{project.PlainDeveloperDescribeShape}
 			m.currentMethod.APIVersion = "62.0"
 			m.executionUser.Fields["LocaleSidKey"] = String("fr_FR")
 		}, func(m *VM) { m.executionUser.Fields["LocaleSidKey"] = String("en_US") }},
-		{"plain named", "Account", "PlainDeveloperNamed", func(m *VM) {
+		{"plain named", "Account", "PlainDeveloperNamed", nil, func(m *VM) {
 			m.Org.Features = []string{project.PlainDeveloperDescribeShape}
 			m.currentMethod.APIVersion = "62.0"
 		}, func(m *VM) { m.currentClass = "Reader" }},
@@ -253,6 +256,9 @@ func TestSObjectDescribeScalarChainWarmContextKeys(t *testing.T) {
 			changedKey := after
 			// No unrelated key component may change in an isolated transition.
 			reflect.ValueOf(&after).Elem().FieldByName(tc.field).Set(bv)
+			for _, name := range tc.derived {
+				reflect.ValueOf(&after).Elem().FieldByName(name).Set(reflect.ValueOf(before).FieldByName(name))
+			}
 			if after != before {
 				t.Fatalf("%s transition also changed another key: %+v != %+v", tc.field, after, before)
 			}

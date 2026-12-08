@@ -3,13 +3,14 @@ package sosl
 import (
 	"errors"
 	"fmt"
+	"iter"
 	"regexp"
 	"strings"
 	"unicode"
 )
 
-// Bound tokenizer work and every recursive parser, converter, and matcher path.
-// The depth limit applies both to parse calls and to the resulting expression tree.
+// Bound tokenizer work and parser recursion. Only nested groups recurse, so the
+// depth limit counts parentheses and not the length of a flat AND or OR chain.
 const (
 	maxSearchExpressionBytes  = 64 << 10
 	maxSearchExpressionTokens = 4096
@@ -26,35 +27,90 @@ type SearchExpression struct {
 	Left, Right *SearchExpression
 	// Implicit marks a conjunction written as whitespace adjacency.
 	Implicit bool
-	// depth is retained so the parser cannot build a shallow-call, deep-match tree.
-	depth int
+}
+
+// Nodes visits the expression in preorder, left to right. A flat chain is as
+// deep as it is long, so every walk of the tree uses a loop.
+func (e *SearchExpression) Nodes() iter.Seq[*SearchExpression] {
+	return func(yield func(*SearchExpression) bool) {
+		pending := []*SearchExpression{e}
+		for len(pending) > 0 {
+			node := pending[len(pending)-1]
+			pending = pending[:len(pending)-1]
+			if !yield(node) {
+				return
+			}
+			if node.binary() {
+				pending = append(pending, node.Right, node.Left)
+			}
+		}
+	}
+}
+
+func (e *SearchExpression) binary() bool {
+	return e.Operator == "AND" || e.Operator == "OR" || e.Operator == "AND NOT"
+}
+
+// Match evaluates the expression left to right and skips a right operand that
+// cannot change the result. Operands that are not Boolean nodes go to match.
+func (e *SearchExpression) Match(match func(*SearchExpression) (bool, error)) (bool, error) {
+	type frame struct {
+		node *SearchExpression
+		// negate marks the right operand of AND NOT.
+		negate bool
+	}
+	var pending []frame
+	for node := e; ; {
+		for node.binary() {
+			pending = append(pending, frame{node: node})
+			node = node.Left
+		}
+		value, err := match(node)
+		if err != nil {
+			return false, err
+		}
+		for node = nil; node == nil; {
+			if len(pending) == 0 {
+				return value, nil
+			}
+			parent := pending[len(pending)-1]
+			pending = pending[:len(pending)-1]
+			switch {
+			case parent.negate:
+				value = !value
+			case value == (parent.node.Operator == "OR"):
+				// The left operand decides the parent.
+			default:
+				if parent.node.Operator == "AND NOT" {
+					pending = append(pending, frame{negate: true})
+				}
+				node = parent.node.Right
+			}
+		}
+	}
 }
 
 // ImplicitOr reads a search written only as whitespace-adjacent terms as a
 // disjunction. Documents search that way (sosl_search_matrix op_doc); any
 // explicit operator, group or phrase leaves the expression unchanged.
 func ImplicitOr(e *SearchExpression) *SearchExpression {
-	if e == nil || !onlyImplicit(e) {
+	if e == nil || e.Operator != "AND" {
 		return e
 	}
-	return convertImplicit(e)
-}
-
-func onlyImplicit(e *SearchExpression) bool {
-	switch e.Operator {
-	case "TERM":
-		return true
-	case "AND":
-		return e.Implicit && onlyImplicit(e.Left) && onlyImplicit(e.Right)
+	var terms []*SearchExpression
+	for node := range e.Nodes() {
+		switch {
+		case node.Operator == "TERM":
+			terms = append(terms, node)
+		case node.Operator != "AND" || !node.Implicit:
+			return e
+		}
 	}
-	return false
-}
-
-func convertImplicit(e *SearchExpression) *SearchExpression {
-	if e.Operator != "AND" {
-		return e
+	node := terms[len(terms)-1]
+	for i := len(terms) - 2; i >= 0; i-- {
+		node = &SearchExpression{Operator: "OR", Left: terms[i], Right: node}
 	}
-	return &SearchExpression{Operator: "OR", Left: convertImplicit(e.Left), Right: convertImplicit(e.Right), depth: e.depth}
+	return node
 }
 
 type searchExpressionParser struct {
@@ -136,7 +192,7 @@ func parseSearchExpression(text string) ([]SearchTerm, *SearchExpression, error)
 		return nil, nil, errSearchExpressionTooComplex
 	}
 	p := searchExpressionParser{tokens: tokens}
-	node, err := p.expression(1, 1)
+	node, err := p.expression(1)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -146,56 +202,68 @@ func parseSearchExpression(text string) ([]SearchTerm, *SearchExpression, error)
 	return p.terms, node, nil
 }
 
-func (p *searchExpressionParser) expression(minPrecedence, depth int) (*SearchExpression, error) {
+// expression parses one group: conjunctions joined by OR, left to right.
+func (p *searchExpressionParser) expression(depth int) (*SearchExpression, error) {
 	if depth > maxSearchExpressionDepth {
 		return nil, errSearchExpressionTooComplex
 	}
-	left, err := p.primary(depth)
+	left, err := p.conjunction(depth)
+	if err != nil {
+		return nil, err
+	}
+	for p.pos < len(p.tokens) && p.tokens[p.pos] != ")" {
+		// A conjunction ends only at OR, a closing group or the end of the text.
+		p.pos++
+		right, err := p.conjunction(depth)
+		if err != nil {
+			return nil, err
+		}
+		left = &SearchExpression{Operator: "OR", Left: left, Right: right}
+	}
+	return left, nil
+}
+
+func (p *searchExpressionParser) conjunction(depth int) (*SearchExpression, error) {
+	// Each pending node is an AND that still needs its right operand.
+	var pending []*SearchExpression
+	node, err := p.primary(depth)
 	if err != nil {
 		return nil, err
 	}
 	for p.pos < len(p.tokens) && p.tokens[p.pos] != ")" {
 		op := strings.ToUpper(p.tokens[p.pos])
-		precedence := 1
-		explicit := true
-		consume := 1
-		switch op {
-		case "AND":
-			precedence = 2
-			if p.pos+1 < len(p.tokens) && strings.EqualFold(p.tokens[p.pos+1], "NOT") {
-				op = "AND NOT"
-				consume = 2
-			}
-		case "OR":
-		case "NOT":
-			return nil, &UnsupportedFeatureError{Message: "SOSL boolean search operator NOT"}
-		default:
-			op, explicit, precedence = "AND", false, 2
-		}
-		if precedence < minPrecedence {
+		if op == "OR" {
 			break
 		}
-		if explicit {
-			p.pos += consume
+		if op == "NOT" {
+			return nil, &UnsupportedFeatureError{Message: "SOSL boolean search operator NOT"}
 		}
-		nextPrecedence := precedence + 1
-		if precedence == 2 && op != "AND NOT" {
-			// AND associates right-to-left in FIND expressions. AND NOT excludes
-			// only its own operand: a AND NOT b AND c keeps c as a separate
-			// requirement (sosl_search_matrix pr_notchain).
-			nextPrecedence = precedence
+		if op == "AND" {
+			p.pos++
 		}
-		right, err := p.expression(nextPrecedence, depth+1)
+		// AND NOT excludes only its own operand: a AND NOT b AND c keeps c as a
+		// separate requirement (sosl_search_matrix pr_notchain).
+		not := op == "AND" && p.pos < len(p.tokens) && strings.EqualFold(p.tokens[p.pos], "NOT")
+		if not {
+			p.pos++
+		}
+		operand, err := p.primary(depth)
 		if err != nil {
 			return nil, err
 		}
-		nodeDepth := max(left.depth, right.depth) + 1
-		if nodeDepth > maxSearchExpressionDepth {
-			return nil, errSearchExpressionTooComplex
+		if not {
+			node = &SearchExpression{Operator: "AND NOT", Left: node, Right: operand}
+			continue
 		}
-		left = &SearchExpression{Operator: op, Left: left, Right: right, Implicit: !explicit, depth: nodeDepth}
+		pending = append(pending, &SearchExpression{Operator: "AND", Left: node, Implicit: op != "AND"})
+		node = operand
 	}
-	return left, nil
+	// AND associates right-to-left in FIND expressions.
+	for i := len(pending) - 1; i >= 0; i-- {
+		pending[i].Right = node
+		node = pending[i]
+	}
+	return node, nil
 }
 
 func (p *searchExpressionParser) primary(depth int) (*SearchExpression, error) {
@@ -205,7 +273,7 @@ func (p *searchExpressionParser) primary(depth int) (*SearchExpression, error) {
 	item := p.tokens[p.pos]
 	p.pos++
 	if item == "(" {
-		node, err := p.expression(1, depth+1)
+		node, err := p.expression(depth + 1)
 		if err != nil {
 			return nil, err
 		}
@@ -252,7 +320,7 @@ func (p *searchExpressionParser) primary(depth int) (*SearchExpression, error) {
 		return nil, fmt.Errorf("empty SOSL search operand")
 	}
 	p.terms = append(p.terms, term)
-	return &SearchExpression{Operator: "TERM", Term: term, depth: 1}, nil
+	return &SearchExpression{Operator: "TERM", Term: term}, nil
 }
 
 func decodeSearchWildcardMarkers(text string) string {

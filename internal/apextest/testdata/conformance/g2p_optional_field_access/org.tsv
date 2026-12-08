@@ -1,0 +1,2 @@
+variant	api	status	observation	match
+ungranted	63.0	observed	describe=false,soql=System.QueryException,dml=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY	yes

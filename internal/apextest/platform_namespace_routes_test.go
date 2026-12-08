@@ -1,6 +1,8 @@
 package apextest
 
 import (
+	"bytes"
+	"encoding/gob"
 	"fmt"
 	"os"
 	"os/exec"
@@ -12,6 +14,7 @@ import (
 	"github.com/glade-sh/glade/internal/apexast"
 	"github.com/glade-sh/glade/internal/testreport"
 	"github.com/glade-sh/glade/internal/typesys"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 const platformNamespaceRoutesMode = "GLADE_PLATFORM_NAMESPACE_ROUTES"
@@ -281,4 +284,52 @@ func TestGatedPlatformStubClassMatchesPassiveTemplate(t *testing.T) {
 	if checked < 5000 {
 		t.Fatalf("checked only %d gated classes", checked)
 	}
+	t.Run("restore excluded declaration", func(t *testing.T) {
+		const name = "Slack.App"
+		_, excluded := typesys.StandardPlatformSymbolViewWithExcluded()
+		if !excluded.ContainsRuntimeName(name) {
+			t.Fatalf("cold view already contains %s", name)
+		}
+		stub, ok := gatedPlatformStubClass(name)
+		if !ok {
+			t.Fatalf("no stub for %s", name)
+		}
+		var payload bytes.Buffer
+		if err := gob.NewEncoder(&payload).Encode(stub); err != nil {
+			t.Fatal(err)
+		}
+		var stored vm.Class
+		if err := gob.NewDecoder(&payload).Decode(&stored); err != nil {
+			t.Fatal(err)
+		}
+		different := stored
+		different.SuperClass = "DifferentBase"
+		visible, ok := gatedPlatformStubClass("ConnectApi.BookAppointmentResult")
+		if !ok || excluded.ContainsRuntimeName(visible.Name) {
+			t.Fatal("missing visible reference type")
+		}
+		got := RestoreLazyClasses([]vm.Class{visible, stored, different})
+		machine := vm.New(nil)
+		if err := registerBaseRuntime(machine, nil, got[:2], nil); err != nil {
+			t.Fatal(err)
+		}
+		if !machine.Classes[visible.Name].IsLazy() || !machine.Classes[name].IsLazy() {
+			t.Fatal("both restored classes must register as lazy on the same VM")
+		}
+		if !reflect.DeepEqual(got[1].FreshClass(), stub) {
+			t.Fatalf("%s did not regain its lazy template", name)
+		}
+		if !reflect.DeepEqual(got[2], different) {
+			t.Fatal("restore replaced a different stored declaration")
+		}
+		_, after := typesys.StandardPlatformSymbolViewWithExcluded()
+		if !after.ContainsRuntimeName(name) {
+			t.Fatalf("restoring %s opened its namespace", name)
+		}
+		typesys.IncludeGatedPlatformNamespaceFor(name)
+		active := RestoreLazyClasses([]vm.Class{stored, different})
+		if !active[0].IsLazy() || !reflect.DeepEqual(active[1], different) {
+			t.Fatal("restore did not preserve stored declarations with the namespace included")
+		}
+	})
 }

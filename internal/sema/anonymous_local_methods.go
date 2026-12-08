@@ -55,20 +55,24 @@ func installAnonymousLocalMethods(model *semaTypeMemberView, typ typesys.TypeSym
 }
 
 func anonymousLocalMemberSymbol(local ir.LocalMethod, source string) typesys.MemberSymbol {
+	member := anonymousLocalMethodSignature(local)
+	member.HasBody = true
+	member.BodyRange = semaRange(source, local.BodyStart, local.BodyEnd)
+	member.Range = *semaRange(source, local.Pos, local.BodyEnd)
+	return member
+}
+
+func anonymousLocalMethodSignature(local ir.LocalMethod) typesys.MemberSymbol {
 	params := make([]apexast.Parameter, 0, len(local.Params))
 	for _, param := range local.Params {
 		params = append(params, apexast.Parameter{Name: param.Name, Type: param.Type})
 	}
-	bodyRange := semaRange(source, local.BodyStart, local.BodyEnd)
 	return typesys.MemberSymbol{
 		Kind:       apexast.DeclarationMethod,
 		Name:       local.Name,
 		Type:       local.ReturnType,
 		Modifiers:  []string{"static"},
 		Parameters: params,
-		HasBody:    true,
-		BodyRange:  bodyRange,
-		Range:      *semaRange(source, local.Pos, local.BodyEnd),
 	}
 }
 

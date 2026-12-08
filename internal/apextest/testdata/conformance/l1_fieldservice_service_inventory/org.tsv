@@ -1,0 +1,9 @@
+case	api	status	message	fields	source
+campaignItemRequiresTarget	62.0	FIELD_INTEGRITY_EXCEPTION	Select an Asset, Serialized Product, or Product.	AssetId	nulls_order_product_setup_lookup/org.tsv
+campaignItemRequiresTarget	67.0	FIELD_INTEGRITY_EXCEPTION	Select an Asset, Serialized Product, or Product.	AssetId	nulls_order_product_setup_lookup/org.tsv
+warrantyRequiresCoverage	62.0	UNKNOWN_EXCEPTION	Select either Covered Product or Covered Product Family.	CoveredProductId	nulls_order_remaining_lookup/org.tsv
+warrantyRequiresCoverage	67.0	UNKNOWN_EXCEPTION	Select either Covered Product or Covered Product Family.	CoveredProductId	nulls_order_remaining_lookup/org.tsv
+serialNumberRequiresSerializedProduct	62.0	FIELD_INTEGRITY_EXCEPTION	That product isn't serialized.	Product2Id	nulls_order_remaining_lookup/org.tsv
+serialNumberRequiresSerializedProduct	67.0	FIELD_INTEGRITY_EXCEPTION	That product isn't serialized.	Product2Id	nulls_order_remaining_lookup/org.tsv
+serialNumberProductMustMatchItem	62.0	FIELD_INTEGRITY_EXCEPTION	That product isn’t associated with that product item.	Product2Id	nulls_order_product_setup_lookup/org.tsv
+serialNumberProductMustMatchItem	67.0	FIELD_INTEGRITY_EXCEPTION	That product isn’t associated with that product item.	Product2Id	nulls_order_product_setup_lookup/org.tsv

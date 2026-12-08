@@ -1,0 +1,5 @@
+api	observation
+50.0	"{""name_omitted"":""EXCEPTION:System.SObjectException:Invalid field ParentRecordId for WorkPlan""}"
+51.0	"{""name_omitted"":""EXCEPTION:System.SObjectException:Invalid field ParentRecordId for WorkPlan""}"
+52.0	"{""name_omitted"":""EXCEPTION:System.SObjectException:Invalid field ParentRecordId for WorkPlan""}"
+53.0	"{""name_omitted"":""EXCEPTION:System.SObjectException:Invalid field ParentRecordId for WorkPlan""}"

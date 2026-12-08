@@ -269,12 +269,19 @@ func (vm *VM) standardSetDefaultFilter(receiver Value) Value {
 }
 
 func (vm *VM) setStandardSetFilter(receiver Value, filter Value, result *Result) (Value, Value, bool, bool, error) {
-	// Caller-provided filter setters have no captured controls yet.
 	if receiver.Fields["__glade_caller_provided"].Bool {
 		receiver.Fields["filterId"] = filter
+		// Supplied rows prevent an ID-based filter change from reloading the collection.
+		if len(receiver.Fields["records"].List) != 0 && storage.ValidateID(storage.ID(filter.Text)) == nil {
+			return Null, receiver, true, true, newExceptionError("VisualforceException", "Modified rows exist in the records collection!")
+		}
 		return Null, receiver, true, true, nil
 	}
 	if filter.Kind != ValueNull {
+		// Identify a view by its stored key so the getter matches the option values.
+		if key, ok := vm.standardSetListViewKey(receiver, filter.Text); ok {
+			filter = String(string(key))
+		}
 		if prior, ok := receiver.Fields["filterId"]; ok && prior.Kind == filter.Kind && prior.Text == filter.Text {
 			return Null, receiver, false, true, nil
 		}
@@ -318,7 +325,7 @@ func (vm *VM) setStandardSetFilter(receiver Value, filter Value, result *Result)
 		// page read when a list-view filter reloads its records.
 		accessLevel := Object("AccessLevel")
 		accessLevel.Text = "USER_MODE"
-		loaded, err = vm.executeSOQLWithAccessLevel(query, accessLevel, result)
+		loaded, err = vm.executeSOQLWithAccessLevel(query, accessLevel, result, soqlOtherQuery)
 	} else {
 		loaded, err = vm.executeSOQL(query, result)
 	}
@@ -330,6 +337,33 @@ func (vm *VM) setStandardSetFilter(receiver Value, filter Value, result *Result)
 	receiver.Fields["selected"] = List()
 	receiver.Fields["pageNumber"] = Int(1)
 	return Null, receiver, true, true, nil
+}
+
+// standardSetListViewKey returns the stored key of the view a filter names.
+// A canonical 18-character ID also names a view of the controller's object
+// stored under its 15-character key.
+func (vm *VM) standardSetListViewKey(receiver Value, text string) (storage.ID, bool) {
+	if vm.Org == nil {
+		return "", false
+	}
+	id := storage.ID(text)
+	views := vm.Org.Objects["ListView"].Records
+	if _, ok := views[id]; ok {
+		return id, true
+	}
+	if len(id) != 18 || storage.ValidateID(id) != nil || storage.ID18(string(id[:15])) != string(id) {
+		return "", false
+	}
+	view, ok := views[id[:15]]
+	if !ok {
+		return "", false
+	}
+	objectType := receiver.Fields["__glade_record_type"].Text
+	kind, ok := view.GetField("SobjectType")
+	if !ok || objectType == "" || !strings.EqualFold(storageValueText(kind), objectType) {
+		return "", false
+	}
+	return id[:15], true
 }
 
 func standardSetCopyList(value Value) Value {

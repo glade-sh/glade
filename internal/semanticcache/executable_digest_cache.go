@@ -63,23 +63,26 @@ func DigestDirectoryIsPrivate(dir string) bool { return privateDigestDir(dir) }
 func executableDigest(file *os.File, cacheDir string, now func() time.Time) (string, error) {
 	before, stamped := filestamp.Fstat(file)
 	var entry string
-	if stamped && cacheDir != "" {
+	// A recent stamp may still be shared by multiple writes on a coarse
+	// filesystem clock, even if an entry for it already exists.
+	if stamped && cacheDir != "" && before.OlderThan(now(), executableDigestTrustAge) {
 		entry = filepath.Join(cacheDir, executableStampName(before))
 		if digest, ok := readExecutableDigestEntry(cacheDir, entry); ok {
-			return digest, nil
+			if after, ok := filestamp.Fstat(file); ok && after == before {
+				return digest, nil
+			}
 		}
 	}
 	if executableHashHook != nil {
 		executableHashHook()
 	}
-	hashedAt := now()
 	hash := sha256.New()
 	if _, err := io.Copy(hash, file); err != nil {
 		return "", err
 	}
 	digest := hex.EncodeToString(hash.Sum(nil))
 	if entry != "" {
-		if after, ok := filestamp.Fstat(file); ok && after == before && after.OlderThan(hashedAt, executableDigestTrustAge) {
+		if after, ok := filestamp.Fstat(file); ok && after == before {
 			writeExecutableDigestEntry(cacheDir, entry, digest)
 		}
 	}

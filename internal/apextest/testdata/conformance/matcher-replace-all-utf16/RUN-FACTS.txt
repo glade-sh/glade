@@ -1,0 +1,8 @@
+Captured 2026-11-25 in a Developer edition scratch org. The org was deleted after capture.
+Anonymous Apex ran probe.apex with the Tooling API version set for each row.
+Saved Apex used one @IsTest class per version. ApexClass.ApiVersion was checked
+after deployment. The saved probe used the same body with its final debug
+statement replaced by System.assert(false, 'GLADE_OBS=' + observation).
+org.tsv stores the payload after GLADE_OBS=, decoding HTML entities in anonymous
+logs. Each entry shows UTF-16 length and the result with the two surrogate
+units displayed as H and L. Entries follow the input order in probe.apex.

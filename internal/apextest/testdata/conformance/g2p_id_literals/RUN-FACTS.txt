@@ -1,0 +1,7 @@
+Historical native observations for ledger rows 302 through 304.
+Source commit 14c622a9f3db6d0085fb20ebe914c3966e53a4cd on origin/advisor/neighbor-probes-r3-g1.
+Directory archived-advisor/oracle/neighbor-probes-r3/G1.
+R3G1-1/observations.tsv supplies org.tsv lines 2 through 57 and R3G1-3/observations.tsv supplies lines 58 through 65. Each Apex body comes from the corresponding source file.
+The historical scratch-org harness deployed ordinary classes, test classes and Account before-insert triggers with the row API version. Execute Anonymous used the corresponding versioned Tooling API endpoint.
+Each source declared an Id directly from the literal, set the outcome to accepted on success and recorded Exception.getTypeName() on failure. A deliberate assertion transported the outcome. On the trigger route, the trigger stored the result in Account.Description and the caller asserted the value after insert.
+The control shape probes the U+0001 control character. The multibyte shape measures 15 UTF-8 bytes and unicode15chars measures 15 characters.

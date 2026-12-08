@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -26,13 +27,19 @@ import (
 // These are real project/HTTP/dev-command consumers, using an owned compiler
 // stand-in that rejects entry before the pending editor copy has completed.
 func TestHomeProjectRoutesTwoProcessesPendingInstall(t *testing.T) {
-	var routes []string
+	var routes, serialRoutes []string
 	for _, consumer := range []string{"Compile", "CompileBatch", "ServerModules", "ServerVendor", "ServerShims", "ServerRuntime", "DevLWC", "DevVF"} {
 		for _, selector := range []string{"default", "GLADE_HOME", "GLADE_ROOT", "GLADE_HOME_relative", "GLADE_ROOT_relative", "GLADE_HOME_parent", "GLADE_ROOT_parent", "GLADE_HOME_symlink", "GLADE_ROOT_symlink", "GLADE_HOME_case", "GLADE_ROOT_case"} {
-			routes = append(routes, consumer+"/"+selector)
+			route := consumer + "/" + selector
+			routes = append(routes, route)
+			// These consumers build a cold standard org. Keep that work
+			// serial so race-instrumented consumers retain their headroom.
+			if consumer == "DevLWC" || consumer == "DevVF" {
+				serialRoutes = append(serialRoutes, route)
+			}
 		}
 	}
-	toolchaininstall.PendingConsumers(t, routes, func(route string) error { return runHomeProjectConsumer(t, route) })
+	toolchaininstall.PendingConsumers(t, routes, func(route string) error { return runHomeProjectConsumer(t, route) }, serialRoutes...)
 }
 
 func runHomeProjectConsumer(t *testing.T, route string) error {
@@ -80,7 +87,7 @@ func runHomeProjectConsumer(t *testing.T, route string) error {
 		ready := filepath.Join(root, "ready.json")
 		args := []string{"--project", root, "--addr", "127.0.0.1:0", "--ready-file", ready, "--progress-json"}
 		done := make(chan error, 1)
-		var messages bytes.Buffer
+		var messages pendingInstallOutput
 		go func() {
 			if consumer == "DevLWC" {
 				done <- runDevLWC(ctx, args, &messages, &messages)
@@ -97,8 +104,9 @@ func runHomeProjectConsumer(t *testing.T, route string) error {
 				if err != nil {
 					return fmt.Errorf("%s ready before installation completed: %w", consumer, err)
 				}
-				if strings.Contains(messages.String(), "LWC toolchain unavailable") || !strings.Contains(messages.String(), "LWC toolchain ready") {
-					return fmt.Errorf("%s did not report a ready toolchain: %s", consumer, &messages)
+				log := messages.String()
+				if strings.Contains(log, "LWC toolchain unavailable") || !strings.Contains(log, "LWC toolchain ready") {
+					return fmt.Errorf("%s did not report a ready toolchain: %s", consumer, log)
 				}
 				return serveErr
 			}
@@ -112,6 +120,24 @@ func runHomeProjectConsumer(t *testing.T, route string) error {
 		return fmt.Errorf("unknown consumer %q", consumer)
 	}
 	return err
+}
+
+// Dev reload may still log while the test reads the readiness messages.
+type pendingInstallOutput struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (w *pendingInstallOutput) Write(p []byte) (int, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.buf.Write(p)
+}
+
+func (w *pendingInstallOutput) String() string {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.buf.String()
 }
 
 func TestHomeTestDaemonIndependentOfPendingInstall(t *testing.T) {

@@ -58,10 +58,6 @@ func TestTriggerHelperDeclarationsNativeConformance(t *testing.T) {
 				t.Fatalf("expected one trigger observation: %+v", run.Summary())
 			}
 			result := run.Suites[0].Cases[0]
-			if variant == "invoked" && result.Problem != nil && strings.Contains(strings.ToLower(result.Problem.Message), "trigger-local method decorate") {
-				t.Logf("carried trigger-local helper binding: native=%s; local=%s", columns[2], result.Problem.Message)
-				return
-			}
 			if result.Problem == nil || !strings.HasSuffix(result.Problem.Type, "AssertException") {
 				t.Fatalf("missing assertion transport: %+v", result)
 			}
@@ -72,9 +68,6 @@ func TestTriggerHelperDeclarationsNativeConformance(t *testing.T) {
 			}
 			if !reflect.DeepEqual(got, want) {
 				t.Fatalf("native=%s; Glade=%s", columns[2], payload)
-			}
-			if variant == "invoked" {
-				t.Fatal("trigger-local invocation now matches native; remove its carry")
 			}
 		})
 	}

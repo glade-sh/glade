@@ -37,6 +37,7 @@ func runInspectGraph(ctx context.Context, args []string, w io.Writer, progressW 
 	if err != nil {
 		return err
 	}
+	requestJSONOutput(w, parsed.Bool("json"))
 	root := "."
 	if parsed.String("project") != "" {
 		root = parsed.String("project")
@@ -80,6 +81,7 @@ type enterpriseReportOptions struct {
 	TracePath       string
 	FailOnAPIBreak  bool
 	ProgressMode    cliui.ProgressMode
+	StdoutJSON      bool
 }
 
 func runEnterpriseReport(ctx context.Context, command string, args []string, w io.Writer, progressW io.Writer) error {
@@ -87,6 +89,7 @@ func runEnterpriseReport(ctx context.Context, command string, args []string, w i
 	if err != nil {
 		return err
 	}
+	requestJSONOutput(w, opts.StdoutJSON)
 	renderer := cliui.NewRenderer(cliui.RendererOptions{Stderr: progressW, Mode: opts.ProgressMode})
 	switch command {
 	case "assess":
@@ -109,7 +112,7 @@ func runEnterpriseReport(ctx context.Context, command string, args []string, w i
 			Strict:          opts.Strict,
 		})
 		report.Command = enterpriseCommandLine("report", command, args)
-		if err := writeEnterpriseReport(w, report, opts.Format, opts.Out, "report "+command); err != nil {
+		if err := writeEnterpriseReport(w, report, opts.Format, opts.Out, "report "+command, opts.StdoutJSON); err != nil {
 			renderer.Finish(cliui.Result{OK: false, Label: "report failed"})
 			return err
 		}
@@ -131,7 +134,7 @@ func runEnterpriseReport(ctx context.Context, command string, args []string, w i
 		renderer.Render(cliui.Event{Kind: cliui.EventPhaseTick, Phase: "report " + command, Label: "Analyzing report", Current: 2, Total: 3})
 		report := enterprisecruft.Scan(ctxData, graph)
 		report.Command = enterpriseCommandLine("report", command, args)
-		if err := writeEnterpriseReport(w, report, opts.Format, opts.Out, "report "+command); err != nil {
+		if err := writeEnterpriseReport(w, report, opts.Format, opts.Out, "report "+command, opts.StdoutJSON); err != nil {
 			renderer.Finish(cliui.Result{OK: false, Label: "report failed"})
 			return err
 		}
@@ -150,14 +153,14 @@ func runEnterpriseReport(ctx context.Context, command string, args []string, w i
 			return err
 		}
 		result.Report.Command = enterpriseCommandLine("report", command, args)
-		if err := writeEnterpriseReport(w, result.Report, opts.Format, opts.Out, "report "+command); err != nil {
+		if err := writeEnterpriseReport(w, result.Report, opts.Format, opts.Out, "report "+command, opts.StdoutJSON); err != nil {
 			renderer.Finish(cliui.Result{OK: false, Label: "report failed"})
 			return err
 		}
 		renderer.Finish(cliui.Result{OK: result.Report.Status != enterprise.StatusFail, Label: "report complete"})
 		return enterpriseReportStatusError(result.Report, "refactor proof failed")
 	default:
-		return fmt.Errorf("unknown enterprise report command %q", command)
+		return usageErrorf("unknown enterprise report command %q", command)
 	}
 }
 
@@ -170,11 +173,12 @@ func enterpriseReportStatusError(report enterprise.Report, message string) error
 
 func parseEnterpriseReportOptions(command string, args []string) (enterpriseReportOptions, error) {
 	if len(args) > 0 && isHelpArg(args[0]) {
-		return enterpriseReportOptions{}, fmt.Errorf("usage: glade report %s [--project <root>] [--format json|html|md] [--out <path>]", command)
+		return enterpriseReportOptions{}, usageErrorf("usage: glade report %s [--project <root>] [--format json|html|md] [--out <path>]", command)
 	}
 	parsed, err := flagparse.New("glade report "+command).
 		String("project", "p").
 		String("format", "").
+		Bool("json", "j").
 		String("out", "o").
 		Bool("include-metadata", "").
 		Bool("include-tests", "").
@@ -197,6 +201,10 @@ func parseEnterpriseReportOptions(command string, args []string) (enterpriseRepo
 	if parsed.String("format") != "" {
 		opts.Format = strings.ToLower(strings.TrimSpace(parsed.String("format")))
 	}
+	opts.StdoutJSON = parsed.Bool("json")
+	if opts.StdoutJSON && opts.Format != "json" {
+		return enterpriseReportOptions{}, flagparse.UsageError("--json requires --format json when --format is supplied")
+	}
 	opts.Out = parsed.String("out")
 	opts.IncludeMetadata = parsed.Bool("include-metadata")
 	opts.IncludeTests = parsed.Bool("include-tests")
@@ -217,32 +225,31 @@ func validateEnterpriseReportOptions(command string, opts enterpriseReportOption
 	switch command {
 	case "assess":
 		if sinceSet || opts.TracePath != "" || opts.FailOnAPIBreak {
-			return errors.New("glade report assess only accepts --project, --format, --out, --include-metadata, --include-tests, and --strict")
+			return flagparse.UsageError("glade report assess only accepts --project, --format, --out, --include-metadata, --include-tests, and --strict")
 		}
 	case "cruft":
 		if opts.IncludeMetadata || opts.IncludeTests || opts.Strict || sinceSet || opts.TracePath != "" || opts.FailOnAPIBreak {
-			return errors.New("glade report cruft only accepts --project, --format, and --out")
+			return flagparse.UsageError("glade report cruft only accepts --project, --format, and --out")
 		}
 	case "refactor-proof":
 		if opts.IncludeMetadata || opts.IncludeTests || opts.Strict {
-			return errors.New("glade report refactor-proof only accepts --project, --format, --out, --since, --trace, and --fail-on-api-break")
+			return flagparse.UsageError("glade report refactor-proof only accepts --project, --format, --out, --since, --trace, and --fail-on-api-break")
 		}
 	}
 	return nil
 }
 
-func writeEnterpriseReport(w io.Writer, report enterprise.Report, format, out, command string) error {
+func writeEnterpriseReport(w io.Writer, report enterprise.Report, format, out, command string, stdoutJSON bool) (retErr error) {
 	if format == "" {
 		format = "json"
 	}
 	switch format {
 	case "json", "html", "md":
 	default:
-		return errors.New("--format must be json, html, or md")
+		return flagparse.UsageError("--format must be json, html, or md")
 	}
 	var writer io.Writer = w
-	var file *os.File
-	if out != "" {
+	if out != "" && !(stdoutJSON && isCommandJSONDestination(w, out)) {
 		if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
 			return err
 		}
@@ -250,9 +257,13 @@ func writeEnterpriseReport(w io.Writer, report enterprise.Report, format, out, c
 		if err != nil {
 			return err
 		}
-		defer created.Close()
-		file = created
-		writer = file
+		defer func() {
+			retErr = errors.Join(retErr, created.Close())
+		}()
+		writer = created
+		if stdoutJSON {
+			writer = io.MultiWriter(created, w)
+		}
 	}
 	switch format {
 	case "json":
@@ -274,7 +285,7 @@ func writeEnterpriseReport(w io.Writer, report enterprise.Report, format, out, c
 			return err
 		}
 	}
-	if out != "" {
+	if out != "" && !stdoutJSON {
 		fmt.Fprintf(w, "report: %s\n", out)
 	}
 	return nil

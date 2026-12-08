@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/ir"
@@ -70,6 +71,9 @@ func testAssignmentSaveVMAPIRoutes(t *testing.T, fixture string, routes ...strin
 		}
 		observeProgram, runProgram := compile(observe), compile(run)
 		trigger := compile("AssignmentSaveProbe.observe(Trigger.new, Trigger.oldMap, Trigger.isBefore);")
+		seed := sync.OnceValues(func() (storage.OrgState, error) {
+			return assignmentSaveOrgSeed(api)
+		})
 		for _, route := range routes {
 			path := filepath.Join(root, "api"+strings.TrimSuffix(api, ".0"), route, "org.tsv")
 			raw, err := os.ReadFile(path)
@@ -84,7 +88,6 @@ func testAssignmentSaveVMAPIRoutes(t *testing.T, fixture string, routes ...strin
 				id := cells[0]
 				t.Run(api+"/"+route+"/"+id, func(t *testing.T) {
 					t.Parallel()
-					var err error
 					compile := func(body string) ir.Program {
 						t.Helper()
 						program, err := CompileAnonymousWithOptions(body, CompileOptions{APIVersion: api})
@@ -93,30 +96,11 @@ func testAssignmentSaveVMAPIRoutes(t *testing.T, fixture string, routes ...strin
 						}
 						return program
 					}
-					org := storage.NewOrgState()
-					org.APIVersion = api
-					storage.EnsureDeterministicPlatformData(&org)
-					for _, object := range []string{"Lead", "Case", "Group"} {
-						storage.EnsureStandardObject(&org, object)
+					template, err := seed()
+					if err != nil {
+						t.Fatal(err)
 					}
-					for _, object := range []string{"Lead", "Case"} {
-						state := org.Objects[object]
-						field, value := "Company", "Route"
-						if object == "Case" {
-							field, value = "Origin", "Web"
-						}
-						if err := json.Unmarshal([]byte(fmt.Sprintf(`{"assignmentRules":[{"name":"AssignmentSaveRule","active":true,"entries":[{"assignedTo":"AssignmentSaveQueue","assignedToType":"Queue","criteria":[{"field":%q,"operation":"equals","value":%q}]}]}]}`, field, value)), &state.Definition); err != nil {
-							t.Fatal(err)
-						}
-						org.Objects[object] = state
-					}
-					group := org.Objects["Group"]
-					queue := storage.ID("00G000000000001")
-					if group.Records == nil {
-						group.Records = map[storage.ID]storage.Record{}
-					}
-					group.Records[queue] = storage.Record{Object: "Group", ID: queue, Fields: map[string]storage.Value{"Type": storage.StringValue("Queue"), "DeveloperName": storage.StringValue("AssignmentSaveQueue")}}
-					org.Objects["Group"] = group
+					org := template.Clone()
 					machine := New(nil)
 					machine.SetOrg(&org)
 					machine.SetCurrentUser(org.Objects["User"].Records[storage.DefaultUserID])
@@ -164,4 +148,34 @@ func testAssignmentSaveVMAPIRoutes(t *testing.T, fixture string, routes ...strin
 			}
 		}
 	}
+}
+
+// Each row uses the same assignment metadata and queue. Its VM receives a
+// private org so that triggers and DML can change records independently.
+func assignmentSaveOrgSeed(api string) (storage.OrgState, error) {
+	org := storage.NewOrgState()
+	org.APIVersion = api
+	storage.EnsureDeterministicPlatformData(&org)
+	for _, object := range []string{"Lead", "Case", "Group"} {
+		storage.EnsureStandardObject(&org, object)
+	}
+	for _, object := range []string{"Lead", "Case"} {
+		state := org.Objects[object]
+		field, value := "Company", "Route"
+		if object == "Case" {
+			field, value = "Origin", "Web"
+		}
+		if err := json.Unmarshal([]byte(fmt.Sprintf(`{"assignmentRules":[{"name":"AssignmentSaveRule","active":true,"entries":[{"assignedTo":"AssignmentSaveQueue","assignedToType":"Queue","criteria":[{"field":%q,"operation":"equals","value":%q}]}]}]}`, field, value)), &state.Definition); err != nil {
+			return storage.OrgState{}, err
+		}
+		org.Objects[object] = state
+	}
+	group := org.Objects["Group"]
+	queue := storage.ID("00G000000000001")
+	if group.Records == nil {
+		group.Records = map[storage.ID]storage.Record{}
+	}
+	group.Records[queue] = storage.Record{Object: "Group", ID: queue, Fields: map[string]storage.Value{"Type": storage.StringValue("Queue"), "DeveloperName": storage.StringValue("AssignmentSaveQueue")}}
+	org.Objects["Group"] = group
+	return org, nil
 }

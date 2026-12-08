@@ -3,10 +3,12 @@ package gladecli
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -14,6 +16,8 @@ import (
 	"path/filepath"
 	"reflect"
 	"runtime"
+	"runtime/debug"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -22,6 +26,7 @@ import (
 	"github.com/glade-sh/glade/internal/apexast"
 	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/cliui"
 	"github.com/glade-sh/glade/internal/dap"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/pluginhost"
@@ -32,6 +37,8 @@ import (
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
 	"github.com/glade-sh/glade/internal/watch"
+
+	"github.com/glade-sh/glade/internal/testutil/toolchaininstall"
 )
 
 type roundTripFunc func(*http.Request) (*http.Response, error)
@@ -85,6 +92,28 @@ func TestRunVersion(t *testing.T) {
 	}
 	if got := stdout.String(); got != "glade "+Version+"\n" {
 		t.Fatalf("stdout = %q", got)
+	}
+}
+
+func TestRunVersionFlagReportsBuildIdentity(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	code := Run(context.Background(), []string{"--version"}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0; stderr=%q", code, stderr.String())
+	}
+
+	commit := "unknown"
+	if info, ok := debug.ReadBuildInfo(); ok {
+		for _, setting := range info.Settings {
+			if setting.Key == "vcs.revision" {
+				commit = setting.Value
+				break
+			}
+		}
+	}
+	want := fmt.Sprintf("glade %s commit=%s semanticABI=%s platformABI=%s\n", Version, commit, sema.SemanticABI, sema.PlatformABI)
+	if got := stdout.String(); got != want {
+		t.Fatalf("stdout = %q, want %q", got, want)
 	}
 }
 
@@ -412,7 +441,8 @@ func useDoctorTestToolchain(t *testing.T) {
 		t.Fatal(err)
 	}
 	root := filepath.Join(base, "toolchain")
-	for _, rel := range []string{"third_party/lwc/compile.mjs", "third_party/lwc/node_modules/@lwc/compiler/package.json", "lwcruntime/src/shims/wire-adapter.mjs", "lwcruntime/src/shims/lds-cache.mjs", "lwcruntime/src/shell/app.mjs", "lwcruntime/src/slds/slds-loader.mjs", "lwcruntime/src/lightning/button.mjs"} {
+	toolchaininstall.WriteLWCPinFixture(t, root)
+	for _, rel := range []string{"third_party/lwc/node_modules/@lwc/compiler/package.json", "lwcruntime/src/shims/wire-adapter.mjs", "lwcruntime/src/shims/lds-cache.mjs", "lwcruntime/src/shell/app.mjs", "lwcruntime/src/slds/slds-loader.mjs", "lwcruntime/src/lightning/button.mjs"} {
 		writeTestFile(t, filepath.Join(root, rel), "")
 	}
 	t.Setenv("HOME", filepath.Join(base, "home"))
@@ -518,18 +548,24 @@ func TestRunDoctorJSONExitCodeMatchesSetupStatus(t *testing.T) {
 		t.Fatalf("exit code = %d, want 1; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
 	}
 	var got struct {
-		Status        string   `json:"status"`
-		ExitCode      int      `json:"exitCode"`
-		ApexReady     bool     `json:"apexReady"`
-		ConfigMissing bool     `json:"configMissing"`
-		Recovery      []string `json:"recovery"`
-		Advisories    []string `json:"advisories"`
+		Status           string   `json:"status"`
+		ExitCode         int      `json:"exitCode"`
+		ApexReady        bool     `json:"apexReady"`
+		ProjectOK        bool     `json:"projectOK"`
+		ProjectStatus    string   `json:"projectStatus"`
+		SourceAPIVersion string   `json:"sourceApiVersion"`
+		ConfigMissing    bool     `json:"configMissing"`
+		Recovery         []string `json:"recovery"`
+		Advisories       []string `json:"advisories"`
 	}
 	if err := json.Unmarshal(stdout.Bytes(), &got); err != nil {
 		t.Fatalf("stdout was not JSON: %v\n%s", err, stdout.String())
 	}
 	if got.Status != "failed" || got.ExitCode != code || got.ApexReady || !got.ConfigMissing {
 		t.Fatalf("doctor JSON did not match setup failure: code=%d got=%#v", code, got)
+	}
+	if got.ProjectOK || !strings.Contains(got.ProjectStatus, "no Salesforce DX project found") || got.SourceAPIVersion != "" {
+		t.Fatalf("doctor JSON reported incorrect project details: %#v", got)
 	}
 	if len(got.Recovery) < 2 || !strings.Contains(strings.Join(got.Recovery, "\n"), "glade init --project") || !strings.Contains(strings.Join(got.Recovery, "\n"), "glade doctor --project") {
 		t.Fatalf("doctor JSON missing recovery commands: %#v", got)
@@ -588,6 +624,28 @@ func TestRunDoctorResolvesNearestConfigProjectRoot(t *testing.T) {
 	}
 }
 
+func TestRunDoctorInsideProjectWithoutGladeConfig(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app"}],"sourceApiVersion":"67.0"}`)
+	nested := filepath.Join(root, "force-app", "classes")
+	if err := os.MkdirAll(nested, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(nested)
+	var stdout, stderr bytes.Buffer
+	code := Run(t.Context(), []string{"doctor", "--json"}, &stdout, &stderr)
+	if code != 1 {
+		t.Fatalf("exit code = %d, want 1 for missing glade.yml; stderr=%s", code, &stderr)
+	}
+	var info cliui.DoctorInfo
+	if err := json.Unmarshal(stdout.Bytes(), &info); err != nil {
+		t.Fatal(err)
+	}
+	if !info.ProjectOK || !sameCleanPath(info.ProjectRoot, root) || info.SourceAPIVersion != "67.0" || !info.ConfigMissing {
+		t.Fatalf("unexpected doctor report: %s", &stdout)
+	}
+}
+
 func TestRunDoctorWarnsForHistoricalProjectSourceVersion(t *testing.T) {
 	root := t.TempDir()
 	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"46.0"}`)
@@ -598,7 +656,9 @@ func TestRunDoctorWarnsForHistoricalProjectSourceVersion(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit code = %d, want 0; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
 	}
-	for _, want := range []string{"Apex default", "46.0", "preserved historical source", "Advisory:", "Ready."} {
+	// The v0.4.0 floor preserves the requested version for reporting and
+	// runs historical projects at API 50.
+	for _, want := range []string{"Apex default", "50.0 (requested 46.0)", "Source API version 46.0 is below the checked window floor 50.0", "Advisory:", "Ready."} {
 		if !strings.Contains(stdout.String(), want) {
 			t.Fatalf("doctor output missing %q:\n%s", want, stdout.String())
 		}
@@ -1052,8 +1112,8 @@ func TestRunUnknownCommandSuggestsClosestMatch(t *testing.T) {
 func TestRunUnknownFlagSuggestsClosestMatch(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"check", "--projec", "."}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1", code)
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2", code)
 	}
 	if !strings.Contains(stderr.String(), `unknown flag "--projec"`) {
 		t.Fatalf("stderr did not include unknown flag: %q", stderr.String())
@@ -1066,8 +1126,8 @@ func TestRunUnknownFlagSuggestsClosestMatch(t *testing.T) {
 func TestRunTestUnknownFlagSuggestsClosestMatch(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"test", "--filteer", "AccountTest"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1", code)
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2", code)
 	}
 	if !strings.Contains(stderr.String(), `unknown flag "--filteer"`) {
 		t.Fatalf("stderr did not include unknown flag: %q", stderr.String())
@@ -1080,8 +1140,8 @@ func TestRunTestUnknownFlagSuggestsClosestMatch(t *testing.T) {
 func TestRunLeafCommandUnknownFlagSuggestsClosestMatch(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"playground", "--opne", "--once"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1", code)
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2", code)
 	}
 	if !strings.Contains(stderr.String(), `unknown flag "--opne"`) {
 		t.Fatalf("stderr did not include unknown flag: %q", stderr.String())
@@ -1894,8 +1954,8 @@ func TestRunDBUIAliasCarriesImportDefaults(t *testing.T) {
 func TestRunDBUsageMentionsImport(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"db"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1", code)
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2", code)
 	}
 	if !strings.Contains(stderr.String(), "usage: glade db ui|seed|reset|export|inspect|query|describe|import") {
 		t.Fatalf("stderr = %q", stderr.String())
@@ -1911,7 +1971,7 @@ func TestCodeIntelligenceHelpListsProductCommands(t *testing.T) {
 		{
 			name: "inspect",
 			args: []string{"inspect", "--help"},
-			want: []string{"definition", "references", "--kind <kind>", "--full-paths"},
+			want: []string{"definition", "references", "--kind <kind>", "--full-paths", "text table", "complete index"},
 		},
 		{
 			name: "schema",
@@ -2038,7 +2098,10 @@ echo "called plugin with $*"
 	}
 	stdout.Reset()
 	stderr.Reset()
-	code, ok := runInstalledPluginCommandWithStore(context.Background(), []string{"compat", "local-tests", "--help"}, &stdout, &stderr, pluginhost.NewStore(config.storeRoot))
+	code, ok, err := runInstalledPluginCommand(context.Background(), []string{"compat", "local-tests", "--help"}, &stdout, &stderr, pluginhost.NewStore(config.storeRoot))
+	if err != nil {
+		t.Fatal(err)
+	}
 	if !ok {
 		t.Fatal("compat command was not dispatched to installed plugin")
 	}
@@ -2165,7 +2228,7 @@ func TestRunCommandHelp(t *testing.T) {
 		{
 			name: "help exit codes",
 			args: []string{"help", "exit-codes"},
-			want: []string{"Exit codes", "0  Command completed", "1  Command failed", "2  Unknown top-level command", "Reserved taxonomy, not consistent current mappings:"},
+			want: []string{"Exit codes", "0   Command completed", "1   Command failed", "2   Unknown command or invalid command-line arguments", "3   Missing Glade configuration", "100 Completed Apex test run", "stdout contains one JSON document"},
 		},
 	}
 	for _, tt := range tests {
@@ -2256,6 +2319,10 @@ func TestRunTopLevelHelpIsWorkflowDoorway(t *testing.T) {
 	got := stdout.String()
 	for _, want := range []string{
 		"Glade — local Apex runtime",
+		"--help, -h",
+		"--version",
+		"--json, -j",
+		"--sibling-dependencies",
 		"Start here:",
 		"glade doctor",
 		"glade check",
@@ -2379,8 +2446,8 @@ func TestRunCompletionFish(t *testing.T) {
 func TestRunCompletionRejectsUnknownShell(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"completion", "powershell"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1", code)
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2", code)
 	}
 	if !strings.Contains(stderr.String(), `unsupported completion shell "powershell"`) {
 		t.Fatalf("stderr = %q", stderr.String())
@@ -2914,8 +2981,8 @@ private class FailingTest {
 	runsDir := filepath.Join(root, ".glade", "runs")
 	var devOut, devErr bytes.Buffer
 	code := Run(context.Background(), []string{"dev", "test", "--project", root, "--out", runsDir}, &devOut, &devErr)
-	if code != 1 {
-		t.Fatalf("dev test exit code = %d, want 1; stderr=%q stdout=%q", code, devErr.String(), devOut.String())
+	if code != 100 {
+		t.Fatalf("dev test exit code = %d, want 100; stderr=%q stdout=%q", code, devErr.String(), devOut.String())
 	}
 
 	var jsonOut, jsonErr bytes.Buffer
@@ -2965,14 +3032,14 @@ private class FailingTest {
 	runsDir := filepath.Join(root, ".glade", "runs")
 	var firstOut, firstErr bytes.Buffer
 	code := Run(context.Background(), []string{"dev", "test", "--project", root, "--out", runsDir}, &firstOut, &firstErr)
-	if code != 1 {
-		t.Fatalf("first run exit code = %d, want 1; stderr=%q stdout=%q", code, firstErr.String(), firstOut.String())
+	if code != 100 {
+		t.Fatalf("first run exit code = %d, want 100; stderr=%q stdout=%q", code, firstErr.String(), firstOut.String())
 	}
 
 	var rerunOut, rerunErr bytes.Buffer
 	code = Run(context.Background(), []string{"dev", "test", "--project", root, "--out", runsDir, "--failed"}, &rerunOut, &rerunErr)
-	if code != 1 {
-		t.Fatalf("rerun exit code = %d, want 1; stderr=%q stdout=%q", code, rerunErr.String(), rerunOut.String())
+	if code != 100 {
+		t.Fatalf("rerun exit code = %d, want 100; stderr=%q stdout=%q", code, rerunErr.String(), rerunOut.String())
 	}
 	got := rerunOut.String()
 	if !strings.Contains(got, "1 selected") || !strings.Contains(got, "FailingTest.fails") {
@@ -3315,6 +3382,48 @@ func TestRunCheckSemanticDiskCachePreservesExactResult(t *testing.T) {
 	}
 	if semaPerf := requireJSONObject(t, second, "semaPerf"); requireJSONNumber(t, semaPerf, "totalNs") != 0 {
 		t.Fatalf("disk hit performed semantic analysis: %#v", semaPerf)
+	}
+}
+
+func TestRunCheckCacheInvalidatesForGroupWithoutLocalMutingSets(t *testing.T) {
+	t.Setenv("GLADE_DISABLE_DISK_CACHE", "")
+	t.Cleanup(apextest.EnableDiskCacheForTesting())
+	checkSemanticResults.Reset()
+	t.Cleanup(checkSemanticResults.Reset)
+
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
+	source := filepath.Join(root, "force-app/main/default")
+	writeTestFile(t, filepath.Join(source, "classes/Probe.cls"), "public class Probe {}")
+	group := filepath.Join(source, "permissionsetgroups/Group.permissionsetgroup-meta.xml")
+	writeTestFile(t, group, `<PermissionSetGroup><label>Group</label></PermissionSetGroup>`)
+
+	check := func(wantCode int, flags ...string) string {
+		t.Helper()
+		var stdout, stderr bytes.Buffer
+		args := append([]string{"check", "--project", root, "--json", "--no-progress"}, flags...)
+		if code := Run(context.Background(), args, &stdout, &stderr); code != wantCode {
+			t.Fatalf("check %v exited %d, want %d; stdout=%s stderr=%s", flags, code, wantCode, &stdout, &stderr)
+		}
+		return stdout.String()
+	}
+
+	perf := filepath.Join(t.TempDir(), "perf.json")
+	check(0, "--perf-json", perf)
+	checkSemanticResults.Reset()
+	check(0, "--perf-json", perf)
+	if cache := requireJSONObject(t, readPerfJSONObject(t, perf), "semanticCache"); cache["source"] != "disk" {
+		t.Fatalf("unchanged group did not hit the disk cache: %#v", cache)
+	}
+
+	writeTestFile(t, group, `<PermissionSetGroup><label>Group</label><mutingPermissionSets>Missing</mutingPermissionSets></PermissionSetGroup>`)
+	checkSemanticResults.Reset()
+	fresh := check(1, "--no-cache")
+	if !strings.Contains(fresh, "GLADEPERMMUTE001") {
+		t.Fatalf("check omitted missing muting-set diagnostic: %s", fresh)
+	}
+	if cached := check(1); cached != fresh {
+		t.Fatalf("cached check differs from uncached check: %s", cached)
 	}
 }
 
@@ -3706,10 +3815,11 @@ func TestRunCheckJSON(t *testing.T) {
 }
 
 func TestRunCheckAndTestPreserveHistoricalSourceAPIVersions(t *testing.T) {
-	for _, apiVersion := range []string{"43.0", "61.0"} {
-		t.Run(apiVersion, func(t *testing.T) {
+	// The v0.4.0 floor changes the effective version of below-floor source.
+	for _, tc := range []struct{ requested, effective string }{{"43.0", "50.0"}, {"61.0", "61.0"}} {
+		t.Run(tc.requested, func(t *testing.T) {
 			root := t.TempDir()
-			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+apiVersion+`"}`)
+			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+tc.requested+`"}`)
 			writeTestFile(t, filepath.Join(root, "force-app/main/default/classes/HistoricalVersionTest.cls"), `
 @isTest
 private class HistoricalVersionTest {
@@ -3722,16 +3832,30 @@ private class HistoricalVersionTest {
 				t.Errorf("check exit=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 			} else {
 				var check struct {
-					Status  string `json:"status"`
-					Project struct {
+					Status      string                  `json:"status"`
+					Diagnostics []diagnostic.Diagnostic `json:"diagnostics"`
+					Project     struct {
 						SourceAPIVersion string `json:"sourceApiVersion"`
 					} `json:"project"`
 				}
 				if err := json.Unmarshal(stdout.Bytes(), &check); err != nil {
 					t.Fatal(err)
 				}
-				if check.Status != "passed" || check.Project.SourceAPIVersion != apiVersion {
-					t.Fatalf("check result = %#v, want passed sourceApiVersion %q", check, apiVersion)
+				if check.Status != "passed" || check.Project.SourceAPIVersion != tc.effective {
+					t.Fatalf("check result = %#v, want passed with effective API %q", check, tc.effective)
+				}
+				var floorNotices []string
+				for _, item := range check.Diagnostics {
+					if item.Code == "GLADEPROJECT001" {
+						floorNotices = append(floorNotices, item.Message)
+					}
+				}
+				var wantNotices []string
+				if tc.requested != tc.effective {
+					wantNotices = []string{apexversion.SourceFloorNotice(tc.requested, tc.effective)}
+				}
+				if !reflect.DeepEqual(floorNotices, wantNotices) {
+					t.Fatalf("requested API %q: source warnings = %q, want %q", tc.requested, floorNotices, wantNotices)
 				}
 			}
 
@@ -4438,6 +4562,108 @@ func TestRunDAPLaunchAcceptsIDEProjectRootAndAnonymousBody(t *testing.T) {
 	}
 }
 
+func TestRunDAPInvalidApexLeavesDatabaseUntouched(t *testing.T) {
+	t.Setenv("GLADE_HOME", t.TempDir())
+	root := t.TempDir()
+	writeProjectWithWidgetField(t, root, "First_Field__c")
+	dbPath := filepath.Join(root, ".glade", "envs", "dev.sqlite")
+	ctx, cancel := context.WithTimeout(context.Background(), dapTestTimeout)
+	defer cancel()
+	launch := dap.LaunchRequest{Source: "System.debug("}
+	launchDryRun := func(path string) error {
+		return handleDAPLaunch(ctx, dap.NewHandler(dap.Snapshot{}), launch, root, path, true)
+	}
+	compileErr := launchDryRun("")
+	if compileErr == nil {
+		t.Fatal("invalid Apex compiled without a database")
+	}
+
+	t.Run("missing database", func(t *testing.T) {
+		if err := launchDryRun(dbPath); err == nil || err.Error() != compileErr.Error() {
+			t.Fatalf("launch error = %v, want %v", err, compileErr)
+		}
+		if _, err := os.Stat(filepath.Dir(dbPath)); !errors.Is(err, os.ErrNotExist) {
+			t.Fatalf("database directory should be absent after invalid launch, stat error = %v", err)
+		}
+	})
+
+	t.Run("pending schema refresh", func(t *testing.T) {
+		dbPath := filepath.Join(t.TempDir(), "existing.sqlite")
+		store, _, err := openDBStore(nil, dbPath, root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := store.Close(); err != nil {
+			t.Fatal(err)
+		}
+		before, err := os.ReadFile(dbPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		writeProjectWithWidgetField(t, root, "Second_Field__c")
+
+		if err := launchDryRun(dbPath); err == nil || err.Error() != compileErr.Error() {
+			t.Fatalf("launch error = %v, want %v", err, compileErr)
+		}
+		after, err := os.ReadFile(dbPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(after, before) {
+			t.Fatal("invalid launch modified the existing database")
+		}
+	})
+	t.Run("closed WAL database", func(t *testing.T) {
+		dir := t.TempDir()
+		dbPath := filepath.Join(dir, "existing.sqlite")
+		store, _, err := openDBStore(nil, dbPath, root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := store.Close(); err != nil {
+			t.Fatal(err)
+		}
+		db, err := sql.Open("sqlite", dbPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var mode string
+		modeErr := db.QueryRow("PRAGMA journal_mode=WAL").Scan(&mode)
+		closeErr := db.Close()
+		if modeErr != nil || mode != "wal" || closeErr != nil {
+			t.Fatalf("configure WAL mode: mode=%q query error=%v close error=%v", mode, modeErr, closeErr)
+		}
+
+		snapshot := func() map[string][]byte {
+			t.Helper()
+			entries, err := os.ReadDir(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			files := make(map[string][]byte, len(entries))
+			for _, entry := range entries {
+				data, err := os.ReadFile(filepath.Join(dir, entry.Name()))
+				if err != nil {
+					t.Fatal(err)
+				}
+				files[entry.Name()] = data
+			}
+			return files
+		}
+		before := snapshot()
+		if len(before) != 1 || len(before[filepath.Base(dbPath)]) == 0 {
+			t.Fatalf("expected only the closed database before launch, found %v", slices.Sorted(maps.Keys(before)))
+		}
+		if err := launchDryRun(dbPath); err == nil || err.Error() != compileErr.Error() {
+			t.Fatalf("launch error = %v, want %v", err, compileErr)
+		}
+		after := snapshot()
+		if !maps.EqualFunc(before, after, bytes.Equal) {
+			t.Fatalf("failed launch changed database directory: before=%v after=%v", slices.Sorted(maps.Keys(before)), slices.Sorted(maps.Keys(after)))
+		}
+	})
+}
+
 func TestRunDAPWithDBPersistsOnCleanTermination(t *testing.T) {
 	root := t.TempDir()
 	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"65.0"}`)
@@ -4485,18 +4711,52 @@ func TestRunDAPWithDBPersistsOnCleanTermination(t *testing.T) {
 	}
 }
 
-func TestRunDAPLaunchCanExecutePrivateTestMethodInClass(t *testing.T) {
+func TestRunDAPLaunchPrivateTestMethodUsesSavedAPIVersion(t *testing.T) {
+	for _, mode := range []string{"cold", "warm"} {
+		t.Run(mode, func(t *testing.T) {
+			checkDAPTestMethodGeneration(t, mode == "warm")
+		})
+	}
+}
+
+func checkDAPTestMethodGeneration(t *testing.T, warm bool) {
+	t.Helper()
 	root := t.TempDir()
 	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"65.0"}`)
-	writeTestFile(t, filepath.Join(root, "force-app/main/default/classes/SampleTest.cls"), `
+	base := filepath.Join(root, "force-app/main/default")
+	writeTestFile(t, filepath.Join(base, "objects/DemoSetting__c/DemoSetting__c.object-meta.xml"), `<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customSettingsType>Hierarchy</customSettingsType>
+    <label>Demo Setting</label>
+    <visibility>Public</visibility>
+</CustomObject>`)
+	classPath := filepath.Join(base, "classes/SampleTest.cls")
+	const sidecar = `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>20.0</apiVersion><status>Active</status></ApexClass>`
+	writeTestFile(t, classPath+"-meta.xml", sidecar)
+	writeTestFile(t, classPath, `
 @IsTest
 private class SampleTest {
-  @IsTest
-  static void checks() {
-    System.assertEquals(1, 1);
+  private static DemoSetting__c helper() { return DemoSetting__c.getOrgDefaults(); }
+  static testMethod void checks() {
+    System.assertEquals(null, helper(), 'helper uses loaded API');
+    System.assertEquals(null, DemoSetting__c.getOrgDefaults(), 'missing org row at API 20.0');
   }
 }
 `)
+
+	if warm {
+		if _, _, _, err := loadDAPStartupState(root); err != nil {
+			t.Fatal(err)
+		}
+	}
+	previous := dapStartupLoader
+	dapStartupLoader = func(ctx context.Context, root string, namedTest bool) dapStartup {
+		state := previous(ctx, root, namedTest)
+		if state.err == nil {
+			state.err = os.WriteFile(classPath+"-meta.xml", []byte(strings.Replace(sidecar, "20.0", "22.0", 1)), 0644)
+		}
+		return state
+	}
+	t.Cleanup(func() { dapStartupLoader = previous })
 
 	inR, inW := io.Pipe()
 	outR, outW := io.Pipe()
@@ -4626,15 +4886,15 @@ func TestSupportedSourceAPIVersionExecutionMatrix(t *testing.T) {
 				// Native API 68 A03 R001: true && true is true at API 68.
 				source = "Boolean value = true && true; System.assertEquals(true, value);"
 			}
-			prepared, err := prepareAnonymousSource(source, p.SourceAPIVersion)
+			prepared, err := apextest.PrepareAnonymousSource(source, typesys.Index{}, p.SourceAPIVersion)
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer prepared.close()
-			if result := sema.AnalyzeAnonymous(index, prepared.body, prepared.apiVersion); result.HasErrors() {
+			defer prepared.Close()
+			if result := sema.AnalyzeAnonymous(index, prepared.Body, prepared.APIVersion); result.HasErrors() {
 				t.Fatalf("diagnostics = %#v", result.Diagnostics)
 			}
-			program, err := vm.CompileAnonymousWithOptions(prepared.body, vm.CompileOptions{APIVersion: prepared.apiVersion})
+			program, err := vm.CompileAnonymousWithOptions(prepared.Body, vm.CompileOptions{APIVersion: prepared.APIVersion})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -4673,6 +4933,26 @@ func TestRunExecFollowsSourceAPIVersion(t *testing.T) {
 			}
 			if test.wantError && !strings.Contains(stderr.String(), "GLADESEMA_QUERY_CONTRACT") {
 				t.Fatalf("stderr = %q", stderr.String())
+			}
+		})
+	}
+}
+
+func TestRunExecUsesDeclaredVersionForExternalStaticGetterAssignment(t *testing.T) {
+	for _, callerAPI := range []string{"41.0", "42.0"} {
+		t.Run(callerAPI, func(t *testing.T) {
+			root := t.TempDir()
+			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+callerAPI+`"}`)
+			path := filepath.Join(root, "force-app/main/default/classes/Holder.cls")
+			writeTestFile(t, path, "public class Holder { public static String value { get { return 'original'; } } }")
+			writeTestFile(t, path+"-meta.xml", `<ApexClass><apiVersion>41.0</apiVersion></ApexClass>`)
+			var stdout, stderr bytes.Buffer
+			code := Run(context.Background(), []string{"exec", "--project", root, "Holder.value = 'changed';"}, &stdout, &stderr)
+			if callerAPI == "41.0" && code != 0 {
+				t.Fatalf("legacy assignment failed: %s", stderr.String())
+			}
+			if callerAPI == "42.0" && (code == 0 || !strings.Contains(stderr.String(), "property has no setter")) {
+				t.Fatalf("expected missing-setter diagnostic: code=%d stderr=%q", code, stderr.String())
 			}
 		})
 	}
@@ -5015,6 +5295,9 @@ func waitForDAPTerminatedAndStderr(t *testing.T, messages <-chan map[string]any)
 		case message, ok := <-messages:
 			if !ok {
 				t.Fatal("DAP stream closed before terminated")
+			}
+			if message["command"] == dap.CommandLaunch && message["success"] == false {
+				t.Fatalf("DAP launch failed: %v", message["message"])
 			}
 			if message["type"] != dap.MessageTypeEvent {
 				continue
@@ -5395,8 +5678,8 @@ func TestRunPlaygroundWizardDoesNotInspectOrReplaceManagedWorkspace(t *testing.T
 func TestRunPlaygroundExampleFlagRejectsUnknownID(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"playground", "--example", "missing-example", "--once"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
 	if !strings.Contains(stderr.String(), `unknown playground example "missing-example"`) {
 		t.Fatalf("stderr = %q", stderr.String())
@@ -5409,8 +5692,8 @@ func TestRunPlaygroundExampleFlagRejectsProjectRoot(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"playground", "--project", projectRoot, "--example", "refinement-service", "--once"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
 	if !strings.Contains(stderr.String(), "--example requires the managed scratch workspace") {
 		t.Fatalf("stderr = %q", stderr.String())
@@ -5424,8 +5707,8 @@ func TestRunPlaygroundExampleFlagRejectsProjectRefs(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"playground", "--project-ref", "Local Probe=" + projectRoot, "--example", "refinement-service", "--once"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
 	if !strings.Contains(stderr.String(), "--example cannot be combined with --project-ref") {
 		t.Fatalf("stderr = %q", stderr.String())
@@ -5470,8 +5753,8 @@ func TestRunPlaygroundResetOnStartRefusesProjectRoot(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"playground", "--project", projectRoot, "--reset-on-start", "--once"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
 	if !strings.Contains(stderr.String(), "--reset-on-start refuses --project") {
 		t.Fatalf("stderr = %q", stderr.String())
@@ -5629,8 +5912,8 @@ func TestRunPlaygroundWizardPublicAddressPrintsOptInEnv(t *testing.T) {
 func TestRunPlaygroundRejectsFlagTokenAsProjectValue(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"playground", "--project", "--once", "--wizard"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
 	if !strings.Contains(stderr.String(), "--project requires a value") {
 		t.Fatalf("stderr = %q", stderr.String())
@@ -5640,8 +5923,8 @@ func TestRunPlaygroundRejectsFlagTokenAsProjectValue(t *testing.T) {
 func TestRunPlaygroundUnknownFlag(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"playground", "--bogus"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
 	if !strings.Contains(stderr.String(), `unknown flag "--bogus"`) {
 		t.Fatalf("stderr = %q", stderr.String())
@@ -5693,6 +5976,34 @@ private class SampleTest {
 	}
 	if !strings.Contains(string(junit), `<testsuites name="glade test" tests="1" failures="0" errors="0" skipped="0"`) {
 		t.Fatalf("junit output = %q", string(junit))
+	}
+}
+
+func TestRunTestJSONProjectsResultMessage(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
+	writeTestFile(t, filepath.Join(root, "force-app/main/classes/ReportShapeTest.cls"), `
+@IsTest
+private class ReportShapeTest {
+  @IsTest static void dmlDenial() { throw new DmlException('  second  '); }
+}
+`)
+
+	var stdout, stderr bytes.Buffer
+	code := Run(context.Background(), []string{"test", "--project", root, "--json"}, &stdout, &stderr)
+	if code != 100 {
+		t.Fatalf("exit code = %d, want 100; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
+	}
+	var got struct {
+		Tests []struct {
+			Problem *testreport.Problem `json:"problem"`
+		} `json:"tests"`
+	}
+	if err := json.Unmarshal(stdout.Bytes(), &got); err != nil {
+		t.Fatalf("stdout is not JSON: %v\n%s", err, stdout.String())
+	}
+	if len(got.Tests) != 1 || got.Tests[0].Problem == nil || got.Tests[0].Problem.Message != "  second" {
+		t.Fatalf("flat CLI JSON missing projected problem message: %s", stdout.String())
 	}
 }
 
@@ -5979,8 +6290,8 @@ private class ProfiledWatchTest {
 
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"test", "--project", root, "--watch-once", "--trace-blockers", "--no-progress"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
+	if code != 100 {
+		t.Fatalf("exit code = %d, want 100; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
 	}
 	got := stdout.String()
 	if !strings.Contains(got, `"event":"watch.profile_summary"`) || !strings.Contains(got, `"profiles":1`) || !strings.Contains(got, "ProfiledWatchTest.fails") {
@@ -6183,15 +6494,15 @@ private class PassingTest {
 
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"test", "--project", root, "--filter", "FailingTest", "--json"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("first exit code = %d, want 1; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
+	if code != 100 {
+		t.Fatalf("first exit code = %d, want 100; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
 	}
 
 	stdout.Reset()
 	stderr.Reset()
 	code = Run(context.Background(), []string{"test", "--project", root, "--last-failed", "--json"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("last-failed exit code = %d, want 1; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
+	if code != 100 {
+		t.Fatalf("last-failed exit code = %d, want 100; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
 	}
 	got := stdout.String()
 	if !strings.Contains(got, `"total": 1`) || !strings.Contains(got, "FailingTest") {
@@ -6817,7 +7128,7 @@ func TestRunDBQueryAllJSONIncludesDeletedRows(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("seed exit code = %d, want 0; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
 	}
-	store, org, err := openDBStore(dbPath, ".")
+	store, org, err := openDBStore(nil, dbPath, ".")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -7083,8 +7394,8 @@ func TestRunDBRejectsFlagTokenAsDBValue(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"db", "inspect", "--db", "--json"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
 	if !strings.Contains(stderr.String(), "--db requires a path") {
 		t.Fatalf("stderr = %q", stderr.String())
@@ -7100,8 +7411,8 @@ func TestRunDBRejectsUnknownFlagBeforeFixture(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"db", "seed", "--db", dbPath, "--bogus"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
 	if !strings.Contains(stderr.String(), `unknown flag "--bogus"`) {
 		t.Fatalf("stderr = %q", stderr.String())
@@ -7111,8 +7422,8 @@ func TestRunDBRejectsUnknownFlagBeforeFixture(t *testing.T) {
 func TestRunReportRejectsFlagTokenAsRunsDirValue(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"report", "show", "latest", "--runs-dir", "--json"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
 	if !strings.Contains(stderr.String(), "--runs-dir requires a path") {
 		t.Fatalf("stderr = %q", stderr.String())
@@ -7122,8 +7433,8 @@ func TestRunReportRejectsFlagTokenAsRunsDirValue(t *testing.T) {
 func TestRunReportListRejectsIgnoredOutputFlag(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"report", "list", "--output", "report.zip"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2; stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
 	if !strings.Contains(stderr.String(), `unknown flag "--output"`) {
 		t.Fatalf("stderr = %q", stderr.String())
@@ -7186,4 +7497,50 @@ private class MathUtilTest {
   }
 }
 `)
+}
+
+func TestEmptyFailedRerunOutput(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
+	for _, jsonMode := range []bool{false, true} {
+		args := []string{"test", "failed", "--project", root}
+		if jsonMode {
+			args = append(args, "--json")
+		}
+		var out, errOut bytes.Buffer
+		if code := Run(context.Background(), args, &out, &errOut); code != 0 {
+			t.Fatalf("json=%v exit %d: %s", jsonMode, code, errOut.String())
+		}
+		if jsonMode {
+			var envelope struct {
+				Command  string `json:"command"`
+				Status   string `json:"status"`
+				ExitCode int    `json:"exitCode"`
+				Summary  struct {
+					Total int `json:"total"`
+				} `json:"summary"`
+			}
+			if err := json.Unmarshal(out.Bytes(), &envelope); err != nil || envelope.Command != "test" || envelope.Status != "empty" || envelope.ExitCode != 0 || envelope.Summary.Total != 0 {
+				t.Fatalf("invalid empty result %q: %#v, %v", out.String(), envelope, err)
+			}
+		} else if out.String() != "No failed tests recorded.\n" {
+			t.Fatalf("human output = %q", out.String())
+		}
+	}
+}
+
+func TestConfigInitCommaSeparatedFeatures(t *testing.T) {
+	root := t.TempDir()
+	var stdout, stderr bytes.Buffer
+	code := Run(context.Background(), []string{"config", "init", "--project", root, "--yes", "--feature", "PersonAccounts,MultiCurrency"}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit = %d stderr = %s", code, &stderr)
+	}
+	info, err := loadConfigShowInfo(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := info.OrgFeatures; len(got) != 2 || got[0] != "PersonAccounts" || got[1] != "MultiCurrency" {
+		t.Fatalf("features = %#v", got)
+	}
 }

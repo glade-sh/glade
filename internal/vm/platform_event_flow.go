@@ -2,80 +2,167 @@ package vm
 
 import (
 	"errors"
+	"slices"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
 const platformEventFlowJobKind = "PlatformEventFlow"
 
-// Anonymous publishers observe no Flow effects in their transaction. Keep the
-// existing Apex subscriber route, and drain Flow interviews after commit.
+type platformEventSubscriberRoute uint8
+
+const (
+	noPlatformEventSubscriber platformEventSubscriberRoute = iota
+	platformEventSubscriber
+	explicitTestPlatformEventSubscriber
+	testPlatformEventCompanion
+	stopTimeCustomEventSubscriber
+)
+
+// After-commit publications become eligible for every subscriber only when
+// the publisher commits. In particular, an Apex trigger cannot publish a
+// surviving immediate child from a parent event that rolled back.
 func (vm *VM) deliverPublishedPlatformEventSubscribers(records []storage.Record, result *Result) error {
 	if vm.testContext != nil {
-		return vm.deliverPlatformEventSubscribers(records, result)
+		return vm.deliverPlatformEventSubscribers(records, result, false)
 	}
-	if err := vm.runPlatformEventTriggers(records, result); err != nil {
-		return err
+	if len(records) == 0 {
+		return nil
 	}
-	var payloads, afterCommitPayloads []Value
-	convertRecord := vm.recordConverterForOrg(vm.Org)
-	for _, record := range records {
-		if vm.Org == nil {
-			continue
+	if recordsShareSingleObject(records) {
+		return vm.deliverPublishedEventGroup(records, result)
+	}
+	for _, indices := range groupedRecordIndicesByObject(records, 0) {
+		group := make([]storage.Record, 0, len(indices))
+		for _, index := range indices {
+			group = append(group, records[index])
 		}
-		name, ok := storage.ResolveObjectName(*vm.Org, record.Object)
-		if !ok {
-			continue
+		if err := vm.deliverPublishedEventGroup(group, result); err != nil {
+			return err
 		}
-		for _, rule := range vm.Org.Objects[name].Definition.FlowRules {
-			if rule.Active && strings.EqualFold(strings.TrimSpace(rule.TriggerType), "PlatformEvent") {
-				// Native PE08B, PE08E and PE08G (anonymous, APIs 62.0 and 67.0): a
-				// rollback drops a publish-after-commit event's Flow interview
-				// and keeps a publish-immediately one.
-				if strings.EqualFold(vm.Org.Objects[name].Definition.Metadata["publishBehavior"], "PublishAfterCommit") {
-					afterCommitPayloads = append(afterCommitPayloads, convertRecord(record.Clone()))
-				} else {
-					payloads = append(payloads, convertRecord(record.Clone()))
-				}
-				break
-			}
-		}
-	}
-	if len(payloads) > 0 {
-		vm.enqueueAsyncJob(AsyncJob{Kind: platformEventFlowJobKind, Args: payloads})
-	}
-	if len(afterCommitPayloads) > 0 {
-		vm.flowAsyncSeq++
-		vm.enqueueAsyncJob(AsyncJob{Kind: platformEventFlowJobKind, Args: afterCommitPayloads, EventSeq: vm.flowAsyncSeq})
 	}
 	return nil
 }
 
-func (vm *VM) runPlatformEventFlowJob(payloads []Value, result *Result) error {
-	records := make([]storage.Record, 0, len(payloads))
-	for _, payload := range payloads {
-		record, err := vm.recordFromValue(&payload)
-		if err != nil {
+func (vm *VM) deliverPublishedEventGroup(records []storage.Record, result *Result) error {
+	object := records[0].Object
+	var definition storage.ObjectDefinition
+	if vm.Org != nil {
+		if name, ok := storage.ResolveObjectName(*vm.Org, object); ok {
+			definition = vm.Org.Objects[name].Definition
+		}
+	}
+	afterCommit := strings.EqualFold(definition.Metadata["publishBehavior"], "PublishAfterCommit")
+	hasApex := len(vm.triggersForOperation(object, triggerTimingAfter, "insert")) != 0
+	if !afterCommit && hasApex {
+		// An immediate subscriber owns its writes even if its publisher
+		// rolls back. Track its sharing inputs in a separate journal.
+		if strings.EqualFold(definition.Metadata["publishBehavior"], "PublishImmediately") && vm.isolationJournal != nil {
+			publisher := vm.isolationJournal
+			subscriber, finish := publisher.BeginIndependent()
+			vm.isolationJournal = subscriber
+			defer func() {
+				finish()
+				vm.isolationJournal = publisher
+			}()
+		}
+		if err := vm.runPlatformEventTriggers(records, result, false); err != nil {
 			return err
 		}
-		records = append(records, record)
 	}
+	hasFlow := slices.ContainsFunc(definition.FlowRules, func(rule storage.FlowRule) bool {
+		return rule.Active && strings.EqualFold(strings.TrimSpace(rule.TriggerType), "PlatformEvent")
+	})
+	if !hasFlow && (!afterCommit || !hasApex) {
+		return nil
+	}
+	payloads := make([]storage.Record, len(records))
+	for i, record := range records {
+		payloads[i] = record.Clone()
+	}
+	vm.flowAsyncSeq++
+	vm.enqueueAsyncJob(AsyncJob{
+		Kind: platformEventFlowJobKind, eventRecords: payloads,
+		EventSeq: vm.flowAsyncSeq, EventPublishImmediately: !afterCommit,
+	})
+	return nil
+}
+
+func (vm *VM) runPlatformEventFlowJob(job AsyncJob, result *Result) error {
 	defer vm.withInterviewJournal()()
 	_, err := vm.withAsyncLimitWindow(func() (Value, error) {
+		if !job.EventPublishImmediately {
+			if err := vm.runPlatformEventTriggers(job.eventRecords, result, false); err != nil {
+				return Null, err
+			}
+		}
 		engine := vm.newDeferredAutomationDMLEngine(result)
-		return Null, engine.ApplyPlatformEventFlows(records)
+		return Null, engine.ApplyPlatformEventFlows(job.eventRecords)
 	})
 	return err
 }
 
-func (vm *VM) deliverPlatformEventSubscribers(records []storage.Record, result *Result) error {
-	if err := vm.runPlatformEventTriggers(records, result); err != nil {
+func (vm *VM) deliverPlatformEventSubscribers(records []storage.Record, result *Result, explicitTestDelivery bool) error {
+	test := vm.testContext
+	synchronousTest := test != nil && test.RunAsDepth == 0 && vm.currentAsyncKind == "" && !vm.currentTrigger
+	projectEvent := len(records) > 0 && vm.hasPlatformEventMetadata(records[0].Object)
+	explicitTestWindow := synchronousTest && projectEvent && explicitTestDelivery && test.Started && !test.Stopped
+	var firstCompanion, endCompanions int
+	if explicitTestWindow {
+		endCompanions = len(test.AsyncJobs)
+		firstCompanion = min(test.AsyncStartIndex, endCompanions)
+	}
+	// INT6 PE07 (09-66 and the stopTest rows) observed Flow before Apex
+	// for synchronous test delivery of project platform events.
+	testFlowFirst := synchronousTest && projectEvent &&
+		(test.StopTimeEventDelivery || explicitTestDelivery && !test.Started && !test.Stopped) &&
+		platformEventTestFlowFirstVersion(vm.currentMethod.APIVersion)
+	if !testFlowFirst {
+		if err := vm.runPlatformEventTriggers(records, result, explicitTestDelivery); err != nil {
+			return err
+		}
+	}
+	if err := vm.applyTestPlatformEventFlows(records, result, explicitTestWindow, firstCompanion, endCompanions); err != nil {
 		return err
+	}
+	if testFlowFirst {
+		return vm.runPlatformEventTriggers(records, result, explicitTestDelivery)
+	}
+	return nil
+}
+
+func platformEventTestFlowFirstVersion(apiVersion string) bool {
+	switch apiVersion {
+	case "50.0", "52.0", "53.0", "54.0", "56.0", "58.0", "62.0", "66.0", "67.0":
+		return true
+	}
+	return false
+}
+
+func (vm *VM) applyTestPlatformEventFlows(records []storage.Record, result *Result, explicitTestWindow bool, firstCompanion, endCompanions int) error {
+	if explicitTestWindow {
+		// automated_process_deliver (API 50–61) observes the same denial in
+		// the event Flow and in direct jobs submitted in the test window
+		// before delivery, even though they retain the test principal.
+		vm.markTestEventCompanionJobs(firstCompanion, endCompanions)
+		previousRoute := vm.platformEventSubscriberRoute
+		vm.platformEventSubscriberRoute = testPlatformEventCompanion
+		defer func() { vm.platformEventSubscriberRoute = previousRoute }()
 	}
 	defer vm.withInterviewJournal()()
 	engine := vm.newDeferredAutomationDMLEngine(result)
 	return engine.ApplyPlatformEventFlows(records)
+}
+
+func (vm *VM) markTestEventCompanionJobs(first, end int) {
+	for index := max(0, first); index < min(end, len(vm.testContext.AsyncJobs)); index++ {
+		job := &vm.testContext.AsyncJobs[index]
+		if (job.Kind == "Future" || job.Kind == "Queueable") && job.platformEventSubscriberRoute == noPlatformEventSubscriber && job.RunAsUser.Kind == "" {
+			job.platformEventSubscriberRoute = testPlatformEventCompanion
+		}
+	}
 }
 
 // withInterviewJournal makes sure DML is journaled while event-triggered
@@ -137,12 +224,47 @@ func (vm *VM) publishFlowCreatedEvents(records []storage.Record, result *Result)
 	return vm.deliverPublishedPlatformEventSubscribers(records, result)
 }
 
-func (vm *VM) runPlatformEventTriggers(records []storage.Record, result *Result) error {
+func (vm *VM) runPlatformEventTriggers(records []storage.Record, result *Result, explicitTestDelivery bool) error {
 	// Event subscribers run in their own transaction. Setup DML earlier in the
 	// publisher's test must not trip mixed-DML checks on subscriber DML (native
 	// event_created_by rows, EvtRunAs.deliverOutsideRunAs, APIs 62.0 and 67.0).
 	restoreMixedDML := vm.beginMixedDMLTransaction()
 	defer restoreMixedDML()
+	legacyUser := vm.eventSubscriberLegacyUser
+	vm.eventSubscriberLegacyUser = Value{}
+	defer func() { vm.eventSubscriberLegacyUser = legacyUser }()
+	previousRoute := vm.platformEventSubscriberRoute
+	vm.platformEventSubscriberRoute = noPlatformEventSubscriber
+	defer func() { vm.platformEventSubscriberRoute = previousRoute }()
+	customPlatformEvent := len(records) > 0 && vm.hasPlatformEventMetadata(records[0].Object)
+	test := vm.testContext
+	customChangeEvent := len(records) > 0 && hasSuffixFold(records[0].Object, "__ChangeEvent")
+	// Explicit custom CDC delivery uses the legacy field policy through API
+	// 61, including delivery from a batch execute. The enqueued job's user
+	// changes separately at API 59.
+	legacyChangeEvent := explicitTestDelivery && customChangeEvent && test != nil && test.Started &&
+		test.RunAsDepth == 0 && !vm.currentTrigger &&
+		((vm.currentAsyncKind == "" && !test.Stopped) || vm.currentAsyncKind == "BatchApex") &&
+		(apexversion.Range{Since: 50, Until: 62}).Allows(vm.currentMethod.APIVersion)
+	// INT6 chunk 03, BeProbeTest.b_start_cdc_schedule (API 65): the named
+	// test's custom change-event subscriber can write in USER_MODE.
+	changeEventWritePolicy := test != nil && test.RunAsDepth == 0 && vm.currentMethod.ClassName != "" &&
+		(explicitTestDelivery || test.StopTimeEventDelivery) && customChangeEvent && vm.currentMethod.APIVersion == "65.0"
+	if customPlatformEvent || legacyChangeEvent || changeEventWritePolicy {
+		vm.platformEventSubscriberRoute = platformEventSubscriber
+		if explicitTestDelivery {
+			vm.platformEventSubscriberRoute = explicitTestPlatformEventSubscriber
+		}
+	}
+	if test != nil && test.StopTimeEventDelivery && (customPlatformEvent || customChangeEvent) {
+		vm.platformEventSubscriberRoute = stopTimeCustomEventSubscriber
+	}
+	if test != nil && !test.StopTimeEventDelivery && (customPlatformEvent || legacyChangeEvent) {
+		vm.eventSubscriberLegacyUser = vm.testContext.CurrentUser
+		if vm.eventSubscriberLegacyUser.Kind == "" || vm.eventSubscriberLegacyUser.Kind == ValueNull {
+			vm.eventSubscriberLegacyUser = vm.defaultTestCurrentUser()
+		}
+	}
 	// Native delivery uses Automated Process for Apex triggers, while Flow and
 	// its invocable Apex actions retain the caller. Scope the switch to Apex.
 	if user := vm.automatedProcessUser(); user.Kind != "" {
@@ -160,8 +282,17 @@ func (vm *VM) runPlatformEventTriggers(records []storage.Record, result *Result)
 	// are 0 after the publisher's DML), and its usage does not reach the
 	// publisher.
 	parentLimits := vm.limits
+	parentMapLiteral := vm.heapMapLiteral
+	parentFrames := vm.heapFrameTotal
 	vm.limits = Limits{}
-	defer func() { vm.limits = parentLimits }()
+	// The subscriber cannot see the publisher's unfinished expressions.
+	vm.heapMapLiteral = nil
+	vm.heapFrameTotal = 0
+	defer func() {
+		vm.limits = parentLimits
+		vm.heapMapLiteral = parentMapLiteral
+		vm.heapFrameTotal = parentFrames
+	}()
 	vm.eventSubscriberTriggerDepth++
 	_, err := vm.runTriggers(triggerTimingAfter, "insert", records, nil, result)
 	vm.eventSubscriberTriggerDepth--
@@ -204,11 +335,34 @@ func (vm *VM) inEventSubscriberTrigger() bool {
 	return vm.testContext != nil && vm.eventSubscriberTriggerDepth > 0 && vm.testContext.StopTimeEventDelivery
 }
 
-// eventSubscriberRunAsUser is the Automated Process user while an event trigger
-// frame runs, so jobs it enqueues keep that user when they run later.
-func (vm *VM) eventSubscriberRunAsUser() Value {
-	if vm.testContext == nil || vm.eventSubscriberTriggerDepth == 0 {
-		return Value{}
+// Jobs enqueued from event subscribers normally retain the trigger principal.
+func (vm *VM) setEventSubscriberJobContext(job *AsyncJob) {
+	if vm.eventSubscriberTriggerDepth == 0 {
+		return
 	}
-	return vm.testContext.CurrentUser
+	futureOrQueueable := job.Kind == "Future" || job.Kind == "Queueable"
+	test := vm.testContext
+	// INT6 chunk 03, BeProbeTest.d_pe_batch (APIs 50–58): a directly
+	// delivered event's Batch Apex job runs as the test runner and retains
+	// the explicit delivery field permissions.
+	legacyBatch := job.Kind == "BatchApex" && test != nil && test.Started && !test.Stopped &&
+		test.RunAsDepth == 0 && vm.currentAsyncKind == "" && vm.eventBusTriggerContext != nil &&
+		vm.platformEventSubscriberRoute == explicitTestPlatformEventSubscriber &&
+		(apexversion.Range{Since: 50, Until: 59}).Allows(vm.currentMethod.APIVersion)
+	if futureOrQueueable || legacyBatch {
+		job.platformEventSubscriberRoute = vm.platformEventSubscriberRoute
+	}
+	if vm.testContext == nil {
+		if futureOrQueueable && job.platformEventSubscriberRoute == platformEventSubscriber {
+			job.RunAsUser = vm.executionUser
+		}
+		return
+	}
+	job.RunAsUser = vm.testContext.CurrentUser
+	// Explicit platform event delivery retains the test principal for future
+	// and queueable jobs through API 58, then uses Automated Process at 59.
+	if vm.eventSubscriberLegacyUser.Kind != "" &&
+		(legacyBatch || futureOrQueueable && apexversion.Before(vm.currentMethod.APIVersion, 59)) {
+		job.RunAsUser = vm.eventSubscriberLegacyUser
+	}
 }

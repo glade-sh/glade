@@ -375,13 +375,10 @@ func TestRuntimeBesideGatePartialBuildPanicDiscardsItsWrites(t *testing.T) {
 			if at != "after_publish" {
 				return
 			}
-			if len(failedMethods) == 0 || failedPayload == "" {
-				t.Fatalf("the failed build published nothing to discard: methods=%v payload=%v", failedMethods, failedPayload)
-			}
-			for identity := range runtimeCacheMethodIdentities() {
-				if failedMethods[identity] {
-					t.Fatalf("the failed build's runtime %s survived in the memory cache", identity)
-				}
+			// The build queues its cache writes on the run's seal, so a build
+			// that fails at this stage has published nothing to discard.
+			if len(failedMethods) != 0 || failedPayload != "" {
+				t.Fatalf("the build published before its run sealed: methods=%v payload=%v", failedMethods, failedPayload)
 			}
 			WaitForRuntimeCacheWork()
 			current := payloadPath()

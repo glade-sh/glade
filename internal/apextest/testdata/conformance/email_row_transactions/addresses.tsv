@@ -1,0 +1,48 @@
+source_apis	route	source	case	observation
+50.0-68.0	anonymous	address_roles.apex	none	ok/
+50.0-68.0	anonymous	address_roles.apex	ccOnly	ok/CcAddress-one
+50.0-68.0	anonymous	address_roles.apex	bccOnly	ok/BccAddress-one
+50.0-68.0	anonymous	address_roles.apex	fromOnly	ok/FromAddress-one
+50.0-68.0	anonymous	address_roles.apex	allSame	ok/BccAddress-one+CcAddress-one+FromAddress-one+ToAddress-one
+50.0-68.0	anonymous	address_roles.apex	repeated	ok/ToAddress-one
+50.0-68.0	anonymous	address_roles.apex	repeatCase	ok/ToAddress-one
+50.0-68.0	anonymous	address_roles.apex	upperFirst	ok/ToAddress-upper
+50.0-68.0	anonymous	address_roles.apex	upperOnly	ok/ToAddress-upper
+50.0-68.0	anonymous	address_roles.apex	repeatRole	ok/BccAddress-one+BccAddress-two+CcAddress-one+CcAddress-two+FromAddress-one+ToAddress-one+ToAddress-two
+50.0-68.0	anonymous	address_roles.apex	spaced	ok/ToAddress-one+ToAddress-two
+50.0-68.0	anonymous	address_roles.apex	listFrom	INVALID_EMAIL_ADDRESS/
+50.0-68.0	anonymous	address_roles.apex	invalidTo	INVALID_EMAIL_ADDRESS/
+50.0-68.0	anonymous	address_roles.apex	invalidCc	INVALID_EMAIL_ADDRESS/
+50.0-68.0	anonymous	address_errors.apex	display	ok/ToAddress-input
+50.0-68.0	anonymous	address_errors.apex	quotedDisplay	ok/ToAddress-input
+50.0-68.0	anonymous	address_errors.apex	displayComma	INVALID_EMAIL_ADDRESS/ToAddress
+50.0-68.0	anonymous	address_errors.apex	angle	ok/ToAddress-input
+50.0-68.0	anonymous	address_errors.apex	spacedAt	INVALID_EMAIL_ADDRESS/ToAddress
+50.0-68.0	anonymous	address_errors.apex	unqualified	INVALID_EMAIL_ADDRESS/ToAddress
+50.0-68.0	anonymous	address_errors.apex	plusTag	ok/ToAddress-input
+50.0-68.0	anonymous	address_errors.apex	duplicateDisplay	ok/ToAddress-other
+50.0-68.0	anonymous	address_errors.apex	badBeforeLong	INVALID_EMAIL_ADDRESS/ToAddress
+50.0-68.0	anonymous	address_errors.apex	longBeforeBad	INVALID_EMAIL_ADDRESS/ToAddress
+50.0-68.0	anonymous	address_errors.apex	badCcLongTo	INVALID_EMAIL_ADDRESS/CcAddress
+50.0-68.0	anonymous	address_errors.apex	badFromLongTo	INVALID_EMAIL_ADDRESS/FromAddress
+50.0-68.0	anonymous	address_errors.apex	longCc	STRING_TOO_LONG/RelationAddress
+50.0-68.0	anonymous	address_errors.apex	longBcc	STRING_TOO_LONG/RelationAddress
+50.0-68.0	anonymous	address_errors.apex	longFrom	STRING_TOO_LONG/RelationAddress
+50.0-68.0	anonymous	address_errors.apex	mixed0	INVALID_EMAIL_ADDRESS-0+STRING_TOO_LONG-0+STRING_TOO_LONG-0
+50.0-68.0	anonymous	address_errors.apex	mixed1	STRING_TOO_LONG-0+INVALID_EMAIL_ADDRESS-0+STRING_TOO_LONG-0
+50.0-68.0	anonymous	address_errors.apex	mixed2	INVALID_EMAIL_ADDRESS-0+ok-1+ok-1
+50.0-68.0	anonymous	address_errors.apex	explicitRollback	false/false
+67.0	anonymous	address_precedence.apex	display0	firstName
+67.0	anonymous	address_precedence.apex	display1	bare
+67.0	anonymous	address_precedence.apex	display2	secondName
+67.0	anonymous	address_precedence.apex	display3	firstName
+67.0	anonymous	address_precedence.apex	mixed0	INVALID_EMAIL_ADDRESS
+67.0	anonymous	address_precedence.apex	mixed1	ok
+67.0	anonymous	address_precedence.apex	FromAddress	From Address: invalid email address: bad
+67.0	anonymous	address_precedence.apex	ToAddress	bad is not a valid email address.
+67.0	anonymous	address_precedence.apex	CcAddress	bad is not a valid email address.
+67.0	anonymous	address_precedence.apex	BccAddress	bad is not a valid email address.
+62.0,67.0,68.0	anonymous	parent_precedence.apex	Account0	FIELD_INTEGRITY_EXCEPTION-false+ok-true+ok-true/2
+62.0,67.0,68.0	anonymous	parent_precedence.apex	Account1	FIELD_INTEGRITY_EXCEPTION-false+STRING_TOO_LONG-false+STRING_TOO_LONG-false/0
+62.0,67.0,68.0	anonymous	parent_precedence.apex	Contact0	FIELD_INTEGRITY_EXCEPTION-false+ok-true+ok-true/2
+62.0,67.0,68.0	anonymous	parent_precedence.apex	Contact1	FIELD_INTEGRITY_EXCEPTION-false+STRING_TOO_LONG-false+STRING_TOO_LONG-false/0

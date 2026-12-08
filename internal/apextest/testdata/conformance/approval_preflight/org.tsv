@@ -1,0 +1,37 @@
+api	route	target_mode	process_definition	preflight_valid	preflight_directive	native_kind	is_success	instance_status	errors_null	exception_type	dml_status_0	dml_message_0
+62.0	anonymous	Owner	Owned_Active	true		result	true	Pending	true	-	-	-
+62.0	anonymous	Owner	Probe_Missing_Process	true		exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+62.0	anonymous	Owner	Owned_Inactive	true		exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+62.0	anonymous	Unsupported	Owned_Active	false	Select Owner as the target mode.	result	true	Pending	true	-	-	-
+62.0	anonymous	Unsupported	Probe_Missing_Process	false	Select Owner as the target mode.	exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+62.0	anonymous	Unsupported	Owned_Inactive	false	Select Owner as the target mode.	exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+62.0	istest	Owner	Owned_Active	true		result	true	Pending	true	-	-	-
+62.0	istest	Owner	Probe_Missing_Process	true		exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+62.0	istest	Owner	Owned_Inactive	true		exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+62.0	istest	Unsupported	Owned_Active	false	Select Owner as the target mode.	result	true	Pending	true	-	-	-
+62.0	istest	Unsupported	Probe_Missing_Process	false	Select Owner as the target mode.	exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+62.0	istest	Unsupported	Owned_Inactive	false	Select Owner as the target mode.	exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+67.0	anonymous	Owner	Owned_Active	true		result	true	Pending	true	-	-	-
+67.0	anonymous	Owner	Probe_Missing_Process	true		exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+67.0	anonymous	Owner	Owned_Inactive	true		exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+67.0	anonymous	Unsupported	Owned_Active	false	Select Owner as the target mode.	result	true	Pending	true	-	-	-
+67.0	anonymous	Unsupported	Probe_Missing_Process	false	Select Owner as the target mode.	exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+67.0	anonymous	Unsupported	Owned_Inactive	false	Select Owner as the target mode.	exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+67.0	istest	Owner	Owned_Active	true		result	true	Pending	true	-	-	-
+67.0	istest	Owner	Probe_Missing_Process	true		exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+67.0	istest	Owner	Owned_Inactive	true		exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+67.0	istest	Unsupported	Owned_Active	false	Select Owner as the target mode.	result	true	Pending	true	-	-	-
+67.0	istest	Unsupported	Probe_Missing_Process	false	Select Owner as the target mode.	exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+67.0	istest	Unsupported	Owned_Inactive	false	Select Owner as the target mode.	exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+68.0	anonymous	Owner	Owned_Active	true		result	true	Pending	true	-	-	-
+68.0	anonymous	Owner	Probe_Missing_Process	true		exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+68.0	anonymous	Owner	Owned_Inactive	true		exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+68.0	anonymous	Unsupported	Owned_Active	false	Select Owner as the target mode.	result	true	Pending	true	-	-	-
+68.0	anonymous	Unsupported	Probe_Missing_Process	false	Select Owner as the target mode.	exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+68.0	anonymous	Unsupported	Owned_Inactive	false	Select Owner as the target mode.	exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+68.0	istest	Owner	Owned_Active	true		result	true	Pending	true	-	-	-
+68.0	istest	Owner	Probe_Missing_Process	true		exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+68.0	istest	Owner	Owned_Inactive	true		exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+68.0	istest	Unsupported	Owned_Active	false	Select Owner as the target mode.	result	true	Pending	true	-	-	-
+68.0	istest	Unsupported	Probe_Missing_Process	false	Select Owner as the target mode.	exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.
+68.0	istest	Unsupported	Owned_Inactive	false	Select Owner as the target mode.	exception	-	-	-	System.DmlException	NO_APPLICABLE_PROCESS	No applicable approval process was found.

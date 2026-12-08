@@ -80,16 +80,44 @@ func TestResolveSourceRejectsUnsupportedWithoutFallback(t *testing.T) {
 }
 
 func TestPreserveSourceKeepsHistoricalVersionsAndRejectsMalformedOrFuture(t *testing.T) {
-	for _, raw := range []string{"1.0", "43.0", "61.0", "68.0"} {
+	for raw, want := range map[string]string{"61.0": "61.0", "68.0": "68.0"} {
 		got, err := PreserveSource(raw)
-		if err != nil || got != raw {
-			t.Errorf("PreserveSource(%q) = %q, %v", raw, got, err)
+		if err != nil || got != want {
+			t.Errorf("PreserveSource(%q) = %q, %v; want %q", raw, got, err, want)
 		}
 	}
 	for _, raw := range []string{"69.0", "67.1", "v", "+65.0", "junk"} {
 		got, err := PreserveSource(raw)
 		if err == nil || got != "" {
 			t.Errorf("PreserveSource(%q) = %q, %v", raw, got, err)
+		}
+	}
+}
+
+// Versions below the checked window floor run at the floor's behavior with
+// one diagnostic instead of silently claiming parity for versions Glade has
+// not checked (SCOPE floor-50 amendment: below 50.0, run at the nearest
+// supported version with a clear diagnostic).
+func TestPreserveSourceRunsBelowFloorVersionsAtFloorBehavior(t *testing.T) {
+	for _, raw := range []string{"1.0", "43.0", "49.0", "v29.0", "49.00"} {
+		got, err := PreserveSource(raw)
+		if err != nil || got != "50.0" {
+			t.Errorf("PreserveSource(%q) = %q, %v; want %q", raw, got, err, "50.0")
+		}
+	}
+	if got, err := PreserveSource("50.0"); err != nil || got != "50.0" {
+		t.Errorf("PreserveSource(\"50.0\") = %q, %v", got, err)
+	}
+}
+
+func TestSourceFloorNoticeNamesTheRequestedVersionOnce(t *testing.T) {
+	notice := SourceFloorNotice("43.0", "50.0")
+	if notice == "" || !strings.Contains(notice, "43.0") || !strings.Contains(notice, "50.0") {
+		t.Fatalf("SourceFloorNotice(\"43.0\", \"50.0\") = %q", notice)
+	}
+	for _, raw := range []string{"", "50.0", "62.0", "junk"} {
+		if got := SourceFloorNotice(raw, raw); got != "" {
+			t.Errorf("SourceFloorNotice(%q, %q) = %q, want empty", raw, raw, got)
 		}
 	}
 }
@@ -109,6 +137,15 @@ func TestRangeAllowsSinceInclusiveUntilExclusive(t *testing.T) {
 	for raw, want := range map[string]bool{"65.0": false, "66.0": true, "67.0": true, "68.0": false, "junk": false} {
 		if got := rng.Allows(raw); got != want {
 			t.Errorf("Range.Allows(%q) = %t, want %t", raw, got, want)
+		}
+	}
+}
+
+func TestNormalizeSourceKeepsRequestedVersion(t *testing.T) {
+	for raw, want := range map[string]string{"v29.0": "29.0", "49.00": "49.0", "50.0": "50.0"} {
+		got, err := NormalizeSource(raw)
+		if err != nil || got != want {
+			t.Fatalf("NormalizeSource(%q) = %q, %v; want %q", raw, got, err, want)
 		}
 	}
 }

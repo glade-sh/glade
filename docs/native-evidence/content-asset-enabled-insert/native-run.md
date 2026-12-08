@@ -1,0 +1,7 @@
+# ContentAsset after asset-enabled content insertion
+
+Two saved tests insert one or two `ContentVersion` records with `IsAssetEnabled=true`, then query `ContentAsset` by the resulting document IDs. At sampled APIs 50, 58, 62 and 68, native returns the expected synthetic asset names. Glade returns no assets for the two-record list query and raises a no-rows `QueryException` for the single-record assignment. Both native and Glade complete the initial inserts; the observations do not independently distinguish a missing asset-creation hook from a query-filter defect.
+
+The `-encoded` case is a separate Base64 debug control for the two-record source. Decoding each runner's control reproduces its corresponding original value, including the native debug delimiter conversion. Its four paired rows corroborate the eight original differences but are not added to the Tier 2 original-pair count. Native scratch deletions were verified and Glade used the bound Tier 1 binary. No native change is observed at these four sampled versions; intermediate APIs and anonymous execution are unmeasured.
+
+Inspect `internal/dml/sobject_dml_document_content_email.go` `afterInsertContentVersion` and the `ContentAsset` query path. The pinned DML code does not refer to `ContentAsset` or `IsAssetEnabled`, making a missing creation hook a concrete hypothesis. A direct unfiltered asset count and a seeded query control should distinguish it from a query-filter defect before implementing a fix.

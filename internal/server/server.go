@@ -7,9 +7,12 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/glade-sh/glade/internal/apextest"
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/resource"
+	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
@@ -40,9 +43,12 @@ type Server struct {
 	runtimeErr            error
 
 	queryLocators          map[string]queryLocatorState
-	queryOrder             []string
+	queryOrder             queryLocatorOrder
+	queryExpiryTimer       *time.Timer
+	queryTimerDeadline     time.Time
 	nextQueryID            int
 	bulkQueryJobs          map[string]bulkQueryJob
+	bulkIngestJobs         map[string]bulkIngestJob
 	nextBulkJobID          int
 	bulkV1Jobs             map[string]bulkV1Job
 	nextBulkV1JobID        int
@@ -58,16 +64,29 @@ type Server struct {
 }
 
 type queryLocatorState struct {
+	expiresAt time.Time
 	totalSize int
-	records   []storage.Record
-	batchSize int
-	version   string
-	nextPath  string
+	// Records are copied at cursor creation. Composite children share the
+	// immutable records and parsed query while copying cursor metadata.
+	records        []storage.Record
+	query          *soql.Query
+	batchSize      int
+	version        string
+	nextPath       string
+	modeledTooling bool
+	completed      bool
+}
+
+type queryLocatorOrder struct {
+	expiries  queryExpiryHeap
+	active    []string
+	completed []string
 }
 
 const (
-	maxQueryBatchSize = 2000
-	maxQueryLocators  = 32
+	minQueryHeaderBatchSize = 200
+	maxQueryBatchSize       = 2000
+	maxQueryLocators        = 32
 )
 
 const maxLocalRequestBodyBytes = 4 * 1000 * 1000
@@ -233,6 +252,8 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	} else {
 		s.mu.Lock()
 		defer s.mu.Unlock()
+		s.expireQueryLocators(time.Now())
+		defer s.scheduleQueryLocatorExpiry()
 	}
 	if !readOnly && hasIssuedTokens() {
 		before := snapshotIssuedUsers(s, s.Org)
@@ -311,6 +332,11 @@ func canServeWithReadLock(r *http.Request, parts []string) bool {
 }
 
 func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts []string) {
+	// Browsers request a default favicon even when the page provides no icon.
+	if r.URL.Path == "/favicon.ico" && (r.Method == http.MethodGet || r.Method == http.MethodHead) {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
 	if r.URL.Path == "/_ui/common/data/LookupPage" {
 		s.handleVisualforceLookupSearch(w, r)
 		return
@@ -384,11 +410,42 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 		writeJSON(w, http.StatusOK, s.apiVersionDiscoveryPayload())
 		return
 	}
+	if s.serveCapturedToolingTests(w, r, parts) {
+		return
+	}
+	if s.serveCapturedBuiltinSymbols(w, r, parts) {
+		return
+	}
+	if s.serveCapturedEmptyCompileResults(w, r, parts) {
+		return
+	}
 	if isSfLoginUserLookup(r.Method, parts) {
 		parts[2] = "v" + storage.DefaultRESTAPIVersion
 	}
 	if requested, ok := requestAPIVersion(parts); ok {
-		version, err := storage.ResolveRESTAPIVersion(requested)
+		if len(parts) == 4 && parts[1] == "data" && parts[3] == "query" &&
+			s.serveCapturedInvalidFromRelationship(w, r, requested) {
+			return
+		}
+		version, err := resolveRequestAPIVersion(requested, parts)
+		if err != nil && parts[1] == "data" {
+			switch {
+			case s.capturedRESTWindowRequest(r, parts, requested),
+				s.bulkQueryJobRESTVersion(r, parts, requested):
+				version, err = strings.TrimPrefix(requested, "v"), nil
+			case capturedRESTDateWindowRequest(r, parts, requested):
+				if parts[3] == "composite" && writeCapturedDateCompositeVersionError(w, requested) {
+					return
+				}
+				version, err = strings.TrimPrefix(requested, "v"), nil
+			}
+		}
+		if err != nil && isRESTSourceVersionRoute(r, parts) {
+			// Direct SOQL and its record links use the source API range.
+			if queryVersion, queryErr := apexversion.ResolveSource(requested); queryErr == nil {
+				version, err = queryVersion, nil
+			}
+		}
 		if err != nil {
 			message := "unsupported API version " + requested
 			switch {
@@ -396,7 +453,7 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 				writeSOAPFault(w, http.StatusInternalServerError, "sf:INVALID_VERSION", message)
 			case parts[1] == "data" && restVersionUnservedNatively(requested) == restVersionRetired:
 				writeJSON(w, http.StatusGone, []salesforceError{{ErrorCode: "GONE", Message: nativeRetiredRESTVersionMessage}})
-			case parts[1] == "data" && restVersionUnservedNatively(requested) == restVersionAbsent:
+			case parts[1] == "data" && (restVersionUnservedNatively(requested) == restVersionAbsent || capturedRESTMissingResource(r, parts)):
 				writeSalesforceError(w, errUnknownEndpoint, nativeUnservedRESTVersionMessage)
 			default:
 				writeSalesforceError(w, errUnknownEndpoint, message)
@@ -449,9 +506,11 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 	case len(rest) == 1 && rest[0] == "query":
 		s.handleQuery(w, r, parts[2], "query", false)
 	case len(rest) == 2 && rest[0] == "query":
-		s.handleQueryMore(w, r, rest[1])
+		s.handleQueryMore(w, r, rest[1], parts[2])
 	case len(rest) == 1 && rest[0] == "queryAll":
 		s.handleQuery(w, r, parts[2], "query", true)
+	case len(rest) == 2 && rest[0] == "queryAll" && supportsRESTQueryAllLocator(parts[2], r.Method):
+		s.handleRESTQueryAllLocator(w, r, rest[1], parts[2])
 	case len(rest) == 1 && rest[0] == "recent":
 		s.handleRecent(w, r, parts[2])
 	case len(rest) == 1 && rest[0] == "search":
@@ -466,6 +525,8 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 		s.handleRecordCount(w, r)
 	case len(rest) >= 1 && rest[0] == "tooling":
 		s.handleTooling(w, r, parts[2], rest[1:])
+	case len(rest) == 2 && rest[0] == "ui-api" && rest[1] == "records":
+		s.handleUIAPIRecordCreate(w, r)
 	case len(rest) >= 1 && rest[0] == "jobs":
 		s.handleBulkJobsWithQueryPaging(w, r, parts[2], rest[1:])
 	case len(rest) >= 1 && rest[0] == "metadata":
@@ -508,13 +569,24 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 //   - below the oldest version, 410 GONE (rows rest_*_floor@30.0);
 //   - above the release, 404 NOT_FOUND (rows rest_*@69.0, rest_versions_list).
 //
-// Whole versions inside the range but outside the endpoint window, such as
-// 31.0 (rows rest_*_floor@31.0), 59.0 and 64.0, keep the explicit local message.
+// Requests inside that range but outside the local route's version window
+// keep the explicit unsupported-version message.
 const (
 	oldestPlatformRESTAPIVersion     = 31
 	nativeRetiredRESTVersionMessage  = "The requested resource no longer exists."
 	nativeUnservedRESTVersionMessage = "The requested resource does not exist"
 )
+
+// These GET resources were absent at the captured API versions even
+// though Salesforce serves those versions for other resources.
+func capturedRESTMissingResource(r *http.Request, parts []string) bool {
+	if r.Method != http.MethodGet || r.URL.RawQuery != "" || r.URL.ForceQuery ||
+		r.URL.EscapedPath() != "/"+strings.Join(parts, "/") {
+		return false
+	}
+	return len(parts) == 4 && parts[2] == "v31.0" && parts[3] == "composite" ||
+		len(parts) == 6 && parts[2] == "v59.0" && parts[3] == "ui-api" && parts[4] == "list-info"
+}
 
 type restVersionNativeState int
 
@@ -546,12 +618,48 @@ func restVersionUnservedNatively(requested string) restVersionNativeState {
 	return restVersionServed
 }
 
+func isRESTSourceVersionRoute(r *http.Request, parts []string) bool {
+	if len(parts) < 4 || parts[1] != "data" {
+		return false
+	}
+	switch parts[3] {
+	case "query", "queryAll":
+		return isRESTSourceQueryRoute(r, parts)
+	case "sobjects":
+		return r.Method == http.MethodGet && len(parts) == 6 && storage.ValidateID(storage.ID(parts[5])) == nil
+	default:
+		return false
+	}
+}
+
+// The API 62 captures cover the record routes. The release window still
+// governs the rest of the endpoint surface, including Tooling.
+func resolveRequestAPIVersion(requested string, parts []string) (string, error) {
+	if storage.NormalizeRESTAPIVersion(requested) == "62.0" {
+		switch parts[1] {
+		case "data":
+			if len(parts) > 3 {
+				switch parts[3] {
+				case "sobjects", "query", "queryAll", "composite", "jobs", "ui-api":
+					return "62.0", nil
+				}
+			}
+		case "Soap":
+			if parts[2] == "u" {
+				return "62.0", nil
+			}
+		}
+	}
+	return storage.ResolveRESTAPIVersion(requested)
+}
+
 // isSfLoginUserLookup matches the one request Salesforce CLI pins to v51.0
 // during sf org login access-token: GET sobjects/User/<id>. The local server
 // answers it with its default API version. Other v51.0 routes stay rejected.
 func isSfLoginUserLookup(method string, parts []string) bool {
 	return method == http.MethodGet && len(parts) == 6 && parts[0] == "services" && parts[1] == "data" &&
-		parts[2] == "v51.0" && parts[3] == "sobjects" && parts[4] == "User"
+		parts[2] == "v51.0" && parts[3] == "sobjects" && parts[4] == "User" &&
+		strings.HasPrefix(parts[5], "005") && storage.ValidateID(storage.ID(parts[5])) == nil
 }
 
 func requestAPIVersion(parts []string) (string, bool) {

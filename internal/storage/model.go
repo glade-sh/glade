@@ -2,6 +2,7 @@ package storage
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -92,12 +93,20 @@ func (h *SummaryHold) Drop(key string) {
 	h.Dropped[key] = true
 }
 
-type OrgState struct {
-	ChangeDataCaptureTestSetup *ChangeDataCaptureSnapshot `json:"-"`
-	// Formula execution context is set on a per-query OrgState value copy.
-	// It is neither persisted nor stored in query or schema caches.
+// orgQueryContext lives on the query's value copy. Embedding it privately
+// keeps request data out of Gob's OrgState descriptor as well as JSON.
+type orgQueryContext struct {
+	RESTQueryVersion        string
 	formulaUserID           ID
 	formulaPermissionFields map[string]Value
+}
+
+type OrgState struct {
+	// TestProjectHasNoPackages records a loaded test project's empty dependency
+	// inventory. An unspecified or unresolved inventory leaves it false.
+	TestProjectHasNoPackages   bool                       `json:"-"`
+	ChangeDataCaptureTestSetup *ChangeDataCaptureSnapshot `json:"-"`
+	orgQueryContext            `json:"-"`
 	// SummaryHolds freeze roll-up values for the statements whose after-triggers
 	// are running. Never persisted; see SummaryHold.
 	SummaryHolds []*SummaryHold `json:"-"`
@@ -150,6 +159,7 @@ type OrgState struct {
 	objectNameCache                 *sync.Map
 	keyPrefixesValidated            bool
 	lazyStandardSpread              bool
+	legacySpreadCompleted           *atomic.Bool // shared only by clones of this lazy seed
 	eagerStandardSpread             bool
 	spreadPrefixSeed                map[string]string
 	keyPrefixesValidatedObjectCount int
@@ -289,6 +299,14 @@ func (o *OrgState) ClearRuntimeSchemaStamp() {
 }
 
 type MetadataRegistry struct {
+	// ApplicationMenuGrants maps deployed Lightning application IDs to the
+	// profile-owned or assignable permission sets that make the app visible.
+	// An entry with no grants still identifies a provisioned application.
+	ApplicationMenuGrants map[ID][]ID `json:"applicationMenuGrants,omitempty"`
+
+	// FixtureFeatures retains explicit fixture requests even when the project
+	// already enables the same capabilities.
+	FixtureFeatures []string `json:"fixtureFeatures,omitempty"`
 	// ProjectFlowOwnershipVersion marks databases whose project-owned Flow
 	// rules were tagged; omitted legacy metadata decodes as zero.
 	ProjectFlowOwnershipVersion int `json:"projectFlowOwnershipVersion,omitempty"`
@@ -298,6 +316,8 @@ type MetadataRegistry struct {
 	// AccountRecordTypeDefaults keeps the separate business/person defaults
 	// declared by each profile. Runtime clones share this immutable metadata.
 	AccountRecordTypeDefaults []AccountRecordTypeDefault `json:"accountRecordTypeDefaults,omitempty"`
+	// RecordTypeDescribeProfiles holds immutable project profile mappings by object.
+	RecordTypeDescribeProfiles map[string]RecordTypeDescribeProfiles `json:"recordTypeDescribeProfiles,omitempty"`
 
 	// ChangeEventEntities are selected by deployed ChangeEvents channel members.
 	ChangeEventEntities []string `json:"changeEventEntities,omitempty"`
@@ -363,6 +383,16 @@ type ProjectReportMetadata struct {
 	Columns        []string `json:"columns,omitempty"`
 	GroupingsDown  []string `json:"groupingsDown,omitempty"`
 	Supported      bool     `json:"supported,omitempty"`
+}
+
+type RecordTypeDescribeProfiles struct {
+	Baseline map[string]RecordTypeDescribeMapping            `json:"baseline"`
+	Profiles map[string]map[string]RecordTypeDescribeMapping `json:"profiles,omitempty"`
+}
+
+type RecordTypeDescribeMapping struct {
+	Available bool `json:"available,omitempty"`
+	Default   bool `json:"default,omitempty"`
 }
 
 type AccountRecordTypeDefault struct {
@@ -534,6 +564,11 @@ type EmailTemplateMetadata struct {
 }
 
 type ObjectState struct {
+	// OccupiedIDSequence is the highest generated slot discovered to be
+	// occupied by imported data during row rollback. The allocation cursor
+	// can remain below it so rolled-back, unoccupied slots are still reusable.
+	OccupiedIDSequence uint64 `json:"occupiedIdSequence,omitempty"`
+
 	Definition    ObjectDefinition    `json:"definition"`
 	Records       map[ID]Record       `json:"records"`
 	Indexes       map[string]IndexSet `json:"indexes,omitempty"`
@@ -590,6 +625,9 @@ type ObjectDefinition struct {
 	FlowRules         []FlowRule         `json:"flowRules,omitempty"`
 	Indexes           []IndexDefinition  `json:"indexes,omitempty"`
 	Metadata          map[string]string  `json:"metadata,omitempty"`
+
+	// CompleteFieldSnapshot records an explicit, verified project field inventory.
+	CompleteFieldSnapshot bool `json:"completeFieldSnapshot,omitempty"`
 
 	// ExternalSharingModel is the declared external organization-wide default
 	// (CustomObject externalSharingModel); empty when the metadata omits it.
@@ -706,12 +744,21 @@ type SummaryFilterItem struct {
 }
 
 func EnsureRecordTypeIDField(definition *ObjectDefinition) {
+	ensureRecordTypeIDField(definition, true)
+}
+
+// ensureRecordTypeIDField adds the record type lookup. The standard overlay
+// passes snapshot=false: it recorded the declared fields before it merged any
+// generated ones, and a later snapshot would take those for configured fields.
+func ensureRecordTypeIDField(definition *ObjectDefinition, snapshot bool) {
 	if definition == nil || len(definition.RecordTypes) == 0 || !StandardObjectRecordTypeFieldEnabled(*definition) {
 		return
 	}
 	// This helper also runs before the standard overlay in describe/fixture
 	// imports. Record the declared field set before synthesizing its lookup.
-	snapshotConfiguredStandardPolicyFields(definition)
+	if snapshot {
+		snapshotConfiguredStandardPolicyFields(definition)
+	}
 	if definition.Fields == nil {
 		definition.Fields = make(map[string]Field)
 	}
@@ -729,10 +776,14 @@ func EnsureRecordTypeIDField(definition *ObjectDefinition) {
 }
 
 type PicklistValue struct {
-	Value   string `json:"value"`
-	Label   string `json:"label,omitempty"`
-	Default bool   `json:"default,omitempty"`
-	Active  bool   `json:"active,omitempty"`
+	GroupingString string `json:"groupingString,omitempty"`
+	Value          string `json:"value"`
+	Label          string `json:"label,omitempty"`
+	Default        bool   `json:"default,omitempty"`
+	Active         bool   `json:"active,omitempty"`
+	// CatalogSynthesized distinguishes platform-generated entries (Knowledge
+	// entity types and CurrencyType choices) from explicitly stored values.
+	CatalogSynthesized bool `json:"catalogSynthesized,omitempty"`
 }
 
 type PicklistSetting struct {
@@ -740,7 +791,15 @@ type PicklistSetting struct {
 	ControllingFieldValues []string `json:"controllingFieldValues,omitempty"`
 }
 
+// PermissionSetRecordTypeGrantKey identifies a set’s deployed record type IDs in
+// the PermissionSet object definition’s metadata.
+func PermissionSetRecordTypeGrantKey(set ID) string {
+	return "__glade_permission_set_record_types_" + string(IDIdentityKey(set))
+}
+
 type RecordTypeInfo struct {
+	NamespaceUnknown bool              `json:"namespaceUnknown,omitempty"`
+	Namespace        string            `json:"namespace,omitempty"`
 	ID               ID                `json:"id,omitempty"`
 	DeveloperName    string            `json:"developerName"`
 	Name             string            `json:"name,omitempty"`
@@ -796,8 +855,8 @@ type WorkflowCriteriaItem struct {
 	Operation   string `json:"operation,omitempty"`
 	Value       string `json:"value,omitempty"`
 	SourceField string `json:"sourceField,omitempty"`
-	// Formula is the expression of a text formula resource that supplies a
-	// captured Get Records filter value.
+	// Formula supplies a dynamic right operand for a Get Records filter
+	// or a before-save Decision date comparison.
 	Formula string `json:"formula,omitempty"`
 }
 
@@ -1317,6 +1376,8 @@ type Record struct {
 	CriteriaSharingOwned bool `json:"criteriaSharingOwned,omitempty"`
 	// triggerAssignments tracks explicit before-trigger assignments during DML.
 	triggerAssignments uint8
+	// dmlLocaleInherited marks an unchanged User locale in a hydrated update.
+	dmlLocaleInherited bool
 	// dmlNameUnassigned is transient provenance for a queried, unassigned Name.
 	// Unexported fields are not retained by JSON or gob snapshots.
 	dmlNameUnassigned bool
@@ -1333,6 +1394,8 @@ type Record struct {
 	// LoadedReferences is transient DML input provenance, never persisted.
 	// Each canonical field retains the reference ID from an unchanged SOQL view.
 	LoadedReferences map[string]ID `json:"-"`
+	// ReadOnlyChildLookup records a projection-only lookup on a SOQL child row.
+	ReadOnlyChildLookup string `json:"-"`
 	// triggerFormulasMaterialized marks a hydrated before-update record whose
 	// formula values are in Fields and ExplicitNulls; triggerFormulas holds the
 	// values that read differently on a Trigger.new record (the trigger
@@ -1354,11 +1417,27 @@ type Record struct {
 	Fields                  map[string]Value    `json:"fields,omitempty"`
 	Children                map[string][]Record `json:"children,omitempty"`
 	ParentRelationships     map[string]Record   `json:"-"`
-	ExplicitNulls           map[string]bool     `json:"explicitNulls,omitempty"`
-	System                  SystemFields        `json:"system,omitempty"`
+	RESTProjection          bool                `json:"-"`
+	// QueryRelationshipIDs supplies parent identity for REST query URLs without
+	// occupying a selected field or alias. It is transient projection data.
+	QueryRelationshipIDs map[string]ID   `json:"-"`
+	ExplicitNulls        map[string]bool `json:"explicitNulls,omitempty"`
+	System               SystemFields    `json:"system,omitempty"`
+
+	// InsertDefaults retains synthesized defaults separately from values supplied
+	// by a write for record resources that distinguish the two.
+	InsertDefaults map[string]Value `json:"insertDefaults,omitempty"`
 
 	// ClearedReferences retains optional lookups cleared by parent deletion.
 	ClearedReferences map[string]ClearedReference `json:"clearedReferences,omitempty"`
+}
+
+// MarkInsertDefault records the original value synthesized for an omitted field.
+func (r *Record) MarkInsertDefault(field string, value Value) {
+	if r.InsertDefaults == nil {
+		r.InsertDefaults = make(map[string]Value)
+	}
+	r.InsertDefaults[field] = value.Clone()
 }
 
 // MarkDefaultedLineBreak records that the default supplied for field holds a
@@ -1403,6 +1482,9 @@ func (r *Record) MarkDMLTriggerAssignment(field string) {
 	if strings.EqualFold(field, "RecordTypeId") {
 		r.triggerAssignments |= 2
 	}
+	if strings.EqualFold(field, "LocaleSidKey") {
+		r.triggerAssignments |= 4
+	}
 }
 
 // DMLTriggerAssigned reports whether a before trigger assigned the field.
@@ -1413,11 +1495,20 @@ func (r Record) DMLTriggerAssigned(field string) bool {
 	if strings.EqualFold(field, "RecordTypeId") {
 		return r.triggerAssignments&2 != 0
 	}
+	if strings.EqualFold(field, "LocaleSidKey") {
+		return r.triggerAssignments&4 != 0
+	}
 	return false
 }
 
 // ClearDMLTriggerAssignments removes transaction-local assignment provenance.
 func (r *Record) ClearDMLTriggerAssignments() { r.triggerAssignments = 0 }
+
+// MarkDMLLocaleInherited records the source of an unchanged update field.
+func (r *Record) MarkDMLLocaleInherited() { r.dmlLocaleInherited = true }
+
+// DMLLocaleInherited reports whether the locale came from the stored User.
+func (r Record) DMLLocaleInherited() bool { return r.dmlLocaleInherited }
 
 // MarkDMLNameUnassigned records a queried Name that was not assigned.
 func (r *Record) MarkDMLNameUnassigned() { r.dmlNameUnassigned = true }
@@ -1471,9 +1562,6 @@ type ClearedReference struct {
 }
 
 func (r Record) GetField(name string) (Value, bool) {
-	if r.Fields == nil {
-		return Value{}, false
-	}
 	if v, ok := r.Fields[name]; ok {
 		return v, true
 	}
@@ -1481,6 +1569,10 @@ func (r Record) GetField(name string) (Value, bool) {
 		if strings.EqualFold(k, name) {
 			return v, true
 		}
+	}
+	// Accounts that have never been activated may omit the flag in storage.
+	if strings.EqualFold(name, "IsPartner") && strings.EqualFold(r.Object, "Account") {
+		return BooleanValue(false), true
 	}
 	return Value{}, false
 }
@@ -1498,6 +1590,16 @@ func (r Record) HasExplicitNull(name string) bool {
 		}
 	}
 	return false
+}
+
+// IsManualShare reports whether a stored share is manual. Older Glade
+// versions persisted CaseShare rows created with an omitted RowCause without
+// the Manual default.
+func IsManualShare(share Record) bool {
+	if cause, present := share.GetField("RowCause"); present {
+		return strings.EqualFold(cause.String, "Manual")
+	}
+	return strings.EqualFold(share.Object, "CaseShare") && !share.HasExplicitNull("RowCause")
 }
 
 type SystemFields struct {
@@ -1610,6 +1712,10 @@ func DefaultValueForField(field Field) (Value, bool) {
 		}
 		if field.Type == FieldPicklist {
 			for _, value := range field.PicklistValues {
+				// The generated corporate choice defaults describe metadata only.
+				if value.CatalogSynthesized && strings.EqualFold(field.APIName, "CurrencyIsoCode") {
+					continue
+				}
 				if value.Default && strings.TrimSpace(value.Value) != "" {
 					return StringValue(value.Value), true
 				}
@@ -2104,7 +2210,8 @@ func ResolveFieldName(definition ObjectDefinition, namespace, name string) (stri
 			return candidate, true
 		}
 	}
-	if hasNamespaceToken(name) {
+	namespaced := hasNamespaceToken(name)
+	if namespaced {
 		unqualified := StripAnyNamespaceToken(name)
 		if unqualified != name {
 			if _, ok := definition.Fields[unqualified]; ok {
@@ -2117,7 +2224,7 @@ func ResolveFieldName(definition ObjectDefinition, namespace, name string) (stri
 			}
 		}
 	}
-	if !hasNamespaceToken(name) && isCustomAPIName(name) {
+	if !namespaced && isCustomAPIName(name) {
 		var match string
 		for candidate := range definition.Fields {
 			if strings.EqualFold(StripAnyNamespaceToken(candidate), name) {
@@ -2309,10 +2416,36 @@ func StripAnyNamespaceToken(name string) string {
 	return name[idx+2:]
 }
 
+// IsNamespacedCustomFieldName recognizes qualified custom column names.
+func IsNamespacedCustomFieldName(name string) bool {
+	return !strings.ContainsAny(name, ".() \t\r\n") && hasAPISuffix(name, "__c") && hasNamespaceToken(name)
+}
+
+// hasNamespaceToken reports whether name has a "__" after its first character
+// and another "__" starting later, as in ns__Field__c.
 func hasNamespaceToken(name string) bool {
 	idx := strings.Index(name, "__")
-	suffix := strings.LastIndex(name, "__")
-	return idx > 0 && idx < suffix
+	if idx <= 0 {
+		return false
+	}
+	return strings.Contains(name[idx+1:], "__")
+}
+
+// HasExactFieldName reports whether definition carries a field with exactly
+// this name (case-insensitive), with no namespace fallback: the resolution a
+// managed query's unqualified custom name gets with
+// Database.QueryOptions.explicitNamespace=true, which does not fall back to
+// the packaged field (managed_set_options native rows, APIs 67.0/68.0).
+func HasExactFieldName(definition ObjectDefinition, name string) bool {
+	if _, ok := definition.Fields[name]; ok {
+		return true
+	}
+	for candidate := range definition.Fields {
+		if strings.EqualFold(candidate, name) {
+			return true
+		}
+	}
+	return false
 }
 
 func isCustomAPIName(name string) bool {
@@ -2353,6 +2486,7 @@ func IsCustomSettingObject(org OrgState, name string) bool {
 
 func (r Record) Clone() Record {
 	out := r
+	out.QueryRelationshipIDs = maps.Clone(r.QueryRelationshipIDs)
 	if r.AssignmentRule != nil {
 		selection := *r.AssignmentRule
 		out.AssignmentRule = &selection
@@ -2385,6 +2519,12 @@ func (r Record) Clone() Record {
 		out.ClearedReferences = make(map[string]ClearedReference, len(r.ClearedReferences))
 		for field, reference := range r.ClearedReferences {
 			out.ClearedReferences[field] = reference
+		}
+	}
+	if r.InsertDefaults != nil {
+		out.InsertDefaults = make(map[string]Value, len(r.InsertDefaults))
+		for name, value := range r.InsertDefaults {
+			out.InsertDefaults[name] = value.Clone()
 		}
 	}
 	if r.Fields != nil {
@@ -2720,6 +2860,20 @@ func clonePicklistSettings(values []PicklistSetting) []PicklistSetting {
 	return out
 }
 
+// cloneApplicationMenuGrants gives a clone its own grant map and slices, so
+// a permission set applied to one org copy never makes an application
+// visible in another copy that reuses the same permission-set ID.
+func cloneApplicationMenuGrants(grants map[ID][]ID) map[ID][]ID {
+	if grants == nil {
+		return nil
+	}
+	out := make(map[ID][]ID, len(grants))
+	for app, parents := range grants {
+		out[app] = slices.Clone(parents)
+	}
+	return out
+}
+
 func (i IndexSet) Clone() IndexSet {
 	out := i
 	out.Definition.Fields = append([]string(nil), i.Definition.Fields...)
@@ -2738,9 +2892,11 @@ func (o OrgState) Clone() OrgState {
 	out.StandardSpreadHiddenDefinitions = cloneSpreadHiddenDefinitions(o.StandardSpreadHiddenDefinitions)
 	out.StandardSpreadSuppressed = cloneSpreadSuppressed(o.StandardSpreadSuppressed)
 	out.Features = slices.Clone(o.Features)
+	out.Metadata.FixtureFeatures = slices.Clone(o.Metadata.FixtureFeatures)
 	out.Metadata.FeatureParameters = append([]FeatureParameterMetadata(nil), o.Metadata.FeatureParameters...)
 	out.Metadata.Flows = cloneFlowRules(o.Metadata.Flows)
 	out.Metadata.FlowDeclarations = cloneFlowRules(o.Metadata.FlowDeclarations)
+	out.Metadata.ApplicationMenuGrants = cloneApplicationMenuGrants(o.Metadata.ApplicationMenuGrants)
 	if o.Objects != nil {
 		out.Objects = make(map[string]ObjectState, len(o.Objects))
 		for name, object := range o.Objects {
@@ -2777,6 +2933,7 @@ func (o OrgState) CloneObjectsShallow(extra int) OrgState {
 	out.StandardSpreadHiddenDefinitions = cloneSpreadHiddenDefinitions(o.StandardSpreadHiddenDefinitions)
 	out.StandardSpreadSuppressed = cloneSpreadSuppressed(o.StandardSpreadSuppressed)
 	out.Features = slices.Clone(o.Features)
+	out.Metadata.FixtureFeatures = slices.Clone(o.Metadata.FixtureFeatures)
 	if o.Objects != nil || extra > 0 {
 		out.Objects = make(map[string]ObjectState, len(o.Objects)+extra)
 		for name, object := range o.Objects {
@@ -2799,9 +2956,11 @@ func (o OrgState) CloneRuntime() OrgState {
 	out.StandardSpreadHiddenDefinitions = cloneSpreadHiddenDefinitions(o.StandardSpreadHiddenDefinitions)
 	out.StandardSpreadSuppressed = cloneSpreadSuppressed(o.StandardSpreadSuppressed)
 	out.Features = slices.Clone(o.Features)
+	out.Metadata.FixtureFeatures = slices.Clone(o.Metadata.FixtureFeatures)
 	out.Metadata.FeatureParameters = append([]FeatureParameterMetadata(nil), o.Metadata.FeatureParameters...)
 	out.Metadata.Flows = cloneFlowRules(o.Metadata.Flows)
 	out.Metadata.FlowDeclarations = cloneFlowRules(o.Metadata.FlowDeclarations)
+	out.Metadata.ApplicationMenuGrants = cloneApplicationMenuGrants(o.Metadata.ApplicationMenuGrants)
 	if o.Objects != nil {
 		out.Objects = make(map[string]ObjectState, len(o.Objects))
 		for name, object := range o.Objects {
@@ -2837,9 +2996,11 @@ func (o OrgState) CloneRuntimeFrozenDefinition() OrgState {
 	out.StandardSpreadHiddenDefinitions = cloneSpreadHiddenDefinitions(o.StandardSpreadHiddenDefinitions)
 	out.StandardSpreadSuppressed = cloneSpreadSuppressed(o.StandardSpreadSuppressed)
 	out.Features = slices.Clone(o.Features)
+	out.Metadata.FixtureFeatures = slices.Clone(o.Metadata.FixtureFeatures)
 	out.Metadata.FeatureParameters = append([]FeatureParameterMetadata(nil), o.Metadata.FeatureParameters...)
 	out.Metadata.Flows = cloneFlowRules(o.Metadata.Flows)
 	out.Metadata.FlowDeclarations = cloneFlowRules(o.Metadata.FlowDeclarations)
+	out.Metadata.ApplicationMenuGrants = cloneApplicationMenuGrants(o.Metadata.ApplicationMenuGrants)
 	if o.Objects != nil {
 		out.Objects = make(map[string]ObjectState, len(o.Objects))
 		for name, object := range o.Objects {
@@ -2895,19 +3056,40 @@ func IsImmutableMetadataObject(objectName string) bool {
 // private ID counters and DML scopes. The source org is never mutated, so
 // parallel clones are race-safe.
 func (o OrgState) CloneRuntimeFrozenShared() OrgState {
+	return o.cloneRuntimeFrozenShared(false)
+}
+
+// CloneRuntimeForApexTest is for orgs owned by the test runner. Empty index
+// maps can be shared here because runtime index writes replace the whole
+// map in RebuildObjectIndexes. The empty, non-nil map still marks an object
+// as initialized. Mutable records and populated indexes remain private
+// except for the frozen metadata tables supported by CloneRuntimeFrozenShared.
+func (o OrgState) CloneRuntimeForApexTest() OrgState {
+	return o.cloneRuntimeFrozenShared(true)
+}
+
+func (o OrgState) cloneRuntimeFrozenShared(shareEmptyIndexes bool) OrgState {
 	cloneStats.cloneRuntime.Add(1)
 	out := o
 	out.StandardSpreadHiddenAccess = cloneSpreadHiddenAccess(o.StandardSpreadHiddenAccess)
 	out.StandardSpreadHiddenDefinitions = cloneSpreadHiddenDefinitions(o.StandardSpreadHiddenDefinitions)
 	out.StandardSpreadSuppressed = cloneSpreadSuppressed(o.StandardSpreadSuppressed)
 	out.Features = slices.Clone(o.Features)
+	out.Metadata.FixtureFeatures = slices.Clone(o.Metadata.FixtureFeatures)
 	out.Metadata.FeatureParameters = append([]FeatureParameterMetadata(nil), o.Metadata.FeatureParameters...)
+	out.Metadata.ApplicationMenuGrants = cloneApplicationMenuGrants(o.Metadata.ApplicationMenuGrants)
 	if o.Objects != nil {
 		out.Objects = make(map[string]ObjectState, len(o.Objects))
 		for name, object := range o.Objects {
 			if IsImmutableMetadataObject(object.Definition.APIName) || IsImmutableMetadataObject(name) ||
 				sharesSetupRecordsAtRuntimeClone(name, object) {
 				out.Objects[name] = object.CloneRuntimeSnapshot()
+			} else if shareEmptyIndexes && object.Indexes != nil && len(object.Indexes) == 0 {
+				indexes := object.Indexes
+				object.Indexes = nil
+				cloned := object.CloneRuntimeFrozenDefinition()
+				cloned.Indexes = indexes
+				out.Objects[name] = cloned
 			} else {
 				out.Objects[name] = object.CloneRuntimeFrozenDefinition()
 			}

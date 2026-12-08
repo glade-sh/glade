@@ -1,0 +1,11 @@
+case	api	status	message	fields	source
+workTypeIsInvalid	62.0	INVALID_FIELD_FOR_INSERT_UPDATE	Invalid fields for insert or update, select Time Slot and Work Type Group only.		nulls_order_appointment_topic_attempt/org.tsv
+workTypeIsInvalid	67.0	INVALID_FIELD_FOR_INSERT_UPDATE	Invalid fields for insert or update, select Time Slot and Work Type Group only.		nulls_order_appointment_topic_attempt/org.tsv
+workTypeGroupSucceeds	62.0	SUCCESS			nulls_order_appointment_fieldservice/org.tsv
+workTypeGroupSucceeds	67.0	SUCCESS			nulls_order_appointment_fieldservice/org.tsv
+nullTypeLookupsAreInvalid	62.0	INVALID_FIELD_FOR_INSERT_UPDATE	Invalid fields for insert or update, select Time Slot and Work Type Group only.		Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+nullTypeLookupsAreInvalid	67.0	INVALID_FIELD_FOR_INSERT_UPDATE	Invalid fields for insert or update, select Time Slot and Work Type Group only.		Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+omittedTypeLookupsAreInvalid	62.0	INVALID_FIELD_FOR_INSERT_UPDATE	Invalid fields for insert or update, select Time Slot and Work Type Group only.		Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+omittedTypeLookupsAreInvalid	67.0	INVALID_FIELD_FOR_INSERT_UPDATE	Invalid fields for insert or update, select Time Slot and Work Type Group only.		Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+clearGroup	62.0	INVALID_FIELD_FOR_INSERT_UPDATE	Invalid fields for insert or update, select Time Slot and Work Type Group only.		Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+clearGroup	67.0	INVALID_FIELD_FOR_INSERT_UPDATE	Invalid fields for insert or update, select Time Slot and Work Type Group only.		Developer scratch org, FieldService:1, Apex @IsTest and anonymous

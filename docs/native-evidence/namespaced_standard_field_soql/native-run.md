@@ -39,3 +39,18 @@ Parked: narrowing the tolerance needs the project's declared package
 dependencies (the namespace binding work), so this change records the rows and
 pins the shapes Glade already matches. The sema static check has a matching
 tolerance (allowsIncompleteExternalManagedPackageField).
+
+On 2026-11-25, fresh Developer scratch orgs without the package reproduced N03
+at Apex APIs 50.0 through 68.0 in Tooling Execute Anonymous and in saved
+`@IsTest` classes. The saved classes failed deployment with the same column
+and missing-column message. The follow-up also captured the N10 runtime
+exception at API 68.0 and the N05, N06, N07 and N15 anonymous compile failures
+at APIs 50.0 and 68.0. N15 points at the start of the `Account` path and
+names `Account` as the entity. The scratch orgs were deleted after capture.
+
+The API 67.0 plain scratch org also captured the Account.Parent limit in
+Execute Anonymous and saved `@IsTest` deployment. Five hops to the absent
+namespaced field produced `No such column` (N17). Six hops produced
+`cannot query foreign key relationships more than 5 levels away from the
+root SObject` (N18). Both native diagnostics reported query column 12.
+The scratch org was deleted after capture.

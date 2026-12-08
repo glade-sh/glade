@@ -1,0 +1,3 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+neighbor_g2_24_24_expanded_istest_60_0	60.0	istest	false	false	compile error: 5:123 Method does not exist or incorrect signature: void queryWithBinds(String, Map<String,Object>) from the type Database	60.0	n/a	n/a
+neighbor_g2_24_24_expanded_istest_68_0	68.0	istest	false	false	compile error: 5:123 Method does not exist or incorrect signature: void queryWithBinds(String, Map<String,Object>) from the type Database	68.0	n/a	n/a

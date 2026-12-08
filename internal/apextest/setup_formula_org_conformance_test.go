@@ -36,7 +36,10 @@ func TestSetupFormulaOrgDefaultAnonymous(t *testing.T) {
 }
 
 // Test-runner execution reuses the captured anonymous program in a named
-// @IsTest method. The native observation is in setup_formula_org/org.tsv:2-5.
+// @IsTest method. The anonymous observation is in setup_formula_org/org.tsv:2-5.
+// NATIVE admin_account_setup_formula_static_query/org.tsv istest 67.0: the same
+// program in a named test raises System.QueryException at the first query,
+// because the administrator has no grant for Account.SetupFlag__c.
 func TestSetupFormulaOrgDefaultProjectIsTest(t *testing.T) {
 	dir := filepath.Join("testdata", "conformance", "setup_formula_org")
 	body, err := os.ReadFile(filepath.Join(dir, "probe.apex"))
@@ -80,6 +83,17 @@ func TestSetupFormulaOrgDefaultProjectIsTest(t *testing.T) {
 				}
 				result := Run(index, Options{SelectedClasses: []string{"SetupFormulaProbeTest"}, NoDiskCache: true, Parallelism: 1})
 				summary := result.Summary()
+				if api == "67.0" {
+					const want = "No such column 'SetupFlag__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."
+					if summary.Total != 1 || summary.Failed != 1 || len(result.Suites) != 1 || len(result.Suites[0].Cases) != 1 {
+						t.Fatalf("%s result: %+v suites=%+v", phase, summary, result.Suites)
+					}
+					problem := result.Suites[0].Cases[0].Problem
+					if problem == nil || problem.Type != "System.QueryException" || problem.Message != want {
+						t.Fatalf("%s native=System.QueryException: %s glade=%+v", phase, want, problem)
+					}
+					continue
+				}
 				if summary.Total != 1 || !summary.OK() || summary.Passed != 1 {
 					t.Fatalf("%s result: %+v suites=%+v", phase, summary, result.Suites)
 				}

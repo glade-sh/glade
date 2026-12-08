@@ -1,0 +1,209 @@
+api	route	probe	observation
+62.0	anonymous	probe	initial|Control|control-initial
+62.0	anonymous	probe	initial|Linked|linked-initial
+62.0	anonymous	probe	initial|Parent|parent-initial
+62.0	anonymous	probe	direct|count|1
+62.0	anonymous	probe	direct|row|Parent|true|true
+62.0	anonymous	probe	direct|Control|control-initial
+62.0	anonymous	probe	direct|Linked|linked-initial
+62.0	anonymous	probe	direct|Parent|direct
+62.0	anonymous	probe	indirect|count|2
+62.0	anonymous	probe	indirect|row|Parent|true|true
+62.0	anonymous	probe	indirect|row|Linked|true|false
+62.0	anonymous	probe	indirect|Control|control-initial
+62.0	anonymous	probe	indirect|Linked|indirect
+62.0	anonymous	probe	indirect|Parent|direct
+62.0	anonymous	probe	duplicate|success|false
+62.0	anonymous	probe	duplicate|status|DUPLICATE_VALUE
+62.0	anonymous	timing	Relation true 2 true
+62.0	anonymous	timing	Relation false 2 true
+62.0	anonymous	timing	Contact 3 2
+62.0	anonymous	timing	Relation true 1 false
+62.0	anonymous	timing	Error DUPLICATE_VALUE This contact already has a relationship with this account. (ContactId)
+62.0	anonymous	partial	Relation true 2 true
+62.0	anonymous	partial	Relation false 2 true
+62.0	anonymous	partial	Relation true 1 true
+62.0	anonymous	partial	Relation false 1 true
+62.0	anonymous	partial	Contact 1 1
+62.0	anonymous	partial	Relation true 1 true
+62.0	anonymous	partial	Relation false 1 true
+62.0	anonymous	partial	Contact 1 1
+62.0	anonymous	partial	saved false
+62.0	anonymous	partial	fail FIELD_CUSTOM_VALIDATION_EXCEPTION Rejected relation ()
+62.0	anonymous	partial	saved true
+62.0	anonymous	partial	contacts 1
+62.0	anonymous	partial	rel 1
+62.0	named	RelationAccountTest.observe	Passed
+67.0	anonymous	probe	initial|Control|control-initial
+67.0	anonymous	probe	initial|Linked|linked-initial
+67.0	anonymous	probe	initial|Parent|parent-initial
+67.0	anonymous	probe	direct|count|1
+67.0	anonymous	probe	direct|row|Parent|true|true
+67.0	anonymous	probe	direct|Control|control-initial
+67.0	anonymous	probe	direct|Linked|linked-initial
+67.0	anonymous	probe	direct|Parent|direct
+67.0	anonymous	probe	indirect|count|2
+67.0	anonymous	probe	indirect|row|Parent|true|true
+67.0	anonymous	probe	indirect|row|Linked|true|false
+67.0	anonymous	probe	indirect|Control|control-initial
+67.0	anonymous	probe	indirect|Linked|indirect
+67.0	anonymous	probe	indirect|Parent|direct
+67.0	anonymous	probe	duplicate|success|false
+67.0	anonymous	probe	duplicate|status|DUPLICATE_VALUE
+67.0	anonymous	timing	Relation true 2 true
+67.0	anonymous	timing	Relation false 2 true
+67.0	anonymous	timing	Contact 3 2
+67.0	anonymous	timing	Relation true 1 false
+67.0	anonymous	timing	Error DUPLICATE_VALUE This contact already has a relationship with this account. (ContactId)
+67.0	anonymous	partial	Relation true 2 true
+67.0	anonymous	partial	Relation false 2 true
+67.0	anonymous	partial	Relation true 1 true
+67.0	anonymous	partial	Relation false 1 true
+67.0	anonymous	partial	Contact 1 1
+67.0	anonymous	partial	Relation true 1 true
+67.0	anonymous	partial	Relation false 1 true
+67.0	anonymous	partial	Contact 1 1
+67.0	anonymous	partial	saved false
+67.0	anonymous	partial	fail FIELD_CUSTOM_VALIDATION_EXCEPTION Rejected relation ()
+67.0	anonymous	partial	saved true
+67.0	anonymous	partial	contacts 1
+67.0	anonymous	partial	rel 1
+67.0	named	RelationAccountTest.observe	Passed
+68.0	anonymous	probe	initial|Control|control-initial
+68.0	anonymous	probe	initial|Linked|linked-initial
+68.0	anonymous	probe	initial|Parent|parent-initial
+68.0	anonymous	probe	direct|count|1
+68.0	anonymous	probe	direct|row|Parent|true|true
+68.0	anonymous	probe	direct|Control|control-initial
+68.0	anonymous	probe	direct|Linked|linked-initial
+68.0	anonymous	probe	direct|Parent|direct
+68.0	anonymous	probe	indirect|count|2
+68.0	anonymous	probe	indirect|row|Parent|true|true
+68.0	anonymous	probe	indirect|row|Linked|true|false
+68.0	anonymous	probe	indirect|Control|control-initial
+68.0	anonymous	probe	indirect|Linked|indirect
+68.0	anonymous	probe	indirect|Parent|direct
+68.0	anonymous	probe	duplicate|success|false
+68.0	anonymous	probe	duplicate|status|DUPLICATE_VALUE
+68.0	anonymous	timing	Relation true 2 true
+68.0	anonymous	timing	Relation false 2 true
+68.0	anonymous	timing	Contact 3 2
+68.0	anonymous	timing	Relation true 1 false
+68.0	anonymous	timing	Error DUPLICATE_VALUE This contact already has a relationship with this account. (ContactId)
+68.0	anonymous	partial	Relation true 2 true
+68.0	anonymous	partial	Relation false 2 true
+68.0	anonymous	partial	Relation true 1 true
+68.0	anonymous	partial	Relation false 1 true
+68.0	anonymous	partial	Contact 1 1
+68.0	anonymous	partial	Relation true 1 true
+68.0	anonymous	partial	Relation false 1 true
+68.0	anonymous	partial	Contact 1 1
+68.0	anonymous	partial	saved false
+68.0	anonymous	partial	fail FIELD_CUSTOM_VALIDATION_EXCEPTION Rejected relation ()
+68.0	anonymous	partial	saved true
+68.0	anonymous	partial	contacts 1
+68.0	anonymous	partial	rel 1
+68.0	named	RelationAccountTest.observe	Passed
+62.0	anonymous	upsert	Relation true 1 true
+62.0	anonymous	upsert	Relation false 1 true
+62.0	anonymous	upsert	Contact 1 1
+62.0	anonymous	upsert	parent direct
+67.0	anonymous	upsert	Relation true 1 true
+67.0	anonymous	upsert	Relation false 1 true
+67.0	anonymous	upsert	Contact 1 1
+67.0	anonymous	upsert	parent direct
+68.0	anonymous	upsert	Relation true 1 true
+68.0	anonymous	upsert	Relation false 1 true
+68.0	anonymous	upsert	Contact 1 1
+68.0	anonymous	upsert	parent direct
+62.0	anonymous	lifecycle	move New:true:true:false:false,Old:false:true:false:true
+62.0	anonymous	lifecycle	promote New:false:true:false:false,Old:false:true:false:false,Related:true:true:false:true
+62.0	anonymous	lifecycle	clear-exception CANNOT_REPARENT_RECORD
+62.0	anonymous	lifecycle	clear-only
+62.0	anonymous	limits	first 1:1
+62.0	anonymous	limits	threshold 150:1:1
+62.0	anonymous	transitions	assign 1:BEFORE_INSERT:true,AFTER_INSERT:true
+62.0	anonymous	transitions	assignvisibility CONTACT_BEFORE_UPDATE:null,BEFORE_INSERT:true:Initial,AFTER_INSERT:true:Initial,CONTACT_AFTER_UPDATE:Initial
+62.0	anonymous	transitions	move BEFORE_UPDATE:false,AFTER_UPDATE:false,BEFORE_INSERT:true,AFTER_INSERT:true
+62.0	anonymous	transitions	movevisibility CONTACT_BEFORE_UPDATE:Initial,BEFORE_UPDATE:false:Destination,AFTER_UPDATE:false:Destination,BEFORE_INSERT:true:Destination,AFTER_INSERT:true:Destination,CONTACT_AFTER_UPDATE:Destination
+62.0	anonymous	transitions	promote BEFORE_UPDATE:false,AFTER_UPDATE:false,BEFORE_UPDATE:true,AFTER_UPDATE:true
+62.0	anonymous	transitions	promotevisibility CONTACT_BEFORE_UPDATE:Destination,BEFORE_UPDATE:false:Initial,AFTER_UPDATE:false:Initial,BEFORE_UPDATE:true:Initial,AFTER_UPDATE:true:Initial,CONTACT_AFTER_UPDATE:Initial
+62.0	anonymous	transitions	clear BEFORE_DELETE:true,AFTER_DELETE:true
+62.0	anonymous	transitions	clearvisibility CONTACT_BEFORE_UPDATE:Initial,BEFORE_DELETE:true:null,AFTER_DELETE:true:null,CONTACT_AFTER_UPDATE:null
+62.0	anonymous	failure	error 1:1:CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:true:true
+62.0	anonymous	failure	remain 0
+62.0	anonymous	validation	direct true
+62.0	anonymous	validation	indirect false:FIELD_CUSTOM_VALIDATION_EXCEPTION
+62.0	anonymous	validation	remaining 1
+62.0	named	ACRLifecycleTest.observe	Passed
+62.0	named	ACRLifecycleTest.limits	Passed
+62.0	named	ACRValidationTest.observe	Passed
+62.0	named	ACRReviewNativeTest.transitions	Passed
+62.0	named	ACRReviewNativeTest.failure	Passed
+67.0	anonymous	lifecycle	move New:true:true:false:false,Old:false:true:false:true
+67.0	anonymous	lifecycle	promote New:false:true:false:false,Old:false:true:false:false,Related:true:true:false:true
+67.0	anonymous	lifecycle	clear-exception CANNOT_REPARENT_RECORD
+67.0	anonymous	lifecycle	clear-only
+67.0	anonymous	limits	first 1:1
+67.0	anonymous	limits	threshold 150:1:1
+67.0	anonymous	transitions	assign 1:BEFORE_INSERT:true,AFTER_INSERT:true
+67.0	anonymous	transitions	assignvisibility CONTACT_BEFORE_UPDATE:null,BEFORE_INSERT:true:Initial,AFTER_INSERT:true:Initial,CONTACT_AFTER_UPDATE:Initial
+67.0	anonymous	transitions	move BEFORE_UPDATE:false,AFTER_UPDATE:false,BEFORE_INSERT:true,AFTER_INSERT:true
+67.0	anonymous	transitions	movevisibility CONTACT_BEFORE_UPDATE:Initial,BEFORE_UPDATE:false:Destination,AFTER_UPDATE:false:Destination,BEFORE_INSERT:true:Destination,AFTER_INSERT:true:Destination,CONTACT_AFTER_UPDATE:Destination
+67.0	anonymous	transitions	promote BEFORE_UPDATE:false,AFTER_UPDATE:false,BEFORE_UPDATE:true,AFTER_UPDATE:true
+67.0	anonymous	transitions	promotevisibility CONTACT_BEFORE_UPDATE:Destination,BEFORE_UPDATE:false:Initial,AFTER_UPDATE:false:Initial,BEFORE_UPDATE:true:Initial,AFTER_UPDATE:true:Initial,CONTACT_AFTER_UPDATE:Initial
+67.0	anonymous	transitions	clear BEFORE_DELETE:true,AFTER_DELETE:true
+67.0	anonymous	transitions	clearvisibility CONTACT_BEFORE_UPDATE:Initial,BEFORE_DELETE:true:null,AFTER_DELETE:true:null,CONTACT_AFTER_UPDATE:null
+67.0	anonymous	failure	error 1:1:CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:true:true
+67.0	anonymous	failure	remain 0
+67.0	anonymous	validation	direct true
+67.0	anonymous	validation	indirect false:FIELD_CUSTOM_VALIDATION_EXCEPTION
+67.0	anonymous	validation	remaining 1
+67.0	named	ACRLifecycleTest.observe	Passed
+67.0	named	ACRLifecycleTest.limits	Passed
+67.0	named	ACRValidationTest.observe	Passed
+67.0	named	ACRReviewNativeTest.transitions	Passed
+67.0	named	ACRReviewNativeTest.failure	Passed
+68.0	anonymous	lifecycle	move New:true:true:false:false,Old:false:true:false:true
+68.0	anonymous	lifecycle	promote New:false:true:false:false,Old:false:true:false:false,Related:true:true:false:true
+68.0	anonymous	lifecycle	clear-exception CANNOT_REPARENT_RECORD
+68.0	anonymous	lifecycle	clear-only
+68.0	anonymous	limits	first 1:1
+68.0	anonymous	limits	threshold 150:1:1
+68.0	anonymous	transitions	assign 1:BEFORE_INSERT:true,AFTER_INSERT:true
+68.0	anonymous	transitions	assignvisibility CONTACT_BEFORE_UPDATE:null,BEFORE_INSERT:true:Initial,AFTER_INSERT:true:Initial,CONTACT_AFTER_UPDATE:Initial
+68.0	anonymous	transitions	move BEFORE_UPDATE:false,AFTER_UPDATE:false,BEFORE_INSERT:true,AFTER_INSERT:true
+68.0	anonymous	transitions	movevisibility CONTACT_BEFORE_UPDATE:Initial,BEFORE_UPDATE:false:Destination,AFTER_UPDATE:false:Destination,BEFORE_INSERT:true:Destination,AFTER_INSERT:true:Destination,CONTACT_AFTER_UPDATE:Destination
+68.0	anonymous	transitions	promote BEFORE_UPDATE:false,AFTER_UPDATE:false,BEFORE_UPDATE:true,AFTER_UPDATE:true
+68.0	anonymous	transitions	promotevisibility CONTACT_BEFORE_UPDATE:Destination,BEFORE_UPDATE:false:Initial,AFTER_UPDATE:false:Initial,BEFORE_UPDATE:true:Initial,AFTER_UPDATE:true:Initial,CONTACT_AFTER_UPDATE:Initial
+68.0	anonymous	transitions	clear BEFORE_DELETE:true,AFTER_DELETE:true
+68.0	anonymous	transitions	clearvisibility CONTACT_BEFORE_UPDATE:Initial,BEFORE_DELETE:true:null,AFTER_DELETE:true:null,CONTACT_AFTER_UPDATE:null
+68.0	anonymous	failure	error 1:1:CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:true:true
+68.0	anonymous	failure	remain 0
+68.0	anonymous	validation	direct true
+68.0	anonymous	validation	indirect false:FIELD_CUSTOM_VALIDATION_EXCEPTION
+68.0	anonymous	validation	remaining 1
+68.0	named	ACRLifecycleTest.observe	Passed
+68.0	named	ACRLifecycleTest.limits	Passed
+68.0	named	ACRValidationTest.observe	Passed
+68.0	named	ACRReviewNativeTest.transitions	Passed
+68.0	named	ACRReviewNativeTest.failure	Passed
+68.0	anonymous	inactive	true:false:false:true
+62.0	anonymous	direct	rewrite error expected indirect AccountContactRelation
+62.0	anonymous	direct	rewrite UNKNOWN_EXCEPTION:none:
+62.0	anonymous	direct	reparent error expected indirect AccountContactRelation
+62.0	anonymous	direct	reparent UNKNOWN_EXCEPTION:none:
+62.0	anonymous	direct	control success:Initial:Initial:true
+62.0	named	GeneratedRelationTest.observe	Passed
+67.0	anonymous	direct	rewrite error expected indirect AccountContactRelation
+67.0	anonymous	direct	rewrite UNKNOWN_EXCEPTION:none:
+67.0	anonymous	direct	reparent error expected indirect AccountContactRelation
+67.0	anonymous	direct	reparent UNKNOWN_EXCEPTION:none:
+67.0	anonymous	direct	control success:Initial:Initial:true
+67.0	named	GeneratedRelationTest.observe	Passed
+68.0	anonymous	direct	rewrite error expected indirect AccountContactRelation
+68.0	anonymous	direct	rewrite UNKNOWN_EXCEPTION:none:
+68.0	anonymous	direct	reparent error expected indirect AccountContactRelation
+68.0	anonymous	direct	reparent UNKNOWN_EXCEPTION:none:
+68.0	anonymous	direct	control success:Initial:Initial:true
+68.0	named	GeneratedRelationTest.observe	Passed

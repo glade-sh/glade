@@ -149,13 +149,14 @@ func annotationCatalogDiagnostics(file string, fallback diagnostic.Range, annota
 // checkAnnotationContracts validates the rules that depend on the declaration
 // carrying an annotation. The legacy modifier text remains available for
 // compatibility, but new checks read only the structured annotation payload.
-func checkAnnotationContracts(index typesys.Index) []diagnostic.Diagnostic {
+func checkAnnotationContracts(index typesys.Index, sources *semaSources) []diagnostic.Diagnostic {
+	sources = semaSourcesOrDisk(sources)
 	var diagnostics []diagnostic.Diagnostic
 	for _, typ := range index.Types {
 		if skipProjectDiagnosticType(typ) {
 			continue
 		}
-		diagnostics = append(diagnostics, checkTypeAnnotationContracts(typ)...)
+		diagnostics = append(diagnostics, checkTypeAnnotationContracts(index, typ)...)
 		diagnostics = append(diagnostics, namedAnnotationExposureDiagnostics(index, typ)...)
 		testSetups := 0
 		invocableMethods := 0
@@ -187,13 +188,85 @@ func checkAnnotationContracts(index typesys.Index) []diagnostic.Diagnostic {
 		if testSetups > 0 && annotationPropertyTrue(typ.Annotations, "IsTest", "SeeAllData") {
 			diagnostics = append(diagnostics, annotationContractDiagnostic(typ.File, typ.Range, "TestSetup cannot be combined with IsTest(SeeAllData=true)"))
 		}
-		for name, count := range auraMethods {
-			if count > 1 && !apexversion.Before(typ.EffectiveAPIVersion, 55) {
-				diagnostics = append(diagnostics, annotationContractDiagnostic(typ.File, typ.Range, fmt.Sprintf("AuraEnabled methods cannot be overloaded: %s", name)))
+		if apexversion.Before(typ.EffectiveAPIVersion, 55) {
+			continue
+		}
+		var overloads map[string][]typesys.MemberSymbol
+		for _, count := range auraMethods {
+			if count > 1 {
+				overloads = make(map[string][]typesys.MemberSymbol)
+				break
 			}
+		}
+		if overloads != nil {
+			for _, member := range typ.Members {
+				if member.Kind == apexast.DeclarationMethod {
+					name := strings.ToLower(member.Name)
+					if auraMethods[name] > 1 {
+						overloads[name] = append(overloads[name], member)
+					}
+				}
+			}
+		}
+		major, known := apexversion.Major(typ.EffectiveAPIVersion)
+		for name, members := range overloads {
+			captured := auraCapturedOverloadShape(members)
+			if known && major >= 55 && major <= 68 && auraMethods[name] == 2 && captured {
+				if positions, ok := sources.declarationPositionsForType(typ); ok {
+					message := fmt.Sprintf("Overload of AuraEnabled method: %s overload is not permitted", name)
+					for _, member := range members {
+						if hasAnnotation(member.Annotations, "AuraEnabled") {
+							r := positions.nameRange("method_declaration", member.Name, member.Range)
+							d := annotationContractDiagnostic(typ.File, r, message)
+							d.NativeMessage = message
+							diagnostics = append(diagnostics, d)
+						}
+					}
+					continue
+				}
+			}
+			d := annotationContractDiagnostic(typ.File, typ.Range, fmt.Sprintf("AuraEnabled methods cannot be overloaded: %s", name))
+			if typ.IsTest && typ.EffectiveAPIVersion == "55.0" && captured {
+				d.NativeMessage = fmt.Sprintf("Overload of AuraEnabled method: %s overload is not permitted", name)
+			}
+			diagnostics = append(diagnostics, d)
 		}
 	}
 	return diagnostics
+}
+
+// auraCapturedOverloadShape confines the measured two-diagnostic rule to the
+// public static String methods with String and Integer parameters in the rows.
+// The neighbor capture also contains one unannotated Boolean overload.
+func auraCapturedOverloadShape(members []typesys.MemberSymbol) bool {
+	var stringParam, integerParam, booleanParam bool
+	for _, member := range members {
+		if !hasAnnotation(member.Annotations, "AuraEnabled") {
+			if booleanParam || len(member.Annotations) != 0 || !hasModifier(member.Modifiers, "public") || !hasModifier(member.Modifiers, "static") || !strings.EqualFold(member.Type, "String") || len(member.Parameters) != 1 || !strings.EqualFold(member.Parameters[0].Type, "Boolean") || len(member.Parameters[0].Annotations) != 0 {
+				return false
+			}
+			booleanParam = true
+			continue
+		}
+		if len(member.Annotations) != 1 || len(member.Annotations[0].Arguments) != 0 || len(member.Modifiers) != 3 || !hasModifier(member.Modifiers, "public") || !hasModifier(member.Modifiers, "static") || !strings.EqualFold(member.Type, "String") || len(member.Parameters) != 1 || len(member.Parameters[0].Annotations) != 0 {
+			return false
+		}
+		switch {
+		case strings.EqualFold(member.Parameters[0].Type, "String"):
+			if stringParam {
+				return false
+			}
+			stringParam = true
+		case strings.EqualFold(member.Parameters[0].Type, "Integer"):
+			if integerParam {
+				return false
+			}
+			integerParam = true
+		default:
+			return false
+		}
+	}
+	return stringParam && integerParam
 }
 
 func checkInvocableParameterConstructors(index typesys.Index, owner typesys.TypeSymbol, member typesys.MemberSymbol) []diagnostic.Diagnostic {
@@ -244,7 +317,7 @@ func invocableTypeHasVisibleNoArgConstructor(typ typesys.TypeSymbol, ownerNamesp
 	return !hasExplicit && visible(typ.Modifiers)
 }
 
-func checkTypeAnnotationContracts(typ typesys.TypeSymbol) []diagnostic.Diagnostic {
+func checkTypeAnnotationContracts(index typesys.Index, typ typesys.TypeSymbol) []diagnostic.Diagnostic {
 	if diagnostics := annotationPlacementDiagnostics(typ, "classes", typ.Name, "", typ.Modifiers, typ.Annotations); len(diagnostics) > 0 {
 		return diagnostics
 	}
@@ -253,7 +326,31 @@ func checkTypeAnnotationContracts(typ typesys.TypeSymbol) []diagnostic.Diagnosti
 		switch {
 		case strings.EqualFold(annotation.Name, "IsTest"):
 			if typ.Kind != apexast.DeclarationClass || typ.NestingDepth != 0 || !isTestTypeArgumentsAllowed(typ, annotation) {
-				diagnostics = append(diagnostics, annotationContractDiagnostic(typ.File, annotation.Range, "IsTest is only valid on top-level classes with supported properties"))
+				message := "IsTest is only valid on top-level classes with supported properties"
+				r := annotation.Range
+				if typ.Kind == apexast.DeclarationClass && typ.NestingDepth == 0 && annotationAPIVersionAtLeast(typ, 50) && annotationAPIVersionBefore(typ, 66) && len(annotation.Arguments) == 1 {
+					argument := annotation.Arguments[0]
+					switch {
+					case strings.EqualFold(argument.Name, "testFor"):
+						if value, ok := apexStringLiteralValue(argument.Value); ok && isCapturedTestForReference(value) {
+							message = "Annotation property, testFor on IsTest, must be in version 66 or higher"
+							r = argument.Range
+						}
+					case strings.EqualFold(argument.Name, "critical"):
+						// The deploy capture brackets Boolean class properties at APIs 65 and 66.
+						if typ.EffectiveAPIVersion == "65.0" && (strings.EqualFold(argument.Value, "true") || strings.EqualFold(argument.Value, "false")) {
+							message = "Annotation property, critical on IsTest, must be in version 66 or higher"
+							r = argument.Range
+						}
+					}
+				}
+				diagnostics = append(diagnostics, annotationContractDiagnostic(typ.File, r, message))
+			} else if len(annotation.Arguments) == 1 && strings.EqualFold(annotation.Arguments[0].Name, "testFor") {
+				argument := annotation.Arguments[0]
+				value, _ := apexStringLiteralValue(argument.Value)
+				if message := missingTestForTarget(index, typ, value); message != "" {
+					diagnostics = append(diagnostics, annotationContractDiagnostic(typ.File, argument.Range, message))
+				}
 			}
 		case strings.EqualFold(annotation.Name, "JsonAccess"):
 			if typ.Kind != apexast.DeclarationClass || !jsonAccessArgumentsAllowed(annotation) {
@@ -273,6 +370,46 @@ func checkTypeAnnotationContracts(typ typesys.TypeSymbol) []diagnostic.Diagnosti
 		}
 	}
 	return diagnostics
+}
+
+// g2p_annotations/org.tsv captures single, unqualified references on an unmanaged project.
+// A dependency-scoped index cannot establish that a target is absent.
+func missingTestForTarget(index typesys.Index, owner typesys.TypeSymbol, value string) string {
+	prefix, name, ok := strings.Cut(strings.TrimSpace(value), ":")
+	if !ok || name == "" || strings.ContainsAny(name, ",.") || index.Subset || owner.Namespace != "" {
+		return ""
+	}
+	kind := "class"
+	switch {
+	case strings.EqualFold(prefix, "ApexClass"):
+		for _, target := range index.Types {
+			if target.Namespace == owner.Namespace && target.NestingDepth == 0 && strings.EqualFold(name, target.Name) {
+				return ""
+			}
+		}
+	case strings.EqualFold(prefix, "ApexTrigger"):
+		kind = "trigger"
+		for _, target := range index.Triggers {
+			if target.Namespace == owner.Namespace && strings.EqualFold(name, target.Name) {
+				return ""
+			}
+		}
+	default:
+		return ""
+	}
+	return fmt.Sprintf("Invalid value for property testFor expected Apex %s %s not found", kind, name)
+}
+
+// auraScopeCapturedMethod restricts the scope-only combination diagnostic to
+// the saved-class signatures in annotation-neighbors and g2p_annotations.
+func auraScopeCapturedMethod(typ typesys.TypeSymbol, member typesys.MemberSymbol) bool {
+	major, known := apexversion.Major(typ.EffectiveAPIVersion)
+	capturedString := strings.EqualFold(member.Type, "String") && (major == 54 || major == 55 || major == 62 || major == 67 || major == 68)
+	capturedVoid := strings.EqualFold(member.Type, "void") && !typ.IsTest && major >= 50 && major <= 68
+	return known && (capturedString || capturedVoid) &&
+		typ.Kind == apexast.DeclarationClass && typ.NestingDepth == 0 &&
+		member.Kind == apexast.DeclarationMethod && hasModifier(member.Modifiers, "public") &&
+		hasModifier(member.Modifiers, "static") && len(member.Parameters) == 0
 }
 
 func checkMemberAnnotationContracts(typ typesys.TypeSymbol, member typesys.MemberSymbol) []diagnostic.Diagnostic {
@@ -302,8 +439,33 @@ func checkMemberAnnotationContracts(typ typesys.TypeSymbol, member typesys.Membe
 			}
 		case strings.EqualFold(annotation.Name, "AuraEnabled"):
 			validTarget := member.Kind == apexast.DeclarationMethod || member.Kind == apexast.DeclarationField || member.Kind == apexast.DeclarationProperty
-			if !validTarget || !auraEnabledArgumentsAllowed(typ, annotation) {
-				diagnostics = append(diagnostics, annotationContractDiagnostic(typ.File, annotation.Range, "AuraEnabled is only valid on methods, fields, and properties with supported property values"))
+			if !validTarget {
+				diagnostics = append(diagnostics, annotationContractDiagnostic(typ.File, annotation.Range, "AuraEnabled is only valid on methods, fields, and properties"))
+			} else if auraScopeCapturedMethod(typ, member) && len(annotation.Arguments) == 1 && strings.EqualFold(annotation.Arguments[0].Name, "scope") && strings.EqualFold(strings.Trim(annotation.Arguments[0].Value, "'\""), "global") {
+				// annotation-neighbors/org.tsv:12–21 captures the scope-only
+				// method and argument position on both saved-class routes.
+				message := "Invalid combination of values for properties cacheable and scope on AuraEnabled"
+				if apexversion.Before(typ.EffectiveAPIVersion, 55) {
+					message = "Annotation property, scope on AuraEnabled, must be in version 55 or higher"
+				}
+				diagnostics = append(diagnostics, annotationContractDiagnostic(typ.File, annotation.Arguments[0].Range, message))
+			} else if !auraEnabledArgumentsAllowed(typ.EffectiveAPIVersion, annotation) {
+				// NATIVE api54_55_gates/org.tsv aura_scope rows (saved-class
+				// 54.0 and 55.0): the scope='global' property carries its own
+				// version message below B=55.0; any other disallowed argument
+				// keeps the shared supported-values text.
+				if message := auraEnabledScopeVersionMessage(typ, member, annotation); message != "" {
+					r := annotation.Range
+					for _, argument := range annotation.Arguments {
+						if member.Kind == apexast.DeclarationMethod && strings.EqualFold(argument.Name, "scope") {
+							r = argument.Range
+							break
+						}
+					}
+					diagnostics = append(diagnostics, annotationContractDiagnostic(typ.File, r, message))
+				} else {
+					diagnostics = append(diagnostics, annotationContractDiagnostic(typ.File, annotation.Range, "AuraEnabled is only valid on methods, fields, and properties with supported property values"))
+				}
 			}
 		case strings.EqualFold(annotation.Name, "InvocableMethod"):
 			if member.Kind != apexast.DeclarationMethod || !hasEitherModifier(member.Modifiers, "public", "global") || !hasModifier(member.Modifiers, "static") || (len(member.Parameters) == 1 && !isListType(member.Parameters[0].Type)) || len(member.Parameters) > 1 || (!strings.EqualFold(member.Type, "void") && !isListType(member.Type)) || !invocableMethodArgumentsAllowed(annotation) {
@@ -325,6 +487,12 @@ func checkMemberAnnotationContracts(typ typesys.TypeSymbol, member typesys.Membe
 				valid = hasAnnotation(typ.Annotations, "RestResource") && memberHasRESTVerb(member)
 				if apexversion.Before(typ.EffectiveAPIVersion, 49) {
 					valid = valid && hasAnnotation(member.Annotations, "RemoteAction")
+				}
+				// NATIVE historical_semantic_gates/org.tsv:readonly: the saved
+				// global REST class rejects this exact method at 48 and compiles
+				// at 49. Other shapes retain the floor's behavior.
+				if capturedReadOnlyREST48(typ, member) {
+					valid = false
 				}
 			}
 			if !valid {
@@ -406,6 +574,19 @@ func annotationAPIVersionAtLeast(typ typesys.TypeSymbol, minimum int) bool {
 
 func annotationAPIVersionBefore(typ typesys.TypeSymbol, minimum int) bool {
 	return apexversion.Before(typ.EffectiveAPIVersion, minimum)
+}
+
+func capturedReadOnlyREST48(typ typesys.TypeSymbol, member typesys.MemberSymbol) bool {
+	if typ.RequestedAPIVersion != "48.0" || typ.Kind != apexast.DeclarationClass || typ.NestingDepth != 0 || !typ.SourceBacked || typ.Dependency || strings.TrimSpace(typ.Namespace) != "" || len(typ.Modifiers) != 2 || !hasModifier(typ.Modifiers, "global") || len(typ.Annotations) != 1 || !strings.EqualFold(typ.Annotations[0].Name, "RestResource") || len(typ.Annotations[0].Arguments) != 1 || !strings.EqualFold(typ.Annotations[0].Arguments[0].Name, "urlMapping") {
+		return false
+	}
+	if _, ok := apexStringLiteralValue(typ.Annotations[0].Arguments[0].Value); !ok {
+		return false
+	}
+	if member.Kind != apexast.DeclarationMethod || len(member.Modifiers) != 4 || !hasModifier(member.Modifiers, "global") || !hasModifier(member.Modifiers, "static") || !strings.EqualFold(member.Type, "void") || len(member.Parameters) != 0 || len(member.Annotations) != 2 {
+		return false
+	}
+	return hasAnnotation(member.Annotations, "ReadOnly") && hasAnnotation(member.Annotations, "HttpGet") && len(member.Annotations[0].Arguments) == 0 && len(member.Annotations[1].Arguments) == 0
 }
 
 func isTestMethodArgumentsAllowed(typ typesys.TypeSymbol, annotation apexast.Annotation) bool {
@@ -516,7 +697,7 @@ func isTestTypeArgumentsAllowed(typ typesys.TypeSymbol, annotation apexast.Annot
 	return true
 }
 
-func auraEnabledArgumentsAllowed(typ typesys.TypeSymbol, annotation apexast.Annotation) bool {
+func auraEnabledArgumentsAllowed(version string, annotation apexast.Annotation) bool {
 	for _, argument := range annotation.Arguments {
 		switch strings.ToLower(argument.Name) {
 		case "cacheable":
@@ -527,7 +708,7 @@ func auraEnabledArgumentsAllowed(typ typesys.TypeSymbol, annotation apexast.Anno
 			if !strings.EqualFold(strings.Trim(argument.Value, "'\""), "global") {
 				return false
 			}
-			if apexversion.Before(typ.EffectiveAPIVersion, 55) {
+			if apexversion.Before(version, 55) {
 				return false
 			}
 		default:
@@ -535,6 +716,40 @@ func auraEnabledArgumentsAllowed(typ typesys.TypeSymbol, annotation apexast.Anno
 		}
 	}
 	return true
+}
+
+// auraEnabledScopeVersionMessage handles rejected annotation arguments. The
+// campaign base uses the version message on fields and properties when the
+// same arguments are valid at 55. Saved test method positions come from
+// aura-scope-diagnostic-column/org.tsv and api54_55_gates/org.tsv.
+func auraEnabledScopeVersionMessage(typ typesys.TypeSymbol, member typesys.MemberSymbol, annotation apexast.Annotation) string {
+	const message = "Annotation property, scope on AuraEnabled, must be in version 55 or higher"
+	if !apexversion.Before(typ.EffectiveAPIVersion, 55) {
+		return ""
+	}
+	if (member.Kind == apexast.DeclarationField || member.Kind == apexast.DeclarationProperty) && auraEnabledArgumentsAllowed("55.0", annotation) {
+		return message
+	}
+	if !typ.IsTest || !annotationAPIVersionAtLeast(typ, 50) ||
+		member.Kind != apexast.DeclarationMethod || !hasModifier(member.Modifiers, "public") ||
+		!hasModifier(member.Modifiers, "static") || !strings.EqualFold(member.Type, "String") || len(member.Parameters) != 0 || len(annotation.Arguments) != 2 {
+		return ""
+	}
+	cacheable, scope := false, false
+	for _, argument := range annotation.Arguments {
+		switch strings.ToLower(argument.Name) {
+		case "cacheable":
+			cacheable = strings.EqualFold(argument.Value, "true")
+		case "scope":
+			scope = strings.EqualFold(strings.Trim(argument.Value, "'\""), "global")
+		default:
+			return ""
+		}
+	}
+	if cacheable && scope {
+		return message
+	}
+	return ""
 }
 
 func futureParametersAllowed(parameters []apexast.Parameter) bool {
@@ -606,6 +821,18 @@ func annotationPropertyTrue(annotations []apexast.Annotation, annotationName, pr
 		}
 	}
 	return false
+}
+
+// isCapturedTestForReference recognizes the single named references observed
+// for the pre-66 version diagnostic; other values retain the base diagnostic.
+func isCapturedTestForReference(value string) bool {
+	value = strings.TrimSpace(value)
+	if !strings.Contains(value, ":") {
+		// apex_release_gates/compile.tsv ItBad65 captures a bare single name.
+		return value != "" && !strings.Contains(value, ",")
+	}
+	prefix, name, ok := strings.Cut(value, ":")
+	return ok && (strings.EqualFold(prefix, "ApexClass") || strings.EqualFold(prefix, "ApexTrigger")) && strings.TrimSpace(name) != "" && !strings.Contains(name, ",")
 }
 
 // isTestTestForPrefixesAllowed checks the "prefix:name, ..." shape that

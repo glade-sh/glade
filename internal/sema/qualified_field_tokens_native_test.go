@@ -10,6 +10,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
@@ -18,7 +19,6 @@ type capturedBodyCase struct {
 	Reject            bool
 	AnonymousAccepted bool
 	AnonymousRejected bool
-	CarryAnonymous    string
 }
 
 func readCapturedBodyRows(t *testing.T, dir string) (map[string]capturedBodyCase, [][]string) {
@@ -48,7 +48,12 @@ func readCapturedBodyRows(t *testing.T, dir string) (map[string]capturedBodyCase
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 1+6*len(cases) || strings.Join(rows[0], ",") != "api,route,case,outcome,diagnostic" {
+	var caseIDs []string
+	for _, c := range cases {
+		caseIDs = append(caseIDs, c.ID)
+	}
+	testutil.RequireBodyCaptureRows(t, rows, testutil.BodyCaptureAPIs(dir), caseIDs)
+	if strings.Join(rows[0], ",") != "api,route,case,outcome,diagnostic" {
 		t.Fatal("incomplete native matrix")
 	}
 	run, err := os.ReadFile(filepath.Join(dir, "RUN-FACTS.txt"))
@@ -57,7 +62,7 @@ func readCapturedBodyRows(t *testing.T, dir string) (map[string]capturedBodyCase
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
-		if len(row) != 5 || (row[0] != "62.0" && row[0] != "67.0") || (row[1] != "anonymous" && row[1] != "named" && row[1] != "istest") {
+		if len(row) != 5 || (row[1] != "anonymous" && row[1] != "named" && row[1] != "istest") {
 			t.Fatalf("invalid native row: %v", row)
 		}
 		c, ok := byID[row[2]]
@@ -129,10 +134,6 @@ func runCapturedSemanticBodyAnalysis(t *testing.T, dir string) {
 	t.Helper()
 	cases, rows := readCapturedBodyRows(t, dir)
 	for _, row := range rows {
-		if row[1] == "anonymous" && cases[row[2]].CarryAnonymous != "" {
-			t.Logf("carried native row %s: %s", strings.Join(row[:3], "/"), cases[row[2]].CarryAnonymous)
-			continue
-		}
 		t.Run(strings.Join(row[:3], "/"), func(t *testing.T) {
 			idx := capturedBodyIndex(t, dir, row[0], row[1], cases[row[2]].Body)
 			result := Analyze(idx)

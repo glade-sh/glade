@@ -1,0 +1,1 @@
+@IsTest private class PauseProbe { class Job implements Schedulable { public void execute(SchedulableContext c) {} } @IsTest static void probe() { Id j=System.schedule('gate pause', '0 0 0 1 1 ? 2099', new Job()); System.pauseJobById(j); System.assert(false, 'PAUSE_OBS|'+[SELECT State FROM CronTrigger WHERE Id=:j].State); } }

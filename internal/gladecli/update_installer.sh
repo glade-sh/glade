@@ -58,26 +58,27 @@ if ! python3 -c 'import fcntl, json' >/dev/null 2>&1; then
   exit 1
 fi
 
-curl() {
-  command curl --connect-timeout 10 "$@"
+# With set -e, macOS sh can exit on "command curl" before the caller handles the error.
+curl_with_timeout() {
+  curl --connect-timeout 10 "$@"
 }
 
 curl_metadata() {
-  curl --max-time 120 "$@"
+  curl_with_timeout --max-time 120 "$@"
 }
 
 curl_archive() {
-  curl --max-time 900 --retry 3 "$@"
+  curl_with_timeout --max-time 900 --retry 3 "$@"
 }
 
 curl_github() {
   if [ -n "$github_token" ]; then
-    curl \
+    curl_with_timeout \
       -H "Authorization: Bearer $github_token" \
       -H "X-GitHub-Api-Version: 2022-11-28" \
       "$@"
   else
-    curl "$@"
+    curl_with_timeout "$@"
   fi
 }
 
@@ -133,8 +134,37 @@ case "$arch" in
     ;;
 esac
 
+# A share is a source checkout when it holds go.mod, or when a link in its
+# path moves it into a checkout that the path itself does not show. A share
+# below a checkout that its own path names is a dedicated managed directory.
+share_in_checkout() {
+  dir=$1
+  case "$dir" in /*) ;; *) dir="$PWD/$dir" ;; esac
+  while :; do case "$dir" in /) break ;; */) dir=${dir%/} ;; *) break ;; esac; done
+  [ -f "$dir/go.mod" ] && return 0
+  existing=$dir rest=
+  while [ ! -d "$existing" ]; do
+    rest="/${existing##*/}$rest"
+    existing=${existing%/*}
+    [ -n "$existing" ] || existing=/
+  done
+  physical="$(cd "$existing" && pwd -P)$rest"
+  while :; do
+    [ -f "$physical/go.mod" ] && break
+    [ "$physical" = / ] && return 1
+    physical=${physical%/*}
+    [ -n "$physical" ] || physical=/
+  done
+  while :; do
+    [ -L "$dir" ] && return 0
+    [ -f "$dir/go.mod" ] && return 1
+    [ "$dir" = / ] && return 0
+    dir=${dir%/*}
+    [ -n "$dir" ] || dir=/
+  done
+}
 share_dir="${GLADE_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/glade}"
-if [ -f "$share_dir/go.mod" ]; then
+if share_in_checkout "$share_dir"; then
   echo "glade install: selected toolchain directory is a source checkout; select a managed installation directory" >&2
   exit 1
 fi
@@ -152,8 +182,10 @@ mkfifo "$tmpdir/install-lock-fifo"
 python3 -c '
 import fcntl, os, sys
 pipe = os.open(sys.argv[2], os.O_RDONLY)
-lock = os.open(sys.argv[1], os.O_CREAT | os.O_RDWR, 0o600)
+lock = os.open(sys.argv[1], os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
 fcntl.lockf(lock, fcntl.LOCK_EX)
+if os.fstat(lock).st_nlink != 1:
+    sys.exit("glade install: toolchain install lock must have a single link")
 binary = os.open(sys.argv[7], os.O_CREAT | os.O_RDWR, 0o600)
 fcntl.lockf(binary, fcntl.LOCK_EX)
 root_owner, binary_owner = sys.argv[8], sys.argv[9]
@@ -269,7 +301,7 @@ set_install_marker() {
 owner_ready=1
 }
 acquire_install_lock
-if [ -f "$share_dir/go.mod" ]; then
+if share_in_checkout "$share_dir"; then
   echo "glade install: selected toolchain directory is a source checkout; select a managed installation directory" >&2
   exit 1
 fi
@@ -372,12 +404,7 @@ PY
 
 try_static_release() {
   manifest="$tmpdir/release-manifest.json"
-  if [ "$version" = "latest" ]; then
-    curl_metadata -fsSL "$download_base/index.json" -o "$tmpdir/index.json" >/dev/null 2>&1 || true
-    manifest_url="$download_base/latest/release-manifest.json"
-  else
-    manifest_url="$download_base/$version/release-manifest.json"
-  fi
+  manifest_url="$download_base/$version/release-manifest.json"
 
   curl_metadata -fsSL "$manifest_url" -o "$manifest" >/dev/null 2>"$download_error" || return "$?"
   resolved_version="$(manifest_version "$manifest" 2>/dev/null || true)"
@@ -489,13 +516,14 @@ else
     download_failed "could not download SHA256SUMS.txt for $version"
 fi
 
-mkdir -p "$install_dir"
-install_dir="$(cd "$install_dir" && pwd -P)"
-
-digest="$(awk -v wanted="./$archive" '
-  $2 == wanted {
+digest="$(LC_ALL=C awk -v archive="$archive" '
+  {
+    filename = $2
+    sub(/^\*/, "", filename)
+    if (filename != archive && filename != "./" archive) next
     n++
-    if (NF != 2 || length($1) != 64 || $1 ~ /[^0-9a-fA-F]/) bad=1
+    if (NF != 2 || length($1) != 64 || $1 ~ /[^0-9a-fA-F]/ ||
+        substr($0, 65, 2) !~ /^ [ *]$/ || substr($0, 67) != filename) bad=1
     digest=$1
   }
   END { if (n != 1 || bad) exit 1; print tolower(digest) }
@@ -504,18 +532,21 @@ digest="$(awk -v wanted="./$archive" '
   exit 1
 }
 
-printf '%s  ./%s\n' "$digest" "$archive" > "$tmpdir/archive-checksum.txt"
-if ! (
-  cd "$tmpdir"
+# Hash the downloaded bytes directly so the checksum file never selects a path.
+if ! actual_sha256="$(
   if [ "$checksum_tool" = shasum ]; then
-    shasum -a 256 -c archive-checksum.txt
+    shasum -a 256
   else
-    sha256sum -c archive-checksum.txt
-  fi
-); then
+    sha256sum
+  fi < "$tmpdir/$archive"
+)" || [ "${actual_sha256%% *}" != "$digest" ]; then
   echo "glade install: checksum verification failed for $archive" >&2
   exit 1
 fi
+echo "./$archive: OK"
+
+mkdir -p "$install_dir"
+install_dir="$(cd "$install_dir" && pwd -P)"
 
 # The published archive bundle contains provenance. Fetch the separately
 # published CycloneDX attestation by digest.
@@ -632,7 +663,7 @@ fi
 
 tar -xzf "$tmpdir/$archive" -C "$tmpdir"
 acquire_install_lock
-if [ -f "$share_dir/go.mod" ]; then
+if share_in_checkout "$share_dir"; then
   echo "glade install: selected toolchain directory is a source checkout; select a managed installation directory" >&2
   exit 1
 fi

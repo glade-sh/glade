@@ -1,0 +1,5 @@
+api	route	observation
+62.0	anonymous	find:true:0-1:55357|lookingAt:true:0-1:55357|matches:true:0-1:55357|find:true:1-2:55357|lookingAt:true:1-2:55357|matches:true:1-2:55357
+62.0	istest	find:true:0-1:55357|lookingAt:true:0-1:55357|matches:true:0-1:55357|find:true:1-2:55357|lookingAt:true:1-2:55357|matches:true:1-2:55357
+67.0	anonymous	find:true:0-1:55357|lookingAt:true:0-1:55357|matches:true:0-1:55357|find:true:1-2:55357|lookingAt:true:1-2:55357|matches:true:1-2:55357
+67.0	istest	find:true:0-1:55357|lookingAt:true:0-1:55357|matches:true:0-1:55357|find:true:1-2:55357|lookingAt:true:1-2:55357|matches:true:1-2:55357

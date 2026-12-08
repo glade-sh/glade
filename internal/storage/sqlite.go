@@ -1,29 +1,40 @@
 package storage
 
 import (
+	"bytes"
+	"context"
 	"crypto/sha256"
 	"database/sql"
+	"database/sql/driver"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"reflect"
 	"sort"
 	"strconv"
+	"sync/atomic"
 
 	_ "modernc.org/sqlite"
+	"modernc.org/sqlite/lib"
 )
 
 type SQLiteStore struct {
-	db *sql.DB
+	db          *sql.DB
+	utf16       bool
+	recordMatch atomic.Pointer[sqliteRecordMatch]
 }
 
 const sqliteSchemaVersion = 1
 
 type ProjectBinding struct {
-	ProjectRoot       string `json:"projectRoot,omitempty"`
-	SchemaFingerprint string `json:"schemaFingerprint,omitempty"`
-	SourceAPIVersion  string `json:"sourceApiVersion,omitempty"`
-	Namespace         string `json:"namespace,omitempty"`
+	ProjectRoot       string   `json:"projectRoot,omitempty"`
+	SchemaFingerprint string   `json:"schemaFingerprint,omitempty"`
+	SourceAPIVersion  string   `json:"sourceApiVersion,omitempty"`
+	Namespace         string   `json:"namespace,omitempty"`
+	ProjectFeatures   []string `json:"projectFeatures,omitzero"`
+	CustomAppCount    int      `json:"customAppCount,omitempty"`
+	HasCustomAppCount bool     `json:"-"`
 }
 
 const (
@@ -32,6 +43,7 @@ const (
 	metaNamespace                = "namespace"
 	metaOrgDomainURL             = "domainUrl"
 	metaOrgMetadata              = "glade.org.metadata"
+	metaOccupiedSequences        = "glade.org.occupiedSequences"
 	metaOrgFeatures              = "glade.org.features"
 	metaStandardDuplicateRules   = "glade.org.standardDuplicateRules"
 	metaDuplicateRuleOrigins     = "glade.org.duplicateRuleOrigins"
@@ -39,6 +51,8 @@ const (
 	metaProjectSchemaFingerprint = "glade.project.schemaFingerprint"
 	metaProjectSourceAPIVersion  = "glade.project.sourceApiVersion"
 	metaProjectNamespace         = "glade.project.namespace"
+	metaProjectFeatures          = "glade.project.features"
+	metaProjectCustomAppCount    = "glade.project.customAppCount"
 )
 
 type sqliteMigration struct {
@@ -97,6 +111,12 @@ func OpenSQLite(path string) (*SQLiteStore, error) {
 		_ = db.Close()
 		return nil, err
 	}
+	var encoding string
+	if err := db.QueryRow("pragma encoding").Scan(&encoding); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("storage: read sqlite encoding: %w", err)
+	}
+	store.utf16 = encoding != "UTF-8"
 	return store, nil
 }
 
@@ -108,9 +128,128 @@ func (s *SQLiteStore) Close() error {
 }
 
 func (s *SQLiteStore) Load() (OrgState, error) {
+	org, err := loadSQLiteOrg(s.db, nil)
+	if err == nil {
+		org.ensureFeatureProfile()
+		RebuildIndexes(&org)
+	}
+	return org, err
+}
+
+// LoadForSave verifies the record JSON during the initial read so a later
+// unchanged save can skip a second record scan on this connection.
+func (s *SQLiteStore) LoadForSave() (OrgState, error) {
+	org, _, _, err := s.LoadForSaveWithProjectBinding()
+	return org, err
+}
+
+// LoadForSaveWithProjectBinding is LoadForSave plus the project binding read
+// from the same snapshot as the org.
+func (s *SQLiteStore) LoadForSaveWithProjectBinding() (_ OrgState, _ ProjectBinding, _ bool, err error) {
+	// modernc uses ReadOnly to select a deferred BEGIN even with _txlock
+	// configured. SQLite's query_only pragma enforces the read-only scope.
+	conn, tx, stamp, err := s.beginRecordSnapshot(&sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		return OrgState{}, ProjectBinding{}, false, err
+	}
+	defer conn.Close()
+	var restoreQueryOnly bool
+	defer func() {
+		_ = tx.Rollback()
+		if restoreQueryOnly {
+			if _, resetErr := conn.ExecContext(context.Background(), `pragma query_only = off`); resetErr != nil {
+				_ = conn.Raw(func(any) error { return driver.ErrBadConn })
+				err = errors.Join(err, fmt.Errorf("storage: restore SQLite query_only: %w", resetErr))
+			}
+		}
+	}()
+
+	var queryOnly bool
+	if err := tx.QueryRow(`pragma query_only`).Scan(&queryOnly); err != nil {
+		return OrgState{}, ProjectBinding{}, false, err
+	}
+	if !queryOnly {
+		restoreQueryOnly = true
+		if _, err := tx.Exec(`pragma query_only = on`); err != nil {
+			return OrgState{}, ProjectBinding{}, false, err
+		}
+	}
+
+	canonical := stamp.connection != nil
+	var encoded bytes.Buffer
+	encoder := json.NewEncoder(&encoded)
+	org, err := loadSQLiteOrg(tx, func(record Record, raw []byte, duplicate bool) {
+		if canonical {
+			encoded.Reset()
+			canonical = !duplicate && encoder.Encode(record) == nil &&
+				bytes.Equal(encoded.Bytes()[:encoded.Len()-1], raw)
+		}
+	})
+	if err != nil {
+		return OrgState{}, ProjectBinding{}, false, err
+	}
+	meta, err := sqliteMetadata(tx)
+	if err != nil {
+		return OrgState{}, ProjectBinding{}, false, err
+	}
+	binding, bound, err := sqliteProjectBinding(meta)
+	if err != nil {
+		return OrgState{}, ProjectBinding{}, false, err
+	}
+	end := stamp
+	if canonical {
+		if err := end.read(tx); err != nil {
+			return OrgState{}, ProjectBinding{}, false, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return OrgState{}, ProjectBinding{}, false, err
+	}
+	if canonical && stamp == end {
+		if digest, valid := digestSQLiteRecords(org.Objects); valid {
+			s.recordMatch.Store(&sqliteRecordMatch{stamp: stamp, digest: digest})
+		}
+	}
+	org.ensureFeatureProfile()
+	RebuildIndexes(&org)
+	return org, binding, bound, nil
+}
+
+// LoadWithProjectBinding reads the org and its project binding from one
+// snapshot, so a refresh another connection commits between the two reads
+// cannot pair a new binding with the old org.
+func (s *SQLiteStore) LoadWithProjectBinding() (OrgState, ProjectBinding, bool, error) {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return OrgState{}, ProjectBinding{}, false, err
+	}
+	defer tx.Rollback()
+	org, err := loadSQLiteOrg(tx, nil)
+	if err != nil {
+		return OrgState{}, ProjectBinding{}, false, err
+	}
+	meta, err := sqliteMetadata(tx)
+	if err != nil {
+		return OrgState{}, ProjectBinding{}, false, err
+	}
+	binding, bound, err := sqliteProjectBinding(meta)
+	if err != nil {
+		return OrgState{}, ProjectBinding{}, false, err
+	}
+	org.ensureFeatureProfile()
+	RebuildIndexes(&org)
+	return org, binding, bound, nil
+}
+
+type sqliteQuerier interface {
+	Query(string, ...any) (*sql.Rows, error)
+}
+
+func loadSQLiteOrg(db sqliteQuerier, verifyRecord func(Record, []byte, bool)) (OrgState, error) {
 	org := NewOrgState()
 	modernRuleOrigins := false
-	rows, err := s.db.Query(`select key, value from org_meta`)
+	var occupiedSequences map[string]uint64
+	rows, err := db.Query(`select key, value from org_meta`)
 	if err != nil {
 		return OrgState{}, err
 	}
@@ -141,6 +280,10 @@ func (s *SQLiteStore) Load() (OrgState, error) {
 				return OrgState{}, fmt.Errorf("storage: decode standard duplicate rules: %w", err)
 			}
 			org.StandardDuplicateRules = enabled
+		case metaOccupiedSequences:
+			if err := json.Unmarshal([]byte(value), &occupiedSequences); err != nil {
+				return OrgState{}, fmt.Errorf("storage: decode occupied ID sequences: %w", err)
+			}
 		case metaOrgFeatures:
 			if err := json.Unmarshal([]byte(value), &org.Features); err != nil {
 				return OrgState{}, fmt.Errorf("storage: decode org features: %w", err)
@@ -154,7 +297,7 @@ func (s *SQLiteStore) Load() (OrgState, error) {
 	if err := rows.Err(); err != nil {
 		return OrgState{}, err
 	}
-	defRows, err := s.db.Query(`select name, definition_json from object_definitions order by name`)
+	defRows, err := db.Query(`select name, definition_json from object_definitions order by name`)
 	if err != nil {
 		return OrgState{}, err
 	}
@@ -197,20 +340,28 @@ func (s *SQLiteStore) Load() (OrgState, error) {
 				}
 			}
 		}
-		org.Objects[name] = ObjectState{Definition: definition, Records: make(map[ID]Record)}
+		switch definition.APIName {
+		case "OrderItem", "OpportunityLineItem", "PricebookEntry", "Product2", "EmailMessage", "EmailMessageRelation":
+			// DML numbering, product reference and email recipient indexes use these write tokens.
+			object := ObjectState{Definition: definition, OccupiedIDSequence: occupiedSequences[name]}
+			object.adoptRecords(make(map[ID]Record))
+			org.Objects[name] = object
+		default:
+			org.Objects[name] = ObjectState{Definition: definition, Records: make(map[ID]Record), OccupiedIDSequence: occupiedSequences[name]}
+		}
 	}
 	if err := defRows.Err(); err != nil {
 		return OrgState{}, err
 	}
-	recordRows, err := s.db.Query(`select object_name, id, record_json from records order by object_name, id`)
+	recordRows, err := db.Query(`select object_name, id, record_json from records order by object_name, id`)
 	if err != nil {
 		return OrgState{}, err
 	}
 	defer recordRows.Close()
+	var objectName string
+	var id ID
+	var raw sql.RawBytes
 	for recordRows.Next() {
-		var objectName string
-		var id ID
-		var raw []byte
 		if err := recordRows.Scan(&objectName, &id, &raw); err != nil {
 			return OrgState{}, err
 		}
@@ -225,31 +376,39 @@ func (s *SQLiteStore) Load() (OrgState, error) {
 		if object.Records == nil {
 			object.SetRecords(make(map[ID]Record))
 		}
+		if verifyRecord != nil {
+			_, duplicate := object.Records[id]
+			verifyRecord(record, raw, duplicate)
+		}
 		object.PutRecord(id, record)
 		org.Objects[objectName] = object
 	}
 	if err := recordRows.Err(); err != nil {
 		return OrgState{}, err
 	}
-	seqRows, err := s.db.Query(`select object_name, sequence from id_sequences`)
-	if err != nil {
+	if err := loadSQLiteIDSequences(db, org.IDSequences); err != nil {
 		return OrgState{}, err
 	}
-	defer seqRows.Close()
-	for seqRows.Next() {
+	CanonicalizeObjectKeys(&org)
+	RefreshGeneratedCurrencyChoices(&org)
+	return org, nil
+}
+
+func loadSQLiteIDSequences(db sqliteQuerier, sequences map[string]uint64) error {
+	rows, err := db.Query(`select object_name, sequence from id_sequences`)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
 		var objectName string
 		var sequence uint64
-		if err := seqRows.Scan(&objectName, &sequence); err != nil {
-			return OrgState{}, err
+		if err := rows.Scan(&objectName, &sequence); err != nil {
+			return err
 		}
-		org.IDSequences[objectName] = sequence
+		sequences[objectName] = sequence
 	}
-	if err := seqRows.Err(); err != nil {
-		return OrgState{}, err
-	}
-	org.ensureFeatureProfile()
-	RebuildIndexes(&org)
-	return org, nil
+	return rows.Err()
 }
 
 func (s *SQLiteStore) Save(org OrgState) error {
@@ -269,6 +428,28 @@ func (s *SQLiteStore) Save(org OrgState) error {
 		return err
 	}
 	defer tx.Rollback()
+	if err := saveSQLiteOrg(tx, org, meta); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+const sqliteSaveTables = `('org_meta', 'object_definitions', 'records', 'id_sequences')`
+
+// Both persistent and connection-local triggers can run during a save.
+func sqliteHasSaveTriggers(tx *sql.Tx) (bool, error) {
+	var found bool
+	err := tx.QueryRow(`select exists (
+		select 1 from main.sqlite_schema
+		where type = 'trigger' and tbl_name collate nocase in ` + sqliteSaveTables + `
+		union all
+		select 1 from temp.sqlite_schema
+		where type = 'trigger' and tbl_name collate nocase in ` + sqliteSaveTables + `
+	)`).Scan(&found)
+	return found, err
+}
+
+func saveSQLiteOrg(tx *sql.Tx, org OrgState, meta map[string]string) error {
 	for _, stmt := range []string{
 		`delete from org_meta`,
 		`delete from object_definitions`,
@@ -278,6 +459,16 @@ func (s *SQLiteStore) Save(org OrgState) error {
 		if _, err := tx.Exec(stmt); err != nil {
 			return err
 		}
+	}
+	// A trigger can observe changes() from the preceding INSERT, including
+	// from a different table. Keep the original statement boundaries.
+	hasTriggers, err := sqliteHasSaveTriggers(tx)
+	if err != nil {
+		return err
+	}
+	batchSize := sqliteRecordBatchSize
+	if hasTriggers {
+		batchSize = 1
 	}
 	metaStmt, err := tx.Prepare(`insert into org_meta(key, value) values(?, ?)`)
 	if err != nil {
@@ -302,11 +493,8 @@ func (s *SQLiteStore) Save(org OrgState) error {
 		return err
 	}
 	defer defStmt.Close()
-	recordStmt, err := tx.Prepare(`insert into records(object_name, id, record_json) values(?, ?, ?)`)
-	if err != nil {
-		return err
-	}
-	defer recordStmt.Close()
+	recordBatch := newSQLiteRecordBatch(tx, batchSize)
+	defer recordBatch.close()
 	for _, name := range names {
 		object := org.Objects[name]
 		raw, err := json.Marshal(object.Definition)
@@ -322,14 +510,14 @@ func (s *SQLiteStore) Save(org OrgState) error {
 		}
 		sort.Strings(ids)
 		for _, idText := range ids {
-			record := object.Records[ID(idText)]
-			raw, err := json.Marshal(record)
-			if err != nil {
+			id := ID(idText)
+			if err := recordBatch.add(name, id, object.Records[id]); err != nil {
 				return err
 			}
-			if _, err := recordStmt.Exec(name, idText, raw); err != nil {
-				return err
-			}
+		}
+		// A definition trigger for the next object can observe these rows.
+		if err := recordBatch.flush(); err != nil {
+			return err
 		}
 	}
 	seqStmt, err := tx.Prepare(`insert into id_sequences(object_name, sequence) values(?, ?)`)
@@ -342,7 +530,7 @@ func (s *SQLiteStore) Save(org OrgState) error {
 			return err
 		}
 	}
-	return tx.Commit()
+	return nil
 }
 
 func applySQLiteOrgMetadata(meta map[string]string, org OrgState, domainURL string) error {
@@ -355,6 +543,23 @@ func applySQLiteOrgMetadata(meta map[string]string, org OrgState, domainURL stri
 	setMetaValue(meta, metaNamespace, org.Namespace)
 	setMetaValue(meta, metaOrgDomainURL, domainURL)
 	setMetaValue(meta, metaOrgMetadata, string(metadata))
+	delete(meta, metaOccupiedSequences)
+	var occupied map[string]uint64
+	for name, object := range org.Objects {
+		if object.OccupiedIDSequence > 0 {
+			if occupied == nil {
+				occupied = make(map[string]uint64)
+			}
+			occupied[name] = object.OccupiedIDSequence
+		}
+	}
+	if len(occupied) != 0 {
+		encoded, err := json.Marshal(occupied)
+		if err != nil {
+			return err
+		}
+		setMetaValue(meta, metaOccupiedSequences, string(encoded))
+	}
 	features, err := json.Marshal(org.Features)
 	if err != nil {
 		return err
@@ -366,7 +571,11 @@ func applySQLiteOrgMetadata(meta map[string]string, org OrgState, domainURL stri
 }
 
 func (s *SQLiteStore) Metadata() (map[string]string, error) {
-	rows, err := s.db.Query(`select key, value from org_meta`)
+	return sqliteMetadata(s.db)
+}
+
+func sqliteMetadata(db sqliteQuerier) (map[string]string, error) {
+	rows, err := db.Query(`select key, value from org_meta`)
 	if err != nil {
 		return nil, err
 	}
@@ -390,32 +599,141 @@ func (s *SQLiteStore) ProjectBinding() (ProjectBinding, bool, error) {
 	if err != nil {
 		return ProjectBinding{}, false, err
 	}
+	return sqliteProjectBinding(meta)
+}
+
+func sqliteProjectBinding(meta map[string]string) (ProjectBinding, bool, error) {
+	var err error
 	binding := ProjectBinding{
 		ProjectRoot:       meta[metaProjectRoot],
 		SchemaFingerprint: meta[metaProjectSchemaFingerprint],
 		SourceAPIVersion:  meta[metaProjectSourceAPIVersion],
 		Namespace:         meta[metaProjectNamespace],
 	}
+	if raw, ok := meta[metaProjectFeatures]; ok {
+		if err := json.Unmarshal([]byte(raw), &binding.ProjectFeatures); err != nil {
+			return ProjectBinding{}, false, fmt.Errorf("storage: decode project features: %w", err)
+		}
+	}
+	if raw, ok := meta[metaProjectCustomAppCount]; ok {
+		binding.HasCustomAppCount = true
+		binding.CustomAppCount, err = strconv.Atoi(raw)
+		if err != nil || binding.CustomAppCount < 0 || binding.CustomAppCount > maxCustomAppSeeds {
+			return ProjectBinding{}, false, fmt.Errorf("storage: invalid project custom app count")
+		}
+	}
 	ok := binding.ProjectRoot != "" || binding.SchemaFingerprint != "" || binding.SourceAPIVersion != "" || binding.Namespace != ""
 	return binding, ok, nil
 }
 
-func (s *SQLiteStore) SetProjectBinding(binding ProjectBinding) error {
+// BackfillProjectFeatures records the baseline when the legacy binding is
+// writable. A reader can still use the database if it cannot add the baseline.
+func (s *SQLiteStore) BackfillProjectFeatures(binding ProjectBinding) error {
+	raw, err := json.Marshal(binding.ProjectFeatures)
+	if err != nil {
+		return err
+	}
 	tx, err := s.db.Begin()
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
-	for _, key := range []string{metaProjectRoot, metaProjectSchemaFingerprint, metaProjectSourceAPIVersion, metaProjectNamespace} {
+	// Read the binding in this transaction. Upgrading a WAL read snapshot
+	// fails immediately if another connection already holds the write lock.
+	var matches bool
+	err = tx.QueryRow(`select exists(select 1 from org_meta where key = ? and value = ?)`,
+		metaProjectSchemaFingerprint, binding.SchemaFingerprint).Scan(&matches)
+	if err != nil || !matches {
+		return err
+	}
+	_, err = tx.Exec(`insert into org_meta(key, value) values(?, ?), (?, ?) on conflict(key) do nothing`,
+		metaProjectFeatures, string(raw), metaProjectCustomAppCount, strconv.Itoa(binding.CustomAppCount))
+	if err == nil {
+		err = tx.Commit()
+	}
+	if sqliteErrorIs(err, sqlite3.SQLITE_READONLY) || sqliteErrorIs(err, sqlite3.SQLITE_BUSY) || sqliteErrorIs(err, sqlite3.SQLITE_LOCKED) || sqliteErrorIs(err, sqlite3.SQLITE_FULL) {
+		return nil
+	}
+	return err
+}
+
+// RefreshProjectBinding recomputes the project refresh from a write-locked
+// database snapshot and commits the refreshed state and binding together.
+func (s *SQLiteStore) RefreshProjectBinding(binding ProjectBinding, refresh func(OrgState, ProjectBinding, bool) (OrgState, bool, error)) (OrgState, error) {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return OrgState{}, err
+	}
+	defer tx.Rollback()
+	// Acquire the writer lock before any snapshot reads, as in SaveDelta.
+	if _, err := tx.Exec(`update id_sequences set sequence = sequence where 0`); err != nil {
+		return OrgState{}, err
+	}
+	meta, err := sqliteMetadata(tx)
+	if err != nil {
+		return OrgState{}, err
+	}
+	stored, bound, err := sqliteProjectBinding(meta)
+	if err != nil {
+		return OrgState{}, err
+	}
+	current, err := loadSQLiteOrg(tx, nil)
+	if err != nil {
+		return OrgState{}, err
+	}
+	current.ensureFeatureProfile()
+	RebuildIndexes(&current)
+	org, changed, err := refresh(current, stored, bound)
+	if err != nil || (bound && !changed) {
+		return org, err
+	}
+	values, err := sqliteProjectBindingValues(binding)
+	if err != nil {
+		return OrgState{}, err
+	}
+	if !changed {
+		if err := setSQLiteProjectBinding(tx, values); err != nil {
+			return OrgState{}, err
+		}
+		return org, tx.Commit()
+	}
+	domainURL, err := NormalizeOrgDomainURL(org.DomainURL)
+	if err != nil {
+		return OrgState{}, fmt.Errorf("storage: save org domainUrl: %w", err)
+	}
+	if err := applySQLiteOrgMetadata(meta, org, domainURL); err != nil {
+		return OrgState{}, err
+	}
+	for key, value := range values {
+		setMetaValue(meta, key, value)
+	}
+	if err := saveSQLiteOrg(tx, org, meta); err != nil {
+		return OrgState{}, err
+	}
+	return org, tx.Commit()
+}
+
+func (s *SQLiteStore) SetProjectBinding(binding ProjectBinding) error {
+	values, err := sqliteProjectBindingValues(binding)
+	if err != nil {
+		return err
+	}
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if err := setSQLiteProjectBinding(tx, values); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func setSQLiteProjectBinding(tx *sql.Tx, values map[string]string) error {
+	for key := range values {
 		if _, err := tx.Exec(`delete from org_meta where key = ?`, key); err != nil {
 			return err
 		}
-	}
-	values := map[string]string{
-		metaProjectRoot:              binding.ProjectRoot,
-		metaProjectSchemaFingerprint: binding.SchemaFingerprint,
-		metaProjectSourceAPIVersion:  binding.SourceAPIVersion,
-		metaProjectNamespace:         binding.Namespace,
 	}
 	stmt, err := tx.Prepare(`insert into org_meta(key, value) values(?, ?)`)
 	if err != nil {
@@ -430,7 +748,26 @@ func (s *SQLiteStore) SetProjectBinding(binding ProjectBinding) error {
 			return err
 		}
 	}
-	return tx.Commit()
+	return nil
+}
+
+func sqliteProjectBindingValues(binding ProjectBinding) (map[string]string, error) {
+	values := map[string]string{
+		metaProjectRoot:              binding.ProjectRoot,
+		metaProjectSchemaFingerprint: binding.SchemaFingerprint,
+		metaProjectSourceAPIVersion:  binding.SourceAPIVersion,
+		metaProjectNamespace:         binding.Namespace,
+		metaProjectFeatures:          "",
+		metaProjectCustomAppCount:    strconv.Itoa(binding.CustomAppCount),
+	}
+	if binding.ProjectFeatures != nil {
+		features, err := json.Marshal(binding.ProjectFeatures)
+		if err != nil {
+			return nil, err
+		}
+		values[metaProjectFeatures] = string(features)
+	}
+	return values, nil
 }
 
 func (s *SQLiteStore) Reset(org OrgState) error {
@@ -574,6 +911,68 @@ func (s *SQLiteStore) init() error {
 		if _, err := tx.Exec(fmt.Sprintf("pragma user_version = %d", migration.version)); err != nil {
 			return fmt.Errorf("storage: set sqlite schema version %d: %w", migration.version, err)
 		}
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	// A full database can still serve lookups without the optional index.
+	if err := s.migrateRecordLookup(); err != nil && !sqliteErrorIs(err, sqlite3.SQLITE_FULL) {
+		return err
+	}
+	return s.migrateCanonicalObjectKeys()
+}
+
+// migrateCanonicalObjectKeys rewrites a database an older release saved with
+// definitions, rows or ID cursors under a case variant of a canonical object
+// key. Every load canonicalizes its result; persisting that once keeps the
+// saved rows equal to what later delta saves compare against.
+func (s *SQLiteStore) migrateCanonicalObjectKeys() error {
+	const canonical = businessLicenseApplicationObject
+	var legacy bool
+	err := s.db.QueryRow(`select exists(
+		select 1 from object_definitions where cast(name as text) collate nocase = ?1 and cast(name as text) != ?1
+		union all
+		select 1 from id_sequences where cast(object_name as text) collate nocase = ?1 and cast(object_name as text) != ?1
+	)`, canonical).Scan(&legacy)
+	if err != nil || !legacy {
+		return err
+	}
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	// Acquire the writer lock before reading, as in SaveDelta.
+	if _, err := tx.Exec(`update id_sequences set sequence = sequence where 0`); err != nil {
+		if sqliteErrorIs(err, sqlite3.SQLITE_READONLY) {
+			return nil
+		}
+		return err
+	}
+	org, err := loadSQLiteOrg(tx, nil)
+	if err != nil {
+		return err
+	}
+	meta, err := sqliteMetadata(tx)
+	if err != nil {
+		return err
+	}
+	// Occupied ID slots are saved by object key. Other metadata is unchanged.
+	if raw := meta[metaOccupiedSequences]; raw != "" {
+		var occupied map[string]uint64
+		if err := json.Unmarshal([]byte(raw), &occupied); err != nil {
+			return fmt.Errorf("storage: decode occupied ID sequences: %w", err)
+		}
+		if canonicalizeSequenceKeys(occupied) {
+			encoded, err := json.Marshal(occupied)
+			if err != nil {
+				return err
+			}
+			meta[metaOccupiedSequences] = string(encoded)
+		}
+	}
+	if err := saveSQLiteOrg(tx, org, meta); err != nil {
+		return err
 	}
 	return tx.Commit()
 }

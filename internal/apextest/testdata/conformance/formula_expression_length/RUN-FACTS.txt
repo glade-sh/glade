@@ -1,0 +1,10 @@
+capture: FormulaEval builder expression ASCII length boundary — the 3,900-character build cap at 3,899/3,900/3,901, the short valid control ("a") and the malformed unterminated-literal control
+rows: org.tsv, one row per case id (s, m, n3899, n3900, n3901) per API; the observation is the probe row JSON (n, v, z, e) exactly as captured
+native route: an @IsTest probe class saved at each API, deployed and run with a check-only deploy; every observation method ends in System.assert(false) carrying its row, so the native run reports the class as failed by design
+apis: probe class API 62.0 and 66.0 (the rows' source_api); the behavior is runtime, with no saved-class gate
+capture date: 2026-10-31 (UTC)
+org: a campaign dev org used read-only for check-only deploys; org ids, usernames, aliases, hosts and the deployed namespace are not recorded
+baseline: each probe class carries a BASELINE|arithmetic assertEquals method that passed natively at both APIs
+glade replay: internal/apextest/formula_builder_conformance_test.go replays the istest route from these rows; the anonymous route was not captured natively and is replayed as the istest rows' route twin (both routes reach the same builder code)
+note: the native evaluation of the 3,899/3,900-character expressions records a 1,300-length string value; Glade evaluates the full-length string. That result-length discrepancy is an open lead recorded here, not an implemented behavior; the conformance test compares the build and evaluate outcome only, not the result length, for those two rows
+ascii: the cap is keyed on the expression's character count as the probe rows record it (expression.length()); non-ASCII boundary positions are uncaptured

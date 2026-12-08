@@ -1,0 +1,10 @@
+source_api	method	input_log	result_log
+62.0	literalAmount	REQUEST_INPUT|literal|https://request.example.invalid/mock|Amount__c|12.34|12.34	REQUEST_RESULT|literal|{"amount":"12.34"}|1
+62.0	queriedAmount	REQUEST_INPUT|queried|https://request.example.invalid/mock|Amount__c|12.34|12.34	REQUEST_RESULT|queried|{"amount":"12.34"}|1
+62.0	unsetAmount	REQUEST_INPUT|unset|https://request.example.invalid/mock|Amount__c|null|null	REQUEST_RESULT|unset|System.NullPointerException|Attempt to de-reference a null object|0
+67.0	literalAmount	REQUEST_INPUT|literal|https://request.example.invalid/mock|Amount__c|12.34|12.34	REQUEST_RESULT|literal|{"amount":"12.34"}|1
+67.0	queriedAmount	REQUEST_INPUT|queried|https://request.example.invalid/mock|Amount__c|12.34|12.34	REQUEST_RESULT|queried|{"amount":"12.34"}|1
+67.0	unsetAmount	REQUEST_INPUT|unset|https://request.example.invalid/mock|Amount__c|null|null	REQUEST_RESULT|unset|System.NullPointerException|Attempt to de-reference a null object|0
+68.0	literalAmount	REQUEST_INPUT|literal|https://request.example.invalid/mock|Amount__c|12.34|12.34	REQUEST_RESULT|literal|{"amount":"12.34"}|1
+68.0	queriedAmount	REQUEST_INPUT|queried|https://request.example.invalid/mock|Amount__c|12.34|12.34	REQUEST_RESULT|queried|{"amount":"12.34"}|1
+68.0	unsetAmount	REQUEST_INPUT|unset|https://request.example.invalid/mock|Amount__c|null|null	REQUEST_RESULT|unset|System.NullPointerException|Attempt to de-reference a null object|0

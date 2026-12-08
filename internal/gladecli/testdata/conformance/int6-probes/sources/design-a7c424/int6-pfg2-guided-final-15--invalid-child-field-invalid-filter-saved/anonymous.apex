@@ -1,0 +1,1 @@
+Int6SoqlCompileSaved.observe();

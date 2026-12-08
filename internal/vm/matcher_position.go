@@ -65,8 +65,9 @@ func (s *matcherMidPairSubject) splitAtRune(at int) []rune {
 	return s.split
 }
 
-// The rows cover an empty expression and a star over one literal. Optional
-// expressions and assertions retain the previous search path.
+// The rows cover an empty expression, a star over one literal, and a flat
+// alternation of zero-width assertions with single-character branches such as
+// ^|. . Optional and repeated branches retain the previous search path.
 func (s *matcherMidPairSubject) allows(plan *regexp2Plan) (bool, error) {
 	if s.plan == plan {
 		return s.allowed, nil
@@ -74,11 +75,35 @@ func (s *matcherMidPairSubject) allows(plan *regexp2Plan) (bool, error) {
 	allowed := false
 	if plan.grapheme == nil && plan.linear == nil && plan.publicGroupCount() == 0 {
 		if tree, err := syntax.Parse(plan.originalSource, syntax.Perl); err == nil {
-			allowed = tree.Op == syntax.OpEmptyMatch || (tree.Op == syntax.OpStar && len(tree.Sub) == 1 && tree.Sub[0].Op == syntax.OpLiteral && len(tree.Sub[0].Rune) == 1)
+			allowed = tree.Op == syntax.OpEmptyMatch || (tree.Op == syntax.OpStar && len(tree.Sub) == 1 && tree.Sub[0].Op == syntax.OpLiteral && len(tree.Sub[0].Rune) == 1) || midPairFlatAlternation(tree)
 		}
 	}
 	s.plan, s.allowed = plan, allowed
 	return allowed, nil
+}
+
+// midPairFlatAlternation reports an alternation with at least one zero-width
+// assertion branch where every branch is an assertion, an empty expression or
+// one character.
+func midPairFlatAlternation(tree *syntax.Regexp) bool {
+	if tree.Op != syntax.OpAlternate {
+		return false
+	}
+	zeroWidth := false
+	for _, sub := range tree.Sub {
+		switch sub.Op {
+		case syntax.OpEmptyMatch, syntax.OpBeginLine, syntax.OpEndLine, syntax.OpBeginText, syntax.OpEndText, syntax.OpWordBoundary, syntax.OpNoWordBoundary:
+			zeroWidth = true
+		case syntax.OpAnyCharNotNL, syntax.OpAnyChar, syntax.OpCharClass:
+		case syntax.OpLiteral:
+			if len(sub.Rune) != 1 {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	return zeroWidth
 }
 
 func matcherRestorePriorCursor(matcher Value, input string) {
@@ -92,7 +117,11 @@ func matcherEmptyFindPattern(matcher Value, input string) bool {
 	if err != nil || plan.grapheme != nil || plan.linear != nil || plan.publicGroupCount() != 0 {
 		return false
 	}
-	tree, err := syntax.Parse(plan.originalSource, syntax.Perl)
+	return matcherEmptyFindPatternSource(plan.originalSource)
+}
+
+func matcherEmptyFindPatternSource(source string) bool {
+	tree, err := syntax.Parse(source, syntax.Perl)
 	return err == nil && tree.Op == syntax.OpEmptyMatch
 }
 
@@ -102,15 +131,7 @@ func matcherEmptyMidPair(plan *regexp2Plan, text string, subject *matcherMidPair
 	if at < 0 || at >= len(subject.runes) || subject.runes[at] <= 0xffff || !subject.valid {
 		return nil, nil
 	}
-	tree, err := syntax.Parse(plan.originalSource, syntax.Perl)
-	if err != nil {
-		return nil, nil
-	}
-	if allowStar {
-		if (tree.Op == syntax.OpEmptyMatch && len(text) != 6) || (tree.Op != syntax.OpEmptyMatch && len(text) != 4) {
-			return nil, nil
-		}
-	} else if tree.Op != syntax.OpEmptyMatch {
+	if !allowStar && !matcherEmptyFindPatternSource(plan.originalSource) {
 		return nil, nil
 	}
 	allowed, err := subject.allows(plan)

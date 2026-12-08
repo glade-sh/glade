@@ -90,7 +90,13 @@ func javaRegexLoopGroups(normalized string) []javaLoopGroup {
 
 func javaRegexParse(pattern string) (parser *javaRegexParser, err *javaSyntaxError) {
 	p := &javaRegexParser{names: map[string]bool{}, groups: 1}
-	p.t = javaRemoveQEQuoting([]rune(pattern))
+	var runes []rune
+	if hasLoneSurrogate(pattern) {
+		runes = apexCodeUnitRunes(pattern)
+	} else {
+		runes = []rune(pattern)
+	}
+	p.t = javaRemoveQEQuoting(runes)
 	p.n = len(p.t)
 	p.t = append(p.t, 0, 0)
 	defer func() {
@@ -1108,6 +1114,7 @@ func javaRegexExtendedNormalize(pattern string) (string, bool) {
 		return pattern, false
 	}
 	var kept strings.Builder
+	var encoded [3]byte
 	for i, r := range p.t[:p.n] {
 		if p.skipped != nil && p.skipped[i] {
 			continue
@@ -1118,7 +1125,11 @@ func javaRegexExtendedNormalize(pattern string) (string, bool) {
 		case 0x85, 0x2028, 0x2029:
 			kept.WriteString(fmt.Sprintf(`\x{%X}`, r))
 		default:
-			kept.WriteRune(r)
+			if r >= 0xD800 && r <= 0xDFFF {
+				kept.Write(appendApexUnit(encoded[:0], uint16(r)))
+			} else {
+				kept.WriteRune(r)
+			}
 		}
 	}
 	out := javaDropExtendedFlag(kept.String())

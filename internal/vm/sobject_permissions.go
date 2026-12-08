@@ -33,9 +33,9 @@ func standardUserObjectPermission(objectName, method string) bool {
 	return true
 }
 
-// standardProfileHiddenOptOutField reports the communication opt-out fields that
-// the owned rows show as inaccessible (not readable, creatable or updateable) in
-// a plain Developer org. The administrator rows are not modeled.
+// standardProfileHiddenOptOutField reports the communication opt-out fields
+// whose describe permissions require a grant on the captured standard profiles,
+// including System Administrator.
 func standardProfileHiddenOptOutField(objectName, fieldName string) bool {
 	switch strings.ToLower(strings.TrimSpace(objectName)) + "." + strings.ToLower(strings.TrimSpace(fieldName)) {
 	case "lead.donotcall", "lead.hasoptedoutofemail", "contact.donotcall":

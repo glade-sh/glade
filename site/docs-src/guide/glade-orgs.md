@@ -111,7 +111,9 @@ listener's TLS certificate before sending the capability. Salesforce CLI
 receives an issued access token and uses the enrolled local API URL.
 
 For an enrolled org, `glade org auth --print` prints a Glade command that
-resolves the running listener when you execute it. A manually started org
+records the enrolled instance URL. When you execute the command, it reads the
+current enrollment and stops before contacting the listener or running `sf` if
+the instance URL has changed. A manually started org
 prints a Salesforce CLI command that uses a token only if the instance URL
 still matches.
 

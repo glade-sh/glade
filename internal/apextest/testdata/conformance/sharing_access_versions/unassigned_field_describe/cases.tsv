@@ -1,0 +1,7 @@
+case	transaction	operation
+original	sharing saved test	Run SamFollow62.f_adm_nopsa_ins_user with its formatter.
+original	replay saved test	Run C168RP_075 from replay_describe/ordinary_controls.json with its normalizer.
+standalone	separate saved test	Read isCreateable, then read the profile and active assignments.
+cold	separate saved test	Insert as user, catch DmlException, then read isCreateable and the permission context.
+warm	separate saved test	Read isCreateable, perform the same insert, read a new describe and the retained describe, then read the permission context.
+fresh	subsequent test job	Read isCreateable and the permission context in a new transaction after the insert probes.

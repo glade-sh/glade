@@ -15,6 +15,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/dlclark/regexp2/syntax"
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -498,10 +499,13 @@ func stringStatic(callee string, args []Value) (Value, error) {
 		}
 		return String(args[0].String()), nil
 	case "String.format":
+		// Not reached from dispatched String.format (dispatch.go handles it
+		// with the caller's API version for the 51.0 quote boundary); the
+		// 51.0-and-later quoting is the safe default for this static route.
 		if len(args) != 2 {
 			return Null, fmt.Errorf("String.format expects format String and List arguments")
 		}
-		if value, handled, err := stringFormatNullList(args[0], args[1]); handled {
+		if value, handled, err := stringFormatNullList(args[0], args[1], false); handled {
 			return value, err
 		}
 		if args[0].Kind == ValueNull || args[1].Kind == ValueNull {
@@ -822,21 +826,28 @@ func patternMatches(args []Value) (Value, error) {
 	if err != nil {
 		return Null, err
 	}
-	plan, err := compileRegexp2PlanForInputWithException("Pattern.matches", pattern, input, "StringException")
+	plan, err := compileRegexp2PlanForInput("Pattern.matches", pattern, input)
 	if err != nil {
 		return Null, err
 	}
 	if matched, ok, err := plan.matchesLoneSurrogateInput(input); ok {
+		if _, thrown := err.(*apexThrowError); thrown {
+			return Null, err
+		}
 		if err != nil {
 			return Null, newRegexSyntaxError("StringException", pattern, err)
 		}
 		return Bool(matched), nil
 	}
-	match, err := plan.matchStartingAt(input, 0, utf8.RuneCountInString(input), true)
+	subject := regexp2SearchInput{text: input}
+	if plan.grapheme != nil && hasLoneSurrogate(input) {
+		subject.decoded = prepareLoneSurrogateMatcherInput(input)
+	}
+	inputRunes := subject.runeAtByte(len(input))
+	match, err := plan.matchStartingAt(subject, 0, 0, true)
 	if err != nil {
 		return Null, newRegexSyntaxError("StringException", pattern, err)
 	}
-	inputRunes := utf8.RuneCountInString(input)
 	matched := match != nil && match.Index == 0 && match.Length == inputRunes
 	return Bool(matched), nil
 }
@@ -879,7 +890,7 @@ func newRegexSyntaxError(exceptionType, pattern string, err error) error {
 func patternQuote(args []Value) (Value, error) {
 	if len(args) == 1 && args[0].Kind == ValueNull {
 		// R224, API 62/67: the native failure bypasses catch(Exception).
-		return Null, fmt.Errorf("System.UnexpectedException: Salesforce System Error")
+		return Null, &systemMethodFault{cause: unexpectedSystemError, line: 25}
 	}
 	if len(args) != 1 || args[0].Kind != ValueString {
 		return Null, fmt.Errorf("Pattern.quote expects String")
@@ -1162,6 +1173,8 @@ func matcherRegion(matcher Value, input string) (matcherRegionBounds, error) {
 	if err != nil {
 		return matcherRegionBounds{}, err
 	}
+	// The regexp2 string fallback indexes raw UTF-8 runes. Prepared
+	// searches have their own decoded-rune offsets.
 	startRune := utf8.RuneCountInString(input[:startByte])
 	endRune := utf8.RuneCountInString(input[:endByte])
 	return matcherRegionBounds{startIndex: start, endIndex: end, startRune: startRune, endRune: endRune, startByte: startByte, endByte: endByte}, nil
@@ -1404,6 +1417,22 @@ func byteIndexForRuneIndex(input string, runeIndex int) (int, error) {
 	if runeIndex == 0 {
 		return 0, nil
 	}
+	if hasLoneSurrogate(input) {
+		at, i := 0, 0
+		for i < runeIndex && at < len(input) {
+			_, size := decodeApexRune(input[at:])
+			at += size
+			i++
+		}
+		if i == runeIndex {
+			return at, nil
+		}
+		return 0, fmt.Errorf("rune index out of range")
+	}
+	return byteIndexForUTF8RuneIndex(input, runeIndex)
+}
+
+func byteIndexForUTF8RuneIndex(input string, runeIndex int) (int, error) {
 	count := 0
 	for byteIndex := range input {
 		if count == runeIndex {
@@ -1722,7 +1751,7 @@ func nextRegexSearchIndex(input string, index int) int {
 	if index >= len(input) {
 		return len(input) + 1
 	}
-	_, size := utf8.DecodeRuneInString(input[index:])
+	_, size := decodeApexRune(input[index:])
 	if size <= 0 {
 		return index + 1
 	}
@@ -2550,7 +2579,7 @@ func stringRegexReplace(name, text string, args []Value, all bool) (string, erro
 	return stringRegexReplaceWithPolicy(name, text, args, all, true)
 }
 
-func stringRegexReplaceWithPolicy(name, text string, args []Value, all, capturedAPI bool) (string, error) {
+func stringRegexReplaceWithPolicy(name, text string, args []Value, all, directAssertionAPI bool) (string, error) {
 	for _, arg := range args {
 		if arg.Kind == ValueNull {
 			return "", newExceptionError("System.NullPointerException", "Argument cannot be null.")
@@ -2561,9 +2590,11 @@ func stringRegexReplaceWithPolicy(name, text string, args []Value, all, captured
 	}
 	matcher := Object("Matcher")
 	matcher.Fields["patternSource"] = args[0]
-	replaced, err := matcherReplaceRegexp2WithPolicy(name, matcher, text, matcherRegionBounds{
-		endIndex: apexStringLength(text), endRune: utf8.RuneCountInString(text), endByte: len(text),
-	}, args[1:], all, capturedAPI)
+	restart := replacementRestartPolicy{midpoint: true}
+	if directAssertionAPI {
+		restart.assertion = directReplacementAssertionRestart
+	}
+	replaced, err := matcherReplaceRegexp2(name, matcher, text, matcherRegionBounds{endByte: len(text)}, args[1:], all, restart, nil)
 	var groupErr *stringReplacementGroupError
 	if errors.As(err, &groupErr) {
 		return "", newExceptionError("StringException", fmt.Sprintf("Index out of Bounds: No group %d", groupErr.group))
@@ -3128,7 +3159,12 @@ func javaRegexRemoveQuoting(source string) string {
 	if !strings.Contains(source, `\Q`) {
 		return source
 	}
-	return string(javaRemoveQEQuoting([]rune(source)))
+	if !hasLoneSurrogate(source) {
+		return string(javaRemoveQEQuoting([]rune(source)))
+	}
+	var out strings.Builder
+	writeApexRunes(&out, javaRemoveQEQuoting(apexCodeUnitRunes(source)), true)
+	return out.String()
 }
 
 // Salesforce's Java regex accepts an escaped underscore as a literal
@@ -3483,6 +3519,10 @@ func writeUnicodeEscapes(b *strings.Builder, r rune) {
 }
 
 func unescapeJavaLike(name, text string) (string, error) {
+	return decodeJavaEscapes(name, text, false)
+}
+
+func decodeJavaEscapes(name, text string, getChars bool) (string, error) {
 	// Lone surrogates, raw or from a \u escape, keep their code unit; a []rune
 	// round trip would turn them into U+FFFD.
 	out := make([]byte, 0, len(text))
@@ -3495,6 +3535,9 @@ func unescapeJavaLike(name, text string) (string, error) {
 		}
 		i++
 		if i >= len(text) {
+			if getChars {
+				break
+			}
 			return "", fmt.Errorf("%s trailing escape", name)
 		}
 		switch text[i] {
@@ -3528,6 +3571,16 @@ func unescapeJavaLike(name, text string) (string, error) {
 		case 'u':
 			units := []uint16{}
 			for {
+				if getChars {
+					// GetChars permits repeated u markers and an optional plus
+					// before the four hex digits.
+					for i+1 < len(text) && text[i+1] == 'u' {
+						i++
+					}
+					if i+1 < len(text) && text[i+1] == '+' {
+						i++
+					}
+				}
 				if i+4 >= len(text) {
 					return "", fmt.Errorf("%s invalid unicode escape", name)
 				}
@@ -3551,6 +3604,19 @@ func unescapeJavaLike(name, text string) (string, error) {
 }
 
 func formatString(pattern string, args []Value, display func(Value) (string, error)) (string, error) {
+	return formatStringWithQuoteMode(pattern, args, display, false)
+}
+
+// formatStringWithQuoteMode formats one String.format pattern. Below API
+// 51.0 (legacyQuoteSpans, NATIVE api50_51_gates fmt_quotes rows at
+// saved-class API 50.0: lone=[its {0}]) a single quote opens a quoted
+// span that ends at the next quote or the end of the pattern, the quote
+// characters drop, and braces inside the span stay literal — the
+// java.text.MessageFormat convention the pre-51 method documented. From
+// 51.0 (NATIVE rows at 51.0: lone=[it's X]) a quote is literal unless it
+// immediately precedes a syntax brace; the paired-quote form and the
+// no-quote control are identical at both versions.
+func formatStringWithQuoteMode(pattern string, args []Value, display func(Value) (string, error), legacyQuoteSpans bool) (string, error) {
 	var out strings.Builder
 	inQuote := false
 	displayCache := make(map[int]string, len(args))
@@ -3567,6 +3633,10 @@ func formatString(pattern string, args []Value, display func(Value) (string, err
 			if i+1 < len(pattern) && pattern[i+1] == '\'' {
 				out.WriteByte('\'')
 				i++
+				continue
+			}
+			if legacyQuoteSpans {
+				inQuote = !inQuote
 				continue
 			}
 			// A quote begins a literal span only before a syntax brace.
@@ -4418,20 +4488,28 @@ func validateApexID(text string) error {
 }
 
 func validateApexIDShape(text string) error {
-	if len(text) != 15 && len(text) != 18 {
-		return fmt.Errorf("System.StringException: Invalid id: %s", text)
+	if err := validateApexIDLength(text); err != nil {
+		return err
 	}
-	// The all-zero 15 character form is the null Id and never converts, while
-	// the 18 character zero string does (org capture id_literal_validity).
-	if text == "000000000000000" {
-		return fmt.Errorf("System.StringException: Invalid id: %s", text)
-	}
-	for _, r := range text {
-		if !((r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9')) {
+	for i := range len(text) {
+		if !apexIDAlphanumeric(text[i]) {
 			return fmt.Errorf("System.StringException: Invalid id: %s", text)
 		}
 	}
 	return nil
+}
+
+func validateApexIDLength(text string) error {
+	// The all-zero 15 character form is the null Id and never converts, while
+	// the 18 character zero string does (org capture id_literal_validity).
+	if len(text) != 15 && len(text) != 18 || text == "000000000000000" {
+		return fmt.Errorf("System.StringException: Invalid id: %s", text)
+	}
+	return nil
+}
+
+func apexIDAlphanumeric(char byte) bool {
+	return char >= 'a' && char <= 'z' || char >= 'A' && char <= 'Z' || char >= '0' && char <= '9'
 }
 
 // validateApexIDConversionShape adds the String to Id conversion rules of org
@@ -4443,7 +4521,24 @@ func validateApexIDConversionShape(text string) error {
 	if err := validateApexIDShape(text); err != nil {
 		return err
 	}
-	if (text[0] >= 'A' && text[0] <= 'Z') || (text[4] != '0' && text[6] != '0') {
+	return validateApexIDConversionPrefix(text)
+}
+
+func validateLegacyApexIDConversionShape(text, api string) error {
+	if err := validateApexIDLength(text); err != nil {
+		return err
+	}
+	if apexversion.AtLeast(api, 50) {
+		return validateApexIDConversionPrefix(text)
+	}
+	return nil
+}
+
+func validateApexIDConversionPrefix(text string) error {
+	// In the legacy conversion the fifth byte can contain punctuation.
+	// The prefix rule also rejects a nonzero seventh byte after a nonzero
+	// alphanumeric fifth byte, including a punctuation seventh byte.
+	if (text[0] >= 'A' && text[0] <= 'Z') || (apexIDAlphanumeric(text[4]) && text[4] != '0' && text[6] != '0') {
 		return fmt.Errorf("System.StringException: Invalid id: %s", text)
 	}
 	return nil
@@ -4465,11 +4560,10 @@ func apexIDTo18(text string) string {
 	return out
 }
 
-// idStatic implements Id.valueOf. Before API 54 native validates only the
-// length and not the characters or the checksum suffix; from API 54 it requires
-// alphanumeric characters and a matching suffix (org capture id_literal_validity,
-// API 51 to 67).
-func idStatic(callee string, args []Value, lenient bool) (Value, error) {
+// idStatic implements Id.valueOf. From API 54 native requires alphanumeric
+// characters and a matching suffix (org capture id_literal_validity, API 51 to
+// 67). The earlier API 50–53 captures also validate the ID prefix.
+func idStatic(callee string, args []Value, api string) (Value, error) {
 	if callee != "Id.valueOf" {
 		return Null, unsupportedCallError(callee)
 	}
@@ -4505,8 +4599,8 @@ func idStatic(callee string, args []Value, lenient bool) (Value, error) {
 			return platformScalar("Id", restored), nil
 		}
 	}
-	if lenient {
-		if len(idText) != 15 && len(idText) != 18 || idText == "000000000000000" {
+	if apexversion.Before(api, 54) {
+		if err := validateLegacyApexIDConversionShape(idText, api); err != nil {
 			return Null, newExceptionError("System.StringException", "Invalid id: "+idText)
 		}
 		if len(idText) == 15 {

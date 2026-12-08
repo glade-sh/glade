@@ -1,0 +1,1 @@
+<apex:page standardController="Contact" recordSetVar="contacts" showHeader="false" sidebar="false" readOnly="true">G2LIST[<apex:repeat value="{!contacts}" var="c">|<apex:outputText value="{!c.LastName}"/>|</apex:repeat>]</apex:page>

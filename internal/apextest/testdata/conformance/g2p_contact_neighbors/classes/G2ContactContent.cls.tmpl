@@ -1,0 +1,24 @@
+public with sharing class G2ContactContent{{.Major}} {
+    public static void seed(Id readableContactId, Id hiddenContactId) {
+        for (Id contactId : new List<Id>{readableContactId, hiddenContactId}) {
+            insert new FeedItem(ParentId=contactId, Body='G2 contact post');
+            insert new Note(ParentId=contactId, Title='G2 contact note', Body='Gate', IsPrivate=false);
+            insert new Attachment(ParentId=contactId, Name='g2-contact.txt', Body=Blob.valueOf('Gate'), IsPrivate=false);
+            ContentVersion version = new ContentVersion(Title='G2 contact file', PathOnClient='gate.txt', VersionData=Blob.valueOf('Gate'));
+            insert version;
+            version = [SELECT ContentDocumentId FROM ContentVersion WHERE Id = :version.Id];
+            insert new ContentDocumentLink(ContentDocumentId=version.ContentDocumentId, LinkedEntityId=contactId,
+                ShareType='V', Visibility='AllUsers');
+        }
+    }
+    private static String rows(Id contactId) {
+        Integer posts = [SELECT Id FROM ContactFeed WHERE ParentId = :contactId AND Type = 'TextPost'].size();
+        Integer notes = [SELECT Id FROM Note WHERE ParentId = :contactId AND Title = 'G2 contact note' AND IsPrivate = false].size();
+        Integer attachments = [SELECT Id FROM Attachment WHERE ParentId = :contactId AND Name = 'g2-contact.txt' AND IsPrivate = false].size();
+        Integer links = [SELECT Id FROM ContentDocumentLink WHERE LinkedEntityId = :contactId AND Visibility = 'AllUsers'].size();
+        return 'post=' + posts + ',note=' + notes + ',attachment=' + attachments + ',fileLink=' + links;
+    }
+    public static String observe(Id readableContactId, Id hiddenContactId) {
+        return 'readable:' + rows(readableContactId) + '|hidden:' + rows(hiddenContactId);
+    }
+}

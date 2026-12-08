@@ -1,0 +1,9 @@
+case	api	status	message	fields	source
+missingParent	62.0	REQUIRED_FIELD_MISSING	Required fields are missing: [ParentRecordId]	ParentRecordId	nulls_order_required_lookup/org.tsv
+missingParent	67.0	REQUIRED_FIELD_MISSING	Required fields are missing: [ParentRecordId]	ParentRecordId	nulls_order_required_lookup/org.tsv
+missingBundle	62.0	INVALID_FIELD	A bundle member service appointment must include a reference to a bundle.	IsBundle	nulls_order_staff_lookup/org.tsv
+missingBundle	67.0	INVALID_FIELD	A bundle member service appointment must include a reference to a bundle.	IsBundle	nulls_order_staff_lookup/org.tsv
+relatedBundleRequiresMembershipOnListInsert	62.0	INVALID_FIELD	A bundle member service appointment must include a reference to a bundle.	IsBundle	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+relatedBundleRequiresMembershipOnListInsert	67.0	INVALID_FIELD	A bundle member service appointment must include a reference to a bundle.	IsBundle	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+memberCanLinkToBundle	62.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+memberCanLinkToBundle	67.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous

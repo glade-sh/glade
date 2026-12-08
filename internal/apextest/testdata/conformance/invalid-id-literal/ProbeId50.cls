@@ -1,0 +1,1 @@
+@IsTest private class ProbeId50 { @IsTest static void literal() { String result; try { Id x='###############'; result='value='+x; } catch(Exception e) { result='exception='+e.getTypeName()+'|'+e.getMessage(); } System.assert(false,'ID|50|'+result); } }

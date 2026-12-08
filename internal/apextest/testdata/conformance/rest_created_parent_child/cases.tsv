@@ -1,0 +1,19 @@
+id	api	route	source	observation
+directDml	62.0	@IsTest	ProbeCreateEndpointTest.directDml	parent and linked child
+directHandler	62.0	@IsTest	ProbeCreateEndpointTest.directHandler	status, parent and linked child
+committedDml	62.0	anonymous Apex	direct-dml.apex	parent and linked child in next transaction
+committedHandler	62.0	anonymous Apex	direct-handler.apex	status, parent and linked child in next transaction
+restFirst	62.0	HTTP POST	/services/apexrest/SyntheticCreate/	status, committed parent and linked child
+restSecond	62.0	HTTP POST	/services/apexrest/SyntheticCreate/	status, both committed parents and each linked child
+directDml	67.0	@IsTest	ProbeCreateEndpointTest.directDml	parent and linked child
+directHandler	67.0	@IsTest	ProbeCreateEndpointTest.directHandler	status, parent and linked child
+committedDml	67.0	anonymous Apex	direct-dml.apex	parent and linked child in next transaction
+committedHandler	67.0	anonymous Apex	direct-handler.apex	status, parent and linked child in next transaction
+restFirst	67.0	HTTP POST	/services/apexrest/SyntheticCreate/	status, committed parent and linked child
+restSecond	67.0	HTTP POST	/services/apexrest/SyntheticCreate/	status, both committed parents and each linked child
+directDml	68.0	@IsTest	ProbeCreateEndpointTest.directDml	parent and linked child
+directHandler	68.0	@IsTest	ProbeCreateEndpointTest.directHandler	status, parent and linked child
+committedDml	68.0	anonymous Apex	direct-dml.apex	parent and linked child in next transaction
+committedHandler	68.0	anonymous Apex	direct-handler.apex	status, parent and linked child in next transaction
+restFirst	68.0	HTTP POST	/services/apexrest/SyntheticCreate/	status, committed parent and linked child
+restSecond	68.0	HTTP POST	/services/apexrest/SyntheticCreate/	status, both committed parents and each linked child

@@ -1,0 +1,20 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+interface	49.0	istest	false	false	HistInterface: Expecting '}' but was: '@'	49.0	n/a	n/a
+interface	50.0	istest	false	false	HistInterface: Expecting '}' but was: '@'	50.0	n/a	n/a
+readonly	48.0	istest	false	false	HistRest: ReadOnly methods require at least one of the following webService, RemoteAction	48.0	n/a	n/a
+readonly	49.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	49.0	n/a	n/a
+getter	24.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	24.0	n/a	n/a
+getter	41.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	41.0	n/a	n/a
+getter	42.0	istest	false	false	HistGetter: Variable is not visible: HistGetter.value	42.0	n/a	n/a
+getter	67.0	istest	false	false	HistGetter: Variable is not visible: HistGetter.value	67.0	n/a	n/a
+privateoverride	44.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	44.0	n/a	n/a
+privateoverride	45.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	45.0	n/a	n/a
+control	24.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	24.0	n/a	n/a
+control	41.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	41.0	n/a	n/a
+control	42.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	42.0	n/a	n/a
+control	44.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	44.0	n/a	n/a
+control	45.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	45.0	n/a	n/a
+control	48.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	48.0	n/a	n/a
+control	49.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	49.0	n/a	n/a
+control	50.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	50.0	n/a	n/a
+control	67.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	67.0	n/a	n/a

@@ -3,8 +3,8 @@ package gladecli
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
+	"github.com/glade-sh/glade/internal/flagparse"
 	"io"
 	"os"
 	"path/filepath"
@@ -37,9 +37,11 @@ func runPlugins(ctx context.Context, args []string, stdout, stderr io.Writer) er
 }
 
 func runPluginsWithConfig(ctx context.Context, args []string, stdout, stderr io.Writer, config pluginsCommandConfig) error {
-	if len(args) == 0 || isHelpArg(args[0]) {
-		_ = cliui.WriteCommandHelp(stdout, []string{"plugins"})
-		return nil
+	if help, err := groupHelpRequested(args, stdout); err != nil || help {
+		if err == nil {
+			_ = cliui.WriteCommandHelp(stdout, []string{"plugins"})
+		}
+		return err
 	}
 	switch args[0] {
 	case "list":
@@ -65,7 +67,7 @@ func runPluginsWithConfig(ctx context.Context, args []string, stdout, stderr io.
 	case "restore":
 		return runPluginsRestore(ctx, args[1:], stdout, stderr, config)
 	default:
-		return fmt.Errorf("unknown plugins command %q", args[0])
+		return usageErrorf("unknown plugins command %q", args[0])
 	}
 }
 
@@ -73,7 +75,7 @@ func runPluginsList(ctx context.Context, args []string, stdout io.Writer, config
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	jsonOut, err := parseJSONOnlyFlag("glade plugins list", args)
+	jsonOut, err := parseJSONOnlyFlag("glade plugins list", args, stdout)
 	if err != nil {
 		return err
 	}
@@ -162,20 +164,20 @@ func loadInstalledPluginManifest(ctx context.Context, plugin pluginhost.Installe
 	return pluginhost.Manifest{}, false, nil
 }
 
-func parseJSONOnlyFlag(usage string, args []string) (bool, error) {
+func parseJSONOnlyFlag(usage string, args []string, w io.Writer) (bool, error) {
 	jsonOut := false
 	for _, arg := range args {
 		switch arg {
 		case "--json", "-j":
-			jsonOut = true
+			jsonOut = requestJSONOutput(w, true)
 		default:
-			return false, fmt.Errorf("unknown %s argument %q", usage, arg)
+			return false, usageErrorf("unknown %s argument %q", usage, arg)
 		}
 	}
 	return jsonOut, nil
 }
 
-func parseJSONProgressFlags(usage string, args []string) (bool, cliui.ProgressMode, error) {
+func parseJSONProgressFlags(usage string, args []string, w io.Writer) (bool, cliui.ProgressMode, error) {
 	jsonOut := false
 	progress := false
 	progressJSON := false
@@ -183,7 +185,7 @@ func parseJSONProgressFlags(usage string, args []string) (bool, cliui.ProgressMo
 	for _, arg := range args {
 		switch arg {
 		case "--json", "-j":
-			jsonOut = true
+			jsonOut = requestJSONOutput(w, true)
 		case "--progress":
 			progress = true
 		case "--progress-json":
@@ -191,17 +193,21 @@ func parseJSONProgressFlags(usage string, args []string) (bool, cliui.ProgressMo
 		case "--no-progress", "--quiet":
 			noProgress = true
 		default:
-			return false, cliui.ProgressOff, fmt.Errorf("unknown %s argument %q", usage, arg)
+			return false, cliui.ProgressOff, usageErrorf("unknown %s argument %q", usage, arg)
 		}
 	}
 	return jsonOut, progressModeForFlags(jsonOut, progress, progressJSON, noProgress), nil
 }
 
-func parsePluginProgressFlags(jsonOut bool, args []string) ([]string, cliui.ProgressMode, error) {
+// parsePluginProgressFlags reads the options of a text-output subcommand.
+// Its JSON output is the common envelope around that text.
+func parsePluginProgressFlags(args []string, w io.Writer) ([]string, cliui.ProgressMode, error) {
+	jsonOut := false
 	progress := false
 	progressJSON := false
 	noProgress := false
 	filtered := make([]string, 0, len(args))
+	operandsOnly := false
 	for _, arg := range args {
 		switch arg {
 		case "--progress":
@@ -210,6 +216,17 @@ func parsePluginProgressFlags(jsonOut bool, args []string) ([]string, cliui.Prog
 			progressJSON = true
 		case "--no-progress", "--quiet":
 			noProgress = true
+		case "--json", "-j":
+			// After "--" the token is an operand, as it was before these
+			// subcommands had a JSON option.
+			if operandsOnly {
+				filtered = append(filtered, arg)
+				continue
+			}
+			jsonOut = requestJSONOutput(w, true)
+		case "--":
+			operandsOnly = true
+			filtered = append(filtered, arg)
 		default:
 			filtered = append(filtered, arg)
 		}
@@ -222,17 +239,19 @@ func runPluginsLink(ctx context.Context, args []string, stdout io.Writer, config
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--exec":
-			if i+1 >= len(args) {
-				return errors.New("--exec requires a value")
+			value, err := takePathFlagValue(args, &i, "--exec requires a value")
+			if err != nil {
+				return err
 			}
-			executable = args[i+1]
-			i++
+			executable = value
+		case "--json", "-j":
+			requestJSONOutput(stdout, true)
 		default:
-			return fmt.Errorf("unknown plugins link argument %q", args[i])
+			return usageErrorf("unknown plugins link argument %q", args[i])
 		}
 	}
 	if executable == "" {
-		return errors.New("usage: glade plugins link --exec <plugin-executable>")
+		return flagparse.UsageError("usage: glade plugins link --exec <plugin-executable>")
 	}
 	plugin, err := pluginhost.NewStore(config.storeRoot).LinkExecutable(ctx, executable, "link:"+executable)
 	if err != nil {
@@ -250,25 +269,26 @@ type pluginsInstallOptions struct {
 	progressMode cliui.ProgressMode
 }
 
-func parsePluginsInstallArgs(args []string) (pluginsInstallOptions, error) {
+func parsePluginsInstallArgs(args []string, w io.Writer) (pluginsInstallOptions, error) {
 	var opts pluginsInstallOptions
 	progress := false
 	progressJSON := false
 	noProgress := false
+	operandsOnly := false
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--registry":
-			if i+1 >= len(args) {
-				return opts, errors.New("--registry requires a value")
+			value, err := takeFlagValue(args, &i, "--registry requires a value")
+			if err != nil {
+				return opts, err
 			}
-			opts.registry = args[i+1]
-			i++
+			opts.registry = value
 		case "--sha256":
-			if i+1 >= len(args) {
-				return opts, errors.New("--sha256 requires a value")
+			value, err := takeFlagValue(args, &i, "--sha256 requires a value")
+			if err != nil {
+				return opts, err
 			}
-			opts.sha256 = args[i+1]
-			i++
+			opts.sha256 = value
 		case "--yes":
 			opts.yes = true
 		case "--progress":
@@ -277,22 +297,31 @@ func parsePluginsInstallArgs(args []string) (pluginsInstallOptions, error) {
 			progressJSON = true
 		case "--no-progress", "--quiet":
 			noProgress = true
+		case "--json", "-j":
+			if !operandsOnly {
+				requestJSONOutput(w, true)
+				continue
+			}
+			// After "--" the token is an operand, as it was before this
+			// subcommand had a JSON option.
+			fallthrough
 		default:
+			operandsOnly = operandsOnly || args[i] == "--"
 			if opts.target != "" {
-				return opts, fmt.Errorf("unexpected plugins install argument %q", args[i])
+				return opts, usageErrorf("unexpected plugins install argument %q", args[i])
 			}
 			opts.target = args[i]
 		}
 	}
 	if opts.target == "" {
-		return opts, errors.New("usage: glade plugins install <plugin-name-or-archive> [--registry <url>] [--sha256 <hash>] [--yes]")
+		return opts, flagparse.UsageError("usage: glade plugins install <plugin-name-or-archive> [--registry <url>] [--sha256 <hash>] [--yes]")
 	}
 	opts.progressMode = progressModeForFlags(false, progress, progressJSON, noProgress)
 	return opts, nil
 }
 
 func runPluginsInstall(ctx context.Context, args []string, stdout, stderr io.Writer, config pluginsCommandConfig) error {
-	opts, err := parsePluginsInstallArgs(args)
+	opts, err := parsePluginsInstallArgs(args, stdout)
 	if err != nil {
 		return err
 	}
@@ -380,18 +409,18 @@ func isArchiveInstallArg(arg string) bool {
 }
 
 func runPluginsAvailable(ctx context.Context, args []string, stdout, stderr io.Writer, config pluginsCommandConfig) error {
-	filtered, progressMode, err := parsePluginProgressFlags(false, args)
+	filtered, progressMode, err := parsePluginProgressFlags(args, stdout)
 	if err != nil {
 		return err
 	}
 	if len(filtered) != 0 {
-		return errors.New("usage: glade plugins available")
+		return flagparse.UsageError("usage: glade plugins available")
 	}
 	return runPluginsSearchWithMode(ctx, nil, stdout, stderr, progressMode, config)
 }
 
 func runPluginsSearch(ctx context.Context, args []string, stdout, stderr io.Writer, config pluginsCommandConfig) error {
-	filtered, progressMode, err := parsePluginProgressFlags(false, args)
+	filtered, progressMode, err := parsePluginProgressFlags(args, stdout)
 	if err != nil {
 		return err
 	}
@@ -400,7 +429,7 @@ func runPluginsSearch(ctx context.Context, args []string, stdout, stderr io.Writ
 
 func runPluginsSearchWithMode(ctx context.Context, args []string, stdout, stderr io.Writer, progressMode cliui.ProgressMode, config pluginsCommandConfig) error {
 	if len(args) > 1 {
-		return errors.New("usage: glade plugins search [query]")
+		return flagparse.UsageError("usage: glade plugins search [query]")
 	}
 	query := ""
 	if len(args) == 1 {
@@ -434,12 +463,12 @@ func runPluginsSearchWithMode(ctx context.Context, args []string, stdout, stderr
 }
 
 func runPluginsInfo(ctx context.Context, args []string, stdout, stderr io.Writer, config pluginsCommandConfig) error {
-	args, progressMode, err := parsePluginProgressFlags(false, args)
+	args, progressMode, err := parsePluginProgressFlags(args, stdout)
 	if err != nil {
 		return err
 	}
 	if len(args) != 1 {
-		return errors.New("usage: glade plugins info <name>")
+		return flagparse.UsageError("usage: glade plugins info <name>")
 	}
 	ref, err := pluginhost.ParsePluginRef(args[0])
 	if err != nil {
@@ -487,8 +516,12 @@ func formatPluginRegistryFetchError(registryURL string, err error) error {
 }
 
 func runPluginsRemove(args []string, stdout io.Writer, config pluginsCommandConfig) error {
+	args, err := parseJSONOnlyFlags("glade plugins remove", args, stdout)
+	if err != nil {
+		return err
+	}
 	if len(args) != 1 {
-		return errors.New("usage: glade plugins remove <plugin-name>")
+		return flagparse.UsageError("usage: glade plugins remove <plugin-name>")
 	}
 	if err := pluginhost.NewStore(config.storeRoot).Remove(args[0]); err != nil {
 		return err
@@ -498,8 +531,12 @@ func runPluginsRemove(args []string, stdout io.Writer, config pluginsCommandConf
 }
 
 func runPluginsWhich(args []string, stdout io.Writer, config pluginsCommandConfig) error {
+	args, err := parseJSONOnlyFlags("glade plugins which", args, stdout)
+	if err != nil {
+		return err
+	}
 	if len(args) != 1 {
-		return errors.New("usage: glade plugins which <command>")
+		return flagparse.UsageError("usage: glade plugins which <command>")
 	}
 	state, err := pluginhost.NewStore(config.storeRoot).ReadInstalled()
 	if err != nil {
@@ -515,7 +552,7 @@ func runPluginsWhich(args []string, stdout io.Writer, config pluginsCommandConfi
 }
 
 func runPluginsDoctor(ctx context.Context, args []string, stdout, stderr io.Writer, config pluginsCommandConfig) error {
-	jsonOut, progressMode, err := parseJSONProgressFlags("glade plugins doctor", args)
+	jsonOut, progressMode, err := parseJSONProgressFlags("glade plugins doctor", args, stdout)
 	if err != nil {
 		return err
 	}
@@ -591,8 +628,10 @@ func runPluginsLock(args []string, stdout io.Writer, config pluginsCommandConfig
 		switch arg {
 		case "--include-linked":
 			includeLinked = true
+		case "--json", "-j":
+			requestJSONOutput(stdout, true)
 		default:
-			return fmt.Errorf("unknown plugins lock argument %q", arg)
+			return usageErrorf("unknown plugins lock argument %q", arg)
 		}
 	}
 	state, err := pluginhost.NewStore(config.storeRoot).ReadInstalled()
@@ -600,6 +639,10 @@ func runPluginsLock(args []string, stdout io.Writer, config pluginsCommandConfig
 		return err
 	}
 	path := filepath.Join(".", "glade.plugins.lock.json")
+	// The lock file and the CLI response are different documents.
+	if err := rejectCommandJSONArtifactDestinations(stdout, cliArtifactDestination{Name: "glade.plugins.lock.json", Path: path}); err != nil {
+		return err
+	}
 	if err := pluginhost.WriteLockFile(path, state, includeLinked); err != nil {
 		return err
 	}
@@ -608,12 +651,12 @@ func runPluginsLock(args []string, stdout io.Writer, config pluginsCommandConfig
 }
 
 func runPluginsRestore(ctx context.Context, args []string, stdout, stderr io.Writer, config pluginsCommandConfig) error {
-	args, progressMode, err := parsePluginProgressFlags(false, args)
+	args, progressMode, err := parsePluginProgressFlags(args, stdout)
 	if err != nil {
 		return err
 	}
 	if len(args) != 0 {
-		return fmt.Errorf("unknown plugins restore argument %q", args[0])
+		return usageErrorf("unknown plugins restore argument %q", args[0])
 	}
 	renderer := cliui.NewRenderer(cliui.RendererOptions{Stderr: stderr, Mode: progressMode})
 	renderer.Render(cliui.Event{Kind: cliui.EventPhaseStart, Phase: "plugins restore", Label: "Reading lock file"})
@@ -635,27 +678,18 @@ func runPluginsRestore(ctx context.Context, args []string, stdout, stderr io.Wri
 	return nil
 }
 
-func runInstalledPluginCommand(ctx context.Context, args []string, stdout, stderr io.Writer) (int, bool) {
-	return runInstalledPluginCommandWithStore(ctx, args, stdout, stderr, pluginhost.NewStore(pluginhost.DefaultRoot()))
-}
-
-func runInstalledPluginCommandWithStore(ctx context.Context, args []string, stdout, stderr io.Writer, store pluginhost.Store) (int, bool) {
-	if len(args) == 0 {
-		return 0, false
-	}
+func runInstalledPluginCommand(ctx context.Context, args []string, stdout, stderr io.Writer, store pluginhost.Store) (int, bool, error) {
 	state, err := store.ReadInstalled()
 	if err != nil {
-		writeCommandError(stderr, args[0], fmt.Errorf("read plugin state: %w", err))
-		return 1, true
+		return 0, false, fmt.Errorf("read plugin state: %w", err)
 	}
 	plugin, ok := pluginhost.FindByCommandRoot(state, args[0])
 	if !ok {
-		return 0, false
+		return 0, false, nil
 	}
 	code, err := pluginhost.RunPlugin(ctx, plugin, args, stdout, stderr)
 	if err != nil {
-		writeCommandError(stderr, args[0], fmt.Errorf("plugin %s failed: %w", plugin.IdentityName(), err))
-		return 1, true
+		return 0, true, fmt.Errorf("plugin %s failed: %w", plugin.IdentityName(), err)
 	}
-	return code, true
+	return code, true, nil
 }

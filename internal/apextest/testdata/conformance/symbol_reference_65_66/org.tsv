@@ -1,0 +1,5 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+df-filter	65.0	istest	false	false	DfProbe: Invalid type: Database.DeleteFilter	65.0	n/a	n/a
+df-filter	66.0	istest	false	false	DfProbe: Invalid type: Database.DeleteFilter	66.0	n/a	n/a
+sb-class	65.0	istest	false	false	SbProbe: Invalid type: Salesforce_Backup.SalesforceBackupIntegrationUtil	65.0	n/a	n/a
+sb-class	66.0	istest	false	false	SbProbe: Invalid type: Salesforce_Backup.SalesforceBackupIntegrationUtil	66.0	n/a	n/a

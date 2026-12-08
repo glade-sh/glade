@@ -69,6 +69,182 @@ func TestSQLiteStorePersistsOrgMetadata(t *testing.T) {
 	}
 }
 
+func TestSQLiteSaveDeltaEmptyPreservesPersistedRows(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "glade.db")
+	store, err := OpenSQLite(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+
+	const id ID = "001000000000001"
+	org := NewOrgState()
+	org.Objects["Account"] = ObjectState{
+		Definition: ObjectDefinition{APIName: "Account"},
+		Records:    map[ID]Record{id: {ID: id, Object: "Account"}},
+	}
+	if err := store.Save(org); err != nil {
+		t.Fatal(err)
+	}
+	// SQLite allows TEXT and BLOB IDs with the same bytes. Loading the
+	// records into a Go map cannot distinguish the two rows.
+	if _, err := store.db.Exec(`insert into records
+		select object_name, cast(id as blob), record_json from records`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.db.Exec(`create table deleted_records (id);
+		create trigger count_record_delete after delete on records
+		begin insert into deleted_records values (old.id); end`); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := store.SaveDelta(org, org); err != nil {
+		t.Fatal(err)
+	}
+	var records, deletes int
+	if err := store.db.QueryRow(`select (select count(*) from records),
+		(select count(*) from deleted_records)`).Scan(&records, &deletes); err != nil {
+		t.Fatal(err)
+	}
+	if records != 2 || deletes != 0 {
+		t.Errorf("empty delta left %d records and triggered %d deletes, want 2 records and 0 deletes", records, deletes)
+	}
+
+	// An equal, detached snapshot also needs no writer lock. Hold the lock
+	// from another connection and give the caller a zero wait budget.
+	if _, err := store.db.Exec(`pragma busy_timeout=0`); err != nil {
+		t.Fatal(err)
+	}
+	other, err := OpenSQLite(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer other.Close()
+	tx, err := other.db.Begin()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback()
+	if _, err := tx.Exec(`update id_sequences set sequence = sequence where 0`); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.SaveDelta(org, org.Clone()); err != nil {
+		t.Errorf("empty delta under an active writer: %v", err)
+	}
+}
+
+func TestSQLiteSaveDeltaRejectsConflictingRowAtomically(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "glade.db")
+	store, err := OpenSQLite(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	other, err := OpenSQLite(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer other.Close()
+
+	const oldID, newID ID = "001000000000001", "001000000000002"
+	original := NewOrgState()
+	original.Objects["Account"] = ObjectState{
+		Definition: ObjectDefinition{APIName: "Account"},
+		Records:    map[ID]Record{oldID: {ID: oldID, Object: "Account"}},
+	}
+	if err := store.Save(original); err != nil {
+		t.Fatal(err)
+	}
+	withName := func(name string) Record {
+		return Record{ID: oldID, Object: "Account", Fields: map[string]Value{"Name": StringValue(name)}}
+	}
+	intervening, err := other.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	intervening.Objects["Account"].Records[oldID] = withName("intervening update")
+	if err := other.Save(intervening); err != nil {
+		t.Fatal(err)
+	}
+	after := original.Clone()
+	after.Objects["Account"].Records[oldID] = withName("callback update")
+	after.Objects["Account"].Records[newID] = Record{ID: newID, Object: "Account"}
+	if err := store.SaveDelta(original, after); err == nil || !strings.Contains(err.Error(), "concurrent SQLite write") {
+		t.Fatalf("expected a concurrent write conflict, got %v", err)
+	}
+	loaded, err := store.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	records := loaded.Objects["Account"].Records
+	if len(records) != 1 || records[oldID].Fields["Name"].String != "intervening update" {
+		t.Fatalf("conflict changed SQLite records: %v", records)
+	}
+}
+
+func TestSQLiteDeltaMergeAdvancesRecordsVersion(t *testing.T) {
+	const name = "Account"
+	const updatedID, deletedID, insertedID, unrelatedID ID = "001000000000001", "001000000000002", "001000000000003", "001000000000004"
+	previous := Record{ID: updatedID, Object: name, Fields: map[string]Value{"Name": StringValue("previous")}}
+	updated := Record{ID: updatedID, Object: name, Fields: map[string]Value{"Name": StringValue("updated")}}
+	deleted := Record{ID: deletedID, Object: name}
+	inserted := Record{ID: insertedID, Object: name}
+	unrelated := Record{ID: unrelatedID, Object: name}
+	objectsWith := func(records ...Record) map[string]ObjectState {
+		var object ObjectState
+		for _, record := range records {
+			object.PutRecord(record.ID, record)
+		}
+		return map[string]ObjectState{name: object}
+	}
+	current := objectsWith(previous, deleted, unrelated)
+	before := objectsWith(previous, deleted)
+	after := objectsWith(updated, inserted)
+	live := current[name]
+	version := live.RecordsVersion()
+
+	if err := mergeSQLiteObjects(current, before, after); err != nil {
+		t.Fatal(err)
+	}
+	if got := live.RecordsVersion(); got != version+3 {
+		t.Errorf("record map version = %d, want %d after three writes", got, version+3)
+	}
+	records := current[name].Records
+	if len(records) != 3 || records[updatedID].Fields["Name"].String != "updated" ||
+		records[insertedID].ID != insertedID || records[unrelatedID].ID != unrelatedID {
+		t.Errorf("merged records = %v, want updated, inserted, and unrelated rows", records)
+	}
+}
+
+func TestSQLiteDeltaRecordMergeAdvancesVersion(t *testing.T) {
+	const updated, deleted, inserted, independent ID = "updated", "deleted", "inserted", "independent"
+	var before ObjectState
+	before.PutRecord(updated, Record{ID: updated})
+	before.PutRecord(deleted, Record{ID: deleted})
+
+	after := before.Clone()
+	after.PutRecord(updated, Record{ID: updated, Fields: map[string]Value{"Name": StringValue("Updated")}})
+	after.DeleteRecord(deleted)
+	after.PutRecord(inserted, Record{ID: inserted})
+
+	live := before.Clone()
+	live.PutRecord(independent, Record{ID: independent})
+	version := live.RecordsVersion()
+	current := map[string]ObjectState{"Account": live}
+	if err := mergeSQLiteObjects(current, map[string]ObjectState{"Account": before}, map[string]ObjectState{"Account": after}); err != nil {
+		t.Fatal(err)
+	}
+
+	merged := current["Account"]
+	if got := merged.RecordsVersion(); got != version+3 {
+		t.Errorf("records version = %d, want %d", got, version+3)
+	}
+	if len(merged.Records) != 3 || merged.Records[updated].Fields["Name"].String != "Updated" ||
+		merged.Records[inserted].ID != inserted || merged.Records[independent].ID != independent {
+		t.Error("record delta did not apply all three changes and preserve the independent row")
+	}
+}
+
 func TestSQLiteStoreAppliesMigrations(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "glade.db")
 	store, err := OpenSQLite(path)

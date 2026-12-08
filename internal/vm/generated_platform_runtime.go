@@ -207,10 +207,20 @@ func (vm *VM) generatedUnsupportedFamilyExplicitMethodError(method Method, recei
 		}
 		return nil, false
 
-	case "cartextension.checkoutcreateorder.createorder",
-		"lxscheduler.schedulerresources.getappointmentcandidates",
-		"lxscheduler.schedulerresources.getappointmentslots",
-		"commercepayments.authorizationresponse.setpaymentmethodtokenizationresponse",
+	case "cartextension.checkoutcreateorder.createorder":
+		if vm.testContext != nil && len(args) == 1 {
+			if err := vm.checkoutCreateOrderError(args[0]); err != nil {
+				return err, true
+			}
+		}
+		return newExceptionError("System.NullPointerException", method.Name+" requires non-null arguments"), true
+	case "lxscheduler.schedulerresources.getappointmentcandidates",
+		"lxscheduler.schedulerresources.getappointmentslots":
+		if !passiveGeneratedMethod(method) {
+			return nil, false
+		}
+		return newExceptionError("System.NullPointerException", method.Name+" requires non-null arguments"), true
+	case "commercepayments.authorizationresponse.setpaymentmethodtokenizationresponse",
 		"commercepayments.authorizationresponse.setretrycategory",
 		"commercepayments.authorizationresponse.setretrydecision",
 		"commercepayments.authorizationreversalresponse.setretrycategory",
@@ -240,6 +250,11 @@ func (vm *VM) generatedUnsupportedFamilyExplicitMethodError(method Method, recei
 		"commercepayments.saleresponse.setpaymentmethodtokenizationresponse",
 		"commercepayments.saleresponse.setretrycategory",
 		"commercepayments.saleresponse.setretrydecision":
+		// These DTO setters reject null; a supplied value goes through the
+		// normal typed setter so that the response retains it.
+		if len(args) == 1 && args[0].Kind != ValueNull {
+			return nil, false
+		}
 		return newExceptionError("System.NullPointerException", method.Name+" requires non-null arguments"), true
 	default:
 		return nil, false
@@ -477,7 +492,7 @@ func (vm *VM) constructGeneratedPlatformValue(typeName string, args []Value, nam
 		bindPassiveConstructorArgs(&object, ctor, ctorArgs)
 		vm.bindPassivePaymentConstructor(&object, ctor, ctorArgs)
 		bindCartValidationOutputRelatedEntity(&object, ctorArgs)
-		bindCommerceInventoryConstructorAliases(&object)
+		bindCommerceConstructorAliases(&object)
 		if err := vm.bindGeneratedPlatformNamedFields(&object, namedArgs); err != nil {
 			return Null, true, err
 		}

@@ -58,6 +58,8 @@ func (m *ComponentMeta) UnmarshalXML(d *xml.Decoder, start xml.StartElement) err
 	for _, element := range raw.Unknown {
 		switch element.XMLName.Local {
 		case "description": // Valid metadata text unused by the local renderer.
+		case "ai":
+			return &MetadataValidationError{Messages: []string{`AI metadata (the "ai" field) can no longer be added to components.`}}
 		default:
 			return &UnknownMetadataElementError{Element: element.XMLName.Local}
 		}

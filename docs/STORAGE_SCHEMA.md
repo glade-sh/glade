@@ -199,7 +199,9 @@ mutating request after it succeeds. If a REST create/update/delete, fixture load
 reset, composite insert, or Tooling `executeAnonymous` request fails, the server
 keeps the prior org state and does not save the failed mutation.
 
-The same database file can be prepared and inspected through the CLI:
+Run the following in your Salesforce DX project. Replace
+`fixtures/refinement-base.json` in both the CLI and REST examples with the path
+to your Glade storage fixture.
 
 ```bash
 glade db reset --db .glade/refinement-local.sqlite --json
@@ -275,9 +277,11 @@ to one fixture/org state and exists to make tests repeatable.
 ## Describe catalog import
 
 Captured org describe JSON can be converted into a local Glade schema without
-logging in to an org:
+logging in to an org. From your project root, use your captured describe
+catalog in place of `reports/org-describe.json`.
 
 ```bash
+mkdir -p schema
 glade schema import describe --input reports/org-describe.json --output schema/local.schema.json --project-cache .
 ```
 

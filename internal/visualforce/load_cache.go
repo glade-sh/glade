@@ -1,6 +1,8 @@
 package visualforce
 
 import (
+	"errors"
+	"slices"
 	"strings"
 	"sync/atomic"
 
@@ -42,8 +44,10 @@ func (m *memo[T]) get(key string, compute func() (T, error)) (T, error) {
 }
 
 type parsedIndex struct {
-	pages      []Page
-	components []Component
+	pages         []Page
+	components    []Component
+	retainedFiles map[string]bool
+	rejectedPages map[string]Page
 }
 
 // apexSourceParses counts Apex files parsed for expression validation and
@@ -86,12 +90,12 @@ func (c *loadCache) rejectedControllers(p project.Project, compilation *Controll
 	})
 }
 
-func (c *loadCache) customComponentProject(p project.Project) error {
-	if c == nil {
-		return validateCustomComponentProjectWith(p, nil)
+func (c *loadCache) customComponentProject(p project.Project, renderingPage bool) error {
+	if c == nil || renderingPage {
+		return validateCustomComponentProjectWith(p, c, renderingPage)
 	}
 	_, err := c.components.get(pageFilesKey(p)+"\x01"+apexFilesKey(p), func() (struct{}, error) {
-		return struct{}{}, validateCustomComponentProjectWith(p, c)
+		return struct{}{}, validateCustomComponentProjectWith(p, c, false)
 	})
 	return err
 }
@@ -109,20 +113,58 @@ func (c *loadCache) alternativeRenderingProject(p project.Project) error {
 // strictIndex parses every page and component of p with structure validation.
 // The parsed slices are shared between loads of the same file set; callers
 // copy them into a fresh Index before building lookups.
-func (c *loadCache) strictIndex(p project.Project, fallbackAPIVersion string) (parsedIndex, error) {
-	if c == nil {
-		return parseStrictIndex(p, fallbackAPIVersion)
+func (c *loadCache) strictIndex(p project.Project, fallbackAPIVersion string, renderPage *string) (parsedIndex, error) {
+	if c == nil || renderPage != nil {
+		return parseStrictIndex(p, fallbackAPIVersion, renderPage, renderPage != nil)
 	}
 	return c.parsed.get(pageFilesKey(p)+"\x01"+fallbackAPIVersion, func() (parsedIndex, error) {
-		return parseStrictIndex(p, fallbackAPIVersion)
+		return parseStrictIndex(p, fallbackAPIVersion, nil, true)
 	})
 }
 
-func parseStrictIndex(p project.Project, fallbackAPIVersion string) (parsedIndex, error) {
+// rejectedRenderPageError identifies a registration failure for the requested
+// page while preserving its diagnostic for the compiler and preview.
+type rejectedRenderPageError struct{ error }
+
+func (e rejectedRenderPageError) Unwrap() error { return e.error }
+
+func parseStrictIndex(p project.Project, fallbackAPIVersion string, renderPage *string, useAccepted bool) (parsedIndex, error) {
 	var parsed parsedIndex
+	var target string
+	if renderPage != nil && *renderPage != "" {
+		target = lookupKey(pageLookupName(*renderPage))
+		if !slices.ContainsFunc(p.VisualforcePageFiles, func(path string) bool {
+			return lookupKey(nameFromPath(path, ".page")) == target
+		}) {
+			target = lookupKey(stripPageNamespace(target))
+		}
+	}
 	for _, path := range p.VisualforcePageFiles {
 		page, err := parsePageFile(path, fallbackAPIVersion, p)
 		if err != nil {
+			if useAccepted {
+				if accepted, ok := previouslyAcceptedPage(p, page, err); ok {
+					parsed.pages = append(parsed.pages, accepted)
+					if parsed.retainedFiles == nil {
+						parsed.retainedFiles = make(map[string]bool)
+					}
+					parsed.retainedFiles[path] = true
+					continue
+				}
+			}
+			var featureErr pageAPIFeatureError
+			if renderPage != nil && (errors.As(err, &featureErr) || target != "" && isProcessingInstructionError(err)) {
+				if lookupKey(nameFromPath(path, ".page")) == target {
+					return parsedIndex{}, rejectedRenderPageError{err}
+				}
+				// Keep rejected declarations for reporting include failures and
+				// validating references in unrelated siblings.
+				if parsed.rejectedPages == nil {
+					parsed.rejectedPages = make(map[string]Page)
+				}
+				parsed.rejectedPages[path] = page
+				continue
+			}
 			return parsedIndex{}, err
 		}
 		parsed.pages = append(parsed.pages, page)

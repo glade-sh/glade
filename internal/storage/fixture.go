@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -27,6 +28,8 @@ type FixtureOrg struct {
 	Namespace  string   `json:"namespace,omitempty"`
 	DomainURL  string   `json:"domainUrl,omitempty"`
 	Features   []string `json:"features,omitzero"`
+	// Import Site capabilities without adding a synthetic LocalSite record.
+	SiteCapabilityOnly bool `json:"siteCapabilityOnly,omitempty"`
 }
 
 type FixtureObject struct {
@@ -77,6 +80,9 @@ func WriteFixture(w io.Writer, fixture Fixture) error {
 	if fixture.Version == "" {
 		fixture.Version = FixtureVersion
 	}
+	if fixture.Version != FixtureVersion {
+		return UnsupportedFixtureVersionError{Version: fixture.Version}
+	}
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
 	return enc.Encode(fixture)
@@ -107,6 +113,12 @@ func FixtureFromOrg(org OrgState) Fixture {
 		}
 		sort.Strings(ids)
 		fixtureObject := FixtureObject{Name: name}
+		// A full export carries the actual Site inventory. Restoring its
+		// capabilities must not create a fallback absent from that inventory.
+		if name == "Site" && (hasCanonicalFeature(org.Features, "Sites") || hasCanonicalFeature(org.Features, "Communities") || hasCanonicalFeature(org.Features, "NetworksEnabled")) {
+			_, hasLocal := object.Records[localSiteID]
+			fixture.Org.SiteCapabilityOnly = !hasLocal
+		}
 		for _, idText := range ids {
 			record := object.Records[ID(idText)]
 			fixtureRecord := FixtureRecord{
@@ -127,6 +139,19 @@ func FixtureFromOrg(org OrgState) Fixture {
 }
 
 func ApplyFixture(org *OrgState, fixture Fixture) error {
+	return applyFixture(org, fixture, true)
+}
+
+// ApplyAndDiscard applies a fixture whose field maps and values are exclusively
+// owned by the caller, as with a fresh ReadFixture result. The fixture is cleared
+// even on error because its field maps may have been modified or moved into org.
+func (f *Fixture) ApplyAndDiscard(org *OrgState) error {
+	fixture := *f
+	*f = Fixture{}
+	return applyFixture(org, fixture, false)
+}
+
+func applyFixture(org *OrgState, fixture Fixture, copyFields bool) error {
 	domainURL, err := NormalizeOrgDomainURL(fixture.Org.DomainURL)
 	if err != nil {
 		return fmt.Errorf("storage: fixture org domainUrl: %w", err)
@@ -151,12 +176,30 @@ func ApplyFixture(org *OrgState, fixture Fixture) error {
 	if fixture.Org.Namespace != "" {
 		org.Namespace = fixture.Org.Namespace
 	}
+	CanonicalizeObjectKeys(org)
 	if fixture.Org.Features != nil {
+		// Record the fixture's provenance before its shape applies, so object
+		// availability sees a standalone database throughout the import.
+		requested := slices.Concat(org.Metadata.FixtureFeatures, orgCapabilityFeatures(fixture.Org.Features))
+		if signature := canonicalFeatureSignature(requested); signature != "" {
+			org.Metadata.FixtureFeatures = strings.Split(signature, ",")
+		}
 		// Import identities before adding organization groups so an existing
 		// native group in the fixture is not duplicated by a generated seed.
-		applyOrgShape(org, fixture.Org.Features)
+		features := fixture.Org.Features
+		if fixture.Org.SiteCapabilityOnly {
+			features = append(slices.Clone(features), project.SiteCapabilityOnly)
+		}
+		applyOrgShape(org, features)
 	}
-	aliases := make(map[string]fixtureAlias)
+	// Aliases affect application only when a record resolves a field reference.
+	var aliases map[string]fixtureAlias
+	for _, fixtureObject := range fixture.Objects {
+		if slices.ContainsFunc(fixtureObject.Records, func(record FixtureRecord) bool { return len(record.FieldRefs) != 0 }) {
+			aliases = make(map[string]fixtureAlias)
+			break
+		}
+	}
 	assignedIDs := make([][]ID, len(fixture.Objects))
 	generator := NewIDGenerator(prefixesForOrg(*org))
 	generator.Sequences = copySequences(org.IDSequences)
@@ -192,7 +235,7 @@ func ApplyFixture(org *OrgState, fixture Fixture) error {
 				return err
 			}
 			assignedIDs[objectIndex][i] = id
-			if fixtureRecord.Alias != "" {
+			if aliases != nil && fixtureRecord.Alias != "" {
 				entry := fixtureAlias{Object: objectName, ID: id}
 				if _, ok := aliases[fixtureRecord.Alias]; ok {
 					aliases[fixtureRecord.Alias] = fixtureAlias{Object: "", ID: ""}
@@ -212,33 +255,67 @@ func ApplyFixture(org *OrgState, fixture Fixture) error {
 		}
 		object := org.Objects[objectName]
 		for i, fixtureRecord := range objectFixture.Records {
+			fields := fixtureRecord.Fields
+			if copyFields {
+				fields = cloneValues(fields)
+			}
 			record := Record{
 				ID:            assignedIDs[objectIndex][i],
 				Object:        objectName,
-				Fields:        cloneValues(fixtureRecord.Fields),
+				Fields:        fields,
 				ExplicitNulls: make(map[string]bool),
+			}
+			if len(record.Fields) > 1 && (len(fixtureRecord.ExplicitNulls) != 0 || len(fixtureRecord.FieldRefs) != 0) {
+				// Check the supplied values before exact-spelling overrides
+				// can remove one side of a case conflict.
+				supplied := record
+				supplied.Fields = maps.Clone(record.Fields)
+				if err := canonicalizeFixtureFieldCase(object.Definition, org.Namespace, &supplied); err != nil {
+					return err
+				}
 			}
 			for _, field := range fixtureRecord.ExplicitNulls {
 				record.ExplicitNulls[field] = true
 				delete(record.Fields, field)
 			}
-			for field, alias := range fixtureRecord.FieldRefs {
+			if len(fixtureRecord.FieldRefs) != 0 {
+				// Resolve references separately so a reference overrides a
+				// literal while two conflicting reference spellings still fail.
+				references := make(map[string]Value, len(fixtureRecord.FieldRefs))
+				for _, field := range slices.Sorted(maps.Keys(fixtureRecord.FieldRefs)) {
+					entry, err := resolveFixtureAlias(aliases, fixtureRecord.FieldRefs[field], objectName, field)
+					if err != nil {
+						return err
+					}
+					fieldName, resolved := ResolveFieldName(object.Definition, org.Namespace, field)
+					if !resolved {
+						fieldName = field
+					}
+					if err := validateFixtureReference(*org, objectName, object.Definition, fieldName, entry); err != nil {
+						return err
+					}
+					if existing, present := references[fieldName]; present && existing.ID != entry.ID {
+						return fmt.Errorf("storage: fixture %s %s has conflicting values for %s", record.Object, record.ID, fieldName)
+					}
+					references[fieldName] = IDValue(entry.ID)
+					if resolved {
+						maps.DeleteFunc(record.Fields, func(name string, _ Value) bool {
+							return strings.EqualFold(name, fieldName)
+						})
+						maps.DeleteFunc(record.ExplicitNulls, func(name string, _ bool) bool {
+							return strings.EqualFold(name, fieldName)
+						})
+					}
+					delete(record.ExplicitNulls, field)
+				}
 				if record.Fields == nil {
-					record.Fields = make(map[string]Value)
+					record.Fields = references
+				} else {
+					maps.Copy(record.Fields, references)
 				}
-				entry, err := resolveFixtureAlias(aliases, alias, objectName, field)
-				if err != nil {
-					return err
-				}
-				fieldName, ok := ResolveFieldName(object.Definition, org.Namespace, field)
-				if !ok {
-					fieldName = field
-				}
-				if err := validateFixtureReference(*org, objectName, object.Definition, fieldName, entry); err != nil {
-					return err
-				}
-				record.Fields[fieldName] = IDValue(entry.ID)
-				delete(record.ExplicitNulls, fieldName)
+			}
+			if err := canonicalizeFixtureFieldCase(object.Definition, org.Namespace, &record); err != nil {
+				return err
 			}
 			// Fields and explicit nulls are already owned by this record.
 			object.PutRecord(record.ID, record)
@@ -246,6 +323,7 @@ func ApplyFixture(org *OrgState, fixture Fixture) error {
 		org.Objects[objectName] = object
 	}
 	for object, sequence := range fixture.IDSequences {
+		object = CanonicalObjectKey(object)
 		if sequence > generator.Sequences[object] {
 			generator.Sequences[object] = sequence
 		}
@@ -258,8 +336,93 @@ func ApplyFixture(org *OrgState, fixture Fixture) error {
 	} else {
 		clearOrganizationFeatureFlagRecords(org)
 		ensureOrganizationGroups(org)
+		requested := slices.Concat(org.Metadata.FixtureFeatures, orgCapabilityFeatures(fixture.Org.Features))
+		if signature := canonicalFeatureSignature(requested); signature != "" {
+			org.Metadata.FixtureFeatures = strings.Split(signature, ",")
+		}
+	}
+	RefreshGeneratedCurrencyChoices(org)
+	return nil
+}
+
+// A fixture can spell a field in any case. Multiple spellings can describe
+// the same value, but a conflicting value must be corrected before saving.
+func canonicalizeFixtureFieldCase(definition ObjectDefinition, namespace string, record *Record) error {
+	for _, name := range slices.Sorted(maps.Keys(record.Fields)) {
+		canonical, ok := ResolveFieldName(definition, namespace, name)
+		if !ok || canonical == name || !strings.EqualFold(canonical, name) {
+			continue
+		}
+		value := record.Fields[name]
+		if existing, present := record.Fields[canonical]; present && !reflect.DeepEqual(existing, value) {
+			return fmt.Errorf("storage: fixture %s %s has conflicting values for %s", record.Object, record.ID, canonical)
+		}
+		record.Fields[canonical] = value
+		delete(record.Fields, name)
+	}
+	for _, name := range slices.Sorted(maps.Keys(record.ExplicitNulls)) {
+		canonical, ok := ResolveFieldName(definition, namespace, name)
+		if !ok || !strings.EqualFold(canonical, name) {
+			continue
+		}
+		// Explicit nulls override literal values regardless of field casing.
+		delete(record.Fields, canonical)
+		delete(record.ExplicitNulls, name)
+		record.ExplicitNulls[canonical] = true
 	}
 	return nil
+}
+
+// IsFixturePlaceholderDefinition recognizes the minimal schema created for an
+// undeclared fixture object, including the generated overlay a later seed adds.
+func IsFixturePlaceholderDefinition(definition ObjectDefinition) bool {
+	if len(definition.Fields) == 0 {
+		return true
+	}
+	featureSignature, overlaid := definition.Metadata[standardFieldsOverlayMarker]
+	if !overlaid || IsKnownStandardObject(definition.APIName) {
+		return false
+	}
+	placeholder := ObjectDefinition{APIName: definition.APIName, KeyPrefix: definition.KeyPrefix}
+	// A seed applies MultiCurrency to objects already present before it
+	// refreshes the standard fields. A later overlay can record that feature
+	// on objects created after the currency field was applied.
+	if field, hasCurrency := definition.Fields["CurrencyIsoCode"]; hasCurrency && featureSignatureHas(featureSignature, "MultiCurrency") {
+		// Reconstruct only currency choices supplied by the platform. An
+		// explicitly saved choice makes this a user-owned definition.
+		if hasStoredCurrencyChoices(field) {
+			return false
+		}
+		addMultiCurrencyField(&placeholder, field.PicklistValues)
+		// Older fixture placeholders predate the generated access flags.
+		if field.Nillable == nil && field.Createable == nil && field.Updateable == nil && len(field.PicklistValues) == 0 {
+			legacy := placeholder.Fields["CurrencyIsoCode"]
+			legacy.Nillable, legacy.Createable, legacy.Updateable = nil, nil, nil
+			placeholder.Fields["CurrencyIsoCode"] = legacy
+		}
+	}
+	EnsureStandardObjectFieldsForFeatures(&placeholder, strings.Split(featureSignature, ","))
+	// Runtime Flows saved on the object are not part of its fixture schema;
+	// a schema refresh carries them separately.
+	schema := definition
+	schema.FlowRules = nil
+	// Compare the persisted representations so omitted slices behave the
+	// same before and after SQLite loads a definition.
+	have, err := json.Marshal(schema)
+	if err != nil {
+		return false
+	}
+	want, err := json.Marshal(placeholder)
+	return err == nil && bytes.Equal(have, want)
+}
+
+// FixturePlaceholderBase returns a placeholder definition without the
+// capability fields an org shape added to it.
+func FixturePlaceholderBase(definition ObjectDefinition) ObjectDefinition {
+	if len(definition.Fields) == 0 {
+		return definition.Clone()
+	}
+	return ObjectDefinition{APIName: definition.APIName, KeyPrefix: definition.KeyPrefix}
 }
 
 func ensureFixtureObjectState(org *OrgState, objectName string, generator *IDGenerator) string {
@@ -420,21 +583,24 @@ func applyOrgShape(org *OrgState, features []string) {
 	if org == nil {
 		return
 	}
-	features = withoutStaticOnlyShapeFeatures(features)
-	org.ensureFeatureProfile()
+	seedSite := !slices.Contains(features, project.SiteCapabilityOnly)
+	features = orgCapabilityFeatures(features)
+	CanonicalizeObjectKeys(org)
+	personAccountsEnabled := org.HasFeature("PersonAccounts")
 	org.setFeatureProfile(append(append([]string(nil), org.Features...), features...))
 	clearOrganizationFeatureFlagRecords(org)
 	for _, f := range features {
 		switch canonicalFeatureName(f) {
 		case "PersonAccounts":
-			applyPersonAccounts(org)
+			applyPersonAccounts(org, !personAccountsEnabled)
+			personAccountsEnabled = true
 		case "MultiCurrency":
 			applyMultiCurrency(org)
 		case "Sites":
-			applySitesAndCommunities(org)
+			applySitesAndCommunities(org, seedSite)
 			ensureSitesGuestProfiles(org)
 		case "Communities", "NetworksEnabled":
-			applySitesAndCommunities(org)
+			applySitesAndCommunities(org, seedSite)
 		case "StateAndCountryPicklist":
 			applyStateAndCountryPicklist(org)
 		case "ContactsToMultipleAccounts":
@@ -468,13 +634,23 @@ func featureArgumentInt(feature string, fallback int) int {
 }
 
 func refreshOrgFeatureFields(org *OrgState) {
+	refreshOrgFeatureFieldsWithCatalog(org, spreadTemplateKey{}, nil)
+}
+
+func refreshOrgFeatureFieldsWithCatalog(org *OrgState, group spreadTemplateKey, fresh map[string]freshCatalogFields) {
 	signature := canonicalFeatureSignature(org.Features)
 	for name, object := range org.Objects {
-		if !standardObjectFieldsNeedWrite(object.Definition, signature) {
+		seed, ok := fresh[name]
+		original := ok && sameFieldMap(seed.fields, object.Definition.Fields)
+		if original && seed.shaped || !standardObjectFieldsNeedWrite(object.Definition, signature) {
 			continue
 		}
 		object.Definition = object.Definition.Clone()
 		EnsureStandardObjectFieldsForFeatures(&object.Definition, org.Features)
+		if original {
+			// Keep only freshly installed catalog fields that survived pruning.
+			rememberLegacySpreadDefinition(group, object.Definition)
+		}
 		org.Objects[name] = object
 	}
 	org.ClearRuntimeSchemaStamp()
@@ -485,17 +661,20 @@ func applyStandardFeature(org *OrgState, feature string) {
 	refreshOrgFeatureFields(org)
 }
 
-func applyPersonAccounts(org *OrgState) {
+func applyPersonAccounts(org *OrgState, newlyEnabled bool) {
 	EnsureStandardObject(org, "Account")
 	EnsureStandardObject(org, "Contact")
 	applyStandardFeature(org, "PersonAccounts")
 	account := org.Objects["Account"]
-	account.Definition.Relations = append(account.Definition.Relations, Relationship{
-		Field:              "PersonContactId",
-		ParentObjects:      []string{"Contact"},
-		ParentRelationship: "PersonContact",
-	})
-	org.Objects["Account"] = account
+	// Preserve the first-pass relationship shape when reapplying project features.
+	if newlyEnabled || !hasParentRelationship(account.Definition.Relations, "PersonContact") {
+		account.Definition.Relations = append(account.Definition.Relations, Relationship{
+			Field:              "PersonContactId",
+			ParentObjects:      []string{"Contact"},
+			ParentRelationship: "PersonContact",
+		})
+		org.Objects["Account"] = account
+	}
 	applyPersonAccountCustomFields(org)
 }
 
@@ -525,12 +704,71 @@ func applyMultiCurrency(org *OrgState) {
 // applyMultiCurrencyField gives one object the CurrencyIsoCode field shape a
 // multi-currency org carries. Lazily added catalog objects receive it on
 // materialization, as every object did when the shape was applied.
-func applyMultiCurrencyField(org *OrgState, name string) {
+func applyMultiCurrencyField(org *OrgState, name string) bool {
 	obj, ok := org.Objects[name]
-	if !ok || !multiCurrencyObjectSupportsCurrencyISOCode(obj.Definition) {
-		return
+	if !ok {
+		return false
 	}
-	existing, hasField := obj.Definition.Fields["CurrencyIsoCode"]
+	var choices []PicklistValue
+	if hasGeneratedCurrencyFacets(obj.Definition.APIName) {
+		choices = currencyTypeChoices(org)
+	}
+	if !addMultiCurrencyField(&obj.Definition, choices) {
+		return false
+	}
+	org.Objects[name] = obj
+	return true
+}
+
+func hasGeneratedCurrencyFacets(objectName string) bool {
+	// The spread also contains catalog relationship targets with custom
+	// suffixes. They do not establish a project-defined custom object.
+	return objectName == "FinanceTransaction" || (hasSuffixFold(objectName, "__c") && !IsKnownStandardObject(objectName))
+}
+
+func hasStoredCurrencyChoices(field Field) bool {
+	return field.PicklistValuesConfigured || slices.ContainsFunc(field.PicklistValues, func(entry PicklistValue) bool {
+		return !entry.CatalogSynthesized
+	})
+}
+
+// Older overlays could add a generated canonical field beside a saved
+// case variant. Keep explicit choices ahead of generated ones. Otherwise
+// retain the original variant when the overlay supplied the canonical copy.
+func canonicalizeCurrencyField(definition *ObjectDefinition) bool {
+	const canonical = "CurrencyIsoCode"
+	original := ""
+	for key := range definition.Fields {
+		if key != canonical && strings.EqualFold(key, canonical) && (original == "" || key < original) {
+			original = key
+		}
+	}
+	if original == "" {
+		return false
+	}
+	field := definition.Fields[original]
+	if exact, ok := definition.Fields[canonical]; ok && hasStoredCurrencyChoices(exact) {
+		field = exact
+	}
+	field.APIName = canonical
+	fields := maps.Clone(definition.Fields)
+	maps.DeleteFunc(fields, func(key string, _ Field) bool {
+		return key != canonical && strings.EqualFold(key, canonical)
+	})
+	fields[canonical] = field
+	definition.Fields = fields
+	return true
+}
+
+func addMultiCurrencyField(definition *ObjectDefinition, choices []PicklistValue) bool {
+	normalized := canonicalizeCurrencyField(definition)
+	const key = "CurrencyIsoCode"
+	existing, hasField := definition.Fields[key]
+	if !hasField {
+		if !multiCurrencyObjectSupportsCurrencyISOCode(*definition) {
+			return false
+		}
+	}
 	field := existing
 	field.APIName = "CurrencyIsoCode"
 	if field.Label == "" {
@@ -539,25 +777,25 @@ func applyMultiCurrencyField(org *OrgState, name string) {
 	field.Type = FieldPicklist
 	field.DisplayType = "PICKLIST"
 	field.DefaultedOnCreate = BoolFlag(true)
+	if hasGeneratedCurrencyFacets(definition.APIName) {
+		field = currencyFieldWithDescribeFacets(field, definition.APIName, choices)
+	}
 	// Currency defaults depend on the execution user and DML phase. Do not
 	// store a literal default that would change ordinary SObject field reads.
 	if hasField && reflect.DeepEqual(existing, field) {
-		return
+		return normalized
 	}
 	// Only the field map is written, and only one entry in it, so copy the
 	// map (Field values replace whole) instead of the whole definition. The
 	// definition may be shared with the spread template or other orgs.
-	fields := make(map[string]Field, len(obj.Definition.Fields)+1)
-	maps.Copy(fields, obj.Definition.Fields)
-	fields["CurrencyIsoCode"] = field
-	obj.Definition.Fields = fields
-	org.Objects[name] = obj
+	fields := make(map[string]Field, len(definition.Fields)+1)
+	maps.Copy(fields, definition.Fields)
+	fields[key] = field
+	definition.Fields = fields
+	return true
 }
 
 func multiCurrencyObjectSupportsCurrencyISOCode(definition ObjectDefinition) bool {
-	if _, hasCurrency := definition.Fields["CurrencyIsoCode"]; hasCurrency {
-		return true
-	}
 	objectName := strings.TrimSpace(definition.APIName)
 	if objectName == "" || hasSuffixFold(objectName, "__mdt") {
 		return false
@@ -577,7 +815,7 @@ func hasSuffixFold(value, suffix string) bool {
 	return len(value) >= len(suffix) && strings.EqualFold(value[len(value)-len(suffix):], suffix)
 }
 
-func applySitesAndCommunities(org *OrgState) {
+func applySitesAndCommunities(org *OrgState, seedSite bool) {
 	ensureObject(org, "Site", "0DM", map[string]Field{
 		"Name":          {APIName: "Name", Type: FieldString, Required: true},
 		"MasterLabel":   {APIName: "MasterLabel", Type: FieldString},
@@ -606,7 +844,7 @@ func applySitesAndCommunities(org *OrgState) {
 			"MemberId":  {APIName: "MemberId", Type: FieldReference, ReferenceTo: []string{"User"}, RelationshipName: "Member", Required: true},
 		})
 	}
-	ensureLocalSiteRecords(org)
+	ensureLocalSiteRecords(org, seedSite)
 }
 
 func applyStateAndCountryPicklist(org *OrgState) {
@@ -636,10 +874,9 @@ func applyPlatformCache(org *OrgState) {
 	})
 }
 
+const maxCustomAppSeeds = 50
+
 func applyAddCustomApps(org *OrgState, count int) {
-	if count <= 0 {
-		count = 1
-	}
 	ensureObject(org, "CustomApplication", "02u", map[string]Field{
 		"DeveloperName": {APIName: "DeveloperName", Type: FieldString, Required: true},
 		"Label":         {APIName: "Label", Type: FieldString},
@@ -652,12 +889,17 @@ func applyAddCustomApps(org *OrgState, count int) {
 		"Type":          {APIName: "Type", Type: FieldString},
 		"SortOrder":     {APIName: "SortOrder", Type: FieldInteger},
 	})
-	if count > 50 {
-		count = 50
-	}
-	for i := 1; i <= count; i++ {
-		appID := ID(fmt.Sprintf("02u000000000%03d", i))
-		developerName := fmt.Sprintf("LocalApp%d", i)
+	SeedAdditionalCustomApps(org, 0, max(1, count))
+}
+
+func customAppSeedIdentity(i int) (app, menu ID, developerName string) {
+	return ID(fmt.Sprintf("02u000000000%03d", i)), ID(fmt.Sprintf("0DS000000000%03d", i)), fmt.Sprintf("LocalApp%d", i)
+}
+
+// SeedAdditionalCustomApps materializes the slots added to a configured count.
+func SeedAdditionalCustomApps(org *OrgState, previous, count int) {
+	for i := previous + 1; i <= min(count, maxCustomAppSeeds); i++ {
+		appID, menuID, developerName := customAppSeedIdentity(i)
 		putSeedRecord(org, "CustomApplication", Record{
 			ID:     appID,
 			Object: "CustomApplication",
@@ -668,7 +910,7 @@ func applyAddCustomApps(org *OrgState, count int) {
 			},
 		})
 		putSeedRecord(org, "AppMenuItem", Record{
-			ID:     ID(fmt.Sprintf("0DS000000000%03d", i)),
+			ID:     menuID,
 			Object: "AppMenuItem",
 			Fields: map[string]Value{
 				"ApplicationId": IDValue(appID),
@@ -732,6 +974,7 @@ func EnsureDeterministicPlatformData(org *OrgState) {
 		"MasterLabel":          {APIName: "MasterLabel", Type: FieldString},
 		"LicenseDefinitionKey": {APIName: "LicenseDefinitionKey", Type: FieldString},
 		"TotalLicenses":        {APIName: "TotalLicenses", Type: FieldInteger},
+		"UsedLicenses":         {APIName: "UsedLicenses", Type: FieldInteger},
 	})
 	ensureObject(org, "UserLogin", "0Yw", map[string]Field{
 		"UserId": {
@@ -876,12 +1119,7 @@ func EnsureDeterministicPlatformData(org *OrgState) {
 
 	// Standard objects for schema describe probes (without record types; those are added by EnsureProbeSchemaData)
 	ensureObject(org, "Account", "001", map[string]Field{
-		"Name": {APIName: "Name", Type: FieldString, Required: true},
-		"Industry": {APIName: "Industry", Type: FieldPicklist, PicklistValues: []PicklistValue{
-			{Value: "Technology", Label: "Technology", Active: true},
-			{Value: "Finance", Label: "Finance", Active: true},
-			{Value: "Healthcare", Label: "Healthcare", Active: true},
-		}},
+		"Name":    {APIName: "Name", Type: FieldString, Required: true},
 		"Type":    {APIName: "Type", Type: FieldPicklist},
 		"Website": {APIName: "Website", Type: FieldString},
 		"Phone":   {APIName: "Phone", Type: FieldString},
@@ -909,7 +1147,7 @@ func EnsureDeterministicPlatformData(org *OrgState) {
 	customerCommunityLoginProfileID := ID("00e000000000008")
 	automatedProcessProfileID := ID("00e000000000009")
 	chatterFreeProfileID := ID("00e000000000011")
-	salesforceLicenseID := ID("100000000000001")
+	salesforceLicenseID := ID(DefaultSalesforceLicenseID)
 	// License 100000000000002 keeps its identity; native names the
 	// PID_Customer_Community_Login license "Customer Community Login".
 	customerCommunityLoginLicenseID := ID("100000000000002")
@@ -947,7 +1185,7 @@ func EnsureDeterministicPlatformData(org *OrgState) {
 			"FiscalYearStartMonth": IntegerValue(1),
 		},
 	})
-	putSeedRecord(org, "UserLicense", Record{
+	salesforceLicense := Record{
 		ID:     salesforceLicenseID,
 		Object: "UserLicense",
 		Fields: map[string]Value{
@@ -956,8 +1194,27 @@ func EnsureDeterministicPlatformData(org *OrgState) {
 			"MasterLabel":          StringValue("Salesforce"),
 			"LicenseDefinitionKey": StringValue("SFDC"),
 			"TotalLicenses":        IntegerValue(2),
+			// The seeded running user occupies one seat.
+			"UsedLicenses": IntegerValue(1),
 		},
-	})
+	}
+	// Preserve seat counts (or explicit nulls) supplied by an existing fixture
+	// under any casing.
+	storedSalesforceLicense, stored := org.Objects["UserLicense"].Records[salesforceLicenseID]
+	for _, field := range []string{"TotalLicenses", "UsedLicenses"} {
+		if _, present := storedSalesforceLicense.GetField(field); present || storedSalesforceLicense.HasExplicitNull(field) {
+			delete(salesforceLicense.Fields, field)
+		}
+	}
+	// Fixtures reuse this Id for other licenses, which get no used-seat default.
+	if stored {
+		for field, want := range map[string]string{"LicenseDefinitionKey": "SFDC", "Name": "Salesforce"} {
+			if got, present := storedSalesforceLicense.GetField(field); present && got.String != want {
+				delete(salesforceLicense.Fields, "UsedLicenses")
+			}
+		}
+	}
+	putSeedRecord(org, "UserLicense", salesforceLicense)
 	putSeedRecord(org, "UserLicense", Record{
 		ID:     customerCommunityLoginLicenseID,
 		Object: "UserLicense",
@@ -994,7 +1251,7 @@ func EnsureDeterministicPlatformData(org *OrgState) {
 	putSeedRecord(org, "Profile", Record{
 		ID:     profileID,
 		Object: "Profile",
-		Fields: bootstrapProfileSeedFields(profileID),
+		Fields: administratorSeedFields(org, "Profile", profileID, bootstrapProfileSeedFields(profileID)),
 	})
 	putSeedRecord(org, "Profile", Record{
 		ID:     minimumAccessProfileID,
@@ -1333,12 +1590,12 @@ func ensureLeadStatusData(org *OrgState) {
 		"IsDefault":   {APIName: "IsDefault", Type: FieldBoolean},
 		"SortOrder":   {APIName: "SortOrder", Type: FieldInteger},
 	})
-	for i, label := range []string{"Open - Not Contacted", "Working - Contacted", "Closed - Converted", "Closed - Not Converted"} {
+	for i, status := range standardLeadStatusPicklist {
 		putSeedRecord(org, "LeadStatus", Record{
 			ID: ID("01J" + leftPadBase36(uint64(i+1), 12)), Object: "LeadStatus",
 			Fields: map[string]Value{
-				"MasterLabel": StringValue(label), "ApiName": StringValue(label),
-				"IsConverted": BooleanValue(i == 2), "IsDefault": BooleanValue(i == 0),
+				"MasterLabel": StringValue(status.Value), "ApiName": StringValue(status.Value),
+				"IsConverted": BooleanValue(i == 2), "IsDefault": BooleanValue(status.Default),
 				"SortOrder": IntegerValue(int64(i + 1)),
 			},
 		})
@@ -1411,7 +1668,7 @@ const (
 // User and Standard Platform User use the inventory license ID the seeder gives
 // a fresh org; a profile seeded with another license is treated as changed.
 func bootstrapProfileSeedFields(id ID) map[string]Value {
-	const salesforce ID = "100000000000001"
+	const salesforce ID = DefaultSalesforceLicenseID
 	const communityLogin ID = "100000000000002"
 	switch id {
 	case ID(DefaultProfileID):
@@ -1552,7 +1809,14 @@ func ensureSitesGuestProfiles(org *OrgState) {
 	}
 }
 
-func ensureLocalSiteRecords(org *OrgState) {
+const localSiteID ID = "0DM000000000001"
+
+func ensureLocalSiteRecords(org *OrgState, seedSite bool) {
+	for _, site := range org.Objects["Site"].Records {
+		if site.Fields["SiteType"].String == "Visualforce" {
+			return
+		}
+	}
 	userID := ID(DefaultUserID)
 	guestID := ID("005000000000G01")
 	if _, ok := org.Objects["User"]; ok {
@@ -1572,8 +1836,11 @@ func ensureLocalSiteRecords(org *OrgState) {
 			},
 		})
 	}
+	if !seedSite {
+		return
+	}
 	putSeedRecord(org, "Site", Record{
-		ID:     "0DM000000000001",
+		ID:     localSiteID,
 		Object: "Site",
 		Fields: map[string]Value{
 			"Name":          StringValue("LocalSite"),
@@ -2103,12 +2370,12 @@ func copySequences(in map[string]uint64) map[string]uint64 {
 	return out
 }
 
-// withoutStaticOnlyShapeFeatures drops the static-gate markers. They describe
-// definitions the project does not name, so they never become org features.
-func withoutStaticOnlyShapeFeatures(features []string) []string {
+// Seed policy and static-only schema evidence are inputs to project loading.
+// Neither is an org capability.
+func orgCapabilityFeatures(features []string) []string {
 	var kept []string
 	for i, feature := range features {
-		if strings.HasPrefix(feature, project.StaticOnlyShapeFeaturePrefix) {
+		if feature == project.SiteCapabilityOnly || strings.HasPrefix(feature, project.StaticOnlyShapeFeaturePrefix) {
 			if kept == nil {
 				kept = append(make([]string, 0, len(features)), features[:i]...)
 			}

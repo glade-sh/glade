@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -86,15 +87,39 @@ func TestLazyInstallCounterResetsWithOrg(t *testing.T) {
 	}
 }
 
-// This small namespaced neighbor's digest was recorded at the pre-fix base.
+// The historical API 67 neighbor includes OutboundEngmtContentRsrc and
+// BusinessLicenseApplication. Declaring the application retains that complete
+// digest. A catalog-only application is absent from describe without its
+// feature or project schema (business_license_application_visibility/org.tsv).
 func TestGlobalDescribeNeighborMatchesBase(t *testing.T) {
-	org := namesOnlyDescribeOrg("source", []string{"Sites", "Quotes"}, "nsx")
-	source := namesOnlyProbeSource([]string{"Account", "Widget__c", "NoSuchObject"})
-	out := runNamesOnlyProbe(t, &org, false, "67.0", namesOnlyCaller{"owner", "nsx", "nsx"}, false, false, source)
-	got := fmt.Sprintf("%x", sha256.Sum256([]byte(out)))
-	const want = "d5589844944036a144b004208074a94906cfab82243562a4c7ead3d062ba450d"
-	if got != want {
-		t.Fatalf("neighbor digest = %s, base = %s", got, want)
+	source, ok := strings.CutSuffix(namesOnlyProbeSource([]string{"Account", "Widget__c", "NoSuchObject"}), "return out;\n")
+	if !ok {
+		t.Fatal("global describe probe does not end with its result")
+	}
+	for _, tc := range []struct {
+		name               string
+		declareApplication bool
+		want               string
+	}{
+		{"catalog only", false, "ecdbd1b54dfd64c97c320cb735f9c5333292dc3948f29e92fa13e5820e3933fd"},
+		{"project declares application", true, "8fd7b0839fe4969b04489ab2d9958b8743b5c7672df222904f34d9a8fb3b3959"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			org := namesOnlyDescribeOrg("source", []string{"Sites", "Quotes"}, "nsx")
+			if tc.declareApplication {
+				const name = "BusinessLicenseApplication"
+				storage.EnsureStandardObject(&org, name)
+				org.Objects[name] = storage.ProjectObjectState(org.Objects[name].Definition)
+			}
+			probe := source + fmt.Sprintf("System.assertEquals(%t, g.containsKey('BusinessLicenseApplication'));\nreturn out;", tc.declareApplication)
+			out := runNamesOnlyProbe(t, &org, false, "67.0", namesOnlyCaller{"owner", "nsx", "nsx"}, false, false, probe)
+			if strings.HasPrefix(out, "error: ") {
+				t.Fatal(out)
+			}
+			if got := fmt.Sprintf("%x", sha256.Sum256([]byte(out))); got != tc.want {
+				t.Fatalf("neighbor digest = %s, want %s", got, tc.want)
+			}
+		})
 	}
 }
 

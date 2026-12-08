@@ -20,7 +20,17 @@ func finalCollectionPrefixCandidate(target ir.Expr, name string, mapGet, field b
 	}
 	return target.Kind == ir.ExprCall && target.Callee == "get" && target.Operator == "[]" && len(target.Args) == 1 &&
 		target.Left != nil && target.Left.Kind == ir.ExprVariable && !strings.Contains(target.Left.Name, ".") &&
-		target.Args[0].Kind == ir.ExprVariable && !strings.ContainsAny(target.Args[0].Name, ".?")
+		(target.Args[0].Kind == ir.ExprVariable && !strings.ContainsAny(target.Args[0].Name, ".?") ||
+			IsSignedIntegerIndex(target.Args[0]))
+}
+
+// IsSignedIntegerIndex identifies an explicit unary sign on an Integer literal.
+func IsSignedIntegerIndex(expr ir.Expr) bool {
+	if expr.Kind != ir.ExprUnary || (expr.Operator != "+" && expr.Operator != "-") || expr.Left == nil || expr.Left.Kind != ir.ExprLiteral {
+		return false
+	}
+	_, err := strconv.ParseInt(expr.Left.Value, 10, 64)
+	return err == nil
 }
 
 // The captured rows reject the final numeric List<T>[] declaration,
@@ -80,43 +90,41 @@ func FinalCollectionArraySyntaxError(source string) *ApexSyntaxError {
 	return nil
 }
 
-// The captured row consumes ++ on a public Long field of an object reached through
-// a final Map<String,T> local. Native throws UnexpectedException rather than
-// returning a value. Statement increments, SObjects and carried list results
-// never enter this declaration-initializer boundary.
-func (vm *VM) finalCollectionIncrementResultError(inst ir.Instruction, result *Result) error {
+// Initializing a Long from ++map.get(key).field retains the receiver object.
+// Concatenation observes that object, while String.valueOf uses the Long overload.
+func (vm *VM) mapFieldIncrementReceiver(inst ir.Instruction, result *Result) (Value, bool) {
 	expr := inst.Expr
 	if inst.Op != ir.OpDeclare || !strings.EqualFold(inst.Type, "Long") || expr.Kind != ir.ExprCall || expr.Callee != "__prefix:++" || expr.Left == nil {
-		return nil
+		return Null, false
 	}
 	target := expr.Left
 	if target.Kind != ir.ExprCall || !strings.HasPrefix(target.Callee, "__field:") || target.Left == nil {
-		return nil
+		return Null, false
 	}
 	get := target.Left
 	if get.Kind != ir.ExprCall || get.Left != nil || len(get.Args) != 1 || get.Args[0].Kind != ir.ExprLiteral || !strings.HasPrefix(get.Args[0].Value, "'") {
-		return nil
+		return Null, false
 	}
 	root, method, ok := strings.Cut(get.Callee, ".")
-	if !ok || method != "get" || strings.Contains(root, ".") {
-		return nil
+	if !ok || !strings.EqualFold(method, "get") || strings.Contains(root, ".") {
+		return Null, false
 	}
 	actual, ok := vm.lookupGlobalName(root)
-	if !ok || !vm.finalLocals[actual] {
-		return nil
+	if !ok {
+		return Null, false
 	}
 	base, ok := genericBaseName(vm.VarTypes[actual])
 	args, typed := genericTypeArgs(vm.VarTypes[actual])
 	if !ok || !strings.EqualFold(base, "Map") || !typed || len(args) != 2 || !strings.EqualFold(args[0], "String") {
-		return nil
+		return Null, false
 	}
 	receiver, err := vm.eval(*get, result)
 	if err != nil || receiver.Kind != ValueObject {
-		return nil
+		return Null, false
 	}
 	field, owner, ok := vm.lookupField(receiver.Type, strings.TrimPrefix(target.Callee, "__field:"))
 	if !ok || !strings.EqualFold(owner, receiver.Type) || !strings.EqualFold(field.Type, "Long") || field.Access != "public" || field.Getter != nil || field.Setter != nil || methodHasModifier(field.Modifiers, "final") || methodHasModifier(field.Modifiers, "static") {
-		return nil
+		return Null, false
 	}
-	return newExceptionError("UnexpectedException", "Illegal arguments")
+	return receiver, true
 }

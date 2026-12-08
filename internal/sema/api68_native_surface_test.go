@@ -94,8 +94,9 @@ func TestSetOptionsBindType(t *testing.T) {
 	}
 }
 
-// api68_native versioning VERSION-DEPLOY-19/20/67/68: only the 19.0 class
-// deploys with the retirement warning.
+// NATIVE api68_native/versioning/org.tsv:VERSION-DEPLOY-19,
+// VERSION-DEPLOY-20, VERSION-DEPLOY-67 and VERSION-DEPLOY-68: only the
+// 19.0 class deploys with the retirement warning.
 func TestRetiringClassAPIVersionWarning(t *testing.T) {
 	for _, test := range []struct {
 		api  string
@@ -114,5 +115,23 @@ func TestRetiringClassAPIVersionWarning(t *testing.T) {
 		if warned != test.warn || result.HasErrors() {
 			t.Fatalf("%s warned=%t errors=%t: %v", test.api, warned, result.HasErrors(), result.Diagnostics)
 		}
+	}
+}
+
+// Uncaptured versions and class shapes keep the base's lack of retirement warning.
+func TestRetiringClassAPIVersionUncapturedNeighbors(t *testing.T) {
+	for _, tc := range []struct{ name, api, source string }{
+		{"earlier version", "18.0", `public class Probe { public static String run() { return 'V'; } }`},
+		{"private class", "19.0", `private class Probe { public static String run() { return 'V'; } }`},
+		{"different return type", "19.0", `public class Probe { public static Integer run() { return 1; } }`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			result := Analyze(api68SurfaceIndex(t, tc.api, "", tc.source))
+			for _, d := range result.Diagnostics {
+				if d.Code == "GLADESEMA_VERSION_RETIRING" {
+					t.Fatalf("uncaptured warning: %#v", result.Diagnostics)
+				}
+			}
+		})
 	}
 }

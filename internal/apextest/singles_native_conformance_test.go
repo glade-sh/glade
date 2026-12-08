@@ -17,36 +17,10 @@ func TestApexClassModifiedDatesNativeConformance(t *testing.T) {
 	runInnerTypeNativeConformance(t, "apex_class_modified_dates", "ClassDatesProbeTest", "62.0", "67.0")
 }
 
-// entity_definition_sosl: SOSL over EntityDefinition is a metadata search on
-// the label. Glob terms that fill the LIMIT or depend on the org's feature set
-// (the captured scratch org has fewer entities than Glade's catalog) are held
-// to a non-empty result within the limit; every other term is exact.
+// entity_definition_sosl: search matches labels in a Quotes-enabled Developer
+// org. The fixture sorts each returned group's names after applying LIMIT.
 func TestEntityDefinitionSoslNativeConformance(t *testing.T) {
-	runInnerTypeNativeConformanceWithComparison(t, "entity_definition_sosl", "EntitySoslProbeTest", func(t *testing.T, got, want any) {
-		gotMap, _ := got.(map[string]any)
-		wantMap, _ := want.(map[string]any)
-		if gotMap == nil || wantMap == nil || len(gotMap) != len(wantMap) {
-			t.Fatalf("native=%v; Glade=%v", want, got)
-		}
-		for key, wantShape := range wantMap {
-			gotShape, _ := gotMap[key].(map[string]any)
-			wantFields, _ := wantShape.(map[string]any)
-			if gotShape == nil || wantFields == nil {
-				t.Fatalf("%s: native=%v; Glade=%v", key, wantShape, gotMap[key])
-			}
-			wantRows, _ := wantFields["rows"].(float64)
-			gotRows, _ := gotShape["rows"].(float64)
-			if wantRows >= 10 {
-				if gotRows < 1 || gotRows > 15 {
-					t.Fatalf("%s: native rows=%v; Glade rows=%v", key, wantRows, gotRows)
-				}
-				continue
-			}
-			if !reflect.DeepEqual(gotShape, wantFields) {
-				t.Fatalf("%s: native=%v; Glade=%v", key, wantFields, gotShape)
-			}
-		}
-	}, "62.0", "67.0")
+	runInnerTypeNativeConformance(t, "entity_definition_sosl", "EntitySoslProbeTest", "62.0", "67.0")
 }
 
 // event_subscriber_object_access: an Apex platform event trigger runs as the

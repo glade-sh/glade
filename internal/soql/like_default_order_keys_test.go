@@ -181,7 +181,7 @@ func TestDefaultOrderLimitOffsetWindows(t *testing.T) {
 	var rows []row
 	for i := 0; i < 90; i++ {
 		id := storage.ID(fmt.Sprintf("001%012d", i+1))
-		name := names[(i*5)%len(names)]
+		name := "idx" + names[(i*5)%len(names)]
 		state.Records[id] = storage.Record{ID: id, Object: "Account", Fields: map[string]storage.Value{"Name": storage.StringValue(name), "BillingCity": storage.StringValue("x")}}
 		rows = append(rows, row{id, name})
 	}
@@ -190,7 +190,7 @@ func TestDefaultOrderLimitOffsetWindows(t *testing.T) {
 	for _, locale := range []string{"", "en_US"} {
 		for _, window := range [][2]int{{1, 0}, {2, 0}, {3, 0}, {7, 0}, {7, 2}, {5, 11}, {13, 4}, {20, 9}, {44, 0}, {44, 3}, {45, 0}, {89, 0}, {100, 0}, {10, 85}, {10, 95}, {30, 40}} {
 			limit, offset := window[0], window[1]
-			parsed, err := Parse(fmt.Sprintf("SELECT Id, Name FROM Account WHERE Name LIKE 'n%%' LIMIT %d OFFSET %d", limit, offset))
+			parsed, err := Parse(fmt.Sprintf("SELECT Id, Name FROM Account WHERE Name LIKE 'idx%%' LIMIT %d OFFSET %d", limit, offset))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -235,11 +235,11 @@ func TestDefaultOrderCapturedTextsMatchStoredTexts(t *testing.T) {
 		for i := 0; i < 60; i++ {
 			id := storage.ID(fmt.Sprintf("001%012d", i+1))
 			state.Records[id] = storage.Record{ID: id, Object: "Account", Fields: map[string]storage.Value{
-				"Name": storage.StringValue(names[(i*3)%len(names)]), "BillingCity": storage.StringValue("x"),
+				"Name": storage.StringValue("idx" + names[(i*3)%len(names)]), "BillingCity": storage.StringValue("x"),
 			}}
 			ids = append(ids, id)
 		}
-		query, err := Parse("SELECT Id, Name FROM Account WHERE Name LIKE 'n%'")
+		query, err := Parse("SELECT Id, Name FROM Account WHERE Name LIKE 'idx%'")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -269,7 +269,7 @@ func TestDefaultOrderCapturedTextsMatchStoredTexts(t *testing.T) {
 		}
 		for _, locale := range []string{"", "en_US"} {
 			for _, limit := range []string{"", " LIMIT 5", " LIMIT 9 OFFSET 4"} {
-				parsed, err := Parse("SELECT Id, Name FROM Account WHERE Name LIKE 'n%'" + limit)
+				parsed, err := Parse("SELECT Id, Name FROM Account WHERE Name LIKE 'idx%'" + limit)
 				if err != nil {
 					t.Fatal(err)
 				}

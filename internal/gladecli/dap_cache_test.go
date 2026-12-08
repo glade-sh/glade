@@ -1,14 +1,24 @@
 package gladecli
 
 import (
+	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/glade-sh/glade/internal/apextest"
+	"github.com/glade-sh/glade/internal/dap"
+	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/startupcache"
+	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 func TestLoadDAPStartupStateCachesReusesAndInvalidates(t *testing.T) {
@@ -132,7 +142,7 @@ func TestDAPRejectsPriorCacheVersions(t *testing.T) {
 	// Share the project within this invocation, including under -count.
 	root := t.TempDir()
 	writeTestProject(t, root)
-	for _, version := range []int{4, 5, 6, 18, 19, 20} {
+	for _, version := range []int{4, 5, 6, 18, 19, 20, 23, 24, 25, 27, 29} {
 		t.Run(fmt.Sprint(version), func(t *testing.T) {
 			if _, _, _, err := loadDAPStartupState(root); err != nil {
 				t.Fatal(err)
@@ -156,6 +166,355 @@ func TestDAPRejectsPriorCacheVersions(t *testing.T) {
 				t.Fatalf("cache version=%d want=%d", got.Version, dapCacheVersion)
 			}
 
+		})
+	}
+}
+
+func TestDAPLaunchRejectsMissingNamespacedFieldAfterCacheUpgrade(t *testing.T) {
+	root := t.TempDir()
+	writeTestProject(t, root)
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"67.0"}`)
+	const snapshot = `{"objects":[{"name":"Contact","fieldsComplete":true,"fields":[{"name":"LastName","type":"Text"}]}]}`
+	writeTestFile(t, filepath.Join(root, "snapshot.json"), snapshot)
+	writeTestFile(t, filepath.Join(root, "glade.yml"), fmt.Sprintf("project:\n  schemaSnapshot: snapshot.json\n  schemaSnapshotSHA256: %x\n", sha256.Sum256([]byte(snapshot))))
+	cachePath := filepath.Join(root, ".glade", "dap", "startup.json")
+	const field = "pkgone__NoSuchField__c"
+	const body = "List<Contact> rows = [SELECT " + field + " FROM Contact];"
+	want := soql.MissingColumnMessage(field, "Contact")
+
+	for _, state := range []string{"cold", "upgrade v23", "warm"} {
+		t.Run(state, func(t *testing.T) {
+			if state == "upgrade v23" {
+				old := readDAPCacheEntry(t, cachePath)
+				old.Version = 23
+				contact := old.Org.Objects["Contact"]
+				if !contact.Definition.CompleteFieldSnapshot {
+					t.Fatal("cold launch did not cache the complete Contact snapshot")
+				}
+				contact.Definition.CompleteFieldSnapshot = false
+				old.Org.Objects["Contact"] = contact
+				if err := startupcache.Write(&old, startupcache.SubdirDAP); err != nil {
+					t.Fatal(err)
+				}
+			}
+			inR, inW := io.Pipe()
+			defer inW.Close()
+			outR, outW := io.Pipe()
+			defer outR.Close()
+			done := make(chan error, 1)
+			go func() {
+				defer outW.Close()
+				done <- runDAP(context.Background(), []string{"--project", root}, inR, outW)
+			}()
+			messages := make(chan map[string]any, 16)
+			go readDAPMessages(t, outR, messages)
+			writeDAPRequest(t, inW, dap.CommandInitialize, 1, nil)
+			writeDAPRequest(t, inW, dap.CommandLaunch, 2, map[string]any{"source": body})
+			writeDAPRequest(t, inW, dap.CommandConfigurationDone, 3, nil)
+			output := waitForDAPTerminatedAndStderr(t, messages)
+			writeDAPRequest(t, inW, dap.CommandDisconnect, 4, nil)
+			_ = inW.Close()
+			select {
+			case err := <-done:
+				if err != nil {
+					t.Fatal(err)
+				}
+			case <-time.After(dapTestTimeout):
+				t.Fatal("DAP server did not stop")
+			}
+			if !strings.Contains(output, want) {
+				t.Fatalf("DAP stderr = %q, want %q", output, want)
+			}
+		})
+	}
+}
+
+func TestDAPStartupRebuildsSnapshotFromBeforeUsedLicensesSeed(t *testing.T) {
+	const api = "68.0"
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"68.0"}`)
+	program, err := vm.CompileAnonymousWithOptions(`
+List<UserLicense> licenses = [SELECT TotalLicenses, UsedLicenses FROM UserLicense WHERE Name = 'Salesforce'];
+Assert.areEqual(1, licenses.size());
+Assert.areEqual(2, licenses[0].TotalLicenses);
+Assert.areEqual(1, licenses[0].UsedLicenses);
+`, vm.CompileOptions{APIVersion: api})
+	if err != nil {
+		t.Fatal(err)
+	}
+	runQuery := func(wantRebuild bool) {
+		t.Helper()
+		org, _, version, index, err := loadDAPStartupStateWithIndex(context.Background(), root)
+		if err != nil || version != api {
+			t.Fatalf("load DAP startup: version=%q err=%v", version, err)
+		}
+		machine := vm.New(nil)
+		machine.SetOrg(&org)
+		machine.SetToolingExecuteAnonymous(true)
+		if _, err := machine.Execute(program); err != nil {
+			t.Fatal(err)
+		}
+		if rebuilt := index != nil; rebuilt != wantRebuild {
+			t.Fatalf("rebuilt startup state = %t, want %t", rebuilt, wantRebuild)
+		}
+	}
+
+	runQuery(true)
+	old := readDAPCacheEntry(t, filepath.Join(root, ".glade", "dap", "startup.json"))
+	// DAP used version 27 when the shared cache version was 16.
+	old.Version = 27
+	if err := startupcache.Write(&old, startupcache.SubdirDAP); err != nil {
+		t.Fatal(err)
+	}
+	runQuery(true)
+	runQuery(false)
+}
+
+func TestDAPCacheRejectsV23SOSL(t *testing.T) {
+	const api = "50.0"
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"50.0"}`)
+	source := filepath.Join(root, "force-app", "main", "classes", "SavedSOSLHelper.cls")
+	writeTestFile(t, source, `
+public class SavedSOSLHelper {
+  public static List<List<SObject>> findContacts() {
+    return [FIND 'Synthetic' IN ALL FIELDS RETURNING Contact(Id, Account.Name)];
+  }
+}
+`)
+	writeTestFile(t, source+"-meta.xml", `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+api+`</apiVersion><status>Active</status></ApexClass>`)
+	if _, _, _, err := loadDAPStartupState(root); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(root, ".glade", "dap", "startup.json")
+	old := readDAPCacheEntry(t, path)
+	old.Version = 23
+	// Reproduce the old compiler output while preserving the source manifest.
+	replaced := false
+	replaceProjection := func(method vm.Method) {
+		for i := range method.Program.Instructions {
+			expr := &method.Program.Instructions[i].Expr
+			if strings.Contains(expr.Value, "Account.Name") {
+				expr.Value = strings.Replace(expr.Value, "Account.Name", "Account . Name", 1)
+				replaced = true
+			}
+		}
+	}
+	for _, method := range old.Runtime.Methods {
+		replaceProjection(method)
+	}
+	for _, class := range old.Runtime.Classes {
+		if class.Name == "SavedSOSLHelper" {
+			for _, method := range class.Methods {
+				replaceProjection(method)
+			}
+		}
+	}
+	if !replaced {
+		t.Fatal("compiled SOSL projection was not found")
+	}
+	if err := startupcache.Write(&old, startupcache.SubdirDAP); err != nil {
+		t.Fatal(err)
+	}
+
+	program, err := vm.CompileAnonymousWithOptions(`
+Account account = new Account(Name='Synthetic');
+insert account;
+Contact contact = new Contact(LastName='Synthetic', AccountId=account.Id);
+insert contact;
+Test.setFixedSearchResults(new Id[]{contact.Id});
+List<List<SObject>> results = SavedSOSLHelper.findContacts();
+System.assertEquals(1, results.size());
+System.assertEquals(1, results[0].size());
+`, vm.CompileOptions{APIVersion: api})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, stage := range []struct {
+		name    string
+		rebuilt bool
+	}{
+		{"after v23 cache", true},
+		{"warm", false},
+	} {
+		t.Run(stage.name, func(t *testing.T) {
+			org, runtime, version, index, err := loadDAPStartupStateWithIndex(context.Background(), root)
+			if err != nil || version != api {
+				t.Fatalf("load DAP startup: version=%q err=%v", version, err)
+			}
+			machine := vm.New(nil)
+			machine.SetOrg(&org)
+			machine.EnableTestContext()
+			if err := apextest.RegisterCompiledProjectRuntimeForRequest(machine, runtime); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := machine.Execute(program); err != nil {
+				t.Fatal(err)
+			}
+			if (index != nil) != stage.rebuilt {
+				t.Fatalf("rebuilt startup state = %t, want %t", index != nil, stage.rebuilt)
+			}
+		})
+	}
+	if got := readDAPCacheEntry(t, path); got.Version != dapCacheVersion {
+		t.Fatalf("cache version=%d, want new version %d", got.Version, dapCacheVersion)
+	}
+}
+
+func TestDAPCacheRejectsV26FlooredTriggerVersion(t *testing.T) {
+	root := t.TempDir()
+	const api = "67.0"
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"67.0"}`)
+	base := filepath.Join(root, "force-app", "main", "default")
+	writeTestFile(t, filepath.Join(base, "objects", "DemoSetting__c", "DemoSetting__c.object-meta.xml"), `<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customSettingsType>Hierarchy</customSettingsType>
+    <label>Demo Setting</label>
+    <visibility>Public</visibility>
+</CustomObject>`)
+	triggerPath := filepath.Join(base, "triggers", "LegacyOrgDefault.trigger")
+	writeTestFile(t, triggerPath, `trigger LegacyOrgDefault on Account (before insert) {
+    for (Account row : Trigger.new) {
+        row.Description = String.valueOf(DemoSetting__c.getOrgDefaults() == null);
+    }
+}`)
+	writeTestFile(t, triggerPath+"-meta.xml", `<ApexTrigger xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>20.0</apiVersion><status>Active</status></ApexTrigger>`)
+
+	program, err := vm.CompileAnonymousWithOptions(`
+Account row = new Account(Name = 'Probe');
+insert row;
+System.assertEquals('true', [SELECT Description FROM Account WHERE Id = :row.Id].Description);
+`, vm.CompileOptions{APIVersion: api})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cachePath := filepath.Join(root, startupcache.SubdirDAP, "startup.json")
+	for _, stage := range []struct {
+		name    string
+		rebuilt bool
+	}{
+		{"cold", true},
+		{"upgrade v26", true},
+		{"warm", false},
+	} {
+		t.Run(stage.name, func(t *testing.T) {
+			if stage.name == "upgrade v26" {
+				old := readDAPCacheEntry(t, cachePath)
+				if len(old.Runtime.Triggers) != 1 {
+					t.Fatalf("cached triggers = %d, want 1", len(old.Runtime.Triggers))
+				}
+				old.Version = 26
+				// V26 stored only the floored API, without the saved API.
+				old.Runtime.Triggers[0].APIVersion = "50.0"
+				old.Runtime.Triggers[0].SavedAPIVersion = ""
+				if err := startupcache.Write(&old, startupcache.SubdirDAP); err != nil {
+					t.Fatal(err)
+				}
+			}
+			org, runtime, version, index, err := loadDAPStartupStateWithIndex(context.Background(), root)
+			if err != nil || version != api {
+				t.Fatalf("load DAP startup: version=%q err=%v", version, err)
+			}
+			machine := vm.New(nil)
+			machine.SetOrg(&org)
+			if err := apextest.RegisterCompiledProjectRuntimeForRequest(machine, runtime); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := machine.Execute(program); err != nil {
+				t.Fatal(err)
+			}
+			if (index != nil) != stage.rebuilt {
+				t.Fatalf("rebuilt startup state = %t, want %t", index != nil, stage.rebuilt)
+			}
+		})
+	}
+}
+
+func TestDAPCacheRejectsV28MissingClassSavedAPIVersion(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"67.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+	path := filepath.Join(root, "force-app/main/default/classes/LegacyChild.cls")
+	writeTestFile(t, filepath.Join(filepath.Dir(path), "Parent.cls"), "public virtual class Parent {}")
+	writeTestFile(t, path, "public class LegacyChild extends Parent {}")
+	writeTestFile(t, path+"-meta.xml", `<ApexClass><apiVersion>21.0</apiVersion><status>Active</status></ApexClass>`)
+	load := func(wantRebuild bool) {
+		t.Helper()
+		_, runtime, _, index, err := loadDAPStartupStateWithIndex(context.Background(), root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if (index != nil) != wantRebuild {
+			t.Fatalf("rebuilt DAP state = %t, want %t", index != nil, wantRebuild)
+		}
+		for _, class := range runtime.Classes {
+			if class.Name == "LegacyChild" {
+				if class.SavedAPIVersion != "21.0" {
+					t.Fatalf("child saved API version = %q, want 21.0", class.SavedAPIVersion)
+				}
+				return
+			}
+		}
+		t.Fatal("missing LegacyChild")
+	}
+
+	load(true)
+	old := readDAPCacheEntry(t, filepath.Join(root, startupcache.SubdirDAP, "startup.json"))
+	old.Version = 28
+	for i := range old.Runtime.Classes {
+		old.Runtime.Classes[i].SavedAPIVersion = ""
+	}
+	if err := startupcache.Write(&old, startupcache.SubdirDAP); err != nil {
+		t.Fatal(err)
+	}
+	load(true)
+	load(false)
+}
+
+func TestPrefixedMetadataExecutionAPI(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"68.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+	versions := map[string]string{"Prefixed": "v67.0", "Numeric": "67.0", "Current": "68.0"}
+	for name, api := range versions {
+		path := filepath.Join(root, "force-app/main/default/classes", name+".cls")
+		writeTestFile(t, path, "public class "+name+" { public static Boolean visible() { return Schema.getGlobalDescribe().containsKey('AssociatedLocationHistory'); } }")
+		writeTestFile(t, path+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion></ApexClass>")
+	}
+	// P0-new-objects/org.tsv records named Developer-org membership at 67 and 68.
+	program, err := vm.CompileAnonymous(`
+		System.assertEquals(false, Prefixed.visible(), 'v67.0');
+		System.assertEquals(false, Numeric.visible(), '67.0');
+		System.assertEquals(true, Current.visible(), '68.0');`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, dapRuntime, _, index, err := loadDAPStartupStateWithIndex(context.Background(), root)
+	if err != nil || index == nil {
+		t.Fatalf("cold DAP load: index present=%t, err=%v", index != nil, err)
+	}
+	org := storage.NewOrgState()
+	org.APIVersion = "68.0"
+	storage.ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper})
+	storage.EnsureStandardObject(&org, "AssociatedLocationHistory")
+	liveRuntime, err := apextest.CompileProjectRuntimeForRequestWithSourceDigests(*index, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, runtime := range map[string]apextest.CompiledProjectRuntime{"DAP": dapRuntime, "live": liveRuntime} {
+		t.Run(name, func(t *testing.T) {
+			machine := vm.New(nil)
+			machine.SetOrg(&org)
+			if err := apextest.RegisterCompiledProjectRuntimeForRequest(machine, runtime); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := machine.Execute(program); err != nil {
+				t.Error(err)
+			}
+			for _, method := range runtime.Methods {
+				want := versions[method.ClassName]
+				if method.SavedAPIVersion != want || method.APIVersion != strings.TrimPrefix(want, "v") {
+					t.Errorf("%s: saved=%q execution=%q, declared %q", method.Name, method.SavedAPIVersion, method.APIVersion, want)
+				}
+			}
 		})
 	}
 }

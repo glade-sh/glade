@@ -35,3 +35,309 @@ api	route	case	outcome	diagnostic
 67.0	anonymous	break_after_return_rejection	rejected	Break statement must be in loop
 67.0	named	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
 67.0	istest	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+50.0	istest	one_branch_boundary	accepted	-
+50.0	istest	both_return_boundary	accepted	-
+50.0	anonymous	both_return_rejection	accepted	-
+50.0	named	both_return_rejection	rejected	Unreachable statement
+50.0	istest	both_return_rejection	rejected	Unreachable statement
+50.0	anonymous	direct_return_rejection	accepted	-
+50.0	named	direct_return_rejection	rejected	Unreachable statement
+50.0	istest	direct_return_rejection	rejected	Unreachable statement
+50.0	anonymous	one_branch_boundary	accepted	-
+50.0	named	one_branch_boundary	accepted	-
+50.0	anonymous	both_return_boundary	accepted	-
+50.0	named	both_return_boundary	accepted	-
+50.0	anonymous	break_rejection	rejected	Break statement must be in loop
+50.0	named	break_rejection	rejected	Break statement must be in loop
+50.0	istest	break_rejection	rejected	Break statement must be in loop
+50.0	anonymous	break_after_return_rejection	rejected	Break statement must be in loop
+50.0	named	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+50.0	istest	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+51.0	istest	one_branch_boundary	accepted	-
+51.0	istest	both_return_boundary	accepted	-
+51.0	anonymous	both_return_rejection	accepted	-
+51.0	named	both_return_rejection	rejected	Unreachable statement
+51.0	istest	both_return_rejection	rejected	Unreachable statement
+51.0	anonymous	direct_return_rejection	accepted	-
+51.0	named	direct_return_rejection	rejected	Unreachable statement
+51.0	istest	direct_return_rejection	rejected	Unreachable statement
+51.0	anonymous	one_branch_boundary	accepted	-
+51.0	named	one_branch_boundary	accepted	-
+51.0	anonymous	both_return_boundary	accepted	-
+51.0	named	both_return_boundary	accepted	-
+51.0	anonymous	break_rejection	rejected	Break statement must be in loop
+51.0	named	break_rejection	rejected	Break statement must be in loop
+51.0	istest	break_rejection	rejected	Break statement must be in loop
+51.0	anonymous	break_after_return_rejection	rejected	Break statement must be in loop
+51.0	named	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+51.0	istest	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+52.0	istest	one_branch_boundary	accepted	-
+52.0	istest	both_return_boundary	accepted	-
+52.0	anonymous	both_return_rejection	accepted	-
+52.0	named	both_return_rejection	rejected	Unreachable statement
+52.0	istest	both_return_rejection	rejected	Unreachable statement
+52.0	anonymous	direct_return_rejection	accepted	-
+52.0	named	direct_return_rejection	rejected	Unreachable statement
+52.0	istest	direct_return_rejection	rejected	Unreachable statement
+52.0	anonymous	one_branch_boundary	accepted	-
+52.0	named	one_branch_boundary	accepted	-
+52.0	anonymous	both_return_boundary	accepted	-
+52.0	named	both_return_boundary	accepted	-
+52.0	anonymous	break_rejection	rejected	Break statement must be in loop
+52.0	named	break_rejection	rejected	Break statement must be in loop
+52.0	istest	break_rejection	rejected	Break statement must be in loop
+52.0	anonymous	break_after_return_rejection	rejected	Break statement must be in loop
+52.0	named	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+52.0	istest	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+53.0	istest	one_branch_boundary	accepted	-
+53.0	istest	both_return_boundary	accepted	-
+53.0	anonymous	both_return_rejection	accepted	-
+53.0	named	both_return_rejection	rejected	Unreachable statement
+53.0	istest	both_return_rejection	rejected	Unreachable statement
+53.0	anonymous	direct_return_rejection	accepted	-
+53.0	named	direct_return_rejection	rejected	Unreachable statement
+53.0	istest	direct_return_rejection	rejected	Unreachable statement
+53.0	anonymous	one_branch_boundary	accepted	-
+53.0	named	one_branch_boundary	accepted	-
+53.0	anonymous	both_return_boundary	accepted	-
+53.0	named	both_return_boundary	accepted	-
+53.0	anonymous	break_rejection	rejected	Break statement must be in loop
+53.0	named	break_rejection	rejected	Break statement must be in loop
+53.0	istest	break_rejection	rejected	Break statement must be in loop
+53.0	anonymous	break_after_return_rejection	rejected	Break statement must be in loop
+53.0	named	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+53.0	istest	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+54.0	istest	one_branch_boundary	accepted	-
+54.0	istest	both_return_boundary	accepted	-
+54.0	anonymous	both_return_rejection	accepted	-
+54.0	named	both_return_rejection	rejected	Unreachable statement
+54.0	istest	both_return_rejection	rejected	Unreachable statement
+54.0	anonymous	direct_return_rejection	accepted	-
+54.0	named	direct_return_rejection	rejected	Unreachable statement
+54.0	istest	direct_return_rejection	rejected	Unreachable statement
+54.0	anonymous	one_branch_boundary	accepted	-
+54.0	named	one_branch_boundary	accepted	-
+54.0	anonymous	both_return_boundary	accepted	-
+54.0	named	both_return_boundary	accepted	-
+54.0	anonymous	break_rejection	rejected	Break statement must be in loop
+54.0	named	break_rejection	rejected	Break statement must be in loop
+54.0	istest	break_rejection	rejected	Break statement must be in loop
+54.0	anonymous	break_after_return_rejection	rejected	Break statement must be in loop
+54.0	named	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+54.0	istest	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+55.0	istest	one_branch_boundary	accepted	-
+55.0	istest	both_return_boundary	accepted	-
+55.0	anonymous	both_return_rejection	accepted	-
+55.0	named	both_return_rejection	rejected	Unreachable statement
+55.0	istest	both_return_rejection	rejected	Unreachable statement
+55.0	anonymous	direct_return_rejection	accepted	-
+55.0	named	direct_return_rejection	rejected	Unreachable statement
+55.0	istest	direct_return_rejection	rejected	Unreachable statement
+55.0	anonymous	one_branch_boundary	accepted	-
+55.0	named	one_branch_boundary	accepted	-
+55.0	anonymous	both_return_boundary	accepted	-
+55.0	named	both_return_boundary	accepted	-
+55.0	anonymous	break_rejection	rejected	Break statement must be in loop
+55.0	named	break_rejection	rejected	Break statement must be in loop
+55.0	istest	break_rejection	rejected	Break statement must be in loop
+55.0	anonymous	break_after_return_rejection	rejected	Break statement must be in loop
+55.0	named	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+55.0	istest	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+56.0	istest	one_branch_boundary	accepted	-
+56.0	istest	both_return_boundary	accepted	-
+56.0	anonymous	both_return_rejection	accepted	-
+56.0	named	both_return_rejection	rejected	Unreachable statement
+56.0	istest	both_return_rejection	rejected	Unreachable statement
+56.0	anonymous	direct_return_rejection	accepted	-
+56.0	named	direct_return_rejection	rejected	Unreachable statement
+56.0	istest	direct_return_rejection	rejected	Unreachable statement
+56.0	anonymous	one_branch_boundary	accepted	-
+56.0	named	one_branch_boundary	accepted	-
+56.0	anonymous	both_return_boundary	accepted	-
+56.0	named	both_return_boundary	accepted	-
+56.0	anonymous	break_rejection	rejected	Break statement must be in loop
+56.0	named	break_rejection	rejected	Break statement must be in loop
+56.0	istest	break_rejection	rejected	Break statement must be in loop
+56.0	anonymous	break_after_return_rejection	rejected	Break statement must be in loop
+56.0	named	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+56.0	istest	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+57.0	istest	one_branch_boundary	accepted	-
+57.0	istest	both_return_boundary	accepted	-
+57.0	anonymous	both_return_rejection	accepted	-
+57.0	named	both_return_rejection	rejected	Unreachable statement
+57.0	istest	both_return_rejection	rejected	Unreachable statement
+57.0	anonymous	direct_return_rejection	accepted	-
+57.0	named	direct_return_rejection	rejected	Unreachable statement
+57.0	istest	direct_return_rejection	rejected	Unreachable statement
+57.0	anonymous	one_branch_boundary	accepted	-
+57.0	named	one_branch_boundary	accepted	-
+57.0	anonymous	both_return_boundary	accepted	-
+57.0	named	both_return_boundary	accepted	-
+57.0	anonymous	break_rejection	rejected	Break statement must be in loop
+57.0	named	break_rejection	rejected	Break statement must be in loop
+57.0	istest	break_rejection	rejected	Break statement must be in loop
+57.0	anonymous	break_after_return_rejection	rejected	Break statement must be in loop
+57.0	named	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+57.0	istest	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+58.0	istest	one_branch_boundary	accepted	-
+58.0	istest	both_return_boundary	accepted	-
+58.0	anonymous	both_return_rejection	accepted	-
+58.0	named	both_return_rejection	rejected	Unreachable statement
+58.0	istest	both_return_rejection	rejected	Unreachable statement
+58.0	anonymous	direct_return_rejection	accepted	-
+58.0	named	direct_return_rejection	rejected	Unreachable statement
+58.0	istest	direct_return_rejection	rejected	Unreachable statement
+58.0	anonymous	one_branch_boundary	accepted	-
+58.0	named	one_branch_boundary	accepted	-
+58.0	anonymous	both_return_boundary	accepted	-
+58.0	named	both_return_boundary	accepted	-
+58.0	anonymous	break_rejection	rejected	Break statement must be in loop
+58.0	named	break_rejection	rejected	Break statement must be in loop
+58.0	istest	break_rejection	rejected	Break statement must be in loop
+58.0	anonymous	break_after_return_rejection	rejected	Break statement must be in loop
+58.0	named	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+58.0	istest	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+59.0	istest	one_branch_boundary	accepted	-
+59.0	istest	both_return_boundary	accepted	-
+59.0	anonymous	both_return_rejection	accepted	-
+59.0	named	both_return_rejection	rejected	Unreachable statement
+59.0	istest	both_return_rejection	rejected	Unreachable statement
+59.0	anonymous	direct_return_rejection	accepted	-
+59.0	named	direct_return_rejection	rejected	Unreachable statement
+59.0	istest	direct_return_rejection	rejected	Unreachable statement
+59.0	anonymous	one_branch_boundary	accepted	-
+59.0	named	one_branch_boundary	accepted	-
+59.0	anonymous	both_return_boundary	accepted	-
+59.0	named	both_return_boundary	accepted	-
+59.0	anonymous	break_rejection	rejected	Break statement must be in loop
+59.0	named	break_rejection	rejected	Break statement must be in loop
+59.0	istest	break_rejection	rejected	Break statement must be in loop
+59.0	anonymous	break_after_return_rejection	rejected	Break statement must be in loop
+59.0	named	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+59.0	istest	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+60.0	istest	one_branch_boundary	accepted	-
+60.0	istest	both_return_boundary	accepted	-
+60.0	anonymous	both_return_rejection	accepted	-
+60.0	named	both_return_rejection	rejected	Unreachable statement
+60.0	istest	both_return_rejection	rejected	Unreachable statement
+60.0	anonymous	direct_return_rejection	accepted	-
+60.0	named	direct_return_rejection	rejected	Unreachable statement
+60.0	istest	direct_return_rejection	rejected	Unreachable statement
+60.0	anonymous	one_branch_boundary	accepted	-
+60.0	named	one_branch_boundary	accepted	-
+60.0	anonymous	both_return_boundary	accepted	-
+60.0	named	both_return_boundary	accepted	-
+60.0	anonymous	break_rejection	rejected	Break statement must be in loop
+60.0	named	break_rejection	rejected	Break statement must be in loop
+60.0	istest	break_rejection	rejected	Break statement must be in loop
+60.0	anonymous	break_after_return_rejection	rejected	Break statement must be in loop
+60.0	named	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+60.0	istest	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+61.0	istest	one_branch_boundary	accepted	-
+61.0	istest	both_return_boundary	accepted	-
+61.0	anonymous	both_return_rejection	accepted	-
+61.0	named	both_return_rejection	rejected	Unreachable statement
+61.0	istest	both_return_rejection	rejected	Unreachable statement
+61.0	anonymous	direct_return_rejection	accepted	-
+61.0	named	direct_return_rejection	rejected	Unreachable statement
+61.0	istest	direct_return_rejection	rejected	Unreachable statement
+61.0	anonymous	one_branch_boundary	accepted	-
+61.0	named	one_branch_boundary	accepted	-
+61.0	anonymous	both_return_boundary	accepted	-
+61.0	named	both_return_boundary	accepted	-
+61.0	anonymous	break_rejection	rejected	Break statement must be in loop
+61.0	named	break_rejection	rejected	Break statement must be in loop
+61.0	istest	break_rejection	rejected	Break statement must be in loop
+61.0	anonymous	break_after_return_rejection	rejected	Break statement must be in loop
+61.0	named	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+61.0	istest	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+63.0	istest	one_branch_boundary	accepted	-
+63.0	istest	both_return_boundary	accepted	-
+63.0	anonymous	both_return_rejection	accepted	-
+63.0	named	both_return_rejection	rejected	Unreachable statement
+63.0	istest	both_return_rejection	rejected	Unreachable statement
+63.0	anonymous	direct_return_rejection	accepted	-
+63.0	named	direct_return_rejection	rejected	Unreachable statement
+63.0	istest	direct_return_rejection	rejected	Unreachable statement
+63.0	anonymous	one_branch_boundary	accepted	-
+63.0	named	one_branch_boundary	accepted	-
+63.0	anonymous	both_return_boundary	accepted	-
+63.0	named	both_return_boundary	accepted	-
+63.0	anonymous	break_rejection	rejected	Break statement must be in loop
+63.0	named	break_rejection	rejected	Break statement must be in loop
+63.0	istest	break_rejection	rejected	Break statement must be in loop
+63.0	anonymous	break_after_return_rejection	rejected	Break statement must be in loop
+63.0	named	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+63.0	istest	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+64.0	istest	one_branch_boundary	accepted	-
+64.0	istest	both_return_boundary	accepted	-
+64.0	anonymous	both_return_rejection	accepted	-
+64.0	named	both_return_rejection	rejected	Unreachable statement
+64.0	istest	both_return_rejection	rejected	Unreachable statement
+64.0	anonymous	direct_return_rejection	accepted	-
+64.0	named	direct_return_rejection	rejected	Unreachable statement
+64.0	istest	direct_return_rejection	rejected	Unreachable statement
+64.0	anonymous	one_branch_boundary	accepted	-
+64.0	named	one_branch_boundary	accepted	-
+64.0	anonymous	both_return_boundary	accepted	-
+64.0	named	both_return_boundary	accepted	-
+64.0	anonymous	break_rejection	rejected	Break statement must be in loop
+64.0	named	break_rejection	rejected	Break statement must be in loop
+64.0	istest	break_rejection	rejected	Break statement must be in loop
+64.0	anonymous	break_after_return_rejection	rejected	Break statement must be in loop
+64.0	named	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+64.0	istest	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+65.0	istest	one_branch_boundary	accepted	-
+65.0	istest	both_return_boundary	accepted	-
+65.0	anonymous	both_return_rejection	accepted	-
+65.0	named	both_return_rejection	rejected	Unreachable statement
+65.0	istest	both_return_rejection	rejected	Unreachable statement
+65.0	anonymous	direct_return_rejection	accepted	-
+65.0	named	direct_return_rejection	rejected	Unreachable statement
+65.0	istest	direct_return_rejection	rejected	Unreachable statement
+65.0	anonymous	one_branch_boundary	accepted	-
+65.0	named	one_branch_boundary	accepted	-
+65.0	anonymous	both_return_boundary	accepted	-
+65.0	named	both_return_boundary	accepted	-
+65.0	anonymous	break_rejection	rejected	Break statement must be in loop
+65.0	named	break_rejection	rejected	Break statement must be in loop
+65.0	istest	break_rejection	rejected	Break statement must be in loop
+65.0	anonymous	break_after_return_rejection	rejected	Break statement must be in loop
+65.0	named	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+65.0	istest	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+66.0	istest	one_branch_boundary	accepted	-
+66.0	istest	both_return_boundary	accepted	-
+66.0	anonymous	both_return_rejection	accepted	-
+66.0	named	both_return_rejection	rejected	Unreachable statement
+66.0	istest	both_return_rejection	rejected	Unreachable statement
+66.0	anonymous	direct_return_rejection	accepted	-
+66.0	named	direct_return_rejection	rejected	Unreachable statement
+66.0	istest	direct_return_rejection	rejected	Unreachable statement
+66.0	anonymous	one_branch_boundary	accepted	-
+66.0	named	one_branch_boundary	accepted	-
+66.0	anonymous	both_return_boundary	accepted	-
+66.0	named	both_return_boundary	accepted	-
+66.0	anonymous	break_rejection	rejected	Break statement must be in loop
+66.0	named	break_rejection	rejected	Break statement must be in loop
+66.0	istest	break_rejection	rejected	Break statement must be in loop
+66.0	anonymous	break_after_return_rejection	rejected	Break statement must be in loop
+66.0	named	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+66.0	istest	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+68.0	istest	one_branch_boundary	accepted	-
+68.0	istest	both_return_boundary	accepted	-
+68.0	anonymous	both_return_rejection	accepted	-
+68.0	named	both_return_rejection	rejected	Unreachable statement
+68.0	istest	both_return_rejection	rejected	Unreachable statement
+68.0	anonymous	direct_return_rejection	accepted	-
+68.0	named	direct_return_rejection	rejected	Unreachable statement
+68.0	istest	direct_return_rejection	rejected	Unreachable statement
+68.0	anonymous	one_branch_boundary	accepted	-
+68.0	named	one_branch_boundary	accepted	-
+68.0	anonymous	both_return_boundary	accepted	-
+68.0	named	both_return_boundary	accepted	-
+68.0	anonymous	break_rejection	rejected	Break statement must be in loop
+68.0	named	break_rejection	rejected	Break statement must be in loop
+68.0	istest	break_rejection	rejected	Break statement must be in loop
+68.0	anonymous	break_after_return_rejection	rejected	Break statement must be in loop
+68.0	named	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement
+68.0	istest	break_after_return_rejection	rejected	Break statement must be in loop; Unreachable statement

@@ -1,0 +1,4 @@
+method	source_api	route	source
+post	62.0,67.0,68.0	named @IsTest(SeeAllData=true)	FeedElementTypeProbe.post
+siloed	62.0,67.0,68.0	named @IsTest	FeedElementTypeProbe.siloed
+construct	62.0,67.0,68.0	named @IsTest	FeedElementTypeProbe.construct

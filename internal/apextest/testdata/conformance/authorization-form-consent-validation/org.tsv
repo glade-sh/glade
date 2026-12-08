@@ -1,0 +1,5 @@
+id	api	route	observation
+missingFormText	62.0	istest	"{""statusCode"":""FIELD_CUSTOM_VALIDATION_EXCEPTION"",""message"":""Specify a valid value for Authorization Form Text and try again."",""fields"":[]}"
+missingFormText	67.0	istest	"{""statusCode"":""FIELD_CUSTOM_VALIDATION_EXCEPTION"",""message"":""Specify a valid value for Authorization Form Text and try again."",""fields"":[]}"
+clearedFormText	62.0	istest	"{""statusCode"":""FIELD_CUSTOM_VALIDATION_EXCEPTION"",""message"":""Specify a valid value for Authorization Form Text and try again.""}"
+clearedFormText	67.0	istest	"{""statusCode"":""FIELD_CUSTOM_VALIDATION_EXCEPTION"",""message"":""Specify a valid value for Authorization Form Text and try again.""}"

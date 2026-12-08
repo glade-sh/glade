@@ -14,8 +14,8 @@ import (
 // unrelated test is Glade's policy; it does not claim a failed deploy can run.
 func TestTriggerDependencyNativeConformance(t *testing.T) {
 	rows := sourceBoundaryRows(t, "case131")
-	if len(rows) != 12 {
-		t.Fatalf("native rows=%d, want 12", len(rows))
+	if len(rows) != 114 {
+		t.Fatalf("native rows=%d, want 114", len(rows))
 	}
 	t.Setenv("GLADE_HOME", t.TempDir())
 	t.Cleanup(EnableDiskCacheForTesting())
@@ -29,7 +29,7 @@ func TestTriggerDependencyNativeConformance(t *testing.T) {
 					Success  bool
 					Failures []struct {
 						FullName, ComponentType, Problem string
-						LineNumber                       int
+						LineNumber, ColumnNumber         int
 					}
 				}
 				if err := json.Unmarshal(row.Native, &native); err != nil {
@@ -43,7 +43,11 @@ func TestTriggerDependencyNativeConformance(t *testing.T) {
 					if _, exists := want[failure.FullName]; exists {
 						t.Fatalf("multiple native problems for %s", failure.FullName)
 					}
-					want[failure.FullName] = testreport.CompileProblem{Line: failure.LineNumber, Message: failure.Problem}
+					problem := testreport.CompileProblem{Line: failure.LineNumber, Message: failure.Problem}
+					if failure.ComponentType == "ApexTrigger" {
+						problem.Column = failure.ColumnNumber
+					}
+					want[failure.FullName] = problem
 				}
 				if native.Success != (len(want) == 0) {
 					t.Fatal("native deployment status disagrees with its Apex failures")
@@ -55,8 +59,9 @@ func TestTriggerDependencyNativeConformance(t *testing.T) {
 					}
 					for _, entry := range entries {
 						expected, exists := want[entry.ClassName]
-						if !exists || entry.Line != expected.Line || entry.Message != expected.Message {
-							t.Errorf("%s native %+v; Glade line=%d message=%q", entry.ClassName, expected, entry.Line, entry.Message)
+						if !exists || entry.Line != expected.Line || entry.Message != expected.Message ||
+							(expected.Column > 0 && entry.Column != expected.Column) {
+							t.Errorf("%s native %+v; Glade %d:%d %q", entry.ClassName, expected, entry.Line, entry.Column, entry.Message)
 						}
 						if len(entry.Problems) > 0 && (len(entry.Problems) != 1 || entry.Problems[0] != expected) {
 							t.Errorf("%s native has one problem %+v; Glade problems=%+v", entry.ClassName, expected, entry.Problems)

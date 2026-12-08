@@ -35,14 +35,17 @@ func TestValueSameHeaderAndBacking(t *testing.T) {
 		"text":                       func(value *Value) { value.Text = "changed" },
 		"hidden flag":                func(value *Value) { value.schemaIDConstructor = true },
 		"dependency literal origin":  func(value *Value) { value.dependencyClassLiteral = true },
+		"compound Address literal":   func(value *Value) { value.jsonCompoundAddressClassLiteral = true },
 		"generator buffer":           func(value *Value) { value.jsonGeneratorBuffer = &jsonGeneratorBuffer{} },
 		"loaded reference":           func(value *Value) { value.loadedReferenceSnapshot = &sobjectLoadedReferenceSnapshot{} },
+		"null label aliases":         func(value *Value) { value.aggregateNullLabelAliases = map[string]struct{}{"label": {}} },
 		"list map null key flag":     func(value *Value) { value.sobjectListNullMapKey = true },
 		"set ownership token":        func(value *Value) { value.primitiveSetState = &primitiveSetState{} },
 		"report empty dimension":     func(value *Value) { value.reportEmptyDimension = true },
 		"datetime week term":         func(value *Value) { value.datetimeWeekTerm = 18 },
 		"describe key-set text":      func(value *Value) { value.describeKeySetText = true },
 		"describe key-set read-only": func(value *Value) { value.describeKeySetReadOnly = true },
+		"empty currency display":     func(value *Value) { value.soqlEmptyCurrencyDisplay = true },
 	} {
 		t.Run(name, func(t *testing.T) {
 			candidate := base
@@ -62,8 +65,20 @@ func TestValueSameHeaderAndBacking(t *testing.T) {
 }
 
 func TestValueSameHeaderAndBackingGuardsValueFieldCount(t *testing.T) {
-	if got, want := reflect.TypeOf(Value{}).NumField(), 46; got != want {
+	if got, want := reflect.TypeOf(Value{}).NumField(), 50; got != want {
 		t.Fatalf("valueSameHeaderAndBacking must be updated for Value fields: got %d, want %d", got, want)
+	}
+}
+
+func TestSameCoercionRepresentationDistinguishesEmptyCurrencyDisplay(t *testing.T) {
+	plain := String("")
+	display := String("")
+	display.soqlEmptyCurrencyDisplay = true
+	if sameCoercionRepresentation(plain, display) {
+		t.Fatal("an empty currency display reads differently from plain empty text")
+	}
+	if !sameCoercionRepresentation(display, display) {
+		t.Fatal("identical empty currency displays should share a representation")
 	}
 }
 

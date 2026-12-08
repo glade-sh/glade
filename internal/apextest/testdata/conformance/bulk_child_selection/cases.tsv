@@ -1,0 +1,7 @@
+id	api	route	source	selector
+all	62.0	named @IsTest	BulkChildSelectionTest.allEligible	all candidate labels
+two	62.0	named @IsTest	BulkChildSelectionTest.twoEligible	Row 2 and Row 8
+all	67.0	named @IsTest	BulkChildSelectionTest.allEligible	all candidate labels
+two	67.0	named @IsTest	BulkChildSelectionTest.twoEligible	Row 2 and Row 8
+all	68.0	named @IsTest	BulkChildSelectionTest.allEligible	all candidate labels
+two	68.0	named @IsTest	BulkChildSelectionTest.twoEligible	Row 2 and Row 8

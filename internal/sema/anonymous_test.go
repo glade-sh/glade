@@ -26,6 +26,34 @@ func TestMultilineStringLiteralAvailableAcrossSupportedVersions(t *testing.T) {
 	}
 }
 
+// Salesforce API 67 accepted both forms in anonymous Apex and @IsTest.
+func TestObjectLocalDoesNotShadowClassLiteral(t *testing.T) {
+	const version = "67.0"
+	for _, tc := range []struct{ name, statement string }{
+		{"literal", `Type literal = Account.class; System.assertEquals('Account', literal.getName());`},
+		{"method call", `System.assertEquals('Account', Account.class.getName());`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			const local = `Object account = new Account();`
+			for _, body := range []string{tc.statement, local + "\n" + tc.statement} {
+				if result := AnalyzeAnonymous(typesys.Index{}, body, version); result.HasErrors() {
+					t.Errorf("anonymous %q: %#v", body, result.Diagnostics)
+				}
+				root := t.TempDir()
+				path := filepath.Join(root, "TypeLiteralTest.cls")
+				writeSemaFile(t, path, `@IsTest private class TypeLiteralTest { @IsTest static void probe() {`+body+`} }`)
+				index := typesys.Build(project.Project{Root: root, SourceAPIVersion: version, ApexFiles: []string{path}}, schema.Schema{})
+				if index.HasErrors() {
+					t.Fatalf("index errors: %#v", index.Diagnostics)
+				}
+				if result := Analyze(index); result.HasErrors() {
+					t.Errorf("@IsTest %q: %#v", body, result.Diagnostics)
+				}
+			}
+		})
+	}
+}
+
 func TestAnalyzeAnonymousRejectsNonSalesforcePatternSurface(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -155,5 +183,45 @@ func TestReferenceOnlySObjectTypeReadCompilesInNamedPositions(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+func TestAnonymousInsertAsyncAccountListNativeConformance(t *testing.T) {
+	const draft = "new Account(Name='Async validation')"
+	for _, version := range []string{"50.0", "58.0", "59.0", "60.0", "61.0", "68.0"} {
+		t.Run(version, func(t *testing.T) {
+			root := t.TempDir()
+			path := filepath.Join(root, "Callback.cls")
+			writeSemaFile(t, path, `public class Callback extends DataSource.AsyncSaveCallback {
+    public override void processSave(Database.SaveResult result) {}
+}`)
+			index := typesys.Build(project.Project{Root: root, SourceAPIVersion: version, ApexFiles: []string{path}}, schema.Schema{})
+			for _, tc := range []struct {
+				name, setup, argument string
+				rejected              bool
+			}{
+				{"direct", "List<Account> records = new List<Account>{" + draft + "};", "records", true},
+				{"erased", "List<SObject> records = new List<Account>{" + draft + "};", "records", false},
+				{"inline", "", "new List<Account>{" + draft + "}", true},
+			} {
+				if tc.name == "inline" && version != "60.0" {
+					continue
+				}
+				t.Run(tc.name, func(t *testing.T) {
+					source := tc.setup + "\nDatabase.insertAsync(" + tc.argument + ", new Callback(), AccessLevel.USER_MODE);"
+					result := AnalyzeAnonymous(index, source, version)
+					if !tc.rejected {
+						if result.HasErrors() {
+							t.Fatalf("unexpected diagnostics: %#v", result.Diagnostics)
+						}
+						return
+					}
+					if len(result.Diagnostics) != 1 || result.Diagnostics[0].Code != "GLADESEMA034" ||
+						result.Diagnostics[0].Message != "Argument must be of virtual sObject type." {
+						t.Fatalf("expected virtual sObject diagnostic: %#v", result.Diagnostics)
+					}
+				})
+			}
+		})
 	}
 }

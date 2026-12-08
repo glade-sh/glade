@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"slices"
 	"sort"
 	"strings"
 
@@ -19,6 +20,18 @@ func standardOptionalFieldEnabled(object, field, signature string) bool {
 		return standardFieldPolicyGateEnabled(gate, signature)
 	}
 	absent, _ := standardPolicyLookup(policy.absent, field)
+	if absent {
+		if groups, ok := standardPolicyLookup(policy.featureEnabledFields, field); ok {
+			if featureSignatureHas(signature, project.UnspecifiedStandardFieldShape) {
+				return true
+			}
+			for _, group := range groups {
+				if standardFieldPolicyFeaturesPresent(group, signature) {
+					return true
+				}
+			}
+		}
+	}
 	return !absent
 }
 
@@ -27,7 +40,7 @@ func standardOptionalFieldsNeedRepair(definition ObjectDefinition, signature str
 	if policy == nil {
 		return false
 	}
-	if _, recorded := definition.Metadata[standardConfiguredPolicyFields]; !recorded {
+	if _, recorded := definition.Metadata[standardConfiguredPolicyFields]; !recorded && !policy.featureOnly {
 		return true
 	}
 	if standardFieldPolicyHasRecordTypes(definition) {
@@ -67,6 +80,11 @@ func standardOptionalFieldsNeedRepair(definition ObjectDefinition, signature str
 			if name, ok := ResolveFieldName(definition, "", gate.Field.Name); ok && standardPolicyStubFieldNeedsRepair(definition, gate, name, definition.Fields[name]) {
 				return true
 			}
+		}
+	}
+	for name, groups := range policy.featureEnabledFields {
+		if _, add := standardFeatureEnabledFieldToAdd(definition, name, groups, signature); add {
+			return true
 		}
 	}
 	for name := range definition.Fields {
@@ -206,4 +224,76 @@ func StandardObjectFieldRequiresFeature(objectName, fieldName string) bool {
 		}
 	}
 	return false
+}
+
+// standardFeatureEnabledFieldToAdd returns the describe-catalog field that a
+// feature group switches on when the definition does not hold it yet. The
+// field name is the lower-cased key of the policy's feature_enabled_fields.
+func standardFeatureEnabledFieldToAdd(definition ObjectDefinition, name string, groups [][]string, signature string) (Field, bool) {
+	if featureSignatureHas(signature, project.UnspecifiedStandardFieldShape) {
+		// An unspecified shape keeps its earlier field list. A declared
+		// feature, including one from a dependency, can add its catalog fields.
+		enabled := slices.ContainsFunc(groups, func(group []string) bool {
+			return len(group) > 0 && !slices.Contains(group, project.UnspecifiedStandardFieldShape) &&
+				standardFieldPolicyFeaturesPresent(group, signature)
+		})
+		if !enabled {
+			return Field{}, false
+		}
+	}
+	if !standardOptionalFieldEnabledForDefinition(definition, name, signature) {
+		return Field{}, false
+	}
+	if _, exists := ResolveFieldName(definition, "", name); exists {
+		return Field{}, false
+	}
+	described, ok := standardDescribeFieldForName(definition.APIName, name)
+	if !ok {
+		return Field{}, false
+	}
+	return describeField(described), true
+}
+
+// standardFeatureOnlyPolicyConfigured reports whether the definition already
+// holds a field that the policy's feature groups switch on.
+func standardFeatureOnlyPolicyConfigured(policy *standardFieldPolicyObject, definition ObjectDefinition) bool {
+	for name := range definition.Fields {
+		if _, listed := standardPolicyLookup(policy.featureEnabledFields, name); listed {
+			return true
+		}
+	}
+	return false
+}
+
+// catalogOnlyFeatureField reports a feature-enabled field that neither the
+// stub overlay nor the generated schema supplies: only the describe catalog
+// holds it, so an unknown org shape never saw it.
+func (policy *standardFieldPolicyObject) catalogOnlyFeatureField(object, field string) bool {
+	if len(policy.featureEnabledFields) == 0 {
+		return false
+	}
+	policy.catalogOnlyOnce.Do(func() {
+		known := map[string]bool{}
+		stubs, _ := standardSObjectStubFieldsFor(object)
+		for name := range stubs {
+			known[strings.ToLower(name)] = true
+		}
+		if entry, ok := standardObjectCatalogEntryForName(object); ok {
+			for name := range entry.Definition.Fields {
+				known[strings.ToLower(name)] = true
+			}
+			for _, fields := range entry.FeatureFields {
+				for name := range fields {
+					known[strings.ToLower(name)] = true
+				}
+			}
+		}
+		policy.catalogOnly = map[string]bool{}
+		for name := range policy.featureEnabledFields {
+			if !known[name] {
+				policy.catalogOnly[name] = true
+			}
+		}
+	})
+	return policy.catalogOnly[strings.ToLower(field)]
 }

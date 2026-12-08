@@ -5,6 +5,8 @@ import (
 	"strings"
 )
 
+const expressionQuoteEntity = "&quot;"
+
 // normalizeExpressionQuotes rewrites double quotes that sit inside a {!...}
 // expression within a double-quoted attribute value to &quot;. Visualforce
 // accepts value="{!["1"="1"]}"; an HTML or XML tokenizer would end the value at
@@ -12,6 +14,11 @@ import (
 // single-quoted values are left alone, and an expression that does not close
 // before the next '<' is left alone so malformed source keeps its diagnostics.
 func normalizeExpressionQuotes(source string) string {
+	return normalizeExpressionQuotesWithOffsets(source, nil)
+}
+
+// When requested, record where each rewritten quote begins in the output.
+func normalizeExpressionQuotesWithOffsets(source string, quoteOffsets *[]int) string {
 	if !strings.Contains(source, `{!`) {
 		return source
 	}
@@ -54,11 +61,19 @@ func normalizeExpressionQuotes(source string) string {
 					if strings.HasPrefix(source[i:], "{!") {
 						if end := findExpressionTemplateEnd(source, i+2); end > 0 && !strings.Contains(source[i:end], "<") {
 							segment := source[i : end+1]
-							if strings.Contains(segment, `"`) {
+							for {
+								before, after, found := strings.Cut(segment, `"`)
+								out.WriteString(before)
+								if !found {
+									break
+								}
+								if quoteOffsets != nil {
+									*quoteOffsets = append(*quoteOffsets, out.Len())
+								}
+								out.WriteString(expressionQuoteEntity)
 								changed = true
-								segment = strings.ReplaceAll(segment, `"`, "&quot;")
+								segment = after
 							}
-							out.WriteString(segment)
 							i = end + 1
 							continue
 						}

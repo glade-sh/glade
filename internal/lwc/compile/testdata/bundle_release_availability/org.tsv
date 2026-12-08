@@ -1,0 +1,9 @@
+variant	deploy_status	first_error
+cond56	Succeeded	
+cond57	Succeeded	
+flow55	Succeeded	
+flow56	Succeeded	
+legacy56	Succeeded	
+legacy57	Succeeded	
+qa51	Succeeded	
+qa52	Succeeded	

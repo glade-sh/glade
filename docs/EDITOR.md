@@ -107,12 +107,15 @@ manage plugins, or open output.
 
 The default local data environment is `dev` at `.glade/envs/dev.sqlite`.
 `Glade: Execute Local Anonymous Apex`, CodeLens debug, and Test Explorer debug
-all pass the active DB to Glade:
+all pass the active DB to Glade. Run the equivalent commands for the default
+environment from the project root:
 
 ```bash
+project_root=.
+active_db=.glade/envs/dev.sqlite
 mkdir -p reports
-glade exec --project <root> --db <active-db> --log-out reports/exec.log "insert new Account(Name='local');"
-glade dap --project <root> --db <active-db>
+glade exec --project "$project_root" --db "$active_db" --log-out reports/exec.log "insert new Account(Name='local');"
+glade dap --project "$project_root" --db "$active_db"
 ```
 
 Configure more environments in workspace settings:
@@ -234,14 +237,16 @@ post processing:
 Try these command lines from a project with matching `.cls` files:
 
 ```bash
-glade debug parse --log logs/apex-debug.log --json
+glade debug parse --log logs/apex-debug.log
 glade debug profile --log logs/apex-debug.log
 glade debug explain --log logs/apex-debug.log --project .
 glade debug explain --log logs/apex-debug.log --project . --json
 glade debug editor --log logs/apex-debug.log --project . --json
-glade debug repro --log logs/apex-debug.log --project . > ReproTest.cls
+glade debug repro --log logs/apex-debug.log --project . > repro.apex
 glade debug replay --log logs/apex-debug.log --project . --json
-glade debug replay --log logs/apex-debug.log --project . --entry-index 12 --json
+# Set this to a replayable entry index from the editor map for your log.
+entry_index=2
+glade debug replay --log logs/apex-debug.log --project . --entry-index "$entry_index" --json
 ```
 
 Matching is conservative. `explain` will rank candidates by confidence and keep
@@ -249,8 +254,9 @@ the strongest links only. Confidence below `0.50` stays in JSON for tooling, but
 text output keeps the default threshold.
 
 `repro` uses the same annotations, SOQL object names, equality filters, DML row
-counts, code-unit entries, and exception stack frames. It writes Apex to stdout
-so the file can enter the local test loop after review.
+counts, code-unit entries, and exception stack frames. It writes Apex to
+stdout. After reviewing the generated Apex, save it in the project as a
+`.cls` file with the same name as the generated class.
 
 `editor` returns folding ranges, outline symbols, hovers, source links,
 semantic tokens, diagnostics, variables, and replay frames. VS Code uses that
@@ -532,8 +538,8 @@ checks.
 ```bash
 glade inspect definition --project . --symbol RefinementService
 glade inspect definition --project . --file force-app/main/default/classes/RefinementService.cls --line 6 --column 13
-glade inspect references --project . --symbol FileRow.label --json
-glade inspect references --project . --symbol FileRow.label --include-declaration
+glade inspect references --project . --symbol RefinementService.createFileRow --json
+glade inspect references --project . --symbol RefinementService.createFileRow --include-declaration
 glade refactor rename --project . --symbol RefinementService --to FileRefinementService --dry-run
 glade schema import describe --input reports/org-describe.json --project-cache .
 ```

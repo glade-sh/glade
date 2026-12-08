@@ -71,8 +71,9 @@ func IsCommonSObjectTypeName(name string) bool {
 
 func commonSObjectTypeNameLookup() map[string]bool {
 	commonSObjectTypeNameSetOnce.Do(func() {
-		commonSObjectTypeNameSet = make(map[string]bool, len(standardSObjectPrefixes))
-		for _, objectName := range standardSObjectPrefixes {
+		prefixes := standardSObjectPrefixes()
+		commonSObjectTypeNameSet = make(map[string]bool, len(prefixes))
+		for _, objectName := range prefixes {
 			if objectName = strings.TrimSpace(objectName); objectName != "" {
 				commonSObjectTypeNameSet[strings.ToLower(objectName)] = true
 			}
@@ -170,16 +171,8 @@ func DiscardRuntimePlatformIndexes() {
 	generatedPlatformMethodIndexCache.Reset()
 }
 
-func warmGeneratedPlatformRuntimeIndexes() {
-	_ = CommonSObjectTypeNames()
-	_ = generatedPlatformTypeIndexCache.Get(buildGeneratedPlatformTypeIndex)
-	_ = generatedPlatformMethodIndexCache.Get(buildGeneratedPlatformMethodIndex)
-}
-
-// PrewarmPlatformIndexes builds the shared platform indexes. The type and method
-// indexes are independent once the symbol view exists, so they are built
-// concurrently. Each index is still built exactly once behind its sync.Once.
-// It allocates on every call, so newVM keeps using the serial warm.
+// PrewarmPlatformIndexes prepares the shared platform lookup tables for
+// callers that need to control when the first build happens.
 func PrewarmPlatformIndexes() {
 	_ = typesys.StandardPlatformSymbolView()
 	var wg sync.WaitGroup
@@ -218,6 +211,7 @@ func buildGeneratedPlatformType(typ typesys.TypeSymbol, name string) generatedPl
 		Name:         name,
 		Kind:         typ.Kind,
 		SuperClass:   typ.SuperClass,
+		Interfaces:   append([]string(nil), typ.Interfaces...),
 		IsAbstract:   methodHasModifier(typ.Modifiers, "abstract"),
 		EnumHashBase: typ.EnumHashBase,
 		Fields:       make(map[string]Field),
@@ -315,9 +309,10 @@ func generatedPlatformRuntimeMethod(className string, member typesys.MemberSymbo
 }
 func buildCommonSObjectTypeNames() []string {
 	knownStandardObjects := storage.KnownStandardObjectNames()
-	names := make([]string, 0, len(standardSObjectPrefixes)+len(knownStandardObjects))
-	seen := make(map[string]bool, len(standardSObjectPrefixes)+len(knownStandardObjects))
-	for _, name := range standardSObjectPrefixes {
+	prefixes := standardSObjectPrefixes()
+	names := make([]string, 0, len(prefixes)+len(knownStandardObjects))
+	seen := make(map[string]bool, len(prefixes)+len(knownStandardObjects))
+	for _, name := range prefixes {
 		if !seen[name] {
 			names = append(names, name)
 			seen[name] = true

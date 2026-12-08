@@ -1,0 +1,7 @@
+id	api	route	observation
+missingPricebookEntry	62.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""field integrity exception: PricebookEntryId, unknown (versions 3.0 and higher must specify pricebook entry id, others must specify product id)"",""fields"":[""PricebookEntryId"",""unknown""]}"
+missingPricebookEntry	67.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""field integrity exception: PricebookEntryId, unknown (versions 3.0 and higher must specify pricebook entry id, others must specify product id)"",""fields"":[""PricebookEntryId"",""unknown""]}"
+missingPricesAndPricebookEntry	62.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""field integrity exception: TotalPrice (total price must be specified)"",""fields"":[""TotalPrice""]}"
+missingPricesAndPricebookEntry	67.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""field integrity exception: TotalPrice (total price must be specified)"",""fields"":[""TotalPrice""]}"
+nonReductionOriginalOrder	62.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""You can specify Original Order on reduction orders only."",""fields"":[]}"
+nonReductionOriginalOrder	67.0	istest	"{""statusCode"":""FIELD_INTEGRITY_EXCEPTION"",""message"":""You can specify Original Order on reduction orders only."",""fields"":[]}"

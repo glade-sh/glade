@@ -1,0 +1,34 @@
+# Queried child relationships on parent insert
+
+Captured 2026-11-30, 14:38–14:42 UTC, in a fresh Developer Edition scratch
+org. The definition requested no optional features or settings. The scratch
+administrator ran the probes with standard Account, Contact and Opportunity
+metadata, without additional permission sets, triggers or flows.
+
+The probe class and its named test class were deployed at source APIs 62.0,
+67.0 and 68.0. Class names carried an API suffix so the versions could coexist.
+For each row in cases.tsv, a fresh anonymous transaction called the named
+method at the matching API using sf apex run. Each operation emitted its
+label and value. The org.tsv columns preserve the row order and decoded
+debug values. Id comparisons were recorded as booleans.
+
+Three named @IsTest methods per API then called the same probe and asserted
+the count and value of every captured row. All nine passed with synchronous
+sf apex run test. Each pair of routes shares the outcomes in org.tsv.
+
+The populated Contacts list has one entry on both the loaded Account and
+its deep clone. The describe field is AccountId. Omitting the subquery
+throws on both reads. An empty subquery returns null on both. The clone's
+new parent Id is initially null as requested by preserveId=false.
+
+At API 62.0 the default parent insert succeeds. Clearing the child Id,
+setting its AccountId through the field token and inserting the child also
+succeed. At APIs 67.0 and 68.0 the first default DML failure is the parent
+insert, before child mutation. It names Contacts. The probe records that
+exception before rollback. The explicit-mode rows isolate the failure to
+user-mode insert with a populated child relationship. The query with two
+populated relationships names both fields in the same order for either
+subquery order.
+
+On the pinned build the API 67.0 named childDml method produced 25 rows.
+Salesforce produced 20. The first difference was insert.parent.

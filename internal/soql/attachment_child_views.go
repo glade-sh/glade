@@ -250,21 +250,29 @@ func executeAttachmentViewQuery(org storage.OrgState, definition storage.ObjectD
 		}
 		cache = cache.attachmentSources
 	}
+	sourceContext := context
+	if sourceVisible := context.AttachmentViewSourceVisible; sourceVisible != nil {
+		sourceContext.ChildRecordVisible = func(objectName string, record storage.Record) bool {
+			return sourceVisible(objectName, record) &&
+				(context.ChildRecordVisible == nil || context.ChildRecordVisible(objectName, record))
+		}
+	}
 	sources := plan.sources
 	if !plan.sourcesPrepared {
 		note, attachment, link := child, child, child
 		note.Relationship = "Notes"
 		attachment.Relationship = "Attachments"
-		sources = []attachmentViewSource{{child: note}, {child: attachment}}
 		if viewName == "CombinedAttachment" {
 			link.Relationship = "ContentDocumentLinks"
 			link.Query.Fields = []string{"Id", "ContentDocumentId"}
-			sources = append(sources, attachmentViewSource{child: link})
+			sources = []attachmentViewSource{{child: note}, {child: attachment}, {child: link}}
+		} else {
+			sources = []attachmentViewSource{{child: attachment}, {child: note}}
 		}
 	}
 	for _, source := range sources {
 		if !plan.sourcesPrepared {
-			prepared, err := prepareChildRelationshipQuery(org, definition, source.child, cache, context, true)
+			prepared, err := prepareChildRelationshipQuery(org, definition, source.child, cache, sourceContext, true)
 			if err != nil {
 				return nil, true, err
 			}
@@ -284,7 +292,7 @@ func executeAttachmentViewQuery(org storage.OrgState, definition storage.ObjectD
 		if source.index != nil && len(source.index[parentKey]) == 0 {
 			continue
 		}
-		rows, err := executeChildRelationshipRows(org, definition, parent, source.child, cache, context, true)
+		rows, err := executeChildRelationshipRows(org, definition, parent, source.child, cache, sourceContext, true)
 		if err != nil {
 			return nil, true, err
 		}

@@ -6,12 +6,14 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
@@ -30,7 +32,7 @@ func TestReferencesReadOnlyCandidateFiles(t *testing.T) {
 		idx.Types = append(idx.Types, typesys.TypeSymbol{File: p})
 	}
 	h := NewHandler(idx).snapshot()
-	files := h.referenceCandidates("Needle")
+	files := h.referenceCandidates("Needle").files
 	if len(files) != 2 {
 		t.Fatalf("got %d candidates, want 2", len(files))
 	}
@@ -63,7 +65,7 @@ func TestReferenceLocationsEqualFullScan(t *testing.T) {
 	h := NewHandler(idx).snapshot()
 	for _, name := range []string{"needle", "File42", "missing", "NeedleSuffix"} {
 		var want []Location
-		for _, p := range h.sourceFiles() {
+		for _, p := range h.allReferenceSources().files {
 			text, ok := h.documentText(p)
 			if !ok {
 				t.Fatal(p)
@@ -96,6 +98,509 @@ func TestReferencesSeeUnsavedAndExternalEdits(t *testing.T) {
 	}
 	if got := h.snapshot().referenceLocations("Needle"); len(got) != 2 {
 		t.Fatalf("got %#v", got)
+	}
+}
+
+func TestReferencesExcludeFieldDeclarationInAliasedBuffer(t *testing.T) {
+	const source = "public class Buffer {\n    Integer needle;\n    Integer read() { return needle; }\n}"
+	project, uris := overlayServeProject(t, map[string]string{"Buffer": source})
+	index := typesys.Build(project, schema.Schema{})
+	if index.HasErrors() {
+		t.Fatal(index.Diagnostics)
+	}
+	h := NewHandler(index)
+	defer h.parser.Close()
+	alias := DocumentURI(strings.Replace(string(uris["Buffer"]), "file://", "file://localhost", 1))
+	h.applyOpen(DidOpenTextDocumentParams{TextDocument: TextDocumentItem{URI: alias, Text: source}})
+	decl := Location{URI: alias, Range: Range{Start: Position{Line: 1, Character: 12}, End: Position{Line: 1, Character: 18}}}
+	use := Location{URI: alias, Range: Range{Start: Position{Line: 2, Character: 28}, End: Position{Line: 2, Character: 34}}}
+	params := ReferenceParams{TextDocument: TextDocumentIdentifier{URI: alias}, Position: use.Range.Start}
+	if got := h.References(params); !reflect.DeepEqual(got, []Location{use}) {
+		t.Errorf("references excluding declaration = %#v, want %#v", got, []Location{use})
+	}
+	params.Context.IncludeDeclaration = true
+	if got := h.References(params); !reflect.DeepEqual(got, []Location{decl, use}) {
+		t.Errorf("references including declaration = %#v, want %#v", got, []Location{decl, use})
+	}
+}
+
+func TestRenameWithConflictingAliasText(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "Needle.cls")
+	if err := os.WriteFile(path, []byte("class Needle {}"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	h := NewHandler(typesys.Index{Types: []typesys.TypeSymbol{{Name: "Needle", File: path}}})
+	defer h.parser.Close()
+	uri := uriFromPath(filepath.Join(dir, "Buffer.cls"))
+	alias := DocumentURI(strings.Replace(string(uri), "file://", "file://localhost", 1))
+	const reference = "class Buffer { Needle value; }"
+	h.applyOpen(DidOpenTextDocumentParams{TextDocument: TextDocumentItem{URI: uri, Text: "class Buffer {}"}})
+	h.applyOpen(DidOpenTextDocumentParams{TextDocument: TextDocumentItem{URI: alias, Text: reference}})
+	params := RenameParams{TextDocument: TextDocumentIdentifier{URI: uriFromPath(path)}, Position: Position{Character: 6}, NewName: "Replacement"}
+	if got := h.Rename(params); got != nil {
+		t.Errorf("rename with conflicting buffers = %#v, want nil", got)
+	}
+	_, err := h.applyChange(DidChangeTextDocumentParams{
+		TextDocument:   VersionedTextDocumentIdentifier{URI: uri, Version: 2},
+		ContentChanges: []TextDocumentContentChangeEvent{{Text: reference}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := &WorkspaceEdit{Changes: map[DocumentURI][]TextEdit{
+		params.TextDocument.URI: {{Range: Range{Start: Position{Character: 6}, End: Position{Character: 12}}, NewText: params.NewName}},
+		uri:                     {{Range: Range{Start: Position{Character: 15}, End: Position{Character: 21}}, NewText: params.NewName}},
+	}}
+	if got := h.Rename(params); !reflect.DeepEqual(got, want) {
+		t.Errorf("rename with matching buffers = %#v, want %#v", got, want)
+	}
+}
+
+func TestRenameIgnoresConflictingAliasesWithoutReferences(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "Needle.cls")
+	if err := os.WriteFile(path, []byte("class Needle {}"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	h := NewHandler(typesys.Index{Types: []typesys.TypeSymbol{{Name: "Needle", File: path}}})
+	defer h.parser.Close()
+	uri := uriFromPath(filepath.Join(dir, "Buffer.cls"))
+	alias := DocumentURI(strings.Replace(string(uri), "file://", "file://localhost", 1))
+	h.applyOpen(DidOpenTextDocumentParams{TextDocument: TextDocumentItem{URI: uri, Text: "class Buffer {}"}})
+	h.applyOpen(DidOpenTextDocumentParams{TextDocument: TextDocumentItem{URI: alias, Text: "class Buffer { Integer x; }"}})
+	params := RenameParams{TextDocument: TextDocumentIdentifier{URI: uriFromPath(path)}, Position: Position{Character: 6}, NewName: "Replacement"}
+	want := &WorkspaceEdit{Changes: map[DocumentURI][]TextEdit{
+		params.TextDocument.URI: {{Range: Range{Start: Position{Character: 6}, End: Position{Character: 12}}, NewText: params.NewName}},
+	}}
+	if got := h.Rename(params); !reflect.DeepEqual(got, want) {
+		t.Errorf("rename with unrelated conflicting buffers = %#v, want %#v", got, want)
+	}
+}
+
+func TestRenameQualifiedNameScansAliasedIndexPathsOnce(t *testing.T) {
+	// The declaration file is unavailable, so the cursor name comes from the
+	// index and contains a dot, which scans every indexed file. The
+	// referencing file is indexed under its path and under a localhost URI;
+	// both resolve to one open buffer, which must be scanned once.
+	dir := t.TempDir()
+	declPath := filepath.Join(dir, "Owner.cls")
+	refPath := filepath.Join(dir, "Ref.cls")
+	refURI := uriFromPath(refPath)
+	refAlias := strings.Replace(string(refURI), "file://", "file://localhost", 1)
+	h := NewHandler(typesys.Index{Types: []typesys.TypeSymbol{
+		{Name: "Owner.Inner", File: declPath, Range: definitionRange(0, 0)},
+		{Name: "Ref", File: refPath},
+		{Name: "RefAlias", File: refAlias},
+	}})
+	defer h.parser.Close()
+	h.applyOpen(DidOpenTextDocumentParams{TextDocument: TextDocumentItem{URI: refURI, Text: "class Ref { Owner.Inner x; }"}})
+	params := RenameParams{TextDocument: TextDocumentIdentifier{URI: uriFromPath(declPath)}, NewName: "Owner.Renamed"}
+	want := &WorkspaceEdit{Changes: map[DocumentURI][]TextEdit{
+		refURI: {{Range: Range{Start: Position{Character: 12}, End: Position{Character: 23}}, NewText: params.NewName}},
+	}}
+	if got := h.Rename(params); !reflect.DeepEqual(got, want) {
+		t.Errorf("qualified rename = %#v, want %#v", got, want)
+	}
+}
+
+func TestReferencesReadClosedFileAfterUnreadableAlias(t *testing.T) {
+	// A closed file is indexed under a localhost URI, which cannot be read
+	// from disk, and under a relative path, which can. The URI sorts first;
+	// failing to read it must not mark the file scanned.
+	dir := t.TempDir()
+	t.Chdir(dir)
+	if err := os.Mkdir("src", 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join("src", "Ref.cls"), []byte("class Ref { Owner.Inner x; }"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	refURI := uriFromPath(filepath.Join(dir, "src", "Ref.cls"))
+	declPath := filepath.Join(dir, "Owner.cls")
+	h := NewHandler(typesys.Index{Types: []typesys.TypeSymbol{
+		{Name: "Owner.Inner", File: declPath, Range: definitionRange(0, 0)},
+		{Name: "RefAlias", File: strings.Replace(string(refURI), "file://", "file://localhost", 1)},
+		{Name: "Ref", File: filepath.Join("src", "Ref.cls")},
+	}})
+	defer h.parser.Close()
+	refRange := Range{Start: Position{Character: 12}, End: Position{Character: 23}}
+	if got, want := h.References(ReferenceParams{TextDocument: TextDocumentIdentifier{URI: uriFromPath(declPath)}}), []Location{{URI: refURI, Range: refRange}}; !reflect.DeepEqual(got, want) {
+		t.Errorf("references = %#v, want %#v", got, want)
+	}
+	params := RenameParams{TextDocument: TextDocumentIdentifier{URI: uriFromPath(declPath)}, NewName: "Owner.Renamed"}
+	want := &WorkspaceEdit{Changes: map[DocumentURI][]TextEdit{refURI: {{Range: refRange, NewText: params.NewName}}}}
+	if got := h.Rename(params); !reflect.DeepEqual(got, want) {
+		t.Errorf("rename = %#v, want %#v", got, want)
+	}
+}
+
+func TestWordRangesShortTextDoesNotBuildLongWordTables(t *testing.T) {
+	// A candidate with fewer bytes than the word has runes cannot hold it, so
+	// scanning it must not allocate tables sized by the word.
+	word := strings.Repeat("a", 4<<20)
+	text := "class X { a }"
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	for i := 0; i < 10; i++ {
+		if got := wordRanges(text, word); got != nil {
+			t.Fatalf("wordRanges(short text) = %#v, want none", got)
+		}
+	}
+	runtime.ReadMemStats(&after)
+	if allocated := after.TotalAlloc - before.TotalAlloc; allocated > 1<<20 {
+		t.Fatalf("10 short-text scans allocated %d bytes, want at most 1 MiB", allocated)
+	}
+}
+
+func TestWordRangesKeepOffsetsAcrossLengthChangingCaseFolds(t *testing.T) {
+	// İ and the Kelvin sign lowercase to fewer bytes and Ⱥ to more, so
+	// offsets in a lowercased copy drift from the text whose boundaries are
+	// checked.
+	for _, text := range []string{
+		"/* İ */ Needle NeedleX",
+		"/* K */ Needle NeedleX",
+		"/* K */ Needle NeedleX",
+		"/* Ⱥ */ Needle NeedleX",
+		"/*İİİİİİİİ*/ NeedleX a;} Needle",
+		"/*ȺȺȺȺȺȺȺȺ*/ NeedleX a;} Needle",
+	} {
+		var want []Range
+		for offset := 0; ; {
+			i := strings.Index(text[offset:], "Needle")
+			if i < 0 {
+				break
+			}
+			start := offset + i
+			end := start + len("Needle")
+			if isIdentifierBoundary(text, start-1) && isIdentifierBoundary(text, end) {
+				want = append(want, rangeForOffsets(text, start, end))
+			}
+			offset = end
+		}
+		if got := wordRanges(text, "needle"); !reflect.DeepEqual(got, want) {
+			t.Errorf("wordRanges(%q) = %#v, want %#v", text, got, want)
+		}
+	}
+}
+
+func TestWordRangesSkipsIdentifierInteriorsLinearly(t *testing.T) {
+	// A long run sharing the word's prefix must not be rescanned at every
+	// byte: only identifier starts can begin a match. Compare against a run
+	// of the same length that never matches the first letter, so machine load
+	// cancels out.
+	word := strings.Repeat("a", 254) + "Z"
+	tail := " */ " + word + ";"
+	shared := "/* " + strings.Repeat("a", 900_000) + tail
+	control := "/* " + strings.Repeat("b", 900_000) + tail
+	want := []Range{rangeForOffsets(shared, len(shared)-1-len(word), len(shared)-1)}
+	if got := wordRanges(shared, word); !reflect.DeepEqual(got, want) {
+		t.Fatalf("wordRanges(shared prefix) = %#v, want %#v", got, want)
+	}
+	fastest := func(text string) time.Duration {
+		best := time.Duration(1<<63 - 1)
+		for i := 0; i < 5; i++ {
+			began := time.Now()
+			wordRanges(text, word)
+			if d := time.Since(began); d < best {
+				best = d
+			}
+		}
+		return best
+	}
+	base := fastest(control)
+	if base < 50*time.Microsecond {
+		base = 50 * time.Microsecond
+	}
+	if got := fastest(shared); got > 20*base {
+		t.Fatalf("shared-prefix scan took %v, more than 20x the %v control", got, base)
+	}
+}
+
+func TestWordRangesFindMatchOverlappingRejectedOne(t *testing.T) {
+	// The Kelvin sign lowercases to k but is not an identifier byte, so the
+	// occurrence starting there is rejected for the k after it while the kkk
+	// that starts inside it is a whole word.
+	text := "class Other { String a = 'ȺȺȺ Kkkk'; }"
+	start := strings.Index(text, "K") + len("K")
+	want := []Range{rangeForOffsets(text, start, start+len("kkk"))}
+	if want[0].Start.Character != 31 || want[0].End.Character != 34 {
+		t.Fatalf("expected range = %#v, want columns 31-34", want[0])
+	}
+	if got := wordRanges(text, "Kkk"); !reflect.DeepEqual(got, want) {
+		t.Fatalf("wordRanges(%q, Kkk) = %#v, want %#v", text, got, want)
+	}
+}
+
+func TestWordRangesScanUnicodeSharedPrefixLinearly(t *testing.T) {
+	// Every Kelvin sign is a boundary that lowercases to k, so each one starts
+	// a candidate sharing a long prefix with the word. Compare against a run
+	// of the same byte length that never matches, so machine load cancels out.
+	word := strings.Repeat("k", 16_384) + "z"
+	shared := "/* " + strings.Repeat("K", 32_768) + " */"
+	control := "/* " + strings.Repeat("℩", 32_768) + " */"
+	if got := wordRanges(shared, word); got != nil {
+		t.Fatalf("wordRanges(shared prefix) = %#v, want none", got)
+	}
+	fastest := func(text string) time.Duration {
+		best := time.Duration(1<<63 - 1)
+		for i := 0; i < 5; i++ {
+			began := time.Now()
+			wordRanges(text, word)
+			if d := time.Since(began); d < best {
+				best = d
+			}
+		}
+		return best
+	}
+	base := fastest(control)
+	if base < 50*time.Microsecond {
+		base = 50 * time.Microsecond
+	}
+	if got := fastest(shared); got > 20*base {
+		t.Fatalf("unicode shared-prefix scan took %v, more than 20x the %v control", got, base)
+	}
+}
+
+func TestWordRangesMatchLowercaseNotSimpleFold(t *testing.T) {
+	// Long s shares a simple fold cycle with s but does not lowercase to it,
+	// so it is not an occurrence of S.
+	for _, tc := range []struct{ text, word string }{
+		{"String t = 'ſ';", "S"},
+		{"String t = 'ſ';", "s"},
+	} {
+		if got := wordRanges(tc.text, tc.word); got != nil {
+			t.Errorf("wordRanges(%q, %q) = %#v, want none", tc.text, tc.word, got)
+		}
+	}
+}
+
+func TestRenameLeavesSimpleFoldOnlyLiteralUnchanged(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "S.cls")
+	if err := os.WriteFile(path, []byte("class S {}"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	other := filepath.Join(dir, "Other.cls")
+	h := NewHandler(typesys.Index{Types: []typesys.TypeSymbol{{Name: "S", File: path}}})
+	defer h.parser.Close()
+	h.applyOpen(DidOpenTextDocumentParams{TextDocument: TextDocumentItem{URI: uriFromPath(other), Text: "class Other { String t = 'ſ'; }"}})
+	uri := uriFromPath(path)
+	params := RenameParams{TextDocument: TextDocumentIdentifier{URI: uri}, Position: Position{Character: 6}, NewName: "Renamed"}
+	declaration := Range{Start: Position{Character: 6}, End: Position{Character: 7}}
+	want := &WorkspaceEdit{Changes: map[DocumentURI][]TextEdit{uri: {{Range: declaration, NewText: params.NewName}}}}
+	if got := h.Rename(params); !reflect.DeepEqual(got, want) {
+		t.Errorf("rename = %#v, want %#v", got, want)
+	}
+	if got, want := h.References(ReferenceParams{TextDocument: params.TextDocument, Position: params.Position}), []Location{{URI: uri, Range: declaration}}; !reflect.DeepEqual(got, want) {
+		t.Errorf("references = %#v, want %#v", got, want)
+	}
+}
+
+func TestRenameChecksConflictingAliasesAfterLengthChangingCaseFolds(t *testing.T) {
+	for _, tc := range []struct {
+		name, draft string
+		refuse      bool
+	}{
+		{"reference after dotted capital I", "class Buffer { /* İ */ Needle n; }", true},
+		{"longer identifier after dotted capital I", "class Buffer { /*İİİİİİİİ*/ NeedleX a;}", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			path := filepath.Join(dir, "Needle.cls")
+			if err := os.WriteFile(path, []byte("class Needle {}"), 0600); err != nil {
+				t.Fatal(err)
+			}
+			h := NewHandler(typesys.Index{Types: []typesys.TypeSymbol{{Name: "Needle", File: path}}})
+			defer h.parser.Close()
+			uri := uriFromPath(filepath.Join(dir, "Buffer.cls"))
+			alias := DocumentURI(strings.Replace(string(uri), "file://", "file://localhost", 1))
+			h.applyOpen(DidOpenTextDocumentParams{TextDocument: TextDocumentItem{URI: uri, Text: "class Buffer {}"}})
+			h.applyOpen(DidOpenTextDocumentParams{TextDocument: TextDocumentItem{URI: alias, Text: tc.draft}})
+			params := RenameParams{TextDocument: TextDocumentIdentifier{URI: uriFromPath(path)}, Position: Position{Character: 6}, NewName: "Replacement"}
+			var want *WorkspaceEdit
+			if !tc.refuse {
+				want = &WorkspaceEdit{Changes: map[DocumentURI][]TextEdit{
+					params.TextDocument.URI: {{Range: Range{Start: Position{Character: 6}, End: Position{Character: 12}}, NewText: params.NewName}},
+				}}
+			}
+			if got := h.Rename(params); !reflect.DeepEqual(got, want) {
+				t.Errorf("rename = %#v, want %#v", got, want)
+			}
+		})
+	}
+}
+
+func TestReferencesAndRenameScanOpenFileURIAliasOnce(t *testing.T) {
+	const prefix = "class Buffer { Integer "
+	const name = "needle"
+	pos := Position{Character: len(prefix)}
+	occurrence := Range{Start: pos, End: Position{Character: len(prefix + name)}}
+
+	for _, tc := range []struct {
+		name     string
+		diskText string
+		warm     bool
+	}{
+		{name: "cold", diskText: "class Buffer {}"},
+		{name: "warm", diskText: "class Buffer {}", warm: true},
+		{name: "warm_indexed_match", diskText: "class Buffer { Integer other, needle; }", warm: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "Buffer.cls")
+			if err := os.WriteFile(path, []byte(tc.diskText), 0600); err != nil {
+				t.Fatal(err)
+			}
+			index := typesys.Index{Types: []typesys.TypeSymbol{{
+				Name: "Buffer", File: path, Members: []typesys.MemberSymbol{{Name: name}},
+			}}}
+			uri := uriFromPath(path)
+			alias := DocumentURI(strings.TrimSuffix(string(uri), "Buffer.cls") + "%2E/Buffer.cls")
+			doc := TextDocumentIdentifier{URI: alias}
+			open := func() *Handler {
+				h := NewHandler(index)
+				if tc.warm {
+					h.snapshot().referenceCandidates(name)
+				}
+				h.applyOpen(DidOpenTextDocumentParams{TextDocument: TextDocumentItem{URI: alias, Text: prefix + name + "; }"}})
+				return h
+			}
+			// The range comes from the alias buffer, so it is reported there.
+			refs := ReferenceParams{TextDocument: doc, Position: pos, Context: ReferenceContext{IncludeDeclaration: true}}
+			wantRefs := []Location{{URI: alias, Range: occurrence}}
+			if got := open().References(refs); !reflect.DeepEqual(got, wantRefs) {
+				t.Errorf("references = %#v, want %#v", got, wantRefs)
+			}
+			rename := RenameParams{TextDocument: doc, Position: pos, NewName: "replacement"}
+			wantEdit := &WorkspaceEdit{Changes: map[DocumentURI][]TextEdit{
+				alias: {{Range: occurrence, NewText: rename.NewName}},
+			}}
+			if got := open().Rename(rename); !reflect.DeepEqual(got, wantEdit) {
+				t.Errorf("rename = %#v, want %#v", got, wantEdit)
+			}
+		})
+	}
+}
+
+func TestReferencesAndRenameKeepUnindexedFileAfterClosingOneAlias(t *testing.T) {
+	dir := t.TempDir()
+	declaration := filepath.Join(dir, "Needle.cls")
+	buffer := filepath.Join(dir, "Buffer.cls")
+	const text = "class Buffer { Needle value; }"
+	for path, source := range map[string]string{declaration: "class Needle {}", buffer: text} {
+		if err := os.WriteFile(path, []byte(source), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	index := typesys.Index{Types: []typesys.TypeSymbol{{Name: "Needle", File: declaration}}}
+	doc := TextDocumentIdentifier{URI: uriFromPath(declaration)}
+	position := Position{Character: len("class ")}
+	uri := uriFromPath(buffer)
+	alias := DocumentURI(strings.TrimSuffix(string(uri), "Buffer.cls") + "%2E/Buffer.cls")
+	bufferRange := Range{Start: Position{Character: 15}, End: Position{Character: 21}}
+	declarationRange := Range{Start: position, End: Position{Character: 12}}
+	for _, tc := range []struct {
+		name         string
+		closed, open DocumentURI
+	}{
+		{name: "unselected", closed: uri, open: alias},
+		{name: "selected", closed: alias, open: uri},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := NewHandler(index)
+			for _, opened := range []DocumentURI{uri, alias} {
+				h.DidOpen(DidOpenTextDocumentParams{TextDocument: TextDocumentItem{URI: opened, Text: text}})
+			}
+			h.DidClose(DidCloseTextDocumentParams{TextDocument: TextDocumentIdentifier{URI: tc.closed}})
+			refs := ReferenceParams{TextDocument: doc, Position: position, Context: ReferenceContext{IncludeDeclaration: true}}
+			// Ranges come from the surviving buffer and are reported there.
+			wantRefs := []Location{{URI: tc.open, Range: bufferRange}, {URI: doc.URI, Range: declarationRange}}
+			if got := h.References(refs); !reflect.DeepEqual(got, wantRefs) {
+				t.Errorf("references = %#v, want %#v", got, wantRefs)
+			}
+			rename := RenameParams{TextDocument: doc, Position: position, NewName: "Replacement"}
+			wantEdit := &WorkspaceEdit{Changes: map[DocumentURI][]TextEdit{
+				tc.open: {{Range: bufferRange, NewText: rename.NewName}},
+				doc.URI: {{Range: declarationRange, NewText: rename.NewName}},
+			}}
+			if got := h.Rename(rename); !reflect.DeepEqual(got, wantEdit) {
+				t.Errorf("rename = %#v, want %#v", got, wantEdit)
+			}
+		})
+	}
+}
+
+func TestReferencesAndRenameTargetSurvivingAliasBuffer(t *testing.T) {
+	dir := t.TempDir()
+	declaration := filepath.Join(dir, "Needle.cls")
+	buffer := filepath.Join(dir, "Buffer.cls")
+	// The disk file holds OtherX where the unsaved alias buffer holds Needle.
+	for path, source := range map[string]string{declaration: "class Needle {}", buffer: "class Buffer { OtherX value; }"} {
+		if err := os.WriteFile(path, []byte(source), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	h := NewHandler(typesys.Index{Types: []typesys.TypeSymbol{{Name: "Needle", File: declaration}}})
+	uri := uriFromPath(buffer)
+	alias := DocumentURI(strings.TrimSuffix(string(uri), "Buffer.cls") + "%2E/Buffer.cls")
+	const unsaved = "class Buffer { Needle value; }"
+	for _, opened := range []DocumentURI{uri, alias} {
+		h.DidOpen(DidOpenTextDocumentParams{TextDocument: TextDocumentItem{URI: opened, Text: unsaved}})
+	}
+	h.DidClose(DidCloseTextDocumentParams{TextDocument: TextDocumentIdentifier{URI: uri}})
+
+	doc := TextDocumentIdentifier{URI: uriFromPath(declaration)}
+	position := Position{Character: len("class ")}
+	bufferRange := Range{Start: Position{Character: 15}, End: Position{Character: 21}}
+	declarationRange := Range{Start: position, End: Position{Character: 12}}
+	refs := ReferenceParams{TextDocument: doc, Position: position, Context: ReferenceContext{IncludeDeclaration: true}}
+	wantRefs := []Location{{URI: alias, Range: bufferRange}, {URI: doc.URI, Range: declarationRange}}
+	if got := h.References(refs); !reflect.DeepEqual(got, wantRefs) {
+		t.Errorf("references = %#v, want %#v", got, wantRefs)
+	}
+	rename := RenameParams{TextDocument: doc, Position: position, NewName: "Replacement"}
+	wantEdit := &WorkspaceEdit{Changes: map[DocumentURI][]TextEdit{
+		alias:   {{Range: bufferRange, NewText: rename.NewName}},
+		doc.URI: {{Range: declarationRange, NewText: rename.NewName}},
+	}}
+	if got := h.Rename(rename); !reflect.DeepEqual(got, wantEdit) {
+		t.Errorf("rename = %#v, want %#v (the closed URI would get buffer ranges over OtherX)", got, wantEdit)
+	}
+}
+
+// Cursor lookup reads the most recently opened or edited alias buffer, so the
+// occurrence scan has to read that same buffer rather than the file URI's.
+func TestReferencesScanSelectedAliasOverFileURIBuffer(t *testing.T) {
+	dir := t.TempDir()
+	declaration := filepath.Join(dir, "Needle.cls")
+	buffer := filepath.Join(dir, "Buffer.cls")
+	for path, source := range map[string]string{declaration: "class Needle {}", buffer: "class Buffer {}"} {
+		if err := os.WriteFile(path, []byte(source), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	h := NewHandler(typesys.Index{Types: []typesys.TypeSymbol{{Name: "Needle", File: declaration}}})
+	defer h.parser.Close()
+	uri := uriFromPath(buffer)
+	alias := DocumentURI(strings.Replace(string(uri), "file://", "file://localhost", 1))
+	const unsaved = "class Buffer { Needle value; }"
+	h.DidOpen(DidOpenTextDocumentParams{TextDocument: TextDocumentItem{URI: uri, Text: "class Buffer {}"}})
+	h.DidOpen(DidOpenTextDocumentParams{TextDocument: TextDocumentItem{URI: alias, Text: unsaved}})
+
+	useRange := Range{Start: Position{Character: 15}, End: Position{Character: 21}}
+	declURI := uriFromPath(declaration)
+	declRange := Range{Start: Position{Character: 6}, End: Position{Character: 12}}
+	want := []Location{{URI: declURI, Range: declRange}, {URI: alias, Range: useRange}}
+	for _, from := range []Location{{URI: alias, Range: useRange}, {URI: declURI, Range: declRange}} {
+		params := ReferenceParams{TextDocument: TextDocumentIdentifier{URI: from.URI}, Position: from.Range.Start, Context: ReferenceContext{IncludeDeclaration: true}}
+		if got := h.References(params); !reflect.DeepEqual(got, want) {
+			t.Errorf("references from %s = %#v, want %#v", from.URI, got, want)
+		}
+	}
+	// The two buffers disagree, so one edit per file would be wrong.
+	rename := RenameParams{TextDocument: TextDocumentIdentifier{URI: declURI}, Position: declRange.Start, NewName: "Replacement"}
+	if got := h.Rename(rename); got != nil {
+		t.Errorf("rename with conflicting buffers = %#v, want nil", got)
 	}
 }
 
@@ -139,13 +644,39 @@ func BenchmarkReferenceCandidatesWorkspace(b *testing.B) {
 		idx.Types = append(idx.Types, typesys.TypeSymbol{File: path})
 	}
 	h := NewHandler(idx).snapshot()
-	if len(h.referenceCandidates("Needle")) != 2 {
+	if len(h.referenceCandidates("Needle").files) != 2 {
 		b.Fatal("unexpected candidates")
 	}
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		if len(h.referenceCandidates("Needle")) != 2 {
+		if len(h.referenceCandidates("Needle").files) != 2 {
 			b.Fatal("unexpected candidates")
+		}
+	}
+}
+
+func BenchmarkReferenceCandidatesLargeClosedFiles(b *testing.B) {
+	dir := b.TempDir()
+	index := typesys.Index{}
+	const size = 34 << 10
+	prefix, suffix := "class Other {\n/*", "*/\n}\n"
+	text := []byte(prefix + strings.Repeat(" ", size-len(prefix)-len(suffix)) + suffix)
+	for i := range 250 {
+		path := filepath.Join(dir, fmt.Sprintf("%03d.cls", i))
+		if err := os.WriteFile(path, text, 0600); err != nil {
+			b.Fatal(err)
+		}
+		index.Types = append(index.Types, typesys.TypeSymbol{File: path})
+	}
+	h := NewHandler(index).snapshot()
+	if got := h.referenceCandidates("Needle").files; len(got) != 0 {
+		b.Fatalf("initial candidates = %v, want none", got)
+	}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for range b.N {
+		if got := h.referenceCandidates("Needle").files; len(got) != 0 {
+			b.Fatalf("candidates = %v, want none", got)
 		}
 	}
 }
@@ -193,7 +724,7 @@ func TestReferenceCandidateInvalidation(t *testing.T) {
 				handler.refreshMu.Unlock()
 				h = handler.snapshot()
 			}
-			got := h.referenceCandidates("Needle")
+			got := h.referenceCandidates("Needle").files
 			if len(got) != 1 || got[0] != path {
 				t.Fatalf("candidates = %#v", got)
 			}
@@ -290,7 +821,7 @@ func TestReferenceAndRenameUnicodeCaseAcrossBufferStates(t *testing.T) {
 	params := ReferenceParams{TextDocument: TextDocumentIdentifier{URI: uri}, Position: Position{Character: 6}, Context: ReferenceContext{IncludeDeclaration: true}}
 	rename := RenameParams{TextDocument: params.TextDocument, Position: params.Position, NewName: "Renamed"}
 	var want []Location
-	for _, path := range primed.snapshot().sourceFiles() {
+	for _, path := range primed.snapshot().allReferenceSources().files {
 		text, ok := primed.snapshot().documentText(path)
 		if !ok {
 			t.Fatal(path)
@@ -335,7 +866,7 @@ func TestReferenceAndRenameUnicodeCaseAcrossBufferStates(t *testing.T) {
 	// The existing scanner must also remain the oracle for neighboring shapes.
 	for _, name := range []string{"Other", "value", "missing", "Ksuffix"} {
 		var full []Location
-		for _, path := range fresh.snapshot().sourceFiles() {
+		for _, path := range fresh.snapshot().allReferenceSources().files {
 			text, ok := fresh.snapshot().documentText(path)
 			if !ok {
 				t.Fatal(path)
@@ -445,6 +976,7 @@ func TestReferenceAndRenameConcurrentUnicodeBuffers(t *testing.T) {
 	otherURI := uriFromPath(other)
 	params := ReferenceParams{TextDocument: TextDocumentIdentifier{URI: uri}, Position: Position{Character: 6}, Context: ReferenceContext{IncludeDeclaration: true}}
 	rename := RenameParams{TextDocument: params.TextDocument, Position: params.Position, NewName: "Renamed"}
+	settled := make(chan struct{})
 	var wg sync.WaitGroup
 	for i := 0; i < 4; i++ {
 		wg.Add(1)
@@ -453,6 +985,12 @@ func TestReferenceAndRenameConcurrentUnicodeBuffers(t *testing.T) {
 			for j := 0; j < 20; j++ {
 				refs := h.References(params)
 				edit := h.Rename(rename)
+				if edit == nil {
+					// Opening or closing an edit target can invalidate an
+					// in-flight rename. Retry against the settled buffers.
+					<-settled
+					edit = h.Rename(rename)
+				}
 				if len(refs) != 2 || edit == nil || len(edit.Changes) != 2 {
 					t.Errorf("references = %#v, rename = %#v", refs, edit)
 					return
@@ -464,6 +1002,7 @@ func TestReferenceAndRenameConcurrentUnicodeBuffers(t *testing.T) {
 		h.applyOpen(DidOpenTextDocumentParams{TextDocument: TextDocumentItem{URI: otherURI, Text: otherText}})
 		h.applyClose(otherURI)
 	}
+	close(settled)
 	wg.Wait()
 }
 
@@ -478,14 +1017,14 @@ func TestReferenceCandidateGenerationFiles(t *testing.T) {
 	}
 	first := typesys.Index{Types: []typesys.TypeSymbol{{File: paths[0]}}, Triggers: []typesys.TriggerSymbol{{File: paths[1]}}}
 	h := NewHandler(first)
-	if got, want := h.snapshot().referenceCandidates("K"), []string{paths[1]}; !reflect.DeepEqual(got, want) {
+	if got, want := h.snapshot().referenceCandidates("K").files, []string{paths[1]}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("first generation = %#v, want %#v", got, want)
 	}
 	second := typesys.Index{Types: []typesys.TypeSymbol{{File: paths[2]}}, Triggers: []typesys.TriggerSymbol{{File: paths[3]}}}
 	h.refreshMu.Lock()
 	h.installBaseLocked(Base{Index: second}, func(g *generation) { h.gen.Store(g) })
 	h.refreshMu.Unlock()
-	if got, want := h.snapshot().referenceCandidates("K"), []string{paths[2], paths[3]}; !reflect.DeepEqual(got, want) {
+	if got, want := h.snapshot().referenceCandidates("K").files, []string{paths[2], paths[3]}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("second generation = %#v, want %#v", got, want)
 	}
 }
@@ -510,7 +1049,7 @@ func TestReferenceGenerationMatchesFullScan(t *testing.T) {
 	check := func(label string) {
 		t.Helper()
 		var want []Location
-		for _, path := range h.snapshot().sourceFiles() {
+		for _, path := range h.snapshot().allReferenceSources().files {
 			text, ok := h.documentText(path)
 			if !ok {
 				continue

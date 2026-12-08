@@ -1,0 +1,5 @@
+source_api	method	observation
+66.0	fetchAccounting	{"a":[1,1,1,1],"b":[1,1,0,0],"f":true,"i":"$account1","na":[3,3,1,1],"nb":[3,3,1,1],"p1":{"a":[2,2,1,1],"b":[1,1,1,1],"d":0,"n":0,"r":["$account1"]},"p2":{"a":[3,3,1,1],"b":[2,2,1,1],"d":0,"n":0,"r":["$account1"]},"r":["$account1"]}
+67.0	fetchAccounting	{"a":[1,1,1,1],"b":[1,1,0,0],"f":true,"i":"$account1","na":[3,3,1,1],"nb":[3,3,1,1],"p1":{"a":[2,2,1,1],"b":[1,1,1,1],"d":0,"n":0,"r":["$account1"]},"p2":{"a":[3,3,1,1],"b":[2,2,1,1],"d":0,"n":0,"r":["$account1"]},"r":["$account1"]}
+66.0	postCreationDelete	{"a":[2,4,2,6],"b":[2,4,1,3],"control":{"p":{"a":[2,4,1,3],"b":[1,3,1,3],"d":0,"n":1,"r":["$account1"]}},"d":true,"f":true,"left":["$account2","$account3"],"post":{"a":[4,7,2,6],"b":[3,6,2,6],"d":1,"n":2,"r":["$account2"]},"r":["$account1","$account2","$account3"],"victim":"$account1"}
+67.0	postCreationDelete	{"a":[2,4,2,6],"b":[2,4,1,3],"control":{"p":{"a":[2,4,1,3],"b":[1,3,1,3],"d":0,"n":1,"r":["$account1"]}},"d":true,"f":true,"left":["$account2","$account3"],"post":{"a":[4,7,2,6],"b":[3,6,2,6],"d":1,"n":2,"r":["$account2"]},"r":["$account1","$account2","$account3"],"victim":"$account1"}

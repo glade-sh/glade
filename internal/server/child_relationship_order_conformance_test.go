@@ -525,3 +525,49 @@ func TestRESTDescribeAPI68LoadedRelationshipVersionBoundary(t *testing.T) {
 		}
 	}
 }
+
+// Plain Developer REST describes show no OutboundEngmtContentRsrc edges on
+// User at API 62.0 and three at API 67.0.
+func TestRESTDescribeUserOutboundChildVersionNativeConformance(t *testing.T) {
+	const child = "OutboundEngmtContentRsrc"
+	org := storage.NewOrgState()
+	storage.EnsureStandardObject(&org, "User")
+	storage.EnsureStandardObject(&org, child)
+	handler := New(&org)
+
+	for _, test := range []struct {
+		api       string
+		wantCount int
+	}{
+		{api: "62.0", wantCount: 0},
+		{api: "67.0", wantCount: 3},
+	} {
+		t.Run(test.api, func(t *testing.T) {
+			request := httptest.NewRequest(http.MethodGet, "/services/data/v"+test.api+"/sobjects/User/describe", nil)
+			response := httptest.NewRecorder()
+			handler.ServeHTTP(response, request)
+			if response.Code != http.StatusOK {
+				t.Fatalf("User describe status = %d, want %d", response.Code, http.StatusOK)
+			}
+
+			var payload struct {
+				ChildRelationships []struct {
+					Child string `json:"childSObject"`
+					Field string `json:"field"`
+				} `json:"childRelationships"`
+			}
+			if err := json.Unmarshal(response.Body.Bytes(), &payload); err != nil {
+				t.Fatal(err)
+			}
+			var fields []string
+			for _, row := range payload.ChildRelationships {
+				if row.Child == child {
+					fields = append(fields, row.Field)
+				}
+			}
+			if len(fields) != test.wantCount {
+				t.Errorf("User child %s fields = %v, native count = %d", child, fields, test.wantCount)
+			}
+		})
+	}
+}

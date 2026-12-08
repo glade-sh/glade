@@ -21,7 +21,30 @@ import releaseManifest from '../../release-manifest.json'
 
 Supported source checks and local execution run on your machine. Installation, updates, toolchain downloads, plugin installs, and org-backed imports or captures can use the network. Plugins execute separately with your OS user permissions.
 
-Human output is terminal text. Use `--json` or `--format` for scripts. See [CLI output modes](/guide/cli-output), [Automation and JSON](/guide/automation), and [Exit codes](/guide/exit-codes) for the stable contract.
+Human output is terminal text. Use `--json` for a single JSON document on
+stdout, including on failure. Progress and human diagnostics go to stderr.
+Result envelopes repeat the process status in `exitCode`. Commands with
+established JSON formats keep their payloads. Text-only results appear under
+`data.output` in a result envelope.
+
+| Exit code | Meaning |
+| ---: | --- |
+| 0 | Success, including an empty test selection |
+| 1 | Command failure, including compile diagnostics, operational or internal errors, and stopped test runs |
+| 2 | Unknown command, invalid arguments or flags, or incompatible output modes |
+| 3 | Missing Glade configuration reported by config commands |
+| 100 | Completed Apex test run with a failed assertion or uncaught Apex exception |
+
+Like Salesforce CLI, Glade uses `100` for completed Apex test failures and
+`1` for anonymous Apex compile and execution errors. Compile-only failures and
+unsupported local outcomes in `glade test` use `1`. [Salesforce Apex test reporter](https://github.com/salesforcecli/plugin-apex/blob/main/src/reporters/testReporter.ts) · [Salesforce anonymous Apex command](https://github.com/salesforcecli/plugin-apex/blob/main/src/commands/apex/run.ts)
+
+Interactive and streaming modes such as watch, DAP, LSP, and live servers
+reject `--json` with a JSON usage error. Use `--progress-json` for live
+progress on stderr. For `check --json --output <path>` and JSON enterprise
+reports with `--out <path>`, Glade writes the report to the file and to stdout.
+
+See [CLI output modes](/guide/cli-output), [Automation and JSON](/guide/automation), and [Exit codes](/guide/exit-codes).
 
 **Download release: {{ releaseManifest.version }}.** This reference describes the checked source. A release label is not a verification result; use `glade help <command>` for the installed binary.
 
@@ -80,17 +103,16 @@ searches every page.
 
 ## Common flags
 
-These flags are in `glade check --help` and `glade test --help`. Run
-`glade help <command>` for any other command.
+Run `glade --help` for global flags and `glade help <command>` for command-specific flags.
 
 | Flag | Commands | Default | Effect |
 | --- | --- | --- | --- |
 | `--project <root>` | most project commands | current directory | Project root. |
-| `--json` | `check`, `test`, `doctor` | off | Write the JSON envelope to stdout. See [JSON envelope](/reference/json-schema). |
+| `--json` | `check`, `test`, `doctor` | off | Write the command’s JSON result to stdout. See [JSON envelope](/reference/json-schema). |
 | `--format <mode>` | `check` | text | `text`, `json`, `sarif`, or `github`. |
 | `--output <path>` | `check` | stdout | Write the selected format to a file. |
 | `--no-cache` | `check`, `test` | caches on | Bypass semantic and startup caches for one run. |
-| `--no-progress`, `--quiet` | `check` | progress auto | Disable progress on stderr. |
+| `--no-progress`, `--quiet` | `check`, `test` | progress auto | Disable progress on stderr. |
 | `--class <name>`, `--method <name>` | `test` | all tests | Run one class or method. `--method` requires `--class`. |
 
 The git examples assume `origin/main` is your intended base ref and is available
@@ -510,7 +532,7 @@ glade test --project . --limit-mode permissive --json
 glade test daemon stop --project .
 ```
 
-The persistent test server uses daemon protocol **3**. Stop a server started by
+The persistent test server uses daemon protocol **4**. Stop a server started by
 an older binary before upgrading, then restart it with the new binary:
 
 ```bash

@@ -107,3 +107,6 @@ direct	65.0	trigger_anonymous	true	true	success=false;error=INVALID_CROSS_REFERE
 direct	65.0	trigger_istest	true	Failed	success=false;error=INVALID_CROSS_REFERENCE_KEY:invalid cross reference id	65.0	65.0	n/a
 direct	66.0	trigger_anonymous	true	true	success=false;error=INVALID_CROSS_REFERENCE_KEY:invalid cross reference id	n/a	66.0	n/a
 direct	66.0	trigger_istest	true	Failed	success=false;error=INVALID_CROSS_REFERENCE_KEY:invalid cross reference id	66.0	66.0	n/a
+neighbor_004_cc	67.0	anonymous	true	true	success=false;error=INVALID_CROSS_REFERENCE_KEY	n/a	n/a	n/a
+neighbor_004_bcc	67.0	anonymous	true	true	success=false;error=INVALID_CROSS_REFERENCE_KEY	n/a	n/a	n/a
+neighbor_005_future	67.0	istest	true	Passed	success=false;error=INVALID_CROSS_REFERENCE_KEY	67.0	n/a	n/a

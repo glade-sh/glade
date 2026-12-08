@@ -1,0 +1,5 @@
+variant	scope_sample	class_string	class_array	class_object	host_observed	spread_result
+rtGcb50		a b	c,d	[object Object]
+rtGcb57		a b	c,d	[object Object]
+rtHs50					{"hostType":"undefined","hostIsElement":false,"hostQueried":"no-host","styleType":"undefined"}
+rtHs57					{"hostType":"undefined","hostIsElement":false,"hostQueried":"no-host","styleType":"undefined"}

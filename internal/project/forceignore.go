@@ -1,8 +1,11 @@
 package project
 
 import (
+	"errors"
+	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/inputview"
@@ -11,6 +14,10 @@ import (
 // ForceIgnoreFileName is the Salesforce CLI ignore file. A source deploy skips
 // every path it matches.
 const ForceIgnoreFileName = ".forceignore"
+
+// The source walker already excludes hidden entries. The other Salesforce CLI
+// defaults apply only when a readable .forceignore exists, before its rules.
+var forceIgnoreDefaults = parseForceIgnore("*.dup\npackage2-descriptor.json\npackage2-manifest.json")
 
 // forceIgnoreFile is one parsed .forceignore. Patterns use gitignore syntax and
 // are relative to the directory that holds the file.
@@ -81,27 +88,32 @@ func (s *forceIgnoreSet) load(dir string) (*forceIgnoreFile, bool) {
 	}
 	path := filepath.Join(dir, ForceIgnoreFileName)
 	data, err := s.inputs.ReadFile(path) // #nosec G304 -- path is a fixed filename under a project source directory.
-	if err != nil {
-		s.loaded[dir] = nil
-		return nil, false
+	var fi *forceIgnoreFile
+	if err == nil {
+		fi = newForceIgnoreFile(dir, slices.Concat(forceIgnoreDefaults, parseForceIgnore(string(data))))
+	} else if !errors.Is(err, os.ErrNotExist) {
+		// The CLI selects the nearest existing file before reading it. A
+		// read failure disables filtering here, including inherited rules.
+		if _, statErr := s.inputs.Stat(path); statErr == nil {
+			fi = newForceIgnoreFile(dir, nil)
+		}
 	}
-	fi := newForceIgnoreFile(dir, parseForceIgnore(string(data)))
 	s.loaded[dir] = fi
-	return fi, true
+	return fi, fi != nil
 }
 
 func newForceIgnoreFile(dir string, rules []forceIgnoreRule) *forceIgnoreFile {
 	return &forceIgnoreFile{dir: dir, prefix: dir + string(filepath.Separator), rules: rules, dirs: make(map[string]bool)}
 }
 
-// Files lists the .forceignore files that governed at least one lookup.
+// Files lists the readable .forceignore files that governed at least one lookup.
 func (s *forceIgnoreSet) Files() []string {
 	if s == nil {
 		return nil
 	}
 	var files []string
 	for dir, fi := range s.loaded {
-		if fi != nil {
+		if fi != nil && len(fi.rules) > 0 {
 			files = append(files, filepath.Join(dir, ForceIgnoreFileName))
 		}
 	}

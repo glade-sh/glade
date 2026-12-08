@@ -404,6 +404,7 @@ Import an already captured Salesforce describe response, then hash the exact
 output file:
 
 ```bash
+mkdir -p .glade/schema
 glade schema import describe \
   --input reports/org-describe.json \
   --output .glade/schema/org.json

@@ -1,0 +1,17 @@
+capture: org-limits-keys
+started: 2026-11-23T04:51:28Z
+finished: 2026-11-23T04:52:41Z
+apis: 62.0 67.0 68.0
+routes: anonymous
+cases: 1
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch Developer edition org, 1 day, no features, deleted after the run and verified gone)
+cases.tsv sha256: see the campaign handoff packet (round4-packets/org-limits-keys)
+mode: live
+script: capture-v7 (rename mode: no classes to rename; the single anonymous case ran at each API)
+residue: read-only probe (System.OrgLimits reads only); no DML in any case
+residue rows: 0=3
+follow-up: this packet records the full OrgLimits map that round 2's
+  org-limits-concurrent capture counted (75 keys at 62.0/63.0) without
+  listing. One fresh org, one anonymous case per API; the three rows are
+  byte-identical, so the map is org shape, not API version state.

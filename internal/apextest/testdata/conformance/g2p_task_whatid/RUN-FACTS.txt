@@ -1,0 +1,12 @@
+Existing native capture at a74366f386db7a00073b4750facafe53df382a09.
+Source: archived-advisor/oracle/NEIGHBOR-PROBES-RESULTS-r3-G5.tsv lines 5 and 7,
+and archived-advisor/oracle/neighbor-probes-r3/G5/vmcore/04-06-task/full-targets.tsv.
+Scratch definition: plain Developer. Each saved class and helper used the
+API indicated by its numeric suffix. The intentional assertion in the test
+returned the displayed target list following G5|.
+org.tsv retains the archive's API ranges and native observations. For the
+plain dynamic and helper routes, the capture records equality with each
+API's direct displayed prefix. The replay uses the first ten targets from
+that API's captured plain ordered vector and the native display punctuation.
+The full custom-vector replay uses task-what-reference-prefix/r3g5-7.
+The class templates are copied from the native 04-06-task source directory.

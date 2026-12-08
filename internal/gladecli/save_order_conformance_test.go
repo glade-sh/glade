@@ -99,7 +99,7 @@ func replaySaveOrder(t *testing.T, fixture, rowID, table, script, classPrefix, m
 				args := []string{"test", "--project", root, "--no-serve", "--class", class, "--method", method, "--json"}
 				code := Run(context.Background(), args, &stdout, &stderr)
 				run, err := decodeTestRunJSON(stdout.Bytes())
-				if err != nil || code != 1 || len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
+				if err != nil || code != 100 || len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
 					t.Fatalf("expected one assertion, exit %d: %v %s %s", code, err, stderr.String(), stdout.String())
 				}
 				c := run.Suites[0].Cases[0]

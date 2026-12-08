@@ -49,7 +49,7 @@ type IncrementalState struct {
 // diagnostics read another type only through that index, its superclass
 // chain and the hydration history, which validation already covers. Measured
 // on the sema corpus and a large private project: every narrowed result
-// equaled the full rule's (advisor/private/v0314-daemon-edit.md).
+// equaled the full rule's (archived-advisor/private/v0314-daemon-edit.md).
 func (s *IncrementalState) SkipMentionRechecks() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -85,6 +85,7 @@ type incrementalSnapshot struct {
 	indexDigest [sha256.Size]byte
 	typeDigests [][sha256.Size]byte
 	typeDiags   [][]diagnostic.Diagnostic
+	sourceFacts map[typesys.SourceOccurrenceKey]*sourceFacts
 	// typeHydration holds each type's body-pass hydration record, and ever
 	// every hydrated field any generation so far saw made visible.
 	typeHydration []*semaTypeHydration

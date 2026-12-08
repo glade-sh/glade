@@ -67,16 +67,21 @@ func (vm *VM) caseLeadEmailHeaderInsert(records, options Value) (dml.Options, bo
 	return result, true, nil
 }
 
+func databaseDMLOptionsWithoutEmailHeader(value Value) (dml.Options, error) {
+	clean := cloneDatabaseOptionsObject(value)
+	for key := range clean.Fields {
+		if strings.EqualFold(key, "EmailHeader") {
+			clean.Fields[key] = Null
+		}
+	}
+	return databaseDMLOptions(clean)
+}
+
 // perRecordEmailOptions only consumes the insert routes observed on the org.
 func (vm *VM) perRecordEmailOptions(record, value Value) (dml.Options, bool, error) {
-	if vm.accountEmailHeaderInsert(record, value) {
-		clean := cloneDatabaseOptionsObject(value)
-		for key := range clean.Fields {
-			if strings.EqualFold(key, "EmailHeader") {
-				clean.Fields[key] = Null
-			}
-		}
-		options, err := databaseDMLOptions(clean)
+	if vm.accountEmailHeaderInsert(record, value) ||
+		(vm.isEmailSuppressionUser(record) && userEmailHeaderSuppressed(value)) {
+		options, err := databaseDMLOptionsWithoutEmailHeader(value)
 		return options, true, err
 	}
 	return vm.caseLeadEmailHeaderInsert(record, value)

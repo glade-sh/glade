@@ -1,0 +1,6 @@
+Source: archived-advisor/oracle/families/iterable-instanceof-diagnostic/ at fd22a5bb0764c4c57dd9dd3c4a7f80a080e04ad4
+Native capture identifiers: floor50-more-iterable-list; sweep-62c9d1d2931a4699
+API versions: 50.0 through 68.0
+Native scratch cleanup: verified by oracle report
+Neighbor captures: same element and longer Boolean initializer, API 60.0, 62.0, 68.0, saved test class, saved class and anonymous execution. Scratch org deleted after capture.
+Review captures: AND at 61.0, OR and two instanceof expressions at 60.0, saved test class, saved class and anonymous execution. The scratch org was deleted. All hubs reported LIMIT_EXCEEDED on the follow-up version sweep.

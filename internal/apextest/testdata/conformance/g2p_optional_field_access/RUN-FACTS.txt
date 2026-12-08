@@ -1,0 +1,6 @@
+Existing Salesforce capture, 2026-11-25 UTC, fresh Developer scratch org.
+Source commit 2e2f0839a8fc92f8da73783c0944d4b69c0bdd2b
+Native rows copied verbatim from archived-advisor/oracle/neighbor-probes-r2/G3/G3-13/NATIVE.tsv.
+Synthetic fixture: archived-advisor/oracle/neighbor-probes-r2/G3/G3-13/ungranted/spec.json and adjacent sources.
+Deployment, saved component API verification and cleanup: archived-advisor/oracle/neighbor-probes-r2/G3/native-run.md.
+Local replay on 481bd978734143cf23a5b74ae4d25d65e2d151eb rendered each API with the archived render.py and compared the native row. The named test assertion reproduced the complete native observation.

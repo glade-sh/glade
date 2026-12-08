@@ -1,0 +1,7 @@
+Source: an archived campaign branch 1099bcfca9d55def8d7e7a7607d30c15125c7365
+Oracle path: archived-advisor/oracle/families/private-override-diagnostic
+Capture: Salesforce native observations retained in the 2026-11-24 Tier 1 triage. Scratch cleanup verified by the advisor.
+Inputs: cases.tsv and the unchanged Apex sources. Each saved source uses the API version in the row.
+Observation: org.tsv preserves the original route, normalized result, and all captured diagnostic fields.
+Boundary: no change observed in the 19 saved-class versions on either route.
+Replay: metadata-deploy uses glade check --json; test-deploy checks the selected-class compile diagnostic at line 10, column 23.

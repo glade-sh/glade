@@ -1,0 +1,87 @@
+2026-12-02 Salesforce native recapture
+Disposable Developer Edition scratch org. API 50.0 through 68.0. Existing 62.0 and 67.0 rows retained.
+Source: the adjacent Apex, class metadata, report metadata and user settings. Anonymous probes used the Apex SOAP endpoint at the requested API. Versioned Apex tests returned observed values through their assertion messages.
+The administrator and Standard User used en_US and Pacific/Kiritimati. The Standard User held B6ReportRunner. The checked-in report folder requested Public access and contained the three report definitions.
+Anonymous probes used each principal's own authenticated session. The checked-in test classes ran with SeeAllData=true and the class API version shown in the row.
+17 added versions, 10 cases per version, 170 new rows.
+Folder.AccessType=Hidden. Direct shares to the Standard User: 0. Retrieved metadata accessType: absent. Retrieved share types: none.
+The current permission-set deployment required these additional prerequisites for the checked-in B6ReportRunner definition: ViewRoles, ViewDataLeakageEvents, ViewEventLogFiles, ViewPlatformEvents, ViewPublicDashboards.
+Prerequisites already granted by the plain profile: ViewRoles.
+Additional effective flags after assigning B6ReportRunner: PermissionsNewReportBuilder, PermissionsViewAllData, PermissionsViewDataLeakageEvents, PermissionsViewEventLogFiles, PermissionsViewPlatformEvents, PermissionsViewPublicDashboards, PermissionsViewPublicReports.
+Native Standard User effective permission flags (profile and assigned permission sets):
+PermissionsAccessOrchestrationObjects
+PermissionsActivitiesAccess
+PermissionsAddDirectMessageMembers
+PermissionsAllowUniversalSearch
+PermissionsAllowViewKnowledge
+PermissionsApexRestServices
+PermissionsApiEnabled
+PermissionsAssignTopics
+PermissionsCanAccessCE
+PermissionsChatterEditOwnPost
+PermissionsChatterFileLink
+PermissionsChatterInternalUser
+PermissionsChatterInviteExternalUsers
+PermissionsChatterOwnGroups
+PermissionsContentWorkspaces
+PermissionsConvertLeads
+PermissionsCreateCustomizeFilters
+PermissionsCreateCustomizeReports
+PermissionsCreateTopics
+PermissionsDistributeFromPersWksp
+PermissionsEditEvent
+PermissionsEditOppLineItemUnitPrice
+PermissionsEditTask
+PermissionsEditTopics
+PermissionsEmailAdministration
+PermissionsEmailMass
+PermissionsEmailSingle
+PermissionsEmailTemplateManagement
+PermissionsEnableCommunityAppLauncher
+PermissionsEnableNotifications
+PermissionsExportReport
+PermissionsFieldServiceAccess
+PermissionsFlowUFLRequired
+PermissionsImportPersonal
+PermissionsLightningConsoleAllowedForUser
+PermissionsLightningExperienceUser
+PermissionsListEmailSend
+PermissionsMassInlineEdit
+PermissionsNewReportBuilder
+PermissionsRemoveDirectMessageMembers
+PermissionsRunGlobalOptimization
+PermissionsRunInDayOptimization
+PermissionsRunReports
+PermissionsSelectFilesFromSalesforce
+PermissionsSendExternalEmailAvailable
+PermissionsSendSitRequests
+PermissionsSetAdvancedOptimizationFilters
+PermissionsShowCompanyNameAsUserBadge
+PermissionsSubmitMacrosAllowed
+PermissionsSubscribeToLightningReports
+PermissionsTransactionalEmailSend
+PermissionsUseWebLink
+PermissionsViewAllData
+PermissionsViewDataLeakageEvents
+PermissionsViewDeveloperName
+PermissionsViewEventLogFiles
+PermissionsViewHelpLink
+PermissionsViewPlatformEvents
+PermissionsViewPublicCapstoneFolders
+PermissionsViewPublicDashboards
+PermissionsViewPublicReports
+PermissionsViewRoles
+PermissionsViewSetup
+PermissionsViewSetupAuditTrail
+
+Public report folder permission controls. The only grant in the view-public permission set was ViewPublicReports. Both routes used the same Standard User, folder and security.apex probe as the main matrix.
+permission-control	50.0	anonymous	plain	rows=0
+permission-control	50.0	seealldata	plain	rows=0
+permission-control	68.0	anonymous	plain	rows=0
+permission-control	68.0	seealldata	plain	rows=0
+permission-control	50.0	anonymous	view-public	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
+permission-control	50.0	seealldata	view-public	rows=1|describe=ok|run=ok
+permission-control	68.0	anonymous	view-public	rows=1|describe=System.SecurityException~Required permissions are not enabled.|run=System.SecurityException~Required permissions are not enabled.
+permission-control	68.0	seealldata	view-public	rows=1|describe=ok|run=ok
+Deploying the folder without the accessType element and without explicit folder shares produced the same anonymous and SeeAllData results for plain, view-public and B6ReportRunner at 50.0 and 68.0.
+Scratch cleanup verified by the Dev Hub: ScratchOrgInfo.Status=Deleted and zero matching ActiveScratchOrg rows.

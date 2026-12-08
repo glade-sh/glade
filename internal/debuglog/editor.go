@@ -29,6 +29,7 @@ type editorFrame struct {
 	ID       string
 	Kind     string
 	Name     string
+	Symbol   string
 	Entry    int
 	Range    EditorRange
 	Depth    int
@@ -122,7 +123,7 @@ func BuildEditorAnalysis(log apexlog.Log, index typesys.Index, opts EditorOption
 			editorEntry.FrameID = frame.ID
 		case apexlog.EntryCodeUnitStarted:
 			name := displayCodeUnit(entry.Data.CodeUnit)
-			frame := editorFrame{ID: frameID(i, name), Kind: "codeUnit", Name: name, Entry: i, Range: rng, Depth: editorDepth(len(stack)), ParentID: parentID, Source: source}
+			frame := editorFrame{ID: frameID(i, name), Kind: "codeUnit", Name: name, Symbol: entry.Data.CodeUnit, Entry: i, Range: rng, Depth: editorDepth(len(stack)), ParentID: parentID, Source: source}
 			stack = append(stack, frame)
 			editorEntry.FrameID = frame.ID
 			addSourceLink(&analysis, "source", codeUnitLinkRange(entry, rng), source)
@@ -143,7 +144,7 @@ func BuildEditorAnalysis(log apexlog.Log, index typesys.Index, opts EditorOption
 			if !locationMeetsConfidence(source, opts.MinConfidence) {
 				source = EditorLocation{}
 			}
-			frame := editorFrame{ID: frameID(i, name), Kind: kind, Name: name, Entry: i, Range: rng, Depth: editorDepth(len(stack)), ParentID: parentID, Source: source}
+			frame := editorFrame{ID: frameID(i, name), Kind: kind, Name: name, Symbol: entry.Data.MethodSymbol, Entry: i, Range: rng, Depth: editorDepth(len(stack)), ParentID: parentID, Source: source}
 			stack = append(stack, frame)
 			editorEntry.FrameID = frame.ID
 			addSourceLink(&analysis, "method", methodSymbolLinkRange(entry, rng), source)
@@ -227,6 +228,11 @@ func BuildEditorAnalysis(log apexlog.Log, index typesys.Index, opts EditorOption
 			}
 		}
 
+		if editorEntry.FrameID == "" && replayable[i] {
+			analysis.ReplayFrames = append(analysis.ReplayFrames, EditorReplayFrame{
+				FrameID: parentID, EntryIndex: i, Range: rng, CanReplay: true,
+			})
+		}
 		analysis.Entries = append(analysis.Entries, editorEntry)
 		addEntryHoverAndTokens(&analysis, entry, rng, source)
 	}
@@ -483,14 +489,14 @@ func methodEntryLocation(index SourceIndex, kind apexlog.EntryKind, symbol strin
 }
 
 func variableSourceLocation(index SourceIndex, frame editorFrame, name string) EditorLocation {
-	if frame.Name == "" || name == "" {
+	if name == "" {
 		return EditorLocation{}
 	}
-	ns, typ, method := parseMethodLikeSymbol(frame.Name)
+	ns, typ, method := parseMethodLikeSymbol(frame.Symbol)
 	if typ == "" || method == "" {
 		ns, typ, method = parseMethodLikeSymbol(frame.Source.Symbol)
 	}
-	for _, sourceMethod := range methodBySymbol(index, ns, typ, method) {
+	for _, sourceMethod := range methodsForSymbol(index, ns, typ, method) {
 		line := findVariableDeclarationLine(sourceMethod.File, name, sourceMethod.StartLine, sourceMethod.EndLine)
 		if line > 0 {
 			return EditorLocation{File: sourceMethod.File, Line: line, Symbol: name, Reason: "variable declaration", Confidence: 0.8}
@@ -836,9 +842,9 @@ func parseMethodLikeSymbol(value string) (namespace, typeName, methodName string
 
 func replayableEntryIndexes(annotated AnnotatedLog, index SourceIndex, minConfidence float64) map[int]bool {
 	out := map[int]bool{}
+	frames := enclosingReplayFrames(annotated.Log.Entries)
 	for i := range annotated.Log.Entries {
-		entryPoint, ok := inferEntryPointAtEntry(annotated, i)
-		if ok && replayEntryPointLocation(index, entryPoint, minConfidence).File != "" {
+		if _, err := selectedReplayEntryPoint(annotated, i, frames, index, minConfidence); err == nil {
 			out[i] = true
 		}
 	}

@@ -51,7 +51,7 @@ func TestOwnerSharingDBConfigTransitions(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
-				store, org, err := openDBStore(db, root)
+				store, org, err := openDBStore(nil, db, root)
 				if err != nil {
 					t.Fatal(err)
 				}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses><apexClass>SampleIntake</apexClass><enabled>true</enabled></classAccesses>
+    <fieldPermissions><editable>true</editable><field>Account.ImportKey__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>SampleIntake__c.Raw__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>SampleIntake__c.DecodedKey__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>SampleIntake__c.WorkerResult__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>SampleIntake__c.OutputResult__c</field><readable>true</readable></fieldPermissions>
+    <label>Sample Intake Access</label>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Account</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>SampleIntake__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+</PermissionSet>

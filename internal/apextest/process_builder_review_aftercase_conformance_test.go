@@ -130,3 +130,29 @@ func TestProcessBuilderReviewAfterCaseNamedNativeConformance(t *testing.T) {
 		t.Fatalf("got %d rows", count)
 	}
 }
+
+// Chunk 04 observes the same field-access failure at API 67.0 and 68.0
+// when the Case permission set is present but has not been assigned.
+func TestProcessBuilderReviewAfterCaseWithoutFieldGrant(t *testing.T) {
+	const fixture = "testdata/conformance/process_builder_review_aftercase/project"
+	const message = "Operation failed due to fields being inaccessible on Sobject Case, check errors on Exception or Result!"
+	for _, api := range []string{"67.0", "68.0"} {
+		t.Run(api, func(t *testing.T) {
+			root := t.TempDir()
+			copyTree(t, fixture, root, api)
+			if err := os.Remove(filepath.Join(root, "glade.yml")); err != nil {
+				t.Fatal(err)
+			}
+			run := Run(loadTestIndex(t, root), Options{
+				SelectedClasses: []string{"FernCaseCases67Test"}, SelectedMethod: "nullemail", NoDiskCache: true, Parallelism: 1,
+			})
+			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
+				t.Fatal("expected one named Case observation")
+			}
+			problem := run.Suites[0].Cases[0].Problem
+			if problem == nil || problem.Type != "System.DmlException" || problem.ResultMessage() != message {
+				t.Fatalf("expected native Case field-access error, got %+v", problem)
+			}
+		})
+	}
+}

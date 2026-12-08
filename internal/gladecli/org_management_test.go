@@ -72,7 +72,7 @@ func TestOrgManagementUsesPinnedOwnerEnrollment(t *testing.T) {
 	}
 	sfConfig := filepath.Join(cfg.Project, "sf config")
 	var printed bytes.Buffer
-	if err := runOrgAuth(context.Background(), []string{cfg.Alias, "--project", cfg.Project, "--sf-config-dir", sfConfig, "--print"}, &printed); err != nil {
+	if err := runOrgAuth(context.Background(), []string{cfg.Alias, "--project", cfg.Project, "--sf-config-dir", sfConfig, "--print"}, &printed, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	want := shellCommand("glade", "org", "auth", cfg.Alias, "--project", cfg.Project, "--expect-instance-url", origin, "--sf-config-dir", sfConfig) + "\n"
@@ -99,7 +99,7 @@ func TestOrgAuthPrintRejectsReenrolledOrigin(t *testing.T) {
 	}
 	t.Chdir(cfg.Project)
 	var printed bytes.Buffer
-	if err := runOrgAuth(t.Context(), []string{cfg.Alias, "--print"}, &printed); err != nil {
+	if err := runOrgAuth(t.Context(), []string{cfg.Alias, "--print"}, &printed, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	stop()

@@ -1,0 +1,1 @@
+@IsTest private class AccessControl { virtual class Base { protected virtual void run() {} } class Sub extends Base { override void run() {} } @IsTest static void probe() { new Sub().run(); System.assert(false, 'ACCESS_OBS|ran'); } }

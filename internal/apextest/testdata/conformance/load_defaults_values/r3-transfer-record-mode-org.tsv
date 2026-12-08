@@ -1,0 +1,20 @@
+source_api	exception_type	message
+50.0	System.SObjectException	Invalid field TransferRecordMode for Product2
+51.0	System.SObjectException	Invalid field TransferRecordMode for Product2
+52.0	System.AssertException	Assertion Failed: CAPTURE
+53.0	System.AssertException	Assertion Failed: CAPTURE
+54.0	System.AssertException	Assertion Failed: CAPTURE
+55.0	System.AssertException	Assertion Failed: CAPTURE
+56.0	System.AssertException	Assertion Failed: CAPTURE
+57.0	System.AssertException	Assertion Failed: CAPTURE
+58.0	System.AssertException	Assertion Failed: CAPTURE
+59.0	System.AssertException	Assertion Failed: CAPTURE
+60.0	System.AssertException	Assertion Failed: CAPTURE
+61.0	System.AssertException	Assertion Failed: CAPTURE
+62.0	System.AssertException	Assertion Failed: CAPTURE
+63.0	System.AssertException	Assertion Failed: CAPTURE
+64.0	System.AssertException	Assertion Failed: CAPTURE
+65.0	System.AssertException	Assertion Failed: CAPTURE
+66.0	System.AssertException	Assertion Failed: CAPTURE
+67.0	System.AssertException	Assertion Failed: CAPTURE
+68.0	System.AssertException	Assertion Failed: CAPTURE

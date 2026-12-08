@@ -29,7 +29,7 @@ func TestSOQLCollationPunctuationNativeConformance(t *testing.T) {
 }
 
 func TestHiddenRecordUpdateNativeConformance(t *testing.T) {
-	gapFamily{dir: "testdata/conformance/hidden_record_update", adminFrom: []string{"HidAccess"}, residual: hiddenRecordResiduals, apis: []string{"62.0", "66.0", "67.0"}}.replay(t)
+	gapFamily{dir: "testdata/conformance/hidden_record_update", adminFrom: []string{"HidAccess"}, runNamed: runHiddenRecordUpdateNamed, apis: []string{"62.0", "66.0", "67.0"}}.replay(t)
 }
 
 // GROUP BY without ORDER BY: the SF-4 samples (4 to 8 text values, several
@@ -51,24 +51,6 @@ var defaultOrderResiduals = func() map[string]string {
 		for _, id := range []string{"fields_account", "global"} {
 			residual["o3_"+api+"_"+id+"/*"] = members
 		}
-	}
-	return residual
-}()
-
-// The native rows read a record that already existed in the org
-// (SeeAllData=true) and report INSUFFICIENT_ACCESS_OR_READONLY for default-mode
-// update. The SF-4 hidden_record_grid rows settle the cause: records created in
-// the test method or in @TestSetup report INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
-// in every sharing declaration at 62.0, 66.0 and 67.0 (Glade matches), and records
-// that already exist under SeeAllData=true report INSUFFICIENT_ACCESS_OR_READONLY.
-// The local @IsTest route holds no pre-existing record, so the replay runs the
-// in-test shape and these rows stay unmatched.
-var hiddenRecordResiduals = func() map[string]string {
-	const reason = "native row reads a record that already exists in the org (SeeAllData); the local replay creates it in the test"
-	residual := map[string]string{}
-	for _, api := range []string{"62", "66", "67"} {
-		residual["h4t"+api+"_share/*"] = reason
-		residual["h4t"+api+"_system/*"] = reason
 	}
 	return residual
 }()

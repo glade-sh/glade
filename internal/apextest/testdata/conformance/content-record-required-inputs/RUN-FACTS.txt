@@ -1,0 +1,5 @@
+# Native DML capture
+
+The L1 table and `../nulls_order_required_lookup/org.tsv` record the first insert errors. `../nulls_order_required_id_boundaries/org.tsv` records the accepted workspace-permission control and missing permission, and `../nulls_order_clear_update_boundary/org.tsv` records status and message on clear.
+
+The follow-up used the original lookup probe and an explicit member-type comparison in a plain Developer scratch org at APIs 62.0 and 67.0. The API 67.0 original probe selected an existing Organization group. With that group and an explicitly null permission, partial Apex DML reports the member error before the permission error. The API 62.0 original probe created a Regular group. At both versions an eligible public group returns one permission error for omission, null on insert, and clear on update. A queue with a populated permission returns just the member error. Anonymous Apex matches the saved test on these comparisons.

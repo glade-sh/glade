@@ -1,0 +1,1 @@
+2026-11-24: fresh Developer scratch org, deleted after capture. Metadata deployments at API 65 rejected each listed top-level @IsTest class before resolving its testFor target. The private_trigger and public_trigger values were ApexTrigger:Example; public_class used ApexClass:Example. Each class included a static @IsTest method.

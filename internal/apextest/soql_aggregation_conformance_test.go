@@ -20,11 +20,12 @@ import (
 // Captured Apex and exact native text at API 62.0, 67.0 and 68.0. No org,
 // network, credentials or probe tooling participates in the CI execution.
 // API 68.0 binds the anonymous capture recorded in ceilingOracle. A native
-// uncaught recapture covers its six missing rows and control Q007; the rows
-// whose answers equal the stored text are asserted, and R218 stays carried.
+// uncaught recapture covers its six missing rows and control Q007. The
+// aggregate-lock capture retains stable messages before backend positions and
+// per-connection suffixes.
 // Other controls, captured only at 62.0 and 67.0, are excluded at 68.0. The
-// API 68.0 @IsTest route runs locally against anonymous answers and counts as
-// legacy.
+// API 68.0 @IsTest rows without named captures use anonymous answers and
+// count as legacy.
 func TestSOQLAggregationOrgConformance(t *testing.T) {
 	type familyCase struct {
 		ID, Code, Expected      string
@@ -41,6 +42,7 @@ func TestSOQLAggregationOrgConformance(t *testing.T) {
 		Remaining    []struct{ ID, Owner, Reason string }
 		Ceiling      struct {
 			APIVersion         string
+			AggregateLockTSV   string
 			Rows, Observed     int
 			OrgTSVMissing      []string `json:"orgTSVMissing"`
 			ControlsUnobserved []string
@@ -57,7 +59,7 @@ func TestSOQLAggregationOrgConformance(t *testing.T) {
 	if err := json.Unmarshal(raw, &data); err != nil {
 		t.Fatal(err)
 	}
-	if len(data.Cases) != 236 || len(data.Controls) != 36 || len(data.Remaining) != 3 {
+	if len(data.Cases) != 236 || len(data.Controls) != 36 || len(data.Remaining) != 2 {
 		t.Fatalf("oracle rows: %d family + %d controls + %d carried", len(data.Cases), len(data.Controls), len(data.Remaining))
 	}
 	if strings.Join(data.APIVersions, ",") != "62.0,67.0,68.0" {
@@ -89,6 +91,34 @@ func TestSOQLAggregationOrgConformance(t *testing.T) {
 		}
 	}
 	rows := append(append([]familyCase{}, data.Cases...), data.Controls...)
+	// The API68 lock rows sit beside the other native captures; the oracle
+	// records only their provenance.
+	if ceiling.AggregateLockTSV != "native-capture" {
+		t.Fatalf("aggregate lock provenance: %q", ceiling.AggregateLockTSV)
+	}
+	rawLockRows, err := os.ReadFile(filepath.Join("testdata/conformance", "aggregate_lock", "org.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	header, lockRows, _ := strings.Cut(strings.TrimSpace(string(rawLockRows)), "\n")
+	if header != "id\tapiVersions\troutes\tapexExpression\tobserved" {
+		t.Fatalf("unexpected aggregate lock oracle header: %q", header)
+	}
+	nativeLockRows := make(map[string]bool)
+	for _, row := range strings.Split(lockRows, "\n") {
+		fields := strings.Split(row, "\t")
+		if len(fields) != 5 || fields[1] != strings.Join(data.APIVersions, ",") || fields[2] != "anonymous,isTest" {
+			t.Fatalf("invalid aggregate lock oracle row: %q", row)
+		}
+		id, expression, expected := fields[0], fields[3], fields[4]
+		nativeLockRows[id] = true
+		rows = append(rows, familyCase{
+			ID: id, Code: expression + "; r=true;", Expected: expected,
+		})
+	}
+	if !nativeLockRows["R218"] {
+		t.Fatal("missing R218 aggregate lock capture")
+	}
 	seen := map[string]bool{}
 	for _, tc := range rows {
 		if tc.ID == "" || seen[tc.ID] || tc.Expected == "?" {
@@ -243,7 +273,7 @@ func TestSOQLAggregationOrgConformance(t *testing.T) {
 			namedKind := "exact"
 			if ceilingAPI {
 				namedKind = "legacy"
-				t.Log("API 68: anonymous capture plus native uncaught recapture of R116, R212, R213, R217, R218, R219 and Q007; @IsTest checks retain anonymous-backed local assertions without native named-route capture")
+				t.Log("API 68: anonymous capture plus native uncaught recapture of R116, R212, R213, R217, R218, R219 and Q007; the aggregate lock rows also have native @IsTest captures")
 			}
 			executable := 0
 			for _, tc := range rows {
@@ -311,7 +341,11 @@ func TestSOQLAggregationOrgConformance(t *testing.T) {
 						_, err = anonymousRunner.execute(program)
 						checkExecution(t, tc, err)
 					})
-					counts.RunKind(t, "isTest", tc.ID, "isTest", namedKind, func(t *testing.T) {
+					rowNamedKind := namedKind
+					if nativeLockRows[tc.ID] {
+						rowNamedKind = "exact"
+					}
+					counts.RunKind(t, "isTest", tc.ID, "isTest", rowNamedKind, func(t *testing.T) {
 						if strings.HasPrefix(tc.Expected, "COMPILE_ERROR") {
 							path := filepath.Join(root, "SOQLAggregationCompile"+tc.ID+".cls")
 							writeFile(t, path, rejectedSource(tc, true))

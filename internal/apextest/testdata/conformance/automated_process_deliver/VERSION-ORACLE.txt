@@ -1,0 +1,6 @@
+The additional saved-source API 50.0–68.0 isTest rows are from
+APProbeTest.observe, probe fixture-a1c38fbd5e4150eddf52, in the November 25
+version oracle. The source and scratch shape were verified against the
+tier2-priority-20261124 manifest and oracle-fast-ledger-C0/C1 terminal receipts.
+The payload is the recorded JSON after the OBS assertion marker.
+The probe did not measure anonymous execution.

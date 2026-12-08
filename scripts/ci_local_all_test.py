@@ -1,21 +1,27 @@
+from contextlib import contextmanager
+import fcntl
 import importlib.machinery
-import json
 import importlib.util
-import pathlib
+import json
 import os
+import pathlib
+import pty
 import re
+import select
 import shlex
 import shutil
 import signal
 import subprocess
 import sys
 import tempfile
+import termios
+import threading
 import time
 import unittest
 from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-loader = importlib.machinery.SourceFileLoader('ci_local_all', str(ROOT / 'scripts/ci-local-all'))
+loader = importlib.machinery.SourceFileLoader('ci_local_all', str(ROOT / 'scripts/ci_local_all.py'))
 spec = importlib.util.spec_from_loader(loader.name, loader)
 runner = importlib.util.module_from_spec(spec)
 loader.exec_module(runner)
@@ -29,6 +35,32 @@ class LocalAllTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unmapped'):
             runner.check_mapping(required | {'new-required-job'})
 
+    def test_check_mapping_through_external_symlink(self):
+        with tempfile.TemporaryDirectory() as directory:
+            launcher = pathlib.Path(directory) / 'ci-local-all'
+            launcher.symlink_to(ROOT / 'scripts/ci-local-all')
+            output = subprocess.check_output([str(launcher), '--check-mapping'], cwd=directory, timeout=10)
+            self.assertEqual(json.loads(output), sorted(runner.MAPPING))
+
+    def test_external_symlink_loads_runner_from_launcher_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            scripts = root / 'project/scripts'
+            scripts.mkdir(parents=True)
+            shutil.copy(ROOT / 'scripts/ci-local-all', scripts)
+            workflow = root / 'project/.github/workflows'
+            workflow.mkdir(parents=True)
+            shutil.copy(ROOT / '.github/workflows/ci.yml', workflow)
+            (scripts / 'ci_local_all.py').write_text(
+                "import json, sys\n"
+                "assert __name__ == '__main__'\n"
+                "print(json.dumps(sys.argv[1:]))\n"
+            )
+            launcher = root / 'ci-local-all'
+            launcher.symlink_to(scripts / 'ci-local-all')
+            output = subprocess.check_output([str(launcher), '--check-mapping'], cwd=root, timeout=10)
+            self.assertEqual(json.loads(output), ['--check-mapping'])
+
     def test_parse_needs_fails_closed(self):
         with self.assertRaises(ValueError):
             runner.required_jobs('jobs:\n  required-ci:\n    needs: expression\n')
@@ -37,6 +69,25 @@ class LocalAllTest(unittest.TestCase):
         self.assertNotEqual(runner.exit_status(['PASS', 'SKIP-ENV']), 0)
         self.assertNotEqual(runner.exit_status(['PASS', 'FAIL']), 0)
         self.assertEqual(runner.exit_status(['PASS', 'PASS']), 0)
+
+    def test_go_toolchain_matches_module_version_exactly(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / 'go.mod').write_text('module fixture\n\ngo 1.99.22 // fixture pin\n')
+            go = root / 'go'
+            go.write_text('#!/bin/sh\n[ "$*" = "env GOVERSION" ] || exit 2\nprintf "%s\\n" "$FIXTURE_VERSION"\nexit "$FIXTURE_RC"\n')
+            go.chmod(0o755)
+            for version, rc, want in [
+                ('go1.99.22', 0, True),
+                ('go1.99.2', 0, False),
+                ('go1.99.220', 0, False),
+                ('go1.99.22-custom', 0, False),
+                ('go1.99.22', 1, False),
+            ]:
+                with self.subTest(version=version, rc=rc), mock.patch.object(runner, 'ROOT', root), mock.patch.dict(
+                    os.environ, PATH=directory, FIXTURE_VERSION=version, FIXTURE_RC=str(rc),
+                ):
+                    self.assertEqual(runner.Runner(root, 1).go, want)
 
     def test_first_failure(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -194,6 +245,7 @@ class LocalAllTest(unittest.TestCase):
             worker = root / 'scripts/ci-go-test.sh'
             worker.write_text('#!/bin/bash\nsleep 60 &\necho "$!" > "$MARKER.child"\necho "$*" >> "$MARKER"\nwait\n')
             worker.chmod(0o755)
+            shutil.copy(ROOT / 'go.mod', root / 'go.mod')
             harness = root / 'harness.py'
             harness.write_text('''import importlib.machinery, importlib.util, pathlib, sys
 loader = importlib.machinery.SourceFileLoader('runner', sys.argv[1])
@@ -212,7 +264,7 @@ r.command = command
 r.run()
 ''')
             env = {**os.environ, 'MARKER': str(root / 'calls')}
-            proc = subprocess.Popen([sys.executable, str(harness), str(ROOT / 'scripts/ci-local-all'), str(root)], env=env, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            proc = subprocess.Popen([sys.executable, str(harness), str(ROOT / 'scripts/ci_local_all.py'), str(root)], env=env, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             try:
                 self.wait_for(root / 'calls')
                 proc.send_signal(signal.SIGINT)
@@ -236,16 +288,95 @@ r.run()
                 raise AssertionError(f'fixture did not start: {path}')
             time.sleep(0.05)
 
-    def assert_process_stopped(self, path):
+    def assert_process_stopped(self, path, timeout=5):
         self.wait_for(path)
         pid = int(path.read_text())
-        deadline = time.monotonic() + 5
+        deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             state = subprocess.run(['ps', '-o', 'stat=', '-p', str(pid)], capture_output=True, text=True).stdout.strip()
             if not state or state.startswith('Z'):
                 return
             time.sleep(0.05)
         self.fail(f'child {pid} survived cancellation')
+
+    @contextmanager
+    def drained_terminal(self):
+        """Yield a pty whose master side is read for as long as it is open.
+
+        macOS holds a process that exits with unread terminal output, the
+        Ctrl+C echo included, so an unread master leaves it unreapable.
+        A failing body gets the terminal output on stderr.
+        """
+        master, slave = pty.openpty()
+        output, closing = bytearray(), threading.Event()
+
+        def drain():
+            while not closing.is_set():
+                if not select.select([master], [], [], 0.05)[0]:
+                    continue
+                try:
+                    chunk = os.read(master, 4096)
+                except OSError:
+                    return
+                if not chunk:
+                    return
+                output.extend(chunk)
+
+        reader = threading.Thread(target=drain, daemon=True)
+        reader.start()
+        try:
+            yield master, slave
+        except BaseException:
+            time.sleep(0.2)
+            sys.stderr.write('terminal output:\n' + output.decode(errors='replace') + '\n')
+            raise
+        finally:
+            closing.set()
+            reader.join()
+            os.close(master)
+            os.close(slave)
+
+    def test_apex_helper_terminal_interrupt_stops_both_shards(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            scripts = root / 'scripts'
+            scripts.mkdir()
+            dispatcher = scripts / 'apextest-shards.sh'
+            shutil.copy(ROOT / 'scripts/apextest-shards.sh', dispatcher)
+            worker = scripts / 'ci-go-test.sh'
+            worker.write_text('#!/bin/sh\necho $$ > "$CI_APEXTEST_ARTIFACT_DIR/pid"\nexec /bin/sleep 60\n')
+            worker.chmod(0o755)
+            # Hold the first poll open so Ctrl+C reaches the terminal's foreground group.
+            timer = scripts / 'sleep'
+            timer.write_text('#!/bin/sh\nif [ "$1" = 0.05 ] && [ ! -f "$POLL" ]; then\n'
+                             '  touch "$POLL"\n  exec /bin/sleep 10\nfi\nexec /bin/sleep "$@"\n')
+            timer.chmod(0o755)
+            env = {**os.environ, 'PATH': f"{scripts}:{os.environ['PATH']}", 'POLL': str(root / 'poll'),
+                   'CI_APEXTEST_SHARDS': '2', 'GLADE_APEXTEST_SHARD_JOBS': '2'}
+
+            def enter_terminal():
+                os.setsid()
+                fcntl.ioctl(0, termios.TIOCSCTTY, 0)
+
+            with self.drained_terminal() as (master, slave):
+                proc = subprocess.Popen(['bash', dispatcher, root / 'evidence'], env=env,
+                                        stdin=slave, stdout=slave, stderr=slave, preexec_fn=enter_terminal)
+                workers = [root / 'evidence' / f'shard-{i}' / 'pid' for i in range(2)]
+                try:
+                    for marker in [*workers, root / 'poll']:
+                        self.wait_for(marker)
+                    os.write(master, b'\x03')
+                    self.assertEqual(proc.wait(timeout=6), 130)
+                    for marker in workers:
+                        self.assert_process_stopped(marker)
+                finally:
+                    for marker in workers:
+                        if marker.exists():
+                            try: os.kill(int(marker.read_text()), signal.SIGKILL)
+                            except ProcessLookupError: pass
+                    if proc.poll() is None:
+                        proc.kill()
+                        proc.wait()
 
     def test_apex_helper_term_stops_active_and_queued_shards(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -298,6 +429,346 @@ r.run()
                         except ProcessLookupError: pass
                     proc.wait()
 
+    def test_apex_helper_timeout_stops_json_worker_with_unreaped_child(self):
+        self.run_apex_timeout_fixture()
+
+    def test_apex_helper_timeout_stops_json_worker_when_discovery_outlives_grace(self):
+        # Cleanup that outlasts kill-after must hold the shard slot.
+        self.run_apex_timeout_fixture(discovery='slow')
+
+    def test_apex_helper_timeout_stops_json_worker_when_discovery_blocks(self):
+        self.run_apex_timeout_fixture(discovery='blocked')
+
+    def test_apex_helper_term_waits_for_detached_json_worker_when_discovery_blocks(self):
+        self.run_apex_timeout_fixture(discovery='blocked', terminate=True)
+
+    def test_apex_helper_stops_json_worker_when_shard_wrapper_is_killed(self):
+        self.run_apex_timeout_fixture(kill_wrapper=True)
+
+    def test_apex_helper_group_term_after_shard_wrapper_exits(self):
+        self.run_apex_timeout_fixture(kill_wrapper=True, terminate=True)
+
+    def test_apex_helper_cleans_killed_shard_while_sibling_is_active(self):
+        for failed_shard in (0, 1):
+            with self.subTest(failed_shard=failed_shard):
+                self.run_apex_timeout_fixture(kill_wrapper=True, active_sibling=True,
+                                              failed_shard=failed_shard)
+
+    def run_apex_timeout_fixture(self, discovery=None, terminate=False, kill_wrapper=False,
+                                 active_sibling=False, failed_shard=0):
+        if not (shutil.which('gtimeout') or shutil.which('timeout')):
+            self.skipTest('timeout executable is not installed')
+        real_pgrep = shutil.which('pgrep')
+        if discovery == 'slow' and not real_pgrep:
+            self.skipTest('pgrep is not installed')
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            evidence = root / 'evidence'
+            marker = root / 'worker.pid'
+            discovery_marker = root / 'discovery.pid'
+            wrapper_marker = root / 'wrapper.pid'
+            sibling_marker = root / 'sibling.pid'
+            release_sibling = root / 'release-sibling'
+            package = 'github.com/glade-sh/glade/internal/apextest'
+            fake_go = root / 'go'
+            fake_go.write_text(fr"""#!/usr/bin/env python3
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+shard_dir = Path(os.environ['CI_APEXTEST_ARTIFACT_DIR'])
+active_sibling = os.environ['ACTIVE_SIBLING'] == '1'
+if '-list' in sys.argv:
+    if shard_dir.name == 'shard-1' and not active_sibling:
+        pid = Path(os.environ['MARKER']).read_text()
+        state = subprocess.run(['ps', '-o', 'stat=', '-p', pid],
+                               capture_output=True, text=True).stdout.strip()
+        (shard_dir / 'previous-worker-state').write_text(state)
+    print('TestAlpha\nTestBeta\nok  \t{package}')
+    sys.exit(0)
+if shard_dir.name != 'shard-' + os.environ['FAILED_SHARD']:
+    if active_sibling:
+        Path(os.environ['SIBLING_MARKER']).write_text(str(os.getpid()))
+        while not Path(os.environ['RELEASE_SIBLING']).exists():
+            time.sleep(0.05)
+        test = 'TestAlpha' if shard_dir.name == 'shard-0' else 'TestBeta'
+        print(json.dumps(dict(Action='run', Package='{package}', Test=test)))
+        print(json.dumps(dict(Action='pass', Package='{package}', Test=test)))
+        print(json.dumps(dict(Action='pass', Package='{package}')))
+        sys.exit(0)
+    sys.exit(1)
+child = subprocess.Popen(['sleep', '60'])
+marker = Path(os.environ['MARKER'])
+marker.with_suffix('.child').write_text(str(child.pid))
+marker.with_suffix('.tmp').write_text(str(os.getpid()))
+marker.with_suffix('.tmp').replace(marker)
+# Leave the child unreaped after cancellation kills it.
+time.sleep(60)
+""")
+            fake_go.chmod(0o755)
+            planner = root / 'planner'
+            plan = {'version': 1, 'package': package, 'historyUsed': False, 'shards': [
+                {'index': index, 'tests': [name], 'estimatedDurationMillis': 0, 'regex': f'^(?:{name})$'}
+                for index, name in enumerate(('TestAlpha', 'TestBeta'))
+            ]}
+            planner.write_text(f"#!/bin/bash\nprintf '%s\\n' {shlex.quote(json.dumps(plan))}\n")
+            planner.chmod(0o755)
+            pgrep = root / 'pgrep'
+            if discovery == 'slow':
+                pgrep.write_text(f"#!/bin/sh\nsleep 1.3\nexec {shlex.quote(real_pgrep)} \"$@\"\n")
+                pgrep.chmod(0o755)
+            if discovery == 'blocked':
+                pgrep.write_text(f'''#!{sys.executable}
+import os
+from pathlib import Path
+import signal
+
+Path({str(discovery_marker)!r}).write_text(str(os.getpid()))
+signal.pause()
+''')
+                pgrep.chmod(0o755)
+            env = {
+                **os.environ, 'PATH': f"{root}:{os.environ['PATH']}", 'MARKER': str(marker),
+                'CI_TEST_BIN_DIR': '', 'CI_TESTLOG_RENDERER': '/bin/true', 'CI_SHARD_PLANNER': str(planner),
+                'CI_APEXTEST_SHARDS': '2', 'GLADE_APEXTEST_SHARD_JOBS': '2' if active_sibling else '1',
+                'ACTIVE_SIBLING': '1' if active_sibling else '0', 'FAILED_SHARD': str(failed_shard),
+                'SIBLING_MARKER': str(sibling_marker), 'RELEASE_SIBLING': str(release_sibling),
+                'GLADE_APEXTEST_SHARD_TIMEOUT_SECONDS': '60' if terminate or kill_wrapper else '1',
+            }
+            if kill_wrapper:
+                bash_env = root / 'capture-wrapper.sh'
+                bash_env.write_text('''if [[ "$0" == */ci-go-test.sh && "$*" == "apex-shard $FAILED_SHARD" ]]; then
+    printf '%s\\n' "$$" > "$WRAPPER_MARKER"
+fi
+''')
+                env.update(BASH_ENV=str(bash_env), WRAPPER_MARKER=str(wrapper_marker))
+            command = ['bash', ROOT / 'scripts/apextest-shards.sh', evidence]
+            try:
+                if terminate or kill_wrapper:
+                    with (root / 'dispatcher.log').open('w') as log:
+                        proc = subprocess.Popen(command, env=env, stdout=log, stderr=log, start_new_session=True)
+                        try:
+                            self.wait_for(marker)
+                            if kill_wrapper:
+                                self.wait_for(wrapper_marker)
+                                if active_sibling:
+                                    self.wait_for(sibling_marker)
+                                os.kill(int(wrapper_marker.read_text()), signal.SIGKILL)
+                                if terminate:
+                                    # The dispatcher records the exit after starting the drain watchdog.
+                                    self.wait_for(evidence / f'shard-{failed_shard}' / 'exit-status.txt')
+                                    os.killpg(proc.pid, signal.SIGTERM)
+                                if active_sibling:
+                                    try:
+                                        self.assert_process_stopped(marker, timeout=18)
+                                        self.assert_process_stopped(marker.with_suffix('.child'))
+                                        self.assertIsNone(proc.poll())
+                                    finally:
+                                        release_sibling.touch()
+                            else:
+                                proc.terminate()
+                            rc = proc.wait(timeout=20)
+                            state = subprocess.run(['ps', '-o', 'stat=', '-p', marker.read_text()],
+                                                   capture_output=True, text=True).stdout.strip()
+                        finally:
+                            if active_sibling and proc.poll() is None:
+                                proc.terminate()
+                                try:
+                                    proc.wait(timeout=22)
+                                except subprocess.TimeoutExpired:
+                                    pass
+                            if proc.poll() is None:
+                                proc.kill()
+                                proc.wait()
+                    self.assertEqual(rc, 143 if terminate else 1, (root / 'dispatcher.log').read_text())
+                    self.assertTrue(not state or state.startswith('Z'),
+                                    f'dispatcher exited while the JSON worker was {state}')
+                    if kill_wrapper:
+                        status = (evidence / f'shard-{failed_shard}' / 'exit-status.txt').read_text().strip()
+                        self.assertEqual(status, '137')
+                        self.assert_process_stopped(marker.with_suffix('.child'))
+                        if active_sibling:
+                            sibling_status = (evidence / f'shard-{1 - failed_shard}' /
+                                              'exit-status.txt').read_text().strip()
+                            self.assertEqual(sibling_status, '0')
+                    else:
+                        self.assertFalse((evidence / 'shard-1').exists())
+                        self.assert_process_stopped(discovery_marker)
+                    return
+
+                result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=20)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.wait_for(marker)
+                status = (evidence / 'shard-0' / 'exit-status.txt').read_text().strip()
+                state = subprocess.run(['ps', '-o', 'stat=', '-p', marker.read_text()],
+                                       capture_output=True, text=True).stdout.strip()
+                # Slow or blocked discovery outlasts the wrapper's kill-after.
+                self.assertEqual(status, '137' if discovery else '124',
+                                 f'JSON worker state after timeout: {state or "gone"}')
+                previous_state = (evidence / 'shard-1' / 'previous-worker-state').read_text()
+                self.assertTrue(not previous_state or previous_state.startswith('Z'),
+                                f'shard 1 started while shard 0 worker was {previous_state}')
+                self.assert_process_stopped(marker)
+                if discovery == 'blocked':
+                    self.assert_process_stopped(discovery_marker)
+            finally:
+                for process_marker in (marker, marker.with_suffix('.child'), discovery_marker, sibling_marker):
+                    if process_marker.exists() and (pid := process_marker.read_text()):
+                        try: os.kill(int(pid), signal.SIGKILL)
+                        except ProcessLookupError: pass
+
+    def test_cancellation_kills_separate_group_after_reap_budget_expires(self):
+        self.run_separate_group_cancellation(discovery_delay=None)
+
+    def test_cancellation_kills_separate_group_with_slow_discovery(self):
+        self.run_separate_group_cancellation(discovery_delay='0.65')
+
+    def test_cancellation_kills_separate_session_when_discovery_exceeds_deadline(self):
+        self.run_separate_group_cancellation(discovery_delay='11')
+
+    def test_cancellation_kills_separate_session_when_pgrep_fails(self):
+        self.run_separate_group_cancellation(discovery_delay=None, discovery_failure=2)
+
+    def run_separate_group_cancellation(self, discovery_delay, discovery_failure=None):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            env = os.environ.copy()
+            if discovery_delay or discovery_failure:
+                if discovery_failure:
+                    body = f'exit {discovery_failure}'
+                else:
+                    real_pgrep = shutil.which('pgrep')
+                    if not real_pgrep:
+                        self.skipTest('pgrep is not installed')
+                    body = f'sleep {discovery_delay}\nexec {shlex.quote(real_pgrep)} "$@"'
+                pgrep = root / 'pgrep'
+                pgrep.write_text(f'#!/bin/sh\n{body}\n')
+                pgrep.chmod(0o755)
+                env['PATH'] = f"{root}:{env['PATH']}"
+            worker = root / 'worker.py'
+            worker.write_text('''import os
+from pathlib import Path
+import time
+
+root = Path(__file__).parent
+(root / 'worker.pid').write_text(str(os.getpid()))
+if os.fork() == 0:
+    if os.fork() == 0:
+        time.sleep(60)
+        os._exit(0)
+    # Keep the first branch's killed child unreaped until the budget expires.
+    (root / 'unreaped.ready').touch()
+    time.sleep(60)
+    os._exit(0)
+while not (root / 'unreaped.ready').exists():
+    time.sleep(0.01)
+if os.fork() == 0:
+    os.setsid()
+    (root / 'separate.pid').write_text(str(os.getpid()))
+    (root / 'ready').touch()
+time.sleep(60)
+''')
+            command = [
+                'bash', '-c', 'source "$1"; run_with_heartbeat fixture "$2" "$3"',
+                'signal-fixture', ROOT / 'scripts/ci-go-test.sh', sys.executable, worker,
+            ]
+            proc = subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                self.wait_for(root / 'ready')
+                proc.terminate()
+                self.assertEqual(proc.wait(timeout=15 if discovery_delay else 5), 143)
+                self.assert_process_stopped(root / 'separate.pid')
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+                proc.wait()
+                for name in ('worker.pid', 'separate.pid'):
+                    marker = root / name
+                    if marker.exists() and (pid := marker.read_text()):
+                        try: os.killpg(int(pid), signal.SIGKILL)
+                        except ProcessLookupError: pass
+
+    @unittest.skipUnless(sys.platform == 'linux', 'requires Linux child subreaping')
+    def test_cancellation_reaps_cleanup_timers(self):
+        import ctypes
+
+        # Adopt any orphaned timer so the test can detect and reap it even on
+        # hosts where PID 1 normally reaps orphans immediately.
+        libc = ctypes.CDLL(None, use_errno=True)
+        previous = ctypes.c_int()
+        self.assertEqual(libc.prctl(37, ctypes.byref(previous), 0, 0, 0), 0)  # PR_GET_CHILD_SUBREAPER
+        self.assertEqual(libc.prctl(36, 1, 0, 0, 0), 0)  # PR_SET_CHILD_SUBREAPER
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                root = pathlib.Path(directory)
+                timer_pids = root / 'timers'
+                sleep = root / 'sleep'
+                sleep.write_text(f'''#!{sys.executable}
+import os
+import signal
+import sys
+import time
+
+if sys.argv[1] not in ('0.25', '0.5'):
+    os.execv('/bin/sleep', ['/bin/sleep', *sys.argv[1:]])
+
+def on_term(*_):
+    # Keep running long enough for an early wrapper exit to orphan the timer.
+    time.sleep(1)
+    sys.exit(0)
+
+signal.signal(signal.SIGTERM, on_term)
+with open(os.environ['TIMER_PIDS'], 'a') as markers:
+    print(os.getpid(), file=markers)
+if sys.argv[1] == '0.25':
+    open(os.environ['REAP_READY'], 'w').close()
+time.sleep(60)
+''')
+                sleep.chmod(0o755)
+                pgrep = root / 'pgrep'
+                real_pgrep = shutil.which('pgrep')
+                if not real_pgrep:
+                    self.skipTest('pgrep is not installed')
+                pgrep.write_text(f'''#!/bin/sh
+while [ ! -f "$REAP_READY" ]; do /bin/sleep 0.01; done
+/bin/sleep 0.05
+exec {shlex.quote(real_pgrep)} "$@"
+''')
+                pgrep.chmod(0o755)
+                env = {**os.environ, 'PATH': f"{root}:{os.environ['PATH']}",
+                       'TIMER_PIDS': str(timer_pids), 'REAP_READY': str(root / 'reap-ready')}
+                command = [
+                    'bash', '-c', 'source "$1"; run_with_heartbeat fixture bash -c \'touch "$1"; exec /bin/sleep 60\' bash "$2"',
+                    'signal-fixture', ROOT / 'scripts/ci-go-test.sh', str(root / 'ready'),
+                ]
+                proc = subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                try:
+                    self.wait_for(root / 'ready')
+                    proc.terminate()
+                    self.assertEqual(proc.wait(timeout=5), 143)
+                    self.assertTrue(timer_pids.exists(), 'fixture did not observe a cleanup timer')
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()
+                        proc.wait()
+                remaining = []
+                for pid in map(int, timer_pids.read_text().splitlines()):
+                    try:
+                        os.kill(pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        continue
+                    remaining.append(pid)
+                    try:
+                        os.waitpid(pid, 0)
+                    except ChildProcessError:
+                        pass
+                self.assertEqual(remaining, [], 'cancellation left cleanup timers behind')
+        finally:
+            libc.prctl(36, previous.value, 0, 0, 0)
+
     def test_cancellation_kills_term_resistant_child_after_leader_exit(self):
         child = "import os,signal,time; signal.signal(signal.SIGTERM,signal.SIG_IGN); open(os.environ['MARKER'],'w').write(str(os.getpid())); time.sleep(60)"
         for route in ('runner', 'helper-term', 'helper-timeout'):
@@ -311,6 +782,7 @@ r.run()
                 worker.chmod(0o755)
                 env = {**os.environ, 'MARKER': str(root / 'child'), 'CI_APEXTEST_SHARDS': '12', 'GLADE_APEXTEST_SHARD_JOBS': '1', 'GLADE_APEXTEST_SHARD_TIMEOUT_SECONDS': '1'}
                 if route == 'runner':
+                    shutil.copy(ROOT / 'go.mod', root / 'go.mod')
                     harness = root / 'harness.py'
                     harness.write_text('''import importlib.machinery,importlib.util,pathlib,sys
 loader=importlib.machinery.SourceFileLoader('runner',sys.argv[1]); spec=importlib.util.spec_from_loader(loader.name,loader)
@@ -319,7 +791,7 @@ r=m.Runner(m.ROOT,1)
 try: r.command('test',['scripts/ci-go-test.sh'])
 except KeyboardInterrupt: sys.exit(130)
 ''')
-                    command = [sys.executable, str(harness), str(ROOT / 'scripts/ci-local-all'), str(root)]
+                    command = [sys.executable, str(harness), str(ROOT / 'scripts/ci_local_all.py'), str(root)]
                 else:
                     shutil.copy(ROOT / 'scripts/apextest-shards.sh', root / 'scripts/apextest-shards.sh')
                     command = ['bash', str(root / 'scripts/apextest-shards.sh'), str(root / 'evidence')]
@@ -339,6 +811,333 @@ except KeyboardInterrupt: sys.exit(130)
                         except ProcessLookupError: pass
                     proc.wait()
 
+    def test_runner_cancel_kills_worker_group_when_ps_fails(self):
+        import threading
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            local = runner.Runner(root, 1)
+            local.CANCEL_GRACE_SECONDS = 0.1
+            ps = root / 'ps'
+            ps.write_text('#!/bin/sh\nexit 1\n')
+            ps.chmod(0o755)
+            worker = """import signal
+import subprocess
+import sys
+from pathlib import Path
+signal.signal(signal.SIGTERM, signal.SIG_IGN)
+child = subprocess.Popen(['sleep', '60'])
+Path(sys.argv[1]).write_text(str(child.pid))
+signal.pause()
+"""
+            marker = root / 'child.pid'
+            process = subprocess.Popen([sys.executable, '-c', worker, marker],
+                                       start_new_session=True)
+            local.processes.add(process)
+            cancellation = threading.Thread(target=local.cancel)
+            try:
+                self.wait_for(marker)
+                with mock.patch.dict(os.environ, PATH=f"{root}:{os.environ['PATH']}"):
+                    cancellation.start()
+                    cancellation.join(timeout=5)
+                    self.assertFalse(cancellation.is_alive(), 'cancel hung after ps failed')
+                self.assertEqual(process.returncode, -signal.SIGKILL)
+                self.assert_process_stopped(marker)
+            finally:
+                try: os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError: pass
+                process.wait(timeout=5)
+                if cancellation.ident is not None:
+                    cancellation.join(timeout=5)
+
+    def test_procfs_session_members_from_stat(self):
+        with tempfile.TemporaryDirectory() as directory:
+            proc = pathlib.Path(directory)
+            for pid, stat in {
+                101: b'101 (worker ) name) S 1 51 70 0 -1\n',
+                102: b'102 (defunct) Z 1 52 70 0 -1\n',
+                103: b'103 (other session) R 1 70 53 0 -1\n',
+            }.items():
+                entry = proc / str(pid)
+                entry.mkdir()
+                (entry / 'stat').write_bytes(stat)
+            (proc / '104').mkdir()  # The stat file is unavailable.
+            (proc / 'self').mkdir()
+            with (mock.patch.object(os, 'getpid', return_value=99),
+                  mock.patch.object(os, 'getsid', return_value=70) as getsid):
+                members = runner.Runner.procfs_session_members(70, 5, proc.iterdir)
+            self.assertCountEqual(members, [101, 104])
+            getsid.assert_called_once_with(104)
+
+    def test_ps_session_members_from_pid_stat_columns(self):
+        listing = '  101  S+\n  102  ZN\n\n  103  R\n  104  Ss\n'
+        read = mock.Mock(return_value=subprocess.CompletedProcess([], 0, stdout=listing))
+        with (mock.patch.object(os, 'getpid', return_value=99),
+              mock.patch.object(os, 'getsid', side_effect={101: 70, 103: 53, 104: 70}.__getitem__)):
+            self.assertEqual(runner.Runner.session_members(70, 5, read), [101, 104])
+        read.assert_called_once_with(['ps', '-A', '-o', 'pid=,stat='], 5)
+
+    def test_pgrep_session_members_from_pid_list(self):
+        read = mock.Mock(return_value=subprocess.CompletedProcess([], 0, stdout='101\n  103\n104\n'))
+        with (mock.patch.object(os, 'getpid', return_value=99),
+              mock.patch.object(os, 'getsid', side_effect={101: 70, 103: 53, 104: 70}.__getitem__)):
+            self.assertEqual(runner.Runner.pgrep_session_members(70, 5, read), [101, 104])
+        read.assert_called_once_with(['pgrep', '.*'], 5)
+        read.return_value = subprocess.CompletedProcess([], 1, stdout='')
+        self.assertEqual(runner.Runner.pgrep_session_members(70, 5, read), [])
+        read.return_value = subprocess.CompletedProcess([], 2, stdout='')
+        with self.assertRaises(subprocess.CalledProcessError):
+            runner.Runner.pgrep_session_members(70, 5, read)
+
+    @unittest.skipUnless(sys.platform == 'linux', 'requires procfs')
+    def test_runner_finds_session_worker_when_proc_stat_is_unreadable(self):
+        with subprocess.Popen(['sleep', '60'], start_new_session=True) as worker:
+            try:
+                with mock.patch.object(pathlib.Path, 'read_bytes', side_effect=PermissionError):
+                    self.assertEqual(runner.Runner.fallback_session_members(worker.pid, 5), [worker.pid])
+            finally:
+                worker.kill()
+
+    @contextmanager
+    def runner_session_workers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            local = runner.Runner(root, 1)
+            leader = """
+import os
+from pathlib import Path
+import signal
+import sys
+import time
+
+for name in ('original', 'separate'):
+    if os.fork() == 0:
+        if name == 'separate':
+            os.setpgid(0, 0)
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        marker = Path(sys.argv[1]) / name
+        temporary = marker.with_suffix('.tmp')
+        temporary.write_text(str(os.getpid()))
+        temporary.replace(marker)
+        time.sleep(60)
+        sys.exit(0)
+signal.pause()
+"""
+            process = subprocess.Popen([sys.executable, '-c', leader, root],
+                                       start_new_session=True)
+            local.processes.add(process)
+            original = root / 'original'
+            separate = root / 'separate'
+            try:
+                self.wait_for(original)
+                self.wait_for(separate)
+                original_pid = int(original.read_text())
+                separate_pid = int(separate.read_text())
+                self.assertEqual(os.getpgid(original_pid), process.pid)
+                self.assertEqual(os.getsid(separate_pid), process.pid)
+                self.assertEqual(os.getpgid(separate_pid), separate_pid)
+                yield local, original, separate
+            finally:
+                for pid in runner.Runner.session_members(process.pid, 5):
+                    try:
+                        os.kill(pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                process.wait(timeout=5)
+
+    @unittest.skipUnless(sys.platform == 'linux', 'requires procfs')
+    def test_runner_cancel_kills_separate_worker_when_getsid_is_denied(self):
+        with self.runner_session_workers() as (local, _, separate):
+            pid = int(separate.read_text())
+            with (mock.patch.object(local, 'session_members', side_effect=FileNotFoundError),
+                  mock.patch.object(os, 'getsid', side_effect=PermissionError)):
+                local.cancel()
+            state = subprocess.run(['ps', '-o', 'stat=', '-p', str(pid)],
+                                   capture_output=True, text=True).stdout.strip()
+            self.assertTrue(not state or state.startswith('Z'),
+                            f'worker was {state} when cancellation returned')
+
+    @unittest.skipUnless(sys.platform == 'linux', 'requires procfs')
+    def test_runner_excludes_pid_when_proc_stat_disagrees_with_getsid(self):
+        pid = os.getpid() + 1
+        sid = pid + 1
+        entry = pathlib.Path('/proc') / str(pid)
+        stat = f'{pid} (worker ) name) S 1 {pid} {pid}'.encode()
+        with (mock.patch.object(pathlib.Path, 'iterdir', return_value=[entry]),
+              mock.patch.object(pathlib.Path, 'read_bytes', return_value=stat),
+              mock.patch.object(os, 'getsid', return_value=sid)):
+            self.assertEqual(runner.Runner.fallback_session_members(sid, 5), [])
+
+    @unittest.skipUnless(sys.platform == 'linux', 'requires procfs')
+    def test_runner_cancel_kills_original_group_after_partial_proc_scan(self):
+        with self.runner_session_workers() as (local, original, separate):
+            with mock.patch.object(runner, 'time', wraps=time) as clock:
+                clock.monotonic.return_value = 0
+
+                def proc_entries():
+                    yield pathlib.Path('/proc') / separate.read_text()
+                    clock.monotonic.return_value = 6
+                    yield pathlib.Path('/proc') / original.read_text()
+
+                with (mock.patch.object(local, 'session_members', side_effect=OSError),
+                      mock.patch.object(pathlib.Path, 'iterdir', return_value=proc_entries())):
+                    local.cancel()
+            for marker in (separate, original):
+                with self.subTest(worker=marker.name):
+                    self.assert_process_stopped(marker, timeout=1)
+
+    @unittest.skipUnless(sys.platform == 'linux', 'requires procfs')
+    def test_runner_cancel_continues_after_worker_signal_is_denied(self):
+        with self.runner_session_workers() as (local, original, separate):
+            original_entry = pathlib.Path('/proc') / original.read_text()
+            separate_entry = pathlib.Path('/proc') / separate.read_text()
+            read_bytes = pathlib.Path.read_bytes
+            kill = os.kill
+
+            def read_stat(path):
+                if path == original_entry / 'stat':
+                    raise PermissionError
+                return read_bytes(path)
+
+            with mock.patch.object(runner, 'time', wraps=time) as clock:
+                clock.monotonic.return_value = 0
+
+                def signal_worker(pid, sig):
+                    if pid == int(original_entry.name):
+                        raise PermissionError
+                    kill(pid, sig)
+                    # End the sweep once it has signaled the later worker.
+                    clock.monotonic.return_value = 6
+
+                with (mock.patch.object(local, 'session_members', side_effect=OSError),
+                      mock.patch.object(pathlib.Path, 'iterdir', return_value=[original_entry, separate_entry]),
+                      mock.patch.object(pathlib.Path, 'read_bytes', autospec=True, side_effect=read_stat),
+                      mock.patch.object(os, 'kill', side_effect=signal_worker)):
+                    local.cancel()
+            self.assert_process_stopped(separate, timeout=1)
+
+    def test_runner_cancel_kills_original_group_when_both_listings_fail(self):
+        with self.runner_session_workers() as (local, original, _):
+            with (mock.patch.object(local, 'session_members', side_effect=FileNotFoundError),
+                  mock.patch.object(local, 'fallback_session_members', side_effect=PermissionError)):
+                local.cancel()
+            self.assert_process_stopped(original, timeout=1)
+
+    def test_runner_cancel_rescans_session_after_ps_fails(self):
+        with self.runner_session_workers() as (local, original, separate):
+            discover = local.fallback_session_members
+            original_pid = int(original.read_text())
+            separate_pid = int(separate.read_text())
+            first_scan = True
+
+            def scan(sid, timeout):
+                nonlocal first_scan
+                members = discover(sid, timeout)
+                if first_scan:
+                    first_scan = False
+                    self.assertIn(original_pid, members)
+                    # Model a worker forked just after the first snapshot.
+                    return [pid for pid in members if pid != separate_pid]
+                return members
+
+            with (mock.patch.object(local, 'session_members', side_effect=FileNotFoundError),
+                  mock.patch.object(local, 'fallback_session_members', side_effect=scan)):
+                local.cancel()
+            self.assert_process_stopped(original, timeout=1)
+            self.assert_process_stopped(separate, timeout=1)
+
+    def test_runner_cancel_kills_separate_worker_when_ps_fails(self):
+        self.run_runner_cancel_failed_ps_fixture('exit 1')
+
+    def test_runner_cancel_kills_separate_worker_when_ps_hangs(self):
+        self.run_runner_cancel_failed_ps_fixture('exec sleep 60')
+
+    def run_runner_cancel_failed_ps_fixture(self, ps_command):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            local = runner.Runner(root, 1)
+            ps = root / 'ps'
+            ps.write_text(f'#!/bin/sh\n{ps_command}\n')
+            ps.chmod(0o755)
+            marker = root / 'worker.pid'
+            worker = "import os,sys,time; open(sys.argv[1],'w').write(str(os.getpid())); time.sleep(60)"
+            command = [
+                'bash', '-c', 'source "$1"; run_with_heartbeat fixture "$2" -c "$3" "$4"',
+                'cancel-fixture', str(ROOT / 'scripts/ci-go-test.sh'), sys.executable, worker, str(marker),
+            ]
+            process = subprocess.Popen(command, start_new_session=True,
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            local.processes.add(process)
+            try:
+                self.wait_for(marker)
+                worker_pid = int(marker.read_text())
+                self.assertEqual(os.getsid(worker_pid), process.pid)
+                self.assertNotEqual(os.getpgid(worker_pid), process.pid)
+                process.kill()
+                self.assertEqual(process.wait(timeout=5), -signal.SIGKILL)
+                with mock.patch.dict(os.environ, PATH=f"{root}:{os.environ['PATH']}"):
+                    local.cancel()
+                state = subprocess.run(['ps', '-o', 'stat=', '-p', str(worker_pid)],
+                                       capture_output=True, text=True).stdout.strip()
+                self.assertTrue(not state or state.startswith('Z'),
+                                f'worker was {state} when cancellation returned')
+            finally:
+                for pid in runner.Runner.session_members(process.pid, 5):
+                    try:
+                        os.kill(pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                process.wait(timeout=5)
+
+    def test_runner_cancel_stops_wrapper_workers_when_discovery_blocks(self):
+        self.run_runner_cancel_wrapper_fixture(suspend=False)
+
+    def test_runner_cancel_stops_wrapper_workers_when_wrapper_is_suspended(self):
+        self.run_runner_cancel_wrapper_fixture(suspend=True)
+
+    def run_runner_cancel_wrapper_fixture(self, suspend):
+        import threading
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            marker = root / 'worker.pid'
+            discovery_marker = root / 'discovery.pid'
+            pgrep = root / 'pgrep'
+            pgrep.write_text(f'''#!{sys.executable}
+import os
+from pathlib import Path
+import signal
+
+Path({str(discovery_marker)!r}).write_text(str(os.getpid()))
+signal.pause()
+''')
+            pgrep.chmod(0o755)
+            worker = f"import os,time; open({str(marker)!r},'w').write(str(os.getpid())); time.sleep(60)"
+            local = runner.Runner(root, 1)
+            thread = threading.Thread(target=local.command, args=('fixture', [
+                'bash', '-c', 'source "$1"; run_with_heartbeat fixture "$2" -c "$3"',
+                'cancel-fixture', str(ROOT / 'scripts/ci-go-test.sh'), sys.executable, worker,
+            ]), kwargs={'env': {'PATH': f"{root}:{os.environ['PATH']}"}})
+            thread.start()
+            try:
+                self.wait_for(marker)
+                if suspend:
+                    with local.process_lock:
+                        for process in local.processes:
+                            os.kill(process.pid, signal.SIGSTOP)
+                local.cancel()
+                state = subprocess.run(['ps', '-o', 'stat=', '-p', marker.read_text()],
+                                       capture_output=True, text=True).stdout.strip()
+                self.assertTrue(not state or state.startswith('Z'),
+                                f'worker was {state} when cancellation returned')
+                thread.join(timeout=5)
+                self.assertFalse(thread.is_alive())
+            finally:
+                for process_marker in (marker, discovery_marker):
+                    if process_marker.exists() and (pid := process_marker.read_text()):
+                        try: os.kill(int(pid), signal.SIGKILL)
+                        except ProcessLookupError: pass
+                thread.join(timeout=5)
+
     def test_codeql_cancellation_reaps_separate_evaluator(self):
         for sig in (signal.SIGINT, signal.SIGTERM):
             with self.subTest(signal=sig), tempfile.TemporaryDirectory() as directory:
@@ -350,6 +1149,7 @@ except KeyboardInterrupt: sys.exit(130)
                 fake = root / 'codeql'
                 fake.write_text("#!/usr/bin/env python3\nimport os,signal,subprocess,time\nif 'finalize' in os.sys.argv:\n signal.signal(signal.SIGTERM, signal.SIG_IGN)\n child=subprocess.Popen(['sleep','60'])\n open(os.environ['MARKER'], 'w').write(str(os.getpid()))\n open(os.environ['MARKER']+'.child', 'w').write(str(child.pid))\n time.sleep(60)\n")
                 fake.chmod(0o755)
+                shutil.copy(ROOT / 'go.mod', root / 'go.mod')
                 harness = root / 'harness.py'
                 harness.write_text("""import importlib.machinery,importlib.util,pathlib,signal,sys
 loader=importlib.machinery.SourceFileLoader('runner',sys.argv[1]); spec=importlib.util.spec_from_loader(loader.name,loader)
@@ -367,7 +1167,7 @@ except KeyboardInterrupt:
                 # git-less fixture before the fake evaluator ever starts.
                 env = {k: v for k, v in os.environ.items() if not k.startswith(("GITHUB_", "RUNNER_", "CODEQL_"))}
                 env["MARKER"] = str(root / "evaluator")
-                proc = subprocess.Popen([sys.executable, str(harness), str(ROOT / 'scripts/ci-local-all'), str(root)], env=env, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                proc = subprocess.Popen([sys.executable, str(harness), str(ROOT / 'scripts/ci_local_all.py'), str(root)], env=env, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 try:
                     self.wait_for(root / 'evaluator.child')
                     proc.send_signal(sig)

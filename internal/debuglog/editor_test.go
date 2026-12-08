@@ -82,6 +82,36 @@ func TestBuildEditorAnalysisLinksMethodEntriesToSource(t *testing.T) {
 	}
 }
 
+func TestEditorMethodLinkPrefersExactNamespaceOverNestedTypeAlias(t *testing.T) {
+	member := typesys.MemberSymbol{
+		Kind: apexast.DeclarationMethod,
+		Name: "label",
+		Range: diagnostic.Range{
+			Start: diagnostic.Position{Line: 2},
+			End:   diagnostic.Position{Line: 2},
+		},
+	}
+	index := typesys.Index{Types: []typesys.TypeSymbol{
+		{Namespace: "pkg", Name: "Outer.Nested", File: "pkg/Outer.cls", Members: []typesys.MemberSymbol{member}},
+		{Namespace: "Outer", Name: "Nested", File: "Outer/Nested.cls", Members: []typesys.MemberSymbol{member}},
+	}}
+	for _, tc := range []struct{ symbol, file string }{
+		{"Outer.Nested.label()", "Outer/Nested.cls"},
+		{"pkg.Outer.Nested.label()", "pkg/Outer.cls"},
+	} {
+		t.Run(tc.symbol, func(t *testing.T) {
+			log := mustParseEditorLog(t, "00:00:00.001 (1000000)|METHOD_ENTRY|[2]|01p000000000001|"+tc.symbol+"\n")
+			analysis := BuildEditorAnalysis(log, index, testEditorOptions())
+			if got := findEditorLink(analysis, "method").Target.File; got != tc.file {
+				t.Errorf("method link target = %q, want %q", got, tc.file)
+			}
+			if got := analysis.Entries[0].Source.File; got != tc.file {
+				t.Errorf("entry source = %q, want %q", got, tc.file)
+			}
+		})
+	}
+}
+
 func TestBuildEditorAnalysisLinksImplicitDefaultConstructorToClass(t *testing.T) {
 	root := t.TempDir()
 	retrieverFile := filepath.Join(root, "ParentAffiliationRetriever.cls")
@@ -594,4 +624,54 @@ func findReplayFrame(analysis EditorAnalysis, entryIndex int) EditorReplayFrame 
 		}
 	}
 	return EditorReplayFrame{}
+}
+
+func TestNamespacedLogNavigationInNamespaceFreeCheckout(t *testing.T) {
+	index := mustLoadDebugIndex(t, filepath.Join("testdata", "project"))
+	for i := range index.Types {
+		index.Types[i].Namespace = ""
+	}
+	log := mustParseEditorLog(t, strings.Join([]string{
+		"00:00:00.001 (1)|CODE_UNIT_STARTED|[EXTERNAL]|ns.TestProcessor.run",
+		"00:00:00.002 (2)|USER_DEBUG|[3]|INFO|start work",
+		"00:00:00.003 (3)|SOQL_EXECUTE_BEGIN|[EXTERNAL]|Aggregations:0|SELECT Id, Name FROM Account WHERE Name = 'Acme'",
+		"00:00:00.004 (4)|SOQL_EXECUTE_END|[EXTERNAL]|Rows:1",
+		"00:00:00.005 (5)|DML_BEGIN|[EXTERNAL]|Op:Insert|Type:Account|Rows:1",
+		"00:00:00.006 (6)|DML_END|[EXTERNAL]",
+		"00:00:00.007 (7)|METHOD_ENTRY|[2]|ns.TestProcessor.run()",
+		"00:00:00.008 (8)|VARIABLE_SCOPE_BEGIN|[4]|a|Account|false|false",
+		"00:00:00.009 (9)|METHOD_EXIT|[2]|ns.TestProcessor.run()",
+		"00:00:00.010 (10)|CODE_UNIT_FINISHED|ns.TestProcessor.run",
+		"00:00:00.011 (11)|FATAL_ERROR|System.NullPointerException",
+		"Class.ns.TestProcessor.fail: line 11, column 1",
+	}, "\n"))
+	annotated, err := Annotate(log, index, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []struct {
+		entry, line int
+		reason      string
+	}{
+		{0, 2, "code unit"}, {1, 3, "debug literal"}, {2, 6, "soql "},
+		{4, 5, "dml "}, {6, 2, "method symbol"}, {10, 11, "stack frame"},
+	} {
+		got := annotated.Entries[want.entry].Best
+		if filepath.Base(got.File) != "TestProcessor.cls" || got.Line != want.line || !strings.HasPrefix(got.Reason, want.reason) {
+			t.Errorf("entry %d: got %+v, want %s match at TestProcessor.cls:%d", want.entry, got, want.reason, want.line)
+		}
+	}
+	analysis := BuildEditorAnalysis(log, index, testEditorOptions())
+	link := findEditorLink(analysis, "variableSource")
+	if filepath.Base(link.Target.File) != "TestProcessor.cls" || link.Target.Line != 4 {
+		t.Errorf("variable declaration link = %+v, want TestProcessor.cls:4", link)
+	}
+	sourceIndex := BuildSourceIndex(index)
+	qualified := variableSourceLocation(sourceIndex, editorFrame{Symbol: "ns.TestProcessor.run"}, "a")
+	if qualified.File != link.Target.File || qualified.Line != 4 {
+		t.Errorf("qualified frame declaration = %+v, want TestProcessor.cls:4", qualified)
+	}
+	if got := replayableEntryIndexes(annotated, sourceIndex, 0.5); len(got) != 0 {
+		t.Errorf("unresolved namespace made rows replayable: %v", got)
+	}
 }

@@ -1,0 +1,45 @@
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>52.0</apiVersion>
+    <interviewLabel>RvPeCommit Flow</interviewLabel>
+    <label>RvPeCommit Flow</label>
+    <processType>AutoLaunchedFlow</processType>
+    <actionCalls>
+        <name>LogAction</name>
+        <label>Log from invocable Apex</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>RvPeFlowAction</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>route</name>
+            <value><elementReference>$Record.Route__c</elementReference></value>
+        </inputParameters>
+    </actionCalls>
+    <decisions>
+        <name>Route</name>
+        <label>Route</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Filtered</defaultConnectorLabel>
+        <rules>
+            <name>IsObserved</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Route__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><stringValue>observe</stringValue></rightValue>
+            </conditions>
+            <connector><targetReference>LogAction</targetReference></connector>
+            <label>Observed</label>
+        </rules>
+    </decisions>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Route</targetReference></connector>
+        <object>RvPeCommit__e</object>
+        <triggerType>PlatformEvent</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

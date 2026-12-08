@@ -22,8 +22,7 @@ func rememberSchemaCheckboxEquality(receiver *Value, object storage.ObjectDefini
 	}
 	marker, ok := receiver.Fields[sobjectExplicitFieldsField]
 	if !ok || marker.Kind != ValueMap {
-		marker = Map()
-		marker.Type = "Map<String,Boolean>"
+		marker = newSObjectFieldMarker()
 	}
 	fields := make(map[string]Value, len(marker.Fields)+1)
 	for key, value := range marker.Fields {

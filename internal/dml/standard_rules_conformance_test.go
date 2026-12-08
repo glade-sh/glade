@@ -3,6 +3,7 @@ package dml
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math"
 	"os"
 	"path/filepath"
@@ -61,6 +62,11 @@ func standardRowRecord(object string, fields map[string]string, id storage.ID, a
 // Glade reports for one native row through the shared duplicate-rule path.
 func standardRowMatches(t *testing.T, row standardNativeRow) (map[[2]int]float64, string) {
 	t.Helper()
+	return standardRowMatchesAtAPI(t, row, "67.0")
+}
+
+func standardRowMatchesAtAPI(t *testing.T, row standardNativeRow, api string) (map[[2]int]float64, string) {
+	t.Helper()
 	person := row.Object == "PersonAccount"
 	existObject := row.ExistObject
 	if existObject == "" {
@@ -72,7 +78,7 @@ func standardRowMatches(t *testing.T, row standardNativeRow) (map[[2]int]float64
 		}
 		return o
 	}
-	org := storage.OrgState{APIVersion: "67.0", Objects: map[string]storage.ObjectState{}}
+	org := storage.OrgState{APIVersion: api, Objects: map[string]storage.ObjectState{}}
 	for _, o := range []string{storeObject(row.Object), storeObject(existObject), "Account"} {
 		storage.EnsureStandardObject(&org, o)
 	}
@@ -154,20 +160,30 @@ func standardRowMatches(t *testing.T, row standardNativeRow) (map[[2]int]float64
 	return got, engine
 }
 
+// The native anonymous probe supplies Blankrow when a required name is
+// absent. The fixture keeps the input field maps from before that substitution.
+func fillStandardProbeNames(object string, records []map[string]string) {
+	field := "LastName"
+	if object == "Account" {
+		field = "Name"
+	}
+	for _, fields := range records {
+		if _, present := fields[field]; !present {
+			fields[field] = "Blankrow"
+		}
+	}
+}
+
 type standardBound struct {
 	MinRecall          float64 `json:"min_recall"`
 	MaxExtra           int     `json:"max_extra"`
 	MaxConfidenceError float64 `json:"max_conf_mae"`
 }
 
-// Native Datacloud.FindDuplicates verdicts and match confidences for the
-// standard Account, Contact and Lead matching rules, the cross-object Contact
-// and Lead rules, custom rules with OR groups and three items, a Person Account
-// rule, and the Company Name pairs of the Syllable Alignment probes (API 62.0
-// and 67.0) are reproduced by the shared duplicate-rule matcher. Fit rows are
-// the rows the model was built from; Holdout rows were captured after the
-// model and scored once. The bounds in cases.json are the measured agreement;
-// docs/DUPLICATE_FUZZY_MATCHING.md lists what stays unmatched.
+// TestStandardRulesNativeRows compares match membership and confidence with
+// native Datacloud.FindDuplicates results at APIs 50.0 through 68.0.
+// cases.json sets the agreement bounds for the original fit and holdout panels.
+// docs/DUPLICATE_FUZZY_MATCHING.md describes the fuzzy scorer's known gaps.
 func TestStandardRulesNativeRows(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join(standardRulesFixture, "cases.json"))
 	if err != nil {
@@ -187,27 +203,53 @@ func TestStandardRulesNativeRows(t *testing.T) {
 	if lines[0] != "api\troute\tid\tvalue" {
 		t.Fatal("invalid native row header")
 	}
-	seen := 0
+	// The API 62 run used a subset of cases and shorter candidate lists.
+	// All new versions use the complete API 67 panels and their original bounds.
+	remaining := make(map[string]standardBound)
+	for name, bound := range cases.Bounds {
+		remaining[name] = bound
+		if id, ok := strings.CutPrefix(name, "67/"); ok {
+			for api := 50; api <= 68; api++ {
+				if api != 62 && api != 67 {
+					remaining[fmt.Sprintf("%d/%s", api, id)] = bound
+				}
+			}
+		}
+	}
+	// A tolerance for an approximate scorer must not hide a version difference
+	// when Salesforce returned the same pairs and scores for identical inputs.
+	type replay struct {
+		api     string
+		matches map[[2]int]float64
+	}
+	byObservation := make(map[string]replay)
 	for _, line := range lines[1:] {
 		cells := strings.SplitN(line, "\t", 4)
-		if len(cells) != 4 {
-			t.Fatalf("invalid native row: %q", line)
+		if len(cells) != 4 || cells[1] != "anonymous" || !strings.HasSuffix(cells[0], ".0") {
+			t.Fatal("invalid native row or route")
 		}
 		var row standardNativeRow
 		if err := json.Unmarshal([]byte(cells[3]), &row); err != nil {
 			t.Fatalf("%s: %v", cells[2], err)
 		}
+		fillStandardProbeNames(row.ExistObject, row.Existing)
+		fillStandardProbeNames(row.Object, row.Candidates)
 		name := strings.TrimSuffix(cells[0], ".0") + "/" + cells[2]
-		bound, ok := cases.Bounds[name]
+		bound, ok := remaining[name]
 		if !ok {
-			t.Errorf("%s: no bound in cases.json", name)
+			t.Errorf("%s: unexpected or duplicate native row", name)
 			continue
 		}
-		seen++
+		delete(remaining, name)
 		t.Run(name, func(t *testing.T) {
-			got, engine := standardRowMatches(t, row)
+			got, engine := standardRowMatchesAtAPI(t, row, cells[0])
 			if got == nil {
 				t.Fatalf("rule is not enforced (%s)", engine)
+			}
+			if prior, ok := byObservation[cells[3]]; !ok {
+				byObservation[cells[3]] = replay{api: cells[0], matches: got}
+			} else if !maps.Equal(got, prior.matches) {
+				t.Errorf("Glade differs between API %s and %s on identical native inputs and outcomes", prior.api, cells[0])
 			}
 			native := map[[2]int]float64{}
 			for _, m := range row.Matches {
@@ -238,7 +280,7 @@ func TestStandardRulesNativeRows(t *testing.T) {
 			}
 		})
 	}
-	if seen != len(cases.Bounds) {
-		t.Errorf("native rows %d; bounds %d", seen, len(cases.Bounds))
+	for name := range remaining {
+		t.Errorf("missing native row %s", name)
 	}
 }

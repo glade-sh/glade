@@ -166,7 +166,7 @@ func TestDecodedDiskRuntimeRejectsStructurallyCorruptPayload(t *testing.T) {
 			}},
 		},
 	}
-	if restored, ok := runtimeCacheEntryFromStartup(decoded); ok {
+	if restored, ok := runtimeCacheEntryFromStartup(decoded, false); ok {
 		t.Fatalf("structurally corrupt decoded disk runtime accepted: %#v", restored)
 	}
 }
@@ -200,7 +200,7 @@ func TestDecodedDiskRuntimeRejectsDeepExpressionPayloads(t *testing.T) {
 					}},
 				},
 			}
-			if restored, ok := runtimeCacheEntryFromStartup(decoded); ok {
+			if restored, ok := runtimeCacheEntryFromStartup(decoded, false); ok {
 				t.Fatalf("decoded disk runtime accepted deeply nested %s: %#v", name, restored)
 			}
 		})

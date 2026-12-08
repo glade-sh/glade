@@ -1,0 +1,20 @@
+source_api	uw10	UW10Qualified
+50.0	Assertion Failed: OBSERVED|UW10|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out	Assertion Failed: OBSERVED|UW10Qualified|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+51.0	Assertion Failed: OBSERVED|UW10|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out	Assertion Failed: OBSERVED|UW10Qualified|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+52.0	Assertion Failed: OBSERVED|UW10|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out	Assertion Failed: OBSERVED|UW10Qualified|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+53.0	Assertion Failed: OBSERVED|UW10|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out	Assertion Failed: OBSERVED|UW10Qualified|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+54.0	Assertion Failed: OBSERVED|UW10|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out	Assertion Failed: OBSERVED|UW10Qualified|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+55.0	Assertion Failed: OBSERVED|UW10|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out	Assertion Failed: OBSERVED|UW10Qualified|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+56.0	Assertion Failed: OBSERVED|UW10|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out	Assertion Failed: OBSERVED|UW10Qualified|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+57.0	Assertion Failed: OBSERVED|UW10|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out	Assertion Failed: OBSERVED|UW10Qualified|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+58.0	Assertion Failed: OBSERVED|UW10|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out	Assertion Failed: OBSERVED|UW10Qualified|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+59.0	Assertion Failed: OBSERVED|UW10|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out	Assertion Failed: OBSERVED|UW10Qualified|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+60.0	Assertion Failed: OBSERVED|UW10|ok	Assertion Failed: OBSERVED|UW10Qualified|ok
+61.0	Assertion Failed: OBSERVED|UW10|ok	Assertion Failed: OBSERVED|UW10Qualified|ok
+62.0	Assertion Failed: OBSERVED|UW10|ok	Assertion Failed: OBSERVED|UW10Qualified|ok
+63.0	Assertion Failed: OBSERVED|UW10|ok	Assertion Failed: OBSERVED|UW10Qualified|ok
+64.0	Assertion Failed: OBSERVED|UW10|ok	Assertion Failed: OBSERVED|UW10Qualified|ok
+65.0	Assertion Failed: OBSERVED|UW10|ok	Assertion Failed: OBSERVED|UW10Qualified|ok
+66.0	Assertion Failed: OBSERVED|UW10|ok	Assertion Failed: OBSERVED|UW10Qualified|ok
+67.0	Assertion Failed: OBSERVED|UW10|ok	Assertion Failed: OBSERVED|UW10Qualified|ok
+68.0	Assertion Failed: OBSERVED|UW10|ok	Assertion Failed: OBSERVED|UW10Qualified|ok

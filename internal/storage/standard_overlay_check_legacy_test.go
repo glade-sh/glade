@@ -6,7 +6,7 @@ package storage
 import "strings"
 
 func legacyStandardFieldsOverlayNeedsRefresh(definition ObjectDefinition, featureSignature string) bool {
-	if accountTeamReferencesNeedRepair(definition) || organizationFeatureFlagsNeedRepair(definition) || standardOptionalFieldsNeedRepair(definition, featureSignature) || groupTypePicklistNeedsRepair(definition) || platformChildEdgeFieldsNeedRepair(definition) {
+	if capturedDescribeFacetsNeedRepair(definition) || accountTeamReferencesNeedRepair(definition) || organizationFeatureFlagsNeedRepair(definition) || standardOptionalFieldsNeedRepair(definition, featureSignature) || groupTypePicklistNeedsRepair(definition) || platformChildEdgeFieldsNeedRepair(definition) {
 		return true
 	}
 	if name := standardGeneratedNumberField(definition.APIName); name != "" {

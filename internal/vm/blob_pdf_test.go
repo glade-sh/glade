@@ -33,6 +33,190 @@ func blobPDFThroughRoute(t *testing.T, input, route string, now time.Time) []byt
 	return []byte(result.Vars["pdf"].Fields["value"].Text)
 }
 
+func TestBlobPDFRepeatedAnonymousNativeConformance(t *testing.T) {
+	const source = `Blob first = Blob.toPdf('<p>same</p>'); Blob second = Blob.toPdf('<p>same</p>');`
+	for _, api := range []string{"62.0", "67.0"} {
+		t.Run(api, func(t *testing.T) {
+			program, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			machine := New(nil)
+			firstRun, err := machine.Execute(program)
+			if err != nil {
+				t.Fatal(err)
+			}
+			first := firstRun.Vars["first"].Fields["value"].Text
+			second := firstRun.Vars["second"].Fields["value"].Text
+			if first == second || len(first) != len(second) {
+				t.Fatalf("expected distinct, equally sized PDF documents, got lengths %d and %d", len(first), len(second))
+			}
+			secondRun, err := machine.Execute(program)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if first != secondRun.Vars["first"].Fields["value"].Text || second != secondRun.Vars["second"].Fields["value"].Text {
+				t.Fatal("a fresh execution did not reproduce the same document sequence")
+			}
+		})
+	}
+}
+
+func TestBlobPDFTrailerIdentity(t *testing.T) {
+	raw, err := os.ReadFile("testdata/conformance/pdf_trailer_identity/org.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := strings.Split(strings.TrimSpace(string(raw)), "\n")
+	if len(rows) != 20 {
+		t.Fatalf("got %d native rows, want one per API 50–68", len(rows)-1)
+	}
+	pair := regexp.MustCompile(`^<([0-9a-f]{32})><([0-9a-f]{32})>$`)
+	seenNative := make(map[string]bool)
+	seenLocal := make(map[string]bool)
+	for i, row := range rows[1:] {
+		fields := strings.Split(row, "\t")
+		api := fmt.Sprintf("%d.0", 50+i)
+		if len(fields) != 3 || fields[0] != api {
+			t.Fatalf("invalid native row for %s", api)
+		}
+		t.Run(api, func(t *testing.T) {
+			body, err := CompileAnonymousWithOptions("return Blob.toPdf('<p>same</p>');", CompileOptions{APIVersion: api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			machine := New(nil)
+			machine.EnableTestContext()
+			err = machine.RegisterMethod(Method{Name: "PDFIdentity.render", ClassName: "PDFIdentity", IsStatic: true, Access: "public", ReturnType: "Blob", APIVersion: api, Program: body})
+			if err != nil {
+				t.Fatal(err)
+			}
+			calls, err := CompileAnonymousWithOptions("Blob first = PDFIdentity.render(); Blob second = PDFIdentity.render();", CompileOptions{APIVersion: api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			result, err := machine.ExecuteInClass(calls, "PDFIdentity")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var localIDs, nativeIDs []string
+			for j, name := range []string{"first", "second"} {
+				pdf := result.Vars[name].Fields["value"].Text
+				_, trailer, ok := strings.Cut(pdf, "trailer\n")
+				_, ids, hasID := strings.Cut(trailer, "/ID [")
+				encoded, _, closed := strings.Cut(ids, "]")
+				local, native := pair.FindStringSubmatch(encoded), pair.FindStringSubmatch(fields[j+1])
+				if !ok || !hasID || !closed || local == nil || native == nil {
+					t.Fatalf("%s document has invalid trailer IDs", name)
+				}
+				localIDs = append(localIDs, local[1:]...)
+				nativeIDs = append(nativeIDs, native[1:]...)
+			}
+			// Each captured render has two fresh identifiers, including across executions.
+			for n, nativeID := range nativeIDs {
+				if seenNative[nativeID] {
+					t.Fatalf("native capture repeats trailer ID %d", n)
+				}
+				if seenLocal[localIDs[n]] {
+					t.Errorf("local render repeats trailer ID %d", n)
+				}
+				seenNative[nativeID] = true
+				seenLocal[localIDs[n]] = true
+			}
+		})
+	}
+}
+
+func TestBlobPDFUncapturedRepeatedRoutesPreserveBytes(t *testing.T) {
+	const input = "<p>same</p>"
+	for _, tc := range []struct{ name, api, call string }{
+		{"anonymous API 61", "61.0", "Blob.toPdf"},
+		{"instance API 62", "62.0", "Blob.valueOf('receiver').toPdf"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			expr := tc.call + "('" + input + "')"
+			program, err := CompileAnonymousWithOptions("Blob first = "+expr+"; Blob second = "+expr+";", CompileOptions{APIVersion: tc.api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			machine := New(nil)
+			result, err := machine.Execute(program)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := string(machine.RenderTextPDF(input))
+			for _, name := range []string{"first", "second"} {
+				if got := result.Vars[name].Fields["value"].Text; got != want {
+					t.Errorf("%s differs from the ordinary PDF renderer", name)
+				}
+			}
+		})
+	}
+}
+
+// No native capture records the trailer ID pair for these routes, so they
+// keep the text writer's repeated first half.
+func TestBlobPDFUncapturedRoutesRepeatTrailerIDHalf(t *testing.T) {
+	pair := regexp.MustCompile(`/ID \[<([0-9a-f]{32})><([0-9a-f]{32})>\]`)
+	program, err := CompileAnonymousWithOptions(`Blob first = Blob.toPdf('<p>same</p>'); Blob second = Blob.toPdf('<p>same</p>');`, CompileOptions{APIVersion: "62.0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := New(nil).Execute(program)
+	if err != nil {
+		t.Fatal(err)
+	}
+	docs := map[string]string{
+		"anonymous first":  result.Vars["first"].Fields["value"].Text,
+		"anonymous second": result.Vars["second"].Fields["value"].Text,
+		"text writer":      string(RenderTextPDF("<p>same</p>", time.Time{}, "local")),
+	}
+	for name, pdf := range docs {
+		ids := pair.FindStringSubmatch(pdf)
+		if ids == nil || ids[1] != ids[2] {
+			t.Errorf("%s: trailer ID halves differ", name)
+		}
+	}
+}
+
+// Saved-test captures pin plain text and unstyled paragraphs. Shapes whose
+// native size differs from the captured layout keep the text writer.
+func TestBlobPDFSavedLayoutKeyedOnCapturedMarkup(t *testing.T) {
+	id := regexp.MustCompile(`/ID \[<[0-9a-f]{32}><[0-9a-f]{32}>\]`)
+	render := func(input string) []byte {
+		machine := New(nil)
+		machine.EnableTestContext()
+		machine.currentMethod = Method{ClassName: "PDFShapeTest", APIVersion: "62.0"}
+		machine.fakeNow = time.Time{}
+		return machine.renderStaticBlobPDF(input)
+	}
+	for _, input := range []string{
+		"Hello PDF world", "", "   ", "<p>same</p>",
+		`<html><body><script>document.write("js")</script><p>after script</p></body></html>`,
+	} {
+		if !bytes.Contains(render(input), []byte("/Producer(iText 2.0.8 \\(by lowagie.com\\))")) {
+			t.Errorf("%q: missing the captured saved layout", input)
+		}
+	}
+	for _, input := range []string{
+		`<html><head><style>@page{size:A4}</style></head><body><p>a4</p></body></html>`,
+		`<html><head><style>body{font-family:Arial;color:#f00} p{margin:40px}</style></head><body><p>styled</p></body></html>`,
+		`<html><head><style>@page{size:landscape;margin:0}</style></head><body><p>wide</p></body></html>`,
+		`<html><body><p>unclosed <b>bold<p>next</body>`,
+		`<html><body><p>café naïve € 日本語 Здравствуй</p></body></html>`,
+		`<<<<not html >>>> & stuff`,
+		`<html><body><h1>Title</h1><p>Hello <b>bold</b> world</p></body></html>`,
+		`<html><body><table border="1"><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table></body></html>`,
+		`<html><head><style>.pb{page-break-before:always}</style></head><body><p>one</p><div class="pb"></div><p>two</p></body></html>`,
+	} {
+		got := id.ReplaceAll(render(input), nil)
+		want := id.ReplaceAll(RenderTextPDF(input, time.Time{}, producerString()), nil)
+		if !bytes.Equal(got, want) {
+			t.Errorf("%q: saved render left the text writer", input)
+		}
+	}
+}
+
 // parseBlobPDF checks classic xref offsets and direct stream lengths, then
 // extracts escaped literal strings from Flate content streams.
 func parseBlobPDF(t *testing.T, data []byte) (int, string) {
@@ -200,5 +384,46 @@ func TestBlobPDFStaticAndInstanceOptionSpacing(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+// The source and render route for this capture are in PdfProbeTest.sample.
+// Supply the capture's clock and compare both sides of its volatile trailer ID.
+func TestBlobPDFSavedSampleBytes(t *testing.T) {
+	native, err := os.ReadFile("../apextest/testdata/conformance/blob_pdf_rendering/sample62.0_TEST.pdf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	machine := New(nil)
+	machine.fakeNow = capturedPDFTime(t, native)
+	machine.EnableTestContext()
+	machine.currentMethod = Method{ClassName: "PDFSampleTest", APIVersion: "62.0"}
+	pdf := machine.renderStaticBlobPDF("<html><body><p>Hello PDF world</p></body></html>")
+	assertCapturedPDFBytes(t, pdf, native)
+}
+
+func capturedPDFTime(t *testing.T, native []byte) time.Time {
+	t.Helper()
+	stamp := regexp.MustCompile(`/CreationDate\(D:(\d{14})Z\)`).FindSubmatch(native)
+	if len(stamp) != 2 {
+		t.Fatal("native PDF has no UTC creation date")
+	}
+	now, err := time.Parse("20060102150405", string(stamp[1]))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return now
+}
+
+func assertCapturedPDFBytes(t *testing.T, pdf, native []byte) {
+	t.Helper()
+	id := regexp.MustCompile(`/ID \[<[0-9a-f]{32}><[0-9a-f]{32}>\]`)
+	actualID, capturedID := id.FindIndex(pdf), id.FindIndex(native)
+	if actualID == nil || capturedID == nil {
+		t.Fatal("missing PDF document identifiers")
+	}
+	if !bytes.Equal(pdf[:actualID[0]], native[:capturedID[0]]) ||
+		!bytes.Equal(pdf[actualID[1]:], native[capturedID[1]:]) {
+		t.Fatalf("saved Blob.toPdf bytes differ from the captured document (local %d bytes, native %d)", len(pdf), len(native))
 	}
 }

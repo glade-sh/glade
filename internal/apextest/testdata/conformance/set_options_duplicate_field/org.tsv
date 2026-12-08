@@ -1,0 +1,11 @@
+case	class_api	route	outcome
+controlQualified	62.0	istest	ROWS=1
+controlUnqualified	62.0	istest	ROWS=1
+dupDefault	62.0	istest	EXC|System.QueryException|duplicate field selected: gladens004__Pick__c
+controlQualified	67.0	istest	ROWS=1
+controlUnqualified	67.0	istest	ROWS=1
+dupDefault	67.0	istest	EXC|System.QueryException|duplicate field selected: gladens004__Pick__c
+controlQualified	68.0	istest	ROWS=1
+controlUnqualified	68.0	istest	ROWS=1
+dupDefault	68.0	istest	EXC|System.QueryException|duplicate field selected: gladens004__Pick__c
+dupExplicitFalse	68.0	istest	EXC|System.QueryException|duplicate field selected: gladens004__Pick__c

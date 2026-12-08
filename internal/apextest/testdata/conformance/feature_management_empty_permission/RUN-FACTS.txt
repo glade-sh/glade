@@ -1,0 +1,18 @@
+Developer scratch org. API 62.0, 67.0 and 68.0 Tooling executeAnonymous
+and synchronous @IsTest runs. Named classes were deployed at the matching
+API version with one test method per case in cases.tsv. No permission
+metadata was installed. Each hash covers private, unedited Salesforce CLI
+JSON stdout. Named methods share a receipt for their class. Generated
+diagnostic IDs and org identity are omitted.
+
+The literal and computed zero-length strings both fail before entering the
+Apex catch branch. The null, missing name, tab, em space and nonbreaking
+space cases complete and assert false. The oracle records the Apex runtime
+outcome and stable exception text.
+
+Separate boundary probes showed faults for a single ASCII space and NUL at
+all three versions and on both routes. At API 67.0 both routes also faulted
+for multiple ASCII spaces, CR, LF, space with tab, and NUL even alongside
+ordinary characters. Vertical tab, form feed, U+0001, U+001F, DEL and zero
+width space returned false. Those nonempty fault cases are outside this
+zero-length-string change.

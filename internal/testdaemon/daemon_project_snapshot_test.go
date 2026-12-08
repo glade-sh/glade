@@ -72,10 +72,14 @@ func TestDaemonProjectSnapshotRoutes(t *testing.T) {
 				source := `@IsTest private class SnapshotTest { @IsTest static void passes() { System.assertEquals(2, 1 + 1); } }`
 				writeFile(t, classPath, source)
 				writeFile(t, classPath+"-meta.xml", fmt.Sprintf(`<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>%s</apiVersion><status>Active</status></ApexClass>`, api))
-				protocolWiringGit(t, root, "init", "-q")
-				protocolWiringGit(t, root, "add", ".")
-				protocolWiringGit(t, root, "-c", "user.name=Glade Tests", "-c", "user.email=tests@glade.local", "-c", "commit.gpgsign=false", "commit", "-qm", "baseline")
-				writeFile(t, classPath, source+"\n")
+				// Only the changed-since routes inspect Git history.
+				switch route.name {
+				case "changed_since", "changed_since_options", "request_changed_since":
+					protocolWiringGit(t, root, "init", "-q")
+					protocolWiringGit(t, root, "add", ".")
+					protocolWiringGit(t, root, "-c", "user.name=Glade Tests", "-c", "user.email=tests@glade.local", "-c", "commit.gpgsign=false", "commit", "-qm", "baseline")
+					writeFile(t, classPath, source+"\n")
+				}
 				d, err := New(root)
 				if err != nil {
 					t.Fatal(err)

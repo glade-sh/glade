@@ -2,6 +2,8 @@ package vm
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -135,15 +137,15 @@ func TestCurrentUserActivityUncapturedNeighborsMatchMain(t *testing.T) {
 			if tc.cc {
 				message.Fields["ccAddresses"] = List(String("copy@example.invalid"))
 			}
-			if got := machine.currentUserTargetActivityValidation(message, true); got.Kind != ValueNull {
+			if got := machine.currentUserTargetActivityValidation(message, true, true); got.Kind != ValueNull {
 				t.Fatalf("uncaptured neighbor differs from main: %v", got)
 			}
 		})
 	}
 }
 
-// These missing-sender shapes were not in the capture and match the base.
-func TestSendEmailSenderUncapturedNeighborsMatchMain(t *testing.T) {
+// The API 68 anonymous send now has a captured error. The other neighbors keep their baseline behavior.
+func TestSendEmailSenderCatalogNeighbors(t *testing.T) {
 	for _, tc := range []struct {
 		name, api, namespace                     string
 		cc, twoTo, html, reply, existingTemplate bool
@@ -196,8 +198,62 @@ func TestSendEmailSenderUncapturedNeighborsMatchMain(t *testing.T) {
 			}
 			message.Fields["orgWideEmailAddressId"] = String("0D2000000000001")
 			got, err := machine.sendEmail([]Value{List(message), Bool(false)}, &Result{})
-			if err != nil || len(got.List) != 1 || !got.List[0].Fields["success"].Bool {
-				t.Fatalf("uncaptured neighbor differs from main: result=%v err=%v", got, err)
+			if err != nil || len(got.List) != 1 {
+				t.Fatalf("unexpected send result: %v (%v)", got, err)
+			}
+			result := got.List[0]
+			errors := result.Fields["errors"].List
+			if tc.api == "68.0" {
+				if result.Fields["success"].Bool || len(errors) != 1 || errors[0].Fields["statusCode"].Text != "INVALID_CROSS_REFERENCE_KEY" {
+					t.Fatalf("expected missing sender error: %v", result)
+				}
+			} else if !result.Fields["success"].Bool || len(errors) != 0 {
+				t.Fatalf("expected successful send: %v", result)
+			}
+		})
+	}
+}
+
+// NATIVE current user and To address internal/apextest/testdata/conformance/g2p_email/org.tsv:2 anonymous 67.0
+// NATIVE missing sender in populated catalog internal/apextest/testdata/conformance/g2p_email/org.tsv:3 anonymous 68.0
+// NATIVE current user and To address internal/apextest/testdata/conformance/g2p_email/org.tsv:4-41 anonymous 50.0 through 68.0
+// NATIVE missing sender in populated catalog internal/apextest/testdata/conformance/g2p_email/org.tsv:42-79 anonymous 50.0 through 68.0
+func TestAnonymousEmailSenderNativeConformance(t *testing.T) {
+	for _, tc := range []struct{ source, want string }{
+		{"current_user_to", "INVALID_SAVE_AS_ACTIVITY_FLAG"},
+		{"missing_sender", "INVALID_CROSS_REFERENCE_KEY"},
+	} {
+		t.Run(tc.source, func(t *testing.T) {
+			source, err := os.ReadFile(filepath.Join("../apextest/testdata/conformance/g2p_email", tc.source+".apex"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for major := 50; major <= 68; major++ {
+				api := fmt.Sprintf("%d.0", major)
+				t.Run(api, func(t *testing.T) {
+					org := storage.NewOrgState()
+					org.APIVersion = api
+					if tc.source == "missing_sender" {
+						storage.EnsureStandardObject(&org, "OrgWideEmailAddress")
+						object := org.Objects["OrgWideEmailAddress"]
+						const other = storage.ID("0D2000000000002")
+						object.Records = map[storage.ID]storage.Record{other: {ID: other, Object: "OrgWideEmailAddress"}}
+						org.Objects["OrgWideEmailAddress"] = object
+					}
+					program, err := CompileAnonymousWithOptions(string(source), CompileOptions{APIVersion: api})
+					if err != nil {
+						t.Fatal(err)
+					}
+					machine := New(nil)
+					machine.SetOrg(&org)
+					result, err := machine.Execute(program)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if len(result.Debug) != 1 || result.Debug[0] != "NEIGHBOR_RESULT=false:"+tc.want {
+						t.Fatalf("native status %s, got %q", tc.want, result.Debug)
+					}
+				})
 			}
 		})
 	}

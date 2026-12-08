@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CurrencyTwo__c</fullName>
+    <label>CurrencyTwo</label>
+    <summarizedField>NRvRollChild__c.CurrencyTwo__c</summarizedField>
+    <summaryForeignKey>NRvRollChild__c.Parent__c</summaryForeignKey>
+    <summaryOperation>sum</summaryOperation>
+    <type>Summary</type>
+</CustomField>

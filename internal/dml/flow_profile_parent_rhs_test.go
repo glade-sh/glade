@@ -19,7 +19,7 @@ func TestFlowProfileParentRHSUncapturedRemainUnsupported(t *testing.T) {
 	source := storage.Record{Object: "Contact", Fields: map[string]storage.Value{"AccountId": storage.IDValue(accountID)}}
 	e := NewEngine(&org)
 	item := storage.WorkflowCriteriaItem{Field: "$Profile.Name", Operation: "equals", SourceField: "$Record.Account.Name"}
-	if match, supported, handled := e.flowAfterCreateProfileRecordCriterion(item, source, contact, true); !match || !supported || !handled {
+	if match, supported, handled := e.flowAfterCreateProfileRecordCriterion(item, source, contact, true, "62.0"); !match || !supported || !handled {
 		t.Fatalf("positive control: %v %v %v", match, supported, handled)
 	}
 	for _, tc := range []struct {
@@ -32,7 +32,7 @@ func TestFlowProfileParentRHSUncapturedRemainUnsupported(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			item.Operation, item.SourceField = tc.op, tc.ref
-			_, _, handled := e.flowAfterCreateProfileRecordCriterion(item, source, contact, tc.allow)
+			_, _, handled := e.flowAfterCreateProfileRecordCriterion(item, source, contact, tc.allow, "62.0")
 			if handled {
 				t.Fatal("uncaptured criterion became supported")
 			}
@@ -48,7 +48,7 @@ func TestFlowProfileParentRHSUncapturedRemainUnsupported(t *testing.T) {
 		f.ReferenceTo = []string{"Account", "Contact"}
 		d.Fields["AccountId"] = f
 		item.Operation, item.SourceField = "equals", "$Record.Account.Name"
-		_, _, handled := e.flowAfterCreateProfileRecordCriterion(item, source, d, true)
+		_, _, handled := e.flowAfterCreateProfileRecordCriterion(item, source, d, true, "62.0")
 		if handled {
 			t.Fatal("polymorphic relationship became supported")
 		}
@@ -59,7 +59,7 @@ func TestFlowProfileParentRHSUncapturedRemainUnsupported(t *testing.T) {
 		r.Fields["Name"] = storage.StringValue("system administrator")
 		a.Records[accountID] = r
 		item.Operation, item.SourceField = "equals", "$Record.Account.Name"
-		_, _, handled := e.flowAfterCreateProfileRecordCriterion(item, source, contact, true)
+		_, _, handled := e.flowAfterCreateProfileRecordCriterion(item, source, contact, true, "62.0")
 		if handled {
 			t.Fatal("uncaptured case difference became supported")
 		}

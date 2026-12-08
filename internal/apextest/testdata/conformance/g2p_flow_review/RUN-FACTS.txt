@@ -1,0 +1,6 @@
+Source commit 07c3e815b317e6a8d85478e765361631a2eb43f9.
+org.tsv preserves the header and lines 29 and 33 of archived-advisor/oracle/NEIGHBOR-PROBES-RESULTS.tsv verbatim.
+The original rows report both routes across APIs 62.0 to 67.0. The Glade column refers to the historical comparison.
+The corresponding native-run.md records synthetic live Salesforce captures on 2026-11-25 UTC and verified deletion of four scratch orgs.
+Source projects 028-project and lookup-project are in archived-advisor/oracle/neighbor-probes at the same commit. The normalized templates (including ../g2p_flow_parent/contact_account for row 3) substitute FlowProbe for each versioned probe name and __API__ for its Flow API.
+Glade uses a 15-character stored parent key. Salesforce exposes the 18-character input and resulting Flow output.

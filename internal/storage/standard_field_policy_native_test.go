@@ -132,7 +132,7 @@ func TestStandardFieldPolicyNativeSidecarProvenance(t *testing.T) {
 	if err := json.Unmarshal(standardFieldPolicyData, &policy); err != nil {
 		t.Fatal(err)
 	}
-	if policy.Version != 1 || len(policy.Sources) != 186 || len(policy.Gates) != 164 {
+	if policy.Version != 1 || len(policy.Sources) != 188 || len(policy.Gates) != 164 {
 		t.Fatal("incomplete native field policy")
 	}
 	for _, name := range []string{"definition.json", "org.tsv", "observations.json"} {
@@ -156,8 +156,12 @@ func TestStandardFieldPolicyNativeSidecarProvenance(t *testing.T) {
 			t.Fatalf("missing WebStore options policy input: %s", path)
 		}
 	}
-	// standard_constructor_complete/org.tsv:2-55 and ORG-RUN.txt qualify the
-	// added API62/67 constructor rejection, boundary and dynamic-put routes.
+	for _, family := range []string{"standard_constructor_complete", "standard_constructor_virtual_fields"} {
+		if _, ok := policy.Sources["../"+family+"/RUN-FACTS.txt"]; !ok {
+			t.Fatalf("missing native constructor capture provenance for %s", family)
+		}
+	}
+	// Bind the complete-object qualification to its explicit case plan and native answers.
 	for _, name := range []string{"cases.json", "observations.json", "org.tsv"} {
 		path := "../standard_constructor_complete/" + name
 		if _, exists := policy.Sources[path]; !exists {

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/glade-sh/glade/internal/apextest"
 )
@@ -44,7 +45,13 @@ func writeDaemonRequestFixture(t *testing.T, serviceCount int) (root string, wat
 		`<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>62.0</apiVersion><status>Active</status></ApexClass>`)
 	rewrite = func() {
 		for path, body := range contents {
-			if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			// Replace the file so its identity changes even when successive
+			// saves fall within one filesystem timestamp tick.
+			next := path + ".new"
+			if err := os.WriteFile(next, []byte(body), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Rename(next, path); err != nil {
 				t.Fatal(err)
 			}
 		}
@@ -53,10 +60,10 @@ func writeDaemonRequestFixture(t *testing.T, serviceCount int) (root string, wat
 }
 
 // TestDaemonRunRequestReadsEachSourceOnce proves one daemon run request reads
-// and hashes every captured source and companion metadata file exactly once,
-// reusing that digest at every later validation boundary of the same request.
-// Files are rewritten with identical bytes first, so each is racily clean and
-// the request right after a save is the measured shape.
+// and hashes every captured source and companion metadata file exactly once
+// for all of its validation boundaries. Files are rewritten with identical
+// bytes first, so each is racily clean and the request right after a save is
+// the measured shape.
 func TestDaemonRunRequestReadsEachSourceOnce(t *testing.T) {
 	t.Cleanup(apextest.InvalidateRuntimeCaches)
 	root, watchPaths, rewrite := writeDaemonRequestFixture(t, 4)
@@ -75,6 +82,7 @@ func TestDaemonRunRequestReadsEachSourceOnce(t *testing.T) {
 	}
 	for range 2 {
 		rewrite()
+		t.Cleanup(apextest.SetFileValidationTimeForTesting(time.Now()))
 		var mu sync.Mutex
 		reads := make(map[string]int, len(watchPaths))
 		stop := apextest.SetFileDigestReadHookForTesting(func(path string) {
@@ -99,10 +107,46 @@ func TestDaemonRunRequestReadsEachSourceOnce(t *testing.T) {
 			}
 		}
 		if len(unexpected) != 0 {
-			t.Fatalf("one run request read and hashed files more than once, want exactly 1 read per file:\n%s", strings.Join(unexpected, "\n"))
+			t.Fatalf("one run request, want exactly 1 digest read per file:\n%s", strings.Join(unexpected, "\n"))
 		}
 		if summary := run.Summary(); summary.Total != 1 || summary.Passed != 1 || !summary.OK() {
 			t.Fatalf("warm run summary = %#v, want the prime run's %#v", summary, primeSummary)
+		}
+	}
+}
+
+// TestDaemonWarmReadsEachSourceOnce is the warm-up form: warming a generation
+// whose files are all racily clean reads each of them once.
+func TestDaemonWarmReadsEachSourceOnce(t *testing.T) {
+	t.Cleanup(apextest.InvalidateRuntimeCaches)
+	root, watchPaths, rewrite := writeDaemonRequestFixture(t, 4)
+	d, err := New(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		apextest.InvalidateRuntimeCaches()
+		rewrite()
+		t.Cleanup(apextest.SetFileValidationTimeForTesting(time.Now()))
+		var mu sync.Mutex
+		reads := make(map[string]int, len(watchPaths))
+		stop := apextest.SetFileDigestReadHookForTesting(func(path string) {
+			mu.Lock()
+			reads[path]++
+			mu.Unlock()
+		})
+		err := d.Warm()
+		stop()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, path := range watchPaths {
+			if strings.HasSuffix(path, "sfdx-project.json") {
+				continue
+			}
+			if got := reads[path]; got != 1 {
+				t.Errorf("warm-up read %s %d times, want 1", filepath.Base(path), got)
+			}
 		}
 	}
 }

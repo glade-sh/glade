@@ -62,7 +62,7 @@ func (vm *VM) api62DynamicSecurePermissionDenial(query soql.Query, permissionSet
 		if fields[i] == "" || strings.ContainsAny(fields[i], ". ()\t\r\n") {
 			return false
 		}
-		canonical, ok := storage.ResolveFieldName(definition, vm.Org.Namespace, fields[i])
+		canonical, ok := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), fields[i])
 		if !ok {
 			return false
 		}
@@ -164,7 +164,7 @@ func (vm *VM) userModeInaccessibleChildLookup(query soql.Query, permissionSetID 
 	}
 	for _, relation := range state.Definition.Relations {
 		if relation.Field != "" && relation.ChildRelationship != "" && relationshipTargetsObject(relation, parent) &&
-			vmRelationshipNameMatches(vm.Org.Namespace, relation.ChildRelationship, child.Relationship) &&
+			vmRelationshipNameMatches(vm.soqlExecutionNamespace(), relation.ChildRelationship, child.Relationship) &&
 			!vm.currentUserFieldPermissionWithScope(childName, relation.Field, "isAccessible", "") {
 			return childName, relation.Field, child.Relationship, true
 		}
@@ -198,7 +198,7 @@ func (vm *VM) userModeInaccessibleTypeofField(query soql.Query, permissionSetID 
 			return "", "", false
 		}
 		definition := vm.Org.Objects[objectName].Definition
-		field, ok := storage.ResolveFieldName(definition, vm.Org.Namespace, fields[0])
+		field, ok := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), fields[0])
 		if ok && !vm.currentUserFieldPermissionWithScope(objectName, field, "isAccessible", "") {
 			return objectName, field, true
 		}
@@ -251,7 +251,7 @@ func (vm *VM) userModeInaccessibleSumField(query soql.Query, permissionSetID str
 		return "", "", false
 	}
 	definition := vm.Org.Objects[objectName].Definition
-	field, ok := storage.ResolveFieldName(definition, vm.Org.Namespace, query.Aggregates[0].Field)
+	field, ok := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), query.Aggregates[0].Field)
 	if !ok || definition.Fields[field].Type != storage.FieldDecimal || vm.currentUserFieldPermissionWithScope(objectName, field, "isAccessible", "") {
 		return "", "", false
 	}
@@ -285,7 +285,7 @@ func (vm *VM) userModeInaccessibleAggregateField(query soql.Query, permissionSet
 		candidates = append(candidates, query.HavingAggregates[0].Field)
 	}
 	for _, candidate := range candidates {
-		field, exists := storage.ResolveFieldName(definition, vm.Org.Namespace, candidate)
+		field, exists := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), candidate)
 		if !exists {
 			return "", "", false
 		}
@@ -327,7 +327,7 @@ func (vm *VM) userModeInaccessiblePredicateDenial(query soql.Query, permissionSe
 			return nil
 		}
 		definition := vm.Org.Objects[innerName].Definition
-		joinField, exists := storage.ResolveFieldName(definition, vm.Org.Namespace, inner.Fields[0])
+		joinField, exists := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), inner.Fields[0])
 		if !exists || definition.Fields[joinField].Type != storage.FieldReference || !vm.currentUserFieldPermissionWithScope(innerName, joinField, "isAccessible", "") {
 			return nil
 		}
@@ -376,7 +376,7 @@ func (vm *VM) userModeDeniedTextEquality(objectName string, condition *soql.Cond
 		return "", false
 	}
 	definition := vm.Org.Objects[objectName].Definition
-	field, ok := storage.ResolveFieldName(definition, vm.Org.Namespace, condition.Field)
+	field, ok := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), condition.Field)
 	if !ok || definition.Fields[field].Type != storage.FieldString {
 		return "", false
 	}
@@ -415,7 +415,7 @@ func (vm *VM) userModeInaccessibleDeniedFields(query soql.Query, permissionSetID
 		selected = query.Fields
 	}
 	for _, field := range selected {
-		name, ok := storage.ResolveFieldName(definition, vm.Org.Namespace, field)
+		name, ok := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), field)
 		if !ok {
 			return "", nil, false
 		}
@@ -449,7 +449,7 @@ func (vm *VM) userModeInaccessibleSingleFieldQuery(query soql.Query, permissionS
 		return false
 	}
 	definition := vm.Org.Objects[objectName].Definition
-	name, ok := storage.ResolveFieldName(definition, vm.Org.Namespace, query.Fields[0])
+	name, ok := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), query.Fields[0])
 	if !ok {
 		return false
 	}
@@ -488,7 +488,7 @@ func (vm *VM) userModeInaccessibleProjectionQuery(query soql.Query) bool {
 		if strings.ContainsAny(field, ". ()\t\r\n") {
 			return false
 		}
-		name, known := storage.ResolveFieldName(definition, vm.Org.Namespace, field)
+		name, known := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), field)
 		if !known || seen[name] {
 			return false
 		}
@@ -539,7 +539,7 @@ func (vm *VM) userModeInaccessibleExpandedIDQuery(query soql.Query) bool {
 		if strings.ContainsAny(field, ". ()\t\r\n") {
 			return false
 		}
-		name, ok := storage.ResolveFieldName(definition, vm.Org.Namespace, field)
+		name, ok := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), field)
 		if !ok {
 			return false
 		}
@@ -583,7 +583,7 @@ func (vm *VM) userModeInaccessibleFlatIDQuery(query soql.Query) bool {
 		if strings.ContainsAny(field, ". ()\t\r\n") {
 			return false
 		}
-		name, ok := storage.ResolveFieldName(definition, vm.Org.Namespace, field)
+		name, ok := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), field)
 		if !ok || definition.Fields[name].Type != storage.FieldString {
 			return false
 		}

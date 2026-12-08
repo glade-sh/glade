@@ -1,0 +1,1 @@
+public class ParameterChain2 { public class Sample {} public static Map<String,Object> probe(List<Object> items) { return ParameterInspector2.name(items); } }

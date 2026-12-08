@@ -1,0 +1,3 @@
+source=an archived campaign branch (oracle README)
+native_apis=50.0,58.0,62.0,68.0
+observations=org.tsv; sources and cases.tsv from the same oracle family

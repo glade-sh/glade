@@ -6,9 +6,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"path/filepath"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/glade-sh/glade/internal/apexast"
@@ -45,7 +47,7 @@ func TestServeShutdownStopsPendingDiagnosticsBeforeClose(t *testing.T) {
 	c.send(openMessage(uri, "public class Draft {}\n"))
 	c.mustNext(2 * time.Second)
 	c.send(changeMessage(uri, 2, "public class Draft {\n"))
-	c.send(map[string]any{"id": 9, "method": "shutdown"})
+	c.shutdownAndExit()
 	if err := <-c.served; err != nil {
 		t.Fatal(err)
 	}
@@ -56,20 +58,41 @@ func TestServeShutdownStopsPendingDiagnosticsBeforeClose(t *testing.T) {
 	}
 }
 
+func TestServeShutdownReleasesDiagnosticsWaitingForIndex(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		handler := NewPendingHandler()
+		c := startServe(t, handler)
+		uri := uriFromPath(filepath.Join(t.TempDir(), "Draft.cls"))
+		c.send(openMessage(uri, "public class Draft {}"))
+		synctest.Wait()
+		c.send(map[string]any{"method": "textDocument/didClose", "params": DidCloseTextDocumentParams{
+			TextDocument: TextDocumentIdentifier{URI: uri},
+		}})
+		synctest.Wait()
+		c.shutdownAndExit()
+		if err := <-c.served; err != nil {
+			t.Fatal(err)
+		}
+		// The index never arrives. The bubble can exit only after both
+		// the open and close diagnostic jobs release their readiness waits.
+	})
+}
+
 type serveClient struct {
-	t      *testing.T
+	t      testing.TB
 	stdin  *io.PipeWriter
 	out    chan json.RawMessage
 	served chan error
 }
 
-func startServe(t *testing.T, handler *Handler) *serveClient {
+func startServe(t testing.TB, handler *Handler) *serveClient {
 	t.Helper()
 	inR, inW := io.Pipe()
 	outR, outW := io.Pipe()
 	c := &serveClient{t: t, stdin: inW, out: make(chan json.RawMessage, 64), served: make(chan error, 1)}
 	go func() {
 		err := Serve(inR, outW, handler)
+		inR.Close()
 		outW.Close()
 		c.served <- err
 	}()
@@ -122,6 +145,18 @@ func (c *serveClient) mustNext(timeout time.Duration) map[string]json.RawMessage
 	return m
 }
 
+// shutdownAndExit requires a successful shutdown while diagnostic work may
+// still be waiting, then sends the notification that terminates the session.
+func (c *serveClient) shutdownAndExit() {
+	c.t.Helper()
+	c.send(map[string]any{"id": 9, "method": "shutdown"})
+	response := c.mustNext(2 * time.Second)
+	if string(response["id"]) != "9" || string(response["result"]) != "null" || response["error"] != nil {
+		c.t.Fatalf("shutdown response = %v", response)
+	}
+	c.send(map[string]any{"method": "exit"})
+}
+
 func syntheticIndex(types int) typesys.Index {
 	index := typesys.Index{}
 	for i := 0; i < types; i++ {
@@ -168,6 +203,43 @@ func TestServeInitializeDoesNotWaitForIndex(t *testing.T) {
 	if err := json.Unmarshal(resp["result"], &symbols); err != nil || len(symbols) != 1 {
 		t.Fatalf("symbols = %v err=%v", symbols, err)
 	}
+}
+
+func TestServeEOFDrainsRequestWaitingForIndex(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		handler := NewPendingHandler()
+		defer handler.Close()
+		var in, out bytes.Buffer
+		if err := WriteMessage(&in, map[string]any{
+			"jsonrpc": "2.0", "id": 1, "method": "workspace/symbol",
+			"params": map[string]string{"query": "Synthetic0"},
+		}); err != nil {
+			t.Fatal(err)
+		}
+		served := make(chan error, 1)
+		go func() { served <- Serve(&in, &out, handler) }()
+		// Let Serve read through EOF while the index is still pending.
+		synctest.Wait()
+		handler.SetIndex(syntheticIndex(1))
+		if err := <-served; err != nil {
+			t.Fatal(err)
+		}
+		data, err := NewProtocolReader(&out).Read()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var response struct {
+			ID     int
+			Result []SymbolInformation
+			Error  *ResponseError
+		}
+		if err := json.Unmarshal(data, &response); err != nil {
+			t.Fatal(err)
+		}
+		if response.ID != 1 || response.Error != nil || len(response.Result) != 1 || response.Result[0].Name != "Synthetic0" {
+			t.Fatalf("workspace/symbol response after EOF = %s", data)
+		}
+	})
 }
 
 func TestServeCancelRequestEndsWaitingRequest(t *testing.T) {
@@ -274,6 +346,7 @@ func TestServeEOFFlushesPendingDebounce(t *testing.T) {
 
 func TestServeDidOpenWithPendingIndexPublishesParseErrorsAtOnce(t *testing.T) {
 	handler := NewPendingHandler()
+	defer handler.Fail(context.Canceled)
 	c := startServe(t, handler)
 	uri := uriFromPath(filepath.Join(t.TempDir(), "Draft.cls"))
 	c.send(openMessage(uri, "public class Draft {\n"))
@@ -282,11 +355,103 @@ func TestServeDidOpenWithPendingIndexPublishesParseErrorsAtOnce(t *testing.T) {
 	}
 }
 
+func TestWireRejectsUnsupportedJSONRPCVersions(t *testing.T) {
+	cases := map[string]string{
+		"old request":                 `{"jsonrpc":"1.0","id":1,"method":"shutdown"}`,
+		"future request":              `{"jsonrpc":"3.0","id":2,"method":"shutdown"}`,
+		"missing version":             `{"id":3,"method":"shutdown"}`,
+		"uppercase version":           `{"JSONRPC":"2.0","id":5,"method":"shutdown"}`,
+		"uppercase override":          `{"jsonrpc":"1.0","JSONRPC":"2.0","id":6,"method":"shutdown"}`,
+		"numeric version":             `{"jsonrpc":2,"id":4,"method":"shutdown"}`,
+		"numeric request with result": `{"jsonrpc":2,"id":7,"method":"shutdown","result":null}`,
+		"old notification":            `{"jsonrpc":"1.0","method":"shutdown"}`,
+	}
+	for name, body := range cases {
+		for _, framed := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/framed=%t", name, framed), func(t *testing.T) {
+				handler := NewHandler(typesys.Index{})
+				t.Cleanup(func() { handler.HandleRequest(Request{Method: "shutdown"}) })
+				var data []byte
+				var err error
+				if framed {
+					var in, out bytes.Buffer
+					fmt.Fprintf(&in, "Content-Length: %d\r\n\r\n%s", len(body), body)
+					if err := Serve(&in, &out, handler); err != nil {
+						t.Fatal(err)
+					}
+					data, err = NewProtocolReader(&out).Read()
+				} else {
+					data, err = handler.HandleJSON([]byte(body))
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				var got struct {
+					JSONRPC string          `json:"jsonrpc"`
+					ID      json.RawMessage `json:"id"`
+					Error   *ResponseError  `json:"error"`
+				}
+				if err := json.Unmarshal(data, &got); err != nil {
+					t.Fatal(err)
+				}
+				if got.JSONRPC != "2.0" || string(got.ID) != "null" || got.Error == nil || got.Error.Code != errorCodeInvalidRequest {
+					t.Fatalf("invalid request response = %s", data)
+				}
+				if handler.Shutdown() {
+					t.Fatal("unsupported request shut down the handler")
+				}
+			})
+		}
+	}
+}
+
+func TestServeIgnoresClientResponsesWithoutSupportedVersion(t *testing.T) {
+	cases := map[string]string{
+		"versionless result":     `{"id":"glade-watch-1","result":null}`,
+		"versionless error":      `{"id":"glade-watch-1","error":{"code":-32601,"message":"unsupported"}}`,
+		"unsupported version":    `{"jsonrpc":"1.0","id":"glade-watch-1","result":null}`,
+		"numeric version result": `{"jsonrpc":2,"id":"glade-watch-1","result":null}`,
+		"numeric version error":  `{"jsonrpc":2,"id":"glade-watch-1","error":{"code":-32601,"message":"unsupported"}}`,
+	}
+	for name, body := range cases {
+		t.Run(name, func(t *testing.T) {
+			var in, out bytes.Buffer
+			fmt.Fprintf(&in, "Content-Length: %d\r\n\r\n%s", len(body), body)
+			handler := NewHandler(typesys.Index{})
+			t.Cleanup(func() { handler.HandleRequest(Request{Method: "shutdown"}) })
+			if err := Serve(&in, &out, handler); err != nil {
+				t.Fatal(err)
+			}
+			if out.Len() != 0 {
+				t.Fatalf("response to client response: %s", out.String())
+			}
+		})
+	}
+}
+
+func TestHandleJSONIgnoresClientReplies(t *testing.T) {
+	h := NewHandler(typesys.Index{})
+	t.Cleanup(h.closeParser)
+	for _, reply := range []string{
+		`{"jsonrpc":"2.0","id":1,"result":null}`,
+		`{"jsonrpc":"2.0","id":2,"error":{"code":-32601,"message":"unsupported"}}`,
+	} {
+		if got, err := h.HandleJSON([]byte(reply)); got != nil || err != nil {
+			t.Errorf("HandleJSON(%s) = %s, %v; want no response", reply, got, err)
+		}
+	}
+}
+
 func TestServeIgnoresClientResponses(t *testing.T) {
 	var out bytes.Buffer
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	s := &server{h: NewHandler(sampleIndex(t)), w: &out, ctx: ctx, inflight: make(map[string]context.CancelFunc)}
+	s := &server{
+		h:        NewHandler(sampleIndex(t)),
+		output:   startMessageWriter(ctx, &out),
+		ctx:      ctx,
+		inflight: make(map[string]context.CancelFunc),
+	}
 	s.dispatch([]byte(`{"jsonrpc":"2.0","id":42,"result":null}`))
 	s.dispatch([]byte(`{"jsonrpc":"2.0","id":43,"error":{"code":-32601,"message":"unsupported"}}`))
 	s.reqWG.Wait()
@@ -294,6 +459,9 @@ func TestServeIgnoresClientResponses(t *testing.T) {
 		t.Fatalf("response to client response: %s", out.String())
 	}
 	s.dispatch([]byte(`{"jsonrpc":"2.0","id":44,"method":"initialize","params":{}}`))
+	if err := s.output.finish(); err != nil {
+		t.Fatal(err)
+	}
 	data, err := NewProtocolReader(&out).Read()
 	if err != nil {
 		t.Fatal(err)
@@ -317,7 +485,12 @@ func TestDiagnosticsRetriesAfterGenerationChange(t *testing.T) {
 	var out bytes.Buffer
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	s := &server{h: h, w: &out, ctx: ctx, pending: make(map[DocumentURI]*diagJob)}
+	s := &server{
+		h:       h,
+		output:  startMessageWriter(ctx, &out),
+		ctx:     ctx,
+		pending: make(map[DocumentURI]*diagJob),
+	}
 	s.schedule(uri, 0)
 	select {
 	case <-started:
@@ -329,7 +502,7 @@ func TestDiagnosticsRetriesAfterGenerationChange(t *testing.T) {
 	h.gen.Store(newGeneration(idx, 1, func(typesys.Index) sema.Result { return sema.Result{} }))
 	s.pubMu.Unlock()
 	close(release)
-	s.diagWG.Wait()
+	s.backgroundWG.Wait()
 	data, err := NewProtocolReader(&out).Read()
 	if err != nil {
 		t.Fatalf("diagnostics not published after refresh: %v", err)
@@ -345,5 +518,131 @@ func TestDiagnosticsRetriesAfterGenerationChange(t *testing.T) {
 	}
 	if err := json.Unmarshal(data, &message); err != nil || len(message.Params.Diagnostics) == 0 {
 		t.Fatalf("missing parser diagnostics: %s, error = %v", data, err)
+	}
+}
+
+func TestServeShutdownWaitsForExit(t *testing.T) {
+	c := startServe(t, NewHandler(sampleIndex(t)))
+	c.send(map[string]any{"id": 1, "method": "shutdown"})
+	response := c.mustNext(2 * time.Second)
+	if string(response["id"]) != "1" || string(response["result"]) != "null" || response["error"] != nil {
+		t.Fatalf("shutdown response = %v", response)
+	}
+	select {
+	case err := <-c.served:
+		t.Fatalf("Serve returned before exit: %v", err)
+	case <-time.After(50 * time.Millisecond):
+	}
+	c.send(map[string]any{"id": 2, "method": "workspace/symbol", "params": map[string]any{"query": ""}})
+	response = c.mustNext(2 * time.Second)
+	var rpcErr ResponseError
+	if err := json.Unmarshal(response["error"], &rpcErr); err != nil ||
+		rpcErr.Code != errorCodeInvalidRequest || string(response["id"]) != "2" || response["result"] != nil {
+		t.Fatalf("post-shutdown response = %v", response)
+	}
+	c.send(map[string]any{"method": "exit"})
+	select {
+	case err := <-c.served:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("Serve did not return after exit")
+	}
+}
+
+func TestServeShutdownWriteErrorReturnsWithoutExit(t *testing.T) {
+	inR, inW := io.Pipe()
+	defer inR.Close()
+	defer inW.Close()
+	outR, outW := io.Pipe()
+	outR.Close()
+	defer outW.Close()
+
+	served := make(chan error, 1)
+	go func() {
+		served <- Serve(inR, outW, NewPendingHandler())
+	}()
+	if err := WriteMessage(inW, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "shutdown"}); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case err := <-served:
+		if err != io.ErrClosedPipe {
+			t.Fatalf("Serve returned %v, want %v", err, io.ErrClosedPipe)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("Serve waited for more input after the shutdown response failed")
+	}
+}
+
+func TestServeExitBeforeShutdownFails(t *testing.T) {
+	c := startServe(t, NewHandler(sampleIndex(t)))
+	c.send(map[string]any{"method": "exit"})
+	select {
+	case err := <-c.served:
+		if err == nil {
+			t.Fatal("Serve returned successfully after exit without shutdown")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("Serve did not return after exit without shutdown")
+	}
+}
+
+func TestServeEarlyExitWithBlockedResponse(t *testing.T) {
+	for _, method := range []string{"textDocument/documentSymbol", "initialize", "initialized"} {
+		t.Run(method, func(t *testing.T) {
+			client, conn := net.Pipe()
+			defer client.Close()
+			defer conn.Close()
+			if err := client.SetDeadline(time.Now().Add(2 * time.Second)); err != nil {
+				t.Fatal(err)
+			}
+
+			served := make(chan error, 1)
+			handler := NewHandler(sampleIndex(t))
+			go func() { served <- Serve(conn, conn, handler) }()
+			switch method {
+			case "textDocument/documentSymbol":
+				if err := WriteMessage(client, map[string]any{
+					"jsonrpc": "2.0", "id": 1, "method": method,
+					"params": map[string]any{"textDocument": map[string]any{"uri": "file:///p/Foo.cls"}},
+				}); err != nil {
+					t.Fatal(err)
+				}
+			case "initialize", "initialized":
+				if err := WriteMessage(client, Request{
+					JSONRPC: "2.0", ID: json.RawMessage("1"), Method: "initialize",
+					Params: json.RawMessage(`{"capabilities":{"workspace":{"didChangeWatchedFiles":{"dynamicRegistration":true}}}}`),
+				}); err != nil {
+					t.Fatal(err)
+				}
+				if method == "initialized" {
+					if _, err := NewProtocolReader(client).Read(); err != nil {
+						t.Fatal(err)
+					}
+					if err := WriteMessage(client, Notification{JSONRPC: "2.0", Method: method}); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			// Read one byte to confirm the frame has started, then leave
+			// the rest unread so the server's write cannot finish.
+			var firstByte [1]byte
+			if _, err := io.ReadFull(client, firstByte[:]); err != nil {
+				t.Fatal(err)
+			}
+			if err := WriteMessage(client, Notification{JSONRPC: "2.0", Method: "exit"}); err != nil {
+				t.Fatalf("sending exit: %v", err)
+			}
+			select {
+			case err := <-served:
+				if err == nil || err.Error() != "LSP exit received before shutdown" {
+					t.Fatalf("Serve returned %v, want early-exit error", err)
+				}
+			case <-time.After(2 * time.Second):
+				t.Fatal("Serve waited for the client to read the frame")
+			}
+		})
 	}
 }

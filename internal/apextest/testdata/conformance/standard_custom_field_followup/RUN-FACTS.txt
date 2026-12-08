@@ -8,3 +8,14 @@ sf: @salesforce/cli/2.157.8
 hub: campaign Dev Hub (scratch org, 30 days, deleted after the run)
 capture-cases.tsv sha256: c2ed6bd7ac7feb4f
 mode: live
+
+Additional capture on 2026-12-02 UTC using the same Developer Edition scratch org for the full missing-version sweep.
+Class source APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0. Named @IsTest methods per version: 4.
+Source: project FlsTest62 with the class name and class apiVersion set per version. Metadata API 67.0 deployment, synchronous named tests, assertion-message transport.
+Cleanup for the 2026-12-02 capture: the Dev Hub reported Deleted and returned no matching ActiveScratchOrg.
+
+Independent native recapture, 2026-12-02 05:18:57 UTC through 2026-12-02 05:46:42 UTC.
+One fresh Developer Edition scratch org served all 13 fixtures. The Dev Hub confirmed deletion after capture. Salesforce CLI 2.159.7 and its installed SDK.
+APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Deployed the synthetic Account fields and both unassigned permission sets. Compared the four FlsTest assertion payloads at each requested API.
+All 68 observations matched the corresponding org.tsv rows.

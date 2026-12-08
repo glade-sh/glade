@@ -97,7 +97,7 @@ func loadDuplicateRules(p project.Project, read func(string) ([]byte, error)) ([
 			continue
 		}
 		rule := storage.DuplicateRule{
-			Object: object, Name: name, Label: raw.Label, Active: raw.Active,
+			Object: object, Name: name, Label: raw.Label, Active: raw.Active, ProjectSourceOwned: true,
 			ActionOnInsert: raw.ActionOnInsert, ActionOnUpdate: raw.ActionOnUpdate,
 			OperationsOnInsert: raw.OperationsOnInsert, OperationsOnUpdate: raw.OperationsOnUpdate,
 			AlertText: raw.AlertText, SecurityOption: raw.SecurityOption, SortOrder: raw.SortOrder, Filter: raw.Filter,

@@ -1,0 +1,4 @@
+id	api	http_status	body
+tooling-tests_plain	64.0	200	"{""apexTestClasses"":[],""message"":null,""nextRecordsUrl"":null,""size"":0,""testSetSignature"":""""}"
+tooling-tests_testlevel	67.0	400	"[{""errorCode"":""BAD_REQUEST"",""message"":""Parameter testLevel is not valid for API version 67.0.""}]"
+tooling-tests_showall	68.0	400	"[{""errorCode"":""BAD_REQUEST"",""message"":""Parameter showAllMethods is not valid for API version 68.0.""}]"

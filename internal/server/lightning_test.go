@@ -2,9 +2,13 @@ package server
 
 import (
 	"archive/zip"
+	"bufio"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -12,6 +16,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glade-sh/glade/internal/lwc/compile"
 	"github.com/glade-sh/glade/internal/lwcbrowser"
@@ -119,7 +124,8 @@ func TestVFPageBootstrapsMultiWidgetLightningOut(t *testing.T) {
 	}
 }
 
-func TestLightningModulesServesCompiledJS(t *testing.T) {
+func newColdLightningModuleTestServer(t *testing.T) *Server {
+	t.Helper()
 	if _, err := os.Stat(filepath.Join("..", "..", "third_party", "lwc", "node_modules")); err != nil {
 		t.Skip("npm install required in third_party/lwc")
 	}
@@ -138,6 +144,16 @@ func TestLightningModulesServesCompiledJS(t *testing.T) {
 	}
 	org := storage.NewOrgState()
 	handler := newLightningTestServer(t, &org, source)
+	t.Cleanup(func() {
+		if err := handler.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	return handler
+}
+
+func TestLightningModulesServesCompiledJS(t *testing.T) {
+	handler := newColdLightningModuleTestServer(t)
 
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/lightning/modules/c/counter/counter.js", nil))
@@ -147,6 +163,141 @@ func TestLightningModulesServesCompiledJS(t *testing.T) {
 	if !strings.Contains(rec.Header().Get("Content-Type"), "javascript") {
 		t.Fatalf("content-type = %q", rec.Header().Get("Content-Type"))
 	}
+}
+
+func TestLightningModuleGETAfterTCPHalfClose(t *testing.T) {
+	resp, body := getColdLightningAfterTCPHalfClose(t, "/lightning/modules/c/counter/counter.js")
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status = %d body=%s", resp.StatusCode, body)
+	}
+	if !strings.Contains(resp.Header.Get("Content-Type"), "javascript") || len(body) == 0 {
+		t.Fatalf("content-type = %q body=%s", resp.Header.Get("Content-Type"), body)
+	}
+}
+
+func TestLightningBootstrapGETAfterTCPHalfClose(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		path string
+		want string
+	}{
+		{name: "LWC", path: "/lwc", want: "glade-lightning-config"},
+		{name: "Visualforce", path: "/apex/WidgetHost", want: "/lightning/glade.out.js"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			resp, body := getColdLightningAfterTCPHalfClose(t, tc.path)
+			modulePath := "/lightning/modules/c/counter/counter.js"
+			hasBootstrap := strings.Contains(string(body), tc.want)
+			hasModule := strings.Contains(string(body), modulePath)
+			if resp.StatusCode != http.StatusOK || !hasBootstrap || !hasModule {
+				t.Fatalf("status = %d, bootstrap marker present = %t, compiled module present = %t", resp.StatusCode, hasBootstrap, hasModule)
+			}
+		})
+	}
+}
+
+func getColdLightningAfterTCPHalfClose(t *testing.T, path string) (*http.Response, []byte) {
+	t.Helper()
+	handler := newColdLightningModuleTestServer(t)
+	if strings.HasPrefix(path, "/apex/") {
+		configureVisualforceTestPrincipal(t, handler)
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	compileStarted := make(chan struct{}, 1)
+	resumeCompile := make(chan struct{})
+	previous := ensureLightningRoot
+	ensureLightningRoot = func(compileCtx context.Context) (string, error) {
+		compileStarted <- struct{}{}
+		select {
+		case <-resumeCompile:
+			return previous(compileCtx)
+		case <-ctx.Done():
+			return "", ctx.Err()
+		}
+	}
+	t.Cleanup(func() { ensureLightningRoot = previous })
+
+	requestContexts := make(chan context.Context, 1)
+	httpServer := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requestContexts <- r.Context()
+		handler.ServeHTTP(w, r)
+	}))
+	httpServer.Config.BaseContext = func(net.Listener) context.Context { return WithServerLifetime(ctx) }
+	httpServer.Start()
+	defer httpServer.Close()
+	defer cancel()
+	dialer := net.Dialer{}
+	conn, err := dialer.DialContext(ctx, "tcp", httpServer.Listener.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	deadline, _ := ctx.Deadline()
+	if err := conn.SetDeadline(deadline); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fmt.Fprintf(conn, "GET %s HTTP/1.1\r\nHost: %s\r\nConnection: close\r\n\r\n", path, httpServer.Listener.Addr()); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-compileStarted:
+	case <-ctx.Done():
+		t.Fatal("cold Lightning compilation did not start")
+	}
+	if err := conn.(*net.TCPConn).CloseWrite(); err != nil {
+		t.Fatal(err)
+	}
+	requestCtx := <-requestContexts
+	select {
+	case <-requestCtx.Done():
+	case <-ctx.Done():
+		t.Fatal("HTTP request context did not observe the TCP write shutdown")
+	}
+	close(resumeCompile)
+
+	resp, err := http.ReadResponse(bufio.NewReader(conn), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return resp, body
+}
+
+func TestLightningModuleGETCancelsCompilationOnServerShutdown(t *testing.T) {
+	org := storage.NewOrgState()
+	handler := New(&org)
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	lifetime, shutdown := context.WithCancel(ctx)
+	defer shutdown()
+	compileStarted := make(chan struct{})
+	previous := ensureLightningRoot
+	ensureLightningRoot = func(compileCtx context.Context) (string, error) {
+		close(compileStarted)
+		select {
+		case <-compileCtx.Done():
+			return "", compileCtx.Err()
+		case <-ctx.Done():
+			return "", errors.New("compilation did not observe server shutdown")
+		}
+	}
+	t.Cleanup(func() { ensureLightningRoot = previous })
+
+	go func() {
+		select {
+		case <-compileStarted:
+			shutdown()
+		case <-ctx.Done():
+		}
+	}()
+	req := httptest.NewRequestWithContext(WithServerLifetime(lifetime), http.MethodGet, "/lightning/modules/c/counter/counter.js", nil)
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+	assertSalesforceError(t, rec, http.StatusNotImplemented, "UNSUPPORTED_FEATURE", context.Canceled.Error())
 }
 
 func TestLightningDevAssetsUseNoStore(t *testing.T) {
@@ -268,7 +419,7 @@ func TestReloadProjectStateUpdatesRuntimeAndClearsLightningCache(t *testing.T) {
 
 func TestVisualforceIncludeLightningWithoutToolchainShowsLocalNotice(t *testing.T) {
 	previous := ensureLightningRoot
-	ensureLightningRoot = func() (string, error) {
+	ensureLightningRoot = func(context.Context) (string, error) {
 		return "", errors.New("toolchain missing")
 	}
 	t.Cleanup(func() { ensureLightningRoot = previous })

@@ -69,3 +69,40 @@ System.assert(countRouteRejected);
 		t.Fatal(err)
 	}
 }
+
+func TestExecAggregateResultAliasDoesNotCollideWithNullLabelMetadata(t *testing.T) {
+	org := testDataOrg()
+	account := org.Objects["Account"]
+	account.Definition.Fields["Industry"] = storage.Field{APIName: "Industry", Type: storage.FieldPicklist}
+	org.Objects["Account"] = account
+	for _, tc := range []struct {
+		name  string
+		query string
+		check string
+	}{
+		{name: "count", query: "SELECT COUNT(Id) __glade_aggregate_null_label_fields FROM Account"},
+		{
+			name:  "count_with_null_label",
+			query: "SELECT toLabel(Industry) statusLabel, COUNT(Id) __glade_aggregate_null_label_fields FROM Account GROUP BY Industry",
+			check: "System.assertEquals(null, row.get('statusLabel')); System.assertEquals(false, fields.containsKey('statusLabel'));",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			program, err := CompileAnonymous(`
+insert new Account(Name = 'No industry');
+AggregateResult row = [` + tc.query + `];
+Map<String,Object> fields = row.getPopulatedFieldsAsMap();
+System.assertEquals(1, fields.get('__glade_aggregate_null_label_fields'), 'populated alias lookup');
+` + tc.check)
+			if err != nil {
+				t.Fatal(err)
+			}
+			machine := New(nil)
+			fixture := org.Clone()
+			machine.SetOrg(&fixture)
+			if _, err := machine.Execute(program); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}

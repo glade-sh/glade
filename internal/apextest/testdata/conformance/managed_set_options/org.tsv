@@ -1,0 +1,11 @@
+case	class_api	route	outcome
+collisionUnset	67.0	istest	ROWS=1
+collisionExplicitFalse	67.0	istest	ROWS=1
+collisionExplicitTrue	67.0	istest	EXC|System.QueryException|No such column 'Collide__c' on entity 'gladens004__Collision__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+soloUnset	67.0	istest	ROWS=1
+soloExplicitTrue	67.0	istest	EXC|System.QueryException|No such column 'Only__c' on entity 'gladens004__Solo__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+collisionUnset	68.0	istest	ROWS=1
+collisionExplicitFalse	68.0	istest	ROWS=1
+collisionExplicitTrue	68.0	istest	EXC|System.QueryException|No such column 'Collide__c' on entity 'gladens004__Collision__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+soloUnset	68.0	istest	ROWS=1
+soloExplicitTrue	68.0	istest	EXC|System.QueryException|No such column 'Only__c' on entity 'gladens004__Solo__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.

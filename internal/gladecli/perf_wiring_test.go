@@ -191,8 +191,8 @@ func TestRunCheckPerfRejectsPairwiseArtifactAliasesBeforeWrites(t *testing.T) {
 
 				code, stdout, stderr := runPerfCLI(t, context.Background(), args...)
 
-				if code != 1 {
-					t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, stdout, stderr)
+				if code != 2 {
+					t.Fatalf("exit code = %d, want 2; stdout=%q stderr=%q", code, stdout, stderr)
 				}
 				for _, want := range []string{firstDestination.name, secondDestination.name, "same path"} {
 					if !strings.Contains(string(stderr), want) {
@@ -223,8 +223,8 @@ func TestRunCheckPerfRejectsSymlinkAncestorAliasWithMissingParentsBeforeWrites(t
 		"check", "--project", root, "--no-progress", "--output", outputPath, "--perf-json", perfPath,
 	)
 
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, stdout, stderr)
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2; stdout=%q stderr=%q", code, stdout, stderr)
 	}
 	for _, want := range []string{"--output", "--perf-json", "same path"} {
 		if !strings.Contains(string(stderr), want) {
@@ -249,8 +249,8 @@ func TestRunCheckPerfRejectsExistingHardLinkedDestinationsBeforeWrites(t *testin
 		"check", "--project", root, "--format", "json", "--no-progress", "--output", outputPath, "--perf-json", perfPath,
 	)
 
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, stdout, stderr)
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2; stdout=%q stderr=%q", code, stdout, stderr)
 	}
 	for _, want := range []string{"--output", "--perf-json", "same path"} {
 		if !strings.Contains(string(stderr), want) {
@@ -442,8 +442,8 @@ func TestRunTestPerfJSONRejectsNonlocalModes(t *testing.T) {
 			code, stdout, stderr := runPerfCLI(t, ctx,
 				"test", "--project", root, "--json", "--no-progress", mode, "--perf-json", perfPath,
 			)
-			if code != 1 {
-				t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, stdout, stderr)
+			if code != 2 {
+				t.Fatalf("exit code = %d, want 2; stdout=%q stderr=%q", code, stdout, stderr)
 			}
 			want := "--perf-json cannot be combined with " + mode
 			if !strings.Contains(string(stderr), want) {
@@ -467,8 +467,8 @@ func TestRunTestPerfJSONRejectsDurationHistoryPathConflict(t *testing.T) {
 		"test", "--project", root, "--json", "--no-progress", "--no-serve", "--no-cache",
 		"--duration-history", sharedPath, "--perf-json", conflictingPerfPath,
 	)
-	if code != 1 {
-		t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, stdout, stderr)
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2; stdout=%q stderr=%q", code, stdout, stderr)
 	}
 	if want := "--perf-json and --duration-history must use different paths"; !strings.Contains(string(stderr), want) {
 		t.Fatalf("stderr = %q, want %q", stderr, want)
@@ -518,8 +518,8 @@ func TestRunTestPerfRejectsPairwiseArtifactAliasesBeforeWrites(t *testing.T) {
 
 				code, stdout, stderr := runPerfCLI(t, context.Background(), args...)
 
-				if code != 1 {
-					t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, stdout, stderr)
+				if code != 2 {
+					t.Fatalf("exit code = %d, want 2; stdout=%q stderr=%q", code, stdout, stderr)
 				}
 				for _, want := range []string{firstDestination.name, secondDestination.name, "same path"} {
 					if !strings.Contains(string(stderr), want) {
@@ -604,8 +604,8 @@ func TestRunTestPerfJSONRejectsEarlySuccessAndArtifactOnlyModes(t *testing.T) {
 
 			code, stdout, stderr := runPerfCLI(t, context.Background(), args...)
 
-			if code != 1 {
-				t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, stdout, stderr)
+			if code != 2 {
+				t.Fatalf("exit code = %d, want 2; stdout=%q stderr=%q", code, stdout, stderr)
 			}
 			want := "--perf-json cannot be combined with " + tc.flag
 			if !strings.Contains(string(stderr), want) {

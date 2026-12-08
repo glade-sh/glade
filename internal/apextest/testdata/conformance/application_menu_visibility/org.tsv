@@ -1,0 +1,31 @@
+case	api	all_rows	narrow_rows	filtered_rows
+assigned	62.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+assigned	67.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+assigned	68.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+unassigned	62.0	absent	absent	absent
+unassigned	67.0	absent	absent	absent
+unassigned	68.0	absent	absent	absent
+no-app	62.0	absent	absent	absent
+no-app	67.0	absent	absent	absent
+no-app	68.0	absent	absent	absent
+no-app-assigned	62.0	absent	absent	absent
+no-app-assigned	67.0	absent	absent	absent
+no-app-assigned	68.0	absent	absent	absent
+profile-grant	62.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+profile-grant	67.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+profile-grant	68.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+default-profile	62.0	absent	absent	absent
+default-profile	67.0	absent	absent	absent
+default-profile	68.0	absent	absent	absent
+tab-only	62.0	absent	absent	absent
+tab-only	67.0	absent	absent	absent
+tab-only	68.0	absent	absent	absent
+default-admin	62.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+default-admin	67.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+default-admin	68.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+explicit-admin	62.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+explicit-admin	67.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+explicit-admin	68.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+app-only	62.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+app-only	67.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+app-only	68.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet

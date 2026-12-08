@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"sync"
 	"unicode/utf16"
 
 	"github.com/glade-sh/glade/internal/apexversion"
@@ -115,6 +116,8 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource, de
 	triggerRecords := make([]storage.Record, 0, len(records))
 	eventUUIDs := make([]string, 0, len(records))
 	// Native T/U/V controls: test-only allowance, evaluated in publish chunks.
+	fileCallback := namedSource && vm.currentMethod.ClassName != "" && args[0].Kind == ValueList &&
+		strings.EqualFold(elementType, "FileEvent") && len(args) == 2 && args[1].Kind != ValueNull
 	quotaExceeded := false
 	for recordIndex, record := range records {
 		if vm.testContext != nil && recordIndex%200 == 0 {
@@ -138,6 +141,22 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource, de
 		if err != nil {
 			return Null, err
 		}
+		if fileCallback && !record.projectClass && strings.EqualFold(stored.Object, "FileEvent") {
+			api := vm.currentSourceExecutionPolicy().APIVersion
+			if !apexversion.AtLeast(api, 67) {
+				const message = "Something went wrong while attempting to publish events with a callback. Try again later."
+				if !accessLevelRoute && len(records) == 1 && apexversion.AtLeast(api, 57) {
+					// The named FileEvent capture catches this fault at APIs 57–66.
+					exception := Object("System.UnexpectedException")
+					exception.Fields["message"] = String(message)
+					exception.exceptionFlags |= exceptionCatchableUnexpected
+					return Null, &apexThrowError{value: exception}
+				}
+				return Null, &RuntimeError{Type: "System.UnexpectedException", Message: message}
+			}
+			results = append(results, platformEventSaveResult("", false, "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", "DML operation INSERT not allowed on FileEvent", nil))
+			continue
+		}
 		// P004-P009: an erased scalar or concrete standard-object list retains
 		// the DML rejection; a genuine List<SObject> returns a row failure.
 		standardMode := 0
@@ -155,7 +174,7 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource, de
 		if strings.EqualFold(stored.Object, "BatchApexErrorEvent") && standardMode != 1 {
 			message := "DML operation INSERT not allowed on BatchApexErrorEvent"
 			if standardMode == -1 {
-				putVMFieldPath(record, "EventUuid", String(vm.nextDeterministicUUID()))
+				putVMFieldPath(record, "EventUuid", String(newEventUUID()))
 				results = append(results, platformEventSaveResult("", false, "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", message, nil))
 				continue
 			}
@@ -220,7 +239,7 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource, de
 			vm.testContext.PlatformEventPublishes++
 		}
 		if !hasEventUUID {
-			eventUUID = vm.nextDeterministicUUID()
+			eventUUID = newEventUUID()
 			putVMFieldPath(record, "EventUuid", String(eventUUID))
 		}
 		if vm.Org != nil {
@@ -272,27 +291,11 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource, de
 			})
 		}
 	}
-	if vm.testContext != nil && (!vm.testContext.Stopped || vm.testContext.StopDraining) {
-		// Work that Test.stopTest runs publishes into the same queue; stopTest
-		// delivers it after the publisher returns, never inside the publish.
+	if vm.testContext != nil {
+		// Test.stopTest drains the queue without ending the test context.
+		// Events published after it returns wait for explicit delivery.
 		vm.testContext.PlatformEvents = append(vm.testContext.PlatformEvents, triggerRecords...)
 	} else {
-		// Subscriber work is a separate transaction from the publisher. Local
-		// delivery must not charge its DML against the captured publish counters
-		// or roll back its inserts with a failed publisher (anonymous source syntax and version rules).
-		immediateOnly := vm.Org != nil && len(triggerRecords) > 0
-		for _, record := range triggerRecords {
-			if !immediateOnly {
-				break
-			}
-			name, ok := storage.ResolveObjectName(*vm.Org, record.Object)
-			immediateOnly = ok && strings.EqualFold(vm.Org.Objects[name].Definition.Metadata["publishBehavior"], "PublishImmediately")
-		}
-		if vm.testContext == nil && immediateOnly {
-			publisherJournal := vm.isolationJournal
-			vm.isolationJournal = nil
-			defer func() { vm.isolationJournal = publisherJournal }()
-		}
 		if _, err := vm.withAsyncLimitWindow(func() (Value, error) {
 			return Null, vm.deliverPublishedPlatformEventSubscribers(triggerRecords, result)
 		}); err != nil {
@@ -805,6 +808,7 @@ func (vm *VM) clearMetadataCaches() {
 func (vm *VM) discardMetadataCaches() {
 	vm.describeCache = make(map[describeCacheKey]Value)
 	vm.fieldDescribeCache = make(map[describeCacheKey]Value)
+	vm.userLocaleDescribePinned = false
 	vm.describeDefCache = make(map[string]storage.ObjectDefinition)
 	vm.describeShare = nil
 	vm.describeShareDefinitions = nil
@@ -835,6 +839,24 @@ func (vm *VM) discardMetadataCaches() {
 	vm.clearCustomDataCache()
 }
 
+// Saved Apex through API 21 returns null when the organization row is missing.
+func (method Method) usesLegacyHierarchyOrgDefaults() bool {
+	if method.isInstanceInitializer {
+		return method.instanceInitializerLegacyOrgDefaults
+	}
+	return method.ClassName != "" && apexversion.Before(savedSourceAPIVersion(method.SavedAPIVersion, method.APIVersion), 22)
+}
+
+func savedSourceAPIVersion(apiVersion, executionVersion string) string {
+	if apiVersion == "" {
+		apiVersion = executionVersion
+	}
+	if strings.HasPrefix(apiVersion, "v") {
+		apiVersion, _ = apexversion.NormalizeSource(apiVersion)
+	}
+	return apiVersion
+}
+
 func (vm *VM) callCustomDataStaticMember(typeName, method string, args []Value) (returned Value, handled bool, callErr error) {
 	methodKey := strings.ToLower(method)
 	objectName, definition, kind, ok := vm.customDataObject(typeName)
@@ -851,6 +873,15 @@ func (vm *VM) callCustomDataStaticMember(typeName, method string, args []Value) 
 		return Null, false, nil
 	}
 dispatchCustomData:
+	// The static custom metadata getters deploy at API 50, but the call
+	// raises a catchable TypeException. Native tests succeed from API 51.
+	if kind == "custom metadata" && vm.testContext != nil && !vm.testContext.Draining &&
+		vm.currentMethod.ClassName != "" && !vm.currentTrigger && vm.currentAsyncKind == "" &&
+		(methodKey == "getall" && len(args) == 0 || methodKey == "getinstance" && len(args) == 1 && args[0].Kind == ValueString) {
+		if major, known := apexversion.Major(vm.currentMethod.APIVersion); known && major == 50 {
+			return Null, true, newExceptionError("System.TypeException", "Unsupported sobject type and/or version")
+		}
+	}
 	if strings.EqualFold(definition.Metadata["customSettingsType"], "Hierarchy") {
 		// C02-01 returns fresh org defaults on both routes. C02-02 retains
 		// the cached user record anonymously, but detaches it in @IsTest.
@@ -912,6 +943,14 @@ dispatchCustomData:
 		}
 		return vm.storeCustomDataCachedValue(cacheKey, out), true, nil
 	case "getinstance":
+		// The API 50 named route rejects custom metadata getInstance before
+		// looking up a record. Check before the transaction cache, since
+		// callers compiled at different APIs can share it.
+		if kind == "custom metadata" {
+			if major, known := apexversion.Major(vm.currentSourceExecutionPolicy().APIVersion); known && major < 51 {
+				return Null, true, newExceptionError("System.TypeException", "Unsupported sobject type and/or version")
+			}
+		}
 		if strings.EqualFold(definition.Metadata["customSettingsType"], "Hierarchy") {
 			if len(args) > 1 {
 				return Null, true, fmt.Errorf("%s.getInstance expects optional setup owner Id", typeName)
@@ -951,10 +990,14 @@ dispatchCustomData:
 					return Null, true, fmt.Errorf("%s.%s expects 0 arguments", typeName, method)
 				}
 				cacheKey := "getOrgDefaults:" + strings.ToLower(objectName)
+				legacyNull := vm.currentMethod.usesLegacyHierarchyOrgDefaults()
+				if legacyNull {
+					cacheKey += ":legacy"
+				}
 				if cached, ok := vm.customDataCachedValue(cacheKey); ok {
 					return cached, true, nil
 				}
-				return vm.storeCustomDataCachedValue(cacheKey, vm.hierarchyCustomSettingOrgDefaults(objectName, kind)), true, nil
+				return vm.storeCustomDataCachedValue(cacheKey, vm.hierarchyCustomSettingOrgDefaults(objectName, kind, legacyNull)), true, nil
 			case "getvalues":
 				if len(args) > 1 {
 					return Null, true, fmt.Errorf("%s.getValues expects optional setup owner Id", typeName)
@@ -984,7 +1027,7 @@ dispatchCustomData:
 					}
 					return vm.storeCustomDataCachedValue(cacheKey, typedNull(objectName)), true, nil
 				}
-				return vm.storeCustomDataCachedValue(cacheKey, vm.hierarchyCustomSettingOrgDefaults(objectName, kind)), true, nil
+				return vm.storeCustomDataCachedValue(cacheKey, vm.hierarchyCustomSettingOrgDefaults(objectName, kind, false)), true, nil
 			}
 		}
 		if methodKey == "getvalues" && len(args) == 1 {
@@ -1044,113 +1087,125 @@ dispatchCustomData:
 	}
 }
 
+// ensureAsyncObjects installs any missing async objects or fields.
 func (vm *VM) ensureAsyncObjects() {
 	if vm.Org == nil {
 		return
 	}
-	ensureObject(vm.Org, storage.ObjectDefinition{
-		APIName:   "AsyncApexJob",
-		Label:     "Async Apex Job",
-		KeyPrefix: "707",
-		Fields: map[string]storage.Field{
-			"Id":                  {APIName: "Id", Type: storage.FieldID},
-			"Status":              {APIName: "Status", Type: storage.FieldString},
-			"JobType":             {APIName: "JobType", Type: storage.FieldString},
-			"ApexClassId":         {APIName: "ApexClassId", Type: storage.FieldReference, ReferenceTo: []string{"ApexClass"}, RelationshipName: "ApexClass"},
-			"CronTriggerId":       {APIName: "CronTriggerId", Type: storage.FieldReference, ReferenceTo: []string{"CronTrigger"}, RelationshipName: "CronTrigger"},
-			"ApexClassName":       {APIName: "ApexClassName", Type: storage.FieldString},
-			"MethodName":          {APIName: "MethodName", Type: storage.FieldString},
-			"CreatedDate":         {APIName: "CreatedDate", Type: storage.FieldDateTime},
-			"CreatedById":         {APIName: "CreatedById", Type: storage.FieldReference, ReferenceTo: []string{"User"}, RelationshipName: "CreatedBy"},
-			"LastModifiedDate":    {APIName: "LastModifiedDate", Type: storage.FieldDateTime},
-			"LastModifiedById":    {APIName: "LastModifiedById", Type: storage.FieldReference, ReferenceTo: []string{"User"}, RelationshipName: "LastModifiedBy"},
-			"SystemModstamp":      {APIName: "SystemModstamp", Type: storage.FieldDateTime},
-			"CompletedDate":       {APIName: "CompletedDate", Type: storage.FieldDateTime},
-			"TotalJobItems":       {APIName: "TotalJobItems", Type: storage.FieldInteger},
-			"JobItemsProcessed":   {APIName: "JobItemsProcessed", Type: storage.FieldInteger},
-			"NumberOfErrors":      {APIName: "NumberOfErrors", Type: storage.FieldInteger},
-			"ExtendedStatus":      {APIName: "ExtendedStatus", Type: storage.FieldString},
-			"ParentJobId":         {APIName: "ParentJobId", Type: storage.FieldReference, ReferenceTo: []string{"AsyncApexJob"}, RelationshipName: "ParentJob"},
-			"LastProcessed":       {APIName: "LastProcessed", Type: storage.FieldString},
-			"LastProcessedOffset": {APIName: "LastProcessedOffset", Type: storage.FieldInteger},
+	for _, definition := range asyncObjectDefinitionTemplates() {
+		ensureObject(vm.Org, definition)
+	}
+}
+
+// Shared templates are read-only. ensureObject clones fields before installing them.
+var asyncObjectDefinitionTemplates = sync.OnceValue(asyncObjectDefinitions)
+
+func asyncObjectDefinitions() []storage.ObjectDefinition {
+	return []storage.ObjectDefinition{
+		{
+			APIName:   "AsyncApexJob",
+			Label:     "Async Apex Job",
+			KeyPrefix: "707",
+			Fields: map[string]storage.Field{
+				"Id":                  {APIName: "Id", Type: storage.FieldID},
+				"Status":              {APIName: "Status", Type: storage.FieldString},
+				"JobType":             {APIName: "JobType", Type: storage.FieldString},
+				"ApexClassId":         {APIName: "ApexClassId", Type: storage.FieldReference, ReferenceTo: []string{"ApexClass"}, RelationshipName: "ApexClass"},
+				"CronTriggerId":       {APIName: "CronTriggerId", Type: storage.FieldReference, ReferenceTo: []string{"CronTrigger"}, RelationshipName: "CronTrigger"},
+				"ApexClassName":       {APIName: "ApexClassName", Type: storage.FieldString},
+				"MethodName":          {APIName: "MethodName", Type: storage.FieldString},
+				"CreatedDate":         {APIName: "CreatedDate", Type: storage.FieldDateTime},
+				"CreatedById":         {APIName: "CreatedById", Type: storage.FieldReference, ReferenceTo: []string{"User"}, RelationshipName: "CreatedBy"},
+				"LastModifiedDate":    {APIName: "LastModifiedDate", Type: storage.FieldDateTime},
+				"LastModifiedById":    {APIName: "LastModifiedById", Type: storage.FieldReference, ReferenceTo: []string{"User"}, RelationshipName: "LastModifiedBy"},
+				"SystemModstamp":      {APIName: "SystemModstamp", Type: storage.FieldDateTime},
+				"CompletedDate":       {APIName: "CompletedDate", Type: storage.FieldDateTime},
+				"TotalJobItems":       {APIName: "TotalJobItems", Type: storage.FieldInteger},
+				"JobItemsProcessed":   {APIName: "JobItemsProcessed", Type: storage.FieldInteger},
+				"NumberOfErrors":      {APIName: "NumberOfErrors", Type: storage.FieldInteger},
+				"ExtendedStatus":      {APIName: "ExtendedStatus", Type: storage.FieldString},
+				"ParentJobId":         {APIName: "ParentJobId", Type: storage.FieldReference, ReferenceTo: []string{"AsyncApexJob"}, RelationshipName: "ParentJob"},
+				"LastProcessed":       {APIName: "LastProcessed", Type: storage.FieldString},
+				"LastProcessedOffset": {APIName: "LastProcessedOffset", Type: storage.FieldInteger},
+			},
+			Relations: []storage.Relationship{{
+				Field:              "ApexClassId",
+				ParentObjects:      []string{"ApexClass"},
+				ParentRelationship: "ApexClass",
+			}, {
+				Field:              "CronTriggerId",
+				ParentObjects:      []string{"CronTrigger"},
+				ParentRelationship: "CronTrigger",
+			}, {
+				Field:              "ParentJobId",
+				ParentObjects:      []string{"AsyncApexJob"},
+				ParentRelationship: "ParentJob",
+			}},
 		},
-		Relations: []storage.Relationship{{
-			Field:              "ApexClassId",
-			ParentObjects:      []string{"ApexClass"},
-			ParentRelationship: "ApexClass",
-		}, {
-			Field:              "CronTriggerId",
-			ParentObjects:      []string{"CronTrigger"},
-			ParentRelationship: "CronTrigger",
-		}, {
-			Field:              "ParentJobId",
-			ParentObjects:      []string{"AsyncApexJob"},
-			ParentRelationship: "ParentJob",
-		}},
-	})
-	ensureObject(vm.Org, storage.ObjectDefinition{
-		APIName:   "ApexClass",
-		Label:     "Apex Class",
-		KeyPrefix: "01p",
-		Fields: map[string]storage.Field{
-			"Id":              {APIName: "Id", Type: storage.FieldID},
-			"Name":            {APIName: "Name", Type: storage.FieldString},
-			"NamespacePrefix": {APIName: "NamespacePrefix", Type: storage.FieldString},
+		{
+			APIName:   "ApexClass",
+			Label:     "Apex Class",
+			KeyPrefix: "01p",
+			Fields: map[string]storage.Field{
+				"Id":              {APIName: "Id", Type: storage.FieldID},
+				"Name":            {APIName: "Name", Type: storage.FieldString},
+				"NamespacePrefix": {APIName: "NamespacePrefix", Type: storage.FieldString},
+			},
 		},
-	})
-	ensureObject(vm.Org, storage.ObjectDefinition{
-		APIName:   "CronTrigger",
-		Label:     "Cron Trigger",
-		KeyPrefix: "08e",
-		Fields: map[string]storage.Field{
-			"Id":               {APIName: "Id", Type: storage.FieldID},
-			"State":            {APIName: "State", Type: storage.FieldString},
-			"CronExpression":   {APIName: "CronExpression", Type: storage.FieldString},
-			"CronJobDetailId":  {APIName: "CronJobDetailId", Type: storage.FieldReference, ReferenceTo: []string{"CronJobDetail"}, RelationshipName: "CronJobDetail"},
-			"NextFireTime":     {APIName: "NextFireTime", Type: storage.FieldDateTime},
-			"StartTime":        {APIName: "StartTime", Type: storage.FieldDateTime},
-			"PreviousFireTime": {APIName: "PreviousFireTime", Type: storage.FieldDateTime},
-			"EndTime":          {APIName: "EndTime", Type: storage.FieldDateTime},
-			"TimeZoneSidKey":   {APIName: "TimeZoneSidKey", Type: storage.FieldString},
-			"TimesTriggered":   {APIName: "TimesTriggered", Type: storage.FieldInteger},
-			"OwnerId":          {APIName: "OwnerId", Type: storage.FieldReference, ReferenceTo: []string{"User"}},
-			"CreatedById":      {APIName: "CreatedById", Type: storage.FieldReference, ReferenceTo: []string{"User"}, RelationshipName: "CreatedBy"},
-			"CreatedDate":      {APIName: "CreatedDate", Type: storage.FieldDateTime},
-			"LastModifiedById": {APIName: "LastModifiedById", Type: storage.FieldReference, ReferenceTo: []string{"User"}, RelationshipName: "LastModifiedBy"},
+		{
+			APIName:   "CronTrigger",
+			Label:     "Cron Trigger",
+			KeyPrefix: "08e",
+			Fields: map[string]storage.Field{
+				"Id":               {APIName: "Id", Type: storage.FieldID},
+				"State":            {APIName: "State", Type: storage.FieldString},
+				"CronExpression":   {APIName: "CronExpression", Type: storage.FieldString},
+				"CronJobDetailId":  {APIName: "CronJobDetailId", Type: storage.FieldReference, ReferenceTo: []string{"CronJobDetail"}, RelationshipName: "CronJobDetail"},
+				"NextFireTime":     {APIName: "NextFireTime", Type: storage.FieldDateTime},
+				"StartTime":        {APIName: "StartTime", Type: storage.FieldDateTime},
+				"PreviousFireTime": {APIName: "PreviousFireTime", Type: storage.FieldDateTime},
+				"EndTime":          {APIName: "EndTime", Type: storage.FieldDateTime},
+				"TimeZoneSidKey":   {APIName: "TimeZoneSidKey", Type: storage.FieldString},
+				"TimesTriggered":   {APIName: "TimesTriggered", Type: storage.FieldInteger},
+				"OwnerId":          {APIName: "OwnerId", Type: storage.FieldReference, ReferenceTo: []string{"User"}},
+				"CreatedById":      {APIName: "CreatedById", Type: storage.FieldReference, ReferenceTo: []string{"User"}, RelationshipName: "CreatedBy"},
+				"CreatedDate":      {APIName: "CreatedDate", Type: storage.FieldDateTime},
+				"LastModifiedById": {APIName: "LastModifiedById", Type: storage.FieldReference, ReferenceTo: []string{"User"}, RelationshipName: "LastModifiedBy"},
+			},
+			Relations: []storage.Relationship{{
+				Field:              "CronJobDetailId",
+				ParentObjects:      []string{"CronJobDetail"},
+				ParentRelationship: "CronJobDetail",
+			}},
 		},
-		Relations: []storage.Relationship{{
-			Field:              "CronJobDetailId",
-			ParentObjects:      []string{"CronJobDetail"},
-			ParentRelationship: "CronJobDetail",
-		}},
-	})
-	ensureObject(vm.Org, storage.ObjectDefinition{
-		APIName:   "CronJobDetail",
-		Label:     "Cron Job Detail",
-		KeyPrefix: "08a",
-		Fields: map[string]storage.Field{
-			"Id":      {APIName: "Id", Type: storage.FieldID},
-			"Name":    {APIName: "Name", Type: storage.FieldString},
-			"JobType": {APIName: "JobType", Type: storage.FieldString},
+		{
+			APIName:   "CronJobDetail",
+			Label:     "Cron Job Detail",
+			KeyPrefix: "08a",
+			Fields: map[string]storage.Field{
+				"Id":      {APIName: "Id", Type: storage.FieldID},
+				"Name":    {APIName: "Name", Type: storage.FieldString},
+				"JobType": {APIName: "JobType", Type: storage.FieldString},
+			},
 		},
-	})
-	ensureObject(vm.Org, storage.ObjectDefinition{
-		APIName:   "User",
-		Label:     "User",
-		KeyPrefix: "005",
-		Fields: map[string]storage.Field{
-			"Id":        {APIName: "Id", Type: storage.FieldID},
-			"Username":  {APIName: "Username", Type: storage.FieldString},
-			"ProfileId": {APIName: "ProfileId", Type: storage.FieldString},
+		{
+			APIName:   "User",
+			Label:     "User",
+			KeyPrefix: "005",
+			Fields: map[string]storage.Field{
+				"Id":        {APIName: "Id", Type: storage.FieldID},
+				"Username":  {APIName: "Username", Type: storage.FieldString},
+				"ProfileId": {APIName: "ProfileId", Type: storage.FieldString},
+			},
 		},
-	})
-	ensureObject(vm.Org, storage.ObjectDefinition{
-		APIName:   "Profile",
-		Label:     "Profile",
-		KeyPrefix: "00e",
-		Fields: map[string]storage.Field{
-			"Id":   {APIName: "Id", Type: storage.FieldID},
-			"Name": {APIName: "Name", Type: storage.FieldString},
+		{
+			APIName:   "Profile",
+			Label:     "Profile",
+			KeyPrefix: "00e",
+			Fields: map[string]storage.Field{
+				"Id":   {APIName: "Id", Type: storage.FieldID},
+				"Name": {APIName: "Name", Type: storage.FieldString},
+			},
 		},
-	})
+	}
 }

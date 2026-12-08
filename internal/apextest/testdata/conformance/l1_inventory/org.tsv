@@ -1,0 +1,18 @@
+api	case	status	message	fields	source
+50.0	inventory_location	INVALID_FIELD	Product Item Location must be an inventory location.	LocationId	productitem-inventory-location
+58.0	inventory_location	INVALID_FIELD	Product Item Location must be an inventory location.	LocationId	productitem-inventory-location
+62.0	inventory_location	INVALID_FIELD	Product Item Location must be an inventory location.	LocationId	productitem-inventory-location
+68.0	inventory_location	INVALID_FIELD	Product Item Location must be an inventory location.	LocationId	productitem-inventory-location
+58.0	campaign_target	FIELD_INTEGRITY_EXCEPTION	Select an Asset, Serialized Product, or Product.	AssetId	product-campaign-item-parent-validation; productitem-inventory-location
+62.0	campaign_target	FIELD_INTEGRITY_EXCEPTION	Select an Asset, Serialized Product, or Product.	AssetId	product-campaign-item-parent-validation; productitem-inventory-location
+68.0	campaign_target	FIELD_INTEGRITY_EXCEPTION	Select an Asset, Serialized Product, or Product.	AssetId	product-campaign-item-parent-validation; productitem-inventory-location
+62.0	serialized_product	FIELD_INTEGRITY_EXCEPTION	That product isn't serialized.	Product2Id	nulls_order_product_diagnostics_lookup; nulls_order_product_setup_lookup
+67.0	serialized_product	FIELD_INTEGRITY_EXCEPTION	That product isn't serialized.	Product2Id	nulls_order_product_diagnostics_lookup; nulls_order_product_setup_lookup
+62.0	serialized_product_item	FIELD_INTEGRITY_EXCEPTION	That product isn’t associated with that product item.	Product2Id	nulls_order_product_setup_lookup; nulls_order_product_serial_qty_lookup
+67.0	serialized_product_item	FIELD_INTEGRITY_EXCEPTION	That product isn’t associated with that product item.	Product2Id	nulls_order_product_setup_lookup; nulls_order_product_serial_qty_lookup
+62.0	consumed_source	FIELD_INTEGRITY_EXCEPTION	One of Product Item and Price Book Entry must be selected.	Product2Id	nulls_order_products_lookup; nulls_order_serial_price_lookup
+67.0	consumed_source	FIELD_INTEGRITY_EXCEPTION	One of Product Item and Price Book Entry must be selected.	Product2Id	nulls_order_products_lookup; nulls_order_serial_price_lookup
+62.0	warranty_coverage	UNKNOWN_EXCEPTION	Select either Covered Product or Covered Product Family.	CoveredProductId	nulls_order_required_lookup
+67.0	warranty_coverage	UNKNOWN_EXCEPTION	Select either Covered Product or Covered Product Family.	CoveredProductId	nulls_order_required_lookup
+62.0	consumed_work_order	FIELD_INTEGRITY_EXCEPTION	Work Order Line Item's Work Order must match this Work Order.	WorkOrderLineItemId	nulls_order_workparent_lookup, nulls_order_contractparent_lookup
+67.0	consumed_work_order	FIELD_INTEGRITY_EXCEPTION	Work Order Line Item's Work Order must match this Work Order.	WorkOrderLineItemId	nulls_order_workparent_lookup, nulls_order_contractparent_lookup

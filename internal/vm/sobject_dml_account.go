@@ -12,6 +12,145 @@ var accountDMLPolicy = objectDMLPolicy{
 	defaultRecordTypeID:    accountDefaultRecordTypeID,
 }
 
+func (vm *VM) unassignedQueriedPartnerFlag(account Value) bool {
+	return !isExplicitSObjectField(account, "IsPartner") && vm.queriedSObjectFieldsIncludes(account, "IsPartner")
+}
+
+// A selected false flag is a projection. Omit it from the update payload so
+// a separate activation survives a later Name edit on the queried Account.
+func (vm *VM) filterQueriedInactivePartnerFlags(records []storage.Record, targets []*Value) {
+	for i, account := range records {
+		if account.Object != "Account" || !vm.unassignedQueriedPartnerFlag(*targets[i]) {
+			continue
+		}
+		flag, _ := account.GetField("IsPartner")
+		if flag.Kind == storage.ValueBoolean && !flag.Boolean {
+			deleteRecordFieldAliases(&records[i], "IsPartner")
+		}
+	}
+}
+
+// partnerAccountActivationFailures validates the transition independently of FLS.
+// The native partner_account_activation rows cover saved and anonymous updates
+// at APIs 62.0, 67.0, and 68.0.
+func (vm *VM) partnerAccountActivationFailures(records []storage.Record) ([]dml.Result, error) {
+	if !vm.Org.HasFeature("Communities") {
+		return nil, nil
+	}
+	var pending map[storage.ID][]int
+	accounts := vm.Org.Objects["Account"]
+	for i, record := range records {
+		if !strings.EqualFold(record.Object, "Account") || record.ID == "" {
+			continue
+		}
+		activate, _ := record.GetField("IsPartner")
+		if !activate.Boolean {
+			continue
+		}
+		stored, ok := partnerActivationRecord(&accounts, record.ID)
+		if !ok || stored.System.IsDeleted {
+			continue
+		}
+		partner, _ := stored.GetField("IsPartner")
+		if partner.Boolean {
+			continue
+		}
+		if pending == nil {
+			pending = make(map[storage.ID][]int)
+		}
+		key := storedRecordIDKey(stored.ID)
+		pending[key] = append(pending[key], i)
+	}
+	if len(pending) == 0 {
+		return nil, nil
+	}
+
+	// Visit Contacts once and only resolve owners for activation candidates.
+	contacts := vm.Org.Objects["Contact"].Records
+	if err := vm.ctx.Err(); err != nil {
+		return nil, err
+	}
+	if err := vm.incrementCPUBudget(len(contacts)); err != nil {
+		return nil, err
+	}
+	users := vm.Org.Objects["User"]
+	partnerProfiles := make(map[string]bool)
+	var failures []dml.Result
+	scanned := 0
+	for _, contact := range contacts {
+		scanned++
+		if scanned%256 == 0 {
+			if err := vm.ctx.Err(); err != nil {
+				return nil, err
+			}
+		}
+		if contact.System.IsDeleted {
+			continue
+		}
+		parent, _ := contact.GetField("AccountId")
+		key := storedRecordIDKey(storageIDFromValue(parent))
+		positions := pending[key]
+		if len(positions) == 0 {
+			continue
+		}
+		owner, found := partnerActivationRecord(&users, contact.System.OwnerID)
+		if !found {
+			continue
+		}
+		profile, _ := owner.GetField("ProfileId")
+		profileID := storageValueIDText(profile)
+		partner, checked := partnerProfiles[profileID]
+		if !checked {
+			partner = vm.profileHasLicenseKey(profileID, "PID_Partner_Community")
+			partnerProfiles[profileID] = partner
+		}
+		if !partner {
+			continue
+		}
+		if failures == nil {
+			failures = make([]dml.Result, len(records))
+		}
+		for _, position := range positions {
+			failures[position] = dmlFailure(records[position].ID, "portal users cannot own partner accounts", "UNKNOWN_EXCEPTION", nil)
+		}
+		delete(pending, key)
+	}
+	return failures, nil
+}
+
+// partnerActivationRecord uses the same exact and alternate-width matches as
+// findOrgRecord. Neither a missing ID nor a width mismatch needs a table scan.
+func partnerActivationRecord(object *storage.ObjectState, id storage.ID) (storage.Record, bool) {
+	if id == "" {
+		return storage.Record{}, false
+	}
+	if record, ok := object.Records[id]; ok {
+		return record, true
+	}
+	var alternate storage.ID
+	switch len(id) {
+	case 15:
+		alternate = storage.ID(storage.ID18(string(id)))
+	case 18:
+		alternate = id[:15]
+	default:
+		return storage.Record{}, false
+	}
+	if !apexIDTextEqual(string(id), string(alternate)) {
+		return storage.Record{}, false
+	}
+	record, ok := object.Records[alternate]
+	return record, ok
+}
+
+// storedRecordIDKey mirrors storage.IDsEqual for grouping stored references.
+func storedRecordIDKey(id storage.ID) storage.ID {
+	if len(id) > 15 {
+		return id[:15]
+	}
+	return id
+}
+
 // businessAccountRecordType reports only a known, explicitly selected business
 // record type. A VM-supplied default does not establish the same boundary.
 func businessAccountRecordType(vm *VM, record storage.Record) bool {

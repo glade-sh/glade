@@ -132,3 +132,82 @@ func TestNativeLocaleDescribeMixedRoutes(t *testing.T) {
 		})
 	}
 }
+
+// Native counts from separate Execute Anonymous requests and from the saved
+// Queueable and finalizer, both live and at Test.stopTest.
+func TestNativeLocaleDescribeTransactionBoundaries(t *testing.T) {
+	fixture := filepath.Join("..", "dml", "testdata", "locale_sid_key", "cross-version")
+	capture, err := os.ReadFile(filepath.Join(fixture, "transaction-boundaries", "org.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	reader := csv.NewReader(strings.NewReader(string(capture)))
+	reader.Comma = '\t'
+	rows, err := reader.ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 4 {
+		t.Fatalf("expected three boundary observations, got %d", len(rows)-1)
+	}
+	index := loadTestIndex(t, filepath.Join(fixture, "project"))
+	tests := Discover(index, Options{SelectedClasses: []string{"Fold9LocaleBoundaryTest"}})
+	if len(tests) != 1 {
+		t.Fatalf("expected one boundary Apex test, got %d", len(tests))
+	}
+	methods, methodErrs := compileTestMethodsForIndex(&index, tests)
+	programs, programErrs := compileTestInvokePrograms(tests)
+	for _, row := range rows[1:] {
+		t.Run(row[0], func(t *testing.T) {
+			org := orgFromIndex(index)
+			runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
+			machine := runner.newMachine()
+			run := func(api, source string) vm.Result {
+				t.Helper()
+				program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: api})
+				if err != nil {
+					t.Fatal(err)
+				}
+				result, err := machine.Execute(program)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return result
+			}
+			switch row[0] {
+			case "anonymous-separate":
+				const describe = "User.LocaleSidKey.getDescribe().getPicklistValues().size()"
+				run(row[1], fmt.Sprintf("System.assertEquals(%s, %s);", row[3], describe))
+				run(row[2], fmt.Sprintf("System.assertEquals(%s, %s);", row[4], describe))
+			case "anonymous-finalizer":
+				result := run(row[2], "System.enqueueJob(new Fold9LocaleQueue());")
+				if err := machine.DrainCommittedAsync(&result, func() error { return nil }); err != nil {
+					t.Fatal(err)
+				}
+				run(row[2], fmt.Sprintf(`
+					System.assertEquals(1, [SELECT COUNT() FROM Account WHERE Name='fold9-locale-parent-%s']);
+					System.assertEquals(1, [SELECT COUNT() FROM Account WHERE Name='fold9-locale-finalizer-%s']);
+				`, row[3], row[4]))
+			case "istest-finalizer":
+				c := tests[0]
+				key := testCaseKey(c)
+				if methodErrs[key] != nil || programErrs[key] != nil {
+					t.Fatalf("compile: %v %v", methodErrs[key], programErrs[key])
+				}
+				machine.EnableTestContext()
+				if err := machine.RegisterMethod(methods[key]); err != nil {
+					t.Fatal(err)
+				}
+				_, err := machine.ExecuteTestInClass(programs[key], c.ClassName)
+				var runtimeErr *vm.RuntimeError
+				want := fmt.Sprintf("FOLD9TEST|fold9-locale-finalizer-%s,fold9-locale-parent-%s", row[4], row[3])
+				if !errors.As(err, &runtimeErr) || !strings.HasSuffix(runtimeErr.Type, "AssertException") ||
+					!strings.HasSuffix(runtimeErr.ExceptionMessage(), want) {
+					t.Fatalf("expected native observation %s, got %v", want, err)
+				}
+			default:
+				t.Fatalf("unknown locale boundary route %q", row[0])
+			}
+		})
+	}
+}

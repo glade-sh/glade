@@ -1,0 +1,16 @@
+capture: set01-managed-queryoptions (subscriber matrix)
+started: 2026-11-23T03:53:30Z
+finished: 2026-11-23T03:54:23Z
+apis: 67.0 68.0
+routes: istest (subscriber callers saved at each API; the package probes are saved 67.0/68.0)
+cases: 5 per API (the packet's qualified probe shipped the literal 'ns__Collide__c' and its rows are a packet artifact, not a platform row)
+sf: @salesforce/cli/2.159.7 darwin-arm64 node-v26.13.0
+hub: campaign Dev Hub (scratch org, 1 day, deleted and verified after the run)
+provider: persistent namespaced packaging org (owner-approved); the one managed Beta version (SET01-api68-beta-20261123T020830Z, 1.0 build 8) is retained as approved
+mode: live
+namespace note: the fixture replays under its own namespace gladens004; the captured org used the campaign packaging namespace, templated out of the committed rows (same token shape, no behavior depends on the value)
+repair trail (honest record; raw receipts under the handoff cache wave-3/round3-packets/set01-managed-queryoptions/out):
+  the wave-1.1 planned subscriber twin field on the installed custom object does not materialize: two mdapi deploys and two Tooling CustomField creates recorded accepted requests with 00N ids while the org describe never listed the field, and a runtime sObject.put + insert rejected with System.DmlException "fields being inaccessible on Sobject <ns>__Collision__c"; the committed rows therefore seed the packaged field only
+  tests with SeeAllData=false cannot see rows seeded outside the test: the first observation run seeded via the REST record API and every count row was 0; the committed rows seed inside each test method
+residue: each test method seeds its own single row (rolled back with the test); the run deploys the subscriber classes only and creates no custom object of its own; no records survive the run
+residue rows: 0=10

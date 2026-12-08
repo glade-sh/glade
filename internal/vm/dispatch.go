@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -34,11 +35,21 @@ func validateAuthTokenID(value Value) error {
 }
 
 func (vm *VM) call(callee string, args []Value, namedArgs map[string]Value, result *Result) (Value, error) {
-	// A declaration is not a statement. Keep unmodeled trigger-local calls
-	// explicit rather than falling through to a builtin or another class.
-	for _, name := range vm.currentMethod.triggerLocalMethods {
-		if strings.EqualFold(callee, name) {
-			return Null, unsupportedCallError("trigger-local method " + callee)
+	var heapCall *heapStaticCall
+	if vm.heapCheck.statics != nil && vm.heapCheck.staticCall == nil && vm.heapStaticCallCandidate(callee) {
+		defer vm.enterHeapStaticCall(callee, args)()
+		heapCall = vm.heapCheck.staticCall
+	}
+	if locals := vm.currentMethod.triggerLocalMethods; len(locals) != 0 {
+		if method, declared := locals[strings.ToLower(callee)]; declared {
+			if method.Name == "" || !vm.triggerGlobals["Trigger.isBefore"].Bool || !vm.triggerGlobals["Trigger.isInsert"].Bool ||
+				len(namedArgs) != 0 || !vm.methodApplicable(method, args) {
+				return Null, unsupportedCallError("trigger-local method " + callee)
+			}
+			vm.markRootCollectionRefsEscaped(args...)
+			method.SavedAPIVersion = vm.currentMethod.SavedAPIVersion
+			method.triggerLocalMethods = locals
+			return vm.callMethod(method, args, result)
 		}
 	}
 	if local, ok := vm.anonymousLocalCallee(callee); ok {
@@ -108,6 +119,13 @@ func (vm *VM) call(callee string, args []Value, namedArgs map[string]Value, resu
 		if value, handled, err := vm.callLexicalMember(callContextClass, callee, args, result); handled || err != nil {
 			return value, err
 		}
+		if vm.anonymousLocal != nil && vm.anonymousLocal.names[strings.ToLower(callee)] {
+			if owner, ok := vm.classForAccess(callContextClass); ok && methodHasModifier(owner.Modifiers, AnonymousClassModifier) {
+				if value, handled, err := vm.callLexicalMember(anonymousLocalClass, callee, args, result); handled || err != nil {
+					return value, err
+				}
+			}
+		}
 		for _, contextClass := range vm.lookupContextClasses() {
 			if method, ok, ambiguous := vm.matchRegisteredStaticMethod(contextClass+"."+callee, args); ok {
 				if err := vm.checkMemberAccess(method.ClassName, method.Access, method.Name, method.Modifiers); err != nil {
@@ -168,6 +186,9 @@ func (vm *VM) call(callee string, args []Value, namedArgs map[string]Value, resu
 			}
 			if vm.shouldEnqueueFuture(method) {
 				return vm.enqueueFuture(method, args, result)
+			}
+			if heapCall != nil {
+				heapCall.qualified = true
 			}
 			return vm.callMethod(method, args, result)
 		} else if ambiguous {
@@ -583,6 +604,11 @@ platformStaticCall:
 			}
 			return Null, fmt.Errorf("Database.query expects AccessLevel")
 		}
+		if len(args) == 2 {
+			if err := vm.validateAnonymousUserRecordAccessArgument(args[0].Text, args[1]); err != nil {
+				return Null, err
+			}
+		}
 		if err := vm.validateDynamicSOQLBindSyntaxMode(args[0].Text, false, true); err != nil {
 			return Null, err
 		}
@@ -594,10 +620,10 @@ platformStaticCall:
 			return Null, vm.scalarCountRouteError(args[0].Text, vm.expandSOQLBinds)
 		}
 		if len(args) == 2 {
-			if err, handled := vm.runAsAccessLevelClauseConflict("Database.query", args[0].Text, args[1]); handled && err != nil {
+			if err, handled := vm.dynamicAccessLevelClauseConflict("Database.query", args[0].Text, args[1]); handled && err != nil {
 				return Null, err
 			}
-			return vm.namedApexReferenceDynamicQueryFault(vm.executeSOQLWithAccessLevel(args[0].Text, args[1], result))
+			return vm.namedApexReferenceDynamicQueryFault(vm.executeSOQLWithAccessLevel(args[0].Text, args[1], result, soqlDynamicQuery))
 		}
 		if err := vm.userModeInaccessibleAnonymousSystemQuery(args[0].Text); err != nil {
 			return Null, err
@@ -622,7 +648,7 @@ platformStaticCall:
 			}
 			return Null, fmt.Errorf("Database.queryWithBinds expects AccessLevel")
 		}
-		if err, handled := vm.runAsAccessLevelClauseConflict("Database.queryWithBinds", args[0].Text, args[2]); handled && err != nil {
+		if err, handled := vm.dynamicAccessLevelClauseConflict("Database.queryWithBinds", args[0].Text, args[2]); handled && err != nil {
 			return Null, err
 		}
 		if err := vm.validateDynamicQueryAccessLevel(args[0].Text, args[2]); err != nil {
@@ -636,10 +662,11 @@ platformStaticCall:
 		}
 		if query, err := vm.parseSOQLAt(args[0].Text); err == nil && query.Count {
 			return Null, vm.scalarCountRouteError(args[0].Text, func(raw string) (string, error) {
-				return vm.expandSOQLBindsFromMap(raw, args[1])
+				return vm.expandSOQLBindsFromMap(raw, args[1], "")
 			})
 		}
-		return vm.namedApexReferenceDynamicQueryFault(vm.executeSOQLWithBindMapAccessLevel(args[0].Text, args[1], args[2], result))
+		raw := vm.capturedDuplicateFieldSetOptionsQuery(args[0].Text, args[1], args[2])
+		return vm.namedApexReferenceDynamicQueryFault(vm.executeSOQLWithBindMapAccessLevel(raw, args[1], args[2], callee, result))
 	case "Database.countQuery":
 		if len(args) != 1 && len(args) != 2 {
 			return Null, fmt.Errorf("Database.countQuery expects query String and optional AccessLevel")
@@ -655,7 +682,7 @@ platformStaticCall:
 			return Null, fmt.Errorf("Database.countQuery expects AccessLevel")
 		}
 		if len(args) == 2 {
-			if err, handled := vm.runAsAccessLevelClauseConflict("Database.countQuery", args[0].Text, args[1]); handled && err != nil {
+			if err, handled := vm.dynamicAccessLevelClauseConflict("Database.countQuery", args[0].Text, args[1]); handled && err != nil {
 				return Null, err
 			}
 		}
@@ -679,7 +706,7 @@ platformStaticCall:
 		var value Value
 		var err error
 		if len(args) == 2 {
-			value, err = vm.executeSOQLWithAccessLevel(args[0].Text, args[1], result)
+			value, err = vm.executeSOQLWithAccessLevel(args[0].Text, args[1], result, soqlOtherQuery)
 		} else {
 			value, err = vm.executeSOQL(args[0].Text, result)
 		}
@@ -709,7 +736,7 @@ platformStaticCall:
 		if query, err := vm.parseSOQLAt(args[0].Text); err == nil && !query.Count {
 			return Null, newExceptionError("QueryException", "Use query() for non-count queries")
 		}
-		value, err := vm.executeSOQLWithBindMapAccessLevel(args[0].Text, args[1], args[2], result)
+		value, err := vm.executeSOQLWithBindMapAccessLevel(args[0].Text, args[1], args[2], callee, result)
 		if err != nil {
 			return vm.namedApexReferenceDynamicQueryFault(Null, err)
 		}
@@ -912,13 +939,21 @@ platformStaticCall:
 			vm.savepoints[id] = snapshotRuntimeOrgState(vm.Org)
 		}
 		vm.emailSavepoints[id] = append([]CapturedEmail(nil), vm.capturedEmails...)
-		if vm.isolateAsyncJobFailures {
-			// Lightning action: work enqueued after the savepoint is discarded by
-			// Database.rollback (lightning_action_async_drain enqSavepoint).
-			if vm.actionAsyncSavepoints == nil {
-				vm.actionAsyncSavepoints = make(map[string]int)
+		if vm.testContext == nil {
+			// Pending callbacks belong to the submitting transaction.
+			if vm.localAsyncSavepoints == nil {
+				vm.localAsyncSavepoints = make(map[string]localAsyncSavepoint)
 			}
-			vm.actionAsyncSavepoints[id] = len(vm.localAsyncJobs)
+			for i := range vm.localAsyncJobs {
+				job := &vm.localAsyncJobs[i]
+				if job.Kind == "Queueable" && job.replayWritesOnRollback == nil {
+					job.replayWritesOnRollback = new(bool)
+				}
+			}
+			vm.localAsyncSavepoints[id] = localAsyncSavepoint{
+				pending:      slices.Clone(vm.localAsyncJobs),
+				jobsConsumed: vm.asyncJobsProcessed,
+			}
 		}
 		if vm.creationSavepoints == nil {
 			vm.creationSavepoints = make(map[string]recordCreationCheckpoint)
@@ -984,13 +1019,26 @@ platformStaticCall:
 		// later grants instead of retaining its transaction-local marker.
 		vm.mixedDML.newAdminPermissionSetID = ""
 		vm.capturedEmails = append([]CapturedEmail(nil), vm.emailSavepoints[idValue.Text]...)
-		if kept, ok := vm.actionAsyncSavepoints[idValue.Text]; ok && kept <= len(vm.localAsyncJobs) {
-			clear(vm.localAsyncJobs[kept:])
-			vm.localAsyncJobs = vm.localAsyncJobs[:kept]
+		if checkpoint, ok := vm.localAsyncSavepoints[idValue.Text]; ok {
+			pending := checkpoint.pending
+			if checkpoint.jobsConsumed != vm.asyncJobsProcessed {
+				pending = checkpoint.afterDrain(vm.localAsyncJobs)
+			}
+			restoreAsyncJobs(&vm.localAsyncJobs, pending, vm.flowPathSavepoints[idValue.Text])
 		}
 		vm.creationSavepoints[idValue.Text].restore()
 		vm.rollbackFlowPathSavepoint(idValue.Text)
-		vm.calloutPendingWork.pending = vm.calloutPendingWork.savepoints[idValue.Text]
+		// NATIVE api59_60_gates/org.tsv callout_rollback rows (saved-class
+		// 59.0 and 60.0): below B=60.0 a rolled-back savepoint keeps the
+		// pending-work marker its transaction's DML set, so a later callout
+		// answers "You have uncommitted work pending"; from 60.0 the
+		// rollback restores the marker the savepoint captured and the
+		// still-active savepoint is the blocker ("All active Savepoints
+		// must be released"). Keyed on a KNOWN caller version; the
+		// version-less anonymous route keeps the captured modern behavior.
+		if major, known := apexversion.Major(vm.currentMethod.APIVersion); !known || major >= 60 {
+			vm.calloutPendingWork.pending = vm.calloutPendingWork.savepoints[idValue.Text]
+		}
 		vm.rollbackChangeDataCapture(idValue.Text)
 		if err := vm.incrementLimit("savepointRollbacks", 1); err != nil {
 			return Null, err
@@ -1001,6 +1049,7 @@ platformStaticCall:
 				delete(vm.savepoints, id)
 				delete(vm.savepointMarks, id)
 				delete(vm.emailSavepoints, id)
+				delete(vm.localAsyncSavepoints, id)
 				delete(vm.creationSavepoints, id)
 				delete(vm.flowPathSavepoints, id)
 				delete(vm.calloutPendingWork.savepoints, id)
@@ -1034,6 +1083,7 @@ platformStaticCall:
 				delete(vm.savepoints, id)
 				delete(vm.savepointMarks, id)
 				delete(vm.emailSavepoints, id)
+				delete(vm.localAsyncSavepoints, id)
 				delete(vm.creationSavepoints, id)
 				delete(vm.flowPathSavepoints, id)
 				delete(vm.calloutPendingWork.savepoints, id)
@@ -1143,6 +1193,9 @@ platformStaticCall:
 		out := typedMap("Map<String,OrgLimit>")
 		for _, limit := range vm.orgLimitValues() {
 			name := limit.Fields["name"]
+			if !vm.versionedOrgLimitVisible(name.Text) {
+				continue
+			}
 			out.Map[mapKey(name)] = limit
 			out.MapKeys[mapKey(name)] = name
 		}
@@ -1153,6 +1206,11 @@ platformStaticCall:
 		}
 		if args[0].Kind == ValueNull {
 			return Value{Kind: ValueNull, Type: "String"}, nil
+		}
+		// The Long overload rejects an object even when the local holding it
+		// has a Long static type (final_collection_increment result form).
+		if args[0].Kind == ValueObject && strings.EqualFold(canonicalRuntimePlatformType(args[0].Static), "Long") {
+			return Null, newExceptionError("System.UnexpectedException", "Illegal arguments")
 		}
 		if args[0].Kind == ValueMap {
 			if text, captured := vm.stubNamespaceValueOfText(args[0]); captured {
@@ -1232,7 +1290,10 @@ platformStaticCall:
 		if len(args) != 2 {
 			return Null, fmt.Errorf("String.format expects format String and List arguments")
 		}
-		if value, handled, err := stringFormatNullList(args[0], args[1]); handled {
+		// Native saved classes switch quote syntax and null-list diagnostics
+		// at API 51. An unknown caller version keeps the modern behavior.
+		legacyQuoteSpans := apexversion.Before(vm.currentMethod.APIVersion, 51)
+		if value, handled, err := stringFormatNullList(args[0], args[1], legacyQuoteSpans); handled {
 			return value, err
 		}
 		if args[0].Kind == ValueNull || args[1].Kind == ValueNull {
@@ -1242,9 +1303,9 @@ platformStaticCall:
 			return Null, fmt.Errorf("String.format expects format String and List arguments")
 		}
 		pattern := vm.resolveLabelMergeExpressions(args[0].Text)
-		formatted, err := formatString(pattern, args[1].List, func(value Value) (string, error) {
+		formatted, err := formatStringWithQuoteMode(pattern, args[1].List, func(value Value) (string, error) {
 			return vm.stubNamespaceExpressionText(value, result)
-		})
+		}, legacyQuoteSpans)
 		if err != nil {
 			return Null, err
 		}
@@ -1284,7 +1345,7 @@ platformStaticCall:
 	case "RoundingMode.valueOf":
 		return roundingModeStatic(args)
 	case "Id.valueOf":
-		return idStatic(callee, args, apexversion.Before(vm.currentMethod.APIVersion, 54))
+		return idStatic(callee, args, vm.currentMethod.APIVersion)
 	case "Pattern.compile":
 		return patternCompile(args)
 	case "Pattern.matches":
@@ -1382,8 +1443,12 @@ platformStaticCall:
 			return Null, newExceptionError("System.NullPointerException", "Date.valueOf expects String")
 		}
 		if args[0].Kind == ValueNull {
-			if strings.EqualFold(args[0].Static, "Object") || strings.EqualFold(args[0].Type, "Object") {
-				return typedNull("Date"), nil // preservation O017: the Object overload accepts null.
+			// A null String assigned to an Object field can retain the source's static type.
+			staticType := canonicalRuntimePlatformType(args[0].Static)
+			storedType := canonicalRuntimePlatformType(args[0].Type)
+			if strings.EqualFold(staticType, "Object") || strings.EqualFold(storedType, "Object") ||
+				apexPrimitiveTypeName(firstNonEmptyString(staticType, storedType)) == "Date" {
+				return typedNull("Date"), nil
 			}
 			return Null, newExceptionError("System.NullPointerException", "Argument cannot be null.")
 		}
@@ -1394,6 +1459,16 @@ platformStaticCall:
 			text = objectText
 		} else {
 			return Null, newExceptionError("System.TypeException", "Date.valueOf expects String")
+		}
+		// In test methods before API 54, implicit display retains the UTC hour.
+		if args[0].Kind == ValueObject && strings.EqualFold(args[0].Type, "Datetime") {
+			if apexversion.Before(vm.currentMethod.APIVersion, 54) && vm.testContext != nil {
+				if instant, err := parsePlatformDatetime(args[0]); err == nil {
+					out := platformScalar("Date", instant.Format("2006-01-02"))
+					out.Fields[dateLeakedTimeField] = String(instant.Format("15:00:00"))
+					return out, nil
+				}
+			}
 		}
 		parse := parseDateValueOfText
 		if args[0].Kind == ValueString && strings.EqualFold(args[0].Static, "Object") {
@@ -1843,7 +1918,16 @@ platformStaticCall:
 		if len(args) != 1 || args[0].Kind != ValueString {
 			return Null, fmt.Errorf("Blob.toPdf expects String")
 		}
-		return platformScalar("Blob", string(vm.RenderTextPDF(args[0].Text))), nil
+		blob := platformScalar("Blob", string(vm.renderStaticBlobPDF(args[0].Text)))
+		if vm.testContext != nil && vm.hasNativeSavedHostedHeapSizes() {
+			vm.retainHeapPlatformObject(blob, heapHandleSize)
+			// APIs 62 and 67 already count map operands. Only activate the
+			// wider map accounting for a render at the saved test's own API.
+			if !vm.hasNativeHostedHeapSizes() {
+				vm.limits.heapPDFBlobRetained = true
+			}
+		}
+		return blob, nil
 	case "EncodingUtil.base64Encode":
 		if len(args) == 1 && args[0].Kind == ValueNull {
 			return Null, newExceptionError("System.NullPointerException", "Argument cannot be null.")
@@ -2392,7 +2476,7 @@ platformStaticCall:
 		if err != nil {
 			return Null, apexPagesSerializationError(err)
 		}
-		return String(string(data)), nil
+		return String(jsonRestoreLineSeparators(string(data))), nil
 	case "JSON.serializePretty":
 		if len(args) != 1 && len(args) != 2 {
 			return Null, fmt.Errorf("JSON.serializePretty expects 1 or 2 arguments")
@@ -2414,7 +2498,7 @@ platformStaticCall:
 		if err != nil {
 			return Null, apexPagesSerializationError(err)
 		}
-		return String(formatSalesforcePrettyJSON(data)), nil
+		return String(jsonRestoreLineSeparators(formatSalesforcePrettyJSON(data))), nil
 	case "JSON.deserializeUntyped":
 		if len(args) == 1 && args[0].Kind == ValueNull {
 			return Null, jsonDeserializeException("Argument cannot be null.")
@@ -2462,9 +2546,13 @@ platformStaticCall:
 			}
 			// A gated platform namespace (ConnectApi, Slack) joins the view.
 			typesys.RequestGatedPlatformNamespaceFor(typeName)
-			_, recordType := vm.explicitSchemaRecordType(typeValueIdentityName(args[1]))
+			identity := typeValueIdentityName(args[1])
+			if strings.EqualFold(typeName, "System.Address") {
+				identity = typeName
+			}
+			_, recordType := vm.explicitSchemaRecordType(identity)
 			if !strict {
-				decoded = vm.jsonRootSObjectPayload(typeValueIdentityName(args[1]), decoded)
+				decoded = vm.jsonRootSObjectPayload(identity, decoded)
 			}
 			value, err := vm.typedValueFromJSON(typeName, jsonTypedInput{value: decoded, source: args[0].Text, root: true, sObjectRecord: recordType}, strict)
 			return value, jsonDeserializeScalarLocation(args[0].Text, decoded, err)
@@ -2542,7 +2630,7 @@ platformStaticCall:
 				"app": args[0].Text,
 			})
 		})
-		return vm.schemaGlobalDescribe(), nil
+		return vm.schemaAppModuleDescribe()
 	case "Schema.getModuleDescribe":
 		if len(args) > 1 || (len(args) == 1 && args[0].Kind != ValueString) {
 			return Null, fmt.Errorf("Schema.getModuleDescribe expects optional module name String")
@@ -2556,7 +2644,7 @@ platformStaticCall:
 				"module": module,
 			})
 		})
-		return vm.schemaGlobalDescribe(), nil
+		return vm.schemaAppModuleDescribe()
 	case "Schema.describeDataCategoryGroups":
 		if len(args) == 1 && args[0].Kind == ValueNull {
 			return Null, newExceptionError("System.NullPointerException", "Argument 1 cannot be null")
@@ -2605,6 +2693,10 @@ platformStaticCall:
 		}
 		if args[0].Kind == ValueNull {
 			return Bool(false), nil
+		}
+		if args[0].Text == "" {
+			// Native anonymous and named Apex both report an uncaught system fault.
+			return Null, &RuntimeError{Type: "System.UnexpectedException", Message: "Salesforce System Error"}
 		}
 		if vm.currentUserHasPermission(args[0].Text) {
 			return Bool(true), nil
@@ -4117,9 +4209,11 @@ platformStaticCall:
 		if strings.HasPrefix(callee, "Crypto.") {
 			return Null, unsupportedCallError(callee + " local key, certificate, encryption, and random surfaces")
 		}
-		if vm.testContext == nil && (callee == "CartExtension.CartTestUtil.createCart" || callee == "CartExtension.CartTestUtil.getCart") {
-			// commerce_inventory_request_getters/org.tsv (invanon), commerce_cart_custom_fields/org.tsv (cfanon) and commerce_cartutil_anonymous/org.tsv, API 62.0 and 67.0.
-			return Null, newExceptionError("System.TypeException", "Cannot call test methods in non-test context")
+		if className, methodName, ok := vm.splitClassMember(callee); ok && strings.EqualFold(className, "CartExtension.CartTestUtil") {
+			class, registered := vm.lookupClass(className)
+			if err := vm.validateCartTestUtilCall(methodName, args, !registered || class.PlatformType); err != nil {
+				return Null, err
+			}
 		}
 		if value, handled, err := vm.callCachePartitionStaticDefault(callee, args); handled || err != nil {
 			return value, err
@@ -4156,10 +4250,10 @@ func (vm *VM) callConstructorWithNamedArgOrder(callee string, args []Value, name
 		vm.markCollectionRefsEscaped(value)
 	}
 	if strings.HasPrefix(callee, "new:") {
-		return vm.constructValueWithNamedArgOrder(strings.TrimPrefix(callee, "new:"), args, namedArgs, namedArgOrder, result, false)
+		return vm.constructValueWithOptions(strings.TrimPrefix(callee, "new:"), args, namedArgs, result, constructionOptions{namedArgOrder: namedArgOrder})
 	}
 	if strings.HasPrefix(callee, "newlit:") {
-		return vm.constructValueWithNamedArgOrder(strings.TrimPrefix(callee, "newlit:"), args, namedArgs, namedArgOrder, result, true)
+		return vm.constructValueWithOptions(strings.TrimPrefix(callee, "newlit:"), args, namedArgs, result, constructionOptions{namedArgOrder: namedArgOrder, literalArgs: true})
 	}
 	return vm.call(callee, args, namedArgs, result)
 }

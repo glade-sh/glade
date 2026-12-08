@@ -1,0 +1,11 @@
+case	api	route	exception	message
+queueable_rollback_release	50.0	istest_stoptest	System.CalloutException	You have uncommitted work pending. Please commit or rollback before calling out
+queueable_rollback_release	51.0	istest_stoptest	System.CalloutException	You have uncommitted work pending. Please commit or rollback before calling out
+queueable_rollback_release	52.0	istest_stoptest	System.CalloutException	You have uncommitted work pending. Please commit or rollback before calling out
+queueable_rollback_release	53.0	istest_stoptest	System.CalloutException	You have uncommitted work pending. Please commit or rollback before calling out
+queueable_rollback_release	54.0	istest_stoptest	System.CalloutException	You have uncommitted work pending. Please commit or rollback before calling out
+queueable_rollback_release	55.0	istest_stoptest	System.CalloutException	You have uncommitted work pending. Please commit or rollback before calling out
+queueable_rollback_release	56.0	istest_stoptest	System.CalloutException	You have uncommitted work pending. Please commit or rollback before calling out
+queueable_rollback_release	57.0	istest_stoptest	System.CalloutException	You have uncommitted work pending. Please commit or rollback before calling out
+queueable_rollback_release	58.0	istest_stoptest	System.CalloutException	You have uncommitted work pending. Please commit or rollback before calling out
+queueable_rollback_release	59.0	istest_stoptest	System.CalloutException	You have uncommitted work pending. Please commit or rollback before calling out

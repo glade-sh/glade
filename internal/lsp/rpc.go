@@ -34,14 +34,70 @@ const (
 	errorCodeRequestCancelled = -32800
 )
 
-func (h *Handler) HandleJSON(data []byte) ([]byte, error) {
+const jsonRPCVersion = "2.0"
+
+func unmarshalRequest(data []byte, req *Request) (bool, error) {
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return false, err
+	}
+	// Shadow the version field so the struct decoder cannot match other
+	// spellings of "jsonrpc" case-insensitively.
+	wire := struct {
+		*Request
+		Version json.RawMessage `json:"jsonrpc"`
+	}{Request: req}
+	if err := json.Unmarshal(data, &wire); err != nil {
+		return false, err
+	}
+	_, hasResult := fields["result"]
+	_, hasError := fields["error"]
+	clientReply := req.Method == "" && len(req.ID) != 0 && (hasResult || hasError)
+	if version, ok := fields["jsonrpc"]; ok {
+		return clientReply, json.Unmarshal(version, &req.JSONRPC)
+	}
+	return clientReply, nil
+}
+
+func decodeRequest(data []byte) (Request, bool, *Response) {
 	var req Request
-	if err := json.Unmarshal(data, &req); err != nil {
-		resp := Response{
-			JSONRPC: "2.0",
-			Error:   &ResponseError{Code: errorCodeParseError, Message: err.Error()},
+	clientReply, err := unmarshalRequest(data, &req)
+	if err != nil {
+		code := errorCodeInvalidRequest
+		var syntaxError *json.SyntaxError
+		if errors.As(err, &syntaxError) {
+			code = errorCodeParseError
 		}
-		return json.Marshal(resp)
+		return Request{}, clientReply, &Response{
+			JSONRPC: jsonRPCVersion,
+			ID:      json.RawMessage("null"),
+			Error:   &ResponseError{Code: code, Message: err.Error()},
+		}
+	}
+	return req, clientReply, nil
+}
+
+func validateRequestVersion(req Request) *Response {
+	if req.JSONRPC == jsonRPCVersion {
+		return nil
+	}
+	return &Response{
+		JSONRPC: jsonRPCVersion,
+		ID:      json.RawMessage("null"),
+		Error:   &ResponseError{Code: errorCodeInvalidRequest, Message: "expected JSON-RPC " + jsonRPCVersion},
+	}
+}
+
+func (h *Handler) HandleJSON(data []byte) ([]byte, error) {
+	req, clientReply, invalid := decodeRequest(data)
+	if clientReply {
+		return nil, nil
+	}
+	if invalid != nil {
+		return json.Marshal(invalid)
+	}
+	if invalid := validateRequestVersion(req); invalid != nil {
+		return json.Marshal(invalid)
 	}
 	if len(req.ID) == 0 {
 		result, rpcErr := h.handle(req.Method, req.Params)
@@ -59,7 +115,7 @@ func (h *Handler) HandleJSON(data []byte) ([]byte, error) {
 func (h *Handler) HandleRequest(req Request) Response {
 	result, rpcErr := h.handle(req.Method, req.Params)
 	return Response{
-		JSONRPC: "2.0",
+		JSONRPC: jsonRPCVersion,
 		ID:      req.ID,
 		Result:  result,
 		Error:   rpcErr,
@@ -111,10 +167,7 @@ func (h *Handler) handleContext(ctx context.Context, method string, params json.
 		return h.Initialize(p), nil
 	case "shutdown":
 		h.shutdown.Store(true)
-		h.parserMu.Lock()
-		h.parserClosed = true
-		h.parser.Close()
-		h.parserMu.Unlock()
+		h.closeParser()
 		return nil, nil
 	case "textDocument/didOpen":
 		var p DidOpenTextDocumentParams
@@ -229,7 +282,7 @@ func invalidParams(err error) *ResponseError {
 func (r Response) MarshalJSON() ([]byte, error) {
 	out := map[string]any{"jsonrpc": r.JSONRPC}
 	if out["jsonrpc"] == "" {
-		out["jsonrpc"] = "2.0"
+		out["jsonrpc"] = jsonRPCVersion
 	}
 	if len(r.ID) > 0 {
 		out["id"] = r.ID

@@ -1,0 +1,66 @@
+{
+  "allOrNone": false,
+  "compositeRequest": [
+    {
+      "method": "POST",
+      "url": "/services/data/v62.0/sobjects/Scorecard",
+      "referenceId": "name_omitted",
+      "body": {}
+    },
+    {
+      "method": "POST",
+      "url": "/services/data/v62.0/sobjects/Scorecard",
+      "referenceId": "name_null",
+      "body": {
+        "Name": null
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/services/data/v62.0/sobjects/WorkType",
+      "referenceId": "worktype_duration_omitted",
+      "body": {
+        "Name": "G4 Aspen"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/services/data/v62.0/sobjects/WorkType",
+      "referenceId": "worktype_duration_null",
+      "body": {
+        "Name": "G4 Birch",
+        "EstimatedDuration": null
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/services/data/v62.0/sobjects/WorkType",
+      "referenceId": "worktype_defaults_omitted",
+      "body": {
+        "Name": "G4 Cedar",
+        "EstimatedDuration": 2
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/services/data/v62.0/sobjects/WorkType/@{worktype_defaults_omitted.id}?fields=DurationType,ShouldAutoCreateSvcAppt",
+      "referenceId": "worktype_defaults_omitted_stored"
+    },
+    {
+      "method": "POST",
+      "url": "/services/data/v62.0/sobjects/WorkType",
+      "referenceId": "worktype_defaults_null",
+      "body": {
+        "Name": "G4 Dogwood",
+        "EstimatedDuration": 2,
+        "DurationType": null,
+        "ShouldAutoCreateSvcAppt": null
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/services/data/v62.0/sobjects/WorkType/@{worktype_defaults_null.id}?fields=DurationType,ShouldAutoCreateSvcAppt",
+      "referenceId": "worktype_defaults_null_stored"
+    }
+  ]
+}

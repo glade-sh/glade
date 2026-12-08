@@ -24,6 +24,7 @@ func TestPlatformTypeCatalogReferencePositions(t *testing.T) {
 	native := readQualifiedReceiverTSV(t, "../../testdata/conformance/platform_catalog_rejections/org.tsv", 4)
 	for _, api := range []string{"62.0", "67.0"} {
 		t.Run(api, func(t *testing.T) {
+			t.Parallel()
 			root := t.TempDir()
 			var paths []string
 			rejected := map[string]string{}
@@ -43,6 +44,14 @@ func TestPlatformTypeCatalogReferencePositions(t *testing.T) {
 				// Documentation extraction also carries non-type rows (sentences,
 				// trailing dots and method signatures). They cannot be Apex types.
 				if !identifierPath.MatchString(name) {
+					t.Logf("non-type catalog artifact: %q", name)
+					continue
+				}
+				// A __c name is a custom object, never a platform type. The catalog
+				// carries the documentation placeholder CustomSetting__c, and native
+				// rejects a bare saved declaration of an inferred custom object
+				// (neighbor-probes-r2/G6-29).
+				if strings.HasSuffix(strings.ToLower(name), "__c") {
 					t.Logf("non-type catalog artifact: %q", name)
 					continue
 				}

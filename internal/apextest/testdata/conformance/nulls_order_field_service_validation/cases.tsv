@@ -1,0 +1,14 @@
+native_row	method	api
+R5G3-1	incompatiblePricebookInBatch	62.0,67.0
+R5G3-2	descriptionBeforePricebook	62.0,67.0
+R5G3-2	referenceBeforePricebook	62.0,67.0
+R5G3-4	changeOrClearPricebookEntry	62.0,67.0
+R5G3-5	incompatiblePricebookOnUpdate	62.0,67.0
+R5G3-6	directProductUpdateIsRejected	62.0,67.0
+R5G3-12	addLineToExistingWorkPlan	62.0,67.0
+R5G3-13	conflictingWorkPlanParents	62.0,67.0
+R5G3-24	explicitNullProduct	63.0,64.0,65.0,66.0,68.0
+R5G3-24	inferWorkPlanParent	63.0,64.0,65.0,66.0,68.0
+R5G3-24	assignmentWithoutAppointment	63.0,64.0,65.0,66.0,68.0
+R5G3-24	technicianWithoutRelatedRecord	63.0,64.0,65.0,66.0,68.0
+R5G3-24	warrantyWithoutCoverage	63.0,64.0,65.0,66.0,68.0

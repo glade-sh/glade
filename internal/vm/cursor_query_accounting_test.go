@@ -121,17 +121,26 @@ System.assertEquals(1, Limits.getApexCursorRows());
 	}
 }
 
+// Native rows (pagination_cursor_fetch/org.tsv, saved-class @IsTest runs at
+// APIs 62.0/66.0/67.0): a pagination cursor creation charges no ordinary query
+// or row - one pagination cursor and pagination rows by scope - and each
+// successful one-row fetchPage charges one query and one row.
 func TestApexCursorPaginationAccountingUnchanged(t *testing.T) {
 	program, err := CompileAnonymousWithOptions(`
 insert new Account(Name = 'Pagination budget control');
+Integer q0 = Limits.getQueries();
+Integer r0 = Limits.getQueryRows();
 Database.PaginationCursor cursor = Database.getPaginationCursor('SELECT Id FROM Account WHERE Name = ''Pagination budget control''');
-System.assertEquals(1, Limits.getQueries());
-System.assertEquals(1, Limits.getQueryRows());
+System.assertEquals(q0, Limits.getQueries(), 'creation queries');
+System.assertEquals(r0, Limits.getQueryRows(), 'creation rows');
 System.assertEquals(0, Limits.getApexCursorRows());
+System.assertEquals(1, Limits.getApexPaginationCursorRows(), 'creation pagination rows (scope)');
+Integer q1 = Limits.getQueries();
+Integer r1 = Limits.getQueryRows();
 cursor.fetchPage(0, 1);
-System.assertEquals(1, Limits.getQueries());
-System.assertEquals(1, Limits.getQueryRows());
-System.assertEquals(1, Limits.getApexPaginationCursorRows());
+System.assertEquals(q1 + 1, Limits.getQueries(), 'fetchPage queries');
+System.assertEquals(r1 + 1, Limits.getQueryRows(), 'fetchPage rows');
+System.assertEquals(1, Limits.getApexPaginationCursorRows(), 'fetchPage pagination rows unchanged');
 System.assertEquals(0, Limits.getFetchCallsOnApexCursor());
 `, CompileOptions{APIVersion: "67.0"})
 	if err != nil {

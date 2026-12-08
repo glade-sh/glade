@@ -1,0 +1,25 @@
+id	source_api	route	source	operation
+handler	62.0	@IsTest	project/force-app/main/default/classes/ProbeStatusTest.cls	ProbeStatusEndpoint.updateStatus()
+direct	62.0	@IsTest	project/force-app/main/default/classes/ProbeStatusTest.cls	rollback and Database.update(Account, false)
+patch	62.0	HTTP PATCH	project/force-app/main/default/classes/ProbeStatusEndpoint.cls	/services/apexrest/SyntheticStatus/
+handler	67.0	@IsTest	project/force-app/main/default/classes/ProbeStatusTest.cls	ProbeStatusEndpoint.updateStatus()
+direct	67.0	@IsTest	project/force-app/main/default/classes/ProbeStatusTest.cls	rollback and Database.update(Account, false)
+patch	67.0	HTTP PATCH	project/force-app/main/default/classes/ProbeStatusEndpoint.cls	/services/apexrest/SyntheticStatus/
+handler	68.0	@IsTest	project/force-app/main/default/classes/ProbeStatusTest.cls	ProbeStatusEndpoint.updateStatus()
+direct	68.0	@IsTest	project/force-app/main/default/classes/ProbeStatusTest.cls	rollback and Database.update(Account, false)
+patch	68.0	HTTP PATCH	project/force-app/main/default/classes/ProbeStatusEndpoint.cls	/services/apexrest/SyntheticStatus/
+count-handler	62.0	@IsTest	project/force-app/main/default/classes/ProbeStatusCountTest.cls	ProbeStatusCountTest.captureUpdateCount()
+count-anonymous	62.0	anonymous	anonymous/update.apex	count successful partial updates and query persisted rows
+count-patch	62.0	HTTP PATCH	project/force-app/main/default/classes/ProbeStatusCountEndpoint.cls	/SyntheticStatusCount/Updated
+count-patch-query	62.0	HTTP PATCH	project/force-app/main/default/classes/ProbeStatusCountEndpoint.cls	/SyntheticStatusCount/Updated?mode=count
+count-patch-unknown	62.0	HTTP PATCH	project/force-app/main/default/classes/ProbeStatusCountEndpoint.cls	/SyntheticStatusCount/Unknown?mode=count
+count-handler	67.0	@IsTest	project/force-app/main/default/classes/ProbeStatusCountTest.cls	ProbeStatusCountTest.captureUpdateCount()
+count-anonymous	67.0	anonymous	anonymous/update.apex	count successful partial updates and query persisted rows
+count-patch	67.0	HTTP PATCH	project/force-app/main/default/classes/ProbeStatusCountEndpoint.cls	/SyntheticStatusCount/Updated
+count-patch-query	67.0	HTTP PATCH	project/force-app/main/default/classes/ProbeStatusCountEndpoint.cls	/SyntheticStatusCount/Updated?mode=count
+count-patch-unknown	67.0	HTTP PATCH	project/force-app/main/default/classes/ProbeStatusCountEndpoint.cls	/SyntheticStatusCount/Unknown?mode=count
+count-handler	68.0	@IsTest	project/force-app/main/default/classes/ProbeStatusCountTest.cls	ProbeStatusCountTest.captureUpdateCount()
+count-anonymous	68.0	anonymous	anonymous/update.apex	count successful partial updates and query persisted rows
+count-patch	68.0	HTTP PATCH	project/force-app/main/default/classes/ProbeStatusCountEndpoint.cls	/SyntheticStatusCount/Updated
+count-patch-query	68.0	HTTP PATCH	project/force-app/main/default/classes/ProbeStatusCountEndpoint.cls	/SyntheticStatusCount/Updated?mode=count
+count-patch-unknown	68.0	HTTP PATCH	project/force-app/main/default/classes/ProbeStatusCountEndpoint.cls	/SyntheticStatusCount/Unknown?mode=count

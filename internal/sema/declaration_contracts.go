@@ -22,10 +22,10 @@ func (a *Analyzer) checkDeclarationContracts(index typesys.Index, state *semaTyp
 		diagnostics = append(diagnostics, declarationIdentityDiagnostics(typ)...)
 		if declarationFromParsedSource(typ) {
 			diagnostics = append(diagnostics, declarationModifierDiagnostics(typ)...)
-			diagnostics = append(diagnostics, capturedAbstractRedeclarationDiagnostics(views, typ, memberModifierDiagnostics(typ))...)
+			diagnostics = append(diagnostics, capturedAbstractRedeclarationDiagnostics(views, typ, memberModifierDiagnostics(views, typ), a.sources)...)
 			diagnostics = append(diagnostics, lifecycleGlobalFieldDiagnostics(index, typ)...)
 		}
-		diagnostics = append(diagnostics, memberIdentityDiagnostics(typ)...)
+		diagnostics = append(diagnostics, memberIdentityDiagnostics(typ, a.sources)...)
 	}
 	return diagnostics
 }
@@ -114,7 +114,7 @@ func declarationModifierDiagnostics(typ typesys.TypeSymbol) []diagnostic.Diagnos
 	return diagnostics
 }
 
-func memberIdentityDiagnostics(typ typesys.TypeSymbol) []diagnostic.Diagnostic {
+func memberIdentityDiagnostics(typ typesys.TypeSymbol, sources *semaSources) []diagnostic.Diagnostic {
 	var diagnostics []diagnostic.Diagnostic
 	fieldNames := make(map[string]typesys.MemberSymbol)
 	methodKeys := make(map[string]typesys.MemberSymbol)
@@ -135,7 +135,7 @@ func memberIdentityDiagnostics(typ typesys.TypeSymbol) []diagnostic.Diagnostic {
 				diagnostics = append(diagnostics, remoteActionDuplicateMethodDiagnostic(typ, member, previous))
 				continue
 			}
-			if d, duplicate := capturedIteratorDuplicate(typ, member, methodKeys); duplicate {
+			if d, duplicate := capturedIteratorDuplicate(typ, member, methodKeys, sources); duplicate {
 				diagnostics = append(diagnostics, d)
 				continue
 			}
@@ -152,7 +152,7 @@ func memberIdentityDiagnostics(typ typesys.TypeSymbol) []diagnostic.Diagnostic {
 	return diagnostics
 }
 
-func memberModifierDiagnostics(typ typesys.TypeSymbol) []diagnostic.Diagnostic {
+func memberModifierDiagnostics(views *semaLazyView, typ typesys.TypeSymbol) []diagnostic.Diagnostic {
 	var diagnostics []diagnostic.Diagnostic
 	for _, member := range typ.Members {
 		// Named C009/C011/C012/C043 reject inner static fields/properties;
@@ -162,7 +162,7 @@ func memberModifierDiagnostics(typ typesys.TypeSymbol) []diagnostic.Diagnostic {
 		}
 		switch member.Kind {
 		case apexast.DeclarationMethod:
-			diagnostics = append(diagnostics, methodContractDiagnostics(typ, member)...)
+			diagnostics = append(diagnostics, methodContractDiagnostics(views, typ, member)...)
 		case apexast.DeclarationConstructor:
 			diagnostics = append(diagnostics, constructorContractDiagnostics(typ, member)...)
 		case apexast.DeclarationInitializer:
@@ -177,7 +177,7 @@ func memberModifierDiagnostics(typ typesys.TypeSymbol) []diagnostic.Diagnostic {
 	return diagnostics
 }
 
-func methodContractDiagnostics(typ typesys.TypeSymbol, member typesys.MemberSymbol) []diagnostic.Diagnostic {
+func methodContractDiagnostics(views *semaLazyView, typ typesys.TypeSymbol, member typesys.MemberSymbol) []diagnostic.Diagnostic {
 	var diagnostics []diagnostic.Diagnostic
 	mods := member.Modifiers
 	if hasModifier(mods, "transient") {
@@ -224,9 +224,10 @@ func methodContractDiagnostics(typ typesys.TypeSymbol, member typesys.MemberSymb
 		diagnostics = append(diagnostics, declarationContractDiagnostic(typ, member.Range,
 			fmt.Sprintf("method %q cannot explicitly declare final", member.Name)))
 	}
-	// A class's private override reports this after its inheritance errors
-	// (AOL rows), in checkInheritanceContractsWithView.
-	if (abstract || override) && typeUsesAPIVersionAtLeast(typ, 65) && !hasAnyAccessModifier(mods) && !semaPrivateClassOverride(typ, member) {
+	// Report the access error after the inheritance errors for the captured
+	// concrete overrides.
+	if (abstract || override) && typeUsesAPIVersionAtLeast(typ, 65) && !hasAnyAccessModifier(mods) &&
+		!semaPrivateClassOverride(typ, member) && (abstract || !deferOmittedOverrideAccess(views, typ, member)) {
 		access := declarationContractDiagnostic(typ, member.Range,
 			fmt.Sprintf("%s method %q requires an explicit protected, public, or global access modifier in API version 65.0 or later", methodModifierKind(abstract), member.Name))
 		if abstract {
@@ -271,6 +272,20 @@ func methodContractDiagnostics(typ typesys.TypeSymbol, member typesys.MemberSymb
 
 func typeUsesAPIVersionAtLeast(typ typesys.TypeSymbol, minimum int) bool {
 	return apexversion.AtLeast(typ.EffectiveAPIVersion, minimum)
+}
+
+func deferOmittedOverrideAccess(views *semaLazyView, typ typesys.TypeSymbol, member typesys.MemberSymbol) bool {
+	if typ.Kind != apexast.DeclarationClass || hasExplicitDeclarationVisibility(member.Modifiers) {
+		return false
+	}
+	model := views.get()
+	// Defer only when the inheritance pass sees the same superclass.
+	if semaSourceUnitHasDuplicate(model, typ) {
+		model = semaModelWithCurrentType(model, typ)
+	}
+	overridden, _, found, _ := overridableInheritedMethod(model, typ, member)
+	return found && semaOmittedOverrideVisibility(typ, member, overridden) &&
+		!semaOverriddenMethodFromDependency(model, typ, member)
 }
 
 func hasAnyAccessModifier(modifiers []string) bool {

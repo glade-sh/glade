@@ -1,0 +1,2 @@
+id	api	route	channel	entry	observation_json
+loose-f029a6241c9cdbf00bdf06e8	50.0	istest	exception	CasePhaseTest67.observe	[{"exception_type":"System.AssertException","message":"Assertion Failed: Expected: EXPECTED, Actual: during:true:0:false:submitter|after:true,true|testQuery:1,1|escalation:false:submitter","method":"observe","status":"fail"}]

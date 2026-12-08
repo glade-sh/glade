@@ -1,0 +1,24 @@
+Source: origin/an archived campaign branch archived-advisor/oracle/families/standard-named-field-write-version.
+Native rows and probe sources copied without alteration; see README.md and cases.tsv for routes and capture details.
+Oracle records verified scratch deletion; saved-test rows show 66.0 acceptance and 67.0 rejection for both fields.
+Historical anonymous rows derive from existing standard_assignment_edges captures, not fresh native executions.
+Oracle commit: 3297c1028a8a34d415942a848d10ece4c87ace71.
+
+Dynamic put and constructors captured 2026-11-24 in a disposable scratch org requested with Developer edition; scratch deletion was verified. Both saved @IsTest classes and Execute Anonymous used APIs 50.0, 58.0, 62.0, 66.0, 67.0 and 68.0. Dynamic saved tests use an assertion to transport Base64 observations; anonymous sources roll back. Constructor saved tests ran unmodified and passed; anonymous compile rejection is retained in org-constructors.tsv. org-dynamic.tsv contains the dynamic observations, including exact 66/67 boundary rows.
+SHA-256 dynamic-anonymous.apex: 26af326f66a57a9d7613902742674e58597d6fe2783885b57178b0e30cce09f3
+SHA-256 dynamic-saved.cls: 92a462f4d4fa6e685281b5b0e623ff099b7f088d729f1bc12a1fed9ef548a463
+SHA-256 history-constructor-anonymous.apex: 35cef3830d24da6b1f85c0ea99212727cfd52a984ecf983743b4740f43217c4f
+SHA-256 history-constructor-saved.cls: 4fa131a5d77392d4749999c7c322c3d62a44b547d952c9bddff5f4daa2c15328
+SHA-256 event-log-constructor-anonymous.apex: 6ac25dcd29d396a01d666e2269e7af09fef24588ee8d3aa1b1724828740b88bb
+SHA-256 event-log-constructor-saved.cls: 7e67f9b105f5803051047c66330d0f5feb769a603fc865b028b81294a6acf25d
+
+2026-12-02 UTC. Fresh disposable Developer Edition scratch org.
+Captured 40 rows at APIs 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 59.0, 60.0, 61.0. Metadata API captured component compile results. Accepted classes were read back at the target API before execution. Anonymous and named entry points used Apex SOAP executeAnonymous. Saved tests used synchronous Tooling API test execution.
+The historical anonymous probe bodies were executed afresh alongside both saved tests at each listed API.
+Cleanup for the 2026-12-02 capture: the Dev Hub reported Deleted and returned no matching ActiveScratchOrg.
+
+Independent native recapture, 2026-12-02 05:18:57 UTC through 2026-12-02 05:46:42 UTC.
+One fresh Developer Edition scratch org served all 13 fixtures. The Dev Hub confirmed deletion after capture. Salesforce CLI 2.159.7 and its installed SDK.
+APIs: 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 59.0, 60.0, 61.0.
+Used Tooling executeAnonymous for the two historical sources and synchronous Apex tests for both versioned saved classes.
+All 40 observations matched the corresponding org.tsv rows.

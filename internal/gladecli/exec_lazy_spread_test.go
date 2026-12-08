@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -25,7 +27,7 @@ func eagerExecProjectLoader(root string, loadOrg bool) execProjectLoad {
 func execJSONData(t *testing.T, root, source string, loader func(string, bool) execProjectLoad) (string, error) {
 	t.Helper()
 	var out bytes.Buffer
-	err := runExecWithProjectLoader(context.Background(), []string{"--project", root, "--json", source}, &out, loader)
+	err := runExecWithProjectLoader(context.Background(), []string{"--project", root, "--json", source}, &out, io.Discard, loader)
 	if err != nil {
 		return "", err
 	}
@@ -92,6 +94,99 @@ func TestRunExecLazySpreadMatchesEagerSpread(t *testing.T) {
 	}
 }
 
+func TestExecColdRetailLookupNativeConformance(t *testing.T) {
+	fixture := filepath.Join("..", "apextest", "testdata", "conformance", "custom_lookup_missing_insert", "neighbor-0z4")
+	root := t.TempDir()
+	if err := copySelectionFixture(filepath.Join(fixture, "project"), root); err != nil {
+		t.Fatal(err)
+	}
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"67.0"}`)
+	writeTestFile(t, filepath.Join(root, "glade.yml"), "test:\n  permissionSets: [ColdLookupCapture]\n")
+	native := map[string]string{}
+	for _, row := range readCriteriaTSV(t, filepath.Join(fixture, "org.tsv")) {
+		if row["shape"] == "retail" && row["api"] == "67.0" && row["route"] == "anonymous" {
+			native[row["case"]] = row["observation"]
+		}
+	}
+	for _, id := range []string{"0Z4000000000001", "0Z4000000000001CAA"} {
+		caseName := fmt.Sprintf("database%d", len(id))
+		t.Run(caseName, func(t *testing.T) {
+			want := native[caseName]
+			if want == "" {
+				t.Fatalf("missing API 67.0 anonymous retail observation for %s", caseName)
+			}
+			// A persisted database org starts lean, so its cold run must
+			// recognize the feature-backed prefix before anything installs it.
+			// The in-memory cold and post-query runs are controls on the lazy
+			// spread route.
+			db := filepath.Join(t.TempDir(), "org.sqlite")
+			for _, query := range []struct {
+				state, prefix string
+				persisted     bool
+			}{
+				{"persisted_cold", "", true},
+				{"cold", "", false},
+				{"after_query", "Integer n = [SELECT COUNT() FROM AssessmentTaskDefinition];\n", false},
+			} {
+				source := query.prefix + fmt.Sprintf(`
+					Id ref = '%s';
+					Database.SaveResult result = Database.insert(new JuniperRow__c(Name='single', Parent__c=ref), false);
+					if (result.isSuccess()) {
+						System.debug('OK');
+					} else {
+						Database.Error e = result.getErrors()[0];
+						System.debug(String.valueOf(e.getStatusCode()) + '|' + JSON.serialize(e.getFields()) + '|' + e.getMessage());
+					}
+					System.debug('rows=' + [SELECT COUNT() FROM JuniperRow__c]);`, id)
+				args := []string{"--project", root, "--json", source}
+				if query.persisted {
+					args = []string{"--project", root, "--db", db, "--json", source}
+				}
+				var stdout bytes.Buffer
+				if err := runExec(context.Background(), args, &stdout); err != nil {
+					t.Fatalf("%s: %v", query.state, err)
+				}
+				var result struct{ Debug []string }
+				decodeCLIEnvelopeData(t, stdout.Bytes(), "exec", &result)
+				if !slices.Equal(result.Debug, []string{want, "rows=0"}) {
+					t.Errorf("%s: got %q, want %q and zero saved rows", query.state, result.Debug, want)
+				}
+			}
+		})
+	}
+	t.Run("persisted_bulk", func(t *testing.T) {
+		const source = `
+			for (Boolean allRows : new List<Boolean>{false, true}) {
+				Integer before = [SELECT COUNT() FROM JuniperRow__c];
+				List<String> outcomes = new List<String>();
+				try {
+					Database.SaveResult[] results = Database.insert(new List<JuniperRow__c>{
+						new JuniperRow__c(Name='valid'),
+						new JuniperRow__c(Name='invalid', Parent__c='0Z4000000000001'),
+						new JuniperRow__c(Name='valid2')
+					}, allRows);
+					for (Database.SaveResult r : results) {
+						outcomes.add(r.isSuccess() ? 'ok' : String.valueOf(r.getErrors()[0].getStatusCode()));
+					}
+				} catch (DmlException e) {
+					outcomes.add('index=' + e.getDmlIndex(0) + '|' + e.getDmlType(0));
+				}
+				Integer saved = [SELECT COUNT() FROM JuniperRow__c] - before;
+				System.debug(String.join(outcomes, ',') + '|saved=' + saved);
+			}`
+		var stdout bytes.Buffer
+		db := filepath.Join(t.TempDir(), "org.sqlite")
+		if err := runExec(context.Background(), []string{"--project", root, "--db", db, "--json", source}, &stdout); err != nil {
+			t.Fatal(err)
+		}
+		var result struct{ Debug []string }
+		decodeCLIEnvelopeData(t, stdout.Bytes(), "exec", &result)
+		if want := []string{native["partial"], native["allOrNone"]}; !slices.Equal(result.Debug, want) {
+			t.Fatalf("persisted bulk insert got %q, want %q", result.Debug, want)
+		}
+	})
+}
+
 // A minimal project must not pay for the catalog at startup: the org starts
 // lean and marks the spread as pending, so exec stays close to its cost before
 // the spread was shared with glade test.
@@ -140,4 +235,34 @@ func BenchmarkExecProjectOrgStartup(b *testing.B) {
 			}
 		}
 	})
+}
+
+// BenchmarkExecStandardObjectStartup exercises project metadata that causes
+// the startup seed pass to install additional standard definitions.
+func BenchmarkExecStandardObjectStartup(b *testing.B) {
+	root := b.TempDir()
+	projectFile := filepath.Join(root, "sfdx-project.json")
+	if err := os.WriteFile(projectFile, []byte(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"67.0"}`), 0o644); err != nil {
+		b.Fatal(err)
+	}
+	for _, name := range []string{"Account", "Contact", "Lead", "Opportunity", "Case", "Order", "Contract", "Task", "Event", "Asset"} {
+		dir := filepath.Join(root, "force-app", "main", "default", "objects", name, "fields")
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			b.Fatal(err)
+		}
+		field := `<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>StartupNote__c</fullName><label>Startup Note</label><length>80</length><type>Text</type></CustomField>`
+		if err := os.WriteFile(filepath.Join(dir, "StartupNote__c.field-meta.xml"), []byte(field), 0o644); err != nil {
+			b.Fatal(err)
+		}
+	}
+	b.ReportAllocs()
+	for b.Loop() {
+		load := loadExecProject(root, true)
+		if load.err != nil || load.orgErr != nil {
+			b.Fatal(load.err, load.orgErr)
+		}
+		if _, ok := load.org.Objects["Account"].Definition.Fields["StartupNote__c"]; !ok {
+			b.Fatal("project field was not loaded")
+		}
+	}
 }

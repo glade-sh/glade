@@ -8,3 +8,6 @@ shape2	anonymous,istest	shapes.apex,Road548Shapes	Current user target with saveA
 shape3	anonymous,istest	shapes.apex,Road548Shapes	Missing template and sender IDs
 template	anonymous,istest	template.apex,Road548Template	Existing template and user target
 queue	queue_anonymous,queue_istest	queue.apex,Road548Queue,Road548QueueTest	Queueable missing sender
+neighbor_004_cc	anonymous	neighbor_004_cc.apex	Unknown org-wide sender with CC
+neighbor_004_bcc	anonymous	neighbor_004_bcc.apex	Unknown org-wide sender with BCC
+neighbor_005_future	istest	future-sender	Unknown org-wide sender in a future transaction

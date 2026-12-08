@@ -65,20 +65,24 @@ func (vm *VM) applyJSONQueryFunctions(value *Value, fields []string) {
 		usdSingleCurrency := func() bool {
 			return vm.currentUserInfoField("DefaultCurrencyIsoCode", "USD") == "USD" && (vm.Org == nil || !vm.Org.HasFeature("MultiCurrency"))
 		}
-		if !present {
-			// The French null-currency alias is an empty string in the captured
-			// API 62/67 query results, even with suppressNulls enabled.
-			if locale == "fr_FR" && len(parts) == 2 && hasField && strings.EqualFold(field.DisplayType, "CURRENCY") && usdSingleCurrency() {
-				value.Fields[name] = String("")
-			}
+		// SOQL can omit a null FORMAT slot or materialize it as empty text.
+		// Mark either representation so Apex reads it as display text and DML
+		// skips the projection.
+		emptyCurrency := (!present || item.Kind == ValueNull || (item.Kind == ValueString && item.Text == "")) && hasField &&
+			strings.EqualFold(field.DisplayType, "CURRENCY") &&
+			(locale == "en_US" || locale == "fr_FR") && usdSingleCurrency()
+		if !present && !emptyCurrency {
 			continue
 		}
 		if len(parts) == 1 {
 			delete(value.Fields, actual)
 			name = vm.resolveSObjectFieldName(value.Type, selected)
 		}
-		if locale == "fr_FR" && len(parts) == 2 && hasField && strings.EqualFold(field.DisplayType, "CURRENCY") && item.Kind == ValueNull && usdSingleCurrency() {
-			item = String("")
+		if emptyCurrency {
+			display := String("")
+			display.soqlEmptyCurrencyDisplay = true
+			value.Fields[name] = display
+			continue
 		}
 		if locale == "fr_FR" && hasField && strings.EqualFold(field.DisplayType, "DATE") && item.Kind == ValueString {
 			if date, err := time.Parse("1/2/2006", item.Text); err == nil {

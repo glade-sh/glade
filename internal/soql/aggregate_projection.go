@@ -16,7 +16,7 @@ func removeUnselectedGroupFields(fields map[string]storage.Value, query Query, o
 	selected := make(map[string]bool, len(query.Fields))
 	var selectedFields []string
 	for _, field := range query.Fields {
-		if arg, alias, ok := aggregateToLabelField(field); ok && alias == "" {
+		if arg, alias, ok := AggregateToLabelField(field); ok && alias == "" {
 			// An unaliased toLabel(field) is exposed under its grouped field.
 			for _, group := range query.GroupBy {
 				if containsName([]string{group}, arg) {

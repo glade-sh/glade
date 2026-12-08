@@ -1,15 +1,21 @@
 package storage
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 type IsolationJournal struct {
-	org           *OrgState
-	inserted      []journalRecordKey
-	updated       []journalRecordBefore
-	sequences     []journalSequenceBefore
-	recordingMark IsolationMark
-	insertedKeys  map[journalRecordKey]struct{}
-	updatedKeys   map[journalRecordKey]struct{}
+	org       *OrgState
+	inserted  []journalRecordKey
+	updated   []journalRecordBefore
+	sequences []journalSequenceBefore
+	// Independent subscribers keep their changes across a publisher rollback.
+	// Only their affected object names are needed at the next phase boundary.
+	independentWrites map[string]uint64
+	recordingMark     IsolationMark
+	insertedKeys      map[journalRecordKey]struct{}
+	updatedKeys       map[journalRecordKey]struct{}
 }
 
 // Small spans are cheaper to scan than to allocate and populate an index.
@@ -34,9 +40,10 @@ type journalRecordBefore struct {
 }
 
 type journalSequenceBefore struct {
-	object string
-	value  uint64
-	exists bool
+	object   string
+	value    uint64
+	exists   bool
+	occupied uint64
 }
 
 func NewIsolationJournal(org *OrgState) *IsolationJournal {
@@ -48,6 +55,41 @@ func (j *IsolationJournal) Org() *OrgState {
 		return nil
 	}
 	return j.org
+}
+
+// BeginIndependent starts a separate journal on the same org. Finishing it
+// reports retained writes to the parent without transferring rollback entries.
+func (j *IsolationJournal) BeginIndependent() (*IsolationJournal, func()) {
+	child := NewIsolationJournal(j.org)
+	return child, func() {
+		if len(child.inserted)+len(child.updated)+len(child.independentWrites) == 0 {
+			return
+		}
+		if j.independentWrites == nil {
+			j.independentWrites = make(map[string]uint64)
+		}
+		for _, entry := range child.inserted {
+			j.independentWrites[entry.object]++
+		}
+		for _, entry := range child.updated {
+			j.independentWrites[entry.object]++
+		}
+		for object, writes := range child.independentWrites {
+			j.independentWrites[object] += writes
+		}
+	}
+}
+
+// IndependentRecordWrites returns a revision for writes outside this journal's
+// rollback scope to the specified objects.
+func (j *IsolationJournal) IndependentRecordWrites(objects ...string) uint64 {
+	var writes uint64
+	if j != nil {
+		for _, object := range objects {
+			writes += j.independentWrites[object]
+		}
+	}
+	return writes
 }
 
 func (j *IsolationJournal) Mark() IsolationMark {
@@ -74,7 +116,10 @@ func (j *IsolationJournal) RecordSequence(object string) {
 		return
 	}
 	value, exists := j.org.IDSequences[object]
-	j.sequences = append(j.sequences, journalSequenceBefore{object: object, value: value, exists: exists})
+	j.sequences = append(j.sequences, journalSequenceBefore{
+		object: object, value: value, exists: exists,
+		occupied: j.org.Objects[object].OccupiedIDSequence,
+	})
 }
 
 func (j *IsolationJournal) RecordInsert(object string, id ID) {
@@ -106,6 +151,33 @@ func (j *IsolationJournal) RecordUpdate(object string, id ID, before Record) {
 	if j.updatedKeys != nil {
 		j.updatedKeys[journalRecordKey{object: object, id: id}] = struct{}{}
 	}
+}
+
+// HasRecordChangesSince reports whether retained writes since mark affected any
+// of the named objects, or any object when none are named. Rolled-back
+// journal entries do not count.
+func (j *IsolationJournal) HasRecordChangesSince(mark IsolationMark, objects ...string) bool {
+	if j == nil {
+		return false
+	}
+	if mark.inserted > len(j.inserted) || mark.updated > len(j.updated) {
+		// The journal rolled back past mark, invalidating the comparison.
+		return true
+	}
+	if len(objects) == 0 {
+		return mark.inserted != len(j.inserted) || mark.updated != len(j.updated)
+	}
+	for _, key := range j.inserted[mark.inserted:] {
+		if slices.Contains(objects, key.object) {
+			return true
+		}
+	}
+	for _, before := range j.updated[mark.updated:] {
+		if slices.Contains(objects, before.object) {
+			return true
+		}
+	}
+	return false
 }
 
 func (j *IsolationJournal) Rollback(mark IsolationMark) error {
@@ -142,6 +214,10 @@ func (j *IsolationJournal) Rollback(mark IsolationMark) error {
 	}
 	for i := len(j.sequences) - 1; i >= mark.sequences; i-- {
 		before := j.sequences[i]
+		if object, ok := j.org.Objects[before.object]; ok && object.OccupiedIDSequence != before.occupied {
+			object.OccupiedIDSequence = before.occupied
+			j.org.Objects[before.object] = object
+		}
 		if j.org.IDSequences == nil {
 			j.org.IDSequences = make(map[string]uint64)
 		}
@@ -151,6 +227,16 @@ func (j *IsolationJournal) Rollback(mark IsolationMark) error {
 			delete(j.org.IDSequences, before.object)
 		}
 	}
+	j.DiscardSince(mark)
+	for objectName := range touchedObjects {
+		RebuildObjectIndexes(j.org, objectName)
+	}
+	return nil
+}
+
+// DiscardSince releases a journal span after a complete snapshot has already
+// restored its changes. Earlier marks retain their original before-images.
+func (j *IsolationJournal) DiscardSince(mark IsolationMark) {
 	// Journals can outlive a method through the worker pool. Release truncated
 	// before-images and keys while preserving any outer rollback point.
 	clear(j.inserted[mark.inserted:])
@@ -162,10 +248,6 @@ func (j *IsolationJournal) Rollback(mark IsolationMark) error {
 	j.recordingMark = mark
 	j.insertedKeys = nil
 	j.updatedKeys = nil
-	for objectName := range touchedObjects {
-		RebuildObjectIndexes(j.org, objectName)
-	}
-	return nil
 }
 
 func (j *IsolationJournal) recordBeforeRecorded(object string, id ID) bool {

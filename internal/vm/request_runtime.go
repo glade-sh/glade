@@ -706,7 +706,7 @@ func (vm *VM) quickActionResult(request Value, executionResult *Result) (Value, 
 	if !found || record.Kind != ValueObject || !strings.EqualFold(record.Type, action.TargetObject) {
 		return Null, unsupportedCallError("QuickAction.performQuickAction request record for " + action.TargetObject)
 	}
-	rows, err := vm.applyDMLWithRecordAccess("insert", record, true, "", dml.Options{}, executionResult, "")
+	rows, err := vm.applyDMLWithRecordAccess("insert", record, true, "", dml.Options{}, executionResult, "", "", 0)
 	if err != nil {
 		return Null, err
 	}

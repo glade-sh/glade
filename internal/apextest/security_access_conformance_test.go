@@ -256,7 +256,9 @@ func TestSecurityAccessOrgConformance(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			// Transient helpers inherit the requested API without class sidecars.
 			p.SourceAPIVersion = api
+			p.RequestedSourceAPIVersion = api
 			schema, err := gladeschema.LoadProject(p)
 			if err != nil {
 				t.Fatal(err)

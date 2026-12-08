@@ -2,6 +2,7 @@ package vm
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 )
 
@@ -140,17 +141,7 @@ func callMapStdlibMember(receiver Value, method string, args []Value) (Value, Va
 		}
 		value, ok := receiver.Map[key]
 		if ok {
-			delete(receiver.Map, key)
-			delete(receiver.MapKeys, key)
-			if len(receiver.MapOrder) > 0 {
-				filtered := make([]string, 0, len(receiver.MapOrder))
-				for _, orderedKey := range receiver.MapOrder {
-					if orderedKey != key {
-						filtered = append(filtered, orderedKey)
-					}
-				}
-				receiver.MapOrder = filtered
-			}
+			removeMapEntry(&receiver, key)
 			return value, receiver, true, true, nil
 		}
 		return Null, receiver, false, true, nil
@@ -207,5 +198,53 @@ func callMapStdlibMember(receiver Value, method string, args []Value) (Value, Va
 		return Null, receiver, false, true, newExceptionError("System.TypeException", "Map.getSObjectType requires a concrete SObject value type")
 	default:
 		return Null, receiver, false, false, nil
+	}
+}
+
+// removeMapEntry preserves dense composite-key collision buckets even when
+// the entry was selected through a string alias.
+func removeMapEntry(receiver *Value, key string) {
+	delete(receiver.Map, key)
+	delete(receiver.MapKeys, key)
+	// Only later entries in this collision bucket can move. Other buckets
+	// retain both their storage slots and their positions in MapOrder.
+	var moved map[string]string
+	if base := customListMapBucket(key); base != "" {
+		slot := 0
+		if key != base {
+			slot, _ = strconv.Atoi(key[len(base)+len(mapHashCollisionSuffix):])
+		}
+		gap := key
+		for slot++; ; slot++ {
+			next := base + mapHashCollisionSuffix + strconv.Itoa(slot)
+			item, exists := receiver.Map[next]
+			if !exists {
+				break
+			}
+			receiver.Map[gap] = item
+			if stored, ok := receiver.MapKeys[next]; ok {
+				receiver.MapKeys[gap] = stored
+			}
+			delete(receiver.Map, next)
+			delete(receiver.MapKeys, next)
+			if moved == nil {
+				moved = make(map[string]string)
+			}
+			moved[next] = gap
+			gap = next
+		}
+	}
+	if len(receiver.MapOrder) != 0 {
+		order := make([]string, 0, len(receiver.MapOrder)-1)
+		for _, raw := range receiver.MapOrder {
+			if raw == key {
+				continue
+			}
+			if replacement, ok := moved[raw]; ok {
+				raw = replacement
+			}
+			order = append(order, raw)
+		}
+		receiver.MapOrder = order
 	}
 }

@@ -179,7 +179,7 @@ func TestPassiveStandardRuntimeClassesDoNotAliasTemplate(t *testing.T) {
 			t.Fatalf("mutating one call's passive classes changed a later call (%s)", want[i].Name)
 		}
 	}
-	templates := passiveStandardRuntimeClassTemplates()
+	templates := currentPassiveStandardRuntimeClassTemplates()
 	if len(templates) != len(want) {
 		t.Fatalf("templates = %d, want %d", len(templates), len(want))
 	}
@@ -313,7 +313,7 @@ private class PassiveReflectionTest {
 		t.Fatalf("second Run differs from first:\n%s\n---\n%s", outcomes[0], outcomes[1])
 	}
 	want := freshPassiveStandardRuntimeClasses(nil, nil)
-	for i, template := range passiveStandardRuntimeClassTemplates() {
+	for i, template := range currentPassiveStandardRuntimeClassTemplates() {
 		if !reflect.DeepEqual(template.class.FreshClass(), want[i]) {
 			t.Fatalf("Run mutated passive template %s", want[i].Name)
 		}

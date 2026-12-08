@@ -33,7 +33,7 @@ func (vm *VM) observeChangeDataCapture(operation string, before, after storage.R
 	if operation == "DELETE" {
 		record = before
 	}
-	event := changeDataCaptureObject(record.Object)
+	event := storage.ChangeEventAPIName(record.Object)
 	if len(vm.triggersForOperation(event, triggerTimingAfter, "insert")) == 0 {
 		return
 	}
@@ -42,13 +42,6 @@ func (vm *VM) observeChangeDataCapture(operation string, before, after storage.R
 		operation: operation, before: before.Clone(), after: after.Clone(), user: vm.currentUserID(),
 		merge: vm.testContext.changeMerging,
 	})
-}
-
-func changeDataCaptureObject(object string) string {
-	if hasSuffixFold(object, "__c") {
-		return object[:len(object)-3] + "__ChangeEvent"
-	}
-	return object + "ChangeEvent"
 }
 
 func (vm *VM) snapshotChangeDataCapture() []changeDataCaptureEntry {
@@ -150,7 +143,7 @@ func (vm *VM) materializeChangeDataCapture(entries []changeDataCaptureEntry) []s
 				record = final
 			}
 		}
-		eventName := changeDataCaptureObject(record.Object)
+		eventName := storage.ChangeEventAPIName(record.Object)
 		storage.EnsureChangeEventObject(vm.Org, eventName)
 		fields := map[string]storage.Value{}
 		var changed, nulled []storage.Value
@@ -272,7 +265,7 @@ func (vm *VM) drainChangeDataCapture(result *Result, stopTime bool) error {
 						object = entry.before.Object
 					}
 					for _, entity := range vm.Org.Metadata.ChangeEventEntities {
-						if strings.EqualFold(entity, changeDataCaptureObject(object)) {
+						if strings.EqualFold(entity, storage.ChangeEventAPIName(object)) {
 							selected = append(selected, entry)
 							break
 						}

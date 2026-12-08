@@ -1,0 +1,4 @@
+id	route	file	method	api
+isolated-object-dml-entitlement	istest	isolated-object-dml-entitlement/VersionProbe66fc57dbdabb.cls	VersionProbe66fc57dbdabb.probe	50.0 58.0 62.0 68.0
+anonfixture-023688ec448ef5ee46c8107e	istest	anonfixture-023688ec448ef5ee46c8107e/VersionProbe66fc57dbdabb.cls	VersionProbe66fc57dbdabb.probe	50.0 58.0 62.0 68.0
+anonfixture-023688ec448ef5ee46c8107e-encoded	istest	anonfixture-023688ec448ef5ee46c8107e-encoded/VersionProbe66fc57dbdabb.cls	VersionProbe66fc57dbdabb.probe	50.0 58.0 62.0 68.0

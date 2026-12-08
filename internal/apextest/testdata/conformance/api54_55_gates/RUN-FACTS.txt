@@ -1,0 +1,48 @@
+capture: api54-55-gates
+started: 2026-11-23T19:09:37Z
+finished: 2026-11-23T19:10:33Z
+apis: 54.0 55.0
+routes: istest 
+cases: 3
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+cases.tsv sha256: 2f6b088831f1d208
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 6 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: mixed; phase apis: 54.0 55.0; case runs in phase mode: 2; deferred from rename: 2
+residue: no object to check (the request deploys no custom object and lists none in cleanup-objects.txt): records an anonymous case creates are NOT detected
+residue: updates and deletes of pre-existing records are not covered (no restore-records.txt)
+residue: not covered in any case: records written by async jobs after the run, platform events, outbound mail or callouts, org settings, custom metadata, objects not listed, and (without restore-records.txt) any change to a pre-existing record
+residue: every check queries ALL ROWS (records in the recycle bin count); after a cleanup the bin is emptied for the deleted ids and verified by a second emptyRecycleBin (the org keeps showing an emptied record to ALL ROWS as IsDeleted); a bin that cannot be emptied taints the row (tainted:recycle-bin). Cleaned records stay visible to ALL ROWS: a case that uses ALL ROWS needs its own org per API
+residue: before every anonymous run the state is settled; records found there taint that row (tainted:arrived-before-run); a run that committed is judged by its limits block: no block, async or e-mail counters above 0, or DML rows with nothing found are tainted, never 0
+residue rows: n/a=6
+
+## Answer (G-54-55-01/07, G-54-55-05, G-54-55-06, pair 54->55)
+
+- aura_overloads: REAL BOUNDARY, B=55.0 exactly. Two overloaded
+  @AuraEnabled methods compile and run at 54.0 and are REJECTED at 55.0
+  with "Overload of AuraEnabled method: ping overload is not permitted"
+  (API 55 release notes p.222; Apex Developer Guide p.93/p.798).
+- aura_scope: REAL BOUNDARY, B=55.0 exactly. The annotation
+  @AuraEnabled(cacheable=true scope='global') is REJECTED at 54.0 with
+  "Annotation property, scope on AuraEnabled, must be in version 55 or
+  higher" and compiles and runs at 55.0 (Apex Developer Guide p.93).
+- usermode_beta: IDENTICAL sides. Database.query('...', AccessLevel.
+  USER_MODE) compiles and runs at BOTH 54.0 and 55.0 — the Beta surface
+  was already available at 54.0 on this org (release availability with
+  no saved-class cutoff, matching the captured 56.0/57.0 GA rows).
+
+Missing-version recapture
+started: 2026-12-01T22:08:45Z
+finished: 2026-12-01T22:16:02Z
+apis added: 50.0 51.0 52.0 53.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+rows added: 51 (34 named test results, 17 component compile rejections)
+coverage after merge: 3 cases at every saved-class API 50.0 through 68.0
+source: floor50CProbes in internal/apextest/floor_50_more_gates_conformance_test.go
+sf: @salesforce/cli/2.159.7
+org: one fresh 1-day Developer scratch org shared by the three release-gate captures; deletion verified in the Dev Hub
+setup: list custom setting creation enabled; deployed the two DescribeAccess companion object definitions
+route: istest; Metadata API deployments used the original class names in per-version phases; sf apex run test selected the compiled classes and returned their probe results
+compile outcomes: component name and problem text from the deploy result; repeated identical messages in the same component are shown once
+class_api: verified ApexClass.ApiVersion and stored Body before running compiled classes; for a rejected component, the submitted class metadata API
+residue: n/a (test transactions)

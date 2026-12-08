@@ -229,3 +229,30 @@ func TestForceIgnorePatternForms(t *testing.T) {
 		}
 	}
 }
+
+func TestForceIgnoreStaticResourceDefaults(t *testing.T) {
+	const all = "file.dup,keep.txt,package2-descriptor.json,package2-manifest.json"
+	for _, tc := range []struct{ name, rules, want string }{
+		{"absent", "", all},
+		{"empty", "", "keep.txt"},
+		{"comments", "# comment\r\n \r\n", "keep.txt"},
+		{"negated defaults", "!*.dup\n!package2-*.json", all},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			if tc.name != "absent" {
+				writeFile(t, filepath.Join(root, ".forceignore"), tc.rules)
+			}
+			for _, name := range strings.Split(all, ",") {
+				writeFile(t, filepath.Join(root, "staticresources", "Bundle", name), "body")
+			}
+			p, err := Load(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := strings.Join(baseNames(p.StaticResourceFiles, ""), ","); got != tc.want {
+				t.Fatalf("selected %s, want %s", got, tc.want)
+			}
+		})
+	}
+}

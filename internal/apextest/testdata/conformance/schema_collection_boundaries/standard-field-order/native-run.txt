@@ -1,0 +1,17 @@
+# Standard field-map order
+
+The saved Developer test classes report the zero-based index and adjacent
+fields in both the map's key set and values. A dash denotes the edge of the
+collection. Unobserved field membership follows the existing standard schema.
+
+Order source: advisor commit 470754e2193c3a6d96cd64b3d24f52e1e54bf8c7, R3G4-15.
+Membership and supplemental field definitions: 2ba13eb6b0c79d56bd40d079086938d8aa074793,
+`internal/vm/testdata/conformance/g2-schema-api`.
+
+The Object Reference places both ListEmail archive and synthetic CC fields at
+API 67.0. It also specifies the aggregation policy checkbox and sort-direction
+picklist types. The position probe establishes the earlier presence of the
+Pardot field by name.
+
+- https://developer.salesforce.com/docs/platform/object-reference/references/standard-objects/object-listemail.html
+- https://developer.salesforce.com/docs/platform/object-reference/references/standard-objects/object-apptbundleaggrpolicy.html

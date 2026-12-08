@@ -1,0 +1,13 @@
+case	api	status	message	fields	source
+workOrderMaintenanceWithDate	62.0	SUCCESS			nulls_order_maintenance_lookup/org.tsv
+workOrderMaintenanceWithDate	67.0	SUCCESS			nulls_order_maintenance_lookup/org.tsv
+workOrderLineMaintenanceWithDate	62.0	SUCCESS			nulls_order_maintenance_lookup/org.tsv
+workOrderLineMaintenanceWithDate	67.0	SUCCESS			nulls_order_maintenance_lookup/org.tsv
+workOrderLineMaintenanceNeedsDate	50.0	FIELD_INTEGRITY_EXCEPTION	You must set both maintenance plan and the suggested maintenance date before saving a work order line item.	SuggestedMaintenanceDate	Developer scratch org, FieldService:1, Apex @IsTest
+workOrderLineMaintenanceNeedsDate	62.0	FIELD_INTEGRITY_EXCEPTION	You must set both maintenance plan and the suggested maintenance date before saving a work order line item.	SuggestedMaintenanceDate	Developer scratch org, FieldService:1, Apex @IsTest
+workOrderLineMaintenanceNeedsDate	67.0	FIELD_INTEGRITY_EXCEPTION	You must set both maintenance plan and the suggested maintenance date before saving a work order line item.	SuggestedMaintenanceDate	Developer scratch org, FieldService:1, Apex @IsTest
+workOrderLineMaintenanceNeedsDate	68.0	FIELD_INTEGRITY_EXCEPTION	You must set both maintenance plan and the suggested maintenance date before saving a work order line item.	SuggestedMaintenanceDate	Developer scratch org, FieldService:1, Apex @IsTest
+workOrderMaintenanceNeedsDate	50.0	FIELD_INTEGRITY_EXCEPTION	You must set both maintenance plan and the suggested maintenance date before saving a work order.	SuggestedMaintenanceDate	Developer scratch org, FieldService:1, Apex @IsTest
+workOrderMaintenanceNeedsDate	62.0	FIELD_INTEGRITY_EXCEPTION	You must set both maintenance plan and the suggested maintenance date before saving a work order.	SuggestedMaintenanceDate	Developer scratch org, FieldService:1, Apex @IsTest
+workOrderMaintenanceNeedsDate	67.0	FIELD_INTEGRITY_EXCEPTION	You must set both maintenance plan and the suggested maintenance date before saving a work order.	SuggestedMaintenanceDate	Developer scratch org, FieldService:1, Apex @IsTest
+workOrderMaintenanceNeedsDate	68.0	FIELD_INTEGRITY_EXCEPTION	You must set both maintenance plan and the suggested maintenance date before saving a work order.	SuggestedMaintenanceDate	Developer scratch org, FieldService:1, Apex @IsTest

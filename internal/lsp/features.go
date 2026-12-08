@@ -31,7 +31,8 @@ type semanticToken struct {
 
 func semanticTokensLegend() SemanticTokensLegend {
 	return SemanticTokensLegend{
-		TokenTypes: []string{"class", "interface", "enum", "method", "property", "variable", "event"},
+		TokenTypes:     []string{"class", "interface", "enum", "method", "property", "variable", "event"},
+		TokenModifiers: []string{},
 	}
 }
 
@@ -84,10 +85,8 @@ func (h *requestHandler) definitionForName(name string) (Location, bool) {
 		return Location{}, false
 	}
 	h.generation.nameOnce.Do(h.generation.buildNameIndex)
-	if locations := h.generation.names[caseFoldKey(name)]; len(locations) > 0 {
-		return locations[0], true
-	}
-	return Location{}, false
+	location, ok := h.generation.names[caseFoldKey(name)]
+	return location, ok
 }
 
 // buildNameIndex maps every name a definition request can carry to the
@@ -96,19 +95,22 @@ func (h *requestHandler) definitionForName(name string) (Location, bool) {
 // Several symbols may share one folded name; the first stored entry wins,
 // as the first match of the scan did.
 func (g *generation) buildNameIndex() {
-	names := make(map[string][]Location)
+	names := make(map[string]Location)
 	add := func(name string, location Location) {
 		if name == "" {
 			// Queries are never empty, so an empty candidate cannot match.
 			return
 		}
 		key := caseFoldKey(name)
-		names[key] = append(names[key], location)
+		if _, exists := names[key]; !exists {
+			names[key] = location
+		}
 	}
 	for _, typ := range g.index.Types {
-		add(typ.Name, Location{URI: uriFromPath(typ.File), Range: toLSPRange(typ.Range)})
+		uri := uriFromPath(typ.File)
+		add(typ.Name, Location{URI: uri, Range: toLSPRange(typ.Range)})
 		for _, member := range typ.Members {
-			location := Location{URI: uriFromPath(typ.File), Range: toLSPRange(member.Range)}
+			location := Location{URI: uri, Range: toLSPRange(member.Range)}
 			add(member.Name, location)
 			add(typ.Name+"."+member.Name, location)
 		}
@@ -185,14 +187,28 @@ func (h *requestHandler) referenceLocations(name string) []Location {
 	if name == "" {
 		return nil
 	}
+	return h.referenceCandidates(name).locations(name)
+}
+
+func (sources referenceSources) locations(name string) []Location {
 	var locations []Location
-	for _, file := range h.referenceCandidates(name) {
-		text, ok := h.documentText(file)
+	matcher := newWordMatcher(name)
+	// Index entries can name one file by its path and by a URI alias; each
+	// file is scanned once. An entry that cannot be read leaves the file to
+	// a later entry that can.
+	scanned := make(map[string]bool, len(sources.files))
+	for _, file := range sources.files {
+		key := canonicalDocumentPath(file)
+		if scanned[key] {
+			continue
+		}
+		uri, text, ok := sources.documentText(file)
 		if !ok {
 			continue
 		}
-		for _, r := range wordRanges(text, name) {
-			locations = append(locations, Location{URI: uriFromPath(file), Range: r})
+		scanned[key] = true
+		for _, r := range matcher.ranges(text) {
+			locations = append(locations, Location{URI: uri, Range: r})
 		}
 	}
 	sort.Slice(locations, func(i, j int) bool {
@@ -207,7 +223,7 @@ func (h *requestHandler) referenceLocations(name string) []Location {
 	return locations
 }
 
-func (h *requestHandler) sourceFiles() []string {
+func (h *requestHandler) allReferenceSources() referenceSources {
 	seen := make(map[string]bool)
 	var files []string
 	add := func(file string) {
@@ -227,19 +243,38 @@ func (h *requestHandler) sourceFiles() []string {
 	for _, doc := range h.documents {
 		add(doc.Path)
 	}
+	openPaths := h.occurrenceDocumentsLocked()
 	h.docMu.RUnlock()
 	sort.Strings(files)
-	return files
+	return referenceSources{files: files, openPaths: openPaths}
+}
+
+// documentText returns the text ranges for path are computed against and the
+// URI those ranges belong to. Buffer text is reported under the URI of the
+// open buffer it came from, which can be an alias of the path's file URI; disk
+// text is reported under the file URI.
+func (s referenceSources) documentText(path string) (DocumentURI, string, bool) {
+	if len(s.openPaths) != 0 {
+		if doc, ok := s.openPaths[canonicalDocumentPath(path)]; ok {
+			return doc.URI, doc.Text, true
+		}
+	}
+	text, ok := diskDocumentText(path)
+	return uriFromPath(path), text, ok
 }
 
 func (h *Handler) documentText(path string) (string, bool) {
 	h.docMu.RLock()
-	if uri, ok := h.documentPaths[canonicalDocumentPath(path)]; ok {
-		text := h.documents[uri].Text
+	if group := h.documentPaths[canonicalDocumentPath(path)]; group != nil {
+		doc := h.documents[group.current]
 		h.docMu.RUnlock()
-		return text, true
+		return doc.Text, true
 	}
 	h.docMu.RUnlock()
+	return diskDocumentText(path)
+}
+
+func diskDocumentText(path string) (string, bool) {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return "", false
@@ -310,21 +345,92 @@ func (h *requestHandler) symbolNameAt(uri DocumentURI, position Position) string
 }
 
 func wordRanges(text, word string) []Range {
+	return newWordMatcher(word).ranges(text)
+}
+
+// wordMatcher finds whole-word occurrences of one word in many texts. Its
+// tables are sized by the word, so they are built on the first text long
+// enough to hold it and reused for the rest. A matcher is not safe for
+// concurrent use.
+type wordMatcher struct {
+	word string
+	// runes is the word's rune count. unicode.ToLower maps rune to rune and
+	// every rune takes at least one byte, so a text shorter than runes bytes
+	// cannot contain the word.
+	runes   int
+	pattern []rune
+	failure []int
+	// starts[i%m] is the byte offset in text of rune i, kept for the last m
+	// runes, so a match ending after rune i began at starts[(i+1-m)%m].
+	starts []int
+}
+
+func newWordMatcher(word string) *wordMatcher {
+	return &wordMatcher{word: word, runes: utf8.RuneCountInString(word)}
+}
+
+func (w *wordMatcher) ranges(text string) []Range {
+	if w.runes == 0 || len(text) < w.runes {
+		return nil
+	}
+	// Compare rune by rune under unicode.ToLower, as strings.ToLower does,
+	// but measure in text itself: a lowercased copy can differ in byte
+	// length (the Kelvin sign shrinks, Ⱥ grows), misplacing boundaries.
+	// A Knuth-Morris-Pratt scan over the lowered runes finds every
+	// occurrence, overlapping ones included, in time linear in text and word.
+	if w.pattern == nil {
+		w.pattern = make([]rune, 0, w.runes)
+		for _, r := range w.word {
+			w.pattern = append(w.pattern, unicode.ToLower(r))
+		}
+		w.failure = make([]int, w.runes)
+		for i, k := 1, 0; i < w.runes; i++ {
+			for k > 0 && w.pattern[i] != w.pattern[k] {
+				k = w.failure[k-1]
+			}
+			if w.pattern[i] == w.pattern[k] {
+				k++
+			}
+			w.failure[i] = k
+		}
+		w.starts = make([]int, w.runes)
+	}
+	pattern, failure, starts, m := w.pattern, w.failure, w.starts, w.runes
 	var ranges []Range
-	lowerText := strings.ToLower(text)
-	lowerWord := strings.ToLower(word)
 	cursor := positionCursor{text: text}
+	lastEnd, matched, runes := 0, 0, 0
 	for offset := 0; offset < len(text); {
-		next := strings.Index(lowerText[offset:], lowerWord)
-		if next < 0 {
-			break
+		c := text[offset]
+		if matched == 0 && c < utf8.RuneSelf && unicode.ToLower(rune(c)) != pattern[0] {
+			offset++
+			runes++
+			continue
 		}
-		start := offset + next
-		end := start + len(lowerWord)
-		if isIdentifierBoundary(text, start-1) && isIdentifierBoundary(text, end) {
-			ranges = append(ranges, Range{Start: cursor.positionAt(start), End: cursor.positionAt(end)})
+		r, size := rune(c), 1
+		if c >= utf8.RuneSelf {
+			r, size = utf8.DecodeRuneInString(text[offset:])
 		}
-		offset = end
+		starts[runes%m] = offset
+		r = unicode.ToLower(r)
+		for matched > 0 && r != pattern[matched] {
+			matched = failure[matched-1]
+		}
+		if r == pattern[matched] {
+			matched++
+		}
+		offset += size
+		runes++
+		if matched < m {
+			continue
+		}
+		matched = failure[m-1]
+		// Report the leftmost occurrence bounded on both sides and resume
+		// after it. A rejected occurrence does not hide an overlapping one.
+		start := starts[(runes-m)%m]
+		if start >= lastEnd && isIdentifierBoundary(text, start-1) && isIdentifierBoundary(text, offset) {
+			ranges = append(ranges, Range{Start: cursor.positionAt(start), End: cursor.positionAt(offset)})
+			lastEnd = offset
+		}
 	}
 	return ranges
 }

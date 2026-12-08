@@ -16,3 +16,13 @@ residue: not covered in any case: records written by async jobs after the run, p
 residue: every check queries ALL ROWS (records in the recycle bin count); after a cleanup the bin is emptied for the deleted ids and verified by a second emptyRecycleBin (the org keeps showing an emptied record to ALL ROWS as IsDeleted); a bin that cannot be emptied taints the row (tainted:recycle-bin). Cleaned records stay visible to ALL ROWS: a case that uses ALL ROWS needs its own org per API
 residue: before every anonymous run the state is settled; records found there taint that row (tainted:arrived-before-run); a run that committed is judged by its limits block: no block, async or e-mail counters above 0, or DML rows with nothing found are tainted, never 0
 residue rows: n/a=2
+
+Version coverage recapture
+First native deployment (UTC) 2026-12-02T00:33:45.000Z
+Finished (UTC) 2026-12-02T00:38:43.926668+00:00
+One fresh Developer Edition scratch org, shared across the four fixtures. Deletion verified in the Dev Hub.
+Salesforce CLI 2.159.7. Source APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+1 case per API, 17 additional native rows.
+Deployed the checked-in metadata once and compiled both probe classes at every listed API. Queried ApexClass.ApiVersion before running the named tests.
+sf apex run test --synchronous ran RunAsProbeTest. Intentional assertion messages carried the observations.
+API 50.0 ran with the original class names. The remaining added APIs ran with per-version copies of the two classes and the same metadata and seven test methods.

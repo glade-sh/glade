@@ -1,0 +1,7 @@
+api	route	outcome
+62.0	istest	G5=parent:1; G5=files:["G5PrivacyDirect","G5PrivacyPublic"]
+62.0	anonymous	G5=parent:1; G5=files:["G5PrivacyDirect","G5PrivacyPublic"]
+67.0	istest	G5=parent:1; G5=files:["G5PrivacyDirect","G5PrivacyPublic"]
+67.0	anonymous	G5=parent:1; G5=files:["G5PrivacyDirect","G5PrivacyPublic"]
+68.0	istest	G5=parent:1; G5=files:["G5PrivacyDirect","G5PrivacyPublic"]
+68.0	anonymous	G5=parent:1; G5=files:["G5PrivacyDirect","G5PrivacyPublic"]

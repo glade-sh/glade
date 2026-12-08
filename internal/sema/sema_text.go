@@ -477,11 +477,18 @@ func blockBoundsAt(body string, pos int) (int, int) {
 	return start, len(body)
 }
 func callArgumentsAt(body string, calleeEnd int) ([]semaArg, bool) {
-	open := strings.IndexByte(body[calleeEnd:], '(')
-	if open < 0 {
+	open := calleeEnd
+	for open < len(body) {
+		open += leadingWhitespaceLen(body[open:])
+		end, comment := skipSemaComment(body, open)
+		if !comment {
+			break
+		}
+		open = end + 1
+	}
+	if open >= len(body) || body[open] != '(' {
 		return nil, false
 	}
-	open += calleeEnd
 	parenDepth := 0
 	groupDepth := 0
 	angleDepth := 0

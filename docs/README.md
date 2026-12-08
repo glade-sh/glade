@@ -30,7 +30,8 @@ an absent entry is not a support claim.
 11. Enterprise workflows: [ENTERPRISE_WORKFLOWS.md](ENTERPRISE_WORKFLOWS.md)
 12. Test startup cache: [TEST_STARTUP_CACHE.md](TEST_STARTUP_CACHE.md)
 13. Install and author plugins: [PLUGINS.md](PLUGINS.md)
-14. Site guides:
+14. Built-in commands and flags: [CLI_REFERENCE.md](CLI_REFERENCE.md)
+15. Site guides:
    - [Choose a Glade workflow](https://glade.sh/guide/workflows)
    - [How Glade works](https://glade.sh/guide/modules)
    - [CLI reference](https://glade.sh/reference/cli)

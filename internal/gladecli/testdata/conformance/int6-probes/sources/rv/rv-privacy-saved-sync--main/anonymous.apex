@@ -1,0 +1,1 @@
+NRvPrivacy.observe('saved-sync');

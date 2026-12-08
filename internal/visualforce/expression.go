@@ -14,10 +14,27 @@ import (
 
 var errNoExpression = fmt.Errorf("no expression")
 
+type expressionText struct {
+	plain string
+	pdf   string
+}
+
+func (text expressionText) display() string {
+	if text.pdf != "" {
+		return text.pdf
+	}
+	return text.plain
+}
+
 func EvaluateExpression(raw string, ctx *ExpressionContext) (string, error) {
+	text, err := evaluateExpressionText(raw, ctx, false)
+	return text.plain, err
+}
+
+func evaluateExpressionText(raw string, ctx *ExpressionContext, displayText bool) (expressionText, error) {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
-		return "", nil
+		return expressionText{}, nil
 	}
 	var expr Expression
 	var err error
@@ -28,22 +45,22 @@ func EvaluateExpression(raw string, ctx *ExpressionContext) (string, error) {
 	}
 	if err != nil {
 		if err.Error() == errNoExpression.Error() {
-			return raw, nil
+			return expressionText{plain: raw}, nil
 		}
-		return "", err
+		return expressionText{}, err
 	}
 	if global := unsupportedVisualforceGlobal(expr); global != "" {
-		return "", vm.NewUnsupportedFeatureError(fmt.Sprintf("%s: unsupported Visualforce global", global))
+		return expressionText{}, vm.NewUnsupportedFeatureError(fmt.Sprintf("%s: unsupported Visualforce global", global))
 	}
 	value, err := evaluateExpressionNode(expr, ctx)
 	if err != nil {
-		return "", err
+		return expressionText{}, err
 	}
 	switch value.Kind {
 	case vm.ValueNull:
-		return "", nil
+		return expressionText{}, nil
 	case vm.ValueString:
-		return value.Text, nil
+		return expressionText{plain: value.Text}, nil
 	case vm.ValueDecimal:
 		text := value.String()
 		// Direct StandardController fields use numeric display (for example,
@@ -52,10 +69,16 @@ func EvaluateExpression(raw string, ctx *ExpressionContext) (string, error) {
 		if standardControllerFieldOutput(expr, ctx) && !strings.EqualFold(value.Runtime, "Double") && !strings.EqualFold(value.Static, "Double") && strings.Contains(text, ".") && !strings.ContainsAny(text, "eE") {
 			text = strings.TrimSuffix(strings.TrimRight(text, "0"), ".")
 		}
-		return text, nil
-	default:
-		return value.String(), nil
+		return expressionText{plain: text}, nil
 	}
+	text := expressionText{plain: value.String()}
+	if displayText && ctx != nil && ctx.pdfOutput && value.Kind == vm.ValueObject && (value.Type == "Date" || value.Type == "Datetime") {
+		// A PDF text merge displays typed temporal values in GMT.
+		if formatted, err := formatOutputTextDate(value, "EEE MMM dd HH:mm:ss z yyyy"); err == nil {
+			text.pdf = formatted
+		}
+	}
+	return text, nil
 }
 
 func standardControllerFieldOutput(expr Expression, ctx *ExpressionContext) bool {
@@ -73,33 +96,54 @@ func standardControllerFieldOutput(expr Expression, ctx *ExpressionContext) bool
 }
 
 func RenderExpressionTemplate(raw string, ctx *ExpressionContext) (string, error) {
+	text, err := renderExpressionTemplate(raw, ctx, false)
+	return text.plain, err
+}
+
+func renderDisplayTemplate(raw string, ctx *ExpressionContext) (string, error) {
+	text, err := renderExpressionTemplate(raw, ctx, true)
+	return text.display(), err
+}
+
+func renderExpressionTemplate(raw string, ctx *ExpressionContext, displayText bool) (expressionText, error) {
 	if !strings.Contains(raw, "{!") {
-		return raw, nil
+		return expressionText{plain: raw}, nil
 	}
-	var out strings.Builder
+	var plain, pdf strings.Builder
+	writeLiteral := func(literal string) {
+		plain.WriteString(literal)
+		if pdf.Len() != 0 {
+			pdf.WriteString(literal)
+		}
+	}
 	pos := 0
 	for pos < len(raw) {
 		next := strings.Index(raw[pos:], "{!")
 		if next < 0 {
-			out.WriteString(raw[pos:])
+			writeLiteral(raw[pos:])
 			break
 		}
 		start := pos + next
-		out.WriteString(raw[pos:start])
+		writeLiteral(raw[pos:start])
 		end := findExpressionTemplateEnd(raw, start+2)
 		if end < 0 {
-			out.WriteString(raw[start:])
+			writeLiteral(raw[start:])
 			break
 		}
-		exprText := strings.TrimSpace(raw[start+2 : end])
-		value, err := EvaluateExpression(exprText, ctx)
+		text, err := evaluateExpressionText(raw[start+2:end], ctx, displayText)
 		if err != nil {
-			return "", err
+			return expressionText{}, err
 		}
-		out.WriteString(value)
+		if pdf.Len() != 0 {
+			pdf.WriteString(text.display())
+		} else if text.pdf != "" {
+			pdf.WriteString(plain.String())
+			pdf.WriteString(text.pdf)
+		}
+		plain.WriteString(text.plain)
 		pos = end + 1
 	}
-	return out.String(), nil
+	return expressionText{plain: plain.String(), pdf: pdf.String()}, nil
 }
 
 func findExpressionTemplateEnd(raw string, offset int) int {
@@ -144,6 +188,7 @@ type ExpressionContext struct {
 	Scope                    *ScopeStack
 	ProjectNamespace         string
 	ComponentReferenceScope  *componentReferenceScope
+	pdfOutput                bool
 	escapeLiteralAmpersands  bool
 	evaluationError          error
 	repetitionFieldAccess    bool

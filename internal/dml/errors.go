@@ -3,6 +3,7 @@ package dml
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -42,10 +43,14 @@ func storageValuesEqual(field storage.Field, left, right storage.Value) bool {
 }
 
 type dmlError struct {
-	code      string
-	fields    []string
-	message   string
-	duplicate *DuplicateResult
+	code                         string
+	fields                       []string
+	message                      string
+	duplicate                    *DuplicateResult
+	additionalErrors             []Error
+	platformFault                bool
+	retryPartialTriggers         bool
+	workOrderLinePricebookInsert bool
 }
 
 func (e dmlError) Error() string {
@@ -60,11 +65,32 @@ func customMetadataReadOnlyError(objectName string) error {
 	return dmlErrorf("INVALID_TYPE", nil, "dml: custom metadata object %s is read-only", objectName)
 }
 
+// recordDMLErrors preserves the ordered errors reported for one DML row.
+type recordDMLErrors []error
+
+func (e recordDMLErrors) Error() string   { return e[0].Error() }
+func (e recordDMLErrors) Unwrap() []error { return e }
+
 func resultFromError(id storage.ID, err error) Result {
+	var faults recordDMLErrors
+	if errors.As(err, &faults) && len(faults) != 0 {
+		result := resultFromError(id, faults[0])
+		for _, fault := range faults[1:] {
+			result.Errors = append(result.Errors, resultFromError(id, fault).Errors...)
+		}
+		return result
+	}
 	var typed dmlError
 	if errors.As(err, &typed) {
 		result := failedResult(id, typed.message, typed.code, typed.fields)
 		result.Errors[0].Duplicate = typed.duplicate
+		result.Errors[0].WorkOrderLinePricebookInsert = typed.workOrderLinePricebookInsert
+		for _, additional := range typed.additionalErrors {
+			additional.Fields = slices.Clone(additional.Fields)
+			result.Errors = append(result.Errors, additional)
+		}
+		result.PlatformFault = typed.platformFault
+		result.RetryPartialTriggers = typed.retryPartialTriggers
 		return result
 	}
 	msg := err.Error()
@@ -97,7 +123,7 @@ func resultFromError(id storage.ID, err error) Result {
 }
 
 func failedResult(id storage.ID, message, statusCode string, fields []string) Result {
-	copiedFields := append([]string(nil), fields...)
+	copiedFields := slices.Clone(fields)
 	return Result{
 		ID:         id,
 		Success:    false,
@@ -107,7 +133,7 @@ func failedResult(id storage.ID, message, statusCode string, fields []string) Re
 		Errors: []Error{{
 			Message:    message,
 			StatusCode: statusCode,
-			Fields:     append([]string(nil), copiedFields...),
+			Fields:     slices.Clone(copiedFields),
 		}},
 	}
 }

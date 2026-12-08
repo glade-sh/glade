@@ -1,6 +1,8 @@
 package project
 
 import (
+	"bytes"
+	"crypto/sha256"
 	"encoding/json"
 	"encoding/xml"
 	"errors"
@@ -8,8 +10,10 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
+	"unicode"
 
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/config"
@@ -41,13 +45,35 @@ func EffectiveSourceAPIVersionFromMetadata(data []byte, fallback string) string 
 	return strings.TrimSpace(metadata.APIVersion)
 }
 
+// RequestedSourceVersion returns the manifest version before floor clamping.
+func (p Project) RequestedSourceVersion() string {
+	if p.RequestedSourceAPIVersion != "" {
+		return p.RequestedSourceAPIVersion
+	}
+	return p.SourceAPIVersion
+}
+
+// SFDXManifestDigest returns the digest and presence of sfdx-project.json
+// at load time. Manually constructed projects have no manifest observation.
+func (p Project) SFDXManifestDigest() (digest [sha256.Size]byte, exists, captured bool) {
+	return p.sfdxManifestDigest, p.sfdxManifestExists, p.sfdxManifestCaptured
+}
+
 type Project struct {
+	sfdxManifestDigest   [sha256.Size]byte
+	sfdxManifestExists   bool
+	sfdxManifestCaptured bool
+	missingPackageDir    error
+
 	inputs                          *inputview.View
 	PlatformEventChannelMemberFiles []string `json:"platformEventChannelMemberFiles,omitempty"`
 
 	Test      config.TestConfig `json:"test,omitempty"`
 	Root      string            `json:"root"`
 	Namespace string            `json:"namespace,omitempty"`
+	// A source dependency is indexed under one supplied namespace, including
+	// files below nested project manifests.
+	DependencyView bool `json:"dependencyView,omitempty"`
 	// SourceNamespaces lists namespaces declared by sfdx-project.json files
 	// of sub-projects inside the loaded package directories. Their source is
 	// part of this project, so a qualifier naming one names project source.
@@ -55,6 +81,7 @@ type Project struct {
 	// SourceNamespaceRoots maps nested project directories to their declared namespaces.
 	SourceNamespaceRoots        map[string]string          `json:"sourceNamespaceRoots,omitempty"`
 	SourceAPIVersion            string                     `json:"sourceApiVersion,omitempty"`
+	RequestedSourceAPIVersion   string                     `json:"requestedSourceApiVersion,omitempty"`
 	OrgDomainURL                string                     `json:"orgDomainUrl,omitempty"`
 	StandardDuplicateRules      bool                       `json:"standardDuplicateRules,omitempty"`
 	HierarchyAccessObjects      []string                   `json:"hierarchyAccessObjects,omitempty"`
@@ -100,6 +127,8 @@ type Project struct {
 	RoleFiles                   []string                   `json:"roleFiles,omitempty"`
 	ProfileFiles                []string                   `json:"profileFiles"`
 	NetworkFiles                []string                   `json:"networkFiles,omitempty"`
+	SiteFiles                   []string                   `json:"siteFiles,omitempty"`
+	ExperienceBundleMetaFiles   []string                   `json:"experienceBundleMetaFiles,omitempty"`
 	PermissionSetFiles          []string                   `json:"permissionSetFiles"`
 	PermissionSetGroupFiles     []string                   `json:"permissionSetGroupFiles,omitempty"`
 	MutingPermissionSetFiles    []string                   `json:"mutingPermissionSetFiles,omitempty"`
@@ -378,6 +407,7 @@ var scratchSettingTriggers = []struct {
 	foldCase   bool
 	feature    string
 }{
+	{"apexSettings", "enableApexApprovalLockUnlock", false, "ApexApprovalLockUnlock"},
 	{"knowledgeSettings", "enableKnowledge", false, "Knowledge"},
 	{"communitiesSettings", "enableNetworksEnabled", false, "Communities"},
 	{"communitiesSettings", "enableNetworksEnabled", false, "NetworksEnabled"},
@@ -390,7 +420,9 @@ var scratchSettingTriggers = []struct {
 	{"commerceSettings", "commerceContractPricing", false, "CommerceContractPricing"},
 	{"industriesSettings", "enableFundraising", false, "FundraisingEnabled"},
 	{"nameSettings", "enableMiddleName", false, "MiddleNameEnabled"},
+	{"nameSettings", "enableNameSuffix", false, "NameSuffixEnabled"},
 	{"orderSettings", "enableEnhancedCommerceOrders", true, "EnhancedCommerceOrders"},
+	{"orderSettings", "enableReductionOrders", false, "ReductionOrders"},
 	{"territory2Settings", "enableTerritoryManagement2", false, "Territory2"},
 	{"accountSettings", "enableAccountTeams", false, "AccountTeams"},
 	{"forecastingSettings", "enableForecasts", false, "Forecasts"},
@@ -401,6 +433,7 @@ var scratchSettingTriggers = []struct {
 	{"knowledgeSettings", "enableKnowledge", false, "KnowledgeEnabled"},
 	{"orderManagementSettings", "enableOrderManagement", false, "OrderManagementEnabled"},
 	{"liveAgentSettings", "enableLiveAgent", false, "LiveAgentEnabled"},
+	{"liveMessageSettings", "enableLiveMessage", false, "LiveMessageEnabled"},
 }
 
 func scratchSettingsFeatures(settings map[string]any) []string {
@@ -498,14 +531,18 @@ func visualforcePageKey(path string) string {
 }
 
 // SelectedApexFiles returns the sources used for indexing and execution.
-// Cross-package class copies select the later lexical path, as project deploys
-// do. ApexFiles retains the complete inventory for warnings and cache inputs.
+// Cross-package class copies select the later lexical path within their source
+// group. ApexFiles retains the complete inventory for warnings and cache inputs.
 // Copies within one package remain visible so duplicate declarations still fail.
 func (p Project) SelectedApexFiles() []string {
+	if len(p.ApexFiles) == 0 {
+		return []string{}
+	}
+	classKey := p.apexClassSourceKeyer()
 	winners := make(map[string]string)
 	for _, path := range p.ApexFiles {
 		if strings.EqualFold(filepath.Ext(path), ".cls") {
-			key := strings.ToLower(filepath.Base(path))
+			key := classKey(path)
 			if path > winners[key] {
 				winners[key] = path
 			}
@@ -513,7 +550,7 @@ func (p Project) SelectedApexFiles() []string {
 	}
 	selected := make([]string, 0, len(p.ApexFiles))
 	for _, path := range p.ApexFiles {
-		if winner := winners[strings.ToLower(filepath.Base(path))]; winner != "" && winner != path {
+		if winner := winners[classKey(path)]; winner != "" && winner != path {
 			currentPackage, winningPackage := p.PackagePathForFile(path), p.PackagePathForFile(winner)
 			if currentPackage != "" && winningPackage != "" && currentPackage != winningPackage {
 				continue
@@ -522,6 +559,28 @@ func (p Project) SelectedApexFiles() []string {
 		selected = append(selected, path)
 	}
 	return selected
+}
+
+// Keep the unpackaged declaration available alongside a packaged declaration
+// of the same name. Package source copies retain their existing precedence.
+func (p Project) apexClassSourceKeyer() func(string) string {
+	if p.DependencyView || len(p.SourceNamespaceRoots) == 0 {
+		return func(path string) string { return strings.ToLower(filepath.Base(path)) }
+	}
+	resolveNamespace := p.apexClassNamespaceResolver()
+	namespace := p.Namespace
+	return func(path string) string {
+		name := strings.ToLower(filepath.Base(path))
+		if resolveNamespace(path, namespace) != "" {
+			return "packaged/" + name
+		}
+		return name
+	}
+}
+
+func (p *Project) apexClassNamespaceResolver() func(string, string) string {
+	// Selection historically chose among tied spellings separately for each file.
+	return p.indexSourceNamespaces(runtime.GOOS == "windows", true)
 }
 
 func (p Project) PackagePathForFile(file string) string {
@@ -555,6 +614,7 @@ type sfdxProject struct {
 	Namespace          string             `json:"namespace"`
 	SourceAPIVersion   string             `json:"sourceApiVersion"`
 	HasManifest        bool               `json:"-"`
+	manifestDigest     [sha256.Size]byte
 }
 
 // Descriptor describes the project configuration without loading its sources.
@@ -620,6 +680,11 @@ type projectDescriptorFiles struct {
 	local        config.Config
 	localPath    string
 	redirectRoot string
+	// requestedSourceAPIVersion is the manifest value before the source floor.
+	requestedSourceAPIVersion string
+	// manifestExists records whether sfdx-project.json existed, before glade.yml
+	// package directories mark the manifest as present.
+	manifestExists bool
 }
 
 func readProjectDescriptorFiles(root string, v *inputview.View) (projectDescriptorFiles, error) {
@@ -627,6 +692,8 @@ func readProjectDescriptorFiles(root string, v *inputview.View) (projectDescript
 	if err != nil {
 		return projectDescriptorFiles{}, err
 	}
+	requestedSourceAPIVersion := sfdx.SourceAPIVersion
+	manifestExists := sfdx.HasManifest
 	sfdx.SourceAPIVersion, err = apexversion.PreserveSource(sfdx.SourceAPIVersion)
 	if err != nil {
 		return projectDescriptorFiles{}, err
@@ -637,7 +704,7 @@ func readProjectDescriptorFiles(root string, v *inputview.View) (projectDescript
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return projectDescriptorFiles{}, err
 	}
-	files := projectDescriptorFiles{sfdx: sfdx}
+	files := projectDescriptorFiles{sfdx: sfdx, requestedSourceAPIVersion: requestedSourceAPIVersion, manifestExists: manifestExists}
 	if err == nil {
 		files.local = local
 		files.localPath = localPath
@@ -670,6 +737,16 @@ func Load(root string) (Project, error) {
 
 func LoadWithInputs(root string, v *inputview.View) (Project, error) {
 	return load(root, v, nil, false)
+}
+
+// LoadForBuild requires declared source packages to exist. Load and
+// LoadWithInputs also support inspecting metadata in an unpopulated project.
+func LoadForBuild(root string, v *inputview.View) (Project, error) {
+	p, err := LoadWithInputs(root, v)
+	if err == nil {
+		err = p.missingPackageDir
+	}
+	return p, err
 }
 
 func (p Project) Inputs() *inputview.View { return p.inputs }
@@ -705,6 +782,9 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 		return load(files.redirectRoot, v, stack, dependency, requestedPackages...)
 	}
 	cfg, gladeCfg := files.sfdx, files.local
+	sfdxManifestExists := files.manifestExists
+	requestedSourceAPIVersion := files.requestedSourceAPIVersion
+	sourceFloorNotice := apexversion.SourceFloorNotice(requestedSourceAPIVersion, cfg.SourceAPIVersion)
 	hasLocalConfig := files.localPath != ""
 	var dependencyCfg config.Config
 	dependencyCfgOK := false
@@ -724,11 +804,16 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 	defer delete(stack, viewKey)
 
 	p := Project{
-		inputs:             v,
-		Root:               absRoot,
-		Namespace:          cfg.Namespace,
-		SourceAPIVersion:   cfg.SourceAPIVersion,
-		PackageDirectories: cfg.PackageDirectories,
+		inputs:                    v,
+		sfdxManifestDigest:        cfg.manifestDigest,
+		sfdxManifestExists:        sfdxManifestExists,
+		sfdxManifestCaptured:      true,
+		Root:                      absRoot,
+		DependencyView:            dependency,
+		Namespace:                 cfg.Namespace,
+		SourceAPIVersion:          cfg.SourceAPIVersion,
+		RequestedSourceAPIVersion: requestedSourceAPIVersion,
+		PackageDirectories:        cfg.PackageDirectories,
 	}
 	if hasLocalConfig {
 		if !dependency {
@@ -780,6 +865,9 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 	for _, pkgRoot := range packageRoots(v, absRoot, p.PackageDirectories, includeConventionalRoots) {
 		if _, err := p.Stat(pkgRoot); err != nil {
 			if errors.Is(err, os.ErrNotExist) {
+				if sfdxManifestExists && p.missingPackageDir == nil {
+					p.missingPackageDir = fmt.Errorf("package directory: %w", err)
+				}
 				continue
 			}
 			return Project{}, err
@@ -814,12 +902,16 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 	dedupeProjectFiles(&p)
 	// Configs affect ownership even when no selected source belongs to them.
 	// Only advertise namespaces that actually own selected Apex files.
+	resolveNamespace := p.SourceNamespaceResolver()
 	for _, path := range p.SelectedApexFiles() {
-		p.SourceNamespaces = appendSourceNamespace(p.SourceNamespaces, p.Namespace, p.SourceNamespaceForFile(path, p.Namespace))
+		p.SourceNamespaces = appendSourceNamespace(p.SourceNamespaces, p.Namespace, resolveNamespace(path, p.Namespace))
 	}
 
 	sort.Strings(p.ApexFiles)
-	p.SourceWarnings = duplicateApexClassSourceWarnings(absRoot, p.ApexFiles)
+	p.SourceWarnings = p.duplicateApexClassSourceWarnings()
+	if sourceFloorNotice != "" {
+		p.SourceWarnings = append(p.SourceWarnings, sourceFloorNotice)
+	}
 	sort.Strings(p.ObjectFiles)
 	sort.Strings(p.FieldFiles)
 	sort.Strings(p.FieldSetFiles)
@@ -858,6 +950,8 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 	sort.Strings(p.RoleFiles)
 	sort.Strings(p.ProfileFiles)
 	sort.Strings(p.NetworkFiles)
+	sort.Strings(p.SiteFiles)
+	sort.Strings(p.ExperienceBundleMetaFiles)
 	sort.Strings(p.PermissionSetFiles)
 	sort.Strings(p.PermissionSetGroupFiles)
 	sort.Strings(p.MutingPermissionSetFiles)
@@ -933,6 +1027,8 @@ func dedupeProjectFiles(p *Project) {
 	p.RoleFiles = dedupeFilePaths(keys, p.RoleFiles)
 	p.ProfileFiles = dedupeFilePaths(keys, p.ProfileFiles)
 	p.NetworkFiles = dedupeFilePaths(keys, p.NetworkFiles)
+	p.SiteFiles = dedupeFilePaths(keys, p.SiteFiles)
+	p.ExperienceBundleMetaFiles = dedupeFilePaths(keys, p.ExperienceBundleMetaFiles)
 	p.PermissionSetFiles = dedupeFilePaths(keys, p.PermissionSetFiles)
 	p.PermissionSetGroupFiles = dedupeFilePaths(keys, p.PermissionSetGroupFiles)
 	p.MutingPermissionSetFiles = dedupeFilePaths(keys, p.MutingPermissionSetFiles)
@@ -962,15 +1058,28 @@ func dedupeProjectFiles(p *Project) {
 	p.MessageChannelFiles = dedupeFilePaths(keys, p.MessageChannelFiles)
 }
 
-func duplicateApexClassSourceWarnings(root string, files []string) []string {
+func (p *Project) duplicateApexClassSourceWarnings() []string {
+	classCount := 0
+	for _, path := range p.ApexFiles {
+		if strings.EqualFold(filepath.Ext(path), ".cls") {
+			classCount++
+			if classCount == 2 {
+				break
+			}
+		}
+	}
+	if classCount < 2 {
+		return nil
+	}
+	classKey := p.apexClassSourceKeyer()
 	pathsByClass := make(map[string][]string)
 	nameByClass := make(map[string]string)
-	for _, path := range files {
+	for _, path := range p.ApexFiles {
 		if !strings.EqualFold(filepath.Ext(path), ".cls") {
 			continue
 		}
 		name := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
-		key := strings.ToLower(name)
+		key := classKey(path)
 		nameByClass[key] = name
 		pathsByClass[key] = append(pathsByClass[key], path)
 	}
@@ -992,7 +1101,7 @@ func duplicateApexClassSourceWarnings(root string, files []string) []string {
 		sort.Strings(paths)
 		relativePaths := make([]string, 0, len(paths))
 		for _, path := range paths {
-			if relative, err := filepath.Rel(root, path); err == nil {
+			if relative, err := filepath.Rel(p.Root, path); err == nil {
 				path = relative
 			}
 			relativePaths = append(relativePaths, filepath.ToSlash(path))
@@ -2221,6 +2330,7 @@ func loadSFDXProjectWithInputs(root string, v *inputview.View) (sfdxProject, err
 		return sfdxProject{}, err
 	}
 	cfg.HasManifest = true
+	cfg.manifestDigest = sha256.Sum256(data)
 	return cfg, nil
 }
 
@@ -2333,26 +2443,40 @@ func collectFiles(root string, p *Project, ignore *forceIgnoreSet) error {
 	return collectFilesWalk(root, p, ignore, nil)
 }
 
+// hasNonCustomSiteRoot reports whether a .site-meta.xml file has a readable
+// root element other than CustomSite, such as ExperienceBundle. A file that
+// cannot be read or parsed stays a site file, so site seeding still reports it.
+func (p *Project) hasNonCustomSiteRoot(path string) bool {
+	data, err := p.ReadFile(path)
+	if err != nil {
+		return false
+	}
+	decoder := xml.NewDecoder(bytes.NewReader(data))
+	for {
+		token, err := decoder.Token()
+		if err != nil {
+			return false
+		}
+		if root, ok := token.(xml.StartElement); ok {
+			return root.Name.Local != "CustomSite"
+		}
+	}
+}
+
 func collectFilesWalk(root string, p *Project, ignore *forceIgnoreSet, visit func(string, os.DirEntry) error) error {
 	return p.inputs.WalkDirNonHidden(root, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
 			return err
+		}
+		if path != root && d.IsDir() && shouldSkipDir(d.Name()) {
+			return filepath.SkipDir
 		}
 		if visit != nil {
 			if vErr := visit(path, d); vErr != nil {
 				return vErr
 			}
 		}
-		if path != root && strings.HasPrefix(d.Name(), ".") {
-			if d.IsDir() {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if d.IsDir() {
-			if shouldSkipDir(d.Name()) && path != root {
-				return filepath.SkipDir
-			}
+		if d.IsDir() || (path != root && strings.HasPrefix(d.Name(), ".")) {
 			return nil
 		}
 		if ignore != nil && ignore.Ignored(path) {
@@ -2449,6 +2573,23 @@ func collectFilesWalk(root string, p *Project, ignore *forceIgnoreSet, visit fun
 			p.RoleFiles = append(p.RoleFiles, path)
 		case strings.HasSuffix(lower, ".network"), strings.HasSuffix(lower, ".network-meta.xml"):
 			p.NetworkFiles = append(p.NetworkFiles, path)
+		case strings.HasSuffix(lower, ".site"):
+			// SiteDotCom shares the suffix but lives in siteDotComSites. Its
+			// content is a binary export, not CustomSite XML: a project
+			// input, never a site to seed.
+			if strings.EqualFold(filepath.Base(filepath.Dir(path)), "siteDotComSites") {
+				p.ExperienceBundleMetaFiles = append(p.ExperienceBundleMetaFiles, path)
+			} else {
+				p.SiteFiles = append(p.SiteFiles, path)
+			}
+		case strings.HasSuffix(lower, ".site-meta.xml"):
+			// ExperienceBundle metadata also uses this suffix. It is not a
+			// site, but it is still a project input.
+			if p.hasNonCustomSiteRoot(path) {
+				p.ExperienceBundleMetaFiles = append(p.ExperienceBundleMetaFiles, path)
+			} else {
+				p.SiteFiles = append(p.SiteFiles, path)
+			}
 		case strings.HasSuffix(lower, ".profile"), strings.HasSuffix(lower, ".profile-meta.xml"):
 			p.ProfileFiles = append(p.ProfileFiles, path)
 		case strings.HasSuffix(lower, ".custompermission"), strings.HasSuffix(lower, ".custompermission-meta.xml"):
@@ -2515,23 +2656,92 @@ func collectFilesWalk(root string, p *Project, ignore *forceIgnoreSet, visit fun
 	})
 }
 
-// SourceNamespaceForFile returns the namespace declared by the nearest nested
-// project, or fallback when no nested project owns the source file.
+// SourceNamespaceForFile returns the namespace declared by the nested project
+// that owns the source file, or fallback if no nested project owns it.
 func (p Project) SourceNamespaceForFile(path, fallback string) string {
-	path = filepath.Clean(path)
-	best := ""
-	namespace := fallback
-	for root, candidate := range p.SourceNamespaceRoots {
-		root = filepath.Clean(root)
-		rel, err := filepath.Rel(root, path)
-		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(os.PathSeparator)) || filepath.IsAbs(rel) {
-			continue
-		}
-		if len(root) > len(best) {
-			best, namespace = root, candidate
+	return p.SourceNamespaceResolver()(path, fallback)
+}
+
+// SourceNamespaceResolver indexes nested manifests once for a batch of files.
+// Each lookup visits only ancestors of the source and may run concurrently.
+func (p Project) SourceNamespaceResolver() func(path, fallback string) string {
+	return p.sourceNamespaceResolver(runtime.GOOS == "windows")
+}
+
+func (p Project) sourceNamespaceResolver(foldCase bool) func(path, fallback string) string {
+	return p.indexSourceNamespaces(foldCase, false)
+}
+
+func (p Project) indexSourceNamespaces(foldCase, perFileTies bool) func(path, fallback string) string {
+	if len(p.SourceNamespaceRoots) == 0 {
+		return func(_, fallback string) string { return fallback }
+	}
+	type sourceRoot struct {
+		namespace string
+		pathLen   int
+		ties      map[string]struct{}
+	}
+	roots := make(map[string]sourceRoot, len(p.SourceNamespaceRoots))
+	for dir, namespace := range p.SourceNamespaceRoots {
+		dir = filepath.Clean(dir)
+		key := namespacePathKey(dir, foldCase)
+		// Preserve the longest cleaned path when Windows folds roots together.
+		root := roots[key]
+		switch {
+		case len(dir) > root.pathLen:
+			roots[key] = sourceRoot{namespace: namespace, pathLen: len(dir)}
+		case perFileTies && len(dir) == root.pathLen && namespace != root.namespace:
+			if root.ties == nil {
+				root.ties = map[string]struct{}{root.namespace: {}}
+				roots[key] = root
+			}
+			root.ties[namespace] = struct{}{}
 		}
 	}
-	return namespace
+	return func(path, fallback string) string {
+		dir := filepath.Clean(path)
+		best := sourceRoot{namespace: fallback}
+		for {
+			if root := roots[namespacePathKey(dir, foldCase)]; root.pathLen > best.pathLen {
+				best = root
+				// On Windows even a shallower root can have a longer spelling.
+				if !foldCase {
+					break
+				}
+			}
+			parent := filepath.Dir(dir)
+			if parent == dir || filepath.Base(dir) == ".." {
+				break
+			}
+			dir = parent
+		}
+		// As in the original map scan, any equally long winning spelling
+		// can supply the namespace. Only ambiguous per-file lookups have ties.
+		if best.ties != nil {
+			for namespace := range best.ties {
+				return namespace
+			}
+		}
+		return best.namespace
+	}
+}
+
+func namespacePathKey(path string, foldCase bool) string {
+	if foldCase {
+		// Dir returns a trailing separator at a UNC share root. Rel also
+		// treats the bare share name as the root of that volume.
+		if volume := filepath.VolumeName(path); len(volume) > 2 && path == volume {
+			path += string(filepath.Separator)
+		}
+		// filepath.Rel compares Windows path components with strings.EqualFold.
+		path = strings.Map(func(r rune) rune {
+			for next := unicode.SimpleFold(r); next > r; next = unicode.SimpleFold(r) {
+				r = next
+			}
+			return r
+		}, path)
+	}
+	return path
 }
 
 func appendSourceNamespace(namespaces []string, own, namespace string) []string {

@@ -3,6 +3,7 @@ package vm
 import (
 	"errors"
 	"reflect"
+	"regexp"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -50,7 +51,8 @@ System.assertEquals(true, System.FeatureManagement.checkPackageBooleanValue('Loc
 }
 
 func TestFeatureParameterNullSetterAnonymousAndIsTestRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	systemError := regexp.MustCompile(`^Salesforce System Error: [0-9]+-[0-9]+ \(1388168446\) \(1388168446\)$`)
+	for _, api := range []string{"50.0", "62.0", "67.0", "68.0"} {
 		for _, route := range []string{"anonymous", "isTest"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
 				machine := New(nil)
@@ -65,6 +67,9 @@ func TestFeatureParameterNullSetterAnonymousAndIsTestRoutes(t *testing.T) {
 				var runtimeErr *RuntimeError
 				if !errors.As(err, &runtimeErr) || runtimeErr.Type != "System.UnexpectedException" {
 					t.Fatalf("null setter error=%v, want System.UnexpectedException", err)
+				}
+				if !systemError.MatchString(runtimeErr.Message) {
+					t.Fatalf("null Integer setter diagnostic = %q, want %s", runtimeErr.Message, systemError)
 				}
 			})
 		}

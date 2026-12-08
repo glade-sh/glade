@@ -66,8 +66,14 @@ Map<String,Schema.SObjectField> b = Account.SObjectType.getDescribe().fields.get
 Integer h2 = Limits.getHeapSize();
 Map<String,SObjectField> u = a;
 Integer h3 = Limits.getHeapSize();
-System.debug((h1-h0)+' '+(h2-h1)+' '+(h3-h2));`,
-		debug: []string{"13823 5671 11"},
+System.debug((h1-h0)+' '+(h2-h1)+' '+(h3-h2));
+String payload = 'x'.repeat(32);
+Integer beforeAliases = Limits.getHeapSize();
+List<String> aliases = new List<String>{payload, payload};
+System.debug(Limits.getHeapSize() - beforeAliases);`,
+		// The describe graph is still live. Only the list (12 bytes) and
+		// the preceding heap sample (8 bytes) add to the second delta.
+		debug: []string{"12378 5896 8", "20"},
 	},
 	"mutations": {
 		source: `Map<String,Schema.SObjectField> a = Account.SObjectType.getDescribe().fields.getMap();

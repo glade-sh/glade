@@ -1,0 +1,10 @@
+Salesforce native run
+
+Source API versions: query 24.0, writer 39.0, reader 40.0, entry 62.0
+Transport API version: 62.0
+Route: @IsTest
+Captured from 2026-10-15T08:17:52Z to 2026-10-15T08:18:03Z
+Observed outcomes: org.tsv
+
+Rows A01L and A10L came from a terminal check-only deployment with
+status Failed. Its test transactions rolled back.

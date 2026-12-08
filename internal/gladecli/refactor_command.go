@@ -1,7 +1,6 @@
 package gladecli
 
 import (
-	"errors"
 	"fmt"
 	"io"
 	"strconv"
@@ -45,13 +44,13 @@ type refactorRenameEditSummary struct {
 
 func runRefactor(args []string, w io.Writer, progressW io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("usage: glade refactor rename --project <root> --symbol <name> --to <name> [--dry-run|--write] [--json]")
+		return flagparse.UsageError("usage: glade refactor rename --project <root> --symbol <name> --to <name> [--dry-run|--write] [--json]")
 	}
 	switch args[0] {
 	case "rename":
 		return runRefactorRename(args[1:], w, progressW)
 	default:
-		return fmt.Errorf("unknown refactor command %q", args[0])
+		return usageErrorf("unknown refactor command %q", args[0])
 	}
 }
 
@@ -60,6 +59,7 @@ func runRefactorRename(args []string, w io.Writer, progressW io.Writer) error {
 	if err != nil {
 		return err
 	}
+	requestJSONOutput(w, flags.jsonOut)
 	renderer := cliui.NewRenderer(cliui.RendererOptions{Stderr: progressW, Mode: flags.progressMode})
 	_, index, err := loadProjectIndexWithProgress(flags.root, "refactor rename", renderer)
 	if err != nil {
@@ -144,7 +144,7 @@ func parseRefactorRenameFlags(args []string) (refactorRenameFlags, error) {
 		flags.root = parsed.String("project")
 	}
 	if parsed.Bool("dry-run") && parsed.Bool("write") {
-		return refactorRenameFlags{}, errors.New("glade refactor rename accepts only one of --dry-run or --write")
+		return refactorRenameFlags{}, flagparse.UsageError("glade refactor rename accepts only one of --dry-run or --write")
 	}
 	if parsed.Bool("dry-run") {
 		flags.dryRun = true
@@ -152,13 +152,13 @@ func parseRefactorRenameFlags(args []string) (refactorRenameFlags, error) {
 	hasSymbol := flags.symbol != ""
 	hasLocation := flags.file != "" || flags.line != 0 || flags.column != 0
 	if hasSymbol == hasLocation {
-		return refactorRenameFlags{}, errors.New("usage: glade refactor rename --project <root> --symbol <name> --to <name> [--dry-run|--write] [--json] | --file <path> --line <n> --column <n> --to <name> [--dry-run|--write] [--json]")
+		return refactorRenameFlags{}, flagparse.UsageError("usage: glade refactor rename --project <root> --symbol <name> --to <name> [--dry-run|--write] [--json] | --file <path> --line <n> --column <n> --to <name> [--dry-run|--write] [--json]")
 	}
 	if hasLocation && (flags.file == "" || flags.line <= 0 || flags.column <= 0) {
-		return refactorRenameFlags{}, errors.New("usage: glade refactor rename --file <path> --line <n> --column <n> --to <name> [--project <root>] [--dry-run|--write] [--json]")
+		return refactorRenameFlags{}, flagparse.UsageError("usage: glade refactor rename --file <path> --line <n> --column <n> --to <name> [--project <root>] [--dry-run|--write] [--json]")
 	}
 	if flags.to == "" {
-		return refactorRenameFlags{}, errors.New("glade refactor rename requires --to <name>")
+		return refactorRenameFlags{}, flagparse.UsageError("glade refactor rename requires --to <name>")
 	}
 	return flags, nil
 }
@@ -169,7 +169,7 @@ func parseRefactorPositiveInt(value, name string) (int, error) {
 	}
 	n, err := strconv.Atoi(value)
 	if err != nil || n <= 0 {
-		return 0, fmt.Errorf("--%s must be a positive integer", name)
+		return 0, usageErrorf("--%s must be a positive integer", name)
 	}
 	return n, nil
 }

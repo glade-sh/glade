@@ -1,0 +1,3 @@
+id	route	file	method	api
+json-8c277f04541f0f6df243dfd8	istest	json-8c277f04541f0f6df243dfd8/SetEmailObservation.cls	SetEmailObservation.observe	50.0 58.0 62.0 68.0
+json-8c5f1b64607c85bb907d3293	istest	json-8c5f1b64607c85bb907d3293/SetEmailObservation.cls	SetEmailObservation.observe	50.0 58.0 62.0 68.0

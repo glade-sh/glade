@@ -12,12 +12,16 @@ import (
 func TestExecPartialUpdateIdentitySurvivors(t *testing.T) {
 	for _, api := range []string{"62.0", "67.0", "68.0"} {
 		for _, position := range []int{0, 1, 2} {
+			addArgs := "gone"
+			if position < 2 {
+				addArgs = fmt.Sprintf("%d,gone", position)
+			}
 			for _, overload := range []string{"false", "options"} {
 				t.Run(fmt.Sprintf("%s/%d/%s", api, position, overload), func(t *testing.T) {
 					program, err := CompileAnonymousWithOptions(fmt.Sprintf(`
 Account gone=new Account(Name='gone');Account first=new Account(Name='first');Account second=new Account(Name='second');
 insert new List<Account>{gone,first,second};delete gone;
-List<Account> inputs=new List<Account>{first,second};inputs.add(%d,gone);
+List<Account> inputs=new List<Account>{first,second};inputs.add(%s);
 for(Account value:inputs)value.Name='changed';
 Database.DMLOptions options=new Database.DMLOptions();options.OptAllOrNone=false;
 List<Database.SaveResult> results=Database.update(inputs,%s);
@@ -35,7 +39,7 @@ for(Integer i=0;i<inputs.size();i++){
 }
 System.assertEquals(2,[SELECT COUNT() FROM Account WHERE Name='changed']);
 System.assertEquals(0,[SELECT COUNT() FROM Account WHERE Id=:gone.Id]);
-`, position, overload, position), CompileOptions{APIVersion: api})
+`, addArgs, overload, position), CompileOptions{APIVersion: api})
 					if err != nil {
 						t.Fatal(err)
 					}

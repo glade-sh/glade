@@ -120,8 +120,9 @@ func TestPreparedMatcherCacheInvalidation(t *testing.T) {
 		t.Fatal("transaction retained inputs")
 	}
 	cache.use(4, "a\xed\xa0\x80aaaaa")
-	if entry := cache.use(4, "a\xed\xa0\x80aaaaa"); entry.prepared != nil {
-		t.Fatal("invalid UTF-8 was prepared")
+	entry := cache.use(4, "a\xed\xa0\x80aaaaa")
+	if entry.prepared == nil || entry.prepared.runes[1] != 0xd800 || entry.prepared.byteAtRune(2) != 4 {
+		t.Fatal("prepared subject lost the lone surrogate or its byte offset")
 	}
 }
 

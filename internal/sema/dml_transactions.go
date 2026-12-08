@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/typesys"
@@ -95,7 +96,7 @@ func semaDMLNonconstructibleType(typeName string) string {
 	return ""
 }
 
-func (a *Analyzer) semaDMLCallMessage(receiverType, method string, args []ir.Expr, scope irSemaScope, model *semaTypeMemberView, currentType string) string {
+func (a *Analyzer) semaDMLCallMessage(receiverType, method string, args []ir.Expr, scope irSemaScope, model *semaTypeMemberView, typ typesys.TypeSymbol) string {
 	canonicalReceiverType := semaCanonicalPlatformAlias(receiverType)
 	switch normalizeName(canonicalReceiverType) {
 	case "database", "database.leadconvert", "datacloud.findduplicates":
@@ -106,7 +107,7 @@ func (a *Analyzer) semaDMLCallMessage(receiverType, method string, args []ir.Exp
 		return ""
 	}
 	receiverType = canonicalReceiverType
-	argTypes := irCallArgTypes(a, args, scope, model, currentType)
+	argTypes := irCallArgTypes(a, args, scope, model, typ.Name)
 	rejected := false
 	switch normalizeName(receiverType) {
 	case "database":
@@ -116,6 +117,11 @@ func (a *Analyzer) semaDMLCallMessage(receiverType, method string, args []ir.Exp
 				return "DML operation " + strings.ToUpper(method[:1]) + strings.ToLower(method[1:]) + " not allowed on " + argTypes[0]
 			}
 		case "insert", "insertasync", "insertimmediate":
+			if strings.EqualFold(method, "insertAsync") && scope.anonymous &&
+				(apexversion.Range{Since: 50, Until: 69}).Allows(typ.EffectiveAPIVersion) &&
+				semaAnonymousAccountAsyncInsert(argTypes, model) {
+				return "Argument must be of virtual sObject type."
+			}
 			// The native boundary depends on the
 			// static event type. Erased SObject inserts remain valid (W005/W006).
 			if len(argTypes) > 0 && semaPlatformEventType(semaDMLObjectType(argTypes[0]), model) {
@@ -174,4 +180,20 @@ func (a *Analyzer) semaDMLCallMessage(receiverType, method string, args []ir.Exp
 		return fmt.Sprintf("Method does not exist or incorrect signature: void %s(%s) from the type %s", method, strings.Join(argTypes, ", "), receiverType)
 	}
 	return ""
+}
+
+// The anonymous callback overload validates the list's static element type.
+// A List<SObject> can reach runtime with either kind of backing list.
+func semaAnonymousAccountAsyncInsert(argTypes []string, model *semaTypeMemberView) bool {
+	if len(argTypes) != 3 ||
+		!semaAssignableToType("DataSource.AsyncSaveCallback", argTypes[1], model) ||
+		!semaAssignableToType("System.AccessLevel", argTypes[2], model) {
+		return false
+	}
+	base, elements := semaGenericBaseAndArgs(argTypes[0])
+	if !strings.EqualFold(base, "List") || len(elements) != 1 {
+		return false
+	}
+	members, _, ok := semaLookupTypeMembers(model, elements[0])
+	return ok && members.sobject && strings.EqualFold(members.name, "Account")
 }

@@ -15,7 +15,6 @@ import (
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/server"
-	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
 )
@@ -66,17 +65,7 @@ func TestChildJoinServerRoute(t *testing.T) {
 				t.Fatal(err)
 			}
 			h := server.New(&org)
-			restAPI, versionErr := storage.ResolveRESTAPIVersion(api)
-			if versionErr != nil {
-				// The server only accepts the REST versions in storage.SupportedRESTAPIVersions.
-				unsupported := httptest.NewRecorder()
-				h.ServeHTTP(unsupported, httptest.NewRequest(http.MethodGet, "/services/data/v"+api+"/query?q="+url.QueryEscape(strings.TrimSpace(string(query))), nil))
-				if unsupported.Code != http.StatusNotFound {
-					t.Fatalf("unsupported REST version: %d", unsupported.Code)
-				}
-				restAPI = storage.DefaultRESTAPIVersion
-			}
-			req := httptest.NewRequest(http.MethodGet, "/services/data/v"+restAPI+"/query?q="+url.QueryEscape(strings.TrimSpace(string(query))), nil)
+			req := httptest.NewRequest(http.MethodGet, "/services/data/v"+api+"/query?q="+url.QueryEscape(strings.TrimSpace(string(query))), nil)
 			resp := httptest.NewRecorder()
 			h.ServeHTTP(resp, req)
 			if resp.Code != http.StatusOK {

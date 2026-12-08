@@ -179,13 +179,13 @@ func semaHTTPMethodDiagnostic(typ typesys.TypeSymbol, receiver, method string, a
 // R224: cast operands must also pass the existing variable-visibility check.
 // Other receiver calls retain the HTTP-only method filter.
 func (a *Analyzer) checkIRHTTPReceiverCalls(typ typesys.TypeSymbol, member typesys.MemberSymbol, expr ir.Expr, scope irSemaScope, pos, bodyOffset int, source string, model *semaTypeMemberView, constructability map[string]typesys.TypeSymbol) []diagnostic.Diagnostic {
-	diagnostics, _ := a.checkIRHTTPReceiverCallsWithType(typ, member, expr, scope, pos, bodyOffset, source, model, constructability, false)
+	diagnostics, _ := a.checkIRHTTPReceiverCallsWithType(typ, member, expr, scope, pos, bodyOffset, source, model, constructability, false, false)
 	return diagnostics
 }
 
 // Infer a receiver after checking its calls, so a fluent chain is evaluated from
 // the inside out instead of repeatedly inferring every preceding call.
-func (a *Analyzer) checkIRHTTPReceiverCallsWithType(typ typesys.TypeSymbol, member typesys.MemberSymbol, expr ir.Expr, scope irSemaScope, pos, bodyOffset int, source string, model *semaTypeMemberView, constructability map[string]typesys.TypeSymbol, inferType bool) ([]diagnostic.Diagnostic, string) {
+func (a *Analyzer) checkIRHTTPReceiverCallsWithType(typ typesys.TypeSymbol, member typesys.MemberSymbol, expr ir.Expr, scope irSemaScope, pos, bodyOffset int, source string, model *semaTypeMemberView, constructability map[string]typesys.TypeSymbol, inferType, cartDeliveryStateReceiver bool) ([]diagnostic.Diagnostic, string) {
 	var diagnostics []diagnostic.Diagnostic
 	ordinaryCall := expr.Kind == ir.ExprCall && !strings.HasPrefix(expr.Callee, "__")
 	inferLeft := ordinaryCall
@@ -209,7 +209,7 @@ func (a *Analyzer) checkIRHTTPReceiverCallsWithType(typ typesys.TypeSymbol, memb
 	receiverType := ""
 	if expr.Left != nil {
 		var childDiagnostics []diagnostic.Diagnostic
-		childDiagnostics, receiverType = a.checkIRHTTPReceiverCallsWithType(typ, member, *expr.Left, scope, pos, bodyOffset, source, model, constructability, inferLeft)
+		childDiagnostics, receiverType = a.checkIRHTTPReceiverCallsWithType(typ, member, *expr.Left, scope, pos, bodyOffset, source, model, constructability, inferLeft, semaIRCartDeliveryStateChain(expr, scope))
 		diagnostics = append(diagnostics, childDiagnostics...)
 	}
 	httpReceiver := false
@@ -235,7 +235,11 @@ func (a *Analyzer) checkIRHTTPReceiverCallsWithType(typ typesys.TypeSymbol, memb
 	}
 	if ordinaryCall && expr.Left != nil && !httpReceiver && !strings.HasPrefix(expr.Callee, "new:") && !strings.HasPrefix(expr.Callee, "newlit:") {
 		// No model lookup occurs between the child's inference and this use.
-		return diagnostics, a.inferIRCallTypeWithReceiver(expr, receiverType, scope, model, typ.Name)
+		resultType := a.inferIRCallTypeWithReceiver(expr, receiverType, scope, model, typ.Name)
+		if cartDeliveryStateReceiver {
+			resultType = semaCartDeliveryStateAddressType(resultType, receiverType, model, typ.Name)
+		}
+		return diagnostics, resultType
 	}
 	// HTTP checks and their project-shadow lookup can hydrate the model. Infer
 	// again afterwards, as before; special expressions also retain their path.

@@ -29,3 +29,163 @@ source_api	method	observation
 67.0	ownerTransfer	{"open":1,"privUser":1,"privAdmin":1}
 67.0	singleton	{"anyPriv":"row","open":"row","privUser":"row","privAdmin":"System.QueryException:List has no rows for assignment to SObject"}
 67.0	userLookup	{"selfLookup":1,"self":true,"inside":1,"outside":1}
+50.0	beforeAfter	{"after":{"open":1,"privUser":1,"privAdmin":1},"inside":{"open":1,"privUser":1,"privAdmin":0},"before":{"open":1,"privUser":1,"privAdmin":1}}
+50.0	helpers	{"insideInherited":0,"insideWithout":1,"insideWith":0,"outsideInherited":1,"outsideWithout":1,"outsideWith":1}
+50.0	inside	{"open":1,"privUser":1,"privAdmin":0}
+50.0	insideInsert	{"outsideInner":1,"insideInner":1}
+50.0	manualShare	{"open":1,"privUser":1,"privAdmin":1}
+50.0	nested	{"afterInner":{"open":1,"privUser":1,"privAdmin":0},"same":{"open":1,"privUser":1,"privAdmin":1}}
+50.0	outside	{"open":1,"privUser":1,"privAdmin":1}
+50.0	ownerTransfer	{"open":1,"privUser":1,"privAdmin":1}
+50.0	singleton	{"anyPriv":"row","open":"row","privUser":"row","privAdmin":"System.QueryException:List has no rows for assignment to SObject"}
+50.0	userLookup	{"selfLookup":1,"self":true,"inside":1,"outside":1}
+51.0	beforeAfter	{"after":{"open":1,"privUser":1,"privAdmin":1},"inside":{"open":1,"privUser":1,"privAdmin":0},"before":{"open":1,"privUser":1,"privAdmin":1}}
+51.0	helpers	{"insideInherited":0,"insideWithout":1,"insideWith":0,"outsideInherited":1,"outsideWithout":1,"outsideWith":1}
+51.0	inside	{"open":1,"privUser":1,"privAdmin":0}
+51.0	insideInsert	{"outsideInner":1,"insideInner":1}
+51.0	manualShare	{"open":1,"privUser":1,"privAdmin":1}
+51.0	nested	{"afterInner":{"open":1,"privUser":1,"privAdmin":0},"same":{"open":1,"privUser":1,"privAdmin":1}}
+51.0	outside	{"open":1,"privUser":1,"privAdmin":1}
+51.0	ownerTransfer	{"open":1,"privUser":1,"privAdmin":1}
+51.0	singleton	{"anyPriv":"row","open":"row","privUser":"row","privAdmin":"System.QueryException:List has no rows for assignment to SObject"}
+51.0	userLookup	{"selfLookup":1,"self":true,"inside":1,"outside":1}
+52.0	beforeAfter	{"after":{"open":1,"privUser":1,"privAdmin":1},"inside":{"open":1,"privUser":1,"privAdmin":0},"before":{"open":1,"privUser":1,"privAdmin":1}}
+52.0	helpers	{"insideInherited":0,"insideWithout":1,"insideWith":0,"outsideInherited":1,"outsideWithout":1,"outsideWith":1}
+52.0	inside	{"open":1,"privUser":1,"privAdmin":0}
+52.0	insideInsert	{"outsideInner":1,"insideInner":1}
+52.0	manualShare	{"open":1,"privUser":1,"privAdmin":1}
+52.0	nested	{"afterInner":{"open":1,"privUser":1,"privAdmin":0},"same":{"open":1,"privUser":1,"privAdmin":1}}
+52.0	outside	{"open":1,"privUser":1,"privAdmin":1}
+52.0	ownerTransfer	{"open":1,"privUser":1,"privAdmin":1}
+52.0	singleton	{"anyPriv":"row","open":"row","privUser":"row","privAdmin":"System.QueryException:List has no rows for assignment to SObject"}
+52.0	userLookup	{"selfLookup":1,"self":true,"inside":1,"outside":1}
+53.0	beforeAfter	{"after":{"open":1,"privUser":1,"privAdmin":1},"inside":{"open":1,"privUser":1,"privAdmin":0},"before":{"open":1,"privUser":1,"privAdmin":1}}
+53.0	helpers	{"insideInherited":0,"insideWithout":1,"insideWith":0,"outsideInherited":1,"outsideWithout":1,"outsideWith":1}
+53.0	inside	{"open":1,"privUser":1,"privAdmin":0}
+53.0	insideInsert	{"outsideInner":1,"insideInner":1}
+53.0	manualShare	{"open":1,"privUser":1,"privAdmin":1}
+53.0	nested	{"afterInner":{"open":1,"privUser":1,"privAdmin":0},"same":{"open":1,"privUser":1,"privAdmin":1}}
+53.0	outside	{"open":1,"privUser":1,"privAdmin":1}
+53.0	ownerTransfer	{"open":1,"privUser":1,"privAdmin":1}
+53.0	singleton	{"anyPriv":"row","open":"row","privUser":"row","privAdmin":"System.QueryException:List has no rows for assignment to SObject"}
+53.0	userLookup	{"selfLookup":1,"self":true,"inside":1,"outside":1}
+54.0	beforeAfter	{"after":{"open":1,"privUser":1,"privAdmin":1},"inside":{"open":1,"privUser":1,"privAdmin":0},"before":{"open":1,"privUser":1,"privAdmin":1}}
+54.0	helpers	{"insideInherited":0,"insideWithout":1,"insideWith":0,"outsideInherited":1,"outsideWithout":1,"outsideWith":1}
+54.0	inside	{"open":1,"privUser":1,"privAdmin":0}
+54.0	insideInsert	{"outsideInner":1,"insideInner":1}
+54.0	manualShare	{"open":1,"privUser":1,"privAdmin":1}
+54.0	nested	{"afterInner":{"open":1,"privUser":1,"privAdmin":0},"same":{"open":1,"privUser":1,"privAdmin":1}}
+54.0	outside	{"open":1,"privUser":1,"privAdmin":1}
+54.0	ownerTransfer	{"open":1,"privUser":1,"privAdmin":1}
+54.0	singleton	{"anyPriv":"row","open":"row","privUser":"row","privAdmin":"System.QueryException:List has no rows for assignment to SObject"}
+54.0	userLookup	{"selfLookup":1,"self":true,"inside":1,"outside":1}
+55.0	beforeAfter	{"after":{"open":1,"privUser":1,"privAdmin":1},"inside":{"open":1,"privUser":1,"privAdmin":0},"before":{"open":1,"privUser":1,"privAdmin":1}}
+55.0	helpers	{"insideInherited":0,"insideWithout":1,"insideWith":0,"outsideInherited":1,"outsideWithout":1,"outsideWith":1}
+55.0	inside	{"open":1,"privUser":1,"privAdmin":0}
+55.0	insideInsert	{"outsideInner":1,"insideInner":1}
+55.0	manualShare	{"open":1,"privUser":1,"privAdmin":1}
+55.0	nested	{"afterInner":{"open":1,"privUser":1,"privAdmin":0},"same":{"open":1,"privUser":1,"privAdmin":1}}
+55.0	outside	{"open":1,"privUser":1,"privAdmin":1}
+55.0	ownerTransfer	{"open":1,"privUser":1,"privAdmin":1}
+55.0	singleton	{"anyPriv":"row","open":"row","privUser":"row","privAdmin":"System.QueryException:List has no rows for assignment to SObject"}
+55.0	userLookup	{"selfLookup":1,"self":true,"inside":1,"outside":1}
+56.0	beforeAfter	{"after":{"open":1,"privUser":1,"privAdmin":1},"inside":{"open":1,"privUser":1,"privAdmin":0},"before":{"open":1,"privUser":1,"privAdmin":1}}
+56.0	helpers	{"insideInherited":0,"insideWithout":1,"insideWith":0,"outsideInherited":1,"outsideWithout":1,"outsideWith":1}
+56.0	inside	{"open":1,"privUser":1,"privAdmin":0}
+56.0	insideInsert	{"outsideInner":1,"insideInner":1}
+56.0	manualShare	{"open":1,"privUser":1,"privAdmin":1}
+56.0	nested	{"afterInner":{"open":1,"privUser":1,"privAdmin":0},"same":{"open":1,"privUser":1,"privAdmin":1}}
+56.0	outside	{"open":1,"privUser":1,"privAdmin":1}
+56.0	ownerTransfer	{"open":1,"privUser":1,"privAdmin":1}
+56.0	singleton	{"anyPriv":"row","open":"row","privUser":"row","privAdmin":"System.QueryException:List has no rows for assignment to SObject"}
+56.0	userLookup	{"selfLookup":1,"self":true,"inside":1,"outside":1}
+57.0	beforeAfter	{"after":{"open":1,"privUser":1,"privAdmin":1},"inside":{"open":1,"privUser":1,"privAdmin":0},"before":{"open":1,"privUser":1,"privAdmin":1}}
+57.0	helpers	{"insideInherited":0,"insideWithout":1,"insideWith":0,"outsideInherited":1,"outsideWithout":1,"outsideWith":1}
+57.0	inside	{"open":1,"privUser":1,"privAdmin":0}
+57.0	insideInsert	{"outsideInner":1,"insideInner":1}
+57.0	manualShare	{"open":1,"privUser":1,"privAdmin":1}
+57.0	nested	{"afterInner":{"open":1,"privUser":1,"privAdmin":0},"same":{"open":1,"privUser":1,"privAdmin":1}}
+57.0	outside	{"open":1,"privUser":1,"privAdmin":1}
+57.0	ownerTransfer	{"open":1,"privUser":1,"privAdmin":1}
+57.0	singleton	{"anyPriv":"row","open":"row","privUser":"row","privAdmin":"System.QueryException:List has no rows for assignment to SObject"}
+57.0	userLookup	{"selfLookup":1,"self":true,"inside":1,"outside":1}
+58.0	beforeAfter	{"after":{"open":1,"privUser":1,"privAdmin":1},"inside":{"open":1,"privUser":1,"privAdmin":0},"before":{"open":1,"privUser":1,"privAdmin":1}}
+58.0	helpers	{"insideInherited":0,"insideWithout":1,"insideWith":0,"outsideInherited":1,"outsideWithout":1,"outsideWith":1}
+58.0	inside	{"open":1,"privUser":1,"privAdmin":0}
+58.0	insideInsert	{"outsideInner":1,"insideInner":1}
+58.0	manualShare	{"open":1,"privUser":1,"privAdmin":1}
+58.0	nested	{"afterInner":{"open":1,"privUser":1,"privAdmin":0},"same":{"open":1,"privUser":1,"privAdmin":1}}
+58.0	outside	{"open":1,"privUser":1,"privAdmin":1}
+58.0	ownerTransfer	{"open":1,"privUser":1,"privAdmin":1}
+58.0	singleton	{"anyPriv":"row","open":"row","privUser":"row","privAdmin":"System.QueryException:List has no rows for assignment to SObject"}
+58.0	userLookup	{"selfLookup":1,"self":true,"inside":1,"outside":1}
+59.0	beforeAfter	{"after":{"open":1,"privUser":1,"privAdmin":1},"inside":{"open":1,"privUser":1,"privAdmin":0},"before":{"open":1,"privUser":1,"privAdmin":1}}
+59.0	helpers	{"insideInherited":0,"insideWithout":1,"insideWith":0,"outsideInherited":1,"outsideWithout":1,"outsideWith":1}
+59.0	inside	{"open":1,"privUser":1,"privAdmin":0}
+59.0	insideInsert	{"outsideInner":1,"insideInner":1}
+59.0	manualShare	{"open":1,"privUser":1,"privAdmin":1}
+59.0	nested	{"afterInner":{"open":1,"privUser":1,"privAdmin":0},"same":{"open":1,"privUser":1,"privAdmin":1}}
+59.0	outside	{"open":1,"privUser":1,"privAdmin":1}
+59.0	ownerTransfer	{"open":1,"privUser":1,"privAdmin":1}
+59.0	singleton	{"anyPriv":"row","open":"row","privUser":"row","privAdmin":"System.QueryException:List has no rows for assignment to SObject"}
+59.0	userLookup	{"selfLookup":1,"self":true,"inside":1,"outside":1}
+60.0	beforeAfter	{"after":{"open":1,"privUser":1,"privAdmin":1},"inside":{"open":1,"privUser":1,"privAdmin":0},"before":{"open":1,"privUser":1,"privAdmin":1}}
+60.0	helpers	{"insideInherited":0,"insideWithout":1,"insideWith":0,"outsideInherited":1,"outsideWithout":1,"outsideWith":1}
+60.0	inside	{"open":1,"privUser":1,"privAdmin":0}
+60.0	insideInsert	{"outsideInner":1,"insideInner":1}
+60.0	manualShare	{"open":1,"privUser":1,"privAdmin":1}
+60.0	nested	{"afterInner":{"open":1,"privUser":1,"privAdmin":0},"same":{"open":1,"privUser":1,"privAdmin":1}}
+60.0	outside	{"open":1,"privUser":1,"privAdmin":1}
+60.0	ownerTransfer	{"open":1,"privUser":1,"privAdmin":1}
+60.0	singleton	{"anyPriv":"row","open":"row","privUser":"row","privAdmin":"System.QueryException:List has no rows for assignment to SObject"}
+60.0	userLookup	{"selfLookup":1,"self":true,"inside":1,"outside":1}
+61.0	beforeAfter	{"after":{"open":1,"privUser":1,"privAdmin":1},"inside":{"open":1,"privUser":1,"privAdmin":0},"before":{"open":1,"privUser":1,"privAdmin":1}}
+61.0	helpers	{"insideInherited":0,"insideWithout":1,"insideWith":0,"outsideInherited":1,"outsideWithout":1,"outsideWith":1}
+61.0	inside	{"open":1,"privUser":1,"privAdmin":0}
+61.0	insideInsert	{"outsideInner":1,"insideInner":1}
+61.0	manualShare	{"open":1,"privUser":1,"privAdmin":1}
+61.0	nested	{"afterInner":{"open":1,"privUser":1,"privAdmin":0},"same":{"open":1,"privUser":1,"privAdmin":1}}
+61.0	outside	{"open":1,"privUser":1,"privAdmin":1}
+61.0	ownerTransfer	{"open":1,"privUser":1,"privAdmin":1}
+61.0	singleton	{"anyPriv":"row","open":"row","privUser":"row","privAdmin":"System.QueryException:List has no rows for assignment to SObject"}
+61.0	userLookup	{"selfLookup":1,"self":true,"inside":1,"outside":1}
+63.0	beforeAfter	{"after":{"open":1,"privUser":1,"privAdmin":1},"inside":{"open":1,"privUser":1,"privAdmin":0},"before":{"open":1,"privUser":1,"privAdmin":1}}
+63.0	helpers	{"insideInherited":0,"insideWithout":1,"insideWith":0,"outsideInherited":1,"outsideWithout":1,"outsideWith":1}
+63.0	inside	{"open":1,"privUser":1,"privAdmin":0}
+63.0	insideInsert	{"outsideInner":1,"insideInner":1}
+63.0	manualShare	{"open":1,"privUser":1,"privAdmin":1}
+63.0	nested	{"afterInner":{"open":1,"privUser":1,"privAdmin":0},"same":{"open":1,"privUser":1,"privAdmin":1}}
+63.0	outside	{"open":1,"privUser":1,"privAdmin":1}
+63.0	ownerTransfer	{"open":1,"privUser":1,"privAdmin":1}
+63.0	singleton	{"anyPriv":"row","open":"row","privUser":"row","privAdmin":"System.QueryException:List has no rows for assignment to SObject"}
+63.0	userLookup	{"selfLookup":1,"self":true,"inside":1,"outside":1}
+64.0	beforeAfter	{"after":{"open":1,"privUser":1,"privAdmin":1},"inside":{"open":1,"privUser":1,"privAdmin":0},"before":{"open":1,"privUser":1,"privAdmin":1}}
+64.0	helpers	{"insideInherited":0,"insideWithout":1,"insideWith":0,"outsideInherited":1,"outsideWithout":1,"outsideWith":1}
+64.0	inside	{"open":1,"privUser":1,"privAdmin":0}
+64.0	insideInsert	{"outsideInner":1,"insideInner":1}
+64.0	manualShare	{"open":1,"privUser":1,"privAdmin":1}
+64.0	nested	{"afterInner":{"open":1,"privUser":1,"privAdmin":0},"same":{"open":1,"privUser":1,"privAdmin":1}}
+64.0	outside	{"open":1,"privUser":1,"privAdmin":1}
+64.0	ownerTransfer	{"open":1,"privUser":1,"privAdmin":1}
+64.0	singleton	{"anyPriv":"row","open":"row","privUser":"row","privAdmin":"System.QueryException:List has no rows for assignment to SObject"}
+64.0	userLookup	{"selfLookup":1,"self":true,"inside":1,"outside":1}
+65.0	beforeAfter	{"after":{"open":1,"privUser":1,"privAdmin":1},"inside":{"open":1,"privUser":1,"privAdmin":0},"before":{"open":1,"privUser":1,"privAdmin":1}}
+65.0	helpers	{"insideInherited":0,"insideWithout":1,"insideWith":0,"outsideInherited":1,"outsideWithout":1,"outsideWith":1}
+65.0	inside	{"open":1,"privUser":1,"privAdmin":0}
+65.0	insideInsert	{"outsideInner":1,"insideInner":1}
+65.0	manualShare	{"open":1,"privUser":1,"privAdmin":1}
+65.0	nested	{"afterInner":{"open":1,"privUser":1,"privAdmin":0},"same":{"open":1,"privUser":1,"privAdmin":1}}
+65.0	outside	{"open":1,"privUser":1,"privAdmin":1}
+65.0	ownerTransfer	{"open":1,"privUser":1,"privAdmin":1}
+65.0	singleton	{"anyPriv":"row","open":"row","privUser":"row","privAdmin":"System.QueryException:List has no rows for assignment to SObject"}
+65.0	userLookup	{"selfLookup":1,"self":true,"inside":1,"outside":1}
+68.0	beforeAfter	{"after":{"open":1,"privUser":1,"privAdmin":1},"inside":{"open":1,"privUser":1,"privAdmin":0},"before":{"open":1,"privUser":1,"privAdmin":1}}
+68.0	helpers	{"insideInherited":0,"insideWithout":0,"insideWith":0,"outsideInherited":1,"outsideWithout":1,"outsideWith":1}
+68.0	inside	{"open":1,"privUser":1,"privAdmin":0}
+68.0	insideInsert	{"outsideInner":1,"insideInner":1}
+68.0	manualShare	{"open":1,"privUser":1,"privAdmin":1}
+68.0	nested	{"afterInner":{"open":1,"privUser":1,"privAdmin":0},"same":{"open":1,"privUser":1,"privAdmin":1}}
+68.0	outside	{"open":1,"privUser":1,"privAdmin":1}
+68.0	ownerTransfer	{"open":1,"privUser":1,"privAdmin":1}
+68.0	singleton	{"anyPriv":"row","open":"row","privUser":"row","privAdmin":"System.QueryException:List has no rows for assignment to SObject"}
+68.0	userLookup	{"selfLookup":1,"self":true,"inside":1,"outside":1}

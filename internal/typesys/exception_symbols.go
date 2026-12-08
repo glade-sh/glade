@@ -22,22 +22,33 @@ func StandardExceptionTypeNames() []string {
 	return names
 }
 
+// StandardExceptionName returns the canonical, unqualified spelling of a System exception.
+func StandardExceptionName(name string) (string, bool) {
+	canonical, _, ok := lookupStandardException(name)
+	return canonical, ok
+}
+
 // StandardExceptionParent accepts unqualified or System-qualified platform names.
 // Source declarations resolve their own inheritance before using this catalog.
 func StandardExceptionParent(name string) (string, bool) {
+	_, parent, ok := lookupStandardException(name)
+	return parent, ok
+}
+
+func lookupStandardException(name string) (canonical, parent string, ok bool) {
 	name = strings.TrimSpace(name)
 	if prefix, rest, qualified := strings.Cut(name, "."); qualified {
 		if !strings.EqualFold(prefix, "System") {
-			return "", false
+			return "", "", false
 		}
 		name = rest
 	}
 	for known, parent := range standardExceptionParents {
 		if strings.EqualFold(name, known) {
-			return parent, true
+			return known, parent, true
 		}
 	}
-	return "", false
+	return "", "", false
 }
 
 var standardExceptionParents = map[string]string{

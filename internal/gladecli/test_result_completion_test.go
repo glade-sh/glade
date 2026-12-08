@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"path/filepath"
 	"strings"
@@ -92,7 +93,7 @@ func TestGracefulStopCompletedProjectWriterRoutes(t *testing.T) {
 							if route == "failed" {
 								previous := completedStopReport()
 								previous.Suites[0].Cases[0].Status = testreport.StatusFail
-								if err := writeLastFailedTests(root, previous); err != nil {
+								if err := writeLastFailedTests(root, previous, nil); err != nil {
 									t.Fatal(err)
 								}
 							}
@@ -160,5 +161,26 @@ func assertCompletedResultOutput(t *testing.T, data []byte, format, status strin
 	var extra any
 	if err := decoder.Decode(&extra); err != io.EOF {
 		t.Fatalf("extra output after terminal report: %v; %s", err, data)
+	}
+}
+
+func TestGracefulStopBeforeEmptyFailedHistoryOutput(t *testing.T) {
+	for _, cause := range []error{context.Canceled, context.DeadlineExceeded} {
+		for _, format := range []string{"json", "console"} {
+			t.Run(cause.Error()+"/"+format, func(t *testing.T) {
+				base, cancel := discoveryStopContext(t, cause)
+				ctx := &discoveryCheckpointContext{Context: base, armed: true, remaining: 1, cancel: cancel, afterCheck: true}
+				var output bytes.Buffer
+				args := []string{"--project", t.TempDir(), "--last-failed", "--no-progress"}
+				if format == "json" {
+					args = append(args, "--json")
+				}
+				_, err := runTest(ctx, args, &output, io.Discard)
+				if !errors.Is(err, cause) {
+					t.Fatalf("err = %v, output = %s", err, &output)
+				}
+				assertDiscoveryStoppedOutput(t, output.Bytes(), format)
+			})
+		}
 	}
 }

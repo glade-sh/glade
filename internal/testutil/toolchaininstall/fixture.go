@@ -1,6 +1,8 @@
 package toolchaininstall
 
 import (
+	"os"
+	"os/exec"
 	"path/filepath"
 	"testing"
 )
@@ -10,6 +12,7 @@ func sourceFixture(t *testing.T, src string) []string {
 	files := []string{
 		"go.mod",
 		"third_party/lwc/compile.mjs",
+		"third_party/lwc/package-lock.json",
 		"third_party/lwc/node_modules/@lwc/compiler/index.js",
 		"third_party/lwc/node_modules/@lwc/engine-dom/dist/index.js",
 		"lwcruntime/src/experience/cmsDeliveryApi.mjs",
@@ -23,25 +26,48 @@ func sourceFixture(t *testing.T, src string) []string {
 	for _, rel := range files {
 		writeFile(t, filepath.Join(src, filepath.FromSlash(rel)), rel, 0o644)
 	}
-	writeFile(t, filepath.Join(src, "third_party/lwc/compile.mjs"), `import fs from 'node:fs';
+	WriteLWCPinFixture(t, src)
+	return files
+}
+
+func mockCompiler(t *testing.T) {
+	t.Helper()
+	node, err := exec.LookPath("node")
+	if err != nil {
+		return
+	}
+	bin := t.TempDir()
+	mock := filepath.Join(bin, "mock-compiler.mjs")
+	writeFile(t, filepath.Join(bin, "node"), `#!/bin/sh
+case "$1" in
+  */third_party/lwc/compile.mjs)
+    shift
+    exec "$GLADE_TEST_REAL_NODE" "$GLADE_TEST_MOCK_COMPILER" "$@"
+    ;;
+esac
+exec "$GLADE_TEST_REAL_NODE" "$@"
+`, 0o755)
+	writeFile(t, mock, `import fs from 'node:fs';
 import path from 'node:path';
-const cfg = JSON.parse(fs.readFileSync(0, 'utf8'));
+import readline from 'node:readline';
+const lines = readline.createInterface({input: process.stdin})[Symbol.asyncIterator]();
+const cfg = JSON.parse((await lines.next()).value);
 const share = path.join(process.env.XDG_DATA_HOME, 'glade');
 fs.readFileSync(path.join(share, 'editor/vscode-glade.vsix'));
-if (process.argv.includes('--salesforce-import-references')) {
- process.stdout.write('[]');
-} else {
- const emit = out => {
+process.stdout.write('[]\n');
+await lines.next();
+const emit = out => {
   const file = path.join(out, 'c/ready/ready.js');
   fs.mkdirSync(path.dirname(file), {recursive: true});
   fs.writeFileSync(file, "export default 'ready';");
   return {'c/ready': {moduleKey:'c/ready', tag:'c-ready', file}};
- };
- const bundles = Object.fromEntries(Object.entries(cfg.bundleOutDirs || {}).map(([key,out]) => [key,{modules:emit(out)}]));
- process.stdout.write(JSON.stringify({modules:emit(cfg.outDir), bundles}));
-}
+};
+const bundles = Object.fromEntries(Object.entries(cfg.bundleOutDirs || {}).map(([key,out]) => [key,{modules:emit(out)}]));
+process.stdout.write(JSON.stringify({modules:emit(cfg.outDir), bundles}));
 `, 0o644)
-	return files
+	t.Setenv("GLADE_TEST_REAL_NODE", node)
+	t.Setenv("GLADE_TEST_MOCK_COMPILER", mock)
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 }
 
 // realTempDir returns t.TempDir() with symlinks resolved. On macOS TMPDIR is

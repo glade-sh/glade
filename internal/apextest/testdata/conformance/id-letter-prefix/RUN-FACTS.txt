@@ -1,0 +1,13 @@
+Native saved Apex test VersionProbed7c4dfe42fd6.probe in the default Developer
+shape. The wrapper and IdLetterProbe dependencies are the original sources
+for anonfixture-12cd357f7d08582e29be577a from tier2-priority-20261124.jsonl
+in the oracle input bundle at 5e7b784dda71579b7352d8def6bc0c7f79e1c78f.
+
+The normalized native API 50 through 53 rows and the API 54 boundary
+control come from an archived campaign branch at
+b5082a7219cf7fb1f0565a58e8ca3bacf6304c9b. The probe fingerprint is
+67aabc94286c1d1ed516e8124ee2263bd10acea6371c38346fba10607d405b01
+and the shape fingerprint is
+9306345101b8b8ab3e6e5554889fcebf4f49c41ec089366b7581759b8436a721.
+The native debug stream encodes the pipe delimiter as &#124;. The
+oracle masks Account-shaped synthetic strings as <id>.

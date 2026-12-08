@@ -1,0 +1,13 @@
+public with sharing class G2ContactFlow{{.Major}} {
+    private static String readOne(Id contactId) {
+        Flow.Interview interview = Flow.Interview.createInterview('G2_Find_Contact_{{.Major}}',
+            new Map<String, Object>{'TargetId' => String.valueOf(contactId)});
+        interview.start();
+        Object found = interview.getVariableValue('FoundId');
+        if (found == null) return 'empty';
+        return String.valueOf(found) == String.valueOf(contactId) ? 'match' : 'different';
+    }
+    public static String observe(Id readableContactId, Id hiddenContactId) {
+        return 'readable=' + readOne(readableContactId) + ',hidden=' + readOne(hiddenContactId);
+    }
+}

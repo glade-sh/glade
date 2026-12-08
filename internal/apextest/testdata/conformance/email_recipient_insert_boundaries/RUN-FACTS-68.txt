@@ -1,0 +1,4 @@
+Native saved test RuntimeMessageBoundaryProbe.observe at API 68.0.
+Retained manifest probe remaining-f97538c278343d63774f8553 matched both source files.
+The source/shape-bound native row has verified scratch deletion.
+Native ledger blob: ef72fb8a39e2aa7a81ab720227531455fda8b6be.

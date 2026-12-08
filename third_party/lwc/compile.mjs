@@ -97,20 +97,6 @@ function transformTemplate(source, filename, namespace, name, apiVersion, capabi
     throw error;
   }
   validateLegacyDynamicDirective(result, source, filename, namespace, name, apiVersion, capabilities);
-  const unsupportedDetailsName = result.warnings?.find(
-    (warning) => warning.code === 1057 && warning.message.includes("name is not valid attribute for details")
-  );
-  if (apiVersion < 67) {
-    if (unsupportedDetailsName) {
-      throw new Error(unsupportedDetailsName.message);
-    }
-    // @lwc/compiler 9.x stopped emitting the warning while still accepting
-    // the markup. Keep Glade's version gate explicit until the compiler
-    // exposes a version-aware diagnostic again.
-    if (/<details\b[^>]*\bname\s*=/i.test(source)) {
-      throw new Error("name is not valid attribute for details before API version 67.0");
-    }
-  }
   return result;
 }
 
@@ -291,10 +277,10 @@ function compileBundle(bundleDir, bundleName, namespace, outDir, apiVersion, mod
   // imports before copying them to the output.
   const checkDynamicImports = (ast, sourcePath) => {
     if (sourcePath !== jsPath || (!fs.existsSync(htmlPath) && !isCustomRenderComponent(jsPath))) {
-      validateDynamicModuleImports(ast, capabilities, namespace);
+      validateDynamicModuleImports(ast, capabilities);
     }
   };
-  const { firstGraphQLFailure, entryAST } = preflightBundleImports(bundleDir, bundleName, apiVersion, moduleAvailability, configuredProperties, salesforceImports, lightningModules, namespace, checkDynamicImports);
+  const { firstGraphQLFailure, entryAST, availabilityError } = preflightBundleImports(bundleDir, bundleName, apiVersion, moduleAvailability, configuredProperties, salesforceImports, lightningModules, namespace, checkDynamicImports);
   // Recreate a rejected GraphQL or dynamic-import error in the original
   // validation route so its public error stack retains the same shape,
   // without retaining every AST.
@@ -308,6 +294,7 @@ function compileBundle(bundleDir, bundleName, namespace, outDir, apiVersion, mod
     checkDynamicImports(ast, sourcePath);
   });
   if (!fs.existsSync(htmlPath) && !isCustomRenderComponent(jsPath)) {
+    if (availabilityError) throw availabilityError;
     return compileUtilityModule(bundleDir, bundleName, namespace, outDir, apiVersion, capabilities, localModules);
   }
 
@@ -340,7 +327,8 @@ function compileBundle(bundleDir, bundleName, namespace, outDir, apiVersion, mod
   }
 
   const jsSource = fs.readFileSync(jsPath, "utf8");
-  validateDynamicModuleImports(entryAST, capabilities, namespace);
+  validateDynamicModuleImports(entryAST, capabilities);
+  if (availabilityError) throw availabilityError;
   const jsResult = transformJavaScript(jsSource, jsPath, namespace, bundleName, apiVersion, capabilities);
   const jsCode = rewriteComponentShadowReads(rewriteStylesheetImports(jsResult.code, bundleName), namespace);
 
@@ -357,20 +345,16 @@ function compileBundle(bundleDir, bundleName, namespace, outDir, apiVersion, mod
   };
 }
 
-// Native rows reject a nonliteral dynamic import and a literal naming a local
-// module when the bundle lacks lightning__dynamicComponent. A literal naming a
-// platform module has no captured row, so it keeps the earlier behavior.
-function validateDynamicModuleImports(ast, capabilities, namespace) {
+// Native rows reject dynamic imports without lightning__dynamicComponent,
+// including literals naming local and platform modules.
+function validateDynamicModuleImports(ast, capabilities) {
   if (capabilities.includes("lightning__dynamicComponent")) return;
-  const isLocal = (specifier) => specifier.startsWith("c/") || specifier.startsWith(`${namespace}/`);
   walkAST(ast, (node) => {
-    const source = node.type === "ImportExpression" ? node.source :
-      node.type === "CallExpression" && node.callee?.type === "Import" ? node.arguments[0] : null;
-    if (!source) return;
-    const literal = source.type === "StringLiteral" || source.type === "Literal" ? source.value :
-      source.type === "TemplateLiteral" && source.expressions.length === 0 ? source.quasis[0].value.cooked : null;
-    if (typeof literal === "string" && !isLocal(literal)) return;
-    throw new Error("LWC1503: Dynamic imports are not allowed.");
+    if (node.type === "ImportExpression" ||
+        (node.type === "CallExpression" && node.callee?.type === "Import")) {
+      const { line, column } = node.loc.start;
+      throw deploymentDiagnostic("Dynamic imports are not allowed.", { line, column: column + 1 });
+    }
   });
 }
 
@@ -572,6 +556,7 @@ function stylesheetDeploymentError(error, source, filename, namespace, name, api
 
 function preflightBundleImports(bundleDir, bundleName, apiVersion, availability, configuredProperties, salesforceImports, lightningModules, namespace, extraCheck) {
   let firstGraphQLFailure;
+  let availabilityError;
   // Retain only the entry AST for the template-side dynamic import check.
   let entryAST;
   const entryPath = path.join(bundleDir, `${bundleName}.js`);
@@ -656,10 +641,10 @@ function preflightBundleImports(bundleDir, bundleName, apiVersion, availability,
         return;
       }
       if (range.since && apiVersion < range.since) {
-        throw new Error(`LWC module "${specifier}" requires API version ${range.since}.0 or later; bundle uses ${apiVersion}.0`);
+        availabilityError ??= new Error(`The API version of this bundle must be set to '${range.since}' or later to use component 'markup://${specifier.replace("/", ":")}'`);
       }
       if (range.until && apiVersion >= range.until) {
-        throw new Error(`LWC module "${specifier}" is unavailable at API version ${apiVersion}.0`);
+        availabilityError ??= new Error(`LWC module "${specifier}" is unavailable at API version ${apiVersion}.0`);
       }
     });
     // A later preflight error must retain precedence over an earlier GraphQL
@@ -674,7 +659,7 @@ function preflightBundleImports(bundleDir, bundleName, apiVersion, availability,
       }
     }
   });
-  return { firstGraphQLFailure, entryAST };
+  return { firstGraphQLFailure, entryAST, availabilityError };
 }
 
 function deploymentDiagnostic(message, location) {

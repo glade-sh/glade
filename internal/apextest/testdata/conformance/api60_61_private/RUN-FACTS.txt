@@ -1,0 +1,13 @@
+
+## Answer (G-60-61-05, pair 60->61)
+
+- private_override: IDENTICAL sides on a current org. The guide's
+  60.0-side rule ("if a subclass declares an instance method with the
+  same signature as a private method in one of its superclasses, the
+  subclass method overrides the private method", Apex Developer Guide
+  p.67) is NOT observable: at BOTH 60.0 and 61.0 the platform rejects
+  the probe at compile with "Non-virtual, non-abstract methods cannot
+  be overridden: String PrivateOverride.Child.who()". The rows pin the
+  rejection at both versions; the 61.0 statement is already enforced
+  for the whole window.
+- priv_ctl: the packet's control (compiles and runs at both).

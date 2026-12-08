@@ -1,0 +1,7 @@
+source_api	method	route	source	expected
+62.0	compareEditRows	@IsTest / with sharing	FilteredContactTest.compareEditRows -> ProbeSelector.observe	org.tsv:2
+62.0	compareRows	@IsTest / with sharing	FilteredContactTest.compareRows -> ProbeSelector.observe	org.tsv:3
+67.0	compareEditRows	@IsTest / with sharing	FilteredContactTest.compareEditRows -> ProbeSelector.observe	org.tsv:4
+67.0	compareRows	@IsTest / with sharing	FilteredContactTest.compareRows -> ProbeSelector.observe	org.tsv:5
+68.0	compareEditRows	@IsTest / with sharing	FilteredContactTest.compareEditRows -> ProbeSelector.observe	org.tsv:6
+68.0	compareRows	@IsTest / with sharing	FilteredContactTest.compareRows -> ProbeSelector.observe	org.tsv:7

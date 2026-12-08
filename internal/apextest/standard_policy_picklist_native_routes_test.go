@@ -156,3 +156,48 @@ func TestStandardPolicyPicklistNamedApexNativeRoutes(t *testing.T) {
 		})
 	}
 }
+
+// Native F6 bucket 8df03b8470 (complete.jsonl:35436) observes missing Lead
+// picklist tokens at API 50.0. The same saved Apex probe on a Developer
+// scratch org confirms the boundary for Lead and Contact at APIs 56 and 57.
+func TestIdentityPicklistFieldAvailabilityNativeConformance(t *testing.T) {
+	const fixture = "testdata/conformance/standard_policy_picklist_routes"
+	probe, err := os.ReadFile(filepath.Join(fixture, "Case251PicklistProbe67.cls"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, api := range []string{"50.0", "56.0", "57.0", "62.0"} {
+		t.Run(api, func(t *testing.T) {
+			root := t.TempDir()
+			classes := filepath.Join(root, "force-app/main/default/classes")
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"67.0"}`)
+			writeFile(t, filepath.Join(root, "config", "project-scratch-def.json"), `{"edition":"Developer"}`)
+			meta := fmt.Sprintf(`<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>%s</apiVersion><status>Active</status></ApexClass>`, api)
+			writeFile(t, filepath.Join(classes, "Case251PicklistProbe67.cls"), string(probe))
+			writeFile(t, filepath.Join(classes, "Case251PicklistProbe67.cls-meta.xml"), meta)
+			const testClass = "IdentityPicklistAvailabilityTest"
+			writeFile(t, filepath.Join(classes, testClass+".cls"), `@IsTest private class IdentityPicklistAvailabilityTest {
+				@IsTest static void probe() {
+					System.assert(false, 'CASE251START' + new Case251PicklistProbe67().getObserved());
+				}
+			}`)
+			writeFile(t, filepath.Join(classes, testClass+".cls-meta.xml"), meta)
+			run := Run(loadTestIndex(t, root), Options{SelectedClasses: []string{testClass}, NoDiskCache: true, Parallelism: 1})
+			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 || run.Suites[0].Cases[0].Problem == nil {
+				t.Fatalf("missing test observation: %+v", run.Summary())
+			}
+			_, payload, found := strings.Cut(run.Suites[0].Cases[0].Problem.Message, "CASE251START")
+			var observed map[string]string
+			if !found || json.Unmarshal([]byte(payload), &observed) != nil {
+				t.Fatalf("missing picklist observation: %+v", run.Suites[0].Cases[0].Problem)
+			}
+			for _, field := range []string{"Lead.Pronouns", "Lead.GenderIdentity", "Contact.Pronouns", "Contact.GenderIdentity"} {
+				value, present := observed[field]
+				wantMissing := api == "50.0" || api == "56.0"
+				if !present || wantMissing && value != "ERROR:System.NullPointerException" || !wantMissing && (value == "" || strings.HasPrefix(value, "ERROR:")) {
+					t.Errorf("%s at source API %s: %q", field, api, value)
+				}
+			}
+		})
+	}
+}

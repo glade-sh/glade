@@ -1,0 +1,90 @@
+id	api	route	observation
+schema-KnowledgeArticle	50.0	rest-describe	{\"fields\":{\"IsGeneratedByLlm\":false},\"http_status\":200}
+schema-KnowledgeArticle	51.0	rest-describe	{\"fields\":{\"IsGeneratedByLlm\":false},\"http_status\":200}
+schema-KnowledgeArticle	52.0	rest-describe	{\"fields\":{\"IsGeneratedByLlm\":false},\"http_status\":200}
+schema-KnowledgeArticle	53.0	rest-describe	{\"fields\":{\"IsGeneratedByLlm\":false},\"http_status\":200}
+schema-KnowledgeArticle	54.0	rest-describe	{\"fields\":{\"IsGeneratedByLlm\":false},\"http_status\":200}
+schema-KnowledgeArticle	55.0	rest-describe	{\"fields\":{\"IsGeneratedByLlm\":false},\"http_status\":200}
+schema-KnowledgeArticle	56.0	rest-describe	{\"fields\":{\"IsGeneratedByLlm\":false},\"http_status\":200}
+schema-KnowledgeArticle	57.0	rest-describe	{\"fields\":{\"IsGeneratedByLlm\":false},\"http_status\":200}
+schema-KnowledgeArticle	58.0	rest-describe	{\"fields\":{\"IsGeneratedByLlm\":false},\"http_status\":200}
+schema-KnowledgeArticle	59.0	rest-describe	{\"fields\":{\"IsGeneratedByLlm\":true},\"http_status\":200}
+schema-KnowledgeArticle	60.0	rest-describe	{\"fields\":{\"IsGeneratedByLlm\":true},\"http_status\":200}
+schema-KnowledgeArticle	61.0	rest-describe	{\"fields\":{\"IsGeneratedByLlm\":true},\"http_status\":200}
+schema-KnowledgeArticle	62.0	rest-describe	{\"fields\":{\"IsGeneratedByLlm\":true},\"http_status\":200}
+schema-KnowledgeArticle	63.0	rest-describe	{\"fields\":{\"IsGeneratedByLlm\":true},\"http_status\":200}
+schema-KnowledgeArticle	64.0	rest-describe	{\"fields\":{\"IsGeneratedByLlm\":true},\"http_status\":200}
+schema-KnowledgeArticle	65.0	rest-describe	{\"fields\":{\"IsGeneratedByLlm\":true},\"http_status\":200}
+schema-KnowledgeArticle	66.0	rest-describe	{\"fields\":{\"IsGeneratedByLlm\":true},\"http_status\":200}
+schema-KnowledgeArticle	67.0	rest-describe	{\"fields\":{\"IsGeneratedByLlm\":true},\"http_status\":200}
+schema-KnowledgeArticle	68.0	rest-describe	{\"fields\":{\"IsGeneratedByLlm\":true},\"http_status\":200}
+schema-KnowledgeArticleVersion	50.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":false,\"NextReviewDate\":false},\"http_status\":200}
+schema-KnowledgeArticleVersion	51.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":false,\"NextReviewDate\":false},\"http_status\":200}
+schema-KnowledgeArticleVersion	52.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":false,\"NextReviewDate\":false},\"http_status\":200}
+schema-KnowledgeArticleVersion	53.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":false,\"NextReviewDate\":false},\"http_status\":200}
+schema-KnowledgeArticleVersion	54.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":false,\"NextReviewDate\":false},\"http_status\":200}
+schema-KnowledgeArticleVersion	55.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":false,\"NextReviewDate\":false},\"http_status\":200}
+schema-KnowledgeArticleVersion	56.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":false,\"NextReviewDate\":false},\"http_status\":200}
+schema-KnowledgeArticleVersion	57.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":false,\"NextReviewDate\":false},\"http_status\":200}
+schema-KnowledgeArticleVersion	58.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":false,\"NextReviewDate\":true},\"http_status\":200}
+schema-KnowledgeArticleVersion	59.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+schema-KnowledgeArticleVersion	60.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+schema-KnowledgeArticleVersion	61.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+schema-KnowledgeArticleVersion	62.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+schema-KnowledgeArticleVersion	63.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+schema-KnowledgeArticleVersion	64.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+schema-KnowledgeArticleVersion	65.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+schema-KnowledgeArticleVersion	66.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+schema-KnowledgeArticleVersion	67.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+schema-KnowledgeArticleVersion	68.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+schema-Knowledge__kav	50.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":false,\"NextReviewDate\":false},\"http_status\":200}
+schema-Knowledge__kav	51.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":false,\"NextReviewDate\":false},\"http_status\":200}
+schema-Knowledge__kav	52.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":false,\"NextReviewDate\":false},\"http_status\":200}
+schema-Knowledge__kav	53.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":false,\"NextReviewDate\":false},\"http_status\":200}
+schema-Knowledge__kav	54.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":false,\"NextReviewDate\":false},\"http_status\":200}
+schema-Knowledge__kav	55.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":false,\"NextReviewDate\":false},\"http_status\":200}
+schema-Knowledge__kav	56.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":false,\"NextReviewDate\":false},\"http_status\":200}
+schema-Knowledge__kav	57.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":false,\"NextReviewDate\":false},\"http_status\":200}
+schema-Knowledge__kav	58.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":false,\"NextReviewDate\":true},\"http_status\":200}
+schema-Knowledge__kav	59.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+schema-Knowledge__kav	60.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+schema-Knowledge__kav	61.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+schema-Knowledge__kav	62.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+schema-Knowledge__kav	63.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+schema-Knowledge__kav	64.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+schema-Knowledge__kav	65.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+schema-Knowledge__kav	66.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+schema-Knowledge__kav	67.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+schema-Knowledge__kav	68.0	rest-describe	{\"fields\":{\"LargeLanguageModel\":true,\"NextReviewDate\":true},\"http_status\":200}
+gate-rest-depth	50.0	rest-query	{\"rest_error\":[{\"errorCode\":\"MALFORMED_QUERY\",\"message\":\"SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.\"}]}
+gate-rest-depth	51.0	rest-query	{\"rest_error\":[{\"errorCode\":\"MALFORMED_QUERY\",\"message\":\"SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.\"}]}
+gate-rest-depth	52.0	rest-query	{\"rest_error\":[{\"errorCode\":\"MALFORMED_QUERY\",\"message\":\"SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.\"}]}
+gate-rest-depth	53.0	rest-query	{\"rest_error\":[{\"errorCode\":\"MALFORMED_QUERY\",\"message\":\"SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.\"}]}
+gate-rest-depth	54.0	rest-query	{\"rest_error\":[{\"errorCode\":\"MALFORMED_QUERY\",\"message\":\"SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.\"}]}
+gate-rest-depth	55.0	rest-query	{\"rest_error\":[{\"errorCode\":\"MALFORMED_QUERY\",\"message\":\"SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.\"}]}
+gate-rest-depth	56.0	rest-query	{\"rest_error\":[{\"errorCode\":\"MALFORMED_QUERY\",\"message\":\"SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.\"}]}
+gate-rest-depth	57.0	rest-query	{\"rest_error\":[{\"errorCode\":\"MALFORMED_QUERY\",\"message\":\"SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.\"}]}
+gate-rest-depth	58.0	rest-query	[{\"Contacts\":null,\"Name\":\"Sample Account for Entitlements\",\"attributes\":{\"type\":\"Account\",\"url\":\"/services/data/v58.0/sobjects/Account/<id>\"}}]
+gate-rest-depth	59.0	rest-query	[{\"Contacts\":null,\"Name\":\"Sample Account for Entitlements\",\"attributes\":{\"type\":\"Account\",\"url\":\"/services/data/v59.0/sobjects/Account/<id>\"}}]
+gate-rest-depth	60.0	rest-query	[{\"Contacts\":null,\"Name\":\"Sample Account for Entitlements\",\"attributes\":{\"type\":\"Account\",\"url\":\"/services/data/v60.0/sobjects/Account/<id>\"}}]
+gate-rest-depth	61.0	rest-query	[{\"Contacts\":null,\"Name\":\"Sample Account for Entitlements\",\"attributes\":{\"type\":\"Account\",\"url\":\"/services/data/v61.0/sobjects/Account/<id>\"}}]
+gate-rest-depth	62.0	rest-query	[{\"Contacts\":null,\"Name\":\"Sample Account for Entitlements\",\"attributes\":{\"type\":\"Account\",\"url\":\"/services/data/v62.0/sobjects/Account/<id>\"}}]
+gate-rest-depth	63.0	rest-query	[{\"Contacts\":null,\"Name\":\"Sample Account for Entitlements\",\"attributes\":{\"type\":\"Account\",\"url\":\"/services/data/v63.0/sobjects/Account/<id>\"}}]
+gate-rest-depth	64.0	rest-query	[{\"Contacts\":null,\"Name\":\"Sample Account for Entitlements\",\"attributes\":{\"type\":\"Account\",\"url\":\"/services/data/v64.0/sobjects/Account/<id>\"}}]
+gate-rest-depth	65.0	rest-query	[{\"Contacts\":null,\"Name\":\"Sample Account for Entitlements\",\"attributes\":{\"type\":\"Account\",\"url\":\"/services/data/v65.0/sobjects/Account/<id>\"}}]
+gate-rest-depth	66.0	rest-query	[{\"Contacts\":null,\"Name\":\"Sample Account for Entitlements\",\"attributes\":{\"type\":\"Account\",\"url\":\"/services/data/v66.0/sobjects/Account/<id>\"}}]
+gate-rest-depth	67.0	rest-query	[{\"Contacts\":null,\"Name\":\"Sample Account for Entitlements\",\"attributes\":{\"type\":\"Account\",\"url\":\"/services/data/v67.0/sobjects/Account/<id>\"}}]
+gate-rest-depth	68.0	rest-query	[{\"Contacts\":null,\"Name\":\"Sample Account for Entitlements\",\"attributes\":{\"type\":\"Account\",\"url\":\"/services/data/v68.0/sobjects/Account/<id>\"}}]
+tooling-tests_plain	64.0	tooling-rest	{\"http_status\":200}
+tooling-tests_testlevel	64.0	tooling-rest	{\"http_status\":400}
+tooling-tests_showall	64.0	tooling-rest	{\"http_status\":200}
+gate-rest-root-id	57.0	rest-query	{\"rest_error\":[{\"message\":\"SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.\",\"errorCode\":\"MALFORMED_QUERY\"}]}
+gate-rest-root-id	58.0	rest-query	[{\"attributes\":{\"type\":\"Account\",\"url\":\"/services/data/v58.0/sobjects/Account/<id>\"},\"Id\":\"<id>\",\"Contacts\":null}]
+gate-rest-root-id	64.0	rest-query	[{\"attributes\":{\"type\":\"Account\",\"url\":\"/services/data/v64.0/sobjects/Account/<id>\"},\"Id\":\"<id>\",\"Contacts\":null}]
+gate-rest-root-id	68.0	rest-query	[{\"attributes\":{\"type\":\"Account\",\"url\":\"/services/data/v68.0/sobjects/Account/<id>\"},\"Id\":\"<id>\",\"Contacts\":null}]
+gate-rest-root-id-headerless	57.0	rest-query-headerless	{\"rest_error\":[{\"message\":\"SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.\",\"errorCode\":\"MALFORMED_QUERY\"}]}
+gate-rest-root-id-headerless	58.0	rest-query-headerless	[{\"attributes\":{\"type\":\"Account\",\"url\":\"/services/data/v58.0/sobjects/Account/<id>\"},\"Id\":\"<id>\",\"Contacts\":null}]
+gate-rest-extra-from	57.0	rest-query	{\"rest_error\":[{\"message\":\"SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.\",\"errorCode\":\"MALFORMED_QUERY\"}]}
+gate-rest-extra-from	58.0	rest-query	[{\"attributes\":{\"type\":\"Account\",\"url\":\"/services/data/v58.0/sobjects/Account/<id>\"},\"Name\":\"Sample Account for Entitlements\",\"Contacts\":null}]
+gate-rest-extra-from	64.0	rest-query	[{\"attributes\":{\"type\":\"Account\",\"url\":\"/services/data/v64.0/sobjects/Account/<id>\"},\"Name\":\"Sample Account for Entitlements\",\"Contacts\":null}]
+gate-rest-extra-from	68.0	rest-query	[{\"attributes\":{\"type\":\"Account\",\"url\":\"/services/data/v68.0/sobjects/Account/<id>\"},\"Name\":\"Sample Account for Entitlements\",\"Contacts\":null}]

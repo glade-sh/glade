@@ -1,0 +1,9 @@
+api	case	group_type	status	errors
+62.0	omit	Regular	400	"[{""message"":""Required fields are missing: [ContentWorkspacePermissionId]"",""errorCode"":""REQUIRED_FIELD_MISSING"",""fields"":[""ContentWorkspacePermissionId""]}]"
+62.0	null	Regular	400	"[{""message"":""Required fields are missing: [ContentWorkspacePermissionId]"",""errorCode"":""REQUIRED_FIELD_MISSING"",""fields"":[""ContentWorkspacePermissionId""]}]"
+62.0	control	Regular	201	[]
+62.0	orggroup	Organization	400	"[{""message"":""You can only add individual users or public groups as library members"",""errorCode"":""CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"",""fields"":[]},{""message"":""Required fields are missing: [ContentWorkspacePermissionId]"",""errorCode"":""REQUIRED_FIELD_MISSING"",""fields"":[""ContentWorkspacePermissionId""]}]"
+67.0	omit	Regular	400	"[{""message"":""Required fields are missing: [ContentWorkspacePermissionId]"",""errorCode"":""REQUIRED_FIELD_MISSING"",""fields"":[""ContentWorkspacePermissionId""]}]"
+67.0	null	Regular	400	"[{""message"":""Required fields are missing: [ContentWorkspacePermissionId]"",""errorCode"":""REQUIRED_FIELD_MISSING"",""fields"":[""ContentWorkspacePermissionId""]}]"
+67.0	control	Regular	201	[]
+67.0	orggroup	Organization	400	"[{""message"":""You can only add individual users or public groups as library members"",""errorCode"":""CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"",""fields"":[]},{""message"":""Required fields are missing: [ContentWorkspacePermissionId]"",""errorCode"":""REQUIRED_FIELD_MISSING"",""fields"":[""ContentWorkspacePermissionId""]}]"

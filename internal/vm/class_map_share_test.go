@@ -226,6 +226,30 @@ func TestCloneRuntimeFrozenSharedCopiesWhenAliasesDiverge(t *testing.T) {
 	}
 }
 
+func TestCloneRuntimeFrozenSharedCopiesWhenSavedAPIVersionsDiverge(t *testing.T) {
+	base := New(nil)
+	if err := base.RegisterClass(Class{
+		Name:            "Registry",
+		Namespace:       "pkg",
+		APIVersion:      "50.0",
+		SavedAPIVersion: "21.0",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	short := base.Classes["Registry"]
+	short.SavedAPIVersion = "20.0"
+	base.Classes["Registry"] = short
+	base.FreezeClassLookup()
+
+	planned := copyClassMapSharedStaticsWithPlan(base.Classes, base.sharedClassCopyPlan)
+	frozen := base.CloneRuntimeFrozenShared(nil)
+	for _, name := range []string{"Registry", "pkg.Registry"} {
+		if got, want := frozen.Classes[name].SavedAPIVersion, planned[name].SavedAPIVersion; got != want {
+			t.Errorf("frozen clone %s saved API = %q, planned clone = %q", name, got, want)
+		}
+	}
+}
+
 func TestCloneRuntimeFrozenSharedMatchesFreshMachine(t *testing.T) {
 	fresh := New(nil)
 	if err := registerClassMapShareClasses(fresh, 32); err != nil {

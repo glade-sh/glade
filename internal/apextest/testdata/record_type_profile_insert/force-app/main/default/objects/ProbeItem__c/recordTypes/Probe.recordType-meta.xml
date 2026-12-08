@@ -1,0 +1,5 @@
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Probe</fullName>
+    <active>true</active>
+    <label>Probe</label>
+</RecordType>

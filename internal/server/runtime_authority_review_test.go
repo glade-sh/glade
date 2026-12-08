@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
+
+	"github.com/glade-sh/glade/internal/testutil/toolchaininstall"
 )
 
 func TestRuntimeServingRequiresSourceAuthority(t *testing.T) {
@@ -29,7 +31,8 @@ func TestRuntimeServingRequiresSourceAuthority(t *testing.T) {
 		write(project, rel, "project-asset")
 		write(managed, rel, "managed-asset")
 	}
-	for _, rel := range []string{"third_party/lwc/compile.mjs", "third_party/lwc/node_modules/@lwc/compiler/index.js", "lwcruntime/src/shims/lds-cache.mjs", "lwcruntime/src/lightning/button.mjs"} {
+	toolchaininstall.WriteLWCPinFixture(t, managed)
+	for _, rel := range []string{"third_party/lwc/node_modules/@lwc/compiler/index.js", "lwcruntime/src/shims/lds-cache.mjs", "lwcruntime/src/lightning/button.mjs"} {
 		write(managed, rel, "fixture")
 	}
 	t.Chdir(project)

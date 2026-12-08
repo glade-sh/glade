@@ -30,6 +30,7 @@ func TestKnowledgeFeatureIsNotReportedUnread(t *testing.T) {
 	}
 }
 
+// NATIVE ../apextest/testdata/conformance/g2p_knowledge/org.tsv:3-40 anonymous 50.0-68.0.
 // Scratch definitions distinguish the Knowledge license feature and setting.
 func TestKnowledgeScratchOrgSettingControlsFeature(t *testing.T) {
 	cases := []struct {
@@ -39,6 +40,7 @@ func TestKnowledgeScratchOrgSettingControlsFeature(t *testing.T) {
 		{"feature_only", `{"features":["Knowledge"]}`, false},
 		{"disabled", `{"features":["Knowledge"],"settings":{"knowledgeSettings":{"enableKnowledge":false}}}`, false},
 		{"setting_only", `{"features":[],"settings":{"knowledgeSettings":{"enableKnowledge":true}}}`, true},
+		{"developer_setting_only", `{"edition":"Developer","settings":{"knowledgeSettings":{"enableKnowledge":true}}}`, true},
 		{"both", `{"features":["Knowledge"],"settings":{"knowledgeSettings":{"enableKnowledge":true}}}`, true},
 	}
 	for _, tc := range cases {
@@ -51,14 +53,11 @@ func TestKnowledgeScratchOrgSettingControlsFeature(t *testing.T) {
 			if err := os.WriteFile(filepath.Join(dir, "project-scratch-def.json"), []byte(tc.definition), 0600); err != nil {
 				t.Fatal(err)
 			}
-			got := false
-			for _, feature := range OrgShapeFeatures(root) {
-				if feature == "Knowledge" {
-					got = true
+			features := OrgShapeFeatures(root)
+			for _, name := range []string{"Knowledge", "KnowledgeEnabled"} {
+				if got := slices.Contains(features, name); got != tc.want {
+					t.Errorf("%s present=%t, want %t", name, got, tc.want)
 				}
-			}
-			if got != tc.want {
-				t.Fatalf("knowledge enabled=%v, want %v", got, tc.want)
 			}
 		})
 	}

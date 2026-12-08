@@ -24,9 +24,10 @@ type LazyClassSet struct {
 }
 
 type lazyClass struct {
-	set   *LazyClassSet
-	key   string
-	build func() Class
+	set          *LazyClassSet
+	key          string
+	canonicalKey string // Shared with the set's name index and frozen lookups.
+	build        func() Class
 
 	mu    sync.Mutex
 	built atomic.Pointer[builtLazyClass]
@@ -70,25 +71,26 @@ func (s *LazyClassSet) Add(header Class, build func() Class) (Class, bool) {
 	if _, exists := s.byLower[lower]; exists || name != strings.TrimSpace(name) {
 		return Class{}, false
 	}
-	lc := &lazyClass{set: s, key: name, build: build}
+	lc := &lazyClass{set: s, key: name, canonicalKey: lower, build: build}
 	s.byLower[lower] = lc
 	s.all = append(s.all, lc)
 	return Class{
-		SourceUnit:   header.SourceUnit,
-		PlatformType: header.PlatformType,
-		Name:         header.Name,
-		Namespace:    header.Namespace,
-		APIVersion:   header.APIVersion,
-		SuperClass:   header.SuperClass,
-		Interfaces:   header.Interfaces,
-		Access:       header.Access,
-		Modifiers:    header.Modifiers,
-		IsAbstract:   header.IsAbstract,
-		IsInterface:  header.IsInterface,
-		IsTest:       header.IsTest,
-		Nested:       header.Nested,
-		Dependency:   header.Dependency,
-		lazy:         lc,
+		SourceUnit:      header.SourceUnit,
+		PlatformType:    header.PlatformType,
+		Name:            header.Name,
+		Namespace:       header.Namespace,
+		APIVersion:      header.APIVersion,
+		SavedAPIVersion: header.SavedAPIVersion,
+		SuperClass:      header.SuperClass,
+		Interfaces:      header.Interfaces,
+		Access:          header.Access,
+		Modifiers:       header.Modifiers,
+		IsAbstract:      header.IsAbstract,
+		IsInterface:     header.IsInterface,
+		IsTest:          header.IsTest,
+		Nested:          header.Nested,
+		Dependency:      header.Dependency,
+		lazy:            lc,
 	}, true
 }
 

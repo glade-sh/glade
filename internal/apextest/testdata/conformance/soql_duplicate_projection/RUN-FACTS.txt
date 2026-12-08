@@ -1,0 +1,7 @@
+Captured on 2026-11-26 in a Developer scratch org. The anonymous route ran
+through sf apex run at APIs 62.0, 67.0 and 68.0. Saved @IsTest classes at
+the same source versions each asserted the anonymous observations using
+Database.query. All three saved tests passed.
+
+The replay compares the exact QueryException message and verifies that a
+single qualified field and a separate parent field remain accepted.

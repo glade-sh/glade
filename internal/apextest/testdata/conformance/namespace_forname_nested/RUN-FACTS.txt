@@ -1,0 +1,7 @@
+2026-12-01 recapture: INCONCLUSIVE
+Requested APIs: 50.0-61.0, 63.0-66.0 and 68.0.
+Sources: classes/NsVis.cls, classes/NsVisTest.cls and anon/a.apex.
+The anonymous and test probes must execute in the same namespace as NsVis.
+All eight configured Dev Hubs returned zero NamespaceRegistry records and
+an empty Organization.NamespacePrefix. They cannot provision the namespaced
+scratch org required to reproduce these routes. No rows were added.

@@ -216,3 +216,57 @@ func BenchmarkRequestFileDigestWarmProject(b *testing.B) {
 		}
 	}
 }
+
+// Each validation boundary can use its own observation to confirm a shared
+// hit. A same-size rewrite with restored mtime must still invalidate that hit.
+func TestRequestFileDigestSharedHitAndRestoredMtime(t *testing.T) {
+	skipWithoutStamps(t)
+	trustedClock(t)
+	path := filepath.Join(t.TempDir(), "A.cls")
+	original := []byte("public class A {}")
+	updated := []byte("public class B {}")
+	if err := os.WriteFile(path, original, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	reads := countReads(t, path)
+	if got, err := currentFileDigest(path); err != nil || got != sha256.Sum256(original) {
+		t.Fatalf("initial digest %x, %v", got, err)
+	}
+
+	stats := 0
+	observe := func(path string) (filestamp.Stamp, bool) {
+		stats++
+		return filestamp.Stat(path)
+	}
+	previous := requestDigestStatHook.Swap(&observe)
+	t.Cleanup(func() { requestDigestStatHook.Store(previous) })
+
+	var request requestFileDigests
+	for range 2 {
+		if got, err := request.digest(path); err != nil || got != sha256.Sum256(original) {
+			t.Fatalf("cached digest %x, %v", got, err)
+		}
+	}
+	if stats != 2 || *reads != 1 {
+		t.Fatalf("two cached lookups used %d stats and %d total reads, want 2 stats and 1 total read", stats, *reads)
+	}
+
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctimeTick(t, path)
+	if err := os.WriteFile(path, updated, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(path, info.ModTime(), info.ModTime()); err != nil {
+		t.Fatal(err)
+	}
+	var nextRequest requestFileDigests
+	if got, err := nextRequest.digest(path); err != nil || got != sha256.Sum256(updated) {
+		t.Fatalf("rewritten digest %x, %v", got, err)
+	}
+	if *reads != 2 {
+		t.Fatalf("edited file yielded %d total reads, want a new read", *reads)
+	}
+}

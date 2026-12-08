@@ -3,6 +3,7 @@ package vm
 import (
 	"testing"
 
+	"github.com/glade-sh/glade/internal/sosl"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -155,5 +156,53 @@ System.assertEquals('Alpha', grouped[0].Name);
 	machine.EnableTestContext()
 	if _, err := machine.Execute(program); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// The native dc_nested row has a Contact without an AccountId. Also exercise
+// membership after a Contact acquires a lookup in the same transaction.
+func TestSOSLReturningSemiJoinReadsCurrentLookup(t *testing.T) {
+	program, err := CompileAnonymous(`
+Account a = new Account(Name='Copper first');
+Account b = new Account(Name='Copper second');
+insert new List<Account>{a, b};
+Contact child = new Contact(LastName='Child');
+insert child;
+String q = 'FIND {Copper} RETURNING Account(Id WHERE Id IN (SELECT AccountId FROM Contact))';
+// NATIVE dc_nested sosl_search_matrix/org.tsv:174 anonymous 50.0
+System.assertEquals(0, Search.query(q)[0].size());
+child.AccountId = b.Id;
+update child;
+List<SObject> hits = Search.query(q)[0];
+System.assertEquals(1, hits.size());
+System.assertEquals(b.Id, hits[0].Id);
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	machine := New(nil)
+	org := storage.NewOrgState()
+	storage.EnsureStandardObject(&org, "Account")
+	storage.EnsureStandardObject(&org, "Contact")
+	machine.SetOrg(&org)
+	if _, err := machine.Execute(program); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestCaseSnippetPreservesOtherFieldSnippets(t *testing.T) {
+	record := storage.Record{Object: "Case", Fields: map[string]storage.Value{
+		"Subject":     storage.StringValue("copper qzx"),
+		"Description": storage.StringValue("extra copper"),
+	}}
+	snippet, fields := soslSnippetsForRecord(record, true, []sosl.SearchTerm{{Text: "copper"}})
+	// NATIVE snip_case sosl_search_matrix/org.tsv:258 anonymous 50.0
+	if snippet != "<mark>copper</mark> qzx" {
+		t.Errorf("default snippet = %q", snippet)
+	}
+	for field, want := range map[string]string{"Subject": "", "Description": "extra copper"} {
+		if value := fields.Map[mapKey(String(field))]; value.Kind != ValueString || value.Text != want {
+			t.Errorf("%s snippet = %#v, want %q", field, value, want)
+		}
 	}
 }

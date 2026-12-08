@@ -1,0 +1,83 @@
+create_api	read_api	query	status	media_type	record_count	locator	csv	code	message
+47.0	47.0		200	text/csv	2	null	Id/first/second	-	-
+47.0	47.0	locator=<issued>	200	text/csv	1	null	Id/second	-	-
+47.0	47.0	locator=<issued>&maxRecords=1	200	text/csv	1	null	Id/second	-	-
+47.0	47.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+47.0	48.0		200	text/csv	2	null	Id/first/second	-	-
+47.0	48.0	locator=<issued>	200	text/csv	1	null	Id/second	-	-
+47.0	48.0	locator=<issued>&maxRecords=1	200	text/csv	1	null	Id/second	-	-
+47.0	48.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+47.0	49.0		200	text/csv	2	null	Id/first/second	-	-
+47.0	49.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+47.0	50.0		409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+47.0	50.0	maxRecords=1	409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+47.0	65.0		409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+47.0	65.0	maxRecords=1	409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+48.0	47.0		200	text/csv	2	null	Id/first/second	-	-
+48.0	47.0	locator=<issued>	200	text/csv	1	null	Id/second	-	-
+48.0	47.0	locator=<issued>&maxRecords=1	200	text/csv	1	null	Id/second	-	-
+48.0	47.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+48.0	48.0		200	text/csv	2	null	Id/first/second	-	-
+48.0	48.0	locator=<issued>	200	text/csv	1	null	Id/second	-	-
+48.0	48.0	locator=<issued>&maxRecords=1	200	text/csv	1	null	Id/second	-	-
+48.0	48.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+48.0	49.0		200	text/csv	2	null	Id/first/second	-	-
+48.0	49.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+48.0	50.0		409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+48.0	50.0	maxRecords=1	409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+49.0	47.0		200	text/csv	2	null	Id/first/second	-	-
+49.0	47.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+49.0	48.0		200	text/csv	2	null	Id/first/second	-	-
+49.0	48.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+49.0	49.0		200	text/csv	2	null	Id/first/second	-	-
+49.0	49.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+49.0	50.0		409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+49.0	50.0	maxRecords=1	409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+49.0	65.0		409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+49.0	65.0	maxRecords=1	409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+50.0	47.0		409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+50.0	47.0	maxRecords=1	409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+50.0	48.0		409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+50.0	48.0	maxRecords=1	409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+50.0	49.0		409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+50.0	49.0	maxRecords=1	409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+50.0	50.0		200	text/csv	2	null	Id/first/second	-	-
+50.0	50.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+50.0	51.0		200	text/csv	2	null	Id/first/second	-	-
+50.0	51.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+50.0	65.0		200	text/csv	2	null	Id/first/second	-	-
+50.0	65.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+51.0	50.0		200	text/csv	2	null	Id/first/second	-	-
+51.0	50.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+51.0	51.0		200	text/csv	2	null	Id/first/second	-	-
+51.0	51.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+51.0	65.0		200	text/csv	2	null	Id/first/second	-	-
+51.0	65.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+65.0	47.0		409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+65.0	47.0	locator=<issued>	409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+65.0	47.0	locator=<issued>&maxRecords=1	409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+65.0	47.0	maxRecords=1	409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+65.0	49.0		409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+65.0	49.0	maxRecords=1	409	application/json	-	-	-	CONFLICT	The API version must match the version that was specified in the request that created the job.
+65.0	50.0		200	text/csv	2	null	Id/first/second	-	-
+65.0	50.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+65.0	51.0		200	text/csv	2	null	Id/first/second	-	-
+65.0	51.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+65.0	65.0		200	text/csv	2	null	Id/first/second	-	-
+65.0	65.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+65.0	66.0		200	text/csv	2	null	Id/first/second	-	-
+65.0	66.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+65.0	68.0		200	text/csv	2	null	Id/first/second	-	-
+65.0	68.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+66.0	65.0		200	text/csv	2	null	Id/first/second	-	-
+66.0	65.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+66.0	66.0		200	text/csv	2	null	Id/first/second	-	-
+66.0	66.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+66.0	68.0		200	text/csv	2	null	Id/first/second	-	-
+66.0	68.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+68.0	65.0		200	text/csv	2	null	Id/first/second	-	-
+68.0	65.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+68.0	66.0		200	text/csv	2	null	Id/first/second	-	-
+68.0	66.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-
+68.0	68.0		200	text/csv	2	null	Id/first/second	-	-
+68.0	68.0	maxRecords=1	200	text/csv	1	issued	Id/first	-	-

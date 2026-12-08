@@ -250,8 +250,15 @@ func TestGracefulStopConnectedPartialErrorAndRejection(t *testing.T) {
 				if err := json.Unmarshal(stdout.Bytes(), &envelope); err != nil || envelope.Status != "stopped" || envelope.ExitCode != 1 || envelope.Summary.Passed != 1 || envelope.Summary.Total != 1 {
 					t.Fatalf("lost completed-only partial result: err=%v stdout=%s", err, stdout.String())
 				}
-			} else if stdout.Len() != 0 || !strings.Contains(stderr.String(), "deliberately failed response") {
-				t.Fatalf("accepted failed run result: stdout=%s stderr=%s", stdout.String(), stderr.String())
+			} else {
+				if !strings.Contains(stderr.String(), "deliberately failed response") {
+					t.Fatalf("accepted failed run result: stdout=%s stderr=%s", stdout.String(), stderr.String())
+				}
+				requireCommandJSONFailure(t, stdout.Bytes(), "test", stderr.String())
+				result := requireCommandJSON(t, stdout.Bytes(), "test", 1)
+				if len(result.Summary) != 0 || len(result.Data) != 0 {
+					t.Fatalf("rejected daemon result escaped into stdout: %s", &stdout)
+				}
 			}
 		})
 	}
@@ -319,4 +326,49 @@ func assertGracefulStopEnvelope(t *testing.T, output []byte) {
 			t.Fatalf("unexpected final method: %#v", testCase)
 		}
 	}
+}
+
+func TestGracefulStopAfterFailedAssertion(t *testing.T) {
+	fixture := newDaemonEquivalenceFixture(t, daemonEquivalenceScenario{classes: map[string]string{
+		"FailingTest": `@IsTest private class FailingTest {
+			@IsTest static void fails() { System.assertEquals(1, 2); }
+		}`,
+	}})
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	perfPath := filepath.Join(t.TempDir(), "perf.json")
+	var stdout bytes.Buffer
+	progress := &stopAtTestsCompleteWriter{cancel: cancel}
+	args := []string{"test", "--project", fixture.projectRoot, "--json", "--progress-json", "--perf-json", perfPath}
+	code := Run(ctx, args, &stdout, progress)
+	if ctx.Err() == nil {
+		t.Fatal("did not observe tests complete")
+	}
+	if code != 1 {
+		t.Errorf("exit=%d stdout=%s stderr=%s", code, &stdout, progress)
+	}
+	result := requireCommandJSON(t, stdout.Bytes(), "test", 1)
+	if result.Status != "stopped" || string(result.Summary["failed"]) != "1" {
+		t.Errorf("missing stopped result with the failed assertion: %s", &stdout)
+	}
+	data, err := os.ReadFile(perfPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var perf runPerfSummary
+	if err := json.Unmarshal(data, &perf); err != nil || perf.ExitCode != 1 || perf.Status != "stopped" || perf.Summary.Failed != 1 {
+		t.Errorf("incorrect stopped performance report: %s (%v)", data, err)
+	}
+}
+
+type stopAtTestsCompleteWriter struct {
+	bytes.Buffer
+	cancel context.CancelFunc
+}
+
+func (w *stopAtTestsCompleteWriter) Write(p []byte) (int, error) {
+	if bytes.Contains(p, []byte(`"label":"tests complete"`)) {
+		w.cancel()
+	}
+	return w.Buffer.Write(p)
 }

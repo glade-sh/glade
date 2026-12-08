@@ -108,8 +108,7 @@ func TestCase174OverloadControls(t *testing.T) {
 
 func case174ControlVM(t *testing.T, version, group, context string) *VM {
 	t.Helper()
-	org := testDataOrg()
-	storage.EnsureDeterministicPlatformData(&org)
+	org := recordAccessPlatformSeed().Clone()
 	storage.EnsureStandardObject(&org, "Order")
 	org.APIVersion = version
 	profileName := "Standard User"
@@ -228,8 +227,7 @@ func TestCase174AnonymousSystemControls(t *testing.T) {
 	}
 }
 
-// Replays the exact native loop, including query order and all USER_MODE shape
-// observations: case174_overload_controls/org.tsv:74-115 and adjacent twins.
+// Replay the native shape loop in query order for both access modes.
 func TestCase174CapturedUserShapeLoop(t *testing.T) {
 	root := "../apextest/testdata/conformance/case174_overload_controls/"
 	native, err := os.ReadFile(root + "anonymous.apex")
@@ -247,7 +245,8 @@ func TestCase174CapturedUserShapeLoop(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		for _, group := range []string{"std-object", "std-global", "min-object", "min-global", "admin"} {
 			api, group := api, group
 			t.Run(api+"/"+group, func(t *testing.T) {
@@ -266,20 +265,21 @@ func TestCase174CapturedUserShapeLoop(t *testing.T) {
 				source.Write(native)
 				count := 0
 				nativeAPI := api
-				if api == "68.0" {
+				// Only the std-object shape loop has literal API 68 evidence.
+				if api == "68.0" && group != "std-object" {
 					nativeAPI = "67.0"
 				}
 				for _, row := range rows[1:] {
-					if row[0] != nativeAPI || row[1] != group || row[2] != "anonymous" || row[5] != "user" || row[3] == "cold" || row[3] == "sequence" {
+					if row[0] != nativeAPI || row[1] != group || row[2] != "anonymous" || row[3] == "cold" || row[3] == "sequence" {
 						continue
 					}
-					key := row[3] + "|USER|" + row[4]
+					key := strings.Join([]string{row[3], strings.ToUpper(row[5]), row[4]}, "|")
 					want := strings.ReplaceAll(row[6], "'", "\\'")
 					fmt.Fprintf(&source, "System.assertEquals('%s',String.valueOf(out.get('%s')),'%s');", want, key, key)
 					count++
 				}
-				if count == 0 {
-					t.Fatal("missing native rows")
+				if count != 48 {
+					t.Fatalf("got %d native shape rows, want 48", count)
 				}
 				prog, err := CompileAnonymousWithOptions(source.String(), CompileOptions{APIVersion: api})
 				if err != nil {

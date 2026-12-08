@@ -158,3 +158,34 @@ for (Database.SaveResult r : rs) { System.assertEquals(%t, r.isSuccess()); }
 		})
 	}
 }
+
+// Refused setup rows count toward governors, while the rollup pipeline applies
+// the same validation boundary as an ordinary insert of the surviving rows.
+func TestSetupInsertRowRefusalKeepsRollupValidationAt200Rows(t *testing.T) {
+	org := summaryValidationScopeOrg(false)
+	storage.EnsureStandardObject(&org, "ChatterExtension")
+	runSummaryValidationScope(t, org, "", `
+Account ordinaryParent = new Account(Name = 'Ordinary');
+Account mixedParent = new Account(Name = 'Mixed');
+insert new List<Account>{ordinaryParent, mixedParent};
+List<Line__c> ordinary = new List<Line__c>();
+List<SObject> mixed = new List<SObject>();
+for (Integer i = 0; i < 200; i++) {
+	ordinary.add(new Line__c(Account__c = ordinaryParent.Id));
+	mixed.add(new Line__c(Account__c = mixedParent.Id));
+}
+List<Database.SaveResult> ordinaryResults = Database.insert(ordinary, false);
+System.assertEquals(false, ordinaryResults[199].isSuccess(), 'ordinary row');
+mixed.add(Schema.getGlobalDescribe().get('ChatterExtension').newSObject());
+Integer statements = Limits.getDmlStatements();
+Integer submitted = Limits.getDmlRows();
+List<Database.SaveResult> results = Database.insert(mixed, false);
+System.assertEquals(201, results.size());
+System.assertEquals(false, results[199].isSuccess(), 'mixed row');
+System.assertEquals(ordinaryResults[199].getErrors()[0].getMessage(), results[199].getErrors()[0].getMessage());
+System.assertEquals('DML not allowed on ChatterExtension', results[200].getErrors()[0].getMessage());
+System.assertEquals(1, Limits.getDmlStatements() - statements);
+System.assertEquals(201, Limits.getDmlRows() - submitted);
+System.assertEquals(0, [SELECT COUNT() FROM Line__c]);
+`)
+}

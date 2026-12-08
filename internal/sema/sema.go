@@ -23,12 +23,12 @@ import (
 // SemanticABI identifies the behavior of semantic diagnostics, inference,
 // visibility, and exported types. Any change to those behaviors must bump this
 // value so persisted semantic results fail closed.
-const SemanticABI = "sema-v105"
+const SemanticABI = "sema-v106"
 
 // PlatformABI identifies the built-in Salesforce platform model consumed by
 // semantic analysis. Changes to built-in signatures, aliases, or visibility
 // must bump this value so persisted semantic results fail closed.
-const PlatformABI = "salesforce-platform-v82"
+const PlatformABI = "salesforce-platform-v83"
 
 type Result struct {
 	Project     typesys.ProjectInfo      `json:"project"`
@@ -63,7 +63,11 @@ const (
 )
 
 type Analyzer struct {
+	// nativeCallTokenRanges moves saved-class "Method does not exist" ranges
+	// to the method token (dependent-class reports only).
+	nativeCallTokenRanges              bool
 	anonymousCommunityCaseDeleteDenied bool
+	anonymousEnclosingMethods          map[string][]resolvedMember
 	known                              map[string]TypeReference
 	namedApexReferenceObjects          bool
 	canonicalNames                     *semaCanonicalNames
@@ -107,7 +111,7 @@ func AnalyzeOptionsFingerprint(opts AnalyzeOptions) string {
 		ExportTypes                    bool `json:"exportTypes"`
 		SuppressPerformanceDiagnostics bool `json:"suppressPerformanceDiagnostics"`
 	}{
-		Version:                        1,
+		Version:                        2,
 		Diagnostics:                    opts.Diagnostics,
 		ExportTypes:                    opts.ExportTypes,
 		SuppressPerformanceDiagnostics: opts.SuppressPerformanceDiagnostics,
@@ -180,6 +184,10 @@ func AnalyzeWithOptions(index typesys.Index, opts AnalyzeOptions) (result Result
 	return analyzer.analyzeWithOptions(index, opts, &recorder)
 }
 
+// SetNativeCallTokenRanges makes saved-class "Method does not exist or
+// incorrect signature" diagnostics point at the method token.
+func (a *Analyzer) SetNativeCallTokenRanges(on bool) { a.nativeCallTokenRanges = on }
+
 func (a *Analyzer) Analyze(index typesys.Index) (result Result) {
 	return a.AnalyzeWithOptions(index, AnalyzeOptions{Diagnostics: true, ExportTypes: true})
 }
@@ -201,6 +209,9 @@ func (a *Analyzer) analyzeWithOptions(index typesys.Index, opts AnalyzeOptions, 
 // incremental run. A nil run is the plain analysis.
 func (a *Analyzer) analyzeWithOptionsIncremental(index typesys.Index, opts AnalyzeOptions, recorder *perfRecorder, incr *incrementalRun) (result Result) {
 	a.prepareAnalysisContext(index, opts, recorder)
+	if incr != nil && incr.prev != nil {
+		a.sources.previousFacts = incr.prev.sourceFacts
+	}
 	enrichmentStarted := recorder.beginPhase()
 	index = prepareAnalysisIndexWithSources(index, a.sources)
 	if recorder != nil {
@@ -237,6 +248,7 @@ func (a *Analyzer) analyzeWithOptionsIncremental(index typesys.Index, opts Analy
 		result.Diagnostics = append(result.Diagnostics, sourceAPIVersionDiagnostics(index)...)
 		result.Diagnostics = append(result.Diagnostics, a.checkTriggers(index)...)
 		typeMemberState := buildSemaTypeMemberState(index, recorder, a.sources)
+		typeMemberState.anonymousEnclosingMethods = a.anonymousEnclosingMethods
 		a.typeMemberState = typeMemberState
 		result.Diagnostics = append(result.Diagnostics, a.checkDeclarationContracts(index, typeMemberState)...)
 		typeMemberView := typeMemberState.view()
@@ -246,7 +258,7 @@ func (a *Analyzer) analyzeWithOptionsIncremental(index typesys.Index, opts Analy
 		result.Diagnostics = append(result.Diagnostics, a.checkMethodParameters(index, typeMemberView)...)
 		result.Diagnostics = append(result.Diagnostics, a.checkAnnotations(index)...)
 		result.Diagnostics = append(result.Diagnostics, checkAnnotationCatalog(index)...)
-		result.Diagnostics = append(result.Diagnostics, checkAnnotationContracts(index)...)
+		result.Diagnostics = append(result.Diagnostics, checkAnnotationContracts(index, a.sources)...)
 		result.Diagnostics = append(result.Diagnostics, checkWebExposureContracts(index)...)
 		if incr != nil {
 			result.Diagnostics = append(result.Diagnostics, a.checkMethodBodiesIncremental(index, typeMemberView, recorder, incr)...)
@@ -283,6 +295,9 @@ func (a *Analyzer) analyzeWithOptionsIncremental(index typesys.Index, opts Analy
 	}
 	if incr != nil {
 		incr.finish()
+		if incr.snapshot != nil {
+			incr.snapshot.sourceFacts = a.sources.facts
+		}
 	}
 	if opts.ExportTypes {
 		exportStarted := recorder.beginPhase()
@@ -331,7 +346,10 @@ func prepareAnalysisIndex(index typesys.Index) typesys.Index {
 }
 
 func prepareAnalysisIndexWithSources(index typesys.Index, sources *semaSources) typesys.Index {
+	index = withSourceDiagnosticAPIVersions(index)
+	declared := index.Objects
 	index = enrichIndexWithProjectReferencedSchemaFieldsWithSources(index, sources)
+	index.Objects = semaWithCustomChangeEventObjects(index.Objects, declared)
 	index = enrichIndexWithSchemaDerivedObjects(index)
 	index = enrichIndexWithOrgShapeFields(index)
 	return index
@@ -624,7 +642,6 @@ func enrichIndexWithSchemaDerivedObjects(index typesys.Index) typesys.Index {
 		return index
 	}
 	index.Objects = schema.WithGeneratedHistoryObjects(index.Objects)
-	index.Objects = semaWithCustomChangeEventObjects(index.Objects)
 	out := make([]schema.Object, 0, len(index.Objects)*2)
 	seen := make(map[string]bool, len(index.Objects)*2)
 	for _, object := range index.Objects {
@@ -684,18 +701,10 @@ func semaEnrichSchemaObject(object schema.Object) schema.Object {
 }
 
 func semaShareObjectForSchemaObject(object schema.Object) (schema.Object, bool) {
-	if !strings.HasSuffix(normalizeName(object.Name), "__c") || object.CustomSettingsType != "" {
+	name := object.GeneratedShareName()
+	if name == "" {
 		return schema.Object{}, false
 	}
-	// Salesforce creates the custom-object share shape even when the local
-	// object metadata omits sharingModel/enableSharing. Treat an empty model as
-	// unknown metadata, not as evidence that the generated share object is
-	// absent. Preserve the existing exclusion for an explicit non-shareable
-	// model such as PublicReadWrite.
-	if !object.EnableSharing && object.SharingModel != "" && !semaShareCapableSharingModel(object.SharingModel) {
-		return schema.Object{}, false
-	}
-	name := strings.TrimSuffix(object.Name, "__c") + "__Share"
 	return schema.Object{
 		Name:         name,
 		Label:        object.Label + " Share",
@@ -707,15 +716,6 @@ func semaShareObjectForSchemaObject(object schema.Object) (schema.Object, bool) 
 			{Name: "RowCause", Type: "Picklist"},
 		},
 	}, true
-}
-
-func semaShareCapableSharingModel(sharingModel string) bool {
-	switch strings.ToLower(strings.TrimSpace(sharingModel)) {
-	case "private", "read", "publicreadonly", "readwrite":
-		return true
-	default:
-		return false
-	}
 }
 
 func semaAppendSchemaFieldIfMissing(fields []schema.Field, field schema.Field) []schema.Field {
@@ -910,7 +910,14 @@ func requiredMethodSignatures(model *semaTypeMemberView, typ typesys.TypeSymbol)
 	for _, iface := range interfaces {
 		out = append(out, collectRequiredMethods(model, iface, "interface", seen)...)
 	}
+	visited := map[string]bool{normalizeName(typ.Name): true}
 	for current := superClass; current != ""; {
+		// A class that extends itself, directly or through other classes, must
+		// not loop forever. The cycle is diagnosed elsewhere.
+		if visited[normalizeName(current)] {
+			break
+		}
+		visited[normalizeName(current)] = true
 		members, ok := model.lookup(normalizeName(current))
 		if !ok {
 			break
@@ -935,6 +942,14 @@ func requiredMethodSignatures(model *semaTypeMemberView, typ typesys.TypeSymbol)
 }
 
 func collectRequiredMethods(model *semaTypeMemberView, typeName, sourceKind string, seen map[string]bool) []methodRequirement {
+	// An interface list that reaches itself, as in "class X implements X",
+	// must not recurse until the stack overflows. The NUL prefix keeps the
+	// visit marker apart from method signature keys.
+	visitKey := "\x00visit/" + sourceKind + "/" + normalizeName(typeName)
+	if seen[visitKey] {
+		return nil
+	}
+	seen[visitKey] = true
 	members, _, ok := semaLookupTypeMembers(model, typeName)
 	if !ok {
 		return nil
@@ -979,8 +994,11 @@ func semaImplicitObjectInterfaceMethod(method typesys.MemberSymbol) bool {
 }
 
 func hasConcreteMethodSignature(model *semaTypeMemberView, typeName string, required typesys.MemberSymbol, requirePublic bool) bool {
-	for current := typeName; current != ""; {
-		members, ok := model.lookup(normalizeName(current))
+	seen := make(map[string]bool)
+	for current := typeName; current != "" && !seen[normalizeName(current)]; {
+		key := normalizeName(current)
+		seen[key] = true
+		members, ok := model.lookup(key)
 		if !ok {
 			return false
 		}
@@ -1175,7 +1193,7 @@ func orderedMethodFamilies(methods map[string][]typesys.MemberSymbol) [][]typesy
 
 func collectClassicForLocals(body string) []semaLocal {
 	var out []semaLocal
-	for _, match := range forHeaderPattern.FindAllStringSubmatchIndex(body, -1) {
+	for _, match := range semaForHeaderSubmatches(body) {
 		open := match[1] - 1
 		header, headerStart, ok := semaBalancedUntil(body, open, '(', ')')
 		if !ok {
@@ -1371,7 +1389,7 @@ func (a *Analyzer) collectSemaLocalDecl(typ typesys.TypeSymbol, member typesys.M
 		value := trimSemaArg(body, match[1], semaLocalInitializerEnd(body, match[1]))
 		bindings := scopes.flatAtCopy(value.start)
 		valueType := semaResolveConstructedExpressionType(model, typ.Name, value.text, bindings)
-		if valueType != "" && valueType != "null" && !(simpleIdentifierPattern.MatchString(strings.TrimSpace(value.text)) && semaPaymentFlowResponseAssignment(typ, member, model, resolvedTypeName, valueType)) && !semaAssignableToType(resolvedTypeName, valueType, model) && !semaSOQLSingletonAssignable(resolvedTypeName, valueType, value.text, model) && !semaChildRelationshipSingletonAssignable(resolvedTypeName, valueType, value.text, bindings, model) {
+		if valueType != "" && valueType != "null" && !(simpleIdentifierPattern.MatchString(strings.TrimSpace(value.text)) && semaPaymentFlowResponseAssignment(typ, model, resolvedTypeName, valueType)) && !semaAssignableToType(resolvedTypeName, valueType, model) && !semaSOQLSingletonAssignable(resolvedTypeName, valueType, value.text, model) && !semaChildRelationshipSingletonAssignable(resolvedTypeName, valueType, value.text, bindings, model) {
 			message := fmt.Sprintf("%s %q initializes %s local %q with %s", member.Kind, member.Name, typeName, name, valueType)
 			code := "GLADESEMA018"
 			message = semaRelationshipAssignmentMessage(resolvedTypeName, valueType, value.text, bindings, model, message)
@@ -1385,13 +1403,18 @@ func (a *Analyzer) collectSemaLocalDecl(typ typesys.TypeSymbol, member typesys.M
 				message = controllerMessage
 				code = visualforceControllerAssignmentCode
 			}
-			diagnostics = append(diagnostics, diagnostic.Diagnostic{
+			d := diagnostic.Diagnostic{
 				Severity: diagnostic.Error,
 				Code:     code,
 				Message:  message,
 				File:     typ.File,
 				Range:    semaRange(source, bodyOffset+value.start, bodyOffset+value.end),
-			})
+			}
+			if code == "GLADESEMA018" && strings.EqualFold(resolvedTypeName, "Integer") && strings.EqualFold(valueType, "String") {
+				position := semaPosition(source, bodyOffset+match[4])
+				d.NativePosition = &position
+			}
+			diagnostics = append(diagnostics, d)
 		}
 	}
 	diagnostics = append(diagnostics, scopes.declareLocal(typ, member, name, resolvedTypeName, visibleStart, scopeStart, scopeEnd, bodyOffset, source, match[4], match[5])...)
@@ -1664,8 +1687,8 @@ func newSemaBodyExpressionScan(body string) *semaBodyExpressionScan {
 		body:              body,
 		ignored:           newSemaIgnoredText(body),
 		localDeclMatches:  findSemaLocalDeclMatches(body),
-		assignmentMatches: assignmentPattern.FindAllStringSubmatchIndex(body, -1),
-		returnMatches:     returnPattern.FindAllStringSubmatchIndex(body, -1),
+		assignmentMatches: semaAssignmentMatches(body),
+		returnMatches:     semaReturnMatches(body),
 	}
 }
 
@@ -1774,7 +1797,7 @@ func (scan *semaBodyExpressionScan) expressions() []semaArg {
 		exprs = append(exprs, trimSemaArg(body, match[1], semaStatementEnd(body, match[1])))
 	}
 	for _, match := range scan.returnMatches {
-		if semaReturnMatchInIgnoredText(scan.ignored, match) {
+		if _, ok := semaReturnKeywordOffset(scan.ignored, match); !ok {
 			continue
 		}
 		if start, end, ok := semaReturnValueRange(match); ok {
@@ -1839,16 +1862,17 @@ func semaLooksLikeSOQLClauseKeyword(typeName string) bool {
 	}
 }
 
-func semaReturnMatchInIgnoredText(ignored *semaIgnoredText, match []int) bool {
+func semaReturnKeywordOffset(ignored *semaIgnoredText, match []int) (int, bool) {
 	body := ignored.body
 	if len(match) < 2 || match[0] < 0 || match[1] > len(body) {
-		return true
+		return 0, false
 	}
 	keyword := strings.Index(strings.ToLower(body[match[0]:match[1]]), "return")
 	if keyword < 0 {
-		return true
+		return 0, false
 	}
-	return ignored.contains(match[0] + keyword)
+	offset := match[0] + keyword
+	return offset, !ignored.contains(offset)
 }
 
 func (a *Analyzer) expressionTypeReferenceDiagnostics(typ typesys.TypeSymbol, member typesys.MemberSymbol, typeName string, start int, source string, seen map[string]bool, model *semaTypeMemberView) []diagnostic.Diagnostic {
@@ -2250,7 +2274,7 @@ func inferSemaMethodCallType(arg string, scope map[string]string, model *semaTyp
 		return typ
 	}
 	if receiverExpr, method, args, ok := splitLastSemaCall(arg); ok {
-		receiverType := semaTextReceiverType(receiverExpr, scope, model)
+		receiverType := semaTextCallReceiverType(receiverExpr, method, scope, model)
 		return semaResolvedCallReturnType(model, receiverType, method, args, scope, semaTextCallReceiverMode(receiverExpr, scope, model))
 	}
 	open := strings.Index(arg, "(")
@@ -2267,7 +2291,7 @@ func inferSemaMethodCallType(arg string, scope map[string]string, model *semaTyp
 		if !ok || method == "" {
 			return ""
 		}
-		receiverType := semaTextReceiverType(receiver, scope, model)
+		receiverType := semaTextCallReceiverType(receiver, method, scope, model)
 		return semaResolvedCallReturnType(model, receiverType, method, args, scope, semaTextCallReceiverMode(receiver, scope, model))
 	}
 	if currentType := scope[semaCurrentTypeScopeKey]; currentType != "" {
@@ -2286,7 +2310,7 @@ func inferSemaCallChainType(arg string, scope map[string]string, model *semaType
 	if !ok {
 		return "", false
 	}
-	receiverType := semaInitialCallReceiverType(base, scope, model)
+	receiverType := semaInitialCallReceiverType(base, calls[0].method, scope, model)
 	if receiverType == "" {
 		return "", true
 	}
@@ -2326,10 +2350,13 @@ func splitSemaCallChain(arg string) (string, []semaCallSegment, bool) {
 	return expr, calls, true
 }
 
-func semaInitialCallReceiverType(expr string, scope map[string]string, model *semaTypeMemberView) string {
+func semaInitialCallReceiverType(expr, method string, scope map[string]string, model *semaTypeMemberView) string {
 	expr = strings.TrimSpace(expr)
 	if expr == "" {
 		return ""
+	}
+	if selected := semaTextEventBusCallReceiver(expr, method, scope, model); selected != "" {
+		return selected
 	}
 	if typ := inferSemaArgTypeWithModel(expr, scope, model); typ != "" {
 		return typ
@@ -2345,6 +2372,23 @@ func semaInitialCallReceiverType(expr string, scope map[string]string, model *se
 		return members.name
 	}
 	return semaTextReceiverType(expr, scope, model)
+}
+
+func semaTextCallReceiverType(receiver, method string, scope map[string]string, model *semaTypeMemberView) string {
+	if selected := semaTextEventBusCallReceiver(receiver, method, scope, model); selected != "" {
+		return selected
+	}
+	return semaTextReceiverType(receiver, scope, model)
+}
+
+func semaTextEventBusCallReceiver(receiver, method string, scope map[string]string, model *semaTypeMemberView) string {
+	if !strings.EqualFold(receiver, "EventBus") || !strings.EqualFold(method, "publish") {
+		return ""
+	}
+	if _, bound := scope[normalizeName(receiver)]; bound {
+		return ""
+	}
+	return semaCompetingInheritedEventBusReceiver(model, scope[semaCurrentTypeScopeKey], receiver, method)
 }
 
 func semaTextReceiverType(receiver string, scope map[string]string, model *semaTypeMemberView) string {
@@ -2535,6 +2579,29 @@ func semaDatabaseDMLObjectCall(receiverType, method string, argTypes []string, m
 	return semaArgsMatchAny(params, argTypes, model)
 }
 
+// API 62 reports the rejected Database insert alias signature on both Apex routes.
+func semaUserInsertAliasDiagnostic(item diagnostic.Diagnostic, apiVersion, receiverType, method, receiverMode string, argTypes []string, model *semaTypeMemberView) diagnostic.Diagnostic {
+	if apiVersion != "62.0" || receiverMode != "class" || len(argTypes) != 2 {
+		return item
+	}
+	switch normalizeName(method) {
+	case "insertasync":
+		method = "insertAsync"
+	case "insertimmediate":
+		method = "insertImmediate"
+	default:
+		return item
+	}
+	if !strings.EqualFold(semaCanonicalPlatformAlias(receiverType), "Database") ||
+		!strings.EqualFold(semaQualifyStandardSObjectType(normalizeArrayType(argTypes[0]), model), "List<Schema.User>") ||
+		!strings.EqualFold(semaCanonicalAssignableType(argTypes[1]), "Database.DMLOptions") {
+		return item
+	}
+	item.Message = "Method does not exist or incorrect signature: void " + method + "(List<User>, Database.DMLOptions) from the type Database"
+	item.NativeMessage = item.Message
+	return item
+}
+
 func semaDatabaseUpsertObjectFieldCall(receiverType, method string, argTypes []string, model *semaTypeMemberView) bool {
 	if !strings.EqualFold(semaCanonicalPlatformAlias(receiverType), "Database") || normalizeName(method) != "upsert" || len(argTypes) < 2 {
 		return false
@@ -2619,8 +2686,8 @@ func semaCommonType(leftType, rightType string, model *semaTypeMemberView) strin
 		return leftType
 	case semaAssignableToType(rightType, leftType, model):
 		return rightType
-	case isSemaNumericType(leftType) && isSemaNumericType(rightType):
-		return semaNumericResultType(leftType, rightType)
+	case ir.IsNumericType(leftType) && ir.IsNumericType(rightType):
+		return ir.NumericResultType(leftType, rightType)
 	default:
 		return "Object"
 	}
@@ -3235,7 +3302,41 @@ func semaChainedCallReceiverWithWork(body string, callStart int, scope map[strin
 	if receiverType == "" {
 		return "", "", false
 	}
-	return receiverType, strings.TrimSpace(body[methodStart:methodEnd]), true
+	method := body[methodStart:methodEnd]
+	if (receiverType == "Schema.Address" || receiverType == "System.Address") && strings.EqualFold(method, "getState") {
+		group, getter, args, ok := splitLastSemaCall(receiverExpr)
+		if ok && strings.EqualFold(getter, "getDeliverToAddress") && len(args) == 0 {
+			if args, ok := callArgumentsAt(body, methodEnd); ok && len(args) == 0 {
+				receiverType = semaCartDeliveryStateAddressType(receiverType, inferSemaArgTypeWithModel(group, scope, model), model, currentType)
+			}
+		}
+	}
+	return receiverType, method, true
+}
+
+// Resolve the direct cart delivery getState() chain in the caller's API.
+// The catalog qualifies the getter as System.Address. API 66 retains the
+// unsupported record-getter diagnostic, while the price_controls and
+// calculator_route captures at 62, 67 and 68 use the compound value.
+func semaCartDeliveryStateAddressType(addressType, groupType string, model *semaTypeMemberView, callerType string) string {
+	if (addressType != "Schema.Address" && addressType != "System.Address") ||
+		!strings.EqualFold(groupType, "CartExtension.CartDeliveryGroup") || !model.namedApexReferenceObjects {
+		return addressType
+	}
+	caller, ok := model.lookupName(callerType)
+	if !ok {
+		return addressType
+	}
+	group, ok := model.lookupName(groupType)
+	if ok && group.platform {
+		switch caller.effectiveAPIVersion {
+		case "62.0", "67.0", "68.0":
+			return "System.Address"
+		case "66.0":
+			return "Schema.Address"
+		}
+	}
+	return addressType
 }
 
 func semaReceiverProbeIsBounded(expr string) bool {
@@ -3862,15 +3963,9 @@ func modifierName(modifier string) string {
 }
 
 func (a *Analyzer) exportKnownTypes() map[string]TypeReference {
-	keys := make([]string, 0, len(a.known))
-	for key := range a.known {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-
-	out := make(map[string]TypeReference, len(keys))
-	for _, key := range keys {
-		ref := a.known[key]
+	// Keys are normalized from ref.Name, so each exported name is unique.
+	out := make(map[string]TypeReference, len(a.known))
+	for _, ref := range a.known {
 		out[ref.Name] = ref
 	}
 	return out
@@ -3935,7 +4030,7 @@ type semaToken struct {
 }
 
 func constructorTypes(body string) []semaToken {
-	matches := constructorPattern.FindAllStringSubmatchIndex(body, -1)
+	matches := semaConstructorMatches(body)
 	out := make([]semaToken, 0, len(matches))
 	ignored := newSemaIgnoredText(body)
 	for _, match := range matches {
@@ -4117,7 +4212,7 @@ func inferSemaBinaryType(arg string, scope map[string]string) string {
 		if !ok {
 			continue
 		}
-		return semaIntegralResultType(inferSemaArgType(left, scope), inferSemaArgType(right, scope))
+		return ir.IntegralResultType(inferSemaArgType(left, scope), inferSemaArgType(right, scope))
 	}
 	for _, op := range []string{"==", "!=", "<=", ">=", "<", ">"} {
 		if _, _, ok := splitSemaBinary(arg, op); ok {
@@ -4134,19 +4229,11 @@ func inferSemaBinaryType(arg string, scope map[string]string) string {
 		if op == "+" && (strings.EqualFold(leftType, "String") || strings.EqualFold(rightType, "String")) {
 			return "String"
 		}
-		if isSemaNumericType(leftType) && isSemaNumericType(rightType) {
-			return semaNumericResultType(leftType, rightType)
+		if ir.IsNumericType(leftType) && ir.IsNumericType(rightType) {
+			return ir.NumericResultType(leftType, rightType)
 		}
 	}
 	return ""
-}
-
-func isSemaNumericType(typeName string) bool {
-	return strings.EqualFold(typeName, "Integer") || strings.EqualFold(typeName, "Long") || strings.EqualFold(typeName, "Decimal") || strings.EqualFold(typeName, "Double")
-}
-
-func isSemaIntegralType(typeName string) bool {
-	return strings.EqualFold(typeName, "Integer") || strings.EqualFold(typeName, "Long")
 }
 
 func isSemaConstructorCallAt(body string, start int) bool {

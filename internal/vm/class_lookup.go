@@ -7,6 +7,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/apexlang"
 	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
 )
@@ -33,6 +34,13 @@ type frozenClassLookup struct {
 	topLevel       map[string]topLevelClassLookup
 	copyPlan       *classCopyPlan
 	enumSuffixKeys map[string][]string
+
+	// These roots describe the class map at freeze, including its static field
+	// map identities. Eager clones and VMs with class writes use local roots.
+	heapStaticClasses   map[string]Class
+	heapStaticRootsOnce sync.Once
+	heapStaticRoots     []map[string]Field
+	heapStaticRootsOK   bool
 
 	// contributors maps each root key to every Classes key that writes it
 	// in a full build. It is built once, by the first registering clone.
@@ -420,15 +428,31 @@ func (vm *VM) isSubclass(child, parent string) bool {
 	return false
 }
 func (vm *VM) splitClassMember(name string) (string, string, bool) {
+	return vm.splitClassMemberPath(name, true)
+}
+
+// splitStaticFieldMember splits a static field read or assignment target.
+// The bare EventBus.publish receiver rule applies only to method calls.
+func (vm *VM) splitStaticFieldMember(name string) (string, string, bool) {
+	return vm.splitClassMemberPath(name, false)
+}
+
+func (vm *VM) splitClassMemberPath(name string, call bool) (string, string, bool) {
+	eventBusPublish := call && strings.EqualFold(name, "EventBus.publish")
+	if eventBusPublish {
+		if resolved, ok := vm.resolveScopedEventBusPublisher(); ok {
+			return resolved, "publish", true
+		}
+	}
 	parts := strings.Split(name, ".")
 	for i := len(parts) - 1; i > 0; i-- {
 		className := strings.Join(parts[:i], ".")
-		if !strings.Contains(className, ".") && vm.currentClass != "" {
+		if !eventBusPublish && !strings.Contains(className, ".") && vm.currentClass != "" {
 			if resolved, ok := vm.resolveNestedTypeInClassHierarchy(vm.currentClass, className); ok {
 				return resolved, strings.Join(parts[i:], "."), true
 			}
 		}
-		if resolved, ok := vm.resolveClassName(className); ok {
+		if resolved, ok := vm.resolveClassNameWithNestedScope(className, !eventBusPublish); ok {
 			return resolved, strings.Join(parts[i:], "."), true
 		}
 		if generated, ok := lookupGeneratedPlatformType(strings.ToLower(className)); ok {
@@ -579,6 +603,12 @@ func (vm *VM) typeForName(namespace, name string, explicitNamespace bool) Value 
 		strings.EqualFold(namespace, "System") && (strings.EqualFold(name, "UserInfo") || strings.EqualFold(name, "System.UserInfo")) {
 		return vm.reflectionTypeToken("System.UserInfo")
 	}
+	if namespace != "" && strings.EqualFold(name, "System.UserInfo") &&
+		vm.legacyPlainDeveloperTypeLookup() && vm.unregisteredTypeLookupNamespace(namespace) {
+		// Grid int6 methodfixture-9e776bb5cfd4bb37b761e42f (API 50–59):
+		// the fully qualified UserInfo class resolves despite a missing namespace.
+		return vm.reflectionTypeToken("System.UserInfo")
+	}
 	// R185/R187: qualified schema records and System interfaces are visible
 	// through the single-name overload; System scalar aliases are not.
 	if namespace == "" && hasPrefixFold(name, "Schema.") {
@@ -623,6 +653,7 @@ func (vm *VM) typeForName(namespace, name string, explicitNamespace bool) Value 
 			!strings.EqualFold(name, "Exception") && isBuiltinExceptionType(name) {
 			return vm.reflectionTypeToken("System." + exceptionTypeName(name))
 		}
+		var legacyNestedClass Class
 		for _, candidate := range namespaceTypeNameCandidates(namespace, name) {
 			if class, ok := vm.lookupClassRaw(candidate); ok && !methodHasModifier(class.Modifiers, AnonymousClassModifier) {
 				classNamespace := class.Namespace
@@ -630,6 +661,9 @@ func (vm *VM) typeForName(namespace, name string, explicitNamespace bool) Value 
 					classNamespace = vm.Org.Namespace
 				}
 				if !strings.EqualFold(classNamespace, namespace) {
+					if vm.legacyLocalNestedTypeNamespace(class, classNamespace, namespace, name, candidate) {
+						legacyNestedClass = class
+					}
 					continue
 				}
 				if !vm.typeForNameNestedClassVisible(class, namespace, name) {
@@ -644,12 +678,21 @@ func (vm *VM) typeForName(namespace, name string, explicitNamespace bool) Value 
 		// Native rows (scratch org): below API 60, forName('Schema', sObject)
 		// returns the SObject type; from API 60 it returns null.
 		if strings.EqualFold(namespace, "Schema") && apexversion.Before(vm.currentMethod.APIVersion, 60) {
+			// Grid int6 anonfixture-a6c31ec8246f50d34750ecce (API 50–59):
+			// the default Developer shape has no CampaignInfluence type token.
+			if strings.EqualFold(name, "CampaignInfluence") && vm.legacyPlainDeveloperTypeLookup() &&
+				!vm.Org.AllowsStandardObject(name) && !vm.Org.HasFeature("CampaignInfluence2Enabled") {
+				return Null
+			}
 			if record, ok := vm.resolveObjectName(name); ok {
 				return vm.reflectionTypeToken("Schema." + record)
 			}
 			if record, ok := storage.ResolveKnownStandardObjectName(name); ok {
 				return vm.reflectionTypeToken("Schema." + record)
 			}
+		}
+		if legacyNestedClass.Name != "" && vm.typeForNameNestedClassVisible(legacyNestedClass, namespace, legacyNestedClass.Name) {
+			return vm.reflectionTypeToken(typeForNameClassToken(namespace, legacyNestedClass))
 		}
 		return Null
 	}
@@ -710,8 +753,15 @@ func (vm *VM) typeForName(namespace, name string, explicitNamespace bool) Value 
 		}
 		return vm.reflectionTypeToken(resolved)
 	}
-	if !explicitNamespace && name == "ANY" && vm.collectionCastReflectionEnabled() {
-		return vm.reflectionTypeToken("Object")
+	if !explicitNamespace && name == "ANY" {
+		// Grid int6 json-1ef77c88d8d933b2581204ed,
+		// json-c78af1cf12d27d73eb9bb3ba and json-3a9f4c90233b2d649af4ccfd:
+		// API 50–61 saved tests also resolve the exact ANY token to Object.
+		legacyTest := vm.testContext != nil && vm.currentMethod.ClassName != "" &&
+			(apexversion.Range{Since: 50, Until: 62}).Allows(vm.currentMethod.APIVersion)
+		if vm.collectionCastReflectionEnabled() || legacyTest {
+			return vm.reflectionTypeToken("Object")
+		}
 	}
 	if !explicitNamespace {
 		if alias, ok := vm.rawListReflectionAlias(name); ok {
@@ -782,6 +832,28 @@ func generatedPlatformTypeForName(namespace, name string) (string, bool) {
 	}
 	return "", false
 }
+
+// Before API 60, a saved test can resolve a local qualified nested type
+// despite a missing namespace. The caller still checks nested visibility.
+func (vm *VM) legacyLocalNestedTypeNamespace(class Class, classNamespace, namespace, name, candidate string) bool {
+	if vm.testContext == nil || vm.currentMethod.ClassName == "" ||
+		!(apexversion.Range{Since: 50, Until: 60}).Allows(vm.currentMethod.APIVersion) ||
+		classNamespace != "" || vm.currentCallerNamespace() != "" || !class.Nested ||
+		class.PlatformType || class.Dependency || namespace != strings.TrimSpace(namespace) || strings.Contains(namespace, ".") {
+		return false
+	}
+	if candidate == name {
+		return true
+	}
+	// Grid int6 methodfixture-20db2c2b3ca3701b3c30ae55 (API 50–59):
+	// a public local class is found when the outer name and inner name
+	// are passed as the two separate arguments.
+	outer, inner, nested := strings.Cut(class.Name, ".")
+	return nested && !strings.Contains(name, ".") && strings.EqualFold(outer, namespace) &&
+		strings.EqualFold(inner, name) && strings.EqualFold(class.Access, "public") &&
+		!class.IsInterface && !class.IsAbstract && len(class.EnumValues) == 0
+}
+
 func (vm *VM) typeForNameNestedClassVisible(class Class, namespace, name string) bool {
 	// Native rows (namespace_subscriber_members S05-S08): a subscriber cannot
 	// look up a package's non-global nested class by name.
@@ -814,6 +886,35 @@ func (vm *VM) typeForNameNestedClassVisible(class Class, namespace, name string)
 	// Local private nested classes are not discoverable by qualified name,
 	// including from their declaring class. Class literals remain usable.
 	return !strings.EqualFold(class.Access, "private")
+}
+
+func (vm *VM) legacyPlainDeveloperTypeLookup() bool {
+	return vm.testContext != nil && vm.currentMethod.ClassName != "" &&
+		(apexversion.Range{Since: 50, Until: 60}).Allows(vm.currentMethod.APIVersion) &&
+		vm.Org != nil && vm.Org.Namespace == "" && vm.Org.HasFeature(project.PlainDeveloperObjectShape) &&
+		!vm.Org.Metadata.PackageFieldsNarrow && vm.currentCallerNamespace() == ""
+}
+
+func (vm *VM) unregisteredTypeLookupNamespace(namespace string) bool {
+	if namespace == "" || !isIdentStart(namespace[0]) || namespace[0] == '_' || typesys.IsGatedPlatformNamespace(namespace) {
+		return false
+	}
+	for i := 1; i < len(namespace); i++ {
+		if !isIdentPart(namespace[i]) {
+			return false
+		}
+	}
+	for _, symbol := range typesys.StandardPlatformSymbolView() {
+		if strings.EqualFold(symbol.Namespace, namespace) {
+			return false
+		}
+	}
+	for _, class := range vm.Classes {
+		if strings.EqualFold(class.Namespace, namespace) {
+			return false
+		}
+	}
+	return true
 }
 
 func (vm *VM) callerBeforeAPI(minimum int) bool {
@@ -998,6 +1099,10 @@ func (vm *VM) explicitSchemaRecordType(typeName string) (string, bool) {
 }
 
 func (vm *VM) resolveClassName(typeName string) (string, bool) {
+	return vm.resolveClassNameWithNestedScope(typeName, true)
+}
+
+func (vm *VM) resolveClassNameWithNestedScope(typeName string, nestedScope bool) (string, bool) {
 	if record, ok := vm.explicitSchemaRecordType(typeName); ok {
 		return "Schema." + record, true
 	}
@@ -1015,13 +1120,15 @@ func (vm *VM) resolveClassName(typeName string) (string, bool) {
 		return typeName, true
 	}
 	if !strings.Contains(typeName, ".") && vm.currentClass != "" {
-		if resolved, ok := vm.resolveNestedTypeInClassHierarchy(vm.currentClass, typeName); ok {
-			if namespace := strings.TrimSpace(vm.currentExecutionNamespace()); namespace != "" {
-				if class, found := vm.lookupClassInNamespaceRaw(namespace, typeName); found && strings.EqualFold(resolved, class.Name) {
-					return runtimeClassName(class), true
+		if nestedScope {
+			if resolved, ok := vm.resolveNestedTypeInClassHierarchy(vm.currentClass, typeName); ok {
+				if namespace := strings.TrimSpace(vm.currentExecutionNamespace()); namespace != "" {
+					if class, found := vm.lookupClassInNamespaceRaw(namespace, typeName); found && strings.EqualFold(resolved, class.Name) {
+						return runtimeClassName(class), true
+					}
 				}
+				return resolved, true
 			}
-			return resolved, true
 		}
 		if namespace := strings.TrimSpace(vm.currentExecutionNamespace()); namespace != "" {
 			if class, ok := vm.lookupClassInNamespaceRaw(namespace, typeName); ok {
@@ -1276,14 +1383,20 @@ func (vm *VM) FreezeClassLookup() {
 		nss[key] = class.Namespace
 	}
 	for alias, class := range vm.Classes {
-		put(canonicalClassLookupKey(alias), alias, class, true)
+		var aliasKey string
+		if class.lazy != nil && alias == class.lazy.key {
+			aliasKey = class.lazy.canonicalKey
+		} else {
+			aliasKey = canonicalClassLookupKey(alias)
+		}
+		put(aliasKey, alias, class, true)
 		put(canonicalClassLookupKey(class.Name), alias, class, false)
 		if class.Namespace != "" {
 			put(canonicalClassLookupKey(class.Namespace+"."+class.Name), alias, class, true)
 		}
 	}
 	generation := nextClassLookupGeneration.Add(1)
-	frozen := &frozenClassLookup{generation: generation, keys: keys}
+	frozen := &frozenClassLookup{generation: generation, keys: keys, heapStaticClasses: vm.Classes}
 	frozen.enumSuffixKeys = vm.buildFrozenEnumSuffixKeys()
 	vm.frozenClassLookup = frozen
 	vm.sharedClassCopyPlan = buildClassCopyPlan(vm.Classes)

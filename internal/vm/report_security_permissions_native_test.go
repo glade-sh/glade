@@ -10,6 +10,7 @@ import (
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/resource"
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 func TestReportSecurityPermissionsNative(t *testing.T) {
@@ -28,13 +29,26 @@ func TestReportSecurityPermissionsNative(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	n := 0
+	remaining := make(map[[3]string]bool)
+	for _, api := range testutil.ApexCaptureAPIs() {
+		for _, route := range []string{"anonymous", "seealldata"} {
+			for _, state := range []string{"security", "plain", "probe", "viewall", "modifyall"} {
+				for _, role := range []string{"admin", "standard"} {
+					remaining[[3]string{api, route, state + "-" + role}] = true
+				}
+			}
+		}
+	}
 	for _, line := range lines {
 		p := strings.SplitN(line, "\t", 4)
 		if len(p) != 4 {
 			t.Fatalf("invalid native row %q", line)
 		}
-		n++
+		key := [3]string{p[0], p[1], p[2]}
+		if !remaining[key] {
+			t.Fatalf("unexpected or duplicate native row %v", key)
+		}
+		delete(remaining, key)
 		t.Run(strings.Join(p[:3], "/"), func(t *testing.T) {
 			state := "probe"
 			if parts := strings.SplitN(p[2], "-", 2); len(parts) == 2 && parts[0] != "security" {
@@ -51,7 +65,15 @@ func TestReportSecurityPermissionsNative(t *testing.T) {
 			root := t.TempDir()
 			base := filepath.Join(root, "force-app/main/default/reports")
 			writeVMTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
-			writeVMTestFile(t, filepath.Join(base, "B6_Reports.reportFolder-meta.xml"), `<ReportFolder><name>B6 Reports</name><folderShares><accessLevel>View</accessLevel><sharedTo>synthetic.standard@example.invalid</sharedTo><sharedToType>User</sharedToType></folderShares></ReportFolder>`)
+			folder := `<ReportFolder><name>B6 Reports</name><folderShares><accessLevel>View</accessLevel><sharedTo>synthetic.standard@example.invalid</sharedTo><sharedToType>User</sharedToType></folderShares></ReportFolder>`
+			if strings.HasPrefix(p[2], "security-") {
+				nativeFolder, err := os.ReadFile(filepath.Join(dir, "reports/B6_Reports.reportFolder-meta.xml"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				folder = string(nativeFolder)
+			}
+			writeVMTestFile(t, filepath.Join(base, "B6_Reports.reportFolder-meta.xml"), folder)
 			report, e := os.ReadFile(filepath.Join(dir, "reports/B6_Reports/B6_Account.report-meta.xml"))
 			if e != nil {
 				t.Fatal(e)
@@ -84,6 +106,7 @@ func TestReportSecurityPermissionsNative(t *testing.T) {
 			aid := storage.ID("0Pa000000000099")
 			assignments.Records[aid] = storage.Record{ID: aid, Object: "PermissionSetAssignment", Fields: map[string]storage.Value{"AssigneeId": storage.IDValue(userID), "PermissionSetId": storage.IDValue(psID)}}
 			org.Objects["PermissionSetAssignment"] = assignments
+			org.APIVersion = p[0]
 			m := New(nil)
 			m.SetOrg(&org)
 			if strings.HasSuffix(p[2], "-standard") {
@@ -106,7 +129,7 @@ func TestReportSecurityPermissionsNative(t *testing.T) {
 			}
 		})
 	}
-	if n != 40 {
-		t.Fatalf("got %d native rows", n)
+	for key := range remaining {
+		t.Fatalf("missing native row %v (%d missing)", key, len(remaining))
 	}
 }

@@ -10,10 +10,8 @@ func recordTypeIDFieldNeedsWrite(definition ObjectDefinition) bool {
 	if len(definition.RecordTypes) == 0 || !StandardObjectRecordTypeFieldEnabled(definition) {
 		return false
 	}
-	if standardFieldPolicyFor(definition.APIName) != nil || standardAPI68CapturedNewObject(definition.APIName) {
-		if _, recorded := definition.Metadata[standardConfiguredPolicyFields]; !recorded {
-			return true
-		}
+	if standardConfiguredSnapshotNeeded(definition) {
+		return true
 	}
 	_, exists := ResolveFieldName(definition, "", "RecordTypeId")
 	return !exists

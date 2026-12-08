@@ -1,0 +1,2 @@
+Source: an archived campaign branch commit 3297c1028a8a34d415942a848d10ece4c87ace71, archived-advisor/oracle/families/json-address-invalid-root-diagnostics.
+Route: saved Apex test, each case separately deployed at the row API version. org.tsv contains native observations; encoded probe controls debug transport. Native scratch deletion verified by source README.

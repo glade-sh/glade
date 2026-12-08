@@ -1,0 +1,10 @@
+id	route	file	api
+Full41C41	istest	Full41C41	41.0
+Full24C41	istest	Full24C41	41.0
+Full41C24	istest	Full41C24	24.0
+Simple24C42	istest	Simple24C42	42.0
+Simple41C42	istest	Simple41C42	42.0
+Simple42C24	istest	Simple42C24	24.0
+Simple42C42	istest	Simple42C42	42.0
+Simple42C41	istest	Simple42C41	41.0
+control	istest	MixedControl	24.0 41.0 42.0

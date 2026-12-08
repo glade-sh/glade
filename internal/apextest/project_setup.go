@@ -4,13 +4,15 @@ import (
 	"encoding/xml"
 	"fmt"
 	"hash/fnv"
-	"os"
+	"maps"
 	"path/filepath"
-	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexast"
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/namespaceremap"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/storage"
@@ -90,21 +92,23 @@ func compileProjectClassesWhere(index typesys.Index, methods map[string]vm.Metho
 			continue
 		}
 		apiVersion := runtimeTypeAPIVersion(typ, sources)
+		savedAPIVersion := sources.apexFileVersions(typ.File).saved
 		class := vm.Class{
-			SourceUnit:   sources.runtimeSourceUnit(typ.File),
-			Name:         typ.Name,
-			Namespace:    typ.Namespace,
-			APIVersion:   apiVersion,
-			Access:       accessModifier(typ.Modifiers),
-			Modifiers:    append([]string(nil), typ.Modifiers...),
-			IsAbstract:   hasModifier(typ.Modifiers, "abstract"),
-			IsInterface:  typ.Kind == apexast.DeclarationInterface,
-			IsTest:       typ.IsTest,
-			Nested:       typ.NestingDepth > 0,
-			Dependency:   typ.Dependency,
-			Fields:       make(map[string]vm.Field),
-			StaticFields: make(map[string]vm.Field),
-			Methods:      make(map[string]vm.Method),
+			SourceUnit:      sources.runtimeSourceUnit(typ.File),
+			Name:            typ.Name,
+			Namespace:       typ.Namespace,
+			APIVersion:      apiVersion,
+			SavedAPIVersion: savedAPIVersion,
+			Access:          accessModifier(typ.Modifiers),
+			Modifiers:       append([]string(nil), typ.Modifiers...),
+			IsAbstract:      hasModifier(typ.Modifiers, "abstract"),
+			IsInterface:     typ.Kind == apexast.DeclarationInterface,
+			IsTest:          typ.IsTest,
+			Nested:          typ.NestingDepth > 0,
+			Dependency:      typ.Dependency,
+			Fields:          make(map[string]vm.Field),
+			StaticFields:    make(map[string]vm.Field),
+			Methods:         make(map[string]vm.Method),
 		}
 		superClass := typ.SuperClass
 		interfaces := append([]string(nil), typ.Interfaces...)
@@ -139,7 +143,7 @@ func compileProjectClassesWhere(index typesys.Index, methods map[string]vm.Metho
 					Dependency: typ.Dependency,
 				}
 				if member.Kind == apexast.DeclarationProperty {
-					attachPropertyAccessors(&field, typ.Name, typ.File, member, source, apiVersion)
+					attachPropertyAccessors(&field, typ.Name, typ.File, member, source, apiVersion, savedAPIVersion)
 				}
 				// Merged classes retain only one field definition. Keep literal
 				// assignments in source-bound bodies when distinct source units
@@ -160,6 +164,7 @@ func compileProjectClassesWhere(index typesys.Index, methods map[string]vm.Metho
 						field.InitializerColumn = member.Range.Start.Column
 					}
 				} else if initializer, ok := compileFieldInitializerMethod(typ.Name, field.Name, field.Static, typ.File, member.Range, source, apiVersion); ok {
+					initializer.SavedAPIVersion = savedAPIVersion
 					if field.Static {
 						class.StaticInitializers = append(class.StaticInitializers, initializer)
 					} else {
@@ -176,6 +181,7 @@ func compileProjectClassesWhere(index typesys.Index, methods map[string]vm.Metho
 			case apexast.DeclarationConstructor:
 				ctor, err := compileProjectConstructor(typ.Name, typ.File, member.Range, member.BodyRange, source, apiVersion)
 				if err == nil {
+					ctor.SavedAPIVersion = savedAPIVersion
 					ctor.Access = accessModifier(member.Modifiers)
 					ctor.Modifiers = append([]string(nil), member.Modifiers...)
 					class.Constructors = append(class.Constructors, ctor)
@@ -183,6 +189,7 @@ func compileProjectClassesWhere(index typesys.Index, methods map[string]vm.Metho
 			case apexast.DeclarationInitializer:
 				init, err := compileProjectInitializer(typ.Name, typ.File, member.Range, member.BodyRange, source, hasModifier(member.Modifiers, "static"), apiVersion)
 				if err == nil {
+					init.SavedAPIVersion = savedAPIVersion
 					if init.IsStatic {
 						class.StaticInitializers = append(class.StaticInitializers, init)
 					} else {
@@ -334,32 +341,18 @@ func compileProjectMethodsWhere(index typesys.Index, include func(typesys.TypeSy
 	}
 	for key, method := range out {
 		sources.build.check()
-		method.SourceUnit = sources.runtimeSourceUnit(method.File)
+		sources.bindMethodSource(&method)
 		out[key] = method
 	}
 	return out
 }
 
 func runtimeTypeAPIVersion(typ typesys.TypeSymbol, sources *sourceCache) string {
-	// The debugger historically uses the version in the companion itself,
-	// without the index's project-version fallback. Read through the view so
-	// the legacy rule stays tied to the captured metadata generation.
-	if sources != nil && sources.privateRuntime && !hasModifier(typ.Modifiers, vm.AnonymousClassModifier) {
-		sources.mu.RLock()
-		metadata, captured := sources.capturedMetadata[typ.File+"-meta.xml"]
-		p := sources.capturedProject
-		sources.mu.RUnlock()
-		if captured {
-			if !metadata.Present {
-				return ""
-			}
-			if p != nil {
-				data, _ := p.ReadFile(typ.File + "-meta.xml")
-				return apiVersionFromApexMetadata(data)
-			}
-		}
-	}
 	if sources.hasArtifactCapturedSource(typ.File) {
+		// The debugger executes at the companion version without project fallback.
+		if sources.privateRuntime && !hasModifier(typ.Modifiers, vm.AnonymousClassModifier) {
+			return versionsFromSidecar(sources.apexFileVersions(typ.File).saved).execution
+		}
 		return typ.EffectiveAPIVersion
 	}
 	version := sources.apexAPIVersion(typ.File)
@@ -444,25 +437,29 @@ func typeNamespaceNameKey(namespace, name string) string {
 	return strings.ToLower(strings.TrimSpace(namespace)) + "." + strings.ToLower(strings.TrimSpace(name))
 }
 
-var apexMetaAPIVersionPattern = regexp.MustCompile(`(?is)<apiVersion>\s*([0-9]+(?:\.[0-9]+)?)\s*</apiVersion>`)
+type apexFileVersions struct {
+	saved     string
+	execution string
+}
+
+// Sidecar-only runtime paths execute historical numeric versions without the
+// project floor. Keep the declaration for saved-version checks even when the
+// execution context must fall back to the org.
+func versionsFromSidecar(saved string) apexFileVersions {
+	versions := apexFileVersions{saved: saved}
+	if _, ok := apexversion.Major(saved); ok {
+		versions.execution = saved
+	} else if strings.HasPrefix(saved, "v") {
+		versions.execution, _ = apexversion.NormalizeSource(saved)
+	}
+	return versions
+}
 
 func apiVersionForApexFile(file string) string {
 	if strings.TrimSpace(file) == "" {
 		return ""
 	}
-	data, err := os.ReadFile(file + "-meta.xml")
-	if err != nil {
-		return ""
-	}
-	return apiVersionFromApexMetadata(data)
-}
-
-func apiVersionFromApexMetadata(data []byte) string {
-	match := apexMetaAPIVersionPattern.FindSubmatch(data)
-	if len(match) != 2 {
-		return ""
-	}
-	return string(match[1])
+	return project.EffectiveSourceAPIVersion(file, "")
 }
 
 func compileProjectMethodSignature(className, methodName, returnType string, modifiers []string, file string, r diagnostic.Range, source string) (vm.Method, error) {
@@ -502,7 +499,7 @@ func compileProjectTriggers(index typesys.Index, caches ...*sourceCache) ([]vm.T
 			errs = append(errs, err)
 			continue
 		}
-		executable, localMethods, err := triggerExecutableSource(source, trigger)
+		executable, declarations, err := triggerExecutableSource(source, trigger)
 		if err != nil {
 			errs = append(errs, err)
 			continue
@@ -517,23 +514,26 @@ func compileProjectTriggers(index typesys.Index, caches ...*sourceCache) ([]vm.T
 			errs = append(errs, err)
 			continue
 		}
+		savedAPIVersion := sources.apexFileVersions(trigger.File).saved
+		localMethods := compileTriggerLocalMethods(source, trigger, declarations)
 		for _, event := range trigger.Events {
 			timing, op := triggerEventParts(event)
 			if timing == "" || op == "" {
 				continue
 			}
 			out = append(out, vm.Trigger{
-				Name:         trigger.Name,
-				Namespace:    trigger.Namespace,
-				Object:       trigger.ObjectName,
-				Timing:       timing,
-				Operation:    op,
-				APIVersion:   trigger.EffectiveAPIVersion,
-				Program:      program,
-				LocalMethods: localMethods,
-				File:         trigger.File,
-				Line:         trigger.Range.Start.Line,
-				Column:       trigger.Range.Start.Column,
+				Name:            trigger.Name,
+				Namespace:       trigger.Namespace,
+				Object:          trigger.ObjectName,
+				Timing:          timing,
+				Operation:       op,
+				APIVersion:      trigger.EffectiveAPIVersion,
+				SavedAPIVersion: savedAPIVersion,
+				Program:         program,
+				LocalMethods:    localMethods,
+				File:            trigger.File,
+				Line:            trigger.Range.Start.Line,
+				Column:          trigger.Range.Start.Column,
 			})
 		}
 	}
@@ -739,8 +739,8 @@ func applyProjectProfileMetadata(org *storage.OrgState, p project.Project, permi
 	if applyProjectProfileRecordTypes(org, p, readProfile) || hadPersonAccountObject {
 		storage.EnsureDeterministicPlatformData(org)
 	}
+	collectProjectRecordTypeDescribeProfiles(org, p, readProfile)
 	applyProjectProfileRecordTypeDefaults(org, p, readProfile)
-	applyConfiguredPermissionSetRecordTypeDefault(org, p)
 	// Dependency profile files are not in bodies; read them from the
 	// captured dependency sources.
 	applyProjectProfileRecordTypeAvailability(org, p, func(file string) ([]byte, error) {
@@ -763,6 +763,7 @@ func applyProjectProfileRecordTypes(org *storage.OrgState, p project.Project, re
 	}
 	changed := false
 	for _, file := range sortedProfileFilesForDefaults(p.ProfileFiles) {
+		assigned := profileNameFromPath(file) == "System Administrator"
 		for _, visibility := range loadProfileRecordTypeVisibilities(file, readers...) {
 			canonicalObject, ok := profileRecordTypeObjectName(*org, visibility.ObjectName)
 			if !ok {
@@ -787,8 +788,9 @@ func applyProjectProfileRecordTypes(org *storage.OrgState, p project.Project, re
 				DeveloperName: visibility.DeveloperName,
 				Name:          visibility.Name,
 				Active:        true,
-				Available:     true,
-				Default:       visibility.Default && !visibility.PersonAccount,
+				Available:     assigned,
+				Unavailable:   !assigned,
+				Default:       assigned && visibility.Default && !visibility.PersonAccount,
 				PersonAccount: visibility.PersonAccount,
 			})
 			org.Objects[canonicalObject] = state
@@ -798,15 +800,11 @@ func applyProjectProfileRecordTypes(org *storage.OrgState, p project.Project, re
 	return changed
 }
 
-// applyProjectProfileRecordTypeAvailability: Glade's Apex runs as the System
-// Administrator, whose profile file is Admin.profile-meta.xml. For each object
-// that profile lists in recordTypeVisibilities, a record type it does not mark
-// visible is unavailable (record_type_visibility profile rows: Beta, visible
-// false, and Gamma, unlisted). Objects the profile does not list, and projects
-// without that profile, keep every active record type available. A fresh
-// scratch org reports a deployed record type unavailable until a profile grants
-// it (plain and account_rt rows), but a retrieved project rarely carries the
-// org's profile visibility, so Glade does not infer the absence.
+// applyProjectProfileRecordTypeAvailability applies grants to the System
+// Administrator running the project. An object listed in Admin profile
+// metadata has explicit visibility for all its record types (Beta and Gamma
+// in record_type_visibility/profile). Assigned permission sets add grants.
+// When the profile does not list an object, its baseline visibility remains.
 func applyProjectProfileRecordTypeAvailability(org *storage.OrgState, p project.Project, readers ...func(string) ([]byte, error)) {
 	if org == nil {
 		return
@@ -835,16 +833,8 @@ func applyProjectProfileRecordTypeAvailability(org *storage.OrgState, p project.
 		}
 	}
 	collect(p, "")
-	// Permission sets the project assigns to the running user add visibility
-	// to objects a System Administrator profile already lists
-	// (record_type_permset_visibility/org.tsv, API 62.0 and 67.0).
-	profileSources := len(sources)
-	for _, file := range assignedPermissionSetFiles(p) {
-		sources = append(sources, profileSource{file, ""})
-	}
 	visible := map[string]map[string]bool{}
-	canonicals := map[string]string{}
-	for index, source := range sources {
+	for _, source := range sources {
 		data, err := readProfileMetadataFile(source.file, readers...)
 		if err != nil {
 			continue
@@ -865,20 +855,14 @@ func applyProjectProfileRecordTypeAvailability(org *storage.OrgState, p project.
 			if !ok {
 				continue
 			}
-			key := strings.ToLower(canonical)
-			if visible[key] == nil {
-				if index >= profileSources {
-					continue
-				}
-				visible[key] = map[string]bool{}
-				canonicals[key] = canonical
+			if visible[canonical] == nil {
+				visible[canonical] = map[string]bool{}
 			}
 			developerKey := strings.ToLower(stripRecordTypeNamespaceToken(developerName))
-			visible[key][developerKey] = visible[key][developerKey] || visibility.Visible
+			visible[canonical][developerKey] = visible[canonical][developerKey] || visibility.Visible
 		}
 	}
-	for key, developers := range visible {
-		canonical := canonicals[key]
+	for canonical, developers := range visible {
 		state := org.Objects[canonical]
 		if hasPersonAccountRecordType(state.Definition.RecordTypes) {
 			continue
@@ -890,7 +874,8 @@ func applyProjectProfileRecordTypeAvailability(org *storage.OrgState, p project.
 			if strings.EqualFold(recordType.DeveloperName, "Master") {
 				continue
 			}
-			unavailable := !developers[strings.ToLower(stripRecordTypeNamespaceToken(recordType.DeveloperName))]
+			granted := developers[strings.ToLower(stripRecordTypeNamespaceToken(recordType.DeveloperName))]
+			unavailable := !granted
 			if recordType.Unavailable != unavailable {
 				recordType.Unavailable = unavailable
 				changed = true
@@ -1270,16 +1255,20 @@ func projectProfileLicenseID(org *storage.OrgState, name string) (storage.ID, bo
 // ApplyProjectPermissionSets seeds explicitly declared permission metadata
 // without creating users or assigning permissions based on metadata names.
 func ApplyProjectPermissionSets(org *storage.OrgState, p project.Project) {
-	seedProjectPermissionSetRecords(org, p, make(map[string]permissionSetMetadataCacheEntry), false)
+	seedProjectPermissionSetRecords(org, p, make(map[string]permissionSetMetadataCacheEntry), false, p.ReadFile)
 }
 
-func applyProjectPermissionSetRecords(org *storage.OrgState, p project.Project, permissionSetMetadataCache map[string]permissionSetMetadataCacheEntry) {
+func applyProjectPermissionSetRecords(org *storage.OrgState, p project.Project, permissionSetMetadataCache map[string]permissionSetMetadataCacheEntry, readers ...func(string) ([]byte, error)) {
+	readMetadata := p.ReadFile
+	if len(readers) > 0 {
+		readMetadata = readers[0]
+	}
 	// Preserve the existing test-runner guest fixture policy. Database creation
 	// uses metadata alone and does not opt into that policy (R209-R211).
-	seedProjectPermissionSetRecords(org, p, permissionSetMetadataCache, true)
+	seedProjectPermissionSetRecords(org, p, permissionSetMetadataCache, true, readMetadata)
 }
 
-func seedProjectPermissionSetRecords(org *storage.OrgState, p project.Project, permissionSetMetadataCache map[string]permissionSetMetadataCacheEntry, assignGuestFixtures bool) {
+func seedProjectPermissionSetRecords(org *storage.OrgState, p project.Project, permissionSetMetadataCache map[string]permissionSetMetadataCacheEntry, assignGuestFixtures bool, readMetadata func(string) ([]byte, error)) {
 	applyProjectCustomPermissionRecords(org, p)
 	if org == nil || len(p.PermissionSetFiles) == 0 {
 		return
@@ -1298,6 +1287,7 @@ func seedProjectPermissionSetRecords(org *storage.OrgState, p project.Project, p
 	fieldState := org.Objects["FieldPermissions"]
 	objectPermissionKeys := objectPermissionRecordKeys(objectState)
 	fieldPermissionKeys := fieldPermissionRecordKeys(fieldState)
+	setMetadata := maps.Clone(state.Definition.Metadata)
 	for _, file := range p.PermissionSetFiles {
 		name := metadataNameFromPath(file, ".permissionset-meta.xml", ".permissionset")
 		if name == "" {
@@ -1310,7 +1300,7 @@ func seedProjectPermissionSetRecords(org *storage.OrgState, p project.Project, p
 				continue
 			}
 			id = nextID
-			metadata, hasMetadata := readPermissionSetMetadata(p.ReadFile, file, permissionSetMetadataCache)
+			metadata, hasMetadata := readPermissionSetMetadata(readMetadata, file, permissionSetMetadataCache)
 			label := strings.ReplaceAll(name, "_", " ")
 			if hasMetadata && strings.TrimSpace(metadata.Label) != "" {
 				label = strings.TrimSpace(metadata.Label)
@@ -1340,8 +1330,27 @@ func seedProjectPermissionSetRecords(org *storage.OrgState, p project.Project, p
 			}
 		}
 		state.PutRecord(id, record)
-		metadata, metadataOK := readPermissionSetMetadata(p.ReadFile, file, permissionSetMetadataCache)
+		metadata, metadataOK := readPermissionSetMetadata(readMetadata, file, permissionSetMetadataCache)
 		if metadataOK {
+			var visible []string
+			for _, visibility := range metadata.RecordTypeVisibilities {
+				object, index, ok := projectPermissionSetRecordType(org, p, visibility)
+				if ok && index >= 0 {
+					id := org.Objects[object].Definition.RecordTypes[index].ID
+					if id != "" {
+						visible = append(visible, string(storage.IDIdentityKey(id)))
+					}
+				}
+			}
+			key := storage.PermissionSetRecordTypeGrantKey(id)
+			if len(visible) > 0 {
+				if setMetadata == nil {
+					setMetadata = make(map[string]string)
+				}
+				setMetadata[key] = strings.Join(visible, " ")
+			} else {
+				delete(setMetadata, key)
+			}
 			if p.Namespace == "" {
 				applyProjectSecurityEntityGrants(org, p, id, metadata, &generator)
 			}
@@ -1364,11 +1373,12 @@ func seedProjectPermissionSetRecords(org *storage.OrgState, p project.Project, p
 			setUserPermissionFields(state.Definition, record.Fields, metadata.UserPermissions)
 			state.PutRecord(id, record)
 		}
-		applyProjectPermissionSetMetadataPermissions(p.ReadFile, org, file, string(id), &generator, objectPermissionKeys, fieldPermissionKeys, permissionSetMetadataCache)
+		applyProjectPermissionSetMetadataPermissions(readMetadata, org, file, string(id), &generator, objectPermissionKeys, fieldPermissionKeys, permissionSetMetadataCache)
 		if assignGuestFixtures {
 			applyProjectGuestPermissionSetAssignment(org, name, id, &generator)
 		}
 	}
+	state.Definition.Metadata = setMetadata
 	org.IDSequences = generator.Sequences
 	org.Objects["PermissionSet"] = state
 }
@@ -1674,8 +1684,7 @@ func applyProjectPermissionSetMetadataPermissions(read func(string) ([]byte, err
 			DeveloperName: developerName,
 			Name:          recordTypeLabelFromDeveloperName(stripRecordTypeNamespaceToken(developerName)),
 			Active:        true,
-			Available:     true,
-			Default:       visibility.Default,
+			Unavailable:   true,
 			PersonAccount: strings.EqualFold(objectName, "PersonAccount"),
 		})
 		org.Objects[canonicalObject] = state
@@ -1884,33 +1893,123 @@ func compileProjectInitializer(className, file string, r diagnostic.Range, bodyR
 	}, nil
 }
 
-// applyConfiguredPermissionSetRecordTypeDefault: when the permission sets named
-// in test.permissionSets make exactly one record type of an object visible, and
-// no profile mapping names a default, that record type is the user's default.
-// An insert that omits RecordTypeId then stores it and takes its picklist
-// defaults; with no grant the record keeps no record type (standard_recordtype
-// _picklist_default x_norecordtype rows and the xnone_visibility rows, API
-// 62.0 and 67.0).
-func applyConfiguredPermissionSetRecordTypeDefault(org *storage.OrgState, p project.Project) {
-	if org == nil || len(p.Test.PermissionSets) == 0 {
-		return
-	}
-	selected := make(map[string]bool, len(p.Test.PermissionSets))
-	for _, name := range p.Test.PermissionSets {
-		selected[name] = true
-	}
-	visible := map[string]map[string]bool{}
+// PermissionSetsWithRecordTypeGrants identifies the deployed sets whose field
+// grants for an object must use the same assignment as their record-type grants.
+func PermissionSetsWithRecordTypeGrants(org *storage.OrgState, p project.Project) map[string]map[string]bool {
+	var setsByObject map[string]map[string]bool
 	for _, file := range p.PermissionSetFiles {
-		name := filepath.Base(file)
-		for _, suffix := range []string{".permissionset-meta.xml", ".permissionset"} {
-			if hasSuffixFold(name, suffix) {
-				name = name[:len(name)-len(suffix)]
+		name := metadataNameFromPath(file, ".permissionset-meta.xml", ".permissionset")
+		id, ok := recordFieldID(org.Objects["PermissionSet"], "Name", name)
+		if !ok {
+			continue
+		}
+		metadata, ok := readPermissionSetMetadata(p.ReadFile, file, nil)
+		if !ok {
+			continue
+		}
+		for _, visibility := range metadata.RecordTypeVisibilities {
+			object, _, ok := strings.Cut(strings.TrimSpace(visibility.RecordType), ".")
+			if !ok || !visibility.Visible {
+				continue
+			}
+			object = namespaceremap.ApplyMetadataName(p.NamespaceRemaps, strings.TrimSpace(object))
+			canonical, ok := profileRecordTypeObjectName(*org, object)
+			if !ok {
+				continue
+			}
+			if setsByObject == nil {
+				setsByObject = make(map[string]map[string]bool)
+			}
+			if setsByObject[canonical] == nil {
+				setsByObject[canonical] = make(map[string]bool)
+			}
+			setsByObject[canonical][string(id)] = true
+		}
+	}
+	return setsByObject
+}
+
+// Assigned permission sets add record type visibility to the running profile.
+// A sole active grant also supplies the fallback for an omitted RecordTypeId
+// when the profile has no non-Master default (standard_recordtype_picklist_default).
+func applyAssignedPermissionSetRecordTypes(org *storage.OrgState, p project.Project) {
+	applyPermissionSetRecordTypes(org, p, assignedPermissionSetFiles(p))
+}
+
+// ApplyExecPermissionSetRecordTypes projects the running user's saved
+// assignments onto the exec schema. It returns the definitions' original
+// record types so the projection can be kept out of the saved database.
+func ApplyExecPermissionSetRecordTypes(org, projectOrg *storage.OrgState, p project.Project, assignedIDs []string) map[string][]storage.RecordTypeInfo {
+	original := applyExecProjectRecordTypeMappings(org, projectOrg, p)
+	if len(assignedIDs) == 0 {
+		return original
+	}
+	sets := org.Objects["PermissionSet"]
+	assigned := make(map[storage.ID]bool, len(assignedIDs))
+	for _, id := range assignedIDs {
+		if stored, _, ok := storage.LookupRecordByID(sets.Records, storage.ID(id)); ok {
+			assigned[stored] = true
+		}
+	}
+	var files []string
+	for _, file := range p.PermissionSetFiles {
+		name := metadataNameFromPath(file, ".permissionset-meta.xml", ".permissionset")
+		if id, ok := recordFieldID(sets, "Name", name); ok && assigned[id] {
+			files = append(files, file)
+		}
+	}
+	assignedOriginal := applyPermissionSetRecordTypes(org, p, files)
+	if len(original) == 0 {
+		return assignedOriginal
+	}
+	for object, recordTypes := range assignedOriginal {
+		if _, ok := original[object]; !ok {
+			original[object] = recordTypes
+		}
+	}
+	return original
+}
+
+// The schema fingerprint omits record-type visibility and defaults. Overlay
+// both project mappings while keeping saved IDs and any record types the
+// project does not declare.
+func applyExecProjectRecordTypeMappings(org, projectOrg *storage.OrgState, p project.Project) map[string][]storage.RecordTypeInfo {
+	if p.SchemaSnapshot != "" || !projectOrg.HasFeature(project.StandardFieldEditionDeveloper) {
+		return nil
+	}
+	var original map[string][]storage.RecordTypeInfo
+	for name, source := range projectOrg.Objects {
+		state := org.Objects[name]
+		for index, recordType := range state.Definition.RecordTypes {
+			for _, projectType := range source.Definition.RecordTypes {
+				if !strings.EqualFold(recordType.DeveloperName, projectType.DeveloperName) ||
+					!strings.EqualFold(recordType.Namespace, projectType.Namespace) {
+					continue
+				}
+				if recordType.Unavailable != projectType.Unavailable || recordType.Default != projectType.Default {
+					if original == nil {
+						original = make(map[string][]storage.RecordTypeInfo)
+					}
+					if _, copied := original[name]; !copied {
+						original[name] = state.Definition.RecordTypes
+						state.Definition.RecordTypes = slices.Clone(state.Definition.RecordTypes)
+					}
+					state.Definition.RecordTypes[index].Unavailable = projectType.Unavailable
+					state.Definition.RecordTypes[index].Default = projectType.Default
+				}
 				break
 			}
 		}
-		if !selected[name] {
-			continue
+		if _, changed := original[name]; changed {
+			org.Objects[name] = state
 		}
+	}
+	return original
+}
+
+func applyPermissionSetRecordTypes(org *storage.OrgState, p project.Project, files []string) map[string][]storage.RecordTypeInfo {
+	grants := map[string]map[int]bool{}
+	for _, file := range files {
 		data, err := p.ReadFile(file)
 		if err != nil {
 			continue
@@ -1920,24 +2019,19 @@ func applyConfiguredPermissionSetRecordTypeDefault(org *storage.OrgState, p proj
 			continue
 		}
 		for _, visibility := range set.RecordTypeVisibilities {
-			object, developerName, ok := strings.Cut(strings.TrimSpace(visibility.RecordType), ".")
-			if !ok || !visibility.Visible || strings.EqualFold(object, "PersonAccount") {
-				continue
-			}
-			canonical, ok := storage.ResolveObjectName(*org, object)
+			canonical, i, ok := projectPermissionSetRecordType(org, p, visibility)
 			if !ok {
 				continue
 			}
-			if visible[canonical] == nil {
-				visible[canonical] = map[string]bool{}
+			if grants[canonical] == nil {
+				grants[canonical] = map[int]bool{}
 			}
-			visible[canonical][strings.ToLower(stripRecordTypeNamespaceToken(developerName))] = true
+			// Keep unresolved grants in the count so they preclude a sole default.
+			grants[canonical][i] = true
 		}
 	}
-	for canonical, developers := range visible {
-		if len(developers) != 1 {
-			continue
-		}
+	var original map[string][]storage.RecordTypeInfo
+	for canonical, indices := range grants {
 		state := org.Objects[canonical]
 		if hasPersonAccountRecordType(state.Definition.RecordTypes) {
 			continue
@@ -1946,28 +2040,75 @@ func applyConfiguredPermissionSetRecordTypeDefault(org *storage.OrgState, p proj
 		for _, recordType := range state.Definition.RecordTypes {
 			if recordType.Default && !strings.EqualFold(recordType.DeveloperName, "Master") {
 				hasDefault = true
+				break
 			}
 		}
-		if hasDefault {
-			continue
+		if original == nil {
+			original = make(map[string][]storage.RecordTypeInfo)
 		}
-		definition := state.Definition.Clone()
-		changed := false
-		for i := range definition.RecordTypes {
-			recordType := &definition.RecordTypes[i]
-			if strings.EqualFold(recordType.DeveloperName, "Master") {
+		original[canonical] = state.Definition.RecordTypes
+		state.Definition = state.Definition.Clone()
+		for i := range indices {
+			if i < 0 {
 				continue
 			}
-			if developers[strings.ToLower(stripRecordTypeNamespaceToken(recordType.DeveloperName))] && !recordType.Default {
+			recordType := &state.Definition.RecordTypes[i]
+			if !recordType.Active || strings.EqualFold(recordType.DeveloperName, "Master") {
+				continue
+			}
+			recordType.Unavailable = false
+			if len(indices) == 1 && !hasDefault {
 				recordType.Default = true
-				changed = true
 			}
 		}
-		if changed {
-			state.Definition = definition
-			org.Objects[canonical] = state
+		org.Objects[canonical] = state
+	}
+	return original
+}
+
+func projectPermissionSetRecordType(org *storage.OrgState, p project.Project, visibility profileRecordTypeVisibilityXML) (string, int, bool) {
+	object, developer, ok := strings.Cut(strings.TrimSpace(visibility.RecordType), ".")
+	if !ok || !visibility.Visible || strings.EqualFold(object, "PersonAccount") {
+		return "", -1, false
+	}
+	canonical, ok := storage.ResolveObjectName(*org, namespaceremap.ApplyMetadataName(p.NamespaceRemaps, object))
+	if !ok {
+		return "", -1, false
+	}
+	developer = namespaceremap.ApplyMetadataName(p.NamespaceRemaps, strings.TrimSpace(developer))
+	return canonical, permissionSetRecordTypeIndex(org.Objects[canonical].Definition.RecordTypes, developer), true
+}
+
+func permissionSetRecordTypeIndex(recordTypes []storage.RecordTypeInfo, developer string) int {
+	if i := recordTypeDeveloperIndex(recordTypes, developer); i >= 0 {
+		return i
+	}
+	// Permission sets qualify installed record type names, while Apex
+	// describe exposes their developer names without the namespace.
+	namespace, name, qualified := strings.Cut(developer, "__")
+	if !qualified || namespace == "" || name == "" {
+		return -1
+	}
+	// Older snapshots omit namespace metadata. Use a unique bare name from
+	// such a snapshot only when no fully qualified identity matches.
+	snapshotIndex := -1
+	snapshotMatches := 0
+	for i, recordType := range recordTypes {
+		if !strings.EqualFold(recordType.DeveloperName, name) {
+			continue
+		}
+		if strings.EqualFold(recordType.Namespace, namespace) {
+			return i
+		}
+		if recordType.NamespaceUnknown {
+			snapshotIndex = i
+			snapshotMatches++
 		}
 	}
+	if snapshotMatches == 1 {
+		return snapshotIndex
+	}
+	return -1
 }
 
 // assignedPermissionSetFiles lists the project files of the permission sets

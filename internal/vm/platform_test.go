@@ -1268,6 +1268,21 @@ option.setLimit(5);
 Search.SuggestionResults suggestions = Search.suggest('Noo', 'Account', option);
 System.assertEquals(1, suggestions.getSuggestionResults().size());
 System.assertEquals('Nook Supply', ((Account)suggestions.getSuggestionResults()[0].getSObject()).Name);
+// NATIVE sosl_search_matrix/org.tsv:174 (anonymous, 50.0): only accounts
+// referenced by a matching inner row can pass the SOSL semi-join.
+String joined = 'FIND {Nook*} RETURNING Account(Name WHERE Id IN (SELECT AccountId FROM Contact))';
+System.assertEquals(0, Search.query(joined)[0].size());
+Account linked = new Account(Name = 'Nook Linked');
+insert linked;
+insert new Contact(LastName = 'Buyer', AccountId = linked.Id);
+List<SObject> joinedAccounts = Search.query(joined)[0];
+System.assertEquals(1, joinedAccounts.size());
+System.assertEquals(linked.Id, joinedAccounts[0].Id);
+// NATIVE sosl_search_matrix/org.tsv:186, of_0 at 50.0. Without ORDER BY,
+// the index chooses the first hit; the window contains one matching row.
+List<SObject> first = Search.query('FIND {Nook*} RETURNING Account(Id LIMIT 1 OFFSET 0)')[0];
+System.assertEquals(1, first.size());
+System.assert(new Set<Id>{rows[0][0].Id, linked.Id}.contains(first[0].Id));
 `)
 	if err != nil {
 		t.Fatal(err)
@@ -5578,7 +5593,7 @@ Map<String, OrgLimit> byName = OrgLimits.getMap();
 System.assert(byName.containsKey('DailyApiRequests'));
 OrgLimit api = byName.get('DailyApiRequests');
 System.assertEquals('DailyApiRequests', api.getName());
-System.assertEquals(100, api.getLimit());
+System.assertEquals(5000000, api.getLimit());
 System.assertEquals(0, api.getValue());
 System.assertEquals('DailyApiRequests', api.toString());
 OrgLimit cloned = (OrgLimit)api.clone();
@@ -6196,7 +6211,12 @@ System.assert(ownedViewPresent);
 System.assert(ownedFilterIdShape);
 setController.setSelected(new List<Account>{account});
 System.assertEquals(1, setController.getSelected().size());
-setController.setFilterId('00B000000000001');
+try {
+    setController.setFilterId('00B000000000001');
+    System.assert(false, 'setFilterId should reject caller-provided rows');
+} catch (VisualforceException e) {
+    System.assertEquals('Modified rows exist in the records collection!', e.getMessage());
+}
 System.assertEquals('00B000000000001', setController.getFilterId());
 try {
     setController.setPageSize(1);
@@ -10032,6 +10052,58 @@ System.assertEquals(true, rows.get(0).get('IsDeleted'));
 	}
 }
 
+func TestExecDatabaseInsertAliasesRejectUserEmailHeaderOptions(t *testing.T) {
+	for _, method := range []string{"insertAsync", "insertImmediate"} {
+		t.Run(method, func(t *testing.T) {
+			// At API 62.0 Salesforce rejects both signatures in anonymous Apex
+			// and when compiling a saved test. DAP uses the anonymous VM compiler.
+			program, err := CompileAnonymousWithOptions(`
+List<User> users = new List<User>{
+    new User(
+        Username = 'user-insert-alias@example.test',
+        Alias = 'alias',
+        Email = 'user-insert-alias@example.test',
+        EmailEncodingKey = 'UTF-8',
+        LastName = 'Testing',
+        LanguageLocaleKey = 'en_US',
+        LocaleSidKey = 'en_US',
+        ProfileId = '00e000000000001',
+        TimeZoneSidKey = 'GMT'
+    )
+};
+Database.DMLOptions opts = new Database.DMLOptions();
+opts.EmailHeader.triggerUserEmail = false;
+opts.EmailHeader.triggerOtherEmail = false;
+Database.`+method+`(users, opts);
+`, CompileOptions{APIVersion: "62.0"})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			org := storage.NewOrgState()
+			storage.EnsureStandardObject(&org, "User")
+			storage.EnsureStandardObject(&org, "Profile")
+			org.Objects["Profile"].Records["00e000000000001"] = storage.Record{
+				ID:     "00e000000000001",
+				Object: "Profile",
+				Fields: map[string]storage.Value{"Name": storage.StringValue("System Administrator")},
+			}
+			machine := New(nil)
+			machine.SetOrg(&org)
+			before := len(org.Objects["User"].Records)
+			_, err = machine.Execute(program)
+			if after := len(org.Objects["User"].Records); after != before {
+				t.Errorf("User count after invalid overload = %d, want %d", after, before)
+			}
+			var runtimeErr *RuntimeError
+			if !errors.As(err, &runtimeErr) || runtimeErr.Type != "UnsupportedFeature" ||
+				!strings.Contains(runtimeErr.Message, "Database.DMLOptions.EmailHeader") {
+				t.Fatalf("error = %v, want UnsupportedFeature for Database.DMLOptions.EmailHeader", err)
+			}
+		})
+	}
+}
+
 func TestExecDatabaseAsyncDMLRejectsNonCallbackBeforeMutation(t *testing.T) {
 	program, err := CompileAnonymous(`
 Database.insertAsync(new Account(Name = 'Bad Callback'), new Account(Name = 'Not Callback'));
@@ -11356,11 +11428,11 @@ System.assertEquals(100000, Limits.getLimitApexPaginationCursorRows());
 
 Database.PaginationCursor cursor = Database.getPaginationCursor('SELECT Id FROM Account ORDER BY Name');
 System.assertEquals(1, Limits.getApexPaginationCursors());
-System.assertEquals(0, Limits.getApexPaginationCursorRows());
+System.assertEquals(2, Limits.getApexPaginationCursorRows(), 'creation pagination rows (scope of two)');
 cursor.fetchPage(0, 1);
-System.assertEquals(1, Limits.getApexPaginationCursorRows());
+System.assertEquals(2, Limits.getApexPaginationCursorRows(), 'fetchPage keeps pagination rows');
 cursor.fetchPage(1, 1);
-System.assertEquals(2, Limits.getApexPaginationCursorRows());
+System.assertEquals(2, Limits.getApexPaginationCursorRows(), 'fetchPage keeps pagination rows');
 `, CompileOptions{APIVersion: "66.0"})
 	if err != nil {
 		t.Fatal(err)
@@ -12238,9 +12310,9 @@ Test.stopTest();
 	queueProgram, err := CompileAnonymous(`
 System.assertEquals(false, System.AsyncInfo.hasMaxStackDepth());
 System.assertEquals(1, System.AsyncInfo.getCurrentQueueableStackDepth());
-// Native surf_async_options as02: no options means a null maximum.
+// surf_async_options/org.tsv, as02 at APIs 50.0 through 68.0, records
+// null for both the maximum depth and the delay when options are omitted.
 System.assertEquals(null, System.AsyncInfo.getMaximumQueueableStackDepth());
-// Native bare-enqueue rows at source62/67 distinguish absent delay from zero.
 System.assertEquals(null, System.AsyncInfo.getMinimumQueueableDelayInMinutes());
 `)
 	if err != nil {
@@ -13451,7 +13523,13 @@ System.assertEquals(6, winterLocal.secondGmt());
 	Datetime parsedDefaultFormat = Datetime.parse('7/1/2024, 5:30 AM');
 	System.assertEquals('2024-07-01 12:30:00', parsedDefaultFormat.formatGmt('yyyy-MM-dd HH:mm:ss'));
 	String nullTimeZone;
-	System.assertEquals('2024-07-01', fromDateTime.format('yyyy-MM-dd', nullTimeZone));
+	String errorMessage = '';
+	try {
+		fromDateTime.format('yyyy-MM-dd', nullTimeZone);
+	} catch (NullPointerException e) {
+		errorMessage = e.getMessage();
+	}
+	System.assert('Argument cannot be null.'.equals(errorMessage));
 System.assertEquals(Date.newInstance(2024, 7, 1), fromDateTime.dateGMT());
 Datetime fromDateTimeGmt = Datetime.newInstanceGmt(Date.newInstance(2024, 7, 1), Time.newInstance(5, 30, 0, 250));
 System.assertEquals('2024-07-01 05:30:00.250', fromDateTimeGmt.formatGmt('yyyy-MM-dd HH:mm:ss.SSS'));
