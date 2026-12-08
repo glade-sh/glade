@@ -822,6 +822,7 @@ platformStaticCall:
 		cursor.Fields["Records"] = value
 		cursor.Fields["Query"] = args[0]
 		if cursorType == "Database.PaginationCursor" {
+			cursor.nativePaginationCursor = true
 			if err := vm.incrementLimit("apexPaginationCursors", 1); err != nil {
 				return Null, err
 			}
@@ -870,6 +871,7 @@ platformStaticCall:
 		cursor.Fields["Records"] = value
 		cursor.Fields["Query"] = args[0]
 		if cursorType == "Database.PaginationCursor" {
+			cursor.nativePaginationCursor = true
 			if err := vm.incrementLimit("apexPaginationCursors", 1); err != nil {
 				return Null, err
 			}
@@ -940,24 +942,20 @@ platformStaticCall:
 		}
 		vm.emailSavepoints[id] = append([]CapturedEmail(nil), vm.capturedEmails...)
 		if vm.testContext == nil {
-			// Pending callbacks belong to the submitting transaction.
-			if vm.localAsyncSavepoints == nil {
-				vm.localAsyncSavepoints = make(map[string]localAsyncSavepoint)
-			}
+			// A saved Queueable whose drained writes this savepoint later
+			// erases runs again; see drainAsyncJobsFrom.
 			for i := range vm.localAsyncJobs {
 				job := &vm.localAsyncJobs[i]
 				if job.Kind == "Queueable" && job.replayWritesOnRollback == nil {
 					job.replayWritesOnRollback = new(bool)
 				}
 			}
-			vm.localAsyncSavepoints[id] = localAsyncSavepoint{
-				pending:      slices.Clone(vm.localAsyncJobs),
-				jobsConsumed: vm.asyncJobsProcessed,
-			}
 		}
 		if vm.creationSavepoints == nil {
 			vm.creationSavepoints = make(map[string]recordCreationCheckpoint)
 		}
+		// The checkpoint also marks the async ledger: pending callbacks,
+		// signatures and job rows roll back with the savepoint.
 		vm.creationSavepoints[id] = vm.creationCheckpoint()
 		vm.recordFlowPathSavepoint(id)
 		vm.saveCalloutPendingWork(id)
@@ -998,7 +996,8 @@ platformStaticCall:
 			return Null, err
 		}
 		currentSequences := copyOrgIDSequences(vm.Org.IDSequences)
-		if mark, ok := vm.savepointMarks[idValue.Text]; ok {
+		mark, journalRollback := vm.savepointMarks[idValue.Text]
+		if journalRollback {
 			if vm.isolationJournal == nil {
 				return Null, newExceptionError("System.TypeException", "Database.rollback received invalid Savepoint")
 			}
@@ -1006,6 +1005,7 @@ platformStaticCall:
 				return Null, err
 			}
 			vm.applyMaxIDSequencesForJournalRollback(currentSequences)
+			vm.restoreCapturedEmails(vm.emailSavepoints[idValue.Text], vm.flowPathSavepoints[idValue.Text])
 		} else {
 			snapshot, ok := vm.savepoints[idValue.Text]
 			if !ok {
@@ -1014,20 +1014,12 @@ platformStaticCall:
 			restored := cloneRuntimeOrgState(snapshot)
 			restored.IDSequences = maxOrgIDSequences(restored.IDSequences, currentSequences)
 			*vm.Org = restored
+			vm.capturedEmails = slices.Clone(vm.emailSavepoints[idValue.Text])
 		}
 		// A rollback leaves the captured first-assignment sequence. Re-evaluate
 		// later grants instead of retaining its transaction-local marker.
 		vm.mixedDML.newAdminPermissionSetID = ""
-		vm.capturedEmails = append([]CapturedEmail(nil), vm.emailSavepoints[idValue.Text]...)
-		if checkpoint, ok := vm.localAsyncSavepoints[idValue.Text]; ok {
-			pending := checkpoint.pending
-			if checkpoint.jobsConsumed != vm.asyncJobsProcessed {
-				pending = checkpoint.afterDrain(vm.localAsyncJobs)
-			}
-			restoreAsyncJobs(&vm.localAsyncJobs, pending, vm.flowPathSavepoints[idValue.Text])
-		}
-		vm.creationSavepoints[idValue.Text].restore()
-		vm.rollbackFlowPathSavepoint(idValue.Text)
+		vm.creationSavepoints[idValue.Text].restoreAfterOrgRollback(journalRollback)
 		// NATIVE api59_60_gates/org.tsv callout_rollback rows (saved-class
 		// 59.0 and 60.0): below B=60.0 a rolled-back savepoint keeps the
 		// pending-work marker its transaction's DML set, so a later callout
@@ -1036,6 +1028,11 @@ platformStaticCall:
 		// still-active savepoint is the blocker ("All active Savepoints
 		// must be released"). Keyed on a KNOWN caller version; the
 		// version-less anonymous route keeps the captured modern behavior.
+		work := &vm.calloutPendingWork
+		if work.pending && len(work.savepoints) == 1 && !work.savepoints[idValue.Text] &&
+			vm.currentMethod.ClassName != "" && vm.currentAsyncKind == "" && vm.defaultDeveloperFieldTest() {
+			work.rolledBackTestWrite = true
+		}
 		if major, known := apexversion.Major(vm.currentMethod.APIVersion); !known || major >= 60 {
 			vm.calloutPendingWork.pending = vm.calloutPendingWork.savepoints[idValue.Text]
 		}
@@ -1049,7 +1046,6 @@ platformStaticCall:
 				delete(vm.savepoints, id)
 				delete(vm.savepointMarks, id)
 				delete(vm.emailSavepoints, id)
-				delete(vm.localAsyncSavepoints, id)
 				delete(vm.creationSavepoints, id)
 				delete(vm.flowPathSavepoints, id)
 				delete(vm.calloutPendingWork.savepoints, id)
@@ -1083,7 +1079,6 @@ platformStaticCall:
 				delete(vm.savepoints, id)
 				delete(vm.savepointMarks, id)
 				delete(vm.emailSavepoints, id)
-				delete(vm.localAsyncSavepoints, id)
 				delete(vm.creationSavepoints, id)
 				delete(vm.flowPathSavepoints, id)
 				delete(vm.calloutPendingWork.savepoints, id)
@@ -1105,8 +1100,8 @@ platformStaticCall:
 		op = strings.TrimSuffix(op, "Immediate")
 		if op == "insert" && vm.standardEventImmediateInsert(args) {
 			// A named method inserts the standard error event as it would
-			// publish it (native rows share_mdt_event_runas, API 62.0 and 67.0).
-			return vm.eventBusPublishWithNamedSource([]Value{cloneValue(args[0])}, result, true, false)
+			// publish it (native rows share_mdt_event_runas).
+			return vm.eventBusPublishRoute([]Value{cloneValue(args[0])}, result, true, databaseInsertImmediateEvent)
 		}
 		return vm.executeDatabaseDMLWithHistoryTestSeed(op, args, result, false, false)
 	case "Database.getAsyncSaveResult", "Database.getAsyncDeleteResult":
@@ -2585,10 +2580,17 @@ platformStaticCall:
 			resolved := ""
 			definition := storage.ObjectDefinition{}
 			ok := false
+			if major, _ := apexversion.Major(vm.featureDescribeVersion("DynamicDataCapture")); strings.EqualFold(objectName, "DynamicDataCapture") &&
+				major >= 50 && major < 62 && vm.dynamicDataCaptureAbsent() {
+				// NATIVE g2p_vmcore/org.tsv:116 anonymous 50.0.
+				return Null, newExceptionError("System.NoAccessException", "Entity: DynamicDataCapture is not api accessible")
+			}
 			if canonical, found := vm.resolveObjectName(objectName); found {
 				resolved = canonical
 				definition = vm.Org.Objects[canonical].Definition
 				ok = true
+			} else if vm.hasCapturedAnalyticsTaskStatusEvent(objectName) {
+				resolved, definition, ok = vm.describeObjectDefinition(objectName)
 			}
 			if !ok {
 				if canonical, named := storage.ResolveNamedApexReferenceObjectName(objectName); named {

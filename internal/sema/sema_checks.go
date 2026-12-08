@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"maps"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -131,6 +132,7 @@ func (a *Analyzer) checkMemberTypes(index typesys.Index, model *semaTypeMemberVi
 		if semaNamedApexSourceType(typ) {
 			analyzer = named
 		}
+		declarationModel := paginationDeclarationView(model, &index, typ)
 		// namespace_external_positions ExtExtendsV035/ExtImplementsV035: a
 		// qualified supertype under a closed namespace that names no type is
 		// Invalid type, like every other type position.
@@ -159,9 +161,9 @@ func (a *Analyzer) checkMemberTypes(index typesys.Index, model *semaTypeMemberVi
 			if message, hidden := analyzer.nestedTypeVisibilityMessage(model, typ, member.Type); hidden {
 				diagnostics = append(diagnostics, nestedTypeVisibilityDiagnostic(typ, message, &member.Range))
 			}
-			rejectedField := member.Kind == apexast.DeclarationField && analyzer.rejectsInferredCustomObjectDeclaration(typ, member.Type, model)
+			rejectedField := member.Kind == apexast.DeclarationField && analyzer.rejectsUndeclaredCustomObject(typ, member.Type, model, false)
 			for _, ref := range extractTypeNames(member.Type) {
-				if !rejectedField && semaTypePositionKnownAtVersion(analyzer, model, typ.Name, ref, typ.EffectiveAPIVersion) {
+				if !rejectedField && semaTypePositionKnownAtVersion(analyzer, declarationModel, typ.Name, ref, typ.EffectiveAPIVersion) {
 					continue
 				}
 				rng := &member.Range
@@ -197,6 +199,7 @@ func (a *Analyzer) checkMethodParameters(index typesys.Index, model *semaTypeMem
 		if semaNamedApexSourceType(typ) {
 			analyzer = named
 		}
+		declarationModel := paginationDeclarationView(model, &index, typ)
 		for _, member := range typ.Members {
 			if member.Kind != apexast.DeclarationMethod && member.Kind != apexast.DeclarationConstructor {
 				continue
@@ -206,7 +209,7 @@ func (a *Analyzer) checkMethodParameters(index typesys.Index, model *semaTypeMem
 					diagnostics = append(diagnostics, nestedTypeVisibilityDiagnostic(typ, message, &param.Range))
 				}
 				for _, ref := range extractTypeNames(param.Type) {
-					if semaTypePositionKnownAtVersion(analyzer, model, typ.Name, ref, typ.EffectiveAPIVersion) {
+					if semaTypePositionKnownAtVersion(analyzer, declarationModel, typ.Name, ref, typ.EffectiveAPIVersion) {
 						continue
 					}
 					item := diagnostic.Diagnostic{
@@ -224,6 +227,9 @@ func (a *Analyzer) checkMethodParameters(index typesys.Index, model *semaTypeMem
 						if crossNamespace || absentFromShape {
 							item.Message = item.NativeMessage
 						}
+					}
+					if visibility := paymentNotificationVisibilityMessage(typ.EffectiveAPIVersion, ref); visibility != "" {
+						item.NativeMessage = visibility
 					}
 					diagnostics = append(diagnostics, item)
 				}
@@ -303,6 +309,66 @@ func (a *Analyzer) checkQuerySemantics(index typesys.Index) []diagnostic.Diagnos
 		diagnostics = append(diagnostics, sourceChecker.checkFile(trigger.File, source)...)
 	}
 	return diagnostics
+}
+
+// The query pass runs after method-body checks. Merge errors within a method
+// in source order so a dependent class receives its first failing statement.
+// Other files, declarations, and non-error diagnostics retain their slots.
+func mergeQueryDiagnostics(index typesys.Index, earlier, queries []diagnostic.Diagnostic) []diagnostic.Diagnostic {
+	all := append(earlier, queries...)
+	if len(earlier) == 0 || len(queries) == 0 {
+		return all
+	}
+	byFile := make(map[string][]int)
+	for _, q := range queries {
+		if q.Severity == diagnostic.Error && q.Range != nil {
+			byFile[q.File] = nil
+		}
+	}
+	for i, d := range all {
+		if _, affected := byFile[d.File]; affected && d.Severity == diagnostic.Error && d.Range != nil {
+			byFile[d.File] = append(byFile[d.File], i)
+		}
+	}
+	for _, typ := range index.Types {
+		fileSlots := byFile[typ.File]
+		if len(fileSlots) < 2 {
+			continue
+		}
+		for _, member := range typ.Members {
+			body := member.BodyRange
+			if body == nil {
+				continue
+			}
+			order := methodDiagnosticOrder{diagnostics: all}
+			for _, i := range fileSlots {
+				offset := all[i].Range.Start.Offset
+				if body.Start.Offset <= offset && offset < body.End.Offset {
+					order.slots = append(order.slots, i)
+				}
+			}
+			if len(order.slots) > 1 && order.slots[0] < len(earlier) && order.slots[len(order.slots)-1] >= len(earlier) {
+				sort.Stable(order)
+			}
+		}
+	}
+	return all
+}
+
+type methodDiagnosticOrder struct {
+	diagnostics []diagnostic.Diagnostic
+	slots       []int
+}
+
+func (o methodDiagnosticOrder) Len() int { return len(o.slots) }
+
+func (o methodDiagnosticOrder) Less(i, j int) bool {
+	return o.diagnostics[o.slots[i]].Range.Start.Offset < o.diagnostics[o.slots[j]].Range.Start.Offset
+}
+
+func (o methodDiagnosticOrder) Swap(i, j int) {
+	a, b := o.slots[i], o.slots[j]
+	o.diagnostics[a], o.diagnostics[b] = o.diagnostics[b], o.diagnostics[a]
 }
 
 var semaSOQLChildQueryStart = regexp.MustCompile(`(?i)\(\s*SELECT\b`)
@@ -1307,13 +1373,14 @@ func queryFieldAcceptsBindType(fieldType, bindType string) bool {
 }
 
 type queryTextContext struct {
-	file             string
-	queryText        string
-	queryOffset      int
-	openingBracket   int
-	locator          semaSourceLocator
-	codeSpans        semaCodeSpans
-	selectProjection bool
+	file              string
+	queryText         string
+	queryOffset       int
+	openingBracket    int
+	locator           semaSourceLocator
+	codeSpans         semaCodeSpans
+	selectProjection  bool
+	selectFieldOffset int
 }
 
 func queryCompileDiagnosticMessage(ctx queryTextContext, err error) string {
@@ -1435,11 +1502,28 @@ func (c querySemanticsChecker) checkSOQLQuery(query soql.Query, objectName strin
 	}
 	projectionCtx := ctx
 	projectionCtx.selectProjection = true
-	for _, field := range query.Fields {
+	reportedMissingAuthFlowDefault := false
+	for i, field := range query.Fields {
+		projectionCtx.selectFieldOffset = query.SelectFieldOffset(i)
 		if strings.EqualFold(query.SecurityMode, "USER_MODE") && c.userGroupContactProjection(object.Name, field) {
 			continue
 		}
-		diagnostics = append(diagnostics, c.checkSOQLField(object.Name, field, projectionCtx, cursor)...)
+		name := semaSOQLFieldReference(field)
+		if c.savedApexClass && isAuthProviderFlowDefaultField(object.Name, name) && c.featureFieldUnavailable(object.Name, name) {
+			// A saved AuthProvider query reports its first unavailable
+			// flow-default projection in SELECT order.
+			if reportedMissingAuthFlowDefault {
+				continue
+			}
+			reportedMissingAuthFlowDefault = true
+		}
+		fieldDiagnostics := c.checkSOQLField(object.Name, field, projectionCtx, cursor)
+		diagnostics = append(diagnostics, fieldDiagnostics...)
+		// Deployment reports the first unavailable assignment field in the projection.
+		if c.savedApexClass && strings.EqualFold(object.Name, "PermissionSetAssignment") &&
+			len(fieldDiagnostics) > 0 && fieldDiagnostics[0].HistoricalQueryField {
+			break
+		}
 	}
 	for _, field := range query.GroupBy {
 		if aggregateAliases[strings.ToLower(field)] {
@@ -1488,6 +1572,8 @@ func (c querySemanticsChecker) checkSOQLQuery(query soql.Query, objectName strin
 			if c.savedApexClass && (c.apiVersion == 50 || publicSectorChildUnavailableAtAPI(object.Name, child.Relationship, c.apiVersion)) &&
 				savedStandardObjectShape(c.shapeFeatures, savedPublicSectorShape) {
 				item = ctx.savedQueryDeploymentProblem(item, childOffset, message)
+			} else if c.savedApexClass {
+				item = ctx.savedChildQueryDeploymentProblem(item, childOffset, message)
 			}
 			diagnostics = append(diagnostics, item)
 			continue
@@ -1692,17 +1778,7 @@ func fieldsVersionLocalExcerpt(text string, offset int, message string) string {
 	lineStart := strings.LastIndexByte(text[:offset], '\n') + 1
 	row := strings.Count(text[:lineStart], "\n") + 1
 	line, _, _ := strings.Cut(text[lineStart:], "\n")
-	column := offset - lineStart + 1
-	start := max(0, column-30)
-	for start > 0 && !isWhitespace(line[start-1]) {
-		start--
-	}
-	end := min(len(line), column+30)
-	for end < len(line) && !isWhitespace(line[end]) {
-		end++
-	}
-	return fmt.Sprintf("%s\n%s^\nERROR at Row:%d:Column:%d\n%s",
-		line[start:end], strings.Repeat(" ", column-1-start), row, column, message)
+	return savedQueryLineExcerpt(line, row, offset-lineStart+1, message, false)
 }
 
 // Saved-class deployment points to the opening bracket in Apex source and
@@ -1986,6 +2062,15 @@ func (c querySemanticsChecker) checkQueryField(objectName, fieldPath string, ctx
 	if fieldPath == "" || fieldPath == "COUNT()" || strings.HasPrefix(strings.ToUpper(fieldPath), "FIELDS(") || strings.Contains(fieldPath, "(") {
 		return nil
 	}
+	if c.savedApexClass && metadataStampUnavailable(c.apiVersion, objectName, fieldPath) {
+		if _, known := c.object(objectName); known {
+			offset := findQueryIdentifier(ctx.queryText, fieldPath, cursor)
+			message := soql.MissingColumnMessage(fieldPath, objectName)
+			item := ctx.nativeSOQLDiagnostic("GLADESEMA_QUERY_FIELD", message, fieldPath, offset, true)
+			item.HistoricalQueryField = true
+			return []diagnostic.Diagnostic{ctx.savedQueryDeploymentProblem(item, offset, message)}
+		}
+	}
 	// A project that only references the standard object marks it partial,
 	// so the source API gate runs before the field-metadata check.
 	if semaObjectPermissionsViewAllFieldsHidden(fmt.Sprintf("%d.0", c.apiVersion), objectName, fieldPath, c.anonymousRoute) {
@@ -2000,9 +2085,18 @@ func (c querySemanticsChecker) checkQueryField(objectName, fieldPath string, ctx
 	// though unrelated unknown fields on a partial object stay open.
 	if !strings.Contains(fieldPath, ".") && c.featureFieldUnavailable(objectName, fieldPath) {
 		offset := findQueryIdentifier(ctx.queryText, fieldPath, cursor)
-		item := ctx.nativeSOQLDiagnostic("GLADESEMA_QUERY_FIELD", soql.MissingColumnMessage(fieldPath, objectName), fieldPath, offset, true)
-		if c.savedApexClass && c.apiVersion == 50 && strings.EqualFold(objectName, "FlowInterview") && strings.EqualFold(fieldPath, "InterviewStatus") {
-			item = ctx.savedQueryDeploymentProblem(item, offset, soql.MissingColumnMessage(fieldPath, objectName))
+		message := soql.MissingColumnMessage(fieldPath, objectName)
+		item := ctx.nativeSOQLDiagnostic("GLADESEMA_QUERY_FIELD", message, fieldPath, offset, true)
+		interviewStatus := c.apiVersion == 50 && strings.EqualFold(objectName, "FlowInterview") && strings.EqualFold(fieldPath, "InterviewStatus")
+		if c.savedKnowledgeQueryFieldUnavailable(objectName, fieldPath) ||
+			c.savedApexClass && (interviewStatus || isAuthProviderFlowDefaultField(objectName, fieldPath) ||
+				strings.EqualFold(objectName, "PermissionSetAssignment")) {
+			// The assignment deployment excerpt counts the separator space
+			// after a compact projection comma in its caret column.
+			if strings.EqualFold(objectName, "PermissionSetAssignment") && offset > 0 && ctx.queryText[offset-1] == ',' {
+				offset++
+			}
+			item = ctx.savedQueryDeploymentProblem(item, offset, message)
 		}
 		item.HistoricalQueryField = historicalApexFieldAPI(strconv.Itoa(c.apiVersion) + ".0")
 		return []diagnostic.Diagnostic{item}
@@ -2020,7 +2114,12 @@ func (c querySemanticsChecker) checkQueryField(objectName, fieldPath string, ctx
 		offset := findQueryIdentifier(ctx.queryText, fieldPath, cursor)
 		return []diagnostic.Diagnostic{ctx.nativeSOQLDiagnostic("GLADESEMA_QUERY_FIELD", soql.MissingColumnMessage(fieldPath, objectName), fieldPath, offset, true)}
 	}
-	if !c.hasFieldMetadata(objectName) {
+	// EntityDefinition has no custom columns. Check its anonymous SELECT
+	// projections even when a loaded org object contributes a partial schema.
+	entityDefinitionCustomProjection := c.anonymousRoute && ctx.selectProjection &&
+		c.apiVersion >= 50 && c.apiVersion <= 68 && strings.EqualFold(objectName, "EntityDefinition") &&
+		!strings.Contains(fieldPath, ".") && strings.HasSuffix(strings.ToLower(fieldPath), "__c")
+	if !entityDefinitionCustomProjection && !c.hasFieldMetadata(objectName) {
 		return nil
 	}
 	offset := findQueryIdentifier(ctx.queryText, fieldPath, cursor)
@@ -2040,7 +2139,15 @@ func (c querySemanticsChecker) checkQueryField(objectName, fieldPath string, ctx
 		if cursor > 0 {
 			return []diagnostic.Diagnostic{ctx.nativeSOQLDiagnostic("GLADESEMA_QUERY_FIELD", soql.MissingColumnMessage(fieldPath, objectName), fieldPath, offset, true)}
 		}
-		return []diagnostic.Diagnostic{ctx.diagnostic("GLADESEMA_QUERY_FIELD", fmt.Sprintf("SOQL query references unknown field %s.%s", objectName, fieldPath), fieldPath, offset)}
+		if entityDefinitionCustomProjection && ctx.selectFieldOffset > 0 {
+			offset = ctx.selectFieldOffset
+		}
+		item := ctx.diagnostic("GLADESEMA_QUERY_FIELD", fmt.Sprintf("SOQL query references unknown field %s.%s", objectName, fieldPath), fieldPath, offset)
+		if entityDefinitionCustomProjection && offset >= 0 {
+			item.NativeMessage = "\n" + fieldsVersionLocalExcerpt(ctx.queryText, offset, soql.MissingColumnMessage(fieldPath, objectName))
+			item.HasNativeTokenRange = true
+		}
+		return []diagnostic.Diagnostic{item}
 	}
 	parts := strings.Split(fieldPath, ".")
 	current := objectName
@@ -2282,15 +2389,32 @@ func (c querySemanticsChecker) unsuppliedFieldLacking(objectName, fieldName stri
 	return true
 }
 
+func (c querySemanticsChecker) savedKnowledgeQueryFieldUnavailable(objectName, fieldName string) bool {
+	// knowledge_saved_class/org.tsv pins these inline SOQL boundaries on a
+	// Knowledge-enabled Developer org.
+	if !c.savedApexClass || !strings.EqualFold(objectName, "KnowledgeArticleVersion") || c.apiVersion < 50 ||
+		!slices.Contains(c.shapeFeatures, "KnowledgeEnabled") || !slices.Contains(c.shapeFeatures, project.StandardFieldEditionDeveloper) {
+		return false
+	}
+	return (c.apiVersion < 58 && strings.EqualFold(fieldName, "NextReviewDate")) ||
+		(c.apiVersion < 59 && strings.EqualFold(fieldName, "LargeLanguageModel"))
+}
+
+func isAuthProviderFlowDefaultField(objectName, fieldName string) bool {
+	return strings.EqualFold(objectName, "AuthProvider") &&
+		(strings.EqualFold(fieldName, "FlowDefaultAccountId") || strings.EqualFold(fieldName, "FlowDefaultProfileId"))
+}
+
 func (c querySemanticsChecker) featureFieldUnavailable(objectName, fieldName string) bool {
 	capturedFlowField := c.savedApexClass && c.apiVersion == 50 &&
 		strings.EqualFold(objectName, "FlowInterview") && strings.EqualFold(fieldName, "InterviewStatus") &&
 		savedStandardObjectDefaultDeveloper(c.shapeFeatures)
-	if !capturedFlowField && !storage.StandardFeatureHasVersionedFields(objectName) && !storage.StandardFeatureHasNamedOnlyFields(objectName) {
+	savedUnavailable := capturedFlowField || c.savedKnowledgeQueryFieldUnavailable(objectName, fieldName)
+	if !savedUnavailable && !storage.StandardFeatureHasVersionedFields(objectName) && !storage.StandardFeatureHasNamedOnlyFields(objectName) {
 		return false
 	}
 	visible, captured := storage.StandardFeatureFieldVersion(objectName, fieldName, strconv.Itoa(c.apiVersion)+".0")
-	if !capturedFlowField && !(captured && !visible) && (c.namedApexReferenceObjects || !storage.StandardFeatureNamedOnlyField(objectName, fieldName)) {
+	if !savedUnavailable && !(captured && !visible) && (c.namedApexReferenceObjects || !storage.StandardFeatureNamedOnlyField(objectName, fieldName)) {
 		return false
 	}
 	if object, ok := c.object(objectName); ok {
@@ -4720,6 +4844,9 @@ func (a *Analyzer) checkBodyReturns(typ typesys.TypeSymbol, member typesys.Membe
 		}
 		if native := semaQueryLocatorReturnNativeMessage(returnType, valueType, model, typeUsesAPIVersionAtLeast(typ, 62) && capturedIntegerIteratorText.MatchString(value.text)); native != "" {
 			d.NativeMessage = native
+		} else if native := paginationActionReturnConversion(typ, member, returnType, valueType, model); native != "" {
+			d.NativeMessage = native
+			d.NativePosition = &semaRange(source, bodyOffset+keywordStart, bodyOffset+keywordStart+len("return")).Start
 		} else if native := semaInnerReturnConversion(returnType, valueType, model); native != "" {
 			d.NativeMessage = native
 		}
@@ -4818,25 +4945,36 @@ func (a *Analyzer) checkSemaExpressionTypeReferences(typ typesys.TypeSymbol, mem
 	return diagnostics
 }
 
+// Schema lookup can hydrate a record under the name of a project class.
+func semaDeclaredNonRecord(receiverType string, model *semaTypeMemberView) bool {
+	if model == nil || model.state == nil || model.state.base == nil {
+		return false
+	}
+	base := model.state.base
+	key := normalizeName(receiverType)
+	for _, layer := range []map[string]typeMembers{model.current, base.sourceMembersByUnit[model.sourceUnit], base.members} {
+		if members, declared := layer[key]; declared {
+			return !members.sobject
+		}
+	}
+	return false
+}
+
 // The compound-value getters and distance calculation belong to System.Address
 // and System.Location. The explicitly qualified Schema.Address is a record.
 func semaAddressRecordCallCandidate(receiverType, method string, model *semaTypeMemberView) bool {
 	if strings.EqualFold(receiverType, "Schema.Address") {
-		// Schema member lookup can hydrate the record under this spelling.
-		// Check the declaration layers first to retain a same-named Apex type.
-		if model != nil && model.state != nil && model.state.base != nil {
-			base := model.state.base
-			for _, layer := range []map[string]typeMembers{model.current, base.sourceMembersByUnit[model.sourceUnit], base.members} {
-				if members, declared := layer["schema.address"]; declared {
-					if !members.sobject {
-						return false
-					}
-					break
-				}
-			}
+		if semaDeclaredNonRecord(receiverType, model) {
+			return false
 		}
-		_, getter := semaPlatformMethodSignature("System.Address", method)
-		return getter || strings.EqualFold(method, "getDistance")
+		// NATIVE the record keeps its SObject methods (clone, recalculateFormulas)
+		// g2p_address/org.tsv:173 methods_anon 50.0; only compound getters are missing.
+		switch strings.ToLower(method) {
+		case "getstreet", "getcity", "getstate", "getpostalcode", "getcountry", "getlatitude", "getlongitude",
+			"getgeocodeaccuracy", "getcountrycode", "getstatecode", "getdistance":
+			return true
+		}
+		return false
 	}
 	return strings.EqualFold(method, "getDistance") &&
 		strings.EqualFold(semaCanonicalPlatformAlias(receiverType), "Location") &&
@@ -4883,6 +5021,9 @@ func checkSemaPlatformCall(typ typesys.TypeSymbol, member typesys.MemberSymbol, 
 	if semaProjectTypeShadowsPlatform(model, receiverType) {
 		return nil, false
 	}
+	if invalidPaginationCountArity(model, receiverType, method, receiverMode, len(args)) {
+		return []diagnostic.Diagnostic{paginationCountArityDiagnostic(typ, member, receiverType, method, semaArgTypes(args, scope, model), start, end, source)}, true
+	}
 	if semaHTTPReceiver(receiverType) != "" {
 		httpArgTypes := make([]string, len(args))
 		for i, arg := range args {
@@ -4899,14 +5040,16 @@ func checkSemaPlatformCall(typ typesys.TypeSymbol, member typesys.MemberSymbol, 
 		for i, arg := range args {
 			argTypes[i] = inferSemaArgTypeWithModel(arg.text, scope, model)
 		}
-		systemMode := false
-		if len(args) == 2 && strings.EqualFold(method, "getPaginationCursor") {
+		observedAccess := false
+		_, factory := paginationSourceCallParts(receiverType, method)
+		if len(args) == 2 && strings.EqualFold(factory, "getPaginationCursor") {
 			// The text-based fallback resolves the access-level operand with the Apex expression parser.
 			if expr, err := vm.CompileSOQLBindExpression(args[1].text); err == nil {
-				systemMode = paginationSystemMode(expr, newIRSemaScope(scope), typ.Name, model)
+				observedAccess = paginationSystemMode(expr, newIRSemaScope(scope), typ.Name, model)
 			}
+			observedAccess = observedAccess || isSavedPaginationMethod(member, model) && apexversion.Before(typ.EffectiveAPIVersion, 62) && cursorFactoryCountFollows(source, end)
 		}
-		observedPagination = observedPaginationSourceCall(typ, member, receiverType, method, argTypes, systemMode, receiverMode, model)
+		observedPagination = observedPaginationSourceCall(typ, member, receiverType, method, argTypes, observedAccess, receiverMode, model)
 	}
 	if (semaPlatformTypeUnavailableInModel(typ.EffectiveAPIVersion, receiverType, model) ||
 		semaPlatformMemberUnavailable(typ.EffectiveAPIVersion, receiverType, method)) && !observedPagination {
@@ -5037,28 +5180,33 @@ func checkGeneratedPlatformStaticAccess(typ typesys.TypeSymbol, member typesys.M
 	if len(candidates) == 0 {
 		return diagnostic.Diagnostic{}, false
 	}
-	if owner, ok := model.lookup(normalizeName(candidates[0].owner)); !ok || (!owner.dependency && !owner.sobject) {
+	owner, ok := model.lookup(normalizeName(candidates[0].owner))
+	if !ok || (!owner.dependency && !owner.sobject) {
 		return diagnostic.Diagnostic{}, false
 	}
 	if len(filterResolvedMethodsByReceiverMode(candidates, receiverMode)) != 0 {
 		return diagnostic.Diagnostic{}, false
 	}
-	return checkSemaStaticAccess(typ, member, method, candidates[0], receiverMode, start, end, source)
+	return checkSemaStaticAccess(typ, member, method, candidates[0], receiverMode, start, end, source, owner.platform)
 }
-func checkUnknownCallArgs(typ typesys.TypeSymbol, member typesys.MemberSymbol, args []semaArg, pos, bodyOffset int, source string, scopes semaScopeModel, model *semaTypeMemberView) []diagnostic.Diagnostic {
+func checkUnknownCallArgs(typ typesys.TypeSymbol, member typesys.MemberSymbol, args []semaArg, bodyOffset int, source string, scopes semaScopeModel, lexicallyBound func(string, int) bool, model *semaTypeMemberView, onlySObjects bool) ([]diagnostic.Diagnostic, bool) {
 	var diagnostics []diagnostic.Diagnostic
+	unboundSObject := false
 	for _, arg := range args {
 		name := strings.TrimSpace(arg.text)
-		if strings.EqualFold(name, "this") || strings.EqualFold(name, "super") {
+		if !simpleIdentifierPattern.MatchString(name) || strings.EqualFold(name, "this") || strings.EqualFold(name, "super") {
 			continue
 		}
-		if inferSemaArgType(name, scopes.flat()) != "" {
+		members, known := model.lookupName(name)
+		if known && members.nestingDepth > 0 {
+			// A nested type can occupy the short name without binding a value.
+			members, _, known = semaExplicitSchemaSObjectMembers("Schema."+name, model)
+		}
+		sobject := known && members.sobject && !members.dependency
+		if _, visible := scopes.visibleAt(name, arg.start); visible || (sobject && lexicallyBound(name, arg.start)) {
 			continue
 		}
-		if !simpleIdentifierPattern.MatchString(name) {
-			continue
-		}
-		if _, ok := scopes.visibleAt(name, pos); ok {
+		if !sobject && (onlySObjects || inferSemaArgType(name, scopes.flat()) != "") {
 			continue
 		}
 		item := diagnostic.Diagnostic{
@@ -5068,10 +5216,11 @@ func checkUnknownCallArgs(typ typesys.TypeSymbol, member typesys.MemberSymbol, a
 			File:     typ.File,
 			Range:    semaRange(source, bodyOffset+arg.start, bodyOffset+arg.end),
 		}
-		if members, ok := model.lookupName(name); ok && members.sobject && !members.dependency {
+		if sobject {
 			item.NativeMessage = "Variable does not exist: " + name
+			unboundSObject = true
 		}
 		diagnostics = append(diagnostics, item)
 	}
-	return diagnostics
+	return diagnostics, unboundSObject
 }

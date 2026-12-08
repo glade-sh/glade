@@ -3,6 +3,7 @@ package vm
 import (
 	"bufio"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -20,7 +21,12 @@ type localeNativeEntry struct {
 	Default bool   `json:"defaultValue"`
 }
 
-func localeNativeDescribeRows(t *testing.T) map[string][]localeNativeEntry {
+type localeNativeDescribe struct {
+	Restricted bool                `json:"restricted"`
+	Entries    []localeNativeEntry `json:"entries"`
+}
+
+func localeNativeDescribeRows(t *testing.T) map[string]localeNativeDescribe {
 	t.Helper()
 	f, err := os.Open(filepath.Join("..", "dml", "testdata", "locale_sid_key", "org.tsv"))
 	if err != nil {
@@ -29,19 +35,23 @@ func localeNativeDescribeRows(t *testing.T) map[string][]localeNativeEntry {
 	defer f.Close()
 	scanner := bufio.NewScanner(f)
 	scanner.Buffer(make([]byte, 4096), 1<<20)
-	out := map[string][]localeNativeEntry{}
+	out := map[string]localeNativeDescribe{}
 	for scanner.Scan() {
 		row := strings.SplitN(scanner.Text(), "\t", 3)
-		if len(row) != 3 || row[0] == "source_api" {
+		if row[0] == "source_api" {
 			continue
 		}
-		var payload struct {
-			Entries []localeNativeEntry `json:"entries"`
+		if len(row) != 3 || row[1] != "anonymous" {
+			t.Fatal("invalid native locale row")
 		}
+		if _, duplicate := out[row[0]]; duplicate {
+			t.Fatalf("duplicate locale row for API %s", row[0])
+		}
+		var payload localeNativeDescribe
 		if err := json.Unmarshal([]byte(row[2]), &payload); err != nil {
 			t.Fatal(err)
 		}
-		out[row[0]] = payload.Entries
+		out[row[0]] = payload
 	}
 	if err := scanner.Err(); err != nil {
 		t.Fatal(err)
@@ -49,30 +59,40 @@ func localeNativeDescribeRows(t *testing.T) map[string][]localeNativeEntry {
 	return out
 }
 
-// Native source and transport controls: ../dml/testdata/locale_sid_key/org.tsv:2-4
-// and ../dml/testdata/locale_sid_key/cross-version/org.tsv.
+// Each anonymous row in ../dml/testdata/locale_sid_key/org.tsv uses matching source and transport APIs.
 func TestNativeLocaleDescribeVersioned(t *testing.T) {
 	want := localeNativeDescribeRows(t)
-	for _, api := range []string{"62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
-		expectedAPI := api
-		if api == "63.0" || api == "64.0" || api == "65.0" || api == "66.0" {
-			expectedAPI = "67.0"
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		native, found := want[api]
+		if !found || len(native.Entries) == 0 {
+			t.Fatalf("missing native locale describe at API %s", api)
 		}
 		t.Run(api, func(t *testing.T) {
 			org := storage.NewOrgState()
+			org.APIVersion = api
 			machine := New(nil)
 			machine.SetOrg(&org)
-			machine.currentMethod = Method{APIVersion: api, SourceContextBound: true}
-			desc, err := machine.describeFieldValue("User", "LocaleSidKey")
+			machine.SetToolingExecuteAnonymous(true)
+			program, err := CompileAnonymousWithOptions(`Schema.DescribeFieldResult d = User.LocaleSidKey.getDescribe();
+List<Schema.PicklistEntry> entries = d.getPicklistValues();
+Boolean restricted = d.isRestrictedPicklist();`, CompileOptions{APIVersion: api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			result, err := machine.Execute(program)
 			if err != nil {
 				t.Fatal(err)
 			}
 			var got []localeNativeEntry
-			for _, e := range desc.Fields["picklistValues"].List {
+			for _, e := range result.Vars["entries"].List {
 				got = append(got, localeNativeEntry{Value: e.Fields["value"].Text, Label: e.Fields["label"].Text, Active: e.Fields["active"].Bool, Default: e.Fields["defaultValue"].Bool})
 			}
-			if !reflect.DeepEqual(got, want[expectedAPI]) {
-				t.Fatalf("API %s locale describe differs: got %d entries, native %d", api, len(got), len(want[expectedAPI]))
+			if gotRestricted := result.Vars["restricted"].Bool; gotRestricted != native.Restricted {
+				t.Errorf("API %s restricted=%t, native %t", api, gotRestricted, native.Restricted)
+			}
+			if !reflect.DeepEqual(got, native.Entries) {
+				t.Fatalf("API %s locale describe differs: got %d entries, native %d", api, len(got), len(native.Entries))
 			}
 		})
 	}
@@ -99,8 +119,8 @@ func TestNativeLocaleDescribeFirstVersionRetained(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(firstDesc.Fields["picklistValues"].List) != len(want[first]) || len(secondDesc.Fields["picklistValues"].List) != len(want[first]) {
-				t.Fatalf("first source %s: first=%d second=%d native=%d", first, len(firstDesc.Fields["picklistValues"].List), len(secondDesc.Fields["picklistValues"].List), len(want[first]))
+			if len(firstDesc.Fields["picklistValues"].List) != len(want[first].Entries) || len(secondDesc.Fields["picklistValues"].List) != len(want[first].Entries) {
+				t.Fatalf("first source %s: first=%d second=%d native=%d", first, len(firstDesc.Fields["picklistValues"].List), len(secondDesc.Fields["picklistValues"].List), len(want[first].Entries))
 			}
 		})
 	}

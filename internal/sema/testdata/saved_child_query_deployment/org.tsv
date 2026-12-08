@@ -1,0 +1,438 @@
+api	route	shape	line	column	problem
+50.0	Anonymous	Child	2	16	Variable does not exist: GladeMissingItems__r
+50.0	Anonymous	Object	1	1	Invalid type: GladeAbsentLink__c
+50.0	Anonymous	QueriedChild	1	13	"
+SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+50.0	Class	Child	4	16	Variable does not exist: GladeMissingItems__r
+50.0	Class	Object	3	1	Invalid type: GladeAbsentLink__c
+50.0	Class	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+50.0	Class	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+50.0	Class	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+50.0	Test	Child	4	16	Variable does not exist: GladeMissingItems__r
+50.0	Test	Object	3	1	Invalid type: GladeAbsentLink__c
+50.0	Test	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+50.0	Test	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+50.0	Test	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+51.0	Anonymous	Child	2	16	Variable does not exist: GladeMissingItems__r
+51.0	Anonymous	Object	1	1	Invalid type: GladeAbsentLink__c
+51.0	Anonymous	QueriedChild	1	13	"
+SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+51.0	Class	Child	4	16	Variable does not exist: GladeMissingItems__r
+51.0	Class	Object	3	1	Invalid type: GladeAbsentLink__c
+51.0	Class	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+51.0	Class	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+51.0	Class	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+51.0	Test	Child	4	16	Variable does not exist: GladeMissingItems__r
+51.0	Test	Object	3	1	Invalid type: GladeAbsentLink__c
+51.0	Test	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+51.0	Test	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+51.0	Test	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+52.0	Anonymous	Child	2	16	Variable does not exist: GladeMissingItems__r
+52.0	Anonymous	Object	1	1	Invalid type: GladeAbsentLink__c
+52.0	Anonymous	QueriedChild	1	13	"
+SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+52.0	Class	Child	4	16	Variable does not exist: GladeMissingItems__r
+52.0	Class	Object	3	1	Invalid type: GladeAbsentLink__c
+52.0	Class	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+52.0	Class	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+52.0	Class	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+52.0	Test	Child	4	16	Variable does not exist: GladeMissingItems__r
+52.0	Test	Object	3	1	Invalid type: GladeAbsentLink__c
+52.0	Test	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+52.0	Test	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+52.0	Test	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+53.0	Anonymous	Child	2	16	Variable does not exist: GladeMissingItems__r
+53.0	Anonymous	Object	1	1	Invalid type: GladeAbsentLink__c
+53.0	Anonymous	QueriedChild	1	13	"
+SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+53.0	Class	Child	4	16	Variable does not exist: GladeMissingItems__r
+53.0	Class	Object	3	1	Invalid type: GladeAbsentLink__c
+53.0	Class	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+53.0	Class	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+53.0	Class	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+53.0	Test	Child	4	16	Variable does not exist: GladeMissingItems__r
+53.0	Test	Object	3	1	Invalid type: GladeAbsentLink__c
+53.0	Test	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+53.0	Test	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+53.0	Test	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+54.0	Anonymous	Child	2	16	Variable does not exist: GladeMissingItems__r
+54.0	Anonymous	Object	1	1	Invalid type: GladeAbsentLink__c
+54.0	Anonymous	QueriedChild	1	13	"
+SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+54.0	Class	Child	4	16	Variable does not exist: GladeMissingItems__r
+54.0	Class	Object	3	1	Invalid type: GladeAbsentLink__c
+54.0	Class	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+54.0	Class	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+54.0	Class	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+54.0	Test	Child	4	16	Variable does not exist: GladeMissingItems__r
+54.0	Test	Object	3	1	Invalid type: GladeAbsentLink__c
+54.0	Test	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+54.0	Test	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+54.0	Test	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+55.0	Anonymous	Child	2	16	Variable does not exist: GladeMissingItems__r
+55.0	Anonymous	Object	1	1	Invalid type: GladeAbsentLink__c
+55.0	Anonymous	QueriedChild	1	13	"
+SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+55.0	Class	Child	4	16	Variable does not exist: GladeMissingItems__r
+55.0	Class	Object	3	1	Invalid type: GladeAbsentLink__c
+55.0	Class	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+55.0	Class	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+55.0	Class	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+55.0	Test	Child	4	16	Variable does not exist: GladeMissingItems__r
+55.0	Test	Object	3	1	Invalid type: GladeAbsentLink__c
+55.0	Test	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+55.0	Test	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+55.0	Test	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+56.0	Anonymous	Child	2	16	Variable does not exist: GladeMissingItems__r
+56.0	Anonymous	Object	1	1	Invalid type: GladeAbsentLink__c
+56.0	Anonymous	QueriedChild	1	13	"
+SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+56.0	Class	Child	4	16	Variable does not exist: GladeMissingItems__r
+56.0	Class	Object	3	1	Invalid type: GladeAbsentLink__c
+56.0	Class	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+56.0	Class	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+56.0	Class	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+56.0	Test	Child	4	16	Variable does not exist: GladeMissingItems__r
+56.0	Test	Object	3	1	Invalid type: GladeAbsentLink__c
+56.0	Test	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+56.0	Test	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+56.0	Test	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+57.0	Anonymous	Child	2	16	Variable does not exist: GladeMissingItems__r
+57.0	Anonymous	Object	1	1	Invalid type: GladeAbsentLink__c
+57.0	Anonymous	QueriedChild	1	13	"
+SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+57.0	Class	Child	4	16	Variable does not exist: GladeMissingItems__r
+57.0	Class	Object	3	1	Invalid type: GladeAbsentLink__c
+57.0	Class	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+57.0	Class	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+57.0	Class	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+57.0	Test	Child	4	16	Variable does not exist: GladeMissingItems__r
+57.0	Test	Object	3	1	Invalid type: GladeAbsentLink__c
+57.0	Test	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+57.0	Test	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+57.0	Test	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+58.0	Anonymous	Child	2	16	Variable does not exist: GladeMissingItems__r
+58.0	Anonymous	Object	1	1	Invalid type: GladeAbsentLink__c
+58.0	Anonymous	QueriedChild	1	13	"
+SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+58.0	Class	Child	4	16	Variable does not exist: GladeMissingItems__r
+58.0	Class	Object	3	1	Invalid type: GladeAbsentLink__c
+58.0	Class	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+58.0	Class	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+58.0	Class	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+58.0	Test	Child	4	16	Variable does not exist: GladeMissingItems__r
+58.0	Test	Object	3	1	Invalid type: GladeAbsentLink__c
+58.0	Test	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+58.0	Test	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+58.0	Test	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+59.0	Anonymous	Child	2	16	Variable does not exist: GladeMissingItems__r
+59.0	Anonymous	Object	1	1	Invalid type: GladeAbsentLink__c
+59.0	Anonymous	QueriedChild	1	13	"
+SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+59.0	Class	Child	4	16	Variable does not exist: GladeMissingItems__r
+59.0	Class	Object	3	1	Invalid type: GladeAbsentLink__c
+59.0	Class	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+59.0	Class	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+59.0	Class	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+59.0	Test	Child	4	16	Variable does not exist: GladeMissingItems__r
+59.0	Test	Object	3	1	Invalid type: GladeAbsentLink__c
+59.0	Test	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+59.0	Test	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+59.0	Test	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+60.0	Anonymous	Child	2	16	Variable does not exist: GladeMissingItems__r
+60.0	Anonymous	Object	1	1	Invalid type: GladeAbsentLink__c
+60.0	Anonymous	QueriedChild	1	13	"
+SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+60.0	Class	Child	4	16	Variable does not exist: GladeMissingItems__r
+60.0	Class	Object	3	1	Invalid type: GladeAbsentLink__c
+60.0	Class	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+60.0	Class	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+60.0	Class	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+60.0	Test	Child	4	16	Variable does not exist: GladeMissingItems__r
+60.0	Test	Object	3	1	Invalid type: GladeAbsentLink__c
+60.0	Test	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+60.0	Test	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+60.0	Test	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+61.0	Anonymous	Child	2	16	Variable does not exist: GladeMissingItems__r
+61.0	Anonymous	Object	1	1	Invalid type: GladeAbsentLink__c
+61.0	Anonymous	QueriedChild	1	13	"
+SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+61.0	Class	Child	4	16	Variable does not exist: GladeMissingItems__r
+61.0	Class	Object	3	1	Invalid type: GladeAbsentLink__c
+61.0	Class	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+61.0	Class	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+61.0	Class	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+61.0	Test	Child	4	16	Variable does not exist: GladeMissingItems__r
+61.0	Test	Object	3	1	Invalid type: GladeAbsentLink__c
+61.0	Test	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+61.0	Test	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+61.0	Test	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+62.0	Anonymous	Child	2	16	Variable does not exist: GladeMissingItems__r
+62.0	Anonymous	Object	1	1	Invalid type: GladeAbsentLink__c
+62.0	Anonymous	QueriedChild	1	13	"
+SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+62.0	Class	Child	4	16	Variable does not exist: GladeMissingItems__r
+62.0	Class	Object	3	1	Invalid type: GladeAbsentLink__c
+62.0	Class	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+62.0	Class	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+62.0	Class	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+62.0	Test	Child	4	16	Variable does not exist: GladeMissingItems__r
+62.0	Test	Object	3	1	Invalid type: GladeAbsentLink__c
+62.0	Test	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+62.0	Test	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+62.0	Test	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+63.0	Anonymous	Child	2	16	Variable does not exist: GladeMissingItems__r
+63.0	Anonymous	Object	1	1	Invalid type: GladeAbsentLink__c
+63.0	Anonymous	QueriedChild	1	13	"
+SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+63.0	Class	Child	4	16	Variable does not exist: GladeMissingItems__r
+63.0	Class	Object	3	1	Invalid type: GladeAbsentLink__c
+63.0	Class	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+63.0	Class	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+63.0	Class	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+63.0	Test	Child	4	16	Variable does not exist: GladeMissingItems__r
+63.0	Test	Object	3	1	Invalid type: GladeAbsentLink__c
+63.0	Test	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+63.0	Test	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+63.0	Test	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+64.0	Anonymous	Child	2	16	Variable does not exist: GladeMissingItems__r
+64.0	Anonymous	Object	1	1	Invalid type: GladeAbsentLink__c
+64.0	Anonymous	QueriedChild	1	13	"
+SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+64.0	Class	Child	4	16	Variable does not exist: GladeMissingItems__r
+64.0	Class	Object	3	1	Invalid type: GladeAbsentLink__c
+64.0	Class	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+64.0	Class	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+64.0	Class	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+64.0	Test	Child	4	16	Variable does not exist: GladeMissingItems__r
+64.0	Test	Object	3	1	Invalid type: GladeAbsentLink__c
+64.0	Test	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+64.0	Test	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+64.0	Test	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+65.0	Anonymous	Child	2	16	Variable does not exist: GladeMissingItems__r
+65.0	Anonymous	Object	1	1	Invalid type: GladeAbsentLink__c
+65.0	Anonymous	QueriedChild	1	13	"
+SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+65.0	Class	Child	4	16	Variable does not exist: GladeMissingItems__r
+65.0	Class	Object	3	1	Invalid type: GladeAbsentLink__c
+65.0	Class	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+65.0	Class	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+65.0	Class	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+65.0	Test	Child	4	16	Variable does not exist: GladeMissingItems__r
+65.0	Test	Object	3	1	Invalid type: GladeAbsentLink__c
+65.0	Test	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+65.0	Test	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+65.0	Test	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+66.0	Anonymous	Child	2	16	Variable does not exist: GladeMissingItems__r
+66.0	Anonymous	Object	1	1	Invalid type: GladeAbsentLink__c
+66.0	Anonymous	QueriedChild	1	13	"
+SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+66.0	Class	Child	4	16	Variable does not exist: GladeMissingItems__r
+66.0	Class	Object	3	1	Invalid type: GladeAbsentLink__c
+66.0	Class	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+66.0	Class	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+66.0	Class	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+66.0	Test	Child	4	16	Variable does not exist: GladeMissingItems__r
+66.0	Test	Object	3	1	Invalid type: GladeAbsentLink__c
+66.0	Test	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+66.0	Test	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+66.0	Test	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+67.0	Anonymous	Child	2	16	Variable does not exist: GladeMissingItems__r
+67.0	Anonymous	Object	1	1	Invalid type: GladeAbsentLink__c
+67.0	Anonymous	QueriedChild	1	13	"
+SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+67.0	Class	Child	4	16	Variable does not exist: GladeMissingItems__r
+67.0	Class	Object	3	1	Invalid type: GladeAbsentLink__c
+67.0	Class	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+67.0	Class	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+67.0	Class	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+67.0	Test	Child	4	16	Variable does not exist: GladeMissingItems__r
+67.0	Test	Object	3	1	Invalid type: GladeAbsentLink__c
+67.0	Test	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+67.0	Test	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+67.0	Test	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+68.0	Anonymous	Child	2	16	Variable does not exist: GladeMissingItems__r
+68.0	Anonymous	Object	1	1	Invalid type: GladeAbsentLink__c
+68.0	Anonymous	QueriedChild	1	13	"
+SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+68.0	Class	Child	4	16	Variable does not exist: GladeMissingItems__r
+68.0	Class	Object	3	1	Invalid type: GladeAbsentLink__c
+68.0	Class	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+68.0	Class	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+68.0	Class	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r
+68.0	Test	Child	4	16	Variable does not exist: GladeMissingItems__r
+68.0	Test	Object	3	1	Invalid type: GladeAbsentLink__c
+68.0	Test	Object	4	1	DML requires SObject or SObject list type: GladeAbsentLink__c
+68.0	Test	QueriedChild	3	13	"SELECT Id, (SELECT Id FROM GladeMissingItems__r) FROM Account
+                           ^
+ERROR at Row:1:Column:28
+Didn't understand relationship 'GladeMissingItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names."
+68.0	Test	QueriedChild	4	16	Variable does not exist: GladeMissingItems__r

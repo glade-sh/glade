@@ -15,7 +15,7 @@ func (vm *VM) currentUserCanSeeSharedRecord(objectName string, record storage.Re
 	}
 	if strings.EqualFold(objectName, "Account") || strings.EqualFold(record.Object, "Account") {
 		return storage.IDsEqual(record.ID, storage.ID(vm.currentUserContactAccountID())) ||
-			vm.accountShareGrantsAccess("Account", record.ID, userID, false)
+			vm.accountShareAccessLevel(record.ID, userID, "AccountAccessLevel", false) != ""
 	}
 	return vm.currentUserHasPartnerLeadManualRead(objectName, record, userID) || vm.currentUserHasContactShareGrant(objectName, record, userID, false) || vm.currentUserHasHierarchyOwnerRead(objectName, record, userID) ||
 		vm.currentUserHasOwnerRuleRead(objectName, record, userID) ||
@@ -379,12 +379,12 @@ func (vm *VM) controlledParentHasSupportedReadSharing(objectName string, record 
 		return true
 	}
 	parentDefinition := vm.Org.Objects[parentObject].Definition
-	// A Contact controlled by a private Account inherits a direct manual Read
-	// or Edit share on that Account (contact_parent_manual_read/org.tsv,
-	// filtered_contact_visibility/org.tsv).
+	// A Contact controlled by a private Account inherits a manual Read or Edit
+	// share on that Account, including shares through a group or the recipient's
+	// role hierarchy (g2p_runas_filtered_query_visibility/org.tsv accountRevokeRows).
 	if strings.EqualFold(canonical, "Contact") && strings.EqualFold(parentDefinition.SharingModel, "Private") &&
 		strings.EqualFold(vm.currentUserInfoField("UserType", ""), "Standard") {
-		return vm.accountShareGrantsAccess("Contact", parent.ID, userID, false)
+		return vm.accountShareAccessLevel(parent.ID, userID, "AccountAccessLevel", true) != ""
 	}
 	if !hasSuffixFold(parentObject, "__c") || !strings.EqualFold(parentDefinition.SharingModel, "Private") || storage.IsCustomSettingDefinition(parentDefinition) || storage.IsCustomMetadataDefinition(parentDefinition) {
 		return false
@@ -450,18 +450,18 @@ func (vm *VM) junctionParentsReadable(objectName string, record storage.Record, 
 	return true, true
 }
 
-func (vm *VM) accountShareGrantsAccess(objectName string, accountID storage.ID, userID string, edit bool) bool {
+func (vm *VM) accountShareAccessLevel(accountID storage.ID, userID, accessField string, manualOnly bool) string {
 	if vm == nil || vm.Org == nil || accountID == "" || userID == "" {
-		return false
+		return ""
 	}
 	state, ok := vm.Org.Objects["AccountShare"]
 	if !ok {
-		return false
+		return ""
 	}
-	levelField := "AccountAccessLevel"
-	if objectName == "Contact" && strings.EqualFold(vm.objectSharingModel("Contact"), "Private") {
-		levelField = "ContactAccessLevel"
-	}
+	level := ""
+	// A private Contact's separate child grant retains its direct and group
+	// recipients. The parent Account grant also reaches the recipient's managers.
+	includeHierarchy := !manualOnly || accessField == "AccountAccessLevel"
 	for _, share := range state.Records {
 		if share.System.IsDeleted {
 			continue
@@ -475,33 +475,34 @@ func (vm *VM) accountShareGrantsAccess(objectName string, accountID storage.ID, 
 			continue
 		}
 		sharedTarget := storage.ID(storageValueIDText(sharedUser))
-		access, hasAccess := share.GetField(levelField)
-		if objectName == "Contact" {
-			if storage.IsManualShare(share) && storage.IDsEqual(sharedTarget, storage.ID(userID)) &&
-				(strings.EqualFold(access.String, "Edit") || !edit && strings.EqualFold(access.String, "Read")) {
-				return true
-			}
+		access, hasAccess := share.GetField(accessField)
+		if manualOnly && (!storage.IsManualShare(share) || !(strings.EqualFold(access.String, "Read") || strings.EqualFold(access.String, "Edit"))) {
 			continue
 		}
 		if hasAccess && strings.EqualFold(access.String, "None") {
 			continue
 		}
-		if storage.IDsEqual(sharedTarget, storage.ID(userID)) || vm.currentUserCanSeeAccountShareTarget(sharedTarget, userID) {
-			return true
+		if !storage.IDsEqual(sharedTarget, storage.ID(userID)) && !vm.currentUserInSharingGroup(sharedTarget, userID, make(map[storage.ID]bool)) &&
+			(!includeHierarchy || !vm.currentUserCanSeeUserThroughRoleHierarchy(sharedTarget, userID)) {
+			continue
 		}
+		if strings.EqualFold(access.String, "Edit") {
+			return "Edit"
+		}
+		level = "Read"
 	}
-	return false
+	return level
 }
 
 func (vm *VM) currentUserCanSeeAccountShareTarget(targetID storage.ID, userID string) bool {
 	if targetID == "" || userID == "" {
 		return false
 	}
-	return vm.currentUserInPublicGroup(targetID, userID, make(map[storage.ID]bool)) ||
+	return vm.currentUserInSharingGroup(targetID, userID, make(map[storage.ID]bool)) ||
 		vm.currentUserCanSeeUserThroughRoleHierarchy(targetID, userID)
 }
 
-func (vm *VM) currentUserInPublicGroup(groupID storage.ID, userID string, visited map[storage.ID]bool) bool {
+func (vm *VM) currentUserInSharingGroup(groupID storage.ID, userID string, visited map[storage.ID]bool) bool {
 	if vm == nil || vm.Org == nil || groupID == "" || visited[groupID] {
 		return false
 	}
@@ -510,10 +511,14 @@ func (vm *VM) currentUserInPublicGroup(groupID storage.ID, userID string, visite
 		return false
 	}
 	_, group, ok := storage.LookupRecordByID(groups.Records, groupID)
-	if !ok {
+	if !ok || group.System.IsDeleted {
 		return false
 	}
 	typeValue, ok := group.GetField("Type")
+	if ok && strings.EqualFold(typeValue.String, "Role") {
+		role, found := group.GetField("RelatedId")
+		return found && storage.IDsEqual(storage.ID(storageValueIDText(role)), vm.currentUserRoleID(userID)) && storageValueIDText(role) != ""
+	}
 	if !ok || !strings.EqualFold(typeValue.String, "Regular") {
 		return false
 	}
@@ -523,6 +528,9 @@ func (vm *VM) currentUserInPublicGroup(groupID storage.ID, userID string, visite
 		return false
 	}
 	for _, member := range members.Records {
+		if member.System.IsDeleted {
+			continue
+		}
 		memberGroup, ok := member.GetField("GroupId")
 		if !ok || !storage.IDsEqual(storage.ID(storageValueIDText(memberGroup)), groupID) {
 			continue
@@ -532,7 +540,7 @@ func (vm *VM) currentUserInPublicGroup(groupID storage.ID, userID string, visite
 			continue
 		}
 		targetID := storage.ID(storageValueIDText(memberTarget))
-		if storage.IDsEqual(targetID, storage.ID(userID)) || vm.currentUserInPublicGroup(targetID, userID, visited) {
+		if storage.IDsEqual(targetID, storage.ID(userID)) || vm.currentUserInSharingGroup(targetID, userID, visited) {
 			return true
 		}
 	}
@@ -832,9 +840,11 @@ func (vm *VM) currentUserHasContactShareGrant(object string, record storage.Reco
 	if !ok || storageValueIDText(account) == "" {
 		return false
 	}
-	if strings.EqualFold(vm.objectSharingModel("Contact"), "Private") &&
-		vm.accountShareGrantsAccess("Contact", storage.ID(storageValueIDText(account)), userID, edit) {
-		return true
+	if strings.EqualFold(vm.objectSharingModel(object), "Private") {
+		level := vm.accountShareAccessLevel(storage.ID(storageValueIDText(account)), userID, "ContactAccessLevel", true)
+		if level == "Edit" || !edit && level == "Read" {
+			return true
+		}
 	}
 	if edit {
 		return false

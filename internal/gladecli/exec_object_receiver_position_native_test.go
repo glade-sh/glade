@@ -1,8 +1,12 @@
 package gladecli
 
 import (
+	"bytes"
+	"context"
 	"fmt"
+	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/testutil"
@@ -16,6 +20,32 @@ func TestExecObjectReceiverPositionNativeConformance(t *testing.T) {
 			want := fmt.Sprintf("glade: GLADESEMA008: %d:%d %s\n", row.Line, row.Column, row.Problem)
 			if code == 0 || stderr != want {
 				t.Fatalf("exec exit=%d stderr=%q, want rejection %q", code, stderr, want)
+			}
+		})
+	}
+}
+
+func TestCheckSavedObjectCallPositionNativeConformance(t *testing.T) {
+	const class = "NeighborReceiverProbe"
+	body, err := os.ReadFile(filepath.Join(testutil.ReceiverFixture, "08", "two-calls.named.apex"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := "public class " + class + " {\n    public static void runProbe() {\n        " +
+		strings.ReplaceAll(strings.TrimSuffix(string(body), "\n"), "\n", "\n        ") + "\n    }\n}\n"
+	rows := testutil.ReceiverRows(t, "R3G3-8_two-calls_named", "named", false, "50.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0")
+	for _, row := range rows {
+		t.Run(row.API, func(t *testing.T) {
+			t.Log(row.Citation)
+			root := t.TempDir()
+			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(
+				`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, row.API))
+			writeNeighborOverrideClass(t, root, class, row.ClassAPI, source)
+			var stdout, stderr bytes.Buffer
+			code := Run(context.Background(), []string{"check", "--project", root, "--no-cache"}, &stdout, &stderr)
+			want := fmt.Sprintf("%s.cls:%d:%d\nerror GLADESEMA008 %s\n", class, row.Line, row.Column, row.Problem)
+			if code == 0 || !strings.Contains(stdout.String(), want) {
+				t.Fatalf("check exit=%d output=%q stderr=%q, want %q", code, stdout.String(), stderr.String(), want)
 			}
 		})
 	}

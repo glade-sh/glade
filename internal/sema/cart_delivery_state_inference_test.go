@@ -26,12 +26,12 @@ func TestNestedCartDeliveryStateInferenceBoundedWork(t *testing.T) {
 				index := typesys.Build(project.Project{Root: root, SourceAPIVersion: api, ApexFiles: []string{path}}, schema.Schema{})
 				return testing.AllocsPerRun(1, func() {
 					result := Analyze(index)
-					if api == "66.0" {
-						if !hasDiagnosticCode(result.Diagnostics, "GLADESEMA008") {
-							t.Fatalf("expected the unsupported getState() diagnostic, got %+v", result.Diagnostics)
-						}
-					} else if result.HasErrors() {
-						t.Fatalf("expected the nested getState() chain to compile, got %+v", result.Diagnostics)
+					// NATIVE depth 4 internal/apextest/testdata/conformance/g2p_cart_nested_work/org.tsv:2 deploy 66.0
+					// NATIVE depth 12 internal/apextest/testdata/conformance/g2p_cart_nested_work/org.tsv:3 deploy 66.0
+					// NATIVE depth 4 internal/apextest/testdata/conformance/g2p_cart_nested_work/org.tsv:4 deploy 67.0
+					// NATIVE depth 12 internal/apextest/testdata/conformance/g2p_cart_nested_work/org.tsv:5 deploy 67.0
+					if len(result.Diagnostics) != 0 {
+						t.Fatalf("API %s, depth %d: native compiled without diagnostics, Glade reported %+v", api, depth, result.Diagnostics)
 					}
 				})
 			}

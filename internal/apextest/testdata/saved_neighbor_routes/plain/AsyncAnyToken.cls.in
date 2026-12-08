@@ -1,0 +1,8 @@
+@IsTest private class AsyncAnyTokenVERSION {
+
+    @IsTest static void reflect() {
+Test.startTest(); System.enqueueJob(new AnyTokenJobVERSION()); Test.stopTest();
+        Account a=[SELECT Description FROM Account WHERE Name='token observation'];
+        System.assert(false, 'OBS|' + a.Description);
+    }
+}

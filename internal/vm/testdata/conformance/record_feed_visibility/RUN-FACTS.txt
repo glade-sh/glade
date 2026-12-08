@@ -1,0 +1,20 @@
+Capture date 2026-12-03. Scratch org created from scratch-def.json and deleted.
+Account and Contact feed tracking enabled through the included object metadata.
+FeedReview.cls ran as FeedReview62 and FeedReview67 at their corresponding API
+versions. The FEED_REVIEW assertion carries the observation. Its windowed
+child query selects only the internal post. External readers got no child
+records (getSObjects returned null) at both versions.
+anonymous.apex ran through Execute Anonymous with API 62.0 and 67.0 as the
+scratch administrator and rolled back its fixture rows.
+Both routes write FeedItem posts. The Go replay also loads the equivalent
+rows directly into AccountFeed and ContactFeed, with an empty FeedItem table,
+to exercise Glade's import path.
+
+Blocking review recapture on 2026-12-03. At Apex APIs 62.0 and 67.0, an
+internal author's Account post with omitted Visibility saved as InternalUsers.
+The explicit AllUsers post was the only row seen by the Customer Community
+reader. A Standard User with no access to the private Account saw zero parent
+rows and zero feed rows. Execute Anonymous at both APIs confirmed the saved
+visibility and that the administrator could read both posts. The scratch org
+was deleted. The Go regression also checks imported rows owned by the reader
+and ownerless imported rows, both forms specific to Glade's fixture path.

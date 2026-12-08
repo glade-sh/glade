@@ -1057,7 +1057,7 @@ func (e *Engine) TakeDuplicateReports() []DuplicateReport {
 
 // StandardDuplicateRulesEnabled reports whether the seeded standard duplicate
 // rules are enforced: the duplicateRules.standard setting or
-// GLADE_STANDARD_DUPLICATE_RULES=on. The setting is off by default. A rule a
+// GLADE_STANDARD_DUPLICATE_RULES=on. The project resolves the shape default. A rule a
 // project's metadata defines is never seeded and is always honored.
 func StandardDuplicateRulesEnabled(org *storage.OrgState) bool {
 	if org != nil && org.StandardDuplicateRules {

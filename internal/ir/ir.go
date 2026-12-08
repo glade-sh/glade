@@ -99,9 +99,15 @@ type Expr struct {
 	Left      *Expr      `json:"left,omitempty"`
 	Right     *Expr      `json:"right,omitempty"`
 
-	// Pos is the source offset of a method call's name token, or of the new
-	// token of a constructor call. Stack frames report the call token's line.
+	// Pos locates a call name, constructor new token, field access, or final
+	// identifier of a qualified or saved variable read. Class literals omit it.
 	Pos int `json:"pos,omitempty"`
+
+	// NamePos locates the first identifier of a parsed name for source diagnostics.
+	NamePos int32 `json:"-"`
+
+	// FieldPos locates a postfix field's name for diagnostics. Zero means unknown.
+	FieldPos int `json:"fieldPos,omitempty"`
 
 	// InstanceofOperandPos locates the tested expression for diagnostics.
 	InstanceofOperandPos int `json:"instanceofOperandPos,omitempty"`

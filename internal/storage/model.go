@@ -111,6 +111,10 @@ type OrgState struct {
 	// are running. Never persisted; see SummaryHold.
 	SummaryHolds []*SummaryHold `json:"-"`
 
+	// SingleEmailRemaining is the org's sampled daily balance. A nil value
+	// means that the snapshot did not include this limit.
+	SingleEmailRemaining *int `json:"-"`
+
 	OrgID      string                 `json:"orgId,omitempty"`
 	APIVersion string                 `json:"apiVersion,omitempty"`
 	Namespace  string                 `json:"namespace,omitempty"`
@@ -298,8 +302,15 @@ func (o *OrgState) ClearRuntimeSchemaStamp() {
 	}
 }
 
+// UnrestrictedApplicationMenuGrant marks a Classic menu item visible to all
+// users. Component tabs still require a grant to an actual permission set.
+const UnrestrictedApplicationMenuGrant ID = ""
+
 type MetadataRegistry struct {
-	// ApplicationMenuGrants maps deployed Lightning application IDs to the
+	// ToolingRecords holds immutable local API writes separately from project files.
+	ToolingRecords []SavedToolingRecord `json:"toolingRecords,omitempty"`
+
+	// ApplicationMenuGrants maps deployed application IDs to the
 	// profile-owned or assignable permission sets that make the app visible.
 	// An entry with no grants still identifies a provisioned application.
 	ApplicationMenuGrants map[ID][]ID `json:"applicationMenuGrants,omitempty"`
@@ -354,6 +365,17 @@ type MetadataRegistry struct {
 	// enableKeepManualSharesOnTransfer value (apextest api68_native
 	// sharing-off and sharing-on).
 	KeepManualSharesOnTransfer bool `json:"keepManualSharesOnTransfer,omitempty"`
+}
+
+// SavedToolingRecord retains the bytes and identity of a local Tooling or Metadata write.
+type SavedToolingRecord struct {
+	Object       string `json:"object"`
+	Name         string `json:"name"`
+	ID           ID     `json:"id"`
+	Body         []byte `json:"body,omitempty"`
+	APIVersion   string `json:"apiVersion,omitempty"`
+	ContentType  string `json:"contentType,omitempty"`
+	CacheControl string `json:"cacheControl,omitempty"`
 }
 
 // ProjectReportMetadata is the immutable project definition associated with a
@@ -568,6 +590,9 @@ type ObjectState struct {
 	// occupied by imported data during row rollback. The allocation cursor
 	// can remain below it so rolled-back, unoccupied slots are still reusable.
 	OccupiedIDSequence uint64 `json:"occupiedIdSequence,omitempty"`
+
+	// PurgedIDs retains identities only; live records and query enumeration use Records.
+	PurgedIDs map[ID]bool `json:"purgedIds,omitempty"`
 
 	Definition    ObjectDefinition    `json:"definition"`
 	Records       map[ID]Record       `json:"records"`
@@ -1418,6 +1443,9 @@ type Record struct {
 	Children                map[string][]Record `json:"children,omitempty"`
 	ParentRelationships     map[string]Record   `json:"-"`
 	RESTProjection          bool                `json:"-"`
+	// querySourceID is the backing key of a projected row. It is transient
+	// so it stays out of persisted Record schemas and payloads.
+	querySourceID ID
 	// QueryRelationshipIDs supplies parent identity for REST query URLs without
 	// occupying a selected field or alias. It is transient projection data.
 	QueryRelationshipIDs map[string]ID   `json:"-"`
@@ -1431,6 +1459,12 @@ type Record struct {
 	// ClearedReferences retains optional lookups cleared by parent deletion.
 	ClearedReferences map[string]ClearedReference `json:"clearedReferences,omitempty"`
 }
+
+// SetQuerySourceID remembers the backing key when SOQL projects a different Id.
+func (r *Record) SetQuerySourceID(id ID) { r.querySourceID = id }
+
+// QuerySourceID returns the backing key when it differs from the projected Id.
+func (r Record) QuerySourceID() ID { return r.querySourceID }
 
 // MarkInsertDefault records the original value synthesized for an omitted field.
 func (r *Record) MarkInsertDefault(field string, value Value) {
@@ -1664,6 +1698,12 @@ func DecimalValue(v string) Value {
 
 func DateValue(v string) Value {
 	return Value{Kind: ValueDate, String: v}
+}
+
+// DateValueWithTime retains the UTC time of a system-supplied Date for Apex
+// comparisons and casts. The calendar day remains the SOQL value.
+func DateValueWithTime(day string, secondOfDay int64) Value {
+	return Value{Kind: ValueDate, String: day, Integer: secondOfDay}
 }
 
 func DateTimeValue(v string) Value {
@@ -2575,7 +2615,9 @@ func ValuesEqual(left, right Value) bool {
 	switch left.Kind {
 	case ValueNull:
 		return true
-	case ValueString, ValueDate, ValueDateTime, ValueBlob:
+	case ValueDate:
+		return left.String == right.String && left.Integer == right.Integer
+	case ValueString, ValueDateTime, ValueBlob:
 		return left.String == right.String
 	case ValueInteger:
 		return left.Integer == right.Integer
@@ -2886,8 +2928,16 @@ func (i IndexSet) Clone() IndexSet {
 	return out
 }
 
+func cloneSampledBalance(balance *int) *int {
+	if balance == nil {
+		return nil
+	}
+	return new(*balance)
+}
+
 func (o OrgState) Clone() OrgState {
 	out := o
+	out.SingleEmailRemaining = cloneSampledBalance(o.SingleEmailRemaining)
 	out.StandardSpreadHiddenAccess = cloneSpreadHiddenAccess(o.StandardSpreadHiddenAccess)
 	out.StandardSpreadHiddenDefinitions = cloneSpreadHiddenDefinitions(o.StandardSpreadHiddenDefinitions)
 	out.StandardSpreadSuppressed = cloneSpreadSuppressed(o.StandardSpreadSuppressed)
@@ -2929,6 +2979,7 @@ func (o OrgState) Clone() OrgState {
 // its own, as Clone does.
 func (o OrgState) CloneObjectsShallow(extra int) OrgState {
 	out := o
+	out.SingleEmailRemaining = cloneSampledBalance(o.SingleEmailRemaining)
 	out.StandardSpreadHiddenAccess = cloneSpreadHiddenAccess(o.StandardSpreadHiddenAccess)
 	out.StandardSpreadHiddenDefinitions = cloneSpreadHiddenDefinitions(o.StandardSpreadHiddenDefinitions)
 	out.StandardSpreadSuppressed = cloneSpreadSuppressed(o.StandardSpreadSuppressed)
@@ -2952,6 +3003,7 @@ func (o OrgState) CloneObjectsShallow(extra int) OrgState {
 func (o OrgState) CloneRuntime() OrgState {
 	cloneStats.cloneRuntime.Add(1)
 	out := o
+	out.SingleEmailRemaining = cloneSampledBalance(o.SingleEmailRemaining)
 	out.StandardSpreadHiddenAccess = cloneSpreadHiddenAccess(o.StandardSpreadHiddenAccess)
 	out.StandardSpreadHiddenDefinitions = cloneSpreadHiddenDefinitions(o.StandardSpreadHiddenDefinitions)
 	out.StandardSpreadSuppressed = cloneSpreadSuppressed(o.StandardSpreadSuppressed)
@@ -2992,6 +3044,7 @@ func (o OrgState) CloneRuntime() OrgState {
 func (o OrgState) CloneRuntimeFrozenDefinition() OrgState {
 	cloneStats.cloneRuntime.Add(1)
 	out := o
+	out.SingleEmailRemaining = cloneSampledBalance(o.SingleEmailRemaining)
 	out.StandardSpreadHiddenAccess = cloneSpreadHiddenAccess(o.StandardSpreadHiddenAccess)
 	out.StandardSpreadHiddenDefinitions = cloneSpreadHiddenDefinitions(o.StandardSpreadHiddenDefinitions)
 	out.StandardSpreadSuppressed = cloneSpreadSuppressed(o.StandardSpreadSuppressed)
@@ -3071,6 +3124,7 @@ func (o OrgState) CloneRuntimeForApexTest() OrgState {
 func (o OrgState) cloneRuntimeFrozenShared(shareEmptyIndexes bool) OrgState {
 	cloneStats.cloneRuntime.Add(1)
 	out := o
+	out.SingleEmailRemaining = cloneSampledBalance(o.SingleEmailRemaining)
 	out.StandardSpreadHiddenAccess = cloneSpreadHiddenAccess(o.StandardSpreadHiddenAccess)
 	out.StandardSpreadHiddenDefinitions = cloneSpreadHiddenDefinitions(o.StandardSpreadHiddenDefinitions)
 	out.StandardSpreadSuppressed = cloneSpreadSuppressed(o.StandardSpreadSuppressed)

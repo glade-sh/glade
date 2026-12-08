@@ -252,7 +252,7 @@ func TestIndexedCandidateIDsUsesIndexForOrAndInBranches(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, ok := indexedCandidateIDs(object, &tt.where, false)
+			got, ok := indexedCandidateIDs(org, object, &tt.where, false, nil)
 			if !ok {
 				t.Fatal("condition did not use index")
 			}
@@ -2648,6 +2648,37 @@ func TestExecuteUsesSingleFieldIndexCandidates(t *testing.T) {
 	}
 }
 
+func TestExecuteFindsRevokedAssignmentWithIsActiveIndex(t *testing.T) {
+	org := storage.NewOrgState()
+	org.APIVersion = "62.0"
+	const objectName = "PermissionSetAssignment"
+	const id storage.ID = "0Pa000000000001"
+	storage.EnsureStandardObject(&org, objectName)
+	state := org.Objects[objectName]
+	state.Definition.Indexes = []storage.IndexDefinition{{Name: "PermissionSetAssignment.IsActive", Object: objectName, Fields: []string{"IsActive"}}}
+	state.Records[id] = storage.Record{ID: id, Object: objectName, Fields: map[string]storage.Value{
+		"IsActive":        storage.BooleanValue(true),
+		"IsRevoked":       storage.BooleanValue(true),
+		"PermissionSetId": storage.IDValue("0PS000000000001"),
+	}}
+	org.Objects[objectName] = state
+	storage.RebuildIndexes(&org)
+
+	for _, predicate := range []string{"IsActive = false", "IsActive IN (false)"} {
+		result, err := ParseAndExecute(org, "SELECT Id, IsActive FROM PermissionSetAssignment WHERE "+predicate)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if result.Rows != 1 || result.Records[0].ID != id {
+			t.Fatalf("%s: expected the revoked assignment, got %#v", predicate, result)
+		}
+		active, ok := result.Records[0].GetField("IsActive")
+		if !ok || active.Kind != storage.ValueBoolean || active.Boolean {
+			t.Fatalf("%s: IsActive = %#v, want false", predicate, active)
+		}
+	}
+}
+
 func TestExecuteUsesSingleFieldIndexCandidatesInsideAnd(t *testing.T) {
 	org := storage.NewOrgState()
 	org.Objects["Account"] = storage.ObjectState{
@@ -4079,7 +4110,7 @@ func TestValidateQueryReferencesUsesChildRelationshipExecutionCache(t *testing.T
 	childCache := newChildRelationshipQueryCache(cache)
 	account := org.Objects["Account"]
 
-	if err := validateQueryReferencesWithChildCache(org, account.Definition, query, query.SecurityMode, childCache); err != nil {
+	if err := validateQueryReferencesWithChildCache(org, account.Definition, query, query.SecurityMode, childCache, nil, false); err != nil {
 		t.Fatal(err)
 	}
 	if len(cache.childRelationships) != 1 {
@@ -5089,6 +5120,29 @@ func TestExecuteDateLiteralRelationalBounds(t *testing.T) {
 		}
 		if result.Rows != tc.want {
 			t.Fatalf("%s rows=%d, want %d", tc.query, result.Rows, tc.want)
+		}
+	}
+}
+
+func TestIndexedLeadTransferDatePredicates(t *testing.T) {
+	org := storage.NewOrgState()
+	storage.EnsureStandardObject(&org, "Lead")
+	lead := org.Objects["Lead"]
+	const id storage.ID = "00Q000000000001"
+	lead.PutRecord(id, storage.Record{ID: id, Object: "Lead", Fields: map[string]storage.Value{
+		"LastTransferDate": storage.DateValueWithTime("2025-07-08", 12*3600+34*60+56),
+	}})
+	lead.Definition.Indexes = []storage.IndexDefinition{{Name: "TransferDate", Object: "Lead", Fields: []string{"LastTransferDate"}}}
+	org.Objects["Lead"] = lead
+	for _, indexed := range []bool{false, true} {
+		if indexed {
+			storage.RebuildIndexes(&org)
+		}
+		for _, predicate := range []string{"= 2025-07-08", "IN (2025-07-07, 2025-07-08)"} {
+			result, err := ParseAndExecute(org, "SELECT Id FROM Lead WHERE LastTransferDate "+predicate)
+			if err != nil || result.Rows != 1 || result.Records[0].ID != id {
+				t.Fatalf("indexed=%t %s: rows=%d err=%v", indexed, predicate, result.Rows, err)
+			}
 		}
 	}
 }

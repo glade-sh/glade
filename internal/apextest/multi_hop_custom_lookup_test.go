@@ -19,11 +19,16 @@ func TestMultiHopCustomLookupNativeReplay(t *testing.T) {
 	typo := readFixtureFile(t, filepath.Join(fixture, "misspelled.apex"))
 	missingFirstHop := readFixtureFile(t, filepath.Join(fixture, "missing-first-hop.apex"))
 	rows, err := readTypeNamePinRowsForApextest(filepath.Join(fixture, "org.tsv"))
-	if err != nil || len(rows) != 5 {
+	const versionCount = 68 - 50 + 1
+	if err != nil || len(rows) != 1+2*versionCount {
 		t.Fatalf("native rows: %d, %v", len(rows), err)
 	}
 	const generatedQuery = `generated SOQL "SELECT Account.ProbeRelaton__r.Name FROM Case WHERE Id=null"`
 	const generatedFirstHopQuery = `generated SOQL "SELECT RecordType.Typo__r.Name FROM Plain__c"`
+	var versions []string
+	for major := 50; major <= 68; major++ {
+		versions = append(versions, fmt.Sprintf("%d.0", major))
+	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
 		if len(row) != 7 {
@@ -31,7 +36,7 @@ func TestMultiHopCustomLookupNativeReplay(t *testing.T) {
 		}
 		api, entry := row[0], row[1]
 		key := api + "/" + entry
-		if seen[key] || !slices.Contains([]string{"62.0", "67.0"}, api) || !slices.Contains([]string{"anonymous", "@IsTest"}, entry) {
+		if seen[key] || !slices.Contains(versions, api) || !slices.Contains([]string{"anonymous", "@IsTest"}, entry) {
 			t.Fatal("unexpected native row", key)
 		}
 		seen[key] = true

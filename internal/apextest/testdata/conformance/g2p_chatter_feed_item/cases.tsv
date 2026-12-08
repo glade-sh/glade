@@ -1,0 +1,16 @@
+ledger_row	route	entry	source_api	input
+2119	named-seealldata	G2FeedNamed.personal	62.0,67.0,68.0	baseline; construct and siloed controls
+2120	named-seealldata	G2FeedNamed.personal	50.0-61.0,63.0-66.0	personal feed with one text segment
+2121	execute-anonymous	anonymous.apex	50.0-68.0	two-argument service call in anonymous scope
+2122	saved	G2FeedSaved.observe	50.0-68.0	two-argument service call in a saved method
+2123	named-seealldata	G2FeedNamed.explicitUser	50.0-68.0	current user ID
+2124	named-seealldata	G2FeedNamed.onRecord	50.0-68.0	new Account ID
+2125	named-seealldata	G2FeedNamed.onGroup	50.0-68.0	new public group ID
+2126	named-seealldata	G2FeedNamed.community	50.0-68.0	provisioned Network ID required for service call
+2127	named-seealldata	G2FeedNamed.mention	50.0-68.0	text and current-user mention
+2128	named-seealldata	G2FeedNamed.markup	50.0-68.0	bold begin, text and bold end
+2129	named-seealldata	G2FeedNamed.capability	50.0-68.0	poll with two choices
+2130	named-seealldata	G2FeedNamed.serialized	50.0-68.0	serialized top-level keys, scalar defaults and value categories
+2130	named-seealldata	G2FeedNamed.subtypeFields	50.0-68.0	serialized subtype fields including all nested values
+2119	named-siloed	G2FeedNamed.siloed	50.0-68.0	data-silo reject control
+2130	named-siloed	G2FeedNamed.constructed	50.0-68.0	direct construction and JSON control

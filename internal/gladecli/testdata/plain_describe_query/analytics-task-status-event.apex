@@ -1,0 +1,14 @@
+String name = 'AnalyticsTaskStatusEvent';
+Map<String, Schema.SObjectType> objects = Schema.getGlobalDescribe();
+Schema.SObjectType token = objects.get(name);
+System.assertNotEquals(null, token, name);
+System.assert(objects.containsKey(name));
+System.assert(objects.values().contains(token));
+Schema.DescribeSObjectResult eventDescribe = token.getDescribe();
+System.assertEquals(name, eventDescribe.getName());
+System.assertEquals('1JX', eventDescribe.getKeyPrefix());
+System.assertEquals(false, eventDescribe.isQueryable());
+System.assertEquals(false, eventDescribe.isUpdateable());
+System.assert(eventDescribe.fields.getMap().containsKey('EventUuid'));
+System.assertEquals(token, token.newSObject().getSObjectType());
+System.assertEquals('1JX', Schema.describeSObjects(new List<String>{name})[0].getKeyPrefix());

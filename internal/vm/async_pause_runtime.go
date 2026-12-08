@@ -85,13 +85,13 @@ func (vm *VM) pauseResumeJob(callee string, args []Value) (Value, error) {
 	if err := vm.incrementLimit("dmlStatements", 1); err != nil {
 		return Null, err
 	}
-	vm.recordIsolationJournalMutation("CronTrigger", found.ID, found, true)
+	state := "WAITING"
 	if pause {
-		found.Fields["State"] = storage.StringValue("PAUSED")
-	} else {
-		found.Fields["State"] = storage.StringValue("WAITING")
+		state = "PAUSED"
 	}
-	object.PutRecord(found.ID, found)
-	vm.Org.Objects["CronTrigger"] = object
+	vm.writeAsyncRow("CronTrigger", found.ID, func(record *storage.Record, _ bool) bool {
+		record.Fields["State"] = storage.StringValue(state)
+		return true
+	})
 	return Null, nil
 }

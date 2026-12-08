@@ -1,0 +1,11 @@
+Named Apex cart observations, 2026-12-02 UTC
+
+A fresh Enterprise scratch org enabled B2BCommerce, Communities, commerceEnabled and enableNetworksEnabled. Its definition is cart_billing_address/project/config/project-scratch-def.json in the parent conformance directory. Salesforce CLI 2.159.7 deployed the synthetic named classes with Metadata API and ran the selected Apex tests. Deployments began at 2026-12-02T10:43:49.000Z and finished at 2026-12-02T10:57:51.000Z. The asynchronous test runs spanned 2026-12-02T10:43:57.000+0000 to 2026-12-02T11:14:36.000+0000. Each row records the source API submitted in the class metadata.
+
+The class definitions in this directory are the deployed templates. Each source version had a separate class with its numeric API suffix. References between versioned classes used the same suffix. All versions shared the API 68.0 BasketRecords DML data factory. The split-shipment and orchestrator control fixtures come from cart_item_delivery_group/CartGroupProbe.cls and cart_orchestrator_runtime/project/force-app/main/default/classes. Their 62.0, 67.0 and 68.0 observations already exist in the corresponding org.tsv files. ApexClass.ApiVersion was verified for 327 distinct deployed classes.
+
+cases.tsv identifies the dependencies, named methods, source APIs and ledger probes. The ledger cites a representative native row for each question. org.tsv contains 1245 named test outcomes, 19 setup outcomes and 10 compiler diagnostics. Assertions carry observations through the native test-result message. A named test reads the setup observation from the saved Account description in its own transaction. The async control uses a future callback and reads the description after Test.stopTest(). OptionalDetails and DetailRoutes retain unchecked-access controls, and CheckedDetails reads the item, coupon and two distinct group changes with presence checks.
+
+The test suite compared each row at its source version. Compiler rows preserve every diagnostic for a rejected class. The original split-shipment fixture could compile its store options at APIs 50.0 through 55.0. The calculate option is rejected at 56.0 through 58.0, and the split-shipment option at 56.0 through 59.0.
+
+The Dev Hub returned one matching active scratch org before deletion and zero afterward.

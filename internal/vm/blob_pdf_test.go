@@ -62,6 +62,38 @@ func TestBlobPDFRepeatedAnonymousNativeConformance(t *testing.T) {
 	}
 }
 
+// PdfProbe.run renders the pair inside the saved class on the anonymous route.
+func TestBlobPDFRepeatedAnonymousSavedHelperNativeConformance(t *testing.T) {
+	const observation = `
+Blob d1 = Blob.toPdf('<p>same</p>');
+Blob d2 = Blob.toPdf('<p>same</p>');
+System.assertEquals(false, EncodingUtil.convertToHex(d1) == EncodingUtil.convertToHex(d2));
+System.assertEquals(d1.size(), d2.size());
+`
+	for _, api := range []string{"62.0", "67.0"} {
+		t.Run(api, func(t *testing.T) {
+			options := CompileOptions{APIVersion: api}
+			body, err := CompileAnonymousWithOptions(observation, options)
+			if err != nil {
+				t.Fatal(err)
+			}
+			machine := New(nil)
+			if err := machine.RegisterClass(Class{Name: "PdfProbe", APIVersion: api, Methods: map[string]Method{
+				"run": {Name: "PdfProbe.run", ClassName: "PdfProbe", IsStatic: true, ReturnType: "void", APIVersion: api, Program: body},
+			}}); err != nil {
+				t.Fatal(err)
+			}
+			entry, err := CompileAnonymousWithOptions("PdfProbe.run();", options)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := machine.Execute(entry); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
 func TestBlobPDFTrailerIdentity(t *testing.T) {
 	raw, err := os.ReadFile("testdata/conformance/pdf_trailer_identity/org.tsv")
 	if err != nil {
@@ -127,7 +159,7 @@ func TestBlobPDFTrailerIdentity(t *testing.T) {
 	}
 }
 
-func TestBlobPDFUncapturedRepeatedRoutesPreserveBytes(t *testing.T) {
+func TestBlobPDFRepeatDocumentBytes(t *testing.T) {
 	const input = "<p>same</p>"
 	for _, tc := range []struct{ name, api, call string }{
 		{"anonymous API 61", "61.0", "Blob.toPdf"},
@@ -146,8 +178,14 @@ func TestBlobPDFUncapturedRepeatedRoutesPreserveBytes(t *testing.T) {
 			}
 			want := string(machine.RenderTextPDF(input))
 			for _, name := range []string{"first", "second"} {
+				if name == "second" && tc.call == "Blob.toPdf" {
+					// NATIVE plain internal/apextest/testdata/conformance/g2p_pdf/org.tsv:156 anonymous 61.0
+					// The ordinary writer repeats the first 16 bytes of the sequence-1 digest.
+					id := [16]byte{0x15, 0x97, 0x15, 0x3e, 0x15, 0xf3, 0x51, 0xc7, 0xdc, 0x6e, 0x91, 0x0a, 0x4a, 0xba, 0x20, 0x4b}
+					want = string(renderTextPDF(input, machine.fakeNow, producerString(), [2][16]byte{id, id}, false))
+				}
 				if got := result.Vars[name].Fields["value"].Text; got != want {
-					t.Errorf("%s differs from the ordinary PDF renderer", name)
+					t.Errorf("%s differs from its expected document bytes", name)
 				}
 			}
 		})
@@ -425,5 +463,33 @@ func assertCapturedPDFBytes(t *testing.T, pdf, native []byte) {
 	if !bytes.Equal(pdf[:actualID[0]], native[:capturedID[0]]) ||
 		!bytes.Equal(pdf[actualID[1]:], native[capturedID[1]:]) {
 		t.Fatalf("saved Blob.toPdf bytes differ from the captured document (local %d bytes, native %d)", len(pdf), len(native))
+	}
+}
+
+func TestBlobPDFCallStaticInvocation(t *testing.T) {
+	program, err := CompileAnonymous("return Blob.toPdf('same');")
+	if err != nil {
+		t.Fatal(err)
+	}
+	machine := New(nil)
+	if err := machine.RegisterMethod(Method{Name: "PDF.render", ClassName: "PDF", IsStatic: true, ReturnType: "Blob", APIVersion: "61.0", Program: program}); err != nil {
+		t.Fatal(err)
+	}
+	render := func() string {
+		t.Helper()
+		pdf, err := machine.CallStatic("PDF.render", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return pdf.Fields["value"].Text
+	}
+	first := render()
+	if second := render(); second != first {
+		t.Error("separate invocations produced different first documents")
+	}
+	// These calls share the outer request, as Visualforce callbacks do.
+	defer machine.BeginReportTransaction()()
+	if render() != first || render() == first {
+		t.Error("callbacks did not share the request's document sequence")
 	}
 }

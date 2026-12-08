@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"net/url"
 	"strings"
@@ -146,6 +147,7 @@ func (s *Server) handleApexRest(w http.ResponseWriter, r *http.Request) {
 		writeSalesforceError(w, errUnsupportedFeature, err.Error())
 		return
 	}
+	machine.EnableDeferredFutures()
 	returnValue, err := machine.CallStatic(route.ClassName+"."+route.Method.Name, nil)
 	if err != nil {
 		var fault *vm.RuntimeError
@@ -153,18 +155,41 @@ func (s *Server) handleApexRest(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusInternalServerError, []salesforceError{{ErrorCode: "UNKNOWN_EXCEPTION", Message: fault.ExceptionMessage()}})
 			return
 		}
+		if fault != nil && fault.CharEscapeFault() {
+			writeJSON(w, http.StatusInternalServerError, []salesforceError{{ErrorCode: "APEX_ERROR", Message: fault.Error() + "\n\n" + fault.ApexStackTraceString()}})
+			return
+		}
 		writeSalesforceError(w, errUnsupportedFeature, apexRestExecutionError(route, err))
 		return
+	}
+	commit := func(org storage.OrgState) error {
+		return s.commitOrgWithPersistence(org, s.persistApexRestOrg)
 	}
 	if orgStateEqual(workingOrg, *s.Org) {
 		// Publish runtime-only state such as the org cache without a disk write.
 		*s.Org = workingOrg
-	} else if err := s.commitOrgWithPersistence(workingOrg, s.persistApexRestOrg); err != nil {
+	} else if err := commit(workingOrg); err != nil {
 		writeSalesforceError(w, errStoreFailure, err.Error())
 		return
 	}
 	s.writeApexRestResponse(w, machine.RestResponse(), returnValue, strings.EqualFold(route.Method.Type, "void"))
-	drainCommittedApexCallWork(machine)
+	if !machine.HasPendingAsyncWork() {
+		return
+	}
+	// The VM updates job records in place. Start each callback from a detached
+	// copy of the last successful commit, including after a rejected save.
+	workingOrg = s.Org.Clone()
+	err = machine.DrainAndPersistAsync(func() error {
+		err := commit(workingOrg)
+		if err != nil && !errors.Is(err, storage.ErrSQLiteWriteConflict) {
+			err = commit(workingOrg)
+		}
+		workingOrg = s.Org.Clone()
+		return err
+	})
+	if err != nil {
+		log.Printf("Apex REST post-response drain: %v", err)
+	}
 }
 
 // drainCommittedApexCallWork runs async work queued by a successful

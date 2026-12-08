@@ -833,7 +833,7 @@ func applyProjectProfileRecordTypeAvailability(org *storage.OrgState, p project.
 		}
 	}
 	collect(p, "")
-	visible := map[string]map[string]bool{}
+	visible := map[string]map[int]bool{}
 	for _, source := range sources {
 		data, err := readProfileMetadataFile(source.file, readers...)
 		if err != nil {
@@ -845,10 +845,10 @@ func applyProjectProfileRecordTypeAvailability(org *storage.OrgState, p project.
 		}
 		for _, visibility := range profile.RecordTypeVisibilities {
 			object, developerName, ok := strings.Cut(strings.TrimSpace(visibility.RecordType), ".")
-			if !ok || object == "" || developerName == "" || strings.EqualFold(object, "PersonAccount") {
+			if !ok || object == "" || developerName == "" {
 				continue
 			}
-			canonical, ok := storage.ResolveObjectName(*org, object)
+			canonical, ok := profileRecordTypeObjectName(*org, object)
 			if !ok && source.namespace != "" && !strings.Contains(strings.TrimSuffix(object, "__c"), "__") {
 				canonical, ok = storage.ResolveObjectName(*org, source.namespace+"__"+object)
 			}
@@ -856,17 +856,29 @@ func applyProjectProfileRecordTypeAvailability(org *storage.OrgState, p project.
 				continue
 			}
 			if visible[canonical] == nil {
-				visible[canonical] = map[string]bool{}
+				visible[canonical] = map[int]bool{}
 			}
-			developerKey := strings.ToLower(stripRecordTypeNamespaceToken(developerName))
-			visible[canonical][developerKey] = visible[canonical][developerKey] || visibility.Visible
+			types := org.Objects[canonical].Definition.RecordTypes
+			if hasPersonAccountRecordType(types) {
+				// In a mixed Account definition, resolve the complete developer
+				// identity so a grant cannot reach another package's person type.
+				i := permissionSetRecordTypeIndex(types, developerName)
+				if i >= 0 && types[i].PersonAccount {
+					visible[canonical][i] = visible[canonical][i] || visibility.Visible
+				}
+				continue
+			}
+			developer := stripRecordTypeNamespaceToken(developerName)
+			for i, rt := range types {
+				if strings.EqualFold(stripRecordTypeNamespaceToken(rt.DeveloperName), developer) {
+					visible[canonical][i] = visible[canonical][i] || visibility.Visible
+				}
+			}
 		}
 	}
-	for canonical, developers := range visible {
+	for canonical, grants := range visible {
 		state := org.Objects[canonical]
-		if hasPersonAccountRecordType(state.Definition.RecordTypes) {
-			continue
-		}
+		personAccounts := hasPersonAccountRecordType(state.Definition.RecordTypes)
 		definition := state.Definition.Clone()
 		changed := false
 		for i := range definition.RecordTypes {
@@ -874,7 +886,10 @@ func applyProjectProfileRecordTypeAvailability(org *storage.OrgState, p project.
 			if strings.EqualFold(recordType.DeveloperName, "Master") {
 				continue
 			}
-			granted := developers[strings.ToLower(stripRecordTypeNamespaceToken(recordType.DeveloperName))]
+			granted, named := grants[i]
+			if personAccounts && !named {
+				continue
+			}
 			unavailable := !granted
 			if recordType.Unavailable != unavailable {
 				recordType.Unavailable = unavailable
@@ -1179,6 +1194,10 @@ func applyProjectProfileLicense(org *storage.OrgState, profileID storage.ID, lic
 		key, userType = "SFDC", "Standard"
 	case strings.EqualFold(licenseName, "Salesforce Platform"):
 		key, userType = "AUL", "Standard"
+	case strings.EqualFold(licenseName, "Customer Community"):
+		key, userType = "PID_Customer_Community", "CspLitePortal"
+	case strings.EqualFold(licenseName, "Customer Community Plus"):
+		key, userType = "PID_Customer_Community_Plus", "PowerCustomerSuccess"
 	case strings.EqualFold(licenseName, "Chatter Free"):
 		key, userType = "CSN_User", "CsnOnly"
 	case strings.EqualFold(licenseName, "Guest User License"):
@@ -2033,10 +2052,8 @@ func applyPermissionSetRecordTypes(org *storage.OrgState, p project.Project, fil
 	var original map[string][]storage.RecordTypeInfo
 	for canonical, indices := range grants {
 		state := org.Objects[canonical]
-		if hasPersonAccountRecordType(state.Definition.RecordTypes) {
-			continue
-		}
-		hasDefault := false
+		// Business and person account defaults are mapped separately by profile.
+		hasDefault := hasPersonAccountRecordType(state.Definition.RecordTypes)
 		for _, recordType := range state.Definition.RecordTypes {
 			if recordType.Default && !strings.EqualFold(recordType.DeveloperName, "Master") {
 				hasDefault = true
@@ -2068,10 +2085,10 @@ func applyPermissionSetRecordTypes(org *storage.OrgState, p project.Project, fil
 
 func projectPermissionSetRecordType(org *storage.OrgState, p project.Project, visibility profileRecordTypeVisibilityXML) (string, int, bool) {
 	object, developer, ok := strings.Cut(strings.TrimSpace(visibility.RecordType), ".")
-	if !ok || !visibility.Visible || strings.EqualFold(object, "PersonAccount") {
+	if !ok || !visibility.Visible {
 		return "", -1, false
 	}
-	canonical, ok := storage.ResolveObjectName(*org, namespaceremap.ApplyMetadataName(p.NamespaceRemaps, object))
+	canonical, ok := profileRecordTypeObjectName(*org, namespaceremap.ApplyMetadataName(p.NamespaceRemaps, object))
 	if !ok {
 		return "", -1, false
 	}

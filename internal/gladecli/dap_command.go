@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/glade-sh/glade/internal/flagparse"
 	"io"
 	"os"
 	"strings"
@@ -13,8 +12,11 @@ import (
 	"time"
 
 	"github.com/glade-sh/glade/internal/apextest"
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/dap"
 	"github.com/glade-sh/glade/internal/dml"
+	"github.com/glade-sh/glade/internal/flagparse"
+	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/visualforce"
@@ -103,6 +105,12 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 		return err
 	}
 	defer preparedAnonymous.Close()
+	if apexversion.Before(preparedAnonymous.APIVersion, sema.StringJoinSetMinAPI) {
+		analysisIndex := apextest.MergeAnonymousIndex(*state.index, preparedAnonymous.Index)
+		if diagnostics := sema.AnonymousStringJoinDiagnostics(analysisIndex, preparedAnonymous.Body, preparedAnonymous.APIVersion); len(diagnostics) != 0 {
+			return errors.New(diagnostics[0].Message)
+		}
+	}
 	program, err := vm.CompileAnonymousWithOptions(preparedAnonymous.Body, vm.CompileOptions{APIVersion: preparedAnonymous.APIVersion})
 	if err != nil {
 		return err
@@ -120,6 +128,9 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 		if err := loadedStore.Close(); err != nil {
 			return err
 		}
+	}
+	if testLaunch && state.index.Project.ProfilePermissionSetLabelsByName {
+		storage.ApplyProfilePermissionSetNameLabels(&org)
 	}
 	machine := vm.New(nil)
 	machine.SetTraceEnabled(true)
@@ -170,14 +181,14 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 	return nil
 }
 
-// dapTestIndexLoader obtains the index for a cached named launch. Tests replace it.
+// dapTestIndexLoader obtains the index when a cached launch needs project types. Tests replace it.
 var dapTestIndexLoader = loadDAPTestIndex
 
 type dapStartup struct {
 	org        storage.OrgState
 	runtime    apextest.CompiledProjectRuntime
 	apiVersion string
-	// Named launches retain the index paired with the loaded runtime.
+	// Launches that need project types retain the index paired with the runtime.
 	index *typesys.Index
 	err   error
 }
@@ -185,7 +196,10 @@ type dapStartup struct {
 // dapStartupLoader builds the launch state for a project root. Tests replace it.
 // It should stop early and publish nothing once ctx ends.
 var dapStartupLoader = func(ctx context.Context, root string, namedTest bool) dapStartup {
-	org, runtime, apiVersion, index, err := loadDAPStartup(ctx, root, namedTest, dapLoadSeams{})
+	needsIndex := func(api string) bool {
+		return namedTest || apexversion.Before(api, sema.StringJoinSetMinAPI)
+	}
+	org, runtime, apiVersion, index, err := loadDAPStartup(ctx, root, needsIndex, dapLoadSeams{})
 	return dapStartup{org: org, runtime: runtime, apiVersion: apiVersion, index: index, err: err}
 }
 

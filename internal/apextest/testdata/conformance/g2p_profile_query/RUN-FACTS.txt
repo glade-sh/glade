@@ -1,0 +1,5 @@
+Captured 2026-12-03 using GET requests to native Salesforce on a fresh Developer scratch org without Knowledge. The Salesforce CLI connection authenticated the scratch org. The coordinator verified deletion against the Dev Hub.
+
+All 151 completed Profile query observations are included. APIs 50.0–54.0 each have nine cases on each of query, queryAll and tooling/query. API 55.0 has nine query and seven queryAll observations. Capture stopped when the pre-existing full gate branch was located. The original User, MutingPermissionSet and ApexClass observations cover APIs 50.0–68.0. No Profile query response was collected above API 55.0 in this supplement. The interruption does not establish a Salesforce version boundary.
+
+Queries and HTTP statuses are recorded verbatim. Error observations retain the complete native JSON response. For successes the projection records done. FIELDS(STANDARD) also records the number of returned rows and whether every returned row contained Id and PermissionsUseAnyApiAuth. Data values and authentication information were not retained.

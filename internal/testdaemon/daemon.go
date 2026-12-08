@@ -165,13 +165,13 @@ func (d *Daemon) RunChangedSince(ref string) (testreport.Run, watch.TestSelectio
 }
 
 func (d *Daemon) RunChangedSinceOptions(ref string, opts apextest.Options) (testreport.Run, watch.TestSelection, error) {
-	changes, err := watch.GitChangesSince(d.root, ref)
-	if err != nil {
-		return testreport.Run{}, watch.TestSelection{}, err
-	}
 	d.mu.RLock()
 	generation := d.daemonGeneration
 	d.mu.RUnlock()
+	changes, err := watch.GitChangesSinceInProject(d.root, ref, generation.project)
+	if err != nil {
+		return testreport.Run{}, watch.TestSelection{}, err
+	}
 	selection := watch.SelectAffectedTestsWithRefGraph(generation.index, changes, generation.graph)
 	selectedOpts, ok := watch.ApplyTestSelection(opts, selection)
 	if !ok {

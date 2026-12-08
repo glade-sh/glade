@@ -6,10 +6,8 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// applyScratchCountryOrg gives the Organization row and the default admin user
-// the country, locale and time zone a scratch definition country implies (org
-// captures scratch_country_locale_no, _de and _gb, API 62 and 67). Per-user
-// test settings are applied separately and may override the user's values.
+// Apply the captured scratch definition settings to the seeded organization.
+// Per-user test settings are applied separately.
 func applyScratchCountryOrg(org *storage.OrgState, root string, inputs ...*inputview.View) {
 	var v *inputview.View
 	if len(inputs) > 0 {
@@ -22,12 +20,24 @@ func applyScratchCountryOrg(org *storage.OrgState, root string, inputs ...*input
 	organizations := org.Objects["Organization"]
 	for id, record := range organizations.Records {
 		record = record.Clone()
-		record.Fields["Country"] = storage.StringValue(country)
-		record.Fields["DefaultLocaleSidKey"] = storage.StringValue(defaults.Locale)
-		record.Fields["TimeZoneSidKey"] = storage.StringValue(defaults.TimeZone)
+		if country != "" {
+			record.Fields["Country"] = storage.StringValue(country)
+		}
+		switch {
+		case defaults.Language != "":
+			record.Fields["LanguageLocaleKey"] = storage.StringValue(defaults.Language)
+		case country == "CA":
+			record.Fields["SignupCountryIsoCode"] = storage.StringValue(country)
+		default:
+			record.Fields["DefaultLocaleSidKey"] = storage.StringValue(defaults.Locale)
+			record.Fields["TimeZoneSidKey"] = storage.StringValue(defaults.TimeZone)
+		}
 		organizations.PutRecord(id, record)
 	}
 	org.Objects["Organization"] = organizations
+	if country == "" || country == "CA" {
+		return
+	}
 	users := org.Objects["User"]
 	for _, id := range []storage.ID{"005-local-user", storage.ID(storage.DefaultUserID)} {
 		if record, found := users.Records[id]; found {
@@ -39,11 +49,8 @@ func applyScratchCountryOrg(org *storage.OrgState, root string, inputs ...*input
 	org.Objects["User"] = users
 }
 
-// ApplyScratchCountryAnonymousOrg applies the scratch definition country to an
-// org that anonymous routes (glade exec, server executeAnonymous, dap) run on.
-// The org captures record the same country locale and time zone for the
-// anonymous and named routes. Explicit test.user settings win. A project
-// without a captured country leaves the org unchanged.
+// ApplyScratchCountryAnonymousOrg applies the captured scratch country or
+// language to the org used by anonymous routes. Explicit test.user settings win.
 func ApplyScratchCountryAnonymousOrg(org *storage.OrgState, p project.Project) {
 	if org == nil {
 		return

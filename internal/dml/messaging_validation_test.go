@@ -30,9 +30,16 @@ func TestMessagingInsertValidationWithLowercaseDefinition(t *testing.T) {
 		},
 		{
 			object:  "MessagingSession",
+			input:   map[string]storage.Value{"Status": storage.StringValue("Waiting")},
 			status:  "REQUIRED_FIELD_MISSING",
 			message: "Required fields are missing: [MessagingChannelId, MessagingEndUserId]",
 			fields:  []string{"MessagingChannelId", "MessagingEndUserId"},
+		},
+		{
+			object:  "MessagingSession",
+			status:  "REQUIRED_FIELD_MISSING",
+			message: "Required fields are missing: [MessagingChannelId, MessagingEndUserId, Status]",
+			fields:  []string{"MessagingChannelId", "MessagingEndUserId", "Status"},
 		},
 	} {
 		t.Run(tc.object, func(t *testing.T) {

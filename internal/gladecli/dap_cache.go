@@ -103,10 +103,10 @@ func (e *DAPInputsChangingError) Error() string {
 func (e *DAPInputsChangingError) Unwrap() error { return e.Last }
 
 func loadDAPStartupStateWithIndexAndSeams(ctx context.Context, projectRoot string, seams dapLoadSeams) (storage.OrgState, apextest.CompiledProjectRuntime, string, *typesys.Index, error) {
-	return loadDAPStartup(ctx, projectRoot, false, seams)
+	return loadDAPStartup(ctx, projectRoot, nil, seams)
 }
 
-func loadDAPStartup(ctx context.Context, projectRoot string, namedTest bool, seams dapLoadSeams) (storage.OrgState, apextest.CompiledProjectRuntime, string, *typesys.Index, error) {
+func loadDAPStartup(ctx context.Context, projectRoot string, needsIndex func(api string) bool, seams dapLoadSeams) (storage.OrgState, apextest.CompiledProjectRuntime, string, *typesys.Index, error) {
 	root, err := filepath.Abs(projectRoot)
 	if err != nil {
 		return storage.OrgState{}, apextest.CompiledProjectRuntime{}, "", nil, err
@@ -122,7 +122,7 @@ func loadDAPStartup(ctx context.Context, projectRoot string, namedTest bool, sea
 			return storage.OrgState{}, apextest.CompiledProjectRuntime{}, "", nil, err
 		}
 		if cache != nil && startupcache.Fresh(cache, root, dapCacheVersion) && dapObservationsHold(root, cache) {
-			if !namedTest {
+			if needsIndex == nil || !needsIndex(cache.Manifest.SourceAPIVersion) {
 				return cache.Org, compiledRuntimeFromCache(cache.Runtime, cache.Manifest), cache.Manifest.SourceAPIVersion, nil, nil
 			}
 			index, err := loadDAPWarmTestIndex(root, cache)
@@ -135,7 +135,7 @@ func loadDAPStartup(ctx context.Context, projectRoot string, namedTest bool, sea
 			if index != nil {
 				return cache.Org, compiledRuntimeFromCache(cache.Runtime, cache.Manifest), cache.Manifest.SourceAPIVersion, index, nil
 			}
-			// The test index observed a different generation. Build both together.
+			// The index observed a different generation. Build both together.
 		}
 	}
 	var last error

@@ -20,12 +20,7 @@ func TestMissingCustomMetadataTypeNativeConformance(t *testing.T) {
 
 	check := func() (int, []diagnostic.Diagnostic) {
 		t.Helper()
-		var out, stderr bytes.Buffer
-		code := Run(context.Background(), []string{"check", "--project", root, "--json", "--no-progress", "--no-cache"}, &out, &stderr)
-		var report diagnostic.Report
-		if err := json.Unmarshal(out.Bytes(), &report); err != nil {
-			t.Fatalf("decode check report: %v\n%s\n%s", err, out.String(), stderr.String())
-		}
+		code, report := checkCustomMetadataProject(t, root)
 		var errors []diagnostic.Diagnostic
 		for _, d := range report.Diagnostics {
 			if d.Severity == diagnostic.Error {
@@ -58,24 +53,13 @@ func TestInstalledCustomMetadataTypeNativeConformance(t *testing.T) {
 			const metadata = `<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata"><label>LocalSeed</label><protected>false</protected></CustomMetadata>`
 			writeTestFile(t, filepath.Join(root, source, "gladens001__Ns113bFlag.LocalSeed.md-meta.xml"), metadata)
 
-			check := func() (int, diagnostic.Report) {
-				t.Helper()
-				var out, stderr bytes.Buffer
-				code := Run(context.Background(), []string{"check", "--project", root, "--json", "--no-progress", "--no-cache"}, &out, &stderr)
-				var report diagnostic.Report
-				if err := json.Unmarshal(out.Bytes(), &report); err != nil {
-					t.Fatalf("decode check report: %v\n%s\n%s", err, out.String(), stderr.String())
-				}
-				return code, report
-			}
-
-			if code, report := check(); code != 0 {
+			if code, report := checkCustomMetadataProject(t, root); code != 0 {
 				t.Errorf("installed package record should pass, Glade exit=%d diagnostics=%+v", code, report.Diagnostics)
 			}
 
 			const missing = source + "/absent__Ns113bFlag.LocalSeed.md-meta.xml"
 			writeTestFile(t, filepath.Join(root, missing), metadata)
-			code, report := check()
+			code, report := checkCustomMetadataProject(t, root)
 			var errors []diagnostic.Diagnostic
 			for _, d := range report.Diagnostics {
 				if d.Severity == diagnostic.Error {
@@ -85,6 +69,53 @@ func TestInstalledCustomMetadataTypeNativeConformance(t *testing.T) {
 			const message = "Custom metadata type absent__Ns113bFlag__mdt is not available in this organization."
 			if code != 1 || len(errors) != 1 || errors[0].Code != "GLADEPROJECT002" || errors[0].Message != message || filepath.ToSlash(errors[0].File) != missing {
 				t.Errorf("only the undeclared package record should fail, Glade exit=%d diagnostics=%+v", code, errors)
+			}
+		})
+	}
+}
+
+func checkCustomMetadataProject(t *testing.T, root string) (int, diagnostic.Report) {
+	t.Helper()
+	var out, stderr bytes.Buffer
+	code := Run(context.Background(), []string{"check", "--project", root, "--json", "--no-progress", "--no-cache"}, &out, &stderr)
+	var report diagnostic.Report
+	if err := json.Unmarshal(out.Bytes(), &report); err != nil {
+		t.Fatalf("decode check report: %v\n%s\n%s", err, out.String(), stderr.String())
+	}
+	return code, report
+}
+
+// NATIVE reject unavailable type and accept records on declared types internal/apextest/testdata/conformance/metadata_parent_batch/org.tsv:2 deploy 62.0
+// NATIVE reject unavailable type and accept records on declared types internal/apextest/testdata/conformance/metadata_parent_batch/org.tsv:11 deploy 67.0
+func TestCheckCustomMetadataRecordWithFieldValue(t *testing.T) {
+	const source = "force-app/main/default"
+	const record = source + "/customMetadata/Sample.Rec.md-meta.xml"
+	const object = source + "/objects/Sample__mdt"
+	for _, api := range []string{"62.0", "67.0"} {
+		t.Run(api, func(t *testing.T) {
+			root := t.TempDir()
+			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
+			writeTestFile(t, filepath.Join(root, record), `<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	<label>Rec</label>
+	<protected>false</protected>
+	<values><field>Label__c</field><value xsi:type="xsd:string">x</value></values>
+</CustomMetadata>`)
+
+			code, report := checkCustomMetadataProject(t, root)
+			if code != 1 || len(report.Diagnostics) != 1 {
+				t.Fatalf("missing type: exit=%d diagnostics=%+v", code, report.Diagnostics)
+			}
+			got := report.Diagnostics[0]
+			const wantMessage = "Custom metadata type Sample__mdt is not available in this organization."
+			if got.Severity != diagnostic.Error || got.Code != "GLADEPROJECT002" || got.Message != wantMessage || filepath.ToSlash(got.File) != record {
+				t.Errorf("unexpected missing-type diagnostic: %+v", got)
+			}
+
+			writeTestFile(t, filepath.Join(root, object, "Sample__mdt.object-meta.xml"), `<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><label>Sample</label><pluralLabel>Samples</pluralLabel><visibility>Public</visibility></CustomObject>`)
+			writeTestFile(t, filepath.Join(root, object, "fields", "Label__c.field-meta.xml"), `<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Label__c</fullName><fieldManageability>DeveloperControlled</fieldManageability><label>Label</label><length>80</length><type>Text</type></CustomField>`)
+			if code, report := checkCustomMetadataProject(t, root); code != 0 || len(report.Diagnostics) != 0 {
+				t.Errorf("declared type: exit=%d diagnostics=%+v", code, report.Diagnostics)
 			}
 		})
 	}

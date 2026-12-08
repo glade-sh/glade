@@ -1,7 +1,7 @@
 {
  "version": 1,
  "package": "github.com/glade-sh/glade/internal/gladecli",
- "source": "GitHub Actions ubuntu-latest lane ghci-canon-2dcdbbefa (2026-11-02), go test -count=1 -json at canonical capture-revision-1, Go 1.26.10, GOMAXPROCS=2; one matched full-package run; scheduling hints only; native probe and malformed CLI groups from focused Linux runs, Go 1.27.4, GOMAXPROCS=4, elapsed wall including parallel subtests",
+ "source": "GitHub Actions ubuntu-latest lane ghci-canon-2dcdbbefa (2026-11-02), go test -count=1 -json at canonical capture-revision-1, Go 1.26.10, GOMAXPROCS=2; one matched full-package run; scheduling hints only; malformed CLI groups from focused Linux runs, Go 1.27.4, GOMAXPROCS=4, elapsed wall including parallel subtests; Int6 shard wall times from a focused Linux run at 4ece8e3f0, Go 1.27.4, GOMAXPROCS=1, including parallel subtests",
  "tests": [
   {
    "name": "TestApplyDevVFProjectDataFixturesIgnoresSFDXDataPlanArrays",
@@ -564,8 +564,20 @@
    "durationMillis": 0
   },
   {
-   "name": "TestInt6ProbeNativeConformance",
-   "durationMillis": 134800
+   "name": "TestInt6ProbeNativeConformanceShard0",
+   "durationMillis": 115006
+  },
+  {
+   "name": "TestInt6ProbeNativeConformanceShard1",
+   "durationMillis": 98124
+  },
+  {
+   "name": "TestInt6ProbeNativeConformanceShard2",
+   "durationMillis": 72082
+  },
+  {
+   "name": "TestInt6ProbeNativeConformanceShard3",
+   "durationMillis": 89842
   },
   {
    "name": "TestLatestFailedFilterIncludesAllFailures",
@@ -1102,6 +1114,10 @@
   {
    "name": "TestRunDAPLaunchAcceptsIDEProjectRootAndAnonymousBody",
    "durationMillis": 1410
+  },
+  {
+   "name": "TestRunDAPLaunchCanExecutePrivateTestMethodInClass",
+   "durationMillis": 1290
   },
   {
    "name": "TestRunDAPLaunchEmitsStopped",

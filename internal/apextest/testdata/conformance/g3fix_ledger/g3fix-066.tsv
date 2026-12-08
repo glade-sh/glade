@@ -1,0 +1,3 @@
+cluster	status	api_versions	evidence
+U0083	FIXED	50.0-68.0	internal/apextest/testdata/conformance/email_activity_routes/named_test_messages/org.tsv:2
+U0174	FIXED	50.0-68.0	internal/apextest/testdata/conformance/setup_query_prerequisites/named_test_messages/org.tsv:2

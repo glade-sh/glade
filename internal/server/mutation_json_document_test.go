@@ -1,6 +1,7 @@
 package server
 
 import (
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -39,23 +40,43 @@ func TestMutationRoutesRequireSingleJSONDocument(t *testing.T) {
 			store := &memoryStore{}
 			s := NewWithStoreAndSource(&org, store, source)
 			defer s.Close()
-			request := func(suffix string) *httptest.ResponseRecorder {
+			request := func(body, suffix string) *httptest.ResponseRecorder {
 				rec := httptest.NewRecorder()
-				req := httptest.NewRequest(tc.method, serverTestDataPath+tc.path, strings.NewReader(tc.body+suffix))
+				req := httptest.NewRequest(tc.method, serverTestDataPath+tc.path, strings.NewReader(body+suffix))
 				req.Header.Set("Content-Type", "application/json")
 				s.ServeHTTP(rec, req)
 				return rec
 			}
 			jobCount := func() int { return len(s.bulkQueryJobs) + len(s.bulkIngestJobs) + len(s.metadataJobs) }
 
-			rejected := request(" {}")
+			rejected := request(tc.body, " {}")
 			records := org.Objects["Account"].Records
 			if len(records) != 1 || records[recordID].Fields["Name"].String != "Before" || store.saves != 0 || jobCount() != 0 {
 				t.Errorf("second JSON document changed state: records=%d saves=%d jobs=%d", len(records), store.saves, jobCount())
 			}
-			assertSalesforceError(t, rejected, http.StatusBadRequest, "JSON_PARSER_ERROR", "after JSON document")
+			switch tc.path {
+			case account, "/composite", "/metadata/deployRequest":
+				// The native position is just past the opening brace of the
+				// second object, after the first document and a space.
+				message := fmt.Sprintf("Extra JSON in request found after deserialization at: [line:1, column:%d]", len(tc.body)+3)
+				assertSalesforceError(t, rejected, http.StatusBadRequest, "JSON_PARSER_ERROR", "")
+				assertRESTRejectionMessage(t, rejected, strings.TrimPrefix(serverTestDataPath, "/services/data/v"), message)
+			default:
+				assertSalesforceError(t, rejected, http.StatusBadRequest, "JSON_PARSER_ERROR", "after JSON document")
+			}
 
-			accepted := request(" \n\t")
+			body := tc.body
+			if tc.path == "/metadata/deployRequest" {
+				// An application/json request names a recent validation and
+				// cannot supply deployOptions, even with just one document.
+				invalidOptions := request(body, " \n\t")
+				assertSalesforceError(t, invalidOptions, http.StatusBadRequest, "ARGUMENT_OBJECT_PARSE_ERROR", "Deploy options should not be specified for the deploy recent validation request.")
+				if store.saves != 0 || jobCount() != 0 {
+					t.Fatalf("invalid deploy options: saves=%d jobs=%d", store.saves, jobCount())
+				}
+				body = "{}"
+			}
+			accepted := request(body, " \n\t")
 			if accepted.Code < 200 || accepted.Code >= 300 || (store.saves == 0 && jobCount() == 0) {
 				t.Fatalf("single JSON document: status=%d saves=%d jobs=%d", accepted.Code, store.saves, jobCount())
 			}

@@ -21,3 +21,11 @@ sha256 force-app/main/default/flows/Probe_Before_Save.flow-meta.xml d45e71ec65aa
 sha256 force-app/main/default/objects/Account/validationRules/Probe_Order_Reject.validationRule-meta.xml 930f9c64564195541b4c526e4dea6b5e2c58364690c7c1b5e06c40a6989a8f32
 sha256 force-app/main/default/triggers/SaveOrder.trigger 07c659f8fe7738f21b788b4c35ab6a36183700faf030aaeb53514664e410f380
 sha256 force-app/main/default/triggers/SaveOrder.trigger-meta.xml f48d39c4897dd3c0a5913071b7f48770f265a3b9082bdebf485dacd8feefefb1
+
+2026-12-02 UTC recapture
+Shape: Fresh Developer Edition scratch org, default settings, no namespace or optional features.
+APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Deployed the original Account flow, validation rule, trigger and trace classes at their recorded automation versions. Used the versioned Tooling executeAnonymous and runTestsSynchronous endpoints and test classes compiled at the matching API. Checked the deliberate exception or assertion and its route marker.
+New observations: 34
+Merged org.tsv SHA-256: 095c9678e182c0d3c3f74e5affabed542ca80e98fc3ce946a73ff22aa193d495
+Teardown: Dev Hub verified deletion of the scratch org created for this recapture.

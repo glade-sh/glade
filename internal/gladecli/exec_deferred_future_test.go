@@ -7,8 +7,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 func writeExecFutureProject(t *testing.T, api, worker string) string {
@@ -99,6 +102,87 @@ func TestExecFailedFutureDiscardsChildJob(t *testing.T) {
 		System.assertEquals(1, [SELECT COUNT() FROM Account WHERE Name='review-child']);
 		System.assertEquals(1, [SELECT COUNT() FROM AsyncApexJob WHERE JobType='Queueable' AND Status='Completed']);
 	`)
+}
+
+func runExecFinalizerCapture(t *testing.T, family string, want []string, replay func(*testing.T, string)) {
+	t.Helper()
+	rows := testutil.ReadCaptureTSV(t, filepath.Join("testdata", family, "org.tsv"))
+	counts := make(map[string]int)
+	for i, row := range rows[1:] {
+		if !slices.Equal(row[1:], want) {
+			t.Fatalf("%s/org.tsv:%d: got %q, want %q", family, i+2, row[1:], want)
+		}
+		counts[row[0]]++
+	}
+	apis := testutil.ApexCaptureAPIs()
+	if len(counts) != len(apis) {
+		t.Fatalf("%s: captured %d APIs, want %d", family, len(counts), len(apis))
+	}
+	for _, api := range apis {
+		repeats := 2
+		if api == "67.0" {
+			repeats++ // Original observation plus the two submissions in the sweep.
+		}
+		if counts[api] != repeats {
+			t.Fatalf("%s: API %s has %d observations, want %d", family, api, counts[api], repeats)
+		}
+		t.Run(api, func(t *testing.T) { replay(t, api) })
+	}
+}
+
+func TestExecQueueableWritesSurviveFinalizerFailure(t *testing.T) {
+	// Tooling Execute Anonymous, APIs 50.0–68.0: testdata/deferred_finalizer_failure/org.tsv.
+	runExecFinalizerCapture(t, "deferred_finalizer_failure", []string{
+		"FutureWorker.submit();", "Completed", "Completed", "0", "", "1", "0",
+	}, func(t *testing.T, api string) {
+		root := writeExecFutureProject(t, api, `
+		public class CallbackException extends Exception {}
+		public class Job implements Queueable, Finalizer {
+			public void execute(QueueableContext context) {
+				insert new Account(Name='Queueable body');
+				System.attachFinalizer(this);
+			}
+			public void execute(FinalizerContext context) {
+				insert new Account(Name='Queueable finalizer');
+				throw new CallbackException('G6|finalizer');
+			}
+		}
+		@future public static void submit() { System.enqueueJob(new Job()); }
+	`)
+		db := filepath.Join(root, "state.sqlite")
+		requireExecFutureProbe(t, root, db, "FutureWorker.submit();")
+		requireExecFutureProbe(t, root, db, `
+		System.assertEquals(1, [SELECT COUNT() FROM Account WHERE Name = 'Queueable body']);
+		System.assertEquals(0, [SELECT COUNT() FROM Account WHERE Name = 'Queueable finalizer']);
+		System.assertEquals(1, [SELECT COUNT() FROM AsyncApexJob WHERE JobType = 'Queueable' AND Status = 'Completed' AND NumberOfErrors = 0 AND ExtendedStatus = null]);
+		System.assertEquals(1, [SELECT COUNT() FROM AsyncApexJob WHERE JobType = 'Future' AND Status = 'Completed']);
+	`)
+		if seq := assertDryRunAccounts(t, db, "Queueable body").IDSequences["Account"]; seq != 2 {
+			t.Fatalf("Account sequence after body and rolled-back finalizer inserts = %d, want 2", seq)
+		}
+	})
+}
+
+func TestExecFinalizerRollbackToBodySavepoint(t *testing.T) {
+	// Tooling Execute Anonymous, APIs 50.0–68.0: testdata/deferred_finalizer_savepoint/org.tsv.
+	runExecFinalizerCapture(t, "deferred_finalizer_savepoint", []string{
+		"GladeFinalSavepointCheck.submit();", "Completed", "Failed", "0", "Not Serializable: System.Savepoint", "0",
+	}, func(t *testing.T, api string) {
+		root := writeExecFutureProject(t, api, "")
+		const class = "GladeFinalSavepointCheck"
+		source := readNeighborOverrideSource(t, "testdata/deferred_finalizer_savepoint", class+".cls")
+		writeNeighborOverrideClass(t, root, class, api, source)
+		db := filepath.Join(root, "state.sqlite")
+		requireExecFutureProbe(t, root, db, class+".submit();")
+		requireExecFutureProbe(t, root, db, `
+		System.assertEquals(0, [SELECT COUNT() FROM Account WHERE Name='Glade finalizer savepoint body']);
+		AsyncApexJob job = [SELECT Status, NumberOfErrors, ExtendedStatus FROM AsyncApexJob WHERE JobType='Queueable'];
+		System.assertEquals('Failed', job.Status);
+		System.assertEquals(0, job.NumberOfErrors);
+		System.assertEquals('Not Serializable: System.Savepoint', job.ExtendedStatus);
+		System.assertEquals(1, [SELECT COUNT() FROM AsyncApexJob WHERE JobType='Future' AND Status='Completed']);
+	`)
+	})
 }
 
 func TestExecFuturePersistFailureLeavesNoQueuedJob(t *testing.T) {

@@ -1,0 +1,85 @@
+shape	api	route	case	observation
+retail	62.0	anonymous	database15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	62.0	anonymous	statement15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	62.0	anonymous	database18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	62.0	anonymous	statement18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	62.0	anonymous	partial	ok,FIELD_INTEGRITY_EXCEPTION,ok|saved=2
+retail	62.0	anonymous	allOrNone	index=1|FIELD_INTEGRITY_EXCEPTION|saved=0
+retail	63.0	anonymous	database15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	63.0	anonymous	statement15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	63.0	anonymous	database18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	63.0	anonymous	statement18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	63.0	anonymous	partial	ok,FIELD_INTEGRITY_EXCEPTION,ok|saved=2
+retail	63.0	anonymous	allOrNone	index=1|FIELD_INTEGRITY_EXCEPTION|saved=0
+retail	64.0	anonymous	database15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	64.0	anonymous	statement15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	64.0	anonymous	database18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	64.0	anonymous	statement18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	64.0	anonymous	partial	ok,FIELD_INTEGRITY_EXCEPTION,ok|saved=2
+retail	64.0	anonymous	allOrNone	index=1|FIELD_INTEGRITY_EXCEPTION|saved=0
+retail	65.0	anonymous	database15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	65.0	anonymous	statement15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	65.0	anonymous	database18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	65.0	anonymous	statement18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	65.0	anonymous	partial	ok,FIELD_INTEGRITY_EXCEPTION,ok|saved=2
+retail	65.0	anonymous	allOrNone	index=1|FIELD_INTEGRITY_EXCEPTION|saved=0
+retail	66.0	anonymous	database15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	66.0	anonymous	statement15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	66.0	anonymous	database18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	66.0	anonymous	statement18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	66.0	anonymous	partial	ok,FIELD_INTEGRITY_EXCEPTION,ok|saved=2
+retail	66.0	anonymous	allOrNone	index=1|FIELD_INTEGRITY_EXCEPTION|saved=0
+retail	67.0	anonymous	database15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	67.0	anonymous	statement15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	67.0	anonymous	database18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	67.0	anonymous	statement18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	67.0	anonymous	partial	ok,FIELD_INTEGRITY_EXCEPTION,ok|saved=2
+retail	67.0	anonymous	allOrNone	index=1|FIELD_INTEGRITY_EXCEPTION|saved=0
+retail	68.0	anonymous	database15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	68.0	anonymous	statement15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	68.0	anonymous	database18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	68.0	anonymous	statement18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+retail	68.0	anonymous	partial	ok,FIELD_INTEGRITY_EXCEPTION,ok|saved=2
+retail	68.0	anonymous	allOrNone	index=1|FIELD_INTEGRITY_EXCEPTION|saved=0
+visits	62.0	anonymous	database15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	62.0	anonymous	statement15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	62.0	anonymous	database18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	62.0	anonymous	statement18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	62.0	anonymous	partial	ok,FIELD_INTEGRITY_EXCEPTION,ok|saved=2
+visits	62.0	anonymous	allOrNone	index=1|FIELD_INTEGRITY_EXCEPTION|saved=0
+visits	63.0	anonymous	database15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	63.0	anonymous	statement15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	63.0	anonymous	database18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	63.0	anonymous	statement18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	63.0	anonymous	partial	ok,FIELD_INTEGRITY_EXCEPTION,ok|saved=2
+visits	63.0	anonymous	allOrNone	index=1|FIELD_INTEGRITY_EXCEPTION|saved=0
+visits	64.0	anonymous	database15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	64.0	anonymous	statement15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	64.0	anonymous	database18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	64.0	anonymous	statement18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	64.0	anonymous	partial	ok,FIELD_INTEGRITY_EXCEPTION,ok|saved=2
+visits	64.0	anonymous	allOrNone	index=1|FIELD_INTEGRITY_EXCEPTION|saved=0
+visits	65.0	anonymous	database15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	65.0	anonymous	statement15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	65.0	anonymous	database18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	65.0	anonymous	statement18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	65.0	anonymous	partial	ok,FIELD_INTEGRITY_EXCEPTION,ok|saved=2
+visits	65.0	anonymous	allOrNone	index=1|FIELD_INTEGRITY_EXCEPTION|saved=0
+visits	66.0	anonymous	database15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	66.0	anonymous	statement15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	66.0	anonymous	database18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	66.0	anonymous	statement18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	66.0	anonymous	partial	ok,FIELD_INTEGRITY_EXCEPTION,ok|saved=2
+visits	66.0	anonymous	allOrNone	index=1|FIELD_INTEGRITY_EXCEPTION|saved=0
+visits	67.0	anonymous	database15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	67.0	anonymous	statement15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	67.0	anonymous	database18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	67.0	anonymous	statement18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	67.0	anonymous	partial	ok,FIELD_INTEGRITY_EXCEPTION,ok|saved=2
+visits	67.0	anonymous	allOrNone	index=1|FIELD_INTEGRITY_EXCEPTION|saved=0
+visits	68.0	anonymous	database15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	68.0	anonymous	statement15	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	68.0	anonymous	database18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	68.0	anonymous	statement18	FIELD_INTEGRITY_EXCEPTION|["Parent__c"]|Parent: id value of incorrect type: 0Z4000000000001CAA
+visits	68.0	anonymous	partial	ok,FIELD_INTEGRITY_EXCEPTION,ok|saved=2
+visits	68.0	anonymous	allOrNone	index=1|FIELD_INTEGRITY_EXCEPTION|saved=0

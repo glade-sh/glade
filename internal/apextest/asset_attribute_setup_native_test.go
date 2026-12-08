@@ -28,7 +28,7 @@ func TestAssetAttributeSetupNativeRoutes(t *testing.T) {
 	const native = `[{"method":"probe","status":"fail","exception_type":"System.AssertException","message":"Assertion Failed: setup rejected"}]`
 	for major := 57; major <= 68; major++ {
 		api := fmt.Sprintf("%d.0", major)
-		t.Run(api, func(t *testing.T) {
+		runConformanceSubtestParallel(t, api, func(t *testing.T) {
 			requireVersionOracleSavedObservation(t, api, "AssetAttributeSetupTest.probe", native, classes)
 		})
 	}

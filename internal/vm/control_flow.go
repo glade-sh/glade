@@ -59,19 +59,23 @@ func apexConditionBool(value Value, context string) (bool, error) {
 }
 
 func (vm *VM) executeProgram(program ir.Program, result *Result) (_ execOutcome, err error) {
+	// Native calls can re-enter Apex. Their interpreted frame has its own
+	// accounting window, which ends before control returns to host code.
+	if !vm.heapWindow {
+		vm.heapWindow = true
+		defer func() {
+			vm.heapWindow = false
+			vm.heapUntrack()
+		}()
+	}
 	// Recover at the block boundary so executeTry can catch raw JSON failures
 	// from expressions, coercion and overload scoring in its protected body.
 	defer recoverJSONConversionError(&err)
 	// Bytecode called from an opaque operation may measure its own statics.
 	// Native code can mutate a backing both before and after that callback.
-	c := &vm.heapCheck
 	if vm.limitMode == LimitModeStrict {
-		active, call := c.staticActive, c.staticCall
-		if !active || call != nil {
-			c.staticActive, c.staticCall, c.statics = true, nil, nil
-			defer func() { c.staticActive, c.staticCall, c.statics = active, call, nil }()
-		} else {
-			defer func() { c.staticActive = true }()
+		if exit := vm.enterHeapCallback(); exit != nil {
+			defer exit()
 		}
 	}
 	if program.APIVersion != "" || program.Trigger {
@@ -113,9 +117,7 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (_ execOutcome,
 		if err := vm.maybePauseForDebug(inst); err != nil {
 			return execOutcome{}, err
 		}
-		if vm.limitMode == LimitModeStrict && !vm.heapStaticReadInstruction(inst) {
-			c.statics, c.staticActive = nil, false
-		}
+		vm.heapChanged = false
 		heapPlan := vm.planHeapStatement(inst)
 		switch inst.Op {
 		case ir.OpDeclare:
@@ -127,12 +129,9 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (_ execOutcome,
 						return execOutcome{}, err
 					}
 					value = plainNull(evaluated)
-					if err := vm.paymentRequestDeclarationError(inst); err != nil {
-						return execOutcome{}, err
-					}
 				}
 				coerced, err := vm.coerceLiteralDeclaration(inst.Type, value, inst.Expr.Kind == ir.ExprLiteral)
-				if err != nil && inst.Expr.Kind == ir.ExprVariable && !strings.Contains(inst.Expr.Name, ".") && strings.EqualFold(inst.Type, "commercepayments.GatewayResponse") && strings.EqualFold(vm.paymentFlowCapturedInterface(value.Type), inst.Type) {
+				if err != nil && inst.Expr.Kind == ir.ExprVariable && strings.EqualFold(inst.Type, "commercepayments.GatewayResponse") && strings.EqualFold(vm.paymentFlowCapturedInterface(value.Type), inst.Type) {
 					if class, found := vm.lookupClassRaw(inst.Type); !found || class.PlatformType {
 						coerced, err = value, nil
 					}
@@ -259,6 +258,7 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (_ execOutcome,
 				if len(stack) == 2 && len(vm.callStack) == 1 && stack[0].anonymousDirectCandidate {
 					stack[0].anonymousDirectThrow = vm.callStack[0].anonymousDirectThrow
 				}
+				vm.heapUntrack()
 				thrown = annotateException(value, stack)
 			} else {
 				if len(vm.activeExceptions) == 0 {
@@ -291,7 +291,6 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (_ execOutcome,
 		default:
 			return execOutcome{}, fmt.Errorf("unsupported instruction %q", inst.Op)
 		}
-		c.staticActive = vm.limitMode == LimitModeStrict
 		if err := vm.updateHeapLimitAfter(heapPlan); err != nil {
 			return execOutcome{}, err
 		}
@@ -305,8 +304,10 @@ func (vm *VM) updateHeapLimit() error {
 
 // updateHeapLimitAfter is the strict per-statement heap check. A statement
 // planned by planHeapStatement is priced from the previous exact check when
-// the plan still holds. Other checks visit the locals and price the statics
-// from their last unchanged graph or walk them with the locals.
+// the plan still holds. Other observed writes update the retained graph.
+// At an opaque boundary the visitor re-establishes the exact total: it
+// visits the locals and prices the statics from their last unchanged graph
+// or walks them with the locals.
 func (vm *VM) updateHeapLimitAfter(plan heapStatementPlan) error {
 	if vm.limitMode != LimitModeStrict {
 		return nil
@@ -317,6 +318,21 @@ func (vm *VM) updateHeapLimitAfter(plan heapStatementPlan) error {
 			vm.verifyHeapSize(total)
 		}
 		vm.armHeapCheck()
+	} else if vm.heapAccount != nil || vm.heapChanged {
+		if a, fresh := vm.accountedHeap(); a != nil {
+			total = a.checked + vm.heapOverhead()
+			vm.invalidateHeapCheckLocals()
+			if fresh {
+				vm.heapCheck.walked++
+			} else {
+				vm.heapCheck.priced++
+			}
+			if heapVerifyAgainstFullWalk {
+				vm.verifyHeapSize(total)
+			}
+		} else {
+			total = vm.heapSizeAndArm()
+		}
 	} else {
 		total = vm.heapSizeAndArm()
 	}
@@ -324,10 +340,9 @@ func (vm *VM) updateHeapLimitAfter(plan heapStatementPlan) error {
 	return vm.checkLimit("heapSize", vm.limits.HeapSize, vm.limitCaps.HeapSize)
 }
 
-// heapVerifyFullBudget is how many checks per VM compare against the full walk
-// before verification thins to every heapVerifyThinEvery-th check. Verifying
-// every check re-walks the whole heap per statement, which is quadratic for a
-// test that loops over a large collection. Production never verifies.
+// Large scaling tests can opt in to sampling after the first 512 checks.
+var heapVerifySampled bool
+
 const (
 	heapVerifyFullBudget = 512
 	heapVerifyThinEvery  = 64
@@ -335,7 +350,7 @@ const (
 
 func (vm *VM) verifyHeapSize(total int) {
 	vm.heapVerified++
-	if vm.heapVerified > heapVerifyFullBudget && vm.heapVerified%heapVerifyThinEvery != 0 {
+	if heapVerifySampled && vm.heapVerified > heapVerifyFullBudget && vm.heapVerified%heapVerifyThinEvery != 0 {
 		return
 	}
 	if want := vm.currentHeapSizeFullWalk(); want != total {
@@ -438,6 +453,9 @@ func (vm *VM) staticHeapContainerSize(seen *heapVisitSet) (int, bool) {
 }
 
 func (vm *VM) buildStaticHeapFlat() {
+	if vm.heapAccount != nil {
+		vm.heapAccount.staticsDirty = true
+	}
 	vm.heapCheck.statics = nil
 	roots := vm.heapStaticRootMaps()
 	vm.heapStaticScalarTotal = 0
@@ -1477,83 +1495,96 @@ func (vm *VM) rejectActiveCollectionAdd(collection Value) error {
 	return nil
 }
 
-// legacySetTraversalMutation recognizes mutations that complete a saved
-// enhanced for loop under the API version of the method defining that loop.
-func (vm *VM) legacySetTraversalMutation(inst ir.Instruction, iterable Value) bool {
-	if iterable.Kind != ValueSet || (vm.testContext == nil && !vm.currentMethod.isTrigger && vm.currentMethod.ClassName == "") {
-		return false
+// The legacy traversal accepts a scalar add to a singleton String set or
+// removal of the current member of a two-element set. Observe the mutation at
+// dispatch so other statements in the loop have no bearing on that decision.
+type legacySetTraversal struct {
+	parent  *legacySetTraversal
+	ref     uint64
+	epoch   uint64
+	add     bool
+	current *Value
+}
+
+func (vm *VM) beginLegacySetTraversal(inst ir.Instruction, iterable Value, epoch uint64) *legacySetTraversal {
+	if iterable.Kind != ValueSet {
+		return nil
+	}
+	if vm.currentMethod.ClassName == "" && !vm.currentMethod.isTrigger &&
+		(vm.testContext == nil || !unnamedTestSetMutation(inst)) {
+		return nil
 	}
 	api, ok := apexversion.Major(vm.currentMethod.APIVersion)
 	if !ok || api < 49 || api >= 62 {
-		return false
+		return nil
 	}
 	element, typed := collectionElementType(iterable.Type)
+	if !typed || !strings.EqualFold(inst.Type, element) {
+		return nil
+	}
 	savedTest := vm.testContext != nil && vm.currentMethod.ClassName != "" && !vm.currentMethod.isTrigger &&
 		!vm.testContext.Draining && vm.currentAsyncKind == ""
 	stringSet := strings.EqualFold(element, "String")
-	if !typed || !strings.EqualFold(inst.Type, element) {
-		return false
-	}
-	if inst.Expr.Kind != ir.ExprVariable || strings.Contains(inst.Expr.Name, ".") {
-		return false
-	}
-	body := inst.Then
-	if savedTest && len(body) == 2 {
-		counter := body[0]
-		if counter.Op == ir.OpAssign && !strings.Contains(counter.Name, ".") &&
-			counter.Expr.Kind == ir.ExprBinary && counter.Expr.Operator == "+" &&
-			counter.Expr.Left != nil && counter.Expr.Left.Kind == ir.ExprVariable && strings.EqualFold(counter.Expr.Left.Name, counter.Name) &&
-			counter.Expr.Right != nil && counter.Expr.Right.Kind == ir.ExprLiteral && counter.Expr.Right.Value == "1" {
-			body = body[1:]
+	add := len(iterable.Set) == 1
+	switch len(iterable.Set) {
+	case 1:
+		if api < 50 || !stringSet || iterable.Set[0].Kind != ValueString || iterable.mapKeySetSource != nil {
+			return nil
 		}
-	}
-	if len(body) != 1 || body[0].Op != ir.OpExpr {
-		return false
-	}
-	call := body[0].Expr
-	if call.Kind != ir.ExprCall || len(call.Args) != 1 {
-		return false
-	}
-	method, receiver := call.Callee, ""
-	if call.Left == nil {
-		var ok bool
-		receiver, method, ok = strings.Cut(method, ".")
-		if !ok {
-			return false
+	case 2:
+		stringRemoval := api >= 50 && stringSet
+		savedRemoval := savedTest && iterable.mapKeySetSource == nil && (stringSet || isSObjectFieldTokenType(element))
+		integerRemoval := savedTest && api >= 50 && strings.EqualFold(element, "Integer")
+		if !stringRemoval && !savedRemoval && !integerRemoval {
+			return nil
 		}
-	} else if call.Left.Kind == ir.ExprVariable {
-		receiver = call.Left.Name
+	default:
+		return nil
 	}
-	if receiver == "" || strings.Contains(receiver, ".") {
+	traversal := &legacySetTraversal{parent: vm.legacySetTraversal, ref: iterable.Ref, epoch: epoch, add: add}
+	vm.legacySetTraversal = traversal
+	return traversal
+}
+
+// An anonymous program can also execute with a test context but without a
+// defining method. Keep its existing direct-call behavior.
+func unnamedTestSetMutation(loop ir.Instruction) bool {
+	if loop.Expr.Kind != ir.ExprVariable || strings.Contains(loop.Expr.Name, ".") ||
+		len(loop.Then) != 1 || loop.Then[0].Op != ir.OpExpr {
 		return false
 	}
-	direct := strings.EqualFold(receiver, inst.Expr.Name)
-	argument := call.Args[0]
+	call := loop.Then[0].Expr
+	receiver, method, ok := heapCallReceiver(call)
+	if !ok || !strings.EqualFold(receiver, loop.Expr.Name) || len(call.Args) != 1 {
+		return false
+	}
+	arg := call.Args[0]
 	switch strings.ToLower(method) {
 	case "add":
-		// Native completes a singleton traversal after a direct String add.
-		return api >= 50 && stringSet && direct && len(iterable.Set) == 1 && iterable.Set[0].Kind == ValueString && iterable.mapKeySetSource == nil &&
-			argument.Kind == ir.ExprLiteral && strings.HasPrefix(argument.Value, "'")
+		return arg.Kind == ir.ExprLiteral && strings.HasPrefix(arg.Value, "'")
 	case "remove":
-		if len(iterable.Set) != 2 || argument.Kind != ir.ExprVariable || !strings.EqualFold(argument.Name, inst.Name) {
-			return false
-		}
-		if direct {
-			if stringSet && api >= 50 {
-				return true
-			}
-			// API 49 String and legacy field-token captures use a single
-			// remove statement on the set itself in a synchronous saved test.
-			return savedTest && len(inst.Then) == 1 && iterable.mapKeySetSource == nil &&
-				(stringSet || isSObjectFieldTokenType(element))
-		}
-		if api < 50 || !savedTest || !strings.EqualFold(element, "Integer") || iterable.Ref == 0 {
-			return false
-		}
-		alias, err := vm.lookup(receiver)
-		return err == nil && alias.Kind == ValueSet && alias.Ref == iterable.Ref
+		return arg.Kind == ir.ExprVariable && strings.EqualFold(arg.Name, loop.Name)
 	}
 	return false
+}
+
+func (vm *VM) noteSetTraversalMutation(collection Value, method string, member *Value) {
+	vm.noteCollectionTraversalMutation(collection)
+	for traversal := vm.legacySetTraversal; traversal != nil; traversal = traversal.parent {
+		if traversal.ref != collection.Ref || traversal.add != (method == "add") {
+			continue
+		}
+		if traversal.add && member.Kind != ValueString {
+			continue
+		}
+		if !traversal.add && (traversal.current == nil || !traversal.current.Equal(*member)) {
+			continue
+		}
+		// Never acknowledge an earlier mutation this traversal did not allow.
+		if vm.collectionTraversalMutationEpochs[collection.Ref] == traversal.epoch+1 {
+			traversal.epoch++
+		}
+	}
 }
 
 func (vm *VM) executeForEach(source string, inst ir.Instruction, result *Result) (execOutcome, error) {
@@ -1587,7 +1618,12 @@ func (vm *VM) executeForEach(source string, inst ir.Instruction, result *Result)
 	releaseTraversal := vm.beginCollectionTraversal(iterable, true)
 	defer releaseTraversal()
 	removalEpoch := vm.collectionTraversalMutationEpochs[iterable.Ref]
-	legacyMutation := vm.legacySetTraversalMutation(inst, iterable)
+	expectedEpoch := &removalEpoch
+	legacy := vm.beginLegacySetTraversal(inst, iterable, removalEpoch)
+	if legacy != nil {
+		expectedEpoch = &legacy.epoch
+		defer func() { vm.legacySetTraversal = legacy.parent }()
+	}
 	chunked := false
 	if vm.shouldChunkEnhancedForList(inst.Type, iterable) {
 		chunked = true
@@ -1628,10 +1664,13 @@ func (vm *VM) executeForEach(source string, inst ir.Instruction, result *Result)
 	vm.heapCheck.recordLoop = recordLoop
 	defer func() { vm.heapCheck.recordLoop = nil }()
 	for iteration, value := range values {
+		if legacy != nil {
+			legacy.current = &values[iteration]
+		}
 		if recordLoop != nil {
 			recordLoop.index = iteration
 		}
-		if err := vm.collectionTraversalMutationError(iterable, removalEpoch); err != nil && !legacyMutation {
+		if err := vm.collectionTraversalMutationError(iterable, *expectedEpoch); err != nil {
 			return execOutcome{}, err
 		}
 		if err := vm.chargeLoopIteration("enhanced for", iteration); err != nil {
@@ -1661,7 +1700,7 @@ func (vm *VM) executeForEach(source string, inst ir.Instruction, result *Result)
 		default:
 			return out, nil
 		}
-		if err := vm.collectionTraversalMutationError(iterable, removalEpoch); err != nil && !legacyMutation {
+		if err := vm.collectionTraversalMutationError(iterable, *expectedEpoch); err != nil {
 			return execOutcome{}, err
 		}
 	}

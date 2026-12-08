@@ -1,0 +1,7 @@
+api	route	cleanup	outcome
+67.0	live-future	retained	success
+67.0	live-future	deleted	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: ENTITY_IS_DELETED, entity is deleted: []
+67.0	live-future	purged	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: ENTITY_IS_DELETED, entity is deleted: []
+68.0	live-future	retained	success
+68.0	live-future	deleted	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: ENTITY_IS_DELETED, entity is deleted: []
+68.0	live-future	purged	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: ENTITY_IS_DELETED, entity is deleted: []

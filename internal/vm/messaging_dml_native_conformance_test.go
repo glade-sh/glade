@@ -39,6 +39,20 @@ func TestMessagingDMLNativeConformance(t *testing.T) {
 			if api == "50.0" {
 				args = "row, false"
 			}
+			if object == "MessagingSession" && (api == "62.0" || api == "67.0") {
+				// The two-field native rows supply Status. Check the empty constructor
+				// separately against the system-mode capture before replaying those rows.
+				source.WriteString(`Database.SaveResult empty = Database.insert(row, false, AccessLevel.SYSTEM_MODE);
+System.assertEquals(false, empty.isSuccess());
+System.assertEquals(null, empty.getId());
+System.assertEquals(1, empty.getErrors().size());
+Database.Error missing = empty.getErrors()[0];
+System.assertEquals('REQUIRED_FIELD_MISSING', String.valueOf(missing.getStatusCode()));
+System.assertEquals('Required fields are missing: [MessagingChannelId, MessagingEndUserId, Status]', missing.getMessage());
+System.assertEquals('MessagingChannelId,MessagingEndUserId,Status', String.join(missing.getFields(), ','));
+row.put('Status', 'Waiting');
+`)
+			}
 			fmt.Fprintf(&source, "Database.SaveResult saved = Database.insert(%s);\n", args)
 			source.WriteString("System.assertEquals(false, saved.isSuccess());\n")
 			source.WriteString("System.assertEquals(null, saved.getId());\n")

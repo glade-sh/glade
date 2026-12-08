@@ -1,0 +1,15 @@
+2026-12-02 UTC, disposable Salesforce Developer scratch org.
+Recorded arms a1, a2, a3, a4, a5, a6, a7 (2,128 rows).
+Ran the declaration probe at APIs 50–53, 55–61, 63–66 and 68.
+Verified successful declarations against the installed ApexClass metadata.
+At versions accepting the declaration, ran the original A/Z layouts in
+both declaration orders at the target class apiVersion. LWC callers at
+59, 62 and 67 invoked each of the six inputs three times in Lightning
+Out. The unversioned control ran with each caller. Queried the original
+result batches saved in synthetic Accounts and checked all repeat indices.
+Each arm used distinct class names on this org. Used bulk installs for
+a1, a4 and a5, sequential forward installs for a2, sequential reverse
+installs for a3 and a6, and bulk install followed by redeployment for a7.
+The a4 repeat included a failing redeployment that rolled back.
+The shared scratch org was deleted. The Dev Hub confirmed zero matching
+active scratch records on 2026-12-02 11:37 UTC.

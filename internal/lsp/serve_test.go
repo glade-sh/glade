@@ -576,6 +576,57 @@ func TestServeShutdownWriteErrorReturnsWithoutExit(t *testing.T) {
 	}
 }
 
+func TestServeShutdownWithBlockedOutput(t *testing.T) {
+	for _, tc := range []struct {
+		name           string
+		pendingRequest bool
+	}{
+		{name: "shutdown reply"},
+		{name: "earlier reply", pendingRequest: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				inR, inW := io.Pipe()
+				defer inW.Close()
+				outR, outW := io.Pipe()
+				defer outR.Close()
+
+				handler := NewHandler(sampleIndex(t))
+				served := make(chan error, 1)
+				go func() {
+					defer outW.Close()
+					defer inR.Close()
+					served <- Serve(inR, outW, handler)
+				}()
+				send := func(message map[string]any) {
+					t.Helper()
+					message["jsonrpc"] = "2.0"
+					if err := WriteMessage(inW, message); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if tc.pendingRequest {
+					send(map[string]any{"id": 1, "method": "workspace/symbol", "params": map[string]any{"query": ""}})
+					// Let the response start, then leave the rest unread.
+					var firstByte [1]byte
+					if _, err := io.ReadFull(outR, firstByte[:]); err != nil {
+						t.Fatal(err)
+					}
+				}
+				send(map[string]any{"id": 2, "method": "shutdown"})
+				select {
+				case err := <-served:
+					if err != context.DeadlineExceeded {
+						t.Fatalf("Serve returned %v, want a shutdown write timeout", err)
+					}
+				case <-time.After(2 * time.Second):
+					t.Fatal("Serve waited for the client to read output during shutdown")
+				}
+			})
+		})
+	}
+}
+
 func TestServeExitBeforeShutdownFails(t *testing.T) {
 	c := startServe(t, NewHandler(sampleIndex(t)))
 	c.send(map[string]any{"method": "exit"})

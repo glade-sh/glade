@@ -17,6 +17,7 @@ import (
 	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/typesys"
 )
 
 func (s *Server) handleLimits(w http.ResponseWriter, r *http.Request) {
@@ -81,29 +82,6 @@ func recordCountFilter(raw string) map[string]bool {
 	return out
 }
 
-// emptyApexInventory requires a complete project index and checks the Apex
-// classes and triggers represented in source, indexed dependencies and Tooling.
-func (s *Server) emptyApexInventory() bool {
-	if s.Index == nil || s.Index.Subset || s.Source.Project.Root == "" || s.Index.Project.Root != s.Source.Project.Root {
-		return false
-	}
-	if len(s.Source.Project.ApexFiles) != 0 || len(s.Index.Triggers) != 0 {
-		return false
-	}
-	for _, typ := range s.Index.Types {
-		if typ.HasSourceSnapshot() || typ.Artifact {
-			return false
-		}
-	}
-	for _, component := range s.Source.Components {
-		if component.Type == "ApexClass" || component.Type == "ApexTrigger" {
-			return false
-		}
-	}
-	objects := s.Source.ToolingOrg.Objects
-	return len(objects["ApexClass"].Records) == 0 && len(objects["ApexTrigger"].Records) == 0
-}
-
 // serveCapturedToolingTests handles the empty-project test-discovery requests
 // retained in the native matrix. Other query options use the existing route.
 func (s *Server) serveCapturedToolingTests(w http.ResponseWriter, r *http.Request, parts []string) bool {
@@ -114,7 +92,8 @@ func (s *Server) serveCapturedToolingTests(w http.ResponseWriter, r *http.Reques
 	if r.URL.EscapedPath() != "/services/data/"+version+"/tooling/tests" {
 		return false
 	}
-	if version != "v50.0" && version != "v63.0" && version != "v64.0" && version != "v65.0" && version != "v66.0" && version != "v67.0" && version != "v68.0" {
+	major := capturedRESTMajor(version)
+	if major == 0 {
 		return false
 	}
 	option := r.URL.RawQuery
@@ -126,12 +105,7 @@ func (s *Server) serveCapturedToolingTests(w http.ResponseWriter, r *http.Reques
 	if !(len(contentTypes) == 1 && contentTypes[0] == "application/json") && !headerlessObserved {
 		return false
 	}
-	// Only emit the empty discovery result for a complete, matching test inventory.
-	if s.Index == nil || s.Index.Subset || s.Source.Project.Root == "" || s.Index.Project.Root != s.Source.Project.Root ||
-		len(s.Source.Project.FlowFiles) != 0 || len(apextest.Discover(*s.Index, apextest.Options{})) != 0 {
-		return false
-	}
-	if version == "v50.0" || version == "v63.0" {
+	if major < 64 {
 		writeSalesforceError(w, errUnknownTooling, "The requested resource does not exist")
 		return true
 	}
@@ -145,71 +119,108 @@ func (s *Server) serveCapturedToolingTests(w http.ResponseWriter, r *http.Reques
 		writeJSON(w, http.StatusBadRequest, []salesforceError{{ErrorCode: "BAD_REQUEST", Message: message}})
 		return true
 	}
+	if s.Index == nil || s.Index.Subset || s.Source.Project.Root == "" || s.Index.Project.Root != s.Source.Project.Root ||
+		len(s.Source.Project.FlowFiles) != 0 || len(apextest.Discover(*s.Index, apextest.Options{})) != 0 {
+		return false
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"apexTestClasses": []any{}, "message": nil, "nextRecordsUrl": nil, "size": 0, "testSetSignature": ""})
 	return true
 }
 
-// serveCapturedBuiltinSymbols handles the single built-in symbol query whose
-// response was captured, leaving other queries on the existing route.
+// Built-in symbol lookup is independent of the project and test inventory.
 func (s *Server) serveCapturedBuiltinSymbols(w http.ResponseWriter, r *http.Request, parts []string) bool {
 	if len(parts) != 5 || parts[0] != "services" || parts[1] != "data" || parts[3] != "tooling" || parts[4] != "symbols" || !bodylessGET(r) || len(r.Header.Values("Accept")) != 0 || r.URL.ForceQuery {
-		return false
-	}
-	options, err := url.ParseQuery(r.URL.RawQuery)
-	if err != nil || len(options) != 3 || !slices.Equal(options["category"], []string{"builtin"}) ||
-		!slices.Equal(options["namespace"], []string{"System"}) || !slices.Equal(options["name"], []string{"ApexPages"}) {
 		return false
 	}
 	version := parts[2]
 	if r.URL.EscapedPath() != "/services/data/"+version+"/tooling/symbols" {
 		return false
 	}
-	if version != "v50.0" && version != "v66.0" && version != "v67.0" && version != "v68.0" {
+	options, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil || len(options) != 3 || !slices.Equal(options["category"], []string{"builtin"}) ||
+		!slices.Equal(options["namespace"], []string{"System"}) || len(options["name"]) != 1 || options.Get("name") == "" {
+		return false
+	}
+	major := capturedRESTMajor(version)
+	if major == 0 {
 		return false
 	}
 	contentTypes := r.Header.Values("Content-Type")
 	if !(len(contentTypes) == 1 && contentTypes[0] == "application/json") && !(len(contentTypes) == 0 && version == "v67.0") {
 		return false
 	}
-	if version == "v67.0" || version == "v68.0" {
-		writeJSON(w, http.StatusOK, json.RawMessage(capturedBuiltinApexPagesSymbols))
-	} else {
+	if major < 67 {
 		writeSalesforceError(w, errUnknownTooling, "The requested resource does not exist")
+		return true
 	}
+	name := options.Get("name")
+	if name == "ApexPages" {
+		writeJSON(w, http.StatusOK, json.RawMessage(capturedBuiltinApexPagesSymbols))
+		return true
+	}
+	// A recognized builtin without a modeled stub retains the unsupported endpoint.
+	for _, typ := range typesys.StandardPlatformSymbolView() {
+		if strings.EqualFold(typ.Name, "System."+name) || (strings.EqualFold(typ.Namespace, "System") && strings.EqualFold(typ.Name, name)) {
+			return false
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"typeStubs": []any{}})
 	return true
 }
 
-// serveCapturedEmptyCompileResults implements only the empty request observed in
-// the native Tooling capture. Other request shapes retain the existing route.
+// An empty compile-results request is valid for both empty and populated projects.
 func (s *Server) serveCapturedEmptyCompileResults(w http.ResponseWriter, r *http.Request, parts []string) bool {
-	if len(parts) != 5 || parts[0] != "services" || parts[1] != "data" || parts[3] != "tooling" || parts[4] != "apexCompileResults" || r.Method != http.MethodPost || r.URL.RawQuery != "" || r.URL.ForceQuery || r.Body == nil || !s.emptyApexInventory() {
+	if len(parts) != 5 || parts[0] != "services" || parts[1] != "data" || parts[3] != "tooling" || parts[4] != "apexCompileResults" || r.Method != http.MethodPost || r.URL.RawQuery != "" || r.URL.ForceQuery || r.Body == nil {
 		return false
 	}
 	version := parts[2]
 	if r.URL.EscapedPath() != "/services/data/"+version+"/tooling/apexCompileResults" || len(r.Header.Values("Content-Type")) != 1 || r.Header.Get("Content-Type") != "application/json" || len(r.Header.Values("Accept")) != 0 {
 		return false
 	}
-	if version != "v50.0" && version != "v67.0" && version != "v68.0" {
+	major := capturedRESTMajor(version)
+	if major == 0 {
 		return false
 	}
-	var input map[string]json.RawMessage
-	if err := decodeRequestJSONDocument(w, r, &input); err != nil {
-		return writeRequestBodyLimitError(w, err)
-	}
-	if input == nil || len(input) != 0 {
-		return false
-	}
-	if version != "v68.0" {
+	if major < 68 {
 		writeSalesforceError(w, errUnknownTooling, "The requested resource does not exist")
-	} else {
-		writeJSON(w, http.StatusOK, map[string]any{"results": []any{}, "status": "OK"})
+		return true
 	}
+	// Keep a finite bound for the Tooling payload, including JSON whitespace.
+	// The capture includes a padded empty object larger than the generic write limit.
+	var options *struct{}
+	err := decodeJSONReader(http.MaxBytesReader(w, r.Body, maxStagedRequestBytes), &options, (*json.Decoder).DisallowUnknownFields)
+	if writeRequestBodyLimitError(w, err) {
+		return true
+	}
+	if err != nil {
+		if field, found := strings.CutPrefix(err.Error(), "json: unknown field "); found {
+			name, err := strconv.Unquote(field)
+			if err == nil {
+				writeJSON(w, http.StatusBadRequest, []salesforceError{{ErrorCode: "INVALID_INPUT", Message: "Unrecognized field '" + name + "' found in request payload."}})
+				return true
+			}
+		}
+		return false
+	}
+	if options == nil {
+		return false
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"results": []any{}, "status": "OK"})
 	return true
 }
 
-func toolingQueryAllAvailable(version string) bool {
-	major := canonicalRESTMajor(version)
-	return major < 65 || major > 67
+// Tooling discovery and SOQL resources predate the general REST API window.
+func historicalToolingQueryRoute(r *http.Request, parts []string, version string) bool {
+	if capturedRESTMajor(version) == 0 || len(parts) < 4 || parts[3] != "tooling" {
+		return false
+	}
+	if len(parts) == 4 {
+		return r.Method == http.MethodGet
+	}
+	if parts[4] == "queryAll" {
+		return len(parts) == 5
+	}
+	return parts[4] == "query" && r.Method == http.MethodGet && (len(parts) == 5 || len(parts) == 6)
 }
 
 func (s *Server) handleTooling(w http.ResponseWriter, r *http.Request, version string, parts []string) {
@@ -223,16 +234,27 @@ func (s *Server) handleTooling(w http.ResponseWriter, r *http.Request, version s
 	case len(parts) >= 2 && parts[0] == "glade":
 		s.handleToolingGladeCodeIntel(w, r, parts[1:])
 	case len(parts) == 1 && parts[0] == "executeAnonymous":
-		s.handleExecuteAnonymous(w, r, version, false)
+		s.handleExecuteAnonymous(w, r, version, anonymousTooling)
 	case len(parts) == 1 && parts[0] == "query":
 		s.handleToolingQuery(w, r, version, false)
 	case len(parts) == 1 && parts[0] == "queryAll":
-		if !toolingQueryAllAvailable(version) {
-			writeSalesforceError(w, errUnknownTooling, "The requested resource does not exist")
+		if r.Method == http.MethodOptions {
+			w.Header().Set("Content-Type", "text/plain")
+			w.WriteHeader(http.StatusOK)
 			return
 		}
-		s.handleToolingQuery(w, r, version, true)
+		writeSalesforceError(w, errUnknownTooling, "The requested resource does not exist")
 	case len(parts) == 2 && parts[0] == "query":
+		if !storage.IsSupportedRESTAPIVersion(version) {
+			id, _, parsed := parseQueryLocatorToken(parts[1])
+			state := s.queryLocators[id]
+			// Virtual schema cursors use the field inventory of their issuing API.
+			if parsed && state.nextPath == "tooling/query" && state.version != version &&
+				state.query != nil && isToolingLocalSchemaQueryObject(state.query.Object) {
+				writeSalesforceError(w, errUnknownEndpoint, "unsupported API version "+version)
+				return
+			}
+		}
 		s.handleQueryMore(w, r, parts[1], "")
 	case len(parts) == 1 && parts[0] == "search":
 		if r.Method != http.MethodGet {
@@ -265,15 +287,23 @@ func (s *Server) handleTooling(w http.ResponseWriter, r *http.Request, version s
 			writeSalesforceError(w, errUnknownTooling)
 			return
 		}
-		writeJSON(w, http.StatusOK, toolingDescribePayload(object.Definition))
-	case len(parts) == 2 && parts[0] == "sobjects" && s.isModeledToolingObject(version, parts[1]):
+		payload := toolingDescribePayload(object.Definition)
+		payload["createable"] = s.toolingObjectCreateable(parts[1])
+		writeJSON(w, http.StatusOK, payload)
+	case len(parts) == 2 && parts[0] == "sobjects" && parts[1] == "ApexClass" && r.Method == http.MethodPost && s.toolingObjectCreateable(parts[1]):
+		s.createToolingApexClass(w, r, version)
+	case len(parts) == 2 && parts[0] == "sobjects" && parts[1] == "MetadataContainer" && r.Method == http.MethodPost:
+		s.createMetadataContainer(w, r)
+	case len(parts) == 2 && parts[0] == "sobjects" && s.isModeledToolingObject(version, parts[1]) &&
+		(r.Method == http.MethodGet || !toolingUsesMetadataMutationValidation(parts[1])):
 		if r.Method != http.MethodGet {
 			writeMethodNotAllowed(w, http.MethodGet)
 			return
 		}
 		object := s.Source.ToolingOrg.Objects[parts[1]]
 		writeJSON(w, http.StatusOK, toolingObjectResourcePayload(object.Definition, version))
-	case len(parts) == 3 && parts[0] == "sobjects" && s.isModeledToolingObject(version, parts[1]):
+	case len(parts) == 3 && parts[0] == "sobjects" && s.isModeledToolingObject(version, parts[1]) &&
+		(r.Method == http.MethodGet || !toolingUsesMetadataMutationValidation(parts[1])):
 		if r.Method != http.MethodGet {
 			writeMethodNotAllowed(w, http.MethodGet)
 			return
@@ -316,6 +346,14 @@ func (s *Server) isModeledToolingObject(version, name string) bool {
 	return ok && toolingObjectAvailable(version, name)
 }
 
+func toolingUsesMetadataMutationValidation(name string) bool {
+	return name == "MetadataContainer" || isToolingDeployMemberObject(name)
+}
+
+func (s *Server) toolingObjectCreateable(name string) bool {
+	return name == "MetadataContainer" || name == "ApexClass" && s.Source.Project.Root != ""
+}
+
 func toolingObjectAvailable(version, name string) bool {
 	rng, versioned := generatedToolingObjectAvailability[name]
 	return !versioned || rng.Allows(storage.NormalizeRESTAPIVersion(version))
@@ -332,14 +370,31 @@ func (s *Server) handleToolingQuery(w http.ResponseWriter, r *http.Request, vers
 		writeSalesforceError(w, errMalformedQuery, err.Error())
 		return
 	}
-	if !s.isModeledToolingObject(version, query.Object) {
-		if _, ok := storage.ResolveVisibleObjectName(*s.Org, query.Object); ok || isToolingLocalSchemaQueryObject(query.Object) {
+	// Historical Tooling paging admits record queries only. Count readbacks
+	// without the paging option use the regular Tooling query route.
+	_, paging := restQueryBatchOption(r)
+	if paging && historicalRESTQueryVersion(version) && !storage.IsSupportedRESTAPIVersion(version) &&
+		(query.Count || len(query.Aggregates) != 0 || len(query.GroupBy) != 0 || query.Having != nil) {
+		writeSalesforceError(w, errUnknownEndpoint, "unsupported API version "+version)
+		return
+	}
+	if rejectOlderFieldsFunction(w, query, queryText, version) {
+		return
+	}
+	if strings.EqualFold(query.Object, "Account") && !allRows {
+		writeJSON(w, http.StatusBadRequest, []salesforceError{{ErrorCode: "INVALID_TYPE", Message: "sObject type 'Account' is not supported."}})
+		return
+	}
+	objectName, modeled := storage.ResolveVisibleObjectName(s.Source.ToolingOrg, query.Object)
+	if !modeled || !toolingObjectAvailable(version, objectName) {
+		if _, ok := storage.ResolveVisibleObjectName(*s.Org, query.Object); ok || restSchemaQueryObject(query) || isToolingLocalSchemaQueryObject(query.Object) {
 			s.handleQuery(w, r, version, "tooling/query", allRows)
 			return
 		}
 		writeSalesforceError(w, errUnsupportedFeature, "Tooling query for "+query.Object+" is not modeled in the local server")
 		return
 	}
+	query.Object = objectName
 	query.AllRows = allRows
 	// Modeled Tooling definitions provide the field inventory for this route.
 	org := s.Source.ToolingOrg
@@ -347,31 +402,34 @@ func (s *Server) handleToolingQuery(w http.ResponseWriter, r *http.Request, vers
 	org.Metadata.SourcelessPackageNamespaces = nil
 	result, err := soql.Execute(org, query)
 	if err != nil {
+		if writeRESTSchemaQueryError(w, query, queryText, err) {
+			return
+		}
 		writeQueryExecutionError(w, queryText, err, errInvalidField)
 		return
 	}
+	if count, ok := restBareCount(query, result); ok {
+		result.Rows = count
+		result.Records = nil
+	}
 	records := result.Records
 	nextURL := ""
-	batchSize, fromURL, errorKind, message := queryBatchSize(r, version, true)
-	if errorKind != "" {
-		writeSalesforceError(w, errorKind, message)
+	batchSize, kind, message := restQueryContinuationBatchSize(r, maxQueryBatchSize)
+	if kind != "" {
+		writeSalesforceError(w, kind, message)
 		return
 	}
 	if len(records) > batchSize {
 		const nextPath = "tooling/query"
 		locator := s.storeQueryLocator(queryLocatorState{
-			expiresAt:      restQueryLocatorDeadline(version, fromURL),
-			totalSize:      result.Rows,
-			records:        records,
-			batchSize:      batchSize,
-			version:        version,
-			nextPath:       nextPath,
-			modeledTooling: true,
+			expiresAt: restQueryLocatorDeadline(version, false),
+			totalSize: result.Rows, records: records, batchSize: batchSize, version: version,
+			nextPath: nextPath, modeledTooling: true,
 		})
 		records = records[:batchSize]
 		nextURL = queryNextURL(version, nextPath, locator, batchSize)
 	}
-	writeJSON(w, http.StatusOK, toolingQueryResultPayload(result.Rows, nextURL == "", records, version, nextURL))
+	writeJSON(w, http.StatusOK, toolingQueryResultPayload(query.Object, result.Rows, nextURL == "", records, version, nextURL))
 }
 
 func isToolingLocalSchemaQueryObject(name string) bool {
@@ -407,7 +465,7 @@ func (s *Server) toolingSObjectsPayload(version string) map[string]any {
 			"keyPrefix":    def.KeyPrefix,
 			"queryable":    true,
 			"retrieveable": true,
-			"createable":   false,
+			"createable":   s.toolingObjectCreateable(name),
 			"updateable":   false,
 			"deletable":    false,
 			"url":          base + name,
@@ -443,8 +501,22 @@ func toolingObjectResourcePayload(def storage.ObjectDefinition, version string) 
 	}
 }
 
-func toolingQueryResultPayload(totalSize int, done bool, records []storage.Record, version, nextURL string) map[string]any {
-	return queryResultEnvelope(totalSize, done, toolingRecordsPayload(records, version), nextURL)
+func toolingQueryResultPayload(objectName string, totalSize int, done bool, records []storage.Record, version, nextURL string) map[string]any {
+	return toolingQueryEnvelope(objectName, totalSize, done, toolingRecordsPayload(records, version), nextURL)
+}
+
+func toolingQueryEnvelope(objectName string, totalSize int, done bool, records []map[string]any, nextURL string) map[string]any {
+	payload := queryResultEnvelope(totalSize, done, records, nextURL)
+	payload["entityTypeName"] = nil
+	if len(records) > 0 {
+		payload["entityTypeName"] = objectName
+	}
+	payload["size"] = totalSize
+	payload["queryLocator"] = nil
+	if nextURL != "" {
+		payload["queryLocator"] = nextURL[strings.LastIndexByte(nextURL, '/')+1:]
+	}
+	return payload
 }
 
 func toolingRecordsPayload(records []storage.Record, version string) []map[string]any {
@@ -596,7 +668,7 @@ func decodeOptionalJSONObject(w http.ResponseWriter, r *http.Request) (map[strin
 		return map[string]json.RawMessage{}, true
 	}
 	var body map[string]json.RawMessage
-	if err := decodeJSONDocument(json.NewDecoder(r.Body), &body); err != nil {
+	if err := decodeRESTJSONDocument(r, r.Body, &body); err != nil {
 		if err == io.EOF {
 			return map[string]json.RawMessage{}, true
 		}
@@ -812,7 +884,7 @@ func (s *Server) metadataComponentPayload(component metadataComponent, includeCo
 	payload := metadataFileProperties(component)
 	payload["id"] = string(component.ID)
 	if includeContent {
-		if component.Content != "" {
+		if component.Deployed || component.Content != "" {
 			payload["content"] = component.Content
 		} else if data, err := os.ReadFile(component.FileName); err == nil {
 			payload["content"] = string(data)

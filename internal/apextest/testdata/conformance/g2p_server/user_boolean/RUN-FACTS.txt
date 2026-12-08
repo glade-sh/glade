@@ -1,0 +1,3 @@
+Salesforce Developer scratch org.
+Capture started 2026-12-02T13:39:49.928990+00:00 and finished 2026-12-02T13:40:01.594311+00:00.
+API 67.0, GET query and queryAll. SELECT Id,HasUserVerifiedEmail FROM User ORDER BY Id and SELECT CreatedById,CreatedBy.HasUserVerifiedEmail FROM Account LIMIT 1. Identifiers are normalized consistently across both queries.

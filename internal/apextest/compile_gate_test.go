@@ -396,3 +396,51 @@ func TestCompileGatePrivateInstanceHelperInStaticTest(t *testing.T) {
 		})
 	}
 }
+
+func TestPaginationSourceCallDiagnostics(t *testing.T) {
+	for _, api := range []string{"50.0", "61.0", "62.0", "68.0"} {
+		t.Run(api, func(t *testing.T) {
+			index := nativeBoundaryIndex(t, api, map[string]string{
+				"JSON":  `public class JSON { public void probe() { getPaginationCursor(null); } }`,
+				"Probe": `public class Probe { public JSON Database; public void probe() { Database.getPaginationCursor('query', AccessLevel.USER_MODE, false); } }`,
+			}, nil)
+			diags := sema.Analyze(index).Diagnostics
+			problems := compileGateProblems(diags)
+			runErr := indexCompileError(diags)
+			if len(problems) != 2 || runErr == nil {
+				t.Fatalf("compile report %v, runner %v", problems, runErr)
+			}
+			for _, args := range []string{"NULL", "String, AccessLevel, Boolean"} {
+				want := "Method does not exist or incorrect signature: void getPaginationCursor(" + args + ") from the type JSON"
+				if (problems[0].Message != want && problems[1].Message != want) || !strings.Contains(runErr.Error(), want) {
+					t.Errorf("missing %q in compile report %v or runner %v", want, problems, runErr)
+				}
+			}
+		})
+	}
+}
+
+func TestCompileGateHiddenFieldWriteColumn(t *testing.T) {
+	const source = "@IsTest private class Probe { @IsTest static void testWrite() { WorkPlan plan; plan /* padding */ . ParentRecordId = null; } }"
+	run := runCompileGateRow(t, "50.0", map[string]string{"Probe": source}, nil)
+	wantColumn := strings.Index(source, "ParentRecordId") + 1
+	if len(run.ExcludedClasses) != 1 || run.ExcludedClasses[0].Line != 1 || run.ExcludedClasses[0].Column != wantColumn {
+		t.Fatalf("want compile exclusion at 1:%d, got %+v", wantColumn, run.ExcludedClasses)
+	}
+}
+
+func TestCompileGateSameLineFieldWrites(t *testing.T) {
+	const first = "share.ContactAccessLevel = 'Read'; "
+	for _, second := range []string{first, "loc.latitude = 1;"} {
+		source := "@IsTest private class Probe { @IsTest static void probe() { AccountShare share; Location loc; " + first + second + " } }"
+		run := runCompileGateRow(t, "67.0", map[string]string{"Probe": source}, nil)
+		wantColumn := strings.Index(source, "ContactAccessLevel") + 1
+		if len(run.ExcludedClasses) != 1 {
+			t.Fatalf("second write %q: got %d exclusions", second, len(run.ExcludedClasses))
+		}
+		entry := run.ExcludedClasses[0]
+		if len(entry.Problems) != 0 || entry.Line != 1 || entry.Column != wantColumn || entry.Message != "Field is not writeable: AccountShare.ContactAccessLevel" {
+			t.Errorf("second write %q: want one AccountShare problem at 1:%d, got %+v", second, wantColumn, entry)
+		}
+	}
+}

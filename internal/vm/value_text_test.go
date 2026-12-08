@@ -387,3 +387,24 @@ func TestBoundedStringQueriedRecordBoundsWork(t *testing.T) {
 		}
 	}
 }
+
+// NATIVE eleven internal/apextest/testdata/conformance/g2p_email_error_key_order/org.tsv:25 anonymous 50.0
+func TestSetDisplayLimitPreservesMapKeyIdentity(t *testing.T) {
+	executeAliasEscapeProgram(t, New(nil), `
+Set<String> first = new Set<String>{'k','j','i','h','g','f','e','d','c','b','a'};
+Set<String> second = first.clone();
+second.remove('k');
+second.add('z');
+System.assertEquals('{a, b, c, d, e, f, g, h, i, j, ...}', '' + first);
+System.assertEquals('' + first, '' + second);
+
+Map<String,Set<String>> a = new Map<String,Set<String>>{'keys' => first};
+Map<String,Set<String>> b = new Map<String,Set<String>>{'keys' => second};
+Map<Object,Integer> values = new Map<Object,Integer>();
+values.put(a, 1);
+values.put(b, 2);
+System.assertEquals(2, values.size(), 'distinct map keys');
+System.assertEquals(1, values.get(a));
+System.assertEquals(2, values.get(b));
+`)
+}

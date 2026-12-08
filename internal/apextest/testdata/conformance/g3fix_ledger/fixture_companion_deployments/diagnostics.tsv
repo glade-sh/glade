@@ -1,0 +1,330 @@
+cluster	entries	api_versions	file	line	column	native_count	glade_check_count	glade_deployment_count	message
+U0001	all	50.0-68.0	classes/V035FnRej_r1.cls	1	14	1	1	1	Identifier name is reserved: Outer
+U0001	all	50.0-68.0	classes/V035FnRej_r2.cls	1	53	0	0	1	Inner types are not allowed to have inner types
+U0001	all	50.0-68.0	classes/V035FnRej_r2.cls	1	53	0	1	0	type "V035FnRej_r2.PubInner.Deeper" nests deeper than one inner level
+U0001	all	50.0-68.0	classes/V035FnRej_r2.cls	1	61	1	0	0	Inner types are not allowed to have inner types
+U0005	all	50.0-68.0	classes/SjS0OrTest.cls	9	22	1	0	0	Semi join sub-selects are not allowed with the 'OR' operator
+U0005	all	50.0-68.0	classes/SjS0OrTest.cls	9	23	0	1	1	Semi join sub-selects are not allowed with the 'OR' operator
+U0005	all	50.0-68.0	classes/SjS2ConjOrTest.cls	9	22	1	0	0	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+U0005	all	50.0-68.0	classes/SjS2ConjOrTest.cls	9	23	0	1	1	Semi join sub-selects are not allowed with the 'OR' operator
+U0013	all	50.0-68.0	classes/V035OwnProbeT.cls	3	33	1	1	1	Invalid type: gladens004.V035OwnPub.Pn
+U0013	all	50.0-68.0	classes/V035OwnProbeT.cls	3	143	1	0	0	Variable does not exist: v
+U0013	all	50.0-68.0	classes/V035OwnProbeT.cls	5	33	0	0	1	Variable does not exist: gladens004.V035OwnPub
+U0013	all	50.0-68.0	classes/V035OwnProbeT.cls	5	33	0	1	0	method "m_a04" calls unknown method "gladens004.V035OwnPub.x"
+U0013	all	50.0-68.0	classes/V035OwnProbeT.cls	5	82	1	0	0	Variable does not exist: gladens004.V035OwnPub
+U0013	all	50.0-68.0	classes/V035OwnProbeT.cls	7	33	1	1	1	Invalid type: gladens004.V035OwnGlob.Gn
+U0013	all	50.0-68.0	classes/V035OwnProbeT.cls	7	145	1	0	0	Variable does not exist: v
+U0013	all	50.0-68.0	classes/V035OwnProbeT.cls	9	33	1	1	1	Invalid type: gladens004.V035OwnGlob.Pn2
+U0013	all	50.0-68.0	classes/V035OwnProbeT.cls	9	147	1	0	0	Variable does not exist: v
+U0013	all	50.0-68.0	classes/V035OwnProbeT.cls	11	33	1	1	1	Invalid type: gladens004.V035OwnPub
+U0013	all	50.0-68.0	classes/V035OwnProbeT.cls	11	137	1	0	0	Variable does not exist: p
+U0013	all	50.0-68.0	classes/V035OwnProbeT.cls	13	33	1	1	1	Invalid type: gladens004.V035OwnEnum
+U0013	all	50.0-68.0	classes/V035OwnProbeT.cls	13	33	0	1	1	Variable does not exist: gladens004.V035OwnEnum
+U0013	all	50.0-68.0	classes/V035OwnProbeT.cls	13	127	1	0	0	Method does not exist or incorrect signature: void valueOf(gladens004.V035OwnEnum) from the type String
+U0013	all	50.0-68.0	classes/V035OwnProbeT.cls	21	33	1	1	1	Invalid type: GLADENS004.v035ownpub.PN
+U0013	all	50.0-68.0	classes/V035OwnProbeT.cls	21	143	1	0	0	Variable does not exist: v
+U0013	all	50.0-68.0	classes/V035OwnProbeT.cls	23	42	1	0	0	Invalid type: gladens004.V035OwnPub.Pn
+U0013	all	50.0-68.0	classes/V035OwnRej_a13.cls	1	56	1	2	2	Type is not visible: V035OwnPub.Pv
+U0013	all	50.0-68.0	classes/V035OwnRej_a13.cls	1	121	1	0	0	Type is not visible: V035OwnPub.Pv
+U0013	all	50.0-68.0	classes/V035OwnRej_a14.cls	1	56	1	1	1	Invalid type: gladens004.V035OwnPub.Pv
+U0013	all	50.0-68.0	classes/V035OwnRej_a27.cls	1	56	1	1	1	Invalid type: gladens004.V035Missing
+U0013	all	50.0-68.0	classes/V035OwnRej_a28.cls	1	56	1	0	1	Invalid type: V035Missing
+U0013	all	50.0-68.0	classes/V035OwnRej_a28.cls	1	56	0	1	0	method "m" declares local "m" with unknown type "V035Missing"
+U0013	all	50.0-68.0	classes/V035OwnRej_a29.cls	1	56	1	1	1	Invalid type: gladens004.V035OwnPub.Bogus
+U0013	all	50.0-68.0	classes/V035OwnRej_a30.cls	1	56	1	0	1	Invalid type: V035OwnPub.Bogus
+U0013	all	50.0-68.0	classes/V035OwnRej_a30.cls	1	56	0	1	0	method "m" declares local "b" with unknown type "V035OwnPub.Bogus"
+U0013	all	50.0-68.0	classes/V035OwnRej_a31.cls	1	56	0	1	1	Type is not visible: V035OwnPub.Pv
+U0013	all	50.0-68.0	classes/V035OwnRej_a31.cls	1	65	1	0	0	Type is not visible: V035OwnPub.Pv
+U0051	all	50.0-68.0	classes/H02.cls	1	45	1	0	1	Invalid type: Quote
+U0051	all	50.0-68.0	classes/H02.cls	1	45	0	1	0	method "m" declares local "q" with unknown type "Quote"
+U0051	all	50.0-68.0	classes/H03.cls	1	45	1	0	1	Invalid type: Survey
+U0051	all	50.0-68.0	classes/H03.cls	1	45	0	1	0	method "m" declares local "s" with unknown type "Survey"
+U0051	all	50.0-68.0	classes/H03.cls	1	56	0	0	1	Illegal assignment from Schema.SObjectField to Survey
+U0051	all	50.0-68.0	classes/H03.cls	1	56	0	1	0	method "m" initializes Survey local "s" with Schema.SObjectField
+U0051	all	50.0-68.0	classes/H04.cls	1	27	1	0	0	Invalid type: Quote
+U0051	all	50.0-68.0	classes/H04.cls	1	33	0	1	1	Invalid type: Quote
+U0051	all	50.0-68.0	classes/H05.cls	1	41	0	1	1	Invalid type: Quote
+U0051	all	50.0-68.0	classes/H05.cls	1	53	1	0	0	Invalid type: Quote
+U0051	all	50.0-68.0	classes/H06.cls	1	47	0	1	1	Invalid type: Quote
+U0051	all	50.0-68.0	classes/H06.cls	1	54	1	0	0	Invalid type: Quote
+U0051	all	50.0-68.0	classes/H10.cls	1	67	1	1	1	DML requires SObject or SObject list type: H10.Quote
+U0051	all	50.0-68.0	classes/H11.cls	1	67	0	1	1	Illegal assignment from List<H11.Quote> to List<SObject>
+U0051	all	50.0-68.0	classes/H11.cls	1	85	1	0	0	Invalid type: Schema.Quote
+U0051	all	50.0-68.0	classes/H11.cls	1	101	0	0	1	Invalid type: Schema.Quote
+U0051	all	50.0-68.0	classes/H11.cls	1	101	0	1	0	SOQL query references unknown SObject "Quote"
+U0051	all	50.0-68.0	classes/H12.cls	1	69	0	1	1	Variable does not exist: SObjectType
+U0051	all	50.0-68.0	classes/H12.cls	1	82	1	0	0	Variable does not exist: SObjectType
+U0051	all	50.0-68.0	classes/I01.cls	1	61	1	1	1	Type is not visible: NsOuter.Pv
+U0051	all	50.0-68.0	classes/I02.cls	1	61	1	1	1	Type is not visible: NsOuter.Pv
+U0051	all	50.0-68.0	classes/I03.cls	1	61	1	1	1	Type is not visible: NsOuter.Dn
+U0051	all	50.0-68.0	classes/I04.cls	1	61	1	1	1	Type is not visible: NsOuter.Dn
+U0051	all	50.0-68.0	classes/I05.cls	1	61	1	1	1	Type is not visible: NsOuter.PvE
+U0051	all	50.0-68.0	classes/I06.cls	1	61	1	1	1	Type is not visible: NsOuter.PvE
+U0051	all	50.0-68.0	classes/I07.cls	1	61	1	1	1	Type is not visible: NsOuter.PvI
+U0051	all	50.0-68.0	classes/I08.cls	1	61	1	1	1	Type is not visible: NsOuter.PvI
+U0051	all	50.0-68.0	classes/I11.cls	1	61	1	2	2	Type is not visible: NsOuter.Pv
+U0051	all	50.0-68.0	classes/I12.cls	1	43	1	0	0	Type is not visible: NsOuter.Pv
+U0051	all	50.0-68.0	classes/I12.cls	1	46	0	1	1	Type is not visible: NsOuter.Pv
+U0051	all	50.0-68.0	classes/I13.cls	1	43	1	0	0	Type is not visible: NsOuter.Pv
+U0051	all	50.0-68.0	classes/I13.cls	1	54	0	1	1	Type is not visible: NsOuter.Pv
+U0051	all	50.0-68.0	classes/I14.cls	1	61	1	1	1	Type is not visible: NsOuter.DnE
+U0051	all	50.0-68.0	classes/I15.cls	1	61	1	1	1	Type is not visible: NsOuter.DnE
+U0051	all	50.0-68.0	classes/I16.cls	1	61	0	1	1	Type is not visible: NsOuter.Pv
+U0051	all	50.0-68.0	classes/I16.cls	1	72	1	0	0	Type is not visible: NsOuter.Pv
+U0051	all	50.0-68.0	classes/N01.cls	1	45	0	1	1	Invalid type: ProductCatalog
+U0051	all	50.0-68.0	classes/N01.cls	1	52	1	0	0	Invalid type: ProductCatalog
+U0051	all	50.0-68.0	classes/N02.cls	1	63	1	0	0	Invalid type: Schema.NavigationMenuItem
+U0051	all	50.0-68.0	classes/N02.cls	1	79	0	0	1	Invalid type: Schema.NavigationMenuItem
+U0051	all	50.0-68.0	classes/N02.cls	1	79	0	1	0	SOQL query references unknown SObject "NavigationMenuItem"
+U0051	all	50.0-68.0	classes/N03.cls	1	45	1	0	1	Invalid type: ProductCatalog
+U0051	all	50.0-68.0	classes/N03.cls	1	45	0	1	0	method "m" declares local "c" with unknown type "ProductCatalog"
+U0051	all	50.0-68.0	classes/N04.cls	1	45	1	1	1	Invalid type: ProductCatalog
+U0051	all	50.0-68.0	classes/N05.cls	1	45	0	1	1	Variable does not exist: ProductCatalog
+U0051	all	50.0-68.0	classes/N05.cls	1	56	1	0	0	Variable does not exist: ProductCatalog
+U0051	all	50.0-68.0	classes/N07.cls	1	50	1	1	1	Invalid type: NavigationMenuItem
+U0051	all	50.0-68.0	classes/N07.cls	1	73	1	0	0	Invalid type: Schema.NavigationMenuItem
+U0051	all	50.0-68.0	classes/N07.cls	1	89	0	0	1	Invalid type: Schema.NavigationMenuItem
+U0051	all	50.0-68.0	classes/N07.cls	1	89	0	1	0	SOQL query references unknown SObject "NavigationMenuItem"
+U0051	all	50.0-68.0	classes/N08.cls	1	52	1	0	0	Invalid type: Schema.ProductCatalog
+U0051	all	50.0-68.0	classes/N08.cls	1	68	0	0	1	Invalid type: Schema.ProductCatalog
+U0051	all	50.0-68.0	classes/N08.cls	1	68	0	1	0	SOQL query references unknown SObject "ProductCatalog"
+U0051	all	50.0-68.0	classes/N09.cls	1	74	1	0	0	Invalid type: ProductCatalog
+U0051	all	50.0-68.0	classes/N09.cls	1	87	0	1	1	Invalid type: ProductCatalog
+U0051	all	50.0-68.0	classes/N10.cls	1	57	1	0	0	Invalid type: Schema.ProductCatalog
+U0051	all	50.0-68.0	classes/N10.cls	1	78	0	0	1	Invalid type: Schema.ProductCatalog
+U0051	all	50.0-68.0	classes/N10.cls	1	78	0	1	0	SOQL query references unknown SObject "ProductCatalog"
+U0051	all	50.0-68.0	classes/N11.cls	1	45	0	1	1	Invalid type: ProductCatalog
+U0051	all	50.0-68.0	classes/N11.cls	1	61	1	0	0	Invalid type: ProductCatalog
+U0051	all	50.0-68.0	classes/N12.cls	1	20	1	0	0	Invalid type: ProductCatalog
+U0051	all	50.0-68.0	classes/N12.cls	1	35	0	1	1	Invalid type: ProductCatalog
+U0051	all	50.0-68.0	classes/N13.cls	1	34	0	1	1	Invalid type: ProductCatalog
+U0051	all	50.0-68.0	classes/N13.cls	1	49	1	0	0	Invalid type: ProductCatalog
+U0051	all	50.0-68.0	classes/N14.cls	1	20	0	1	1	Invalid type: ProductCatalog
+U0051	all	50.0-68.0	classes/N14.cls	1	42	1	0	0	Invalid type: ProductCatalog
+U0051	all	50.0-68.0	classes/N15.cls	1	20	0	1	1	Invalid type: NavigationMenuItem
+U0051	all	50.0-68.0	classes/N15.cls	1	52	2	0	0	Invalid type: NavigationMenuItem
+U0106	all	50.0-68.0	classes/HierarchyBypass62.cls	2	35	1	0	0	Dependent class is invalid and needs recompilation:\n Class HierarchyReader62 : Invalid type: ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyBypass62.cls	23	0	0	0	1	Dependent class is invalid and needs recompilation:\n Class HierarchyReader62 : method "observe" references unknown field "Parent__r.Parent__r.Id" on ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyEntry62.cls	2	35	1	0	0	Dependent class is invalid and needs recompilation:\n Class HierarchyReader62 : Invalid type: ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyEntry62.cls	23	0	0	0	1	Dependent class is invalid and needs recompilation:\n Class HierarchyReader62 : method "observe" references unknown field "Parent__r.Parent__r.Id" on ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	3	73	1	0	0	Invalid type: ProbeNode__Share
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	4	58	1	0	0	Invalid type: ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	4	76	1	0	0	Invalid type: ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	4	96	1	0	0	Invalid type: ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	4	155	1	0	0	Variable does not exist: leaf
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	4	163	1	0	0	Variable does not exist: middle
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	4	173	1	0	0	Variable does not exist: root
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	13	4	1	0	0	Invalid type: ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	13	52	1	0	0	DML requires SObject or SObject list type: ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	14	4	1	0	0	Invalid type: ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	14	74	1	0	0	DML requires SObject or SObject list type: ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	15	4	1	0	0	Invalid type: ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	15	72	1	0	0	DML requires SObject or SObject list type: ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	16	28	1	0	0	Variable does not exist: leaf
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	22	15	1	0	0	Variable does not exist: middle
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	23	0	0	0	1	Dependent class is invalid and needs recompilation:\n Class HierarchyBypass62 : Dependent class is invalid and needs recompilation:\n Class HierarchyReader62 : method "observe" references unknown field "Parent__r.Parent__r.Id" on ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	26	15	1	0	0	Variable does not exist: middle
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	26	46	1	0	0	Variable does not exist: root
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	28	22	1	0	0	Invalid type: Schema.ProbeNode__Share
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	32	6	1	0	0	Variable does not exist: leaf
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	32	21	1	0	0	Variable does not exist: leaf
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	32	29	1	0	0	DML requires SObject or SObject list type: ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	32	61	1	0	0	Variable does not exist: leaf
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	35	5	1	0	0	Variable does not exist: leaf
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	35	20	1	0	0	Variable does not exist: middle
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	35	30	1	0	0	DML requires SObject or SObject list type: ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	36	77	1	0	0	Variable does not exist: leaf
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	36	85	1	0	0	Variable does not exist: middle
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	36	95	1	0	0	Variable does not exist: root
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	48	4	1	0	0	Invalid type: ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	49	30	1	0	0	Variable does not exist: stored
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	49	48	1	0	0	Variable does not exist: stored
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	49	59	1	0	0	Variable does not exist: root
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	49	85	1	0	0	Variable does not exist: stored
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	49	96	1	0	0	Variable does not exist: middle
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	49	118	1	0	0	Variable does not exist: root
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	49	127	1	0	0	Variable does not exist: stored
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	49	138	1	0	0	Variable does not exist: leaf
+U0106	all	50.0-68.0	classes/HierarchyNativeTest62.cls	49	158	1	0	0	Variable does not exist: middle
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	2	35	1	0	0	Invalid type: ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	3	20	1	0	0	Illegal conversion from List<SObject> to List<ProbeNode__c>
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	4	10	1	0	0	Invalid type: Schema.ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	12	24	1	0	0	Invalid type: Schema.ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	13	26	1	0	0	Invalid type: Schema.ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	14	24	1	0	0	Invalid type: Schema.ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	15	3	1	0	0	Invalid type: ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	15	72	1	0	0	Variable does not exist: rows
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	16	7	1	0	0	Variable does not exist: rows
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	17	4	1	0	0	Invalid type: ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	18	35	1	0	0	Variable does not exist: leaf
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	19	29	1	0	0	Variable does not exist: leaf
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	20	33	1	0	0	Variable does not exist: leaf.Parent__r
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	21	41	1	0	0	Variable does not exist: leaf.Parent__r
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	22	31	1	0	0	Variable does not exist: leaf.Parent__r.Parent__r
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	23	8	0	1	1	method "observe" references unknown field "Parent__r.Parent__r.Id" on ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	23	33	1	0	0	Variable does not exist: leaf
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	24	8	1	0	0	Invalid type: ProbeNode__c
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	24	66	1	0	0	Variable does not exist: rebound.Parent__r
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	24	139	1	0	0	Variable does not exist: rebound.Parent__r.Parent__r
+U0106	all	50.0-68.0	classes/HierarchyReader62.cls	25	109	0	1	1	method "observe" references unknown field "Parent__r.Parent__r.Id" on ProbeNode__c
+U0107	all	50.0-68.0	classes/N_S01.cls	3	9	1	1	1	Invalid type: gladens004.V035Provider.GlobalInner
+U0107	all	50.0-68.0	classes/N_S01.cls	3	118	1	0	0	Variable does not exist: v
+U0107	all	50.0-68.0	classes/N_S02.cls	3	9	1	1	1	Invalid type: gladens004.V035Provider.PublicInner
+U0107	all	50.0-68.0	classes/N_S03.cls	3	9	1	1	1	Invalid type: gladens004.V035Provider.PrivateInner
+U0107	all	50.0-68.0	classes/N_S04.cls	3	18	1	0	0	Invalid type: gladens004.V035Provider.PrivateInner
+U0107	all	50.0-68.0	classes/N_S05.cls	3	9	0	0	1	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/N_S05.cls	3	9	0	1	0	method "m" calls unknown method "gladens004.V035Provider.attempt"
+U0107	all	50.0-68.0	classes/N_S05.cls	3	31	1	0	0	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/N_S06.cls	3	9	0	0	1	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/N_S06.cls	3	9	0	1	0	method "m" calls unknown method "gladens004.V035Provider.attempt"
+U0107	all	50.0-68.0	classes/N_S06.cls	3	31	1	0	0	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/N_S07.cls	3	9	0	0	1	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/N_S07.cls	3	9	0	1	0	method "m" calls unknown method "gladens004.V035Provider.attempt"
+U0107	all	50.0-68.0	classes/N_S07.cls	3	31	1	0	0	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/N_S08.cls	3	9	0	0	1	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/N_S08.cls	3	9	0	1	0	method "m" calls unknown method "gladens004.V035Provider.attempt"
+U0107	all	50.0-68.0	classes/N_S08.cls	3	31	1	0	0	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/N_S09.cls	3	9	0	0	1	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/N_S09.cls	3	9	0	1	0	method "m" calls unknown method "gladens004.V035Provider.attempt"
+U0107	all	50.0-68.0	classes/N_S09.cls	3	31	1	0	0	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/N_S10.cls	3	9	0	0	1	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/N_S10.cls	3	9	0	1	0	method "m" calls unknown method "gladens004.V035Provider.attempt"
+U0107	all	50.0-68.0	classes/N_S10.cls	3	35	1	0	0	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/N_S10.cls	3	67	1	0	0	Invalid type: gladens004.V035Provider.GlobalPrivateCtor
+U0107	all	50.0-68.0	classes/N_S11.cls	3	9	0	0	1	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/N_S11.cls	3	9	0	1	0	method "m" calls unknown method "gladens004.V035Provider.ownView"
+U0107	all	50.0-68.0	classes/N_S11.cls	3	31	1	0	0	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/N_S13.cls	3	9	1	1	1	Invalid type: gladens004.V035Provider.Missing
+U0107	all	50.0-68.0	classes/N_S14.cls	3	9	1	1	1	Invalid type: gladens004.V035Missing
+U0107	all	50.0-68.0	classes/N_S15.cls	3	9	1	1	1	Invalid type: gladens004.V035Local
+U0107	all	50.0-68.0	classes/N_S16.cls	3	9	1	1	1	Invalid type: gladens004.V035Control.Leaf
+U0107	all	50.0-68.0	classes/N_S16.cls	3	102	1	0	0	Variable does not exist: v
+U0107	all	50.0-68.0	classes/N_S17.cls	3	9	1	1	1	Invalid type: gladens004.Leaf
+U0107	all	50.0-68.0	classes/N_S18.cls	3	9	1	1	1	Invalid type: gladens004.V035Provider.GlobalInner
+U0107	all	50.0-68.0	classes/N_S18.cls	3	117	1	0	0	Illegal assignment from gladens004.V035Provider.GlobalInner to V035Provider.GlobalInner
+U0107	all	50.0-68.0	classes/N_S19.cls	3	9	1	1	1	Invalid type: gladens004.V035Provider.GlobalInner
+U0107	all	50.0-68.0	classes/N_S19.cls	3	92	0	0	1	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/N_S19.cls	3	92	0	1	0	method "m" calls unknown method "gladens004.V035Provider.ownView"
+U0107	all	50.0-68.0	classes/N_S19.cls	3	118	1	0	0	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/N_S20.cls	3	18	1	0	0	Invalid type: gladens004.V035Provider.PublicInner
+U0107	all	50.0-68.0	classes/N_S21.cls	3	18	1	0	0	Invalid type: gladens004.V035Provider.GlobalPrivateCtor
+U0107	all	50.0-68.0	classes/N_S21.cls	3	67	0	0	1	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/N_S21.cls	3	67	0	1	0	method "m" calls unknown method "gladens004.V035Provider.attempt"
+U0107	all	50.0-68.0	classes/N_S21.cls	3	93	1	0	0	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/QuietTone.cls	1	1	0	1	1	Invalid type: gladens004.V035Tone
+U0107	all	50.0-68.0	classes/QuietTone.cls	1	35	1	0	0	Invalid type: gladens004.V035Tone
+U0107	all	50.0-68.0	classes/R_S01.cls	4	9	0	1	1	Invalid type: gladens004.V035Provider.GlobalInner
+U0107	all	50.0-68.0	classes/R_S01.cls	4	35	1	0	0	Invalid type: gladens004.V035Provider.GlobalInner
+U0107	all	50.0-68.0	classes/R_S05.cls	4	9	0	0	1	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/R_S05.cls	4	9	0	1	0	method "t" calls unknown method "gladens004.V035Provider.attempt"
+U0107	all	50.0-68.0	classes/R_S05.cls	4	35	1	0	0	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/R_S06.cls	4	9	0	0	1	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/R_S06.cls	4	9	0	1	0	method "t" calls unknown method "gladens004.V035Provider.attempt"
+U0107	all	50.0-68.0	classes/R_S06.cls	4	35	1	0	0	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/R_S07.cls	4	9	0	0	1	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/R_S07.cls	4	9	0	1	0	method "t" calls unknown method "gladens004.V035Provider.attempt"
+U0107	all	50.0-68.0	classes/R_S07.cls	4	35	1	0	0	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/R_S08.cls	4	9	0	0	1	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/R_S08.cls	4	9	0	1	0	method "t" calls unknown method "gladens004.V035Provider.attempt"
+U0107	all	50.0-68.0	classes/R_S08.cls	4	35	1	0	0	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/R_S09.cls	4	9	0	0	1	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/R_S09.cls	4	9	0	1	0	method "t" calls unknown method "gladens004.V035Provider.attempt"
+U0107	all	50.0-68.0	classes/R_S09.cls	4	35	1	0	0	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/R_S10.cls	4	9	0	0	1	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/R_S10.cls	4	9	0	1	0	method "t" calls unknown method "gladens004.V035Provider.attempt"
+U0107	all	50.0-68.0	classes/R_S10.cls	4	35	1	0	0	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/R_S10.cls	4	67	1	0	0	Invalid type: gladens004.V035Provider.GlobalPrivateCtor
+U0107	all	50.0-68.0	classes/R_S11.cls	4	9	0	0	1	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/R_S11.cls	4	9	0	1	0	method "t" calls unknown method "gladens004.V035Provider.ownView"
+U0107	all	50.0-68.0	classes/R_S11.cls	4	35	1	0	0	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/R_S16.cls	4	9	0	1	1	Invalid type: gladens004.V035Control.Leaf
+U0107	all	50.0-68.0	classes/R_S16.cls	4	35	1	0	0	Invalid type: gladens004.V035Control.Leaf
+U0107	all	50.0-68.0	classes/R_S19.cls	4	9	0	0	1	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/R_S19.cls	4	9	0	1	0	method "t" calls unknown method "gladens004.V035Provider.ownView"
+U0107	all	50.0-68.0	classes/R_S19.cls	4	35	1	0	0	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/R_S21.cls	4	9	0	0	1	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/R_S21.cls	4	9	0	1	0	method "t" calls unknown method "gladens004.V035Provider.attempt"
+U0107	all	50.0-68.0	classes/R_S21.cls	4	35	1	0	0	Variable does not exist: gladens004.V035Provider
+U0107	all	50.0-68.0	classes/R_S21.cls	4	67	1	0	0	Invalid type: gladens004.V035Provider.GlobalPrivateCtor
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	3	5	0	1	1	Invalid type: gladens004.V035Tone
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	3	40	1	0	0	Invalid type: gladens004.V035Tone
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	9	69	1	0	0	Constructor not defined: [ToneRelay].<Constructor>(ToneChannelProof.InnerTone)
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	9	114	1	0	0	Invalid type: gladens004__V035Env__c
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	10	85	1	0	0	Constructor not defined: [ToneRelay].<Constructor>(ToneChannelProof.InnerTone)
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	10	114	1	0	0	Invalid type: gladens004__V035Sliver__c
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	11	83	1	0	0	Invalid type: gladens004__V035Env__c
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	12	59	1	0	0	Constructor not defined: [ToneRelay].<Constructor>(ToneChannelProof.InnerTone)
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	13	55	0	0	1	Constructor not defined: [ToneRelay].<Constructor>(gladens004.V035ToneSource)
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	13	55	0	1	1	Invalid type: gladens004.V035ToneSource
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	13	55	0	1	0	method "providerClassThroughRelay" has invalid new ToneRelay(...) call: no matching ToneRelay constructor with 1 argument(s)
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	13	80	1	0	0	Invalid type: gladens004.V035ToneSource
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	13	127	1	0	0	Invalid type: gladens004__V035Env__c
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	14	47	0	0	1	Constructor not defined: [ToneRelay].<Constructor>(gladens004.V035ToneSource)
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	14	47	0	1	1	Invalid type: gladens004.V035ToneSource
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	14	47	0	1	0	method "providerClassText" has invalid new ToneRelay(...) call: no matching ToneRelay constructor with 1 argument(s)
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	14	72	1	0	0	Invalid type: gladens004.V035ToneSource
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	15	83	1	0	0	Constructor not defined: [ToneRelay].<Constructor>(QuietTone)
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	15	112	1	0	0	Invalid type: gladens004__V035Sliver__c
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	15	157	1	0	0	Constructor not defined: [ToneRelay].<Constructor>(QuietTone)
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	15	188	1	0	0	Invalid type: gladens004__V035Env__c
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	16	52	1	0	0	Invalid type: gladens004__V035Env__c
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	16	117	1	0	0	DML requires SObject or SObject list type: gladens004__V035Env__c
+U0107	all	50.0-68.0	classes/ToneChannelProof.cls	16	138	1	0	0	Constructor not defined: [ToneRelay].<Constructor>(ToneChannelProof.InnerTone)
+U0107	all	50.0-68.0	classes/ToneRelay.cls	2	13	1	0	0	Invalid type: gladens004.V035Tone
+U0107	all	50.0-68.0	classes/ToneRelay.cls	2	33	0	1	1	Invalid type: gladens004.V035Tone
+U0107	all	50.0-68.0	classes/ToneRelay.cls	3	22	0	1	1	Invalid type: gladens004.V035Tone
+U0107	all	50.0-68.0	classes/ToneRelay.cls	3	42	1	0	0	Invalid type: gladens004.V035Tone
+U0107	all	50.0-68.0	classes/ToneRelay.cls	4	5	0	1	1	Invalid type: gladens004.V035Tone
+U0107	all	50.0-68.0	classes/ToneRelay.cls	4	33	1	0	0	Invalid type: gladens004.V035Tone
+U0107	all	50.0-68.0	classes/ToneRelay.cls	5	56	1	0	0	Invalid type: gladens004__V035Env__c
+U0107	all	50.0-68.0	classes/ToneRelay.cls	5	73	1	0	0	Method does not exist or incorrect signature: void exposed() from the type ToneRelay
+U0107	all	50.0-68.0	classes/ToneRelay.cls	6	55	1	0	0	Invalid type: gladens004__V035Sliver__c
+U0107	all	50.0-68.0	classes/ToneRelay.cls	6	65	1	0	0	Method does not exist or incorrect signature: void exposed() from the type ToneRelay
+U0107	all	50.0-68.0	classes/ToneRelay.cls	7	53	1	0	0	Method does not exist or incorrect signature: void exposed() from the type ToneRelay
+U0107	all	50.0-68.0	classes/V035ProviderTest.cls	12	9	0	0	1	Invalid type: V035Env__c
+U0107	all	50.0-68.0	classes/V035ProviderTest.cls	12	9	0	1	0	method "covers" constructs unknown type "V035Env__c"
+U0107	all	50.0-68.0	classes/V035ProviderTest.cls	12	49	1	0	0	Invalid type: V035Env__c
+U0107	all	50.0-68.0	classes/V035ProviderTest.cls	13	9	0	0	1	Invalid type: V035Sliver__c
+U0107	all	50.0-68.0	classes/V035ProviderTest.cls	13	9	0	1	0	method "covers" constructs unknown type "V035Sliver__c"
+U0107	all	50.0-68.0	classes/V035ProviderTest.cls	13	19	1	0	0	Invalid type: V035Sliver__c
+U0107	all	50.0-68.0	classes/V035Tone.cls	2	18	0	1	1	method "blend" parameter "packet" references unknown type "V035Env__c"
+U0107	all	50.0-68.0	classes/V035Tone.cls	2	29	1	0	0	Invalid type: V035Env__c
+U0107	all	50.0-68.0	classes/V035Tone.cls	3	18	0	1	1	method "scatter" parameter "packet" references unknown type "V035Sliver__c"
+U0107	all	50.0-68.0	classes/V035Tone.cls	3	32	1	0	0	Invalid type: V035Sliver__c
+U0107	all	50.0-68.0	classes/V035ToneSource.cls	2	25	0	1	1	method "blend" parameter "packet" references unknown type "V035Env__c"
+U0107	all	50.0-68.0	classes/V035ToneSource.cls	2	36	1	0	0	Invalid type: V035Env__c
+U0107	all	50.0-68.0	classes/V035ToneSource.cls	3	25	0	1	1	method "scatter" parameter "packet" references unknown type "V035Sliver__c"
+U0107	all	50.0-68.0	classes/V035ToneSource.cls	3	39	1	0	0	Invalid type: V035Sliver__c
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	4	27	1	0	0	Invalid type: Schema.Network
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	4	43	0	0	1	Invalid type: Schema.Network
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	4	43	0	1	0	SOQL query references unknown SObject "Network"
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	6	78	1	0	0	Invalid type: Schema.Network
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	6	94	0	0	1	Invalid type: Schema.Network
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	6	94	0	1	0	SOQL query references unknown SObject "Network"
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	8	23	1	0	0	Invalid type: Schema.Network
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	8	41	0	0	1	Invalid type: Schema.Network
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	8	41	0	1	0	SOQL query references unknown SObject "Network"
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	10	42	1	0	0	Invalid type: Schema.Network
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	10	60	0	0	1	Invalid type: Schema.Network
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	10	60	0	1	0	SOQL query references unknown SObject "Network"
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	11	40	1	0	0	Invalid type: Schema.Network
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	11	56	0	0	1	Invalid type: Schema.Network
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	11	56	0	1	0	SOQL query references unknown SObject "Network"
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	12	27	1	0	0	Invalid type: Schema.Network
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	12	49	0	0	1	Invalid type: Schema.Network
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	12	49	0	1	0	SOQL query references unknown SObject "Network"
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	14	46	1	0	0	Invalid type: Schema.Network
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	14	68	0	0	1	Invalid type: Schema.Network
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	14	68	0	1	0	SOQL query references unknown SObject "Network"
+U0108	all	50.0-68.0	classes/NetworkLiteralObservation.cls	14	141	1	0	0	Variable does not exist: Name
+U0108	all	50.0-68.0	classes/NetworkLiteralObservationTest.cls	4	0	0	0	1	Dependent class is invalid and needs recompilation:\n Class NetworkLiteralObservation : Invalid type: Schema.Network
+U0108	all	50.0-68.0	classes/NetworkLiteralObservationTest.cls	4	27	1	0	0	Dependent class is invalid and needs recompilation:\n Class NetworkLiteralObservation : Invalid type: Schema.Network
+U0315	all	50.0-68.0	classes/PlatformRelationshipNativeTest.cls	13	9	1	0	0	Invalid type: LinkProbe__c
+U0315	all	50.0-68.0	classes/PlatformRelationshipNativeTest.cls	13	82	1	0	0	DML requires SObject or SObject list type: LinkProbe__c
+U0315	all	50.0-68.0	classes/PlatformRelationshipNativeTest.cls	14	21	1	0	0	UserRecordAccess.HasReadAccess,(SELECT Id FROM ProbeItems__r),(SELECT Id,UserRecordAccess.HasEditAccess\n                                                 ^\nERROR at Row:1:Column:60\nDidn't understand relationship 'ProbeItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.
+U0315	all	50.0-68.0	classes/PlatformRelationshipNativeTest.cls	14	79	0	1	1	 Id,UserRecordAccess.HasReadAccess,(SELECT Id FROM ProbeItems__r),(SELECT Id,UserRecordAccess.HasEditAccess                                                    ^ ERROR at Row:1:Column:59 Didn't understand relationship 'ProbeItems__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.
+U0315	all	50.0-68.0	classes/PlatformRelationshipNativeTest.cls	16	35	1	0	0	Variable does not exist: ProbeItems__r
+U0315	all	50.0-68.0	classes/PlatformRelationshipProbe.cls	31	9	1	0	0	Invalid type: LinkProbe__c
+U0315	all	50.0-68.0	classes/PlatformRelationshipProbe.cls	31	75	1	0	0	DML requires SObject or SObject list type: LinkProbe__c
+U0315	all	50.0-67.0	classes/VersionProbe707238586161.cls	3	22	1	0	0	SELECT Id,(SELECT Id FROM ContactPointOttSvcs LIMIT 1) FROM\n                           ^\nERROR at Row:1:Column:28\nDidn't understand relationship 'ContactPointOttSvcs' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.
+U0315	all	50.0-67.0	classes/VersionProbe707238586161.cls	3	49	0	1	1	 SELECT Id,(SELECT Id FROM ContactPointOttSvcs LIMIT 1) FROM                            ^ ERROR at Row:1:Column:28 Didn't understand relationship 'ContactPointOttSvcs' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.

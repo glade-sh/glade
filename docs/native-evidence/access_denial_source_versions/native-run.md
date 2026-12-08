@@ -1,6 +1,6 @@
 # User-mode access denials at Apex source APIs 50.0–68.0
 
-The fixture is in `internal/apextest/testdata/conformance/access_denial_source_versions`. Salesforce ran the 32 named test methods in `cases.tsv` at each of the 19 source versions. Each row in `org.tsv` contains the exception type and full assertion message returned by the synchronous Apex test API. The fixtures use assertions to report the observed result, including successful writes. The sharing fixtures mask record IDs as `[ID]` inside Apex.
+The fixture is in `internal/apextest/testdata/conformance/access_denial_source_versions`. Salesforce ran the original 32 named test methods in `cases.tsv` at each of the 19 source versions. Each row in `org.tsv` contains the exception type and full assertion message returned by the synchronous Apex test API. The fixtures use assertions to report the observed result, including successful writes. The sharing fixtures mask record IDs as `[ID]` inside Apex.
 
 ## Capture
 
@@ -20,3 +20,5 @@ The original fixtures also contain numbered copies of the entry classes. For the
 The direct-statement recapture used the original neighbor classes at APIs 54.0, 58.0, 61.0 and 67.0. Five assertions in the batch paths had stale local expectations. Their exact Salesforce observations appear in `direct-neighbors.tsv`. The scratch org was deleted after the runs. The Dev Hub reported the unique provisioning record as Deleted and returned zero matching active scratch orgs.
 
 Three additional methods exercise separate access paths. For a create-only grant, `n_create_only_ups_user` saved at APIs 54.0, 58.0, 61.0 and 67.0. A read-only statement insert in `n_readonly_ins_user` raised SecurityException at 54.0 and TypeException at 58.0 with the operation-denied message. At 58.0 the system-mode delete in `n_hidden_del_sys_text` reported insufficient access rights on object id. Those observations differ from the local neighbor baselines for those operations. The ten batch clusters cover read-only upsert, partial CRUD, explicit user-mode record access, field access and static count.
+
+On December 3, 2026 UTC, a fresh Developer scratch org ran `d5_04b_dbins_f_mixed` at source APIs 50.0 through 54.0. Each class used the setup from `SamGate55` and the shared `SamFmt` formatter. The synchronous Apex test request matched the class API. The partial user-mode list insert saved the first and last records and returned a field error on the middle record. A count query found two saved records and none with the denied record’s name. Anonymous Apex rejected `System.runAs(User)` at all five APIs because it requires a test method. The Dev Hub confirmed deletion of the scratch org.

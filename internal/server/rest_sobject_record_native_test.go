@@ -54,19 +54,8 @@ func TestRESTTaskLeadRecordNativeConformance(t *testing.T) {
 	}
 	ids["Task"] = result.ID
 
-	f, err := os.Open("testdata/conformance/rest_api_version_routes/task_lead/org.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer f.Close()
-	reader := csv.NewReader(f)
-	reader.Comma, reader.LazyQuotes = '\t', true
-	rows, err := reader.ReadAll()
-	if err != nil {
-		t.Fatal(err)
-	}
 	baselineRows := 0
-	for _, row := range rows[1:] {
+	for _, row := range restTaskLeadNativeRows(t) {
 		if !strings.HasPrefix(row[0], "R3G3-17_") {
 			continue
 		}
@@ -117,8 +106,9 @@ func TestRESTTaskLeadRecordNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if baselineRows != 6 {
-		t.Fatalf("expected six native baseline observations, got %d", baselineRows)
+	// v65 has stored-field observations only. Every other API has both full records.
+	if baselineRows != 2*18 {
+		t.Fatalf("expected 36 native baseline observations, got %d", baselineRows)
 	}
 	for name, id := range map[string]string{"Lead": "00Q000000000001", "Task": "00T000000000001"} {
 		t.Run(name+"/missing", func(t *testing.T) {
@@ -132,6 +122,22 @@ func TestRESTTaskLeadRecordNativeConformance(t *testing.T) {
 			}
 		})
 	}
+}
+
+func restTaskLeadNativeRows(t *testing.T) [][]string {
+	t.Helper()
+	f, err := os.Open("testdata/conformance/rest_api_version_routes/task_lead/org.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	reader := csv.NewReader(f)
+	reader.Comma, reader.LazyQuotes = '\t', true
+	rows, err := reader.ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return rows[1:]
 }
 
 func runRESTRecordAnonymous(t *testing.T, handler http.Handler, source string) {
@@ -163,73 +169,95 @@ func TestEnterpriseLeadUnreadDescribeDefault(t *testing.T) {
 }
 
 func TestRESTTaskLeadFullGetPreservesStoredFields(t *testing.T) {
-	answers, err := os.Open("testdata/conformance/rest_api_version_routes/task_lead/org.tsv")
-	if err != nil {
-		t.Fatal(err)
+	rows := restTaskLeadNativeRows(t)
+	plain := testOrg()
+	storage.ApplyProjectOrgShape(&plain, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape})
+	for _, name := range []string{"Task", "Lead", "PermissionSet", "FieldPermissions", "PermissionSetAssignment"} {
+		storage.EnsureStandardObject(&plain, name)
 	}
-	defer answers.Close()
-	reader := csv.NewReader(answers)
-	reader.Comma, reader.LazyQuotes = '\t', true
-	rows, err := reader.ReadAll()
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := make(map[string]map[string]any)
-	for _, row := range rows[1:] {
-		if name, ok := strings.CutPrefix(row[0], "R3G3-17-stored_"); ok && row[1] == "65.0" {
-			var value map[string]any
-			if err := json.Unmarshal([]byte(row[5]), &value); err != nil {
-				t.Fatal(err)
-			}
-			want[name] = value
-		}
-	}
-	org := testOrg()
-	handler := New(&org)
-	for _, tc := range []struct {
-		name   string
-		object string
-		body   string
-		patch  string
-		field  string
-	}{
-		{"Task-Type", "Task", `{"Subject":"Call follow-up","Type":"Call"}`, "", "Type"},
-		{"Lead-DoNotCall", "Lead", `{"LastName":"Follow-up","Company":"Review","DoNotCall":true}`, "", "DoNotCall"},
-		{"Lead-DoNotCall-patched", "Lead", `{"LastName":"Follow-up","Company":"Review"}`, `{"DoNotCall":false}`, "DoNotCall"},
+	denied := New(&plain)
+	org := plain.Clone()
+	granted := New(&org)
+	const set = storage.ID("0PS000000000017")
+	org.Objects["PermissionSet"].Records[set] = storage.Record{ID: set, Object: "PermissionSet", Fields: map[string]storage.Value{"Name": storage.StringValue("StoredFields")}}
+	org.Objects["PermissionSetAssignment"].Records["0Pa000000000017"] = storage.Record{Fields: map[string]storage.Value{
+		"AssigneeId": storage.IDValue(granted.currentUser(nil, "").ID), "PermissionSetId": storage.IDValue(set),
+	}}
+	for _, tc := range []struct{ name, object, field, body, patch string }{
+		{"Task-Type", "Task", "Type", `{"Subject":"Call follow-up","Type":"Call"}`, ""},
+		{"Lead-DoNotCall", "Lead", "DoNotCall", `{"LastName":"Follow-up","Company":"Review","DoNotCall":true}`, ""},
+		{"Lead-DoNotCall-patched", "Lead", "DoNotCall", `{"LastName":"Follow-up","Company":"Review"}`, `{"DoNotCall":false}`},
 	} {
-		t.Run(tc.name, func(t *testing.T) {
-			expected, ok := want[tc.name][tc.field]
-			if !ok {
-				t.Fatal("missing v65.0 native observation")
+		if tc.patch == "" {
+			id := storage.ID(fmt.Sprintf("0FP%012d", len(org.Objects["FieldPermissions"].Records)+1))
+			grant := visualforceLookupPermission(string(id), set, tc.object, tc.field, true)
+			grant.Fields["PermissionsEdit"] = storage.BooleanValue(true)
+			org.Objects["FieldPermissions"].Records[id] = grant
+		}
+		seen := map[string]bool{}
+		for _, row := range rows {
+			mode, name, _ := strings.Cut(strings.TrimPrefix(row[0], "R3G3-17-"), "_")
+			if name != tc.name || mode != "stored" && mode != "denied" {
+				continue
 			}
-			storage.EnsureStandardObject(&org, tc.object)
-			path := "/services/data/v65.0/sobjects/" + tc.object
-			create := httptest.NewRecorder()
-			handler.ServeHTTP(create, httptest.NewRequest(http.MethodPost, path, strings.NewReader(tc.body)))
-			var result struct {
-				ID string `json:"id"`
+			key := mode + "/" + row[1]
+			if seen[key] {
+				t.Fatalf("duplicate native row %s/%s", tc.name, key)
 			}
-			if create.Code != http.StatusCreated || json.Unmarshal(create.Body.Bytes(), &result) != nil || result.ID == "" {
-				t.Fatalf("create: HTTP %d %s", create.Code, create.Body)
-			}
-			path += "/" + result.ID
-			if tc.patch != "" {
-				patch := httptest.NewRecorder()
-				handler.ServeHTTP(patch, httptest.NewRequest(http.MethodPatch, path, strings.NewReader(tc.patch)))
-				if patch.Code != http.StatusNoContent {
-					t.Fatalf("patch: HTTP %d %s", patch.Code, patch.Body)
+			seen[key] = true
+			t.Run(tc.name+"/"+key, func(t *testing.T) {
+				handler := granted
+				if mode == "denied" {
+					handler = denied
 				}
+				path := "/services/data/v" + row[1] + "/sobjects/" + tc.object
+				records := handler.Org.Objects[tc.object].Records
+				count := len(records)
+				write := nativeDateRequest(handler, http.MethodPost, path, tc.body)
+				var id storage.ID
+				var original storage.Record
+				if tc.patch != "" || mode == "stored" {
+					var result struct{ ID storage.ID }
+					if write.Code != http.StatusCreated || json.Unmarshal(write.Body.Bytes(), &result) != nil || result.ID == "" {
+						t.Fatalf("create: HTTP %d %s", write.Code, write.Body)
+					}
+					id = result.ID
+					path += "/" + string(id)
+				}
+				if tc.patch != "" {
+					original = handler.Org.Objects[tc.object].Records[id].Clone()
+					write = nativeDateRequest(handler, http.MethodPatch, path, tc.patch)
+				}
+				if mode == "denied" {
+					var answer []json.RawMessage
+					var status int
+					if json.Unmarshal([]byte(row[5]), &answer) != nil || len(answer) != 2 || json.Unmarshal(answer[0], &status) != nil {
+						t.Fatal("invalid native denial", row)
+					}
+					assertFieldServiceJSON(t, write, status, string(answer[1]))
+					records = handler.Org.Objects[tc.object].Records
+					if tc.patch == "" && len(records) != count || tc.patch != "" && !reflect.DeepEqual(original, records[id]) {
+						t.Fatal("denied write changed stored records")
+					}
+					return
+				}
+				if tc.patch != "" && write.Code != http.StatusNoContent {
+					t.Fatalf("patch: HTTP %d %s", write.Code, write.Body)
+				}
+				get := nativeDateRequest(handler, http.MethodGet, path, "")
+				var expected, got map[string]any
+				if get.Code != http.StatusOK || json.Unmarshal(get.Body.Bytes(), &got) != nil || json.Unmarshal([]byte(row[5]), &expected) != nil ||
+					expected[tc.field] == nil || got[tc.field] != expected[tc.field] {
+					t.Fatalf("GET %d %s, expected stored %s", get.Code, get.Body, row[5])
+				}
+			})
+		}
+		for api := 50; api <= 68; api++ {
+			version := fmt.Sprintf("/%d.0", api)
+			if !seen["denied"+version] || (api < 62 || api > 64) && !seen["stored"+version] {
+				t.Fatalf("%s: missing native observation at API %d", tc.name, api)
 			}
-			get := httptest.NewRecorder()
-			handler.ServeHTTP(get, httptest.NewRequest(http.MethodGet, path, nil))
-			var payload map[string]any
-			if get.Code != http.StatusOK || json.Unmarshal(get.Body.Bytes(), &payload) != nil {
-				t.Fatalf("get: HTTP %d %s", get.Code, get.Body)
-			}
-			if got := payload[tc.field]; got != expected {
-				t.Fatalf("%s = %v, native %v", tc.field, got, expected)
-			}
-		})
+		}
 	}
 }
 
@@ -245,15 +273,36 @@ func restTaskLeadDate(value string) bool {
 func TestRESTLeadStatusDefaultsNativeConformance(t *testing.T) {
 	describes := restProbeRows(t, "R3G3-review-lead-describe")
 	inserts := restProbeRows(t, "R3G3-review-lead-insert")
-	if len(describes) != 1 || len(inserts) != 1 || describes[0][1] != inserts[0][1] {
+	if len(describes) != 16 || len(inserts) != len(describes) {
 		t.Fatal("expected matching REST describe and insert observations")
 	}
+	byVersion := make(map[string]string, len(inserts))
+	for _, row := range inserts {
+		if _, exists := byVersion[row[1]]; exists {
+			t.Fatalf("duplicate Lead insert for API %s", row[1])
+		}
+		byVersion[row[1]] = row[5]
+	}
+	for _, row := range describes {
+		insert, ok := byVersion[row[1]]
+		if !ok {
+			t.Fatalf("missing Lead insert for API %s", row[1])
+		}
+		delete(byVersion, row[1])
+		t.Run(row[1], func(t *testing.T) {
+			checkRESTLeadDefaults(t, row[1], row[5], insert)
+		})
+	}
+}
+
+func checkRESTLeadDefaults(t *testing.T, api, describe, insert string) {
+	t.Helper()
 	var wantPicklist []map[string]any
-	if err := json.Unmarshal([]byte(describes[0][5]), &wantPicklist); err != nil {
+	if err := json.Unmarshal([]byte(describe), &wantPicklist); err != nil {
 		t.Fatal(err)
 	}
 	var wantInsert map[string]any
-	if err := json.Unmarshal([]byte(inserts[0][5]), &wantInsert); err != nil {
+	if err := json.Unmarshal([]byte(insert), &wantInsert); err != nil {
 		t.Fatal(err)
 	}
 	enterprisePicklist := []storage.PicklistValue{
@@ -320,7 +369,7 @@ func TestRESTLeadStatusDefaultsNativeConformance(t *testing.T) {
 				expectedInsert = map[string]any{"Status": "Open"}
 			}
 			handler := New(&org)
-			base := "/services/data/v" + describes[0][1] + "/sobjects/Lead"
+			base := "/services/data/v" + api + "/sobjects/Lead"
 			request := func(method, path, body string) *httptest.ResponseRecorder {
 				rec := httptest.NewRecorder()
 				handler.ServeHTTP(rec, httptest.NewRequest(method, path, strings.NewReader(body)))
@@ -369,19 +418,21 @@ func TestRESTLeadStatusDefaultsNativeConformance(t *testing.T) {
 
 func TestApexLeadStatusDefaultsNativeConformance(t *testing.T) {
 	rows := restProbeRows(t, "R3G3-review-profile-lead")
+	observations := 0
 	for _, row := range rows {
 		if row[2] != "anonymous" {
 			continue
 		}
 		var want struct {
-			Status          string
-			IsUnreadByOwner bool
+			Status, DefaultStatus string
+			IsUnreadByOwner       bool
 		}
-		if err := json.Unmarshal([]byte(row[5]), &want); err != nil || want.Status == "" {
+		if err := json.Unmarshal([]byte(row[5]), &want); err != nil || want.Status == "" || want.DefaultStatus == "" {
 			t.Fatalf("invalid Lead defaults observation: %s", row[5])
 		}
+		observations++
 		for _, shape := range []string{"fresh", "persisted"} {
-			t.Run(shape, func(t *testing.T) {
+			t.Run(row[1]+"/"+shape, func(t *testing.T) {
 				org := testOrg()
 				storage.ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape})
 				storage.EnsureStandardObject(&org, "Lead")
@@ -401,17 +452,23 @@ func TestApexLeadStatusDefaultsNativeConformance(t *testing.T) {
 					fields["IsUnreadByOwner"] = unread
 				}
 				requireRecordProbeAnonymousSuccess(t, New(&org), row[1], fmt.Sprintf(`
-Lead lead = new Lead(LastName='Probe', Company='Probe');
-insert lead;
-Lead stored = [SELECT Status, IsUnreadByOwner FROM Lead WHERE Id = :lead.Id];
+Lead item = new Lead(LastName='Probe', Company='Probe');
+insert item;
+Lead stored = [SELECT Status, IsUnreadByOwner FROM Lead WHERE Id = :item.Id];
 System.assertEquals('%s', stored.Status);
 System.assertEquals(%t, stored.IsUnreadByOwner);
-`, want.Status, want.IsUnreadByOwner))
+String defaultStatus;
+for (Schema.PicklistEntry entry : Lead.Status.getDescribe().getPicklistValues()) {
+    if (entry.isDefaultValue()) defaultStatus = entry.getValue();
+}
+System.assertEquals('%s', defaultStatus);
+`, want.Status, want.IsUnreadByOwner, want.DefaultStatus))
 			})
 		}
-		return
 	}
-	t.Fatal("missing native anonymous Lead defaults observation")
+	if observations != 16 {
+		t.Fatalf("got %d native anonymous Lead defaults observations, want 16", observations)
+	}
 }
 
 func requireRecordProbeAnonymousSuccess(t *testing.T, handler http.Handler, api, source string) {

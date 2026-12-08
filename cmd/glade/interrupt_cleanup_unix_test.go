@@ -3,7 +3,9 @@
 package main
 
 import (
+	"archive/zip"
 	"bufio"
+	"bytes"
 	"compress/gzip"
 	"context"
 	"database/sql"
@@ -11,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"net"
 	"net/http"
 	"os"
@@ -637,7 +640,48 @@ func interruptDeploy(t *testing.T, signal os.Signal) {
 	waitInterruptCommand(t, cmd, signal, 0)
 	p.checkClean(t)
 	cmd, capability = p.startServer(t, addr)
-	out := interruptRESTRequest(t, addr, capability, http.MethodPost, path, "{\"deployOptions\":{\"checkOnly\":true}}", http.StatusOK)
+	var body bytes.Buffer
+	form := multipart.NewWriter(&body)
+	if err := form.WriteField("json", `{"deployOptions":{"checkOnly":true}}`); err != nil {
+		t.Fatal(err)
+	}
+	file, err := form.CreateFormFile("file", "package.zip")
+	if err != nil {
+		t.Fatal(err)
+	}
+	archive := zip.NewWriter(file)
+	manifest, err := archive.Create("package.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := io.WriteString(manifest, `<Package xmlns="http://soap.sforce.com/2006/04/metadata"><version>67.0</version></Package>`); err != nil {
+		t.Fatal(err)
+	}
+	if err := archive.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := form.Close(); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), testutil.Deadline(10*time.Second))
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "http://"+addr+path, &body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Content-Type", form.FormDataContentType())
+	req.Header.Set("X-Glade-Capability", capability)
+	client := http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	resp, err := client.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var job struct{ ID string }
+	if err := json.NewDecoder(resp.Body).Decode(&job); resp.StatusCode != http.StatusCreated || err != nil || job.ID == "" {
+		t.Fatalf("deploy restart submission returned HTTP %d with no deployment job (%v)", resp.StatusCode, err)
+	}
+	out := interruptRESTRequest(t, addr, capability, http.MethodGet, path+"/"+job.ID, "", http.StatusOK)
 	if !strings.Contains(out, "\"status\":\"Succeeded\"") || !strings.Contains(out, "\"checkOnly\":true") {
 		t.Error("deploy restart did not succeed")
 	}

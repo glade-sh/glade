@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"iter"
-	"maps"
 	"math"
 	"math/big"
 	"reflect"
@@ -386,6 +385,15 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 	case ValueObject:
 		if state.rejectUnsupportedTypes && !value.projectClass {
 			switch value.Type {
+			case "CartExtension.Cart":
+				panic(jsonConversionFailure{err: newExceptionError("System.JSONException", "Type unsupported in JSON: commerce.cart.dto.CartDto")})
+			case "Schema.SObjectField":
+				// The native rejection covers direct serialization of a saved
+				// Lead or Order describe field map in either captured Developer org.
+				object, fieldMap := sObjectFieldMapObjectName(state.rootValue)
+				if fieldMap && vm.developerFieldOrderCatalog(object) != "" {
+					panic(jsonConversionFailure{err: newExceptionError("System.JSONException", "Apex Type unsupported in JSON: Schema.SObjectField")})
+				}
 			case "Messaging.SendEmailError":
 				// The native SOAP object includes all four properties even
 				// when the caller requests null suppression.
@@ -494,14 +502,6 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 			return serialized
 		}
 		value = connectAPISegmentJSONView(value)
-		// A SaveResult carries the record ID as supplied by DML. Keep its
-		// wire text here while leaving getId() available as a typed Apex Id.
-		if !value.projectClass && value.Type == "Database.SaveResult" {
-			if id := value.Fields["id"]; id.Kind == ValueString && id.Type == "Id" {
-				value.Fields = maps.Clone(value.Fields)
-				value.Fields["id"] = String(id.Text)
-			}
-		}
 		base := orderedJSONObject{}
 		seen := map[string]bool{}
 		getterNames := vm.jsonSerializableGetterNameSet(value.Type)
@@ -516,10 +516,6 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 		deferScalars := state.rejectUnsupportedTypes && value.classInstance && value.projectClass &&
 			!suppressObjectNulls && len(getterNames) > 0
 		fieldNames := vm.jsonSerializableFieldNames(value.Type)
-		if state.rejectUnsupportedTypes && !value.projectClass && value.Type == "Messaging.SendEmailError" {
-			// The platform error exposes its fields in this order, including in a result's errors list.
-			fieldNames = []string{"targetObjectId", "statusCode", "message", "fields"}
-		}
 		for _, fieldName := range fieldNames {
 			fieldKey := strings.ToLower(fieldName)
 			field, owner, fieldOK := vm.lookupField(value.Type, fieldName)
@@ -3059,6 +3055,11 @@ func (vm *VM) typedSObjectFieldValueFromJSON(fieldType string, raw any, strict b
 		}
 	}
 	value, err := vm.typedValueFromJSON(fieldType, jsonTypedInput{value: raw, sObjectRecord: true}, strict)
+	if _, text := raw.(string); text && err == nil && canonical == "Datetime" && apexversion.Before(vm.jsonCallerAPIVersion(), 53) {
+		// dth_r2_stp_ab/ba: the SObject JSON decoder used the Sunday/1
+		// week term for a Datetime field under both en_US and de_DE.
+		value.datetimeWeekTerm = uint8(calendarWeekTerm("en_US"))
+	}
 	if err == nil && value.Kind == ValueDecimal && canonical == "Decimal" {
 		// SObject Number/Currency values discard input scale but retain a
 		// fractional digit for integral values.

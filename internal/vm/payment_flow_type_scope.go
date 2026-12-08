@@ -27,9 +27,6 @@ func (vm *VM) paymentFlowCapturedInterface(name string) string {
 	}
 	version := vm.currentSourceExecutionPolicy().APIVersion
 	edge := typesys.PaymentFlowCapturedInterface(name, version)
-	if version == "68.0" && vm.testContext != nil && typesys.PaymentAdapterInterface(name) == "commercepayments.PaymentGatewayRequest" {
-		edge = "commercepayments.PaymentGatewayRequest"
-	}
 	if edge == "" {
 		return ""
 	}
@@ -70,16 +67,7 @@ func (vm *VM) convertPaymentFlowContextRequest(args []Value) {
 	if !strings.EqualFold(vm.paymentFlowCapturedInterface(request), requestInterface) {
 		return
 	}
-	var want string
-	switch strings.ToLower(request) {
-	case "commercepayments.salerequest":
-		want = "Sale"
-	case "commercepayments.authorizationreversalrequest":
-		want = "AuthorizationReversal"
-	default:
-		return
-	}
-	if !strings.EqualFold(args[1].Type, "commercepayments.RequestType") || !strings.EqualFold(args[1].Text, want) {
+	if !matchingPaymentRequestKind(request, args[1]) {
 		return
 	}
 	if class, ok := vm.lookupClassRaw(requestInterface); ok && !class.PlatformType {
@@ -88,12 +76,38 @@ func (vm *VM) convertPaymentFlowContextRequest(args []Value) {
 	args[0].Static = requestInterface
 }
 
+func matchingPaymentRequestKind(request string, kind Value) bool {
+	if !strings.EqualFold(kind.Type, "commercepayments.RequestType") {
+		return false
+	}
+	switch strings.ToLower(request) {
+	case "commercepayments.salerequest":
+		return strings.EqualFold(kind.Text, "Sale")
+	case "commercepayments.authorizationreversalrequest":
+		return strings.EqualFold(kind.Text, "AuthorizationReversal")
+	}
+	return false
+}
+
+// The context getter preserves the concrete request identity, including its
+// PaymentGatewayRequest interface when the returned value is stored as Object.
+func (vm *VM) paymentGatewayInterfaceInstanceOf(concreteType, target string) bool {
+	if !strings.EqualFold(target, "commercepayments.PaymentGatewayRequest") {
+		return vm.paymentGatewayResponseInterfaceMatch(concreteType, target)
+	}
+	if !strings.EqualFold(vm.paymentFlowCapturedInterface(concreteType), target) {
+		return false
+	}
+	class, found := vm.lookupClassRaw(target)
+	return !found || class.PlatformType
+}
+
 // A direct context assignment can pass a typed request to the constructor.
 func paymentFlowContextInitializer(targetType string, e ir.Expr) bool {
 	if !strings.EqualFold(targetType, "commercepayments.PaymentGatewayContext") || e.Kind != ir.ExprCall || !strings.EqualFold(e.Callee, "new:commercepayments.PaymentGatewayContext") || len(e.Args) != 2 || len(e.NamedArgs) != 0 {
 		return false
 	}
-	if e.Args[0].Kind != ir.ExprVariable || e.Args[0].Name == "" || strings.Contains(e.Args[0].Name, ".") || e.Args[1].Kind != ir.ExprVariable {
+	if e.Args[1].Kind != ir.ExprVariable {
 		return false
 	}
 	return strings.EqualFold(e.Args[1].Name, "commercepayments.RequestType.Sale") || strings.EqualFold(e.Args[1].Name, "commercepayments.RequestType.AuthorizationReversal")

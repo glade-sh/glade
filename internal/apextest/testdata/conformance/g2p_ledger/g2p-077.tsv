@@ -1,0 +1,28 @@
+ledger_row	status	evidence
+2048	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:193
+2049	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:212
+2050	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:115
+2051	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:269
+2052	NOT-CAPTURABLE	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:408
+2053	NOT-CAPTURABLE	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:408
+2054	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:2
+2055	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:13
+2056	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:21
+2057	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:32
+2058	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:70
+2059	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:89
+2060	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_case_grants/org.tsv:2
+2061	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_case_grants/org.tsv:3
+2062	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:153 (GpIdsT/locks OPEN at APIs 54.0–68.0)
+2063	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:153
+2064	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:153
+2065	ANSWERED-EXISTING	n/a (the ledger entry asks no question)
+2066	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:167
+2067	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:170
+2068	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:165
+2069	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:407
+2070	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:329
+2071	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:335
+2072	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:347
+2073	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:356
+2074	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:365

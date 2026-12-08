@@ -22,8 +22,8 @@ func TestNullsOrderRuleLookupClassification(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 33 {
-		t.Fatalf("native observations=%d, want 32", len(rows)-1)
+	if len(rows) != 305 {
+		t.Fatalf("native observations=%d, want 304", len(rows)-1)
 	}
 	checked := 0
 	for _, row := range rows[1:] {
@@ -45,7 +45,7 @@ func TestNullsOrderRuleLookupClassification(t *testing.T) {
 			t.Errorf("%s %s.%s native ignores NULLS=%v; Glade=%v", row[0], row[1], row[2], ignored, got)
 		}
 	}
-	if checked != 9 {
-		t.Fatalf("classified observations=%d, want 9", checked)
+	if checked != 79 {
+		t.Fatalf("classified observations=%d, want 79", checked)
 	}
 }

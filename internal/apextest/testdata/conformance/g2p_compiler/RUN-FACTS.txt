@@ -1,0 +1,12 @@
+Native compiler capture, 2026-12-02 UTC.
+Salesforce Metadata API 68.0 check-only deployments used sf project deploy start
+with NoTestRun. Each component's own metadata specified its recorded source API
+version. Source strings and ordered compiler error lists are JSON-encoded.
+An empty list records an explicit component success from the deployment report.
+
+AuthProvider and change-event components used a fresh plain Developer scratch
+org. Knowledge components used the same Developer org after enabling Knowledge
+through its org settings. No custom category groups were deployed.
+Named-test components compile an @IsTest class. Named-apex components compile a
+non-test class. The named-trigger components compile saved triggers.
+Cleanup: the shared Developer scratch org was deleted. A Dev Hub query verified the absence of each task-owned active scratch org.

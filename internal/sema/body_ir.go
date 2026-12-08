@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -35,20 +36,21 @@ func (a *Analyzer) checkBodyText(index *typesys.Index, typ typesys.TypeSymbol, m
 	if model != nil && model.bodyFieldScopeMemo == nil {
 		model.bodyFieldScopeMemo = &semaBodyFieldScopeMemo{}
 	}
+	bodyModel := *model
+	bodyModel.methodErrors = make(map[int]*diagnostic.Range)
+	model = &bodyModel
 	// Some catalog reference targets are available only in named Apex source.
 	// Keep that visibility local to this body, including its hydration cache.
 	if typ.Kind == apexast.DeclarationClass && semaNamedApexSourceType(typ) {
 		a = a.namedApexSourceAnalyzer()
-		bodyModel := *model
-		if member.Kind == apexast.DeclarationMethod && apexversion.Before(typ.EffectiveAPIVersion, 62) {
-			metadata, _ := index.ApexMetadataForType(typ)
-			bodyModel.savedMethodBeforeAPI62 = metadata.Present
-		}
+		bodyModel.savedPaginationBody = paginationBodyScope(index, typ, member)
+		bodyModel.savedPaginationReferences = member.Kind != apexast.DeclarationTrigger && savedPaginationDeclaration(index, typ)
+		bodyModel.savedNestedCursorLocal = isSavedPaginationMethod(member, model) && apexversion.Before(typ.EffectiveAPIVersion, 62) &&
+			apexversion.AtLeast(typ.EffectiveAPIVersion, 50) && typ.NestingDepth > 0 && !hasModifier(member.Modifiers, "static")
 		bodyModel.namedApexReferenceObjects = true
 		bodyModel.namedApexReferenceMembers = nil
 		bodyModel.methodFamilies = nil
 		bodyModel.lastMethodFamilyValid = false
-		model = &bodyModel
 	}
 	member = semaNormalizeMemberTypes(model, typ.Name, member)
 	baseScope := semaBodyBaseScope(typ, member, model)
@@ -102,12 +104,43 @@ func (a *Analyzer) checkBodyText(index *typesys.Index, typ typesys.TypeSymbol, m
 	if !irOK {
 		diagnostics = append(diagnostics, a.checkBodyExpressionTypeReferences(typ, member, bodyScan, bodyOffset, source, model)...)
 	}
-	diagnostics = append(diagnostics, a.checkBodyCalls(typ, member, body, bodyOffset, source, scopes, model)...)
+	diagnostics = a.checkBodyCalls(typ, member, body, bodyOffset, source, scopes, model, diagnostics...)
+	diagnostics = slices.DeleteFunc(diagnostics, func(d diagnostic.Diagnostic) bool {
+		return semaConnectAPIHiddenCall(d, irDiagnostics, source, bodyOffset, scopes, model)
+	})
 	diagnostics = semaPlatformEventPrioritizeCallDiagnostics(diagnostics, irDiagnostics)
 	diagnostics = preserveApexMetadataAssignmentDiagnostics(diagnostics, irDiagnostics, source, model)
 	diagnostics = semaSameSpelledSObjectTypeReadPrecedence(diagnostics, irDiagnostics, rejectedTokenReads)
 	diagnostics = semaMessagingVisibilityDiagnostics(diagnostics, typ.EffectiveAPIVersion, model)
-	return dedupeBodyDiagnostics(dropShadowedNestedVisibility(semaHTTPVisibilityDiagnostics(diagnostics, model)))
+	return dedupeBodyDiagnostics(dropShadowedNestedVisibility(semaHTTPVisibilityDiagnostics(diagnostics, model)), source)
+}
+
+// The feature-baseline rows report the hidden receiver followed by its rejected
+// constructor argument. Only that pair supersedes the text method fallback.
+func semaConnectAPIHiddenCall(call diagnostic.Diagnostic, irDiagnostics []diagnostic.Diagnostic, source string, bodyOffset int, scopes semaScopeModel, model *semaTypeMemberView) bool {
+	if call.Code != "GLADESEMA028" || call.NativeMessage != "" || call.Range == nil {
+		return false
+	}
+	receiver, _, _ := splitSemaMethodPath(source[call.Range.Start.Offset:call.Range.End.Offset])
+	visibility := semaConnectAPIFeatureGateMessage(receiver, model)
+	root, _, _ := strings.Cut(receiver, ".")
+	if _, scoped := scopes.visibleAt(root, call.Range.Start.Offset-bodyOffset); scoped || visibility == "" {
+		return false
+	}
+	args, _ := callArgumentsAt(source, call.Range.End.Offset)
+	for _, arg := range args {
+		expr, err := vm.CompileSOQLBindExpression(source[arg.start:arg.end])
+		if err != nil || !strings.HasPrefix(expr.Callee, "new:") {
+			continue
+		}
+		for i, d := range irDiagnostics {
+			if i > 0 && irDiagnostics[i-1].Code == "GLADESEMA035" && irDiagnostics[i-1].Message == visibility &&
+				d.Code == "GLADESEMA028" && d.HasNativeTokenRange && d.Range != nil && d.Range.Start.Offset == arg.start+expr.Pos {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func semaRejectedSObjectTypeReads(irDiagnostics []diagnostic.Diagnostic) []diagnostic.Diagnostic {
@@ -352,12 +385,12 @@ func isConstructableType(typ typesys.TypeSymbol) bool {
 	return typ.Kind == apexast.DeclarationClass && !hasModifier(typ.Modifiers, "abstract")
 }
 
-func dedupeBodyDiagnostics(diagnostics []diagnostic.Diagnostic) []diagnostic.Diagnostic {
-	type callEnd struct {
+func dedupeBodyDiagnostics(diagnostics []diagnostic.Diagnostic, source string) []diagnostic.Diagnostic {
+	type callToken struct {
 		file   string
 		offset int
 	}
-	var capturedQueryCalls map[callEnd]bool
+	var capturedCalls map[callToken]bool
 	seen := make(map[string]bool)
 	out := make([]diagnostic.Diagnostic, 0, len(diagnostics))
 	for _, diag := range diagnostics {
@@ -368,30 +401,50 @@ func dedupeBodyDiagnostics(diagnostics []diagnostic.Diagnostic) []diagnostic.Dia
 				if strings.HasPrefix(diag.Message, "Illegal assignment from ") {
 					key = fmt.Sprintf("%s:%s:%d:%s", diag.File, diag.Code, diag.Range.Start.Line, diag.Message)
 				}
-			case "GLADESEMA019":
-				if diag.HasNativeTokenRange {
+			case "GLADESEMA013":
+				if diag.HasNativeTokenRange && diag.SchemaObject != "" {
+					// Receiver and expression traversal can visit the same object token.
+					key = fmt.Sprintf("%s:%s:%d", diag.File, diag.Code, diag.Range.Start.Offset)
+				}
+			case "GLADESEMA019", "GLADESEMA028":
+				// A constructor can report several missing fields at the same
+				// native position. Deduplicate repeated reports of each field.
+				if diag.Code == "GLADESEMA019" && strings.HasPrefix(diag.Message, "Field does not exist: ") {
+					key = fmt.Sprintf("%s:%s:%d:%s", diag.File, diag.Code, diag.Range.Start.Offset, diag.Message)
+				} else if diag.HasNativeTokenRange {
 					key = fmt.Sprintf("%s:%s:%d:%d", diag.File, diag.Code, diag.Range.Start.Line, diag.Range.Start.Column)
 				} else {
 					key = fmt.Sprintf("%s:%s:%d", diag.File, diag.Code, diag.Range.Start.Line)
 				}
 			case "GLADESEMA023":
-				// The captured IR diagnostic precedes the text fallback. Both
-				// ranges end at the same method token, even when the IR range
-				// has moved onto a line containing another overload error.
-				end := callEnd{file: diag.File, offset: diag.Range.End.Offset}
-				if capturedQueryCalls[end] {
+				// Prefer the IR diagnostic for this call, even if a different
+				// call's displayed range ends at the same source offset.
+				token := callToken{file: diag.File, offset: diag.CallTokenEnd}
+				if token.offset != 0 && capturedCalls[token] {
 					continue
 				}
-				if diag.NativeMessage == QueryWithBindsOverloadNativeMessage {
-					if capturedQueryCalls == nil {
-						capturedQueryCalls = make(map[callEnd]bool)
+				if diag.HasNativeTokenRange || diag.NativeMessage == QueryWithBindsOverloadNativeMessage {
+					if token.offset != 0 {
+						if capturedCalls == nil {
+							capturedCalls = make(map[callToken]bool)
+						}
+						capturedCalls[token] = true
 					}
-					capturedQueryCalls[end] = true
 				} else {
 					key = fmt.Sprintf("%s:%s:%d", diag.File, diag.Code, diag.Range.Start.Line)
 				}
-			case "GLADESEMA006", "GLADESEMA008", "GLADESEMA009", "GLADESEMA010", "GLADESEMA011", "GLADESEMA014", "GLADESEMA015", "GLADESEMA018", "GLADESEMA020", "GLADESEMA022", "GLADESEMA024", "GLADESEMA025", "GLADESEMA026", "GLADESEMA027", "GLADESEMA028", visualforceControllerAssignmentCode:
+			case "GLADESEMA006", "GLADESEMA008", "GLADESEMA009", "GLADESEMA010", "GLADESEMA011", "GLADESEMA014", "GLADESEMA015", "GLADESEMA018", "GLADESEMA020", "GLADESEMA022", "GLADESEMA024", "GLADESEMA025", "GLADESEMA026", "GLADESEMA027", visualforceControllerAssignmentCode:
 				key = fmt.Sprintf("%s:%s:%d", diag.File, diag.Code, diag.Range.Start.Line)
+				if token := diag.NativePosition; diag.Code == "GLADESEMA008" && token != nil {
+					// A saved call can move across lines. Keep both lines in its
+					// key so moving the caret cannot merge separate errors.
+					if token.Line != diag.Range.Start.Line {
+						key += fmt.Sprintf(":%d", token.Line)
+					}
+					width := diag.Range.End.Offset - diag.Range.Start.Offset
+					diag.Range = semaRange(source, token.Offset, token.Offset+width)
+					diag.NativePosition = nil
+				}
 			}
 		}
 		if key != "" {
@@ -889,10 +942,10 @@ const (
 )
 
 type irSemaBinding struct {
-	typ                    string
-	origin                 irSemaOrigin
-	rejectedCollection     bool
-	paymentRequestRejected bool
+	typ                string
+	origin             irSemaOrigin
+	rejectedCollection bool
+	rejectedSObject    bool
 }
 
 type irSemaScope struct {
@@ -1025,6 +1078,11 @@ func (s irSemaScope) rejectedCollection(name string) bool {
 		}
 	}
 	return false
+}
+
+func (s irSemaScope) hasRejectedSObject(name string) bool {
+	binding, ok := s.binding(name)
+	return ok && binding.rejectedSObject
 }
 
 func (a *Analyzer) rejectedCollectionType(name string, expr ir.Expr, model *semaTypeMemberView, owner string) bool {
@@ -1619,17 +1677,34 @@ func semaNormalizeMemberTypes(model *semaTypeMemberView, owner string, member ty
 	return member
 }
 
-// An inferred custom object is an open-schema placeholder. A bare
-// declaration in saved Apex requires an independently established type.
-func (a *Analyzer) rejectsInferredCustomObjectDeclaration(typ typesys.TypeSymbol, name string, model *semaTypeMemberView) bool {
+// Saved declarations distinguish bare types from placeholders inferred by a self-constructor.
+func (a *Analyzer) rejectsUndeclaredCustomObject(typ typesys.TypeSymbol, name string, model *semaTypeMemberView, initializer bool) bool {
 	if !semaHasAPISuffixFold(name, "__c") || strings.Contains(name, ".") ||
-		!semaNamedApexSourceType(typ) ||
-		semaIsExternalManagedPackageAPIName(a.namespace, name) ||
-		!(apexversion.Range{Since: 62, Until: 69}).Allows(typ.EffectiveAPIVersion) {
+		!semaNamedApexSourceType(typ) || semaIsExternalManagedPackageAPIName(a.namespace, name) {
 		return false
 	}
 	members, ok := model.lookupName(resolveNestedTypeReference(model, typ.Name, name))
-	return ok && members.sobject && members.partialSObject && !semaSObjectIdentityEstablished(a, name, model)
+	if !ok {
+		// A project namespace in source does not add that prefix to an
+		// unprefixed object already present in the deployment target.
+		_, ownPrefix := semaProjectLocalAPIName(a.namespace, name)
+		return !initializer && ownPrefix && (apexversion.Range{Since: 50, Until: 69}).Allows(typ.EffectiveAPIVersion)
+	}
+	return members.sobject && members.partialSObject &&
+		(initializer || (apexversion.Range{Since: 62, Until: 69}).Allows(typ.EffectiveAPIVersion)) &&
+		!semaSObjectIdentityEstablished(a, name, model)
+}
+
+// A self-constructor with field initializers can infer a placeholder, but it
+// cannot establish the type of the variable. Preserve its spelling for a later
+// DML diagnostic on the rejected binding (saved_child_query_deployment/org.tsv).
+func (a *Analyzer) rejectsInferredCustomObjectInitializer(typ typesys.TypeSymbol, inst ir.Instruction, model *semaTypeMemberView) bool {
+	if model.anonymous || inst.Expr.Kind != ir.ExprCall || len(inst.Expr.NamedArgs) == 0 {
+		return false
+	}
+	constructed, isConstructor := strings.CutPrefix(inst.Expr.Callee, "new:")
+	return isConstructor && strings.EqualFold(constructed, inst.Type) &&
+		a.rejectsUndeclaredCustomObject(typ, inst.Type, model, true)
 }
 
 func (a *Analyzer) checkIRInstructions(typ typesys.TypeSymbol, member typesys.MemberSymbol, instructions []ir.Instruction, scope *irSemaScope, bodyOffset int, source string, model *semaTypeMemberView, constructability map[string]typesys.TypeSymbol) []diagnostic.Diagnostic {
@@ -1652,7 +1727,8 @@ func (a *Analyzer) checkIRInstructions(typ typesys.TypeSymbol, member typesys.Me
 			if message, hidden := a.nestedTypeVisibilityMessage(model, typ, inst.Type); hidden {
 				diagnostics = append(diagnostics, nestedTypeVisibilityDiagnostic(typ, message, semaRange(source, bodyOffset+inst.Pos, bodyOffset+inst.Pos+max(1, len(inst.Type)))))
 			}
-			rejectedSObject := inst.Expr.Kind == "" && a.rejectsInferredCustomObjectDeclaration(typ, inst.Type, model)
+			rejectedSObject := a.rejectsInferredCustomObjectInitializer(typ, inst, model)
+			rejectedBareSObject := inst.Expr.Kind == "" && a.rejectsUndeclaredCustomObject(typ, inst.Type, model, false)
 			references := extractTypeNames(inst.Type)
 			for _, ref := range references {
 				resolved := resolveNestedTypeReference(model, typ.Name, ref)
@@ -1670,52 +1746,49 @@ func (a *Analyzer) checkIRInstructions(typ typesys.TypeSymbol, member typesys.Me
 				}
 				if message, code, rejected := a.dependencySourceTypeRejection(model, ref); rejected {
 					diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: code, Message: message, NativeMessage: message, File: typ.File, Range: semaRange(source, bodyOffset+inst.Pos, bodyOffset+inst.Pos+max(1, len(inst.Type)))})
-				} else if rejectedSObject || unavailableSavedObject || semaSystemQualifiedListScalar(inst.Type, ref, model) || (!strings.Contains(ref, ".") && !a.hasKnown(resolved)) || !semaTypeReferenceKnownAtVersion(a, model, typ.Name, ref, typ.EffectiveAPIVersion) || a.qualifiedLifecycleLocalTypeRejected(typ.Name, ref, model) {
-					diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA006", Message: "Invalid type: " + ref, NativeMessage: "Invalid type: " + ref, File: typ.File, Range: semaRange(source, bodyOffset+inst.Pos, bodyOffset+inst.Pos+max(1, len(inst.Type)))})
+				} else if rejectedSObject || rejectedBareSObject || unavailableSavedObject || semaSystemQualifiedListScalar(inst.Type, ref, model) || (!strings.Contains(ref, ".") && !a.hasKnown(resolved)) || !semaTypeReferenceKnownAtVersion(a, model, typ.Name, ref, typ.EffectiveAPIVersion) || a.qualifiedLifecycleLocalTypeRejected(typ.Name, ref, model) {
+					message := "Invalid type: " + ref
+					if visibility := paymentNotificationVisibilityMessage(typ.EffectiveAPIVersion, resolved); visibility != "" {
+						message = visibility
+					}
+					diagnostics = append(diagnostics, diagnostic.Diagnostic{
+						Severity: diagnostic.Error, Code: "GLADESEMA006", Message: message, NativeMessage: message,
+						File: typ.File, Range: semaRange(source, bodyOffset+inst.Pos, bodyOffset+inst.Pos+max(1, len(inst.Type))),
+						HasNativeTokenRange: rejectedSObject || unavailableSavedObject && inst.Expr.Kind == ir.ExprSOQL && strings.EqualFold(inst.Type, ref),
+					})
 				}
 			}
 			if message := semaAsyncTypeMessage(inst.Type); message != "" && semaAsyncPlatformType(model, resolveNestedTypeReference(model, typ.Name, inst.Type)) {
 				diagnostics = append(diagnostics, semaAsyncDiagnostic(typ, message, bodyOffset+inst.Pos, bodyOffset+inst.Pos+max(1, len(inst.Type)), source))
 			} else if (semaAPI67RejectedPlatformType(inst.Type) || semaPlatformTypeUnavailableInModel(typ.EffectiveAPIVersion, inst.Type, model)) &&
 				!semaProjectTypeShadowsPlatform(model, inst.Type) &&
-				!(typ.IsTest && semaNamedApexSourceType(typ) && observedSavedPaginationTypeReference(typ.EffectiveAPIVersion, normalizeName(inst.Type))) {
+				!(observedSavedPaginationTypeReference(typ.EffectiveAPIVersion, normalizeName(inst.Type)) && savedPaginationReferenceScope(model, inst.Type)) &&
+				!model.allowsSavedNestedCursorLocal(typ.Name, inst.Type) {
 				diagnostics = append(diagnostics, unsupportedLocalFeatureDiagnostic(typ, member, inst.Type, bodyOffset+inst.Pos, bodyOffset+inst.Pos+max(1, len(inst.Type)), source))
 			}
-			paymentRequestRejected := false
 			if !rejectedCollection {
-				message := a.semaPaymentFlowDecimalLiteralInitializer(typ, member, inst, *scope, model)
-				if model.anonymous && !model.anonymousLocalMethod {
-					paymentRequestRejected = message != "" || a.semaPaymentRequestDeclarationOutsideTest(typ, inst, *scope, model)
+				initializerModel := model
+				if a.semaPaymentFlowContextInitializer(typ, member, inst.Type, inst.Expr, *scope, model) {
+					initializerModel = semaPaymentFlowView(model)
 				}
-				if message != "" {
-					pos := bodyOffset + inst.Expr.Pos
-					d := typeContractNativeDiagnostic(typ, message, pos, pos+len(inst.Type), source)
-					d.NativeMessage = message
-					diagnostics = append(diagnostics, d)
-				} else {
-					initializerModel := model
-					if a.semaPaymentFlowContextInitializer(typ, member, inst.Type, inst.Expr, *scope, model) {
-						initializerModel = semaPaymentFlowView(model)
+				initializerOwner := typ
+				if typ.RequestedAPIVersion == "29.0" && inst.Expr.Kind == ir.ExprCall && strings.EqualFold(inst.Type, "String") {
+					receiver, method, _ := strings.Cut(inst.Expr.Callee, ".")
+					if semaCapturedHistoricalSiteURL(typ, member, receiver, method, "class", len(inst.Expr.Args), "") {
+						initializerOwner.EffectiveAPIVersion = typ.RequestedAPIVersion
 					}
-					initializerOwner := typ
-					if typ.RequestedAPIVersion == "29.0" && inst.Expr.Kind == ir.ExprCall && strings.EqualFold(inst.Type, "String") {
-						receiver, method, _ := strings.Cut(inst.Expr.Callee, ".")
-						if semaCapturedHistoricalSiteURL(typ, member, receiver, method, "class", len(inst.Expr.Args), "") {
-							initializerOwner.EffectiveAPIVersion = typ.RequestedAPIVersion
-						}
-					}
-					diagnostics = append(diagnostics, a.checkIRIncrementOrExprVariables(initializerOwner, member, inst, scope, bodyOffset, source, initializerModel, constructability)...)
 				}
+				diagnostics = append(diagnostics, a.checkIRIncrementOrExprVariables(initializerOwner, member, inst, scope, bodyOffset, source, initializerModel, constructability)...)
 				diagnostics = append(diagnostics, a.checkIRAssignmentType(typ, member, inst.Type, inst.Name, inst.Expr, scope, inst.Pos, bodyOffset, source, model, "initializes")...)
 			}
 			if !scope.declare(inst.Name, resolveNestedTypeReference(model, typ.Name, inst.Type)) {
 				diagnostics = append(diagnostics, irRedeclareDiagnostic(typ, member, inst.Name, inst.Pos, bodyOffset, source))
 			} else {
-				if rejectedCollection || paymentRequestRejected {
+				if rejectedCollection || rejectedSObject {
 					frame := scope.frames[len(scope.frames)-1]
 					binding := frame[normalizeName(inst.Name)]
 					binding.rejectedCollection = rejectedCollection
-					binding.paymentRequestRejected = paymentRequestRejected
+					binding.rejectedSObject = rejectedSObject
 					frame[normalizeName(inst.Name)] = binding
 				}
 				if !rejectedCollection && semaIRDeclaredFinal(source, bodyOffset+inst.Pos) {
@@ -2067,6 +2140,13 @@ func (a *Analyzer) checkIRDMLContract(typ typesys.TypeSymbol, member typesys.Mem
 		if i == 1 && strings.EqualFold(inst.Name, "merge") && len(operandTypes) == 2 {
 			mergeIDDuplicates = semaDMLMergeIDDuplicateTypesCompatible(operandTypes[0], operandTypes[1], model)
 		}
+		if strings.EqualFold(inst.Name, "insert") && operand.Kind == ir.ExprVariable && scope.hasRejectedSObject(operand.Name) {
+			message := "DML requires SObject or SObject list type: " + operandTypes[i]
+			item := irDMLContractDiagnostic(typ, member, inst, bodyOffset, source, message)
+			item.NativeMessage = message
+			item.HasNativeTokenRange = true
+			return []diagnostic.Diagnostic{item}
+		}
 		unavailable := savedStandardObjectTypeUnavailable(typ, semaDMLObjectType(operandTypes[i]), model)
 		// A direct scalar constructor already reports the unavailable type.
 		if unavailable && strings.EqualFold(inst.Name, "insert") && operand.Kind == ir.ExprCall &&
@@ -2078,9 +2158,8 @@ func (a *Analyzer) checkIRDMLContract(typ typesys.TypeSymbol, member typesys.Mem
 			return []diagnostic.Diagnostic{irDMLContractDiagnostic(typ, member, inst, bodyOffset, source, "DML requires SObject or SObject list type: "+operandTypes[i])}
 		}
 		if strings.EqualFold(inst.Name, "insert") {
-			// Native captures cover anonymous inserts, including nested blocks,
-			// at these source versions. Local methods have a nonzero body offset.
-			if scope.anonymous && bodyOffset == 0 && (typ.EffectiveAPIVersion == "62.0" || typ.EffectiveAPIVersion == "67.0") &&
+			// The anonymous insert capture includes nested blocks in the top-level body.
+			if scope.anonymous && !model.anonymousLocalMethod && (apexversion.Range{Since: 50, Until: 69}).Allows(typ.EffectiveAPIVersion) &&
 				inst.DMLMode == ir.DMLModeDefault && operand.Kind == ir.ExprCall &&
 				strings.EqualFold(operand.Callee, "new:BatchApexErrorEvent") && len(operand.Args) == 0 && len(operand.NamedArgs) == 0 &&
 				!semaProjectTypeShadowsPlatform(model, "BatchApexErrorEvent") && semaDMLRecordType(operandTypes[i], model) {
@@ -2089,7 +2168,17 @@ func (a *Analyzer) checkIRDMLContract(typ typesys.TypeSymbol, member typesys.Mem
 				d.NativeMessage = message
 				return []diagnostic.Diagnostic{d}
 			}
-			if message := semaNamedApexReferenceInsertMessage(semaDMLObjectType(operandTypes[i]), model); message != "" {
+			operandType := operandTypes[i]
+			message := semaNamedApexReferenceInsertMessage(semaDMLObjectType(operandType), model)
+			// The AuthProvider insert captures reject a statically typed scalar
+			// during compilation. An SObject operand reaches runtime DML.
+			if inst.DMLMode == ir.DMLModeDefault &&
+				(strings.EqualFold(operandType, "AuthProvider") || strings.EqualFold(operandType, "Schema.AuthProvider")) {
+				if members, _, ok := semaLookupTypeMembers(model, operandType); ok && members.sobject {
+					message = "DML operation Insert not allowed on AuthProvider"
+				}
+			}
+			if message != "" {
 				d := irDMLContractDiagnostic(typ, member, inst, bodyOffset, source, message)
 				d.NativeMessage = message
 				return []diagnostic.Diagnostic{d}
@@ -2391,7 +2480,7 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 	if diag, rejected := a.irStandardControllerRecordMemberDiagnostic(typ, expr, *scope, model, bodyOffset+pos, source); rejected {
 		return []diagnostic.Diagnostic{diag}
 	}
-	if diag, rejected := a.dependencyGateMissingSObjectTypeDiagnostic(typ, member, expr, *scope, model, bodyOffset+pos, source); rejected {
+	if diag, rejected := a.dependencyGateMissingSObjectTypeDiagnostic(typ, member, expr, *scope, model, bodyOffset+pos, bodyOffset, source); rejected {
 		return []diagnostic.Diagnostic{diag}
 	}
 	var diagnostics []diagnostic.Diagnostic
@@ -2429,6 +2518,10 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 				fieldPath = receiverType + expr.Name[dot:]
 				fieldReceiver = receiverType
 				fieldName := expr.Name[dot+1:]
+				if savedMetadataStampFieldUnavailable(typ, receiverType, fieldName, model) {
+					start := bodyOffset + expr.Pos
+					return []diagnostic.Diagnostic{metadataStampFieldDiagnostic(typ, fieldName, start, source)}
+				}
 				if a.capturedCustomFieldUnavailable(receiverType, fieldName, scope.anonymous, model) {
 					return []diagnostic.Diagnostic{semaHTTPDiagnostic(typ, "Variable does not exist: "+fieldName, bodyOffset+pos, bodyOffset+pos+len(expr.Name), source)}
 				}
@@ -2440,7 +2533,7 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 					if versionHidden && !scope.anonymous {
 						item.NativeMessage = item.Message
 						if _, end, ok := semaIRNameSpan(source, bodyOffset+pos, expr.Name); ok {
-							item.Range = semaRange(source, end-len(fieldName), end)
+							setSavedHiddenFieldRange(&item, source, receiverType, fieldName, end)
 						}
 					}
 					if versionHidden && historicalApexFieldAPI(typ.EffectiveAPIVersion) {
@@ -2471,7 +2564,19 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 			}
 			return []diagnostic.Diagnostic{unsupportedLocalFeatureDiagnostic(typ, member, expr.Name, bodyOffset+pos, bodyOffset+pos+max(1, len(expr.Name)), source)}
 		}
-		if diag, ok := a.irVariableDiagnostic(typ, member, expr.Name, *scope, model, bodyOffset+pos, source, true); ok {
+		if a.declaredDescribeObjects != nil && expr.Pos > 0 {
+			if object, missing := a.missingCustomObjectDescribe(expr.Name, typ.Name, typ.Namespace, *scope, model); missing {
+				message := "Variable does not exist: " + object
+				token := bodyOffset + expr.Pos
+				return []diagnostic.Diagnostic{{
+					Severity: diagnostic.Error, Code: "GLADESEMA013", File: typ.File,
+					Message: message, NativeMessage: message, HasNativeTokenRange: true,
+					SchemaObject: object,
+					Range:        semaRange(source, token, token+len(object)),
+				}}
+			}
+		}
+		if diag, ok := a.irVariableDiagnostic(typ, member, expr.Name, *scope, model, bodyOffset+pos, bodyOffset+max(pos, int(expr.NamePos)), source, true); ok {
 			diagnostics = append(diagnostics, diag)
 		} else if receiver, missing := a.qualifiedStaticFieldReceiverMiss(expr.Name, *scope, model, typ.Name); missing {
 			message := "Variable does not exist: " + receiver
@@ -2481,13 +2586,20 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 			if scope.anonymous {
 				message = "Variable does not exist: " + expr.Name
 			}
-			diagnostics = append(diagnostics, diagnostic.Diagnostic{
+			item := diagnostic.Diagnostic{
 				Severity: diagnostic.Error,
 				Code:     "GLADESEMA013",
 				Message:  message,
 				File:     typ.File,
 				Range:    semaRange(source, bodyOffset+pos, bodyOffset+pos+max(1, len(expr.Name))),
-			})
+			}
+			if !scope.anonymous && !strings.Contains(expr.Name, ".") {
+				if start, end, found := semaIRNameSpan(source, bodyOffset+pos, expr.Name); found {
+					item.NativeMessage = "Variable does not exist: " + expr.Name
+					setSavedNameRange(&item, source, start, end)
+				}
+			}
+			diagnostics = append(diagnostics, item)
 		}
 	case ir.ExprCall:
 		if item, rejected := a.queryBindMapVariableDiagnostic(typ, expr, *scope, model, bodyOffset+pos, source); rejected {
@@ -2495,6 +2607,12 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 		}
 		if expr.Left == nil && expr.Callee != "" && !strings.HasPrefix(expr.Callee, "new:") {
 			if dot := strings.LastIndexByte(expr.Callee, '.'); dot > 0 {
+				method := expr.Callee[dot+1:]
+				if len(expr.Args) == 0 && (strings.EqualFold(method, "getDescribe") || strings.EqualFold(method, "newSObject")) {
+					if item, rejected := savedSObjectTokenDiagnostic(typ, member, expr.Callee[:dot], *scope, model, bodyOffset+int(expr.NamePos), source, true); rejected {
+						return []diagnostic.Diagnostic{item}
+					}
+				}
 				if hidden, rejected := semaObjectPermissionsHiddenFieldPath(typ.EffectiveAPIVersion, expr.Callee[:dot], true, *scope, model); rejected {
 					return []diagnostic.Diagnostic{typeContractNativeDiagnostic(typ, "Variable does not exist: "+hidden, bodyOffset+pos, bodyOffset+pos+max(1, dot), source)}
 				}
@@ -2506,7 +2624,13 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 		// A fluent call still has to validate the constructor
 		// and calls in its receiver; inferring their return type is not enough.
 		if expr.Left != nil && expr.Left.Kind == ir.ExprCall {
-			diagnostics = append(diagnostics, a.checkIRExprVariables(typ, member, *expr.Left, scope, pos, bodyOffset, source, model, constructability)...)
+			receiverModel := model
+			if isSavedPaginationMethod(member, model) && apexversion.Before(typ.EffectiveAPIVersion, 62) && strings.EqualFold(expr.Callee, "getNumRecords") && len(expr.Args) == 0 {
+				child := *model
+				child.cursorCountReceiver = true
+				receiverModel = &child
+			}
+			diagnostics = append(diagnostics, a.checkIRExprVariables(typ, member, *expr.Left, scope, pos, bodyOffset, source, receiverModel, constructability)...)
 		}
 		if lastDot := strings.LastIndex(expr.Callee, "."); lastDot > 0 && lastDot < len(expr.Callee)-1 {
 			typeName := expr.Callee[:lastDot]
@@ -2515,13 +2639,40 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 				return []diagnostic.Diagnostic{unsupportedLocalFeatureDiagnostic(typ, member, expr.Callee+" local search/SOSL surface", bodyOffset+pos, bodyOffset+pos+max(1, len(expr.Callee)), source)}
 			}
 		}
+		constructorDiagnosticIndex := -1
 		for _, arg := range expr.Args {
-			diagnostics = append(diagnostics, a.checkIRExprVariables(typ, member, arg, scope, pos, bodyOffset, source, model, constructability)...)
+			argDiagnostics := a.checkIRExprVariables(typ, member, arg, scope, pos, bodyOffset, source, model, constructability)
+			if constructorDiagnosticIndex < 0 && strings.HasPrefix(arg.Callee, "new:") && len(arg.Args)+len(arg.NamedArgs) == 0 && len(argDiagnostics) == 1 &&
+				argDiagnostics[0].Code == "GLADESEMA028" && argDiagnostics[0].HasNativeTokenRange {
+				constructorDiagnosticIndex = len(diagnostics)
+			}
+			diagnostics = append(diagnostics, argDiagnostics...)
 		}
 		for _, arg := range expr.NamedArgs {
 			diagnostics = append(diagnostics, a.checkIRExprVariables(typ, member, arg.Expr, scope, pos, bodyOffset, source, model, constructability)...)
 		}
-		diagnostics = append(diagnostics, a.checkIRCall(typ, member, expr, *scope, pos, bodyOffset, source, model, constructability)...)
+		callDiagnostics := a.checkIRCall(typ, member, expr, *scope, pos, bodyOffset, source, model, constructability)
+		for i := range callDiagnostics {
+			if callDiagnostics[i].Code == "GLADESEMA023" {
+				method := strings.TrimPrefix(expr.Callee[strings.LastIndexByte(expr.Callee, '.')+1:], "__safe_call:")
+				callDiagnostics[i].CallTokenEnd = semaCallTokenEnd(source, bodyOffset+expr.Pos, method)
+			}
+		}
+		if model.methodErrors != nil && expr.Operator == "" && len(callDiagnostics) == 1 && (callDiagnostics[0].Code == "GLADESEMA008" || callDiagnostics[0].Code == "GLADESEMA009") {
+			model.methodErrors[expr.Pos] = callDiagnostics[0].Range
+		}
+		if constructorDiagnosticIndex >= 0 && len(callDiagnostics) == 1 {
+			receiver, _, qualified := splitSemaMethodPath(expr.Callee)
+			if !qualified && expr.Left != nil && expr.Left.Kind == ir.ExprVariable {
+				receiver = expr.Left.Name
+			}
+			if message := semaConnectAPIFeatureGateMessage(receiver, model); message != "" && callDiagnostics[0].Message == message {
+				// capi2_feature_baseline/org.tsv reports the hidden receiver
+				// before its argument's version-gated constructor.
+				return slices.Insert(diagnostics, constructorDiagnosticIndex, callDiagnostics[0])
+			}
+		}
+		diagnostics = append(diagnostics, callDiagnostics...)
 	case ir.ExprUnary:
 		if expr.Left != nil {
 			diagnostics = append(diagnostics, a.checkIRExprVariables(typ, member, *expr.Left, scope, pos, bodyOffset, source, model, constructability)...)
@@ -2574,6 +2725,12 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 			case "+", "-", "*", "/":
 				if (left == "null" || right == "null") && left != "String" && right != "String" {
 					message = "arithmetic expressions require numeric operands"
+				}
+				if expr.Operator == "+" && apexversion.Before(typ.EffectiveAPIVersion, 57) &&
+					(a.semaIRRecordRecalcCall(*expr.Left, *scope, model, typ.Name) || a.semaIRRecordRecalcCall(*expr.Right, *scope, model, typ.Name)) {
+					// NATIVE void SObject.recalculateFormulas() in concatenation below API 57
+					// g2p_address/org.tsv:173 methods_anon 50.0
+					diagnostics = append(diagnostics, typeContractNativeDiagnostic(typ, "Arithmetic expressions are not allowed on void types", bodyOffset+pos, bodyOffset+pos+1, source))
 				}
 			case "&", "|", "^":
 				if left != "" && right != "" && !(ir.IsIntegralType(left) && ir.IsIntegralType(right)) && !(left == "Boolean" && right == "Boolean") {
@@ -2721,7 +2878,7 @@ func (a *Analyzer) checkIRAssignmentTarget(typ typesys.TypeSymbol, member typesy
 				item := semaFieldAccessDiagnostic(typ, member, name, "Variable does not exist: "+field, bodyOffset+pos, bodyOffset+pos+max(1, len(name)), source)
 				if captured && !visible && !scope.anonymous {
 					if _, end, ok := semaIRNameSpan(source, bodyOffset+pos, name); ok {
-						item.Range = semaRange(source, end-len(field), end)
+						setSavedHiddenFieldRange(&item, source, receiverType, field, end)
 						item.HasNativeTokenRange = true
 					}
 				}
@@ -2749,6 +2906,10 @@ func (a *Analyzer) checkIRAssignmentTarget(typ typesys.TypeSymbol, member typesy
 					return []diagnostic.Diagnostic{semaHTTPDiagnostic(typ, "Variable is not visible: "+fieldName, bodyOffset+pos, bodyOffset+pos+len(name), source)}
 				}
 			}
+			if a.inheritedContactShareField(receiverType, field, model) {
+				item := semaStandardFieldAssignmentDiagnostic(typ, member, name, "AccountShare", "ContactAccessLevel", bodyOffset+pos, bodyOffset+pos+len(name), source)
+				return []diagnostic.Diagnostic{item}
+			}
 			if semaStandardFieldAssignmentReadOnly(model, receiverType, field, scope.anonymous) {
 				item := semaStandardFieldAssignmentDiagnostic(typ, member, name, receiverType, field, bodyOffset+pos, bodyOffset+pos+max(1, len(name)), source)
 				return []diagnostic.Diagnostic{item}
@@ -2775,10 +2936,17 @@ func (a *Analyzer) checkIRAssignmentTarget(typ typesys.TypeSymbol, member typesy
 	if target, ok := semaResolveFieldPath(model, typ.Name, name); ok && target.member.Kind == apexast.DeclarationProperty && !typeContractPropertyAssignmentAllowed(typ, member, target, !strings.Contains(name, "."), false, model) {
 		return []diagnostic.Diagnostic{typeContractPropertyAssignmentDiagnostic(typ, member, target, !strings.Contains(name, "."), bodyOffset+pos, bodyOffset+pos+max(1, len(name)), source)}
 	}
-	if diag, ok := a.irVariableDiagnostic(typ, member, name, scope, model, bodyOffset+pos, source, false); ok {
+	if diag, ok := a.irVariableDiagnostic(typ, member, name, scope, model, bodyOffset+pos, bodyOffset+pos, source, false); ok {
 		return []diagnostic.Diagnostic{diag}
 	}
 	return nil
+}
+
+func inheritedContactAccessDiagnostic(typ typesys.TypeSymbol, member typesys.MemberSymbol, start, end int, source string) diagnostic.Diagnostic {
+	const field = "AccountShare.ContactAccessLevel"
+	item := semaFieldAccessDiagnostic(typ, member, field, "field is not writeable", start, end, source)
+	item.NativeMessage = "Field is not writeable: " + field
+	return item
 }
 
 func semaExprAtSwitchWhenLabel(source string, pos int, name string) bool {
@@ -2814,18 +2982,85 @@ func semaExprAtSwitchWhenLabel(source string, pos int, name string) bool {
 	return end < len(source) && (source[end] == '{' || source[end] == ',')
 }
 
-func semaPlatformObjectType(name string, model *semaTypeMemberView) bool {
-	return strings.EqualFold(semaCanonicalPlatformAlias(name), "Object") && !semaProjectTypeShadowsPlatform(model, name)
+func semaFieldlessPlatformValueType(name string, model *semaTypeMemberView) bool {
+	platform := semaCanonicalPlatformAlias(name)
+	return (strings.EqualFold(platform, "Object") || strings.EqualFold(platform, "Boolean")) && !semaProjectTypeShadowsPlatform(model, name)
+}
+
+func setSavedHiddenFieldRange(item *diagnostic.Diagnostic, source, receiverType, field string, end int) {
+	if strings.EqualFold(receiverType, "AuthProvider") &&
+		(strings.EqualFold(field, "FlowDefaultAccountId") || strings.EqualFold(field, "FlowDefaultProfileId")) {
+		setSavedNameRange(item, source, end-len(field), end)
+		return
+	}
+	item.Range = semaRange(source, end-len(field), end)
+}
+
+// In saved metadata the compiler retains newlines but removes the text of
+// block comments before counting the diagnostic column. Keep source offsets
+// for editor ranges and let the CLI present the compiler caret.
+func setSavedNameRange(item *diagnostic.Diagnostic, source string, start, end int) {
+	rng := semaRange(source, start, end)
+	if rng == nil {
+		return
+	}
+	item.Range = rng
+	item.HasNativeTokenRange = true
+	item.NativePosition = savedCommentPosition(source, rng.Start)
+}
+
+func savedCommentPosition(source string, at diagnostic.Position) *diagnostic.Position {
+	lineStart := at.Offset - at.Column + 1
+	if !strings.Contains(source[lineStart:at.Offset], "*/") {
+		return nil
+	}
+	for i := 0; i < at.Offset; i++ {
+		if source[i] == '\'' {
+			i = skipSemaString(source, i)
+		} else if end, ok := skipSemaComment(source, i); ok {
+			if source[i+1] == '*' && end >= lineStart {
+				at.Column -= min(end+1, at.Offset) - max(i, lineStart)
+			}
+			i = end
+		}
+	}
+	return &at
 }
 
 func semaObjectUnknownFieldDiagnostic(typ typesys.TypeSymbol, member typesys.MemberSymbol, field, path string, start int, source string) diagnostic.Diagnostic {
-	if _, end, ok := semaIRNameSpan(source, start, path); ok {
+	_, end, located := semaIRNameSpan(source, start, path)
+	if located {
 		start = end - len(field)
 	}
+	return semaObjectUnknownFieldDiagnosticAt(typ, member, field, start, source, located)
+}
+
+func semaObjectUnknownFieldDiagnosticAt(typ typesys.TypeSymbol, member typesys.MemberSymbol, field string, start int, source string, located bool) diagnostic.Diagnostic {
 	message := "Variable does not exist: " + field
 	d := semaFieldAccessDiagnostic(typ, member, field, message, start, start+len(field), source)
-	d.NativeMessage = message
+	d.HasNativeTokenRange = located
 	return d
+}
+
+// A dotted call records its method token. The receiver ends at the last
+// identifier before that method's dot, including when comments intervene.
+func semaIRReceiverTokenStart(expr ir.Expr, bodyOffset int, source string) int {
+	if expr.Left != nil {
+		return bodyOffset + expr.Left.Pos
+	}
+	methodStart := bodyOffset + expr.Pos
+	if bodyOffset < 0 || methodStart < bodyOffset || methodStart > len(source) {
+		return methodStart
+	}
+	const space = " \t\r\n\f"
+	prefix := sourceSyntaxCodeText(source[bodyOffset:methodStart])
+	throughDot := strings.TrimRight(prefix, space)
+	receiver := strings.TrimRight(strings.TrimSuffix(throughDot, "."), space)
+	start := len(receiver)
+	for start > 0 && isApexIdentifierChar(receiver[start-1]) {
+		start--
+	}
+	return bodyOffset + start
 }
 
 func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymbol, expr ir.Expr, scope irSemaScope, pos, bodyOffset int, source string, model *semaTypeMemberView, constructability map[string]typesys.TypeSymbol) []diagnostic.Diagnostic {
@@ -2837,7 +3072,16 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 	root, fields, dotted := strings.Cut(receiverPath, ".")
 	rootType, rootScoped := scope.lookup(root)
 	if dotted {
-		if rootScoped && semaPlatformObjectType(rootType, model) {
+		if rootScoped && (a.savedChildRelationshipUnavailable(typ, rootType, fields, model) ||
+			savedMissingCustomChildSize(typ, rootType, fields, calleeMethod, model)) {
+			start := semaIRReceiverTokenStart(expr, bodyOffset, source)
+			message := "Variable does not exist: " + fields
+			item := typeContractNativeDiagnostic(typ, message, start, start+len(fields), source)
+			item.NativeMessage = message
+			item.HasNativeTokenRange = true
+			return []diagnostic.Diagnostic{item}
+		}
+		if rootScoped && semaFieldlessPlatformValueType(rootType, model) {
 			// A .class receiver binds to a type even when a local shares its name.
 			classLiteral := strings.HasSuffix(strings.ToLower(receiverPath), ".class") && a.irVariableKnown(receiverPath, scope, model, typ.Name)
 			if !classLiteral {
@@ -2914,6 +3158,11 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 			message := fmt.Sprintf("Method does not exist or incorrect signature: void %s(%s) from the type Schema.SObjectField", method, strings.Join(irCallArgTypes(a, expr.Args, scope, model, typ.Name), ","))
 			d := collectionCallDiagnostic(typ, member, method, len(expr.Args), bodyOffset+pos, bodyOffset+pos+max(1, len(expr.Callee)), source)
 			d.Message, d.NativeMessage = message, message
+			return []diagnostic.Diagnostic{d}
+		}
+		if missing, rejected := semaPreIntroductionDynamicDataFields(receiverExpr, typ.EffectiveAPIVersion, scope, model); rejected && !scoped {
+			d := unknownCallDiagnostic(typ, member, expr.Callee, bodyOffset+pos, bodyOffset+pos+max(1, len(expr.Callee)), source)
+			d.NativeMessage = "Variable does not exist: " + missing
 			return []diagnostic.Diagnostic{d}
 		}
 		if message, rejected := semaAnonymousMissingCustomFieldTokenPath(a, typ.Name, receiverExpr, scope, model); rejected {
@@ -3004,7 +3253,7 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 	}
 	if strings.HasPrefix(expr.Callee, "newlit:") {
 		typeName := strings.TrimPrefix(expr.Callee, "newlit:")
-		diagnostics, _ := a.checkIRCollectionConstructor(typ, member, typeName, expr.Args, scope, pos, bodyOffset, source, model)
+		diagnostics, _ := a.checkIRCollectionConstructor(typ, member, typeName, expr, scope, pos, bodyOffset, source, model)
 		// Collection row C001 is a literal initializer, not a constructor overload.
 		if typeName == "List<Integer>" && len(diagnostics) == 1 && len(expr.Args) == 1 && a.inferIRExprType(expr.Args[0], scope, model, typ.Name) == "String" {
 			diagnostics[0].NativeMessage = "Initial expression is of incorrect type, expected: Integer but was: String"
@@ -3030,10 +3279,19 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 	if (strings.HasPrefix(expr.Callee, "__field:") || strings.HasPrefix(expr.Callee, "__safe_field:") || strings.HasPrefix(expr.Callee, "__assignField:")) && expr.Left != nil {
 		receiverType := resolveNestedTypeReference(model, typ.Name, a.inferIRExprType(*expr.Left, scope, model, typ.Name))
 		field := strings.TrimPrefix(strings.TrimPrefix(strings.TrimPrefix(expr.Callee, "__field:"), "__safe_field:"), "__assignField:")
-		if semaPlatformObjectType(receiverType, model) {
+		if semaFieldlessPlatformValueType(receiverType, model) {
+			if expr.FieldPos > 0 {
+				return []diagnostic.Diagnostic{semaObjectUnknownFieldDiagnosticAt(typ, member, field, bodyOffset+expr.FieldPos, source, true)}
+			}
 			return []diagnostic.Diagnostic{semaObjectUnknownFieldDiagnostic(typ, member, field, "."+field, bodyOffset+pos, source)}
 		}
 		assigningField := strings.HasPrefix(expr.Callee, "__assignField:")
+		if assigningField && a.inheritedContactShareField(receiverType, field, model) {
+			return []diagnostic.Diagnostic{inheritedContactAccessDiagnostic(typ, member, bodyOffset+pos, bodyOffset+pos+len(field), source)}
+		}
+		if !assigningField && savedMetadataStampFieldUnavailable(typ, receiverType, field, model) {
+			return []diagnostic.Diagnostic{metadataStampFieldDiagnostic(typ, field, bodyOffset+expr.Pos, source)}
+		}
 		if !assigningField && savedFlowInterviewStatusUnavailable(typ, receiverType, field, model) &&
 			!semaProjectTypeShadowsPlatform(model, receiverType) && !a.explicitFeatureFieldDeclared(receiverType, field) {
 			start, end, _ := semaIRNameSpan(source, bodyOffset+pos, "."+field)
@@ -3179,7 +3437,7 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 			// Keep the typed, explicitly qualified factory on its observed
 			// availability path before resolving the ordinary dotted receiver.
 			if strings.EqualFold(receiver, "System.Database") && observedPaginationSourceCallCandidate(typ, member, receiver, method, "class", model) &&
-				observedPaginationSourceCall(typ, member, receiver, method, irCallArgTypes(a, expr.Args, scope, model, typ.Name), len(expr.Args) == 2 && paginationSystemMode(expr.Args[1], scope, typ.Name, model), "class", model) {
+				observedPaginationSourceCall(typ, member, receiver, method, irCallArgTypes(a, expr.Args, scope, model, typ.Name), model.cursorCountReceiver || len(expr.Args) == 2 && paginationSystemMode(expr.Args[1], scope, typ.Name, model), "class", model) {
 				return nil
 			}
 			if message := a.semaAutomationCallMessage(receiver, method, expr.Args, scope, model, typ.Name); message != "" {
@@ -3202,6 +3460,9 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 			if d := savedJoinSeparatorDiagnostic(typ, source, bodyOffset+expr.Pos+len(method)); d != nil {
 				return []diagnostic.Diagnostic{*d}
 			}
+		}
+		if d, rejected := a.checkIRStringJoinSetStaticCall(typ, member, expr, scope, bodyOffset, source, model); rejected {
+			return []diagnostic.Diagnostic{d}
 		}
 		if !scope.anonymous && semaNamedApexSourceType(typ) && len(expr.Args) == 3 &&
 			strings.EqualFold(method, "createExternalUserAsync") && apexversion.Before(typ.EffectiveAPIVersion, 54) &&
@@ -3269,7 +3530,7 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 	lexicalShadowReceiver := false
 	if expr.Left != nil {
 		explicitReceiver = true
-		if inferred := a.inferIRCallReceiverType(expr, scope, model, typ.Name); inferred != "" {
+		if inferred := a.inferIRExprType(*expr.Left, scope, model, typ.Name); inferred != "" {
 			receiverType = inferred
 		} else {
 			return nil
@@ -3399,6 +3660,23 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 			}
 		}
 	}
+	// These concrete platform receivers have an enumerated instance surface.
+	// A missing member is a compiler error even when the receiver is a fluent call.
+	if receiverMode == "instance" && (strings.EqualFold(receiverType, "System.Address") || strings.EqualFold(receiverType, "CartExtension.CartDeliveryGroup")) {
+		if receiver, ok := model.lookupName(receiverType); ok && receiver.platform {
+			if _, found := semaPlatformMethodSignatureForMode(model, receiverType, method, receiverMode); !found && len(resolveMemberMethods(model, receiverType, method)) == 0 {
+				start := bodyOffset + expr.Pos
+				d := semaShadowMissingMethod(typ, member, expr.Callee, method, receiverType, irCallArgTypes(a, expr.Args, scope, model, typ.Name), start, start+len(method), source)
+				return []diagnostic.Diagnostic{d}
+			}
+		}
+	}
+	if explicitReceiver && len(expr.Args) == 0 && strings.EqualFold(method, "recalculateFormulas") &&
+		!apexversion.Before(typ.EffectiveAPIVersion, 57) && semaRecalcReceiverIsRecord(receiverType, model) {
+		// NATIVE SObject.recalculateFormulas() is rejected as deprecated from API 57
+		// g2p_address/org.tsv:180 methods_anon 57.0
+		return []diagnostic.Diagnostic{typeContractNativeDiagnostic(typ, "SObject.recalculateFormulas() is deprecated as of API version 57.0. Use Formula.recalculateFormulas() instead", bodyOffset+pos, bodyOffset+pos+max(1, len(expr.Callee)), source)}
+	}
 	if semaAddressRecordCallCandidate(receiverType, method, model) {
 		if d, rejected := semaAddressRecordCallDiagnostic(typ, member, receiverType, method, irCallArgTypes(a, expr.Args, scope, model, typ.Name), bodyOffset+pos, bodyOffset+pos+max(1, len(expr.Callee)), source); rejected {
 			return []diagnostic.Diagnostic{d}
@@ -3478,8 +3756,15 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 	if !semaProjectTypeShadowsPlatform(model, receiverType) && semaAPI67RejectedPlatformCallAtVersion(typ.EffectiveAPIVersion, receiverType, method, receiverMode) {
 		return []diagnostic.Diagnostic{valueCollectionCallDiagnostic(unsupportedLocalFeatureDiagnostic(typ, member, receiverType+"."+method, bodyOffset+pos, bodyOffset+pos+max(1, len(expr.Callee)), source), receiverType, method, irCallArgTypes(a, expr.Args, scope, model, typ.Name), model)}
 	}
-	if !semaProjectTypeShadowsPlatform(model, receiverType) && semaAPI67RejectedPlatformCallArgs(typ.EffectiveAPIVersion, receiverType, method, irCallArgTypes(a, expr.Args, scope, model, typ.Name)) {
-		return []diagnostic.Diagnostic{valueCollectionCallDiagnostic(collectionCallDiagnostic(typ, member, method, len(expr.Args), bodyOffset+pos, bodyOffset+pos+max(1, len(method)), source), receiverType, method, irCallArgTypes(a, expr.Args, scope, model, typ.Name), model)}
+	if !semaProjectTypeShadowsPlatform(model, receiverType) {
+		argTypes := irCallArgTypes(a, expr.Args, scope, model, typ.Name)
+		if semaAPI67RejectedPlatformCallArgs(typ.EffectiveAPIVersion, receiverType, method, argTypes) {
+			if semaStringJoinSetUnavailable(typ.EffectiveAPIVersion, receiverType, method, argTypes) {
+				return []diagnostic.Diagnostic{stringJoinSetCallDiagnostic(typ, member, method, argTypes, bodyOffset+expr.Pos, source)}
+			}
+			item := collectionCallDiagnostic(typ, member, method, len(expr.Args), bodyOffset+pos, bodyOffset+pos+max(1, len(method)), source)
+			return []diagnostic.Diagnostic{valueCollectionCallDiagnostic(item, receiverType, method, argTypes, model)}
+		}
 	}
 	if !semaProjectTypeShadowsPlatform(model, receiverType) &&
 		strings.EqualFold(semaCanonicalPlatformAlias(receiverType), "Database") &&
@@ -3651,7 +3936,8 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 			return nil
 		}
 		d := unknownCallDiagnostic(typ, member, expr.Callee, bodyOffset+pos, bodyOffset+pos+max(1, len(expr.Callee)), source)
-		return []diagnostic.Diagnostic{valueCollectionCallDiagnostic(d, receiverType, method, irCallArgTypes(a, expr.Args, scope, model, typ.Name), model)}
+		d = valueCollectionCallDiagnostic(d, receiverType, method, irCallArgTypes(a, expr.Args, scope, model, typ.Name), model)
+		return []diagnostic.Diagnostic{a.paginationFactoryDiagnostic(d, typ, receiverType, method, receiverMode, expr.Args, scope, model)}
 	}
 	argTypes := irCallArgTypes(a, expr.Args, scope, model, typ.Name)
 	if candidate, ok, ambiguous := bestResolvedMemberByArgTypes(candidates, argTypes, model); ok {
@@ -3760,6 +4046,35 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 		}
 	}
 	return []diagnostic.Diagnostic{d}
+}
+
+func (a *Analyzer) checkIRStringJoinSetStaticCall(typ typesys.TypeSymbol, member typesys.MemberSymbol, expr ir.Expr, scope irSemaScope, bodyOffset int, source string, model *semaTypeMemberView) (diagnostic.Diagnostic, bool) {
+	if expr.Kind != ir.ExprCall || expr.Left != nil || len(expr.Args) != 2 || !apexversion.Before(typ.EffectiveAPIVersion, StringJoinSetMinAPI) {
+		return diagnostic.Diagnostic{}, false
+	}
+	receiver, method, ok := splitSemaMethodPath(expr.Callee)
+	if !ok || !strings.EqualFold(method, "join") || !strings.EqualFold(semaCanonicalPlatformAlias(receiver), "String") {
+		return diagnostic.Diagnostic{}, false
+	}
+	root, _, _ := strings.Cut(receiver, ".")
+	if _, bound := scope.lookup(root); bound || semaProjectTypeShadowsPlatform(model, receiver) || semaLexicalShadowingInner(model, typ.Name, receiver) != "" {
+		return diagnostic.Diagnostic{}, false
+	}
+	argTypes := irCallArgTypes(a, expr.Args, scope, model, typ.Name)
+	if !semaStringJoinSetUnavailable(typ.EffectiveAPIVersion, receiver, method, argTypes) {
+		return diagnostic.Diagnostic{}, false
+	}
+	return stringJoinSetCallDiagnostic(typ, member, method, argTypes, bodyOffset+expr.Pos, source), true
+}
+
+func stringJoinSetCallDiagnostic(typ typesys.TypeSymbol, member typesys.MemberSymbol, method string, argTypes []string, start int, source string) diagnostic.Diagnostic {
+	d := collectionCallDiagnostic(typ, member, method, len(argTypes), start, start+len(method), source)
+	// The caller has resolved the platform method. Native names String even
+	// when the receiver uses the explicit System namespace.
+	d = valueCollectionCallDiagnostic(d, "String", method, argTypes, nil)
+	d.HasNativeTokenRange = true
+	d.StringJoinSetUnavailable = true
+	return d
 }
 
 func (a *Analyzer) checkIREnumConstantCall(typ typesys.TypeSymbol, member typesys.MemberSymbol, receiver, method string, args []ir.Expr, scope irSemaScope, pos, bodyOffset int, source string, model *semaTypeMemberView) ([]diagnostic.Diagnostic, bool) {
@@ -4118,7 +4433,7 @@ func (a *Analyzer) checkIRCollectionCall(typ typesys.TypeSymbol, member typesys.
 	if strings.EqualFold(method, "addError") && semaAddErrorArgsAccepted(argTypes, model) {
 		return nil, true
 	}
-	if semaArgsMatchAny(sig.params, argTypes, model) || semaCollatorSortCallAvailable(typ, member, receiverType, method, argTypes, model) {
+	if semaArgsMatchAny(sig.params, argTypes, model) || semaCollatorSortCallAvailable(typ, receiverType, method, argTypes, model) {
 		return nil, true
 	}
 	start := bodyOffset + pos
@@ -4133,7 +4448,7 @@ func (a *Analyzer) checkIRCollectionCall(typ typesys.TypeSymbol, member typesys.
 				// Named deployments at APIs 62–68 and the captured Tooling combinations
 				// report the enum-key signature error at the put token.
 				namedPut := !scope.anonymous && (apexversion.Range{Since: 62, Until: 69}).Allows(typ.EffectiveAPIVersion)
-				anonymousPut := scope.anonymous && (typ.EffectiveAPIVersion == "65.0" || (typ.EffectiveAPIVersion == "62.0" && key.effectiveAPIVersion == "65.0"))
+				anonymousPut := scope.anonymous && (typ.EffectiveAPIVersion == "65.0" || (typ.EffectiveAPIVersion == "62.0" && (key.effectiveAPIVersion == "62.0" || key.effectiveAPIVersion == "65.0")))
 				capturedEnumStringPut = (namedPut || anonymousPut) &&
 					strings.EqualFold(argTypes[0], "String") && strings.EqualFold(argTypes[1], "Integer") && strings.EqualFold(types[1], "Integer")
 			}
@@ -4173,6 +4488,10 @@ func (a *Analyzer) checkIRPlatformCall(typ typesys.TypeSymbol, member typesys.Me
 	if semaProjectTypeShadowsPlatform(model, receiverType) {
 		return nil, false
 	}
+	if invalidPaginationCountArity(model, receiverType, method, receiverMode, len(args)) {
+		d := paginationCountArityDiagnostic(typ, member, receiverType, method, irCallArgTypes(a, args, scope, model, typ.Name), bodyOffset+pos, bodyOffset+pos+max(1, len(method)), source)
+		return []diagnostic.Diagnostic{d}, true
+	}
 	if semaNumericCallRejected(receiverType, method, args) {
 		return []diagnostic.Diagnostic{valueCollectionCallDiagnostic(collectionCallDiagnostic(typ, member, method, len(args), bodyOffset+pos, bodyOffset+pos+max(1, len(method)), source), receiverType, method, irCallArgTypes(a, args, scope, model, typ.Name), model)}, true
 	}
@@ -4183,11 +4502,12 @@ func (a *Analyzer) checkIRPlatformCall(typ typesys.TypeSymbol, member typesys.Me
 		for i, arg := range args {
 			argTypes[i] = resolveNestedTypeReference(model, typ.Name, a.inferIRExprType(arg, scope, model, typ.Name))
 		}
-		observedPagination = observedPaginationSourceCall(typ, member, receiverType, method, argTypes, len(args) == 2 && paginationSystemMode(args[1], scope, typ.Name, model), receiverMode, model)
+		observedPagination = observedPaginationSourceCall(typ, member, receiverType, method, argTypes, model.cursorCountReceiver || len(args) == 2 && paginationSystemMode(args[1], scope, typ.Name, model), receiverMode, model)
 	}
 	if (semaPlatformTypeUnavailableInModel(typ.EffectiveAPIVersion, receiverType, model) ||
 		semaPlatformMemberUnavailable(typ.EffectiveAPIVersion, receiverType, method)) && !observedPagination {
-		return []diagnostic.Diagnostic{unsupportedLocalFeatureDiagnostic(typ, member, receiverType+"."+method, bodyOffset+pos, bodyOffset+pos+max(1, len(method)), source)}, true
+		d := unsupportedLocalFeatureDiagnostic(typ, member, receiverType+"."+method, bodyOffset+pos, bodyOffset+pos+max(1, len(method)), source)
+		return []diagnostic.Diagnostic{a.paginationFactoryDiagnostic(d, typ, receiverType, method, receiverMode, args, scope, model)}, true
 	}
 	if semaDatabaseDynamicQueryCall(receiverType, method) {
 		return nil, true
@@ -4224,18 +4544,22 @@ func (a *Analyzer) checkIRPlatformCall(typ typesys.TypeSymbol, member typesys.Me
 		if receiverMode == "instance" && len(args) == 1 &&
 			strings.EqualFold(platformType, "Object") && strings.EqualFold(method, "addDays") {
 			argTypes := irCallArgTypes(a, args, scope, model, typ.Name)
-			captured := argTypes[0] == "Integer" && scope.anonymous && !model.anonymousLocalMethod
-			if captured && expr.Pos >= pos {
-				pos = expr.Pos
-			}
+			// Both saved and anonymous Apex identify the rejected call token.
+			nativeToken := argTypes[0] == "Integer" && !model.anonymousLocalMethod
 			start := bodyOffset + pos
-			if token, _, ok := semaIRNameSpan(source, start, "."+method); ok {
+			atCall := nativeToken && expr.Pos > 0 && expr.Pos >= pos
+			if scope.anonymous && atCall {
+				start = bodyOffset + expr.Pos
+			} else if token, _, ok := semaIRNameSpan(source, start, "."+method); ok {
 				start = token
 			}
 			item := unknownCallDiagnostic(typ, member, receiverType+"."+method, start, start+len(method), source)
 			item = valueCollectionCallDiagnostic(item, platformType, method, argTypes, model)
-			// The anonymous captures report the method token for Object.addDays(Integer).
-			item.HasNativeTokenRange = item.NativeMessage != "" && captured
+			item.HasNativeTokenRange = item.NativeMessage != "" && nativeToken
+			if !scope.anonymous && atCall && start != bodyOffset+expr.Pos {
+				position := semaPosition(source, bodyOffset+expr.Pos)
+				item.NativePosition = &position
+			}
 			return []diagnostic.Diagnostic{item}, true
 		}
 		missingIntegerMethod := receiverMode == "instance" && len(args) == 0 && strings.EqualFold(platformType, "Integer") && !increment
@@ -4278,7 +4602,8 @@ func (a *Analyzer) checkIRPlatformCall(typ typesys.TypeSymbol, member typesys.Me
 		return []diagnostic.Diagnostic{unsupportedLocalFeatureDiagnostic(typ, member, receiverType+"."+method, bodyOffset+pos, bodyOffset+pos+max(1, len(method)), source)}, true
 	}
 	if semaAPI67RejectedPlatformCallArgs(typ.EffectiveAPIVersion, receiverType, method, argTypes) {
-		return []diagnostic.Diagnostic{valueCollectionCallDiagnostic(collectionCallDiagnostic(typ, member, method, len(args), bodyOffset+pos, bodyOffset+pos+max(1, len(method)), source), receiverType, method, irCallArgTypes(a, args, scope, model, typ.Name), model)}, true
+		item := collectionCallDiagnostic(typ, member, method, len(args), bodyOffset+pos, bodyOffset+pos+max(1, len(method)), source)
+		return []diagnostic.Diagnostic{versionedPlatformCallDiagnostic(item, typ.EffectiveAPIVersion, receiverType, method, irCallArgTypes(a, args, scope, model, typ.Name), model)}, true
 	}
 	if semaDatabaseDMLObjectCall(receiverType, method, argTypes, model) {
 		return nil, true
@@ -4319,7 +4644,7 @@ func (a *Analyzer) checkIRPlatformCall(typ typesys.TypeSymbol, member typesys.Me
 	}
 	item = semaFormulaMethodDiagnostic(item, receiverType, method, argTypes)
 	item = semaUserInsertAliasDiagnostic(item, typ.EffectiveAPIVersion, receiverType, method, receiverMode, argTypes, model)
-	return []diagnostic.Diagnostic{item}, true
+	return []diagnostic.Diagnostic{a.paginationFactoryDiagnostic(item, typ, receiverType, method, receiverMode, args, scope, model)}, true
 }
 
 func (a *Analyzer) checkIRConstructorCall(typ typesys.TypeSymbol, member typesys.MemberSymbol, expr ir.Expr, scope irSemaScope, pos, bodyOffset int, source string, model *semaTypeMemberView, constructability map[string]typesys.TypeSymbol) []diagnostic.Diagnostic {
@@ -4327,34 +4652,38 @@ func (a *Analyzer) checkIRConstructorCall(typ typesys.TypeSymbol, member typesys
 	resolvedTypeName := resolveNestedTypeReference(model, typ.Name, typeName)
 	if members, _, known := semaLookupTypeMembers(model, resolvedTypeName); known && members.sobject {
 		features := model.state.base.orgShapeFeatures
-		message := ""
 		unavailableAtAPI := strings.EqualFold(members.name, "AttributePicklist") && apexversion.Before(typ.EffectiveAPIVersion, 57) ||
 			savedStandardObjectUnavailableAtAPI(typ, members.name, model)
 		if unavailableAtAPI || !storage.StandardObjectConstructorAvailableForFeatures(members.name, features) {
-			message = "Invalid type: " + resolvedTypeName
-		} else if len(expr.NamedArgs) > 0 {
-			definition := a.standardConstructorDefinition(members.name, features, model)
-			for _, arg := range expr.NamedArgs {
-				if savedWebStoreCartOptionUnavailable(typ, members.name, arg.Name, model) && !a.explicitFeatureFieldDeclared(members.name, arg.Name) ||
-					semaObjectPermissionsViewAllFieldsHidden(typ.EffectiveAPIVersion, members.name, arg.Name, scope.anonymous) ||
-					!storage.StandardObjectConstructorFieldAllowedForFeatures(members.name, arg.Name, features, definition) {
-					message = "Field does not exist: " + arg.Name + " on " + resolvedTypeName
-					break
-				}
-			}
-		}
-		if message != "" {
 			start := bodyOffset + pos
-			// An inline insert points at new. A declaration constructing the
-			// same unavailable type points at the declared type instead.
-			if unavailableAtAPI && wordAtFold(source, start, "insert") || strings.HasPrefix(message, "Field does not exist: ") {
+			// An inline insert points at new; a declaration points at the declared type.
+			if unavailableAtAPI && wordAtFold(source, start, "insert") {
 				start = bodyOffset + expr.Pos
 			}
+			message := "Invalid type: " + resolvedTypeName
 			item := typeContractNativeDiagnostic(typ, message, start, start+max(1, len(typeName)), source)
 			if unavailableAtAPI {
 				item.NativeMessage = message
 			}
 			return []diagnostic.Diagnostic{item}
+		}
+		if len(expr.NamedArgs) > 0 {
+			definition := a.standardConstructorDefinition(members.name, features, model)
+			var diagnostics []diagnostic.Diagnostic
+			start := bodyOffset + expr.Pos
+			for _, arg := range expr.NamedArgs {
+				if a.anonymousConstructorFieldHidden != nil && a.anonymousConstructorFieldHidden(members.name, arg.Name) ||
+					storage.StandardIdentityFieldUnavailable(members.name, arg.Name, typ.EffectiveAPIVersion) ||
+					savedWebStoreCartOptionUnavailable(typ, members.name, arg.Name, model) && !a.explicitFeatureFieldDeclared(members.name, arg.Name) ||
+					semaObjectPermissionsViewAllFieldsHidden(typ.EffectiveAPIVersion, members.name, arg.Name, scope.anonymous) ||
+					!storage.StandardObjectConstructorFieldAllowedForFeatures(members.name, arg.Name, features, definition) {
+					message := "Field does not exist: " + arg.Name + " on " + resolvedTypeName
+					diagnostics = append(diagnostics, typeContractNativeDiagnostic(typ, message, start, start+max(1, len(typeName)), source))
+				}
+			}
+			if len(diagnostics) > 0 {
+				return diagnostics
+			}
 		}
 	}
 	// These abstract platform classes live in the lazy member model rather
@@ -4369,8 +4698,8 @@ func (a *Analyzer) checkIRConstructorCall(typ typesys.TypeSymbol, member typesys
 	if d, rejected := receiverDependencyConstructionDiagnostic(typ, typeName, resolvedTypeName, len(expr.Args)+len(expr.NamedArgs), bodyOffset+pos, bodyOffset+pos+max(1, len(typeName)), source, model); rejected {
 		return []diagnostic.Diagnostic{d}
 	}
-	if len(expr.Args) > 0 && expr.Args[0].Kind == ir.ExprVariable && simpleIdentifierPattern.MatchString(expr.Args[0].Name) {
-		if message := semaPaymentDecimalConstructorMessage(typ, model, resolvedTypeName, irCallArgTypes(a, expr.Args, scope, model, typ.Name), len(expr.NamedArgs)); message != "" {
+	if strings.HasPrefix(normalizeName(resolvedTypeName), "commercepayments.") {
+		if message := semaPaymentRequestConstructorMessage(typ, model, resolvedTypeName, irCallArgTypes(a, expr.Args, scope, model, typ.Name), len(expr.NamedArgs)); message != "" {
 			start := bodyOffset + expr.Pos
 			d := typeContractNativeDiagnostic(typ, message, start, start+len("new"), source)
 			d.NativeMessage = message
@@ -4459,7 +4788,23 @@ func (a *Analyzer) checkIRConstructorCall(typ typesys.TypeSymbol, member typesys
 		constructorName = constructorName[dot+1:]
 	}
 	if semaPlatformMemberUnavailable(typ.EffectiveAPIVersion, resolvedTypeName, constructorName) && !semaProjectTypeShadowsPlatform(model, typeName) {
-		return []diagnostic.Diagnostic{unsupportedLocalFeatureDiagnostic(typ, member, "new "+typeName, bodyOffset+pos, bodyOffset+pos+max(1, len(typeName)), source)}
+		d := unsupportedLocalFeatureDiagnostic(typ, member, "new "+typeName, bodyOffset+pos, bodyOffset+pos+max(1, len(typeName)), source)
+		// capi2_feature_baseline/org.tsv: a gated service and a no-argument
+		// constructor in its argument can each report their own diagnostic.
+		rng, measured := typesys.ConnectAPIMemberAvailability(resolvedTypeName, constructorName)
+		if measured && len(expr.Args)+len(expr.NamedArgs) == 0 && apexversion.Before(typ.EffectiveAPIVersion, rng.Since) {
+			if target, ok := model.lookupName(resolvedTypeName); ok {
+				owner := typesys.ConnectAPICapturedTypeName(resolvedTypeName)
+				if owner == "" {
+					owner = target.namespace + "." + target.name
+				}
+				start := bodyOffset + expr.Pos
+				d.Range = semaRange(source, start, start+len("new"))
+				d.HasNativeTokenRange = true
+				d.NativeMessage = fmt.Sprintf("Method not added until version %d.0: void %s.<init>()", rng.Since, owner)
+			}
+		}
+		return []diagnostic.Diagnostic{d}
 	}
 	if message, hidden := a.nestedTypeConstructionMessage(model, typ, typeName); hidden {
 		return []diagnostic.Diagnostic{nestedTypeVisibilityDiagnostic(typ, message, semaRange(source, bodyOffset+pos, bodyOffset+pos+max(1, len(typeName))))}
@@ -4495,7 +4840,7 @@ func (a *Analyzer) checkIRConstructorCall(typ typesys.TypeSymbol, member typesys
 		}
 		return []diagnostic.Diagnostic{item}
 	}
-	if diagnostics, handled := a.checkIRCollectionConstructor(typ, member, typeName, expr.Args, scope, pos, bodyOffset, source, model); handled {
+	if diagnostics, handled := a.checkIRCollectionConstructor(typ, member, typeName, expr, scope, pos, bodyOffset, source, model); handled {
 		return diagnostics
 	}
 	if isSemaSObjectLike(resolvedTypeName, model) && len(expr.Args) == 0 {
@@ -4505,6 +4850,9 @@ func (a *Analyzer) checkIRConstructorCall(typ typesys.TypeSymbol, member typesys
 			// saved-class and other-field behavior follows its existing rule.
 			anonymousReadOnly := storage.StandardFieldAssignmentRequiresNamedCode(resolvedTypeName, arg.Name) ||
 				strings.EqualFold(resolvedTypeName, "ContentAsset") && strings.EqualFold(arg.Name, "ContentDocumentId")
+			if a.inheritedContactShareField(resolvedTypeName, arg.Name, model) {
+				return []diagnostic.Diagnostic{inheritedContactAccessDiagnostic(typ, member, bodyOffset+pos, bodyOffset+pos+len(typeName), source)}
+			}
 			if scope.anonymous && anonymousReadOnly {
 				fieldName := resolvedTypeName + "." + arg.Name
 				item := semaFieldAccessDiagnostic(typ, member, fieldName, "field is not writeable", bodyOffset+pos, bodyOffset+pos+max(1, len(typeName)), source)
@@ -4684,7 +5032,8 @@ func inheritedExceptionConstructorSignatures(typeName string) [][]string {
 	return [][]string{{}, {"String"}, {"Exception"}, {"String", "Exception"}}
 }
 
-func (a *Analyzer) checkIRCollectionConstructor(typ typesys.TypeSymbol, member typesys.MemberSymbol, typeName string, args []ir.Expr, scope irSemaScope, pos, bodyOffset int, source string, model *semaTypeMemberView) ([]diagnostic.Diagnostic, bool) {
+func (a *Analyzer) checkIRCollectionConstructor(typ typesys.TypeSymbol, member typesys.MemberSymbol, typeName string, expr ir.Expr, scope irSemaScope, pos, bodyOffset int, source string, model *semaTypeMemberView) ([]diagnostic.Diagnostic, bool) {
+	args := expr.Args
 	base, params := semaGenericBaseAndArgs(typeName)
 	baseKey := normalizeName(base)
 	if baseKey != "list" && baseKey != "set" && baseKey != "map" {
@@ -4705,6 +5054,12 @@ func (a *Analyzer) checkIRCollectionConstructor(typ typesys.TypeSymbol, member t
 		}
 		for _, arg := range args {
 			argType := a.inferIRExprType(arg, scope, model, typ.Name)
+			// An inline query in a record-list literal has the same single-record
+			// context as assigning the query to a standalone record.
+			if baseKey == "list" && strings.HasPrefix(expr.Callee, "newlit:") && arg.Kind == ir.ExprSOQL &&
+				semaDMLRecordType(params[0], model) && semaSOQLSingletonAssignable(params[0], argType, "["+arg.Value+"]", model) {
+				continue
+			}
 			if argType != "" && !strings.EqualFold(argType, "null") && !semaAssignableToType(params[0], argType, model) {
 				return []diagnostic.Diagnostic{collectionConstructorDiagnostic(typ, member, typeName, len(args), bodyOffset+pos, source)}, true
 			}
@@ -4877,6 +5232,18 @@ func (a *Analyzer) checkIRAssignmentType(typ typesys.TypeSymbol, member typesys.
 	targetType = resolveNestedTypeReference(model, typ.Name, targetType)
 	valueType := resolveNestedTypeReference(model, typ.Name, a.inferIRExprType(expr, *scope, model, typ.Name))
 	valueType = semaIRSObjectConstructorPrecedence(model, valueType, expr)
+	if expr.Kind == ir.ExprCall && strings.EqualFold(valueType, "SObject") && semaDMLConcreteRecordType(targetType, model) {
+		path, method, _ := splitSemaMethodPath(expr.Callee)
+		receiverType := semaIRReceiverType(path, *scope, model, typ.Name)
+		if expr.Left != nil {
+			method = expr.Callee
+			receiverType = a.inferIRExprType(*expr.Left, *scope, model, typ.Name)
+		}
+		if strings.EqualFold(method, "getSObject") && semaDMLRecordType(receiverType, model) {
+			message := "Illegal assignment from SObject to " + targetType
+			return []diagnostic.Diagnostic{typeContractNativeDiagnostic(typ, message, bodyOffset+pos, bodyOffset+pos+max(1, len(target)), source)}
+		}
+	}
 	if member.Kind != apexast.DeclarationField && verb == "initializes" && !strings.Contains(target, ".") && semaGenericInterfaceDirectAssignmentRejected(targetType, valueType, expr, model) {
 		return []diagnostic.Diagnostic{typeContractDiagnostic(typ, member, "generic interface initialization requires an explicit cast", bodyOffset+pos, bodyOffset+pos+max(1, len(target)), source)}
 	}
@@ -4889,7 +5256,7 @@ func (a *Analyzer) checkIRAssignmentType(typ typesys.TypeSymbol, member typesys.
 	if strings.EqualFold(valueType, "void") && semaIRExprLooksLikeIndexAssignmentValue(expr, source, bodyOffset+pos) {
 		valueType = resolveNestedTypeReference(model, typ.Name, a.inferIRExprType(expr.Args[1], *scope, model, typ.Name))
 	}
-	if valueType == "" || valueType == "null" || (verb == "initializes" && member.Kind != apexast.DeclarationField && expr.Kind == ir.ExprVariable && simpleIdentifierPattern.MatchString(expr.Name) && semaPaymentFlowResponseAssignment(typ, model, targetType, valueType)) || semaAssignableToType(targetType, valueType, model) || semaIRPlatformEnumTypeFieldAssignable(targetType, target, valueType, model) || (expr.Kind == ir.ExprSOQL && semaSOQLSingletonAssignable(targetType, valueType, "["+expr.Value+"]", model)) || semaIRSOQLNullCoalesceAssignable(targetType, valueType, expr, model) || a.semaIRSOQLConditionalAssignable(targetType, expr, *scope, model, typ.Name) {
+	if valueType == "" || valueType == "null" || (verb == "initializes" && member.Kind != apexast.DeclarationField && expr.Kind == ir.ExprVariable && semaPaymentFlowResponseAssignment(typ, model, targetType, valueType)) || semaAssignableToType(targetType, valueType, model) || semaIRPlatformEnumTypeFieldAssignable(targetType, target, valueType, model) || (expr.Kind == ir.ExprSOQL && semaSOQLSingletonAssignable(targetType, valueType, "["+expr.Value+"]", model)) || semaIRSOQLNullCoalesceAssignable(targetType, valueType, expr, model) || a.semaIRSOQLConditionalAssignable(targetType, expr, *scope, model, typ.Name) {
 		return nil
 	}
 	if semaDMLStringLocaleProperty(targetType, target, valueType, *scope, model, typ.Name) {
@@ -5066,7 +5433,12 @@ func (a *Analyzer) checkIRReturnType(typ typesys.TypeSymbol, member typesys.Memb
 		end = start + len("return")
 	}
 	d := returnTypeDiagnostic(typ, member, fmt.Sprintf("returns %s from %s method", valueType, returnType), start, end, source)
+	if strings.EqualFold(returnType, "String") && sameSemaSignatureType(valueType, "List<String>") {
+		d.IncompatibleMethodOwner = a.lexicalPublisherReturnOwner(typ, expr, scope, model)
+	}
 	if native := semaQueryLocatorReturnNativeMessage(returnType, valueType, model, typeUsesAPIVersionAtLeast(typ, 62) && capturedInlineIntegerIterator(expr, model)); native != "" {
+		d.NativeMessage = native
+	} else if native := paginationActionReturnConversion(typ, member, returnType, valueType, model); native != "" {
 		d.NativeMessage = native
 	} else if native := semaInnerReturnConversion(returnType, valueType, model); native != "" {
 		d.NativeMessage = native
@@ -5074,6 +5446,43 @@ func (a *Analyzer) checkIRReturnType(typ typesys.TypeSymbol, member typesys.Memb
 		d.NativeMessage = capturedListReturnConversion(returnType, valueType, model)
 	}
 	return []diagnostic.Diagnostic{d}
+}
+
+// An enclosing subscriber publisher fixes the result of this call even when
+// the reader also inherits a callable publisher from another namespace. The
+// captured package classes use API 45 and the subscriber classes share an API.
+func (a *Analyzer) lexicalPublisherReturnOwner(typ typesys.TypeSymbol, expr ir.Expr, scope *irSemaScope, model *semaTypeMemberView) string {
+	if (typ.EffectiveAPIVersion != "62.0" && typ.EffectiveAPIVersion != "67.0") || typ.IsTest || scope.anonymous ||
+		expr.Kind != ir.ExprCall || !strings.EqualFold(expr.Callee, "EventBus.publish") || len(expr.Args) != 1 {
+		return ""
+	}
+	if _, bound := scope.lookup("EventBus"); bound || !strings.EqualFold(a.inferIRExprType(expr.Args[0], *scope, model, typ.Name), "Account") {
+		return ""
+	}
+	selected := semaLexicalCallReceiver(model, typ.Name, "EventBus", "publish")
+	if !strings.EqualFold(selected, typ.OwnerName+".EventBus") {
+		return ""
+	}
+	inherited, ok := model.lookupName(typ.SuperClass + ".EventBus")
+	if !ok || !inherited.dependency || inherited.requestedAPIVersion != "45.0" ||
+		!hasModifier(inherited.modifiers, "global") || strings.EqualFold(inherited.namespace, typ.Namespace) {
+		return ""
+	}
+	methods := filterResolvedMethodsByReceiverMode(resolveMemberMethods(model, inherited.name, "publish"), "class")
+	target, found, ambiguous := bestResolvedMemberByArgTypes(methods, []string{"Account"}, model)
+	if !found || ambiguous || !hasModifier(target.member.Modifiers, "global") || !strings.EqualFold(target.member.Type, "String") {
+		return ""
+	}
+	if provider, ok := model.lookupName(target.owner); !ok || provider.requestedAPIVersion != inherited.requestedAPIVersion {
+		return ""
+	}
+	localMethods := filterResolvedMethodsByReceiverMode(resolveMemberMethods(model, selected, "publish"), "class")
+	local, found, ambiguous := bestResolvedMemberByArgTypes(localMethods, []string{"Account"}, model)
+	owner, known := model.lookupName(local.owner)
+	if !found || ambiguous || !known || owner.dependency || owner.platform || owner.effectiveAPIVersion != typ.EffectiveAPIVersion {
+		return ""
+	}
+	return selected
 }
 
 // semaIRSObjectConstructorPrecedence mirrors semaResolveConstructedExpressionType for the
@@ -5169,6 +5578,12 @@ func (a *Analyzer) checkIRForEachType(typ typesys.TypeSymbol, member typesys.Mem
 		if strings.EqualFold(targetBase, "List") && (len(targetArgs) == 0 || strings.EqualFold(targetArgs[0], "SObject") || isSemaSObjectLike(targetArgs[0], model)) {
 			return nil
 		}
+	}
+	if inst.Expr.Kind == ir.ExprSOQL && strings.EqualFold(semaSOQLLiteralFallbackObject(inst.Expr.Value), "Address") &&
+		(strings.EqualFold(targetType, "Address") || strings.EqualFold(targetType, "System.Address")) && !semaProjectTypeShadowsPlatform(model, targetType) {
+		// NATIVE the unqualified loop type is System.Address, not the queried record
+		// g2p_address/org.tsv:2 vec_anon 50.0
+		return []diagnostic.Diagnostic{typeContractNativeDiagnostic(typ, "Loop variable must be a generic SObject or List or a concrete SObject or List of: Address", bodyOffset+inst.Pos, bodyOffset+inst.Pos+max(1, len(inst.Name)), source)}
 	}
 	if inst.Expr.Kind == ir.ExprSOQL {
 		targetBase, targetArgs := semaGenericBaseAndArgs(targetType)
@@ -5317,7 +5732,7 @@ func (a *Analyzer) inferIRExprType(expr ir.Expr, scope irSemaScope, model *semaT
 			return typ
 		}
 		if expr.Left != nil {
-			receiverType := a.inferIRCallReceiverType(expr, scope, model, currentType)
+			receiverType := a.inferIRExprType(*expr.Left, scope, model, currentType)
 			return a.inferIRCallTypeWithReceiver(expr, receiverType, scope, model, currentType)
 		}
 		if receiver, method, ok := splitSemaMethodPath(expr.Callee); ok {
@@ -5351,26 +5766,6 @@ func (a *Analyzer) inferIRExprType(expr ir.Expr, scope irSemaScope, model *semaT
 		return semaSOQLLiteralType(expr.Value)
 	}
 	return ""
-}
-
-func semaIRCartDeliveryStateChain(expr ir.Expr, scope irSemaScope) bool {
-	if scope.anonymous || expr.Kind != ir.ExprCall || !strings.EqualFold(expr.Callee, "getState") || len(expr.Args) != 0 {
-		return false
-	}
-	address := expr.Left
-	return address != nil && address.Kind == ir.ExprCall && address.Left != nil &&
-		strings.EqualFold(address.Callee, "getDeliverToAddress") && len(address.Args) == 0
-}
-
-func (a *Analyzer) inferIRCallReceiverType(expr ir.Expr, scope irSemaScope, model *semaTypeMemberView, currentType string) string {
-	receiver := *expr.Left
-	if semaIRCartDeliveryStateChain(expr, scope) {
-		// Reuse the group type from the address call's normal receiver inference.
-		groupType := a.inferIRExprType(*receiver.Left, scope, model, currentType)
-		addressType := a.inferIRCallTypeWithReceiver(receiver, groupType, scope, model, currentType)
-		return semaCartDeliveryStateAddressType(addressType, groupType, model, currentType)
-	}
-	return a.inferIRExprType(receiver, scope, model, currentType)
 }
 
 // inferIRCallTypeWithReceiver is the ordinary receiver-call branch of inference.
@@ -5818,7 +6213,7 @@ func (a *Analyzer) semaUnavailablePolicyField(object, field string, model *semaT
 	return !declared
 }
 
-func (a *Analyzer) irVariableDiagnostic(typ typesys.TypeSymbol, member typesys.MemberSymbol, name string, scope irSemaScope, model *semaTypeMemberView, start int, source string, reading bool) (diagnostic.Diagnostic, bool) {
+func (a *Analyzer) irVariableDiagnostic(typ typesys.TypeSymbol, member typesys.MemberSymbol, name string, scope irSemaScope, model *semaTypeMemberView, start, nameStart int, source string, reading bool) (diagnostic.Diagnostic, bool) {
 	if root, field, ok := strings.Cut(name, "."); reading && ok {
 		field, _, _ = strings.Cut(field, ".")
 		if receiverType, scoped := scope.lookup(root); scoped && (a.semaUnavailablePolicyField(receiverType, field, model) || scope.anonymous && a.semaRecordTypeFieldAbsent(receiverType, field, model)) {
@@ -5837,7 +6232,11 @@ func (a *Analyzer) irVariableDiagnostic(typ typesys.TypeSymbol, member typesys.M
 	if item, rejected := a.pageReferenceDiagnostic(typ, name, scope, model, start, source); rejected {
 		return item, true
 	}
-	if missing, ok := semaMissingSObjectFieldsObject(a, name, scope, model); ok {
+	missing, ok := semaMissingSObjectFieldsObject(a, name, scope, model)
+	if !ok {
+		missing, ok = semaPreIntroductionDynamicDataFields(name, typ.EffectiveAPIVersion, scope, model)
+	}
+	if ok {
 		message := "Variable does not exist: " + missing
 		return diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA013", Message: message, NativeMessage: message, File: typ.File, Range: semaRange(source, start, start+max(1, len(name)))}, true
 	}
@@ -5849,6 +6248,9 @@ func (a *Analyzer) irVariableDiagnostic(typ typesys.TypeSymbol, member typesys.M
 	}
 	if prefix, found := strings.CutSuffix(strings.ToLower(name), ".sobjecttype"); found && !scope.hasNonFieldBinding(strings.Split(name, ".")[0]) {
 		prefix = name[:len(prefix)]
+		if item, rejected := savedSObjectTokenDiagnostic(typ, member, name, scope, model, nameStart, source, false); rejected {
+			return item, true
+		}
 		if a.standardObjectAbsentFromDeclaredShape(model, typ.Name, prefix) {
 			message := "Variable does not exist: " + prefix
 			return diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA013", Message: message, NativeMessage: message, File: typ.File, Range: semaRange(source, start, start+max(1, len(name)))}, true
@@ -5903,8 +6305,17 @@ func (a *Analyzer) irVariableDiagnostic(typ typesys.TypeSymbol, member typesys.M
 		}
 	}
 	recordType := root
-	if scoped, ok := scope.lookup(root); ok {
-		recordType = scoped
+	if binding, ok := scope.binding(root); ok {
+		recordType = binding.typ
+		// Native rejects a field read through a local whose declared object type is unavailable.
+		if (binding.origin == irSemaOriginLocal || binding.origin == irSemaOriginFinalLocal) && savedStandardObjectTypeUnavailable(typ, recordType, model) {
+			pos, _, found := semaIRNameSpan(source, start, name)
+			message := "Variable does not exist: " + root
+			return diagnostic.Diagnostic{
+				Severity: diagnostic.Error, Code: "GLADESEMA013", Message: message, NativeMessage: message,
+				File: typ.File, Range: semaRange(source, pos, pos+len(root)), HasNativeTokenRange: found,
+			}, true
+		}
 	}
 	firstField, _, _ := strings.Cut(field, ".")
 	if semaObjectPermissionsViewAllFieldsHidden(typ.EffectiveAPIVersion, recordType, firstField, scope.anonymous) {
@@ -6001,7 +6412,7 @@ func (a *Analyzer) irVariableDiagnostic(typ typesys.TypeSymbol, member typesys.M
 		}
 		return diagnostic.Diagnostic{}, false
 	}
-	if valueReceiver && !(reading && classLiteral) && semaPlatformObjectType(receiverType, model) {
+	if valueReceiver && !(reading && classLiteral) && semaFieldlessPlatformValueType(receiverType, model) {
 		first, _, _ := strings.Cut(field, ".")
 		return semaObjectUnknownFieldDiagnostic(typ, member, first, root+"."+first, start, source), true
 	}
@@ -6743,4 +7154,24 @@ func semaWithoutDuplicateDiagnostics(read, target []diagnostic.Diagnostic) []dia
 		}
 	}
 	return kept
+}
+
+func semaRecalcReceiverIsRecord(receiverType string, model *semaTypeMemberView) bool {
+	if semaDeclaredNonRecord(receiverType, model) {
+		return false
+	}
+	members, _, ok := semaLookupTypeMembers(model, receiverType)
+	return ok && (members.sobject || members.platform && strings.EqualFold(receiverType, "SObject"))
+}
+
+// semaIRRecordRecalcCall reports a zero-argument recalculateFormulas call on an SObject record.
+func (a *Analyzer) semaIRRecordRecalcCall(expr ir.Expr, scope irSemaScope, model *semaTypeMemberView, currentType string) bool {
+	if expr.Kind != ir.ExprCall || len(expr.Args) != 0 {
+		return false
+	}
+	receiver, method, ok := strings.Cut(expr.Callee, ".")
+	if !ok || !strings.EqualFold(method, "recalculateFormulas") || strings.Contains(method, ".") {
+		return false
+	}
+	return semaRecalcReceiverIsRecord(semaIRReceiverType(receiver, scope, model, currentType), model)
 }

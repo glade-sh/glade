@@ -1,0 +1,1 @@
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>G2DPoint__c</fullName><displayLocationInDecimal>true</displayLocationInDecimal><label>G2D Point</label><scale>3</scale><type>Location</type></CustomField>

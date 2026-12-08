@@ -1,0 +1,45 @@
+The 342 rows in org.tsv retain the complete observation from each named Apex
+test. Each row preserves the JSON text following the OBS marker, including
+key order and whitespace.
+
+A chunk reference in the source column identifies a line in
+grid-retriage-int6/chunks at commit 5c5dde830e4d1d12ff5f9bb42af1484f826b1e01.
+Each row uses the native result at the API version recorded on that line.
+The test classes and declared companions in the version-oracle manifest match
+the corresponding files in the local conformance projects by Git blob ID.
+The BeProbe and CdcProbe manifests omit the platformEventChannelMember.
+The stopTest APProbeTest is the automated_process_user_mode fixture.
+
+A family/org.tsv reference identifies a line in the adjacent conformance
+family under internal/apextest/testdata/conformance. These isTest captures
+supply additional controls at 62.0 and 67.0.
+
+All 19 automated_process_user_mode observations also match the original
+terminal Salesforce receipts on ledger-C0 at commit
+ea672133b9e83c7ff08af582d1b806ba1c3bec69. The receipt input fingerprints,
+scratch definitions, verified leases and verified deletions were checked.
+
+Supplementary captures ran in one Developer scratch org on 2026-12-02.
+After the final capture, the Dev Hub showed one active org for the unique
+scratch signup before deletion and zero after deletion.
+Each Salesforce CLI check-only deployment set the saved Apex class and trigger
+versions and Metadata API version to the row's API. RunSpecifiedTests ran the
+unmodified fixture test class and an auxiliary tail capture class. Base project
+inputs matched the version-oracle manifest, including its channel member omission.
+
+The Metadata API truncates long failure messages. Each auxiliary method invoked
+the same fixture call in a separate named-test transaction and returned its
+serialized length and the suffix starting at character 550. The assembled JSON
+had to match every available byte of the original named test assertion and the
+length reported by the auxiliary test. For short results the original assertion
+provided the entire payload. Every observation passed both checks.
+
+api	family	completed_utc	named_tests	auxiliary_tests	component_errors	test_assertions
+63.0	batch_event_async	2026-12-02T01:07:22.000Z	80	15	0	95
+63.0	event_subscriber_object_access	2026-12-02T01:07:35.000Z	1	1	0	2
+64.0	batch_event_async	2026-12-02T01:08:15.000Z	80	15	0	95
+64.0	event_subscriber_object_access	2026-12-02T01:08:27.000Z	1	1	0	2
+66.0	batch_event_async	2026-12-02T01:09:27.000Z	80	15	0	95
+66.0	event_subscriber_object_access	2026-12-02T01:09:32.000Z	1	1	0	2
+68.0	batch_event_async	2026-12-02T01:10:25.000Z	80	15	0	95
+68.0	event_subscriber_object_access	2026-12-02T01:10:31.000Z	1	1	0	2

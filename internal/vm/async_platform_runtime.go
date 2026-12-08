@@ -12,8 +12,17 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
+type platformEventPublishRoute uint8
+
+const (
+	eventBusPublishDefault platformEventPublishRoute = iota
+	eventBusPublishAccessLevel
+	databaseInsertEvent
+	databaseInsertImmediateEvent
+)
+
 func (vm *VM) eventBusPublish(args []Value, result *Result) (Value, error) {
-	return vm.eventBusPublishWithNamedSource(args, result, true, true)
+	return vm.eventBusPublishRoute(args, result, true, eventBusPublishDefault)
 }
 
 // Captures cover scalar and erased single publication, plus homogeneous blank
@@ -34,11 +43,8 @@ func (vm *VM) namedStandardPublishShape(arg Value) bool {
 	return true
 }
 
-func (vm *VM) eventBusPublishWithNamedSource(args []Value, result *Result, namedSource, defaultAccessCheck bool) (Value, error) {
-	return vm.eventBusPublishRoute(args, result, namedSource, defaultAccessCheck, false)
-}
-
-func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource, defaultAccessCheck, accessLevelRoute bool) (Value, error) {
+func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource bool, route platformEventPublishRoute) (Value, error) {
+	accessLevelRoute := route == eventBusPublishAccessLevel
 	if len(args) < 1 || len(args) > 2 {
 		return Null, fmt.Errorf("EventBus.publish expects event record or list and optional callback")
 	}
@@ -162,7 +168,7 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource, de
 		standardMode := 0
 		if len(args) == 1 {
 			if namedSource && vm.namedStandardPublishShape(args[0]) {
-				standardMode = vm.namedStandardEventPublishMode(record)
+				standardMode = vm.namedStandardEventPublishMode(record, route)
 			}
 			if standardMode == 0 && args[0].Kind == ValueObject {
 				standardMode = vm.replayDescribeStandardPublishMode(record)
@@ -205,7 +211,7 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource, de
 		// scalar, concrete-list and erased-list form in a Standard User runAs;
 		// event_publish_list_profiles rows add lists of two and the Standard
 		// Platform User and Minimum Access profiles (each result fails alike).
-		if defaultAccessCheck && namedSource && len(args) == 1 && vm.runAsSecureDefaults() && hasSuffixFold(stored.Object, "__e") && vm.eventPublishStandardUser() {
+		if route == eventBusPublishDefault && namedSource && len(args) == 1 && vm.runAsSecureDefaults() && hasSuffixFold(stored.Object, "__e") && vm.eventPublishStandardUser() {
 			readable := vm.eventPublishObjectPermission(stored.Object, "isAccessible")
 			creatable := vm.eventPublishObjectPermission(stored.Object, "isCreateable")
 			if !readable || !creatable {
@@ -296,8 +302,11 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource, de
 		// Events published after it returns wait for explicit delivery.
 		vm.testContext.PlatformEvents = append(vm.testContext.PlatformEvents, triggerRecords...)
 	} else {
+		// Capture the submitting transaction before opening the independent
+		// subscriber window shared with publish-immediately events.
+		publisher := vm.platformEventPublisherID()
 		if _, err := vm.withAsyncLimitWindow(func() (Value, error) {
-			return Null, vm.deliverPublishedPlatformEventSubscribers(triggerRecords, result)
+			return Null, vm.deliverPublisherEventBatches(triggerRecords, result, publisher, true)
 		}); err != nil {
 			return Null, err
 		}
@@ -442,18 +451,18 @@ func (vm *VM) eventBusPublishWithAccessLevel(args []Value, result *Result) (Valu
 		if !isDatabaseAccessLevelValue(args[1]) {
 			return Null, fmt.Errorf("EventBus.publishWithAccessLevel AccessLevel overload expects AccessLevel")
 		}
-		return vm.eventBusPublishRoute([]Value{args[0]}, result, true, false, true)
+		return vm.eventBusPublishRoute([]Value{args[0]}, result, true, eventBusPublishAccessLevel)
 	case 3:
 		if !isDatabaseAccessLevelValue(args[2]) {
 			return Null, fmt.Errorf("EventBus.publishWithAccessLevel AccessLevel overload expects AccessLevel")
 		}
 		version := vm.currentSourceExecutionPolicy().APIVersion
 		if args[1].Kind == ValueNull && args[0].Kind == ValueObject && vm.testContext != nil &&
-			vm.testContext.RunAsDepth > vm.testContext.PackageRunAsDepth && (version == "62.0" || version == "67.0") {
+			vm.testContext.RunAsDepth > vm.testContext.PackageRunAsDepth && (apexversion.Range{Since: 50, Until: 69}).Allows(version) {
 			// Native scalar publication from runAs fails before enqueueing.
 			return Null, newExceptionError("System.UnexpectedException", "Something went wrong while attempting to publish events with a callback. Try again later.")
 		}
-		return vm.eventBusPublishRoute([]Value{args[0], args[1]}, result, true, false, true)
+		return vm.eventBusPublishRoute([]Value{args[0], args[1]}, result, true, eventBusPublishAccessLevel)
 	default:
 		return Null, fmt.Errorf("EventBus.publishWithAccessLevel expects event record or list, optional callback, and AccessLevel")
 	}
@@ -814,12 +823,14 @@ func (vm *VM) discardMetadataCaches() {
 	vm.describeShareDefinitions = nil
 	vm.globalDescribeCache = nil
 	vm.globalDescribeVersionCaches = nil
+	vm.globalDescribeOmission = nil
 	vm.namedGlobalDescribe = nil
 	vm.changeEventGlobal = nil
 	vm.globalDescribeProjectionKeys = nil
 	vm.globalDescribeKeysVerified = globalDescribeKeysVerifiedMemo{}
 	vm.describeTabsCache = nil
 	vm.childDescribePlan = nil
+	vm.preparedChildTargets = nil
 	vm.childRelCandidates = nil
 	vm.childRelCache = newChildRelationshipCache()
 	vm.childRelationshipLookupCache = newChildRelationshipLookupCache()
@@ -873,11 +884,10 @@ func (vm *VM) callCustomDataStaticMember(typeName, method string, args []Value) 
 		return Null, false, nil
 	}
 dispatchCustomData:
-	// The static custom metadata getters deploy at API 50, but the call
-	// raises a catchable TypeException. Native tests succeed from API 51.
+	// Saved API 50 tests can deploy getAll, but calling it raises TypeException.
 	if kind == "custom metadata" && vm.testContext != nil && !vm.testContext.Draining &&
 		vm.currentMethod.ClassName != "" && !vm.currentTrigger && vm.currentAsyncKind == "" &&
-		(methodKey == "getall" && len(args) == 0 || methodKey == "getinstance" && len(args) == 1 && args[0].Kind == ValueString) {
+		methodKey == "getall" && len(args) == 0 {
 		if major, known := apexversion.Major(vm.currentMethod.APIVersion); known && major == 50 {
 			return Null, true, newExceptionError("System.TypeException", "Unsupported sobject type and/or version")
 		}

@@ -1310,11 +1310,7 @@
       "Tests": [
         "HeapLimitCheckpointTest"
       ],
-      "MatchFields": [
-        "kind",
-        "route",
-        "stage"
-      ],
+      "HeapBaselineBytes": 990,
       "Modes": [
         "strict"
       ],
@@ -1427,14 +1423,13 @@
       "Tests": [
         "HeapLimitThrowTest"
       ],
-      "MatchFields": [
-        "kind",
-        "route",
-        "stage",
-        "count",
-        "payload",
-        "complete"
+      "HeapBaselineBytes": 990,
+      "HelperClasses": [
+        "HeapLimitProbe",
+        "HeapLimitQueueable",
+        "HeapLimitFuture"
       ],
+      "ExactHeap": true,
       "Modes": [
         "strict"
       ],

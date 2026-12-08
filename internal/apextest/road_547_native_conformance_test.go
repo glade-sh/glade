@@ -32,11 +32,11 @@ func TestRoad547NativeConformance(t *testing.T) {
 	reader := csv.NewReader(f)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 53 {
-		t.Fatalf("incomplete native rows: %v", err)
+	if err != nil || len(cases) != 13 || len(rows) != 1+19*2*len(cases) {
+		t.Fatalf("incomplete native evidence: %d cases, %d rows, read error %v", len(cases), len(rows), err)
 	}
 	seen := map[string]bool{}
-	for _, row := range rows[1:] {
+	for i, row := range rows[1:] {
 		row := row
 		if len(row) != 5 || cases[row[2]] == "" {
 			t.Fatalf("invalid row: %v", row)
@@ -47,6 +47,7 @@ func TestRoad547NativeConformance(t *testing.T) {
 		}
 		seen[key] = true
 		t.Run(key, func(t *testing.T) {
+			t.Logf("NATIVE %s/org.tsv:%d %s", dir, i+2, key)
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+row[0]+`"}`)
 			base := filepath.Join(root, "force-app", "main", "default")
@@ -127,6 +128,16 @@ func TestRoad547NativeConformance(t *testing.T) {
 			}
 		})
 	}
+	for _, api := range nativeAPIs50Through68() {
+		for name := range cases {
+			for _, route := range []string{"anonymous", "istest"} {
+				key := api + "/" + route + "/" + name
+				if !seen[key] {
+					t.Errorf("missing native observation %s", key)
+				}
+			}
+		}
+	}
 }
 
 // TestRoad547NeighborBaseline pins the pre-fix anonymous behavior of shapes
@@ -142,12 +153,32 @@ func TestRoad547NeighborBaseline(t *testing.T) {
 		`insert new BatchApexErrorEvent();`,
 		`while (false) { insert new BatchApexErrorEvent(); }`,
 	}
+	const fixture = "testdata/conformance/road_547/org.tsv"
+	nativeCases := map[string]string{
+		"insert new BatchApexErrorEvent();":                   "insert",
+		"while (false) { insert new BatchApexErrorEvent(); }": "nested_while",
+	}
+	native := map[[2]string]map[string]string{}
+	for _, row := range readNativeTSV(t, fixture) {
+		if row["route"] == "anonymous" {
+			native[[2]string{row["api"], row["case"]}] = row
+		}
+	}
 	for _, api := range []string{"61.0", "62.0", "67.0", "68.0"} {
 		for _, source := range cases {
-			if (source == `insert new BatchApexErrorEvent();` || source == `while (false) { insert new BatchApexErrorEvent(); }`) && (api == "62.0" || api == "67.0") {
-				continue
-			}
 			result := sema.AnalyzeAnonymous(typesys.Index{}, source, api)
+			if name, observed := nativeCases[source]; observed {
+				row, ok := native[[2]string{api, name}]
+				if !ok {
+					t.Fatalf("missing %s %s at %s", fixture, name, api)
+				}
+				if row["outcome"] == "compile_error" {
+					if len(result.Diagnostics) != 1 || result.Diagnostics[0].NativeMessage != row["observation"] {
+						t.Errorf("%s %s at %s: native %q; Glade %v", fixture, name, api, row["observation"], result.Diagnostics)
+					}
+					continue
+				}
+			}
 			if len(result.Diagnostics) != 0 {
 				t.Errorf("main accepted %s at %s; diagnostics=%v", source, api, result.Diagnostics)
 			}

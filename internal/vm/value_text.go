@@ -18,6 +18,10 @@ type textWriter struct {
 	b       strings.Builder
 	multi   bool
 	full    bool
+
+	// Apex collection display sorts and abbreviates scalar members. The VM's
+	// internal text (also used for map-valued keys) must retain the full value.
+	apexCollectionDisplay bool
 }
 
 func (w *textWriter) WriteString(s string) {

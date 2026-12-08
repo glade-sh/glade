@@ -91,7 +91,7 @@ func (e *Engine) applyContactRelationChanges(contactID storage.ID, changes Conta
 		case "insert":
 			_, err = e.insertOneWithInput(change.Record, nil, insertInput{directContactRelation: true})
 		case "update":
-			err = e.updateOneWithContactRelation(change.Record, true)
+			err = e.updateOneWithInput(change.Record, updateInput{generatedContactRelation: true})
 		case "delete":
 			err = e.deleteOneWithContext(change.Record, e.buildDeleteContext())
 		}

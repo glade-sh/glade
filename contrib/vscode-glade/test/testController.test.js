@@ -15,12 +15,17 @@ class Item {
   constructor(id) { this.id = id; this.label = id; this.children = new Collection(); }
 }
 const events = [];
-const controller = { items: new Collection(), createRunProfile() {}, createTestRun() { return { started() {}, passed: item => events.push(['passed', item.id]), failed: (item, msg) => events.push(['failed', item.id, msg.message]), errored: (item, msg) => events.push(['errored', item.id, msg.message]), end() {} }; } };
+const controller = { items: new Collection(), createRunProfile() {}, createTestRun() { return { started() {}, appendOutput: text => events.push(['output', text]), passed: item => events.push(['passed', item.id]), failed: (item, msg) => events.push(['failed', item.id, msg.message]), errored: (item, msg) => events.push(['errored', item.id, msg.message]), end() {} }; } };
 const vscode = { CancellationTokenSource: class { constructor() { this.token = { isCancellationRequested: false }; } dispose() {} }, TestRunRequest: class { constructor(include) { this.include = include; } }, tests: { createTestController: () => controller }, TestRunProfileKind: { Run: 1, Debug: 2 }, TestMessage: class { constructor(message) { this.message = message; } }, workspace: {}, window: {} };
+vscode.Uri = { file: fsPath => ({ fsPath }) };
+vscode.Location = class {};
+vscode.Position = class {};
 vscode.RelativePattern = class {};
 Module._load = function(request, parent, isMain) { return request === 'vscode' ? vscode : originalLoad.call(this, request, parent, isMain); };
 const runner = require('../out/tests/runner');
 const { GladeTestController } = require('../out/tests/controller');
+const runApexTest = runner.runApexTest;
+const cli = require('../out/gladeCli');
 const failedCounts = [];
 const instance = new GladeTestController({ subscriptions: [] }, undefined, undefined, count => failedCounts.push(count));
 instance.project = { projectRoot: '/repo' };
@@ -38,6 +43,117 @@ const makeReport = cases => ({ summary: { durationMs: 1 }, suites: cases });
 const row = (methodName, status, message) => ({ className: 'Example', methodName, status, problem: message ? { message } : undefined });
 const suite = cases => [{ name: 'Example', cases }];
 async function run(include, exclude) { calls.length = 0; events.length = 0; await instance.run({ include, exclude }, { isCancellationRequested: false }); }
+async function testCapturedRuns() {
+  const summaries = [];
+  const explorer = new GladeTestController({ subscriptions: [] }, undefined, summary => summaries.push(summary));
+  explorer.project = { projectRoot: '/repo' };
+  explorer.logCommand = () => {};
+  function addClass(className, methods) {
+    const cls = new Item(className);
+    explorer.itemData.set(cls, { className });
+    for (const methodName of methods) {
+      const item = new Item(`${className}.${methodName}`);
+      cls.children.add(item);
+      explorer.itemData.set(item, { className, methodName });
+    }
+    controller.items.add(cls);
+    return cls;
+  }
+  controller.items.replace([]);
+  const testClass = addClass('ATest', ['good', 'bad', 'noSuch']);
+  runner.runApexTest = runApexTest;
+  let output;
+  const commands = [];
+  cli.runGlade = async args => {
+    commands.push(args);
+    return { code: output.exitCode, stdout: JSON.stringify(output), stderr: '' };
+  };
+  const capture = name => require(`./fixtures/cli/${name}.json`);
+  const runItem = item => explorer.run({ include: [item] }, { isCancellationRequested: false });
+  const checkExclusions = () => {
+    for (const { className, message } of output.data.excludedClasses || []) {
+      const diagnostic = `Excluded ${className}: ${message}`;
+      assert(summaries.at(-1).commandError?.includes(diagnostic), diagnostic);
+      assert(events.some(([state, text]) => state === 'output' && text.includes(diagnostic)), diagnostic);
+    }
+  };
+  for (const [fixture, changed] of [['test-failed', false], ['test-changed-failed', true], ['mixed-ordinary', false], ['mixed-changed', true]]) {
+    output = capture(fixture);
+    events.length = 0;
+    if (changed) await explorer.runChanged();
+    else await runItem(testClass);
+    assert.equal(commands.at(-1)[1] === 'changed', changed);
+    assert(events.some(([state, id]) => state === 'passed' && id === 'ATest.good'));
+    assert(events.some(([state, id, message]) => state === 'failed' && id === 'ATest.bad' && /Assertion Failed/.test(message)));
+    assert.equal(summaries.at(-1).passed, 1);
+    assert.equal(summaries.at(-1).failed, 1);
+    checkExclusions();
+  }
+
+  // A now-invalid saved selector must disappear without consuming its sibling's failure.
+  explorer.clearFailedItems();
+  const bad = testClass.children.get('ATest.bad');
+  const stale = testClass.children.get('ATest.noSuch');
+  await runItem(bad);
+  explorer.setFailedItem(stale);
+  output = capture('test-missing-method');
+  await runItem(stale);
+  const missingMethod = output.data.suites[0].cases[0].problem.message;
+  assert.deepEqual(events.at(-1), ['errored', stale.id, missingMethod]);
+  assert.equal(summaries.at(-1).commandError, missingMethod);
+  commands.length = 0;
+  output = capture('test-failed');
+  await explorer.runFailed();
+  assert.deepEqual(commands, [runner.apexTestArgs(explorer.project, 'ATest', 'bad')]);
+
+  output = capture('test-missing-class');
+  const missingClass = output.data.suites[0].cases[0].problem.message;
+  const removedClass = new Item('NoSuchClassAnywhere');
+  explorer.itemData.set(removedClass, { className: removedClass.id });
+  controller.items.add(removedClass);
+  const removedMethod = new Item(removedClass.id + '.formerlyFailed');
+  removedClass.children.add(removedMethod);
+  explorer.itemData.set(removedMethod, { className: removedClass.id, methodName: 'formerlyFailed' });
+  explorer.setFailedItem(removedMethod);
+  explorer.setFailedItem(removedClass);
+  await runItem(removedClass);
+  assert.deepEqual(events.at(-1), ['errored', removedClass.id, missingClass]);
+  commands.length = 0;
+  output = capture('test-failed');
+  await explorer.runFailed();
+  assert.deepEqual(commands, [runner.apexTestArgs(explorer.project, 'ATest', 'bad')]);
+
+  const runGood = () => runItem(testClass.children.get('ATest.good'));
+  for (const [fixture, run] of [
+    ['test-compile-error', () => runItem(testClass)], ['test-compile-error', runGood],
+    ['test-compile-error', () => explorer.runChanged()], ['mixed-selected', runGood],
+  ]) {
+    output = capture(fixture);
+    events.length = 0;
+    await run();
+    const summary = summaries.at(-1);
+    assert.equal(summary.passed, 1);
+    assert.equal(summary.failed, 0);
+    checkExclusions();
+    assert(events.some(([state, id]) => state === 'passed' && id === 'ATest.good'));
+    assert(events.some(([state, text]) => state === 'output' && text.trim() === summary.commandError));
+    assert(!events.some(([state]) => state === 'errored' || state === 'failed'));
+  }
+  output = capture('test-bad-body');
+  const badBody = addClass('BadBodyTest', ['constructsUnknownType']).children.get('BadBodyTest.constructsUnknownType');
+  events.length = 0;
+  await runItem(badBody);
+  const diagnostic = output.data.suites[0].cases[0].problem.message;
+  assert(events.some(([state, id, message]) => state === 'failed' && id === badBody.id && message === diagnostic));
+  assert(!events.some(([state]) => state === 'passed'));
+
+  output = capture('test-dependency-signature');
+  const dependency = await runner.runApexTest(explorer.project, 'RunnerCompileProbeTest', 'readsDependency');
+  assert.equal(dependency.summary.failed, 0);
+  assert.equal(dependency.summary.compileErrors, 1);
+  assert.equal(runner.startHereSummary('Test Explorer', dependency).failed, 1);
+}
+
 (async () => {
   report = makeReport([{ name: 'test selector', cases: [{ name: 'selector', status: 'runtime_error', problem: { type: 'Selector', message: 'no test method matched', detail: 'check the selector' } }] }]);
   await run([a]); assert(events.some(e => e[0] !== 'passed' && e[1] === a.id && e[2].includes('Selector') && e[2].includes('no test method matched') && e[2].includes('check the selector')));
@@ -224,4 +340,5 @@ async function run(include, exclude) { calls.length = 0; events.length = 0; awai
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+  await testCapturedRuns();
 })().catch(error => { console.error(error); process.exitCode = 1; });

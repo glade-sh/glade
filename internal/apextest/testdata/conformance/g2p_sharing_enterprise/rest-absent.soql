@@ -1,0 +1,1 @@
+SELECT QualifiedApiName,InternalSharingModel,ExternalSharingModel FROM EntityDefinition WHERE QualifiedApiName = 'G2PMissingEntity005__c'

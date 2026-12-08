@@ -1,0 +1,8 @@
+@IsTest private class ConcreteSplitVERSION {
+public class Visible {}
+    @IsTest static void splitName() {
+System.assertEquals(null,Type.forName('ConcreteSplitVERSION','NoSuchInner'));
+        System.assertNotEquals(null,Type.forName('ConcreteSplitVERSION.Visible'));
+        System.assert(false, 'OBS|' + String.valueOf(Type.forName('ConcreteSplitVERSION','Visible')));
+    }
+}

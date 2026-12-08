@@ -8,7 +8,8 @@ func TestAuthProviderInsertNativeConformance(t *testing.T) {
 	const className = "AuthProviderInsertProbe"
 	classes := map[string]string{className: `@IsTest private class AuthProviderInsertProbe {
 		@IsTest static void probe() {
-			insert new AuthProvider(ExecutionUserId = UserInfo.getUserId());
+			SObject provider = new AuthProvider(ExecutionUserId = UserInfo.getUserId());
+			insert provider;
 		}
 	}`}
 	_, problem := runTier2SavedProbe(t, "67.0", classes, className, "probe")

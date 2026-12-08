@@ -1,0 +1,13 @@
+Saved Apex test, API 62.0 and 67.0
+Source commit c77222ea66b4b90826ec4b09bd19190e1f95c145
+Source result advisor/oracle/NEIGHBOR-PROBES-RESULTS-r3-G4.tsv:30 (R3G4-29)
+Source classes advisor/oracle/neighbor-probes-r3/G4/029/v{62,67}/force-app/main/default/classes/
+The source result groups both class API versions under one native observation.
+org.tsv expands the version list and retains the complete native observation for each replay.
+The fixture uses the original synthetic saved-test body with a shared class name and the OBS assertion marker used by the Glade replay helper.
+The test passes an explicit null ParentRecordId to Database.insert and omits both dates. It enumerates every returned Database.Error.
+
+2026-12-04 UTC. One fresh Developer scratch org with Field Service and Messaging enabled.
+The saved classes compiled at every source API from 50.0 through 68.0.
+Two independent Apex test runs returned identical outcomes and messages for all 19 method/version pairs in this table.
+ScratchOrgInfo reported Deleted and the Dev Hub had no matching ActiveScratchOrg.

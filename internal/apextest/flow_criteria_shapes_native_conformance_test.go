@@ -3,14 +3,17 @@ package apextest
 import (
 	"encoding/csv"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -26,6 +29,40 @@ func flowCriteriaObservation(text string) string {
 	text = flowCriteriaOrgURL.ReplaceAllString(text, "<org-url>")
 	text = strings.ReplaceAll(text, `\n`, "")
 	return strings.ReplaceAll(text, "\n", "")
+}
+
+// The original projects retain their captured metadata. For the additional
+// criteria runs only the Apex class source versions varied. All of their
+// Flows stayed at API 67 under a single API 68 deployment manifest.
+func flowCriteriaProject(t *testing.T, fixture, api string) string {
+	t.Helper()
+	root := filepath.Join(fixture, "api"+strings.TrimSuffix(api, ".0"))
+	if api != "62.0" && api != "67.0" {
+		root = t.TempDir()
+		copyTreePlain(t, filepath.Join(fixture, "api67"), root)
+		files, err := filepath.Glob(filepath.Join(root, "force-app/main/default/classes/*.cls-meta.xml"))
+		if err != nil || len(files) == 0 {
+			t.Fatalf("class metadata: %v, %v", files, err)
+		}
+		for _, file := range files {
+			body, err := os.ReadFile(file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			const old = "<apiVersion>67.0</apiVersion>"
+			if strings.Count(string(body), old) != 1 {
+				t.Fatalf("unexpected class version in %s", file)
+			}
+			writeFile(t, file, strings.Replace(string(body), old, "<apiVersion>"+api+"</apiVersion>", 1))
+		}
+		manifest := filepath.Join(root, "sfdx-project.json")
+		body, err := os.ReadFile(manifest)
+		if err != nil {
+			t.Fatal(err)
+		}
+		writeFile(t, manifest, strings.Replace(string(body), `"sourceApiVersion": "67.0"`, `"sourceApiVersion": "68.0"`, 1))
+	}
+	return root
 }
 
 // runFlowCriteriaFixture replays every row of a captured flow criteria fixture
@@ -50,18 +87,84 @@ func runFlowCriteriaFixture(t *testing.T, name string, wantRows int, pinned map[
 		return rows
 	}
 	files := map[string]string{}
+	routes := map[string]string{}
 	for _, row := range readTSV(filepath.Join(fixture, "cases.tsv"))[1:] {
 		files[row[0]] = row[2]
+		routes[row[0]] = row[1]
 	}
-	rows := readTSV(filepath.Join(fixture, "org.tsv"))
-	if len(rows) != wantRows+1 {
-		t.Fatalf("native rows=%d, want %d", len(rows)-1, wantRows)
+	rows := readTSV(filepath.Join(fixture, "org.tsv"))[1:]
+	var balances, repeatBalances map[[2]string]*int
+	if name == "flow_criteria_shapes" {
+		balances = flowNativeEmailBalances(t, fixture)
+		repeatBalances = flowNativeRepeatEmailBalances(t, fixture)
 	}
-	for _, row := range rows[1:] {
-		row := row
-		t.Run(row[0]+"/"+row[1], func(t *testing.T) {
+	if want := wantRows + len(repeatBalances); len(rows) != want {
+		t.Fatalf("native rows=%d, want %d original and %d repeat rows", len(rows), wantRows, len(repeatBalances))
+	}
+
+	type replayRow struct {
+		fields    []string
+		remaining *int
+	}
+	replay := make([]replayRow, 0, len(rows))
+	for _, row := range rows[:wantRows] {
+		replay = append(replay, replayRow{fields: row, remaining: balances[[2]string{row[1], row[0]}]})
+	}
+	if name == "flow_criteria_shapes" {
+		originals := map[[2]string][]string{}
+		for _, row := range rows[:wantRows] {
+			key := [2]string{row[1], row[0]}
+			if originals[key] != nil || routes[row[0]] != row[2] || row[6] != row[1] {
+				t.Fatalf("unexpected, duplicate or unverified native case/API %v", key)
+			}
+			originals[key] = row
+		}
+		for major := 50; major <= 68; major++ {
+			for id := range files {
+				key := [2]string{fmt.Sprintf("%d.0", major), id}
+				if originals[key] == nil {
+					t.Fatalf("missing native case/API %v", key)
+				}
+			}
+		}
+		for _, row := range rows[wantRows:] {
+			key := [2]string{row[1], row[0]}
+			original := originals[key]
+			remaining, ok := repeatBalances[key]
+			if original == nil || !ok {
+				t.Fatalf("unmatched or duplicate repeat row %v", key)
+			}
+			delete(repeatBalances, key)
+			if !slices.Equal(original[:5], row[:5]) || !slices.Equal(original[6:], row[6:]) {
+				t.Fatalf("repeat metadata differs from original for %v", key)
+			}
+			_, old, _ := strings.Cut(original[5], "OBS=")
+			_, observed, found := strings.Cut(row[5], "OBS=")
+			if !found || flowCriteriaObservation(old) == flowCriteriaObservation(observed) {
+				t.Fatalf("repeat row lacks a distinct native observation for %v", key)
+			}
+			// Native named tests used the platform REST context at each source API.
+			replay = append(replay, replayRow{fields: row, remaining: remaining})
+		}
+		if len(repeatBalances) != 0 {
+			t.Fatalf("missing rows for repeat capacity samples: %v", repeatBalances)
+		}
+		// Replay adjacent rows against the same immutable project index.
+		slices.SortStableFunc(replay, func(a, b replayRow) int { return strings.Compare(a.fields[1], b.fields[1]) })
+	}
+	var index typesys.Index
+	var lastAPI string
+	for _, entry := range replay {
+		row := entry.fields
+		if row[1] != lastAPI {
 			root := filepath.Join(fixture, "api"+strings.TrimSuffix(row[1], ".0"))
-			index := loadTestIndex(t, root)
+			if name == "flow_criteria_shapes" {
+				root = flowCriteriaProject(t, fixture, row[1])
+			}
+			index = loadTestIndex(t, root)
+			lastAPI = row[1]
+		}
+		t.Run(row[0]+"/"+row[1], func(t *testing.T) {
 			if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
 				for _, diag := range append(index.Diagnostics, analysis.Diagnostics...) {
 					if diag.Severity == diagnostic.Error {
@@ -78,6 +181,7 @@ func runFlowCriteriaFixture(t *testing.T, name string, wantRows int, pinned map[
 					t.Fatal(err)
 				}
 				org := capturedFixtureOrg(t, index, row[1])
+				org.SingleEmailRemaining = entry.remaining
 				runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 				program, err := vm.CompileAnonymousWithOptions(string(source), vm.CompileOptions{APIVersion: row[1]})
 				if err != nil {
@@ -90,7 +194,7 @@ func runFlowCriteriaFixture(t *testing.T, name string, wantRows int, pinned map[
 				}
 				message = runtimeErr.ExceptionMessage()
 			case "istest":
-				result := Run(index, Options{SelectedClasses: []string{files[row[0]]}, SelectedMethod: "probe", NoDiskCache: true, Parallelism: 1})
+				result := Run(index, Options{SingleEmailRemaining: entry.remaining, SelectedClasses: []string{files[row[0]]}, SelectedMethod: "probe", NoDiskCache: true, Parallelism: 1})
 				if result.Summary().Total != 1 || len(result.Suites) != 1 || len(result.Suites[0].Cases) != 1 {
 					t.Fatalf("unexpected selection: %#v", result.Summary())
 				}
@@ -124,9 +228,9 @@ func runFlowCriteriaFixture(t *testing.T, name string, wantRows int, pinned map[
 // NATIVE profile literal, record relationship lookup values, before-save
 // custom metadata lookup, standard pricebook loop and email inputs:
 // testdata/conformance/flow_criteria_shapes/org.tsv, anonymous and @IsTest at
-// 62.0 and 67.0.
+// Apex APIs 50.0 through 68.0.
 func TestFlowCriteriaShapesNativeConformance(t *testing.T) {
-	runFlowCriteriaFixture(t, "flow_criteria_shapes", 30, nil)
+	runFlowCriteriaFixture(t, "flow_criteria_shapes", 285, nil)
 }
 
 // NATIVE $Profile.Name NotEqualTo a literal and $Record.RecordType.DeveloperName

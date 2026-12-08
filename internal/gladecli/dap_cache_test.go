@@ -142,7 +142,17 @@ func TestDAPRejectsPriorCacheVersions(t *testing.T) {
 	// Share the project within this invocation, including under -count.
 	root := t.TempDir()
 	writeTestProject(t, root)
-	for _, version := range []int{4, 5, 6, 18, 19, 20, 23, 24, 25, 27, 29} {
+	const field = "ProbeEmail__c"
+	writeTestFile(t, filepath.Join(root, "force-app/main/default/objects/Contact/fields/ProbeEmail__c.field-meta.xml"), `<CustomField><fullName>ProbeEmail__c</fullName><label>Probe Email</label><type>Email</type></CustomField>`)
+	cold, _, _, err := loadDAPStartupState(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected, ok := cold.Objects["Contact"].Definition.Fields[field]
+	if !ok {
+		t.Fatal("cold project is missing the custom Email field")
+	}
+	for _, version := range []int{4, 5, 6, 18, 19, 20, 23, 24, 25, 27, 29, 30, 31, 32} {
 		t.Run(fmt.Sprint(version), func(t *testing.T) {
 			if _, _, _, err := loadDAPStartupState(root); err != nil {
 				t.Fatal(err)
@@ -150,6 +160,9 @@ func TestDAPRejectsPriorCacheVersions(t *testing.T) {
 			path := filepath.Join(root, ".glade", "dap", "startup.json")
 			old := readDAPCacheEntry(t, path)
 			old.Version = version
+			stale := expected
+			stale.Length = 80
+			old.Org.Objects["Contact"].Definition.Fields[field] = stale
 			old.Runtime.Methods = nil
 			delete(old.Org.Objects, "TaskStatus")
 			if err := startupcache.Write(&old, startupcache.SubdirDAP); err != nil {
@@ -158,6 +171,9 @@ func TestDAPRejectsPriorCacheVersions(t *testing.T) {
 			org, rebuilt, _, err := loadDAPStartupState(root)
 			if err != nil || len(rebuilt.Methods) == 0 {
 				t.Fatalf("old cache reused: methods=%d err=%v", len(rebuilt.Methods), err)
+			}
+			if got, ok := org.Objects["Contact"].Definition.Fields[field]; !ok || got.Length != expected.Length {
+				t.Fatalf("restored Email length %d, want cold length %d", got.Length, expected.Length)
 			}
 			if len(org.Objects["TaskStatus"].Records) != 5 {
 				t.Fatalf("TaskStatus-free cache reused: rows=%d", len(org.Objects["TaskStatus"].Records))
@@ -515,6 +531,50 @@ func TestPrefixedMetadataExecutionAPI(t *testing.T) {
 					t.Errorf("%s: saved=%q execution=%q, declared %q", method.Name, method.SavedAPIVersion, method.APIVersion, want)
 				}
 			}
+		})
+	}
+}
+
+func TestDAPCacheUpgradeScratchOrgSettings(t *testing.T) {
+	for _, tc := range []struct {
+		name, definition, old, want string
+		fields                      []string
+	}{
+		{"country", `{"edition":"Developer","country":"CA"}`, "US", "CA", []string{"Country", "SignupCountryIsoCode"}},
+		{"language", `{"edition":"Developer","language":"fr"}`, "en_US", "fr", []string{"LanguageLocaleKey"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			writeTestProject(t, root)
+			writeTestFile(t, filepath.Join(root, "config/project-scratch-def.json"), tc.definition)
+			load := func(wantRebuild bool) {
+				t.Helper()
+				org, _, _, index, err := loadDAPStartupStateWithIndex(context.Background(), root)
+				if err != nil {
+					t.Fatal(err)
+				}
+				record := org.Objects["Organization"].Records[storage.DefaultOrgID]
+				for _, field := range tc.fields {
+					if got := record.Fields[field].String; got != tc.want {
+						t.Errorf("Organization.%s = %q, want %q", field, got, tc.want)
+					}
+				}
+				if (index != nil) != wantRebuild {
+					t.Errorf("cache rebuilt = %t, want %t", index != nil, wantRebuild)
+				}
+			}
+			load(true)
+			entry := readDAPCacheEntry(t, filepath.Join(root, startupcache.SubdirDAP, "startup.json"))
+			entry.Version = 31 // Last generation with the Fold28 org seed.
+			record := entry.Org.Objects["Organization"].Records[storage.DefaultOrgID]
+			for _, field := range tc.fields {
+				record.Fields[field] = storage.StringValue(tc.old)
+			}
+			if err := startupcache.Write(&entry, startupcache.SubdirDAP); err != nil {
+				t.Fatal(err)
+			}
+			load(true)
+			load(false)
 		})
 	}
 }

@@ -34,3 +34,12 @@ residue: the four 61->62 Knowledge__kav external fields (ExternalRef, ExternalSo
   boundaries is constant (absent below B, present at B and above) in every
   captured row, which is the shape the window sweep asserts at every
   version 50..68.
+
+Live recapture 2026-12-02
+started=2026-12-02T00:19:37.292611+00:00
+finished=2026-12-02T00:19:58.667383+00:00
+source_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,63.0,64.0,65.0,66.0,67.0,68.0
+new_rows=78
+org=One fresh Developer scratch org with Knowledge enabled, shared by the eight fixture families.
+probe=REST describes of Knowledge__kav, KnowledgeArticleVersion and KnowledgeArticle plus versioned SOQL for Knowledge__kav.NextReviewDate, cross-checked with sf data query at every listed API
+cleanup=Scratch org deleted and the matching ScratchOrgInfo record verified Deleted on the Dev Hub.

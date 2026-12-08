@@ -112,3 +112,30 @@ func TestEmailInsertValidationLeavesNormalizedNeighborsUnchanged(t *testing.T) {
 		}
 	}
 }
+
+// Native named Apex at API 62 and 67 rejects row 1 with this status and field.
+// See nulls_order_content_lookup/org.tsv under apextest/testdata/conformance.
+func TestEmailMessageInsertWithExplicitActivity(t *testing.T) {
+	org, engine := emailTransactionEngine(false)
+	storage.EnsureStandardObject(org, "Task")
+	task := engine.Insert([]storage.Record{{Object: "Task", Fields: map[string]storage.Value{
+		"Subject": storage.StringValue("Existing activity"), "Priority": storage.StringValue("Normal"), "Status": storage.StringValue("Not Started"),
+	}}})[0]
+	if !task.Success {
+		t.Fatalf("create task: %+v", task)
+	}
+	withActivity := transactionMessage("Linked", false)
+	withActivity.Fields["ActivityId"] = storage.IDValue(task.ID)
+	results := engine.Insert([]storage.Record{transactionMessage("Unlinked", false), withActivity})
+	if !results[0].Success {
+		t.Fatalf("unlinked email: %+v", results[0])
+	}
+	denied := results[1]
+	if denied.Success || denied.StatusCode != "INSUFFICIENT_ACCESS_OR_READONLY" || denied.Error != "You cannot edit this field" ||
+		!reflect.DeepEqual(denied.Fields, []string{"ActivityId"}) {
+		t.Fatalf("explicit activity: %+v", denied)
+	}
+	if count := len(org.Objects["EmailMessage"].Records); count != 1 {
+		t.Errorf("stored messages = %d, want 1", count)
+	}
+}

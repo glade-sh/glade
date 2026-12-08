@@ -115,7 +115,8 @@ func StandardFieldAssignmentRequiresNamedCode(objectName, fieldName string) bool
 // permissions even though their Apex setters accept assignment. Record identity
 // retains its ordinary rule.
 func StandardFieldDynamicPutReadOnly(objectName, fieldName string) bool {
-	if strings.EqualFold(objectName, "EmailServicesAddress") && strings.EqualFold(fieldName, "EmailDomainName") {
+	if strings.EqualFold(objectName, "EmailServicesAddress") && strings.EqualFold(fieldName, "EmailDomainName") ||
+		strings.EqualFold(objectName, "PermissionSetAssignment") && strings.EqualFold(fieldName, "IsActive") {
 		return true
 	}
 	if !standardRTEMEventAssignable(objectName) {

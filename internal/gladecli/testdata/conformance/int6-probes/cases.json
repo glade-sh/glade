@@ -3971,6 +3971,14 @@
   "p1-whatid/privacy-whatid-direct": [
     {
       "APIs": [
+        "50.0",
+        "51.0",
+        "52.0",
+        "53.0",
+        "54.0",
+        "55.0",
+        "56.0",
+        "57.0",
         "58.0"
       ],
       "Mode": "exec",
@@ -3979,7 +3987,16 @@
     },
     {
       "APIs": [
-        "59.0"
+        "59.0",
+        "60.0",
+        "61.0",
+        "62.0",
+        "63.0",
+        "64.0",
+        "65.0",
+        "66.0",
+        "67.0",
+        "68.0"
       ],
       "Mode": "exec",
       "Edition": "Developer",
@@ -3989,6 +4006,14 @@
   "p1-whatid/privacy-whatid-istest": [
     {
       "APIs": [
+        "50.0",
+        "51.0",
+        "52.0",
+        "53.0",
+        "54.0",
+        "55.0",
+        "56.0",
+        "57.0",
         "58.0"
       ],
       "Mode": "test",
@@ -4000,12 +4025,21 @@
         "classes/NRvWhatId59.cls": "sources/p1-whatid/NRvWhatId59.cls",
         "classes/NRvWhatId59.cls-meta.xml": "sources/p1-whatid/NRvWhatId59.cls-meta.xml",
         "classes/NRvWhatIdTest58.cls": "sources/p1-whatid/NRvWhatIdTest58.cls",
-        "classes/NRvWhatIdTest58.cls-meta.xml": "sources/p1-whatid/NRvWhatIdTest58.cls-meta.xml"
+        "classes/NRvWhatIdTest58.cls-meta.xml": "sources/p1-whatid/privacy-whatid-istest/WhatIdTest.cls-meta.xml"
       }
     },
     {
       "APIs": [
-        "59.0"
+        "59.0",
+        "60.0",
+        "61.0",
+        "62.0",
+        "63.0",
+        "64.0",
+        "65.0",
+        "66.0",
+        "67.0",
+        "68.0"
       ],
       "Mode": "test",
       "Edition": "Developer",
@@ -4016,13 +4050,21 @@
         "classes/NRvWhatId59.cls": "sources/p1-whatid/NRvWhatId59.cls",
         "classes/NRvWhatId59.cls-meta.xml": "sources/p1-whatid/NRvWhatId59.cls-meta.xml",
         "classes/NRvWhatIdTest59.cls": "sources/p1-whatid/NRvWhatIdTest59.cls",
-        "classes/NRvWhatIdTest59.cls-meta.xml": "sources/p1-whatid/NRvWhatIdTest59.cls-meta.xml"
+        "classes/NRvWhatIdTest59.cls-meta.xml": "sources/p1-whatid/privacy-whatid-istest/WhatIdTest.cls-meta.xml"
       }
     }
   ],
   "p1-whatid/privacy-whatid-saved": [
     {
       "APIs": [
+        "50.0",
+        "51.0",
+        "52.0",
+        "53.0",
+        "54.0",
+        "55.0",
+        "56.0",
+        "57.0",
         "58.0"
       ],
       "Mode": "exec",
@@ -4037,7 +4079,16 @@
     },
     {
       "APIs": [
-        "59.0"
+        "59.0",
+        "60.0",
+        "61.0",
+        "62.0",
+        "63.0",
+        "64.0",
+        "65.0",
+        "66.0",
+        "67.0",
+        "68.0"
       ],
       "Mode": "exec",
       "Edition": "Developer",

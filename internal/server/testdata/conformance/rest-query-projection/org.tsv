@@ -211,3 +211,375 @@ api	route	case	status	result
 67.0	queryAll	count-accounts	200	{"done":true,"records":[],"totalSize":2}
 67.0	queryAll	count-account-ids	200	{"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}],"totalSize":1}
 67.0	queryAll	count-accounts-limit	200	{"done":true,"records":[],"totalSize":1}
+50.0	query	mixed-aggregate	200	{"totalSize":2,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"Industry":null,"n":1,"expr0":1},{"attributes":{"type":"AggregateResult"},"Industry":"Technology","n":1,"expr0":1}]}
+50.0	query	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+50.0	queryAll	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+50.0	query	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+50.0	queryAll	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+50.0	query	label-expr-prefix	400	[{"message":"alias is reserved: expr0a","errorCode":"MALFORMED_QUERY"}]
+50.0	query	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+50.0	queryAll	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+50.0	query	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+50.0	queryAll	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+50.0	query	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+50.0	queryAll	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+50.0	query	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+50.0	queryAll	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+50.0	query	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+50.0	queryAll	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+50.0	query	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+50.0	queryAll	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+50.0	query	locator-error-not-a-locator	400	[{"message":"bad id not","errorCode":"INVALID_QUERY_LOCATOR"}]
+50.0	query	locator-error-0r8000000000000-2000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+50.0	query	locator-error-bogus	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+50.0	query	locator-error-0r8000000000000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+50.0	query	locator-error-0r8000000000000-x	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+50.0	query	locator-error-0r8000000000000--1	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+50.0	query	locator-error-0r8000000000000-0	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+50.0	query	query-options-control-batchSize=0	400	[{"message":"invalid batch size: 0","errorCode":"INVALID_BATCH_SIZE"}]
+50.0	query	query-options-control-batchSize=-1	400	[{"message":"invalid batch size: -1","errorCode":"INVALID_BATCH_SIZE"}]
+50.0	query	query-options-control-batchSize=2001	400	[{"message":"invalid batch size: 2001","errorCode":"INVALID_BATCH_SIZE"}]
+50.0	query	query-options-control-batchSize=bogus	400	[{"message":"invalid batch size: bogus in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+50.0	query	query-options-control-batchSize=260,ignored=1	400	[{"message":"invalid batch size: 260,ignored=1 in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+50.0	query	query-options-control-ignored=1	400	[{"message":"ignored is not supported in: Sforce-Query-Options","errorCode":"INVALID_ARGUMENT_TYPE"}]
+51.0	query	mixed-aggregate	200	{"totalSize":2,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"Industry":null,"n":1,"expr0":1},{"attributes":{"type":"AggregateResult"},"Industry":"Technology","n":1,"expr0":1}]}
+51.0	query	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+51.0	queryAll	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+51.0	query	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+51.0	queryAll	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+51.0	query	label-expr-prefix	400	[{"message":"alias is reserved: expr0a","errorCode":"MALFORMED_QUERY"}]
+51.0	query	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+51.0	queryAll	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+51.0	query	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+51.0	queryAll	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+51.0	query	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+51.0	queryAll	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+51.0	query	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+51.0	queryAll	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+51.0	query	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+51.0	queryAll	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+51.0	query	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+51.0	queryAll	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+51.0	query	locator-error-not-a-locator	400	[{"message":"bad id not","errorCode":"INVALID_QUERY_LOCATOR"}]
+51.0	query	locator-error-0r8000000000000-2000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+51.0	query	locator-error-bogus	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+51.0	query	locator-error-0r8000000000000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+51.0	query	locator-error-0r8000000000000-x	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+51.0	query	locator-error-0r8000000000000--1	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+51.0	query	locator-error-0r8000000000000-0	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+51.0	query	query-options-control-batchSize=0	400	[{"message":"invalid batch size: 0","errorCode":"INVALID_BATCH_SIZE"}]
+51.0	query	query-options-control-batchSize=-1	400	[{"message":"invalid batch size: -1","errorCode":"INVALID_BATCH_SIZE"}]
+51.0	query	query-options-control-batchSize=2001	400	[{"message":"invalid batch size: 2001","errorCode":"INVALID_BATCH_SIZE"}]
+51.0	query	query-options-control-batchSize=bogus	400	[{"message":"invalid batch size: bogus in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+51.0	query	query-options-control-batchSize=260,ignored=1	400	[{"message":"invalid batch size: 260,ignored=1 in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+51.0	query	query-options-control-ignored=1	400	[{"message":"ignored is not supported in: Sforce-Query-Options","errorCode":"INVALID_ARGUMENT_TYPE"}]
+52.0	query	mixed-aggregate	200	{"totalSize":2,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"Industry":null,"n":1,"expr0":1},{"attributes":{"type":"AggregateResult"},"Industry":"Technology","n":1,"expr0":1}]}
+52.0	query	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+52.0	queryAll	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+52.0	query	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+52.0	queryAll	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+52.0	query	label-expr-prefix	400	[{"message":"alias is reserved: expr0a","errorCode":"MALFORMED_QUERY"}]
+52.0	query	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+52.0	queryAll	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+52.0	query	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+52.0	queryAll	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+52.0	query	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+52.0	queryAll	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+52.0	query	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+52.0	queryAll	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+52.0	query	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+52.0	queryAll	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+52.0	query	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+52.0	queryAll	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+52.0	query	locator-error-not-a-locator	400	[{"message":"bad id not","errorCode":"INVALID_QUERY_LOCATOR"}]
+52.0	query	locator-error-0r8000000000000-2000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+52.0	query	locator-error-bogus	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+52.0	query	locator-error-0r8000000000000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+52.0	query	locator-error-0r8000000000000-x	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+52.0	query	locator-error-0r8000000000000--1	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+52.0	query	locator-error-0r8000000000000-0	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+52.0	query	query-options-control-batchSize=0	400	[{"message":"invalid batch size: 0","errorCode":"INVALID_BATCH_SIZE"}]
+52.0	query	query-options-control-batchSize=-1	400	[{"message":"invalid batch size: -1","errorCode":"INVALID_BATCH_SIZE"}]
+52.0	query	query-options-control-batchSize=2001	400	[{"message":"invalid batch size: 2001","errorCode":"INVALID_BATCH_SIZE"}]
+52.0	query	query-options-control-batchSize=bogus	400	[{"message":"invalid batch size: bogus in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+52.0	query	query-options-control-batchSize=260,ignored=1	400	[{"message":"invalid batch size: 260,ignored=1 in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+52.0	query	query-options-control-ignored=1	400	[{"message":"ignored is not supported in: Sforce-Query-Options","errorCode":"INVALID_ARGUMENT_TYPE"}]
+53.0	query	mixed-aggregate	200	{"totalSize":2,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"Industry":null,"n":1,"expr0":1},{"attributes":{"type":"AggregateResult"},"Industry":"Technology","n":1,"expr0":1}]}
+53.0	query	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+53.0	queryAll	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+53.0	query	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+53.0	queryAll	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+53.0	query	label-expr-prefix	400	[{"message":"alias is reserved: expr0a","errorCode":"MALFORMED_QUERY"}]
+53.0	query	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+53.0	queryAll	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+53.0	query	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+53.0	queryAll	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+53.0	query	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+53.0	queryAll	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+53.0	query	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+53.0	queryAll	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+53.0	query	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+53.0	queryAll	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+53.0	query	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+53.0	queryAll	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+53.0	query	locator-error-not-a-locator	400	[{"message":"bad id not","errorCode":"INVALID_QUERY_LOCATOR"}]
+53.0	query	locator-error-0r8000000000000-2000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+53.0	query	locator-error-bogus	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+53.0	query	locator-error-0r8000000000000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+53.0	query	locator-error-0r8000000000000-x	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+53.0	query	locator-error-0r8000000000000--1	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+53.0	query	locator-error-0r8000000000000-0	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+53.0	query	query-options-control-batchSize=0	400	[{"message":"invalid batch size: 0","errorCode":"INVALID_BATCH_SIZE"}]
+53.0	query	query-options-control-batchSize=-1	400	[{"message":"invalid batch size: -1","errorCode":"INVALID_BATCH_SIZE"}]
+53.0	query	query-options-control-batchSize=2001	400	[{"message":"invalid batch size: 2001","errorCode":"INVALID_BATCH_SIZE"}]
+53.0	query	query-options-control-batchSize=bogus	400	[{"message":"invalid batch size: bogus in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+53.0	query	query-options-control-batchSize=260,ignored=1	400	[{"message":"invalid batch size: 260,ignored=1 in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+53.0	query	query-options-control-ignored=1	400	[{"message":"ignored is not supported in: Sforce-Query-Options","errorCode":"INVALID_ARGUMENT_TYPE"}]
+54.0	query	mixed-aggregate	200	{"totalSize":2,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"Industry":null,"n":1,"expr0":1},{"attributes":{"type":"AggregateResult"},"Industry":"Technology","n":1,"expr0":1}]}
+54.0	query	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+54.0	queryAll	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+54.0	query	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+54.0	queryAll	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+54.0	query	label-expr-prefix	400	[{"message":"alias is reserved: expr0a","errorCode":"MALFORMED_QUERY"}]
+54.0	query	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+54.0	queryAll	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+54.0	query	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+54.0	queryAll	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+54.0	query	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+54.0	queryAll	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+54.0	query	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+54.0	queryAll	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+54.0	query	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+54.0	queryAll	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+54.0	query	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+54.0	queryAll	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+54.0	query	locator-error-not-a-locator	400	[{"message":"bad id not","errorCode":"INVALID_QUERY_LOCATOR"}]
+54.0	query	locator-error-0r8000000000000-2000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+54.0	query	locator-error-bogus	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+54.0	query	locator-error-0r8000000000000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+54.0	query	locator-error-0r8000000000000-x	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+54.0	query	locator-error-0r8000000000000--1	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+54.0	query	locator-error-0r8000000000000-0	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+54.0	query	query-options-control-batchSize=0	400	[{"message":"invalid batch size: 0","errorCode":"INVALID_BATCH_SIZE"}]
+54.0	query	query-options-control-batchSize=-1	400	[{"message":"invalid batch size: -1","errorCode":"INVALID_BATCH_SIZE"}]
+54.0	query	query-options-control-batchSize=2001	400	[{"message":"invalid batch size: 2001","errorCode":"INVALID_BATCH_SIZE"}]
+54.0	query	query-options-control-batchSize=bogus	400	[{"message":"invalid batch size: bogus in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+54.0	query	query-options-control-batchSize=260,ignored=1	400	[{"message":"invalid batch size: 260,ignored=1 in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+54.0	query	query-options-control-ignored=1	400	[{"message":"ignored is not supported in: Sforce-Query-Options","errorCode":"INVALID_ARGUMENT_TYPE"}]
+55.0	query	mixed-aggregate	200	{"totalSize":2,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"Industry":null,"n":1,"expr0":1},{"attributes":{"type":"AggregateResult"},"Industry":"Technology","n":1,"expr0":1}]}
+55.0	query	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+55.0	queryAll	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+55.0	query	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+55.0	queryAll	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+55.0	query	label-expr-prefix	400	[{"message":"alias is reserved: expr0a","errorCode":"MALFORMED_QUERY"}]
+55.0	query	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+55.0	queryAll	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+55.0	query	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+55.0	queryAll	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+55.0	query	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+55.0	queryAll	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+55.0	query	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+55.0	queryAll	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+55.0	query	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+55.0	queryAll	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+55.0	query	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+55.0	queryAll	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+55.0	query	locator-error-not-a-locator	400	[{"message":"bad id not","errorCode":"INVALID_QUERY_LOCATOR"}]
+55.0	query	locator-error-0r8000000000000-2000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+55.0	query	locator-error-bogus	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+55.0	query	locator-error-0r8000000000000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+55.0	query	locator-error-0r8000000000000-x	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+55.0	query	locator-error-0r8000000000000--1	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+55.0	query	locator-error-0r8000000000000-0	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR"}]
+55.0	query	query-options-control-batchSize=0	400	[{"message":"invalid batch size: 0","errorCode":"INVALID_BATCH_SIZE"}]
+55.0	query	query-options-control-batchSize=-1	400	[{"message":"invalid batch size: -1","errorCode":"INVALID_BATCH_SIZE"}]
+55.0	query	query-options-control-batchSize=2001	400	[{"message":"invalid batch size: 2001","errorCode":"INVALID_BATCH_SIZE"}]
+55.0	query	query-options-control-batchSize=bogus	400	[{"message":"invalid batch size: bogus in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+55.0	query	query-options-control-batchSize=260,ignored=1	400	[{"message":"invalid batch size: 260,ignored=1 in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+55.0	query	query-options-control-ignored=1	400	[{"message":"ignored is not supported in: Sforce-Query-Options","errorCode":"INVALID_ARGUMENT_TYPE"}]
+56.0	query	mixed-aggregate	200	{"totalSize":2,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"Industry":null,"n":1,"expr0":1},{"attributes":{"type":"AggregateResult"},"Industry":"Technology","n":1,"expr0":1}]}
+56.0	query	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+56.0	queryAll	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+56.0	query	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+56.0	queryAll	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+56.0	query	label-expr-prefix	400	[{"message":"alias is reserved: expr0a","errorCode":"MALFORMED_QUERY"}]
+56.0	query	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+56.0	queryAll	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+56.0	query	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+56.0	queryAll	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+56.0	query	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+56.0	queryAll	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+56.0	query	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+56.0	queryAll	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+56.0	query	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+56.0	queryAll	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+56.0	query	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+56.0	queryAll	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+56.0	query	locator-error-not-a-locator	400	[{"message":"bad id not","errorCode":"INVALID_QUERY_LOCATOR"}]
+56.0	query	locator-error-0r8000000000000-2000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"QUERY_LOCATOR_NOT_FOUND"}]}]
+56.0	query	locator-error-bogus	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(bogus) isn't valid."}]}]
+56.0	query	locator-error-0r8000000000000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(0r8000000000000) isn't valid."}]}]
+56.0	query	locator-error-0r8000000000000-x	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(0r8000000000000-x) isn't valid."}]}]
+56.0	query	locator-error-0r8000000000000--1	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(0r8000000000000--1) isn't valid."}]}]
+56.0	query	locator-error-0r8000000000000-0	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"QUERY_LOCATOR_NOT_FOUND"}]}]
+56.0	query	query-options-control-batchSize=0	400	[{"message":"invalid batch size: 0","errorCode":"INVALID_BATCH_SIZE"}]
+56.0	query	query-options-control-batchSize=-1	400	[{"message":"invalid batch size: -1","errorCode":"INVALID_BATCH_SIZE"}]
+56.0	query	query-options-control-batchSize=2001	400	[{"message":"invalid batch size: 2001","errorCode":"INVALID_BATCH_SIZE"}]
+56.0	query	query-options-control-batchSize=bogus	400	[{"message":"invalid batch size: bogus in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+56.0	query	query-options-control-batchSize=260,ignored=1	400	[{"message":"invalid batch size: 260,ignored=1 in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+56.0	query	query-options-control-ignored=1	400	[{"message":"ignored is not supported in: Sforce-Query-Options","errorCode":"INVALID_ARGUMENT_TYPE"}]
+57.0	query	mixed-aggregate	200	{"totalSize":2,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"Industry":null,"n":1,"expr0":1},{"attributes":{"type":"AggregateResult"},"Industry":"Technology","n":1,"expr0":1}]}
+57.0	query	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+57.0	queryAll	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+57.0	query	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+57.0	queryAll	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+57.0	query	label-expr-prefix	400	[{"message":"alias is reserved: expr0a","errorCode":"MALFORMED_QUERY"}]
+57.0	query	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+57.0	queryAll	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+57.0	query	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+57.0	queryAll	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+57.0	query	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+57.0	queryAll	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+57.0	query	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+57.0	queryAll	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+57.0	query	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+57.0	queryAll	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+57.0	query	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+57.0	queryAll	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+57.0	query	locator-error-not-a-locator	400	[{"message":"bad id not","errorCode":"INVALID_QUERY_LOCATOR"}]
+57.0	query	locator-error-0r8000000000000-2000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"QUERY_LOCATOR_NOT_FOUND"}]}]
+57.0	query	locator-error-bogus	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(bogus) isn't valid."}]}]
+57.0	query	locator-error-0r8000000000000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(0r8000000000000) isn't valid."}]}]
+57.0	query	locator-error-0r8000000000000-x	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(0r8000000000000-x) isn't valid."}]}]
+57.0	query	locator-error-0r8000000000000--1	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(0r8000000000000--1) isn't valid."}]}]
+57.0	query	locator-error-0r8000000000000-0	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"QUERY_LOCATOR_NOT_FOUND"}]}]
+57.0	query	query-options-control-batchSize=0	400	[{"message":"invalid batch size: 0","errorCode":"INVALID_BATCH_SIZE"}]
+57.0	query	query-options-control-batchSize=-1	400	[{"message":"invalid batch size: -1","errorCode":"INVALID_BATCH_SIZE"}]
+57.0	query	query-options-control-batchSize=2001	400	[{"message":"invalid batch size: 2001","errorCode":"INVALID_BATCH_SIZE"}]
+57.0	query	query-options-control-batchSize=bogus	400	[{"message":"invalid batch size: bogus in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+57.0	query	query-options-control-batchSize=260,ignored=1	400	[{"message":"invalid batch size: 260,ignored=1 in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+57.0	query	query-options-control-ignored=1	400	[{"message":"ignored is not supported in: Sforce-Query-Options","errorCode":"INVALID_ARGUMENT_TYPE"}]
+58.0	query	mixed-aggregate	200	{"totalSize":2,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"Industry":null,"n":1,"expr0":1},{"attributes":{"type":"AggregateResult"},"Industry":"Technology","n":1,"expr0":1}]}
+58.0	query	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+58.0	queryAll	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+58.0	query	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+58.0	queryAll	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+58.0	query	label-expr-prefix	400	[{"message":"alias is reserved: expr0a","errorCode":"MALFORMED_QUERY"}]
+58.0	query	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+58.0	queryAll	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+58.0	query	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+58.0	queryAll	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+58.0	query	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+58.0	queryAll	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+58.0	query	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+58.0	queryAll	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+58.0	query	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+58.0	queryAll	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+58.0	query	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+58.0	queryAll	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+58.0	query	locator-error-not-a-locator	400	[{"message":"bad id not","errorCode":"INVALID_QUERY_LOCATOR"}]
+58.0	query	locator-error-0r8000000000000-2000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"QUERY_LOCATOR_NOT_FOUND"}]}]
+58.0	query	locator-error-bogus	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(bogus) isn't valid."}]}]
+58.0	query	locator-error-0r8000000000000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(0r8000000000000) isn't valid."}]}]
+58.0	query	locator-error-0r8000000000000-x	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(0r8000000000000-x) isn't valid."}]}]
+58.0	query	locator-error-0r8000000000000--1	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(0r8000000000000--1) isn't valid."}]}]
+58.0	query	locator-error-0r8000000000000-0	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"QUERY_LOCATOR_NOT_FOUND"}]}]
+58.0	query	query-options-control-batchSize=0	400	[{"message":"invalid batch size: 0","errorCode":"INVALID_BATCH_SIZE"}]
+58.0	query	query-options-control-batchSize=-1	400	[{"message":"invalid batch size: -1","errorCode":"INVALID_BATCH_SIZE"}]
+58.0	query	query-options-control-batchSize=2001	400	[{"message":"invalid batch size: 2001","errorCode":"INVALID_BATCH_SIZE"}]
+58.0	query	query-options-control-batchSize=bogus	400	[{"message":"invalid batch size: bogus in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+58.0	query	query-options-control-batchSize=260,ignored=1	400	[{"message":"invalid batch size: 260,ignored=1 in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+58.0	query	query-options-control-ignored=1	400	[{"message":"ignored is not supported in: Sforce-Query-Options","errorCode":"INVALID_ARGUMENT_TYPE"}]
+59.0	query	mixed-aggregate	200	{"totalSize":2,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"Industry":null,"n":1,"expr0":1},{"attributes":{"type":"AggregateResult"},"Industry":"Technology","n":1,"expr0":1}]}
+59.0	query	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+59.0	queryAll	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+59.0	query	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+59.0	queryAll	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+59.0	query	label-expr-prefix	400	[{"message":"alias is reserved: expr0a","errorCode":"MALFORMED_QUERY"}]
+59.0	query	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+59.0	queryAll	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+59.0	query	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+59.0	queryAll	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+59.0	query	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+59.0	queryAll	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+59.0	query	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+59.0	queryAll	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+59.0	query	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+59.0	queryAll	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+59.0	query	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+59.0	queryAll	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+59.0	query	locator-error-not-a-locator	400	[{"message":"bad id not","errorCode":"INVALID_QUERY_LOCATOR"}]
+59.0	query	locator-error-0r8000000000000-2000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"QUERY_LOCATOR_NOT_FOUND"}]}]
+59.0	query	locator-error-bogus	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(bogus) isn't valid."}]}]
+59.0	query	locator-error-0r8000000000000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(0r8000000000000) isn't valid."}]}]
+59.0	query	locator-error-0r8000000000000-x	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(0r8000000000000-x) isn't valid."}]}]
+59.0	query	locator-error-0r8000000000000--1	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(0r8000000000000--1) isn't valid."}]}]
+59.0	query	locator-error-0r8000000000000-0	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"QUERY_LOCATOR_NOT_FOUND"}]}]
+59.0	query	query-options-control-batchSize=0	400	[{"message":"invalid batch size: 0","errorCode":"INVALID_BATCH_SIZE"}]
+59.0	query	query-options-control-batchSize=-1	400	[{"message":"invalid batch size: -1","errorCode":"INVALID_BATCH_SIZE"}]
+59.0	query	query-options-control-batchSize=2001	400	[{"message":"invalid batch size: 2001","errorCode":"INVALID_BATCH_SIZE"}]
+59.0	query	query-options-control-batchSize=bogus	400	[{"message":"invalid batch size: bogus in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+59.0	query	query-options-control-batchSize=260,ignored=1	400	[{"message":"invalid batch size: 260,ignored=1 in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+59.0	query	query-options-control-ignored=1	400	[{"message":"ignored is not supported in: Sforce-Query-Options","errorCode":"INVALID_ARGUMENT_TYPE"}]
+60.0	query	mixed-aggregate	200	{"totalSize":2,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"Industry":null,"n":1,"expr0":1},{"attributes":{"type":"AggregateResult"},"Industry":"Technology","n":1,"expr0":1}]}
+60.0	query	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+60.0	queryAll	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+60.0	query	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+60.0	queryAll	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+60.0	query	label-expr-prefix	400	[{"message":"alias is reserved: expr0a","errorCode":"MALFORMED_QUERY"}]
+60.0	query	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+60.0	queryAll	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+60.0	query	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+60.0	queryAll	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+60.0	query	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+60.0	queryAll	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+60.0	query	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+60.0	queryAll	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+60.0	query	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+60.0	queryAll	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+60.0	query	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+60.0	queryAll	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+60.0	query	locator-error-not-a-locator	400	[{"message":"bad id not","errorCode":"INVALID_QUERY_LOCATOR"}]
+60.0	query	locator-error-0r8000000000000-2000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"QUERY_LOCATOR_NOT_FOUND"}]}]
+60.0	query	locator-error-bogus	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(bogus) isn't valid."}]}]
+60.0	query	locator-error-0r8000000000000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(0r8000000000000) isn't valid."}]}]
+60.0	query	locator-error-0r8000000000000-x	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(0r8000000000000-x) isn't valid."}]}]
+60.0	query	locator-error-0r8000000000000--1	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(0r8000000000000--1) isn't valid."}]}]
+60.0	query	locator-error-0r8000000000000-0	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"QUERY_LOCATOR_NOT_FOUND"}]}]
+60.0	query	query-options-control-batchSize=0	400	[{"message":"invalid batch size: 0","errorCode":"INVALID_BATCH_SIZE"}]
+60.0	query	query-options-control-batchSize=-1	400	[{"message":"invalid batch size: -1","errorCode":"INVALID_BATCH_SIZE"}]
+60.0	query	query-options-control-batchSize=2001	400	[{"message":"invalid batch size: 2001","errorCode":"INVALID_BATCH_SIZE"}]
+60.0	query	query-options-control-batchSize=bogus	400	[{"message":"invalid batch size: bogus in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+60.0	query	query-options-control-batchSize=260,ignored=1	400	[{"message":"invalid batch size: 260,ignored=1 in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+60.0	query	query-options-control-ignored=1	400	[{"message":"ignored is not supported in: Sforce-Query-Options","errorCode":"INVALID_ARGUMENT_TYPE"}]
+61.0	query	mixed-aggregate	200	{"totalSize":2,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"Industry":null,"n":1,"expr0":1},{"attributes":{"type":"AggregateResult"},"Industry":"Technology","n":1,"expr0":1}]}
+61.0	query	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+61.0	queryAll	label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+61.0	query	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+61.0	queryAll	grouped-label-expr0	400	[{"message":"alias is reserved: expr0","errorCode":"MALFORMED_QUERY"}]
+61.0	query	label-expr-prefix	400	[{"message":"alias is reserved: expr0a","errorCode":"MALFORMED_QUERY"}]
+61.0	query	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+61.0	queryAll	label-aggregate-alias-collision	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"n":"Technology"}]}
+61.0	query	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+61.0	queryAll	count-sites	200	{"totalSize":0,"done":true,"records":[]}
+61.0	query	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+61.0	queryAll	count-site-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":0}]}
+61.0	query	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+61.0	queryAll	count-accounts	200	{"totalSize":2,"done":true,"records":[]}
+61.0	query	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+61.0	queryAll	count-account-ids	200	{"totalSize":1,"done":true,"records":[{"attributes":{"type":"AggregateResult"},"expr0":2}]}
+61.0	query	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+61.0	queryAll	count-accounts-limit	200	{"totalSize":1,"done":true,"records":[]}
+61.0	query	locator-error-not-a-locator	400	[{"message":"bad id not","errorCode":"INVALID_QUERY_LOCATOR"}]
+61.0	query	locator-error-0r8000000000000-2000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"QUERY_LOCATOR_NOT_FOUND"}]}]
+61.0	query	locator-error-bogus	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(bogus) isn't valid."}]}]
+61.0	query	locator-error-0r8000000000000	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(0r8000000000000) isn't valid."}]}]
+61.0	query	locator-error-0r8000000000000-x	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(0r8000000000000-x) isn't valid."}]}]
+61.0	query	locator-error-0r8000000000000--1	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"INVALID_QUERY_LOCATOR_FORMAT","message":"The format of the query locator(0r8000000000000--1) isn't valid."}]}]
+61.0	query	locator-error-0r8000000000000-0	400	[{"message":"invalid query locator","errorCode":"INVALID_QUERY_LOCATOR","extendedErrorDetails":[{"extendedErrorCode":"QUERY_LOCATOR_NOT_FOUND"}]}]
+61.0	query	query-options-control-batchSize=0	400	[{"message":"invalid batch size: 0","errorCode":"INVALID_BATCH_SIZE"}]
+61.0	query	query-options-control-batchSize=-1	400	[{"message":"invalid batch size: -1","errorCode":"INVALID_BATCH_SIZE"}]
+61.0	query	query-options-control-batchSize=2001	400	[{"message":"invalid batch size: 2001","errorCode":"INVALID_BATCH_SIZE"}]
+61.0	query	query-options-control-batchSize=bogus	400	[{"message":"invalid batch size: bogus in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+61.0	query	query-options-control-batchSize=260,ignored=1	400	[{"message":"invalid batch size: 260,ignored=1 in: Sforce-Query-Options","errorCode":"INVALID_BATCH_SIZE"}]
+61.0	query	query-options-control-ignored=1	400	[{"message":"ignored is not supported in: Sforce-Query-Options","errorCode":"INVALID_ARGUMENT_TYPE"}]

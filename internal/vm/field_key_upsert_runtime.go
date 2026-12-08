@@ -18,10 +18,8 @@ func (vm *VM) fieldKeyProjectAutoNumberUpsertKey(records []storage.Record, targe
 		return
 	}
 	target := *targets[0]
-	clone := target.Fields[sobjectCloneMarkerField]
-	sourceID := target.Fields[sobjectCloneSourceIDField]
 	selected := target.Fields[sobjectQueriedFieldsField]
-	if clone.Kind != ValueBool || !clone.Bool || sourceID.Kind == ValueNull || selected.Kind != ValueMap {
+	if !target.sobjectClonedFromIdentifiedRecord || selected.Kind != ValueMap {
 		return
 	}
 	_, definition, ok := vm.describeObjectDefinition(records[0].Object)

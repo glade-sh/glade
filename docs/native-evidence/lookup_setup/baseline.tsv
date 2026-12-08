@@ -1,0 +1,19 @@
+case	api_versions	outcome
+AlternativePaymentMethod/External	50.0	unavailable
+AlternativePaymentMethod/External	51.0-68.0	inserted
+AlternativePaymentMethod/Salesforce	50.0	unavailable
+AlternativePaymentMethod/Salesforce	51.0-53.0	inserted
+AlternativePaymentMethod/Salesforce	54.0-68.0	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST/Salesforce is an invalid value for Processing Mode./ProcessingMode
+AlternativePaymentMethod/default	50.0	unavailable
+AlternativePaymentMethod/default	51.0-68.0	inserted
+CardPaymentMethod/External	50.0-68.0	inserted
+CardPaymentMethod/Salesforce	50.0-68.0	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST/Salesforce is an invalid value for Processing Mode./ProcessingMode
+CardPaymentMethod/default	50.0-68.0	inserted
+DigitalWallet/External	50.0-68.0	inserted
+DigitalWallet/Salesforce	50.0-68.0	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST/Salesforce is an invalid value for Processing Mode./ProcessingMode
+DigitalWallet/default	50.0-68.0	inserted
+email/false	50.0-68.0	inserted
+email/true	50.0-68.0	inserted
+parent/Announcement	50.0-68.0	REQUIRED_FIELD_MISSING/Required fields are missing: [FeedItemId, ExpirationDate]/FeedItemId,ExpirationDate
+parent/PrivacyPolicyDefinition	50.0-68.0	System.TypeException/DML not allowed on PrivacyPolicyDefinition
+parent/Account	50.0-68.0	inserted

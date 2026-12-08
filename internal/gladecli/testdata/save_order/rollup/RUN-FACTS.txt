@@ -33,3 +33,11 @@ sha256 force-app/main/default/classes/RollupControlTest67.cls-meta.xml 490d62ecf
 sha256 force-app/main/default/classes/RollupControlTest67.cls 07dcd7feb67639eb1e5cd6c932e70b4da0a6756cafb86e27a769e880fea9cbc2
 sha256 force-app/main/default/classes/RollupControlTest62.cls f74876d2e2b67aff5afb18ee3664b73d922fea0dd3a0350789f5b8f948b00cff
 sha256 force-app/main/default/classes/RollupControlTest62.cls-meta.xml 2be5e8f4a55f95bd0f4c8fe6515c22875d773a18afbbd5a43ba94d6beb54a0aa
+
+2026-12-02 UTC recapture
+Shape: Fresh Developer Edition scratch org, default settings, no namespace or optional features.
+APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Deployed the original custom objects, roll-up field, validation rule, trigger and trace classes. Assigned Probe_Access. Used the versioned Tooling executeAnonymous and runTestsSynchronous endpoints and test classes compiled at the matching API. Checked the deliberate exception or assertion and its route marker.
+New observations: 34
+Merged org.tsv SHA-256: df4230669172b2051111330ae74b4edaba4f7abb5e60647a17763146b3f419b0
+Teardown: Dev Hub verified deletion of the scratch org created for this recapture.

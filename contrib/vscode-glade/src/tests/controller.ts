@@ -128,7 +128,8 @@ export class GladeTestController {
     this.logCommand(changedTestArgs(this.project, since));
     try {
       const result = await runChangedTests(this.project, since);
-      this.onRunComplete?.(startHereSummary("Changed tests", result));
+      const summary = startHereSummary("Changed tests", result);
+      this.onRunComplete?.(summary);
       for (const testCase of flattenTestCases(result)) {
         const item = this.findTestItem(testCase, startedClasses.get(testCase.className));
         if (!item) {
@@ -136,6 +137,9 @@ export class GladeTestController {
         }
         run.started(item);
         this.recordResult(run, item, testCase);
+      }
+      if (summary.commandError) {
+        run.appendOutput(summary.commandError + "\r\n");
       }
     } catch (error) {
       const message = new vscode.TestMessage(error instanceof Error ? error.message : String(error));
@@ -177,7 +181,8 @@ export class GladeTestController {
     this.logCommand(apexTestArgs(this.project, data.className, data.methodName));
     try {
       const result = await runApexTest(this.project, data.className, data.methodName);
-      this.onRunComplete?.(startHereSummary("Test Explorer", result));
+      const summary = startHereSummary("Test Explorer", result);
+      this.onRunComplete?.(summary);
       const flat = flattenTestCases(result);
       const childResults = flat.filter((testCase) => testCase.className === data.className && (!data.methodName || testCase.methodName === data.methodName));
       // The item's failure is only its methods' when every failing result
@@ -205,7 +210,20 @@ export class GladeTestController {
         ? flat.find((candidate) => candidate.className === "test selector" && candidate.problemType === "Selector" && candidate.status !== "pass")
         : undefined;
       const failed = childResults.find((candidate) => candidate.status !== "pass") || selectorFailure;
-      if (failed) {
+      if (summary.commandError && !selectorFailure) {
+        run.appendOutput(summary.commandError + "\r\n");
+      }
+      if (summary.commandError && selectorFailure) {
+        run.errored(item, new vscode.TestMessage(summary.commandError));
+        this.deleteFailedItem(item);
+        if (selectorFailure.methodName === "missing test class") {
+          for (const stale of this.failedItems.values()) {
+            if (this.itemData.get(stale)?.className === data.className) {
+              this.deleteFailedItem(stale);
+            }
+          }
+        }
+      } else if (failed) {
         run.failed(item, testMessage(failed), result.summary.durationMs);
         if (ownFailure || selectorFailure) {
           this.setFailedItem(item);

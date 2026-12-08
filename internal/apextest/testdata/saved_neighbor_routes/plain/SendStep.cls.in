@@ -1,0 +1,5 @@
+public class SendStepVERSION { public static String send(){
+        HttpRequest req=new HttpRequest(); req.setMethod('GET'); req.setEndpoint('https://example.invalid');
+        try { return ''+new Http().send(req).getStatusCode(); }
+        catch (CalloutException e) { return e.getTypeName()+'|'+e.getMessage(); }
+    } }

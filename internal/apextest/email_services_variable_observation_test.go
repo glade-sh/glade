@@ -71,8 +71,16 @@ func assertEmailServicesVariableObservation(t *testing.T, row []string, want, go
 		}
 		return rows[1:]
 	}
+	// Only the generated labels vary across orgs. For APIs captured on a single
+	// org, compare the observed labels with independent-org controls from the
+	// same metadata, route and address. The fixed fields still come from the
+	// row for the API under test.
+	controlAPI := row[0]
+	if controlAPI != "62.0" && controlAPI != "67.0" {
+		controlAPI = "62.0"
+	}
 	for _, native := range readRows("carried_conflict_isolation") {
-		if len(native) != 8 || (native[0] != "plain" && native[0] != "plain2") || native[1] != "baseline" || native[2] != row[0] || native[3] != row[2] || native[4] != "with" || native[5] != "administrator" {
+		if len(native) != 8 || (native[0] != "plain" && native[0] != "plain2") || native[1] != "baseline" || native[2] != controlAPI || native[3] != row[2] || native[4] != "with" || native[5] != "administrator" {
 			continue
 		}
 		var result map[string]any
@@ -93,7 +101,7 @@ func assertEmailServicesVariableObservation(t *testing.T, row []string, want, go
 		add(record["domainLabelLengths"])
 	}
 	for _, native := range readRows("email_domain_recheck") {
-		if len(native) != 4 || native[0] != row[0] || native[1] != row[2] {
+		if len(native) != 4 || native[0] != controlAPI || native[1] != row[2] {
 			continue
 		}
 		var records []map[string]any

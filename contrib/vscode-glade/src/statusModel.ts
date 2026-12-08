@@ -1,4 +1,5 @@
 export interface StatusRunSummary {
+  commandError?: string;
   failed: number;
   durationMs?: number;
 }
@@ -32,6 +33,9 @@ export function buildStatusText(snapshot: GladeStatusSnapshot): string {
   }
   if (snapshot.lastRun && snapshot.lastRun.failed > 0) {
     return `Glade: ${environment} ${snapshot.lastRun.failed} fail`;
+  }
+  if (snapshot.lastRun?.commandError) {
+    return `Glade: ${environment} command failed: ${snapshot.lastRun.commandError}`;
   }
   if (snapshot.lastRun && snapshot.lastRun.durationMs !== undefined) {
     return `Glade: ${environment} ${snapshot.lastRun.durationMs}ms`;

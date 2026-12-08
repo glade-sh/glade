@@ -15,20 +15,27 @@ import (
 // body. The synthetic method keeps diagnostics in the caller's original source
 // offsets, so consumers do not need to compensate for a wrapper class.
 func AnalyzeAnonymous(index typesys.Index, source, apiVersion string) Result {
-	return analyzeAnonymous(index, source, apiVersion, false)
+	return analyzeAnonymous(index, source, apiVersion, false, nil)
 }
 
 // AnalyzeAnonymousWithCommunityCaseDeletePolicy applies the request's captured
 // Community Case delete compile policy without changing shared analyzer state.
 func AnalyzeAnonymousWithCommunityCaseDeletePolicy(index typesys.Index, source, apiVersion string, denied bool) Result {
-	baseline := analyzeAnonymous(index, source, apiVersion, false)
+	return AnalyzeAnonymousWithAccess(index, source, apiVersion, denied, nil)
+}
+
+// AnalyzeAnonymousWithAccess checks the caller's org and field grants for
+// this request. Saved source and cached semantic models remain independent
+// of the executing principal.
+func AnalyzeAnonymousWithAccess(index typesys.Index, source, apiVersion string, denied bool, hiddenConstructorField func(string, string) bool) Result {
+	baseline := analyzeAnonymous(index, source, apiVersion, false, hiddenConstructorField)
 	if !denied || len(baseline.Diagnostics) != 0 {
 		return baseline
 	}
-	return analyzeAnonymous(index, source, apiVersion, true)
+	return analyzeAnonymous(index, source, apiVersion, true, hiddenConstructorField)
 }
 
-func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied bool) Result {
+func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied bool, hiddenConstructorField func(string, string) bool) Result {
 	requestedAPIVersion, _ := apexversion.NormalizeSource(apiVersion)
 	rng := diagnostic.Range{Start: diagnostic.Position{Line: 1, Column: 1, Offset: 0}, End: diagnostic.Position{Line: 1, Column: 1 + len(source), Offset: len(source)}}
 	apiVersion, err := apexversion.PreserveSource(apiVersion)
@@ -81,6 +88,7 @@ func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied boo
 	}
 	setup := anonymousSetupFor(index, apiVersion)
 	analyzer := setup.analyzer()
+	analyzer.anonymousConstructorFieldHidden = hiddenConstructorField
 	analyzer.anonymousCommunityCaseDeleteDenied = denied && (major == 62 || major == 67) && len(program.LocalMethods) == 0
 	index = setup.index
 	model := setup.typeMembers.anonymousView()
@@ -135,11 +143,40 @@ func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied boo
 			return anonymousCompileFailure(index, source, rng, err)
 		}
 	}
+	// Anonymous requests expose one compiler error. A historical field
+	// reference before a rejected static query is the first native failure.
+	if len(diagnostics) > 0 && diagnostics[0].HistoricalQueryField && diagnostics[0].Range != nil {
+		for i, item := range bodyDiagnostics {
+			if item.Code == historicalApexFieldDiagnostic && item.Range != nil && item.Range.Start.Offset < diagnostics[0].Range.Start.Offset {
+				diagnostics = append([]diagnostic.Diagnostic{item}, diagnostics...)
+				bodyDiagnostics = append(bodyDiagnostics[:i], bodyDiagnostics[i+1:]...)
+				break
+			}
+		}
+	}
 	diagnostics = append(diagnostics, bodyDiagnostics...)
 	if !compiled {
 		diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA_ANONYMOUS_PARSE", Message: "anonymous Apex could not be compiled", Range: &rng})
 	}
 	return Result{Project: index.Project, Summary: Summary{Diagnostics: len(diagnostics)}, Diagnostics: nativeLifecycleDiagnostics(index, diagnostics, setup.typeMembers, analyzer.sources)}
+}
+
+// AnonymousStringJoinDiagnostics applies the Set overload gate to routes
+// that compile anonymous Apex directly with the VM.
+func AnonymousStringJoinDiagnostics(index typesys.Index, source, apiVersion string) []diagnostic.Diagnostic {
+	if !apexversion.Before(apiVersion, StringJoinSetMinAPI) {
+		return nil
+	}
+	var diagnostics []diagnostic.Diagnostic
+	for _, item := range AnalyzeAnonymous(index, source, apiVersion).Diagnostics {
+		if item.StringJoinSetUnavailable {
+			if item.NativeMessage != "" {
+				item.Message = item.NativeMessage
+			}
+			diagnostics = append(diagnostics, item)
+		}
+	}
+	return diagnostics
 }
 
 func anonymousExecuteSymbols(apiVersion string, rng diagnostic.Range) (typesys.TypeSymbol, typesys.MemberSymbol) {

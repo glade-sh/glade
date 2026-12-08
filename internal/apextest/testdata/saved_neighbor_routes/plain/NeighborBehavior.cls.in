@@ -1,0 +1,64 @@
+@IsTest private class NeighborBehaviorVERSION {
+
+    private class Box { Object payload = new List<Integer>{0}; }
+    private static void mutate(Box item) {
+        List<Integer> data = (List<Integer>)item.payload;
+        data.add(8); data.remove(0); data.add(13);
+    }
+    @IsTest static void unknownNamespace() {
+System.assertEquals(null,Type.forName('JuniperProbe','MissingType'));
+        System.assertNotEquals(null,Type.forName('System','UserInfo'));
+        System.assert(false, 'OBS|' + String.valueOf(Type.forName('JuniperProbe','System.UserInfo')));
+    }
+    @IsTest static void childKeys() {
+Schema.DescribeSObjectResult d = Schema.getGlobalDescribe().get('ProbeBranch__c').getDescribe();
+        List<String> custom = new List<String>();
+        for (String k : d.fields.getMap().keySet()) if (k.endsWith('__c')) custom.add(k);
+        System.assert(d.fields.getMap().containsKey('Id'));
+        System.assert(!d.fields.getMap().containsKey('NoSuchField__c'));
+        System.assert(false, 'OBS|' + String.join(custom, ','));
+    }
+    @IsTest static void staticKeys() {
+Schema.DescribeSObjectResult d = AlphaBranch__c.SObjectType.getDescribe();
+        List<String> custom = new List<String>();
+        for (String k : d.fields.getMap().keySet()) if (k.endsWith('__c')) custom.add(k);
+        System.assert(d.fields.getMap().containsKey('Id'));
+        System.assert(!d.fields.getMap().containsKey('NoSuchField__c'));
+        System.assert(false, 'OBS|' + String.join(custom, ','));
+    }
+    @IsTest static void bulkKeys() {
+Schema.DescribeSObjectResult d = Schema.describeSObjects(new List<String>{'AlphaBranch__c'})[0];
+        List<String> custom = new List<String>();
+        for (String k : d.fields.getMap().keySet()) if (k.endsWith('__c')) custom.add(k);
+        System.assert(d.fields.getMap().containsKey('Id'));
+        System.assert(!d.fields.getMap().containsKey('NoSuchField__c'));
+        System.assert(false, 'OBS|' + String.join(custom, ','));
+    }
+    @IsTest static void sharedGrowth() {
+Box a = new Box(); Box b = new Box(); a.payload = new List<Integer>{3}; b.payload = a.payload;
+        mutate(a);
+        System.assertEquals(1,((List<Integer>)new Box().payload).size());
+        System.assert(false, 'OBS|' + JSON.serialize(b.payload)+'|'+JSON.serialize(a.payload));
+    }
+    @IsTest static void userField() {
+User u = new User(); System.assertEquals(null,u.get('LastName'));
+        String invalid;
+        try { u.get('NoSuchProbeField__c'); invalid='accepted'; } catch (SObjectException e) { invalid=e.getTypeName(); }
+        System.assertEquals('System.SObjectException',invalid);
+        String value;
+        try { value=String.valueOf(u.get('iSpOrTaLeNaBlEd')); } catch (SObjectException e) { value=e.getTypeName()+'|'+e.getMessage(); }
+        System.assert(false, 'OBS|' + value);
+    }
+    @IsTest static void recordHash() {
+Account direct=new Account(Name='Juniper'); Account decoded=(Account)JSON.deserialize('{"Name":"Juniper"}',Account.class);
+        Account alternate=new Account(Name='Ash'); System.assertNotEquals(direct,alternate);
+        System.assert(false, 'OBS|' + System.hashCode(direct)+'|'+System.hashCode(decoded)+'|'+System.hashCode(alternate));
+    }
+    @IsTest static void listHash() {
+List<SObject> original=new List<SObject>{new Account(Name='Juniper')};
+        List<SObject> copy=new List<SObject>(original);
+        List<List<SObject>> nestedCopy=new List<List<SObject>>{copy};
+        System.assertEquals(1,copy.size()); System.assertEquals(0,new List<SObject>().size());
+        System.assert(false, 'OBS|' + System.hashCode(original)+'|'+System.hashCode(copy)+'|'+System.hashCode(nestedCopy));
+    }
+}

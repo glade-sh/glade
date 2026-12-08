@@ -26,3 +26,10 @@ hub: cloud Dev Hub (30-day scratch org, deleted after capture)
 method: submit each future separately, then query its terminal AsyncApexJob
         status and count parent and child records. Test methods submit within
         Test.startTest and Test.stopTest and report the same record effects.
+
+Supplemental native capture, 2026-12-01 UTC
+One fresh Enterprise scratch org shared across the eight probe families. Its definition enabled EinsteinVisits and Retail Execution. Salesforce CLI 2.159.7.
+Source APIs captured: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+New observations: 748 (44 per source API).
+Deployed the versioned callback classes from force-app. The @IsTest methods ran the case sources inside the fixture observation wrapper. For anonymous Apex, each submit and post used the same source API. Polled the case-specific post script for job status and committed record effects. After the daily debug-log-header limit, the remaining submissions committed via Tooling executeAnonymous and read-only post probes returned their observations via the native exception transport. The finalizer no-record observation follows the terminal parent job and repeated post reads.
+Scratch deletion verified on the Dev Hub.

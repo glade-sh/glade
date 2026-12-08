@@ -1,0 +1,1 @@
+Developer scratch org. Synthetic Account requests isolate how trailing JSON token kind, whitespace and a UTF-8 record name affect native error positions. Each row has independent SOQL readback before and after the POST. Request column is JSON-encoded to preserve whitespace.

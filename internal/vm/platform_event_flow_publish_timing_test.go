@@ -107,7 +107,7 @@ func TestPlatformEventFlowAnonymousQueueSnapshotAndSubscriberControls(t *testing
 			beforeAccounts := len(machine.Org.Objects["Account"].Records)
 			beforeJobs := len(machine.Org.Objects["AsyncApexJob"].Records)
 			result := Result{}
-			if err := machine.deliverPublishedPlatformEventSubscribers(records, &result); err != nil {
+			if err := machine.deliverPublishedPlatformEventSubscribers(records, &result, false); err != nil {
 				t.Fatal(err)
 			}
 			active := route == "active_flow"

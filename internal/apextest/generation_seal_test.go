@@ -691,6 +691,7 @@ func TestCompileGateRerunReadsEachSourceOnce(t *testing.T) {
 	f.rebuild(t)
 	for range 2 {
 		f.rewriteIdentical(t)
+		t.Cleanup(SetFileValidationTimeForTesting(time.Now()))
 		reads, stop := f.countReads(t)
 		run := RunCasesContext(context.Background(), f.index, f.options, f.cases)
 		stop()

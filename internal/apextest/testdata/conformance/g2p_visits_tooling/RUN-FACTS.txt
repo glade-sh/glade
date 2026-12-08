@@ -1,0 +1,25 @@
+Ledger row 2948. Tooling REST executeAnonymous, API 50.0 through 68.0.
+
+One fresh Enterprise scratch org had the EinsteinVisits feature. The retail
+run used enableRetailExecution=true. The visits run used the same org after
+disabling Retail Execution and verifying enableRetailExecution=false with a
+Metadata API readback. The runs used authenticated requests through the
+Salesforce CLI and its Salesforce Core connection.
+
+The route at each API was /services/data/v<api>/tooling/executeAnonymous.
+Each GET sent the URL-encoded anonymousBody query parameter Integer i=1;.
+Each control POST sent that same Apex in the anonymousBody property of a JSON
+object with Content-Type application/json. The additional retail orders-field
+POST at API 65.0 sent Order o; Object result=o.OrderedDate; in that property.
+
+The bulk POST used ../g2p_visits_lookup_soap/probe.apex through the rollback
+statement. The final System.debug statement was replaced with the following
+statement to carry all DML results in the response if the POST executed.
+
+System.assert(false,'G2START'+EncodingUtil.base64Encode(Blob.valueOf(JSON.serialize(results)))+'G2END');
+
+org.tsv records the HTTP status, compiled and success flags from each GET.
+For each POST it records the HTTP status, errorCode, message and Allow header.
+Salesforce returned HTTP 405 for both the scalar control and the DML body at
+every captured API and for the additional orders-field POST. There was no
+Apex result in any POST response. All GET controls compiled and succeeded.

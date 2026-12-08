@@ -1,0 +1,16 @@
+Existing capture from commit e791c9f5c224b65eee5ca5ce921a6c76b1497cea, advisor/oracle/neighbor-probes-r3/G6.
+Saved Apex tests ran on 2026-11-26 on one 30-day Enterprise scratch org, using sf apex run test.
+Each class had the API version on the row and used that major version as a class-name suffix.
+The original capture records scratch deletion and verification in the Dev Hub.
+
+org.tsv lines 2–35 preserve the native error in observations.tsv:380–413 for both selected
+LarchSetupTest methods after query 101 in @TestSetup. API 62.0 and 67.0 have existing rows
+in internal/apextest/testdata/native_conformance/test_runner_coverage/org.tsv:779–780,707–708.
+Lines 36–54 preserve org.tsv:289–307 in the source capture. LarchGovernorTest.mixedSubmissions
+reports the admitted count in a deliberate assertion after 50 queueables and one future.
+The saved test source and queueable are shared with the callback conformance fixtures.
+
+2026-12-04 UTC. One fresh Developer scratch org with Field Service and Messaging enabled.
+The saved classes compiled at every source API from 50.0 through 68.0.
+Two independent Apex test runs returned identical outcomes and messages for all 57 method/version pairs in this table.
+ScratchOrgInfo reported Deleted and the Dev Hub had no matching ActiveScratchOrg.

@@ -53,6 +53,17 @@ func (vm *VM) contentRecordReadPolicy(objectName string, record storage.Record, 
 		if vm.contentDocumentLinkGrantsRead(record, userID) {
 			return true, true
 		}
+	case "contentversion":
+		if stored, found := vm.findOrgRecord(objectName, record.ID); found {
+			record = stored
+		}
+		if storage.IDsEqual(record.System.OwnerID, storage.ID(userID)) {
+			return true, true
+		}
+		document, _ := record.GetField("ContentDocumentId")
+		if vm.contentDocumentHasReadableLink(storage.ID(storageValueIDText(document)), userID, true, links) {
+			return true, true
+		}
 	case "contentdocument":
 		if record.System.OwnerID == "" || storage.IDsEqual(record.System.OwnerID, storage.ID(userID)) {
 			return true, true
@@ -60,6 +71,34 @@ func (vm *VM) contentRecordReadPolicy(objectName string, record storage.Record, 
 		if vm.contentDocumentHasReadableLink(record.ID, userID, allowRecordFileLinks, links) {
 			return true, true
 		}
+	default:
+		if !hasSuffixFold(objectName, "Feed") {
+			return false, false
+		}
+		feedName, ok := storage.ResolveKnownStandardObjectName(objectName)
+		if !ok {
+			return false, false
+		}
+		view := vm.Org.Objects[feedName]
+		parentName, ok := storage.StandardRecordFeedParent(feedName, view.Definition.Fields["ParentId"])
+		if !ok {
+			return false, false
+		}
+		// A projection can omit ParentId for either stored feed rows or
+		// rows synthesized from FeedItem.
+		parentID, ok := record.GetField("ParentId")
+		if !ok {
+			_, stored, found := storage.LookupRecordByID(view.Records, record.ID)
+			if !found {
+				_, stored, _ = storage.LookupRecordByID(vm.Org.Objects["FeedItem"].Records, record.ID)
+			}
+			parentID, _ = stored.GetField("ParentId")
+		}
+		readable := vm.contentParentReadable(storage.ID(storageValueIDText(parentID)), userID)
+		if parentName == "User" || parentName == "CollaborationGroup" {
+			return readable, readable
+		}
+		return readable, true
 	}
 	return false, false
 }

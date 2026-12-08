@@ -38,7 +38,7 @@ func standardOptionalFieldEnabled(object, field, signature string) bool {
 func standardOptionalFieldsNeedRepair(definition ObjectDefinition, signature string) bool {
 	policy := standardFieldPolicyFor(definition.APIName)
 	if policy == nil {
-		return false
+		return plainDescribeNeedsFieldOrigins(definition.APIName) && standardConfiguredSnapshotNeeded(definition)
 	}
 	if _, recorded := definition.Metadata[standardConfiguredPolicyFields]; !recorded && !policy.featureOnly {
 		return true

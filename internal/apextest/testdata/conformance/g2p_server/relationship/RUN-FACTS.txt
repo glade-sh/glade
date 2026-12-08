@@ -1,0 +1,3 @@
+Salesforce Developer scratch org.
+Capture started 2026-12-02T13:37:23.157674+00:00 and finished 2026-12-02T13:37:41.941184+00:00.
+GET query and queryAll at APIs 50.0–68.0. Full relationship projection and native diagnostics. Normalized identifiers preserve equality within the capture.

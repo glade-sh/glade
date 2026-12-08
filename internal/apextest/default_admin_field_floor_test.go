@@ -8,13 +8,13 @@ import (
 	"testing"
 )
 
-// Native unassigned isTest field describe: replay_describe/assignments/
-// ordinary_controls/org.tsv:19,39,59,79 (APIs 59, 62, 67 and 68 respectively).
+// API 59 unassigned isTest describe follows admin_field_describe/org.tsv:28,31.
+// APIs 62, 67 and 68 follow replay_describe/assignments/ordinary_controls/org.tsv:39,59,79.
 func TestDefaultAdminFieldAPIFloor(t *testing.T) {
 	for _, tc := range []struct {
 		api  string
 		want string
-	}{{"59.0", "true"}, {"62.0", "false"}, {"67.0", "false"}, {"68.0", "false"}} {
+	}{{"59.0", "false"}, {"62.0", "false"}, {"67.0", "false"}, {"68.0", "false"}} {
 		t.Run(tc.api, func(t *testing.T) {
 			root := t.TempDir()
 			src := "testdata/conformance/default_permissions_v035/project"

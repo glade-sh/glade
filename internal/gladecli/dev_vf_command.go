@@ -347,21 +347,27 @@ func applyDevVFProjectDataFixtures(root string, org *storage.OrgState) error {
 		return err
 	}
 	sort.Strings(matches)
-	applied := false
+	var fixtures []storage.Fixture
+	var paths []string
+	var readErr error
 	for _, path := range matches {
 		fixture, ok, err := readDevVFProjectDataFixture(path)
 		if err != nil {
-			return fmt.Errorf("read dev vf data fixture %s: %w", filepath.ToSlash(path), err)
+			readErr = fmt.Errorf("read dev vf data fixture %s: %w", filepath.ToSlash(path), err)
+			break
 		}
-		if !ok {
-			continue
+		if ok {
+			fixtures = append(fixtures, fixture)
+			paths = append(paths, path)
 		}
-		if err := storage.ApplyFixture(org, fixture); err != nil {
-			return fmt.Errorf("apply dev vf data fixture %s: %w", filepath.ToSlash(path), err)
-		}
-		applied = true
 	}
-	if applied {
+	if i, err := storage.SeedFixtures(org, fixtures); err != nil {
+		return fmt.Errorf("apply dev vf data fixture %s: %w", filepath.ToSlash(paths[i]), err)
+	}
+	if readErr != nil {
+		return readErr
+	}
+	if len(fixtures) > 0 {
 		storage.EnsureDeterministicPlatformData(org)
 	}
 	return nil

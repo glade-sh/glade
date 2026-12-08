@@ -68,3 +68,32 @@ func (e *Engine) flowEmailOrgWideSenderFault(action storage.FlowAction, inputs m
 	failure := dmlErrorf("INVALID_ARGUMENT_TYPE", nil, "dml: flow action %s: %s", action.Name, flowEmailOrgWideInvalid)
 	return &flowElementFault{err: failure, verb: flowEmailActionVerb, code: "INVALID_ARGUMENT_TYPE", text: flowEmailOrgWideInvalid, inTest: e.flowFaultInTest()}
 }
+
+// The addressed send rejects a relatedRecordId outside the Task.WhatId targets.
+// The record-triggered save reports CANNOT_EXECUTE_FLOW_TRIGGER.
+func (e *Engine) flowEmailRelatedRecordFault() *flowElementFault {
+	const detail = "SaveAsActivity is not allowed with whatId that is not supported as a task whatId."
+	const code = "CANNOT_EXECUTE_FLOW_TRIGGER"
+	return &flowElementFault{err: dmlErrorf(code, nil, "%s", detail), verb: flowEmailActionVerb, code: code, text: detail, inTest: e.flowFaultInTest()}
+}
+
+// The same external-address Send Email action succeeds with available daily
+// capacity and rejects an after-create save with a depleted SingleEmail balance.
+// The org-wide sender diagnostic is evaluated first.
+func (e *Engine) flowEmailCapacityFault(action storage.FlowAction, inputs map[string]storage.Value, frame *flowFrame) error {
+	if e.Org == nil || e.Org.SingleEmailRemaining == nil || *e.Org.SingleEmailRemaining > 0 || frame == nil || !strings.EqualFold(frame.afterSaveTrigger, "Create") {
+		return nil
+	}
+	if !strings.EqualFold(action.ActionType, "emailSimple") || flowEmailLogOnSend(inputs["logemailonsend"]) {
+		return nil
+	}
+	address := strings.TrimSpace(workflowValueString(inputs["emailaddresses"]))
+	array := inputs["emailaddressesarray"]
+	if address == "" && len(array.List) == 0 && strings.TrimSpace(workflowValueString(array)) == "" {
+		return nil
+	}
+	const code = "EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR"
+	const message = "Probably Limit Exceeded or 0 recipients"
+	err := dmlErrorf(code, nil, "dml: flow action %s: %s", action.Name, message)
+	return &flowElementFault{err: err, verb: flowEmailActionVerb, code: code, text: message, inTest: e.flowFaultInTest()}
+}

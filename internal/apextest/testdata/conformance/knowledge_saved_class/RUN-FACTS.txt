@@ -18,3 +18,12 @@ residue: before every anonymous run the state is settled; records found there ta
 residue rows: n/a=7
 
 The OBS assertion failures deliberately report runtime observations. Rejected inline SOQL prevents the describe expression from running on those rows.
+
+Live recapture 2026-12-02
+started=2026-12-02T00:19:40.531635+00:00
+finished=2026-12-02T00:27:11.131261+00:00
+source_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0
+new_rows=48
+org=One fresh Developer scratch org with Knowledge enabled, shared by the eight fixture families.
+probe=The three original source/*.cls files; versioned class deploys, ApexClass.ApiVersion query after successful deployment, and synchronous test results
+cleanup=Scratch org deleted and the matching ScratchOrgInfo record verified Deleted on the Dev Hub.

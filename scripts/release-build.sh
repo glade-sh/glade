@@ -113,7 +113,8 @@ lwc_stamp() {
 		../../lwcruntime/src/lightning/graphql-document.mjs || return
 	find patches ! -type d -print | LC_ALL=C sort | while IFS= read -r patch; do
 		shasum -a 256 "${patch}" || return
-	done
+	done || return
+	printf '%s\n' '# glade-lwc-stamp-v2'
 }
 
 prepare_shared_payload() {

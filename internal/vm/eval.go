@@ -470,7 +470,7 @@ func comparablePlatformTemporalValue(value Value) (time.Time, bool) {
 	}
 	switch strings.ToLower(value.Type) {
 	case "date":
-		parsed, err := parsePlatformDate(value)
+		parsed, err := platformDateInstant(value)
 		return parsed.UTC(), err == nil
 	case "datetime", "dateTime":
 		parsed, err := parsePlatformDatetime(value)
@@ -969,21 +969,7 @@ func coerceCollectionValue(typeName string, value Value) (Value, error) {
 		if !ok {
 			return value, nil
 		}
-		out := make([]Value, 0, len(value.Set))
-		hashes := make([]setInsertionHash, 0, len(value.Set))
-		for index, item := range value.Set {
-			coerced, err := coerceAssignable(elementType, item)
-			if err != nil {
-				return Null, err
-			}
-			hash := value.setInsertionHashAt(index)
-			if !setTransportContains(out, hashes, coerced, hash) {
-				out = append(out, coerced)
-				hashes = append(hashes, hash)
-			}
-		}
-		value.Set = out
-		value.setInsertionHashes = hashes
+		return coerceSetEntries(value, elementType, coerceAssignable)
 	}
 	return value, nil
 }

@@ -22,6 +22,17 @@ func UserRecordAccessProjectionError(parentObject, remainder string) error {
 	return queryError(message, message)
 }
 
+// projectedRecordID exposes the target Id on direct access results.
+// The underlying records keep separate keys for each user.
+func projectedRecordID(definition storage.ObjectDefinition, record storage.Record) storage.ID {
+	if definition.APIName == "UserRecordAccess" {
+		if target := record.Fields["RecordId"]; target.Kind == storage.ValueID {
+			return target.ID
+		}
+	}
+	return record.ID
+}
+
 func userRecordAccessSegment(field string) int {
 	parts := strings.Split(field, ".")
 	for i, part := range parts[:len(parts)-1] {

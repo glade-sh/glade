@@ -52,14 +52,21 @@ func replaySaveOrder(t *testing.T, fixture, rowID, table, script, classPrefix, m
 	if fixture == "depth" {
 		header += " (newlines escaped)"
 	}
-	if len(lines) != 5 || lines[0] != header {
-		t.Fatalf("%s: expected the four native API and route observations", fixture)
+	apis := []string{"62.0", "67.0"}
+	if table == "org.tsv" && (fixture == "combined" || fixture == "rollup") {
+		apis = nil
+		for version := 50; version <= 68; version++ {
+			apis = append(apis, fmt.Sprintf("%d.0", version))
+		}
+	}
+	if len(lines) != 1+2*len(apis) || lines[0] != header {
+		t.Fatalf("%s: expected two route observations at each of %d APIs", fixture, len(apis))
 	}
 	source, err := os.ReadFile(filepath.Join(dir, script))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i, api := range []string{"62.0", "67.0"} {
+	for i, api := range apis {
 		root := t.TempDir()
 		projectFiles := filepath.Join(root, "force-app")
 		if err := os.CopyFS(projectFiles, os.DirFS(filepath.Join(dir, "force-app"))); err != nil {
@@ -77,6 +84,23 @@ func replaySaveOrder(t *testing.T, fixture, rowID, table, script, classPrefix, m
 			return nil
 		}); err != nil {
 			t.Fatal(err)
+		}
+		if api != "62.0" && api != "67.0" {
+			// Native named probes reuse the identical test body at each source API.
+			classDir := filepath.Join(projectFiles, "main", "default", "classes")
+			original := classPrefix + "62"
+			name := classPrefix + strings.TrimSuffix(api, ".0")
+			for _, suffix := range []string{".cls", ".cls-meta.xml"} {
+				body, err := os.ReadFile(filepath.Join(classDir, original+suffix))
+				if err != nil {
+					t.Fatal(err)
+				}
+				source := strings.ReplaceAll(string(body), original, name)
+				if suffix == ".cls-meta.xml" {
+					source = strings.Replace(source, ">62.0<", ">"+api+"<", 1)
+				}
+				writeTestFile(t, filepath.Join(classDir, name+suffix), source)
+			}
 		}
 		project := fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api)
 		writeTestFile(t, filepath.Join(root, "sfdx-project.json"), project)
@@ -109,7 +133,11 @@ func replaySaveOrder(t *testing.T, fixture, rowID, table, script, classPrefix, m
 				}
 			})
 		}
-		if rowID == "rollup" {
+		if rowID == "rollup" && (api == "62.0" || api == "67.0") {
+			controlAPI := 0
+			if api == "67.0" {
+				controlAPI = 1
+			}
 			controls, err := os.ReadFile(filepath.Join(dir, "controls.tsv"))
 			if err != nil {
 				t.Fatal(err)
@@ -120,7 +148,7 @@ func replaySaveOrder(t *testing.T, fixture, rowID, table, script, classPrefix, m
 			}
 			for n, name := range []string{"single-ok", "single-reject"} {
 				t.Run(fixture+"/"+api+"/"+name, func(t *testing.T) {
-					row := strings.Split(rows[1+2*n+i], "\t")
+					row := strings.Split(rows[1+2*n+controlAPI], "\t")
 					if len(row) != 3 || row[0] != name || row[1] != api {
 						t.Fatalf("unexpected control row %q", row)
 					}

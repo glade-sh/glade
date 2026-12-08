@@ -1,0 +1,25 @@
+capture: g2pneighbors
+started: 2026-12-03T09:42:53Z
+finished: 2026-12-03T10:27:21Z
+apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+routes: anonymous istest rest saved 
+cases: 38
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+cases.tsv sha256: 0b8b0f6df8d22b09
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 0 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: phase; phase apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0; case runs in phase mode: 407; deferred from rename: 0
+residue: after each anonymous run the records created in these objects were found, deleted and verified (baseline diff; CreatedDate window from the first anonymous run minus 15 minutes): Case, Gp__c, Gq__c
+residue: updates and deletes of pre-existing records are not covered (no restore-records.txt)
+residue: not covered in any case: records written by async jobs after the run, platform events, outbound mail or callouts, org settings, custom metadata, objects not listed, and (without restore-records.txt) any change to a pre-existing record
+residue: every check queries ALL ROWS (records in the recycle bin count); after a cleanup the bin is emptied for the deleted ids and verified by a second emptyRecycleBin (the org keeps showing an emptied record to ALL ROWS as IsDeleted); a bin that cannot be emptied taints the row (tainted:recycle-bin). Cleaned records stay visible to ALL ROWS: a case that uses ALL ROWS needs its own org per API
+residue: before every anonymous run the state is settled; records found there taint that row (tainted:arrived-before-run); a run that committed is judged by its limits block: no block, async or e-mail counters above 0, or DML rows with nothing found are tainted, never 0
+residue rows: 0=217, n/a=188, tainted=2
+permission sets assigned: PsGp PgGp 
+probe sources: edited during the run, so early phases ran earlier sources; project/ holds the final ones
+probe sources: GpIds at 50.0-52.0 did not compile because of a probe error (Database.emptyRecycleBin has no Id overload). Those GpIdsT rows say nothing about these APIs
+probe sources: GpIdsT at 53.0 ran the lock calls inside dml, which stopped at the approval lock preference; locks is its own method from 54.0, and nested was added at 57.0
+probe sources: GpIdsT gained inserted after 62.0 (the first API with an inserted row shows where)
+probe sources: trig_ok and trig_bad at 62.0 ended successfully with rejected rows, which the residue check marks tainted; from 63.0 the driver ends in an assertion and rolls back. Tests do not compare tainted rows
+probe sources: GpPost gained parameter, staticField and prefix at 57.0

@@ -1,15 +1,18 @@
 package server
 
 import (
+	"encoding/xml"
 	"errors"
+	"io"
+	"mime"
 	"net/http"
 	"strings"
 )
 
 type salesforceError struct {
-	ErrorCode string   `json:"errorCode"`
-	Message   string   `json:"message"`
-	Fields    []string `json:"fields,omitzero"`
+	ErrorCode string   `json:"errorCode" xml:"errorCode"`
+	Message   string   `json:"message" xml:"message"`
+	Fields    []string `json:"fields,omitzero" xml:"fields,omitempty"`
 }
 
 type serverErrorKind string
@@ -31,6 +34,7 @@ const (
 	errMalformedID          serverErrorKind = "malformed_id"
 	errMalformedRequest     serverErrorKind = "malformed_request"
 	errBulkResultVersion    serverErrorKind = "bulk_query_version_conflict"
+	errInvalidQueryValue    serverErrorKind = "invalid_query_value"
 	errBulkAPIRequest       serverErrorKind = "bulk_api_request"
 	errInvalidField         serverErrorKind = "invalid_field"
 	errAPIError             serverErrorKind = "api_error"
@@ -66,6 +70,7 @@ var serverErrorSpecs = map[serverErrorKind]serverErrorSpec{
 	errInvalidQueryLocator:  {status: http.StatusBadRequest, code: "INVALID_QUERY_LOCATOR", message: "invalid query locator"},
 	errMalformedID:          {status: http.StatusBadRequest, code: "MALFORMED_ID", message: "malformed id"},
 	errBulkResultVersion:    {status: http.StatusConflict, code: "CONFLICT", message: "The API version must match the version that was specified in the request that created the job."},
+	errInvalidQueryValue:    {status: http.StatusBadRequest, code: "INVALID_QUERY_VALUE", message: "Invalid query parameter value"},
 	errBulkAPIRequest:       {status: http.StatusBadRequest, code: "BULK_API_ERROR", message: "invalid Bulk API request"},
 	errInvalidField:         {status: http.StatusBadRequest, code: "INVALID_FIELD", message: "invalid field"},
 	errAPIError:             {status: http.StatusBadRequest, code: "API_ERROR", message: "API error"},
@@ -128,4 +133,21 @@ func writeMethodNotAllowed(w http.ResponseWriter, allowed ...string) {
 		w.Header().Set("Allow", strings.Join(allowed, ", "))
 	}
 	writeSalesforceError(w, errMethodNotAllowed)
+}
+
+func writeUnavailableDescribe(w http.ResponseWriter, r *http.Request) {
+	detail := salesforceError{ErrorCode: "NOT_FOUND", Message: nativeUnservedRESTVersionMessage}
+	accept, _, _ := mime.ParseMediaType(r.Header.Get("Accept"))
+	if accept == "application/xml" {
+		w.Header().Set("Content-Type", "application/xml;charset=UTF-8")
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = io.WriteString(w, strings.TrimSpace(xml.Header))
+		body := struct {
+			XMLName xml.Name `xml:"Errors"`
+			Error   salesforceError
+		}{Error: detail}
+		_ = xml.NewEncoder(w).Encode(body)
+		return
+	}
+	writeJSONContentType(w, http.StatusNotFound, "application/json;charset=UTF-8", []salesforceError{detail})
 }

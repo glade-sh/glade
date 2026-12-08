@@ -1,0 +1,5 @@
+Capture date UTC: 2026-12-02
+Target: fresh disposable scratch org. Synthetic source files accompany the table.
+Each class was individually submitted to a check-only Metadata API deployment with the class metadata and package API versions set to the row API. Named and @IsTest rows record compilation. Anonymous rows use versioned Tooling executeAnonymous and record acceptance only after successful execution. Empty diagnostic and coordinates indicate successful compilation.
+
+The Developer scratch org was deleted. Its unique provisioning marker matched one ScratchOrgInfo record with status Deleted in its owning Dev Hub.

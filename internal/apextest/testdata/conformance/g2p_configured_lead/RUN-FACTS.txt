@@ -1,0 +1,9 @@
+The fresh Developer org used for g2p_schema_quotes ran these probes after
+disabling Quotes. At Metadata API 67.0 and 68.0, sf project deploy start
+accepted a standard Lead.LastTransferDate CustomField with inlineHelpText.
+A saved Apex class at the same source API queried Id and LastTransferDate
+in separate inline queries. The result preserves their full assertion
+slots. A custom text field on Lead supplies the deploy acceptance control
+at each API. The scratch org was deleted and its Dev Hub record checked.
+The separate permission-set grant at these APIs is recorded in
+../standard_field_supplement_routes/org.tsv lines 20 and 21.

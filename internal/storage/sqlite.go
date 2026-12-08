@@ -13,6 +13,7 @@ import (
 	"reflect"
 	"sort"
 	"strconv"
+	"strings"
 	"sync/atomic"
 
 	_ "modernc.org/sqlite"
@@ -26,6 +27,12 @@ type SQLiteStore struct {
 }
 
 const sqliteSchemaVersion = 1
+
+// v0.3.x can read the tables but its project refresh discards local state.
+const sqliteProjectStateVersion = 2
+
+// v0.4.0 cannot preserve locally deployed Tooling data or purged record IDs.
+const sqliteToolingStateVersion = 3
 
 type ProjectBinding struct {
 	ProjectRoot       string   `json:"projectRoot,omitempty"`
@@ -44,6 +51,7 @@ const (
 	metaOrgDomainURL             = "domainUrl"
 	metaOrgMetadata              = "glade.org.metadata"
 	metaOccupiedSequences        = "glade.org.occupiedSequences"
+	metaPurgedIDPrefix           = "glade.org.purgedId."
 	metaOrgFeatures              = "glade.org.features"
 	metaStandardDuplicateRules   = "glade.org.standardDuplicateRules"
 	metaDuplicateRuleOrigins     = "glade.org.duplicateRuleOrigins"
@@ -100,6 +108,20 @@ type InspectSummary struct {
 }
 
 func OpenSQLite(path string) (*SQLiteStore, error) {
+	return openSQLite(path, nil)
+}
+
+// LoadSQLite reads the org without committing schema changes or backfills.
+func LoadSQLite(path string) (OrgState, error) {
+	var org OrgState
+	store, err := openSQLite(path, &org)
+	if err != nil {
+		return OrgState{}, err
+	}
+	return org, store.Close()
+}
+
+func openSQLite(path string, loaded *OrgState) (*SQLiteStore, error) {
 	db, err := sql.Open("sqlite", path)
 	if err != nil {
 		return nil, err
@@ -107,7 +129,7 @@ func OpenSQLite(path string) (*SQLiteStore, error) {
 	db.SetMaxOpenConns(1)
 	db.SetMaxIdleConns(1)
 	store := &SQLiteStore{db: db}
-	if err := store.init(); err != nil {
+	if err := store.init(loaded); err != nil {
 		_ = db.Close()
 		return nil, err
 	}
@@ -128,7 +150,11 @@ func (s *SQLiteStore) Close() error {
 }
 
 func (s *SQLiteStore) Load() (OrgState, error) {
-	org, err := loadSQLiteOrg(s.db, nil)
+	return loadSQLiteOrgState(s.db)
+}
+
+func loadSQLiteOrgState(db sqliteQuerier) (OrgState, error) {
+	org, err := loadSQLiteOrg(db, nil)
 	if err == nil {
 		org.ensureFeatureProfile()
 		RebuildIndexes(&org)
@@ -249,6 +275,7 @@ func loadSQLiteOrg(db sqliteQuerier, verifyRecord func(Record, []byte, bool)) (O
 	org := NewOrgState()
 	modernRuleOrigins := false
 	var occupiedSequences map[string]uint64
+	purgedIDs := make(map[string]map[ID]bool)
 	rows, err := db.Query(`select key, value from org_meta`)
 	if err != nil {
 		return OrgState{}, err
@@ -291,6 +318,17 @@ func loadSQLiteOrg(db sqliteQuerier, verifyRecord func(Record, []byte, bool)) (O
 		case metaOrgMetadata:
 			if err := json.Unmarshal([]byte(value), &org.Metadata); err != nil {
 				return OrgState{}, fmt.Errorf("storage: decode org metadata: %w", err)
+			}
+		default:
+			if suffix, purged := strings.CutPrefix(key, metaPurgedIDPrefix); purged {
+				id, name, ok := strings.Cut(suffix, ".")
+				if !ok {
+					continue
+				}
+				if purgedIDs[name] == nil {
+					purgedIDs[name] = make(map[ID]bool)
+				}
+				purgedIDs[name][ID(id)] = true
 			}
 		}
 	}
@@ -343,11 +381,11 @@ func loadSQLiteOrg(db sqliteQuerier, verifyRecord func(Record, []byte, bool)) (O
 		switch definition.APIName {
 		case "OrderItem", "OpportunityLineItem", "PricebookEntry", "Product2", "EmailMessage", "EmailMessageRelation":
 			// DML numbering, product reference and email recipient indexes use these write tokens.
-			object := ObjectState{Definition: definition, OccupiedIDSequence: occupiedSequences[name]}
+			object := ObjectState{Definition: definition, OccupiedIDSequence: occupiedSequences[name], PurgedIDs: purgedIDs[name]}
 			object.adoptRecords(make(map[ID]Record))
 			org.Objects[name] = object
 		default:
-			org.Objects[name] = ObjectState{Definition: definition, Records: make(map[ID]Record), OccupiedIDSequence: occupiedSequences[name]}
+			org.Objects[name] = ObjectState{Definition: definition, Records: make(map[ID]Record), OccupiedIDSequence: occupiedSequences[name], PurgedIDs: purgedIDs[name]}
 		}
 	}
 	if err := defRows.Err(); err != nil {
@@ -530,7 +568,7 @@ func saveSQLiteOrg(tx *sql.Tx, org OrgState, meta map[string]string) error {
 			return err
 		}
 	}
-	return nil
+	return updateSQLiteReaderVersion(tx)
 }
 
 func applySQLiteOrgMetadata(meta map[string]string, org OrgState, domainURL string) error {
@@ -544,8 +582,16 @@ func applySQLiteOrgMetadata(meta map[string]string, org OrgState, domainURL stri
 	setMetaValue(meta, metaOrgDomainURL, domainURL)
 	setMetaValue(meta, metaOrgMetadata, string(metadata))
 	delete(meta, metaOccupiedSequences)
+	for key := range meta {
+		if strings.HasPrefix(key, metaPurgedIDPrefix) {
+			delete(meta, key)
+		}
+	}
 	var occupied map[string]uint64
 	for name, object := range org.Objects {
+		for id := range object.PurgedIDs {
+			meta[metaPurgedIDPrefix+string(id)+"."+name] = "1"
+		}
 		if object.OccupiedIDSequence > 0 {
 			if occupied == nil {
 				occupied = make(map[string]uint64)
@@ -649,6 +695,9 @@ func (s *SQLiteStore) BackfillProjectFeatures(binding ProjectBinding) error {
 	_, err = tx.Exec(`insert into org_meta(key, value) values(?, ?), (?, ?) on conflict(key) do nothing`,
 		metaProjectFeatures, string(raw), metaProjectCustomAppCount, strconv.Itoa(binding.CustomAppCount))
 	if err == nil {
+		err = updateSQLiteReaderVersion(tx)
+	}
+	if err == nil {
 		err = tx.Commit()
 	}
 	if sqliteErrorIs(err, sqlite3.SQLITE_READONLY) || sqliteErrorIs(err, sqlite3.SQLITE_BUSY) || sqliteErrorIs(err, sqlite3.SQLITE_LOCKED) || sqliteErrorIs(err, sqlite3.SQLITE_FULL) {
@@ -748,7 +797,7 @@ func setSQLiteProjectBinding(tx *sql.Tx, values map[string]string) error {
 			return err
 		}
 	}
-	return nil
+	return updateSQLiteReaderVersion(tx)
 }
 
 func sqliteProjectBindingValues(binding ProjectBinding) (map[string]string, error) {
@@ -871,7 +920,7 @@ func setMetaValue(meta map[string]string, key, value string) {
 	meta[key] = value
 }
 
-func (s *SQLiteStore) init() error {
+func (s *SQLiteStore) init(loaded *OrgState) error {
 	if _, err := s.db.Exec(`pragma foreign_keys = on`); err != nil {
 		return err
 	}
@@ -887,9 +936,6 @@ func (s *SQLiteStore) init() error {
 	version, err := s.SchemaVersion()
 	if err != nil {
 		return err
-	}
-	if version > sqliteSchemaVersion {
-		return fmt.Errorf("storage: sqlite schema version %d is newer than supported version %d", version, sqliteSchemaVersion)
 	}
 	tx, err := s.db.Begin()
 	if err != nil {
@@ -911,6 +957,10 @@ func (s *SQLiteStore) init() error {
 		if _, err := tx.Exec(fmt.Sprintf("pragma user_version = %d", migration.version)); err != nil {
 			return fmt.Errorf("storage: set sqlite schema version %d: %w", migration.version, err)
 		}
+	}
+	if loaded != nil {
+		*loaded, err = loadSQLiteOrgState(tx)
+		return err // Roll back any schema initialization done for this read.
 	}
 	if err := tx.Commit(); err != nil {
 		return err
@@ -977,10 +1027,48 @@ func (s *SQLiteStore) migrateCanonicalObjectKeys() error {
 	return tx.Commit()
 }
 
+func checkSQLiteReaderVersion(version int) error {
+	if version > sqliteToolingStateVersion {
+		return fmt.Errorf("storage: sqlite schema version %d is newer than supported version %d", version, sqliteToolingStateVersion)
+	}
+	return nil
+}
+
+// Set the existing SQLite reader floor in the transaction saving state that
+// an older release could silently discard on a project refresh or save.
+func updateSQLiteReaderVersion(tx *sql.Tx) error {
+	var version int
+	if err := tx.QueryRow(`pragma user_version`).Scan(&version); err != nil {
+		return err
+	}
+	if err := checkSQLiteReaderVersion(version); err != nil || version == sqliteToolingStateVersion {
+		return err
+	}
+	var required int
+	if err := tx.QueryRow(`select case
+		when exists(select 1 from org_meta where key in (?1, cast(?1 as blob)) and json_array_length(value, '$.toolingRecords') > 0)
+		  or exists(select 1 from org_meta where cast(key as text) glob ?2) then ?3
+		when exists(select 1 from org_meta where key in (?4, cast(?4 as blob)) and length(value) > 0)
+		  or exists(select 1 from org_meta where key in (?1, cast(?1 as blob)) and json_array_length(value, '$.fixtureFeatures') > 0) then ?5
+		else ?6 end`, metaOrgMetadata, metaPurgedIDPrefix+"*", sqliteToolingStateVersion,
+		metaProjectRoot, sqliteProjectStateVersion, sqliteSchemaVersion).Scan(&required); err != nil {
+		return err
+	}
+	if required > version {
+		_, err := tx.Exec(fmt.Sprintf("pragma user_version = %d", required))
+		return err
+	}
+	return nil
+}
+
 func (s *SQLiteStore) SchemaVersion() (int, error) {
 	var version int
 	if err := s.db.QueryRow(`pragma user_version`).Scan(&version); err != nil {
 		return 0, err
 	}
-	return version, nil
+	if err := checkSQLiteReaderVersion(version); err != nil {
+		return 0, err
+	}
+	// user_version can require a newer reader for saved state with the same table layout.
+	return min(version, sqliteSchemaVersion), nil
 }

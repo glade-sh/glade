@@ -10,7 +10,7 @@ import (
 )
 
 var capturedContactReturningPath = regexp.MustCompile(`(?i)^FIND '[^'\\]*' IN ALL FIELDS RETURNING Contact\(Id, ([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)\)$`)
-var capturedAccountChildQuery = regexp.MustCompile(`(?i)^SELECT Id,\(SELECT Id FROM ([A-Za-z_][A-Za-z0-9_]*)\) FROM Account LIMIT 1$`)
+var capturedAccountChildQuery = regexp.MustCompile(`(?i)^SELECT Id,( ?)\(SELECT Id FROM ([A-Za-z_][A-Za-z0-9_]*)\) FROM Account LIMIT 1$`)
 
 // The captured parent-path rejections name the missing leaf or relationship,
 // rather than the entire dotted path on Contact. Standard field providers are
@@ -64,19 +64,34 @@ func (c querySemanticsChecker) capturedParentReturningDiagnostic(ctx queryTextCo
 }
 
 func (c querySemanticsChecker) capturedAccountChildDiagnostic(ctx queryTextContext) (diagnostic.Diagnostic, bool) {
-	if c.namespace != "" || c.apiVersion < 62 || c.apiVersion > 68 {
+	if c.namespace != "" || c.apiVersion < 50 || c.apiVersion > 68 {
 		return diagnostic.Diagnostic{}, false
 	}
 	match := capturedAccountChildQuery.FindStringSubmatch(ctx.queryText)
 	if match == nil {
 		return diagnostic.Diagnostic{}, false
 	}
-	relationship := match[1]
+	spaced, relationship := match[1] != "", match[2]
 	if _, known := c.childObjectForRelationship("Account", relationship); known {
 		return diagnostic.Diagnostic{}, false
 	}
 	offset := strings.Index(ctx.queryText, relationship)
 	message := soql.MissingRelationshipMessage(relationship, "FROM part of query call")
+	if spaced {
+		if (!c.savedApexClass && !c.anonymousRoute) || !semaHasAPISuffixFold(relationship, "__r") || strings.Count(relationship, "__") != 1 {
+			return diagnostic.Diagnostic{}, false
+		}
+		item := ctx.openingBracketDiagnostic("GLADESEMA_QUERY_RELATIONSHIP", message)
+		item.HasNativeTokenRange = true
+		item.NativeMessage = fieldsVersionLocalExcerpt(ctx.queryText, offset, message)
+		if c.anonymousRoute {
+			item.NativeMessage = "\n" + item.NativeMessage
+		}
+		return item, true
+	}
+	if c.apiVersion < 62 {
+		return diagnostic.Diagnostic{}, false
+	}
 	return ctx.capturedQueryDiagnostic("GLADESEMA_QUERY_RELATIONSHIP", message, relationship, offset), true
 }
 

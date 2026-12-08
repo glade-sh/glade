@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -8,18 +9,37 @@ import (
 	"testing"
 )
 
-// P0-istest-route/org.tsv records the same three native test-runner results.
+// The saved P0 @IsTest reports membership independently of the anonymous route.
 func TestStandardDescribeAPI68NativeIsTestRoute(t *testing.T) {
-	for _, row := range []struct{ api, version string }{{"62.0", "62"}, {"67.0", "67"}, {"68.0", "68"}} {
-		t.Run(row.api, func(t *testing.T) {
-			source, err := os.ReadFile(filepath.Join("testdata/conformance/standard_describe_api68_drift/P0-istest-route", "source"+row.version+".cls"))
+	const dir = "testdata/conformance/standard_describe_api68_drift/P0-istest-route"
+	rows := readScopeRunnerTSV(t, filepath.Join(dir, "org.tsv"), []string{"api", "route", "case", "field_present", "assertion_outcome"})
+	if len(rows) != 19 {
+		t.Fatalf("got %d native rows, want one per API 50 through 68", len(rows))
+	}
+	for i, row := range rows {
+		major := fmt.Sprint(50 + i)
+		api := major + ".0"
+		if row[0] != api || row[1] != "istest" || row[2] != "AssetStatePeriod.RampUpliftType" || row[4] != "Pass" {
+			t.Fatalf("unexpected native row %d: %v", i+2, row)
+		}
+		t.Run(api, func(t *testing.T) {
+			template := "62"
+			if major == "67" || major == "68" {
+				template = major
+			}
+			source, err := os.ReadFile(filepath.Join(dir, "source"+template+".cls"))
 			if err != nil {
 				t.Fatal(err)
 			}
-			index := standardDescribeDeclaredBoundaryIndex(t, row.api, map[string]string{"V035DescribeRoute" + row.version: string(source)}, nil)
+			class := "V035DescribeRoute" + major
+			body := strings.ReplaceAll(string(source), "V035DescribeRoute"+template, class)
+			if !strings.Contains(body, "System.assertEquals("+row[3]+", observed)") {
+				t.Fatalf("org.tsv:%d field membership differs from the saved assertion", i+2)
+			}
+			index := standardDescribeDeclaredBoundaryIndex(t, api, map[string]string{class: body}, nil)
 			result := Run(index, Options{Parallelism: 2, ParallelMethods: true, NoDiskCache: true})
 			if summary := result.Summary(); summary.Total != 1 || summary.Passed != 1 {
-				t.Fatalf("native test-runner assertion did not pass: %+v; suites=%+v", summary, result.Suites)
+				t.Fatalf("org.tsv:%d native assertion passed; Glade %+v (%+v)", i+2, summary, result.Suites)
 			}
 		})
 	}

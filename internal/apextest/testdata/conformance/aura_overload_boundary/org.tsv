@@ -23,3 +23,48 @@ apex_api	lwc_api	case	route	outcome
 54.0	67.0	extra	LWC-LightningOut	success:two:null:B
 55.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
 56.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+50.0	-	overloaded-declaration	metadata-deploy	Pass
+51.0	-	overloaded-declaration	metadata-deploy	Pass
+52.0	-	overloaded-declaration	metadata-deploy	Pass
+57.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+58.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+59.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+60.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+61.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+62.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+63.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+64.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+65.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+66.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+67.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+68.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+50.0	59.0	control	LWC-LightningOut	success:control:ok
+50.0	59.0	empty	LWC-LightningOut	success:two:null:null
+50.0	59.0	one	LWC-LightningOut	success:two:A:null
+50.0	59.0	both	LWC-LightningOut	success:two:A:B
+50.0	59.0	extra	LWC-LightningOut	success:two:null:B
+50.0	67.0	control	LWC-LightningOut	success:control:ok
+50.0	67.0	empty	LWC-LightningOut	success:two:null:null
+50.0	67.0	one	LWC-LightningOut	success:two:A:null
+50.0	67.0	both	LWC-LightningOut	success:two:A:B
+50.0	67.0	extra	LWC-LightningOut	success:two:null:B
+51.0	59.0	control	LWC-LightningOut	success:control:ok
+51.0	59.0	empty	LWC-LightningOut	success:two:null:null
+51.0	59.0	one	LWC-LightningOut	success:two:A:null
+51.0	59.0	both	LWC-LightningOut	success:two:A:B
+51.0	59.0	extra	LWC-LightningOut	success:two:null:B
+51.0	67.0	control	LWC-LightningOut	success:control:ok
+51.0	67.0	empty	LWC-LightningOut	success:two:null:null
+51.0	67.0	one	LWC-LightningOut	success:two:A:null
+51.0	67.0	both	LWC-LightningOut	success:two:A:B
+51.0	67.0	extra	LWC-LightningOut	success:two:null:B
+52.0	59.0	control	LWC-LightningOut	success:control:ok
+52.0	59.0	empty	LWC-LightningOut	success:two:null:null
+52.0	59.0	one	LWC-LightningOut	success:two:A:null
+52.0	59.0	both	LWC-LightningOut	success:two:A:B
+52.0	59.0	extra	LWC-LightningOut	success:two:null:B
+52.0	67.0	control	LWC-LightningOut	success:control:ok
+52.0	67.0	empty	LWC-LightningOut	success:two:null:null
+52.0	67.0	one	LWC-LightningOut	success:two:A:null
+52.0	67.0	both	LWC-LightningOut	success:two:A:B
+52.0	67.0	extra	LWC-LightningOut	success:two:null:B

@@ -63,6 +63,9 @@ func (c TestConfig) EffectiveEnvironment() TestEnvironment {
 }
 
 func ValidateTestEnvironment(c TestConfig) error {
+	if c.HeapBaselineBytes < 0 {
+		return fmt.Errorf("test.heapBaselineBytes: expected a nonnegative byte count")
+	}
 	if zone := c.User.TimeZone; zone != "" {
 		if _, err := time.LoadLocation(zone); err != nil || zone == "Local" {
 			return fmt.Errorf("test.user.timeZone: unknown time zone %q; use an IANA zone, UTC or GMT", zone)

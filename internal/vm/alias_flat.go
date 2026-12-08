@@ -1,5 +1,7 @@
 package vm
 
+import "unsafe"
+
 const (
 	flatObjectAliasIndexMaxEntries   = 64
 	flatObjectAliasIndexMaxSlots     = 1 << 16
@@ -196,6 +198,14 @@ func (vm *VM) invalidateFlatObjectAliasIndexes(_ uint64) {
 }
 
 func (vm *VM) setListElement(list Value, index int, child Value) {
+	if a := vm.heapAccount; a != nil && a.storage[unsafe.Pointer(&list.List[index])] != a.nodes[heapPartOf(list)] {
+		vm.heapUntrack()
+	}
+	vm.heapChange(list, 0, list.List[index], child)
+	vm.writeListSlot(list, index, child)
+}
+
+func (vm *VM) writeListSlot(list Value, index int, child Value) {
 	vm.clearFlatObjectAliasIndexes()
 	vm.clearNestedReceiverCache()
 	list.List[index] = child

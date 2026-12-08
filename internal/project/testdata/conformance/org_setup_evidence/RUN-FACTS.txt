@@ -1,0 +1,7 @@
+2026-12-02 UTC recapture
+Shape: Fresh Developer Edition scratch org, default settings, no namespace or optional features.
+APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Deployed each saved class with its requested class API and executed observe.apex statements at the same API. Checked every case marker against cases.tsv.
+New observations: 119
+Merged org.tsv SHA-256: 38d2456dbd59e283376c93c78a6f9aa57f889fb8135123b092ba3f1be9688c9e
+Teardown: Dev Hub verified deletion of the scratch org created for this recapture.

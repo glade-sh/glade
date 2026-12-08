@@ -124,14 +124,14 @@ func TestExceptionConstructorVisibilityNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if testMethods != 2 {
-		t.Fatalf("native test-method coverage=%d want=2", testMethods)
+	if testMethods != 19 {
+		t.Fatalf("native test-method coverage=%d want=19", testMethods)
 	}
 	if anonymous != accepted {
 		t.Fatalf("anonymous coverage=%d want=%d", anonymous, accepted)
 	}
-	if checked != 2*len(cases) {
-		t.Fatalf("coverage=%d want=%d", checked, 2*len(cases))
+	if checked != 19*len(cases) {
+		t.Fatalf("coverage=%d want=%d", checked, 19*len(cases))
 	}
 }
 
@@ -177,7 +177,7 @@ func TestNamespaceStaticCallNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if checked != 2*2*len(cases) {
-		t.Fatalf("coverage=%d want=%d", checked, 2*2*len(cases))
+	if checked != 19*2*len(cases) {
+		t.Fatalf("coverage=%d want=%d", checked, 19*2*len(cases))
 	}
 }

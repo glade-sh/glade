@@ -55,11 +55,11 @@ func TestGitNameStatusPreservesNetworkSpacesRoutes(t *testing.T) {
 		t.Run(status, func(t *testing.T) {
 			root := t.TempDir()
 			path := "networks/Synthetic Portal.network-meta.xml"
-			line := status + "\t" + path + "\n"
+			line := status + "\x00" + path + "\x00"
 			if status == "R100" {
-				line = status + "\tnetworks/Previous Portal.network-meta.xml\t" + path + "\n"
+				line = status + "\x00networks/Previous Portal.network-meta.xml\x00" + path + "\x00"
 			}
-			changes := parseGitNameStatus(root, []byte(line))
+			changes := parseGitNameStatus(root, []byte(line), gitScope{sources: []gitSourceRoot{{physical: root, lexical: root}}})
 			if len(changes) != 1 || changes[0].Path != filepath.Join(root, path) {
 				t.Fatalf("Network git parser %s = %#v", status, changes)
 			}

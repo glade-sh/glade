@@ -1,0 +1,23 @@
+@IsTest private class G2DCustom{{.Object}}{{.Version}} {
+
+    private static String keys(Map<String, Schema.SObjectField> fields) {
+        List<String> names = new List<String>();
+        for (String name : fields.keySet()) names.add(name);
+        return String.join(names, ',');
+    }
+    private static String tokens(Map<String, Schema.SObjectField> fields) {
+        List<String> names = new List<String>();
+        for (Schema.SObjectField token : fields.values()) names.add(token.getDescribe().getName());
+        return String.join(names, ',');
+    }
+        @IsTest static void customKeys() {
+        System.assert(false, 'G2P|' + keys(Schema.getGlobalDescribe().get('{{.Object}}').getDescribe().fields.getMap()));
+    }
+    @IsTest static void customValues() {
+        System.assert(false, 'G2P|' + tokens(Schema.getGlobalDescribe().get('{{.Object}}').getDescribe().fields.getMap()));
+    }
+    @IsTest static void customControls() {
+        Map<String,Schema.SObjectField> fields = Schema.getGlobalDescribe().get('{{.Object}}').getDescribe().fields.getMap();
+        System.assert(false, 'G2P|' + String.valueOf(fields.containsKey('G2DText__c')) + '/' + String.valueOf(fields.containsKey('G2DAbsent__c')));
+    }
+}

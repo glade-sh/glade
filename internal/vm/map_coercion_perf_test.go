@@ -132,6 +132,23 @@ func TestMapCoercionRepairsNonCanonicalStoredKeyRepresentation(t *testing.T) {
 	}
 }
 
+// Coercions can rewrite a retained collection without changing its reference
+// or entry count. Compare both accounting modes with their reference walks.
+func checkMapCoercionHeap(t *testing.T, machine *VM) {
+	t.Helper()
+	a, _ := machine.accountedHeap()
+	if a == nil {
+		t.Fatal("expected tracked map before checking heap")
+	}
+	if got, want := a.checked+machine.heapOverhead(), machine.currentHeapSizeFullWalk(); got != want {
+		t.Fatalf("statement heap = %d, walk = %d", got, want)
+	}
+	want, _ := machine.sampleHeapSizeFromRoots(nil, false)
+	if got := machine.sampleHeapSize(); got != want {
+		t.Fatalf("sampled heap = %d, walk = %d", got, want)
+	}
+}
+
 func TestMapCoercionNestedFailureLeavesEarlierCollectionUnchanged(t *testing.T) {
 	machine := New(nil)
 	first := List(Decimal(1))
@@ -148,6 +165,9 @@ func TestMapCoercionNestedFailureLeavesEarlierCollectionUnchanged(t *testing.T) 
 	value.MapKeys[failingKey] = String("failing")
 	value.MapOrder = []string{firstKey, failingKey}
 	before := cloneValuePreserveRefs(value)
+	machine.heapWindow = true
+	machine.Globals["map"] = value
+	checkMapCoercionHeap(t, machine)
 
 	if _, err := machine.coerceAssignable("Map<String,List<Integer>>", value); err == nil {
 		t.Fatal("nested map coercion accepted a non-integral Decimal")
@@ -155,6 +175,7 @@ func TestMapCoercionNestedFailureLeavesEarlierCollectionUnchanged(t *testing.T) 
 	if !reflect.DeepEqual(value, before) {
 		t.Fatalf("failed nested map coercion changed an earlier collection:\nbefore=%#v\nafter=%#v", before, value)
 	}
+	checkMapCoercionHeap(t, machine)
 }
 
 func TestMapCoercionNestedSuccessPreservesAliasIdentity(t *testing.T) {
@@ -199,10 +220,15 @@ func TestMapCoercionNestedSuccessKeepsSiblingMapAliasCoherent(t *testing.T) {
 	value.MapKeys[outerKey] = String("nested")
 	value.MapOrder = []string{outerKey}
 
+	machine.heapWindow = true
+	machine.Globals["map"] = value
+	machine.Globals["sibling"] = sibling
+	checkMapCoercionHeap(t, machine)
 	coerced, err := machine.coerceAssignable("Map<String,Map<Integer,Integer>>", value)
 	if err != nil {
 		t.Fatal(err)
 	}
+	checkMapCoercionHeap(t, machine)
 	got := coerced.Map[outerKey]
 	newKey := mapKey(Int(1))
 	if got.Ref != sibling.Ref {

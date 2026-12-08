@@ -36,7 +36,12 @@ func (vm *VM) eval(expr ir.Expr, result *Result) (Value, error) {
 
 func (vm *VM) evalExpression(expr ir.Expr, opts evalOptions, result *Result) (Value, error) {
 	vm.heapEvalSeq++
-	if expr.Pos > 0 && expr.Kind == ir.ExprCall {
+	if (vm.heapAccount != nil || vm.limits.heapProbed && vm.heapWindow) && (expr.Kind == ir.ExprSOQL || expr.Kind == ir.ExprCall &&
+		strings.HasPrefix(expr.Callee, "__") && !vm.heapIncrementExpr(expr)) {
+		defer vm.suspendHeapAccount()()
+	}
+	if expr.Pos > 0 && expr.Kind == ir.ExprCall &&
+		!strings.HasPrefix(expr.Callee, "__field:") && !strings.HasPrefix(expr.Callee, "__safe_field:") {
 		// Name the call token for the frame the callee pushes. Arguments and
 		// receivers evaluate first and restore this value as they return.
 		previous := vm.callPos
@@ -427,6 +432,14 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 			namedArgs[arg.Name] = plainNull(value)
 			namedArgOrder = append(namedArgOrder, arg.Name)
 		}
+		// Evaluate arguments (including heap samples) in the caller's window.
+		// Opaque host dispatch can mutate backing storage without slot writes.
+		if (vm.heapAccount != nil || vm.limits.heapProbed && vm.heapWindow) && !vm.heapObservedCall(callee, receiver, args) {
+			defer vm.suspendHeapAccount()()
+		}
+		if end := vm.heapOpaqueCall(callee, receiver, hasReceiver, args); end != nil {
+			defer end()
+		}
 		if hasReceiver {
 			receiverName := exprReceiverName(*expr.Left)
 			if fieldAddError != "" {
@@ -466,7 +479,7 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 			callee = queryLocatorCallee
 		}
 		if strings.HasPrefix(callee, "new:") || strings.HasPrefix(callee, "newlit:") {
-			if err := vm.paymentAuthorizationContextError(expr); err != nil {
+			if err := vm.paymentConstructorOutsideTestError(expr, args); err != nil {
 				return Null, err
 			}
 			if opts.convertPaymentRequest {
@@ -652,6 +665,7 @@ func (vm *VM) hasRuntimeReceiver(name string) bool {
 
 func (vm *VM) evalForType(expr ir.Expr, typeName string, convertPaymentRequest bool, result *Result) (Value, error) {
 	if expr.Kind == ir.ExprSOQL && typeName != "" {
+		defer vm.suspendHeapAccount()()
 		return vm.executeSOQLForType(expr.Value, typeName, result)
 	}
 	if expr.Callee == "__postfix:++" && expr.Left != nil && expr.Left.Operator == "[]" &&
@@ -968,14 +982,20 @@ func (vm *VM) evalIndexedIncrementExpression(expr ir.Expr, mode incrementResultM
 			return Null, NewUncatchablePlatformFault("Internal Salesforce Error")
 		}
 	}
-	// Consuming the old value from a final Integer list faults before writeback.
-	if mode != incrementResultDiscarded && target.Operator == "[]" && strings.HasPrefix(expr.Callee, "__postfix:") {
-		if actual, ok := vm.lookupGlobalName(receiverName); ok && vm.finalLocals[actual] {
-			elementType, _ := collectionElementType(vm.VarTypes[actual])
-			if canonicalApexScalarType(elementType) == "Integer" {
-				message := fmt.Sprintf("Internal Salesforce Error: %d-%d (-224041831) (-224041831)", rand.Int32(), 1+rand.Int32N(9_999_999))
-				return Null, NewUncatchablePlatformFault(message)
-			}
+	// Consuming the result of an Integer list element increment faults before
+	// writeback, for locals, parameters and static fields alike. A saved test
+	// also faults when consuming ++ on an element of a final Long list.
+	if mode != incrementResultDiscarded && target.Operator == "[]" {
+		elementType, typed := collectionElementType(receiver.Type)
+		actual, local := vm.lookupGlobalName(receiverName)
+		if !typed && local {
+			elementType, _ = collectionElementType(vm.VarTypes[actual])
+		}
+		elementType = canonicalApexScalarType(elementType)
+		finalLongPrefix := elementType == "Long" && local && vm.finalLocals[actual] && expr.Callee == "__prefix:++" && vm.currentClassIsTest()
+		if elementType == "Integer" || finalLongPrefix {
+			message := fmt.Sprintf("Internal Salesforce Error: %d-%d (-224041831) (-224041831)", rand.Int32(), 1+rand.Int32N(9_999_999))
+			return Null, NewUncatchablePlatformFault(message)
 		}
 	}
 	vm.setListElement(receiver, i, next)

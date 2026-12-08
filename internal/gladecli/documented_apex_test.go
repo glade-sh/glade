@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/playground"
+	"github.com/glade-sh/glade/internal/testreport"
 )
 
 const localTestingDoc = "docs/LOCAL_TESTING.md"
@@ -28,14 +29,22 @@ func TestDocumentedApexExamples(t *testing.T) {
 	t.Setenv("GLADE_HOME", t.TempDir())
 	t.Setenv("GLADE_ROOT", "")
 
-	// Every other Apex fence is a standalone anonymous program.
-	special := map[string]func(*testing.T, string){
-		"docs/APEX_LANGUAGE_COMPATIBILITY.md": checkDocumentedApexRejection,
-		localTestingDoc: func(t *testing.T, source string) {
+	// An Apex fence without a dedicated check runs as an anonymous program.
+	special := map[string][]func(*testing.T, string){
+		"docs/APEX_LANGUAGE_COMPATIBILITY.md": {checkDocumentedApexRejection},
+		"docs/CONFIG.md":                      {runDocumentedHeapCalibration},
+		localTestingDoc: {func(t *testing.T, source string) {
 			runDocumentedPermissionCheck(t, source, fixturePath)
+		}},
+		"docs/conformance/v040-apiver-gaps.md": {
+			runDocumentedToolingProbe,
+			func(t *testing.T, source string) {
+				queryFile := filepath.Join(root, "internal/server/testdata/conformance/rest-api-window/query.soql")
+				runDocumentedQueryCallouts(t, source, queryFile)
+			},
 		},
 	}
-	seen := make(map[string]bool)
+	seen := make(map[string]int)
 	checkFile := func(path string) error {
 		raw, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(path)))
 		if err != nil {
@@ -66,9 +75,9 @@ func TestDocumentedApexExamples(t *testing.T) {
 						if code == "" {
 							t.Fatal("empty Apex example")
 						}
-						if check := special[path]; check != nil && !seen[path] {
-							seen[path] = true
-							check(t, code)
+						if checks, n := special[path], seen[path]; n < len(checks) {
+							seen[path]++
+							checks[n](t, code)
 							return
 						}
 						var stdout, stderr bytes.Buffer
@@ -105,10 +114,33 @@ func TestDocumentedApexExamples(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for path := range special {
-		if !seen[path] {
-			t.Errorf("%s: missing Apex example", path)
+	for path, checks := range special {
+		if seen[path] != len(checks) {
+			t.Errorf("%s: checked %d of %d expected Apex examples", path, seen[path], len(checks))
 		}
+	}
+}
+
+func runDocumentedHeapCalibration(t *testing.T, source string) {
+	t.Helper()
+	root := documentedRESTProbeProject(t)
+	const class = "HeapSeedGateTest"
+	writeTestFile(t, filepath.Join(root, "force-app/main/default/classes", class+".cls"), source)
+	var stdout, stderr bytes.Buffer
+	args := []string{"test", "--project", root, "--class", class, "--method", "sample", "--json", "--no-progress", "--no-cache", "--no-serve"}
+	if exit := Run(t.Context(), args, &stdout, &stderr); exit != exitTestFailed {
+		t.Fatalf("expected the calibration assertion to fail, got exit %d: %s%s", exit, stdout.String(), stderr.String())
+	}
+	var report testreport.Run
+	decodeCLIEnvelopeData(t, stdout.Bytes(), "test", &report)
+	if len(report.Suites) != 1 || len(report.Suites[0].Cases) != 1 {
+		t.Fatalf("expected exactly one calibration test: %s", stdout.String())
+	}
+	// NATIVE heap_throw_point/recapture/seed/org.tsv:241 @IsTest 67.0.
+	result := report.Suites[0].Cases[0]
+	if result.Status != testreport.StatusFail || result.Problem == nil ||
+		result.Problem.Type != "System.AssertException" || result.Problem.Message != "Assertion Failed: seed=180" {
+		t.Fatalf("unexpected calibration result: %s", stdout.String())
 	}
 }
 

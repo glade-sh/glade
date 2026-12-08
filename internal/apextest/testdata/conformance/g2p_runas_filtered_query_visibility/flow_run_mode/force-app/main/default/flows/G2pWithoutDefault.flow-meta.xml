@@ -1,0 +1,17 @@
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <interviewLabel>G2pWithoutDefault</interviewLabel>
+    <label>G2pWithoutDefault</label>
+    <processType>AutoLaunchedFlow</processType>
+    <runInMode>SystemModeWithoutSharing</runInMode>
+    <start><locationX>0</locationX><locationY>0</locationY><connector><targetReference>CallChild</targetReference></connector></start>
+    <status>Active</status>
+    <subflows>
+        <name>CallChild</name><label>Call Child</label><locationX>0</locationX><locationY>0</locationY>
+        <flowName>G2pGetDefault</flowName>
+        <inputAssignments><name>contactId</name><value><elementReference>contactId</elementReference></value></inputAssignments>
+        <outputAssignments><assignToReference>foundId</assignToReference><name>foundId</name></outputAssignments>
+    </subflows>
+    <variables><name>contactId</name><dataType>String</dataType><isCollection>false</isCollection><isInput>true</isInput><isOutput>false</isOutput></variables>
+    <variables><name>foundId</name><dataType>String</dataType><isCollection>false</isCollection><isInput>false</isInput><isOutput>true</isOutput></variables>
+</Flow>

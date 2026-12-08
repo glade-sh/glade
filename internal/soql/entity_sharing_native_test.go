@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"os"
+	"reflect"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/project"
@@ -182,5 +183,53 @@ func TestEntitySharingDefaultsFollowProjectShape(t *testing.T) {
 	view := VirtualSchemaView(org)
 	if got := view.Objects["EntityDefinition"].Records["Account"].Fields["InternalSharingModel"].String; got != "Private" {
 		t.Errorf("declared Account model = %q, want Private", got)
+	}
+}
+
+// SOSL adds private rows to the returned state. Compare its records and sharing
+// metadata with the original six-table view at each boundary.
+func TestVirtualEntityDefinitionStateMatchesFullView(t *testing.T) {
+	org := storage.NewOrgState()
+	storage.EnsureStandardObject(&org, "Account")
+	storage.EnsureStandardObject(&org, "EntityDefinition")
+	state := org.Objects["EntityDefinition"]
+	id := storage.ID("explicit-row")
+	state.PutRecord(id, storage.Record{ID: id, Object: "EntityDefinition", Fields: map[string]storage.Value{
+		"QualifiedApiName": storage.StringValue("ExplicitEntity"),
+		"Label":            storage.StringValue("Explicit label"),
+	}})
+	org.Objects["EntityDefinition"] = state
+	warm := VirtualSchemaView(org)
+	changed := warm.Clone()
+	account := changed.Objects["Account"]
+	account.Definition.SharingModel = "Private"
+	changed.Objects["Account"] = account
+	storage.EnsureStandardObject(&changed, "Case")
+	for _, tc := range []struct {
+		name string
+		org  storage.OrgState
+	}{{"empty", storage.NewOrgState()}, {"explicit", org}, {"hydrated", warm}, {"changed", changed}} {
+		t.Run(tc.name, func(t *testing.T) {
+			want, exists := VirtualSchemaView(tc.org).Objects["EntityDefinition"]
+			before := tc.org.Clone()
+			view := VirtualEntityDefinitionView(tc.org)
+			for _, table := range virtualSchemaObjectNames {
+				writes := view[table].RecordsVersion() - before.Objects[table].RecordsVersion()
+				wantWrites := table == "EntityDefinition" && tc.name != "hydrated"
+				if (writes > 0) != wantWrites {
+					t.Errorf("%s hydration wrote %d rows, want writes %t", table, writes, wantWrites)
+				}
+			}
+			got, ok := view["EntityDefinition"]
+			if ok != exists || !reflect.DeepEqual(got.Records, want.Records) || !reflect.DeepEqual(got.Definition.Metadata, want.Definition.Metadata) {
+				t.Fatal("EntityDefinition records or sharing metadata differ from the full view")
+			}
+			if row, exists := got.Records[id]; exists {
+				row.Fields["Label"] = storage.StringValue("Updated private row")
+				if tc.org.Objects["EntityDefinition"].Records[id].Fields["Label"].String != "Explicit label" {
+					t.Fatal("updating a projected row changed the caller's org")
+				}
+			}
+		})
 	}
 }

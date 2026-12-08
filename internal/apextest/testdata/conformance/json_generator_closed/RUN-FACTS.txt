@@ -1,0 +1,8 @@
+Live recapture 2026-12-02
+started=2026-12-02T00:20:18.032938+00:00
+finished=2026-12-02T00:29:28.318712+00:00
+source_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,63.0,64.0,65.0,66.0
+new_rows=800
+org=One fresh Developer scratch org with Knowledge enabled, shared by the eight fixture families.
+probe=25 bodies from cases.tsv in an anonymous exception envelope and a saved test class at each source version
+cleanup=Scratch org deleted and the matching ScratchOrgInfo record verified Deleted on the Dev Hub.

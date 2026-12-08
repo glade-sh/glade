@@ -49,11 +49,12 @@ func TestSOSLNameTokenConformance(t *testing.T) {
 		rows[k] = row{fields[3], i + 2}
 	}
 	queries := readTable("queries.tsv", 3)
-	if len(queries) != 27 || len(rows) != 4*len(queries) {
+	apis := nativeAPIs50Through68()
+	if len(queries) != 27 || len(rows) != 2*len(apis)*len(queries) {
 		t.Fatal("incomplete native token matrix")
 	}
 	seed := read("seed.apex")
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			const className = "SearchTermsTest"
@@ -128,7 +129,7 @@ func TestSOSLNameTokenConformance(t *testing.T) {
 							case "assert":
 								t.Error(message)
 							case "observe":
-								t.Log("open observation:", message)
+								t.Fatal(message)
 							default:
 								t.Fatalf("unknown comparison %q", p.policy)
 							}
@@ -138,6 +139,7 @@ func TestSOSLNameTokenConformance(t *testing.T) {
 				// Local agreement across entry points. The native rows used Search.query.
 				for _, tc := range []struct{ id, term, scope string }{
 					{"middleQuestion", "B?ta", "NAME"}, {"phoneLocal", "5551287", "PHONE"},
+					{"word", "Beta", "NAME"}, {"fragment", "eta", "NAME"}, {"stemRunners", "runners", "NAME"},
 				} {
 					suffix := " IN " + tc.scope + " FIELDS RETURNING Contact(Id,Department ORDER BY Department ASC)"
 					query := conformanceApexString("FIND {" + tc.term + "}" + suffix)

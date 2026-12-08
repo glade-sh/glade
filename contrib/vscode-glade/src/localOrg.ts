@@ -1,7 +1,9 @@
+import * as fs from "fs";
+import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
 import { activeEnvironment, GladeEnvironment, normalizeEnvironments } from "./environments";
-import { parseJSONRunResult, resolveGladeExecutable, runGlade, runGladeJSON, runGladeToFile } from "./gladeCli";
+import { parseJSONRunResult, resolveGladeExecutable, runGlade, runGladeJSONData, unwrapJSONEnvelope } from "./gladeCli";
 import type { ProjectOrgState } from "./hub/model";
 import { DBInspectResult, LocalOrgObjectRow, objectRowsFromInspect } from "./localOrgModel";
 import { GladeProjectContext } from "./projectModel";
@@ -23,7 +25,7 @@ export async function inspectLocalOrg(
   project: GladeProjectContext,
   environment = configuredActiveEnvironment(project),
 ): Promise<DBInspectResult> {
-  return runGladeJSON<DBInspectResult>(
+  return runGladeJSONData<DBInspectResult>(
     dbInspectArgs(project, environment),
     { cwd: project.projectRoot },
     "glade db inspect",
@@ -49,23 +51,64 @@ export function dbResetArgs(project: GladeProjectContext, environment: GladeEnvi
   return ["db", "reset", "--db", environment.dbPath, "--project", project.projectRoot, "--json"];
 }
 
-export function dbExportArgs(project: GladeProjectContext, environment: GladeEnvironment): string[] {
-  return ["db", "export", "--db", environment.dbPath, "--project", project.projectRoot];
-}
+export function exportLocalOrg(project: GladeProjectContext, environment: GladeEnvironment, destination: string): void {
+  const target = path.isAbsolute(destination) ? destination : project.projectRoot + path.sep + destination;
+  const basename = path.basename(target);
+  const name = process.platform === "win32" ? basename.replace(/[ .]+$/, "") : basename;
+  if (/-(wal|shm|journal)$/i.test(name) || path.resolve(target) === path.resolve(environment.dbPath.split("?", 1)[0]) ||
+      fs.lstatSync(target, { throwIfNoEntry: false })) {
+    throw new Error("Existing files and SQLite database names are reserved. Choose a new file name.");
+  }
+  const shell = path.basename(vscode.env.shell).toLowerCase().replace(/\.exe$/, "");
+  const powershell = shell === "powershell" || shell === "pwsh";
+  // cmd has no escape for a double quote inside a quoted argument, and Windows paths cannot contain one.
+  if (shell === "cmd" && /"/.test(environment.dbPath + project.projectRoot)) {
+    throw new Error("Paths containing double quotes cannot be exported from cmd.");
+  }
+  // cmd searches the current directory before PATH, so Windows shells get the
+  // resolved host executable. POSIX shells keep the user's own `glade`.
+  const executable = process.platform === "win32" ? resolveGladeExecutable() : undefined;
 
-export async function exportLocalOrgToFile(
-  project: GladeProjectContext,
-  environment: GladeEnvironment,
-  outputPath: string,
-): Promise<void> {
-  const args = dbExportArgs(project, environment);
-  await launchGladeCommand("Glade Local Data", args, async () => {
-    const result = await runGladeToFile(args, outputPath, { cwd: project.projectRoot });
-    if (result.code !== 0) {
-      throw new Error(conciseOrgError(result.stderr || `exit code ${result.code}`));
+  // The shell writes only inside a private directory. The publisher exclusively
+  // creates the requested file after Glade succeeds, including for queued exports.
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "glade-export-"));
+  const stage = path.join(directory, "data");
+  const quote = (arg: string) => {
+    if (shell === "cmd") return `"${arg.replace(/%/g, "%GLADE_PERCENT%")}"`;
+    // PowerShell also treats the typographic single quotes as quote characters.
+    if (powershell) return `'${arg.replace(/['\u{2018}-\u{201b}]/gu, "$&$&")}'`;
+    return shellQuote(shell === "fish" ? arg.replace(/\\/g, "\\\\") : arg);
+  };
+  const program = executable === undefined ? "glade" : powershell ? `& ${quote(executable)}` : quote(executable);
+  const glade = `${program} db export --db ${quote(environment.dbPath)} --project ${quote(project.projectRoot)} > ${quote(stage)}`;
+  const files = Buffer.from(JSON.stringify([stage, target])).toString("base64");
+  const publish = [process.execPath, path.join(__dirname, "..", "exportLocalOrg.cjs"), files].map(quote).join(" ");
+  const terminal = shell === "cmd"
+    ? vscode.window.createTerminal({ name: "Glade Local Data", env: { GLADE_PERCENT: "%" } })
+    : vscode.window.createTerminal("Glade Local Data");
+  const closed = vscode.window.onDidCloseTerminal(item => {
+    if (item === terminal) {
+      closed.dispose();
+      fs.rmSync(directory, { recursive: true, force: true });
     }
-    void vscode.window.showInformationMessage(`Exported ${environment.name} local data.`);
-  }, { redirectPath: outputPath });
+  });
+  let command: string;
+  // On Windows the publisher is the editor's GUI-subsystem executable, which
+  // neither cmd nor PowerShell waits for unless told to. Waiting keeps its exit status.
+  if (shell === "cmd") {
+    // A fresh input line expands %errorlevel% after Glade has finished. The
+    // inner cmd is named by absolute path for the same working-directory reason.
+    const cmd = quote(path.join(process.env.SystemRoot ?? "C:\\Windows", "System32", "cmd.exe"));
+    command = `${glade}\r\n${cmd} /d /s /c "set ELECTRON_RUN_AS_NODE=1&&start "" /b /wait ${publish} %errorlevel%"`;
+  } else if (powershell) {
+    command = `& { ${glade}; $code = if ($?) { 0 } elseif ($LASTEXITCODE) { $LASTEXITCODE } else { 1 }; ` +
+      `$saved = $env:ELECTRON_RUN_AS_NODE; try { $env:ELECTRON_RUN_AS_NODE="1"; & ${publish} $code | Out-Host } finally { $env:ELECTRON_RUN_AS_NODE=$saved }; ` +
+      'if ($LASTEXITCODE) { throw "Glade export failed (exit $LASTEXITCODE)." } }';
+  } else {
+    command = `${glade}; env ELECTRON_RUN_AS_NODE=1 ${publish} ${shell === "fish" ? "$status" : "$?"}`;
+  }
+  terminal.show();
+  terminal.sendText(command);
 }
 
 export function dbInspectArgs(project: GladeProjectContext, environment: GladeEnvironment): string[] {
@@ -123,7 +166,7 @@ export async function checkProjectOrg(
     return { alias, state: "missing", detail: conciseOrgError(result.stderr || result.stdout || `exit code ${result.code}`) };
   }
   return projectOrgStateFromStatus(
-    parseJSONRunResult<ProjectOrgStatus>(result, "glade org status"),
+    unwrapJSONEnvelope<ProjectOrgStatus>(parseJSONRunResult<unknown>(result, "glade org status"), "glade org status"),
     alias,
   );
 }
@@ -149,16 +192,17 @@ export function projectOrgStateFromStatus(status: ProjectOrgStatus, fallbackAlia
   return { alias, state: "unknown", detail: status.error || status.status || "not checked" };
 }
 
-export function terminalCommand(args: string[], redirectPath?: string): string {
-  const command = args.map(shellQuote).join(" ");
-  return redirectPath ? `${command} > ${shellQuote(redirectPath)}` : command;
+export function terminalCommand(args: string[]): string {
+  return args.map(shellQuote).join(" ");
 }
 
+// On Windows the shell's command lookup searches the current directory first,
+// so Glade runs the resolved host executable directly. POSIX shells do not.
 export function launchGladeCommand<T>(
   name: string,
   args: string[],
   runOnWindows: () => T,
-  shell: { cwd?: string; redirectPath?: string; beforeLaunch?: () => void } = {},
+  shell: { cwd?: string; beforeLaunch?: () => void } = {},
 ): vscode.Terminal | T {
   if (process.platform === "win32") {
     return runOnWindows();
@@ -168,7 +212,7 @@ export function launchGladeCommand<T>(
     ? vscode.window.createTerminal({ name, cwd: shell.cwd })
     : vscode.window.createTerminal(name);
   terminal.show();
-  terminal.sendText(terminalCommand(["glade", ...args], shell.redirectPath));
+  terminal.sendText(terminalCommand(["glade", ...args]));
   return terminal;
 }
 

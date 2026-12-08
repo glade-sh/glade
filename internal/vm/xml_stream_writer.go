@@ -22,7 +22,7 @@ func newXmlStreamWriter() Value {
 	return writer
 }
 
-func callXmlStreamWriterMember(receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
+func (vm *VM) callXmlStreamWriterMember(receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
 	if receiver.Type != "XmlStreamWriter" {
 		return Null, receiver, false, false, nil
 	}
@@ -35,6 +35,13 @@ func callXmlStreamWriterMember(receiver Value, method string, args []Value) (Val
 	}
 	if index := xmlStreamWriterRequiredNullArgument(method, args); index > 0 {
 		return Null, receiver, false, true, xmlNullArgument(index)
+	}
+	if method != "getXmlString" && method != "toString" {
+		vm.noteHeapStaticWrite(receiver)
+		vm.heapChanged = vm.heapWindow
+		if vm.heapAccount != nil && vm.heapAccount.tracks(receiver) {
+			defer vm.repriceWriterFields(receiver, "xml", "stack", "namespaceStack", "openStart", "emptyStart", "closed", "defaultNamespace")()
+		}
 	}
 	switch method {
 	case "close":

@@ -1,0 +1,3 @@
+2026-12-02. INCONCLUSIVE for the requested version sweep.
+
+The checked-in C11Cells class provides the named tests, but the six anonymous programs are missing. At API 50, rebuilding the two anonymous hierarchy-default probes from C11Cells produced different results depending on whether C11Seed had already run. The existing rows and tests do not establish the original setup order. The existing org.tsv rows were preserved. The shared Developer scratch org was deleted and its deletion verified.

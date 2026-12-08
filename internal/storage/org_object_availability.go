@@ -126,7 +126,7 @@ func (o *OrgState) allowsPlainDeveloperObject(objectName string) bool {
 
 // Route visibility alone does not remove a definition from the physical spread.
 func (o *OrgState) allowsSpreadInventory(objectName string) bool {
-	preservePlainInventory := o != nil && o.StandardSpreadCapturedPlain && !plainDeveloperPrunable(objectName)
+	preservePlainInventory := o != nil && o.StandardSpreadCapturedPlain && !o.prunesPlainDeveloperObject(objectName)
 	if !preservePlainInventory && !o.allowsPlainDeveloperObject(objectName) {
 		return false
 	}
@@ -333,18 +333,19 @@ func hasAttachedObjectRules(definition ObjectDefinition) bool {
 func refreshOrgFeatureObjects(org *OrgState) {
 	// The plain Developer inventory is a union of the captured API and route
 	// lists. Preserve non-catalog project objects when applying this profile.
-	if org.StandardSpreadCapturedPlain && org.HasFeature(project.PlainDeveloperObjectShape) && (org.eagerStandardSpread || org.lazyStandardSpread || org.StandardSpread != "") {
-		var hidden [3]hiddenSpreadDefinition
-		count := 0
+	if defaultDeveloperInventoryFeatures(org.Features) && (org.eagerStandardSpread || org.lazyStandardSpread || org.StandardSpread != "") {
+		var hidden []hiddenSpreadDefinition
 		for _, name := range plainDeveloperPrunedObjects() {
+			if !org.prunesPlainDeveloperObject(name) || (!org.StandardSpreadCapturedPlain && !hasNamespaceToken(name)) {
+				continue
+			}
 			if object, exists := org.Objects[name]; exists {
 				// Only remove untouched catalog entries, retaining project schema
 				// and data that were installed before the shape was applied.
 				if len(object.Records) != 0 || !isUnmodifiedSpreadObject(org, name, object) {
 					continue
 				}
-				hidden[count] = hiddenSpreadDefinition{name, object.Definition}
-				count++
+				hidden = append(hidden, hiddenSpreadDefinition{name, object.Definition})
 				DeleteObject(org, name)
 				if org.eagerStandardSpread {
 					org.StandardSpreadPruned = true
@@ -354,8 +355,8 @@ func refreshOrgFeatureObjects(org *OrgState) {
 				}
 			}
 		}
-		if count != 0 {
-			recordSpreadHiddenAccessBatch(org, hidden[:count])
+		if len(hidden) != 0 {
+			recordSpreadHiddenAccessBatch(org, hidden)
 		}
 	}
 	if org.HasCapturedB2BCommerceShape() && !org.HasFeature(project.UnspecifiedStandardFieldShape) {
@@ -612,24 +613,32 @@ func cloneSpreadHiddenValue(value reflect.Value) reflect.Value {
 // Developer shape removes, in catalog spelling. They resolve from folded
 // spellings so the spread core scan does not count them as objects code reads
 // by literal: a source spread must not install them up front.
-var plainDeveloperPrunedObjects = sync.OnceValue(func() [3]string {
-	var names [3]string
-	for i, folded := range [3]string{"aifeatureextractor", "airesearchpromptresult", "aiscoringstatusevent"} {
-		canonical, ok := ResolveKnownStandardObjectName(folded)
-		if !ok {
-			panic("storage: plain Developer pruned object missing from the catalog: " + folded)
+var plainDeveloperPrunedObjects = sync.OnceValue(func() []string {
+	var names []string
+	for _, name := range KnownStandardObjectNames() {
+		if plainDeveloperPrunable(name) {
+			names = append(names, name)
 		}
-		names[i] = canonical
 	}
 	return names
 })
 
+// The package-template absence was captured in an unmanaged subscriber. A
+// namespaced org keeps its existing catalog and owner-side alias resolution.
+func (o *OrgState) prunesPlainDeveloperObject(name string) bool {
+	return plainDeveloperPrunable(name) && (o.Namespace == "" || !hasNamespaceToken(name))
+}
+
 func plainDeveloperPrunable(name string) bool {
-	switch strings.ToLower(name) {
+	folded := strings.ToLower(name)
+	switch folded {
 	case "aifeatureextractor", "airesearchpromptresult", "aiscoringstatusevent":
 		return true
 	}
-	return false
+	// Catalog entries for managed custom objects are templates; only a
+	// project or package installation supplies their schema on a plain org.
+	return hasNamespaceToken(folded) && strings.HasSuffix(folded, "__c") &&
+		!PlainDeveloperObjectPresent(folded, PlainDeveloperAnyRoute)
 }
 
 func isUnmodifiedSpreadObject(org *OrgState, name string, object ObjectState) bool {

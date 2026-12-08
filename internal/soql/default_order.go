@@ -16,9 +16,7 @@ import (
 //   - an Account to Contacts child subquery whose entire WHERE clause is
 //     LastName LIKE 'prefix%' returns the contacts by descending LastName.
 //
-// Every other object, field, compound filter (AND, OR, NOT) and unfiltered
-// query keeps the Id order. The capture did not fit GROUP BY, custom-object or
-// describe order, nor any other child object.
+// Other LIKE predicates keep the Id order.
 
 // indexedNamePrefixField returns the canonical field name when the condition
 // is a single prefix LIKE on one of fields and is the whole WHERE clause.
@@ -69,9 +67,40 @@ func hasNameIndexPrefix(pattern string) bool {
 	return false
 }
 
-// defaultParentOrder is the index order of an Account query without ORDER BY.
+// The setup_query_prerequisites capture reads AA before Standard in the
+// DeveloperName membership query. Fixture IDs are stable independently of
+// that access order, including when an org is restored from disk.
+func defaultCPQLicenseLookup(where *Condition) bool {
+	if where == nil || where.Op != "IN" || where.Not || where.Subquery != nil || len(where.And) != 0 || len(where.Or) != 0 ||
+		!(strings.EqualFold(where.Field, "DeveloperName") || strings.EqualFold(where.Field, "PermissionSetLicense.DeveloperName")) {
+		return false
+	}
+	var aa, standard bool
+	for _, value := range where.Values {
+		switch {
+		case strings.EqualFold(value.String, "SalesforceCPQ_CPQAAPerm"):
+			aa = true
+		case strings.EqualFold(value.String, "SalesforceCPQ_CPQStandardPerm"):
+			standard = true
+		default:
+			return false
+		}
+	}
+	return aa && standard
+}
+
+// defaultParentOrder supplies the captured lookup order without ORDER BY.
 func defaultParentOrder(query Query, objectName string) []OrderSpec {
-	if len(query.Order) > 0 || !strings.EqualFold(objectName, "Account") || queryHasAggregates(query) {
+	if len(query.Order) > 0 {
+		return query.Order
+	}
+	if strings.EqualFold(objectName, "PermissionSetLicense") {
+		if defaultCPQLicenseLookup(query.Where) && !queryHasAggregates(query) {
+			return []OrderSpec{{Field: "DeveloperName"}}
+		}
+		return query.Order
+	}
+	if !strings.EqualFold(objectName, "Account") || queryHasAggregates(query) {
 		return query.Order
 	}
 	if field, ok := indexedNamePrefixField(query.Where, objectName, "Name"); ok {

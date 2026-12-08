@@ -7,65 +7,44 @@ import (
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
-// These same-type declarations are covered by payment_flow_shapes/org.tsv.
-func (vm *VM) paymentRequestDeclarationError(inst ir.Instruction) error {
-	if !PaymentRequestDeclarationOutsideTestShape(inst, vm.currentMethod.APIVersion, vm.paymentRequestArgumentType) {
-		return nil
-	}
-	return vm.paymentRequestOutsideTestError(inst.Type, len(inst.Expr.Args))
-}
-
-// PaymentRequestDeclarationOutsideTestShape recognizes the declaration that
-// raises the request exception in top-level anonymous Apex. Semantic analysis
-// uses the same shape to recognize a context initializer preceded by that
-// failing declaration.
-func PaymentRequestDeclarationOutsideTestShape(inst ir.Instruction, apiVersion string, declaredType func(ir.Expr) string) bool {
-	e := inst.Expr
-	name, constructor := strings.CutPrefix(e.Callee, "new:")
-	if !constructor || !hasTypePrefixFold(name, "commercepayments") || !strings.EqualFold(inst.Type, name) {
+func (vm *VM) paymentRequestArgumentsMatch(args []ir.Expr) bool {
+	amount := vm.paymentRequestArgumentType(args[0])
+	if !strings.EqualFold(amount, "Double") && !strings.EqualFold(amount, "Integer") {
 		return false
 	}
-	if !typesys.PaymentFlowCapturedVersion(apiVersion) {
-		return false
-	}
-	return paymentRequestSignature(e, name, declaredType)
-}
-
-func paymentRequestSignature(expr ir.Expr, name string, declaredType func(ir.Expr) string) bool {
-	if expr.Kind != ir.ExprCall || expr.Left != nil || len(expr.NamedArgs) != 0 ||
-		paymentRequestConstructorName(name, len(expr.Args)) == "" {
-		return false
-	}
-	amount := strings.ToLower(declaredType(expr.Args[0]))
-	if amount != "double" && amount != "integer" {
-		return false
-	}
-	if len(expr.Args) == 1 {
+	if len(args) == 1 {
 		return true
 	}
 	// These constructors accept an implicit conversion from Id to String.
-	reference := declaredType(expr.Args[1])
+	reference := vm.paymentRequestArgumentType(args[1])
 	return strings.EqualFold(reference, "String") || strings.EqualFold(reference, "Id")
 }
 
-// The authorization context fixture passes a directly constructed request as
-// its first argument (payment_gateway_adapter/context/org.tsv).
-func (vm *VM) paymentAuthorizationContextError(e ir.Expr) error {
-	const context = "commercepayments.PaymentGatewayContext"
-	const request = "commercepayments.AuthorizationRequest"
-	if !strings.EqualFold(e.Callee, "new:"+context) || len(e.Args) != 2 || len(e.NamedArgs) != 0 {
+// Request construction in anonymous Apex fails at the call, including when
+// the result is discarded or passed as a context constructor argument.
+func (vm *VM) paymentConstructorOutsideTestError(expr ir.Expr, args []Value) error {
+	name, constructor := strings.CutPrefix(expr.Callee, "new:")
+	if !constructor || !hasTypePrefixFold(name, "commercepayments") || vm.testContext != nil ||
+		vm.currentTrigger || len(expr.NamedArgs) != 0 ||
+		((vm.currentClass != "" || vm.currentMethod.ClassName != "") && !vm.currentMethod.anonymousLocal) ||
+		!typesys.PaymentFlowCapturedVersion(vm.currentMethod.APIVersion) {
 		return nil
 	}
-	child, kind := e.Args[0], e.Args[1]
-	if !strings.EqualFold(child.Callee, "new:"+request) || len(child.Args) != 1 ||
-		kind.Kind != ir.ExprVariable || !strings.EqualFold(kind.Name, "commercepayments.RequestType.Authorize") ||
-		!paymentRequestSignature(child, request, vm.paymentRequestArgumentType) {
+	if class, found := vm.lookupClassRaw(name); found && !class.PlatformType {
 		return nil
 	}
-	if class, found := vm.lookupClassRaw(context); found && !class.PlatformType {
+	canonical := paymentRequestConstructorName(name, len(args))
+	if canonical == "" {
+		const context = "commercepayments.PaymentGatewayContext"
+		if !strings.EqualFold(name, context) || len(args) != 2 ||
+			args[0].Kind != ValueNull || !matchingPaymentRequestKind(args[0].Static, args[1]) {
+			return nil
+		}
+		canonical = context
+	} else if !vm.paymentRequestArgumentsMatch(expr.Args) {
 		return nil
 	}
-	return vm.paymentRequestOutsideTestError(request, len(child.Args))
+	return newExceptionError("System.UnsupportedOperationException", canonical+" cannot be constructed directly outside of a test")
 }
 
 func (vm *VM) paymentRequestArgumentType(arg ir.Expr) string {
@@ -84,23 +63,6 @@ func (vm *VM) paymentRequestArgumentType(arg ir.Expr) string {
 	default:
 		return vm.declaredExpressionType(arg)
 	}
-}
-
-// These constructor shapes were observed in anonymous Apex at APIs 62 and 67.
-// Linked user classes do not inherit this platform-only restriction.
-func (vm *VM) paymentRequestOutsideTestError(typeName string, arity int) error {
-	if vm.testContext != nil || vm.currentClass != "" || vm.currentMethod.ClassName != "" || vm.currentTrigger ||
-		!typesys.PaymentFlowCapturedVersion(vm.currentMethod.APIVersion) {
-		return nil
-	}
-	canonical := paymentRequestConstructorName(typeName, arity)
-	if canonical == "" {
-		return nil
-	}
-	if class, found := vm.lookupClassRaw(typeName); found && !class.PlatformType {
-		return nil
-	}
-	return newExceptionError("System.UnsupportedOperationException", canonical+" cannot be constructed directly outside of a test")
 }
 
 func paymentRequestConstructorName(typeName string, arity int) string {

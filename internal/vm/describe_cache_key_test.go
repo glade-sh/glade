@@ -2,6 +2,7 @@ package vm
 
 import (
 	"encoding/csv"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -26,10 +27,12 @@ func TestObjectNameLookupNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 9 || strings.Join(rows[0], ",") != "source_api,row,observation" {
+	const firstAPI, lastAPI, casesPerAPI = 50, 68, 4
+	if len(rows) != 1+(lastAPI-firstAPI+1)*casesPerAPI || strings.Join(rows[0], ",") != "source_api,row,observation" {
 		t.Fatal("incomplete native matrix")
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := firstAPI; version <= lastAPI; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			var want []string
 			seen := map[string]bool{}
@@ -45,14 +48,14 @@ func TestObjectNameLookupNativeConformance(t *testing.T) {
 					want = append(want, "ROW\t"+row[1]+"\t"+row[2])
 				}
 			}
-			if len(want) != 4 {
+			if len(want) != casesPerAPI {
 				t.Fatal("missing native observations")
 			}
 			org := describeShareOrg()
 			machine := New(nil)
 			machine.SetOrg(&org)
 			machine.currentMethod = Method{APIVersion: api, SourceContextBound: true}
-			program, err := CompileAnonymous(string(source))
+			program, err := CompileAnonymousWithOptions(string(source), CompileOptions{APIVersion: api})
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -1,0 +1,6 @@
+Captured 2026-12-02 UTC. Salesforce scratch edition Developer. Effective settings and features are in project-scratch-def.json.
+Overlays in run order: omitted, lead-read, read-write, transfer. Each explicit overlay deployed through Metadata API 68.0, with only sharingModel declared. The lead-read overlay uses Case ReadWrite and Lead Read, read-write uses ReadWrite for both, and transfer uses ReadWriteTransfer for both.
+Each API 50.0 through 68.0 used its versioned data REST query endpoint and Tooling REST executeAnonymous endpoint. Static and Database.query sources return ordered projection rows through a deliberate assertion. The absent control queries an undeclared entity name. The TSV preserves native responses for each route.
+Captured 2026-12-02 UTC. Two successive API 62.0 REST readbacks confirmed both requested internal models before each explicit overlay sweep. The external model was observed independently on each request.
+During the first sweep after deploying Case ReadWrite and Lead Read, 54 positive queries still returned the preceding transfer/transfer pair. Three more returned transfer/Read. The settled sweep returned ReadWrite/Read on all 57 positive queries.
+The scratch org used for these observations was deleted. Deletion was verified against its owning Dev Hub.

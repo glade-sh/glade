@@ -9,7 +9,9 @@ import (
 
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/enterprise"
+	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/trace"
+	"github.com/glade-sh/glade/internal/watch"
 )
 
 const (
@@ -86,7 +88,7 @@ func Prove(ctx context.Context, opts Options) (Result, error) {
 	result.Stages = append(result.Stages, parseStage)
 	result.Stages = append(result.Stages, diagnosticStage(StageSemanticCheck, entCtx.Sema.Diagnostics, "semantic checks passed"))
 
-	changes, gitStage := changedFilesStage(absRoot, opts.Since)
+	changes, gitStage := changedFilesStage(absRoot, opts.Since, entCtx.Project)
 	result.Stages = append(result.Stages, gitStage)
 
 	selection := SelectAffectedTests(entCtx.Index, changes)
@@ -120,8 +122,8 @@ func Prove(ctx context.Context, opts Options) (Result, error) {
 	return result, nil
 }
 
-func changedFilesStage(root, since string) ([]ChangedFile, StageResult) {
-	changes, err := ChangedFiles(root, since)
+func changedFilesStage(root, since string, p project.Project) ([]ChangedFile, StageResult) {
+	gitChanges, err := watch.GitChangesSinceInProject(root, since, p)
 	if err != nil {
 		return nil, StageResult{
 			Name:    StageGitDiff,
@@ -129,6 +131,7 @@ func changedFilesStage(root, since string) ([]ChangedFile, StageResult) {
 			Message: err.Error(),
 		}
 	}
+	changes := changedFilesFromWatch(gitChanges)
 	return changes, StageResult{
 		Name:    StageGitDiff,
 		Status:  StageStatusPass,

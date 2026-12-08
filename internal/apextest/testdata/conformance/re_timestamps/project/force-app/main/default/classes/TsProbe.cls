@@ -44,4 +44,15 @@ private class TsProbe {
         Account afterQ = [SELECT CreatedDate, LastModifiedDate, SystemModstamp FROM Account WHERE Id = :a.Id];
         System.assert(false, 'T4|TEST6|' + before.CreatedDate.getTime() + '|' + before.LastModifiedDate.getTime() + '|' + before.SystemModstamp.getTime() + '|' + afterQ.CreatedDate.getTime() + '|' + afterQ.LastModifiedDate.getTime() + '|' + afterQ.SystemModstamp.getTime());
     }
+    @IsTest static void delayedSetCreatedDate() {
+        Account changed = new Account(Name='Changed'), untouched = new Account(Name='Untouched');
+        insert new List<Account>{changed, untouched};
+        Account initial = [SELECT CreatedDate, LastModifiedDate, SystemModstamp FROM Account WHERE Id = :changed.Id];
+        Long start = System.now().getTime();
+        while (System.now().getTime() - start < 1500) {}
+        Test.setCreatedDate(changed.Id, Datetime.newInstance(1577934245678L));
+        Account setRow = [SELECT CreatedDate, LastModifiedDate, SystemModstamp FROM Account WHERE Id = :changed.Id];
+        Account control = [SELECT CreatedDate, LastModifiedDate, SystemModstamp FROM Account WHERE Id = :untouched.Id];
+        System.assert(false, 'T4|DELAY|' + row(initial) + ';' + row(setRow) + ';' + row(control));
+    }
 }

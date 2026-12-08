@@ -1,0 +1,1 @@
+Integer invalid = 'synthetic';

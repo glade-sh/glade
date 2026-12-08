@@ -83,6 +83,36 @@ func QueryFieldPosition(source, field string) (line, column int, ok bool) {
 	return 0, 0, false
 }
 
+// QueryClauseFieldOffset locates an explicit grouping or sort field in the
+// top-level BY clause, even if the select list also contains that field.
+func QueryClauseFieldOffset(source, clause, field string) (int, bool) {
+	tokens, err := lex(source)
+	if err != nil {
+		return 0, false
+	}
+	depth := 0
+	active := false
+	for i, tok := range tokens {
+		switch tok.text {
+		case "(":
+			depth++
+			continue
+		case ")":
+			depth--
+			continue
+		}
+		if depth != 0 {
+			continue
+		}
+		if (strings.EqualFold(tok.text, "GROUP") || strings.EqualFold(tok.text, "ORDER")) && i+1 < len(tokens) && strings.EqualFold(tokens[i+1].text, "BY") {
+			active = strings.EqualFold(tok.text, clause)
+		} else if active && strings.EqualFold(tok.text, field) {
+			return tok.offset, true
+		}
+	}
+	return 0, false
+}
+
 func unexpectedQueryError(message, detail string) error {
 	return &QueryError{Message: message, Uncatchable: true, Err: fmt.Errorf("soql: %s", detail)}
 }
@@ -587,7 +617,8 @@ func (p *parser) parseQuery() (Query, error) {
 		return Query{}, unexpectedToken(p.peek().text, "expected SELECT")
 	}
 	var fieldsFunctionOffset int
-	fields, childQueries, typeofs, err := p.parseFields(&fieldsFunctionOffset)
+	var selectFieldOffsets []int
+	fields, childQueries, typeofs, err := p.parseFields(&fieldsFunctionOffset, &selectFieldOffsets)
 	if err != nil {
 		return Query{}, err
 	}
@@ -631,6 +662,7 @@ func (p *parser) parseQuery() (Query, error) {
 		ChildQueries:         childQueries,
 		Typeofs:              typeofs,
 		FieldsFunctionOffset: fieldsFunctionOffset,
+		selectFieldOffsets:   selectFieldOffsets,
 		Object:               object,
 		fromRelationships:    fromRelationships,
 		Count:                len(fields) == 1 && strings.EqualFold(fields[0], "COUNT()"),
@@ -1134,7 +1166,7 @@ func rewriteRelationshipAliasCondition(condition *Condition, aliases map[string]
 		condition.Subquery.Fields = rewriteRelationshipAliasNames(condition.Subquery.Fields, aliases)
 	}
 }
-func (p *parser) parseFields(fieldsFunctionOffset *int) ([]string, []ChildQuery, []TypeofSpec, error) {
+func (p *parser) parseFields(fieldsFunctionOffset *int, selectFieldOffsets *[]int) ([]string, []ChildQuery, []TypeofSpec, error) {
 	var fields []string
 	var childQueries []ChildQuery
 	var typeofs []TypeofSpec
@@ -1185,6 +1217,9 @@ func (p *parser) parseFields(fieldsFunctionOffset *int) ([]string, []ChildQuery,
 			}
 			continue
 		}
+		// Keep the field's own token when a FROM alias qualifies its name.
+		nameToken := p.tokens[p.pos-1]
+		*selectFieldOffsets = append(*selectFieldOffsets, nameToken.offset+strings.LastIndexByte(nameToken.text, '.')+1)
 		if strings.EqualFold(field, "FIELDS") && p.match("(") {
 			arg, err := p.parseName()
 			if err != nil {

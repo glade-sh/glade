@@ -116,11 +116,36 @@ func (o *ObjectState) adoptRecords(records map[ID]Record) {
 	o.recordsClock = newRecordsClock()
 }
 
+// SetPurgedID replaces the identity set so earlier snapshots keep their own
+// view of the recycle-bin operation.
+func (o *ObjectState) SetPurgedID(id ID, purged bool) {
+	id = IDIdentityKey(id)
+	if o.PurgedIDs[id] == purged {
+		return
+	}
+	if !purged && len(o.PurgedIDs) == 1 {
+		o.PurgedIDs = nil
+		return
+	}
+	o.PurgedIDs = maps.Clone(o.PurgedIDs)
+	if purged {
+		if o.PurgedIDs == nil {
+			o.PurgedIDs = make(map[ID]bool)
+		}
+		o.PurgedIDs[id] = true
+	} else {
+		delete(o.PurgedIDs, id)
+	}
+}
+
 // PutRecord stores a record under id, creating the map when it is nil. The
 // record is stored shallow; see the RecordsToken contract.
 func (o *ObjectState) PutRecord(id ID, record Record) {
 	if o.Records == nil {
 		o.adoptRecords(make(map[ID]Record))
+	}
+	if len(o.PurgedIDs) != 0 {
+		o.SetPurgedID(id, false)
 	}
 	o.Records[id] = record
 	o.TouchRecords()

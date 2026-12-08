@@ -1,0 +1,171 @@
+{
+  "ListEmail": [
+    {
+      "apiName": "PardotAsset",
+      "type": "STRING",
+      "displayType": "STRING",
+      "length": 100,
+      "nillable": true,
+      "createable": false,
+      "updateable": false,
+      "defaultedOnCreate": false
+    },
+    {
+      "apiName": "PardotExternalId",
+      "type": "STRING",
+      "displayType": "STRING",
+      "length": 100,
+      "nillable": true,
+      "createable": false,
+      "updateable": false,
+      "defaultedOnCreate": false
+    },
+    {
+      "apiName": "PardotTenant",
+      "type": "STRING",
+      "displayType": "STRING",
+      "length": 100,
+      "nillable": true,
+      "createable": false,
+      "updateable": false,
+      "defaultedOnCreate": false
+    }
+  ],
+  "MessagingChannel": [
+    {
+      "apiName": "CriticalWaitTime",
+      "type": "INTEGER",
+      "displayType": "INTEGER",
+      "nillable": true,
+      "createable": true,
+      "updateable": true,
+      "defaultedOnCreate": false
+    },
+    {
+      "apiName": "IsUserMatchByExternalIdOnly",
+      "type": "BOOLEAN",
+      "displayType": "BOOLEAN",
+      "nillable": false,
+      "createable": true,
+      "updateable": true,
+      "defaultedOnCreate": true
+    },
+    {
+      "apiName": "TargetUserId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "length": 18,
+      "nillable": true,
+      "createable": true,
+      "updateable": true,
+      "defaultedOnCreate": false,
+      "relationshipName": "TargetUser",
+      "referenceTo": [
+        "User"
+      ]
+    }
+  ],
+  "PartyConsent": [
+    {
+      "apiName": "DoubleConsentCaptureDate",
+      "type": "DATETIME",
+      "displayType": "DATETIME",
+      "nillable": true,
+      "createable": false,
+      "updateable": false,
+      "defaultedOnCreate": false
+    },
+    {
+      "apiName": "EffectiveFrom",
+      "type": "DATE",
+      "displayType": "DATE",
+      "nillable": true,
+      "createable": false,
+      "updateable": false,
+      "defaultedOnCreate": false
+    },
+    {
+      "apiName": "EffectiveTo",
+      "type": "DATE",
+      "displayType": "DATE",
+      "nillable": true,
+      "createable": false,
+      "updateable": false,
+      "defaultedOnCreate": false
+    }
+  ],
+  "WorkDemographic": [
+    {
+      "apiName": "SourceEntity",
+      "type": "PICKLIST",
+      "displayType": "PICKLIST",
+      "length": 255,
+      "nillable": true,
+      "createable": false,
+      "updateable": false,
+      "defaultedOnCreate": false
+    }
+  ],
+  "WorkforceCapacityUnit": [
+    {
+      "apiName": "AdjustedCount",
+      "type": "INTEGER",
+      "displayType": "INTEGER",
+      "nillable": true,
+      "createable": false,
+      "updateable": false,
+      "defaultedOnCreate": true
+    },
+    {
+      "apiName": "AssignedTotalCountRounded",
+      "type": "INTEGER",
+      "displayType": "INTEGER",
+      "nillable": true,
+      "createable": false,
+      "updateable": false,
+      "defaultedOnCreate": false
+    },
+    {
+      "apiName": "AvailableTotalCountRounded",
+      "type": "INTEGER",
+      "displayType": "INTEGER",
+      "nillable": true,
+      "createable": false,
+      "updateable": false,
+      "defaultedOnCreate": false
+    },
+    {
+      "apiName": "ShiftDuration",
+      "type": "INTEGER",
+      "displayType": "INTEGER",
+      "nillable": true,
+      "createable": false,
+      "updateable": false,
+      "defaultedOnCreate": false
+    },
+    {
+      "apiName": "UpperLevelUnitId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "length": 18,
+      "nillable": true,
+      "createable": false,
+      "updateable": false,
+      "defaultedOnCreate": false,
+      "relationshipName": "UpperLevelUnit",
+      "referenceTo": [
+        "WorkforceCapacityUnit"
+      ]
+    },
+    {
+      "apiName": "ZonedDateTime",
+      "type": "STRING",
+      "displayType": "STRING",
+      "length": 200,
+      "nillable": true,
+      "createable": false,
+      "updateable": false,
+      "defaultedOnCreate": false
+    }
+  ]
+}

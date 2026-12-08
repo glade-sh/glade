@@ -1404,10 +1404,12 @@ func (vm *VM) coerceAssignable(typeName string, value Value) (Value, error) {
 			case strings.EqualFold(canonicalTypeName, "Date") && strings.EqualFold(strings.TrimSpace(text), "Today()"):
 				return platformScalar("Date", vm.currentLocalNow().Format("2006-01-02")), nil
 			case strings.EqualFold(canonicalTypeName, "Date"):
-				// A pre-54 Date.valueOf(Datetime) result keeps the GMT hour
-				// its captured rows pin (api53_54_changes date_valueof);
-				// rebuilding it here would drop the carried component.
-				if raw, ok := value.Fields[dateLeakedTimeField]; ok && raw.Kind == ValueString && raw.Text != "" {
+				// Keep the carried clock of a Lightning argument or historical
+				// Date.valueOf(Datetime) result when binding another Date.
+				if value.Fields[dateSecondOfDayField].Int != 0 {
+					return value, nil
+				}
+				if raw := value.Fields[dateLeakedTimeField]; value.Fields[dateActionTimeField].Kind == ValueString || (raw.Kind == ValueString && raw.Text != "") {
 					return value, nil
 				}
 				parsed, err := parseDateText(text)
@@ -1566,11 +1568,7 @@ func (vm *VM) coerceAssignable(typeName string, value Value) (Value, error) {
 			return platformScalar("Date", parsed.Format("2006-01-02")), nil
 		}
 		if strings.EqualFold(typeName, "Datetime") && strings.EqualFold(value.Type, "Date") {
-			text, err := platformScalarText(value, "Date")
-			if err != nil {
-				return Null, err
-			}
-			parsed, err := parseDateText(text)
+			parsed, err := platformDateInstant(value)
 			if err != nil {
 				return Null, err
 			}
@@ -1815,22 +1813,11 @@ func (vm *VM) coerceAssignable(typeName string, value Value) (Value, error) {
 		if !ok {
 			return value, nil
 		}
-		out := make([]Value, 0, len(value.Set))
-		hashes := make([]setInsertionHash, 0, len(value.Set))
-		for index, item := range value.Set {
-			coerced, err := vm.coerceAssignable(elementType, item)
-			if err != nil {
-				return Null, err
-			}
-			hash := value.setInsertionHashAt(index)
-			if !setTransportContains(out, hashes, coerced, hash) {
-				out = append(out, coerced)
-				hashes = append(hashes, hash)
-			}
+		value, err := coerceSetEntries(value, elementType, vm.coerceAssignable)
+		if err != nil {
+			return Null, err
 		}
-		value.Set = out
-		value.setInsertionHashes = hashes
-		value.primitiveSetState = &primitiveSetState{items: out, hashes: hashes}
+		value.primitiveSetState = &primitiveSetState{items: value.Set, hashes: value.setInsertionHashes}
 		return value, nil
 	}
 	if collectionBase(typeName) == "Iterable" && (value.Kind == ValueList || value.Kind == ValueSet) {
@@ -1901,6 +1888,16 @@ func (vm *VM) coerceAssignable(typeName string, value Value) (Value, error) {
 		readOnly := vm.mapCoercionBranchesReadOnly(value, rawKeys, keyType, valueType)
 		if !readOnly {
 			rollback = captureCoercionMapBranches(value, rawKeys)
+			// Branches are rewritten in place, outside the mutation sites.
+			vm.dropHeapStaticSnapshot()
+		}
+		restoreBranches := func() {
+			if !readOnly {
+				// The snapshot restores shared backings outside their mutation sites.
+				rollback.restore()
+				vm.heapUntrack()
+				vm.dropHeapStaticSnapshot()
+			}
 		}
 		canonicalRepresentation := value.Type != globalDescribeMapType && value.MapKeys != nil &&
 			len(value.MapKeys) == len(value.Map) &&
@@ -1924,12 +1921,12 @@ func (vm *VM) coerceAssignable(typeName string, value Value) (Value, error) {
 			keyValue := mapStoredKey(value, rawKey)
 			coercedKey, err := vm.coerceAssignable(keyType, keyValue)
 			if err != nil {
-				rollback.restore()
+				restoreBranches()
 				return Null, fmt.Errorf("key: %w", err)
 			}
 			coercedValue, err := vm.coerceAssignable(valueType, item)
 			if err != nil {
-				rollback.restore()
+				restoreBranches()
 				return Null, fmt.Errorf("value: %w", err)
 			}
 			encodedKey := vm.mapKey(coercedKey)
@@ -1939,7 +1936,7 @@ func (vm *VM) coerceAssignable(typeName string, value Value) (Value, error) {
 				}
 				encodedKey, err = vm.mapEntryKeyWithHash(objectKeys, coercedKey, encodedKey)
 				if err != nil {
-					rollback.restore()
+					restoreBranches()
 					return Null, err
 				}
 				if _, exists := objectKeys.Map[encodedKey]; !exists {
@@ -2014,6 +2011,7 @@ func (vm *VM) coerceAssignable(typeName string, value Value) (Value, error) {
 			published.mapEntriesShared = false
 			published.globalDescribeEntriesCanonical = false
 		} else if preserveAliasRepresentation {
+			vm.heapClear(published)
 			clear(published.Map)
 			clear(published.MapKeys)
 			published.MapOrder = published.MapOrder[:0]
@@ -2028,7 +2026,11 @@ func (vm *VM) coerceAssignable(typeName string, value Value) (Value, error) {
 			if _, exists := published.Map[entry.key]; !exists {
 				published.MapOrder = append(published.MapOrder, entry.key)
 			}
-			published.Map[entry.key] = entry.value
+			if preserveAliasRepresentation && !detachSharedBacking {
+				vm.setHeapMapEntry(published, entry.key, entry.value)
+			} else {
+				published.Map[entry.key] = entry.value
+			}
 			published.MapKeys[entry.key] = entry.keyValue
 		}
 		if detachFieldMapHolder {

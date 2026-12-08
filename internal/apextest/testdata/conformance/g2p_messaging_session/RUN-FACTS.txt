@@ -1,0 +1,13 @@
+Source commit c77222ea66b4b90826ec4b09bd19190e1f95c145
+Source table advisor/oracle/NEIGHBOR-PROBES-RESULTS-r3-G4.tsv, row R3G4-33.
+Expanded the API lists in the native_observation column. Each row reports the
+terminal assertion payload of the saved Apex probe at its class API version.
+The saved class was renamed StandardInsertProbe for local replay.
+At API 67.0 this two-argument insert uses default user mode. The explicit
+system-mode observation for ledger 456 is in
+../nulls_order_messaging_conversation_boundary/org.tsv:5.
+
+2026-12-04 UTC. One fresh Developer scratch org with Field Service and Messaging enabled.
+The saved classes compiled at every source API from 50.0 through 68.0.
+Two independent Apex test runs returned identical outcomes and messages for all 19 method/version pairs in this table.
+ScratchOrgInfo reported Deleted and the Dev Hub had no matching ActiveScratchOrg.

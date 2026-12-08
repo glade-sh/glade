@@ -1,0 +1,49 @@
+ledger	api	class	method	case	native
+427	50.0	G4Tail13V50	fabric011	relationshipOrder UserAppMenuCustomization.ApplicationId	""
+427	50.0	G4Tail13V50	fabric015	relationshipOrder FinanceTransaction.LegalEntityId	""
+427	52.0	G4Tail13V52	fabric009	relationshipOrder UserAppMenuCustomization.ApplicationId	""
+427	52.0	G4Tail13V52	fabric011	relationshipOrder FinanceTransaction.LegalEntityId	""
+427	53.0	G4Tail13V53	fabric007	relationshipOrder UserAppMenuCustomization.ApplicationId	""
+427	53.0	G4Tail13V53	fabric009	relationshipOrder FinanceTransaction.LegalEntityId	""
+427	56.0	G4Tail13V56	fabric006	relationshipOrder UserAppMenuCustomization.ApplicationId	""
+427	56.0	G4Tail13V56	fabric008	relationshipOrder FinanceTransaction.LegalEntityId	""
+integer	50.0	G2POrdinal50	observe	integer-null	null
+integer	50.0	G2POrdinal50	observe	integer-null-string	null
+integer	50.0	G2POrdinal50	observe	integer-positive-string	"""7"""
+integer	50.0	G2POrdinal50	observe	join-null	"""a,,z"""
+integer	50.0	G2POrdinal50	observe	UserAppMenuCustomization.ApplicationId.ordinal	null
+integer	50.0	G2POrdinal50	observe	UserAppMenuCustomization.ApplicationId.ordinal-string	null
+integer	50.0	G2POrdinal50	observe	UserAppMenuCustomization.ApplicationId.ordinal-join	a,,z
+integer	50.0	G2POrdinal50	observe	FinanceTransaction.LegalEntityId.ordinal	null
+integer	50.0	G2POrdinal50	observe	FinanceTransaction.LegalEntityId.ordinal-string	null
+integer	50.0	G2POrdinal50	observe	FinanceTransaction.LegalEntityId.ordinal-join	a,,z
+integer	52.0	G2POrdinal52	observe	integer-null	null
+integer	52.0	G2POrdinal52	observe	integer-null-string	null
+integer	52.0	G2POrdinal52	observe	integer-positive-string	"""7"""
+integer	52.0	G2POrdinal52	observe	join-null	"""a,,z"""
+integer	52.0	G2POrdinal52	observe	UserAppMenuCustomization.ApplicationId.ordinal	null
+integer	52.0	G2POrdinal52	observe	UserAppMenuCustomization.ApplicationId.ordinal-string	null
+integer	52.0	G2POrdinal52	observe	UserAppMenuCustomization.ApplicationId.ordinal-join	a,,z
+integer	52.0	G2POrdinal52	observe	FinanceTransaction.LegalEntityId.ordinal	null
+integer	52.0	G2POrdinal52	observe	FinanceTransaction.LegalEntityId.ordinal-string	null
+integer	52.0	G2POrdinal52	observe	FinanceTransaction.LegalEntityId.ordinal-join	a,,z
+integer	53.0	G2POrdinal53	observe	integer-null	null
+integer	53.0	G2POrdinal53	observe	integer-null-string	null
+integer	53.0	G2POrdinal53	observe	integer-positive-string	"""7"""
+integer	53.0	G2POrdinal53	observe	join-null	"""a,,z"""
+integer	53.0	G2POrdinal53	observe	UserAppMenuCustomization.ApplicationId.ordinal	null
+integer	53.0	G2POrdinal53	observe	UserAppMenuCustomization.ApplicationId.ordinal-string	null
+integer	53.0	G2POrdinal53	observe	UserAppMenuCustomization.ApplicationId.ordinal-join	a,,z
+integer	53.0	G2POrdinal53	observe	FinanceTransaction.LegalEntityId.ordinal	null
+integer	53.0	G2POrdinal53	observe	FinanceTransaction.LegalEntityId.ordinal-string	null
+integer	53.0	G2POrdinal53	observe	FinanceTransaction.LegalEntityId.ordinal-join	a,,z
+integer	56.0	G2POrdinal56	observe	integer-null	null
+integer	56.0	G2POrdinal56	observe	integer-null-string	null
+integer	56.0	G2POrdinal56	observe	integer-positive-string	"""7"""
+integer	56.0	G2POrdinal56	observe	join-null	"""a,,z"""
+integer	56.0	G2POrdinal56	observe	UserAppMenuCustomization.ApplicationId.ordinal	null
+integer	56.0	G2POrdinal56	observe	UserAppMenuCustomization.ApplicationId.ordinal-string	null
+integer	56.0	G2POrdinal56	observe	UserAppMenuCustomization.ApplicationId.ordinal-join	a,,z
+integer	56.0	G2POrdinal56	observe	FinanceTransaction.LegalEntityId.ordinal	null
+integer	56.0	G2POrdinal56	observe	FinanceTransaction.LegalEntityId.ordinal-string	null
+integer	56.0	G2POrdinal56	observe	FinanceTransaction.LegalEntityId.ordinal-join	a,,z

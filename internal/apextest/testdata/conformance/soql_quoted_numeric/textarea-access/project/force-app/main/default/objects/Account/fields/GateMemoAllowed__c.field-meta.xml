@@ -1,0 +1,1 @@
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>GateMemoAllowed__c</fullName><label>Gate memo Allowed</label><type>TextArea</type></CustomField>

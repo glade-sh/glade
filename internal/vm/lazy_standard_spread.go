@@ -57,6 +57,12 @@ func (vm *VM) installPresenceReadSpreadObjects() {
 				// entries. Namespaced callers can resolve their bare aliases.
 				storage.EnsureStandardObject(vm.Org, name)
 			}
+			if !installed && vm.Org.StandardSpreadSourceBacked() && vm.Org.Namespace != "" {
+				// A namespaced org's completed source spread installs every
+				// owed package template, including one the shape removed
+				// before the namespace was set.
+				storage.EnsureLazyStandardObject(vm.Org, name)
+			}
 		}
 	}
 }

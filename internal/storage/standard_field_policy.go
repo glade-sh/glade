@@ -636,16 +636,27 @@ func standardPolicyLookup[V any](entries map[string]V, name string) (V, bool) {
 const standardConfiguredPolicyFields = "__glade_standard_configured_policy_fields"
 const standardConfiguredPolicyFieldsLabelProvenance = "__glade_standard_configured_policy_fields_label_provenance"
 
+// These objects have Apex describe defaults that depend on whether the project
+// supplied a field, even though they have no storage field gate.
+func plainDescribeNeedsFieldOrigins(object string) bool {
+	return stringsEqualFold(object, "Idea") || stringsEqualFold(object, "AccountCleanInfo") || stringsEqualFold(object, "ContactCleanInfo") ||
+		stringsEqualFold(object, "AccountShare") || stringsEqualFold(object, "ConsumptionScheduleShare")
+}
+
 // standardConfiguredSnapshotNeeded reports whether the pre-overlay snapshot of
 // configured fields would be written for definition.
 func standardConfiguredSnapshotNeeded(definition ObjectDefinition) bool {
 	policy := standardFieldPolicyFor(definition.APIName)
 	api68 := standardAPI68CapturedNewObject(definition.APIName)
-	if policy == nil && !api68 {
-		return false
-	}
 	if _, recorded := definition.Metadata[standardConfiguredPolicyFields]; recorded {
 		return false
+	}
+	if policy == nil && !api68 {
+		// The catalog starts without declared fields. Once the overlay exists,
+		// its generated fields cannot establish project provenance.
+		_, overlaid := definition.Metadata[standardFieldsOverlayMarker]
+		return !overlaid && (len(definition.Fields) != 0 || len(definition.RecordTypes) != 0) &&
+			plainDescribeNeedsFieldOrigins(definition.APIName)
 	}
 	if policy != nil && policy.featureOnly && !api68 {
 		// An applied overlay already holds generated fields, so only a

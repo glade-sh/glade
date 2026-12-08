@@ -3,6 +3,7 @@ package server
 import (
 	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -42,6 +43,27 @@ func neighborHTTPNativeRows(t *testing.T, family string) []neighborHTTPNativeRow
 		rows = append(rows, neighborHTTPNativeRow{record[0], record[1], record[2], record[5]})
 	}
 	return rows
+}
+
+func neighborHTTPVersionRows(t *testing.T, family string, casesPerVersion int) map[string][]neighborHTTPNativeRow {
+	t.Helper()
+	byVersion := make(map[string][]neighborHTTPNativeRow)
+	seen := make(map[[3]string]bool)
+	for _, row := range neighborHTTPNativeRows(t, family) {
+		key := [3]string{row.id, row.api, row.route}
+		if seen[key] {
+			t.Fatalf("duplicate native case %v", key)
+		}
+		seen[key] = true
+		byVersion[row.api] = append(byVersion[row.api], row)
+	}
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		if count := len(byVersion[api]); count != casesPerVersion {
+			t.Fatalf("%s at API %s has %d native cases, want %d", family, api, count, casesPerVersion)
+		}
+	}
+	return byVersion
 }
 
 func neighborDMLServer() *Server {

@@ -1,0 +1,17 @@
+Savepoint sp = Database.setSavepoint();
+String emptyKey;
+List<String> outcomes = new List<String>();
+insert new GateOne112__c(Name='West');
+insert new GateList112__c(Name='West');
+insert new GateList112__c(Name='East');
+GateEmpty112__c emptyRow = GateEmpty112__c.getInstance(emptyKey);
+outcomes.add(emptyRow == null ? 'null' : emptyRow.Name);
+GateOne112__c oneRow = GateOne112__c.getInstance(emptyKey);
+outcomes.add(oneRow == null ? 'null' : oneRow.Name);
+GateList112__c found = GateList112__c.getInstance(emptyKey);
+outcomes.add(found == null ? 'null' : found.Name);
+found = GateList112__c.getInstance('West');
+outcomes.add(found == null ? 'null' : found.Name);
+found = GateList112__c.getInstance('Absent');
+outcomes.add(found == null ? 'null' : found.Name);
+Database.rollback(sp);

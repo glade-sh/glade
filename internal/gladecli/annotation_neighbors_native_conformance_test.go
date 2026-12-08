@@ -3,7 +3,6 @@ package gladecli
 import (
 	"bytes"
 	"context"
-	"encoding/csv"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -18,23 +17,31 @@ import (
 // for the neighboring annotation shapes, including test classes.
 func TestAnnotationNeighborsNativeConformance(t *testing.T) {
 	const dir = "testdata/conformance/annotation-neighbors"
-	f, err := os.Open(filepath.Join(dir, "org.tsv"))
-	if err != nil {
-		t.Fatal(err)
+	cases := readSemaNativeTSV(t, dir, "cases.tsv")
+	rows := readSemaNativeTSV(t, dir, "org.tsv")
+	const observations = 85
+	if len(cases) != observations+1 || strings.Join(cases[0], "\t") != "shape\troute\tapi\tsource" {
+		t.Fatal("unexpected case matrix")
 	}
-	defer f.Close()
-	reader := csv.NewReader(f)
-	reader.Comma = '\t'
-	rows, err := reader.ReadAll()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(rows) != 26 || strings.Join(rows[0], "\t") != "shape\troute\tapi\tobservation" {
+	if len(rows) != observations+1 || strings.Join(rows[0], "\t") != "shape\troute\tapi\tobservation" {
 		t.Fatal("unexpected native rows")
 	}
+	sources := make(map[string]string, observations)
+	for _, c := range cases[1:] {
+		key := strings.Join(c[:3], "/")
+		if _, exists := sources[key]; exists {
+			t.Fatalf("duplicate native case %q", key)
+		}
+		sources[key] = c[3]
+	}
 	for _, row := range rows[1:] {
-		row := row
-		t.Run(strings.Join(row[:3], "/"), func(t *testing.T) {
+		key := strings.Join(row[:3], "/")
+		file, ok := sources[key]
+		if !ok {
+			t.Fatalf("unexpected or duplicate native observation %q", key)
+		}
+		delete(sources, key)
+		t.Run(key, func(t *testing.T) {
 			var want struct {
 				Success bool `json:"success"`
 				Errors  []struct {
@@ -46,7 +53,7 @@ func TestAnnotationNeighborsNativeConformance(t *testing.T) {
 			if err := json.Unmarshal([]byte(row[3]), &want); err != nil {
 				t.Fatal(err)
 			}
-			source, err := os.ReadFile(filepath.Join(dir, row[0]+"-"+row[1]+".cls"))
+			source, err := os.ReadFile(filepath.Join(dir, file))
 			if err != nil {
 				t.Fatal(err)
 			}

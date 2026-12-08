@@ -67,14 +67,23 @@ func hasExplicitNullRecordTypeInput(record storage.Record) bool {
 	return record.HasExplicitNull("RecordTypeId") || (present && value.Kind == storage.ValueNull)
 }
 
-func (e *Engine) validateApexRecordTypeInsert(definition storage.ObjectDefinition, record storage.Record) error {
+func (e *Engine) validateApexRecordTypeInsert(definition storage.ObjectDefinition, record storage.Record, explicitPersonType bool) error {
 	mode := e.Options.ApexRecordTypeInsertMode
 	// person_account_profile_routes/org.tsv captures statement insert/upsert
 	// and scalar/list Database.insert, including options and explicit modes.
 	if e.Options.ApexRejectNullPersonRecordType && strings.EqualFold(definition.APIName, "Account") && isPersonAccountRecord(record) && hasExplicitNullRecordTypeInput(record) {
 		return dmlErrorf("INVALID_CROSS_REFERENCE_KEY", []string{"RecordTypeId"}, "Record Type ID: this ID value isn't valid for the user: ")
 	}
-	if (mode != "SYSTEM_MODE" && mode != "USER_MODE") || !hasActiveRealRecordTypes(definition) {
+	// A user-mode insert checks a supplied person record type against the
+	// running user's grants only where the caller enables it: the unassigned
+	// lookup_filter_relationship_paths insert fails at 68.0 and passes at
+	// 50.0-67.0, and person_record_type_identity inserts succeed at 62.0 and
+	// 67.0. Omitted and null IDs keep the account-family default rules.
+	if mode != "SYSTEM_MODE" && mode != "USER_MODE" {
+		return nil
+	}
+	checkPersonGrant := mode == "USER_MODE" && explicitPersonType && e.Options.ApexCheckPersonRecordTypeGrant
+	if !checkPersonGrant && !hasActiveRealRecordTypes(definition) {
 		return nil
 	}
 	value, present := record.GetField("RecordTypeId")
@@ -123,6 +132,32 @@ func (e *Engine) validateApexRecordTypeUpdate(definition storage.ObjectDefinitio
 		return dmlErrorf("INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY", nil, "invalid record type")
 	}
 	return nil
+}
+
+// ApexProfileRecordTypeDefault selects the running profile's visible default
+// on a custom object when the shared default is absent or explicitly hidden.
+func ApexProfileRecordTypeDefault(org *storage.OrgState, definition storage.ObjectDefinition, profile string) storage.ID {
+	if profile == "" || org == nil || !strings.HasSuffix(strings.ToLower(definition.APIName), "__c") {
+		return ""
+	}
+	assignments := org.Metadata.RecordTypeDescribeProfiles[strings.ToLower(definition.APIName)].Profiles[profile]
+	if len(assignments) == 0 {
+		return ""
+	}
+	var profileDefault storage.ID
+	for _, rt := range definition.RecordTypes {
+		if !rt.Active || rt.ID == "" || isDescribeOnlyMasterRecordTypeID(rt.ID) {
+			continue
+		}
+		mapping, assigned := assignments[strings.ToLower(rt.DeveloperName)]
+		if rt.Default && (!assigned || mapping.Available) {
+			return ""
+		}
+		if mapping.Available && mapping.Default && profileDefault == "" {
+			profileDefault = rt.ID
+		}
+	}
+	return profileDefault
 }
 
 func recordTypeUnavailable(definition storage.ObjectDefinition, id storage.ID) bool {

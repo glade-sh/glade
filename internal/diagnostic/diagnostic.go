@@ -48,6 +48,8 @@ type Diagnostic struct {
 	NativeLine    *int   `json:"nativeLine,omitempty"`
 	// HasNativeTokenRange marks a Range set to the token reported by the native compiler.
 	HasNativeTokenRange bool `json:"hasNativeTokenRange,omitempty"`
+	// CallTokenEnd identifies a body call independently of its displayed range.
+	CallTokenEnd int `json:"-"`
 	// NativeLineAbsolute marks a native line override in request coordinates.
 	NativeLineAbsolute bool `json:"-"`
 	// NativePosition identifies the Apex compiler's caret when it points
@@ -56,16 +58,19 @@ type Diagnostic struct {
 	// HistoricalQueryField marks a query field rejection for the saved-source
 	// check used by anonymous execution. The diagnostic keeps its query code.
 	HistoricalQueryField bool `json:"-"`
+	// StringJoinSetUnavailable marks the source API rejection for VM routes
+	// that opt into this check without applying all anonymous diagnostics.
+	StringJoinSetUnavailable bool `json:"-"`
 	// RequiredBy names the supertype that declares a method a class must
 	// implement, on a missing-implementation diagnostic. The test compile
 	// gate uses it to tell an error caused by an invalid supertype from the
 	// class's own error.
 	RequiredBy string `json:"requiredBy,omitempty"`
 	// IncompatibleMethodOwner identifies the resolved source type of a method
-	// call whose arguments no longer match any signature. The compile gate
-	// consumes this metadata, including from semantic cache snapshots.
+	// call with incompatible arguments or a proven incompatible return.
+	// The compile gate consumes this metadata from semantic cache snapshots.
 	IncompatibleMethodOwner string `json:"-"`
-	// SchemaObject identifies the object whose metadata is invalid. Consumers
+	// SchemaObject identifies a missing object or one with invalid metadata. Consumers
 	// can attribute static dependencies even when the schema has no source file.
 	SchemaObject string `json:"schemaObject,omitempty"`
 }

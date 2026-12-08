@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"regexp"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/trace"
@@ -139,6 +140,35 @@ func TestInvokeLWCMethodRejectsOverloadedAuraEnabledMethods(t *testing.T) {
 	}
 }
 
+func TestInvokeAuraActionReportsSuppliedParameters(t *testing.T) {
+	// lwc_param_conversion/org.tsv row 13170 omits the sole String argument.
+	got := invokeConversion(t, "aura", "String", "50.0", map[string]any{})
+	if !got.Success || got.Error != nil || got.ReturnValue != "String:NULL" {
+		t.Errorf("eligible action: success=%t value=%#v error=%#v", got.Success, got.ReturnValue, got.Error)
+	}
+
+	for name, method := range map[string]Method{
+		"unannotated static": {IsStatic: true},
+		"annotated instance": {Modifiers: []string{"AuraEnabled"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			machine := New(nil)
+			method.Name = "WidgetController.save"
+			method.ClassName = "WidgetController"
+			method.ReturnType = "void"
+			method.Params = []Param{{Name: "value", Type: "String"}}
+			if err := machine.RegisterMethod(method); err != nil {
+				t.Fatal(err)
+			}
+			result, err := machine.InvokeAuraAction("WidgetController", "save", map[string]any{})
+			const want = "no static @AuraEnabled method WidgetController.save accepts parameters []"
+			if err != nil || result.Success || result.Error == nil || result.Error.Type != "UnsupportedFeature" || result.Error.Message != want {
+				t.Fatalf("result = %#v, action error = %#v, err = %v", result, result.Error, err)
+			}
+		})
+	}
+}
+
 func TestInvokeAuraActionReturnsAuraHandledExceptionShape(t *testing.T) {
 	program, err := CompileAnonymous(`throw new AuraHandledException('blocked');`)
 	if err != nil {
@@ -164,6 +194,7 @@ func TestInvokeAuraActionReturnsAuraHandledExceptionShape(t *testing.T) {
 	}
 }
 
+// NATIVE auracursor internal/apextest/testdata/conformance/g2p_scope_actions/org.tsv:89 aura 66.0
 func TestPaginationCursorAuraSerialization(t *testing.T) {
 	program, err := CompileAnonymousWithOptions(`return Database.getPaginationCursor('SELECT Id FROM Account');`, CompileOptions{APIVersion: "66.0"})
 	if err != nil {
@@ -180,8 +211,52 @@ func TestPaginationCursorAuraSerialization(t *testing.T) {
 		t.Fatalf("result = %#v, err = %v", result, err)
 	}
 	cursor, ok := result.ReturnValue.(map[string]any)
-	if !ok || cursor["Query"] != "SELECT Id FROM Account" {
+	handle, isString := cursor["queryId"].(string)
+	if !ok || len(cursor) != 1 || !isString || !regexp.MustCompile(`^0r8[A-Za-z0-9]{12}$`).MatchString(handle) {
 		t.Fatalf("returnValue = %#v", result.ReturnValue)
+	}
+}
+
+func TestProjectPaginationCursorAuraSerialization(t *testing.T) {
+	program, err := CompileAnonymousWithOptions(`
+Database.PaginationCursor cursor = new Database.PaginationCursor();
+cursor.Query = 'user data';
+cursor.count = 7;
+return cursor;
+`, CompileOptions{APIVersion: "66.0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	machine := New(nil)
+	if err := machine.RegisterClass(Class{
+		Name: "Database.PaginationCursor",
+		Fields: map[string]Field{
+			"Query": {Name: "Query", Type: "String"},
+			"count": {Name: "count", Type: "Integer"},
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := machine.RegisterMethod(Method{
+		Name:       "CursorController.load",
+		ClassName:  "CursorController",
+		ReturnType: "Database.PaginationCursor",
+		IsStatic:   true,
+		Modifiers:  []string{"AuraEnabled"},
+		APIVersion: "66.0",
+		Program:    program,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	result, err := machine.InvokeAuraAction("CursorController", "load", nil)
+	if err != nil || !result.Success {
+		t.Fatalf("action failed: err = %v, action error = %#v", err, result.Error)
+	}
+	fields, ok := result.ReturnValue.(map[string]any)
+	if !ok || len(fields) != 2 || fields["Query"] != "user data" || fields["count"] != int64(7) {
+		_, hasQueryID := fields["queryId"]
+		t.Fatalf("returnValue missing expected project fields: Query = %v, count = %v, queryId present = %t",
+			fields["Query"], fields["count"], hasQueryID)
 	}
 }
 

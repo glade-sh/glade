@@ -113,7 +113,7 @@ before class initialization and `@TestSetup`, with the same effective grants
 in every isolated test. No per-test assignment boilerplate is needed.
 `System.runAs(other)` still requires assignments for that other user.
 
-Use `test.permissionSetGroups: [Synthetic_Group]` for an unmuted group whose
+Use `test.permissionSetGroups: [Synthetic_Group]` for a group whose
 metadata lists the desired permission sets. See [configuration](CONFIG.md#test-user-permissions)
 for metadata requirements and error behavior.
 
@@ -403,10 +403,10 @@ to an RFC3339 timestamp to choose the initial test date. See
 of the local test org. The default is `68.0`. Source API versions still come
 from the project and class metadata.
 
-Apex tests and anonymous Apex use permissive governor limits by default.
-Use `--limit-mode strict` with `glade test` or `glade exec` to enforce
-supported governor limits. The `--limit-profile` and individual cap flags
-configure local limits independently of the mode.
+Apex tests use strict governor limits by default, while anonymous Apex uses
+permissive mode. Both `glade test` and `glade exec` accept
+`--limit-mode strict|permissive`. Their `--limit-profile` and individual cap
+flags configure local limits independently of the mode.
 
 The checked Winter '27 `Limits.getLimitHeapSize()` values are 10,000,000 bytes
 for synchronous Apex (including tests and Scheduled Apex) and 25,000,000 for

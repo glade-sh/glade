@@ -526,6 +526,11 @@ func (vm *VM) findDuplicateMatches(rule storage.DuplicateRule, record storage.Re
 		}
 		if vm.guestUserReadsOnlySelf(existing.Object) {
 			visible = storage.IDsEqual(existing.ID, storage.ID(userID))
+		} else if visible && vm.undeclaredControlledByParentWithParent(existing) && !vm.userModeUnrestrictedObject(existing.Object, userID) {
+			// A Contact with an Account follows its Account's sharing when its
+			// model is omitted (g2p_runas_filtered_query_visibility/org.tsv
+			// duplicateRows); an orphan Contact keeps the baseline.
+			visible = vm.userModeRestrictedRecordVisible(existing.Object, existing, userID, false, nil)
 		} else if !visible {
 			visible = vm.userModeRestrictedRecordVisible(existing.Object, existing, userID, false, nil)
 		}
@@ -685,4 +690,16 @@ func mergeDuplicateReports(reports []dml.DuplicateReport) []dml.DuplicateReport 
 		}
 	}
 	return merged
+}
+
+// undeclaredControlledByParentWithParent reports a record of a ControlledByParent
+// standard object, with no declared sharing model, that has its parent record.
+func (vm *VM) undeclaredControlledByParentWithParent(record storage.Record) bool {
+	canonical, ok := vm.resolveObjectName(record.Object)
+	if !ok || strings.TrimSpace(vm.Org.Objects[canonical].Definition.SharingModel) != "" ||
+		!strings.EqualFold(standardObjectDefaultSharingModel(canonical), "ControlledByParent") {
+		return false
+	}
+	parent, present := record.GetField("AccountId")
+	return present && storageValueIDText(parent) != ""
 }

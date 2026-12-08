@@ -120,7 +120,7 @@ func TestStartupDiskCacheRebuildsApplicationMenuGrants(t *testing.T) {
 	}
 	// Simulate the previous writer while preserving its source freshness proof.
 	entry.Org.Metadata.ApplicationMenuGrants = nil
-	entry.RuntimeKey = strings.Replace(entry.RuntimeKey, "|application-menu-grants-v1", "", 1)
+	entry.RuntimeKey = strings.Replace(entry.RuntimeKey, "|application-menu-grants-v4", "|application-menu-grants-v3", 1)
 	if err := startupcache.Write(entry, startupcache.SubdirTest); err != nil {
 		t.Fatal(err)
 	}
@@ -429,4 +429,43 @@ func TestStartupDiskCacheRejectsV64MissingClassSavedAPIVersion(t *testing.T) {
 	if got := classNamed(restored.Classes, "LegacyChild").SavedAPIVersion; !ok || got != "21.0" {
 		t.Fatalf("restored=%t child saved API version=%q, want 21.0", ok, got)
 	}
+}
+
+func TestPackageLicenseNamedMessageFromDiskCache(t *testing.T) {
+	t.Cleanup(EnableDiskCacheForTesting())
+	t.Cleanup(InvalidateRuntimeCaches)
+	t.Cleanup(ResetPerfCounters)
+
+	const api = "62.0"
+	dir := filepath.Join("testdata", "conformance", "setup_query_prerequisites")
+	root := copyNativeBehaviorProject(t, filepath.Join(dir, "project"), api)
+	index := loadTestIndex(t, root)
+	opts := Options{SelectedClasses: []string{"SetupQueryPrerequisitesTest"}, SelectedMethod: "packageLicenses", Parallelism: 1, PerfCounters: true}
+	Run(index, opts)
+	entry, err := startupcache.Read(root, startupcache.SubdirTest)
+	if err != nil || entry == nil {
+		t.Fatalf("read cold startup cache: found=%t err=%v", entry != nil, err)
+	}
+	// Verify the persisted identities used by the pre-fix writer.
+	licenses := entry.Org.Objects["PermissionSetLicense"].Records
+	if licenses["0PL000000000001"].Fields["DeveloperName"].String != "SalesforceCPQ_CPQStandardPerm" ||
+		licenses["0PL000000000002"].Fields["DeveloperName"].String != "SalesforceCPQ_CPQAAPerm" {
+		t.Fatal("cold cache did not retain the original CPQ identities")
+	}
+
+	InvalidateRuntimeCaches()
+	ResetPerfCounters()
+	warm := Run(index, opts)
+	if got := SnapshotPerfCounters().Phases.DiskCacheHits; got != 1 {
+		t.Fatalf("warm run restored %d disk caches, want one", got)
+	}
+	for _, row := range readNativeTSV(t, filepath.Join(dir, "named_test_messages", "org.tsv")) {
+		if row["source_api"] == api && row["method"] == opts.SelectedMethod {
+			if got := firstRunProblem(warm); got != row["message"] {
+				t.Fatalf("warm assertion = %q, native = %q", got, row["message"])
+			}
+			return
+		}
+	}
+	t.Fatal("missing native assertion")
 }

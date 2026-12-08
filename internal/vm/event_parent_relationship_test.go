@@ -226,7 +226,7 @@ func TestEventReferencedParentShapeNeighbors(t *testing.T) {
 			for version := 50; version <= 68; version++ {
 				machine.currentMethod.APIVersion = fmt.Sprintf("%d.0", version)
 				qualifyEventParentUnit(machine, event, machine.currentMethod.APIVersion)
-				want := change == "captured" && (version == 62 || version == 67)
+				want := change == "captured"
 				got := machine.soqlSharingUserID(query)
 				if want && got != "" || !want && got != machine.currentUserID() {
 					t.Errorf("API %d: sharing user = %q, bypass = %t", version, got, want)

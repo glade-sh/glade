@@ -45,6 +45,8 @@ type longFailureRun struct {
 
 // glade test --json "tests" rows are native test results, so the message has
 // the native length. The run under "data" keeps the full message.
+// A completed assertion failure exits 100 (docs/CLI_OUTPUT_CONTRACT.md and
+// docs/native-evidence/approval_preflight/native-run.md, step 3).
 func TestTestJSONRowsCapNativeResultMessage(t *testing.T) {
 	root := t.TempDir()
 	full := writeLongFailureProject(t, root)
@@ -55,11 +57,16 @@ func TestTestJSONRowsCapNativeResultMessage(t *testing.T) {
 		t.Fatalf("exit code = %d, want 100; stderr=%q", code, stderr.String())
 	}
 	var envelope struct {
-		Tests []longFailureProblem `json:"tests"`
-		Data  longFailureRun       `json:"data"`
+		Status   string               `json:"status"`
+		ExitCode int                  `json:"exitCode"`
+		Tests    []longFailureProblem `json:"tests"`
+		Data     longFailureRun       `json:"data"`
 	}
 	if err := json.Unmarshal(stdout.Bytes(), &envelope); err != nil {
 		t.Fatal(err)
+	}
+	if envelope.Status != "failed" || envelope.ExitCode != code {
+		t.Fatalf("reported status and exit code = %q and %d, want failed and %d", envelope.Status, envelope.ExitCode, code)
 	}
 	if len(envelope.Tests) != 1 || len(envelope.Data.Suites) != 1 || len(envelope.Data.Suites[0].Cases) != 1 {
 		t.Fatalf("unexpected envelope shape: %d tests", len(envelope.Tests))

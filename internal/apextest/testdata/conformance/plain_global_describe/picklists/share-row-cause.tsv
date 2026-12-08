@@ -1,0 +1,5 @@
+api	route	shape	probe	observation
+62.0	anonymous	plain-rest68	shareRowCause	{"AccountShare":"RowCause:R:31","ConsumptionScheduleShare":"RowCause:R:31"}
+62.0	isTest	plain-rest68	shareRowCause	{"AccountShare":"RowCause:R:31","ConsumptionScheduleShare":"RowCause:R:31"}
+67.0	anonymous	plain-rest68	shareRowCause	{"AccountShare":"RowCause:R:31","ConsumptionScheduleShare":"RowCause:R:31"}
+67.0	isTest	plain-rest68	shareRowCause	{"AccountShare":"RowCause:R:31","ConsumptionScheduleShare":"RowCause:R:31"}

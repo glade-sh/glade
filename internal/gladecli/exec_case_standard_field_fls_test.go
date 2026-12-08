@@ -131,3 +131,23 @@ func TestExecCaseStandardFieldFLSUnprovenRoutesUnchanged(t *testing.T) {
 		}
 	}
 }
+
+// standard_describe_profiles/P0/org.tsv:604,660,702 (anonymous contact_gender).
+func TestExecStandardConstructorGrants(t *testing.T) {
+	t.Setenv("GLADE_HOME", t.TempDir())
+	t.Setenv("GLADE_ROOT", "")
+	for _, tc := range []struct {
+		api               string
+		granted, compiled bool
+	}{{"56.0", true, false}, {"57.0", false, false}, {"57.0", true, true}} {
+		root := caseFLSProject(t, tc.api, false, false)
+		writeTestFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer"}`)
+		if tc.granted {
+			writeTestFile(t, filepath.Join(root, "force-app/main/default/permissionsets/ContactRead.permissionset-meta.xml"), `<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata"><label>Contact read access</label><fieldPermissions><editable>false</editable><field>Contact.GenderIdentity</field><readable>true</readable></fieldPermissions></PermissionSet>`)
+		}
+		ok, output := caseFLSExec(root, "SObject value = new Contact(GenderIdentity=null);")
+		if ok != tc.compiled || !ok && !strings.Contains(output, "Field does not exist: GenderIdentity on Contact") {
+			t.Fatalf("API %s grant=%t: compiled=%t, output=%s", tc.api, tc.granted, ok, output)
+		}
+	}
+}

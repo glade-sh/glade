@@ -297,6 +297,7 @@ var scratchFeatureRegistry = []ScratchFeatureDescriptor{
 		Consumers: []FeatureConsumer{
 			{"storage-policy-data", "internal/storage/standard_field_policy.json"},
 			{"project", "internal/project/project.go"},
+			{"dml", "internal/dml/validation.go"},
 		},
 	},
 	{

@@ -1,28 +1,38 @@
-# Native Tooling enum-key map diagnostic
+# Receiver diagnostic captures
 
-Tooling Execute Anonymous at request APIs 62.0 and 65.0 used the checked-in
-Apex body and the enum declaration deployed at source API 65.0. The native compile status, coordinates, and diagnostic are
-in `org.tsv`. The replay checks the response with source API 65.0.
+The capture contains 89 observations and one header. Line numbers below refer to the original Salesforce results. [org.tsv](../../../internal/apextest/testdata/conformance/receiver_diagnostics_r3g3/org.tsv)
 
-The two-call anonymous replay uses the eight matching rows at API 50.0 and
-62.0–68.0. A Date call to addDays succeeds in the same source statement
-where the Object-typed receiver is rejected. The table records the token
-position of the rejected call.
+The earlier 11-line fixture kept the header, both Tooling String-key rejections
+(lines 9 and 12), and the eight anonymous two-call failures (lines 15–22).
+The port selected those cases for execute-anonymous diagnostics. The two
+Tooling cases still had a CLI replay, but the saved-class and field cases had
+lost their replay. Restoring the original capture adds 73 receiver observations
+and the six failures described below.
 
-- [Tooling Apex body](../../../internal/apextest/testdata/conformance/receiver_diagnostics_r3g3/05/string-key.anonymous.apex)
-- [Deployed enum](../../../internal/apextest/testdata/conformance/receiver_diagnostics_r3g3/05/NeighborG3EnumInput.cls)
-- [Two-call Apex body](../../../internal/apextest/testdata/conformance/receiver_diagnostics_r3g3/08/two-calls.anonymous.apex)
-- [Captured rows](../../../internal/apextest/testdata/conformance/receiver_diagnostics_r3g3/org.tsv)
+| Lines | Probe and route | Captured request or class APIs |
+| --- | --- | --- |
+| 2 | Anonymous enum-keyed map rejects a String key at 2:25 | 62 |
+| 3–8 | Anonymous requests fail at 1:1 on an unrelated `System.DisplayType` reference | 63–68 |
+| 9, 12 | Tooling Execute Anonymous rejects the String key at 2:25 | 62, 65 |
+| 10, 13 | Tooling Execute Anonymous compiles and runs the enum-key control | 62, 65 |
+| 11, 14 | The same String key in an @IsTest method fails at 5:33 | 62, 65 |
+| 15–22, 23–30, 31–38 | Of two calls to addDays in one statement, the Object call fails. Anonymous reports 3:63. Both @IsTest and named classes report 5:71. | 50, 62–68 on each route |
+| 39–46, 47–50 | Chained call to Object.addDays fails at 2:46 in anonymous Apex and 4:54 in a named class | Anonymous 50, 62–68. Named 63–66. |
+| 51–58, 59–62 | Standalone call to Object.addDays fails at 2:21 in anonymous Apex and 4:29 in a named class | Anonymous 50, 62–68. Named 63–66. |
+| 63–66 | Anonymous chained field access fails on lastDate at 2:24 | 63–66 |
+| 67–74, 75–82, 83–90 | Anonymous direct read, safe-navigation read and write fail on lastDate at 2:19, 2:20 and 2:8 respectively | 50, 62–68 for each expression |
 
-| Case | Request API | Receiver and outcome | Capture lines |
-| --- | --- | --- | --- |
-| R3G3-5_string-key_tooling | 62.0, 65.0 | A map keyed by the deployed Hue enum rejects a String key at the put token, line 2, column 25. | org.tsv 2–3 |
-| R3G3-8_two-calls_anonymous | 50.0, 62.0–68.0 | The second addDays call uses an Object receiver and fails at line 3, column 63. | org.tsv 4–11 |
+Lines 3–8 are retained for provenance. Neither the anonymous body nor its enum
+declaration references `System.DisplayType`. The receiver tests replay the
+other 83 observations at their captured APIs. [Anonymous body](../../../internal/apextest/testdata/conformance/receiver_diagnostics_r3g3/05/string-key.anonymous.apex) · [Enum declaration](../../../internal/apextest/testdata/conformance/receiver_diagnostics_r3g3/05/NeighborG3EnumInput.cls)
 
-The table has ten captured observations and one header. The 90-line target
-leaves 79 observations without identifiable rows in this checkout. A case
-manifest or the missing capture is needed to identify their case IDs, APIs
-and receiver expressions individually.
+Both clean Tooling requests used an enum deployed at class API 65. The positive
+control replaces the String literal with `NeighborG3EnumInput.Hue.Amber`.
+For the @IsTest capture, the method starts on line three and the body is
+indented eight spaces. [Enum-key control](../../../internal/apextest/testdata/conformance/receiver_diagnostics_r3g3/05/enum-key.anonymous.apex)
+
+In the repeated-call case, the Date call precedes the Object call in the same
+statement. [Two-call body](../../../internal/apextest/testdata/conformance/receiver_diagnostics_r3g3/08/two-calls.anonymous.apex)
 
 The transitive dependency capture uses R3G3-2 and a different call body.
 The G6-23, G6-25 and G6-26 captures are named-class deployments with different

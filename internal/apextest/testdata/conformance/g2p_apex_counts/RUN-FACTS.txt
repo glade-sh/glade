@@ -1,0 +1,4 @@
+Native Salesforce REST via the scratch-org Salesforce CLI session.
+Capture started 2026-12-02T13:50:54.859372+00:00 and finished 2026-12-02T13:51:10.337148+00:00.
+Phase counts; API 50.0 through 68.0. Rows 38.
+Response status and JSON are from Salesforce. User GET retains returned key names and the selected identity projection. User describe retains field names and object capabilities. FIELDS expansions retain actual returned keys. Identity placeholders preserve equality within this phase. Non-platform human display names are replaced.

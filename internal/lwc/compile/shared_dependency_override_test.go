@@ -10,6 +10,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/testutil/toolchaininstall"
+	lwcassets "github.com/glade-sh/glade/third_party/lwc"
 )
 
 // An explicitly selected shared dependency directory is independent of the
@@ -258,7 +259,7 @@ if [ "$2" = "--salesforce-import-references" ]; then printf '[]'; elif [ "$2" = 
 func TestLWCCompilerProtocolFailures(t *testing.T) {
 	for _, tc := range []struct{ name, script, want string }{
 		{"reference failure", "printf 'reference failure\\n' >&2; exit 12", "reference failure"},
-		{"invalid references", "printf 'not-json\\n'", "decode Salesforce import references"},
+		{"invalid references", "IFS= read -r cfg || exit 13; printf 'not-json\\n'", "decode Salesforce import references"},
 		{"compile failure", "IFS= read -r cfg; printf '[]\\n'; IFS= read -r metadata; printf 'compile failure\\n' >&2; exit 12", "compile failure"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -311,5 +312,84 @@ func TestCompileReportsMalformedMetadataWithMissingOverride(t *testing.T) {
 	const want = "Unhandled XML element: ownedMissing"
 	if err == nil || !strings.Contains(err.Error(), want) {
 		t.Fatalf("Compile error = %v, want %q", err, want)
+	}
+}
+
+// Both routes must honor the installed dependency tree's stamp before
+// loading its compiler. The fixture works without a checkout npm install.
+func TestLWCDependencyOverrideLoadsFixtureCompiler(t *testing.T) {
+	if _, err := exec.LookPath("node"); err != nil {
+		t.Skip("Node is required")
+	}
+	source, installed, root := t.TempDir(), t.TempDir(), t.TempDir()
+	toolchaininstall.WriteLWCPinFixture(t, source)
+	writeCompileFixtureFile(t, filepath.Join(source, "go.mod"), "module example.invalid/checkout")
+	writeCompilerLeaseToolchain(t, installed)
+	deps := filepath.Join(installed, "third_party", "lwc")
+	t.Setenv("GLADE_LWC_DEPS_DIR", deps)
+	t.Setenv("GLADE_LWC_TOOLCHAIN_DIR", "")
+	t.Setenv("NODE_PATH", "")
+
+	const compiled = "export default 'fixture compiler';"
+	for name, module := range map[string]string{
+		"@babel/parser":          "exports.parse = () => ({program: {body: []}})",
+		"@babel/traverse":        "",
+		"@lwc/shared":            "exports.getAPIVersionFromNumber = v => v",
+		"@lwc/template-compiler": "",
+		"@lwc/compiler":          "exports.transformSync = () => ({code: \"" + compiled + "\"})",
+	} {
+		writeCompileFixtureFile(t, filepath.Join(deps, "node_modules", name, "index.js"), module)
+	}
+
+	meta := filepath.Join(root, "probe", "probe.js-meta.xml")
+	writeCompileFixtureFile(t, meta, `<LightningComponentBundle><apiVersion>67.0</apiVersion></LightningComponentBundle>`)
+	writeCompileFixtureFile(t, filepath.Join(root, "probe", "probe.css"), ".probe { color: red; }")
+	p := project.Project{Root: root, LWCMetaFiles: []string{meta}}
+	stampPath := filepath.Join(deps, lwcassets.StampName)
+	stamp, err := os.ReadFile(stampPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, state := range []struct {
+		name, stamp string
+		stale       bool
+	}{
+		{name: "current", stamp: string(stamp)},
+		{name: "unversioned", stamp: strings.TrimSuffix(string(stamp), "# glade-lwc-stamp-v2\n"), stale: true},
+	} {
+		t.Run(state.name, func(t *testing.T) {
+			writeCompileFixtureFile(t, stampPath, state.stamp)
+			check := func(t *testing.T, manifest Manifest, err error) {
+				t.Helper()
+				if state.stale {
+					if err == nil || !strings.Contains(err.Error(), "different LWC pins") {
+						t.Fatalf("compile with unversioned dependency stamp = %v, want stale pins error", err)
+					}
+					return
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				got, err := os.ReadFile(manifest.Modules["c:probe"].File)
+				if err != nil || string(got) != compiled {
+					t.Fatalf("fixture compiler output = %q, %v; want %q", got, err, compiled)
+				}
+			}
+
+			t.Run("Compile", func(t *testing.T) {
+				manifest, err := Compile(p, Options{RepoRoot: source, OutDir: t.TempDir()})
+				check(t, manifest, err)
+			})
+			t.Run("CompileBatch", func(t *testing.T) {
+				results, err := CompileBatch(p, Options{RepoRoot: source, OutDir: t.TempDir()})
+				if err != nil {
+					check(t, Manifest{}, err)
+					return
+				}
+				bundle := results["probe"]
+				check(t, bundle.Manifest, bundle.Err)
+			})
+		})
 	}
 }

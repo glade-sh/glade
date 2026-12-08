@@ -315,7 +315,7 @@ func TestShardPartitionMatchesUnshardedTestSet(t *testing.T) {
 			t.Errorf("duration table entry %q is not a current top-level test", name)
 		}
 	}
-	for _, shardCount := range []int{1, 2, 5, 16} {
+	for _, shardCount := range []int{1, 2, 5, 8, 16} {
 		assigned := make(map[string]int, len(names))
 		bins := shardAssignment(names, durations, shardCount)
 		if len(bins) != shardCount {

@@ -16,6 +16,7 @@ import (
 )
 
 func TestDMLScopeAliasActualTestProject(t *testing.T) {
+	t.Cleanup(vm.SampleHeapVerificationForTest())
 	t.Cleanup(apextest.InvalidateRuntimeCaches)
 	t.Cleanup(apextest.ResetPerfCounters)
 	for _, api := range []string{"62.0", "67.0"} {

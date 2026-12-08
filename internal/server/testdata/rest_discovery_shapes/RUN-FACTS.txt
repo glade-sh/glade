@@ -1,0 +1,12 @@
+Recapture UTC 2026-12-02T08:04:45+00:00 to 2026-12-02T08:06:49+00:00
+APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Fresh Developer scratch org with Sites and Communities and no sample data.
+Sent authenticated GET requests to /services/data/v<api>/sobjects, /services/data/v<api>/sobjects/Account and /services/data/v<api>/composite.
+For sobjects recorded envelope keys, encoding and maxBatchSize. For Account recorded envelope keys, objectDescribe keys and type, and recentItems type. For composite recorded the returned relative resource paths. Historical object catalogs outside the merge-base routing window are retained on rc50-072-rest.
+Used sf api request rest with --include to read the HTTP status and JSON body.
+
+Deleted the shared scratch org after capture. The Dev Hub reported Deleted and zero matching ActiveScratchOrg records.
+
+Account describe link follow-up, 2026-12-04T06:06:05Z to 2026-12-04T06:06:23Z.
+At each whole API from 50.0 through 64.0, fetched sobjects/Account on a fresh Developer scratch org with Sites and Communities and no sample data. Followed objectDescribe.urls.describe with two authenticated, bodyless GET requests. The first omitted Content-Type and the second sent application/json. All 30 responses returned HTTP 200 and name Account.
+Five Dev Hubs reported scratch quota limits. The two scratch orgs used for unsuccessful transport and authorization attempts and the scratch org used for the capture were deleted. Each Dev Hub check returned Deleted and zero matching ActiveScratchOrg rows.

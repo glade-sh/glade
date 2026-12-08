@@ -1,0 +1,9 @@
+Date: 2026-12-02 UTC
+One fresh Developer scratch org. Metadata deployment and synchronous Apex tests via Salesforce CLI.
+Account, Opportunity and Case organization defaults verified Private. Contact default verified ControlledByParent.
+Explicit ControlledByParent Contact metadata deployed.
+Deployed one uniquely named copy of each Apex class per source API, with matching class metadata.
+Each row came from its method’s OBSERVED assertion under the named API.
+Digital Experiences was enabled. Two custom profiles used Customer Community and Customer Community Plus user licenses respectively. The portal Contact was reparented to the first child Account. The portal user’s with-sharing Account query ran before and after the move with a second child as a negative control. Here compareRows and compareEditRows select the two license profiles.
+The scratch org created for this capture was deleted. Its Dev Hub reported no matching active scratch org after deletion.
+2026-12-03 UTC. The two license probes also queried AccountShare by PortalImplicit row cause and user before and after the Contact moved. compareShares and comparePlusShares identify these expanded observations for the Community and Plus profiles.

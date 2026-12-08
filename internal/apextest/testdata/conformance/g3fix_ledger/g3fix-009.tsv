@@ -1,0 +1,11 @@
+cluster	status	api_versions	evidence
+U0067	FIXED	50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0	internal/apextest/testdata/conformance/sharing_access_version_grid/org.tsv:232
+U0069	FIXED	50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0	internal/apextest/testdata/conformance/sharing_access_version_grid/org.tsv:175
+U0072	FIXED	50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0	internal/apextest/testdata/conformance/sharing_access_version_grid/org.tsv:42
+U0078	FIXED	58.0,59.0,60.0,61.0	internal/apextest/testdata/conformance/sharing_access_version_grid/org.tsv:297, internal/apextest/testdata/conformance/sharing_access_version_grid/org.tsv:335
+U0081	FIXED	51.0,52.0,53.0,54.0	internal/apextest/testdata/conformance/sharing_access_version_grid/org.tsv:100
+U0148	FIXED	51.0,52.0,53.0,54.0,55.0,56.0	internal/apextest/testdata/conformance/sharing_access_version_grid/org.tsv:24, internal/apextest/testdata/conformance/sharing_access_version_grid/org.tsv:62
+U0149	FIXED	50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0	internal/apextest/testdata/conformance/sharing_access_version_grid/org.tsv:384, internal/apextest/testdata/conformance/sharing_access_version_grid/org.tsv:346
+U0151	FIXED	51.0,52.0,53.0,54.0,55.0,56.0	internal/apextest/testdata/conformance/sharing_access_version_grid/org.tsv:24, internal/apextest/testdata/conformance/sharing_access_version_grid/org.tsv:62
+U0156	FIXED	50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0	internal/apextest/testdata/conformance/sharing_access_version_grid/org.tsv:2, internal/apextest/testdata/conformance/sharing_access_version_grid/org.tsv:403
+U0165	FIXED	58.0	internal/apextest/testdata/conformance/sharing_access_version_grid/org.tsv:145, internal/apextest/testdata/conformance/sharing_access_version_grid/org.tsv:164, internal/apextest/testdata/conformance/sharing_access_version_grid/org.tsv:221, internal/apextest/testdata/conformance/sharing_access_version_grid/org.tsv:259

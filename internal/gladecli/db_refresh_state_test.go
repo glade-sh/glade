@@ -1,12 +1,15 @@
 package gladecli
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/resource"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -364,4 +367,74 @@ func TestDBRefreshCatalogEquivalentBusinessLicenseApplicationDeclaration(t *test
 		t.Fatal(err)
 	}
 	checkVisibility(false)
+}
+
+func TestDBSchemaRefreshPreservesToolingWritesAndPurgedIDs(t *testing.T) {
+	root := t.TempDir()
+	writeProjectWithWidgetField(t, root, "Original__c")
+	path := filepath.Join(root, "org.sqlite")
+	store, org, err := openDBStore(nil, path, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writes := []storage.SavedToolingRecord{
+		{Object: "ApexClass", Name: "SavedClass", ID: "01p000000000001", Body: []byte("public class SavedClass {}"), APIVersion: "67.0"},
+		{Object: "StaticResource", Name: "SavedResource", ID: "081000000000001", Body: []byte("saved\x00bytes"), ContentType: "application/octet-stream", CacheControl: "Private"},
+	}
+	org.Metadata.ToolingRecords = writes
+	resource.ApplySavedStaticResources(&org, writes)
+	widget := org.Objects["Widget__c"]
+	generator := storage.NewRuntimeIDGeneratorForOrg(&org)
+	purged, err := generator.Next("Widget__c")
+	if err != nil {
+		t.Fatal(err)
+	}
+	widget.SetPurgedID(purged, true)
+	org.Objects["Widget__c"] = widget
+	if err := store.Save(org); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	writeProjectWithWidgetField(t, root, "Added__c")
+	run := dbUpgradeRunner(t, root, path)
+	checkSaved := func() {
+		t.Helper()
+		reopened, err := storage.LoadSQLite(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		object := reopened.Objects["Widget__c"]
+		if _, ok := object.Definition.Fields["Added__c"]; !ok {
+			t.Error("schema refresh omitted the added field")
+		}
+		if !object.PurgedIDs[storage.IDIdentityKey(purged)] || len(object.Records) != 0 {
+			t.Error("schema refresh changed the purged record")
+		}
+		if !reflect.DeepEqual(reopened.Metadata.ToolingRecords, writes) {
+			t.Error("schema refresh changed acknowledged Tooling writes")
+		}
+		if !slices.ContainsFunc(reopened.Metadata.StaticResources, func(r storage.StaticResourceMetadata) bool {
+			return r.Name == "SavedResource" && r.Content == string(writes[1].Body) && r.ContentType == writes[1].ContentType
+		}) {
+			t.Error("schema refresh lost the deployed static resource")
+		}
+	}
+	for range 2 {
+		run("inspect")
+		checkSaved()
+	}
+	// A tombstone is the only remaining record state on this object.
+	dir := filepath.Join(root, "force-app/main/default/objects/Widget__c")
+	if err := os.Rename(dir, filepath.Join(root, "withdrawn-object")); err != nil {
+		t.Fatal(err)
+	}
+	var out, stderr bytes.Buffer
+	if code := Run(t.Context(), []string{"db", "inspect", "--project", root, "--db", path}, &out, &stderr); code == 0 ||
+		!strings.Contains(stderr.String(), "schema refresh would drop purged record IDs") || !strings.Contains(stderr.String(), "Widget__c") {
+		t.Fatalf("removing the object with purge history: exit %d, error %s", code, stderr.String())
+	}
+	checkSaved()
 }

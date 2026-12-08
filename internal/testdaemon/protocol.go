@@ -6,6 +6,9 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/glade-sh/glade/internal/apextest"
+	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/startupcache"
 	"github.com/glade-sh/glade/internal/testreport"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/watch"
@@ -169,22 +172,48 @@ type responseV1Wire struct {
 	ShardPlan *ClassShardPlanV1    `json:"shardPlan,omitempty"`
 }
 
+// A warm server executes its own semantics and runtime. A wire-compatible
+// control connection can still stop it after either execution ABI changes.
+var executionABI = fmt.Sprintf("%s/%s/%s/%d", sema.SemanticABI, sema.PlatformABI, apextest.TestRuntimeCacheABI, startupcache.Version)
+
+type requestV1Wire struct {
+	RequestV1
+	ExecutionABI string `json:"executionABI,omitempty"`
+}
+
 func EncodeRequestV1(w io.Writer, request RequestV1) error {
 	if err := validateProtocolVersionV1(request.Version); err != nil {
 		return err
 	}
-	return encodeProtocolV1Frame(w, request)
+	wire := requestV1Wire{RequestV1: request}
+	if request.Op == OpRun {
+		wire.ExecutionABI = executionABI
+	}
+	return encodeProtocolV1Frame(w, wire)
 }
 
 func DecodeRequestV1(r io.Reader) (RequestV1, error) {
 	var request RequestV1
-	if err := decodeProtocolV1Frame(r, &request); err != nil {
-		return RequestV1{}, err
-	}
-	if err := validateProtocolVersionV1(request.Version); err != nil {
+	if err := readRequestV1(r, &request); err != nil {
 		return RequestV1{}, err
 	}
 	return request, nil
+}
+
+func readRequestV1(r io.Reader, request *RequestV1) error {
+	var wire requestV1Wire
+	err := decodeProtocolV1Frame(r, &wire)
+	*request = wire.RequestV1
+	if err != nil {
+		return err
+	}
+	if err := validateProtocolVersionV1(request.Version); err != nil {
+		return err
+	}
+	if request.Op == OpRun && wire.ExecutionABI != executionABI {
+		return fmt.Errorf("incompatible test server execution ABI; restart the test server")
+	}
+	return nil
 }
 
 func EncodeResponseV1(w io.Writer, response ResponseV1) error {

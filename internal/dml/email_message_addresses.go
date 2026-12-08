@@ -22,6 +22,49 @@ func emailAddressDelimiter(r rune) bool {
 	return r == ';' || r == ','
 }
 
+// Messaging joins its recipient list into an address field. Preserve
+// delimiters inside quoted strings or parenthesized mailbox comments.
+func splitEmailAddresses(input string, lenient bool) []string {
+	if !lenient || !strings.ContainsAny(input, `"(`) {
+		return strings.FieldsFunc(input, emailAddressDelimiter)
+	}
+	var parts []string
+	for {
+		i := firstUnquotedEmailChar(input, ",;")
+		if i < 0 {
+			return append(parts, input)
+		}
+		parts = append(parts, input[:i])
+		input = input[i+1:]
+	}
+}
+
+// EmailUsesAngleAddress reports angle-addr syntax in a parsed mailbox.
+// Quoted characters in the local part and trailing comments are literal.
+func EmailUsesAngleAddress(input string) bool {
+	return strings.Contains(input, "<") && firstUnquotedEmailChar(input, "<") >= 0
+}
+
+func firstUnquotedEmailChar(input, chars string) int {
+	var quoted bool
+	commentDepth := 0
+	for i := 0; i < len(input); i++ {
+		switch c := input[i]; {
+		case c == '\\' && (quoted || commentDepth > 0):
+			i++ // The escaped byte is literal.
+		case c == '"' && commentDepth == 0:
+			quoted = !quoted
+		case c == '(' && !quoted:
+			commentDepth++
+		case c == ')' && !quoted && commentDepth > 0:
+			commentDepth--
+		case !quoted && commentDepth == 0 && strings.IndexByte(chars, c) >= 0:
+			return i
+		}
+	}
+	return -1
+}
+
 func emailMessageHasAddresses(message storage.Record) bool {
 	for _, role := range emailAddressRoles {
 		input, _ := message.GetField(role)
@@ -45,7 +88,7 @@ func emailMessageAddresses(message storage.Record, lenient bool) ([]emailRelatio
 		if input.Kind != storage.ValueString {
 			continue
 		}
-		parts := strings.FieldsFunc(input.String, emailAddressDelimiter)
+		parts := splitEmailAddresses(input.String, lenient)
 		seen := make(map[string]int)
 		for _, part := range parts {
 			text := strings.TrimSpace(part)

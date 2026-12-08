@@ -28,6 +28,13 @@ type setupRenderingCapture struct {
 	configurations, cases    []string
 }
 
+func (capture setupRenderingCapture) apiVersions() []string {
+	if capture.family == "email_services_metadata" {
+		return conformanceAPIs50Through68()
+	}
+	return []string{"62.0", "67.0"}
+}
+
 var setupRenderingCaptures = []setupRenderingCapture{
 	{"standard_profile_inventory", "ProfileInventoryProbe", "ProfileInventoryTest", []string{"plain", "communities", "communities_feature"}, []string{"inventory", "missing", "limited", "readOnly"}},
 	{"email_services_metadata", "EmailServicesProbe", "EmailServicesTest", []string{"plain"}, []string{"active", "inactive", "missing", "limited"}},
@@ -75,12 +82,13 @@ func readSetupRenderingCaptures(t *testing.T, capture setupRenderingCapture) [][
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 1+4*len(capture.configurations)*len(capture.cases) || strings.Join(rows[0], ",") != "source_api,configuration,route,case_id,observation" {
+	apis := capture.apiVersions()
+	if len(rows) != 1+2*len(apis)*len(capture.configurations)*len(capture.cases) || strings.Join(rows[0], ",") != "source_api,configuration,route,case_id,observation" {
 		t.Fatalf("incomplete native matrix: %d rows", len(rows)-1)
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
-		if len(row) != 5 || !slices.Contains([]string{"62.0", "67.0"}, row[0]) || !slices.Contains(capture.configurations, row[1]) || !slices.Contains([]string{"anonymous", "isTest"}, row[2]) || !slices.Contains(capture.cases, row[3]) || !json.Valid([]byte(row[4])) {
+		if len(row) != 5 || !slices.Contains(apis, row[0]) || !slices.Contains(capture.configurations, row[1]) || !slices.Contains([]string{"anonymous", "isTest"}, row[2]) || !slices.Contains(capture.cases, row[3]) || !json.Valid([]byte(row[4])) {
 			t.Fatalf("invalid native cell: %v", row)
 		}
 		key := strings.Join(row[:4], "/")
@@ -133,7 +141,7 @@ func runSetupRenderingCaptureConformance(t *testing.T, capture setupRenderingCap
 	// Full parity remains runnable while capture-only exports retain explicit
 	// implementation gaps. Matching controls always execute in ordinary CI.
 	assertCarried := os.Getenv("GLADE_ASSERT_NATIVE_CAPTURE_PARITY") == "1"
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range capture.apiVersions() {
 		for _, configuration := range capture.configurations {
 			t.Run(api+"/"+configuration, func(t *testing.T) {
 				root := t.TempDir()

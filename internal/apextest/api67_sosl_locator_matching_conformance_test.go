@@ -6,14 +6,15 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 )
 
 // Native rows for SOSL with matching records (Test.setFixedSearchResults) and
 // for getQueryLocatorWithBinds in USER_MODE, as the administrator and a Standard
-// User without FLS on Secret__c, at API 66, 67 and 68. ORG-RUN.txt names the
-// capture. The existing api67_access_defaults rows use a search that matches
+// User without FLS on Secret__c, at APIs 50 through 68. RUN-FACTS.txt describes
+// the capture. The existing api67_access_defaults rows use a search that matches
 // nothing; these rows pin what happens when records do match.
 func TestAPI67SOSLLocatorMatchingConformance(t *testing.T) {
 	dir := filepath.Join("testdata", "conformance", "api67_sosl_locator_matching")
@@ -37,6 +38,9 @@ func TestAPI67SOSLLocatorMatchingConformance(t *testing.T) {
 		if want[row[0]] == nil {
 			want[row[0]] = map[string][]string{}
 		}
+		if row[2] != strconv.Itoa(len(want[row[0]][row[1]])) {
+			t.Fatalf("out-of-order native observation: %q", row[:3])
+		}
 		want[row[0]][row[1]] = append(want[row[0]][row[1]], row[3])
 	}
 	recordID := regexp.MustCompile(`\ba[A-Za-z0-9]{14}(?:[A-Za-z0-9]{3})?\b`)
@@ -49,13 +53,25 @@ func TestAPI67SOSLLocatorMatchingConformance(t *testing.T) {
 			return id
 		})
 	}
-	for _, api := range []string{"66.0", "67.0", "68.0"} {
+	for major := 50; major <= 68; major++ {
+		api := strconv.Itoa(major) + ".0"
 		t.Run(api, func(t *testing.T) {
+			if len(want[api]) != 6 {
+				t.Fatalf("found %d native test methods, want 6", len(want[api]))
+			}
+			class := "GlSl" + strconv.Itoa(major)
+			template := class
+			if major < 66 {
+				template = "GlSl66"
+			}
 			root := t.TempDir()
 			project := filepath.Join(dir, "project")
 			err := filepath.WalkDir(project, func(path string, entry fs.DirEntry, err error) error {
 				if err != nil || entry.IsDir() {
 					return err
+				}
+				if strings.HasPrefix(entry.Name(), "GlSl") && !strings.HasPrefix(entry.Name(), template+".") {
+					return nil
 				}
 				body, err := os.ReadFile(path)
 				if err != nil {
@@ -65,14 +81,22 @@ func TestAPI67SOSLLocatorMatchingConformance(t *testing.T) {
 				if err != nil {
 					return err
 				}
-				writeFile(t, filepath.Join(root, name), string(body))
+				content := string(body)
+				if class != template && strings.HasPrefix(entry.Name(), template+".") {
+					name = strings.Replace(name, template, class, 1)
+					if strings.HasSuffix(name, ".cls") {
+						content = strings.Replace(content, "class "+template, "class "+class, 1)
+					} else {
+						content = strings.Replace(content, "<apiVersion>66.0</apiVersion>", "<apiVersion>"+api+"</apiVersion>", 1)
+					}
+				}
+				writeFile(t, filepath.Join(root, name), content)
 				return nil
 			})
 			if err != nil {
 				t.Fatal(err)
 			}
 			index := loadTestIndex(t, root)
-			class := "GlSl" + strings.TrimSuffix(api, ".0")
 			result := Run(index, Options{SelectedClasses: []string{class}, NoDiskCache: true, Parallelism: 1})
 			if len(result.Suites) != 1 {
 				t.Fatalf("suites=%d: %+v", len(result.Suites), result.Summary())

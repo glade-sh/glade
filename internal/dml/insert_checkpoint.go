@@ -19,6 +19,24 @@ type occupiedEmailSlot struct {
 
 func (s occupiedEmailSlot) Unwrap() error { return s.error }
 
+// RestoreAllocatorRepair carries the discovered slot across cleanup of the
+// failed operation. The enclosing transaction still owns the repair.
+func (r Result) RestoreAllocatorRepair(org *storage.OrgState, journal *storage.IsolationJournal) {
+	r.occupiedSlot.restore(org, journal)
+}
+
+func (s *occupiedEmailSlot) restore(org *storage.OrgState, journal *storage.IsolationJournal) {
+	if s == nil {
+		return
+	}
+	object := org.Objects[s.object]
+	if object.OccupiedIDSequence < s.sequence {
+		journal.RecordSequence(s.object)
+		object.OccupiedIDSequence = s.sequence
+		org.Objects[s.object] = object
+	}
+}
+
 func (e *Engine) nextInsertID(name string) (storage.ID, error) {
 	if name != "EmailMessage" && name != "EmailMessageRelation" {
 		return e.IDs.Next(name)
@@ -37,7 +55,7 @@ func (e *Engine) nextInsertID(name string) (storage.ID, error) {
 			e.IDs.Sequences[name] = start
 			object.OccupiedIDSequence = sequence
 			e.Org.Objects[name] = object
-			return "", occupiedEmailSlot{
+			return "", &occupiedEmailSlot{
 				object:   name,
 				error:    dmlErrorf("DUPLICATE_VALUE", []string{"Id"}, "dml: duplicate id %s", id),
 				sequence: sequence,
@@ -57,7 +75,7 @@ func (e *Engine) beginDMLTransaction(needsSnapshot, captureEffects bool) func(er
 	}
 	point := e.beginRollbackPoint(true)
 	if ambient != nil && needsSnapshot {
-		point.org = storage.SnapshotRuntimeOrg(e.Org)
+		point.restoreOrg = e.snapshotOrgForRollback()
 	}
 	// Successful siblings of a partial insert need not have flushed their
 	// counters to Org.IDSequences yet.
@@ -83,13 +101,9 @@ func (e *Engine) beginDMLTransaction(needsSnapshot, captureEffects bool) func(er
 		if restoreEffects != nil {
 			restoreEffects()
 		}
-		var occupied occupiedEmailSlot
+		var occupied *occupiedEmailSlot
 		if errors.As(cause, &occupied) {
-			// The slot repair survives this row but belongs to its outer transaction.
-			ambient.RecordSequence(occupied.object)
-			object := e.Org.Objects[occupied.object]
-			object.OccupiedIDSequence = max(object.OccupiedIDSequence, occupied.sequence)
-			e.Org.Objects[occupied.object] = object
+			occupied.restore(e.Org, ambient)
 		}
 		return cause
 	}

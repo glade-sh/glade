@@ -14,11 +14,15 @@ func ChangedFiles(root, since string) ([]ChangedFile, error) {
 	if err != nil {
 		return nil, err
 	}
+	return changedFilesFromWatch(changes), nil
+}
+
+func changedFilesFromWatch(changes []watch.Change) []ChangedFile {
 	out := make([]ChangedFile, 0, len(changes))
 	for _, change := range changes {
 		out = append(out, changedFileFromWatch(change))
 	}
-	return out, nil
+	return out
 }
 
 func changedFileFromWatch(change watch.Change) ChangedFile {

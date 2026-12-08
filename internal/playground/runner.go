@@ -14,6 +14,7 @@ import (
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/project"
 	gladeschema "github.com/glade-sh/glade/internal/schema"
+	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
@@ -45,6 +46,7 @@ type cachedRuntimeTemplate struct {
 	projectRoot   string
 	version       string
 	apiVersion    string
+	index         typesys.Index
 	template      *vm.VM
 	org           storage.OrgState
 	diagnostics   []diagnostic.Diagnostic
@@ -251,6 +253,14 @@ func (r *Runner) Run(ctx context.Context, req RunRequest) (RunResult, error) {
 		}
 	}
 
+	if diagnostics := sema.AnonymousStringJoinDiagnostics(runtime.index, req.AnonymousBody, runtime.apiVersion); len(diagnostics) != 0 {
+		result.Status = RunStatusCompileError
+		result.Diagnostics = append(result.Diagnostics, diagnosticsFromIndex(diagnostics)...)
+		result.CompileMS = millisSince(compileStart)
+		result.CompletedAt = time.Now().UTC()
+		return result, nil
+	}
+
 	program, err := vm.CompileAnonymousWithOptions(req.AnonymousBody, vm.CompileOptions{APIVersion: runtime.apiVersion})
 	result.CompileMS = millisSince(compileStart)
 	if err != nil {
@@ -340,6 +350,7 @@ func (r *Runner) loadRuntimeTemplate(workspaceHash string) (*cachedRuntimeTempla
 		projectRoot:   r.workspace.ProjectRoot,
 		version:       r.version,
 		apiVersion:    index.Project.SourceAPIVersion,
+		index:         index,
 		template:      template,
 		org:           apextest.OrgFromIndex(index),
 		diagnostics:   append([]diagnostic.Diagnostic(nil), indexDiagnostics...),
@@ -401,15 +412,13 @@ func mergeObjectDefinition(existing, incoming storage.ObjectDefinition) storage.
 }
 
 func loadOrCreateDBOrg(path string) (storage.OrgState, error) {
-	store, err := storage.OpenSQLite(path)
+	org, err := storage.LoadSQLite(path)
 	if err != nil {
-		return baselineOrg(), fmt.Errorf("open playground db %s: %w", path, err)
+		return baselineOrg(), fmt.Errorf("load playground db %s: %w", path, err)
 	}
-	defer store.Close()
-	org, err := store.Load()
-	if err != nil || len(org.Objects) == 0 {
+	if len(org.Objects) == 0 {
 		org = baselineOrg()
-		if err := store.Save(org); err != nil {
+		if err := saveDBOrg(path, org); err != nil {
 			return baselineOrg(), fmt.Errorf("bootstrap playground db %s: %w", path, err)
 		}
 	}

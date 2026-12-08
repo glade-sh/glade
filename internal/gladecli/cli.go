@@ -188,6 +188,11 @@ func diagnosticsJSON(projectRoot string, diags []diagnostic.Diagnostic) []map[st
 			row["column"] = diag.Range.Start.Column
 			row["range"] = diag.Range
 		}
+		if pos := diag.NativePosition; pos != nil {
+			// The compiler can count columns after removing comments.
+			// Only the physical range carries source byte offsets.
+			row["nativePosition"] = diagnostic.Position{Line: pos.Line, Column: pos.Column}
+		}
 		if why := diagnosticWhy(diag.Code); why != "" {
 			row["why"] = why
 		}
@@ -2554,7 +2559,7 @@ func runCheck(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 			// Group metadata belongs to the loaded project, outside the Apex
 			// semantic cache. Use this request's snapshot on every check.
 			if extra := sema.CheckProjectKnowledgeDataCategories(index, p, analyzeOptions); len(extra) != 0 {
-				result.Diagnostics = append(slices.Clone(result.Diagnostics), extra...)
+				result.Diagnostics = sema.MergeKnowledgeDataCategoryDiagnostics(result.Diagnostics, extra)
 				result.Summary.Diagnostics += len(extra)
 			}
 		}
@@ -2973,22 +2978,24 @@ func loadExecProject(root string, loadOrg bool) execProjectLoad {
 }
 
 func anonymousBodyDiagnosticError(d diagnostic.Diagnostic, source string) error {
-	if d.Range != nil && d.HasNativeTokenRange && d.Code == "GLADESEMA008" &&
-		d.NativeMessage == "Method does not exist or incorrect signature: void addDays(Integer) from the type Object" {
+	missingObjectMethod := d.Code == "GLADESEMA008" && d.NativeMessage == "Method does not exist or incorrect signature: void addDays(Integer) from the type Object"
+	missingField := d.Code == "GLADESEMA027" && strings.HasPrefix(d.NativeMessage, "Variable does not exist: ")
+	if d.Range != nil && d.HasNativeTokenRange && (missingObjectMethod || missingField) {
 		at := d.Range.Start
 		return fmt.Errorf("%s: %d:%d %s", d.Code, at.Line, at.Column, d.NativeMessage)
 	}
 	if d.NativeMessage != "" && d.Range != nil && strings.HasPrefix(d.Code, "GLADESEMA_QUERY_") {
 		offset := d.Range.Start.Offset
-		if offset >= 0 && offset < len(source) && source[offset] == '[' {
+		if d.HasNativeTokenRange || (offset >= 0 && offset < len(source) && source[offset] == '[') {
 			return errors.New(anonymousDiagnosticMessage(d))
 		}
 	}
-	if d.Range != nil && d.Message == d.NativeMessage &&
+	nativeCollectionCall := d.Code == "GLADESEMA023" && d.HasNativeTokenRange
+	if d.Range != nil && d.NativeMessage != "" && (nativeCollectionCall || d.Message == d.NativeMessage &&
 		(strings.HasPrefix(d.NativeMessage, "Operation instanceof is always true since an instance of List<") ||
-			d.NativeMessage == sema.QueryWithBindsOverloadNativeMessage || d.Code == "GLADESEMA023" && d.HasNativeTokenRange) {
+			d.NativeMessage == sema.QueryWithBindsOverloadNativeMessage)) {
 		at := d.Range.Start
-		return fmt.Errorf("%s: line %d, column %d: %s", d.Code, at.Line, at.Column, d.Message)
+		return fmt.Errorf("%s: line %d, column %d: %s", d.Code, at.Line, at.Column, d.NativeMessage)
 	}
 	if d.NativeLine != nil && d.NativeMessage != "" {
 		return fmt.Errorf("%s: %s", d.Code, anonymousDiagnosticMessage(d))
@@ -3249,7 +3256,7 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 		machine.SetDeployedFieldGrantExclusions(apextest.PermissionSetsWithRecordTypeGrants(machine.Org, execProject))
 		analysisIndex = sema.WithoutAnonymousHiddenFields(analysisIndex, machine.AnonymousPolicyHiddenFields(preparedAnonymous.APIVersion, preparedAnonymous.Body))
 	}
-	analysis := sema.AnalyzeAnonymous(analysisIndex, preparedAnonymous.Body, cmp.Or(requestedAPIVersion, preparedAnonymous.APIVersion))
+	analysis := sema.AnalyzeAnonymousWithAccess(analysisIndex, preparedAnonymous.Body, cmp.Or(requestedAPIVersion, preparedAnonymous.APIVersion), false, machine.AnonymousConstructorFieldHidden)
 	if len(analysis.Diagnostics) > 0 {
 		first := analysis.Diagnostics[0]
 		return apextest.ExplainDependencyError(analysisIndex, preparedAnonymous.Body, anonymousBodyDiagnosticError(first, preparedAnonymous.Body))
@@ -3351,7 +3358,7 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 	if !dryRun {
 		// Deferred futures run after the caller and persist with it in one
 		// SQLite transaction, so a failed write cannot strand a queued future.
-		if _, err := machine.DrainDeferredFutures(); err != nil {
+		if _, err := machine.DrainDeferredFutures(&result); err != nil {
 			return err
 		}
 		if err := commit(); err != nil {

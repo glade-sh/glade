@@ -234,6 +234,7 @@ func sharingAccessResultsByAPI(index typesys.Index, rows [][]string, prefix stri
 // also checks both API 54.0 statement denials in access_denial_source_versions/direct-neighbors.tsv, read-only inserts
 // (d1_01_ins_user at 54.0 and 58.0), hidden updates (d2_upd_W_usr at 54.0,
 // 58.0 and 61.0) and the system-mode delete (d2_del_W_sys at 58.0).
+// The insert and delete observations overlap sharing_access_version_grid.
 // The neighbor methods format the exception before the native probe appends
 // its separate post-write query result.
 func TestSharingAccessUncapturedNeighborsKeepBase(t *testing.T) {

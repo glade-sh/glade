@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -25,6 +26,7 @@ import (
 	gladeschema "github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/server"
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil/browserapi"
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
@@ -661,9 +663,22 @@ func l19CompileCases(t *testing.T, api string, cases []l19Case, compileIndex map
 
 func l19ObserveDOM(t *testing.T, api string, cases []l19Case, dependencyRoot string, picklists []l19FixturePicklist) (map[string]json.RawMessage, map[string]string, error, error) {
 	t.Helper()
-	values, failures := map[string]json.RawMessage{}, map[string]string{}
-	var compileErr error
-	for _, runtimeProject := range []string{"", "controls", "interactions"} {
+	projects := [...]string{"", "controls", "interactions"}
+	type observation struct {
+		values     map[string]json.RawMessage
+		failures   map[string]string
+		compileErr error
+		browserErr error
+	}
+	var results [len(projects)]observation
+	// The ordinary and control projects own separate orgs, servers, browser
+	// histories and fixture directories. Their native timers can overlap.
+	// Keep the two control projects serial and honor explicit host limits.
+	overlap := os.Getenv("GLADE_LWC_BROWSER_API_PARALLEL") == "" &&
+		os.Getenv("GLADE_LWC_BROWSER_CONCURRENCY") == "" && os.Getenv("GLADE_LWC_BROWSER_PAGES") == "" &&
+		browserapi.HasMemoryForTwoBrowsers()
+	var ordinary sync.WaitGroup
+	for index, runtimeProject := range projects {
 		var selected []l19Case
 		for _, c := range cases {
 			if c.RuntimeProject[api] == runtimeProject {
@@ -673,24 +688,42 @@ func l19ObserveDOM(t *testing.T, api string, cases []l19Case, dependencyRoot str
 		if len(selected) == 0 {
 			continue
 		}
-		observed, rowErrors, projectCompileErr, browserErr := l19ObserveProjectDOM(t, api, selected, dependencyRoot, runtimeProject, picklists)
-		if browserErr != nil {
-			return nil, nil, nil, browserErr
+		root := t.TempDir()
+		result := &results[index]
+		observe := func() {
+			result.values, result.failures, result.compileErr, result.browserErr = l19ObserveProjectDOM(t, root, api, selected, dependencyRoot, runtimeProject, picklists)
 		}
-		compileErr = errors.Join(compileErr, projectCompileErr)
-		for id, value := range observed {
+		if index == 0 && overlap {
+			ordinary.Go(observe)
+			defer ordinary.Wait() // A later TempDir failure must also join the worker.
+		} else {
+			observe()
+			if result.browserErr != nil {
+				break
+			}
+		}
+	}
+	ordinary.Wait()
+
+	values, failures := map[string]json.RawMessage{}, map[string]string{}
+	var compileErr error
+	for _, result := range results {
+		if result.browserErr != nil {
+			return nil, nil, nil, result.browserErr
+		}
+		compileErr = errors.Join(compileErr, result.compileErr)
+		for id, value := range result.values {
 			values[id] = value
 		}
-		for id, reason := range rowErrors {
+		for id, reason := range result.failures {
 			failures[id] = reason
 		}
 	}
 	return values, failures, compileErr, nil
 }
 
-func l19ObserveProjectDOM(t *testing.T, api string, cases []l19Case, dependencyRoot, runtimeProject string, picklists []l19FixturePicklist) (map[string]json.RawMessage, map[string]string, error, error) {
+func l19ObserveProjectDOM(t *testing.T, root, api string, cases []l19Case, dependencyRoot, runtimeProject string, picklists []l19FixturePicklist) (map[string]json.RawMessage, map[string]string, error, error) {
 	t.Helper()
-	root := t.TempDir()
 	fixture, page := "l19_runtime", "familyL19Runtime"+api[:2]
 	if runtimeProject == "controls" {
 		fixture, page = "l19_load_runtime", "familyL19ControlLoads"

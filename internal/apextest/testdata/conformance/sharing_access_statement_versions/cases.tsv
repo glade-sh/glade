@@ -1,0 +1,7 @@
+method	source_api	route	case
+d1_03_del_user	50-68	istest	Owner can read the custom object but lacks Delete. Count remaining records.
+grantedDelete	50-68	istest	Owner has Delete on the custom object. Count remaining records.
+d5_05_account_no_name	50-68	istest	Insert an Account without Name in explicit user mode.
+d5_05b_account_no_name_def	50-68	istest	Repeat the missing-Name insert in default mode.
+namedAccount	50-68	istest	Insert a named Account in explicit user mode.
+n_missing_name_user_dml	54	istest	Repeat the missing-Name user-mode statement with the sharing_access_neighbors actor setup.

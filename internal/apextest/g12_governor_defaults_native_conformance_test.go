@@ -4,7 +4,6 @@ import (
 	"encoding/csv"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -51,9 +50,15 @@ func TestG12GovernorDefaultsNativeConformance(t *testing.T) {
 	for _, api := range []string{"62.0", "67.0"} {
 		t.Run(api, func(t *testing.T) {
 			index := flowRefsIndex(t, api, sources, nil)
+			heapIndex := flowRefsIndex(t, api, sources, nil)
+			writeFile(t, filepath.Join(heapIndex.Project.Root, "glade.yml"), "test:\n  heapBaselineBytes: 990\n")
 			check := func(t *testing.T, class, method string, mode vm.LimitMode) testreport.Case {
 				t.Helper()
-				report := Run(index, Options{
+				caseIndex := index
+				if class == "HeapLimitThrowTest" {
+					caseIndex = heapIndex
+				}
+				report := Run(caseIndex, Options{
 					SelectedClasses: []string{class}, SelectedMethod: method,
 					NoDiskCache: true, Parallelism: 1, LimitMode: mode,
 				})
@@ -82,13 +87,6 @@ func TestG12GovernorDefaultsNativeConformance(t *testing.T) {
 					if row[3] == "success" && result.Problem.Type == "System.AssertException" {
 						got = strings.TrimPrefix(result.Problem.Message, "Assertion Failed: ")
 					}
-					const heapMessage = "System.LimitException: Apex heap size too large: "
-					if strings.HasPrefix(want, heapMessage) && strings.HasPrefix(got, heapMessage) {
-						bytes, err := strconv.Atoi(strings.TrimPrefix(got, heapMessage))
-						if err == nil && bytes > 0 {
-							return
-						}
-					}
 					if got != want {
 						t.Errorf("native %q, Glade %q", want, got)
 					}
@@ -112,8 +110,8 @@ func TestG12GovernorDefaultsNativeConformance(t *testing.T) {
 	}
 }
 
-func TestApexTestRunsDefaultToPermissive(t *testing.T) {
-	const source = `@IsTest private class PermissiveGovernorDefaultTest {
+func TestApexTestRunsDefaultToStrict(t *testing.T) {
+	const source = `@IsTest private class StrictGovernorDefaultTest {
 		@IsTest static void queryPastLimit() {
 			for (Integer i = 0; i < 101; i++) {
 				List<Contact> rows = [SELECT Id FROM Contact LIMIT 1];
@@ -121,13 +119,17 @@ func TestApexTestRunsDefaultToPermissive(t *testing.T) {
 			System.assertEquals(101, Limits.getQueries());
 		}
 	}`
-	index := flowRefsIndex(t, "67.0", map[string]string{"PermissiveGovernorDefaultTest": source}, nil)
+	index := flowRefsIndex(t, "67.0", map[string]string{"StrictGovernorDefaultTest": source}, nil)
 	report := Run(index, Options{NoDiskCache: true, Parallelism: 1})
 	if len(report.Suites) != 1 || len(report.Suites[0].Cases) != 1 {
 		t.Fatalf("expected one test case, got %+v", report.Summary())
 	}
-	if result := report.Suites[0].Cases[0]; result.Status != testreport.StatusPass {
-		t.Fatalf("default limit mode blocked the 101st query: %+v", result)
+	result := report.Suites[0].Cases[0]
+	if result.Status != testreport.StatusFail || result.Problem == nil {
+		t.Fatalf("default limit mode allowed the 101st query: %+v", result)
+	}
+	if got, want := result.Problem.Type+": "+result.Problem.Message, "System.LimitException: Too many SOQL queries: 101"; got != want {
+		t.Fatalf("default limit mode reported %q, want %q", got, want)
 	}
 }
 

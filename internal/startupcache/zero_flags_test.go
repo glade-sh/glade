@@ -10,7 +10,7 @@ import (
 
 // Every pointer-to-scalar reachable from the split payload must be covered by
 // the zero-flag side table, because gob decodes a pointer to a zero value as
-// nil. Today storage.Field holds all of them.
+// nil. The non-field scalars below have individually tested side-table entries.
 func TestZeroFieldFlagsCoverEveryPointerScalar(t *testing.T) {
 	fieldType := reflect.TypeOf(storage.Field{})
 	var outside []string
@@ -20,8 +20,9 @@ func TestZeroFieldFlagsCoverEveryPointerScalar(t *testing.T) {
 		switch rt.Kind() {
 		case reflect.Pointer:
 			if elem := rt.Elem(); elem.Kind() <= reflect.Complex128 || elem.Kind() == reflect.String {
-				// Label sources are restored by EmptyLabelSources.
-				if !onStack[fieldType] && path != "payload.Org.Metadata.Labels[].TranslationSourceRaw" {
+				// The payload restores these before returning the org.
+				if !onStack[fieldType] && path != "payload.Org.Metadata.Labels[].TranslationSourceRaw" &&
+					path != "payload.Org.SingleEmailRemaining" {
 					outside = append(outside, path)
 				}
 				return
@@ -114,6 +115,7 @@ func TestSplitCachePreservesZeroFieldFlags(t *testing.T) {
 	set(&nonZero, true)
 	unset := storage.Field{APIName: "Unset__c", Type: storage.FieldBoolean}
 	org := storage.NewOrgState()
+	org.SingleEmailRemaining = new(0)
 	org.Objects["Flags__c"] = storage.ObjectState{Definition: storage.ObjectDefinition{APIName: "Flags__c", Fields: map[string]storage.Field{
 		"Zero__c": zero, "Set__c": nonZero, "Unset__c": unset,
 	}}}
@@ -129,6 +131,9 @@ func TestSplitCachePreservesZeroFieldFlags(t *testing.T) {
 	got, err := ReadFreshRuntimeWithValidatedInput(root, SubdirTest, Version, entry.RuntimeABI, entry.RuntimeKey, proof)
 	if err != nil || got == nil {
 		t.Fatalf("fresh cache=%v err=%v", got, err)
+	}
+	if remaining := got.Org.SingleEmailRemaining; remaining == nil || *remaining != 0 {
+		t.Fatalf("sampled zero SingleEmail balance did not survive the split cache: %v", remaining)
 	}
 	fields := got.Org.Objects["Flags__c"].Definition.Fields
 	for name, want := range map[string]storage.Field{"Zero__c": zero, "Set__c": nonZero, "Unset__c": unset} {

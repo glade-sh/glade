@@ -1,0 +1,3 @@
+Native Tooling API class creation and readback from an owned Developer scratch org.
+Capture date 2026-12-02.
+The synthetic body reads hierarchy org defaults. Each class had its API omitted, supplied as null, or set to 20.0. Successful creates were read by unique name.

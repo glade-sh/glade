@@ -1,0 +1,7 @@
+@IsTest
+private class G2pIdentityNamedAPI {
+    @IsTest static void capture() {
+        // FIELD_MAP
+        System.assert(false, 'G2PID|' + bits);
+    }
+}

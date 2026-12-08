@@ -294,8 +294,8 @@ func readRESTQueryRegressionRows(t *testing.T) [][]string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 213 {
-		t.Fatalf("expected 212 native observations, got %d rows including header", len(rows))
+	if len(rows) != 585 {
+		t.Fatalf("expected 584 native observations, got %d rows including header", len(rows))
 	}
 	return rows[1:]
 }

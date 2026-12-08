@@ -1,0 +1,1 @@
+trigger GqTrig on Gq__c (before insert) { for (Gq__c g : Trigger.new) { g.addError(GpSave.chars(g.Name == 'bad' ? new List<Integer>{92,117,48,48,90,90} : new List<Integer>{92,117,117,48,48,52,49,92})); } }

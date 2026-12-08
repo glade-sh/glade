@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testreport"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -53,10 +54,10 @@ func TestRuntimeShapeSlicesNativeConformance(t *testing.T) {
 }
 
 func runRuntimeShapeSlicesNativeConformance(t *testing.T, mutate func(string, map[string]any)) {
-	runRuntimeShapeFixture(t, "testdata/conformance/runtime_shape_slices", "RuntimeShapeProbe", "RuntimeShapeTest", 32, 0, mutate)
+	runRuntimeShapeFixture(t, "testdata/conformance/runtime_shape_slices", "RuntimeShapeProbe", "RuntimeShapeTest", 32, 0, mutate, nativeAPIs50Through68()...)
 }
 
-func runRuntimeShapeFixture(t *testing.T, dir, probeClass, testClass string, perAPIRows, carryCount int, mutate func(string, map[string]any)) {
+func runRuntimeShapeFixture(t *testing.T, dir, probeClass, testClass string, perAPIRows, carryCount int, mutate func(string, map[string]any), apis ...string) {
 	t.Helper()
 	file, err := os.Open(filepath.Join(dir, "org.tsv"))
 	if err != nil {
@@ -70,7 +71,10 @@ func runRuntimeShapeFixture(t *testing.T, dir, probeClass, testClass string, per
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 2*perAPIRows+1 || strings.Join(rows[0], ",") != "source_api,route,method,observation" {
+	if len(apis) == 0 {
+		apis = []string{"62.0", "67.0"}
+	}
+	if len(rows) != len(apis)*perAPIRows+1 || strings.Join(rows[0], ",") != "source_api,route,method,observation" {
 		t.Fatal("incomplete native matrix")
 	}
 	nativeRoutes := map[string]bool{}
@@ -104,7 +108,7 @@ func runRuntimeShapeFixture(t *testing.T, dir, probeClass, testClass string, per
 		}
 		carries[key] = item
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(dir, "project")
@@ -138,6 +142,19 @@ func runRuntimeShapeFixture(t *testing.T, dir, probeClass, testClass string, per
 			}
 			request := newConformanceRunner(t, index, conformanceRunnerOptions{RequestRuntime: &runtime, Org: &org})
 			named := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
+			// Every test method gets a private test org while the class shares one project startup.
+			run := Run(index, Options{SelectedClasses: []string{testClass}, NoDiskCache: true, Parallelism: 1})
+			if len(run.Suites) != 1 {
+				t.Fatalf("observation discovery: %+v", run.Summary())
+			}
+			testResults := make(map[string]testreport.Case, len(run.Suites[0].Cases))
+			for _, result := range run.Suites[0].Cases {
+				method := result.MethodName
+				if _, duplicate := testResults[method]; duplicate || result.ClassName != testClass || !nativeRoutes[api+"/isTest/"+method] {
+					t.Fatalf("unexpected or duplicate test result: %s.%s", result.ClassName, method)
+				}
+				testResults[method] = result
+			}
 			seen := map[string]bool{}
 			for _, row := range rows[1:] {
 				if len(row) != 4 {
@@ -183,11 +200,10 @@ func runRuntimeShapeFixture(t *testing.T, dir, probeClass, testClass string, per
 								}
 							}
 						case "isTest":
-							run := Run(index, Options{SelectedClasses: []string{testClass}, SelectedMethod: method, NoDiskCache: true, Parallelism: 1})
-							if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
-								t.Fatalf("observation discovery: %+v", run.Summary())
+							result, ok := testResults[method]
+							if !ok {
+								t.Fatalf("missing native test method %s", method)
 							}
-							result := run.Suites[0].Cases[0]
 							if result.Problem == nil || !strings.HasSuffix(result.Problem.Type, "AssertException") {
 								t.Fatalf("missing assertion transport: %+v", result.Problem)
 							}

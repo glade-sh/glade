@@ -1,0 +1,1 @@
+public class SELF extends PARENT { public Boolean leaff = FramePrefs__c.getOrgDefaults() == null; public Boolean leafb; { leafb = FramePrefs__c.getOrgDefaults() == null; } public String leafBits() { return (basef ? '1' : '0')+(baseb ? '1' : '0')+(childf ? '1' : '0')+(childb ? '1' : '0')+(leaff ? '1' : '0')+(leafb ? '1' : '0'); } }

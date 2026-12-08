@@ -1,0 +1,48 @@
+Salesforce native run
+
+Source API versions: 67.0
+Captured at: 2026-12-04T05:06:25Z
+Observed outcomes: org.tsv
+
+Deployed GladeFinalSavepointCheck.cls at API 67.0 in the same fresh Developer
+scratch org. Submitted GladeFinalSavepointCheck.submit(); through Tooling
+Execute Anonymous. Polled AsyncApexJob by ApexClass.Name and JobType until the
+Queueable reached Failed at the 05:06:23 UTC poll with zero errors and ExtendedStatus
+"Not Serializable: System.Savepoint". The Future was Completed. A subsequent
+Account query found zero rows named Glade finalizer savepoint body.
+Deleted the scratch org and verified Deleted status in the Dev Hub.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-04T07:08:20Z, 2026-12-04T07:28:21Z
+Observed outcomes: org.tsv
+
+The sweep used one fresh Developer scratch org with an empty namespace. Each
+version deployed the original classes and verified ApexClass.ApiVersion. The
+two runs at each API used separate Tooling Execute Anonymous submissions.
+Before each run, all three fixture Account names had zero rows. Each submission
+added one Future and one Queueable for its class. Job and Account readback
+finished before the fixture Accounts were cleared for the next run.
+
+For GladeFinalSavepointCheck, SOQL read back the terminal Future and Queueable
+by ApexClass.Name and JobType, including the Queueable's NumberOfErrors and
+ExtendedStatus. The Account count covers the Glade finalizer savepoint body
+marker after both jobs reached their recorded status.
+
+The first data row is the original API 67.0 capture. The following 38 rows
+are in API order, first submission then repeat. The scratch deletion succeeded
+and the subsequent scratch-org lookup reported it missing.
+
+Earlier sweep, 2026-12-04T06:52:43Z to 2026-12-04T07:08:03Z
+
+A separate disposable org produced matching terminal
+fields and Account counts on both submissions at the other 18 APIs. At API
+59.0 the first readback still showed a queued Future. The following are its
+last readbacks before cleanup, with new jobs counted from each submission's
+baseline. A dash means that no new Queueable was present. The wrapper deleted
+this earlier scratch org and verified the lookup failed.
+
+run	new_futures	future_status	new_queueables	latest_new_queueable_status	body_accounts
+1	1	Queued	0	-	0
+2	1	Completed	1	Queued	0

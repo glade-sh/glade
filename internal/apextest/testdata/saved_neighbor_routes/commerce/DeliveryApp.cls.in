@@ -1,0 +1,17 @@
+@IsTest private class DeliveryAppVERSION {
+private static CartExtension.CartDeliveryGroup loaded(Boolean populated) {
+        Account buyer=new Account(Name='Delivery buyer'); insert buyer;
+        WebStore shop=new WebStore(Name='Delivery shop'); insert shop;
+        WebCart basket=new WebCart(Name='Delivery basket',AccountId=buyer.Id,WebStoreId=shop.Id,Status='Checkout'); insert basket;
+        CartDeliveryGroup data=new CartDeliveryGroup(Name='Delivery group',CartId=basket.Id);
+        if (populated) { data.DeliverToCountry='US'; data.DeliverToState='WA'; } insert data;
+        insert new CartItem(Name='Line',CartId=basket.Id,CartDeliveryGroupId=data.Id,Quantity=1,Type='Product');
+        return CartExtension.CartTestUtil.getCart(basket.Id).getCartDeliveryGroups().get(0);
+    }
+    @IsTest static void observe() {
+CartExtension.CartDeliveryGroup local=loaded(true); System.Address viaAddress=local.getDeliverToAddress();
+        String nil;
+        try { nil=DeliveryStateVERSION.state(loaded(false)); } catch (Exception e) {nil=e.getTypeName();}
+        System.assert(false, 'OBS|' + viaAddress.getState()+'|'+DeliveryStateVERSION.state(local)+'|'+nil);
+    }
+}

@@ -1,0 +1,2 @@
+2026-12-02 UTC. Salesforce CLI 2.159.7. One fresh Developer Edition scratch org with the P0 definition and no optional features. Deleted after capture; verified Deleted in ScratchOrgInfo and absent from ActiveScratchOrg.
+Additional class APIs: 50.0–61.0 and 63.0–66.0. Deployed the source62.cls assertion with a version-specific class name and matching class apiVersion. Deployment and test requests used API 68.0. All 16 verify methods passed with the field absent. Existing 62.0, 67.0 and 68.0 controls were retained.

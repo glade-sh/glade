@@ -614,3 +614,122 @@ func BenchmarkStrictHeapIndexedStaticAssertions(b *testing.B) {
 	}
 	b.ReportMetric(float64(m.heapCheck.walked)/float64(b.N), "walks/op")
 }
+
+// An exact walk opens a new pricing window. A binding proved reachable
+// through the iterable in the old window needs a fresh proof in the new one.
+func TestStrictHeapFullWalkExpiresLoopBinding(t *testing.T) {
+	m := armedStrictMachine(t, "List<Account> rows = new List<Account>{new Account(Name='first')};")
+	rows := m.Globals["rows"]
+	row := rows.List[0]
+	m.Globals["row"] = row
+	m.noteHeapLoopBinding("row", ir.Expr{Kind: ir.ExprVariable, Name: "rows"}, rows, row, 0)
+	if !m.heapLoopBound("row", row) {
+		t.Fatal("enhanced for did not record the binding")
+	}
+
+	// The row is now reachable only through the loop variable.
+	delete(m.Globals, "rows")
+	m.heapSizeAndArm()
+	if m.heapLoopBound("row", row) {
+		t.Fatal("exact walk retained a loop binding from the previous window")
+	}
+}
+
+// Characterize publication into a list held by a class method or trigger.
+// The direct row alias forces the chunk publisher onto its per-row path.
+// The two updates occupy nonadjacent slots in the opposite order to the input.
+// Field writes can use the disjoint-loop shortcut in the class method. The
+// trigger context has other live roots, so it uses ordinary field writeback.
+// Both frames can publish the DML results through the direct slot index.
+func TestStrictHeapRecordPublicationInFrames(t *testing.T) {
+	const api = "67.0"
+	body := compileHeapReviewProbe(t, api, `
+List<Account> rows = new List<Account>();
+for (Integer i = 0; i < 32; i++) rows.add(new Account(Name='row' + i));
+Integer n = 0;
+for (Account row : rows) {
+    row.Description = 'slot' + n;
+    n++;
+}
+Account direct = rows[7];
+Database.SaveResult[] saved = Database.insert(new List<SObject>{
+    rows[31], direct, new Contact(LastName='other')
+}, false);
+System.assertEquals(3, saved.size());
+for (Database.SaveResult r : saved) System.assert(r.isSuccess(), String.valueOf(r.getErrors()));
+System.assertNotEquals(null, saved[0].getId());
+System.assertNotEquals(null, saved[1].getId());
+System.assertNotEquals(saved[0].getId(), saved[1].getId());
+System.assertEquals(saved[1].getId(), direct.Id);
+System.assertEquals(32, rows.size());
+for (Integer i = 0; i < rows.size(); i++) {
+    System.assertEquals('row' + i, rows[i].Name);
+    System.assertEquals('slot' + i, rows[i].Description);
+    if (i == 31) System.assertEquals(saved[0].getId(), rows[i].Id);
+    else if (i == 7) System.assertEquals(saved[1].getId(), rows[i].Id);
+    else System.assertEquals(null, rows[i].Id);
+}
+for (Account row : rows) {
+    System.debug('bound');
+    rows = null;
+    System.debug('published');
+    break;
+}
+`)
+	for _, frame := range []string{"class", "trigger"} {
+		t.Run(frame, func(t *testing.T) {
+			m := New(nil)
+			m.SetOrg(strictHeapChildLoopOrg(t))
+			m.SetLimitMode(LimitModeStrict)
+			// A VM with an exhausted split-backing registry must publish
+			// field writes even if the row's own backing stayed in place.
+			m.splitBackingAll = true
+			// Observe the binding in the live frame on both sides of the exact
+			// walk, before leaving the loop would discard it independently.
+			var bound Value
+			var walks int
+			m.SetDebugOutputSink(func(event DebugEvent) {
+				switch event.Message {
+				case "bound":
+					bound = m.Globals["row"]
+					walks = m.heapCheck.walked
+					if !m.heapLoopBound("row", bound) {
+						t.Fatal("enhanced for did not record the binding")
+					}
+				case "published":
+					if bound.Ref == 0 || m.Globals["row"].Ref != bound.Ref || m.heapCheck.walked <= walks {
+						t.Fatal("expected an exact walk with the same row still bound")
+					}
+					if m.heapLoopBound("row", bound) {
+						t.Fatal("exact walk retained the live frame's previous loop binding")
+					}
+				}
+			})
+			// A before-insert trigger makes the mixed insert publish each
+			// object chunk separately, while the enclosing frame is live.
+			if err := m.RegisterTrigger(Trigger{Name: "AccountInsert", Object: "Account", Timing: "before", Operation: "insert", APIVersion: api}); err != nil {
+				t.Fatal(err)
+			}
+			entry := "Publication.run();"
+			if frame == "class" {
+				if err := m.RegisterClass(Class{Name: "Publication", Methods: map[string]Method{
+					"run": {IsStatic: true, Access: "public", ReturnType: "void", APIVersion: api, Program: body},
+				}}); err != nil {
+					t.Fatal(err)
+				}
+			} else {
+				if err := m.RegisterTrigger(Trigger{Name: "AccountUpdate", Object: "Account", Timing: "before", Operation: "update", APIVersion: api, Program: body}); err != nil {
+					t.Fatal(err)
+				}
+				entry = "Account a = new Account(Name='entry'); insert a; update a;"
+			}
+			result, err := m.Execute(compileHeapReviewProbe(t, api, entry))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(strings.Join(result.Debug, "\n"), "published") {
+				t.Fatal("frame did not finish publication checks")
+			}
+		})
+	}
+}

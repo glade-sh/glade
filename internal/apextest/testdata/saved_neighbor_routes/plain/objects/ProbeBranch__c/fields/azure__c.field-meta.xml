@@ -1,0 +1,1 @@
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>azure__c</fullName><label>azure</label><deleteConstraint>SetNull</deleteConstraint><referenceTo>ProbeParent__c</referenceTo><relationshipLabel>azure</relationshipLabel><relationshipName>azureItems</relationshipName><type>Lookup</type></CustomField>

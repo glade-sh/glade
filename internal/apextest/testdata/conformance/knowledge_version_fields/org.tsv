@@ -29,3 +29,81 @@ api	route	case	result
 60.0	describe	KnowledgeArticle.IsGeneratedByLlm	true
 57.0	soql	Knowledge__kav.NextReviewDate	ERROR|No such column 'NextReviewDate' on entity 'Knowledge__kav'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
 58.0	soql	Knowledge__kav.NextReviewDate	OK|ROWS=0
+50.0	describe	KnowledgeArticle.IsGeneratedByLlm	false
+50.0	describe	KnowledgeArticleVersion.LargeLanguageModel	false
+50.0	describe	KnowledgeArticleVersion.NextReviewDate	false
+50.0	describe	Knowledge__kav.LargeLanguageModel	false
+50.0	describe	Knowledge__kav.NextReviewDate	false
+50.0	soql	Knowledge__kav.NextReviewDate	ERROR|No such column 'NextReviewDate' on entity 'Knowledge__kav'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+51.0	describe	KnowledgeArticle.IsGeneratedByLlm	false
+51.0	describe	KnowledgeArticleVersion.LargeLanguageModel	false
+51.0	describe	KnowledgeArticleVersion.NextReviewDate	false
+51.0	describe	Knowledge__kav.LargeLanguageModel	false
+51.0	describe	Knowledge__kav.NextReviewDate	false
+51.0	soql	Knowledge__kav.NextReviewDate	ERROR|No such column 'NextReviewDate' on entity 'Knowledge__kav'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+52.0	describe	KnowledgeArticle.IsGeneratedByLlm	false
+52.0	describe	KnowledgeArticleVersion.LargeLanguageModel	false
+52.0	describe	KnowledgeArticleVersion.NextReviewDate	false
+52.0	describe	Knowledge__kav.LargeLanguageModel	false
+52.0	describe	Knowledge__kav.NextReviewDate	false
+52.0	soql	Knowledge__kav.NextReviewDate	ERROR|No such column 'NextReviewDate' on entity 'Knowledge__kav'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+53.0	describe	KnowledgeArticle.IsGeneratedByLlm	false
+53.0	describe	KnowledgeArticleVersion.LargeLanguageModel	false
+53.0	describe	KnowledgeArticleVersion.NextReviewDate	false
+53.0	describe	Knowledge__kav.LargeLanguageModel	false
+53.0	describe	Knowledge__kav.NextReviewDate	false
+53.0	soql	Knowledge__kav.NextReviewDate	ERROR|No such column 'NextReviewDate' on entity 'Knowledge__kav'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+54.0	describe	KnowledgeArticle.IsGeneratedByLlm	false
+54.0	describe	KnowledgeArticleVersion.LargeLanguageModel	false
+54.0	describe	KnowledgeArticleVersion.NextReviewDate	false
+54.0	describe	Knowledge__kav.LargeLanguageModel	false
+54.0	describe	Knowledge__kav.NextReviewDate	false
+54.0	soql	Knowledge__kav.NextReviewDate	ERROR|No such column 'NextReviewDate' on entity 'Knowledge__kav'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+55.0	describe	KnowledgeArticle.IsGeneratedByLlm	false
+55.0	describe	KnowledgeArticleVersion.LargeLanguageModel	false
+55.0	describe	KnowledgeArticleVersion.NextReviewDate	false
+55.0	describe	Knowledge__kav.LargeLanguageModel	false
+55.0	describe	Knowledge__kav.NextReviewDate	false
+55.0	soql	Knowledge__kav.NextReviewDate	ERROR|No such column 'NextReviewDate' on entity 'Knowledge__kav'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+56.0	describe	KnowledgeArticle.IsGeneratedByLlm	false
+56.0	describe	KnowledgeArticleVersion.LargeLanguageModel	false
+56.0	describe	KnowledgeArticleVersion.NextReviewDate	false
+56.0	describe	Knowledge__kav.LargeLanguageModel	false
+56.0	describe	Knowledge__kav.NextReviewDate	false
+56.0	soql	Knowledge__kav.NextReviewDate	ERROR|No such column 'NextReviewDate' on entity 'Knowledge__kav'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+63.0	describe	KnowledgeArticle.IsGeneratedByLlm	true
+63.0	describe	KnowledgeArticleVersion.LargeLanguageModel	true
+63.0	describe	KnowledgeArticleVersion.NextReviewDate	true
+63.0	describe	Knowledge__kav.LargeLanguageModel	true
+63.0	describe	Knowledge__kav.NextReviewDate	true
+63.0	soql	Knowledge__kav.NextReviewDate	OK|ROWS=0
+64.0	describe	KnowledgeArticle.IsGeneratedByLlm	true
+64.0	describe	KnowledgeArticleVersion.LargeLanguageModel	true
+64.0	describe	KnowledgeArticleVersion.NextReviewDate	true
+64.0	describe	Knowledge__kav.LargeLanguageModel	true
+64.0	describe	Knowledge__kav.NextReviewDate	true
+64.0	soql	Knowledge__kav.NextReviewDate	OK|ROWS=0
+65.0	describe	KnowledgeArticle.IsGeneratedByLlm	true
+65.0	describe	KnowledgeArticleVersion.LargeLanguageModel	true
+65.0	describe	KnowledgeArticleVersion.NextReviewDate	true
+65.0	describe	Knowledge__kav.LargeLanguageModel	true
+65.0	describe	Knowledge__kav.NextReviewDate	true
+65.0	soql	Knowledge__kav.NextReviewDate	OK|ROWS=0
+66.0	describe	KnowledgeArticle.IsGeneratedByLlm	true
+66.0	describe	KnowledgeArticleVersion.LargeLanguageModel	true
+66.0	describe	KnowledgeArticleVersion.NextReviewDate	true
+66.0	describe	Knowledge__kav.LargeLanguageModel	true
+66.0	describe	Knowledge__kav.NextReviewDate	true
+66.0	soql	Knowledge__kav.NextReviewDate	OK|ROWS=0
+67.0	describe	KnowledgeArticle.IsGeneratedByLlm	true
+67.0	describe	KnowledgeArticleVersion.LargeLanguageModel	true
+67.0	describe	KnowledgeArticleVersion.NextReviewDate	true
+67.0	describe	Knowledge__kav.LargeLanguageModel	true
+67.0	describe	Knowledge__kav.NextReviewDate	true
+67.0	soql	Knowledge__kav.NextReviewDate	OK|ROWS=0
+68.0	describe	KnowledgeArticle.IsGeneratedByLlm	true
+68.0	describe	KnowledgeArticleVersion.LargeLanguageModel	true
+68.0	describe	KnowledgeArticleVersion.NextReviewDate	true
+68.0	describe	Knowledge__kav.LargeLanguageModel	true
+68.0	describe	Knowledge__kav.NextReviewDate	true
+68.0	soql	Knowledge__kav.NextReviewDate	OK|ROWS=0

@@ -4,4 +4,12 @@ Rows 2–13 of `org.tsv` record anonymous Apex observations at source and transp
 
 The 62.0 rows show that explicit NULLS clauses are ignored for this shape; the 67.0 rows show that they are honored. This does not establish behavior for unlisted values, missing metadata, or source versions other than 62.0 and 67.0. Source APIs 63–66 were not captured, so the runtime applies the restricted-picklist legacy policy at source 62 only.
 
-Follow-up: source_policy/org.tsv and source_policy/native-run.md capture the intervening source APIs. Source 63–65 agrees with 62; source 66 agrees with 67, including mixed transport-67 controls and named tests. The earlier uncaptured-version limitation above is superseded only for those captured shapes.
+Follow-up: source_policy/org.tsv and source_policy/RUN-FACTS.txt capture the intervening source APIs. Source 63–65 agrees with 62; source 66 agrees with 67, including mixed transport-67 controls and named tests. The earlier uncaptured-version limitation above is superseded only for those captured shapes.
+
+The source-policy recapture covers all source APIs 50.0 through 68.0. The ungranted field stopped the setup insert at sources 67.0 and 68.0. See source_policy/RUN-FACTS.txt for the route outcomes and capture details.
+
+2026-12-02. Salesforce CLI 2.159.7. One fresh Developer scratch org was shared across the capture. Dev Hub deletion was verified.
+
+Added 102 rows at APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+
+The capture deployed the owned OrderingItem__c metadata and granted access to Rank__c. Anonymous Apex inserted Zulu, Alpha, Middle and null, then ran all six ORDER BY clauses using Id as the secondary key. The API 62 control reproduced the existing rows. APIs 50 through 65 show the legacy restricted-picklist null order. APIs 66 through 68 honor the explicit null ordering.

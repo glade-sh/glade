@@ -1,0 +1,989 @@
+id	api	route	members	setup	expression	expected
+control	60.0	saved-test		Object obj = 'one';	obj instanceof String	pass
+nested	60.0	saved-test	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	Operation instanceof is always true since an instance of List<Probe.Sub> is always an instance of System.Iterable<Probe.Base>
+list-string	60.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	60.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	60.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	60.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	60.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	60.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	60.0	saved-test		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	60.0	saved-test		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	60.0	saved-test		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	60.0	saved-test		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	60.0	saved-test		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	60.0	saved-test		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	60.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	60.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	60.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	60.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	60.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	60.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	60.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	60.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	60.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	60.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	60.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	60.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	60.0	saved-class		Object obj = 'one';	obj instanceof String	pass
+nested	60.0	saved-class	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	Operation instanceof is always true since an instance of List<Probe.Sub> is always an instance of System.Iterable<Probe.Base>
+list-string	60.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	60.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	60.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	60.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	60.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	60.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	60.0	saved-class		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	60.0	saved-class		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	60.0	saved-class		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	60.0	saved-class		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	60.0	saved-class		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	60.0	saved-class		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	60.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	60.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	60.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	60.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	60.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	60.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	60.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	60.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	60.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	60.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	60.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	60.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	61.0	saved-test		Object obj = 'one';	obj instanceof String	pass
+nested	61.0	saved-test	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	Operation instanceof is always true since an instance of List<Probe.Sub> is always an instance of System.Iterable<Probe.Base>
+list-string	61.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	61.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	61.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	61.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	61.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	61.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	61.0	saved-test		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	61.0	saved-test		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	61.0	saved-test		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	61.0	saved-test		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	61.0	saved-test		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	61.0	saved-test		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	61.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	61.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	61.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	61.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	61.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	61.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	61.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	61.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	61.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	61.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	61.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	61.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	61.0	saved-class		Object obj = 'one';	obj instanceof String	pass
+nested	61.0	saved-class	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	Operation instanceof is always true since an instance of List<Probe.Sub> is always an instance of System.Iterable<Probe.Base>
+list-string	61.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	61.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	61.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	61.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	61.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	61.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	61.0	saved-class		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	61.0	saved-class		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	61.0	saved-class		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	61.0	saved-class		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	61.0	saved-class		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	61.0	saved-class		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	61.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	61.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	61.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	61.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	61.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	61.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	61.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	61.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	61.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	61.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	61.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	61.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	62.0	saved-test		Object obj = 'one';	obj instanceof String	pass
+nested	62.0	saved-test	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	Operation instanceof is always true since an instance of List<Probe.Sub> is always an instance of System.Iterable<Probe.Base>
+list-string	62.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	62.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	62.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	62.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	62.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	62.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	62.0	saved-test		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	62.0	saved-test		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	62.0	saved-test		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	62.0	saved-test		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	62.0	saved-test		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	62.0	saved-test		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	62.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	62.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	62.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	62.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	62.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	62.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	62.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	62.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	62.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	62.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	62.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	62.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	62.0	saved-class		Object obj = 'one';	obj instanceof String	pass
+nested	62.0	saved-class	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	Operation instanceof is always true since an instance of List<Probe.Sub> is always an instance of System.Iterable<Probe.Base>
+list-string	62.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	62.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	62.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	62.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	62.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	62.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	62.0	saved-class		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	62.0	saved-class		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	62.0	saved-class		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	62.0	saved-class		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	62.0	saved-class		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	62.0	saved-class		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	62.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	62.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	62.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	62.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	62.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	62.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	62.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	62.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	62.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	62.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	62.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	62.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	63.0	saved-test		Object obj = 'one';	obj instanceof String	pass
+nested	63.0	saved-test	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	Operation instanceof is always true since an instance of List<Probe.Sub> is always an instance of System.Iterable<Probe.Base>
+list-string	63.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	63.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	63.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	63.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	63.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	63.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	63.0	saved-test		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	63.0	saved-test		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	63.0	saved-test		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	63.0	saved-test		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	63.0	saved-test		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	63.0	saved-test		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	63.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	63.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	63.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	63.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	63.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	63.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	63.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	63.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	63.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	63.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	63.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	63.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	63.0	saved-class		Object obj = 'one';	obj instanceof String	pass
+nested	63.0	saved-class	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	Operation instanceof is always true since an instance of List<Probe.Sub> is always an instance of System.Iterable<Probe.Base>
+list-string	63.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	63.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	63.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	63.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	63.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	63.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	63.0	saved-class		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	63.0	saved-class		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	63.0	saved-class		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	63.0	saved-class		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	63.0	saved-class		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	63.0	saved-class		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	63.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	63.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	63.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	63.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	63.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	63.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	63.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	63.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	63.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	63.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	63.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	63.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	64.0	saved-test		Object obj = 'one';	obj instanceof String	pass
+nested	64.0	saved-test	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	Operation instanceof is always true since an instance of List<Probe.Sub> is always an instance of System.Iterable<Probe.Base>
+list-string	64.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	64.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	64.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	64.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	64.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	64.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	64.0	saved-test		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	64.0	saved-test		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	64.0	saved-test		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	64.0	saved-test		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	64.0	saved-test		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	64.0	saved-test		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	64.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	64.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	64.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	64.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	64.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	64.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	64.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	64.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	64.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	64.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	64.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	64.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	64.0	saved-class		Object obj = 'one';	obj instanceof String	pass
+nested	64.0	saved-class	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	Operation instanceof is always true since an instance of List<Probe.Sub> is always an instance of System.Iterable<Probe.Base>
+list-string	64.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	64.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	64.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	64.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	64.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	64.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	64.0	saved-class		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	64.0	saved-class		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	64.0	saved-class		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	64.0	saved-class		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	64.0	saved-class		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	64.0	saved-class		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	64.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	64.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	64.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	64.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	64.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	64.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	64.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	64.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	64.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	64.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	64.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	64.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	65.0	saved-test		Object obj = 'one';	obj instanceof String	pass
+nested	65.0	saved-test	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	Operation instanceof is always true since an instance of List<Probe.Sub> is always an instance of System.Iterable<Probe.Base>
+list-string	65.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	65.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	65.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	65.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	65.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	65.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	65.0	saved-test		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	65.0	saved-test		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	65.0	saved-test		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	65.0	saved-test		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	65.0	saved-test		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	65.0	saved-test		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	65.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	65.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	65.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	65.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	65.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	65.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	65.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	65.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	65.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	65.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	65.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	65.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	65.0	saved-class		Object obj = 'one';	obj instanceof String	pass
+nested	65.0	saved-class	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	Operation instanceof is always true since an instance of List<Probe.Sub> is always an instance of System.Iterable<Probe.Base>
+list-string	65.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	65.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	65.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	65.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	65.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	65.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	65.0	saved-class		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	65.0	saved-class		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	65.0	saved-class		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	65.0	saved-class		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	65.0	saved-class		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	65.0	saved-class		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	65.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	65.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	65.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	65.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	65.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	65.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	65.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	65.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	65.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	65.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	65.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	65.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	66.0	saved-test		Object obj = 'one';	obj instanceof String	pass
+nested	66.0	saved-test	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	Operation instanceof is always true since an instance of List<Probe.Sub> is always an instance of System.Iterable<Probe.Base>
+list-string	66.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	66.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	66.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	66.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	66.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	66.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	66.0	saved-test		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	66.0	saved-test		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	66.0	saved-test		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	66.0	saved-test		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	66.0	saved-test		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	66.0	saved-test		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	66.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	66.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	66.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	66.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	66.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	66.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	66.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	66.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	66.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	66.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	66.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	66.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	66.0	saved-class		Object obj = 'one';	obj instanceof String	pass
+nested	66.0	saved-class	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	Operation instanceof is always true since an instance of List<Probe.Sub> is always an instance of System.Iterable<Probe.Base>
+list-string	66.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	66.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	66.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	66.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	66.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	66.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	66.0	saved-class		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	66.0	saved-class		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	66.0	saved-class		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	66.0	saved-class		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	66.0	saved-class		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	66.0	saved-class		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	66.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	66.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	66.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	66.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	66.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	66.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	66.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	66.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	66.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	66.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	66.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	66.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	67.0	saved-test		Object obj = 'one';	obj instanceof String	pass
+nested	67.0	saved-test	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	Operation instanceof is always true since an instance of List<Probe.Sub> is always an instance of System.Iterable<Probe.Base>
+list-string	67.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	67.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	67.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	67.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	67.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	67.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	67.0	saved-test		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	67.0	saved-test		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	67.0	saved-test		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	67.0	saved-test		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	67.0	saved-test		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	67.0	saved-test		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	67.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	67.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	67.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	67.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	67.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	67.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	67.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	67.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	67.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	67.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	67.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	67.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	67.0	saved-class		Object obj = 'one';	obj instanceof String	pass
+nested	67.0	saved-class	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	Operation instanceof is always true since an instance of List<Probe.Sub> is always an instance of System.Iterable<Probe.Base>
+list-string	67.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	67.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	67.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	67.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	67.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	67.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	67.0	saved-class		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	67.0	saved-class		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	67.0	saved-class		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	67.0	saved-class		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	67.0	saved-class		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	67.0	saved-class		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	67.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	67.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	67.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	67.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	67.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	67.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	67.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	67.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	67.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	67.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	67.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	67.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	68.0	saved-test		Object obj = 'one';	obj instanceof String	pass
+nested	68.0	saved-test	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	Operation instanceof is always true since an instance of List<Probe.Sub> is always an instance of System.Iterable<Probe.Base>
+list-string	68.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	68.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	68.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	68.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	68.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	68.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	68.0	saved-test		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	68.0	saved-test		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	68.0	saved-test		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	68.0	saved-test		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	68.0	saved-test		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	68.0	saved-test		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	68.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	68.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	68.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	68.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	68.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	68.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	68.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	68.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	68.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	68.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	68.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	68.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	68.0	saved-class		Object obj = 'one';	obj instanceof String	pass
+nested	68.0	saved-class	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	Operation instanceof is always true since an instance of List<Probe.Sub> is always an instance of System.Iterable<Probe.Base>
+list-string	68.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	68.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	68.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	68.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	68.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	68.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	68.0	saved-class		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	68.0	saved-class		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	68.0	saved-class		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	68.0	saved-class		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	68.0	saved-class		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	68.0	saved-class		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	68.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	68.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	68.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	68.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	68.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	68.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	68.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	68.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	68.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	68.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	68.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	68.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	50.0	saved-test		Object obj = 'one';	obj instanceof String	pass
+nested	50.0	saved-test	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	50.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	50.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	50.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	50.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+set-object	50.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+set-raw	50.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	50.0	saved-test		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	50.0	saved-test		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	50.0	saved-test		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	50.0	saved-test		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	50.0	saved-test		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	50.0	saved-test		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	50.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	50.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	50.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	50.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	50.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	50.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	50.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	50.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	50.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	50.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	50.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	50.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	50.0	saved-class		Object obj = 'one';	obj instanceof String	pass
+nested	50.0	saved-class	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	50.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	50.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	50.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	50.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+set-object	50.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+set-raw	50.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	50.0	saved-class		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	50.0	saved-class		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	50.0	saved-class		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	50.0	saved-class		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	50.0	saved-class		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	50.0	saved-class		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	50.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	50.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	50.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	50.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	50.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	50.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	50.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	50.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	50.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	50.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	50.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	50.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	51.0	saved-test		Object obj = 'one';	obj instanceof String	pass
+nested	51.0	saved-test	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	51.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	51.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	51.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	51.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+set-object	51.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+set-raw	51.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	51.0	saved-test		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	51.0	saved-test		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	51.0	saved-test		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	51.0	saved-test		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	51.0	saved-test		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	51.0	saved-test		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	51.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	51.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	51.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	51.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	51.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	51.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	51.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	51.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	51.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	51.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	51.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	51.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	51.0	saved-class		Object obj = 'one';	obj instanceof String	pass
+nested	51.0	saved-class	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	51.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	51.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	51.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	51.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+set-object	51.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+set-raw	51.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	51.0	saved-class		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	51.0	saved-class		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	51.0	saved-class		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	51.0	saved-class		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	51.0	saved-class		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	51.0	saved-class		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	51.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	51.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	51.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	51.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	51.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	51.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	51.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	51.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	51.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	51.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	51.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	51.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	52.0	saved-test		Object obj = 'one';	obj instanceof String	pass
+nested	52.0	saved-test	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	52.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	52.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	52.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	52.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+set-object	52.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+set-raw	52.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	52.0	saved-test		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	52.0	saved-test		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	52.0	saved-test		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	52.0	saved-test		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	52.0	saved-test		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	52.0	saved-test		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	52.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	52.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	52.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	52.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	52.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	52.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	52.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	52.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	52.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	52.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	52.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	52.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	52.0	saved-class		Object obj = 'one';	obj instanceof String	pass
+nested	52.0	saved-class	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	52.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	52.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	52.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	52.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+set-object	52.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+set-raw	52.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	52.0	saved-class		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	52.0	saved-class		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	52.0	saved-class		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	52.0	saved-class		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	52.0	saved-class		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	52.0	saved-class		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	52.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	52.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	52.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	52.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	52.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	52.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	52.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	52.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	52.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	52.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	52.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	52.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	53.0	saved-test		Object obj = 'one';	obj instanceof String	pass
+nested	53.0	saved-test	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	53.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	53.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	53.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	53.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+set-object	53.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+set-raw	53.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	53.0	saved-test		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	53.0	saved-test		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	53.0	saved-test		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	53.0	saved-test		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	53.0	saved-test		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	53.0	saved-test		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	53.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	53.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	53.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	53.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	53.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	53.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	53.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	53.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	53.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	53.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	53.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	53.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	53.0	saved-class		Object obj = 'one';	obj instanceof String	pass
+nested	53.0	saved-class	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	53.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	53.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	53.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	53.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+set-object	53.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+set-raw	53.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	53.0	saved-class		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	53.0	saved-class		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	53.0	saved-class		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	53.0	saved-class		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	53.0	saved-class		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	53.0	saved-class		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	53.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	53.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	53.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	53.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	53.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	53.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	53.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	53.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	53.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	53.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	53.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	53.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	54.0	saved-test		Object obj = 'one';	obj instanceof String	pass
+nested	54.0	saved-test	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	54.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	54.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	54.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	54.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+set-object	54.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+set-raw	54.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	54.0	saved-test		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	54.0	saved-test		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	54.0	saved-test		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	54.0	saved-test		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	54.0	saved-test		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	54.0	saved-test		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	54.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	54.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	54.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	54.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	54.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	54.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	54.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	54.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	54.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	54.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	54.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	54.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	54.0	saved-class		Object obj = 'one';	obj instanceof String	pass
+nested	54.0	saved-class	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	54.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	54.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	54.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	54.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+set-object	54.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+set-raw	54.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	54.0	saved-class		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	54.0	saved-class		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	54.0	saved-class		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	54.0	saved-class		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	54.0	saved-class		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	54.0	saved-class		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	54.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	54.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	54.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	54.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	54.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	54.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	54.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	54.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	54.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	54.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	54.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	54.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	55.0	saved-test		Object obj = 'one';	obj instanceof String	pass
+nested	55.0	saved-test	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	55.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	55.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	55.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	55.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+set-object	55.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+set-raw	55.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	55.0	saved-test		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	55.0	saved-test		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	55.0	saved-test		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	55.0	saved-test		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	55.0	saved-test		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	55.0	saved-test		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	55.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	55.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	55.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	55.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	55.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	55.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	55.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	55.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	55.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	55.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	55.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	55.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	55.0	saved-class		Object obj = 'one';	obj instanceof String	pass
+nested	55.0	saved-class	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	55.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	55.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	55.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	55.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+set-object	55.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+set-raw	55.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	55.0	saved-class		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	55.0	saved-class		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	55.0	saved-class		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	55.0	saved-class		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	55.0	saved-class		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	55.0	saved-class		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	55.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	55.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	55.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	55.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	55.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	55.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	55.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	55.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	55.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	55.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	55.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	55.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	56.0	saved-test		Object obj = 'one';	obj instanceof String	pass
+nested	56.0	saved-test	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	56.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	56.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	56.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	56.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+set-object	56.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+set-raw	56.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	56.0	saved-test		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	56.0	saved-test		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	56.0	saved-test		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	56.0	saved-test		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	56.0	saved-test		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	56.0	saved-test		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	56.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	56.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	56.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	56.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	56.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	56.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	56.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	56.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	56.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	56.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	56.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	56.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	56.0	saved-class		Object obj = 'one';	obj instanceof String	pass
+nested	56.0	saved-class	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	56.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	56.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	56.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	56.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+set-object	56.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+set-raw	56.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	56.0	saved-class		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	56.0	saved-class		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	56.0	saved-class		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	56.0	saved-class		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	56.0	saved-class		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	56.0	saved-class		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	56.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	56.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	56.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	56.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	56.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	56.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	56.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	56.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	56.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	56.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	56.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	56.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	57.0	saved-test		Object obj = 'one';	obj instanceof String	pass
+nested	57.0	saved-test	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	57.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	57.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	57.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	57.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+set-object	57.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+set-raw	57.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	57.0	saved-test		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	57.0	saved-test		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	57.0	saved-test		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	57.0	saved-test		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	57.0	saved-test		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	57.0	saved-test		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	57.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	57.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	57.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	57.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	57.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	57.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	57.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	57.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	57.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	57.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	57.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	57.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	57.0	saved-class		Object obj = 'one';	obj instanceof String	pass
+nested	57.0	saved-class	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	57.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	57.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	57.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	57.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+set-object	57.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+set-raw	57.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	57.0	saved-class		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	57.0	saved-class		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	57.0	saved-class		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	57.0	saved-class		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	57.0	saved-class		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	57.0	saved-class		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	57.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	57.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	57.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	57.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	57.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	57.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	57.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	57.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	57.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	57.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	57.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	57.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	58.0	saved-test		Object obj = 'one';	obj instanceof String	pass
+nested	58.0	saved-test	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	58.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	58.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	58.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	58.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	58.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	58.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	58.0	saved-test		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	58.0	saved-test		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	58.0	saved-test		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	58.0	saved-test		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	58.0	saved-test		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	58.0	saved-test		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	58.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	58.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	58.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	58.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	58.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	58.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	58.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	58.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	58.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	58.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	58.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	58.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	58.0	saved-class		Object obj = 'one';	obj instanceof String	pass
+nested	58.0	saved-class	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	58.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	58.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	58.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	58.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	58.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	58.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	58.0	saved-class		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	58.0	saved-class		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	58.0	saved-class		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	58.0	saved-class		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	58.0	saved-class		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	58.0	saved-class		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	58.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	58.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	58.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	58.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	58.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	58.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	58.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	58.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	58.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	58.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	58.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	58.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	59.0	saved-test		Object obj = 'one';	obj instanceof String	pass
+nested	59.0	saved-test	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	59.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	59.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	59.0	saved-test		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	59.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	59.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	59.0	saved-test		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	59.0	saved-test		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	59.0	saved-test		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	59.0	saved-test		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	59.0	saved-test		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	59.0	saved-test		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	59.0	saved-test		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	59.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	59.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	59.0	saved-test		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	59.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	59.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	59.0	saved-test	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	59.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	59.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	59.0	saved-test	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	59.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	59.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	59.0	saved-test	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+control	59.0	saved-class		Object obj = 'one';	obj instanceof String	pass
+nested	59.0	saved-class	public virtual class Base {} public class Sub extends Base {}	List<Sub> xs = new List<Sub>();	xs instanceof Iterable<Base>	System.AssertException: Assertion Failed: OBS=true
+list-string	59.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+list-object	59.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+list-raw	59.0	saved-class		Object obj = new List<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+set-string	59.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+set-object	59.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+set-raw	59.0	saved-class		Object obj = new Set<String>{'one'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+string-string	59.0	saved-class		Object obj = 'one';	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+string-object	59.0	saved-class		Object obj = 'one';	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+string-raw	59.0	saved-class		Object obj = 'one';	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+integer-string	59.0	saved-class		Object obj = 17;	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+integer-object	59.0	saved-class		Object obj = 17;	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+integer-raw	59.0	saved-class		Object obj = 17;	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+map-string	59.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+map-object	59.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+map-raw	59.0	saved-class		Object obj = new Map<String, String>{'one' => 'two'};	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+plain-string	59.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=false
+plain-object	59.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=false
+plain-raw	59.0	saved-class	public class Plain {}	Object obj = new Plain();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-string	59.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-object	59.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-raw	59.0	saved-class	public class Strings implements Iterable<String> { public Iterator<String> iterator() { return new List<String>().iterator(); } }	Object obj = new Strings();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable
+custom-objects-string	59.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<String>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-object	59.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable<Object>	System.AssertException: Assertion Failed: OBS=true
+custom-objects-raw	59.0	saved-class	public class Objects implements Iterable<Object> { public Iterator<Object> iterator() { return new List<Object>().iterator(); } }	Object obj = new Objects();	obj instanceof Iterable	No type arguments provided for a parameterized type: System.Iterable

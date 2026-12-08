@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math/big"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -338,9 +340,19 @@ func (vm *VM) invokeUIAction(framework, className, methodName string, params map
 		defer recoverLWCGetterStackFailure(&out, &err)
 		out.ReturnValue = vm.lwcJSONFromValue(value)
 	} else {
-		out.ReturnValue = plainUIJSON(jsonFromValue(value, false))
+		out.ReturnValue = auraActionReturnValue(value, method.APIVersion)
 	}
 	return out, nil
+}
+
+func auraActionReturnValue(value Value, api string) any {
+	if value.Kind == ValueObject && value.Type == "Database.PaginationCursor" && value.nativePaginationCursor &&
+		(apexversion.Range{Since: 50, Until: 69}).Allows(api) {
+		// A 12-character base-62 suffix fits the full cursor reference.
+		suffix := new(big.Int).SetUint64(value.Ref).Text(62)
+		return map[string]any{"queryId": fmt.Sprintf("%s%012s", cursorQueryIDPrefix, suffix)}
+	}
+	return plainUIJSON(jsonFromValue(value, false))
 }
 
 func (vm *VM) resolveUIAction(className, methodName string, params map[string]any, lwc bool) (Method, []Value, error) {
@@ -352,6 +364,10 @@ func (vm *VM) resolveUIAction(className, methodName string, params map[string]an
 		candidates = append(candidates, vm.registeredFolded(strings.ToLower(className+"."+methodName))...)
 	}
 	sort.SliceStable(candidates, func(i, j int) bool { return uiMethodSignature(candidates[i]) < uiMethodSignature(candidates[j]) })
+	// Project runtimes can register the same declaration through both the
+	// class and the method table. Check the distinct signatures in sorted order.
+	singleParamAction := len(candidates) > 0 && len(candidates[0].Params) == 1 &&
+		uiMethodSignature(candidates[0]) == uiMethodSignature(candidates[len(candidates)-1])
 	if lwc {
 		candidates = historicalLightningCandidates(candidates)
 		candidates = historicalLightningRankedCandidates(candidates)
@@ -362,25 +378,25 @@ func (vm *VM) resolveUIAction(className, methodName string, params map[string]an
 	matchedSignatures := map[string]bool{}
 	var parameterErr error
 	for _, method := range candidates {
-		if !method.IsStatic || !methodHasAuraEnabled(method.Modifiers) || (!lwc && len(method.Params) != len(params)) {
+		if !method.IsStatic || !methodHasAuraEnabled(method.Modifiers) {
+			continue
+		}
+		// In lwc_param_conversion, omitting the sole argument of an Aura
+		// action runs the same conversion as supplying null.
+		allowMissing := lwc || (singleParamAction && len(params) == 0)
+		if !allowMissing && len(method.Params) != len(params) {
 			continue
 		}
 		args := make([]Value, 0, len(method.Params))
 		ok := true
 		for _, param := range method.Params {
 			raw, exists := params[param.Name]
-			if !exists && !lwc {
+			if !exists && !allowMissing {
 				ok = false
 				break
 			}
 			typeName := vm.resolveTypeNameInClass(method.ClassName, param.Type)
-			var value Value
-			var err error
-			if lwc {
-				value, err = vm.lwcParameterValue(typeName, raw)
-			} else {
-				value, err = vm.auraParameterValue(typeName, raw)
-			}
+			value, err := vm.lightningParameterValue(typeName, raw, method, singleParamAction, lwc)
 			if err != nil {
 				parameterErr = &UIActionDiagnosticError{Type: "InvalidActionParameter", Message: fmt.Sprintf("Value provided is invalid for action parameter '%s' of type '%s'", param.Name, param.Type)}
 				var actionErr *UIActionDiagnosticError
@@ -454,15 +470,37 @@ func historicalLightningCandidates(candidates []Method) []Method {
 	return []Method{candidates[maxIndex]}
 }
 
-// auraParameterValue converts one Aura action argument. Native Aura components
-// answered every cell of lwc_param_conversion/org.tsv like the LWC route, so
-// the two routes share one conversion. It is a separate entry point so the
-// Aura route does not depend on how typedValueFromJSON serves JSON.deserialize.
-func (vm *VM) auraParameterValue(typeName string, raw any) (Value, error) {
-	return vm.lwcParameterValue(typeName, raw)
-}
-
-func (vm *VM) lwcParameterValue(typeName string, raw any) (Value, error) {
+// The additional Lightning string conversions were captured on single-parameter
+// actions. Using them to match overloads would change historical dispatch.
+func (vm *VM) lightningParameterValue(typeName string, raw any, method Method, singleParamAction, lwc bool) (Value, error) {
+	api, _ := apexversion.Major(savedSourceAPIVersion(method.SavedAPIVersion, method.APIVersion))
+	if text, ok := raw.(string); ok && singleParamAction && api >= 50 && api <= 68 {
+		switch strings.ToLower(typeName) {
+		case "date", "system.date":
+			if strings.HasSuffix(text, "Z") {
+				if instant, err := time.Parse(time.RFC3339Nano, text); err == nil {
+					value := platformScalar("Date", dateLabelFromGregorian(instant))
+					value.Fields[dateActionTimeField] = String(instant.Format("15:04:05"))
+					return value, nil
+				}
+			}
+		case "account", "schema.account":
+			if !strings.EqualFold(vm.typeTokenName(typeName), "Schema.Account") {
+				break
+			}
+			fallthrough
+		case "sobject":
+			if !lightningRecordRoute(api, method, lwc) {
+				break
+			}
+			if text == "" && strings.EqualFold(typeName, "SObject") {
+				return Null, nil
+			}
+			if err := lightningRecordScalarError(text); err != nil {
+				return Null, err
+			}
+		}
+	}
 	// Native null List<String> parameters arrive as an empty collection; the
 	// captured null List<Account> and Map<String,String> parameters stay null.
 	if raw == nil && strings.EqualFold(strings.Join(strings.Fields(typeName), ""), "List<String>") {
@@ -490,6 +528,42 @@ func (vm *VM) lwcParameterValue(typeName string, raw any) (Value, error) {
 		}
 	}
 	return vm.typedValueFromJSON(typeName, raw, false)
+}
+
+// At Apex 54 and 62 the capture exercised only non-cacheable LWC actions.
+func lightningRecordRoute(api int, method Method, lwc bool) bool {
+	if api != 54 && api != 62 {
+		return true
+	}
+	for _, modifier := range method.Modifiers {
+		if strings.EqualFold(baseModifierName(modifier), "AuraEnabled") {
+			settings := strings.ToLower(strings.Join(strings.Fields(modifier), ""))
+			return lwc && !strings.Contains(settings, "cacheable=true")
+		}
+	}
+	return false
+}
+
+// The record parser reports the first token of a malformed word, date,
+// timestamp or numeric-leading record ID (lwc_param_conversion/org.tsv).
+var lightningLiteralWord = regexp.MustCompile(`^[a-zA-Z]+$`)
+
+func lightningRecordScalarError(text string) error {
+	if text == "" || json.Valid([]byte(text)) {
+		return nil
+	}
+	label := "Invalid literal value"
+	if text[0] >= '0' && text[0] <= '9' {
+		_, stampErr := parseDatetimeText(text)
+		if !lwcDateOnlyText(text) && !(strings.Contains(text, "T") && stampErr == nil) && !(looksLikeID(text) && !allASCIIDigits(text)) {
+			return nil
+		}
+		label = "Could not parse a number"
+		text, _, _ = strings.Cut(text, ":")
+	} else if !lightningLiteralWord.MatchString(text) {
+		return nil
+	}
+	return &UIActionDiagnosticError{Type: "InvalidActionParameter", Message: fmt.Sprintf("%s [1, 1]: '%s'", label, text)}
 }
 
 // lwcCoercedParameter applies the conversions Lightning makes before an

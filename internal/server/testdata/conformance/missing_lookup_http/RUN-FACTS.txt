@@ -1,0 +1,5 @@
+2026-12-02. Salesforce CLI 2.159.7. One fresh Developer scratch org was shared across the capture. Dev Hub deletion was verified.
+
+Added 153 rows at APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+
+The owned Juniper objects and lookup field were deployed with access for the capture user. A preflight query confirmed the well-formed parent reference was absent. REST, Composite, Bulk v2 and UI API attempted writes with the absent reference and the malformed placeholder control. Table values retain the error code, fields and observed ID length. A REST query checked for persisted rows.

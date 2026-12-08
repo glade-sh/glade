@@ -1,0 +1,11 @@
+{
+  "apis": [
+    "65.0"
+  ],
+  "route": "trigger",
+  "mode": "exec",
+  "runApi": "66.0",
+  "apiOverrides": {
+    "Juniper36StateVERSION": "66.0"
+  }
+}

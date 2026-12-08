@@ -12,6 +12,9 @@ import (
 	"github.com/glade-sh/glade/lwcruntime"
 )
 
+// The footer distinguishes versioned manifests even when every pin is current.
+const stampVersion = "# glade-lwc-stamp-v2\n"
+
 const StampName = ".glade-toolchain.sha256"
 
 //go:embed compile.mjs graphql-validation.mjs object-metadata-adapters.mjs salesforce-imports.mjs package-lock.json all:patches
@@ -47,7 +50,7 @@ func Stamp(dir, runtime fs.FS) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return fmt.Sprintf("%s%x  ../../lwcruntime/%s\n%s", compilerPins, sha256.Sum256(document), lwcruntime.GraphQLDocumentPath, patchPins), nil
+	return fmt.Sprintf("%s%x  ../../lwcruntime/%s\n%s%s", compilerPins, sha256.Sum256(document), lwcruntime.GraphQLDocumentPath, patchPins, stampVersion), nil
 }
 
 // DependencyStamp identifies the npm lockfile used for cross-root compilation.

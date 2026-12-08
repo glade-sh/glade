@@ -1,0 +1,32 @@
+Native existing-row lookup capture, 2026-12-01 UTC
+One fresh Developer scratch org with standard setup data and the synthetic probe classes.
+Original API 62.0 and 67.0 rows retained from the 2026-11-09 capture.
+
+The 269 object and field pairs are listed in refs.json. For each missing API,
+the deployment used the checked-in API 62.0 core and eight probe classes,
+changing only the version in the class names, references and ApexClass metadata.
+All 153 classes deployed. All 2,397 @IsTest(SeeAllData=true) methods returned
+their intended CAPTURE assertion, with exactly the expected object and fields.
+The run began at 23:31:18 UTC. A query rejection or the absence of an existing
+null/non-null pair ended that attempt before the ORDER BY queries.
+
+API	No existing pair	Query exception (including external-object errors)
+50.0	201	68
+51.0	218	51
+52.0	222	47
+53.0	230	39
+54.0	232	37
+55.0	236	33
+56.0	236	33
+57.0	240	29
+58.0	244	25
+59.0	246	23
+60.0	250	19
+61.0	250	19
+63.0	258	11
+64.0	261	8
+65.0	264	5
+66.0	266	3
+68.0	267	2
+
+Scratch deletion verified by the unique capture description and Deleted status in the Dev Hub.

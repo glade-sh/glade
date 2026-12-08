@@ -4,11 +4,24 @@ Both object overlays declare internal ReadWriteTransfer and omit the external mo
 PclModelsTest reads back ReadWriteTransfer/Private for both objects at each API.
 The four test classes and PclSupport were deployed at 62.0 and then at 67.0.
 The assertion messages carry the native observations. The scratch org was deleted.
-The native conformance replay applies both models with the matching scratch
-definition and checks all eight rows. A separate replay applies the Case model
+The original replay applied both models with the matching scratch
+definition and checked the eight rows then available. A separate replay applies the Case model
 without a local scratch definition and checks Case visibility and edit bits.
 NEIGHBOR PROBES
 The explicit external model, omitted internal model without a scratch definition,
-and APIs outside 62.0 and 67.0 retain existing behavior.
+and APIs outside 62.0 and 67.0 were outside that capture.
 The dynamic Lead count differs across these two API captures (zero at 62.0,
 exception at 67.0 for the Community users).
+
+Recapture of previously missing APIs
+Observed 2026-12-02 UTC in one fresh Developer scratch org with Communities enabled.
+Source APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+The Case and Lead object overlays declared ReadWriteTransfer. Both omitted the external model. PclCcTest, PclCclTest, PclModelsTest and PclStdTest used the staged PclSupport class.
+New native rows: 68.
+
+The original eight rows measured APIs 62.0 and 67.0. In the expanded capture,
+the dynamic Lead count returned zero through API 66 and raised an exception
+from API 67 for both Community profiles.
+The standard user had read and edit access at every captured API.
+Native result files recorded from 2026-12-02T14:23:30Z through 2026-12-02T14:27:16Z.
+The Dev Hub confirmed deletion of the scratch org used for this recapture.

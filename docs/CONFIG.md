@@ -90,7 +90,7 @@ Supported keys:
 | `project.schemaSnapshot` | Schema snapshot path, relative to `glade.yml`; requires `schemaSnapshotSHA256`. |
 | `project.schemaSnapshotSHA256` | Paired 64-character hexadecimal SHA-256 digest for `schemaSnapshot`. |
 | `project.packageShims` | Local source roots that provide test/runtime bodies for captured package artifacts. |
-| `duplicateRules.standard` | `on` enforces the standard Account, Contact and Lead duplicate rules that no project metadata defines; `off` (the default) leaves them unenforced. `GLADE_STANDARD_DUPLICATE_RULES=on` turns them on for one run. A project's `duplicateRules` metadata for a standard rule is always honored, active or inactive, and custom duplicate rules are always enforced. |
+| `duplicateRules.standard` | `on` enforces the standard Account, Contact and Lead duplicate rules that no project metadata defines; `off` leaves them unenforced. The default is on for a project declaring a plain Developer scratch org and off for other project shapes. `GLADE_STANDARD_DUPLICATE_RULES=on` turns them on for one run. A project's `duplicateRules` metadata for a standard rule is always honored, active or inactive, and custom duplicate rules are always enforced. |
 | `org.features` | Scratch-org style features for local runtime behavior. |
 | `org.hierarchyAccessObjects` | Inline list of private custom object API names for which the source org grants read access through the owner's role hierarchy. Unlisted objects do not receive that grant. |
 | `test.permissionSets` | Inline list of project permission-set API names to assign to the running test user. |
@@ -100,6 +100,7 @@ Supported keys:
 | `test.user.locale` | Default running test user's locale key. |
 | `test.user.language` | Default running test user's language key. |
 | `test.user.defaultCurrencyIsoCode` | Default running test user's currency code. |
+| `test.heapBaselineBytes` | Startup heap in bytes for saved Apex test methods at APIs 50–68. Omitted or zero uses 174. See [Calibrating the saved test heap](#calibrating-the-saved-test-heap) for an org-specific value. |
 | `test.clock.start` | Deterministic test clock start as an RFC3339 timestamp. |
 
 When `config/project-scratch-def.json` names a `country` of `NO`, `DE` or `GB` and
@@ -124,6 +125,23 @@ metadata adds names to that inventory. Omitted assertions and partial snapshots
 leave unknown field sets open; dependency snapshots do not close the host org's
 inventory. Only assert completeness for the represented org and its installed
 packages.
+
+### Calibrating the saved test heap
+
+Save the following Apex class with the API version you want to measure. Keep
+the assignment and assertion together on source line 1, as in the
+[captured seed test](../internal/apextest/testdata/conformance/heap_throw_point/recapture/seed/RUN-FACTS.txt#L7).
+
+```apex
+@IsTest private class HeapSeedGateTest { @IsTest static void sample() { Integer h=Limits.getHeapSize(); System.assert(false,'seed='+h); } }
+```
+
+Run `HeapSeedGateTest.sample` on Salesforce and read the `seed` value from its
+intentional assertion failure. Subtract 1 at APIs 50–66 for the executable line
+table, or 6 at APIs 67–68 for the line table and test frame. Set
+`test.heapBaselineBytes` to the result. The captured seeds of 175 at API 62.0
+and 180 at API 67.0 both give 174. A debug-only test contributes zero line-table
+bytes. An executable line numbered 10 or higher contributes at least two.
 
 ### Test user and clock
 
@@ -740,10 +758,9 @@ queries and inserts succeed throughout this captured range.
 Use `test.permissionSets` when a project's setup instructions require an admin
 to assign permission sets before running tests. Names are API names from
 `.permissionset-meta.xml` files in the project's source package directories,
-not labels. For an ordinary, unmuted permission set group, use
-`test.permissionSetGroups` and include the group's member permission sets in
-the project metadata. Muting permission sets are not supported for configured
-assignments and produce a config error.
+not labels. For a permission set group, use `test.permissionSetGroups` and
+include the group's member permission sets and its muting permission set in the
+project metadata. Muted permissions are not granted.
 
 Glade creates normal `PermissionSetAssignment` records on the test run's private
 org before static initializers, `@TestSetup`, and test methods. Existing runtime

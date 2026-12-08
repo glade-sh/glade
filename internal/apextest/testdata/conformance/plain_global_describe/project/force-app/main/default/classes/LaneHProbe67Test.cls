@@ -17,4 +17,9 @@ private class LaneHProbe67Test {
     @IsTest static void taskWhat() { System.assert(false, 'OBS|' + JSON.serialize(LaneHProbe.privacy('Task.WhatId'))); }
     @IsTest static void eventWhat() { System.assert(false, 'OBS|' + JSON.serialize(LaneHProbe.privacy('Event.WhatId'))); }
     @IsTest static void picks() { System.assert(false, 'OBS|' + JSON.serialize(LaneHProbe.picks())); }
+    @IsTest static void assignmentCount() {
+        Id actor = UserInfo.getUserId();
+        Integer count = [SELECT COUNT() FROM PermissionSetAssignment WHERE AssigneeId = :actor AND PermissionSet.Name = 'LaneHFields'];
+        System.assert(false, 'COUNT|' + count);
+    }
 }

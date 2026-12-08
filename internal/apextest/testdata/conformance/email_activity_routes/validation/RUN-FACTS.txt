@@ -1,0 +1,31 @@
+Fresh Developer scratch org, 2026-12-03. The class, trigger flow and
+ActivityEmailTrue child ran at each source API from 50.0 through 68.0.
+Each API used a distinct metadata name. Replace 62 in the filenames
+and probe sources with that API's major version. The direct flow is
+../project/force-app/main/default/flows/ActivityEmailTrue.flow-meta.xml
+with its name changed to G3VEmail and the version suffix.
+
+Anonymous Apex ran the four cases with a savepoint and rollback.
+Four @IsTest methods returned observations in assertion messages.
+Each case used an address, a subject, logEmailOnSend=true, and a
+related Account (250-character subject) or Contact (short subject).
+The trigger passed the same inputs to the child through a subflow.
+
+Observation columns within the pipe-delimited payload:
+outcome, task count, message count.
+For a saved Task: subject length, subject equals the first 252 units of
+the prefixed subject plus three periods, WhoId matches, WhatId matches,
+WhoId is null, WhatId is null.
+For a saved message: Status, RelatedToId matches, ActivityId links Task.
+The message query matched the complete original Subject.
+
+An additional API 62 anonymous width probe placed a supplementary
+character across the 252-unit boundary. The saved Task contained U+FFFD
+in position 252 (one-based), followed by three periods.
+
+For each API, the anonymous debug log recorded the direct Contact exception
+with the generic unhandled flow message. The trigger Contact exception had
+status CANNOT_EXECUTE_FLOW_TRIGGER and the process label followed by
+"SaveAsActivity is not allowed with whatId that is not supported as a task
+whatId." and a newline and Error ID. The named tests captured the exception
+type and row counts.

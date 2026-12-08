@@ -243,7 +243,11 @@ func flowUnhandledTriggerError(rule storage.FlowRule, fault *flowElementFault) (
 		if !fault.inTest {
 			errorID = " Error ID: 0-0 (0)"
 		}
-		message := processFailureMessage(rule, "CANNOT_EXECUTE_FLOW_TRIGGER: "+fault.text+"\n"+errorID)
+		detail := fault.text
+		if fault.code != "CANNOT_EXECUTE_FLOW_TRIGGER" || fault.verb != flowEmailActionVerb {
+			detail = "CANNOT_EXECUTE_FLOW_TRIGGER: " + detail
+		}
+		message := processFailureMessage(rule, detail+"\n"+errorID)
 		return &flowCoreRecordCreateFailure{cause: dmlErrorf(fault.code, nil, "%s", message), saved: true}, true
 	}
 	if fault.verb == "look up" || unavailableCreateField {
@@ -264,8 +268,16 @@ func flowUnhandledTriggerError(rule storage.FlowRule, fault *flowElementFault) (
 // for these elements: a test sees the element's text, any other run the generic text.
 func FlowUnhandledDetail(err error) (string, bool) {
 	var fault *flowElementFault
-	if !errors.As(err, &fault) || !fault.unhandledCaptured() || fault.verb == flowApexActionVerb || fault.verb == flowEmailActionVerb {
+	if !errors.As(err, &fault) || !fault.unhandledCaptured() || fault.verb == flowApexActionVerb {
 		return "", false
+	}
+	if fault.verb == flowEmailActionVerb {
+		if fault.code != "CANNOT_EXECUTE_FLOW_TRIGGER" {
+			return "", false
+		}
+		if fault.inTest {
+			return fault.text, true
+		}
 	}
 	if !fault.inTest {
 		return " An unhandled fault has occurred in this flow  " + flowUnhandledGeneric, true

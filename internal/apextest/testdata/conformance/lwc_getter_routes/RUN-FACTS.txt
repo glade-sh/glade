@@ -1,0 +1,9 @@
+2026-12-02 UTC, disposable Salesforce Developer scratch org.
+Deployed the four Wire*62 Apex class templates with the target version
+in their names and metadata. Each original LWC caller (59 and 67)
+invoked all five methods through a Visualforce-hosted Lightning Out app.
+Read the saved JSON observations from synthetic Account records, escaping
+newlines as literal backslash-n. Added 170 rows for Apex versions
+50–61, 63–66 and 68. Error ID numbers vary per recursive call.
+The shared scratch org was deleted. The Dev Hub confirmed zero matching
+active scratch records on 2026-12-02 11:37 UTC.

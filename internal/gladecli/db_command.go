@@ -1204,6 +1204,14 @@ func validateDBProjectBinding(store *storage.SQLiteStore, dbPath, root string, s
 			if len(declarations) != 0 {
 				current.ClearRuntimeSchemaStamp()
 			}
+			for _, site := range siteChanges.additions {
+				syncActivity, repair := siteChanges.repairs[strings.ToLower(site.Fields["Name"].String)]
+				userID := storage.SeedProjectVisualforceSite(&current, site.Fields["Name"].String, site.Fields["MasterLabel"].String,
+					site.Fields["UrlPathPrefix"].String, site.Fields["IsActive"].Boolean, repair)
+				if syncActivity {
+					siteChanges.setActivity("User", userID, current.Objects["User"].Records[userID], site.Fields["IsActive"])
+				}
+			}
 			for objectName, changes := range siteChanges.activity {
 				object, _ := storage.EnsureMutableObjectRecords(&current, objectName)
 				for id, active := range changes {
@@ -1214,10 +1222,6 @@ func validateDBProjectBinding(store *storage.SQLiteStore, dbPath, root string, s
 				}
 				current.Objects[objectName] = *object
 				storage.RebuildObjectIndexes(&current, objectName)
-			}
-			for _, site := range siteChanges.additions {
-				storage.SeedProjectVisualforceSite(&current, site.Fields["Name"].String, site.Fields["MasterLabel"].String,
-					site.Fields["UrlPathPrefix"].String, site.Fields["IsActive"].Boolean)
 			}
 			for _, guest := range siteChanges.guests {
 				storage.SeedSiteGuestPermissionInventory(&current, guest.profileID, guest.userID, guest.licenseID)
@@ -1258,6 +1262,7 @@ type projectSiteRefresh struct {
 	activity  map[string]map[storage.ID]storage.Value
 	additions []storage.Record
 	guests    []siteGuestPermissionSeed
+	repairs   map[string]bool // Broken guest links by Site name; the value requests an activity update.
 }
 
 type siteGuestPermissionSeed struct {
@@ -1268,23 +1273,24 @@ func (r projectSiteRefresh) empty() bool {
 	return len(r.activity) == 0 && len(r.additions) == 0 && len(r.guests) == 0
 }
 
+func (r *projectSiteRefresh) setActivity(objectName string, id storage.ID, record storage.Record, active storage.Value) {
+	if stored, ok := record.GetField("IsActive"); ok && !record.HasExplicitNull("IsActive") &&
+		stored.Kind == storage.ValueBoolean && stored.Boolean == active.Boolean {
+		return
+	}
+	if r.activity == nil {
+		r.activity = make(map[string]map[storage.ID]storage.Value)
+	}
+	if r.activity[objectName] == nil {
+		r.activity[objectName] = make(map[storage.ID]storage.Value)
+	}
+	r.activity[objectName][id] = active
+}
+
 // Match deployed Visualforce Sites by metadata name and follow each saved
 // record's guest link. A project seed can have different record IDs.
 func projectSiteChanges(org, projectOrg storage.OrgState) projectSiteRefresh {
 	var refresh projectSiteRefresh
-	setActivity := func(objectName string, id storage.ID, record storage.Record, active storage.Value) {
-		if stored, ok := record.GetField("IsActive"); ok && !record.HasExplicitNull("IsActive") &&
-			stored.Kind == storage.ValueBoolean && stored.Boolean == active.Boolean {
-			return
-		}
-		if refresh.activity == nil {
-			refresh.activity = make(map[string]map[storage.ID]storage.Value)
-		}
-		if refresh.activity[objectName] == nil {
-			refresh.activity[objectName] = make(map[storage.ID]storage.Value)
-		}
-		refresh.activity[objectName][id] = active
-	}
 	projectSites := make(map[string]storage.Record)
 	for _, site := range projectOrg.Objects["Site"].Records {
 		if site.Fields["SiteType"].String == "Visualforce" {
@@ -1319,14 +1325,23 @@ func projectSiteChanges(org, projectOrg storage.OrgState) projectSiteRefresh {
 			continue
 		}
 		active := deployed.Fields["IsActive"]
-		setActivity("Site", id, site, active)
+		refresh.setActivity("Site", id, site, active)
+		_, changed := refresh.activity["Site"][id]
+		// Preserve independent deactivation on an unchanged active Site.
+		syncGuestActivity := changed || !active.Boolean
 		guestID, guest, found := storage.LookupRecordByID(org.Objects["User"].Records, site.Fields["GuestUserId"].ID)
 		if !found || guest.Fields["UserType"].String != "Guest" {
-			// Seeding the Site again links it to a guest.
+			// This saved Site needs a repair, even when other Sites are new.
+			if refresh.repairs == nil {
+				refresh.repairs = make(map[string]bool)
+			}
+			refresh.repairs[name] = syncGuestActivity
 			continue
 		}
 		savedSites[name] = true
-		setActivity("User", guestID, guest, active)
+		if syncGuestActivity {
+			refresh.setActivity("User", guestID, guest, active)
+		}
 		profileID := guest.Fields["ProfileId"].ID
 		assignment := profileAssignment{storage.IDIdentityKey(profileID), storage.IDIdentityKey(guestID)}
 		if directAssignments[assignment] {
@@ -1745,6 +1760,10 @@ func refreshDBProjectBinding(dbPath, root string, current, projectOrg storage.Or
 	added := storage.NewOrgState()
 	storage.SeedAdditionalCustomApps(&added, previousAppCount, binding.CustomAppCount)
 	if schemaChanged {
+		// Tooling and Metadata API writes live in the database, independently
+		// of the project files used to rebuild the schema.
+		refreshed.Metadata.ToolingRecords = current.Metadata.ToolingRecords
+		resource.ApplySavedStaticResources(&refreshed, refreshed.Metadata.ToolingRecords)
 		var err error
 		refreshed, err = refreshDBProjectSchema(dbPath, root, current, refreshed, added)
 		if err != nil {
@@ -1868,6 +1887,7 @@ func refreshDBProjectSchema(dbPath, root string, current, refreshed, added stora
 			}
 		}
 		target.OccupiedIDSequence = existingObject.OccupiedIDSequence
+		target.PurgedIDs = existingObject.PurgedIDs
 		target.SetRecords(make(map[storage.ID]storage.Record, len(existingObject.Records)))
 		for id, record := range existingObject.Records {
 			target.PutRecord(id, record.Clone())
@@ -1956,12 +1976,15 @@ func validateDBSavedObjectNames(dbPath, root string, current, refreshed storage.
 		}
 	}
 
-	// A Flow saved without a project source exists only in the database.
-	// It needs its object under the same name, just like a saved row.
-	var lostFlows []string
+	// Saved Flows and purged record identities need their object under the
+	// same name even when the object has no live rows.
+	var lostFlows, lostPurgeHistory []string
 	for name, object := range current.Objects {
 		if _, kept := refreshed.Objects[name]; kept && !dbObjectNameShadowed(current, refreshed, name) {
 			continue
+		}
+		if len(object.PurgedIDs) > 0 {
+			lostPurgeHistory = append(lostPurgeHistory, name)
 		}
 		for _, rule := range object.Definition.FlowRules {
 			if !rule.ProjectSourceOwned {
@@ -1994,6 +2017,10 @@ func validateDBSavedObjectNames(dbPath, root string, current, refreshed storage.
 	if len(lostCounters) != 0 {
 		sort.Strings(lostCounters)
 		return fmt.Errorf("schema refresh would drop local ID sequences from %s (%s)", filepath.ToSlash(dbPath), strings.Join(lostCounters, ", "))
+	}
+	if len(lostPurgeHistory) != 0 {
+		sort.Strings(lostPurgeHistory)
+		return fmt.Errorf("schema refresh would drop purged record IDs from %s (%s)", filepath.ToSlash(dbPath), strings.Join(lostPurgeHistory, ", "))
 	}
 	if len(lostFlows) != 0 {
 		sort.Strings(lostFlows)

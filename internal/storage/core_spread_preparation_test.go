@@ -19,7 +19,7 @@ func legacyCoreSpreadPreparation(o *OrgState) {
 	if _, ok := o.Objects["RecordType"]; !ok {
 		ensureRecordTypeObject(o)
 	}
-	for _, name := range standardSpreadCoreObjects {
+	for _, name := range standardSpreadPreloadObjects {
 		if standardSpreadIncludes(name) {
 			if _, exists := o.Objects[name]; !exists {
 				ensureStandardObjectWithProfile(o, name, nil)

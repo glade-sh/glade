@@ -14,6 +14,39 @@ type heapStaticWalk struct {
 	total   int
 	views   map[uint64]heapStaticView
 	strings map[heapStringKey]struct{}
+	// maps and spans are the backings of the static containers; a write
+	// through another identity that shares one changes the static graph.
+	maps        map[uintptr]struct{}
+	spans       []heapStaticSpan
+	spansSorted bool
+	// backingViews are the views of static containers without an Apex
+	// identity, keyed as the walk dedupes them: by kind and backing pointer.
+	backingViews map[heapBackingKey]heapStaticView
+}
+
+type heapBackingKey struct {
+	ptr uintptr
+	bit uint8
+}
+
+// backingView is view for a container without an identity. The walk dedupes
+// such a value by its backing pointer, so a local with the same backing and
+// view counts as the static one.
+func (s *heapStaticWalk) backingView(v Value, bit uint8, ptr uintptr, capture bool) (shared, compatible bool) {
+	key := heapBackingKey{ptr, bit}
+	old, found := s.backingViews[key]
+	if !found && !capture {
+		return false, true
+	}
+	view := heapStaticViewOf(v)
+	if found {
+		return true, old == view
+	}
+	if s.backingViews == nil {
+		s.backingViews = make(map[heapBackingKey]heapStaticView)
+	}
+	s.backingViews[key] = view
+	return false, true
 }
 
 type heapStaticView struct {
@@ -22,10 +55,24 @@ type heapStaticView struct {
 	class bool
 }
 
+// heapStaticViewOf is what a walk's price of v depends on besides its
+// contents. The declared type matters only for objects: a List, Set or Map
+// costs the same under any type name, for example with and without the
+// namespace prefix.
+func heapStaticViewOf(v Value) heapStaticView {
+	view := heapStaticView{heapRootSigOf(v), v.Type, v.classInstance}
+	if v.Kind != ValueObject {
+		view.typ = ""
+	}
+	return view
+}
+
 func (s *heapStaticWalk) view(v Value, capture bool) (shared, compatible bool) {
 	// These values can claim other identities or depend on backing
 	// storage beyond their own header. Preserve the original visit order.
-	if v.mapKeySetSource != nil || v.Type == "JSONParser" || v.Type == jsonParserPackedType {
+	// A field-map holder is the exception: every header with its Ref shares
+	// one descriptor, and only a write through such a header changes it.
+	if v.mapKeySetSource != nil && fieldMapHolderDescriptor(v) == nil || v.Type == "JSONParser" || v.Type == jsonParserPackedType {
 		return false, false
 	}
 	old, found := s.views[v.Ref]
@@ -35,7 +82,7 @@ func (s *heapStaticWalk) view(v Value, capture bool) (shared, compatible bool) {
 	if v.Ref == 0 {
 		return false, false
 	}
-	view := heapStaticView{heapRootSigOf(v), v.Type, v.classInstance}
+	view := heapStaticViewOf(v)
 	if found {
 		return true, old == view
 	}
@@ -171,19 +218,11 @@ func (call *heapStaticCall) matches(method Method) bool {
 func (vm *VM) enterHeapStaticCall(callee string, args []Value) func() {
 	c := &vm.heapCheck
 	call := &heapStaticCall{owner: vm.currentClass, callee: callee, evalSeq: vm.heapEvalSeq, instructions: vm.work.instructions}
-	inherited := c.statics
+	// The snapshot no longer depends on this call: Apex bodies report
+	// their writes (heap_static_account.go).
 	c.staticCall = call
-	for _, arg := range args {
-		if !heapScalarKind(arg.Kind) {
-			c.statics = nil
-			break
-		}
-	}
 	return func() {
 		c.staticCall = nil
-		if !call.returned || c.statics != inherited {
-			c.statics = nil
-		}
 	}
 }
 

@@ -1,0 +1,8 @@
+@IsTest private class PROBE {
+    MEMBERS
+    @IsTest static void observe() {
+        SETUP
+        Boolean result = EXPRESSION;
+        OBSERVE
+    }
+}

@@ -18,6 +18,11 @@ func valueCollectionCallDiagnostic(d diagnostic.Diagnostic, receiver, method str
 	base, _ := semaGenericBaseAndArgs(receiver)
 	switch base {
 	case "Integer", "Long", "Double", "Decimal", "String", "List", "Set", "Map", "Object":
+	case "commercepayments.CaptureResponse":
+		// The zero-argument control in g2p_payment_setter_availability.
+		if !strings.EqualFold(method, "setRetryDecision") || len(args) != 0 {
+			return d
+		}
 	case "Datetime":
 		// surf_datetime_locale dt10 (API 62 and 67).
 	case "Time", "Date":
@@ -36,6 +41,11 @@ func valueCollectionCallDiagnostic(d diagnostic.Diagnostic, receiver, method str
 		if strings.EqualFold(arg, "null") {
 			displayArgs[i] = "NULL"
 		}
+		// NATIVE Set.addAll(Iterable) names the System type
+		// g2p_vmcore/org.tsv:318 anonymous 62.0.
+		if argBase, _ := semaGenericBaseAndArgs(arg); strings.EqualFold(argBase, "Iterable") {
+			displayArgs[i] = "System." + arg
+		}
 	}
 	signature := fmt.Sprintf("void %s(%s)", method, strings.Join(displayArgs, ", "))
 	d.NativeMessage = "Method does not exist or incorrect signature: " + signature + " from the type " + receiver
@@ -48,6 +58,11 @@ func valueCollectionCallDiagnostic(d diagnostic.Diagnostic, receiver, method str
 		d.NativeMessage = "Ambiguous method signature: void valueOf(NULL)"
 	}
 	return d
+}
+
+func versionedPlatformCallDiagnostic(d diagnostic.Diagnostic, version, receiver, method string, args []string, model *semaTypeMemberView) diagnostic.Diagnostic {
+	d.StringJoinSetUnavailable = semaStringJoinSetUnavailable(version, receiver, method, args)
+	return valueCollectionCallDiagnostic(d, receiver, method, args, model)
 }
 
 func valueCollectionAssignmentMessage(target, value string, model *semaTypeMemberView) string {

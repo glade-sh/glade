@@ -1,0 +1,153 @@
+api	visibility	debug
+50.0	default	G3_058_CONTROL=present&#124;true
+50.0	default	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+50.0	default	G3_058_ABSENT=false
+50.0	default	"OBSERVED&#124;observe&#124;{""distinctAura"":false,""distinctLwc"":false,""sameTarget"":true,""count"":0}"
+50.0	granted	G3_058_CONTROL=present&#124;true
+50.0	granted	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+50.0	granted	G3_058_ABSENT=false
+50.0	granted	"OBSERVED&#124;observe&#124;{""distinctAura"":true,""distinctLwc"":true,""sameTarget"":true,""count"":5}"
+51.0	default	G3_058_CONTROL=present&#124;true
+51.0	default	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+51.0	default	G3_058_ABSENT=false
+51.0	default	"OBSERVED&#124;observe&#124;{""distinctAura"":false,""distinctLwc"":false,""sameTarget"":true,""count"":0}"
+51.0	granted	G3_058_CONTROL=present&#124;true
+51.0	granted	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+51.0	granted	G3_058_ABSENT=false
+51.0	granted	"OBSERVED&#124;observe&#124;{""distinctAura"":true,""distinctLwc"":true,""sameTarget"":true,""count"":5}"
+52.0	default	G3_058_CONTROL=present&#124;true
+52.0	default	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+52.0	default	G3_058_ABSENT=false
+52.0	default	"OBSERVED&#124;observe&#124;{""distinctAura"":false,""distinctLwc"":false,""sameTarget"":true,""count"":0}"
+52.0	granted	G3_058_CONTROL=present&#124;true
+52.0	granted	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+52.0	granted	G3_058_ABSENT=false
+52.0	granted	"OBSERVED&#124;observe&#124;{""distinctAura"":true,""distinctLwc"":true,""sameTarget"":true,""count"":5}"
+53.0	default	G3_058_CONTROL=present&#124;true
+53.0	default	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+53.0	default	G3_058_ABSENT=false
+53.0	default	"OBSERVED&#124;observe&#124;{""distinctAura"":false,""distinctLwc"":false,""sameTarget"":true,""count"":0}"
+53.0	granted	G3_058_CONTROL=present&#124;true
+53.0	granted	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+53.0	granted	G3_058_ABSENT=false
+53.0	granted	"OBSERVED&#124;observe&#124;{""distinctAura"":true,""distinctLwc"":true,""sameTarget"":true,""count"":5}"
+54.0	default	G3_058_CONTROL=present&#124;true
+54.0	default	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+54.0	default	G3_058_ABSENT=false
+54.0	default	"OBSERVED&#124;observe&#124;{""distinctAura"":false,""distinctLwc"":false,""sameTarget"":true,""count"":0}"
+54.0	granted	G3_058_CONTROL=present&#124;true
+54.0	granted	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+54.0	granted	G3_058_ABSENT=false
+54.0	granted	"OBSERVED&#124;observe&#124;{""distinctAura"":true,""distinctLwc"":true,""sameTarget"":true,""count"":5}"
+55.0	default	G3_058_CONTROL=present&#124;true
+55.0	default	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+55.0	default	G3_058_ABSENT=false
+55.0	default	"OBSERVED&#124;observe&#124;{""distinctAura"":false,""distinctLwc"":false,""sameTarget"":true,""count"":0}"
+55.0	granted	G3_058_CONTROL=present&#124;true
+55.0	granted	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+55.0	granted	G3_058_ABSENT=false
+55.0	granted	"OBSERVED&#124;observe&#124;{""distinctAura"":true,""distinctLwc"":true,""sameTarget"":true,""count"":5}"
+56.0	default	G3_058_CONTROL=present&#124;true
+56.0	default	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+56.0	default	G3_058_ABSENT=false
+56.0	default	"OBSERVED&#124;observe&#124;{""distinctAura"":false,""distinctLwc"":false,""sameTarget"":true,""count"":0}"
+56.0	granted	G3_058_CONTROL=present&#124;true
+56.0	granted	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+56.0	granted	G3_058_ABSENT=false
+56.0	granted	"OBSERVED&#124;observe&#124;{""distinctAura"":true,""distinctLwc"":true,""sameTarget"":true,""count"":5}"
+57.0	default	G3_058_CONTROL=present&#124;true
+57.0	default	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+57.0	default	G3_058_ABSENT=false
+57.0	default	"OBSERVED&#124;observe&#124;{""distinctAura"":false,""distinctLwc"":false,""sameTarget"":true,""count"":0}"
+57.0	granted	G3_058_CONTROL=present&#124;true
+57.0	granted	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+57.0	granted	G3_058_ABSENT=false
+57.0	granted	"OBSERVED&#124;observe&#124;{""distinctAura"":true,""distinctLwc"":true,""sameTarget"":true,""count"":5}"
+58.0	default	G3_058_CONTROL=present&#124;true
+58.0	default	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+58.0	default	G3_058_ABSENT=false
+58.0	default	"OBSERVED&#124;observe&#124;{""distinctAura"":false,""distinctLwc"":false,""sameTarget"":true,""count"":0}"
+58.0	granted	G3_058_CONTROL=present&#124;true
+58.0	granted	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+58.0	granted	G3_058_ABSENT=false
+58.0	granted	"OBSERVED&#124;observe&#124;{""distinctAura"":true,""distinctLwc"":true,""sameTarget"":true,""count"":5}"
+59.0	default	G3_058_CONTROL=present&#124;true
+59.0	default	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+59.0	default	G3_058_ABSENT=false
+59.0	default	"OBSERVED&#124;observe&#124;{""distinctAura"":false,""distinctLwc"":false,""sameTarget"":true,""count"":0}"
+59.0	granted	G3_058_CONTROL=present&#124;true
+59.0	granted	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+59.0	granted	G3_058_ABSENT=false
+59.0	granted	"OBSERVED&#124;observe&#124;{""distinctAura"":true,""distinctLwc"":true,""sameTarget"":true,""count"":5}"
+60.0	default	G3_058_CONTROL=present&#124;true
+60.0	default	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+60.0	default	G3_058_ABSENT=false
+60.0	default	"OBSERVED&#124;observe&#124;{""distinctAura"":false,""distinctLwc"":false,""sameTarget"":true,""count"":0}"
+60.0	granted	G3_058_CONTROL=present&#124;true
+60.0	granted	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+60.0	granted	G3_058_ABSENT=false
+60.0	granted	"OBSERVED&#124;observe&#124;{""distinctAura"":true,""distinctLwc"":true,""sameTarget"":true,""count"":5}"
+61.0	default	G3_058_CONTROL=present&#124;true
+61.0	default	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+61.0	default	G3_058_ABSENT=false
+61.0	default	"OBSERVED&#124;observe&#124;{""distinctAura"":false,""distinctLwc"":false,""sameTarget"":true,""count"":0}"
+61.0	granted	G3_058_CONTROL=present&#124;true
+61.0	granted	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+61.0	granted	G3_058_ABSENT=false
+61.0	granted	"OBSERVED&#124;observe&#124;{""distinctAura"":true,""distinctLwc"":true,""sameTarget"":true,""count"":5}"
+62.0	default	G3_058_CONTROL=present&#124;true
+62.0	default	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+62.0	default	G3_058_ABSENT=false
+62.0	default	"OBSERVED&#124;observe&#124;{""distinctAura"":false,""distinctLwc"":false,""sameTarget"":true,""count"":0}"
+62.0	granted	G3_058_CONTROL=present&#124;true
+62.0	granted	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+62.0	granted	G3_058_ABSENT=false
+62.0	granted	"OBSERVED&#124;observe&#124;{""distinctAura"":true,""distinctLwc"":true,""sameTarget"":true,""count"":5}"
+63.0	default	G3_058_CONTROL=present&#124;true
+63.0	default	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+63.0	default	G3_058_ABSENT=false
+63.0	default	"OBSERVED&#124;observe&#124;{""distinctAura"":false,""distinctLwc"":false,""sameTarget"":true,""count"":0}"
+63.0	granted	G3_058_CONTROL=present&#124;true
+63.0	granted	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+63.0	granted	G3_058_ABSENT=false
+63.0	granted	"OBSERVED&#124;observe&#124;{""distinctAura"":true,""distinctLwc"":true,""sameTarget"":true,""count"":5}"
+64.0	default	G3_058_CONTROL=present&#124;true
+64.0	default	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+64.0	default	G3_058_ABSENT=false
+64.0	default	"OBSERVED&#124;observe&#124;{""distinctAura"":false,""distinctLwc"":false,""sameTarget"":true,""count"":0}"
+64.0	granted	G3_058_CONTROL=present&#124;true
+64.0	granted	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+64.0	granted	G3_058_ABSENT=false
+64.0	granted	"OBSERVED&#124;observe&#124;{""distinctAura"":true,""distinctLwc"":true,""sameTarget"":true,""count"":5}"
+65.0	default	G3_058_CONTROL=present&#124;true
+65.0	default	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+65.0	default	G3_058_ABSENT=false
+65.0	default	"OBSERVED&#124;observe&#124;{""distinctAura"":false,""distinctLwc"":false,""sameTarget"":true,""count"":0}"
+65.0	granted	G3_058_CONTROL=present&#124;true
+65.0	granted	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+65.0	granted	G3_058_ABSENT=false
+65.0	granted	"OBSERVED&#124;observe&#124;{""distinctAura"":true,""distinctLwc"":true,""sameTarget"":true,""count"":5}"
+66.0	default	G3_058_CONTROL=present&#124;true
+66.0	default	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+66.0	default	G3_058_ABSENT=false
+66.0	default	"OBSERVED&#124;observe&#124;{""distinctAura"":false,""distinctLwc"":false,""sameTarget"":true,""count"":0}"
+66.0	granted	G3_058_CONTROL=present&#124;true
+66.0	granted	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+66.0	granted	G3_058_ABSENT=false
+66.0	granted	"OBSERVED&#124;observe&#124;{""distinctAura"":true,""distinctLwc"":true,""sameTarget"":true,""count"":5}"
+67.0	default	G3_058_CONTROL=present&#124;true
+67.0	default	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+67.0	default	G3_058_ABSENT=false
+67.0	default	"OBSERVED&#124;observe&#124;{""distinctAura"":false,""distinctLwc"":false,""sameTarget"":true,""count"":0}"
+67.0	granted	G3_058_CONTROL=present&#124;true
+67.0	granted	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+67.0	granted	G3_058_ABSENT=false
+67.0	granted	"OBSERVED&#124;observe&#124;{""distinctAura"":true,""distinctLwc"":true,""sameTarget"":true,""count"":5}"
+68.0	default	G3_058_CONTROL=present&#124;true
+68.0	default	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+68.0	default	G3_058_ABSENT=false
+68.0	default	"OBSERVED&#124;observe&#124;{""distinctAura"":false,""distinctLwc"":false,""sameTarget"":true,""count"":0}"
+68.0	granted	G3_058_CONTROL=present&#124;true
+68.0	granted	CS_LIST_EXCEPTION=System.NullPointerException&#124;Attempt to de-reference a null object&#124;62
+68.0	granted	G3_058_ABSENT=false
+68.0	granted	"OBSERVED&#124;observe&#124;{""distinctAura"":true,""distinctLwc"":true,""sameTarget"":true,""count"":5}"

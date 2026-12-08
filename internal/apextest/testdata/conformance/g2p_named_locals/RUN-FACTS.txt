@@ -1,0 +1,9 @@
+Started 2026-12-02T00:07:00Z
+Finished 2026-12-02T00:09:17Z
+Fresh disposable scratch org. The capture used the familyprobe native_check Metadata API deployment flow.
+A successful setup deployment installed sources/G2PExisting__c.object-meta.xml before all check-only requests.
+Every probe submitted only ApexClass components. The project manifest, class metadata and endpoint used the recorded API.
+Native success requires a completed check-only deployment. Each rejected class records its first component failure in response order.
+The source project used sfdx-project.json namespace g2plocal for every request.
+The target Organization.NamespacePrefix query returned null.
+Cleanup: deleted the disposable scratch org. Verified its active Dev Hub record was removed and its alias was absent from the CLI scratch list.

@@ -1068,16 +1068,30 @@ func (vm *VM) callGeneratedOptionalWrapperMember(receiver Value, method string, 
 	if receiver.Kind != ValueObject || !vm.generatedOptionalWrapperType(receiver.Type) {
 		return Null, false, nil
 	}
+	// The optional objects returned in buyer action details require isPresent
+	// on the same reference before get. A check also unlocks an empty value.
 	switch strings.ToLower(method) {
 	case "ispresent":
 		if len(args) != 0 {
 			return Null, true, fmt.Errorf("%s.isPresent expects 0 arguments", receiver.Type)
+		}
+		if receiver.optionalChecked != nil {
+			*receiver.optionalChecked = true
 		}
 		present, ok := receiver.Fields["__optional_present"]
 		return Bool(ok && present.Kind == ValueBool && present.Bool), true, nil
 	case "get":
 		if len(args) != 0 {
 			return Null, true, fmt.Errorf("%s.get expects 0 arguments", receiver.Type)
+		}
+		if receiver.optionalChecked != nil {
+			if !*receiver.optionalChecked {
+				return Null, true, newExceptionError("CartExtension.OptionalNotCheckedException", "Script-thrown exception")
+			}
+			if value, ok := receiver.Fields["__optional_value"]; ok {
+				return value, true, nil
+			}
+			return Null, true, nil
 		}
 		present, ok := receiver.Fields["__optional_present"]
 		if !ok || present.Kind != ValueBool || !present.Bool {

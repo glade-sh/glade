@@ -1,9 +1,12 @@
 package vm
 
 import (
+	"encoding/csv"
 	"fmt"
+	"os"
 	"runtime"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -471,4 +474,225 @@ func checkRecordFeedParentScans(t *testing.T, rows Value, want []storage.ID, sca
 	if scans > 1 {
 		t.Errorf("used %d identity scans, want at most 1", scans)
 	}
+}
+
+func TestContactFeedRespectsInternalPostVisibility(t *testing.T) {
+	org := storage.NewOrgState()
+	org.APIVersion = "62.0"
+	storage.EnsureDeterministicPlatformData(&org)
+	for _, name := range []string{"Contact", "FeedItem", "ContactFeed"} {
+		storage.EnsureStandardObject(&org, name)
+	}
+	const readerID storage.ID = "005000000000002"
+	const parentID storage.ID = "003000000000001"
+	contacts := org.Objects["Contact"]
+	contacts.PutRecord(parentID, storage.Record{ID: parentID, Object: "Contact", System: storage.SystemFields{OwnerID: readerID}})
+	org.Objects["Contact"] = contacts
+	posts := org.Objects["FeedItem"]
+	for id, visibility := range map[storage.ID]string{"0D5000000000001": "InternalUsers", "0D5000000000002": "AllUsers", "0D5000000000003": "InternalUsers"} {
+		posts.PutRecord(id, storage.Record{ID: id, Object: "FeedItem", System: storage.SystemFields{OwnerID: "005000000000001"}, Fields: map[string]storage.Value{
+			"ParentId": storage.IDValue(parentID), "Visibility": storage.StringValue(visibility),
+		}})
+	}
+	org.Objects["FeedItem"] = posts
+	feed := org.Objects["ContactFeed"]
+	importedID := storage.ID(storage.ID18("0D5000000000003"))
+	feed.PutRecord(importedID, storage.Record{ID: importedID, Object: "ContactFeed", Fields: map[string]storage.Value{
+		"ParentId": storage.IDValue(parentID),
+	}})
+	org.Objects["ContactFeed"] = feed
+	var profileID storage.ID
+	for id, profile := range org.Objects["Profile"].Records {
+		if profile.Fields["Name"].String == "Standard User" {
+			profileID = id
+			break
+		}
+	}
+	if profileID == "" {
+		t.Fatal("missing Standard User profile for Contact read grant")
+	}
+	for _, tc := range []struct{ userType, count, first string }{
+		{"Standard", "3", "0D5000000000001"},
+		{"CspLitePortal", "1", "0D5000000000002"},
+	} {
+		t.Run(tc.userType, func(t *testing.T) {
+			machine := New(nil)
+			machine.SetOrg(&org)
+			machine.SetCurrentUser(storage.Record{ID: readerID, Fields: map[string]storage.Value{
+				"ProfileId": storage.IDValue(profileID), "UserType": storage.StringValue(tc.userType),
+			}})
+			executeRecordFeedProbe(t, machine, fmt.Sprintf(`
+				Id parentId = '%s';
+				System.assertEquals(1, [SELECT COUNT() FROM Contact WHERE Id = :parentId WITH USER_MODE]);
+				System.assertEquals(%s, [SELECT COUNT() FROM ContactFeed WHERE ParentId = :parentId WITH USER_MODE]);
+				List<ContactFeed> rows = [SELECT Id, ParentId FROM ContactFeed WHERE ParentId = :parentId WITH USER_MODE ORDER BY Id LIMIT 1];
+				System.assertEquals(1, rows.size());
+				System.assertEquals((Id) '%s', rows[0].Id);
+			`, parentID, tc.count, tc.first))
+		})
+	}
+}
+
+func TestImportedContactFeedSharingDoesNotDependOnProjection(t *testing.T) {
+	_, machine := importedFeedReader(t, "Contact", "Standard")
+	executeRecordFeedProbe(t, machine, `
+		Id postId = '0D5000000000002';
+		List<ContactFeed> withParent = [SELECT Id, ParentId FROM ContactFeed WHERE Id = :postId WITH USER_MODE];
+		List<ContactFeed> idOnly = [SELECT Id FROM ContactFeed WHERE Id = :postId WITH USER_MODE];
+		System.assertEquals(1, withParent.size());
+		System.assertEquals(1, idOnly.size());
+		System.assertEquals(withParent[0].Id, idOnly[0].Id);
+		System.assertEquals(1, [SELECT COUNT() FROM ContactFeed WHERE Id = :postId WITH USER_MODE]);
+		System.assertEquals(1, [SELECT Id FROM contactfeed WHERE Id = :postId WITH USER_MODE].size());
+		System.assertEquals(1, [SELECT COUNT() FROM contactfeed WHERE Id = :postId WITH USER_MODE]);
+	`)
+}
+
+func TestRecordFeedSharingRequiresReadableParent(t *testing.T) {
+	org, machine := importedFeedReader(t, "Account", "Standard")
+	const readerID storage.ID = "005000000000002"
+	const hiddenID storage.ID = "001000000000002"
+	const unrelatedOwner storage.ID = "005000000000001"
+	accounts := org.Objects["Account"]
+	accounts.Definition.SharingModel = "Private"
+	accounts.PutRecord(hiddenID, storage.Record{
+		ID: hiddenID, Object: "Account", System: storage.SystemFields{OwnerID: unrelatedOwner},
+	})
+	org.Objects["Account"] = accounts
+	for _, seed := range []struct {
+		name  string
+		id    storage.ID
+		owner storage.ID
+	}{
+		{"AccountFeed", "0D5000000000003", readerID},
+		{"AccountFeed", "0D5000000000004", ""},
+		{"FeedItem", "0D5000000000005", readerID},
+	} {
+		object := org.Objects[seed.name]
+		object.PutRecord(seed.id, storage.Record{
+			ID: seed.id, Object: seed.name, System: storage.SystemFields{OwnerID: seed.owner},
+			Fields: map[string]storage.Value{"ParentId": storage.IDValue(hiddenID)},
+		})
+		org.Objects[seed.name] = object
+	}
+	executeRecordFeedProbe(t, machine, `
+		Id hidden = '001000000000002';
+		Id importedOwned = '0D5000000000003';
+		Id importedOwnerless = '0D5000000000004';
+		Id projectedOwned = '0D5000000000005';
+		System.assertEquals(0, [SELECT Id FROM Account WHERE Id = :hidden WITH USER_MODE].size());
+		System.assertEquals(0, [SELECT Id FROM AccountFeed WHERE Id = :projectedOwned WITH USER_MODE].size());
+		System.assertEquals(0, [SELECT Id FROM AccountFeed WHERE Id = :importedOwned WITH USER_MODE].size());
+		System.assertEquals(0, [SELECT Id, ParentId FROM AccountFeed WHERE Id = :importedOwnerless WITH USER_MODE].size());
+		System.assertEquals(0, [SELECT COUNT() FROM AccountFeed WHERE ParentId = :hidden WITH USER_MODE]);
+		System.assertEquals(1, [SELECT COUNT() FROM AccountFeed WITH USER_MODE]);
+	`)
+}
+
+func TestRecordFeedVisibilityNativeConformance(t *testing.T) {
+	f, err := os.Open("testdata/conformance/record_feed_visibility/org.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	reader := csv.NewReader(f)
+	reader.Comma = '\t'
+	rows, err := reader.ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 13 || strings.Join(rows[0], "|") != "source_api|route|reader|parent|id|id_parent|count|internal_count|child" {
+		t.Fatal("incomplete native record feed observations")
+	}
+	for _, row := range rows[1:] {
+		for _, source := range []string{"imported", "projected"} {
+			t.Run(strings.Join(row[:4], "/")+"/"+source, func(t *testing.T) {
+				api, route, readerType, parent := row[0], row[1], row[2], row[3]
+				userType := "Standard"
+				firstID := "0D5000000000001"
+				if readerType == "external" {
+					userType = "CspLitePortal"
+					firstID = "0D5000000000002"
+				}
+				org, machine := importedFeedReader(t, parent, userType)
+				org.APIVersion = api
+				if route == "istest" {
+					machine.EnableTestContext()
+				}
+				feedName := parent + "Feed"
+				feed, posts := org.Objects[feedName], org.Objects["FeedItem"]
+				const hiddenID storage.ID = "0D5000000000001"
+				visible := feed.Records["0D5000000000002"]
+				parentID := visible.Fields["ParentId"].ID
+				hidden := visible
+				hidden.ID = hiddenID
+				hidden.Fields = map[string]storage.Value{
+					"ParentId": storage.IDValue(parentID), "Visibility": storage.StringValue("InternalUsers"),
+				}
+				if source == "imported" {
+					feed.PutRecord(hiddenID, hidden)
+				} else {
+					feed.SetRecords(nil)
+					visible.Object, hidden.Object = "FeedItem", "FeedItem"
+					posts.PutRecord(visible.ID, visible)
+					posts.PutRecord(hidden.ID, hidden)
+				}
+				org.Objects[feedName], org.Objects["FeedItem"] = feed, posts
+
+				executeRecordFeedProbe(t, machine, fmt.Sprintf(`
+					Id parentId = '%[3]s';
+					System.assertEquals(%[4]s, [SELECT Id FROM %[1]s WHERE ParentId = :parentId WITH USER_MODE].size());
+					System.assertEquals(%[5]s, [SELECT Id, ParentId FROM %[1]s WHERE ParentId = :parentId WITH USER_MODE].size());
+					System.assertEquals(%[6]s, [SELECT COUNT() FROM %[1]s WHERE ParentId = :parentId WITH USER_MODE]);
+					System.assertEquals(%[7]s, [SELECT COUNT() FROM %[1]s WHERE Id = '%[8]s' WITH USER_MODE]);
+					%[2]s row = [SELECT Id, (SELECT Id FROM Feeds) FROM %[2]s WHERE Id = :parentId WITH USER_MODE];
+					System.assertEquals(%[9]s, row.Feeds.size());
+					%[2]s windowed = [SELECT Id, (SELECT Id FROM Feeds ORDER BY Id LIMIT 1) FROM %[2]s WHERE Id = :parentId WITH USER_MODE];
+					System.assertEquals(1, windowed.Feeds.size());
+					System.assertEquals((Id) '%[10]s', windowed.Feeds[0].Id);
+				`, feedName, parent, parentID, row[4], row[5], row[6], row[7], hiddenID, row[8], firstID))
+				if len(org.Objects[feedName].Records) != len(feed.Records) {
+					t.Fatal("query changed the stored feed")
+				}
+			})
+		}
+	}
+}
+
+func importedFeedReader(t *testing.T, parent, userType string) (*storage.OrgState, *VM) {
+	t.Helper()
+	org := storage.NewOrgState()
+	org.APIVersion = "62.0"
+	storage.EnsureDeterministicPlatformData(&org)
+	feedName := parent + "Feed"
+	for _, name := range []string{parent, feedName, "FeedItem"} {
+		storage.EnsureStandardObject(&org, name)
+	}
+	parentObject := org.Objects[parent]
+	parentID := storage.ID(parentObject.Definition.KeyPrefix + "000000000001")
+	const readerID storage.ID = "005000000000002"
+	parentObject.PutRecord(parentID, storage.Record{ID: parentID, Object: parent, System: storage.SystemFields{OwnerID: readerID}})
+	org.Objects[parent] = parentObject
+
+	feed := org.Objects[feedName]
+	const visibleID storage.ID = "0D5000000000002"
+	const ownerID storage.ID = "005000000000001"
+	feed.PutRecord(visibleID, storage.Record{
+		ID: visibleID, Object: feedName, System: storage.SystemFields{OwnerID: ownerID},
+		Fields: map[string]storage.Value{"ParentId": storage.IDValue(parentID), "Visibility": storage.StringValue("AllUsers")},
+	})
+	org.Objects[feedName] = feed
+
+	for id, profile := range org.Objects["Profile"].Records {
+		if profile.Fields["Name"].String == "Standard User" {
+			machine := New(nil)
+			machine.SetOrg(&org)
+			machine.SetCurrentUser(storage.Record{ID: readerID, Fields: map[string]storage.Value{
+				"ProfileId": storage.IDValue(id), "UserType": storage.StringValue(userType),
+			}})
+			return &org, machine
+		}
+	}
+	t.Fatal("missing Standard User profile for record feed parent read grant")
+	return nil, nil
 }

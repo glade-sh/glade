@@ -1,0 +1,11 @@
+2026-12-02 UTC, disposable Salesforce Developer scratch org.
+Added 765 observations at API 50–61, 63–66 and 68. For each version,
+submitted the 30 parent/child pairs from cases.tsv as separate check-only
+Metadata API deployments with both class apiVersions set to that version.
+Preserved component diagnostics in response order, including duplicates.
+Installed the accepted pairs and VisibilityNativeTest together. Constructed
+each accepted child through versioned executeAnonymous, passing 1 for the
+custom integer constructors. Ran VisibilityNativeTest.observe using the
+versioned Tooling synchronous test endpoint and checked its test result.
+The shared scratch org was deleted. The Dev Hub confirmed zero matching
+active scratch records on 2026-12-02 11:37 UTC.

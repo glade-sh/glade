@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"syscall"
@@ -35,24 +36,47 @@ func loadManifestFromExecutableOnce(ctx context.Context, executable string) (Man
 	cmd := exec.CommandContext(ctx, executable, "manifest", "--json")
 	configureManifestCommand(cmd)
 	cmd.Env = pluginSubprocessEnv(os.Environ())
-	var stdout, stderr bytes.Buffer
+	stdout := manifestOutput{stop: cmd.Cancel}
+	stderr := manifestOutput{stop: cmd.Cancel}
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
+	err := cmd.Run()
+	if stdout.exceeded {
+		return Manifest{}, fmt.Errorf("read plugin manifest: stdout exceeded %d bytes", maxPluginManifestBytes)
+	}
+	if stderr.exceeded {
+		return Manifest{}, fmt.Errorf("read plugin manifest: stderr exceeded %d bytes", maxPluginManifestBytes)
+	}
+	if err != nil {
 		if ctxErr := ctx.Err(); ctxErr != nil {
-			return Manifest{}, fmt.Errorf("read plugin manifest: %w: %s", ctxErr, stderr.String())
+			return Manifest{}, fmt.Errorf("read plugin manifest: %w: %s", ctxErr, stderr.buffer.String())
 		}
 		if errors.Is(err, exec.ErrWaitDelay) {
 			if cancelErr := cmd.Cancel(); cancelErr != nil && !errors.Is(cancelErr, os.ErrProcessDone) {
 				return Manifest{}, fmt.Errorf("read plugin manifest: clean up delayed plugin process: %w", cancelErr)
 			}
-			if manifest, decodeErr := decodeManifest(stdout.Bytes()); decodeErr == nil {
+			if manifest, decodeErr := decodeManifest(stdout.buffer.Bytes()); decodeErr == nil {
 				return manifest, nil
 			}
 		}
-		return Manifest{}, fmt.Errorf("read plugin manifest: %w: %s", err, stderr.String())
+		return Manifest{}, fmt.Errorf("read plugin manifest: %w: %s", err, stderr.buffer.String())
 	}
-	return decodeManifest(stdout.Bytes())
+	return decodeManifest(stdout.buffer.Bytes())
+}
+
+type manifestOutput struct {
+	buffer   bytes.Buffer
+	stop     func() error
+	exceeded bool
+}
+
+func (output *manifestOutput) Write(p []byte) (int, error) {
+	if len(p) > maxPluginManifestBytes-output.buffer.Len() {
+		output.exceeded = true
+		_ = output.stop()
+		return 0, io.ErrShortWrite
+	}
+	return output.buffer.Write(p)
 }
 
 func LoadManifestFromFile(path string) (Manifest, error) {

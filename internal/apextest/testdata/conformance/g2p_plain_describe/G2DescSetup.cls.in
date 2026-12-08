@@ -1,0 +1,14 @@
+@IsTest private class G2DescSetupVERSION {
+    @TestSetup static void storeOrders() {
+        insert new Account(Name='G2SetupLead', Description=String.join(new List<String>(Schema.getGlobalDescribe().get('Lead').getDescribe().fields.getMap().keySet()), ','));
+        insert new Account(Name='G2SetupOrder', Description=String.join(new List<String>(Schema.getGlobalDescribe().get('Order').getDescribe().fields.getMap().keySet()), ','));
+    }
+    @IsTest static void setupKeysLead() {
+String captured = [SELECT Description FROM Account WHERE Name='G2SetupLead' LIMIT 1].Description;
+        System.assert(false, 'G2D|' + captured + '|G2END');
+    }
+    @IsTest static void setupKeysOrder() {
+String captured = [SELECT Description FROM Account WHERE Name='G2SetupOrder' LIMIT 1].Description;
+        System.assert(false, 'G2D|' + captured + '|G2END');
+    }
+}

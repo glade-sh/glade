@@ -91,6 +91,14 @@ func TestSavedWhatIDDescribeCacheScope(t *testing.T) {
 		t.Fatalf("API 57 reused API 56 capture: %+v", key)
 	}
 	machine.currentMethod.APIVersion = "56.0"
+	// Project capabilities are additive. Each alternative represents a separate
+	// scratch definition; retain the original org to check its keys on restore.
+	useShape := func(shape ...string) {
+		alternate := storage.NewOrgState()
+		storage.ApplyProjectOrgShape(&alternate, shape)
+		machine.SetOrg(&alternate)
+	}
+	restoreShape := func() { machine.SetOrg(&org) }
 	checks := []struct {
 		name    string
 		change  func()
@@ -103,13 +111,27 @@ func TestSavedWhatIDDescribeCacheScope(t *testing.T) {
 		{"profile", func() { profile.Fields["Name"] = String("Standard User") }, func() { profile.Fields["Name"] = String("System Administrator") }},
 		{"locale", func() { user.Fields["LocaleSidKey"] = String("fr_FR") }, func() { delete(user.Fields, "LocaleSidKey") }},
 		{"language", func() { user.Fields["LanguageLocaleKey"] = String("fr") }, func() { delete(user.Fields, "LanguageLocaleKey") }},
-		{"org shape", func() { storage.ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionEnterprise}) }, func() { storage.ApplyProjectOrgShape(&org, features) }},
+		{"org shape", func() { useShape(project.StandardFieldEditionEnterprise) }, restoreShape},
+		{"Enterprise with Chatter", func() { useShape(project.StandardFieldEditionEnterprise, "Chatter") }, restoreShape},
+		{"Developer with password API", func() {
+			useShape(project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, "EnableSetPasswordInApi")
+		}, restoreShape},
 	}
 	for _, check := range checks {
 		t.Run(check.name, func(t *testing.T) {
 			check.change()
-			if key := fieldKey(); key.WhatReferenceAPI != 0 || contactKey().OmitIdentityPicklistFields {
-				t.Errorf("uncaptured input selected captured keys: %+v", key)
+			wantAPI := 0
+			if check.name == "Developer with password API" {
+				wantAPI = 56
+			}
+			if key := fieldKey(); key.WhatReferenceAPI != wantAPI {
+				t.Errorf("Event reference API = %d, want %d", key.WhatReferenceAPI, wantAPI)
+			}
+			// API 56 test-trigger and Enterprise saved-test field maps both omit
+			// the identity fields in g2p_identity/org.tsv.
+			wantOmitted := check.name == "trigger" || check.name == "org shape"
+			if got := contactKey().OmitIdentityPicklistFields; got != wantOmitted {
+				t.Errorf("Contact identity omission = %t, want %t", got, wantOmitted)
 			}
 			check.restore()
 			if key := fieldKey(); key.WhatReferenceAPI != 56 || !contactKey().OmitIdentityPicklistFields {

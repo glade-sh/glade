@@ -1,0 +1,1 @@
+<aura:application access="global"><c:GateView50/><c:GateView51/><c:GateView52/><c:GateView53/><c:GateView54/><c:GateView55/><c:GateView56/><c:GateView57/><c:GateView58/><c:GateView59/><c:GateView60/><c:GateView61/><c:GateView62/><c:GateView63/><c:GateView64/><c:GateView65/><c:GateView66/><c:GateView67/><c:GateView68/></aura:application>

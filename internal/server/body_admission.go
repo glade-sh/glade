@@ -1,22 +1,134 @@
 package server
 
 import (
+	"bufio"
+	"bytes"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"mime"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/glade-sh/glade/internal/visualforce"
 )
 
-// decodeRequestJSONDocument consumes exactly one bounded JSON value, retaining number precision.
+// Leave the most recent decoder read in the buffer until InputOffset tells
+// us how much belonged to the document. Earlier chunks are fully consumed.
+type jsonDocumentReader struct {
+	*bufio.Reader
+	pending              int
+	offset, line, column int64
+}
+
+func (r *jsonDocumentReader) consume(n int) {
+	data, _ := r.Peek(n)
+	r.offset += int64(n)
+	r.column += int64(n)
+	if last := bytes.LastIndexByte(data, '\n'); last >= 0 {
+		r.line += int64(bytes.Count(data, []byte{'\n'}))
+		r.column = int64(n - last)
+	}
+	r.Discard(n)
+}
+
+func (r *jsonDocumentReader) Read(dst []byte) (int, error) {
+	r.consume(r.pending)
+	r.pending = 0
+	if _, err := r.Peek(1); err != nil {
+		return 0, err
+	}
+	data, _ := r.Peek(min(len(dst), r.Buffered()))
+	r.pending = copy(dst, data)
+	return r.pending, nil
+}
+
+type extraJSONValue struct{ line, column int64 }
+
+func (e *extraJSONValue) Error() string {
+	return fmt.Sprintf("Extra JSON in request found after deserialization at: [line:%d, column:%d]", e.line, e.column)
+}
+
+func decodeJSONReader(src io.Reader, dest any, configure func(*json.Decoder)) error {
+	r := &jsonDocumentReader{Reader: bufio.NewReader(src), line: 1, column: 1}
+	dec := json.NewDecoder(r)
+	if configure != nil {
+		configure(dec)
+	}
+	if err := dec.Decode(dest); err != nil {
+		return err
+	}
+	r.consume(int(dec.InputOffset() - r.offset))
+	for {
+		if _, err := r.Peek(1); err != nil {
+			if err == io.EOF {
+				return nil
+			}
+			return err
+		}
+		data, _ := r.Peek(r.Buffered())
+		space := len(data) - len(bytes.TrimLeft(data, " \n\r\t"))
+		r.consume(space)
+		if space < len(data) {
+			break
+		}
+	}
+
+	// Delimiters, strings, and malformed tokens report their opening byte.
+	// A scalar at EOF reports the native scanner's final absolute offset too.
+	extra := &extraJSONValue{line: r.line, column: r.column + 1}
+	suffix := json.NewDecoder(r.Reader)
+	if configure != nil {
+		configure(suffix)
+	}
+	value, err := suffix.Token()
+	var tooLarge *http.MaxBytesError
+	if errors.As(err, &tooLarge) {
+		return err
+	}
+	if err == nil {
+		switch value.(type) {
+		case nil, bool, float64, json.Number:
+			n := suffix.InputOffset()
+			extra.column = r.column + n
+			var tail [1]byte
+			if count, _ := suffix.Buffered().Read(tail[:]); count == 0 {
+				if _, err := r.Peek(1); err == io.EOF {
+					extra.column += r.offset + n
+				}
+			}
+		}
+	}
+	return extra
+}
+
 func decodeRequestJSONDocument(w http.ResponseWriter, r *http.Request, dest any) error {
-	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxLocalRequestBodyBytes))
-	decoder.UseNumber()
-	return decodeJSONDocument(decoder, dest)
+	return decodeJSONReader(http.MaxBytesReader(w, r.Body, maxLocalRequestBodyBytes), dest, (*json.Decoder).UseNumber)
+}
+
+// The native parser diagnostic is observed on these mutation routes. Other
+// handlers retain their existing single-document validation and error text.
+func decodeRESTJSONDocument(r *http.Request, src io.Reader, dest any) error {
+	if path, ok := strings.CutPrefix(r.URL.EscapedPath(), "/services/data/"); ok {
+		version, route, found := strings.Cut(path, "/")
+		if found && strings.HasPrefix(version, "v") && capturedRESTMajor(version) != 0 {
+			switch r.Method {
+			case http.MethodPost:
+				switch route {
+				case "sobjects/Account", "composite", "metadata/deployRequest", "tooling/sobjects/MetadataContainer":
+					return decodeJSONReader(src, dest, nil)
+				}
+			case http.MethodPatch:
+				if id, ok := strings.CutPrefix(route, "jobs/ingest/"); ok && id != "" && !strings.Contains(id, "/") {
+					return decodeJSONReader(src, dest, nil)
+				}
+			}
+		}
+	}
+	return decodeJSONDocument(json.NewDecoder(src), dest)
 }
 
 func decodeJSONDocument(decoder *json.Decoder, dest any) error {

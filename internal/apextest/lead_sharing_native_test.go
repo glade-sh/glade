@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -38,7 +39,8 @@ func TestFlowBatchLeadSharingNative(t *testing.T) {
 		}
 		rows[key]["m"][cells[3]] = value
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		for _, model := range []string{"Private", "scratch_default"} {
 			t.Run(api+"/"+model, func(t *testing.T) {
 				want := rows[api+"/"+model]["m"]

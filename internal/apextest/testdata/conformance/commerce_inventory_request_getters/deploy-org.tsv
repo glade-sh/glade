@@ -1,0 +1,58 @@
+source_api	deployment	component	outcome	line	column	problem
+50.0	companions	R5Inv	Failed	10	330	Method not added until version 62.0: getAssociatedProducts
+50.0	companions	R5InvProbe	Failed	10	330	Dependent class is invalid and needs recompilation:\n Class R5Inv : Method not added until version 62.0: getAssociatedProducts
+50.0	companions	VersionProbeb88afa9d8ee3	Succeeded	-	-	-
+51.0	companions	R5Inv	Failed	10	330	Method not added until version 62.0: getAssociatedProducts
+51.0	companions	R5InvProbe	Failed	10	330	Dependent class is invalid and needs recompilation:\n Class R5Inv : Method not added until version 62.0: getAssociatedProducts
+51.0	companions	VersionProbeb88afa9d8ee3	Succeeded	-	-	-
+52.0	companions	R5Inv	Failed	10	330	Method not added until version 62.0: getAssociatedProducts
+52.0	companions	R5InvProbe	Failed	10	330	Dependent class is invalid and needs recompilation:\n Class R5Inv : Method not added until version 62.0: getAssociatedProducts
+52.0	companions	VersionProbeb88afa9d8ee3	Succeeded	-	-	-
+53.0	companions	R5Inv	Failed	10	330	Method not added until version 62.0: getAssociatedProducts
+53.0	companions	R5InvProbe	Failed	10	330	Dependent class is invalid and needs recompilation:\n Class R5Inv : Method not added until version 62.0: getAssociatedProducts
+53.0	companions	VersionProbeb88afa9d8ee3	Succeeded	-	-	-
+54.0	companions	R5Inv	Failed	10	330	Method not added until version 62.0: getAssociatedProducts
+54.0	companions	R5InvProbe	Failed	10	330	Dependent class is invalid and needs recompilation:\n Class R5Inv : Method not added until version 62.0: getAssociatedProducts
+54.0	companions	VersionProbeb88afa9d8ee3	Succeeded	-	-	-
+55.0	companions	R5Inv	Failed	10	330	Method not added until version 62.0: getAssociatedProducts
+55.0	companions	R5InvProbe	Failed	10	330	Dependent class is invalid and needs recompilation:\n Class R5Inv : Method not added until version 62.0: getAssociatedProducts
+55.0	companions	VersionProbeb88afa9d8ee3	Succeeded	-	-	-
+56.0	companions	R5Inv	Failed	10	330	Method not added until version 62.0: getAssociatedProducts
+56.0	companions	R5InvProbe	Failed	10	330	Dependent class is invalid and needs recompilation:\n Class R5Inv : Method not added until version 62.0: getAssociatedProducts
+56.0	companions	VersionProbeb88afa9d8ee3	Succeeded	-	-	-
+57.0	companions	R5Inv	Failed	10	330	Method not added until version 62.0: getAssociatedProducts
+57.0	companions	R5InvProbe	Failed	10	330	Dependent class is invalid and needs recompilation:\n Class R5Inv : Method not added until version 62.0: getAssociatedProducts
+57.0	companions	VersionProbeb88afa9d8ee3	Succeeded	-	-	-
+58.0	companions	R5Inv	Failed	10	330	Method not added until version 62.0: getAssociatedProducts
+58.0	companions	R5InvProbe	Failed	10	330	Dependent class is invalid and needs recompilation:\n Class R5Inv : Method not added until version 62.0: getAssociatedProducts
+58.0	companions	VersionProbeb88afa9d8ee3	Succeeded	-	-	-
+59.0	companions	R5Inv	Failed	10	330	Method not added until version 62.0: getAssociatedProducts
+59.0	companions	R5InvProbe	Failed	10	330	Dependent class is invalid and needs recompilation:\n Class R5Inv : Method not added until version 62.0: getAssociatedProducts
+59.0	companions	VersionProbeb88afa9d8ee3	Succeeded	-	-	-
+60.0	companions	R5Inv	Failed	10	330	Method not added until version 62.0: getAssociatedProducts
+60.0	companions	R5InvProbe	Failed	10	330	Dependent class is invalid and needs recompilation:\n Class R5Inv : Method not added until version 62.0: getAssociatedProducts
+60.0	companions	VersionProbeb88afa9d8ee3	Succeeded	-	-	-
+61.0	companions	R5Inv	Failed	10	330	Method not added until version 62.0: getAssociatedProducts
+61.0	companions	R5InvProbe	Failed	10	330	Dependent class is invalid and needs recompilation:\n Class R5Inv : Method not added until version 62.0: getAssociatedProducts
+61.0	companions	VersionProbeb88afa9d8ee3	Succeeded	-	-	-
+62.0	companions	R5Inv	Succeeded	-	-	-
+62.0	companions	R5InvProbe	Succeeded	-	-	-
+62.0	companions	VersionProbeb88afa9d8ee3	Succeeded	-	-	-
+63.0	companions	R5Inv	Succeeded	-	-	-
+63.0	companions	R5InvProbe	Succeeded	-	-	-
+63.0	companions	VersionProbeb88afa9d8ee3	Succeeded	-	-	-
+64.0	companions	R5Inv	Succeeded	-	-	-
+64.0	companions	R5InvProbe	Succeeded	-	-	-
+64.0	companions	VersionProbeb88afa9d8ee3	Succeeded	-	-	-
+65.0	companions	R5Inv	Succeeded	-	-	-
+65.0	companions	R5InvProbe	Succeeded	-	-	-
+65.0	companions	VersionProbeb88afa9d8ee3	Succeeded	-	-	-
+66.0	companions	R5Inv	Succeeded	-	-	-
+66.0	companions	R5InvProbe	Succeeded	-	-	-
+66.0	companions	VersionProbeb88afa9d8ee3	Succeeded	-	-	-
+67.0	companions	R5Inv	Succeeded	-	-	-
+67.0	companions	R5InvProbe	Succeeded	-	-	-
+67.0	companions	VersionProbeb88afa9d8ee3	Succeeded	-	-	-
+68.0	companions	R5Inv	Succeeded	-	-	-
+68.0	companions	R5InvProbe	Succeeded	-	-	-
+68.0	companions	VersionProbeb88afa9d8ee3	Succeeded	-	-	-

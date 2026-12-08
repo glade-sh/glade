@@ -1,0 +1,1226 @@
+ledger	case	api	route	outcome	success	operation	input
+1843	namespace_prerequisite	all	org-inventory	No installed namespaced Apex class is available as the competing publisher.	true	inventory	SELECT Name, NamespacePrefix FROM ApexClass WHERE NamespacePrefix != null
+1840	lexical_and_inherited	50.0	named	ok	true	cls	NK50Lex
+1840	lexical_and_inherited	50.0	anonymous	outer	true	anon	System.assertEquals(null, new NK50Lex.Reader().value());
+1840	lexical_and_inherited	50.0	isTest	outer	true	test	NK50LexT50.observe
+1840	lexical_and_inherited_wrong_result_assignment	50.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK50Lex.Reader().value();
+1840	lexical_and_inherited_wrong_receiver_result	50.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK50LexN
+1840	lexical_and_inherited_wrong_receiver_result	50.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK50LexNT50
+1840	both_direct	50.0	named	ok	true	cls	NK50Both
+1840	both_direct	50.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK50Both.Reader().value());
+1840	both_direct	50.0	isTest	inner	true	test	NK50BothT50.observe
+1840	both_direct_wrong_result_assignment	50.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK50Both.Reader().value();
+1840	both_direct_wrong_receiver_result	50.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK50BothN
+1840	both_direct_wrong_receiver_result	50.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK50BothNT50
+1840	both_nested	50.0	named	ok	true	cls	NK50Nodes
+1840	both_nested	50.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK50Nodes.Reader().value());
+1840	both_nested	50.0	isTest	inner	true	test	NK50NodesT50.observe
+1840	both_nested_wrong_result_assignment	50.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK50Nodes.Reader().value();
+1840	both_nested_wrong_receiver_result	50.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK50NodesN
+1840	both_nested_wrong_receiver_result	50.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK50NodesNT50
+1840	nested_caller_direct_outer	50.0	named	ok	true	cls	NK50InnerNode
+1840	nested_caller_direct_outer	50.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK50InnerNode.Reader().value());
+1840	nested_caller_direct_outer	50.0	isTest	inner	true	test	NK50InnerNodeT50.observe
+1840	nested_caller_direct_outer_wrong_result_assignment	50.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK50InnerNode.Reader().value();
+1840	nested_caller_direct_outer_wrong_receiver_result	50.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK50InnerNodeN
+1840	nested_caller_direct_outer_wrong_receiver_result	50.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK50InnerNodeNT50
+1840	only_nested_outer	50.0	named	ok	true	cls	NK50OnlyOuter
+1840	only_nested_outer	50.0	anonymous	outer	true	anon	System.assertEquals(null, new NK50OnlyOuter.Reader().value());
+1840	only_nested_outer	50.0	isTest	outer	true	test	NK50OnlyOuterT50.observe
+1840	only_nested_outer_wrong_result_assignment	50.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK50OnlyOuter.Reader().value();
+1840	only_nested_outer_wrong_receiver_result	50.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK50OnlyOuterN
+1840	only_nested_outer_wrong_receiver_result	50.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK50OnlyOuterNT50
+1842	direct_caller_nested_outer	50.0	named	ok	true	cls	NK50Direct
+1842	direct_caller_nested_outer	50.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK50Direct.Reader().value());
+1842	direct_caller_nested_outer	50.0	isTest	inner	true	test	NK50DirectT50.observe
+1842	direct_caller_nested_outer_wrong_result_assignment	50.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK50Direct.Reader().value();
+1842	direct_caller_nested_outer_wrong_receiver_result	50.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK50DirectN
+1842	direct_caller_nested_outer_wrong_receiver_result	50.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK50DirectNT50
+1840	unrelated_declaration	50.0	named	ok	true	cls	NK50Unrelated
+1840	unrelated_declaration	50.0	anonymous	platform:0	true	anon	System.assertEquals(0,NK50Unrelated.value());
+1840	unrelated_declaration	50.0	isTest	platform:0	true	test	NK50UnrelatedT.observe
+1844	list	50.0	named	ok	true	cls	NK50List
+1844	list	50.0	anonymous	I:list	true	anon	System.assertEquals('I:list',new NK50List.Reader().value());
+1844	list	50.0	isTest	I:list	true	test	NK50ListT.observe
+1844	list_wrong_result	50.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK50ListN
+1844	callback	50.0	named	ok	true	cls	NK50Callback
+1844	callback	50.0	anonymous	I:callback	true	anon	System.assertEquals('I:callback',new NK50Callback.Reader().value());
+1844	callback	50.0	isTest	I:callback	true	test	NK50CallbackT.observe
+1844	callback_wrong_result	50.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK50CallbackN
+1845	Enum_bare	50.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK50Enumbare.EventBus	false	cls	NK50Enumbare
+1845	Enum_bare	50.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK50EnumbareT.EventBus	false	cls	NK50EnumbareT
+1845	Enum_qualified_control	50.0	named	ok	true	cls	NK50Enumqualifiedcontrol
+1845	Enum_qualified_control	50.0	isTest	platform	true	test	NK50EnumqualifiedcontrolT.observe
+1845	Intf_bare	50.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK50Intfbare.EventBus	false	cls	NK50Intfbare
+1845	Intf_bare	50.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK50IntfbareT.EventBus	false	cls	NK50IntfbareT
+1845	Intf_qualified_control	50.0	named	ok	true	cls	NK50Intfqualifiedcontrol
+1845	Intf_qualified_control	50.0	isTest	platform	true	test	NK50IntfqualifiedcontrolT.observe
+1840	trigger_body	50.0	named	ok	true	trigger	NK50BodyContacts
+1840	trigger_body	50.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK50BodyContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1840	trigger_body	50.0	isTest	platform:0	true	test	NK50BodyContactsBT.observe
+1846	invoked_helper	50.0	named	ok	true	trigger	NK50HelperContacts
+1846	invoked_helper	50.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK50HelperContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1846	invoked_helper	50.0	isTest	platform:0	true	test	NK50HelperContactsHT.observe
+1846	qualified_custom_publisher_control	50.0	anonymous	O:list	true	anon	System.assertEquals('O:list',NK50HelperContacts.EventBus.publish(new List<SObject>()));
+1840	lexical_and_inherited	51.0	named	ok	true	cls	NK51Lex
+1840	lexical_and_inherited	51.0	anonymous	outer	true	anon	System.assertEquals(null, new NK51Lex.Reader().value());
+1840	lexical_and_inherited	51.0	isTest	outer	true	test	NK51LexT51.observe
+1840	lexical_and_inherited_wrong_result_assignment	51.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK51Lex.Reader().value();
+1840	lexical_and_inherited_wrong_receiver_result	51.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK51LexN
+1840	lexical_and_inherited_wrong_receiver_result	51.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK51LexNT51
+1840	both_direct	51.0	named	ok	true	cls	NK51Both
+1840	both_direct	51.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK51Both.Reader().value());
+1840	both_direct	51.0	isTest	inner	true	test	NK51BothT51.observe
+1840	both_direct_wrong_result_assignment	51.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK51Both.Reader().value();
+1840	both_direct_wrong_receiver_result	51.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK51BothN
+1840	both_direct_wrong_receiver_result	51.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK51BothNT51
+1840	both_nested	51.0	named	ok	true	cls	NK51Nodes
+1840	both_nested	51.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK51Nodes.Reader().value());
+1840	both_nested	51.0	isTest	inner	true	test	NK51NodesT51.observe
+1840	both_nested_wrong_result_assignment	51.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK51Nodes.Reader().value();
+1840	both_nested_wrong_receiver_result	51.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK51NodesN
+1840	both_nested_wrong_receiver_result	51.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK51NodesNT51
+1840	nested_caller_direct_outer	51.0	named	ok	true	cls	NK51InnerNode
+1840	nested_caller_direct_outer	51.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK51InnerNode.Reader().value());
+1840	nested_caller_direct_outer	51.0	isTest	inner	true	test	NK51InnerNodeT51.observe
+1840	nested_caller_direct_outer_wrong_result_assignment	51.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK51InnerNode.Reader().value();
+1840	nested_caller_direct_outer_wrong_receiver_result	51.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK51InnerNodeN
+1840	nested_caller_direct_outer_wrong_receiver_result	51.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK51InnerNodeNT51
+1840	only_nested_outer	51.0	named	ok	true	cls	NK51OnlyOuter
+1840	only_nested_outer	51.0	anonymous	outer	true	anon	System.assertEquals(null, new NK51OnlyOuter.Reader().value());
+1840	only_nested_outer	51.0	isTest	outer	true	test	NK51OnlyOuterT51.observe
+1840	only_nested_outer_wrong_result_assignment	51.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK51OnlyOuter.Reader().value();
+1840	only_nested_outer_wrong_receiver_result	51.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK51OnlyOuterN
+1840	only_nested_outer_wrong_receiver_result	51.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK51OnlyOuterNT51
+1842	direct_caller_nested_outer	51.0	named	ok	true	cls	NK51Direct
+1842	direct_caller_nested_outer	51.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK51Direct.Reader().value());
+1842	direct_caller_nested_outer	51.0	isTest	inner	true	test	NK51DirectT51.observe
+1842	direct_caller_nested_outer_wrong_result_assignment	51.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK51Direct.Reader().value();
+1842	direct_caller_nested_outer_wrong_receiver_result	51.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK51DirectN
+1842	direct_caller_nested_outer_wrong_receiver_result	51.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK51DirectNT51
+1840	unrelated_declaration	51.0	named	ok	true	cls	NK51Unrelated
+1840	unrelated_declaration	51.0	anonymous	platform:0	true	anon	System.assertEquals(0,NK51Unrelated.value());
+1840	unrelated_declaration	51.0	isTest	platform:0	true	test	NK51UnrelatedT.observe
+1844	list	51.0	named	ok	true	cls	NK51List
+1844	list	51.0	anonymous	I:list	true	anon	System.assertEquals('I:list',new NK51List.Reader().value());
+1844	list	51.0	isTest	I:list	true	test	NK51ListT.observe
+1844	list_wrong_result	51.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK51ListN
+1844	callback	51.0	named	ok	true	cls	NK51Callback
+1844	callback	51.0	anonymous	I:callback	true	anon	System.assertEquals('I:callback',new NK51Callback.Reader().value());
+1844	callback	51.0	isTest	I:callback	true	test	NK51CallbackT.observe
+1844	callback_wrong_result	51.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK51CallbackN
+1845	Enum_bare	51.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK51Enumbare.EventBus	false	cls	NK51Enumbare
+1845	Enum_bare	51.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK51EnumbareT.EventBus	false	cls	NK51EnumbareT
+1845	Enum_qualified_control	51.0	named	ok	true	cls	NK51Enumqualifiedcontrol
+1845	Enum_qualified_control	51.0	isTest	platform	true	test	NK51EnumqualifiedcontrolT.observe
+1845	Intf_bare	51.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK51Intfbare.EventBus	false	cls	NK51Intfbare
+1845	Intf_bare	51.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK51IntfbareT.EventBus	false	cls	NK51IntfbareT
+1845	Intf_qualified_control	51.0	named	ok	true	cls	NK51Intfqualifiedcontrol
+1845	Intf_qualified_control	51.0	isTest	platform	true	test	NK51IntfqualifiedcontrolT.observe
+1840	trigger_body	51.0	named	ok	true	trigger	NK51BodyContacts
+1840	trigger_body	51.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK51BodyContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1840	trigger_body	51.0	isTest	platform:0	true	test	NK51BodyContactsBT.observe
+1846	invoked_helper	51.0	named	ok	true	trigger	NK51HelperContacts
+1846	invoked_helper	51.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK51HelperContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1846	invoked_helper	51.0	isTest	platform:0	true	test	NK51HelperContactsHT.observe
+1846	qualified_custom_publisher_control	51.0	anonymous	O:list	true	anon	System.assertEquals('O:list',NK51HelperContacts.EventBus.publish(new List<SObject>()));
+1840	lexical_and_inherited	52.0	named	ok	true	cls	NK52Lex
+1840	lexical_and_inherited	52.0	anonymous	outer	true	anon	System.assertEquals(null, new NK52Lex.Reader().value());
+1840	lexical_and_inherited	52.0	isTest	outer	true	test	NK52LexT52.observe
+1840	lexical_and_inherited_wrong_result_assignment	52.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK52Lex.Reader().value();
+1840	lexical_and_inherited_wrong_receiver_result	52.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK52LexN
+1840	lexical_and_inherited_wrong_receiver_result	52.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK52LexNT52
+1840	both_direct	52.0	named	ok	true	cls	NK52Both
+1840	both_direct	52.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK52Both.Reader().value());
+1840	both_direct	52.0	isTest	inner	true	test	NK52BothT52.observe
+1840	both_direct_wrong_result_assignment	52.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK52Both.Reader().value();
+1840	both_direct_wrong_receiver_result	52.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK52BothN
+1840	both_direct_wrong_receiver_result	52.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK52BothNT52
+1840	both_nested	52.0	named	ok	true	cls	NK52Nodes
+1840	both_nested	52.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK52Nodes.Reader().value());
+1840	both_nested	52.0	isTest	inner	true	test	NK52NodesT52.observe
+1840	both_nested_wrong_result_assignment	52.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK52Nodes.Reader().value();
+1840	both_nested_wrong_receiver_result	52.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK52NodesN
+1840	both_nested_wrong_receiver_result	52.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK52NodesNT52
+1840	nested_caller_direct_outer	52.0	named	ok	true	cls	NK52InnerNode
+1840	nested_caller_direct_outer	52.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK52InnerNode.Reader().value());
+1840	nested_caller_direct_outer	52.0	isTest	inner	true	test	NK52InnerNodeT52.observe
+1840	nested_caller_direct_outer_wrong_result_assignment	52.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK52InnerNode.Reader().value();
+1840	nested_caller_direct_outer_wrong_receiver_result	52.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK52InnerNodeN
+1840	nested_caller_direct_outer_wrong_receiver_result	52.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK52InnerNodeNT52
+1840	only_nested_outer	52.0	named	ok	true	cls	NK52OnlyOuter
+1840	only_nested_outer	52.0	anonymous	outer	true	anon	System.assertEquals(null, new NK52OnlyOuter.Reader().value());
+1840	only_nested_outer	52.0	isTest	outer	true	test	NK52OnlyOuterT52.observe
+1840	only_nested_outer_wrong_result_assignment	52.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK52OnlyOuter.Reader().value();
+1840	only_nested_outer_wrong_receiver_result	52.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK52OnlyOuterN
+1840	only_nested_outer_wrong_receiver_result	52.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK52OnlyOuterNT52
+1842	direct_caller_nested_outer	52.0	named	ok	true	cls	NK52Direct
+1842	direct_caller_nested_outer	52.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK52Direct.Reader().value());
+1842	direct_caller_nested_outer	52.0	isTest	inner	true	test	NK52DirectT52.observe
+1842	direct_caller_nested_outer_wrong_result_assignment	52.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK52Direct.Reader().value();
+1842	direct_caller_nested_outer_wrong_receiver_result	52.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK52DirectN
+1842	direct_caller_nested_outer_wrong_receiver_result	52.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK52DirectNT52
+1840	unrelated_declaration	52.0	named	ok	true	cls	NK52Unrelated
+1840	unrelated_declaration	52.0	anonymous	platform:0	true	anon	System.assertEquals(0,NK52Unrelated.value());
+1840	unrelated_declaration	52.0	isTest	platform:0	true	test	NK52UnrelatedT.observe
+1844	list	52.0	named	ok	true	cls	NK52List
+1844	list	52.0	anonymous	I:list	true	anon	System.assertEquals('I:list',new NK52List.Reader().value());
+1844	list	52.0	isTest	I:list	true	test	NK52ListT.observe
+1844	list_wrong_result	52.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK52ListN
+1844	callback	52.0	named	ok	true	cls	NK52Callback
+1844	callback	52.0	anonymous	I:callback	true	anon	System.assertEquals('I:callback',new NK52Callback.Reader().value());
+1844	callback	52.0	isTest	I:callback	true	test	NK52CallbackT.observe
+1844	callback_wrong_result	52.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK52CallbackN
+1845	Enum_bare	52.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK52Enumbare.EventBus	false	cls	NK52Enumbare
+1845	Enum_bare	52.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK52EnumbareT.EventBus	false	cls	NK52EnumbareT
+1845	Enum_qualified_control	52.0	named	ok	true	cls	NK52Enumqualifiedcontrol
+1845	Enum_qualified_control	52.0	isTest	platform	true	test	NK52EnumqualifiedcontrolT.observe
+1845	Intf_bare	52.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK52Intfbare.EventBus	false	cls	NK52Intfbare
+1845	Intf_bare	52.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK52IntfbareT.EventBus	false	cls	NK52IntfbareT
+1845	Intf_qualified_control	52.0	named	ok	true	cls	NK52Intfqualifiedcontrol
+1845	Intf_qualified_control	52.0	isTest	platform	true	test	NK52IntfqualifiedcontrolT.observe
+1840	trigger_body	52.0	named	ok	true	trigger	NK52BodyContacts
+1840	trigger_body	52.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK52BodyContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1840	trigger_body	52.0	isTest	platform:0	true	test	NK52BodyContactsBT.observe
+1846	invoked_helper	52.0	named	ok	true	trigger	NK52HelperContacts
+1846	invoked_helper	52.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK52HelperContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1846	invoked_helper	52.0	isTest	platform:0	true	test	NK52HelperContactsHT.observe
+1846	qualified_custom_publisher_control	52.0	anonymous	O:list	true	anon	System.assertEquals('O:list',NK52HelperContacts.EventBus.publish(new List<SObject>()));
+1840	lexical_and_inherited	53.0	named	ok	true	cls	NK53Lex
+1840	lexical_and_inherited	53.0	anonymous	outer	true	anon	System.assertEquals(null, new NK53Lex.Reader().value());
+1840	lexical_and_inherited	53.0	isTest	outer	true	test	NK53LexT53.observe
+1840	lexical_and_inherited_wrong_result_assignment	53.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK53Lex.Reader().value();
+1840	lexical_and_inherited_wrong_receiver_result	53.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK53LexN
+1840	lexical_and_inherited_wrong_receiver_result	53.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK53LexNT53
+1840	both_direct	53.0	named	ok	true	cls	NK53Both
+1840	both_direct	53.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK53Both.Reader().value());
+1840	both_direct	53.0	isTest	inner	true	test	NK53BothT53.observe
+1840	both_direct_wrong_result_assignment	53.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK53Both.Reader().value();
+1840	both_direct_wrong_receiver_result	53.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK53BothN
+1840	both_direct_wrong_receiver_result	53.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK53BothNT53
+1840	both_nested	53.0	named	ok	true	cls	NK53Nodes
+1840	both_nested	53.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK53Nodes.Reader().value());
+1840	both_nested	53.0	isTest	inner	true	test	NK53NodesT53.observe
+1840	both_nested_wrong_result_assignment	53.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK53Nodes.Reader().value();
+1840	both_nested_wrong_receiver_result	53.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK53NodesN
+1840	both_nested_wrong_receiver_result	53.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK53NodesNT53
+1840	nested_caller_direct_outer	53.0	named	ok	true	cls	NK53InnerNode
+1840	nested_caller_direct_outer	53.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK53InnerNode.Reader().value());
+1840	nested_caller_direct_outer	53.0	isTest	inner	true	test	NK53InnerNodeT53.observe
+1840	nested_caller_direct_outer_wrong_result_assignment	53.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK53InnerNode.Reader().value();
+1840	nested_caller_direct_outer_wrong_receiver_result	53.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK53InnerNodeN
+1840	nested_caller_direct_outer_wrong_receiver_result	53.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK53InnerNodeNT53
+1840	only_nested_outer	53.0	named	ok	true	cls	NK53OnlyOuter
+1840	only_nested_outer	53.0	anonymous	outer	true	anon	System.assertEquals(null, new NK53OnlyOuter.Reader().value());
+1840	only_nested_outer	53.0	isTest	outer	true	test	NK53OnlyOuterT53.observe
+1840	only_nested_outer_wrong_result_assignment	53.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK53OnlyOuter.Reader().value();
+1840	only_nested_outer_wrong_receiver_result	53.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK53OnlyOuterN
+1840	only_nested_outer_wrong_receiver_result	53.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK53OnlyOuterNT53
+1842	direct_caller_nested_outer	53.0	named	ok	true	cls	NK53Direct
+1842	direct_caller_nested_outer	53.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK53Direct.Reader().value());
+1842	direct_caller_nested_outer	53.0	isTest	inner	true	test	NK53DirectT53.observe
+1842	direct_caller_nested_outer_wrong_result_assignment	53.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK53Direct.Reader().value();
+1842	direct_caller_nested_outer_wrong_receiver_result	53.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK53DirectN
+1842	direct_caller_nested_outer_wrong_receiver_result	53.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK53DirectNT53
+1840	unrelated_declaration	53.0	named	ok	true	cls	NK53Unrelated
+1840	unrelated_declaration	53.0	anonymous	platform:0	true	anon	System.assertEquals(0,NK53Unrelated.value());
+1840	unrelated_declaration	53.0	isTest	platform:0	true	test	NK53UnrelatedT.observe
+1844	list	53.0	named	ok	true	cls	NK53List
+1844	list	53.0	anonymous	I:list	true	anon	System.assertEquals('I:list',new NK53List.Reader().value());
+1844	list	53.0	isTest	I:list	true	test	NK53ListT.observe
+1844	list_wrong_result	53.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK53ListN
+1844	callback	53.0	named	ok	true	cls	NK53Callback
+1844	callback	53.0	anonymous	I:callback	true	anon	System.assertEquals('I:callback',new NK53Callback.Reader().value());
+1844	callback	53.0	isTest	I:callback	true	test	NK53CallbackT.observe
+1844	callback_wrong_result	53.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK53CallbackN
+1845	Enum_bare	53.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK53Enumbare.EventBus	false	cls	NK53Enumbare
+1845	Enum_bare	53.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK53EnumbareT.EventBus	false	cls	NK53EnumbareT
+1845	Enum_qualified_control	53.0	named	ok	true	cls	NK53Enumqualifiedcontrol
+1845	Enum_qualified_control	53.0	isTest	platform	true	test	NK53EnumqualifiedcontrolT.observe
+1845	Intf_bare	53.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK53Intfbare.EventBus	false	cls	NK53Intfbare
+1845	Intf_bare	53.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK53IntfbareT.EventBus	false	cls	NK53IntfbareT
+1845	Intf_qualified_control	53.0	named	ok	true	cls	NK53Intfqualifiedcontrol
+1845	Intf_qualified_control	53.0	isTest	platform	true	test	NK53IntfqualifiedcontrolT.observe
+1840	trigger_body	53.0	named	ok	true	trigger	NK53BodyContacts
+1840	trigger_body	53.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK53BodyContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1840	trigger_body	53.0	isTest	platform:0	true	test	NK53BodyContactsBT.observe
+1846	invoked_helper	53.0	named	ok	true	trigger	NK53HelperContacts
+1846	invoked_helper	53.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK53HelperContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1846	invoked_helper	53.0	isTest	platform:0	true	test	NK53HelperContactsHT.observe
+1846	qualified_custom_publisher_control	53.0	anonymous	O:list	true	anon	System.assertEquals('O:list',NK53HelperContacts.EventBus.publish(new List<SObject>()));
+1840	lexical_and_inherited	54.0	named	ok	true	cls	NK54Lex
+1840	lexical_and_inherited	54.0	anonymous	outer	true	anon	System.assertEquals(null, new NK54Lex.Reader().value());
+1840	lexical_and_inherited	54.0	isTest	outer	true	test	NK54LexT54.observe
+1840	lexical_and_inherited_wrong_result_assignment	54.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK54Lex.Reader().value();
+1840	lexical_and_inherited_wrong_receiver_result	54.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK54LexN
+1840	lexical_and_inherited_wrong_receiver_result	54.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK54LexNT54
+1840	both_direct	54.0	named	ok	true	cls	NK54Both
+1840	both_direct	54.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK54Both.Reader().value());
+1840	both_direct	54.0	isTest	inner	true	test	NK54BothT54.observe
+1840	both_direct_wrong_result_assignment	54.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK54Both.Reader().value();
+1840	both_direct_wrong_receiver_result	54.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK54BothN
+1840	both_direct_wrong_receiver_result	54.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK54BothNT54
+1840	both_nested	54.0	named	ok	true	cls	NK54Nodes
+1840	both_nested	54.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK54Nodes.Reader().value());
+1840	both_nested	54.0	isTest	inner	true	test	NK54NodesT54.observe
+1840	both_nested_wrong_result_assignment	54.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK54Nodes.Reader().value();
+1840	both_nested_wrong_receiver_result	54.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK54NodesN
+1840	both_nested_wrong_receiver_result	54.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK54NodesNT54
+1840	nested_caller_direct_outer	54.0	named	ok	true	cls	NK54InnerNode
+1840	nested_caller_direct_outer	54.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK54InnerNode.Reader().value());
+1840	nested_caller_direct_outer	54.0	isTest	inner	true	test	NK54InnerNodeT54.observe
+1840	nested_caller_direct_outer_wrong_result_assignment	54.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK54InnerNode.Reader().value();
+1840	nested_caller_direct_outer_wrong_receiver_result	54.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK54InnerNodeN
+1840	nested_caller_direct_outer_wrong_receiver_result	54.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK54InnerNodeNT54
+1840	only_nested_outer	54.0	named	ok	true	cls	NK54OnlyOuter
+1840	only_nested_outer	54.0	anonymous	outer	true	anon	System.assertEquals(null, new NK54OnlyOuter.Reader().value());
+1840	only_nested_outer	54.0	isTest	outer	true	test	NK54OnlyOuterT54.observe
+1840	only_nested_outer_wrong_result_assignment	54.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK54OnlyOuter.Reader().value();
+1840	only_nested_outer_wrong_receiver_result	54.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK54OnlyOuterN
+1840	only_nested_outer_wrong_receiver_result	54.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK54OnlyOuterNT54
+1842	direct_caller_nested_outer	54.0	named	ok	true	cls	NK54Direct
+1842	direct_caller_nested_outer	54.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK54Direct.Reader().value());
+1842	direct_caller_nested_outer	54.0	isTest	inner	true	test	NK54DirectT54.observe
+1842	direct_caller_nested_outer_wrong_result_assignment	54.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK54Direct.Reader().value();
+1842	direct_caller_nested_outer_wrong_receiver_result	54.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK54DirectN
+1842	direct_caller_nested_outer_wrong_receiver_result	54.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK54DirectNT54
+1840	unrelated_declaration	54.0	named	ok	true	cls	NK54Unrelated
+1840	unrelated_declaration	54.0	anonymous	platform:0	true	anon	System.assertEquals(0,NK54Unrelated.value());
+1840	unrelated_declaration	54.0	isTest	platform:0	true	test	NK54UnrelatedT.observe
+1844	list	54.0	named	ok	true	cls	NK54List
+1844	list	54.0	anonymous	I:list	true	anon	System.assertEquals('I:list',new NK54List.Reader().value());
+1844	list	54.0	isTest	I:list	true	test	NK54ListT.observe
+1844	list_wrong_result	54.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK54ListN
+1844	callback	54.0	named	ok	true	cls	NK54Callback
+1844	callback	54.0	anonymous	I:callback	true	anon	System.assertEquals('I:callback',new NK54Callback.Reader().value());
+1844	callback	54.0	isTest	I:callback	true	test	NK54CallbackT.observe
+1844	callback_wrong_result	54.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK54CallbackN
+1845	Enum_bare	54.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK54Enumbare.EventBus	false	cls	NK54Enumbare
+1845	Enum_bare	54.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK54EnumbareT.EventBus	false	cls	NK54EnumbareT
+1845	Enum_qualified_control	54.0	named	ok	true	cls	NK54Enumqualifiedcontrol
+1845	Enum_qualified_control	54.0	isTest	platform	true	test	NK54EnumqualifiedcontrolT.observe
+1845	Intf_bare	54.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK54Intfbare.EventBus	false	cls	NK54Intfbare
+1845	Intf_bare	54.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK54IntfbareT.EventBus	false	cls	NK54IntfbareT
+1845	Intf_qualified_control	54.0	named	ok	true	cls	NK54Intfqualifiedcontrol
+1845	Intf_qualified_control	54.0	isTest	platform	true	test	NK54IntfqualifiedcontrolT.observe
+1840	trigger_body	54.0	named	ok	true	trigger	NK54BodyContacts
+1840	trigger_body	54.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK54BodyContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1840	trigger_body	54.0	isTest	platform:0	true	test	NK54BodyContactsBT.observe
+1846	invoked_helper	54.0	named	ok	true	trigger	NK54HelperContacts
+1846	invoked_helper	54.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK54HelperContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1846	invoked_helper	54.0	isTest	platform:0	true	test	NK54HelperContactsHT.observe
+1846	qualified_custom_publisher_control	54.0	anonymous	O:list	true	anon	System.assertEquals('O:list',NK54HelperContacts.EventBus.publish(new List<SObject>()));
+1840	lexical_and_inherited	55.0	named	ok	true	cls	NK55Lex
+1840	lexical_and_inherited	55.0	anonymous	outer	true	anon	System.assertEquals(null, new NK55Lex.Reader().value());
+1840	lexical_and_inherited	55.0	isTest	outer	true	test	NK55LexT55.observe
+1840	lexical_and_inherited_wrong_result_assignment	55.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK55Lex.Reader().value();
+1840	lexical_and_inherited_wrong_receiver_result	55.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK55LexN
+1840	lexical_and_inherited_wrong_receiver_result	55.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK55LexNT55
+1840	both_direct	55.0	named	ok	true	cls	NK55Both
+1840	both_direct	55.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK55Both.Reader().value());
+1840	both_direct	55.0	isTest	inner	true	test	NK55BothT55.observe
+1840	both_direct_wrong_result_assignment	55.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK55Both.Reader().value();
+1840	both_direct_wrong_receiver_result	55.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK55BothN
+1840	both_direct_wrong_receiver_result	55.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK55BothNT55
+1840	both_nested	55.0	named	ok	true	cls	NK55Nodes
+1840	both_nested	55.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK55Nodes.Reader().value());
+1840	both_nested	55.0	isTest	inner	true	test	NK55NodesT55.observe
+1840	both_nested_wrong_result_assignment	55.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK55Nodes.Reader().value();
+1840	both_nested_wrong_receiver_result	55.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK55NodesN
+1840	both_nested_wrong_receiver_result	55.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK55NodesNT55
+1840	nested_caller_direct_outer	55.0	named	ok	true	cls	NK55InnerNode
+1840	nested_caller_direct_outer	55.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK55InnerNode.Reader().value());
+1840	nested_caller_direct_outer	55.0	isTest	inner	true	test	NK55InnerNodeT55.observe
+1840	nested_caller_direct_outer_wrong_result_assignment	55.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK55InnerNode.Reader().value();
+1840	nested_caller_direct_outer_wrong_receiver_result	55.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK55InnerNodeN
+1840	nested_caller_direct_outer_wrong_receiver_result	55.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK55InnerNodeNT55
+1840	only_nested_outer	55.0	named	ok	true	cls	NK55OnlyOuter
+1840	only_nested_outer	55.0	anonymous	outer	true	anon	System.assertEquals(null, new NK55OnlyOuter.Reader().value());
+1840	only_nested_outer	55.0	isTest	outer	true	test	NK55OnlyOuterT55.observe
+1840	only_nested_outer_wrong_result_assignment	55.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK55OnlyOuter.Reader().value();
+1840	only_nested_outer_wrong_receiver_result	55.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK55OnlyOuterN
+1840	only_nested_outer_wrong_receiver_result	55.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK55OnlyOuterNT55
+1842	direct_caller_nested_outer	55.0	named	ok	true	cls	NK55Direct
+1842	direct_caller_nested_outer	55.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK55Direct.Reader().value());
+1842	direct_caller_nested_outer	55.0	isTest	inner	true	test	NK55DirectT55.observe
+1842	direct_caller_nested_outer_wrong_result_assignment	55.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK55Direct.Reader().value();
+1842	direct_caller_nested_outer_wrong_receiver_result	55.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK55DirectN
+1842	direct_caller_nested_outer_wrong_receiver_result	55.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK55DirectNT55
+1840	unrelated_declaration	55.0	named	ok	true	cls	NK55Unrelated
+1840	unrelated_declaration	55.0	anonymous	platform:0	true	anon	System.assertEquals(0,NK55Unrelated.value());
+1840	unrelated_declaration	55.0	isTest	platform:0	true	test	NK55UnrelatedT.observe
+1844	list	55.0	named	ok	true	cls	NK55List
+1844	list	55.0	anonymous	I:list	true	anon	System.assertEquals('I:list',new NK55List.Reader().value());
+1844	list	55.0	isTest	I:list	true	test	NK55ListT.observe
+1844	list_wrong_result	55.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK55ListN
+1844	callback	55.0	named	ok	true	cls	NK55Callback
+1844	callback	55.0	anonymous	I:callback	true	anon	System.assertEquals('I:callback',new NK55Callback.Reader().value());
+1844	callback	55.0	isTest	I:callback	true	test	NK55CallbackT.observe
+1844	callback_wrong_result	55.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK55CallbackN
+1845	Enum_bare	55.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK55Enumbare.EventBus	false	cls	NK55Enumbare
+1845	Enum_bare	55.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK55EnumbareT.EventBus	false	cls	NK55EnumbareT
+1845	Enum_qualified_control	55.0	named	ok	true	cls	NK55Enumqualifiedcontrol
+1845	Enum_qualified_control	55.0	isTest	platform	true	test	NK55EnumqualifiedcontrolT.observe
+1845	Intf_bare	55.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK55Intfbare.EventBus	false	cls	NK55Intfbare
+1845	Intf_bare	55.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK55IntfbareT.EventBus	false	cls	NK55IntfbareT
+1845	Intf_qualified_control	55.0	named	ok	true	cls	NK55Intfqualifiedcontrol
+1845	Intf_qualified_control	55.0	isTest	platform	true	test	NK55IntfqualifiedcontrolT.observe
+1840	trigger_body	55.0	named	ok	true	trigger	NK55BodyContacts
+1840	trigger_body	55.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK55BodyContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1840	trigger_body	55.0	isTest	platform:0	true	test	NK55BodyContactsBT.observe
+1846	invoked_helper	55.0	named	ok	true	trigger	NK55HelperContacts
+1846	invoked_helper	55.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK55HelperContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1846	invoked_helper	55.0	isTest	platform:0	true	test	NK55HelperContactsHT.observe
+1846	qualified_custom_publisher_control	55.0	anonymous	O:list	true	anon	System.assertEquals('O:list',NK55HelperContacts.EventBus.publish(new List<SObject>()));
+1840	lexical_and_inherited	56.0	named	ok	true	cls	NK56Lex
+1840	lexical_and_inherited	56.0	anonymous	outer	true	anon	System.assertEquals(null, new NK56Lex.Reader().value());
+1840	lexical_and_inherited	56.0	isTest	outer	true	test	NK56LexT56.observe
+1840	lexical_and_inherited_wrong_result_assignment	56.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK56Lex.Reader().value();
+1840	lexical_and_inherited_wrong_receiver_result	56.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK56LexN
+1840	lexical_and_inherited_wrong_receiver_result	56.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK56LexNT56
+1840	both_direct	56.0	named	ok	true	cls	NK56Both
+1840	both_direct	56.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK56Both.Reader().value());
+1840	both_direct	56.0	isTest	inner	true	test	NK56BothT56.observe
+1840	both_direct_wrong_result_assignment	56.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK56Both.Reader().value();
+1840	both_direct_wrong_receiver_result	56.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK56BothN
+1840	both_direct_wrong_receiver_result	56.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK56BothNT56
+1840	both_nested	56.0	named	ok	true	cls	NK56Nodes
+1840	both_nested	56.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK56Nodes.Reader().value());
+1840	both_nested	56.0	isTest	inner	true	test	NK56NodesT56.observe
+1840	both_nested_wrong_result_assignment	56.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK56Nodes.Reader().value();
+1840	both_nested_wrong_receiver_result	56.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK56NodesN
+1840	both_nested_wrong_receiver_result	56.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK56NodesNT56
+1840	nested_caller_direct_outer	56.0	named	ok	true	cls	NK56InnerNode
+1840	nested_caller_direct_outer	56.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK56InnerNode.Reader().value());
+1840	nested_caller_direct_outer	56.0	isTest	inner	true	test	NK56InnerNodeT56.observe
+1840	nested_caller_direct_outer_wrong_result_assignment	56.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK56InnerNode.Reader().value();
+1840	nested_caller_direct_outer_wrong_receiver_result	56.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK56InnerNodeN
+1840	nested_caller_direct_outer_wrong_receiver_result	56.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK56InnerNodeNT56
+1840	only_nested_outer	56.0	named	ok	true	cls	NK56OnlyOuter
+1840	only_nested_outer	56.0	anonymous	outer	true	anon	System.assertEquals(null, new NK56OnlyOuter.Reader().value());
+1840	only_nested_outer	56.0	isTest	outer	true	test	NK56OnlyOuterT56.observe
+1840	only_nested_outer_wrong_result_assignment	56.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK56OnlyOuter.Reader().value();
+1840	only_nested_outer_wrong_receiver_result	56.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK56OnlyOuterN
+1840	only_nested_outer_wrong_receiver_result	56.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK56OnlyOuterNT56
+1842	direct_caller_nested_outer	56.0	named	ok	true	cls	NK56Direct
+1842	direct_caller_nested_outer	56.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK56Direct.Reader().value());
+1842	direct_caller_nested_outer	56.0	isTest	inner	true	test	NK56DirectT56.observe
+1842	direct_caller_nested_outer_wrong_result_assignment	56.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK56Direct.Reader().value();
+1842	direct_caller_nested_outer_wrong_receiver_result	56.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK56DirectN
+1842	direct_caller_nested_outer_wrong_receiver_result	56.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK56DirectNT56
+1840	unrelated_declaration	56.0	named	ok	true	cls	NK56Unrelated
+1840	unrelated_declaration	56.0	anonymous	platform:0	true	anon	System.assertEquals(0,NK56Unrelated.value());
+1840	unrelated_declaration	56.0	isTest	platform:0	true	test	NK56UnrelatedT.observe
+1844	list	56.0	named	ok	true	cls	NK56List
+1844	list	56.0	anonymous	I:list	true	anon	System.assertEquals('I:list',new NK56List.Reader().value());
+1844	list	56.0	isTest	I:list	true	test	NK56ListT.observe
+1844	list_wrong_result	56.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK56ListN
+1844	callback	56.0	named	ok	true	cls	NK56Callback
+1844	callback	56.0	anonymous	I:callback	true	anon	System.assertEquals('I:callback',new NK56Callback.Reader().value());
+1844	callback	56.0	isTest	I:callback	true	test	NK56CallbackT.observe
+1844	callback_wrong_result	56.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK56CallbackN
+1845	Enum_bare	56.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK56Enumbare.EventBus	false	cls	NK56Enumbare
+1845	Enum_bare	56.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK56EnumbareT.EventBus	false	cls	NK56EnumbareT
+1845	Enum_qualified_control	56.0	named	ok	true	cls	NK56Enumqualifiedcontrol
+1845	Enum_qualified_control	56.0	isTest	platform	true	test	NK56EnumqualifiedcontrolT.observe
+1845	Intf_bare	56.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK56Intfbare.EventBus	false	cls	NK56Intfbare
+1845	Intf_bare	56.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK56IntfbareT.EventBus	false	cls	NK56IntfbareT
+1845	Intf_qualified_control	56.0	named	ok	true	cls	NK56Intfqualifiedcontrol
+1845	Intf_qualified_control	56.0	isTest	platform	true	test	NK56IntfqualifiedcontrolT.observe
+1840	trigger_body	56.0	named	ok	true	trigger	NK56BodyContacts
+1840	trigger_body	56.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK56BodyContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1840	trigger_body	56.0	isTest	platform:0	true	test	NK56BodyContactsBT.observe
+1846	invoked_helper	56.0	named	ok	true	trigger	NK56HelperContacts
+1846	invoked_helper	56.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK56HelperContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1846	invoked_helper	56.0	isTest	platform:0	true	test	NK56HelperContactsHT.observe
+1846	qualified_custom_publisher_control	56.0	anonymous	O:list	true	anon	System.assertEquals('O:list',NK56HelperContacts.EventBus.publish(new List<SObject>()));
+1840	lexical_and_inherited	57.0	named	ok	true	cls	NK57Lex
+1840	lexical_and_inherited	57.0	anonymous	outer	true	anon	System.assertEquals(null, new NK57Lex.Reader().value());
+1840	lexical_and_inherited	57.0	isTest	outer	true	test	NK57LexT57.observe
+1840	lexical_and_inherited_wrong_result_assignment	57.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK57Lex.Reader().value();
+1840	lexical_and_inherited_wrong_receiver_result	57.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK57LexN
+1840	lexical_and_inherited_wrong_receiver_result	57.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK57LexNT57
+1840	both_direct	57.0	named	ok	true	cls	NK57Both
+1840	both_direct	57.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK57Both.Reader().value());
+1840	both_direct	57.0	isTest	inner	true	test	NK57BothT57.observe
+1840	both_direct_wrong_result_assignment	57.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK57Both.Reader().value();
+1840	both_direct_wrong_receiver_result	57.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK57BothN
+1840	both_direct_wrong_receiver_result	57.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK57BothNT57
+1840	both_nested	57.0	named	ok	true	cls	NK57Nodes
+1840	both_nested	57.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK57Nodes.Reader().value());
+1840	both_nested	57.0	isTest	inner	true	test	NK57NodesT57.observe
+1840	both_nested_wrong_result_assignment	57.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK57Nodes.Reader().value();
+1840	both_nested_wrong_receiver_result	57.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK57NodesN
+1840	both_nested_wrong_receiver_result	57.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK57NodesNT57
+1840	nested_caller_direct_outer	57.0	named	ok	true	cls	NK57InnerNode
+1840	nested_caller_direct_outer	57.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK57InnerNode.Reader().value());
+1840	nested_caller_direct_outer	57.0	isTest	inner	true	test	NK57InnerNodeT57.observe
+1840	nested_caller_direct_outer_wrong_result_assignment	57.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK57InnerNode.Reader().value();
+1840	nested_caller_direct_outer_wrong_receiver_result	57.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK57InnerNodeN
+1840	nested_caller_direct_outer_wrong_receiver_result	57.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK57InnerNodeNT57
+1840	only_nested_outer	57.0	named	ok	true	cls	NK57OnlyOuter
+1840	only_nested_outer	57.0	anonymous	outer	true	anon	System.assertEquals(null, new NK57OnlyOuter.Reader().value());
+1840	only_nested_outer	57.0	isTest	outer	true	test	NK57OnlyOuterT57.observe
+1840	only_nested_outer_wrong_result_assignment	57.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK57OnlyOuter.Reader().value();
+1840	only_nested_outer_wrong_receiver_result	57.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK57OnlyOuterN
+1840	only_nested_outer_wrong_receiver_result	57.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK57OnlyOuterNT57
+1842	direct_caller_nested_outer	57.0	named	ok	true	cls	NK57Direct
+1842	direct_caller_nested_outer	57.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK57Direct.Reader().value());
+1842	direct_caller_nested_outer	57.0	isTest	inner	true	test	NK57DirectT57.observe
+1842	direct_caller_nested_outer_wrong_result_assignment	57.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK57Direct.Reader().value();
+1842	direct_caller_nested_outer_wrong_receiver_result	57.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK57DirectN
+1842	direct_caller_nested_outer_wrong_receiver_result	57.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK57DirectNT57
+1840	unrelated_declaration	57.0	named	ok	true	cls	NK57Unrelated
+1840	unrelated_declaration	57.0	anonymous	platform:0	true	anon	System.assertEquals(0,NK57Unrelated.value());
+1840	unrelated_declaration	57.0	isTest	platform:0	true	test	NK57UnrelatedT.observe
+1844	list	57.0	named	ok	true	cls	NK57List
+1844	list	57.0	anonymous	I:list	true	anon	System.assertEquals('I:list',new NK57List.Reader().value());
+1844	list	57.0	isTest	I:list	true	test	NK57ListT.observe
+1844	list_wrong_result	57.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK57ListN
+1844	callback	57.0	named	ok	true	cls	NK57Callback
+1844	callback	57.0	anonymous	I:callback	true	anon	System.assertEquals('I:callback',new NK57Callback.Reader().value());
+1844	callback	57.0	isTest	I:callback	true	test	NK57CallbackT.observe
+1844	callback_wrong_result	57.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK57CallbackN
+1845	Enum_bare	57.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK57Enumbare.EventBus	false	cls	NK57Enumbare
+1845	Enum_bare	57.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK57EnumbareT.EventBus	false	cls	NK57EnumbareT
+1845	Enum_qualified_control	57.0	named	ok	true	cls	NK57Enumqualifiedcontrol
+1845	Enum_qualified_control	57.0	isTest	platform	true	test	NK57EnumqualifiedcontrolT.observe
+1845	Intf_bare	57.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK57Intfbare.EventBus	false	cls	NK57Intfbare
+1845	Intf_bare	57.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK57IntfbareT.EventBus	false	cls	NK57IntfbareT
+1845	Intf_qualified_control	57.0	named	ok	true	cls	NK57Intfqualifiedcontrol
+1845	Intf_qualified_control	57.0	isTest	platform	true	test	NK57IntfqualifiedcontrolT.observe
+1840	trigger_body	57.0	named	ok	true	trigger	NK57BodyContacts
+1840	trigger_body	57.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK57BodyContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1840	trigger_body	57.0	isTest	platform:0	true	test	NK57BodyContactsBT.observe
+1846	invoked_helper	57.0	named	ok	true	trigger	NK57HelperContacts
+1846	invoked_helper	57.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK57HelperContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1846	invoked_helper	57.0	isTest	platform:0	true	test	NK57HelperContactsHT.observe
+1846	qualified_custom_publisher_control	57.0	anonymous	O:list	true	anon	System.assertEquals('O:list',NK57HelperContacts.EventBus.publish(new List<SObject>()));
+1840	lexical_and_inherited	58.0	named	ok	true	cls	NK58Lex
+1840	lexical_and_inherited	58.0	anonymous	outer	true	anon	System.assertEquals(null, new NK58Lex.Reader().value());
+1840	lexical_and_inherited	58.0	isTest	outer	true	test	NK58LexT58.observe
+1840	lexical_and_inherited_wrong_result_assignment	58.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK58Lex.Reader().value();
+1840	lexical_and_inherited_wrong_receiver_result	58.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK58LexN
+1840	lexical_and_inherited_wrong_receiver_result	58.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK58LexNT58
+1840	both_direct	58.0	named	ok	true	cls	NK58Both
+1840	both_direct	58.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK58Both.Reader().value());
+1840	both_direct	58.0	isTest	inner	true	test	NK58BothT58.observe
+1840	both_direct_wrong_result_assignment	58.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK58Both.Reader().value();
+1840	both_direct_wrong_receiver_result	58.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK58BothN
+1840	both_direct_wrong_receiver_result	58.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK58BothNT58
+1840	both_nested	58.0	named	ok	true	cls	NK58Nodes
+1840	both_nested	58.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK58Nodes.Reader().value());
+1840	both_nested	58.0	isTest	inner	true	test	NK58NodesT58.observe
+1840	both_nested_wrong_result_assignment	58.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK58Nodes.Reader().value();
+1840	both_nested_wrong_receiver_result	58.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK58NodesN
+1840	both_nested_wrong_receiver_result	58.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK58NodesNT58
+1840	nested_caller_direct_outer	58.0	named	ok	true	cls	NK58InnerNode
+1840	nested_caller_direct_outer	58.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK58InnerNode.Reader().value());
+1840	nested_caller_direct_outer	58.0	isTest	inner	true	test	NK58InnerNodeT58.observe
+1840	nested_caller_direct_outer_wrong_result_assignment	58.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK58InnerNode.Reader().value();
+1840	nested_caller_direct_outer_wrong_receiver_result	58.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK58InnerNodeN
+1840	nested_caller_direct_outer_wrong_receiver_result	58.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK58InnerNodeNT58
+1840	only_nested_outer	58.0	named	ok	true	cls	NK58OnlyOuter
+1840	only_nested_outer	58.0	anonymous	outer	true	anon	System.assertEquals(null, new NK58OnlyOuter.Reader().value());
+1840	only_nested_outer	58.0	isTest	outer	true	test	NK58OnlyOuterT58.observe
+1840	only_nested_outer_wrong_result_assignment	58.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK58OnlyOuter.Reader().value();
+1840	only_nested_outer_wrong_receiver_result	58.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK58OnlyOuterN
+1840	only_nested_outer_wrong_receiver_result	58.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK58OnlyOuterNT58
+1842	direct_caller_nested_outer	58.0	named	ok	true	cls	NK58Direct
+1842	direct_caller_nested_outer	58.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK58Direct.Reader().value());
+1842	direct_caller_nested_outer	58.0	isTest	inner	true	test	NK58DirectT58.observe
+1842	direct_caller_nested_outer_wrong_result_assignment	58.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK58Direct.Reader().value();
+1842	direct_caller_nested_outer_wrong_receiver_result	58.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK58DirectN
+1842	direct_caller_nested_outer_wrong_receiver_result	58.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK58DirectNT58
+1840	unrelated_declaration	58.0	named	ok	true	cls	NK58Unrelated
+1840	unrelated_declaration	58.0	anonymous	platform:0	true	anon	System.assertEquals(0,NK58Unrelated.value());
+1840	unrelated_declaration	58.0	isTest	platform:0	true	test	NK58UnrelatedT.observe
+1844	list	58.0	named	ok	true	cls	NK58List
+1844	list	58.0	anonymous	I:list	true	anon	System.assertEquals('I:list',new NK58List.Reader().value());
+1844	list	58.0	isTest	I:list	true	test	NK58ListT.observe
+1844	list_wrong_result	58.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK58ListN
+1844	callback	58.0	named	ok	true	cls	NK58Callback
+1844	callback	58.0	anonymous	I:callback	true	anon	System.assertEquals('I:callback',new NK58Callback.Reader().value());
+1844	callback	58.0	isTest	I:callback	true	test	NK58CallbackT.observe
+1844	callback_wrong_result	58.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK58CallbackN
+1845	Enum_bare	58.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK58Enumbare.EventBus	false	cls	NK58Enumbare
+1845	Enum_bare	58.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK58EnumbareT.EventBus	false	cls	NK58EnumbareT
+1845	Enum_qualified_control	58.0	named	ok	true	cls	NK58Enumqualifiedcontrol
+1845	Enum_qualified_control	58.0	isTest	platform	true	test	NK58EnumqualifiedcontrolT.observe
+1845	Intf_bare	58.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK58Intfbare.EventBus	false	cls	NK58Intfbare
+1845	Intf_bare	58.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK58IntfbareT.EventBus	false	cls	NK58IntfbareT
+1845	Intf_qualified_control	58.0	named	ok	true	cls	NK58Intfqualifiedcontrol
+1845	Intf_qualified_control	58.0	isTest	platform	true	test	NK58IntfqualifiedcontrolT.observe
+1840	trigger_body	58.0	named	ok	true	trigger	NK58BodyContacts
+1840	trigger_body	58.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK58BodyContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1840	trigger_body	58.0	isTest	platform:0	true	test	NK58BodyContactsBT.observe
+1846	invoked_helper	58.0	named	ok	true	trigger	NK58HelperContacts
+1846	invoked_helper	58.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK58HelperContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1846	invoked_helper	58.0	isTest	platform:0	true	test	NK58HelperContactsHT.observe
+1846	qualified_custom_publisher_control	58.0	anonymous	O:list	true	anon	System.assertEquals('O:list',NK58HelperContacts.EventBus.publish(new List<SObject>()));
+1840	lexical_and_inherited	59.0	named	ok	true	cls	NK59Lex
+1840	lexical_and_inherited	59.0	anonymous	outer	true	anon	System.assertEquals(null, new NK59Lex.Reader().value());
+1840	lexical_and_inherited	59.0	isTest	outer	true	test	NK59LexT59.observe
+1840	lexical_and_inherited_wrong_result_assignment	59.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK59Lex.Reader().value();
+1840	lexical_and_inherited_wrong_receiver_result	59.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK59LexN
+1840	lexical_and_inherited_wrong_receiver_result	59.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK59LexNT59
+1840	both_direct	59.0	named	ok	true	cls	NK59Both
+1840	both_direct	59.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK59Both.Reader().value());
+1840	both_direct	59.0	isTest	inner	true	test	NK59BothT59.observe
+1840	both_direct_wrong_result_assignment	59.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK59Both.Reader().value();
+1840	both_direct_wrong_receiver_result	59.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK59BothN
+1840	both_direct_wrong_receiver_result	59.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK59BothNT59
+1840	both_nested	59.0	named	ok	true	cls	NK59Nodes
+1840	both_nested	59.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK59Nodes.Reader().value());
+1840	both_nested	59.0	isTest	inner	true	test	NK59NodesT59.observe
+1840	both_nested_wrong_result_assignment	59.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK59Nodes.Reader().value();
+1840	both_nested_wrong_receiver_result	59.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK59NodesN
+1840	both_nested_wrong_receiver_result	59.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK59NodesNT59
+1840	nested_caller_direct_outer	59.0	named	ok	true	cls	NK59InnerNode
+1840	nested_caller_direct_outer	59.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK59InnerNode.Reader().value());
+1840	nested_caller_direct_outer	59.0	isTest	inner	true	test	NK59InnerNodeT59.observe
+1840	nested_caller_direct_outer_wrong_result_assignment	59.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK59InnerNode.Reader().value();
+1840	nested_caller_direct_outer_wrong_receiver_result	59.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK59InnerNodeN
+1840	nested_caller_direct_outer_wrong_receiver_result	59.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK59InnerNodeNT59
+1840	only_nested_outer	59.0	named	ok	true	cls	NK59OnlyOuter
+1840	only_nested_outer	59.0	anonymous	outer	true	anon	System.assertEquals(null, new NK59OnlyOuter.Reader().value());
+1840	only_nested_outer	59.0	isTest	outer	true	test	NK59OnlyOuterT59.observe
+1840	only_nested_outer_wrong_result_assignment	59.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK59OnlyOuter.Reader().value();
+1840	only_nested_outer_wrong_receiver_result	59.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK59OnlyOuterN
+1840	only_nested_outer_wrong_receiver_result	59.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK59OnlyOuterNT59
+1842	direct_caller_nested_outer	59.0	named	ok	true	cls	NK59Direct
+1842	direct_caller_nested_outer	59.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK59Direct.Reader().value());
+1842	direct_caller_nested_outer	59.0	isTest	inner	true	test	NK59DirectT59.observe
+1842	direct_caller_nested_outer_wrong_result_assignment	59.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK59Direct.Reader().value();
+1842	direct_caller_nested_outer_wrong_receiver_result	59.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK59DirectN
+1842	direct_caller_nested_outer_wrong_receiver_result	59.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK59DirectNT59
+1840	unrelated_declaration	59.0	named	ok	true	cls	NK59Unrelated
+1840	unrelated_declaration	59.0	anonymous	platform:0	true	anon	System.assertEquals(0,NK59Unrelated.value());
+1840	unrelated_declaration	59.0	isTest	platform:0	true	test	NK59UnrelatedT.observe
+1844	list	59.0	named	ok	true	cls	NK59List
+1844	list	59.0	anonymous	I:list	true	anon	System.assertEquals('I:list',new NK59List.Reader().value());
+1844	list	59.0	isTest	I:list	true	test	NK59ListT.observe
+1844	list_wrong_result	59.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK59ListN
+1844	callback	59.0	named	ok	true	cls	NK59Callback
+1844	callback	59.0	anonymous	I:callback	true	anon	System.assertEquals('I:callback',new NK59Callback.Reader().value());
+1844	callback	59.0	isTest	I:callback	true	test	NK59CallbackT.observe
+1844	callback_wrong_result	59.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK59CallbackN
+1845	Enum_bare	59.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK59Enumbare.EventBus	false	cls	NK59Enumbare
+1845	Enum_bare	59.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK59EnumbareT.EventBus	false	cls	NK59EnumbareT
+1845	Enum_qualified_control	59.0	named	ok	true	cls	NK59Enumqualifiedcontrol
+1845	Enum_qualified_control	59.0	isTest	platform	true	test	NK59EnumqualifiedcontrolT.observe
+1845	Intf_bare	59.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK59Intfbare.EventBus	false	cls	NK59Intfbare
+1845	Intf_bare	59.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK59IntfbareT.EventBus	false	cls	NK59IntfbareT
+1845	Intf_qualified_control	59.0	named	ok	true	cls	NK59Intfqualifiedcontrol
+1845	Intf_qualified_control	59.0	isTest	platform	true	test	NK59IntfqualifiedcontrolT.observe
+1840	trigger_body	59.0	named	ok	true	trigger	NK59BodyContacts
+1840	trigger_body	59.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK59BodyContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1840	trigger_body	59.0	isTest	platform:0	true	test	NK59BodyContactsBT.observe
+1846	invoked_helper	59.0	named	ok	true	trigger	NK59HelperContacts
+1846	invoked_helper	59.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK59HelperContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1846	invoked_helper	59.0	isTest	platform:0	true	test	NK59HelperContactsHT.observe
+1846	qualified_custom_publisher_control	59.0	anonymous	O:list	true	anon	System.assertEquals('O:list',NK59HelperContacts.EventBus.publish(new List<SObject>()));
+1840	lexical_and_inherited	60.0	named	ok	true	cls	NK60Lex
+1840	lexical_and_inherited	60.0	anonymous	outer	true	anon	System.assertEquals(null, new NK60Lex.Reader().value());
+1840	lexical_and_inherited	60.0	isTest	outer	true	test	NK60LexT60.observe
+1840	lexical_and_inherited_wrong_result_assignment	60.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK60Lex.Reader().value();
+1840	lexical_and_inherited_wrong_receiver_result	60.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK60LexN
+1840	lexical_and_inherited_wrong_receiver_result	60.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK60LexNT60
+1840	both_direct	60.0	named	ok	true	cls	NK60Both
+1840	both_direct	60.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK60Both.Reader().value());
+1840	both_direct	60.0	isTest	inner	true	test	NK60BothT60.observe
+1840	both_direct_wrong_result_assignment	60.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK60Both.Reader().value();
+1840	both_direct_wrong_receiver_result	60.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK60BothN
+1840	both_direct_wrong_receiver_result	60.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK60BothNT60
+1840	both_nested	60.0	named	ok	true	cls	NK60Nodes
+1840	both_nested	60.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK60Nodes.Reader().value());
+1840	both_nested	60.0	isTest	inner	true	test	NK60NodesT60.observe
+1840	both_nested_wrong_result_assignment	60.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK60Nodes.Reader().value();
+1840	both_nested_wrong_receiver_result	60.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK60NodesN
+1840	both_nested_wrong_receiver_result	60.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK60NodesNT60
+1840	nested_caller_direct_outer	60.0	named	ok	true	cls	NK60InnerNode
+1840	nested_caller_direct_outer	60.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK60InnerNode.Reader().value());
+1840	nested_caller_direct_outer	60.0	isTest	inner	true	test	NK60InnerNodeT60.observe
+1840	nested_caller_direct_outer_wrong_result_assignment	60.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK60InnerNode.Reader().value();
+1840	nested_caller_direct_outer_wrong_receiver_result	60.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK60InnerNodeN
+1840	nested_caller_direct_outer_wrong_receiver_result	60.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK60InnerNodeNT60
+1840	only_nested_outer	60.0	named	ok	true	cls	NK60OnlyOuter
+1840	only_nested_outer	60.0	anonymous	outer	true	anon	System.assertEquals(null, new NK60OnlyOuter.Reader().value());
+1840	only_nested_outer	60.0	isTest	outer	true	test	NK60OnlyOuterT60.observe
+1840	only_nested_outer_wrong_result_assignment	60.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK60OnlyOuter.Reader().value();
+1840	only_nested_outer_wrong_receiver_result	60.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK60OnlyOuterN
+1840	only_nested_outer_wrong_receiver_result	60.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK60OnlyOuterNT60
+1842	direct_caller_nested_outer	60.0	named	ok	true	cls	NK60Direct
+1842	direct_caller_nested_outer	60.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK60Direct.Reader().value());
+1842	direct_caller_nested_outer	60.0	isTest	inner	true	test	NK60DirectT60.observe
+1842	direct_caller_nested_outer_wrong_result_assignment	60.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK60Direct.Reader().value();
+1842	direct_caller_nested_outer_wrong_receiver_result	60.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK60DirectN
+1842	direct_caller_nested_outer_wrong_receiver_result	60.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK60DirectNT60
+1840	unrelated_declaration	60.0	named	ok	true	cls	NK60Unrelated
+1840	unrelated_declaration	60.0	anonymous	platform:0	true	anon	System.assertEquals(0,NK60Unrelated.value());
+1840	unrelated_declaration	60.0	isTest	platform:0	true	test	NK60UnrelatedT.observe
+1844	list	60.0	named	ok	true	cls	NK60List
+1844	list	60.0	anonymous	I:list	true	anon	System.assertEquals('I:list',new NK60List.Reader().value());
+1844	list	60.0	isTest	I:list	true	test	NK60ListT.observe
+1844	list_wrong_result	60.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK60ListN
+1844	callback	60.0	named	ok	true	cls	NK60Callback
+1844	callback	60.0	anonymous	I:callback	true	anon	System.assertEquals('I:callback',new NK60Callback.Reader().value());
+1844	callback	60.0	isTest	I:callback	true	test	NK60CallbackT.observe
+1844	callback_wrong_result	60.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK60CallbackN
+1845	Enum_bare	60.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK60Enumbare.EventBus	false	cls	NK60Enumbare
+1845	Enum_bare	60.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK60EnumbareT.EventBus	false	cls	NK60EnumbareT
+1845	Enum_qualified_control	60.0	named	ok	true	cls	NK60Enumqualifiedcontrol
+1845	Enum_qualified_control	60.0	isTest	platform	true	test	NK60EnumqualifiedcontrolT.observe
+1845	Intf_bare	60.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK60Intfbare.EventBus	false	cls	NK60Intfbare
+1845	Intf_bare	60.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK60IntfbareT.EventBus	false	cls	NK60IntfbareT
+1845	Intf_qualified_control	60.0	named	ok	true	cls	NK60Intfqualifiedcontrol
+1845	Intf_qualified_control	60.0	isTest	platform	true	test	NK60IntfqualifiedcontrolT.observe
+1840	trigger_body	60.0	named	ok	true	trigger	NK60BodyContacts
+1840	trigger_body	60.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK60BodyContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1840	trigger_body	60.0	isTest	platform:0	true	test	NK60BodyContactsBT.observe
+1846	invoked_helper	60.0	named	ok	true	trigger	NK60HelperContacts
+1846	invoked_helper	60.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK60HelperContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1846	invoked_helper	60.0	isTest	platform:0	true	test	NK60HelperContactsHT.observe
+1846	qualified_custom_publisher_control	60.0	anonymous	O:list	true	anon	System.assertEquals('O:list',NK60HelperContacts.EventBus.publish(new List<SObject>()));
+1840	lexical_and_inherited	61.0	named	ok	true	cls	NK61Lex
+1840	lexical_and_inherited	61.0	anonymous	outer	true	anon	System.assertEquals(null, new NK61Lex.Reader().value());
+1840	lexical_and_inherited	61.0	isTest	outer	true	test	NK61LexT61.observe
+1840	lexical_and_inherited_wrong_result_assignment	61.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK61Lex.Reader().value();
+1840	lexical_and_inherited_wrong_receiver_result	61.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK61LexN
+1840	lexical_and_inherited_wrong_receiver_result	61.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK61LexNT61
+1840	both_direct	61.0	named	ok	true	cls	NK61Both
+1840	both_direct	61.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK61Both.Reader().value());
+1840	both_direct	61.0	isTest	inner	true	test	NK61BothT61.observe
+1840	both_direct_wrong_result_assignment	61.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK61Both.Reader().value();
+1840	both_direct_wrong_receiver_result	61.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK61BothN
+1840	both_direct_wrong_receiver_result	61.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK61BothNT61
+1840	both_nested	61.0	named	ok	true	cls	NK61Nodes
+1840	both_nested	61.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK61Nodes.Reader().value());
+1840	both_nested	61.0	isTest	inner	true	test	NK61NodesT61.observe
+1840	both_nested_wrong_result_assignment	61.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK61Nodes.Reader().value();
+1840	both_nested_wrong_receiver_result	61.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK61NodesN
+1840	both_nested_wrong_receiver_result	61.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK61NodesNT61
+1840	nested_caller_direct_outer	61.0	named	ok	true	cls	NK61InnerNode
+1840	nested_caller_direct_outer	61.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK61InnerNode.Reader().value());
+1840	nested_caller_direct_outer	61.0	isTest	inner	true	test	NK61InnerNodeT61.observe
+1840	nested_caller_direct_outer_wrong_result_assignment	61.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK61InnerNode.Reader().value();
+1840	nested_caller_direct_outer_wrong_receiver_result	61.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK61InnerNodeN
+1840	nested_caller_direct_outer_wrong_receiver_result	61.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK61InnerNodeNT61
+1840	only_nested_outer	61.0	named	ok	true	cls	NK61OnlyOuter
+1840	only_nested_outer	61.0	anonymous	outer	true	anon	System.assertEquals(null, new NK61OnlyOuter.Reader().value());
+1840	only_nested_outer	61.0	isTest	outer	true	test	NK61OnlyOuterT61.observe
+1840	only_nested_outer_wrong_result_assignment	61.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK61OnlyOuter.Reader().value();
+1840	only_nested_outer_wrong_receiver_result	61.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK61OnlyOuterN
+1840	only_nested_outer_wrong_receiver_result	61.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK61OnlyOuterNT61
+1842	direct_caller_nested_outer	61.0	named	ok	true	cls	NK61Direct
+1842	direct_caller_nested_outer	61.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK61Direct.Reader().value());
+1842	direct_caller_nested_outer	61.0	isTest	inner	true	test	NK61DirectT61.observe
+1842	direct_caller_nested_outer_wrong_result_assignment	61.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK61Direct.Reader().value();
+1842	direct_caller_nested_outer_wrong_receiver_result	61.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK61DirectN
+1842	direct_caller_nested_outer_wrong_receiver_result	61.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK61DirectNT61
+1840	unrelated_declaration	61.0	named	ok	true	cls	NK61Unrelated
+1840	unrelated_declaration	61.0	anonymous	platform:0	true	anon	System.assertEquals(0,NK61Unrelated.value());
+1840	unrelated_declaration	61.0	isTest	platform:0	true	test	NK61UnrelatedT.observe
+1844	list	61.0	named	ok	true	cls	NK61List
+1844	list	61.0	anonymous	I:list	true	anon	System.assertEquals('I:list',new NK61List.Reader().value());
+1844	list	61.0	isTest	I:list	true	test	NK61ListT.observe
+1844	list_wrong_result	61.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK61ListN
+1844	callback	61.0	named	ok	true	cls	NK61Callback
+1844	callback	61.0	anonymous	I:callback	true	anon	System.assertEquals('I:callback',new NK61Callback.Reader().value());
+1844	callback	61.0	isTest	I:callback	true	test	NK61CallbackT.observe
+1844	callback_wrong_result	61.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK61CallbackN
+1845	Enum_bare	61.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK61Enumbare.EventBus	false	cls	NK61Enumbare
+1845	Enum_bare	61.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK61EnumbareT.EventBus	false	cls	NK61EnumbareT
+1845	Enum_qualified_control	61.0	named	ok	true	cls	NK61Enumqualifiedcontrol
+1845	Enum_qualified_control	61.0	isTest	platform	true	test	NK61EnumqualifiedcontrolT.observe
+1845	Intf_bare	61.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK61Intfbare.EventBus	false	cls	NK61Intfbare
+1845	Intf_bare	61.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK61IntfbareT.EventBus	false	cls	NK61IntfbareT
+1845	Intf_qualified_control	61.0	named	ok	true	cls	NK61Intfqualifiedcontrol
+1845	Intf_qualified_control	61.0	isTest	platform	true	test	NK61IntfqualifiedcontrolT.observe
+1840	trigger_body	61.0	named	ok	true	trigger	NK61BodyContacts
+1840	trigger_body	61.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK61BodyContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1840	trigger_body	61.0	isTest	platform:0	true	test	NK61BodyContactsBT.observe
+1846	invoked_helper	61.0	named	ok	true	trigger	NK61HelperContacts
+1846	invoked_helper	61.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK61HelperContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1846	invoked_helper	61.0	isTest	platform:0	true	test	NK61HelperContactsHT.observe
+1846	qualified_custom_publisher_control	61.0	anonymous	O:list	true	anon	System.assertEquals('O:list',NK61HelperContacts.EventBus.publish(new List<SObject>()));
+1840	lexical_and_inherited	62.0	named	ok	true	cls	NK62Lex
+1840	lexical_and_inherited	62.0	anonymous	outer	true	anon	System.assertEquals(null, new NK62Lex.Reader().value());
+1840	lexical_and_inherited	62.0	isTest	outer	true	test	NK62LexT62.observe
+1840	lexical_and_inherited_wrong_result_assignment	62.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK62Lex.Reader().value();
+1840	lexical_and_inherited_wrong_receiver_result	62.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK62LexN
+1840	lexical_and_inherited_wrong_receiver_result	62.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK62LexNT62
+1840	both_direct	62.0	named	ok	true	cls	NK62Both
+1840	both_direct	62.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK62Both.Reader().value());
+1840	both_direct	62.0	isTest	inner	true	test	NK62BothT62.observe
+1840	both_direct_wrong_result_assignment	62.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK62Both.Reader().value();
+1840	both_direct_wrong_receiver_result	62.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK62BothN
+1840	both_direct_wrong_receiver_result	62.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK62BothNT62
+1840	both_nested	62.0	named	ok	true	cls	NK62Nodes
+1840	both_nested	62.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK62Nodes.Reader().value());
+1840	both_nested	62.0	isTest	inner	true	test	NK62NodesT62.observe
+1840	both_nested_wrong_result_assignment	62.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK62Nodes.Reader().value();
+1840	both_nested_wrong_receiver_result	62.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK62NodesN
+1840	both_nested_wrong_receiver_result	62.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK62NodesNT62
+1840	nested_caller_direct_outer	62.0	named	ok	true	cls	NK62InnerNode
+1840	nested_caller_direct_outer	62.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK62InnerNode.Reader().value());
+1840	nested_caller_direct_outer	62.0	isTest	inner	true	test	NK62InnerNodeT62.observe
+1840	nested_caller_direct_outer_wrong_result_assignment	62.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK62InnerNode.Reader().value();
+1840	nested_caller_direct_outer_wrong_receiver_result	62.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK62InnerNodeN
+1840	nested_caller_direct_outer_wrong_receiver_result	62.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK62InnerNodeNT62
+1840	only_nested_outer	62.0	named	ok	true	cls	NK62OnlyOuter
+1840	only_nested_outer	62.0	anonymous	outer	true	anon	System.assertEquals(null, new NK62OnlyOuter.Reader().value());
+1840	only_nested_outer	62.0	isTest	outer	true	test	NK62OnlyOuterT62.observe
+1840	only_nested_outer_wrong_result_assignment	62.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK62OnlyOuter.Reader().value();
+1840	only_nested_outer_wrong_receiver_result	62.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK62OnlyOuterN
+1840	only_nested_outer_wrong_receiver_result	62.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK62OnlyOuterNT62
+1842	direct_caller_nested_outer	62.0	named	ok	true	cls	NK62Direct
+1842	direct_caller_nested_outer	62.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK62Direct.Reader().value());
+1842	direct_caller_nested_outer	62.0	isTest	inner	true	test	NK62DirectT62.observe
+1842	direct_caller_nested_outer_wrong_result_assignment	62.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK62Direct.Reader().value();
+1842	direct_caller_nested_outer_wrong_receiver_result	62.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK62DirectN
+1842	direct_caller_nested_outer_wrong_receiver_result	62.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK62DirectNT62
+1840	unrelated_declaration	62.0	named	ok	true	cls	NK62Unrelated
+1840	unrelated_declaration	62.0	anonymous	platform:0	true	anon	System.assertEquals(0,NK62Unrelated.value());
+1840	unrelated_declaration	62.0	isTest	platform:0	true	test	NK62UnrelatedT.observe
+1844	list	62.0	named	ok	true	cls	NK62List
+1844	list	62.0	anonymous	I:list	true	anon	System.assertEquals('I:list',new NK62List.Reader().value());
+1844	list	62.0	isTest	I:list	true	test	NK62ListT.observe
+1844	list_wrong_result	62.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK62ListN
+1844	callback	62.0	named	ok	true	cls	NK62Callback
+1844	callback	62.0	anonymous	I:callback	true	anon	System.assertEquals('I:callback',new NK62Callback.Reader().value());
+1844	callback	62.0	isTest	I:callback	true	test	NK62CallbackT.observe
+1844	callback_wrong_result	62.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK62CallbackN
+1845	Enum_bare	62.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK62Enumbare.EventBus	false	cls	NK62Enumbare
+1845	Enum_bare	62.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK62EnumbareT.EventBus	false	cls	NK62EnumbareT
+1845	Enum_qualified_control	62.0	named	ok	true	cls	NK62Enumqualifiedcontrol
+1845	Enum_qualified_control	62.0	isTest	platform	true	test	NK62EnumqualifiedcontrolT.observe
+1845	Intf_bare	62.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK62Intfbare.EventBus	false	cls	NK62Intfbare
+1845	Intf_bare	62.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK62IntfbareT.EventBus	false	cls	NK62IntfbareT
+1845	Intf_qualified_control	62.0	named	ok	true	cls	NK62Intfqualifiedcontrol
+1845	Intf_qualified_control	62.0	isTest	platform	true	test	NK62IntfqualifiedcontrolT.observe
+1840	trigger_body	62.0	named	ok	true	trigger	NK62BodyContacts
+1840	trigger_body	62.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK62BodyContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1840	trigger_body	62.0	isTest	platform:0	true	test	NK62BodyContactsBT.observe
+1846	invoked_helper	62.0	named	ok	true	trigger	NK62HelperContacts
+1846	invoked_helper	62.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK62HelperContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1846	invoked_helper	62.0	isTest	platform:0	true	test	NK62HelperContactsHT.observe
+1846	qualified_custom_publisher_control	62.0	anonymous	O:list	true	anon	System.assertEquals('O:list',NK62HelperContacts.EventBus.publish(new List<SObject>()));
+1840	lexical_and_inherited	63.0	named	ok	true	cls	NK63Lex
+1840	lexical_and_inherited	63.0	anonymous	outer	true	anon	System.assertEquals(null, new NK63Lex.Reader().value());
+1840	lexical_and_inherited	63.0	isTest	outer	true	test	NK63LexT63.observe
+1840	lexical_and_inherited_wrong_result_assignment	63.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK63Lex.Reader().value();
+1840	lexical_and_inherited_wrong_receiver_result	63.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK63LexN
+1840	lexical_and_inherited_wrong_receiver_result	63.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK63LexNT63
+1840	both_direct	63.0	named	ok	true	cls	NK63Both
+1840	both_direct	63.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK63Both.Reader().value());
+1840	both_direct	63.0	isTest	inner	true	test	NK63BothT63.observe
+1840	both_direct_wrong_result_assignment	63.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK63Both.Reader().value();
+1840	both_direct_wrong_receiver_result	63.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK63BothN
+1840	both_direct_wrong_receiver_result	63.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK63BothNT63
+1840	both_nested	63.0	named	ok	true	cls	NK63Nodes
+1840	both_nested	63.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK63Nodes.Reader().value());
+1840	both_nested	63.0	isTest	inner	true	test	NK63NodesT63.observe
+1840	both_nested_wrong_result_assignment	63.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK63Nodes.Reader().value();
+1840	both_nested_wrong_receiver_result	63.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK63NodesN
+1840	both_nested_wrong_receiver_result	63.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK63NodesNT63
+1840	nested_caller_direct_outer	63.0	named	ok	true	cls	NK63InnerNode
+1840	nested_caller_direct_outer	63.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK63InnerNode.Reader().value());
+1840	nested_caller_direct_outer	63.0	isTest	inner	true	test	NK63InnerNodeT63.observe
+1840	nested_caller_direct_outer_wrong_result_assignment	63.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK63InnerNode.Reader().value();
+1840	nested_caller_direct_outer_wrong_receiver_result	63.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK63InnerNodeN
+1840	nested_caller_direct_outer_wrong_receiver_result	63.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK63InnerNodeNT63
+1840	only_nested_outer	63.0	named	ok	true	cls	NK63OnlyOuter
+1840	only_nested_outer	63.0	anonymous	outer	true	anon	System.assertEquals(null, new NK63OnlyOuter.Reader().value());
+1840	only_nested_outer	63.0	isTest	outer	true	test	NK63OnlyOuterT63.observe
+1840	only_nested_outer_wrong_result_assignment	63.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK63OnlyOuter.Reader().value();
+1840	only_nested_outer_wrong_receiver_result	63.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK63OnlyOuterN
+1840	only_nested_outer_wrong_receiver_result	63.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK63OnlyOuterNT63
+1842	direct_caller_nested_outer	63.0	named	ok	true	cls	NK63Direct
+1842	direct_caller_nested_outer	63.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK63Direct.Reader().value());
+1842	direct_caller_nested_outer	63.0	isTest	inner	true	test	NK63DirectT63.observe
+1842	direct_caller_nested_outer_wrong_result_assignment	63.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK63Direct.Reader().value();
+1842	direct_caller_nested_outer_wrong_receiver_result	63.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK63DirectN
+1842	direct_caller_nested_outer_wrong_receiver_result	63.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK63DirectNT63
+1840	unrelated_declaration	63.0	named	ok	true	cls	NK63Unrelated
+1840	unrelated_declaration	63.0	anonymous	platform:0	true	anon	System.assertEquals(0,NK63Unrelated.value());
+1840	unrelated_declaration	63.0	isTest	platform:0	true	test	NK63UnrelatedT.observe
+1844	list	63.0	named	ok	true	cls	NK63List
+1844	list	63.0	anonymous	I:list	true	anon	System.assertEquals('I:list',new NK63List.Reader().value());
+1844	list	63.0	isTest	I:list	true	test	NK63ListT.observe
+1844	list_wrong_result	63.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK63ListN
+1844	callback	63.0	named	ok	true	cls	NK63Callback
+1844	callback	63.0	anonymous	I:callback	true	anon	System.assertEquals('I:callback',new NK63Callback.Reader().value());
+1844	callback	63.0	isTest	I:callback	true	test	NK63CallbackT.observe
+1844	callback_wrong_result	63.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK63CallbackN
+1845	Enum_bare	63.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK63Enumbare.EventBus	false	cls	NK63Enumbare
+1845	Enum_bare	63.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK63EnumbareT.EventBus	false	cls	NK63EnumbareT
+1845	Enum_qualified_control	63.0	named	ok	true	cls	NK63Enumqualifiedcontrol
+1845	Enum_qualified_control	63.0	isTest	platform	true	test	NK63EnumqualifiedcontrolT.observe
+1845	Intf_bare	63.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK63Intfbare.EventBus	false	cls	NK63Intfbare
+1845	Intf_bare	63.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK63IntfbareT.EventBus	false	cls	NK63IntfbareT
+1845	Intf_qualified_control	63.0	named	ok	true	cls	NK63Intfqualifiedcontrol
+1845	Intf_qualified_control	63.0	isTest	platform	true	test	NK63IntfqualifiedcontrolT.observe
+1840	trigger_body	63.0	named	ok	true	trigger	NK63BodyContacts
+1840	trigger_body	63.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK63BodyContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1840	trigger_body	63.0	isTest	platform:0	true	test	NK63BodyContactsBT.observe
+1846	invoked_helper	63.0	named	ok	true	trigger	NK63HelperContacts
+1846	invoked_helper	63.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK63HelperContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1846	invoked_helper	63.0	isTest	platform:0	true	test	NK63HelperContactsHT.observe
+1846	qualified_custom_publisher_control	63.0	anonymous	O:list	true	anon	System.assertEquals('O:list',NK63HelperContacts.EventBus.publish(new List<SObject>()));
+1840	lexical_and_inherited	64.0	named	ok	true	cls	NK64Lex
+1840	lexical_and_inherited	64.0	anonymous	outer	true	anon	System.assertEquals(null, new NK64Lex.Reader().value());
+1840	lexical_and_inherited	64.0	isTest	outer	true	test	NK64LexT64.observe
+1840	lexical_and_inherited_wrong_result_assignment	64.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK64Lex.Reader().value();
+1840	lexical_and_inherited_wrong_receiver_result	64.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK64LexN
+1840	lexical_and_inherited_wrong_receiver_result	64.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK64LexNT64
+1840	both_direct	64.0	named	ok	true	cls	NK64Both
+1840	both_direct	64.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK64Both.Reader().value());
+1840	both_direct	64.0	isTest	inner	true	test	NK64BothT64.observe
+1840	both_direct_wrong_result_assignment	64.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK64Both.Reader().value();
+1840	both_direct_wrong_receiver_result	64.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK64BothN
+1840	both_direct_wrong_receiver_result	64.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK64BothNT64
+1840	both_nested	64.0	named	ok	true	cls	NK64Nodes
+1840	both_nested	64.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK64Nodes.Reader().value());
+1840	both_nested	64.0	isTest	inner	true	test	NK64NodesT64.observe
+1840	both_nested_wrong_result_assignment	64.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK64Nodes.Reader().value();
+1840	both_nested_wrong_receiver_result	64.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK64NodesN
+1840	both_nested_wrong_receiver_result	64.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK64NodesNT64
+1840	nested_caller_direct_outer	64.0	named	ok	true	cls	NK64InnerNode
+1840	nested_caller_direct_outer	64.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK64InnerNode.Reader().value());
+1840	nested_caller_direct_outer	64.0	isTest	inner	true	test	NK64InnerNodeT64.observe
+1840	nested_caller_direct_outer_wrong_result_assignment	64.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK64InnerNode.Reader().value();
+1840	nested_caller_direct_outer_wrong_receiver_result	64.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK64InnerNodeN
+1840	nested_caller_direct_outer_wrong_receiver_result	64.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK64InnerNodeNT64
+1840	only_nested_outer	64.0	named	ok	true	cls	NK64OnlyOuter
+1840	only_nested_outer	64.0	anonymous	outer	true	anon	System.assertEquals(null, new NK64OnlyOuter.Reader().value());
+1840	only_nested_outer	64.0	isTest	outer	true	test	NK64OnlyOuterT64.observe
+1840	only_nested_outer_wrong_result_assignment	64.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK64OnlyOuter.Reader().value();
+1840	only_nested_outer_wrong_receiver_result	64.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK64OnlyOuterN
+1840	only_nested_outer_wrong_receiver_result	64.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK64OnlyOuterNT64
+1842	direct_caller_nested_outer	64.0	named	ok	true	cls	NK64Direct
+1842	direct_caller_nested_outer	64.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK64Direct.Reader().value());
+1842	direct_caller_nested_outer	64.0	isTest	inner	true	test	NK64DirectT64.observe
+1842	direct_caller_nested_outer_wrong_result_assignment	64.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK64Direct.Reader().value();
+1842	direct_caller_nested_outer_wrong_receiver_result	64.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK64DirectN
+1842	direct_caller_nested_outer_wrong_receiver_result	64.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK64DirectNT64
+1840	unrelated_declaration	64.0	named	ok	true	cls	NK64Unrelated
+1840	unrelated_declaration	64.0	anonymous	platform:0	true	anon	System.assertEquals(0,NK64Unrelated.value());
+1840	unrelated_declaration	64.0	isTest	platform:0	true	test	NK64UnrelatedT.observe
+1844	list	64.0	named	ok	true	cls	NK64List
+1844	list	64.0	anonymous	I:list	true	anon	System.assertEquals('I:list',new NK64List.Reader().value());
+1844	list	64.0	isTest	I:list	true	test	NK64ListT.observe
+1844	list_wrong_result	64.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK64ListN
+1844	callback	64.0	named	ok	true	cls	NK64Callback
+1844	callback	64.0	anonymous	I:callback	true	anon	System.assertEquals('I:callback',new NK64Callback.Reader().value());
+1844	callback	64.0	isTest	I:callback	true	test	NK64CallbackT.observe
+1844	callback_wrong_result	64.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK64CallbackN
+1845	Enum_bare	64.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK64Enumbare.EventBus	false	cls	NK64Enumbare
+1845	Enum_bare	64.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK64EnumbareT.EventBus	false	cls	NK64EnumbareT
+1845	Enum_qualified_control	64.0	named	ok	true	cls	NK64Enumqualifiedcontrol
+1845	Enum_qualified_control	64.0	isTest	platform	true	test	NK64EnumqualifiedcontrolT.observe
+1845	Intf_bare	64.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK64Intfbare.EventBus	false	cls	NK64Intfbare
+1845	Intf_bare	64.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK64IntfbareT.EventBus	false	cls	NK64IntfbareT
+1845	Intf_qualified_control	64.0	named	ok	true	cls	NK64Intfqualifiedcontrol
+1845	Intf_qualified_control	64.0	isTest	platform	true	test	NK64IntfqualifiedcontrolT.observe
+1840	trigger_body	64.0	named	ok	true	trigger	NK64BodyContacts
+1840	trigger_body	64.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK64BodyContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1840	trigger_body	64.0	isTest	platform:0	true	test	NK64BodyContactsBT.observe
+1846	invoked_helper	64.0	named	ok	true	trigger	NK64HelperContacts
+1846	invoked_helper	64.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK64HelperContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1846	invoked_helper	64.0	isTest	platform:0	true	test	NK64HelperContactsHT.observe
+1846	qualified_custom_publisher_control	64.0	anonymous	O:list	true	anon	System.assertEquals('O:list',NK64HelperContacts.EventBus.publish(new List<SObject>()));
+1840	lexical_and_inherited	65.0	named	ok	true	cls	NK65Lex
+1840	lexical_and_inherited	65.0	anonymous	outer	true	anon	System.assertEquals(null, new NK65Lex.Reader().value());
+1840	lexical_and_inherited	65.0	isTest	outer	true	test	NK65LexT65.observe
+1840	lexical_and_inherited_wrong_result_assignment	65.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK65Lex.Reader().value();
+1840	lexical_and_inherited_wrong_receiver_result	65.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK65LexN
+1840	lexical_and_inherited_wrong_receiver_result	65.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK65LexNT65
+1840	both_direct	65.0	named	ok	true	cls	NK65Both
+1840	both_direct	65.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK65Both.Reader().value());
+1840	both_direct	65.0	isTest	inner	true	test	NK65BothT65.observe
+1840	both_direct_wrong_result_assignment	65.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK65Both.Reader().value();
+1840	both_direct_wrong_receiver_result	65.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK65BothN
+1840	both_direct_wrong_receiver_result	65.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK65BothNT65
+1840	both_nested	65.0	named	ok	true	cls	NK65Nodes
+1840	both_nested	65.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK65Nodes.Reader().value());
+1840	both_nested	65.0	isTest	inner	true	test	NK65NodesT65.observe
+1840	both_nested_wrong_result_assignment	65.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK65Nodes.Reader().value();
+1840	both_nested_wrong_receiver_result	65.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK65NodesN
+1840	both_nested_wrong_receiver_result	65.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK65NodesNT65
+1840	nested_caller_direct_outer	65.0	named	ok	true	cls	NK65InnerNode
+1840	nested_caller_direct_outer	65.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK65InnerNode.Reader().value());
+1840	nested_caller_direct_outer	65.0	isTest	inner	true	test	NK65InnerNodeT65.observe
+1840	nested_caller_direct_outer_wrong_result_assignment	65.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK65InnerNode.Reader().value();
+1840	nested_caller_direct_outer_wrong_receiver_result	65.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK65InnerNodeN
+1840	nested_caller_direct_outer_wrong_receiver_result	65.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK65InnerNodeNT65
+1840	only_nested_outer	65.0	named	ok	true	cls	NK65OnlyOuter
+1840	only_nested_outer	65.0	anonymous	outer	true	anon	System.assertEquals(null, new NK65OnlyOuter.Reader().value());
+1840	only_nested_outer	65.0	isTest	outer	true	test	NK65OnlyOuterT65.observe
+1840	only_nested_outer_wrong_result_assignment	65.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK65OnlyOuter.Reader().value();
+1840	only_nested_outer_wrong_receiver_result	65.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK65OnlyOuterN
+1840	only_nested_outer_wrong_receiver_result	65.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK65OnlyOuterNT65
+1842	direct_caller_nested_outer	65.0	named	ok	true	cls	NK65Direct
+1842	direct_caller_nested_outer	65.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK65Direct.Reader().value());
+1842	direct_caller_nested_outer	65.0	isTest	inner	true	test	NK65DirectT65.observe
+1842	direct_caller_nested_outer_wrong_result_assignment	65.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK65Direct.Reader().value();
+1842	direct_caller_nested_outer_wrong_receiver_result	65.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK65DirectN
+1842	direct_caller_nested_outer_wrong_receiver_result	65.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK65DirectNT65
+1840	unrelated_declaration	65.0	named	ok	true	cls	NK65Unrelated
+1840	unrelated_declaration	65.0	anonymous	platform:0	true	anon	System.assertEquals(0,NK65Unrelated.value());
+1840	unrelated_declaration	65.0	isTest	platform:0	true	test	NK65UnrelatedT.observe
+1844	list	65.0	named	ok	true	cls	NK65List
+1844	list	65.0	anonymous	I:list	true	anon	System.assertEquals('I:list',new NK65List.Reader().value());
+1844	list	65.0	isTest	I:list	true	test	NK65ListT.observe
+1844	list_wrong_result	65.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK65ListN
+1844	callback	65.0	named	ok	true	cls	NK65Callback
+1844	callback	65.0	anonymous	I:callback	true	anon	System.assertEquals('I:callback',new NK65Callback.Reader().value());
+1844	callback	65.0	isTest	I:callback	true	test	NK65CallbackT.observe
+1844	callback_wrong_result	65.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK65CallbackN
+1845	Enum_bare	65.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK65Enumbare.EventBus	false	cls	NK65Enumbare
+1845	Enum_bare	65.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK65EnumbareT.EventBus	false	cls	NK65EnumbareT
+1845	Enum_qualified_control	65.0	named	ok	true	cls	NK65Enumqualifiedcontrol
+1845	Enum_qualified_control	65.0	isTest	platform	true	test	NK65EnumqualifiedcontrolT.observe
+1845	Intf_bare	65.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK65Intfbare.EventBus	false	cls	NK65Intfbare
+1845	Intf_bare	65.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK65IntfbareT.EventBus	false	cls	NK65IntfbareT
+1845	Intf_qualified_control	65.0	named	ok	true	cls	NK65Intfqualifiedcontrol
+1845	Intf_qualified_control	65.0	isTest	platform	true	test	NK65IntfqualifiedcontrolT.observe
+1840	trigger_body	65.0	named	ok	true	trigger	NK65BodyContacts
+1840	trigger_body	65.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK65BodyContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1840	trigger_body	65.0	isTest	platform:0	true	test	NK65BodyContactsBT.observe
+1846	invoked_helper	65.0	named	ok	true	trigger	NK65HelperContacts
+1846	invoked_helper	65.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK65HelperContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1846	invoked_helper	65.0	isTest	platform:0	true	test	NK65HelperContactsHT.observe
+1846	qualified_custom_publisher_control	65.0	anonymous	O:list	true	anon	System.assertEquals('O:list',NK65HelperContacts.EventBus.publish(new List<SObject>()));
+1840	lexical_and_inherited	66.0	named	ok	true	cls	NK66Lex
+1840	lexical_and_inherited	66.0	anonymous	outer	true	anon	System.assertEquals(null, new NK66Lex.Reader().value());
+1840	lexical_and_inherited	66.0	isTest	outer	true	test	NK66LexT66.observe
+1840	lexical_and_inherited_wrong_result_assignment	66.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK66Lex.Reader().value();
+1840	lexical_and_inherited_wrong_receiver_result	66.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK66LexN
+1840	lexical_and_inherited_wrong_receiver_result	66.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK66LexNT66
+1840	both_direct	66.0	named	ok	true	cls	NK66Both
+1840	both_direct	66.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK66Both.Reader().value());
+1840	both_direct	66.0	isTest	inner	true	test	NK66BothT66.observe
+1840	both_direct_wrong_result_assignment	66.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK66Both.Reader().value();
+1840	both_direct_wrong_receiver_result	66.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK66BothN
+1840	both_direct_wrong_receiver_result	66.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK66BothNT66
+1840	both_nested	66.0	named	ok	true	cls	NK66Nodes
+1840	both_nested	66.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK66Nodes.Reader().value());
+1840	both_nested	66.0	isTest	inner	true	test	NK66NodesT66.observe
+1840	both_nested_wrong_result_assignment	66.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK66Nodes.Reader().value();
+1840	both_nested_wrong_receiver_result	66.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK66NodesN
+1840	both_nested_wrong_receiver_result	66.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK66NodesNT66
+1840	nested_caller_direct_outer	66.0	named	ok	true	cls	NK66InnerNode
+1840	nested_caller_direct_outer	66.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK66InnerNode.Reader().value());
+1840	nested_caller_direct_outer	66.0	isTest	inner	true	test	NK66InnerNodeT66.observe
+1840	nested_caller_direct_outer_wrong_result_assignment	66.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK66InnerNode.Reader().value();
+1840	nested_caller_direct_outer_wrong_receiver_result	66.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK66InnerNodeN
+1840	nested_caller_direct_outer_wrong_receiver_result	66.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK66InnerNodeNT66
+1840	only_nested_outer	66.0	named	ok	true	cls	NK66OnlyOuter
+1840	only_nested_outer	66.0	anonymous	outer	true	anon	System.assertEquals(null, new NK66OnlyOuter.Reader().value());
+1840	only_nested_outer	66.0	isTest	outer	true	test	NK66OnlyOuterT66.observe
+1840	only_nested_outer_wrong_result_assignment	66.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK66OnlyOuter.Reader().value();
+1840	only_nested_outer_wrong_receiver_result	66.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK66OnlyOuterN
+1840	only_nested_outer_wrong_receiver_result	66.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK66OnlyOuterNT66
+1842	direct_caller_nested_outer	66.0	named	ok	true	cls	NK66Direct
+1842	direct_caller_nested_outer	66.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK66Direct.Reader().value());
+1842	direct_caller_nested_outer	66.0	isTest	inner	true	test	NK66DirectT66.observe
+1842	direct_caller_nested_outer_wrong_result_assignment	66.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK66Direct.Reader().value();
+1842	direct_caller_nested_outer_wrong_receiver_result	66.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK66DirectN
+1842	direct_caller_nested_outer_wrong_receiver_result	66.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK66DirectNT66
+1840	unrelated_declaration	66.0	named	ok	true	cls	NK66Unrelated
+1840	unrelated_declaration	66.0	anonymous	platform:0	true	anon	System.assertEquals(0,NK66Unrelated.value());
+1840	unrelated_declaration	66.0	isTest	platform:0	true	test	NK66UnrelatedT.observe
+1844	list	66.0	named	ok	true	cls	NK66List
+1844	list	66.0	anonymous	I:list	true	anon	System.assertEquals('I:list',new NK66List.Reader().value());
+1844	list	66.0	isTest	I:list	true	test	NK66ListT.observe
+1844	list_wrong_result	66.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK66ListN
+1844	callback	66.0	named	ok	true	cls	NK66Callback
+1844	callback	66.0	anonymous	I:callback	true	anon	System.assertEquals('I:callback',new NK66Callback.Reader().value());
+1844	callback	66.0	isTest	I:callback	true	test	NK66CallbackT.observe
+1844	callback_wrong_result	66.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK66CallbackN
+1845	Enum_bare	66.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK66Enumbare.EventBus	false	cls	NK66Enumbare
+1845	Enum_bare	66.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK66EnumbareT.EventBus	false	cls	NK66EnumbareT
+1845	Enum_qualified_control	66.0	named	ok	true	cls	NK66Enumqualifiedcontrol
+1845	Enum_qualified_control	66.0	isTest	platform	true	test	NK66EnumqualifiedcontrolT.observe
+1845	Intf_bare	66.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK66Intfbare.EventBus	false	cls	NK66Intfbare
+1845	Intf_bare	66.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK66IntfbareT.EventBus	false	cls	NK66IntfbareT
+1845	Intf_qualified_control	66.0	named	ok	true	cls	NK66Intfqualifiedcontrol
+1845	Intf_qualified_control	66.0	isTest	platform	true	test	NK66IntfqualifiedcontrolT.observe
+1840	trigger_body	66.0	named	ok	true	trigger	NK66BodyContacts
+1840	trigger_body	66.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK66BodyContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1840	trigger_body	66.0	isTest	platform:0	true	test	NK66BodyContactsBT.observe
+1846	invoked_helper	66.0	named	ok	true	trigger	NK66HelperContacts
+1846	invoked_helper	66.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK66HelperContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1846	invoked_helper	66.0	isTest	platform:0	true	test	NK66HelperContactsHT.observe
+1846	qualified_custom_publisher_control	66.0	anonymous	O:list	true	anon	System.assertEquals('O:list',NK66HelperContacts.EventBus.publish(new List<SObject>()));
+1840	lexical_and_inherited	67.0	named	ok	true	cls	NK67Lex
+1840	lexical_and_inherited	67.0	anonymous	outer	true	anon	System.assertEquals(null, new NK67Lex.Reader().value());
+1840	lexical_and_inherited	67.0	isTest	outer	true	test	NK67LexT67.observe
+1840	lexical_and_inherited_wrong_result_assignment	67.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK67Lex.Reader().value();
+1840	lexical_and_inherited_wrong_receiver_result	67.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK67LexN
+1840	lexical_and_inherited_wrong_receiver_result	67.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK67LexNT67
+1840	both_direct	67.0	named	ok	true	cls	NK67Both
+1840	both_direct	67.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK67Both.Reader().value());
+1840	both_direct	67.0	isTest	inner	true	test	NK67BothT67.observe
+1840	both_direct_wrong_result_assignment	67.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK67Both.Reader().value();
+1840	both_direct_wrong_receiver_result	67.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK67BothN
+1840	both_direct_wrong_receiver_result	67.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK67BothNT67
+1840	both_nested	67.0	named	ok	true	cls	NK67Nodes
+1840	both_nested	67.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK67Nodes.Reader().value());
+1840	both_nested	67.0	isTest	inner	true	test	NK67NodesT67.observe
+1840	both_nested_wrong_result_assignment	67.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK67Nodes.Reader().value();
+1840	both_nested_wrong_receiver_result	67.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK67NodesN
+1840	both_nested_wrong_receiver_result	67.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK67NodesNT67
+1840	nested_caller_direct_outer	67.0	named	ok	true	cls	NK67InnerNode
+1840	nested_caller_direct_outer	67.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK67InnerNode.Reader().value());
+1840	nested_caller_direct_outer	67.0	isTest	inner	true	test	NK67InnerNodeT67.observe
+1840	nested_caller_direct_outer_wrong_result_assignment	67.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK67InnerNode.Reader().value();
+1840	nested_caller_direct_outer_wrong_receiver_result	67.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK67InnerNodeN
+1840	nested_caller_direct_outer_wrong_receiver_result	67.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK67InnerNodeNT67
+1840	only_nested_outer	67.0	named	ok	true	cls	NK67OnlyOuter
+1840	only_nested_outer	67.0	anonymous	outer	true	anon	System.assertEquals(null, new NK67OnlyOuter.Reader().value());
+1840	only_nested_outer	67.0	isTest	outer	true	test	NK67OnlyOuterT67.observe
+1840	only_nested_outer_wrong_result_assignment	67.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK67OnlyOuter.Reader().value();
+1840	only_nested_outer_wrong_receiver_result	67.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK67OnlyOuterN
+1840	only_nested_outer_wrong_receiver_result	67.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK67OnlyOuterNT67
+1842	direct_caller_nested_outer	67.0	named	ok	true	cls	NK67Direct
+1842	direct_caller_nested_outer	67.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK67Direct.Reader().value());
+1842	direct_caller_nested_outer	67.0	isTest	inner	true	test	NK67DirectT67.observe
+1842	direct_caller_nested_outer_wrong_result_assignment	67.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK67Direct.Reader().value();
+1842	direct_caller_nested_outer_wrong_receiver_result	67.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK67DirectN
+1842	direct_caller_nested_outer_wrong_receiver_result	67.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK67DirectNT67
+1840	unrelated_declaration	67.0	named	ok	true	cls	NK67Unrelated
+1840	unrelated_declaration	67.0	anonymous	platform:0	true	anon	System.assertEquals(0,NK67Unrelated.value());
+1840	unrelated_declaration	67.0	isTest	platform:0	true	test	NK67UnrelatedT.observe
+1844	list	67.0	named	ok	true	cls	NK67List
+1844	list	67.0	anonymous	I:list	true	anon	System.assertEquals('I:list',new NK67List.Reader().value());
+1844	list	67.0	isTest	I:list	true	test	NK67ListT.observe
+1844	list_wrong_result	67.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK67ListN
+1844	callback	67.0	named	ok	true	cls	NK67Callback
+1844	callback	67.0	anonymous	I:callback	true	anon	System.assertEquals('I:callback',new NK67Callback.Reader().value());
+1844	callback	67.0	isTest	I:callback	true	test	NK67CallbackT.observe
+1844	callback_wrong_result	67.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK67CallbackN
+1845	Enum_bare	67.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK67Enumbare.EventBus	false	cls	NK67Enumbare
+1845	Enum_bare	67.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK67EnumbareT.EventBus	false	cls	NK67EnumbareT
+1845	Enum_qualified_control	67.0	named	ok	true	cls	NK67Enumqualifiedcontrol
+1845	Enum_qualified_control	67.0	isTest	platform	true	test	NK67EnumqualifiedcontrolT.observe
+1845	Intf_bare	67.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK67Intfbare.EventBus	false	cls	NK67Intfbare
+1845	Intf_bare	67.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK67IntfbareT.EventBus	false	cls	NK67IntfbareT
+1845	Intf_qualified_control	67.0	named	ok	true	cls	NK67Intfqualifiedcontrol
+1845	Intf_qualified_control	67.0	isTest	platform	true	test	NK67IntfqualifiedcontrolT.observe
+1840	trigger_body	67.0	named	ok	true	trigger	NK67BodyContacts
+1840	trigger_body	67.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK67BodyContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1840	trigger_body	67.0	isTest	platform:0	true	test	NK67BodyContactsBT.observe
+1846	invoked_helper	67.0	named	ok	true	trigger	NK67HelperContacts
+1846	invoked_helper	67.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK67HelperContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1846	invoked_helper	67.0	isTest	platform:0	true	test	NK67HelperContactsHT.observe
+1846	qualified_custom_publisher_control	67.0	anonymous	O:list	true	anon	System.assertEquals('O:list',NK67HelperContacts.EventBus.publish(new List<SObject>()));
+1840	lexical_and_inherited	68.0	named	ok	true	cls	NK68Lex
+1840	lexical_and_inherited	68.0	anonymous	outer	true	anon	System.assertEquals(null, new NK68Lex.Reader().value());
+1840	lexical_and_inherited	68.0	isTest	outer	true	test	NK68LexT68.observe
+1840	lexical_and_inherited_wrong_result_assignment	68.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK68Lex.Reader().value();
+1840	lexical_and_inherited_wrong_receiver_result	68.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK68LexN
+1840	lexical_and_inherited_wrong_receiver_result	68.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK68LexNT68
+1840	both_direct	68.0	named	ok	true	cls	NK68Both
+1840	both_direct	68.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK68Both.Reader().value());
+1840	both_direct	68.0	isTest	inner	true	test	NK68BothT68.observe
+1840	both_direct_wrong_result_assignment	68.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK68Both.Reader().value();
+1840	both_direct_wrong_receiver_result	68.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK68BothN
+1840	both_direct_wrong_receiver_result	68.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK68BothNT68
+1840	both_nested	68.0	named	ok	true	cls	NK68Nodes
+1840	both_nested	68.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK68Nodes.Reader().value());
+1840	both_nested	68.0	isTest	inner	true	test	NK68NodesT68.observe
+1840	both_nested_wrong_result_assignment	68.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK68Nodes.Reader().value();
+1840	both_nested_wrong_receiver_result	68.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK68NodesN
+1840	both_nested_wrong_receiver_result	68.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK68NodesNT68
+1840	nested_caller_direct_outer	68.0	named	ok	true	cls	NK68InnerNode
+1840	nested_caller_direct_outer	68.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK68InnerNode.Reader().value());
+1840	nested_caller_direct_outer	68.0	isTest	inner	true	test	NK68InnerNodeT68.observe
+1840	nested_caller_direct_outer_wrong_result_assignment	68.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK68InnerNode.Reader().value();
+1840	nested_caller_direct_outer_wrong_receiver_result	68.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK68InnerNodeN
+1840	nested_caller_direct_outer_wrong_receiver_result	68.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK68InnerNodeNT68
+1840	only_nested_outer	68.0	named	ok	true	cls	NK68OnlyOuter
+1840	only_nested_outer	68.0	anonymous	outer	true	anon	System.assertEquals(null, new NK68OnlyOuter.Reader().value());
+1840	only_nested_outer	68.0	isTest	outer	true	test	NK68OnlyOuterT68.observe
+1840	only_nested_outer_wrong_result_assignment	68.0	anonymous	Illegal assignment from Database.SaveResult to String	false	anon	String mismatch = new NK68OnlyOuter.Reader().value();
+1840	only_nested_outer_wrong_receiver_result	68.0	named	Illegal conversion from Database.SaveResult to String	false	cls	NK68OnlyOuterN
+1840	only_nested_outer_wrong_receiver_result	68.0	isTest-deploy	Illegal conversion from Database.SaveResult to String	false	cls	NK68OnlyOuterNT68
+1842	direct_caller_nested_outer	68.0	named	ok	true	cls	NK68Direct
+1842	direct_caller_nested_outer	68.0	anonymous	inner	true	anon	System.assertEquals('inner', new NK68Direct.Reader().value());
+1842	direct_caller_nested_outer	68.0	isTest	inner	true	test	NK68DirectT68.observe
+1842	direct_caller_nested_outer_wrong_result_assignment	68.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NK68Direct.Reader().value();
+1842	direct_caller_nested_outer_wrong_receiver_result	68.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NK68DirectN
+1842	direct_caller_nested_outer_wrong_receiver_result	68.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NK68DirectNT68
+1840	unrelated_declaration	68.0	named	ok	true	cls	NK68Unrelated
+1840	unrelated_declaration	68.0	anonymous	platform:0	true	anon	System.assertEquals(0,NK68Unrelated.value());
+1840	unrelated_declaration	68.0	isTest	platform:0	true	test	NK68UnrelatedT.observe
+1844	list	68.0	named	ok	true	cls	NK68List
+1844	list	68.0	anonymous	I:list	true	anon	System.assertEquals('I:list',new NK68List.Reader().value());
+1844	list	68.0	isTest	I:list	true	test	NK68ListT.observe
+1844	list_wrong_result	68.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK68ListN
+1844	callback	68.0	named	ok	true	cls	NK68Callback
+1844	callback	68.0	anonymous	I:callback	true	anon	System.assertEquals('I:callback',new NK68Callback.Reader().value());
+1844	callback	68.0	isTest	I:callback	true	test	NK68CallbackT.observe
+1844	callback_wrong_result	68.0	named	Illegal conversion from String to List<Database.SaveResult>	false	cls	NK68CallbackN
+1845	Enum_bare	68.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK68Enumbare.EventBus	false	cls	NK68Enumbare
+1845	Enum_bare	68.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK68EnumbareT.EventBus	false	cls	NK68EnumbareT
+1845	Enum_qualified_control	68.0	named	ok	true	cls	NK68Enumqualifiedcontrol
+1845	Enum_qualified_control	68.0	isTest	platform	true	test	NK68EnumqualifiedcontrolT.observe
+1845	Intf_bare	68.0	named	Method does not exist or incorrect signature: void publish(Account) from the type NK68Intfbare.EventBus	false	cls	NK68Intfbare
+1845	Intf_bare	68.0	isTest-deploy	Method does not exist or incorrect signature: void publish(Account) from the type NK68IntfbareT.EventBus	false	cls	NK68IntfbareT
+1845	Intf_qualified_control	68.0	named	ok	true	cls	NK68Intfqualifiedcontrol
+1845	Intf_qualified_control	68.0	isTest	platform	true	test	NK68IntfqualifiedcontrolT.observe
+1840	trigger_body	68.0	named	ok	true	trigger	NK68BodyContacts
+1840	trigger_body	68.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK68BodyContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1840	trigger_body	68.0	isTest	platform:0	true	test	NK68BodyContactsBT.observe
+1846	invoked_helper	68.0	named	ok	true	trigger	NK68HelperContacts
+1846	invoked_helper	68.0	anonymous	platform:0	true	anon	Contact person = new Contact(LastName='NK68HelperContacts'); insert person; System.assertEquals('platform:0',[SELECT Description FROM Contact WHERE Id=:person.Id].Description);
+1846	invoked_helper	68.0	isTest	platform:0	true	test	NK68HelperContactsHT.observe
+1846	qualified_custom_publisher_control	68.0	anonymous	O:list	true	anon	System.assertEquals('O:list',NK68HelperContacts.EventBus.publish(new List<SObject>()));
+1841	mixed_caller62_publisher62_request67	62.0	named	ok	true	cls	NKMixC62P62R67
+1841	mixed_caller62_publisher62_request67	67.0	anonymous	inner	true	anon	System.assertEquals('inner', new NKMixC62P62R67.Reader().value());
+1841	mixed_caller62_publisher62_request67	67.0	isTest	inner	true	test	NKMixC62P62R67T67.observe
+1841	mixed_caller62_publisher62_request67_wrong_result_assignment	67.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NKMixC62P62R67.Reader().value();
+1841	mixed_caller62_publisher62_request67_wrong_receiver_result	62.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NKMixC62P62R67N
+1841	mixed_caller62_publisher62_request67_wrong_receiver_result	67.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NKMixC62P62R67NT67
+1841	mixed_caller62_publisher67_request62	62.0	named	ok	true	cls	NKMixC62P67R62
+1841	mixed_caller62_publisher67_request62	62.0	anonymous	inner	true	anon	System.assertEquals('inner', new NKMixC62P67R62.Reader().value());
+1841	mixed_caller62_publisher67_request62	62.0	isTest	inner	true	test	NKMixC62P67R62T62.observe
+1841	mixed_caller62_publisher67_request62_wrong_result_assignment	62.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NKMixC62P67R62.Reader().value();
+1841	mixed_caller62_publisher67_request62_wrong_receiver_result	62.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NKMixC62P67R62N
+1841	mixed_caller62_publisher67_request62_wrong_receiver_result	62.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NKMixC62P67R62NT62
+1841	mixed_caller62_publisher67_request67	62.0	named	ok	true	cls	NKMixC62P67R67
+1841	mixed_caller62_publisher67_request67	67.0	anonymous	inner	true	anon	System.assertEquals('inner', new NKMixC62P67R67.Reader().value());
+1841	mixed_caller62_publisher67_request67	67.0	isTest	inner	true	test	NKMixC62P67R67T67.observe
+1841	mixed_caller62_publisher67_request67_wrong_result_assignment	67.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NKMixC62P67R67.Reader().value();
+1841	mixed_caller62_publisher67_request67_wrong_receiver_result	62.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NKMixC62P67R67N
+1841	mixed_caller62_publisher67_request67_wrong_receiver_result	67.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NKMixC62P67R67NT67
+1841	mixed_caller67_publisher62_request62	67.0	named	ok	true	cls	NKMixC67P62R62
+1841	mixed_caller67_publisher62_request62	62.0	anonymous	inner	true	anon	System.assertEquals('inner', new NKMixC67P62R62.Reader().value());
+1841	mixed_caller67_publisher62_request62	62.0	isTest	inner	true	test	NKMixC67P62R62T62.observe
+1841	mixed_caller67_publisher62_request62_wrong_result_assignment	62.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NKMixC67P62R62.Reader().value();
+1841	mixed_caller67_publisher62_request62_wrong_receiver_result	67.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NKMixC67P62R62N
+1841	mixed_caller67_publisher62_request62_wrong_receiver_result	62.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NKMixC67P62R62NT62
+1841	mixed_caller67_publisher62_request67	67.0	named	ok	true	cls	NKMixC67P62R67
+1841	mixed_caller67_publisher62_request67	67.0	anonymous	inner	true	anon	System.assertEquals('inner', new NKMixC67P62R67.Reader().value());
+1841	mixed_caller67_publisher62_request67	67.0	isTest	inner	true	test	NKMixC67P62R67T67.observe
+1841	mixed_caller67_publisher62_request67_wrong_result_assignment	67.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NKMixC67P62R67.Reader().value();
+1841	mixed_caller67_publisher62_request67_wrong_receiver_result	67.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NKMixC67P62R67N
+1841	mixed_caller67_publisher62_request67_wrong_receiver_result	67.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NKMixC67P62R67NT67
+1841	mixed_caller67_publisher67_request62	67.0	named	ok	true	cls	NKMixC67P67R62
+1841	mixed_caller67_publisher67_request62	62.0	anonymous	inner	true	anon	System.assertEquals('inner', new NKMixC67P67R62.Reader().value());
+1841	mixed_caller67_publisher67_request62	62.0	isTest	inner	true	test	NKMixC67P67R62T62.observe
+1841	mixed_caller67_publisher67_request62_wrong_result_assignment	62.0	anonymous	Illegal assignment from String to Database.SaveResult	false	anon	Database.SaveResult mismatch = new NKMixC67P67R62.Reader().value();
+1841	mixed_caller67_publisher67_request62_wrong_receiver_result	67.0	named	Illegal conversion from String to Database.SaveResult	false	cls	NKMixC67P67R62N
+1841	mixed_caller67_publisher67_request62_wrong_receiver_result	62.0	isTest-deploy	Illegal conversion from String to Database.SaveResult	false	cls	NKMixC67P67R62NT62
+1843	qualified_provider_control	62.0	anonymous	provider	true	anon	System.assertEquals('provider', VARS.Env.EventBus.publish(new Account()));
+1843	lexical_vs_packaged_inherited	62.0	named	ok	true	cls	NK62NsCaller
+1843	lexical_vs_packaged_inherited	62.0	anonymous	subscriber	true	anon	System.assertEquals('subscriber',new NK62NsCaller.Reader().value()[0]);
+1843	lexical_vs_packaged_inherited	62.0	isTest	subscriber	true	test	NK62NsTest.observe
+1843	lexical_vs_packaged_wrong_return	62.0	named	Illegal conversion from List<String> to String	false	cls	NK62NsCallerN
+1843	qualified_provider_control	67.0	anonymous	provider	true	anon	System.assertEquals('provider', VARS.Env.EventBus.publish(new Account()));
+1843	lexical_vs_packaged_inherited	67.0	named	ok	true	cls	NK67NsCaller
+1843	lexical_vs_packaged_inherited	67.0	anonymous	subscriber	true	anon	System.assertEquals('subscriber',new NK67NsCaller.Reader().value()[0]);
+1843	lexical_vs_packaged_inherited	67.0	isTest	subscriber	true	test	NK67NsTest.observe
+1843	lexical_vs_packaged_wrong_return	67.0	named	Illegal conversion from List<String> to String	false	cls	NK67NsCallerN

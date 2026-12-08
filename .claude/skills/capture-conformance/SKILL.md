@@ -55,6 +55,19 @@ reviewed rows and public facts in the format their consumer expects. To
 combine runs for a prose `RUN-FACTS.txt`, pass each private driver's raw
 `ORG-RUN.txt` to the writer with a separate `--from-run` option.
 
+For saved-class and trigger captures, run the bundled deploy driver:
+
+    bash .claude/skills/capture-conformance/capture.sh "$private_dir" "$case_module" "$target" "${apis[@]}"
+
+The Python case module defines `stage(package, api)`. It writes Salesforce
+source-format files below the supplied private package directory and returns
+the name of one saved test class. Explicit ApexClass and ApexTrigger sidecars
+supply component-specific versions. Sources without sidecars use the run API.
+The driver checks deployed versions and namespace through Tooling queries
+before running the test. It uses the target org's namespace. Set
+`REQUIRE_NAMESPACE = True` in a module that requires namespaced callers.
+Review the private test outcomes and deploy diagnostics before exporting rows.
+
 Use only an org the ticket or maintainer authorized. Create a fresh scratch
 org, deploy only synthetic metadata you wrote, run every case at every API,
 then delete the org and verify the deletion.

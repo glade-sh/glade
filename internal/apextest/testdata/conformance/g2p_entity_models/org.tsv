@@ -1,0 +1,571 @@
+edition	shape	api	route	control	outcome
+Developer	omitted	50.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	50.0	rest	unknown-field	INVALID_FIELD
+Developer	omitted	50.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	50.0	dynamic	unknown-field	System.QueryException
+Developer	omitted	50.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	50.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	omitted	51.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	51.0	rest	unknown-field	INVALID_FIELD
+Developer	omitted	51.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	51.0	dynamic	unknown-field	System.QueryException
+Developer	omitted	51.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	51.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	omitted	52.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	52.0	rest	unknown-field	INVALID_FIELD
+Developer	omitted	52.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	52.0	dynamic	unknown-field	System.QueryException
+Developer	omitted	52.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	52.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	omitted	53.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	53.0	rest	unknown-field	INVALID_FIELD
+Developer	omitted	53.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	53.0	dynamic	unknown-field	System.QueryException
+Developer	omitted	53.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	53.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	omitted	54.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	54.0	rest	unknown-field	INVALID_FIELD
+Developer	omitted	54.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	54.0	dynamic	unknown-field	System.QueryException
+Developer	omitted	54.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	54.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	omitted	55.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	55.0	rest	unknown-field	INVALID_FIELD
+Developer	omitted	55.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	55.0	dynamic	unknown-field	System.QueryException
+Developer	omitted	55.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	55.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	omitted	56.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	56.0	rest	unknown-field	INVALID_FIELD
+Developer	omitted	56.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	56.0	dynamic	unknown-field	System.QueryException
+Developer	omitted	56.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	56.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	omitted	57.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	57.0	rest	unknown-field	INVALID_FIELD
+Developer	omitted	57.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	57.0	dynamic	unknown-field	System.QueryException
+Developer	omitted	57.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	57.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	omitted	58.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	58.0	rest	unknown-field	INVALID_FIELD
+Developer	omitted	58.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	58.0	dynamic	unknown-field	System.QueryException
+Developer	omitted	58.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	58.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	omitted	59.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	59.0	rest	unknown-field	INVALID_FIELD
+Developer	omitted	59.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	59.0	dynamic	unknown-field	System.QueryException
+Developer	omitted	59.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	59.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	omitted	60.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	60.0	rest	unknown-field	INVALID_FIELD
+Developer	omitted	60.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	60.0	dynamic	unknown-field	System.QueryException
+Developer	omitted	60.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	60.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	omitted	61.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	61.0	rest	unknown-field	INVALID_FIELD
+Developer	omitted	61.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	61.0	dynamic	unknown-field	System.QueryException
+Developer	omitted	61.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	61.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	omitted	62.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	62.0	rest	unknown-field	INVALID_FIELD
+Developer	omitted	62.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	62.0	dynamic	unknown-field	System.QueryException
+Developer	omitted	62.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	62.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	omitted	63.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	63.0	rest	unknown-field	INVALID_FIELD
+Developer	omitted	63.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	63.0	dynamic	unknown-field	System.QueryException
+Developer	omitted	63.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	63.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	omitted	64.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	64.0	rest	unknown-field	INVALID_FIELD
+Developer	omitted	64.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	64.0	dynamic	unknown-field	System.QueryException
+Developer	omitted	64.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	64.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	omitted	65.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	65.0	rest	unknown-field	INVALID_FIELD
+Developer	omitted	65.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	65.0	dynamic	unknown-field	System.QueryException
+Developer	omitted	65.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	65.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	omitted	66.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	66.0	rest	unknown-field	INVALID_FIELD
+Developer	omitted	66.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	66.0	dynamic	unknown-field	System.QueryException
+Developer	omitted	66.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	66.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	omitted	67.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	67.0	rest	unknown-field	INVALID_FIELD
+Developer	omitted	67.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	67.0	dynamic	unknown-field	System.QueryException
+Developer	omitted	67.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	67.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	omitted	68.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	68.0	rest	unknown-field	INVALID_FIELD
+Developer	omitted	68.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	68.0	dynamic	unknown-field	System.QueryException
+Developer	omitted	68.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	omitted	68.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	transfer	50.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	50.0	rest	unknown-field	INVALID_FIELD
+Developer	transfer	50.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	50.0	dynamic	unknown-field	System.QueryException
+Developer	transfer	50.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	50.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	transfer	51.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	51.0	rest	unknown-field	INVALID_FIELD
+Developer	transfer	51.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	51.0	dynamic	unknown-field	System.QueryException
+Developer	transfer	51.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	51.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	transfer	52.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	52.0	rest	unknown-field	INVALID_FIELD
+Developer	transfer	52.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	52.0	dynamic	unknown-field	System.QueryException
+Developer	transfer	52.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	52.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	transfer	53.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	53.0	rest	unknown-field	INVALID_FIELD
+Developer	transfer	53.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	53.0	dynamic	unknown-field	System.QueryException
+Developer	transfer	53.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	53.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	transfer	54.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	54.0	rest	unknown-field	INVALID_FIELD
+Developer	transfer	54.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	54.0	dynamic	unknown-field	System.QueryException
+Developer	transfer	54.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	54.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	transfer	55.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	55.0	rest	unknown-field	INVALID_FIELD
+Developer	transfer	55.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	55.0	dynamic	unknown-field	System.QueryException
+Developer	transfer	55.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	55.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	transfer	56.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	56.0	rest	unknown-field	INVALID_FIELD
+Developer	transfer	56.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	56.0	dynamic	unknown-field	System.QueryException
+Developer	transfer	56.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	56.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	transfer	57.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	57.0	rest	unknown-field	INVALID_FIELD
+Developer	transfer	57.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	57.0	dynamic	unknown-field	System.QueryException
+Developer	transfer	57.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	57.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	transfer	58.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	58.0	rest	unknown-field	INVALID_FIELD
+Developer	transfer	58.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	58.0	dynamic	unknown-field	System.QueryException
+Developer	transfer	58.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	58.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	transfer	59.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	59.0	rest	unknown-field	INVALID_FIELD
+Developer	transfer	59.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	59.0	dynamic	unknown-field	System.QueryException
+Developer	transfer	59.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	59.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	transfer	60.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	60.0	rest	unknown-field	INVALID_FIELD
+Developer	transfer	60.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	60.0	dynamic	unknown-field	System.QueryException
+Developer	transfer	60.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	60.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	transfer	61.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	61.0	rest	unknown-field	INVALID_FIELD
+Developer	transfer	61.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	61.0	dynamic	unknown-field	System.QueryException
+Developer	transfer	61.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	61.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	transfer	62.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	62.0	rest	unknown-field	INVALID_FIELD
+Developer	transfer	62.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	62.0	dynamic	unknown-field	System.QueryException
+Developer	transfer	62.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	62.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	transfer	63.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	63.0	rest	unknown-field	INVALID_FIELD
+Developer	transfer	63.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	63.0	dynamic	unknown-field	System.QueryException
+Developer	transfer	63.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	63.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	transfer	64.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	64.0	rest	unknown-field	INVALID_FIELD
+Developer	transfer	64.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	64.0	dynamic	unknown-field	System.QueryException
+Developer	transfer	64.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	64.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	transfer	65.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	65.0	rest	unknown-field	INVALID_FIELD
+Developer	transfer	65.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	65.0	dynamic	unknown-field	System.QueryException
+Developer	transfer	65.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	65.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	transfer	66.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	66.0	rest	unknown-field	INVALID_FIELD
+Developer	transfer	66.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	66.0	dynamic	unknown-field	System.QueryException
+Developer	transfer	66.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	66.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	transfer	67.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	67.0	rest	unknown-field	INVALID_FIELD
+Developer	transfer	67.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	67.0	dynamic	unknown-field	System.QueryException
+Developer	transfer	67.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	67.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	transfer	68.0	rest	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	68.0	rest	unknown-field	INVALID_FIELD
+Developer	transfer	68.0	dynamic	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	68.0	dynamic	unknown-field	System.QueryException
+Developer	transfer	68.0	static	projection	Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private
+Developer	transfer	68.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	case-public	50.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	50.0	rest	unknown-field	INVALID_FIELD
+Developer	case-public	50.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	50.0	dynamic	unknown-field	System.QueryException
+Developer	case-public	50.0	static	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	50.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	case-public	51.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	51.0	rest	unknown-field	INVALID_FIELD
+Developer	case-public	51.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	51.0	dynamic	unknown-field	System.QueryException
+Developer	case-public	51.0	static	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	51.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	case-public	52.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	52.0	rest	unknown-field	INVALID_FIELD
+Developer	case-public	52.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	52.0	dynamic	unknown-field	System.QueryException
+Developer	case-public	52.0	static	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	52.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	case-public	53.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	53.0	rest	unknown-field	INVALID_FIELD
+Developer	case-public	53.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	53.0	dynamic	unknown-field	System.QueryException
+Developer	case-public	53.0	static	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	53.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	case-public	54.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	54.0	rest	unknown-field	INVALID_FIELD
+Developer	case-public	54.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	54.0	dynamic	unknown-field	System.QueryException
+Developer	case-public	54.0	static	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	54.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	case-public	55.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	55.0	rest	unknown-field	INVALID_FIELD
+Developer	case-public	55.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	55.0	dynamic	unknown-field	System.QueryException
+Developer	case-public	55.0	static	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	55.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	case-public	56.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	56.0	rest	unknown-field	INVALID_FIELD
+Developer	case-public	56.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	56.0	dynamic	unknown-field	System.QueryException
+Developer	case-public	56.0	static	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	56.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	case-public	57.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	57.0	rest	unknown-field	INVALID_FIELD
+Developer	case-public	57.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	57.0	dynamic	unknown-field	System.QueryException
+Developer	case-public	57.0	static	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	57.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	case-public	58.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	58.0	rest	unknown-field	INVALID_FIELD
+Developer	case-public	58.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	58.0	dynamic	unknown-field	System.QueryException
+Developer	case-public	58.0	static	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	58.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	case-public	59.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	59.0	rest	unknown-field	INVALID_FIELD
+Developer	case-public	59.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	59.0	dynamic	unknown-field	System.QueryException
+Developer	case-public	59.0	static	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	59.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	case-public	60.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	60.0	rest	unknown-field	INVALID_FIELD
+Developer	case-public	60.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	60.0	dynamic	unknown-field	System.QueryException
+Developer	case-public	60.0	static	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	60.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	case-public	61.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	61.0	rest	unknown-field	INVALID_FIELD
+Developer	case-public	61.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	61.0	dynamic	unknown-field	System.QueryException
+Developer	case-public	61.0	static	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	61.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	case-public	62.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	62.0	rest	unknown-field	INVALID_FIELD
+Developer	case-public	62.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	62.0	dynamic	unknown-field	System.QueryException
+Developer	case-public	62.0	static	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	62.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	case-public	63.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	63.0	rest	unknown-field	INVALID_FIELD
+Developer	case-public	63.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	63.0	dynamic	unknown-field	System.QueryException
+Developer	case-public	63.0	static	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	63.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	case-public	64.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	64.0	rest	unknown-field	INVALID_FIELD
+Developer	case-public	64.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	64.0	dynamic	unknown-field	System.QueryException
+Developer	case-public	64.0	static	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	64.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	case-public	65.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	65.0	rest	unknown-field	INVALID_FIELD
+Developer	case-public	65.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	65.0	dynamic	unknown-field	System.QueryException
+Developer	case-public	65.0	static	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	65.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	case-public	66.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	66.0	rest	unknown-field	INVALID_FIELD
+Developer	case-public	66.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	66.0	dynamic	unknown-field	System.QueryException
+Developer	case-public	66.0	static	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	66.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	case-public	67.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	67.0	rest	unknown-field	INVALID_FIELD
+Developer	case-public	67.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	67.0	dynamic	unknown-field	System.QueryException
+Developer	case-public	67.0	static	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	67.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	case-public	68.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	68.0	rest	unknown-field	INVALID_FIELD
+Developer	case-public	68.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	68.0	dynamic	unknown-field	System.QueryException
+Developer	case-public	68.0	static	projection	Case:ReadWrite/Private,Lead:ReadWriteTransfer/Private
+Developer	case-public	68.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	mixed	50.0	rest	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	50.0	rest	unknown-field	INVALID_FIELD
+Developer	mixed	50.0	dynamic	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	50.0	dynamic	unknown-field	System.QueryException
+Developer	mixed	50.0	static	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	50.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	mixed	51.0	rest	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	51.0	rest	unknown-field	INVALID_FIELD
+Developer	mixed	51.0	dynamic	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	51.0	dynamic	unknown-field	System.QueryException
+Developer	mixed	51.0	static	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	51.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	mixed	52.0	rest	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	52.0	rest	unknown-field	INVALID_FIELD
+Developer	mixed	52.0	dynamic	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	52.0	dynamic	unknown-field	System.QueryException
+Developer	mixed	52.0	static	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	52.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	mixed	53.0	rest	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	53.0	rest	unknown-field	INVALID_FIELD
+Developer	mixed	53.0	dynamic	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	53.0	dynamic	unknown-field	System.QueryException
+Developer	mixed	53.0	static	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	53.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	mixed	54.0	rest	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	54.0	rest	unknown-field	INVALID_FIELD
+Developer	mixed	54.0	dynamic	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	54.0	dynamic	unknown-field	System.QueryException
+Developer	mixed	54.0	static	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	54.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	mixed	55.0	rest	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	55.0	rest	unknown-field	INVALID_FIELD
+Developer	mixed	55.0	dynamic	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	55.0	dynamic	unknown-field	System.QueryException
+Developer	mixed	55.0	static	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	55.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	mixed	56.0	rest	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	56.0	rest	unknown-field	INVALID_FIELD
+Developer	mixed	56.0	dynamic	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	56.0	dynamic	unknown-field	System.QueryException
+Developer	mixed	56.0	static	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	56.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	mixed	57.0	rest	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	57.0	rest	unknown-field	INVALID_FIELD
+Developer	mixed	57.0	dynamic	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	57.0	dynamic	unknown-field	System.QueryException
+Developer	mixed	57.0	static	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	57.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	mixed	58.0	rest	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	58.0	rest	unknown-field	INVALID_FIELD
+Developer	mixed	58.0	dynamic	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	58.0	dynamic	unknown-field	System.QueryException
+Developer	mixed	58.0	static	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	58.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	mixed	59.0	rest	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	59.0	rest	unknown-field	INVALID_FIELD
+Developer	mixed	59.0	dynamic	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	59.0	dynamic	unknown-field	System.QueryException
+Developer	mixed	59.0	static	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	59.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	mixed	60.0	rest	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	60.0	rest	unknown-field	INVALID_FIELD
+Developer	mixed	60.0	dynamic	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	60.0	dynamic	unknown-field	System.QueryException
+Developer	mixed	60.0	static	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	60.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	mixed	61.0	rest	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	61.0	rest	unknown-field	INVALID_FIELD
+Developer	mixed	61.0	dynamic	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	61.0	dynamic	unknown-field	System.QueryException
+Developer	mixed	61.0	static	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	61.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	mixed	62.0	rest	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	62.0	rest	unknown-field	INVALID_FIELD
+Developer	mixed	62.0	dynamic	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	62.0	dynamic	unknown-field	System.QueryException
+Developer	mixed	62.0	static	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	62.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	mixed	63.0	rest	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	63.0	rest	unknown-field	INVALID_FIELD
+Developer	mixed	63.0	dynamic	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	63.0	dynamic	unknown-field	System.QueryException
+Developer	mixed	63.0	static	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	63.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	mixed	64.0	rest	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	64.0	rest	unknown-field	INVALID_FIELD
+Developer	mixed	64.0	dynamic	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	64.0	dynamic	unknown-field	System.QueryException
+Developer	mixed	64.0	static	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	64.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	mixed	65.0	rest	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	65.0	rest	unknown-field	INVALID_FIELD
+Developer	mixed	65.0	dynamic	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	65.0	dynamic	unknown-field	System.QueryException
+Developer	mixed	65.0	static	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	65.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	mixed	66.0	rest	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	66.0	rest	unknown-field	INVALID_FIELD
+Developer	mixed	66.0	dynamic	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	66.0	dynamic	unknown-field	System.QueryException
+Developer	mixed	66.0	static	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	66.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	mixed	67.0	rest	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	67.0	rest	unknown-field	INVALID_FIELD
+Developer	mixed	67.0	dynamic	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	67.0	dynamic	unknown-field	System.QueryException
+Developer	mixed	67.0	static	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	67.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	mixed	68.0	rest	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	68.0	rest	unknown-field	INVALID_FIELD
+Developer	mixed	68.0	dynamic	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	68.0	dynamic	unknown-field	System.QueryException
+Developer	mixed	68.0	static	projection	Case:ReadWrite/Private,Lead:Read/Private
+Developer	mixed	68.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	public	50.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	50.0	rest	unknown-field	INVALID_FIELD
+Developer	public	50.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	50.0	dynamic	unknown-field	System.QueryException
+Developer	public	50.0	static	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	50.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	public	51.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	51.0	rest	unknown-field	INVALID_FIELD
+Developer	public	51.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	51.0	dynamic	unknown-field	System.QueryException
+Developer	public	51.0	static	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	51.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	public	52.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	52.0	rest	unknown-field	INVALID_FIELD
+Developer	public	52.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	52.0	dynamic	unknown-field	System.QueryException
+Developer	public	52.0	static	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	52.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	public	53.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	53.0	rest	unknown-field	INVALID_FIELD
+Developer	public	53.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	53.0	dynamic	unknown-field	System.QueryException
+Developer	public	53.0	static	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	53.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	public	54.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	54.0	rest	unknown-field	INVALID_FIELD
+Developer	public	54.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	54.0	dynamic	unknown-field	System.QueryException
+Developer	public	54.0	static	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	54.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	public	55.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	55.0	rest	unknown-field	INVALID_FIELD
+Developer	public	55.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	55.0	dynamic	unknown-field	System.QueryException
+Developer	public	55.0	static	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	55.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	public	56.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	56.0	rest	unknown-field	INVALID_FIELD
+Developer	public	56.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	56.0	dynamic	unknown-field	System.QueryException
+Developer	public	56.0	static	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	56.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	public	57.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	57.0	rest	unknown-field	INVALID_FIELD
+Developer	public	57.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	57.0	dynamic	unknown-field	System.QueryException
+Developer	public	57.0	static	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	57.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	public	58.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	58.0	rest	unknown-field	INVALID_FIELD
+Developer	public	58.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	58.0	dynamic	unknown-field	System.QueryException
+Developer	public	58.0	static	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	58.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	public	59.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	59.0	rest	unknown-field	INVALID_FIELD
+Developer	public	59.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	59.0	dynamic	unknown-field	System.QueryException
+Developer	public	59.0	static	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	59.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	public	60.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	60.0	rest	unknown-field	INVALID_FIELD
+Developer	public	60.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	60.0	dynamic	unknown-field	System.QueryException
+Developer	public	60.0	static	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	60.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	public	61.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	61.0	rest	unknown-field	INVALID_FIELD
+Developer	public	61.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	61.0	dynamic	unknown-field	System.QueryException
+Developer	public	61.0	static	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	61.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	public	62.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	62.0	rest	unknown-field	INVALID_FIELD
+Developer	public	62.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	62.0	dynamic	unknown-field	System.QueryException
+Developer	public	62.0	static	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	62.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	public	63.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	63.0	rest	unknown-field	INVALID_FIELD
+Developer	public	63.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	63.0	dynamic	unknown-field	System.QueryException
+Developer	public	63.0	static	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	63.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	public	64.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	64.0	rest	unknown-field	INVALID_FIELD
+Developer	public	64.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	64.0	dynamic	unknown-field	System.QueryException
+Developer	public	64.0	static	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	64.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	public	65.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	65.0	rest	unknown-field	INVALID_FIELD
+Developer	public	65.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	65.0	dynamic	unknown-field	System.QueryException
+Developer	public	65.0	static	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	65.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	public	66.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	66.0	rest	unknown-field	INVALID_FIELD
+Developer	public	66.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	66.0	dynamic	unknown-field	System.QueryException
+Developer	public	66.0	static	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	66.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	public	67.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	67.0	rest	unknown-field	INVALID_FIELD
+Developer	public	67.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	67.0	dynamic	unknown-field	System.QueryException
+Developer	public	67.0	static	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	67.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""
+Developer	public	68.0	rest	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	68.0	rest	unknown-field	INVALID_FIELD
+Developer	public	68.0	dynamic	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	68.0	dynamic	unknown-field	System.QueryException
+Developer	public	68.0	static	projection	Case:ReadWrite/Private,Lead:ReadWrite/Private
+Developer	public	68.0	static	unknown-field	"""\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\nNo such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."""

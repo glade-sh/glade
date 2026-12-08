@@ -14,10 +14,10 @@ import (
 )
 
 func TestPersonContactAliasNativeConformance(t *testing.T) {
-	runSyntheticObservationNativeConformance(t, "person_contact_alias", "PersonAliasProbe", "observeAlias", "PERSON_ALIAS_RESULT", 10, true)
+	runSyntheticObservationNativeConformance(t, "person_contact_alias", "PersonAliasProbe", "observeAlias", "PERSON_ALIAS_RESULT", 10, true, "PersonAliasAccess")
 }
 
-func runSyntheticObservationNativeConformance(t *testing.T, directory, probe, method, marker string, count int, personAccounts bool) {
+func runSyntheticObservationNativeConformance(t *testing.T, directory, probe, method, marker string, count int, personAccounts bool, permissionSets ...string) {
 	t.Helper()
 	fixture := filepath.Join("testdata/conformance", directory)
 	for _, api := range []string{"62.0", "67.0"} {
@@ -47,6 +47,9 @@ func runSyntheticObservationNativeConformance(t *testing.T, directory, probe, me
 			}
 			for _, name := range []string{probe, probe + "Test"} {
 				writeFile(t, filepath.Join(root, "force-app/main/default/classes", name+".cls-meta.xml"), `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+api+`</apiVersion><status>Active</status></ApexClass>`)
+			}
+			if api == "67.0" && len(permissionSets) > 0 {
+				writeCapturedAssignments(t, root, permissionSets...)
 			}
 			index := loadTestIndex(t, root)
 			for _, route := range []string{"anonymous", "istest"} {

@@ -30,7 +30,7 @@ func readCapturedApex(t *testing.T, path string) string {
 
 // Replay the assertion transport from the oracle, comparing the JSON data
 // without depending on map serialization order.
-func replayTier2SavedAssertions(t *testing.T, path string, classes map[string]string, count int) {
+func replayTier2SavedAssertions(t *testing.T, path string, classes map[string]string, count int) map[string]bool {
 	t.Helper()
 	file, err := os.Open(path)
 	if err != nil {
@@ -94,4 +94,5 @@ func replayTier2SavedAssertions(t *testing.T, path string, classes map[string]st
 			}
 		})
 	}
+	return seen
 }

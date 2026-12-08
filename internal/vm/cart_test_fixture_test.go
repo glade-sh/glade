@@ -145,3 +145,137 @@ System.assertEquals('Fixture cart', cart.Name);
 		t.Fatal(err)
 	}
 }
+
+func TestCartTestUtilLoadsStoredItemDeliveryGroup(t *testing.T) {
+	for _, field := range []string{"CartDeliveryGroupId", "cartdeliverygroupid"} {
+		t.Run(field, func(t *testing.T) {
+			org := cartFixtureStorage(t)
+			machine := New(nil)
+			machine.SetOrg(&org)
+			machine.EnableTestContext()
+			cart, ok := machine.cartTestFixture("createCart", nil)
+			if !ok {
+				t.Fatal("cart fixture was not created")
+			}
+			for _, record := range org.Objects["CartItem"].Records {
+				group := record.Fields["CartDeliveryGroupId"]
+				delete(record.Fields, "CartDeliveryGroupId")
+				record.Fields[field] = group
+			}
+			loaded, ok := machine.cartTestFixture("getCart", []Value{cart.Fields["id"]})
+			if !ok {
+				t.Fatal("cart fixture was not loaded")
+			}
+			groups := loaded.Fields["__cartList_getcartdeliverygroups"].Fields[cartListItemsField].List
+			items := loaded.Fields["__cartList_getcartitems"].Fields[cartListItemsField].List
+			if len(groups) != 1 || len(items) != 1 {
+				t.Fatalf("got %d groups and %d items, want one of each", len(groups), len(items))
+			}
+			if linked := items[0].Fields["cartDeliveryGroup"]; linked.Ref != groups[0].Ref {
+				t.Fatal("stored item did not link to its delivery group")
+			}
+		})
+	}
+}
+
+func TestCartTestUtilLoadsChildrenWithEquivalentCartID(t *testing.T) {
+	const short = "0a60000000000Ab"
+	long := storage.ID(storage.ID18(short))
+	for _, tc := range []struct {
+		name            string
+		cart, reference storage.ID
+	}{
+		{"short cart", short, long},
+		{"long cart", long, short},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			org := cartFixtureStorage(t)
+			fixture := storage.NewFixture()
+			fixture.Objects = []storage.FixtureObject{{Name: "WebCart", Records: []storage.FixtureRecord{{ID: tc.cart}}}}
+			for _, child := range []struct{ object, parentField string }{
+				{"CartDeliveryGroup", "CartId"},
+				{"CartItem", "CartId"},
+				{"WebCartAdjustmentBasis", "WebCartId"},
+				{"CartValidationOutput", "CartId"},
+			} {
+				fixture.Objects = append(fixture.Objects, storage.FixtureObject{Name: child.object, Records: []storage.FixtureRecord{
+					{ID: "001000000000001", Fields: map[string]storage.Value{child.parentField: storage.IDValue(tc.reference)}},
+					{ID: "001000000000002", Fields: map[string]storage.Value{child.parentField: storage.IDValue("0a60000000000ab")}},
+				}})
+			}
+			if err := storage.ApplyFixture(&org, fixture); err != nil {
+				t.Fatal(err)
+			}
+			machine := New(nil)
+			machine.SetOrg(&org)
+			machine.EnableTestContext()
+			cart, ok := machine.cartTestFixture("getCart", []Value{String(string(tc.cart))})
+			if !ok {
+				t.Fatal("cart fixture was not loaded")
+			}
+			for _, accessor := range []string{"getcartdeliverygroups", "getcartitems", "getcartadjustmentbases", "getcartvalidationoutputs"} {
+				items := cart.Fields["__cartList_"+accessor].Fields[cartListItemsField].List
+				if len(items) != 1 {
+					t.Errorf("%s loaded %d children, want 1", accessor, len(items))
+					continue
+				}
+				if id, _ := idValueText(items[0].Fields["id"]); !storage.IDsEqual(storage.ID(id), "001000000000001") {
+					t.Errorf("%s loaded the other cart's child", accessor)
+				}
+			}
+		})
+	}
+}
+
+func TestCartTestUtilLoadsChildrenWithLowercaseStoredKeys(t *testing.T) {
+	const cartID = storage.ID("0a60000000000Ab")
+	org := cartFixtureStorage(t)
+	fixture := storage.NewFixture()
+	fixture.Objects = []storage.FixtureObject{{Name: "WebCart", Records: []storage.FixtureRecord{{ID: cartID}}}}
+	if err := storage.ApplyFixture(&org, fixture); err != nil {
+		t.Fatal(err)
+	}
+	// Write the children straight into storage: ApplyFixture would correct
+	// the field-name case before the loader saw it.
+	for _, child := range []struct{ object, parentField string }{
+		{"CartDeliveryGroup", "cartid"},
+		{"CartItem", "cartid"},
+		{"WebCartAdjustmentBasis", "webcartid"},
+		{"CartValidationOutput", "cartid"},
+	} {
+		fields := map[string]storage.Value{child.parentField: storage.IDValue(cartID)}
+		const childID = storage.ID("001000000000001")
+		if child.object == "CartItem" {
+			fields["type"] = storage.StringValue("Charge")
+			// The delivery group stored above under the same child Id.
+			fields["cartdeliverygroupid"] = storage.IDValue(childID)
+		}
+		storage.EnsureMutableObjectRecords(&org, child.object)
+		object, ok := org.Objects[child.object]
+		if !ok {
+			t.Fatalf("cart storage has no %s object", child.object)
+		}
+		object.PutRecord(childID, storage.Record{Object: child.object, ID: childID, Fields: fields})
+		org.Objects[child.object] = object
+	}
+	machine := New(nil)
+	machine.SetOrg(&org)
+	machine.EnableTestContext()
+	cart, ok := machine.cartTestFixture("getCart", []Value{String(string(cartID))})
+	if !ok {
+		t.Fatal("cart fixture was not loaded")
+	}
+	for _, accessor := range []string{"getcartdeliverygroups", "getcartitems", "getcartadjustmentbases", "getcartvalidationoutputs"} {
+		if items := cart.Fields["__cartList_"+accessor].Fields[cartListItemsField].List; len(items) != 1 {
+			t.Errorf("%s loaded %d children, want 1", accessor, len(items))
+		}
+	}
+	if items := cart.Fields["__cartList_getcartitems"].Fields[cartListItemsField].List; len(items) == 1 {
+		if kind := items[0].Fields["type"]; kind.Text != "CHARGE" {
+			t.Errorf("stored type=Charge loaded as %q, want CHARGE", kind.Text)
+		}
+		if group, ok := items[0].Fields["cartDeliveryGroup"]; !ok || group.Kind == ValueNull {
+			t.Error("stored cartdeliverygroupid did not resolve the item's delivery group")
+		}
+	}
+}

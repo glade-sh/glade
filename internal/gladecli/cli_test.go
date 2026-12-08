@@ -1360,7 +1360,7 @@ func TestPluginsListJSONCancellationCleansUpLinkedExecutableDescendant(t *testin
 if [ "$1" = "manifest" ] && [ "$2" = "--json" ]; then
 	  sleep 30 &
 	  child=$!
-	  printf '%s\n' "$child" > "$0.pid"
+	  printf '%s\n' "$child" > "$0.pid.tmp" && mv "$0.pid.tmp" "$0.pid"
 	  wait "$child"
 fi
 `
@@ -4664,6 +4664,88 @@ func TestRunDAPInvalidApexLeavesDatabaseUntouched(t *testing.T) {
 	})
 }
 
+func TestRunDAPLaunchStringJoinSetAPIVersion(t *testing.T) {
+	body, err := os.ReadFile("../apextest/testdata/conformance/surf_collections_strings/cs07.apex")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, api := range []string{"57.0", "58.0"} {
+		t.Run(api, func(t *testing.T) {
+			root := t.TempDir()
+			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+api+`"}`)
+			request, err := encodeDAPRequest(dap.CommandLaunch, 1, dap.LaunchRequest{AnonymousBody: string(body)})
+			if err != nil {
+				t.Fatal(err)
+			}
+			// A second launch uses the written startup cache.
+			for _, state := range []string{"cold", "warm"} {
+				t.Run(state, func(t *testing.T) {
+					if state == "warm" {
+						entry := readDAPCacheEntry(t, filepath.Join(root, ".glade", "dap", "startup.json"))
+						if entry.Manifest.SourceAPIVersion != api {
+							t.Fatalf("cached source API = %q, want %q", entry.Manifest.SourceAPIVersion, api)
+						}
+					}
+					var output bytes.Buffer
+					if err := runDAP(t.Context(), []string{"--project", root}, bytes.NewReader(request), &output); err != nil {
+						t.Fatal(err)
+					}
+					raw, err := dap.NewReader(&output).Read()
+					if err != nil {
+						t.Fatal(err)
+					}
+					var response dap.Response
+					if err := json.Unmarshal(raw, &response); err != nil {
+						t.Fatal(err)
+					}
+					const want = "Method does not exist or incorrect signature: void join(Set<String>, String) from the type String"
+					if response.Command != dap.CommandLaunch || response.Success != (api == "58.0") || (api == "57.0" && !strings.Contains(response.Message, want)) {
+						t.Fatalf("launch response = %+v", response)
+					}
+				})
+			}
+		})
+	}
+}
+
+// cs07 in surf_collections_strings/org.tsv rejects String.join(Set, String) at API 57.
+func TestDAPAnonymousStringJoinUsesMatchingWarmIndex(t *testing.T) {
+	for _, cached := range []string{"List", "Set"} {
+		t.Run(cached, func(t *testing.T) {
+			root := t.TempDir()
+			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"57.0"}`)
+			path := filepath.Join(root, "force-app/main/classes/JoinHelper.cls")
+			source := func(collection string) string {
+				return "public class JoinHelper { public static " + collection + "<String> items() { return new " + collection + "<String>{'value'}; } }"
+			}
+			writeTestFile(t, path, source(cached))
+			if _, _, _, err := loadDAPStartupState(root); err != nil {
+				t.Fatal(err)
+			}
+
+			edited := "List"
+			if cached == "List" {
+				edited = "Set"
+			}
+			previous := dapStartupLoader
+			dapStartupLoader = func(ctx context.Context, root string, namedTest bool) dapStartup {
+				state := previous(ctx, root, namedTest)
+				if state.err == nil {
+					state.err = os.WriteFile(path, []byte(source(edited)), 0o644)
+				}
+				return state
+			}
+			t.Cleanup(func() { dapStartupLoader = previous })
+			launch := dap.LaunchRequest{AnonymousBody: "String.join(JoinHelper.items(), ',');"}
+			err := handleDAPLaunch(t.Context(), dap.NewHandler(dap.Snapshot{}), launch, root, "", true)
+			const want = "Method does not exist or incorrect signature: void join(Set<String>, String) from the type String"
+			if cached == "List" && err != nil || cached == "Set" && (err == nil || err.Error() != want) {
+				t.Fatalf("cached %s, edited to %s: launch error = %v", cached, edited, err)
+			}
+		})
+	}
+}
+
 func TestRunDAPWithDBPersistsOnCleanTermination(t *testing.T) {
 	root := t.TempDir()
 	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"65.0"}`)
@@ -4708,6 +4790,53 @@ func TestRunDAPWithDBPersistsOnCleanTermination(t *testing.T) {
 	decodeCLIEnvelopeData(t, stdout.Bytes(), "db inspect", &inspect)
 	if got := inspect.ByObject["Account"]; got != 1 {
 		t.Fatalf("Account rows = %d, want 1; inspect=%s", got, stdout.String())
+	}
+}
+
+func TestRunDAPLaunchCanExecutePrivateTestMethodInClass(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"65.0"}`)
+	writeTestFile(t, filepath.Join(root, "force-app/main/default/classes/SampleTest.cls"), `
+@IsTest
+private class SampleTest {
+  @IsTest
+  static void checks() {
+    System.assertEquals(1, 1);
+  }
+}
+`)
+
+	inR, inW := io.Pipe()
+	outR, outW := io.Pipe()
+	done := make(chan error, 1)
+	go func() {
+		defer outW.Close()
+		done <- runDAP(context.Background(), []string{"--project", root}, inR, outW)
+	}()
+
+	messages := make(chan map[string]any, 16)
+	go readDAPMessages(t, outR, messages)
+
+	writeDAPRequest(t, inW, dap.CommandInitialize, 1, nil)
+	writeDAPRequest(t, inW, dap.CommandLaunch, 2, map[string]any{
+		"source":     "checks();",
+		"className":  "SampleTest",
+		"methodName": "checks",
+	})
+	writeDAPRequest(t, inW, dap.CommandConfigurationDone, 3, nil)
+	stderrOutput := waitForDAPTerminatedAndStderr(t, messages)
+	_ = inW.Close()
+
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(dapTestTimeout):
+		t.Fatal("DAP server did not stop")
+	}
+	if stderrOutput != "" {
+		t.Fatalf("DAP stderr output = %q", stderrOutput)
 	}
 }
 
@@ -4795,11 +4924,17 @@ private class SampleTest {
 func TestRunDAPLaunchTestMethodDoesNotPersistDBWrites(t *testing.T) {
 	root := t.TempDir()
 	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"65.0"}`)
+	writeTestFile(t, filepath.Join(root, "glade.yml"), "org:\n  profilePermissionSetLabels: name-suffix\n")
 	writeTestFile(t, filepath.Join(root, "force-app/main/default/classes/SampleTest.cls"), `
 @IsTest
 private class SampleTest {
   @IsTest
   static void insertsAccount() {
+    Integer matches = 0;
+    for (PermissionSet p : [SELECT Name, Label FROM PermissionSet WHERE IsOwnedByProfile=true]) {
+      if (p.Name.equals('X'+p.Label)) matches++;
+    }
+    System.assertEquals(38, matches);
     insert new Account(Name = 'Test Debug Row');
   }
 }

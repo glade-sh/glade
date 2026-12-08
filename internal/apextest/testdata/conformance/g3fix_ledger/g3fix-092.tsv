@@ -1,0 +1,7 @@
+cluster	status	api_versions	evidence
+U0102	ALREADY-MATCHES	50.0-58.0	docs/native-evidence/g3fix_ledger/g3fix-092.md:5
+U0234	ALREADY-MATCHES	58.0	docs/native-evidence/g3fix_ledger/g3fix-092.md:9
+U0338	ALREADY-MATCHES	58.0	docs/native-evidence/g3fix_ledger/g3fix-092.md:13
+U0123	FIXED	51.0-56.0	docs/native-evidence/g3fix_ledger/g3fix-092.md:17
+U0217	FIXED	51.0-56.0	docs/native-evidence/g3fix_ledger/g3fix-092.md:21
+U0070	FIXED	50.0-61.0	docs/native-evidence/g3fix_ledger/g3fix-092.md:25

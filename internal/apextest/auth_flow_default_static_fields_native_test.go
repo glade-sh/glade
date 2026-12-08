@@ -2,8 +2,10 @@ package apextest
 
 import (
 	"encoding/csv"
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
@@ -43,6 +45,20 @@ func TestAuthFlowDefaultStaticFieldQueryNativeRoutes(t *testing.T) {
 			got := "accepted"
 			if index.HasErrors() || analysis.HasErrors() {
 				got = "rejected"
+			}
+			if row[1] == "named" && row[3] == "rejected" {
+				var want, observed []string
+				if err := json.Unmarshal([]byte(row[4]), &want); err != nil || len(want) != 1 {
+					t.Fatalf("invalid native deployment observation %q: %v", row[4], err)
+				}
+				for _, d := range analysis.Diagnostics {
+					if d.Code == "GLADESEMA_QUERY_FIELD" {
+						observed = append(observed, anonymousNativeMessage(d))
+					}
+				}
+				if !slices.Equal(observed, want) {
+					t.Errorf("saved-class query diagnostic: native %q, got %q", want, observed)
+				}
 			}
 			if got != row[3] {
 				t.Errorf("got %s, native %s; index=%v diagnostics=%v", got, row[3], index.Diagnostics, analysis.Diagnostics)

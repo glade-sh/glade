@@ -9,11 +9,26 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-func (e *Engine) updateOne(record storage.Record) error {
-	return e.updateOneWithContactRelation(record, false)
+func capturedPurgeVersion(api string) bool {
+	return api == "67.0" || api == "68.0"
 }
 
-func (e *Engine) updateOneWithContactRelation(record storage.Record, generatedContactRelation bool) (updateErr error) {
+// IsPurgedUpdateTarget distinguishes a purged ID from one never created in
+// the captured publisher and subscriber Future at APIs 67 and 68.
+func IsPurgedUpdateTarget(object storage.ObjectState, id storage.ID, api string) bool {
+	return capturedPurgeVersion(api) && object.PurgedIDs[storage.IDIdentityKey(id)]
+}
+
+func (e *Engine) updateOne(record storage.Record) error {
+	return e.updateOneWithInput(record, updateInput{})
+}
+
+type updateInput struct {
+	generatedContactRelation bool
+	productConflict          bool
+}
+
+func (e *Engine) updateOneWithInput(record storage.Record, input updateInput) (updateErr error) {
 	object, objectName, err := e.object(record.Object)
 	if err != nil {
 		return err
@@ -23,6 +38,8 @@ func (e *Engine) updateOneWithContactRelation(record storage.Record, generatedCo
 	}
 	_, suppliedAccountName := record.GetField("Name")
 	suppliedAccountName = suppliedAccountName || record.HasExplicitNull("Name")
+	liveDefinition := object.Definition
+	object.Definition = e.writeDefinition(objectName, liveDefinition)
 	nullsFromFields := explicitNullsFromFieldValues(record)
 	record, err = canonicalizeRecord(e.Org.Namespace, object.Definition, objectName, record)
 	if err != nil {
@@ -35,7 +52,7 @@ func (e *Engine) updateOneWithContactRelation(record storage.Record, generatedCo
 	}
 	var direct storage.Value
 	var setDirect bool
-	if generatedContactRelation && objectName == accountContactRelation {
+	if input.generatedContactRelation && objectName == accountContactRelation {
 		direct, setDirect = record.Fields["IsDirect"]
 		delete(record.Fields, "IsDirect")
 		delete(record.ExplicitNulls, "IsDirect")
@@ -46,7 +63,17 @@ func (e *Engine) updateOneWithContactRelation(record storage.Record, generatedCo
 		return err
 	}
 	storedID, existing, ok := storage.LookupRecordByID(object.Records, record.ID)
+	if (!ok || existing.System.IsDeleted) && e.Options.ExplicitUserMode && !e.Options.AllowUpdateDeleted {
+		// A competing delete or purge committed after the statement read
+		// its target (g2p_event_overlap).
+		if _, prior, found := storage.LookupRecordByID(e.PriorRecords, record.ID); found && !prior.System.IsDeleted {
+			return dmlErrorf("INVALID_ID_FIELD", nil, "invalid record id")
+		}
+	}
 	if !ok {
+		if e.ToolingExecuteAnonymous && IsPurgedUpdateTarget(object, record.ID, e.SourceAPIVersion) {
+			return dmlErrorf("ENTITY_IS_DELETED", nil, "entity is deleted")
+		}
 		return fmt.Errorf("dml: record %s does not exist", record.ID)
 	}
 	if existing.System.IsDeleted && !e.Options.AllowUpdateDeleted {
@@ -72,7 +99,7 @@ func (e *Engine) updateOneWithContactRelation(record storage.Record, generatedCo
 	if err := e.validatePersonAccountCustomFieldWrites(record, existing); err != nil {
 		return err
 	}
-	if err := validateWorkOrderLineProductWrite(record, &existing); err != nil {
+	if err := validateWorkOrderLineProductWrite(record, &existing, input.productConflict); err != nil {
 		return err
 	}
 	stripUnchangedNonUpdateableFields(object.Definition, e.Org.Namespace, &record, existing, nullsFromFields)
@@ -198,6 +225,7 @@ func (e *Engine) updateOneWithContactRelation(record storage.Record, generatedCo
 	} else {
 		rollback = e.beginRollbackPoint(needsRollback)
 	}
+	object.Definition = liveDefinition
 	if _, cloned := storage.EnsureMutableObjectRecords(e.Org, objectName); cloned {
 		object = e.Org.Objects[objectName]
 		storedID, existing, _ = storage.LookupRecordByID(object.Records, record.ID)
@@ -266,6 +294,9 @@ func (e *Engine) updateOneWithContactRelation(record storage.Record, generatedCo
 			}
 			return err
 		}
+	}
+	if objectName == "Contact" {
+		e.removeReparentedPortalShares(oldRecord, existing)
 	}
 	if syncPersonContactAfterUpdate(objectName) {
 		if err := e.syncPersonContact(existing); err != nil {

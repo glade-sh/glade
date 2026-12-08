@@ -457,7 +457,7 @@ run_package_lane() {
 	return "${validation_rc}"
 }
 
-node_integration_run_regex='^(?:TestBuildCompileConfigAPIVersionMatrix|TestLWCCompileRoutesUseDependencyOverride|TestLWCModuleAvailabilityFollowsBundleAPIVersion|TestComplexTemplateExpressionsFollowBundleAPIVersion|TestHTMLDetailsNameAcceptedAcrossBundleAPIVersions|TestCompilePreservesDeclaredAPI67|TestCompileProjectLWCBundles|TestCompileRewritesTemplateStylesheetImports|TestCompileEmitsSiblingJSModules|TestCompileEmitsUtilityOnlyLWCModules|TestCompileEmitsAdditionalHTMLTemplateModules|TestCompileTransformsCustomRenderComponentWithoutSameNameTemplate|TestCompileEnablesLwcOnDirective|TestSetupBundleIncludesLabelsSibling|TestSetupImportMapIncludesLocalComponents|TestVFPageBootstrapsLightningOut|TestVFPageBootstrapsMultiWidgetLightningOut|TestLightningModulesServesCompiledJS|TestLightningModulesServesSiblingModuleWithoutJSExtension|TestLWCShellComponentRouteServesHTML|TestLWCShellRootRendersHomeWithFormalTabsAndBuilderLink|TestLWCShellBuilderRouteRendersBuilderNavigationLayoutAndSampleRecord|TestLWCShellTabRouteIncludesPreviewRouteCatalog|TestServerRootRendersLWCHomeWhenProjectHasLWCs|TestLWCShellRendersApplicationNavAndConsoleMode|TestLWCShellAppRouteFallsBackToApplicationDefaultTab|TestLWCShellUnsupportedCustomTabReturnsDiagnostic|TestLWCShellMixedPageDiagnosticsStillRendersValidComponents|TestValidateRootFindsRepoCheckout|TestInstallFromCWDSkipsGlobalShareAsSource|TestInstallFromCopiesToolchain|TestEnsureRootHonorsExplicitGladeHomeBeforeUserShare|TestRunDoctorReportsParser|TestRunDoctorJSON|TestRunDoctorShortFlags|TestRunDoctorReportsProjectLocalDataEnvironment)$'
+node_integration_run_regex='^(?:TestBrowserDriversPassNavigationTimeout|TestBuildCompileConfigAPIVersionMatrix|TestLWCCompileRoutesUseDependencyOverride|TestLWCDependencyOverrideLoadsFixtureCompiler|TestLWCModuleAvailabilityFollowsBundleAPIVersion|TestComplexTemplateExpressionsFollowBundleAPIVersion|TestHTMLDetailsNameAcceptedAcrossBundleAPIVersions|TestCompilePreservesDeclaredAPI67|TestCompileProjectLWCBundles|TestCompileRewritesTemplateStylesheetImports|TestCompileEmitsSiblingJSModules|TestCompileEmitsUtilityOnlyLWCModules|TestCompileEmitsAdditionalHTMLTemplateModules|TestCompileTransformsCustomRenderComponentWithoutSameNameTemplate|TestCompileEnablesLwcOnDirective|TestSetupBundleIncludesLabelsSibling|TestSetupImportMapIncludesLocalComponents|TestVFPageBootstrapsLightningOut|TestVFPageBootstrapsMultiWidgetLightningOut|TestLightningModulesServesCompiledJS|TestLightningModulesServesSiblingModuleWithoutJSExtension|TestLWCShellComponentRouteServesHTML|TestLWCShellRootRendersHomeWithFormalTabsAndBuilderLink|TestLWCShellBuilderRouteRendersBuilderNavigationLayoutAndSampleRecord|TestLWCShellTabRouteIncludesPreviewRouteCatalog|TestServerRootRendersLWCHomeWhenProjectHasLWCs|TestLWCShellRendersApplicationNavAndConsoleMode|TestLWCShellAppRouteFallsBackToApplicationDefaultTab|TestLWCShellUnsupportedCustomTabReturnsDiagnostic|TestLWCShellMixedPageDiagnosticsStillRendersValidComponents|TestLWCStampCoversCompilerImportGraph|TestValidateRootFindsRepoCheckout|TestInstallFromCWDSkipsGlobalShareAsSource|TestInstallFromCopiesToolchain|TestEnsureRootHonorsExplicitGladeHomeBeforeUserShare|TestRunDoctorReportsParser|TestRunDoctorJSON|TestRunDoctorShortFlags|TestRunDoctorReportsProjectLocalDataEnvironment)$'
 
 write_node_integration_expected() {
 	local output="$1"
@@ -469,7 +469,9 @@ github.com/glade-sh/glade/internal/gladecli	TestRunDoctorShortFlags
 github.com/glade-sh/glade/internal/gladehome	TestEnsureRootHonorsExplicitGladeHomeBeforeUserShare
 github.com/glade-sh/glade/internal/gladehome	TestInstallFromCWDSkipsGlobalShareAsSource
 github.com/glade-sh/glade/internal/gladehome	TestInstallFromCopiesToolchain
+github.com/glade-sh/glade/internal/gladehome	TestLWCStampCoversCompilerImportGraph
 github.com/glade-sh/glade/internal/gladehome	TestValidateRootFindsRepoCheckout
+github.com/glade-sh/glade/internal/lwc/compile	TestBrowserDriversPassNavigationTimeout
 github.com/glade-sh/glade/internal/lwc/compile	TestBuildCompileConfigAPIVersionMatrix
 github.com/glade-sh/glade/internal/lwc/compile	TestCompileEmitsAdditionalHTMLTemplateModules
 github.com/glade-sh/glade/internal/lwc/compile	TestCompileEmitsSiblingJSModules
@@ -482,6 +484,7 @@ github.com/glade-sh/glade/internal/lwc/compile	TestCompileTransformsCustomRender
 github.com/glade-sh/glade/internal/lwc/compile	TestComplexTemplateExpressionsFollowBundleAPIVersion
 github.com/glade-sh/glade/internal/lwc/compile	TestHTMLDetailsNameAcceptedAcrossBundleAPIVersions
 github.com/glade-sh/glade/internal/lwc/compile	TestLWCCompileRoutesUseDependencyOverride
+github.com/glade-sh/glade/internal/lwc/compile	TestLWCDependencyOverrideLoadsFixtureCompiler
 github.com/glade-sh/glade/internal/lwc/compile	TestLWCModuleAvailabilityFollowsBundleAPIVersion
 github.com/glade-sh/glade/internal/lwcbrowser	TestSetupBundleIncludesLabelsSibling
 github.com/glade-sh/glade/internal/lwcbrowser	TestSetupImportMapIncludesLocalComponents
@@ -513,7 +516,7 @@ import sys
 
 events_path, expected_path, discovery_path, summary_path = sys.argv[1:]
 expected = []
-expected_count = 36
+expected_count = 39
 with open(expected_path, encoding="utf-8") as source:
     for line_number, raw in enumerate(source, 1):
         fields = raw.rstrip("\n").split("\t")
@@ -674,7 +677,7 @@ run_named_package_lane() {
 }
 
 # These lane-specific skips route tests to provisioned authorities; they are not
-# known-failure waivers. The 36 excluded Node tests run in node-integration,
+# known-failure waivers. The 39 excluded Node tests run in node-integration,
 # whose validator requires every selected test to pass without skips. The five
 # browser tests run in .github/workflows/browser.yml with Node, LWC dependencies,
 # Chromium and GLADE_LWC_BROWSER=1; that workflow rejects Go and Node skip events.
@@ -706,7 +709,7 @@ run_ci_package_lane() {
 			return "${validation_rc}"
 			;;
 		remaining-go)
-			run_package_lane "${lane}" test 30m '^(?:TestBuildCompileConfigAPIVersionMatrix|TestLWCCompileRoutesUseDependencyOverride|TestLWCModuleAvailabilityFollowsBundleAPIVersion|TestComplexTemplateExpressionsFollowBundleAPIVersion|TestHTMLDetailsNameAcceptedAcrossBundleAPIVersions|TestCompilePreservesDeclaredAPI67|TestCompileProjectLWCBundles|TestCompileRewritesTemplateStylesheetImports|TestCompileEmitsSiblingJSModules|TestCompileEmitsUtilityOnlyLWCModules|TestCompileEmitsAdditionalHTMLTemplateModules|TestCompileTransformsCustomRenderComponentWithoutSameNameTemplate|TestCompileEnablesLwcOnDirective|TestSetupBundleIncludesLabelsSibling|TestSetupImportMapIncludesLocalComponents|TestValidateRootFindsRepoCheckout|TestInstallFromCWDSkipsGlobalShareAsSource|TestInstallFromCopiesToolchain|TestEnsureRootHonorsExplicitGladeHomeBeforeUserShare|TestBrowserRuntimeSuite|TestGeneratedPhase3BaseComponentsRunInBrowser|TestLWCAPI67RegistrationRunsInBrowser|TestLWCAPI68RegistrationRunsInBrowser)$' ci-remaining
+			run_package_lane "${lane}" test 30m '^(?:TestBrowserDriversPassNavigationTimeout|TestBuildCompileConfigAPIVersionMatrix|TestLWCCompileRoutesUseDependencyOverride|TestLWCDependencyOverrideLoadsFixtureCompiler|TestLWCModuleAvailabilityFollowsBundleAPIVersion|TestComplexTemplateExpressionsFollowBundleAPIVersion|TestHTMLDetailsNameAcceptedAcrossBundleAPIVersions|TestCompilePreservesDeclaredAPI67|TestCompileProjectLWCBundles|TestCompileRewritesTemplateStylesheetImports|TestCompileEmitsSiblingJSModules|TestCompileEmitsUtilityOnlyLWCModules|TestCompileEmitsAdditionalHTMLTemplateModules|TestCompileTransformsCustomRenderComponentWithoutSameNameTemplate|TestCompileEnablesLwcOnDirective|TestSetupBundleIncludesLabelsSibling|TestSetupImportMapIncludesLocalComponents|TestLWCStampCoversCompilerImportGraph|TestValidateRootFindsRepoCheckout|TestInstallFromCWDSkipsGlobalShareAsSource|TestInstallFromCopiesToolchain|TestEnsureRootHonorsExplicitGladeHomeBeforeUserShare|TestBrowserRuntimeSuite|TestGeneratedPhase3BaseComponentsRunInBrowser|TestLWCAPI67RegistrationRunsInBrowser|TestLWCAPI68RegistrationRunsInBrowser)$' ci-remaining
 			;;
 		sema|repoguard)
 			run_named_package_lane "${lane}"
@@ -1753,6 +1756,9 @@ run_test_matrix_shard() {
 	else
 		planner=(go run ./scripts/internal/cishard --package "${package_name}" --shards "${shard_count}" --tests "${discovery}")
 	fi
+	if [[ "${mode}" == "gladecli-ci" ]]; then
+		planner+=(--duration-table "${repo_root}/internal/gladecli/testdata/shard_durations.json")
+	fi
 	if [[ -s "${history_path}" ]]; then
 		planner+=(--history "${history_path}")
 	fi
@@ -1960,10 +1966,11 @@ def require_exact_keys(value, keys, label):
 def is_integer(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
-# Apex conformance tests do most of their work in parallel subtests, so their
-# shards are weighed and balance-checked by wall time. Other packages keep
-# Elapsed.
-WALL_WEIGHTS = PACKAGE == "github.com/glade-sh/glade/internal/apextest"
+# Apex and the four Int6 replay parents wait for parallel subtests.
+def use_wall_weight(name):
+    return (PACKAGE == "github.com/glade-sh/glade/internal/apextest"
+            or (PACKAGE == "github.com/glade-sh/glade/internal/gladecli"
+                and re.fullmatch(r"TestInt6ProbeNativeConformanceShard[0-3]", name)))
 
 def event_seconds(event):
     """Return the event's Time as epoch seconds, or None when unusable."""
@@ -2162,7 +2169,7 @@ try:
             elapsed = events[0].get("Elapsed")
             if isinstance(elapsed, bool) or not isinstance(elapsed, (int, float)) or not math.isfinite(elapsed) or elapsed < 0:
                 reject(f"shard {index} test {name} has an invalid duration")
-            if WALL_WEIGHTS and name not in paused:
+            if use_wall_weight(name) and name not in paused:
                 # A parent's Elapsed excludes the time it waits for its
                 # parallel subtests; its run-to-terminal interval does not.
                 begin, end = started.get(name), event_seconds(events[0])

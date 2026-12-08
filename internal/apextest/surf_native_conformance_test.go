@@ -74,11 +74,19 @@ func readSurfTSV(t *testing.T, path string) [][]string {
 func runSurfFamily(t *testing.T, family string) {
 	dir := filepath.Join("testdata", "conformance", "surf_"+family)
 	var cases []surfCase
-	for _, row := range readSurfTSV(t, filepath.Join(dir, "cases.tsv")) {
+	routes := map[string]string{}
+	for i, row := range readSurfTSV(t, filepath.Join(dir, "cases.tsv")) {
+		if len(row) < 3 || (row[1] != "istest" && row[1] != "anonymous") {
+			t.Fatalf("cases.tsv:%d invalid case", i+2)
+		}
 		user := ""
 		if len(row) > 3 {
 			user = row[3]
 		}
+		if _, exists := routes[row[0]]; exists {
+			t.Fatalf("duplicate case %s", row[0])
+		}
+		routes[row[0]] = row[1]
 		cases = append(cases, surfCase{row[0], row[1], row[2], user})
 	}
 	native := map[string]string{}
@@ -91,14 +99,16 @@ func runSurfFamily(t *testing.T, family string) {
 			t.Fatalf("org.tsv:%d outcome must be a JSON string: %v", i+2, err)
 		}
 		key := row[0] + "/" + row[1] + "/" + row[2]
+		if route, ok := routes[row[0]]; !ok || row[2] != route {
+			t.Fatalf("org.tsv:%d unexpected case or route for %s", i+2, key)
+		}
 		if _, exists := native[key]; exists {
 			t.Fatalf("org.tsv:%d duplicate row for %s", i+2, key)
 		}
 		native[key] = text
 	}
 	versions := []string{"62.0", "67.0"}
-	if family == "async_options" {
-		// surf_async_options/org.tsv covers as01 through as14 at every API from 50.0 through 68.0.
+	if family == "async_options" || family == "collections_strings" {
 		versions = nil
 		for major := 50; major <= 68; major++ {
 			versions = append(versions, strconv.Itoa(major)+".0")

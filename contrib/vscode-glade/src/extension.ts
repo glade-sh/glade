@@ -21,9 +21,9 @@ import {
   configuredActiveEnvironment,
   configuredEnvironments,
   createProjectOrg,
+  exportLocalOrg,
   dbResetArgs,
   dbSeedArgs,
-  exportLocalOrgToFile,
   inspectLocalOrg,
   launchGladeCommand,
   orgCreateArgs,
@@ -44,7 +44,7 @@ import { StartHereState } from "./startHereState";
 import { GladeStatus } from "./status";
 import { GladeTestController } from "./tests/controller";
 import { currentApexTestAtOffset } from "./tests/discovery";
-import { apexTestArgs, changedTestArgs, runApexTest, runChangedTests, startHereSummary } from "./tests/runner";
+import { apexTestArgs, changedTestArgs, runApexTest, runChangedTests, startHereSummary, testRunOutput } from "./tests/runner";
 import { GladeTestWatch } from "./tests/watch";
 import { DebugView } from "./views/debugView";
 import { EnvironmentsView } from "./views/environmentsView";
@@ -120,7 +120,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const tests = new GladeTestController(context, output.tests, (summary) => {
     startHereState.setLastRun(summary);
     runsView.setState({ lastRun: summary, watchRunning: startHereState.snapshot().watchRunning });
-    status.setLastRun({ failed: summary.failed, durationMs: summary.durationMs });
+    status.setLastRun(summary);
     startHereView.refresh();
     updateHome();
   }, (failedTestCount) => {
@@ -597,12 +597,17 @@ export function activate(context: vscode.ExtensionContext): void {
       output.tests.show(true);
       output.tests.appendLine(`Environment: ${environment.name} (${environment.dbPath})`);
       output.tests.appendLine(`$ ${command}`);
+      let runFinished = false;
       try {
         const run = await runChangedTests(project, changedSince);
         const runSummary = startHereSummary("Changed tests", run);
         startHereState.setLastRun(runSummary);
         runsView.setState({ lastRun: runSummary, watchRunning: startHereState.snapshot().watchRunning });
-        status.setLastRun({ failed: runSummary.failed, durationMs: runSummary.durationMs }, command);
+        status.setLastRun(runSummary, command);
+        runFinished = true;
+        if (run.commandExitCode !== undefined) {
+          output.tests.appendLine(testRunOutput(run, runSummary));
+        }
         syncPluginViews();
         const inspect = await inspectLocalOrg(project, environment);
         const localSummary = summaryFromInspect(inspect);
@@ -620,13 +625,16 @@ export function activate(context: vscode.ExtensionContext): void {
         updateHome();
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        const runSummary = { label: "Changed tests failed", passed: 0, failed: 1 };
-        startHereState.setLastRun(runSummary);
-        runsView.setState({ lastRun: runSummary, watchRunning: startHereState.snapshot().watchRunning });
-        status.setLastRun({ failed: 1 }, command);
+        if (!runFinished) {
+          const runSummary = { label: "Changed tests failed", passed: 0, failed: 1 };
+          startHereState.setLastRun(runSummary);
+          runsView.setState({ lastRun: runSummary, watchRunning: startHereState.snapshot().watchRunning });
+          status.setLastRun({ failed: 1 }, command);
+        }
         output.tests.appendLine(message);
         updateHome();
-        void vscode.window.showErrorMessage(`Glade changed tests failed: ${message}`, "Show Output")
+        const label = runFinished ? "Glade post-test refresh failed" : "Glade changed tests failed";
+        void vscode.window.showErrorMessage(`${label}: ${message}`, "Show Output")
           .then((picked) => {
             if (picked === "Show Output") {
               output.tests.show(true);
@@ -711,6 +719,9 @@ export function activate(context: vscode.ExtensionContext): void {
       try {
         const result = await runApexTest(project, target.className, target.methodName);
         output.tests.appendLine(JSON.stringify(result.summary, null, 2));
+        if (result.commandExitCode !== undefined) {
+          output.tests.appendLine(testRunOutput(result, startHereSummary("CodeLens", result)));
+        }
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         output.tests.appendLine(message);
@@ -987,10 +998,10 @@ export function activate(context: vscode.ExtensionContext): void {
       }
       const environment = configuredActiveEnvironment(project);
       try {
-        await exportLocalOrgToFile(project, environment, target.fsPath);
+        exportLocalOrg(project, environment, target.fsPath);
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        void vscode.window.showErrorMessage(`Glade local data export failed: ${message}`);
+        void vscode.window.showErrorMessage(`Glade export failed: ${message}`);
       }
     }),
     vscode.commands.registerCommand("glade.schemaImportDescribe", async () => {

@@ -84,16 +84,24 @@ func standardAPI68GeneratedSignatures() map[string]string {
 
 // StandardAPI68DescribeProfile selects only an exactly captured shape. A
 // missing edition or an unobserved combination has no inferred profile.
-// Plain Developer markers describe derived shapes, not additional org features.
 func StandardAPI68DescribeProfile(features []string) (string, bool) {
+	signature := standardDescribeProfileSignature(features)
+	profile, ok := standardAPI68GeneratedSignatures()[signature]
+	return profile, ok
+}
+
+// Project provenance distinguishes saved Apex routes without adding a license
+// or feature to the existing standard describe profile.
+func standardDescribeProfileSignature(features []string) string {
 	shape := make([]string, 0, len(features))
 	for _, feature := range features {
-		if feature != project.PlainDeveloperObjectShape && feature != project.PlainDeveloperDescribeShape {
+		switch feature {
+		case project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape, project.DeveloperOrdersShape:
+		default:
 			shape = append(shape, feature)
 		}
 	}
-	profile, ok := standardAPI68GeneratedSignatures()[canonicalFeatureSignature(shape)]
-	return profile, ok
+	return canonicalFeatureSignature(shape)
 }
 
 // standardDescribeDefinitionFeatures holds the effective features of the
@@ -118,13 +126,7 @@ func StandardDescribeCaptureProfile(features []string) (string, bool) {
 	if profile, ok := StandardAPI68DescribeProfile(features); ok {
 		return profile, true
 	}
-	shape := make([]string, 0, len(features))
-	for _, feature := range features {
-		if feature != project.PlainDeveloperObjectShape && feature != project.PlainDeveloperDescribeShape {
-			shape = append(shape, feature)
-		}
-	}
-	signature := canonicalFeatureSignature(shape)
+	signature := standardDescribeProfileSignature(features)
 	for name, definition := range standardDescribeDefinitionFeatures {
 		if canonicalFeatureSignature(definition) == signature {
 			return name, true

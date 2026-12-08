@@ -9,7 +9,7 @@ func TestValueSameHeaderAndBacking(t *testing.T) {
 	base := Object("Account")
 	base.Ref = 41
 	base.Fields["Name"] = String("before")
-	base.loadedReferenceSnapshot = &sobjectLoadedReferenceSnapshot{}
+	base.soqlProjection = &soqlProjectionMetadata{}
 
 	if !valueSameHeaderAndBacking(base, base) {
 		t.Fatal("identical values should have the same header and backing")
@@ -33,18 +33,22 @@ func TestValueSameHeaderAndBacking(t *testing.T) {
 		"shared fields across VMs":   func(value *Value) { value.fieldsShared = true },
 		"type":                       func(value *Value) { value.Type = "Contact" },
 		"text":                       func(value *Value) { value.Text = "changed" },
+		"native pagination cursor":   func(value *Value) { value.nativePaginationCursor = true },
 		"hidden flag":                func(value *Value) { value.schemaIDConstructor = true },
+		"blank schema constructor":   func(value *Value) { value.schemaBlankConstructor = true },
+		"clone of identified record": func(value *Value) { value.sobjectClonedFromIdentifiedRecord = true },
 		"dependency literal origin":  func(value *Value) { value.dependencyClassLiteral = true },
 		"compound Address literal":   func(value *Value) { value.jsonCompoundAddressClassLiteral = true },
 		"generator buffer":           func(value *Value) { value.jsonGeneratorBuffer = &jsonGeneratorBuffer{} },
-		"loaded reference":           func(value *Value) { value.loadedReferenceSnapshot = &sobjectLoadedReferenceSnapshot{} },
-		"null label aliases":         func(value *Value) { value.aggregateNullLabelAliases = map[string]struct{}{"label": {}} },
+		"SOQL projection":            func(value *Value) { value.soqlProjection = &soqlProjectionMetadata{} },
+		"optional check":             func(value *Value) { value.optionalChecked = new(bool) },
 		"list map null key flag":     func(value *Value) { value.sobjectListNullMapKey = true },
 		"set ownership token":        func(value *Value) { value.primitiveSetState = &primitiveSetState{} },
 		"report empty dimension":     func(value *Value) { value.reportEmptyDimension = true },
 		"datetime week term":         func(value *Value) { value.datetimeWeekTerm = 18 },
 		"describe key-set text":      func(value *Value) { value.describeKeySetText = true },
 		"describe key-set read-only": func(value *Value) { value.describeKeySetReadOnly = true },
+		"omit SystemModstamp":        func(value *Value) { value.omitMetadataSystemModstamp = true },
 		"empty currency display":     func(value *Value) { value.soqlEmptyCurrencyDisplay = true },
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -65,7 +69,7 @@ func TestValueSameHeaderAndBacking(t *testing.T) {
 }
 
 func TestValueSameHeaderAndBackingGuardsValueFieldCount(t *testing.T) {
-	if got, want := reflect.TypeOf(Value{}).NumField(), 50; got != want {
+	if got, want := reflect.TypeOf(Value{}).NumField(), 53; got != want {
 		t.Fatalf("valueSameHeaderAndBacking must be updated for Value fields: got %d, want %d", got, want)
 	}
 }

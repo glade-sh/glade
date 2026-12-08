@@ -26,6 +26,7 @@ func TestSavedStandardObjectGatesRespectProjectTypes(t *testing.T) {
 		member     string
 		body       string
 	}{
+		{"AttributePicklistValue", gridFlowDefinition, "public Id PicklistId;", "AttributePicklistValue pv = new AttributePicklistValue(); Id id = pv.PicklistId;"},
 		{"RegulatoryTrxnFee", gridPublicSectorDefinition, "", "RegulatoryTrxnFee fee; fee = new RegulatoryTrxnFee();"},
 		{"WebCartAdjustmentBasis", gridCartDefinition, "", "WebCartAdjustmentBasis basis; basis = new WebCartAdjustmentBasis();"},
 		{"PermissionSetAssignment", gridFlowDefinition, "public Boolean IsRevoked; public Date ExpirationDate;", `PermissionSetAssignment a = new PermissionSetAssignment(); a.IsRevoked = true; a.ExpirationDate = Date.today(); Boolean revoked = a.IsRevoked;`},
@@ -166,6 +167,71 @@ func TestSavedFieldDeploymentLocations(t *testing.T) {
 		}
 		if !found {
 			t.Errorf("missing field diagnostic at %s: %+v", field, result.Diagnostics)
+		}
+	}
+}
+
+// Grid int6 chunk 06 rows 267–285 deploy a saved typed query and a field read.
+func TestSavedAttributePicklistValueBoundary(t *testing.T) {
+	const source = `public class Probe {
+    static void read(SObject target) {
+        AttributePicklistValue option = [SELECT PicklistId FROM AttributePicklistValue LIMIT 1];
+        target.put('PicklistId', option.PicklistId);
+    }
+}`
+	root := t.TempDir()
+	class := filepath.Join(root, "Probe.cls")
+	writeSemaFile(t, class, source)
+	config := filepath.Join(root, "config")
+	if err := os.Mkdir(config, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	writeSemaFile(t, filepath.Join(config, "project-scratch-def.json"), gridFlowDefinition)
+	for api := 50; api <= 68; api++ {
+		t.Run(fmt.Sprint(api), func(t *testing.T) {
+			index := typesys.Build(project.Project{Root: root, SourceAPIVersion: fmt.Sprintf("%d.0", api), ApexFiles: []string{class}}, schema.Schema{})
+			result := Analyze(index)
+			if api >= 57 {
+				if len(result.Diagnostics) != 0 {
+					t.Fatalf("unexpected diagnostics: %+v", result.Diagnostics)
+				}
+				return
+			}
+			lines := strings.Split(source, "\n")
+			want := []struct {
+				message      string
+				line, column int
+			}{
+				{"Invalid type: AttributePicklistValue", 3, strings.Index(lines[2], "AttributePicklistValue") + 1},
+				{"Variable does not exist: option", 4, strings.Index(lines[3], "option.PicklistId") + 1},
+			}
+			if len(result.Diagnostics) != len(want) {
+				t.Fatalf("expected %d diagnostics, got %+v", len(want), result.Diagnostics)
+			}
+			for i, expected := range want {
+				got := result.Diagnostics[i]
+				if got.NativeMessage != expected.message || !got.HasNativeTokenRange || got.Range == nil ||
+					got.Range.Start.Line != expected.line || got.Range.Start.Column != expected.column {
+					t.Errorf("want %q at %d:%d, got %+v", expected.message, expected.line, expected.column, got)
+				}
+			}
+		})
+	}
+}
+
+func TestUnrelatedHiddenFieldLocations(t *testing.T) {
+	for stmt, wantTokenRange := range map[string]bool{
+		"Id parent = plan /* padding */ . ParentRecordId;": false,
+		"plan /* padding */ . ParentRecordId = null;":      true,
+	} {
+		source := "public class Probe { static void probe(WorkPlan plan) { " + stmt + " } }"
+		result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": source}, "50.0")
+		if len(result.Diagnostics) != 1 {
+			t.Fatalf("%s: got %+v", stmt, result.Diagnostics)
+		}
+		d := result.Diagnostics[0]
+		if d.Range == nil || d.Range.Start.Column != strings.Index(source, "ParentRecordId")+1 || d.NativePosition != nil || d.HasNativeTokenRange != wantTokenRange {
+			t.Errorf("%s: expected physical field range with HasNativeTokenRange=%t, got %+v", stmt, wantTokenRange, d)
 		}
 	}
 }

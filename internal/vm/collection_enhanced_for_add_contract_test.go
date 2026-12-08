@@ -159,3 +159,32 @@ func TestCollectionEnhancedForTraversalCleanupOnControlExit(t *testing.T) {
 		}
 	}
 }
+
+func TestListIteratorAndStructuralLockOverlap(t *testing.T) {
+	machine := New(nil)
+	values := List(Int(1))
+	values.Type = "List<Integer>"
+	machine.Globals["items"] = values
+	add := func() error {
+		_, _, err := machine.callListValueMember("items", machine.Globals["items"], "add", []Value{Int(2)}, &Result{})
+		return err
+	}
+
+	first := machine.newCollectionIterator(values)
+	second := machine.newCollectionIterator(values)
+	releaseLoop := machine.beginCollectionTraversal(values, true)
+	releaseLock := machine.beginCollectionTraversal(values)
+	machine.releaseCollectionIterator(first)
+	if err := add(); err == nil {
+		t.Fatal("add succeeded while a separate structural lock was active")
+	}
+	releaseLock()
+	if err := add(); err != nil {
+		t.Fatalf("add with an iterator and an enhanced loop: %v", err)
+	}
+	releaseLoop()
+	machine.releaseCollectionIterator(second)
+	if len(machine.explicitListIterators) != 0 || len(machine.activeCollectionTraversals) != 0 {
+		t.Fatal("list traversal count survived release")
+	}
+}

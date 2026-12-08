@@ -1,14 +1,17 @@
 package apextest
 
 import (
+	"cmp"
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/csv"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -97,6 +100,7 @@ func TestStandardDescribeProfileNativeFields(t *testing.T) {
 }
 
 type standardDescribeObservation struct {
+	line                                                int
 	SourceSHA256                                        string `json:"source_sha256"`
 	ID, API, Route, Context, Source, ClassName, Message string
 	Compiled                                            bool
@@ -139,16 +143,59 @@ func standardDescribeProfileObservations(t *testing.T, profile string) []standar
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != len(observations)+1 || strings.Join(rows[0], ",") != "api,context,route,id,compiled,message,source_sha256" {
-		t.Fatal("incomplete native describe observations")
+	if len(rows) == 0 || strings.Join(rows[0], ",") != "api,context,route,id,compiled,message,source_sha256" {
+		t.Fatal("invalid native describe observations")
 	}
-	seen := map[string]bool{}
-	for i, row := range observations {
-		want := []string{row.API, row.Context, row.Route, row.ID, strconv.FormatBool(row.Compiled), row.Message, row.SourceSHA256}
-		if strings.Join(rows[i+1], "\t") != strings.Join(want, "\t") {
-			t.Fatalf("native row %d differs from captured source", i+1)
+	// At the additional source APIs the probe changes only the class name.
+	// The anonymous body is identical. Each row carries its own source digest.
+	templates := map[[3]string]standardDescribeObservation{}
+	for _, obs := range observations {
+		if obs.API == "62.0" && obs.Route != "test-runner" {
+			templates[[3]string{obs.Context, obs.Route, obs.ID}] = obs
 		}
-		key := strings.Join(want[:4], "/")
+	}
+
+	original := observations
+	observations = nil
+	seen := map[string]bool{}
+	for i, cols := range rows[1:] {
+		var row standardDescribeObservation
+		api, context, route, id := cols[0], cols[1], cols[2], cols[3]
+		if api == "62.0" || api == "67.0" {
+			if len(original) == 0 {
+				t.Fatalf("unexpected native row %d", i+2)
+			}
+			row, original = original[0], original[1:]
+			want := []string{row.API, row.Context, row.Route, row.ID, strconv.FormatBool(row.Compiled), row.Message, row.SourceSHA256}
+			if strings.Join(cols, "\t") != strings.Join(want, "\t") {
+				t.Fatalf("native row %d differs from captured source", i+2)
+			}
+		} else {
+			major, err := strconv.Atoi(strings.TrimSuffix(api, ".0"))
+			if profile != "P0" || err != nil || major < 50 || major > 68 || api != fmt.Sprintf("%d.0", major) {
+				t.Fatalf("unexpected native source API %s in row %d", api, i+2)
+			}
+			sourceRoute := route
+			if route == "test-runner" {
+				sourceRoute = "named"
+			}
+			template, ok := templates[[3]string{context, sourceRoute, id}]
+			if !ok {
+				t.Fatalf("unknown describe probe %s/%s/%s in row %d", context, route, id, i+2)
+			}
+			row = template
+			row.API, row.Route = api, route
+			if row.ClassName != "" {
+				row.ClassName = strings.Replace(row.ClassName, "DescribeSlice62", fmt.Sprintf("DescribeSlice%d", major), 1)
+				row.Source = strings.ReplaceAll(row.Source, template.ClassName, row.ClassName)
+			}
+			row.Compiled, err = strconv.ParseBool(cols[4])
+			if err != nil || cols[4] != strconv.FormatBool(row.Compiled) {
+				t.Fatalf("invalid compile outcome in row %d", i+2)
+			}
+			row.Message, row.SourceSHA256 = cols[5], cols[6]
+		}
+		key := strings.Join(cols[:4], "/")
 		if seen[key] || row.Source == "" {
 			t.Fatalf("duplicate or empty native source: %s", key)
 		}
@@ -157,6 +204,11 @@ func standardDescribeProfileObservations(t *testing.T, profile string) []standar
 			t.Fatalf("captured source changed: %s", key)
 		}
 		seen[key] = true
+		row.line = i + 2
+		observations = append(observations, row)
+	}
+	if len(original) != 0 {
+		t.Fatal("incomplete native describe observations")
 	}
 	return observations
 }
@@ -165,7 +217,11 @@ func TestStandardDescribeProfileNativeCaptureIntegrity(t *testing.T) {
 	for _, profile := range []string{"P0", "P11"} {
 		t.Run(profile, func(t *testing.T) {
 			rows := standardDescribeProfileObservations(t, profile)
-			for _, api := range []string{"62.0", "67.0"} {
+			for major := 50; major <= 68; major++ {
+				if profile == "P11" && major != 62 && major != 67 {
+					continue
+				}
+				api := fmt.Sprintf("%d.0", major)
 				for _, context := range []string{"default", "granted"} {
 					anonymous, named, runnable, executed := 0, 0, 0, 0
 					for _, row := range rows {
@@ -200,77 +256,146 @@ func TestStandardDescribeProfileNativeCaptureIntegrity(t *testing.T) {
 	}
 }
 
-func TestStandardDescribeProfileNativeCompile(t *testing.T) {
-	for _, row := range standardDescribeObservations(t) {
-		// Default-profile rows measure Salesforce FLS. Glade's standard schema
-		// represents the explicit-field-access view used by named Apex.
-		if row.Context != "granted" || row.Route == "test-runner" {
-			continue
-		}
-		t.Run(row.API+"/"+row.Route+"/"+row.ID, func(t *testing.T) {
-			classes := map[string]string{}
-			if row.Route == "named" {
-				classes[row.ClassName] = row.Source
-			}
-			index := standardDescribeDeclaredBoundaryIndex(t, row.API, classes, nil)
-			analysis := sema.Analyze(index)
-			if row.Route == "anonymous" {
-				analysis = sema.AnalyzeAnonymous(index, row.Source, row.API)
-			}
-			compiled := !index.HasErrors() && !analysis.HasErrors()
-			if compiled != row.Compiled {
-				t.Fatalf("native compiled=%t (%s); Glade compiled=%t: %v %v", row.Compiled, row.Message, compiled, index.Diagnostics, analysis.Diagnostics)
-			}
-		})
+// Each permission assignment applies to all slices in one source API and context.
+func runStandardDescribeSlices(t *testing.T, run func(*testing.T, []standardDescribeObservation, nativeBoundaryMetadata)) {
+	t.Helper()
+	grant, err := os.ReadFile("testdata/conformance/standard_describe_profiles/P0/setup/StandardDescribeAccess.permissionset-meta.xml")
+	if err != nil {
+		t.Fatal(err)
 	}
+	for rows := standardDescribeObservations(t); len(rows) > 0; {
+		first := rows[0]
+		n := 1
+		for n < len(rows) && rows[n].API == first.API && rows[n].Context == first.Context {
+			n++
+		}
+		t.Run(first.API+"/"+first.Context, func(t *testing.T) {
+			setup := nativeBoundaryMetadata{scratchDefinition: `{"edition":"Developer","features":[],"settings":{}}`}
+			if first.Context == "granted" {
+				setup.permissionSets = map[string]string{"StandardDescribeAccess": string(grant)}
+			}
+			run(t, rows[:n], setup)
+		})
+		rows = rows[n:]
+	}
+}
+
+func TestStandardDescribeProfileNativeCompile(t *testing.T) {
+	runStandardDescribeSlices(t, func(t *testing.T, rows []standardDescribeObservation, setup nativeBoundaryMetadata) {
+		api := rows[0].API
+		anonymousIndex := nativeBoundaryIndexWithClassAPIs(t, api, nil, nil, nil, setup)
+		org := capturedFixtureOrg(t, anonymousIndex, api)
+		machine := vm.New(nil)
+		machine.SetOrg(&org)
+		for _, row := range rows {
+			if row.Route == "test-runner" {
+				continue
+			}
+			t.Run(row.Route+"/"+row.ID, func(t *testing.T) {
+				index := anonymousIndex
+				var analysis sema.Result
+				if row.Route == "anonymous" {
+					index = sema.WithoutAnonymousHiddenFields(index, machine.AnonymousPolicyHiddenFields(api, row.Source))
+					analysis = sema.AnalyzeAnonymousWithAccess(index, row.Source, api, false, machine.AnonymousConstructorFieldHidden)
+				} else {
+					index = nativeBoundaryIndexWithClassAPIs(t, api, map[string]string{row.ClassName: row.Source}, nil, nil, setup)
+					analysis = sema.Analyze(index)
+				}
+				compiled := !index.HasErrors() && !analysis.HasErrors()
+				if compiled != row.Compiled {
+					t.Fatalf("org.tsv:%d native compiled=%t (%s); Glade compiled=%t: %v %v", row.line, row.Compiled, row.Message, compiled, index.Diagnostics, analysis.Diagnostics)
+				}
+				if !compiled {
+					problems := analysis.Diagnostics
+					if len(index.Diagnostics) != 0 {
+						problems = index.Diagnostics
+					}
+					if len(problems) == 0 || cmp.Or(problems[0].NativeMessage, problems[0].Message) != row.Message {
+						t.Errorf("org.tsv:%d native compile error %q; Glade %v", row.line, row.Message, problems)
+					}
+				}
+			})
+		}
+	})
 }
 
 func TestStandardDescribeProfileNativeAnonymousRuntime(t *testing.T) {
-	for _, row := range standardDescribeObservations(t) {
-		if row.Context != "granted" || row.Route != "anonymous" || !row.Compiled {
-			continue
+	runStandardDescribeSlices(t, func(t *testing.T, rows []standardDescribeObservation, setup nativeBoundaryMetadata) {
+		api := rows[0].API
+		index := nativeBoundaryIndexWithClassAPIs(t, api, nil, nil, nil, setup)
+		org := capturedFixtureOrg(t, index, api)
+		runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
+		for _, row := range rows {
+			if row.Route != "anonymous" || !row.Compiled {
+				continue
+			}
+			t.Run(row.ID, func(t *testing.T) {
+				program, err := vm.CompileAnonymousWithOptions(row.Source, vm.CompileOptions{APIVersion: api})
+				if err != nil {
+					t.Fatal(err)
+				}
+				result, err := runner.execute(program)
+				if err != nil {
+					t.Fatal(err)
+				}
+				want := "RESULT|" + row.Message
+				if len(result.Debug) != 1 || result.Debug[0] != want {
+					t.Fatalf("org.tsv:%d native %q; Glade %v", row.line, want, result.Debug)
+				}
+			})
 		}
-		t.Run(row.API+"/anonymous/"+row.ID, func(t *testing.T) {
-			index := standardDescribeDeclaredBoundaryIndex(t, row.API, nil, nil)
-			program, err := vm.CompileAnonymousWithOptions(row.Source, vm.CompileOptions{APIVersion: row.API})
-			if err != nil {
-				t.Fatal(err)
-			}
-			org := orgFromIndex(index)
-			org.APIVersion = row.API
-			runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-			result, err := runner.execute(program)
-			if err != nil {
-				t.Fatal(err)
-			}
-			want := "RESULT|" + row.Message
-			if len(result.Debug) != 1 || result.Debug[0] != want {
-				t.Fatalf("native %q; Glade %v", want, result.Debug)
-			}
-		})
-	}
+	})
 }
 
 func TestStandardDescribeProfileNativeProjectTestRunner(t *testing.T) {
-	for _, row := range standardDescribeObservations(t) {
-		if row.Context != "granted" || row.Route != "test-runner" {
-			continue
+	runStandardDescribeSlices(t, func(t *testing.T, rows []standardDescribeObservation, setup nativeBoundaryMetadata) {
+		classes := map[string]string{}
+		for _, row := range rows {
+			if row.Route == "test-runner" {
+				classes[row.ClassName] = row.Source
+			}
 		}
-		t.Run(row.API+"/test-runner/"+row.ID, func(t *testing.T) {
-			index := standardDescribeDeclaredBoundaryIndex(t, row.API, map[string]string{row.ClassName: row.Source}, nil)
-			analysis := sema.Analyze(index)
-			if index.HasErrors() || analysis.HasErrors() {
-				t.Fatalf("native project compiled; Glade rejected: %v %v", index.Diagnostics, analysis.Diagnostics)
+		index := nativeBoundaryIndexWithClassAPIs(t, rows[0].API, classes, nil, nil, setup)
+		analysis := sema.Analyze(index)
+		if index.HasErrors() || analysis.HasErrors() {
+			t.Fatalf("native project compiled; Glade rejected: %v %v", index.Diagnostics, analysis.Diagnostics)
+		}
+		result := Run(index, Options{NoDiskCache: true, Parallelism: 1})
+		if len(result.Suites) != len(classes) {
+			t.Fatalf("expected %d native suites, got %+v", len(classes), result.Summary())
+		}
+		observed := map[string]string{}
+		for _, suite := range result.Suites {
+			if len(suite.Cases) != 1 || suite.Cases[0].MethodName != "sample" {
+				t.Fatalf("expected exactly one sample in %s", suite.Name)
 			}
-			run := Run(index, Options{SelectedClasses: []string{row.ClassName}, SelectedMethod: "sample", NoDiskCache: true, Parallelism: 1})
-			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
-				t.Fatalf("expected one captured project case: %+v", run.Summary())
+			problem := suite.Cases[0].Problem
+			if problem == nil || !strings.HasSuffix(problem.Type, "AssertException") {
+				t.Fatalf("%s missing native probe assertion: %+v", suite.Name, problem)
 			}
-			problem := run.Suites[0].Cases[0].Problem
-			if problem == nil || !strings.HasSuffix(problem.Type, "AssertException") || !strings.HasSuffix(problem.Message, "OBSERVED|"+row.Message) {
-				t.Fatalf("native OBSERVED|%s; Glade %+v", row.Message, problem)
+			observed[suite.Name] = problem.Message
+		}
+		for _, row := range rows {
+			if row.Route == "test-runner" && !strings.HasSuffix(observed[row.ClassName], "OBSERVED|"+row.Message) {
+				t.Errorf("org.tsv:%d %s native OBSERVED|%s; Glade %s", row.line, row.ID, row.Message, observed[row.ClassName])
 			}
-		})
+		}
+	})
+}
+
+func TestIdentityFieldOnShadowingContactClass(t *testing.T) {
+	index := standardDescribeDeclaredBoundaryIndex(t, "56.0", map[string]string{
+		"Contact": `public class Contact {
+			public String GenderIdentity = 'local';
+			public String get(String key) { return GenderIdentity; }
+		}`,
+		"ShadowTest": `@IsTest private class ShadowTest {
+			@IsTest static void read() { System.assertEquals('local', new Contact().get('GenderIdentity')); }
+		}`,
+	}, nil)
+	run := Run(index, Options{NoDiskCache: true, Parallelism: 1})
+	if summary := run.Summary(); summary.Total != 1 || summary.Passed != 1 {
+		t.Fatalf("project-defined Contact field: %+v", run.Suites)
 	}
 }
 
@@ -300,6 +425,37 @@ func standardDescribeNativeFieldMembership(t *testing.T, dir, api, object string
 	}
 
 	return native
+}
+
+func TestCollaborationGroupNativeNamedFieldMap(t *testing.T) {
+	const dir = "testdata/conformance/standard_describe_profiles"
+	const source = `@IsTest private class GroupFieldsProbe {
+		@IsTest static void sample() {
+			Map<String, Schema.SObjectField> fields = Schema.getGlobalDescribe().get('CollaborationGroup').getDescribe().fields.getMap();
+			System.assert(fields.containsKey('Id'));
+			System.assert(!fields.containsKey('G3MissingField__c'));
+			List<String> names = new List<String>();
+			for (Schema.SObjectField field : fields.values()) names.add(field.getDescribe().getName());
+			System.debug(JSON.serialize(names));
+		}
+	}`
+	for _, version := range []string{"62", "67"} {
+		t.Run(version, func(t *testing.T) {
+			want := standardDescribeNativeFieldMembership(t, dir, version, "CollaborationGroup", nil)
+			debug, problem := runTier2SavedProbe(t, version+".0", map[string]string{"GroupFieldsProbe": source}, "GroupFieldsProbe", "sample")
+			if problem != nil || len(debug) != 1 {
+				t.Fatalf("missing field list: debug %v, problem %+v", debug, problem)
+			}
+			var got []string
+			if err := json.Unmarshal([]byte(debug[0]), &got); err != nil {
+				t.Fatal(err)
+			}
+			slices.Sort(got)
+			if native := slices.Sorted(maps.Keys(want)); !slices.Equal(got, native) {
+				t.Errorf("field names: got %v, want %v", got, native)
+			}
+		})
+	}
 }
 
 func TestStandardDescribeProfileNativeNamedMapMembershipRoutes(t *testing.T) {

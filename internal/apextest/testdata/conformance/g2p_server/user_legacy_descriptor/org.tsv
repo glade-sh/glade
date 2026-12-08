@@ -1,0 +1,2 @@
+api	route	http_status	name	label	type	nillable
+50.0	sobjects/User/describe	200	UserPreferencesHideLegacyRetirementModal	HideLegacyRetirementModal	boolean	false

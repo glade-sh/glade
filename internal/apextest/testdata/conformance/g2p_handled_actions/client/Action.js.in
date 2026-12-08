@@ -1,0 +1,8 @@
+import { LightningElement } from 'lwc';
+import run from '@salesforce/apex/G2ActionV@VERSION@.lwcAction';
+export default class G2Client extends LightningElement {
+    result;
+    connectedCallback() {
+        run().then(value => { this.result = value; }).catch(() => { this.result = '"transport-error"'; });
+    }
+}

@@ -66,3 +66,23 @@ func TestProjectSchemaAddressMethod(t *testing.T) {
 		})
 	}
 }
+
+func TestProjectAccountRecalculateFormulas(t *testing.T) {
+	const method = "public String recalculateFormulas() { return 'ok'; }"
+	for _, tc := range []struct{ receiver, file, declaration string }{
+		{"Account", "Account.cls", "public class Account { " + method + " }"},
+		{"Schema.Address", "Schema.cls", "public class Schema { public class Address { " + method + " } }"},
+	} {
+		files := map[string]string{
+			tc.file:     tc.declaration,
+			"Probe.cls": "public class Probe { public String run(" + tc.receiver + " a) { return 'result=' + a.recalculateFormulas(); } }",
+		}
+		for _, api := range []string{"56.0", "67.0"} {
+			t.Run(tc.receiver+"/"+api, func(t *testing.T) {
+				if result := analyzeDeclarationProjectWithAPIVersion(t, files, api); result.HasErrors() {
+					t.Fatalf("project method rejected: %v", result.Diagnostics)
+				}
+			})
+		}
+	}
+}

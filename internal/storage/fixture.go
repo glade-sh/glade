@@ -139,7 +139,7 @@ func FixtureFromOrg(org OrgState) Fixture {
 }
 
 func ApplyFixture(org *OrgState, fixture Fixture) error {
-	return applyFixture(org, fixture, true)
+	return applyFixture(org, fixture, nil, true)
 }
 
 // ApplyAndDiscard applies a fixture whose field maps and values are exclusively
@@ -148,10 +148,21 @@ func ApplyFixture(org *OrgState, fixture Fixture) error {
 func (f *Fixture) ApplyAndDiscard(org *OrgState) error {
 	fixture := *f
 	*f = Fixture{}
-	return applyFixture(org, fixture, false)
+	return applyFixture(org, fixture, nil, false)
 }
 
-func applyFixture(org *OrgState, fixture Fixture, copyFields bool) error {
+// SeedFixtures applies project fixtures in order. On error it returns the
+// index of the fixture that could not be applied.
+func SeedFixtures(org *OrgState, fixtures []Fixture) (int, error) {
+	for i, fixture := range fixtures {
+		if err := applyFixture(org, fixture, fixtures[i+1:], true); err != nil {
+			return i, err
+		}
+	}
+	return len(fixtures), nil
+}
+
+func applyFixture(org *OrgState, fixture Fixture, later []Fixture, copyFields bool) error {
 	domainURL, err := NormalizeOrgDomainURL(fixture.Org.DomainURL)
 	if err != nil {
 		return fmt.Errorf("storage: fixture org domainUrl: %w", err)
@@ -203,8 +214,11 @@ func applyFixture(org *OrgState, fixture Fixture, copyFields bool) error {
 	assignedIDs := make([][]ID, len(fixture.Objects))
 	generator := NewIDGenerator(prefixesForOrg(*org))
 	generator.Sequences = copySequences(org.IDSequences)
+	objectNames := make([]string, len(fixture.Objects))
+	var candidates IDGenerator
 	for objectIndex, objectFixture := range fixture.Objects {
-		objectName := ensureFixtureObjectState(org, objectFixture.Name, &generator)
+		objectName := ensureFixtureObjectState(org, objectFixture.Name, &generator, nil)
+		objectNames[objectIndex] = objectName
 		object, ok := org.Objects[objectName]
 		if !ok {
 			object = ObjectState{
@@ -225,16 +239,66 @@ func applyFixture(org *OrgState, fixture Fixture, copyFields bool) error {
 		for i, fixtureRecord := range objectFixture.Records {
 			id := fixtureRecord.ID
 			if id == "" {
-				next, err := generator.Next(objectName)
+				if candidates.Sequences == nil {
+					candidates = generator
+					candidates.Sequences = copySequences(generator.Sequences)
+				}
+				id, err = generator.Next(objectName)
 				if err != nil {
 					return err
 				}
-				id = next
 			}
 			if err := ValidateID(id); err != nil {
 				return err
 			}
 			assignedIDs[objectIndex][i] = id
+		}
+	}
+	// Object setup can seed records. Resolve collisions once every block is
+	// prepared, keeping retries out of the logical sequence used by DML.
+	var reservedIDs, recordTypeIDs, updateSlots map[ID]bool
+	if candidates.Sequences != nil {
+		reservedIDs = fixtureReservedIDs(org, fixture)
+		if len(later) > 0 {
+			updateSlots = fixtureUpdateSlots(org, fixture, assignedIDs, generator, later)
+		}
+	}
+	for objectIndex, objectFixture := range fixture.Objects {
+		if reservedIDs == nil && aliases == nil {
+			break
+		}
+		objectName := objectNames[objectIndex]
+		for i, fixtureRecord := range objectFixture.Records {
+			id := assignedIDs[objectIndex][i]
+			if fixtureRecord.ID == "" {
+				for occupied := reservedIDs[IDIdentityKey(id)]; occupied; {
+					id, err = candidates.Next(objectName)
+					if err != nil {
+						return err
+					}
+					// Setup loaders publish low-ID counters. Task statuses and
+					// priorities scan the shared 01J prefix across all tables.
+					if id[:3] == "01J" || slices.Contains([]string{
+						"Group", "QueueSobject", "UserRole", "Network",
+						"BusinessHours", "DuplicateRule", "ProcessDefinition",
+						"ApexClass", "EmailServicesFunction", "EmailServicesAddress",
+					}, objectName) {
+						id = id[:3] + "f" + id[4:]
+					}
+					// db seed and Visualforce materialize platform rows after import.
+					seeds := seededPlatformOrg().Objects[objectName].Records
+					occupied = reservedIDs[IDIdentityKey(id)] || updateSlots[IDIdentityKey(id)] || seeds[id].ID != "" ||
+						seeds[ID(ID18(string(id)))].ID != ""
+				}
+				if err := ValidateID(id); err != nil {
+					return err
+				}
+				reservedIDs[IDIdentityKey(id)] = true
+				if id[:3] == "012" {
+					recordTypeIDs = reservedIDs
+				}
+				assignedIDs[objectIndex][i] = id
+			}
 			if aliases != nil && fixtureRecord.Alias != "" {
 				entry := fixtureAlias{Object: objectName, ID: id}
 				if _, ok := aliases[fixtureRecord.Alias]; ok {
@@ -248,7 +312,7 @@ func applyFixture(org *OrgState, fixture Fixture, copyFields bool) error {
 		}
 	}
 	for objectIndex, objectFixture := range fixture.Objects {
-		objectName := ensureFixtureObjectState(org, objectFixture.Name, &generator)
+		objectName := ensureFixtureObjectState(org, objectFixture.Name, &generator, recordTypeIDs)
 		if len(objectFixture.Records) != 0 {
 			// Runtime clones share the rows of metadata and setup objects.
 			mutableSeedObject(org, objectName)
@@ -425,12 +489,94 @@ func FixturePlaceholderBase(definition ObjectDefinition) ObjectDefinition {
 	return ObjectDefinition{APIName: definition.APIName, KeyPrefix: definition.KeyPrefix}
 }
 
-func ensureFixtureObjectState(org *OrgState, objectName string, generator *IDGenerator) string {
+// A retry can use an ID from a later explicit row unless that row updates a
+// generated logical slot. Protect those slots across fixture file boundaries.
+func fixtureUpdateSlots(org *OrgState, fixture Fixture, assigned [][]ID, generator IDGenerator, later []Fixture) map[ID]bool {
+	firstExplicit := make(map[ID]int)
+	for i, next := range later {
+		for _, object := range next.Objects {
+			for _, record := range object.Records {
+				key := IDIdentityKey(record.ID)
+				if record.ID != "" && firstExplicit[key] == 0 {
+					firstExplicit[key] = i + 1
+				}
+			}
+		}
+	}
+	if len(firstExplicit) == 0 {
+		return nil
+	}
+	protected := make(map[ID]bool)
+	for i, object := range fixture.Objects {
+		for j, record := range object.Records {
+			id := IDIdentityKey(assigned[i][j])
+			if record.ID == "" && firstExplicit[id] > 0 {
+				protected[id] = true
+			}
+		}
+	}
+	generator.Sequences = copySequences(generator.Sequences)
+	for i, next := range later[:len(later)-1] {
+		for name, sequence := range fixture.IDSequences {
+			key := CanonicalObjectKey(name)
+			generator.Sequences[key] = max(generator.Sequences[key], sequence)
+		}
+		for _, object := range next.Objects {
+			name := object.Name
+			if resolved, ok := resolveObjectName(*org, name); ok {
+				name = resolved
+			}
+			if canonical, ok := ResolveKnownStandardObjectName(name); ok {
+				name = canonical
+			}
+			for _, record := range object.Records {
+				if record.ID != "" {
+					continue
+				}
+				id, err := generator.Next(name)
+				key := IDIdentityKey(id)
+				if err == nil && firstExplicit[key] > i+1 {
+					protected[key] = true
+				}
+			}
+		}
+		fixture = next
+	}
+	return protected
+}
+
+func fixtureReservedIDs(org *OrgState, fixture Fixture) map[ID]bool {
+	reservedIDs := make(map[ID]bool)
+	for _, object := range org.Objects {
+		for id := range object.Records {
+			reservedIDs[IDIdentityKey(id)] = true
+		}
+	}
+	for _, object := range fixture.Objects {
+		for _, record := range object.Records {
+			if record.ID != "" {
+				reservedIDs[IDIdentityKey(record.ID)] = true
+			}
+		}
+	}
+	return reservedIDs
+}
+
+func ensureFixtureObjectState(org *OrgState, objectName string, generator *IDGenerator, recordTypeIDs map[ID]bool) string {
 	if resolved, ok := ResolveObjectName(*org, objectName); ok {
 		objectName = resolved
 	}
 	if canonical, ok := ResolveKnownStandardObjectName(objectName); ok {
 		objectName = canonical
+		// An earlier explicit row may have displaced a seeded record type.
+		// Protect planned fixture IDs when repairing that object's seed.
+		def := org.Objects[objectName].Definition
+		if recordTypeIDs != nil && len(def.RecordTypes) != 0 && !recordTypeDefinitionSeeded(org, def) {
+			ctx := newRecordTypeSeedContext(org)
+			maps.Copy(ctx.usedIDs, recordTypeIDs)
+			org.ClearRuntimeSchemaStamp()
+			ensureRecordTypeRecordsForObjectWithContext(org, objectName, &ctx)
+		}
 		EnsureStandardObject(org, objectName)
 		if generator != nil {
 			if prefix := org.Objects[objectName].Definition.KeyPrefix; prefix != "" {
@@ -487,20 +633,28 @@ func ApplyProjectOrgShape(org *OrgState, features []string) {
 		return
 	}
 	org.ensureFeatureProfile()
+	keepPlainDeveloperDescribe := slices.Contains(org.Features, project.StandardFieldEditionDeveloper) &&
+		slices.Contains(features, project.StandardFieldEditionDeveloper)
 	previous := make([]string, 0, len(org.Features))
+	orders := slices.Contains(features, project.DeveloperOrdersShape)
 	for _, feature := range org.Features {
+		// Orders replaces the plain Developer describe policy from a prior load.
+		if orders && feature == project.PlainDeveloperDescribeShape {
+			continue
+		}
 		if feature != project.UnspecifiedStandardFieldShape &&
 			feature != project.StandardFieldEditionDeveloper &&
 			feature != project.StandardFieldEditionEnterprise &&
 			feature != project.StandardFieldEditionOther &&
-			feature != project.PlainDeveloperObjectShape {
+			feature != project.PlainDeveloperObjectShape && feature != project.DeveloperOrdersShape &&
+			(feature != project.PlainDeveloperDescribeShape || keepPlainDeveloperDescribe) {
 			previous = append(previous, feature)
 		}
 	}
 	combined := append(append([]string(nil), previous...), features...)
 	captured := slices.Contains(features, project.PlainDeveloperDescribeShape) && capturedPlainSpreadFeatures(combined)
 	if !captured {
-		restorePrunedStandardSpread(org)
+		restorePrunedStandardSpread(org, combined)
 	}
 	org.StandardSpreadCapturedPlain = captured
 	org.Features = previous
@@ -509,7 +663,12 @@ func ApplyProjectOrgShape(org *OrgState, features []string) {
 
 // restorePrunedStandardSpread reverses only this branch's removals. A
 // source-backed spread must not acquire the unrelated eager inventory.
-func restorePrunedStandardSpread(org *OrgState) {
+func restorePrunedStandardSpread(org *OrgState, features []string) {
+	// The default Developer inventory still omits unmanaged package templates
+	// even when the project has no explicit describe capture marker.
+	if org.Namespace == "" && !org.StandardSpreadCapturedPlain && defaultDeveloperInventoryFeatures(features) {
+		return
+	}
 	if org.StandardSpreadSuppressed != nil {
 		for name := range org.StandardSpreadSuppressed.snapshot() {
 			if org.SuppressesSpreadObject(name) {
@@ -540,7 +699,13 @@ func restorePrunedStandardSpread(org *OrgState) {
 // capturedPlainSpreadFeatures accepts only the exact default Developer shape
 // captured for lookup and query, not the broader global-describe profile.
 func capturedPlainSpreadFeatures(features []string) bool {
-	var edition, objects, describe bool
+	return slices.Contains(features, project.PlainDeveloperDescribeShape) && defaultDeveloperInventoryFeatures(features)
+}
+
+// Both an omitted feature/settings declaration and an explicitly empty one
+// describe the default Developer inventory. Configured profiles keep their own gates.
+func defaultDeveloperInventoryFeatures(features []string) bool {
+	var edition, objects bool
 	for _, feature := range features {
 		switch feature {
 		case project.StandardFieldEditionDeveloper:
@@ -548,12 +713,12 @@ func capturedPlainSpreadFeatures(features []string) bool {
 		case project.PlainDeveloperObjectShape:
 			objects = true
 		case project.PlainDeveloperDescribeShape:
-			describe = true
+			// Optional marker for captures that require explicit empty declarations.
 		default:
 			return false
 		}
 	}
-	return edition && objects && describe
+	return edition && objects
 }
 
 // ApplyOrgShape adds capabilities. Adding one feature does not establish the
@@ -565,7 +730,7 @@ func ApplyOrgShape(org *OrgState, features []string) {
 	combined := append(append([]string(nil), org.Features...), features...)
 	captured := capturedPlainSpreadFeatures(combined)
 	if !captured {
-		restorePrunedStandardSpread(org)
+		restorePrunedStandardSpread(org, combined)
 	}
 	if !captured {
 		org.StandardSpreadCapturedPlain = false
@@ -2070,6 +2235,7 @@ func nextUnusedRecordTypeID(used map[ID]bool, start uint64) (ID, uint64) {
 func ResetData(org *OrgState) {
 	for name, object := range org.Objects {
 		object.SetRecords(make(map[ID]Record))
+		object.PurgedIDs = nil
 		org.Objects[name] = object
 	}
 	org.IDSequences = make(map[string]uint64)
@@ -2083,6 +2249,7 @@ func ResetNonPlatformData(org *OrgState) {
 		}
 		previous := object.Records
 		object.SetRecords(make(map[ID]Record))
+		object.PurgedIDs = nil
 		if name == "Group" {
 			// Organization groups are setup rows; regular and role groups are data.
 			for id, record := range previous {
@@ -2106,6 +2273,7 @@ func ResetPlatformData(org *OrgState) {
 			continue
 		}
 		object.SetRecords(make(map[ID]Record))
+		object.PurgedIDs = nil
 		org.Objects[name] = object
 		delete(org.IDSequences, name)
 	}

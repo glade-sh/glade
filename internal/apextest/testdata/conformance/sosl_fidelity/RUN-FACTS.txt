@@ -15,3 +15,8 @@ identity: A,B,C are AccountNumber labels; K,M are Contact.Department labels. Ori
 repetitions: repeat each named training method independently at each API; repeat the first eight anonymous probes at both APIs against the same committed seed. All 90 repeated observations matched. This is one index and fixture distribution, not a ranking guarantee.
 cleanup: scratch delete succeeded and org display no longer resolved the owned alias.
 case table sha256: aebd54245c715a711bae03243780893551add6aac09f49462329cec78268e6a8
+
+On 2026-12-02, one fresh Developer scratch org ran APIs 50.0 through 61.0, 63.0 through 66.0, and 68.0. The existing API 62.0 and 67.0 rows are from the original capture. The Dev Hub confirmed deletion of the scratch org after capture.
+Each API contributed 37 anonymous and 37 named observations. The checked-in setup ran once in a committed anonymous transaction before the name-token fixture was seeded. Two consecutive independent searches per API returned [C,B,A]/[K,M] with explicit name ordering before scoring. Anonymous values came from decoded USER_DEBUG events. Each named method seeded its own records, used the setup in cases.tsv, and exported the observation in a deliberate assertion. All 136 additional anonymous observations and 629 named repetitions matched.
+
+The unordered groups and globalOne rows at org.tsv:150 and org.tsv:154 contrast with explicit ordering at org.tsv:168 and reversed fixed results at org.tsv:161. In a separate API 68.0 equal-term control, four Accounts labeled W,X,Y,Z were inserted together and V separately. Repeated plain searches returned V,Z,Y,X,W. ORDER BY Name returned X,Z,W,Y,V. After W's new name was searchable, the original term still returned V,Z,Y,X,W.

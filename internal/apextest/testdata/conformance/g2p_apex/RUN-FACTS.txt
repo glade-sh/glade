@@ -1,0 +1,10 @@
+Capture date 2026-12-02.
+Synthetic Developer scratch org fixtures. The coordinator owns scratch org creation and deletion.
+Every t, f, or n denotes a Boolean true, false, or an unassigned Boolean. For comparisons, true means getOrgDefaults() returned null.
+trigger22to24 records field and block for constructed classes saved at 22, 23, 24 in order. nested records each inner field/block pair for the field-created and block-created classes, in version order. tree records the grandparent, parent, and child field/block pairs.
+Test methods and anonymous blocks return an intentional assertion marker carrying the observed value. They roll back all fixture DML. Cases record an absent and a seeded hierarchy setting as controls.
+Visualforce page versions match the request API. PageReference.getContent() renders the controller getter in a child request. The modern controller is its control.
+Managed dependencies and a class with absent saved API require independent evidence. A package inventory count alone does not establish either execution behavior.
+Source generator sha256 d47354246110a3d6740cf83543d11e6d744ccae9b90025e6c1ac297a05bce219.
+API 50.0–60.0 and 61.0–68.0 were captured in two sequential runs on the same scratch org. The API 61.0 test operation was retried after a failed runner request.
+2026-12-04: Four API 67 isTest methods observed Queueable and Batch execute with absent and seeded hierarchy settings. Tooling reported both job classes saved at 20.0 and the test class at 67.0. Each job wrote its observation to Account.Description before Test.stopTest() returned.

@@ -1,0 +1,58 @@
+[
+  {
+    "query": "SELECT Id, Name FROM Account WHERE Name='Upgrade parent'",
+    "totalSize": 1,
+    "done": true,
+    "columns": [
+      "Id",
+      "Name"
+    ],
+    "records": [
+      {
+        "Id": "001100000000001",
+        "Name": "Upgrade parent"
+      }
+    ]
+  },
+  {
+    "query": "SELECT Id, Name, Account__c, Weight__c FROM Parcel__c",
+    "totalSize": 1,
+    "done": true,
+    "columns": [
+      "Id",
+      "Name",
+      "Account__c",
+      "Weight__c"
+    ],
+    "records": [
+      {
+        "Account__c": "001100000000001",
+        "Id": "a0V100000000001",
+        "Name": "Sample parcel",
+        "Weight__c": "12.25"
+      }
+    ]
+  },
+  {
+    "query": "SELECT Id, DeveloperName, Marker__c FROM Route__mdt ORDER BY DeveloperName",
+    "totalSize": 2,
+    "done": true,
+    "columns": [
+      "Id",
+      "DeveloperName",
+      "Marker__c"
+    ],
+    "records": [
+      {
+        "DeveloperName": "Source",
+        "Id": "m00100000000001",
+        "Marker__c": "source route"
+      },
+      {
+        "DeveloperName": "Stored",
+        "Id": "m00000000000001",
+        "Marker__c": "from original deployment"
+      }
+    ]
+  }
+]

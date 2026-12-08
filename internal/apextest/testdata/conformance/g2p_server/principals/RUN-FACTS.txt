@@ -1,0 +1,1 @@
+Fresh Developer scratch org. SELECT Id, Name, UserType, Profile.Name FROM User ORDER BY Name. Only the authenticating user name and record identifiers normalized. No Username field is captured.

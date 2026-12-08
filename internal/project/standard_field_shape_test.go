@@ -64,3 +64,63 @@ func TestPlainDeveloperDescribeShape(t *testing.T) {
 		})
 	}
 }
+
+func TestDeveloperScratchStandardDuplicateRules(t *testing.T) {
+	for _, tc := range []struct {
+		name, definition, config string
+		want                     bool
+	}{
+		{"no shape", "", "", false},
+		{"developer", `{"edition":"Developer"}`, "", true},
+		{"developer with empty configured features", `{"edition":"Developer"}`, "org:\n  features: []\n", true},
+		{"feature-bearing Developer", `{"edition":"Developer","features":["PersonAccounts"]}`, "", false},
+		{"explicit off", `{"edition":"Developer"}`, "duplicateRules:\n  standard: off\n", false},
+		{"explicit on", "", "duplicateRules:\n  standard: on\n", true},
+		{"enterprise", `{"edition":"Enterprise"}`, "", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{}`)
+			if tc.definition != "" {
+				writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), tc.definition)
+			}
+			if tc.config != "" {
+				writeFile(t, filepath.Join(root, "glade.yml"), tc.config)
+			}
+			p, err := Load(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if p.StandardDuplicateRules != tc.want {
+				t.Fatalf("standard duplicate rules = %t, want %t", p.StandardDuplicateRules, tc.want)
+			}
+		})
+	}
+}
+
+func TestDeveloperOrdersShape(t *testing.T) {
+	for _, tc := range []struct {
+		name, definition string
+		want             string
+	}{
+		{"default", `{"edition":"Developer"}`, PlainDeveloperObjectShape},
+		{"orders", `{"edition":"Developer","settings":{"orderSettings":{"enableOrders":true}}}`, DeveloperOrdersShape},
+		{"Orders capitalized", `{"edition":"Developer","settings":{"OrderSettings":{"enableOrders":true}}}`, DeveloperOrdersShape},
+		{"member capitalized", `{"edition":"Developer","settings":{"OrderSettings":{"EnableOrders":true}}}`, ""},
+		{"orders disabled", `{"edition":"Developer","settings":{"orderSettings":{"enableOrders":false}}}`, ""},
+		{"other order setting", `{"edition":"Developer","settings":{"orderSettings":{"enableOrders":true,"enableReductionOrders":true}}}`, ""},
+		{"another edition", `{"edition":"Enterprise","settings":{"orderSettings":{"enableOrders":true}}}`, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{}`)
+			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), tc.definition)
+			features := StandardFieldPolicyFeatures(Project{Root: root})
+			for _, shape := range []string{PlainDeveloperObjectShape, DeveloperOrdersShape} {
+				if slices.Contains(features, shape) != (shape == tc.want) {
+					t.Errorf("unexpected Developer shape in %v, want %q", features, tc.want)
+				}
+			}
+		})
+	}
+}

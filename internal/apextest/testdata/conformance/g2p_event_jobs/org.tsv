@@ -1,0 +1,134 @@
+api	route	case	outcome
+65.0	istest	afterStop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/ok
+65.0	istest	newJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok
+65.0	istest	normal	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok
+65.0	istest	oldJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok
+65.0	istest	runAsUser	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok
+65.0	istest	stop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/ok
+65.0	anonymous	live	child=AP/ok/ok,finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok
+50.0	istest	afterStop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+50.0	istest	newJob	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+50.0	istest	normal	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+50.0	istest	oldJob	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+50.0	istest	runAsUser	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+50.0	istest	stop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+50.0	anonymous	live	child=AP/ok/System.DmlException,finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+51.0	istest	afterStop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+51.0	istest	newJob	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+51.0	istest	normal	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+51.0	istest	oldJob	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+51.0	istest	runAsUser	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+51.0	istest	stop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+51.0	anonymous	live	child=AP/ok/System.DmlException,finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+52.0	istest	afterStop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+52.0	istest	newJob	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+52.0	istest	normal	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+52.0	istest	oldJob	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+52.0	istest	runAsUser	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+52.0	istest	stop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+52.0	anonymous	live	child=AP/ok/System.DmlException,finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+53.0	istest	afterStop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+53.0	istest	newJob	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+53.0	istest	normal	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+53.0	istest	oldJob	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+53.0	istest	runAsUser	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+53.0	istest	stop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+53.0	anonymous	live	child=AP/ok/System.DmlException,finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+54.0	istest	afterStop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+54.0	istest	newJob	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+54.0	istest	normal	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+54.0	istest	oldJob	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+54.0	istest	runAsUser	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+54.0	istest	stop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+54.0	anonymous	live	child=AP/ok/System.DmlException,finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+55.0	istest	afterStop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+55.0	istest	newJob	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+55.0	istest	normal	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+55.0	istest	oldJob	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+55.0	istest	runAsUser	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+55.0	istest	stop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+55.0	anonymous	live	child=AP/ok/System.DmlException,finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+56.0	istest	afterStop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+56.0	istest	newJob	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+56.0	istest	normal	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+56.0	istest	oldJob	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+56.0	istest	runAsUser	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+56.0	istest	stop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+56.0	anonymous	live	child=AP/ok/System.DmlException,finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+57.0	istest	afterStop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+57.0	istest	newJob	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+57.0	istest	normal	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+57.0	istest	oldJob	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+57.0	istest	runAsUser	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+57.0	istest	stop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+57.0	anonymous	live	child=AP/ok/System.DmlException,finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+58.0	istest	afterStop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+58.0	istest	newJob	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+58.0	istest	normal	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+58.0	istest	oldJob	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+58.0	istest	runAsUser	System.AssertException: Assertion Failed: OBS|finalizer=publisher/ok/System.DmlException,future=publisher/ok/System.DmlException,queue=publisher/ok/System.DmlException,trigger=AP/ok/System.DmlException
+58.0	istest	stop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+58.0	anonymous	live	child=AP/ok/System.DmlException,finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+59.0	istest	afterStop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+59.0	istest	newJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+59.0	istest	normal	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+59.0	istest	oldJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+59.0	istest	runAsUser	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+59.0	istest	stop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+59.0	anonymous	live	child=AP/ok/System.DmlException,finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+60.0	istest	afterStop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+60.0	istest	newJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+60.0	istest	normal	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+60.0	istest	oldJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+60.0	istest	runAsUser	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+60.0	istest	stop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+60.0	anonymous	live	child=AP/ok/System.DmlException,finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+61.0	istest	afterStop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+61.0	istest	newJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+61.0	istest	normal	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+61.0	istest	oldJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+61.0	istest	runAsUser	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+61.0	istest	stop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+61.0	anonymous	live	child=AP/ok/System.DmlException,finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+62.0	istest	afterStop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+62.0	istest	newJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+62.0	istest	normal	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+62.0	istest	oldJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+62.0	istest	runAsUser	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+62.0	istest	stop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+62.0	anonymous	live	child=AP/ok/System.DmlException,finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+63.0	istest	afterStop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+63.0	istest	newJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+63.0	istest	normal	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+63.0	istest	oldJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+63.0	istest	runAsUser	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+63.0	istest	stop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+63.0	anonymous	live	child=AP/ok/System.DmlException,finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+64.0	istest	afterStop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+64.0	istest	newJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+64.0	istest	normal	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+64.0	istest	oldJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+64.0	istest	runAsUser	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+64.0	istest	stop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/System.DmlException
+64.0	anonymous	live	child=AP/ok/System.DmlException,finalizer=AP/ok/System.DmlException,future=AP/ok/System.DmlException,queue=AP/ok/System.DmlException,trigger=AP/ok/System.DmlException
+66.0	istest	afterStop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/ok
+66.0	istest	newJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok
+66.0	istest	normal	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok
+66.0	istest	oldJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok
+66.0	istest	runAsUser	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok
+66.0	istest	stop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/ok
+66.0	anonymous	live	child=AP/ok/ok,finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok
+67.0	istest	afterStop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/ok
+67.0	istest	newJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok
+67.0	istest	normal	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok
+67.0	istest	oldJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok
+67.0	istest	runAsUser	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok
+67.0	istest	stop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/ok
+67.0	anonymous	live	child=AP/ok/ok,finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok
+68.0	istest	afterStop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/ok
+68.0	istest	newJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok
+68.0	istest	normal	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok
+68.0	istest	oldJob	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok
+68.0	istest	runAsUser	System.AssertException: Assertion Failed: OBS|finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok
+68.0	istest	stop	System.AssertException: Assertion Failed: OBS|trigger=AP/ok/ok
+68.0	anonymous	live	child=AP/ok/ok,finalizer=AP/ok/ok,future=AP/ok/ok,queue=AP/ok/ok,trigger=AP/ok/ok

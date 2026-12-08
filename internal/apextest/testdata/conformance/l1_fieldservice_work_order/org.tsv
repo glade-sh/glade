@@ -23,3 +23,145 @@ standaloneNullEntryWithNoOrderPricebookSucceeds	67.0	SUCCESS			Developer scratch
 compatibleEntrySurvivesPartialInsert	67.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
 queriedProductAfterEntryUpdate	62.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, Apex @IsTest and anonymous
 queriedProductAfterEntryUpdate	67.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, Apex @IsTest and anonymous
+productDirect	50.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+productDirect	58.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+compatibleEntrySurvivesPartialInsert	51.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+entryMustBelongToOrderPricebook	51.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+firstLineWithNullEntryAndNoOrderPricebook	51.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+productDirect	51.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+productFromEntry	51.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+productNullBatch	51.0	SUCCESS			Developer scratch org, FieldService:1, Apex anonymous
+productNullBeforeProductInBatch	51.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+productRealDirect	51.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+queriedProductAfterEntryUpdate	51.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+standaloneNullEntryWithNoOrderPricebookSucceeds	51.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+compatibleEntrySurvivesPartialInsert	52.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+entryMustBelongToOrderPricebook	52.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+firstLineWithNullEntryAndNoOrderPricebook	52.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+productDirect	52.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+productFromEntry	52.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+productNullBatch	52.0	SUCCESS			Developer scratch org, FieldService:1, Apex anonymous
+productNullBeforeProductInBatch	52.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+productRealDirect	52.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+queriedProductAfterEntryUpdate	52.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+standaloneNullEntryWithNoOrderPricebookSucceeds	52.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+compatibleEntrySurvivesPartialInsert	53.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+entryMustBelongToOrderPricebook	53.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+firstLineWithNullEntryAndNoOrderPricebook	53.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+productDirect	53.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+productFromEntry	53.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+productNullBatch	53.0	SUCCESS			Developer scratch org, FieldService:1, Apex anonymous
+productNullBeforeProductInBatch	53.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+productRealDirect	53.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+queriedProductAfterEntryUpdate	53.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+standaloneNullEntryWithNoOrderPricebookSucceeds	53.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+compatibleEntrySurvivesPartialInsert	54.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+entryMustBelongToOrderPricebook	54.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+firstLineWithNullEntryAndNoOrderPricebook	54.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+productDirect	54.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+productFromEntry	54.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+productNullBatch	54.0	SUCCESS			Developer scratch org, FieldService:1, Apex anonymous
+productNullBeforeProductInBatch	54.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+productRealDirect	54.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+queriedProductAfterEntryUpdate	54.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+standaloneNullEntryWithNoOrderPricebookSucceeds	54.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+compatibleEntrySurvivesPartialInsert	55.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+entryMustBelongToOrderPricebook	55.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+firstLineWithNullEntryAndNoOrderPricebook	55.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+productDirect	55.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+productFromEntry	55.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+productNullBatch	55.0	SUCCESS			Developer scratch org, FieldService:1, Apex anonymous
+productNullBeforeProductInBatch	55.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+productRealDirect	55.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+queriedProductAfterEntryUpdate	55.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+standaloneNullEntryWithNoOrderPricebookSucceeds	55.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+compatibleEntrySurvivesPartialInsert	56.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+entryMustBelongToOrderPricebook	56.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+firstLineWithNullEntryAndNoOrderPricebook	56.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+productDirect	56.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+productFromEntry	56.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+productNullBatch	56.0	SUCCESS			Developer scratch org, FieldService:1, Apex anonymous
+productNullBeforeProductInBatch	56.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+productRealDirect	56.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+queriedProductAfterEntryUpdate	56.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+standaloneNullEntryWithNoOrderPricebookSucceeds	56.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+compatibleEntrySurvivesPartialInsert	57.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+entryMustBelongToOrderPricebook	57.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+firstLineWithNullEntryAndNoOrderPricebook	57.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+productDirect	57.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+productFromEntry	57.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+productNullBatch	57.0	SUCCESS			Developer scratch org, FieldService:1, Apex anonymous
+productNullBeforeProductInBatch	57.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+productRealDirect	57.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+queriedProductAfterEntryUpdate	57.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+standaloneNullEntryWithNoOrderPricebookSucceeds	57.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+compatibleEntrySurvivesPartialInsert	59.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+entryMustBelongToOrderPricebook	59.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+firstLineWithNullEntryAndNoOrderPricebook	59.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+productDirect	59.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+productFromEntry	59.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+productNullBatch	59.0	SUCCESS			Developer scratch org, FieldService:1, Apex anonymous
+productNullBeforeProductInBatch	59.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+productRealDirect	59.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+queriedProductAfterEntryUpdate	59.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+standaloneNullEntryWithNoOrderPricebookSucceeds	59.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+compatibleEntrySurvivesPartialInsert	60.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+entryMustBelongToOrderPricebook	60.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+firstLineWithNullEntryAndNoOrderPricebook	60.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+productDirect	60.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+productFromEntry	60.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+productNullBatch	60.0	SUCCESS			Developer scratch org, FieldService:1, Apex anonymous
+productNullBeforeProductInBatch	60.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+productRealDirect	60.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+queriedProductAfterEntryUpdate	60.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+standaloneNullEntryWithNoOrderPricebookSucceeds	60.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+compatibleEntrySurvivesPartialInsert	61.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+entryMustBelongToOrderPricebook	61.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+firstLineWithNullEntryAndNoOrderPricebook	61.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+productDirect	61.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+productFromEntry	61.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+productNullBatch	61.0	SUCCESS			Developer scratch org, FieldService:1, Apex anonymous
+productNullBeforeProductInBatch	61.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+productRealDirect	61.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+queriedProductAfterEntryUpdate	61.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+standaloneNullEntryWithNoOrderPricebookSucceeds	61.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+compatibleEntrySurvivesPartialInsert	63.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+entryMustBelongToOrderPricebook	63.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+firstLineWithNullEntryAndNoOrderPricebook	63.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+productDirect	63.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+productFromEntry	63.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+productNullBatch	63.0	SUCCESS			Developer scratch org, FieldService:1, Apex anonymous
+productNullBeforeProductInBatch	63.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+productRealDirect	63.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+queriedProductAfterEntryUpdate	63.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+standaloneNullEntryWithNoOrderPricebookSucceeds	63.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+compatibleEntrySurvivesPartialInsert	64.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+entryMustBelongToOrderPricebook	64.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+firstLineWithNullEntryAndNoOrderPricebook	64.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+productDirect	64.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+productFromEntry	64.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+productNullBatch	64.0	SUCCESS			Developer scratch org, FieldService:1, Apex anonymous
+productNullBeforeProductInBatch	64.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+productRealDirect	64.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+queriedProductAfterEntryUpdate	64.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+standaloneNullEntryWithNoOrderPricebookSucceeds	64.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+compatibleEntrySurvivesPartialInsert	65.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+entryMustBelongToOrderPricebook	65.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+firstLineWithNullEntryAndNoOrderPricebook	65.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+productDirect	65.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+productFromEntry	65.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+productNullBatch	65.0	SUCCESS			Developer scratch org, FieldService:1, Apex anonymous
+productNullBeforeProductInBatch	65.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+productRealDirect	65.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+queriedProductAfterEntryUpdate	65.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+standaloneNullEntryWithNoOrderPricebookSucceeds	65.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+compatibleEntrySurvivesPartialInsert	66.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+entryMustBelongToOrderPricebook	66.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+firstLineWithNullEntryAndNoOrderPricebook	66.0	FIELD_INTEGRITY_EXCEPTION	The pricebook entry you selected belongs to a different pricebook than the one specified on the parent work order, or the parent work order doesn’t list a pricebook. Correct the issue and try again.	PricebookEntryId	Developer scratch org, FieldService:1, Apex @IsTest
+productDirect	66.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+productFromEntry	66.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+productNullBatch	66.0	SUCCESS			Developer scratch org, FieldService:1, Apex anonymous
+productNullBeforeProductInBatch	66.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+productRealDirect	66.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex anonymous
+queriedProductAfterEntryUpdate	66.0	FIELD_INTEGRITY_EXCEPTION	The product cannot be set or updated.	Product2Id	Developer scratch org, FieldService:1, Apex @IsTest and anonymous
+standaloneNullEntryWithNoOrderPricebookSucceeds	66.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest and anonymous

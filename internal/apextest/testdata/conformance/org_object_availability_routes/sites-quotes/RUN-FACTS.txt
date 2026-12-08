@@ -1,0 +1,7 @@
+This capture records a control for existing global describe behavior.
+
+On 2026-12-03 UTC, a Developer scratch org had the Sites feature and quoteSettings.enableQuote enabled. Anonymous Apex ran the following probe through sf apex run at each API version in org.tsv. The four result columns preserve the boolean values in probe order. The scratch org was deleted and its absence verified on the Dev Hub.
+
+Map<String, Schema.SObjectType> g = Schema.getGlobalDescribe();
+System.debug('SHAPEFLAGS ' + g.containsKey('Account') + ' ' + g.containsKey('Site')
+    + ' ' + g.containsKey('Quote') + ' ' + g.containsKey('BusinessLicenseApplication'));

@@ -1,0 +1,11 @@
+{
+  "packageDirectories": [
+    {
+      "path": "force-app",
+      "default": true
+    }
+  ],
+  "name": "work-entry-probe",
+  "namespace": "",
+  "sourceApiVersion": "67.0"
+}

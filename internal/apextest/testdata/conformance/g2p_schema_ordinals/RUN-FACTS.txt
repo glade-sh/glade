@@ -1,0 +1,6 @@
+The same fresh Developer scratch org as g2p_schema_quotes ran these tests
+before enabling Quotes. The first eight rows reproduce the original saved
+runAs tests by storing String.valueOf(getRelationshipOrder()) in a list of
+String, then reporting its pipe-joined text. Empty slots are retained.
+The remaining controls exercise typed Integer conversion, JSON serialization
+and joins at each source API and report the exact delimited slot.

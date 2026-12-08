@@ -1,0 +1,1 @@
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Zip__c</fullName><label>Zip</label><deleteConstraint>SetNull</deleteConstraint><referenceTo>ProbeParent__c</referenceTo><relationshipLabel>Zip</relationshipLabel><relationshipName>ZipItems</relationshipName><type>Lookup</type></CustomField>

@@ -103,13 +103,15 @@ func (vm *VM) displayStringValue(value Value, result *Result) (Value, error) {
 		text, err := vm.displayList(value.List, result)
 		return String(text), err
 	case ValueSet:
-		text, err := vm.displaySet(describeKeySetTextOrder(value), result)
+		items, _ := setTextOrder(value.currentMapKeySet())
+		text, err := vm.displaySet(items, result)
 		return String(text), err
 	case ValueMap:
 		// Direct ordinary class values use native
 		// short names or custom toString; other map shapes retain their text.
-		parts := make([]string, 0, len(value.Map))
-		for _, key := range sortedMapKeys(value.Map) {
+		keys, truncated := mapTextKeys(value)
+		parts := make([]string, 0, len(keys)+1)
+		for _, key := range keys {
 			item := value.Map[key]
 			text := apexMapValueCollectionString(item)
 			class, source := vm.lookupClass(item.Type)
@@ -121,6 +123,9 @@ func (vm *VM) displayStringValue(value Value, result *Result) (Value, error) {
 				}
 			}
 			parts = append(parts, mapStoredKey(value, key).String()+"="+text)
+		}
+		if truncated {
+			parts = append(parts, "...")
 		}
 		return String("{" + strings.Join(parts, ", ") + "}"), nil
 	case ValueObject:
@@ -430,10 +435,16 @@ func (vm *VM) hasDeclaredOrdinaryClassFields(value Value) bool {
 // Date.valueOf(Datetime) conversion (api53_54_changes/org.tsv rows).
 const dateLeakedTimeField = "gladeDateLeakedTime"
 
+// Lightning Date arguments can carry a full UTC clock through boxing.
+const dateActionTimeField = "gladeDateActionTime"
+
 func stringValueOfDate(value Value) (string, error) {
 	text, err := platformScalarText(value, "Date")
 	if err != nil {
 		return "", err
+	}
+	if clock := value.Fields[dateActionTimeField]; clock.Kind == ValueString && strings.EqualFold(canonicalRuntimePlatformType(value.Static), "Object") {
+		return text + " " + clock.Text, nil
 	}
 	if strings.EqualFold(value.Static, "Object") {
 		return text + " 00:00:00", nil
@@ -514,6 +525,7 @@ const (
 	sobjectErrorsField                   = "__glade_errors"
 	sobjectReadOnlyField                 = "__glade_readonly"
 	sobjectEventSubscriberStorageIDField = "__glade_event_subscriber_storage_id"
+	sobjectQuerySourceIDField            = "__glade_query_source_id"
 	// Reserved internal field name; authored JSON values never grant loaded-reference authority.
 	sobjectLoadedReferencesField             = "__glade_loaded_references"
 	sobjectQueriedFieldsField                = "__glade_queried_fields"
@@ -541,7 +553,7 @@ const (
 )
 
 func isInternalSObjectField(field string) bool {
-	if field == sobjectReadOnlyChildLookupField || field == sobjectChildLookupAliasField || field == sobjectRejectChildLookupAliasField || field == sobjectPopulatedFieldsOrderField || field == sobjectEventSubscriberStorageIDField || field == sobjectPublishedEventIDField || field == jsonCapturedOwnerProjectionField || field == jsonSObjectQueryProjectionField || field == databaseAsyncLocatorField || isLexicalInstanceFieldStorage(field) {
+	if field == sobjectReadOnlyChildLookupField || field == sobjectChildLookupAliasField || field == sobjectRejectChildLookupAliasField || field == sobjectPopulatedFieldsOrderField || field == sobjectEventSubscriberStorageIDField || field == sobjectQuerySourceIDField || field == sobjectPublishedEventIDField || field == jsonCapturedOwnerProjectionField || field == jsonSObjectQueryProjectionField || field == databaseAsyncLocatorField || isLexicalInstanceFieldStorage(field) {
 		return true
 	}
 	return field == sobjectLoadedReferencesField || field == sobjectErrorsField || field == sobjectReadOnlyField || field == sobjectQueriedFieldsField || field == sobjectModifiedSinceQueryField || field == sobjectSubqueryProjectionField || field == sobjectExplicitFieldsField || field == sobjectSetFieldsField || field == sobjectUserSetFieldsField || field == sobjectDefaultedFieldsField || field == sobjectLoadedDefaultsField || field == sobjectDMLOptionsField || field == sobjectDMLAccessibleField || field == sobjectTriggerField || field == sobjectParentProjectionField || field == sobjectStrippedChildRelationshipsField || field == sobjectCloneMarkerField || field == sobjectCloneSourceIDField || field == sobjectEventOperationIDField
@@ -629,6 +641,10 @@ func newSObjectFieldMarker() Value {
 }
 
 func markExplicitSObjectField(value *Value, field string) {
+	(*VM)(nil).markExplicitSObjectField(value, field)
+}
+
+func (vm *VM) markExplicitSObjectField(value *Value, field string) {
 	if value == nil || value.Kind != ValueObject || strings.TrimSpace(field) == "" {
 		return
 	}
@@ -642,7 +658,7 @@ func markExplicitSObjectField(value *Value, field string) {
 	name := strings.ToLower(field)
 	encoded := "string:" + name
 	_, alreadyExplicit := selected.Map[encoded]
-	selected.Map[encoded] = Bool(true)
+	vm.setSObjectMarkerEntry(value, sobjectExplicitFieldsField, &selected, encoded)
 	if selected.MapKeys != nil {
 		selected.MapKeys[encoded] = String(name)
 	}
@@ -725,11 +741,34 @@ func unmarkExplicitSObjectField(value *Value, field string) {
 	value.Fields[sobjectExplicitFieldsField] = selected
 }
 
-func markSetSObjectField(value *Value, field string) {
-	markUnorderedSObjectField(value, sobjectSetFieldsField, field)
+// Each marker is a real Map in the retained record, including its first
+// insertion into the record and subsequent insertions into that same Map.
+func (vm *VM) setSObjectMarkerEntry(owner *Value, name string, marker *Value, key string) {
+	if vm != nil {
+		vm.noteHeapStaticWrite(*owner)
+		vm.noteHeapStaticWrite(*marker)
+	}
+	if vm == nil || vm.heapAccount == nil {
+		marker.Map[key] = Bool(true)
+		return
+	}
+	if old := owner.Fields[name]; old.Kind != ValueMap || old.Ref != marker.Ref {
+		vm.heapFieldChange(*owner, name, *marker)
+	}
+	vm.setHeapMapEntry(*marker, key, Bool(true))
 }
 
-func markUnorderedSObjectField(value *Value, marker, field string) {
+func (vm *VM) markAssignedSObjectField(value *Value, field string) {
+	vm.markUnorderedSObjectField(value, sobjectSetFieldsField, field)
+	vm.markUserSetSObjectField(value, field)
+	vm.markQueriedSObjectField(value, field)
+}
+
+func markSetSObjectField(value *Value, field string) {
+	(*VM)(nil).markUnorderedSObjectField(value, sobjectSetFieldsField, field)
+}
+
+func (vm *VM) markUnorderedSObjectField(value *Value, marker, field string) {
 	if value == nil || value.Kind != ValueObject || strings.TrimSpace(field) == "" {
 		return
 	}
@@ -742,7 +781,7 @@ func markUnorderedSObjectField(value *Value, marker, field string) {
 	}
 	name := strings.ToLower(field)
 	encoded := "string:" + name
-	selected.Map[encoded] = Bool(true)
+	vm.setSObjectMarkerEntry(value, marker, &selected, encoded)
 	if selected.MapKeys != nil {
 		selected.MapKeys[encoded] = String(name)
 	}
@@ -750,6 +789,10 @@ func markUnorderedSObjectField(value *Value, marker, field string) {
 }
 
 func markUserSetSObjectField(value *Value, field string) {
+	(*VM)(nil).markUserSetSObjectField(value, field)
+}
+
+func (vm *VM) markUserSetSObjectField(value *Value, field string) {
 	if value == nil || value.Kind != ValueObject || strings.TrimSpace(field) == "" {
 		return
 	}
@@ -763,17 +806,17 @@ func markUserSetSObjectField(value *Value, field string) {
 	}
 	keyValue := String(strings.ToLower(field))
 	encoded := mapKey(keyValue)
-	selected.Map[encoded] = Bool(true)
+	vm.setSObjectMarkerEntry(value, sobjectUserSetFieldsField, &selected, encoded)
 	if selected.MapKeys == nil {
 		selected.MapKeys = make(map[string]Value)
 	}
 	selected.MapKeys[encoded] = keyValue
 	value.Fields[sobjectUserSetFieldsField] = selected
-	markSObjectModifiedSinceQuery(value)
+	vm.markSObjectModifiedSinceQuery(value)
 }
 
 func markDefaultedSObjectField(value *Value, field string) {
-	markUnorderedSObjectField(value, sobjectDefaultedFieldsField, field)
+	(*VM)(nil).markUnorderedSObjectField(value, sobjectDefaultedFieldsField, field)
 }
 
 func isDefaultedSObjectField(value Value, field string) bool {
@@ -827,11 +870,14 @@ func setExplicitSObjectFieldKeeping(value *Value, field string, fieldValue Value
 	}
 	clearScaleZeroNumberDynamicInput(value, field)
 	clearSObjectFieldAliasValues(value, field, vm)
-	unmarkSObjectFieldMarker(value, sobjectDefaultedFieldsField, field)
+	vm.unmarkSObjectFieldMarker(value, sobjectDefaultedFieldsField, field)
+	if vm != nil {
+		vm.heapFieldChange(*value, field, fieldValue)
+	}
 	value.Fields[field] = fieldValue
-	markExplicitSObjectField(value, field)
+	vm.markExplicitSObjectField(value, field)
 	if fieldValue.Kind == ValueNull {
-		markNullAddressStateCountryCounterpart(value, field)
+		vm.markNullAddressStateCountryCounterpart(value, field)
 	}
 }
 
@@ -863,13 +909,14 @@ func clearSObjectFieldAliasValues(value *Value, field string, vm *VM) {
 			if keep := vm.sObjectNamespaceTwinPredicate(value, field); keep != nil && keep(candidate) {
 				continue
 			}
+			vm.heapFieldChange(*value, candidate, Value{})
 		}
 		delete(value.Fields, candidate)
-		unmarkSObjectFieldMarker(value, sobjectExplicitFieldsField, candidate)
-		unmarkSObjectFieldMarker(value, sobjectSetFieldsField, candidate)
-		unmarkSObjectFieldMarker(value, sobjectUserSetFieldsField, candidate)
-		unmarkSObjectFieldMarker(value, sobjectDefaultedFieldsField, candidate)
-		unmarkSObjectFieldMarker(value, sobjectQueriedFieldsField, candidate)
+		vm.unmarkSObjectFieldMarker(value, sobjectExplicitFieldsField, candidate)
+		vm.unmarkSObjectFieldMarker(value, sobjectSetFieldsField, candidate)
+		vm.unmarkSObjectFieldMarker(value, sobjectUserSetFieldsField, candidate)
+		vm.unmarkSObjectFieldMarker(value, sobjectDefaultedFieldsField, candidate)
+		vm.unmarkSObjectFieldMarker(value, sobjectQueriedFieldsField, candidate)
 	}
 }
 
@@ -886,6 +933,10 @@ func namespaceTokenPrefix(name string) (string, bool) {
 }
 
 func unmarkSObjectFieldMarker(value *Value, marker, field string) {
+	(*VM)(nil).unmarkSObjectFieldMarker(value, marker, field)
+}
+
+func (vm *VM) unmarkSObjectFieldMarker(value *Value, marker, field string) {
 	if value == nil || value.Fields == nil || strings.TrimSpace(field) == "" {
 		return
 	}
@@ -894,16 +945,23 @@ func unmarkSObjectFieldMarker(value *Value, marker, field string) {
 		return
 	}
 	key := mapKey(String(strings.ToLower(field)))
-	delete(selected.Map, key)
+	if vm != nil {
+		vm.deleteHeapMapEntry(selected, key)
+	} else {
+		delete(selected.Map, key)
+	}
 	delete(selected.MapKeys, key)
 	if len(selected.Map) == 0 && len(selected.Fields) == 0 {
+		if vm != nil {
+			vm.heapFieldChange(*value, marker, Value{})
+		}
 		delete(value.Fields, marker)
 		return
 	}
 	value.Fields[marker] = selected
 }
 
-func markNullAddressStateCountryCounterpart(value *Value, field string) {
+func (vm *VM) markNullAddressStateCountryCounterpart(value *Value, field string) {
 	counterpart := addressStateCountryCounterpartField(field)
 	if counterpart == "" {
 		return
@@ -911,9 +969,12 @@ func markNullAddressStateCountryCounterpart(value *Value, field string) {
 	if _, _, ok := objectFieldValue(*value, counterpart); !ok {
 		return
 	}
+	if vm != nil {
+		vm.heapFieldChange(*value, counterpart, Null)
+	}
 	value.Fields[counterpart] = Null
-	markExplicitSObjectField(value, counterpart)
-	markQueriedSObjectField(value, counterpart)
+	vm.markExplicitSObjectField(value, counterpart)
+	vm.markQueriedSObjectField(value, counterpart)
 }
 
 func addressStateCountryCounterpartField(field string) string {
@@ -971,6 +1032,10 @@ func queriedSObjectFieldsValue(objectName string, fields map[string]bool) Value 
 }
 
 func markQueriedSObjectField(value *Value, field string) {
+	(*VM)(nil).markQueriedSObjectField(value, field)
+}
+
+func (vm *VM) markQueriedSObjectField(value *Value, field string) {
 	if value == nil || value.Kind != ValueObject || value.Fields == nil || strings.TrimSpace(field) == "" {
 		return
 	}
@@ -978,7 +1043,7 @@ func markQueriedSObjectField(value *Value, field string) {
 	if !ok || selected.Kind != ValueMap {
 		return
 	}
-	selected.Map[mapKey(String(strings.ToLower(field)))] = Bool(true)
+	vm.setSObjectMarkerEntry(value, sobjectQueriedFieldsField, &selected, mapKey(String(strings.ToLower(field))))
 	value.Fields[sobjectQueriedFieldsField] = selected
 }
 
@@ -1991,6 +2056,9 @@ func (vm *VM) sObjectFieldDefinition(typeName, field string) (storage.ObjectDefi
 		return definition, storage.Field{APIName: "ChangeEventHeader", Label: "Change Event Header", Type: storage.FieldString, DisplayType: "STRING"}, true
 	}
 	if !ok || !defined {
+		if supplement := vm.capturedApexSchemaFields(objectName)[strings.ToLower(field)].StoredLookupField(); supplement != nil {
+			return definition, *supplement, true
+		}
 		if systemField, systemOK := syntheticSObjectSystemField(field); systemOK {
 			return definition, systemField, true
 		}
@@ -2156,6 +2224,10 @@ func (vm *VM) unknownSObjectFieldError(receiver Value, field string, requireDecl
 	}
 	definition = vm.describePreparedDefinition(objectName, definition)
 	if _, ok := storage.ResolveFieldName(definition, vm.Org.Namespace, field); ok {
+		return nil
+	}
+	observed := vm.capturedApexSchemaFields(objectName)[strings.ToLower(field)]
+	if observed.StoredLookupField() != nil {
 		return nil
 	}
 	// Event metadata omits the platform's

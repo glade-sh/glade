@@ -16,7 +16,6 @@ import (
 
 // recordTypeShapeKnownGaps are captured facets Glade does not reproduce yet.
 // Each must still differ; a matching facet fails as stale.
-//   - Idea/Solution infos: catalog record type shape.
 //   - whatRef*@67.0: org drift, not a Glade gap. Org A listed 85 Task/Event
 //     WhatId targets at 67.0; the tiebreak orgs (whatid_targets_tiebreak) and
 //     org D list 93, adding the eight objects that join the global describe by
@@ -33,9 +32,6 @@ var recordTypeShapeKnownGaps = map[string]bool{
 	"list_forms/refs/ContentDocumentLink.LinkedEntityId": true, "list_forms/refs/EntitySubscription.ParentId": true,
 	"list_forms/refs/Event.WhatId": true, "list_forms/refs/FeedItem.ParentId": true,
 	"list_forms/refs/Note.ParentId": true, "list_forms/refs/Topic.NetworkId": true,
-	"plain/shape/std.Idea.infos": true, "plain/shape/std.Idea.rtField": true, "plain/shape/std.Solution.infos": true,
-	"account_rt/shape/std.Idea.infos": true, "account_rt/shape/std.Idea.rtField": true, "account_rt/shape/std.Solution.infos": true,
-	"profile/shape/std.Idea.infos": true, "profile/shape/std.Idea.rtField": true, "profile/shape/std.Solution.infos": true,
 	"plain/shape/whatRefs@67.0": true, "plain/shape/whatRefCount@67.0": true, "plain/shape/whatRefInGlobal@67.0": true, "plain/shape/eventWhatRefCount@67.0": true,
 	"account_rt/shape/whatRefs@67.0": true, "account_rt/shape/whatRefCount@67.0": true, "account_rt/shape/whatRefInGlobal@67.0": true, "account_rt/shape/eventWhatRefCount@67.0": true,
 	"profile/shape/whatRefs@67.0": true, "profile/shape/whatRefCount@67.0": true, "profile/shape/whatRefInGlobal@67.0": true, "profile/shape/eventWhatRefCount@67.0": true,

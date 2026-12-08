@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "1.0",
+  "command": "test",
+  "status": "failed",
+  "exitCode": 100,
+  "summary": {
+    "total": 1,
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "compileErrors": 1,
+    "runtimeErrors": 0,
+    "unsupported": 0,
+    "errors": 1,
+    "durationMs": 172,
+    "excludedClasses": 1
+  },
+  "suggestions": [
+    "glade test --watch",
+    "glade test failed"
+  ],
+  "tests": [
+    {
+      "className": "RunnerCompileProbeTest",
+      "durationMs": 0,
+      "methodName": "readsDependency",
+      "name": "RunnerCompileProbeTest.readsDependency",
+      "problem": {
+        "type": "CompileError",
+        "message": "/work/project/force-app/main/default/classes/RunnerCompileProbeTest.cls:4:9: GLADESEMA009: Method does not exist or incorrect signature: void value() from the type RunnerDependency",
+        "stack": [
+          {
+            "symbol": "RunnerCompileProbeTest.readsDependency",
+            "file": "/work/project/force-app/main/default/classes/RunnerCompileProbeTest.cls",
+            "line": 3,
+            "column": 5
+          }
+        ]
+      },
+      "reason": "dependency-signature",
+      "selectedSourceFile": "/work/project/force-app/main/default/classes/RunnerCompileProbeTest.cls",
+      "status": "compile_error"
+    }
+  ],
+  "data": {
+    "runtimeRestApiVersion": "68.0",
+    "name": "glade test",
+    "durationMs": 172,
+    "summary": {
+      "total": 1,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "compileErrors": 1,
+      "runtimeErrors": 0,
+      "unsupported": 0,
+      "errors": 1,
+      "durationMs": 172,
+      "excludedClasses": 1
+    },
+    "suites": [
+      {
+        "name": "RunnerCompileProbeTest",
+        "cases": [
+          {
+            "className": "RunnerCompileProbeTest",
+            "methodName": "readsDependency",
+            "selectedSourceFile": "/work/project/force-app/main/default/classes/RunnerCompileProbeTest.cls",
+            "status": "compile_error",
+            "reason": "dependency-signature",
+            "problem": {
+              "type": "CompileError",
+              "message": "/work/project/force-app/main/default/classes/RunnerCompileProbeTest.cls:4:9: GLADESEMA009: Method does not exist or incorrect signature: void value() from the type RunnerDependency",
+              "stack": [
+                {
+                  "symbol": "RunnerCompileProbeTest.readsDependency",
+                  "file": "/work/project/force-app/main/default/classes/RunnerCompileProbeTest.cls",
+                  "line": 3,
+                  "column": 5
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "excludedClasses": [
+      {
+        "className": "RunnerCompileProbeTest",
+        "file": "/work/project/force-app/main/default/classes/RunnerCompileProbeTest.cls",
+        "line": 4,
+        "root": "RunnerCompileProbeTest",
+        "message": "Method does not exist or incorrect signature: void value() from the type RunnerDependency"
+      }
+    ]
+  }
+}

@@ -146,7 +146,8 @@ func TestRESTQueryOptionsNativeConformance(t *testing.T) {
 		t.Run(route+"/"+shape+"/"+row[1], func(t *testing.T) {
 			version := row[1]
 			issuedVersion := version
-			if issueAPI, continuation := strings.CutPrefix(shape, "continuation-v"); continuation {
+			issueAPI, continuation := strings.CutPrefix(shape, "continuation-v")
+			if continuation {
 				issuedVersion = issueAPI + ".0"
 			}
 			path := "/services/data/v" + issuedVersion + "/" + route + "?q=" + url.QueryEscape("SELECT Name FROM Account WHERE Name LIKE 'Fir Oracle Page %' ORDER BY Name")
@@ -160,7 +161,7 @@ func TestRESTQueryOptionsNativeConformance(t *testing.T) {
 				t.Fatalf("issuing API %s: status %d, nextRecordsUrl %q, want HTTP 200 and %q prefix",
 					issuedVersion, rec.Code, page.NextRecordsURL, nextPrefix)
 			}
-			if issuedVersion != version {
+			if continuation {
 				next := strings.Replace(page.NextRecordsURL, "/v"+issuedVersion+"/", "/v"+version+"/", 1)
 				rec = httptest.NewRecorder()
 				handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, next, nil))
@@ -223,11 +224,17 @@ func TestRESTQueryProjectionNativeConformance(t *testing.T) {
 			if rec.Code != http.StatusOK || !reflect.DeepEqual(got, want) {
 				t.Fatalf("got %d %s, native %s", rec.Code, normalized, row[5])
 			}
+			if strings.Contains(row[0], "relationship") {
+				record := restProbePage(t, rec).Records[0]
+				base := "/services/data/v" + row[1]
+				followRESTQueryLink(t, handler, record, base, "Contact")
+				followRESTQueryLink(t, handler, record["Account"].(map[string]any), base, "Account")
+			}
 		})
 	}
 }
 
-func restQueryMetadataParentHandler(t *testing.T) http.Handler {
+func restQueryMetadataParentHandler(t *testing.T) *Server {
 	t.Helper()
 	sch := schema.Schema{
 		Objects: []schema.Object{
@@ -270,6 +277,10 @@ func TestRESTQueryMetadataParentNativeConformance(t *testing.T) {
 			}
 			if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &got) != nil || len(got.Records) != 1 {
 				t.Fatalf("query: HTTP %d %s", rec.Code, rec.Body)
+			}
+			record := followRESTQueryLink(t, handler, got.Records[0], base, "TriggerStep__mdt")
+			if _, stored := handler.Org.Objects["TriggerStep__mdt"].Records[storage.ID(record["Id"].(string))]; !stored || record["DeveloperName"] != "MembershipUpdateAccountStep" {
+				t.Fatalf("GET returned metadata record %v", record)
 			}
 			var want map[string]any
 			if err := json.Unmarshal([]byte(row[5]), &want); err != nil {
@@ -314,6 +325,48 @@ func TestRESTQueryComputedMetadataAccess(t *testing.T) {
 	}
 }
 
+func followRESTQueryLink(t *testing.T, handler http.Handler, row map[string]any, base, object string) map[string]any {
+	t.Helper()
+	attrs, _ := row["attributes"].(map[string]any)
+	path, _ := attrs["url"].(string)
+	id, ok := strings.CutPrefix(path, base+"/sobjects/"+object+"/")
+	if !ok || id == "" || attrs["type"] != object {
+		t.Fatalf("invalid %s record link: %v", object, attrs)
+	}
+	rec := nativeDateRequest(handler, http.MethodGet, path, "")
+	var record map[string]any
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &record) != nil {
+		t.Fatalf("GET %s: HTTP %d %s", path, rec.Code, rec.Body)
+	}
+	assertQueryRecordShape(t, record, object, id, path)
+	return record
+}
+
+func TestRESTQueryAutomatedProcessRecordLinks(t *testing.T) {
+	org := testOrg()
+	storage.EnsureStandardObject(&org, "User")
+	handler := New(&org)
+	const query = "SELECT ProfileId, Profile.Name FROM User WHERE UserType = 'AutomatedProcess'"
+	for _, row := range restProbeRows(t, "R3G3-review-profile") {
+		route := strings.TrimSuffix(strings.TrimPrefix(row[0], "R3G3-review-profile_"), "_rest")
+		t.Run(route+"/"+row[1], func(t *testing.T) {
+			base := "/services/data/v" + row[1]
+			rows := neighborRESTQueryRows(t, handler, base, route, query)
+			seen := map[string]bool{}
+			for _, row := range rows {
+				user := followRESTQueryLink(t, handler, row, base, "User")
+				if user["ProfileId"] != row["ProfileId"] {
+					t.Errorf("linked User ProfileId = %v, query returned %v", user["ProfileId"], row["ProfileId"])
+				}
+				seen[user["Id"].(string)] = true
+			}
+			if len(rows) != 2 || len(seen) != 2 {
+				t.Fatalf("got %d users and %d distinct record links", len(rows), len(seen))
+			}
+		})
+	}
+}
+
 func TestRESTQueryAutomatedProcessProfileNativeConformance(t *testing.T) {
 	org := testOrg()
 	handler := New(&org)
@@ -354,20 +407,26 @@ func TestRESTQueryAutomatedProcessProfileNativeConformance(t *testing.T) {
 				Done      bool
 				Records   []map[string]any
 			}
+			nativeBody = strings.NewReplacer("@automated", "005000000000002", "@datacom", "005000000000003").Replace(nativeBody)
 			if err := json.Unmarshal([]byte(nativeBody), &want); err != nil {
 				t.Fatal(err)
 			}
 			if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &got) != nil {
 				t.Fatalf("query: HTTP %d %s", rec.Code, rec.Body)
 			}
-			for _, record := range got.Records {
+			seen := map[string]bool{}
+			for i, record := range got.Records {
+				user := followRESTQueryLink(t, handler, record, "/services/data/v"+api, "User")
+				seen[user["Id"].(string)] = true
 				if record["ProfileId"] == string(profileID) {
 					record["ProfileId"] = "<id>"
 				}
-				delete(record, "attributes")
+				if i < len(want.Records) && want.Records[i]["attributes"] == nil {
+					delete(record, "attributes")
+				}
 			}
-			for _, record := range want.Records {
-				delete(record, "attributes")
+			if !seen["005000000000002"] || !seen["005000000000003"] {
+				t.Fatalf("stored User links returned IDs %v", seen)
 			}
 			if !reflect.DeepEqual(got, want) {
 				t.Fatalf("Glade %#v, native %#v", got, want)

@@ -3,9 +3,11 @@ package gladecli
 import (
 	"bytes"
 	"context"
+	_ "embed"
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -136,4 +138,147 @@ func plainDescribeProbe(name, outcome string, baseline bool) string {
 		success = "System.assertEquals(1, " + call + ".size());"
 	}
 	return "try { " + success + " } catch (InvalidParameterValueException e) { System.assertEquals('" + msg + "', e.getMessage()); }\n"
+}
+
+//go:embed testdata/plain_describe_query/probe.apex
+var plainDescribeAnonymousProbe string
+
+//go:embed testdata/plain_describe_query/Probe62.cls
+var plainDescribeTestProbe string
+
+// TestPlainDescribeQueryCapturedRoutes runs the original anonymous probe and
+// the same body in its @IsTest frame. TestGlobalInventory checks key sets and sizes.
+func TestPlainDescribeQueryCapturedRoutes(t *testing.T) {
+	dir := "testdata/plain_describe_query"
+	expected := make(map[string][]string)
+	for _, cols := range readSemaNativeTSV(t, dir, "org.tsv")[1:] {
+		if cols[2] == "size" {
+			continue // Replayed by TestGlobalInventory.
+		}
+		cell := cols[0] + "/" + cols[1]
+		expected[cell] = append(expected[cell], "RESULT|"+strings.Join(cols[2:], "|"))
+	}
+	const nativeAssertion = "System.assert(false, 'BEGIN_RESULTS~' + String.join(results, '~') + '~END_RESULTS');"
+	if strings.Count(plainDescribeTestProbe, nativeAssertion) != 1 {
+		t.Fatal("missing native test assertion")
+	}
+	run := func(t *testing.T, major int, route, definition string) {
+		t.Helper()
+		api := strconv.Itoa(major) + ".0"
+		rows := expected[api+"/"+route]
+		if len(rows) != 16 {
+			t.Fatalf("native case count %d, want 16", len(rows))
+		}
+		var quoted []string
+		for _, row := range rows {
+			quoted = append(quoted, "'"+strings.NewReplacer("\\", "\\\\", "'", "\\'").Replace(row)+"'")
+		}
+		assertion := `List<String> actual = new List<String>();
+        for (String row : results) {
+            if (!row.startsWith('RESULT|size|')) actual.add(row);
+        }
+        System.assertEquals(new List<String>{` + strings.Join(quoted, ",") + `}, actual);`
+		if major == 60 {
+			assertion += `
+                Map<String, Schema.SObjectType> globals = Schema.getGlobalDescribe();
+                String eventName = 'AnalyticsTaskStatusEvent';
+                System.assertEquals(null, globals.get(eventName));
+                System.assertEquals(false, globals.containsKey(eventName));
+                for (Schema.SObjectType member : globals.values()) {
+                    System.assertNotEquals(eventName, String.valueOf(member));
+                }
+            `
+		}
+
+		saved := strings.Replace(plainDescribeTestProbe, nativeAssertion, assertion, 1)
+		runPlainDescribeSources(t, api, route, definition, plainDescribeAnonymousProbe+"\n"+assertion, saved)
+	}
+	for major := 50; major <= 68; major++ {
+		api := strconv.Itoa(major) + ".0"
+		for _, route := range []string{"anonymous", "istest"} {
+			t.Run(api+"/"+route, func(t *testing.T) { run(t, major, route, `{"edition":"Developer","features":[],"settings":{}}`) })
+		}
+	}
+	for _, route := range []string{"anonymous", "istest"} {
+		t.Run("minimal/default/"+route, func(t *testing.T) { run(t, 50, route, `{"edition":"Developer"}`) })
+	}
+}
+
+func runPlainDescribeSources(t *testing.T, api, route, definition, anonymous, saved string) {
+	t.Helper()
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), "{\"sourceApiVersion\":\""+api+"\",\"packageDirectories\":[{\"path\":\"force-app\",\"default\":true}]}")
+	writeTestFile(t, filepath.Join(root, "config/project-scratch-def.json"), definition)
+	if route == "anonymous" {
+		if err := runExec(context.Background(), []string{"--project", root, "--json", anonymous}, io.Discard); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	cls := filepath.Join(root, "force-app/main/default/classes/Probe62.cls")
+	writeTestFile(t, cls, saved)
+	writeTestFile(t, cls+"-meta.xml", "<ApexClass xmlns=\"http://soap.sforce.com/2006/04/metadata\"><apiVersion>"+api+"</apiVersion><status>Active</status></ApexClass>")
+	run := runSelectionTestInRoot(t, root, "--no-serve", "--class", "Probe62", "--method", "runProbe")
+	if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 || run.Suites[0].Cases[0].Status != "pass" {
+		t.Fatalf("expected one passing test: %v", run.Summary())
+	}
+}
+
+//go:embed testdata/plain_describe_query/analytics-task-status-event.apex
+var analyticsTaskStatusEventProbe string
+
+func TestGlobalInventory(t *testing.T) {
+	const dir = "testdata/plain_describe_query"
+	intervals := readSemaNativeTSV(t, "../vm", "plain_developer_global_keys.tsv")[1:]
+	sizes := map[string]string{}
+	for _, row := range readSemaNativeTSV(t, dir, "org.tsv")[1:] {
+		if row[2] != "size" {
+			continue
+		}
+		cell := row[0] + "/" + row[1]
+		if sizes[cell] != "" {
+			t.Fatalf("duplicate size for %s", cell)
+		}
+		sizes[cell] = row[4]
+	}
+	for major := 50; major <= 68; major++ {
+		api := strconv.Itoa(major) + ".0"
+		for i, route := range []string{"anonymous", "istest"} {
+			t.Run(api+"/"+route, func(t *testing.T) {
+				size := sizes[api+"/"+route]
+				var keys []string
+				for _, cells := range intervals {
+					for _, span := range strings.Split(cells[i+1], ",") {
+						if span == "-" {
+							continue
+						}
+						bounds := strings.Split(span, "-")
+						first, err1 := strconv.Atoi(bounds[0])
+						last, err2 := strconv.Atoi(bounds[len(bounds)-1])
+						if len(bounds) > 2 || err1 != nil || err2 != nil || first > last {
+							t.Fatalf("invalid interval %q", span)
+						}
+						if first <= major && major <= last {
+							keys = append(keys, strings.ToLower(cells[0]))
+						}
+					}
+				}
+				if strconv.Itoa(len(keys)) != size {
+					t.Fatalf("inventory has %d keys, native size is %s", len(keys), size)
+				}
+				run := func(t *testing.T, body string) {
+					t.Helper()
+					saved := "@IsTest private class Probe62 { @IsTest static void runProbe() {" + body + "} }"
+					runPlainDescribeSources(t, api, route, `{"edition":"Developer","features":[],"settings":{}}`, body, saved)
+				}
+				t.Run("keys", func(t *testing.T) {
+					run(t, `System.assert(Schema.getGlobalDescribe().keySet() == new Set<String>{'`+strings.Join(keys, "','")+`'}, 'global key set differs');`)
+				})
+				t.Run("size", func(t *testing.T) { run(t, "System.assertEquals("+size+", Schema.getGlobalDescribe().size());") })
+				if api == "62.0" {
+					t.Run("event", func(t *testing.T) { run(t, analyticsTaskStatusEventProbe) })
+				}
+			})
+		}
+	}
 }

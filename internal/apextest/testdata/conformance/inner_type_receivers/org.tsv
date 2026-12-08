@@ -225,3 +225,1924 @@ field_enum_direct_reject	62.0	anonymous	false	false	Variable is not visible: R25
 field_enum_direct_reject	62.0	isTest	false	false	Variable is not visible: R254FieldEnumBoundary.level
 field_enum_direct_reject	67.0	anonymous	false	false	Variable is not visible: R254FieldEnumBoundary.level
 field_enum_direct_reject	67.0	isTest	false	false	Variable is not visible: R254FieldEnumBoundary.level
+callable_boundary	50.0	anonymous	true	true	"""platform"""
+callable_boundary	50.0	isTest	true	true	"""platform"""
+callable_default	50.0	anonymous	true	true	"""inner"""
+callable_default	50.0	isTest	true	true	"""inner"""
+callable_direct_reject	50.0	anonymous	false	false	Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()
+callable_direct_reject	50.0	isTest	false	false	"Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call() | Dependent class is invalid and needs recompilation:
+ Class R254DirectCallable : Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()"
+callable_mixed	50.0	anonymous	true	true	"""inner"""
+callable_mixed	50.0	isTest	true	true	"""inner"""
+callable_public	50.0	anonymous	true	true	"""inner"""
+callable_public	50.0	isTest	true	true	"""inner"""
+callable_reject	50.0	anonymous	false	false	Inner types are not allowed to have inner types
+callable_reject	50.0	isTest	false	false	Class R254RejectCallable.Worker must implement the method: String R254RejectCallable.Callable.call()
+catch_boundary	50.0	anonymous	true	true	"""inner"""
+catch_boundary	50.0	isTest	true	true	"""inner"""
+catch_default	50.0	anonymous	true	true	"""inner"""
+catch_default	50.0	isTest	true	true	"""inner"""
+catch_direct_reject	50.0	anonymous	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_direct_reject	50.0	isTest	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_mixed	50.0	anonymous	true	true	"""inner"""
+catch_mixed	50.0	isTest	true	true	"""inner"""
+catch_public	50.0	anonymous	true	true	"""inner"""
+catch_public	50.0	isTest	true	true	"""inner"""
+catch_reject	50.0	anonymous	false	false	Inner types are not allowed to have inner types
+catch_reject	50.0	isTest	false	false	Exception class must extend another Exception class: R254RejectCatch.Exception | @Override specified for non-overriding method: String R254RejectCatch.Exception.getTypeName() | Identifier name is reserved: Exception
+describefieldresult_boundary	50.0	anonymous	true	true	"""true"""
+describefieldresult_boundary	50.0	isTest	true	true	"""true"""
+describefieldresult_default	50.0	anonymous	true	true	"""inner"""
+describefieldresult_default	50.0	isTest	true	true	"""inner"""
+describefieldresult_direct_reject	50.0	anonymous	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_direct_reject	50.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_mixed	50.0	anonymous	true	true	"""inner"""
+describefieldresult_mixed	50.0	isTest	true	true	"""inner"""
+describefieldresult_public	50.0	anonymous	true	true	"""inner"""
+describefieldresult_public	50.0	isTest	true	true	"""inner"""
+describefieldresult_reject	50.0	anonymous	false	false	Inner types are not allowed to have inner types
+describefieldresult_reject	50.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254RejectDescribeFieldResult.DescribeFieldResult
+duplicate_boundary	50.0	anonymous	true	true	"""false"""
+duplicate_boundary	50.0	isTest	true	true	"""false"""
+duplicate_default	50.0	anonymous	true	true	"""left:right"""
+duplicate_default	50.0	isTest	true	true	"""left:right"""
+duplicate_direct_reject	50.0	anonymous	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_direct_reject	50.0	isTest	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_mixed	50.0	anonymous	true	true	"""left:right"""
+duplicate_mixed	50.0	isTest	true	true	"""left:right"""
+duplicate_public	50.0	anonymous	true	true	"""left:right"""
+duplicate_public	50.0	isTest	true	true	"""left:right"""
+duplicate_reject	50.0	anonymous	false	false	Inner types are not allowed to have inner types
+duplicate_reject	50.0	isTest	false	false	Illegal conversion from R254RejectDuplicate.Other to R254RejectDuplicate.EventBus
+field_enum_boundary	50.0	anonymous	true	true	"""true"""
+field_enum_boundary	50.0	isTest	true	true	"""true"""
+field_enum_default	50.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_default	50.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumDefault : Illegal forward reference: level"
+field_enum_direct_reject	50.0	anonymous	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_direct_reject	50.0	isTest	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_mixed	50.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_mixed	50.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumMixed : Illegal forward reference: level"
+field_enum_public	50.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_public	50.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumPublic : Illegal forward reference: level"
+field_enum_reject	50.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_reject	50.0	isTest	false	false	Method does not exist or incorrect signature: void nope() from the type R254RejectFieldEnum.Level | Illegal forward reference: level
+map_boundary	50.0	anonymous	true	true	"""1:inner:true"""
+map_boundary	50.0	isTest	true	true	"""1:inner:true"""
+map_default	50.0	anonymous	true	true	"""1:inner:true"""
+map_default	50.0	isTest	true	true	"""1:inner:true"""
+map_direct_reject	50.0	anonymous	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_direct_reject	50.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_mixed	50.0	anonymous	true	true	"""1:inner:true"""
+map_mixed	50.0	isTest	true	true	"""1:inner:true"""
+map_public	50.0	anonymous	true	true	"""1:inner:true"""
+map_public	50.0	isTest	true	true	"""1:inner:true"""
+map_reject	50.0	anonymous	false	false	Inner types are not allowed to have inner types
+map_reject	50.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254RejectMap.Type,String>
+parameter_boundary	50.0	anonymous	true	true	"""null"""
+parameter_boundary	50.0	isTest	true	true	"""null"""
+parameter_default	50.0	anonymous	true	true	"""inner"""
+parameter_default	50.0	isTest	true	true	"""inner"""
+parameter_direct_reject	50.0	anonymous	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_direct_reject	50.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_mixed	50.0	anonymous	true	true	"""inner"""
+parameter_mixed	50.0	isTest	true	true	"""inner"""
+parameter_public	50.0	anonymous	true	true	"""inner"""
+parameter_public	50.0	isTest	true	true	"""inner"""
+parameter_reject	50.0	anonymous	false	false	Inner types are not allowed to have inner types
+parameter_reject	50.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254RejectParameter.Other) from the type R254RejectParameter
+saveresult_boundary	50.0	anonymous	true	true	"""true"""
+saveresult_boundary	50.0	isTest	true	true	"""true"""
+saveresult_default	50.0	anonymous	true	true	"""inner"""
+saveresult_default	50.0	isTest	true	true	"""inner"""
+saveresult_direct_reject	50.0	anonymous	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_direct_reject	50.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_mixed	50.0	anonymous	true	true	"""inner"""
+saveresult_mixed	50.0	isTest	true	true	"""inner"""
+saveresult_public	50.0	anonymous	true	true	"""inner"""
+saveresult_public	50.0	isTest	true	true	"""inner"""
+saveresult_reject	50.0	anonymous	false	false	Inner types are not allowed to have inner types
+saveresult_reject	50.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254RejectSaveResult.SaveResult
+schedulable_boundary	50.0	anonymous	true	true	"""platform"""
+schedulable_boundary	50.0	isTest	true	true	"""platform"""
+schedulable_default	50.0	anonymous	true	true	"""inner"""
+schedulable_default	50.0	isTest	true	true	"""inner"""
+schedulable_direct_reject	50.0	anonymous	false	false	Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()
+schedulable_direct_reject	50.0	isTest	false	false	"Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute() | Dependent class is invalid and needs recompilation:
+ Class R254DirectSchedulable : Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()"
+schedulable_mixed	50.0	anonymous	true	true	"""inner"""
+schedulable_mixed	50.0	isTest	true	true	"""inner"""
+schedulable_public	50.0	anonymous	true	true	"""inner"""
+schedulable_public	50.0	isTest	true	true	"""inner"""
+schedulable_reject	50.0	anonymous	false	false	Inner types are not allowed to have inner types
+schedulable_reject	50.0	isTest	false	false	Class R254RejectSchedulable.Worker must implement the method: String R254RejectSchedulable.Schedulable.execute()
+callable_boundary	51.0	anonymous	true	true	"""platform"""
+callable_boundary	51.0	isTest	true	true	"""platform"""
+callable_default	51.0	anonymous	true	true	"""inner"""
+callable_default	51.0	isTest	true	true	"""inner"""
+callable_direct_reject	51.0	anonymous	false	false	Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()
+callable_direct_reject	51.0	isTest	false	false	"Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call() | Dependent class is invalid and needs recompilation:
+ Class R254DirectCallable : Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()"
+callable_mixed	51.0	anonymous	true	true	"""inner"""
+callable_mixed	51.0	isTest	true	true	"""inner"""
+callable_public	51.0	anonymous	true	true	"""inner"""
+callable_public	51.0	isTest	true	true	"""inner"""
+callable_reject	51.0	anonymous	false	false	Inner types are not allowed to have inner types
+callable_reject	51.0	isTest	false	false	Class R254RejectCallable.Worker must implement the method: String R254RejectCallable.Callable.call()
+catch_boundary	51.0	anonymous	true	true	"""inner"""
+catch_boundary	51.0	isTest	true	true	"""inner"""
+catch_default	51.0	anonymous	true	true	"""inner"""
+catch_default	51.0	isTest	true	true	"""inner"""
+catch_direct_reject	51.0	anonymous	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_direct_reject	51.0	isTest	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_mixed	51.0	anonymous	true	true	"""inner"""
+catch_mixed	51.0	isTest	true	true	"""inner"""
+catch_public	51.0	anonymous	true	true	"""inner"""
+catch_public	51.0	isTest	true	true	"""inner"""
+catch_reject	51.0	anonymous	false	false	Inner types are not allowed to have inner types
+catch_reject	51.0	isTest	false	false	Exception class must extend another Exception class: R254RejectCatch.Exception | @Override specified for non-overriding method: String R254RejectCatch.Exception.getTypeName() | Identifier name is reserved: Exception
+describefieldresult_boundary	51.0	anonymous	true	true	"""true"""
+describefieldresult_boundary	51.0	isTest	true	true	"""true"""
+describefieldresult_default	51.0	anonymous	true	true	"""inner"""
+describefieldresult_default	51.0	isTest	true	true	"""inner"""
+describefieldresult_direct_reject	51.0	anonymous	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_direct_reject	51.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_mixed	51.0	anonymous	true	true	"""inner"""
+describefieldresult_mixed	51.0	isTest	true	true	"""inner"""
+describefieldresult_public	51.0	anonymous	true	true	"""inner"""
+describefieldresult_public	51.0	isTest	true	true	"""inner"""
+describefieldresult_reject	51.0	anonymous	false	false	Inner types are not allowed to have inner types
+describefieldresult_reject	51.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254RejectDescribeFieldResult.DescribeFieldResult
+duplicate_boundary	51.0	anonymous	true	true	"""false"""
+duplicate_boundary	51.0	isTest	true	true	"""false"""
+duplicate_default	51.0	anonymous	true	true	"""left:right"""
+duplicate_default	51.0	isTest	true	true	"""left:right"""
+duplicate_direct_reject	51.0	anonymous	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_direct_reject	51.0	isTest	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_mixed	51.0	anonymous	true	true	"""left:right"""
+duplicate_mixed	51.0	isTest	true	true	"""left:right"""
+duplicate_public	51.0	anonymous	true	true	"""left:right"""
+duplicate_public	51.0	isTest	true	true	"""left:right"""
+duplicate_reject	51.0	anonymous	false	false	Inner types are not allowed to have inner types
+duplicate_reject	51.0	isTest	false	false	Illegal conversion from R254RejectDuplicate.Other to R254RejectDuplicate.EventBus
+field_enum_boundary	51.0	anonymous	true	true	"""true"""
+field_enum_boundary	51.0	isTest	true	true	"""true"""
+field_enum_default	51.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_default	51.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumDefault : Illegal forward reference: level"
+field_enum_direct_reject	51.0	anonymous	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_direct_reject	51.0	isTest	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_mixed	51.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_mixed	51.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumMixed : Illegal forward reference: level"
+field_enum_public	51.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_public	51.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumPublic : Illegal forward reference: level"
+field_enum_reject	51.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_reject	51.0	isTest	false	false	Method does not exist or incorrect signature: void nope() from the type R254RejectFieldEnum.Level | Illegal forward reference: level
+map_boundary	51.0	anonymous	true	true	"""1:inner:true"""
+map_boundary	51.0	isTest	true	true	"""1:inner:true"""
+map_default	51.0	anonymous	true	true	"""1:inner:true"""
+map_default	51.0	isTest	true	true	"""1:inner:true"""
+map_direct_reject	51.0	anonymous	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_direct_reject	51.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_mixed	51.0	anonymous	true	true	"""1:inner:true"""
+map_mixed	51.0	isTest	true	true	"""1:inner:true"""
+map_public	51.0	anonymous	true	true	"""1:inner:true"""
+map_public	51.0	isTest	true	true	"""1:inner:true"""
+map_reject	51.0	anonymous	false	false	Inner types are not allowed to have inner types
+map_reject	51.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254RejectMap.Type,String>
+parameter_boundary	51.0	anonymous	true	true	"""null"""
+parameter_boundary	51.0	isTest	true	true	"""null"""
+parameter_default	51.0	anonymous	true	true	"""inner"""
+parameter_default	51.0	isTest	true	true	"""inner"""
+parameter_direct_reject	51.0	anonymous	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_direct_reject	51.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_mixed	51.0	anonymous	true	true	"""inner"""
+parameter_mixed	51.0	isTest	true	true	"""inner"""
+parameter_public	51.0	anonymous	true	true	"""inner"""
+parameter_public	51.0	isTest	true	true	"""inner"""
+parameter_reject	51.0	anonymous	false	false	Inner types are not allowed to have inner types
+parameter_reject	51.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254RejectParameter.Other) from the type R254RejectParameter
+saveresult_boundary	51.0	anonymous	true	true	"""true"""
+saveresult_boundary	51.0	isTest	true	true	"""true"""
+saveresult_default	51.0	anonymous	true	true	"""inner"""
+saveresult_default	51.0	isTest	true	true	"""inner"""
+saveresult_direct_reject	51.0	anonymous	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_direct_reject	51.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_mixed	51.0	anonymous	true	true	"""inner"""
+saveresult_mixed	51.0	isTest	true	true	"""inner"""
+saveresult_public	51.0	anonymous	true	true	"""inner"""
+saveresult_public	51.0	isTest	true	true	"""inner"""
+saveresult_reject	51.0	anonymous	false	false	Inner types are not allowed to have inner types
+saveresult_reject	51.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254RejectSaveResult.SaveResult
+schedulable_boundary	51.0	anonymous	true	true	"""platform"""
+schedulable_boundary	51.0	isTest	true	true	"""platform"""
+schedulable_default	51.0	anonymous	true	true	"""inner"""
+schedulable_default	51.0	isTest	true	true	"""inner"""
+schedulable_direct_reject	51.0	anonymous	false	false	Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()
+schedulable_direct_reject	51.0	isTest	false	false	"Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute() | Dependent class is invalid and needs recompilation:
+ Class R254DirectSchedulable : Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()"
+schedulable_mixed	51.0	anonymous	true	true	"""inner"""
+schedulable_mixed	51.0	isTest	true	true	"""inner"""
+schedulable_public	51.0	anonymous	true	true	"""inner"""
+schedulable_public	51.0	isTest	true	true	"""inner"""
+schedulable_reject	51.0	anonymous	false	false	Inner types are not allowed to have inner types
+schedulable_reject	51.0	isTest	false	false	Class R254RejectSchedulable.Worker must implement the method: String R254RejectSchedulable.Schedulable.execute()
+callable_boundary	52.0	anonymous	true	true	"""platform"""
+callable_boundary	52.0	isTest	true	true	"""platform"""
+callable_default	52.0	anonymous	true	true	"""inner"""
+callable_default	52.0	isTest	true	true	"""inner"""
+callable_direct_reject	52.0	anonymous	false	false	Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()
+callable_direct_reject	52.0	isTest	false	false	"Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call() | Dependent class is invalid and needs recompilation:
+ Class R254DirectCallable : Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()"
+callable_mixed	52.0	anonymous	true	true	"""inner"""
+callable_mixed	52.0	isTest	true	true	"""inner"""
+callable_public	52.0	anonymous	true	true	"""inner"""
+callable_public	52.0	isTest	true	true	"""inner"""
+callable_reject	52.0	anonymous	false	false	Inner types are not allowed to have inner types
+callable_reject	52.0	isTest	false	false	Class R254RejectCallable.Worker must implement the method: String R254RejectCallable.Callable.call()
+catch_boundary	52.0	anonymous	true	true	"""inner"""
+catch_boundary	52.0	isTest	true	true	"""inner"""
+catch_default	52.0	anonymous	true	true	"""inner"""
+catch_default	52.0	isTest	true	true	"""inner"""
+catch_direct_reject	52.0	anonymous	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_direct_reject	52.0	isTest	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_mixed	52.0	anonymous	true	true	"""inner"""
+catch_mixed	52.0	isTest	true	true	"""inner"""
+catch_public	52.0	anonymous	true	true	"""inner"""
+catch_public	52.0	isTest	true	true	"""inner"""
+catch_reject	52.0	anonymous	false	false	Inner types are not allowed to have inner types
+catch_reject	52.0	isTest	false	false	Exception class must extend another Exception class: R254RejectCatch.Exception | @Override specified for non-overriding method: String R254RejectCatch.Exception.getTypeName() | Identifier name is reserved: Exception
+describefieldresult_boundary	52.0	anonymous	true	true	"""true"""
+describefieldresult_boundary	52.0	isTest	true	true	"""true"""
+describefieldresult_default	52.0	anonymous	true	true	"""inner"""
+describefieldresult_default	52.0	isTest	true	true	"""inner"""
+describefieldresult_direct_reject	52.0	anonymous	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_direct_reject	52.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_mixed	52.0	anonymous	true	true	"""inner"""
+describefieldresult_mixed	52.0	isTest	true	true	"""inner"""
+describefieldresult_public	52.0	anonymous	true	true	"""inner"""
+describefieldresult_public	52.0	isTest	true	true	"""inner"""
+describefieldresult_reject	52.0	anonymous	false	false	Inner types are not allowed to have inner types
+describefieldresult_reject	52.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254RejectDescribeFieldResult.DescribeFieldResult
+duplicate_boundary	52.0	anonymous	true	true	"""false"""
+duplicate_boundary	52.0	isTest	true	true	"""false"""
+duplicate_default	52.0	anonymous	true	true	"""left:right"""
+duplicate_default	52.0	isTest	true	true	"""left:right"""
+duplicate_direct_reject	52.0	anonymous	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_direct_reject	52.0	isTest	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_mixed	52.0	anonymous	true	true	"""left:right"""
+duplicate_mixed	52.0	isTest	true	true	"""left:right"""
+duplicate_public	52.0	anonymous	true	true	"""left:right"""
+duplicate_public	52.0	isTest	true	true	"""left:right"""
+duplicate_reject	52.0	anonymous	false	false	Inner types are not allowed to have inner types
+duplicate_reject	52.0	isTest	false	false	Illegal conversion from R254RejectDuplicate.Other to R254RejectDuplicate.EventBus
+field_enum_boundary	52.0	anonymous	true	true	"""true"""
+field_enum_boundary	52.0	isTest	true	true	"""true"""
+field_enum_default	52.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_default	52.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumDefault : Illegal forward reference: level"
+field_enum_direct_reject	52.0	anonymous	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_direct_reject	52.0	isTest	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_mixed	52.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_mixed	52.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumMixed : Illegal forward reference: level"
+field_enum_public	52.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_public	52.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumPublic : Illegal forward reference: level"
+field_enum_reject	52.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_reject	52.0	isTest	false	false	Method does not exist or incorrect signature: void nope() from the type R254RejectFieldEnum.Level | Illegal forward reference: level
+map_boundary	52.0	anonymous	true	true	"""1:inner:true"""
+map_boundary	52.0	isTest	true	true	"""1:inner:true"""
+map_default	52.0	anonymous	true	true	"""1:inner:true"""
+map_default	52.0	isTest	true	true	"""1:inner:true"""
+map_direct_reject	52.0	anonymous	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_direct_reject	52.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_mixed	52.0	anonymous	true	true	"""1:inner:true"""
+map_mixed	52.0	isTest	true	true	"""1:inner:true"""
+map_public	52.0	anonymous	true	true	"""1:inner:true"""
+map_public	52.0	isTest	true	true	"""1:inner:true"""
+map_reject	52.0	anonymous	false	false	Inner types are not allowed to have inner types
+map_reject	52.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254RejectMap.Type,String>
+parameter_boundary	52.0	anonymous	true	true	"""null"""
+parameter_boundary	52.0	isTest	true	true	"""null"""
+parameter_default	52.0	anonymous	true	true	"""inner"""
+parameter_default	52.0	isTest	true	true	"""inner"""
+parameter_direct_reject	52.0	anonymous	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_direct_reject	52.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_mixed	52.0	anonymous	true	true	"""inner"""
+parameter_mixed	52.0	isTest	true	true	"""inner"""
+parameter_public	52.0	anonymous	true	true	"""inner"""
+parameter_public	52.0	isTest	true	true	"""inner"""
+parameter_reject	52.0	anonymous	false	false	Inner types are not allowed to have inner types
+parameter_reject	52.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254RejectParameter.Other) from the type R254RejectParameter
+saveresult_boundary	52.0	anonymous	true	true	"""true"""
+saveresult_boundary	52.0	isTest	true	true	"""true"""
+saveresult_default	52.0	anonymous	true	true	"""inner"""
+saveresult_default	52.0	isTest	true	true	"""inner"""
+saveresult_direct_reject	52.0	anonymous	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_direct_reject	52.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_mixed	52.0	anonymous	true	true	"""inner"""
+saveresult_mixed	52.0	isTest	true	true	"""inner"""
+saveresult_public	52.0	anonymous	true	true	"""inner"""
+saveresult_public	52.0	isTest	true	true	"""inner"""
+saveresult_reject	52.0	anonymous	false	false	Inner types are not allowed to have inner types
+saveresult_reject	52.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254RejectSaveResult.SaveResult
+schedulable_boundary	52.0	anonymous	true	true	"""platform"""
+schedulable_boundary	52.0	isTest	true	true	"""platform"""
+schedulable_default	52.0	anonymous	true	true	"""inner"""
+schedulable_default	52.0	isTest	true	true	"""inner"""
+schedulable_direct_reject	52.0	anonymous	false	false	Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()
+schedulable_direct_reject	52.0	isTest	false	false	"Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute() | Dependent class is invalid and needs recompilation:
+ Class R254DirectSchedulable : Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()"
+schedulable_mixed	52.0	anonymous	true	true	"""inner"""
+schedulable_mixed	52.0	isTest	true	true	"""inner"""
+schedulable_public	52.0	anonymous	true	true	"""inner"""
+schedulable_public	52.0	isTest	true	true	"""inner"""
+schedulable_reject	52.0	anonymous	false	false	Inner types are not allowed to have inner types
+schedulable_reject	52.0	isTest	false	false	Class R254RejectSchedulable.Worker must implement the method: String R254RejectSchedulable.Schedulable.execute()
+callable_boundary	53.0	anonymous	true	true	"""platform"""
+callable_boundary	53.0	isTest	true	true	"""platform"""
+callable_default	53.0	anonymous	true	true	"""inner"""
+callable_default	53.0	isTest	true	true	"""inner"""
+callable_direct_reject	53.0	anonymous	false	false	Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()
+callable_direct_reject	53.0	isTest	false	false	"Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call() | Dependent class is invalid and needs recompilation:
+ Class R254DirectCallable : Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()"
+callable_mixed	53.0	anonymous	true	true	"""inner"""
+callable_mixed	53.0	isTest	true	true	"""inner"""
+callable_public	53.0	anonymous	true	true	"""inner"""
+callable_public	53.0	isTest	true	true	"""inner"""
+callable_reject	53.0	anonymous	false	false	Inner types are not allowed to have inner types
+callable_reject	53.0	isTest	false	false	Class R254RejectCallable.Worker must implement the method: String R254RejectCallable.Callable.call()
+catch_boundary	53.0	anonymous	true	true	"""inner"""
+catch_boundary	53.0	isTest	true	true	"""inner"""
+catch_default	53.0	anonymous	true	true	"""inner"""
+catch_default	53.0	isTest	true	true	"""inner"""
+catch_direct_reject	53.0	anonymous	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_direct_reject	53.0	isTest	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_mixed	53.0	anonymous	true	true	"""inner"""
+catch_mixed	53.0	isTest	true	true	"""inner"""
+catch_public	53.0	anonymous	true	true	"""inner"""
+catch_public	53.0	isTest	true	true	"""inner"""
+catch_reject	53.0	anonymous	false	false	Inner types are not allowed to have inner types
+catch_reject	53.0	isTest	false	false	Exception class must extend another Exception class: R254RejectCatch.Exception | @Override specified for non-overriding method: String R254RejectCatch.Exception.getTypeName() | Identifier name is reserved: Exception
+describefieldresult_boundary	53.0	anonymous	true	true	"""true"""
+describefieldresult_boundary	53.0	isTest	true	true	"""true"""
+describefieldresult_default	53.0	anonymous	true	true	"""inner"""
+describefieldresult_default	53.0	isTest	true	true	"""inner"""
+describefieldresult_direct_reject	53.0	anonymous	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_direct_reject	53.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_mixed	53.0	anonymous	true	true	"""inner"""
+describefieldresult_mixed	53.0	isTest	true	true	"""inner"""
+describefieldresult_public	53.0	anonymous	true	true	"""inner"""
+describefieldresult_public	53.0	isTest	true	true	"""inner"""
+describefieldresult_reject	53.0	anonymous	false	false	Inner types are not allowed to have inner types
+describefieldresult_reject	53.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254RejectDescribeFieldResult.DescribeFieldResult
+duplicate_boundary	53.0	anonymous	true	true	"""false"""
+duplicate_boundary	53.0	isTest	true	true	"""false"""
+duplicate_default	53.0	anonymous	true	true	"""left:right"""
+duplicate_default	53.0	isTest	true	true	"""left:right"""
+duplicate_direct_reject	53.0	anonymous	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_direct_reject	53.0	isTest	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_mixed	53.0	anonymous	true	true	"""left:right"""
+duplicate_mixed	53.0	isTest	true	true	"""left:right"""
+duplicate_public	53.0	anonymous	true	true	"""left:right"""
+duplicate_public	53.0	isTest	true	true	"""left:right"""
+duplicate_reject	53.0	anonymous	false	false	Inner types are not allowed to have inner types
+duplicate_reject	53.0	isTest	false	false	Illegal conversion from R254RejectDuplicate.Other to R254RejectDuplicate.EventBus
+field_enum_boundary	53.0	anonymous	true	true	"""true"""
+field_enum_boundary	53.0	isTest	true	true	"""true"""
+field_enum_default	53.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_default	53.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumDefault : Illegal forward reference: level"
+field_enum_direct_reject	53.0	anonymous	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_direct_reject	53.0	isTest	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_mixed	53.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_mixed	53.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumMixed : Illegal forward reference: level"
+field_enum_public	53.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_public	53.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumPublic : Illegal forward reference: level"
+field_enum_reject	53.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_reject	53.0	isTest	false	false	Method does not exist or incorrect signature: void nope() from the type R254RejectFieldEnum.Level | Illegal forward reference: level
+map_boundary	53.0	anonymous	true	true	"""1:inner:true"""
+map_boundary	53.0	isTest	true	true	"""1:inner:true"""
+map_default	53.0	anonymous	true	true	"""1:inner:true"""
+map_default	53.0	isTest	true	true	"""1:inner:true"""
+map_direct_reject	53.0	anonymous	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_direct_reject	53.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_mixed	53.0	anonymous	true	true	"""1:inner:true"""
+map_mixed	53.0	isTest	true	true	"""1:inner:true"""
+map_public	53.0	anonymous	true	true	"""1:inner:true"""
+map_public	53.0	isTest	true	true	"""1:inner:true"""
+map_reject	53.0	anonymous	false	false	Inner types are not allowed to have inner types
+map_reject	53.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254RejectMap.Type,String>
+parameter_boundary	53.0	anonymous	true	true	"""null"""
+parameter_boundary	53.0	isTest	true	true	"""null"""
+parameter_default	53.0	anonymous	true	true	"""inner"""
+parameter_default	53.0	isTest	true	true	"""inner"""
+parameter_direct_reject	53.0	anonymous	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_direct_reject	53.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_mixed	53.0	anonymous	true	true	"""inner"""
+parameter_mixed	53.0	isTest	true	true	"""inner"""
+parameter_public	53.0	anonymous	true	true	"""inner"""
+parameter_public	53.0	isTest	true	true	"""inner"""
+parameter_reject	53.0	anonymous	false	false	Inner types are not allowed to have inner types
+parameter_reject	53.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254RejectParameter.Other) from the type R254RejectParameter
+saveresult_boundary	53.0	anonymous	true	true	"""true"""
+saveresult_boundary	53.0	isTest	true	true	"""true"""
+saveresult_default	53.0	anonymous	true	true	"""inner"""
+saveresult_default	53.0	isTest	true	true	"""inner"""
+saveresult_direct_reject	53.0	anonymous	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_direct_reject	53.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_mixed	53.0	anonymous	true	true	"""inner"""
+saveresult_mixed	53.0	isTest	true	true	"""inner"""
+saveresult_public	53.0	anonymous	true	true	"""inner"""
+saveresult_public	53.0	isTest	true	true	"""inner"""
+saveresult_reject	53.0	anonymous	false	false	Inner types are not allowed to have inner types
+saveresult_reject	53.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254RejectSaveResult.SaveResult
+schedulable_boundary	53.0	anonymous	true	true	"""platform"""
+schedulable_boundary	53.0	isTest	true	true	"""platform"""
+schedulable_default	53.0	anonymous	true	true	"""inner"""
+schedulable_default	53.0	isTest	true	true	"""inner"""
+schedulable_direct_reject	53.0	anonymous	false	false	Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()
+schedulable_direct_reject	53.0	isTest	false	false	"Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute() | Dependent class is invalid and needs recompilation:
+ Class R254DirectSchedulable : Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()"
+schedulable_mixed	53.0	anonymous	true	true	"""inner"""
+schedulable_mixed	53.0	isTest	true	true	"""inner"""
+schedulable_public	53.0	anonymous	true	true	"""inner"""
+schedulable_public	53.0	isTest	true	true	"""inner"""
+schedulable_reject	53.0	anonymous	false	false	Inner types are not allowed to have inner types
+schedulable_reject	53.0	isTest	false	false	Class R254RejectSchedulable.Worker must implement the method: String R254RejectSchedulable.Schedulable.execute()
+callable_boundary	54.0	anonymous	true	true	"""platform"""
+callable_boundary	54.0	isTest	true	true	"""platform"""
+callable_default	54.0	anonymous	true	true	"""inner"""
+callable_default	54.0	isTest	true	true	"""inner"""
+callable_direct_reject	54.0	anonymous	false	false	Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()
+callable_direct_reject	54.0	isTest	false	false	"Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call() | Dependent class is invalid and needs recompilation:
+ Class R254DirectCallable : Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()"
+callable_mixed	54.0	anonymous	true	true	"""inner"""
+callable_mixed	54.0	isTest	true	true	"""inner"""
+callable_public	54.0	anonymous	true	true	"""inner"""
+callable_public	54.0	isTest	true	true	"""inner"""
+callable_reject	54.0	anonymous	false	false	Inner types are not allowed to have inner types
+callable_reject	54.0	isTest	false	false	Class R254RejectCallable.Worker must implement the method: String R254RejectCallable.Callable.call()
+catch_boundary	54.0	anonymous	true	true	"""inner"""
+catch_boundary	54.0	isTest	true	true	"""inner"""
+catch_default	54.0	anonymous	true	true	"""inner"""
+catch_default	54.0	isTest	true	true	"""inner"""
+catch_direct_reject	54.0	anonymous	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_direct_reject	54.0	isTest	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_mixed	54.0	anonymous	true	true	"""inner"""
+catch_mixed	54.0	isTest	true	true	"""inner"""
+catch_public	54.0	anonymous	true	true	"""inner"""
+catch_public	54.0	isTest	true	true	"""inner"""
+catch_reject	54.0	anonymous	false	false	Inner types are not allowed to have inner types
+catch_reject	54.0	isTest	false	false	Exception class must extend another Exception class: R254RejectCatch.Exception | @Override specified for non-overriding method: String R254RejectCatch.Exception.getTypeName() | Identifier name is reserved: Exception
+describefieldresult_boundary	54.0	anonymous	true	true	"""true"""
+describefieldresult_boundary	54.0	isTest	true	true	"""true"""
+describefieldresult_default	54.0	anonymous	true	true	"""inner"""
+describefieldresult_default	54.0	isTest	true	true	"""inner"""
+describefieldresult_direct_reject	54.0	anonymous	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_direct_reject	54.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_mixed	54.0	anonymous	true	true	"""inner"""
+describefieldresult_mixed	54.0	isTest	true	true	"""inner"""
+describefieldresult_public	54.0	anonymous	true	true	"""inner"""
+describefieldresult_public	54.0	isTest	true	true	"""inner"""
+describefieldresult_reject	54.0	anonymous	false	false	Inner types are not allowed to have inner types
+describefieldresult_reject	54.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254RejectDescribeFieldResult.DescribeFieldResult
+duplicate_boundary	54.0	anonymous	true	true	"""false"""
+duplicate_boundary	54.0	isTest	true	true	"""false"""
+duplicate_default	54.0	anonymous	true	true	"""left:right"""
+duplicate_default	54.0	isTest	true	true	"""left:right"""
+duplicate_direct_reject	54.0	anonymous	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_direct_reject	54.0	isTest	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_mixed	54.0	anonymous	true	true	"""left:right"""
+duplicate_mixed	54.0	isTest	true	true	"""left:right"""
+duplicate_public	54.0	anonymous	true	true	"""left:right"""
+duplicate_public	54.0	isTest	true	true	"""left:right"""
+duplicate_reject	54.0	anonymous	false	false	Inner types are not allowed to have inner types
+duplicate_reject	54.0	isTest	false	false	Illegal conversion from R254RejectDuplicate.Other to R254RejectDuplicate.EventBus
+field_enum_boundary	54.0	anonymous	true	true	"""true"""
+field_enum_boundary	54.0	isTest	true	true	"""true"""
+field_enum_default	54.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_default	54.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumDefault : Illegal forward reference: level"
+field_enum_direct_reject	54.0	anonymous	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_direct_reject	54.0	isTest	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_mixed	54.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_mixed	54.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumMixed : Illegal forward reference: level"
+field_enum_public	54.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_public	54.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumPublic : Illegal forward reference: level"
+field_enum_reject	54.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_reject	54.0	isTest	false	false	Method does not exist or incorrect signature: void nope() from the type R254RejectFieldEnum.Level | Illegal forward reference: level
+map_boundary	54.0	anonymous	true	true	"""1:inner:true"""
+map_boundary	54.0	isTest	true	true	"""1:inner:true"""
+map_default	54.0	anonymous	true	true	"""1:inner:true"""
+map_default	54.0	isTest	true	true	"""1:inner:true"""
+map_direct_reject	54.0	anonymous	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_direct_reject	54.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_mixed	54.0	anonymous	true	true	"""1:inner:true"""
+map_mixed	54.0	isTest	true	true	"""1:inner:true"""
+map_public	54.0	anonymous	true	true	"""1:inner:true"""
+map_public	54.0	isTest	true	true	"""1:inner:true"""
+map_reject	54.0	anonymous	false	false	Inner types are not allowed to have inner types
+map_reject	54.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254RejectMap.Type,String>
+parameter_boundary	54.0	anonymous	true	true	"""null"""
+parameter_boundary	54.0	isTest	true	true	"""null"""
+parameter_default	54.0	anonymous	true	true	"""inner"""
+parameter_default	54.0	isTest	true	true	"""inner"""
+parameter_direct_reject	54.0	anonymous	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_direct_reject	54.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_mixed	54.0	anonymous	true	true	"""inner"""
+parameter_mixed	54.0	isTest	true	true	"""inner"""
+parameter_public	54.0	anonymous	true	true	"""inner"""
+parameter_public	54.0	isTest	true	true	"""inner"""
+parameter_reject	54.0	anonymous	false	false	Inner types are not allowed to have inner types
+parameter_reject	54.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254RejectParameter.Other) from the type R254RejectParameter
+saveresult_boundary	54.0	anonymous	true	true	"""true"""
+saveresult_boundary	54.0	isTest	true	true	"""true"""
+saveresult_default	54.0	anonymous	true	true	"""inner"""
+saveresult_default	54.0	isTest	true	true	"""inner"""
+saveresult_direct_reject	54.0	anonymous	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_direct_reject	54.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_mixed	54.0	anonymous	true	true	"""inner"""
+saveresult_mixed	54.0	isTest	true	true	"""inner"""
+saveresult_public	54.0	anonymous	true	true	"""inner"""
+saveresult_public	54.0	isTest	true	true	"""inner"""
+saveresult_reject	54.0	anonymous	false	false	Inner types are not allowed to have inner types
+saveresult_reject	54.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254RejectSaveResult.SaveResult
+schedulable_boundary	54.0	anonymous	true	true	"""platform"""
+schedulable_boundary	54.0	isTest	true	true	"""platform"""
+schedulable_default	54.0	anonymous	true	true	"""inner"""
+schedulable_default	54.0	isTest	true	true	"""inner"""
+schedulable_direct_reject	54.0	anonymous	false	false	Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()
+schedulable_direct_reject	54.0	isTest	false	false	"Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute() | Dependent class is invalid and needs recompilation:
+ Class R254DirectSchedulable : Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()"
+schedulable_mixed	54.0	anonymous	true	true	"""inner"""
+schedulable_mixed	54.0	isTest	true	true	"""inner"""
+schedulable_public	54.0	anonymous	true	true	"""inner"""
+schedulable_public	54.0	isTest	true	true	"""inner"""
+schedulable_reject	54.0	anonymous	false	false	Inner types are not allowed to have inner types
+schedulable_reject	54.0	isTest	false	false	Class R254RejectSchedulable.Worker must implement the method: String R254RejectSchedulable.Schedulable.execute()
+callable_boundary	55.0	anonymous	true	true	"""platform"""
+callable_boundary	55.0	isTest	true	true	"""platform"""
+callable_default	55.0	anonymous	true	true	"""inner"""
+callable_default	55.0	isTest	true	true	"""inner"""
+callable_direct_reject	55.0	anonymous	false	false	Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()
+callable_direct_reject	55.0	isTest	false	false	"Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call() | Dependent class is invalid and needs recompilation:
+ Class R254DirectCallable : Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()"
+callable_mixed	55.0	anonymous	true	true	"""inner"""
+callable_mixed	55.0	isTest	true	true	"""inner"""
+callable_public	55.0	anonymous	true	true	"""inner"""
+callable_public	55.0	isTest	true	true	"""inner"""
+callable_reject	55.0	anonymous	false	false	Inner types are not allowed to have inner types
+callable_reject	55.0	isTest	false	false	Class R254RejectCallable.Worker must implement the method: String R254RejectCallable.Callable.call()
+catch_boundary	55.0	anonymous	true	true	"""inner"""
+catch_boundary	55.0	isTest	true	true	"""inner"""
+catch_default	55.0	anonymous	true	true	"""inner"""
+catch_default	55.0	isTest	true	true	"""inner"""
+catch_direct_reject	55.0	anonymous	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_direct_reject	55.0	isTest	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_mixed	55.0	anonymous	true	true	"""inner"""
+catch_mixed	55.0	isTest	true	true	"""inner"""
+catch_public	55.0	anonymous	true	true	"""inner"""
+catch_public	55.0	isTest	true	true	"""inner"""
+catch_reject	55.0	anonymous	false	false	Inner types are not allowed to have inner types
+catch_reject	55.0	isTest	false	false	Exception class must extend another Exception class: R254RejectCatch.Exception | @Override specified for non-overriding method: String R254RejectCatch.Exception.getTypeName() | Identifier name is reserved: Exception
+describefieldresult_boundary	55.0	anonymous	true	true	"""true"""
+describefieldresult_boundary	55.0	isTest	true	true	"""true"""
+describefieldresult_default	55.0	anonymous	true	true	"""inner"""
+describefieldresult_default	55.0	isTest	true	true	"""inner"""
+describefieldresult_direct_reject	55.0	anonymous	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_direct_reject	55.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_mixed	55.0	anonymous	true	true	"""inner"""
+describefieldresult_mixed	55.0	isTest	true	true	"""inner"""
+describefieldresult_public	55.0	anonymous	true	true	"""inner"""
+describefieldresult_public	55.0	isTest	true	true	"""inner"""
+describefieldresult_reject	55.0	anonymous	false	false	Inner types are not allowed to have inner types
+describefieldresult_reject	55.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254RejectDescribeFieldResult.DescribeFieldResult
+duplicate_boundary	55.0	anonymous	true	true	"""false"""
+duplicate_boundary	55.0	isTest	true	true	"""false"""
+duplicate_default	55.0	anonymous	true	true	"""left:right"""
+duplicate_default	55.0	isTest	true	true	"""left:right"""
+duplicate_direct_reject	55.0	anonymous	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_direct_reject	55.0	isTest	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_mixed	55.0	anonymous	true	true	"""left:right"""
+duplicate_mixed	55.0	isTest	true	true	"""left:right"""
+duplicate_public	55.0	anonymous	true	true	"""left:right"""
+duplicate_public	55.0	isTest	true	true	"""left:right"""
+duplicate_reject	55.0	anonymous	false	false	Inner types are not allowed to have inner types
+duplicate_reject	55.0	isTest	false	false	Illegal conversion from R254RejectDuplicate.Other to R254RejectDuplicate.EventBus
+field_enum_boundary	55.0	anonymous	true	true	"""true"""
+field_enum_boundary	55.0	isTest	true	true	"""true"""
+field_enum_default	55.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_default	55.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumDefault : Illegal forward reference: level"
+field_enum_direct_reject	55.0	anonymous	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_direct_reject	55.0	isTest	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_mixed	55.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_mixed	55.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumMixed : Illegal forward reference: level"
+field_enum_public	55.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_public	55.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumPublic : Illegal forward reference: level"
+field_enum_reject	55.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_reject	55.0	isTest	false	false	Method does not exist or incorrect signature: void nope() from the type R254RejectFieldEnum.Level | Illegal forward reference: level
+map_boundary	55.0	anonymous	true	true	"""1:inner:true"""
+map_boundary	55.0	isTest	true	true	"""1:inner:true"""
+map_default	55.0	anonymous	true	true	"""1:inner:true"""
+map_default	55.0	isTest	true	true	"""1:inner:true"""
+map_direct_reject	55.0	anonymous	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_direct_reject	55.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_mixed	55.0	anonymous	true	true	"""1:inner:true"""
+map_mixed	55.0	isTest	true	true	"""1:inner:true"""
+map_public	55.0	anonymous	true	true	"""1:inner:true"""
+map_public	55.0	isTest	true	true	"""1:inner:true"""
+map_reject	55.0	anonymous	false	false	Inner types are not allowed to have inner types
+map_reject	55.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254RejectMap.Type,String>
+parameter_boundary	55.0	anonymous	true	true	"""null"""
+parameter_boundary	55.0	isTest	true	true	"""null"""
+parameter_default	55.0	anonymous	true	true	"""inner"""
+parameter_default	55.0	isTest	true	true	"""inner"""
+parameter_direct_reject	55.0	anonymous	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_direct_reject	55.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_mixed	55.0	anonymous	true	true	"""inner"""
+parameter_mixed	55.0	isTest	true	true	"""inner"""
+parameter_public	55.0	anonymous	true	true	"""inner"""
+parameter_public	55.0	isTest	true	true	"""inner"""
+parameter_reject	55.0	anonymous	false	false	Inner types are not allowed to have inner types
+parameter_reject	55.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254RejectParameter.Other) from the type R254RejectParameter
+saveresult_boundary	55.0	anonymous	true	true	"""true"""
+saveresult_boundary	55.0	isTest	true	true	"""true"""
+saveresult_default	55.0	anonymous	true	true	"""inner"""
+saveresult_default	55.0	isTest	true	true	"""inner"""
+saveresult_direct_reject	55.0	anonymous	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_direct_reject	55.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_mixed	55.0	anonymous	true	true	"""inner"""
+saveresult_mixed	55.0	isTest	true	true	"""inner"""
+saveresult_public	55.0	anonymous	true	true	"""inner"""
+saveresult_public	55.0	isTest	true	true	"""inner"""
+saveresult_reject	55.0	anonymous	false	false	Inner types are not allowed to have inner types
+saveresult_reject	55.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254RejectSaveResult.SaveResult
+schedulable_boundary	55.0	anonymous	true	true	"""platform"""
+schedulable_boundary	55.0	isTest	true	true	"""platform"""
+schedulable_default	55.0	anonymous	true	true	"""inner"""
+schedulable_default	55.0	isTest	true	true	"""inner"""
+schedulable_direct_reject	55.0	anonymous	false	false	Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()
+schedulable_direct_reject	55.0	isTest	false	false	"Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute() | Dependent class is invalid and needs recompilation:
+ Class R254DirectSchedulable : Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()"
+schedulable_mixed	55.0	anonymous	true	true	"""inner"""
+schedulable_mixed	55.0	isTest	true	true	"""inner"""
+schedulable_public	55.0	anonymous	true	true	"""inner"""
+schedulable_public	55.0	isTest	true	true	"""inner"""
+schedulable_reject	55.0	anonymous	false	false	Inner types are not allowed to have inner types
+schedulable_reject	55.0	isTest	false	false	Class R254RejectSchedulable.Worker must implement the method: String R254RejectSchedulable.Schedulable.execute()
+callable_boundary	56.0	anonymous	true	true	"""platform"""
+callable_boundary	56.0	isTest	true	true	"""platform"""
+callable_default	56.0	anonymous	true	true	"""inner"""
+callable_default	56.0	isTest	true	true	"""inner"""
+callable_direct_reject	56.0	anonymous	false	false	Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()
+callable_direct_reject	56.0	isTest	false	false	"Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call() | Dependent class is invalid and needs recompilation:
+ Class R254DirectCallable : Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()"
+callable_mixed	56.0	anonymous	true	true	"""inner"""
+callable_mixed	56.0	isTest	true	true	"""inner"""
+callable_public	56.0	anonymous	true	true	"""inner"""
+callable_public	56.0	isTest	true	true	"""inner"""
+callable_reject	56.0	anonymous	false	false	Inner types are not allowed to have inner types
+callable_reject	56.0	isTest	false	false	Class R254RejectCallable.Worker must implement the method: String R254RejectCallable.Callable.call()
+catch_boundary	56.0	anonymous	true	true	"""inner"""
+catch_boundary	56.0	isTest	true	true	"""inner"""
+catch_default	56.0	anonymous	true	true	"""inner"""
+catch_default	56.0	isTest	true	true	"""inner"""
+catch_direct_reject	56.0	anonymous	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_direct_reject	56.0	isTest	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_mixed	56.0	anonymous	true	true	"""inner"""
+catch_mixed	56.0	isTest	true	true	"""inner"""
+catch_public	56.0	anonymous	true	true	"""inner"""
+catch_public	56.0	isTest	true	true	"""inner"""
+catch_reject	56.0	anonymous	false	false	Inner types are not allowed to have inner types
+catch_reject	56.0	isTest	false	false	Exception class must extend another Exception class: R254RejectCatch.Exception | @Override specified for non-overriding method: String R254RejectCatch.Exception.getTypeName() | Identifier name is reserved: Exception
+describefieldresult_boundary	56.0	anonymous	true	true	"""true"""
+describefieldresult_boundary	56.0	isTest	true	true	"""true"""
+describefieldresult_default	56.0	anonymous	true	true	"""inner"""
+describefieldresult_default	56.0	isTest	true	true	"""inner"""
+describefieldresult_direct_reject	56.0	anonymous	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_direct_reject	56.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_mixed	56.0	anonymous	true	true	"""inner"""
+describefieldresult_mixed	56.0	isTest	true	true	"""inner"""
+describefieldresult_public	56.0	anonymous	true	true	"""inner"""
+describefieldresult_public	56.0	isTest	true	true	"""inner"""
+describefieldresult_reject	56.0	anonymous	false	false	Inner types are not allowed to have inner types
+describefieldresult_reject	56.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254RejectDescribeFieldResult.DescribeFieldResult
+duplicate_boundary	56.0	anonymous	true	true	"""false"""
+duplicate_boundary	56.0	isTest	true	true	"""false"""
+duplicate_default	56.0	anonymous	true	true	"""left:right"""
+duplicate_default	56.0	isTest	true	true	"""left:right"""
+duplicate_direct_reject	56.0	anonymous	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_direct_reject	56.0	isTest	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_mixed	56.0	anonymous	true	true	"""left:right"""
+duplicate_mixed	56.0	isTest	true	true	"""left:right"""
+duplicate_public	56.0	anonymous	true	true	"""left:right"""
+duplicate_public	56.0	isTest	true	true	"""left:right"""
+duplicate_reject	56.0	anonymous	false	false	Inner types are not allowed to have inner types
+duplicate_reject	56.0	isTest	false	false	Illegal conversion from R254RejectDuplicate.Other to R254RejectDuplicate.EventBus
+field_enum_boundary	56.0	anonymous	true	true	"""true"""
+field_enum_boundary	56.0	isTest	true	true	"""true"""
+field_enum_default	56.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_default	56.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumDefault : Illegal forward reference: level"
+field_enum_direct_reject	56.0	anonymous	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_direct_reject	56.0	isTest	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_mixed	56.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_mixed	56.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumMixed : Illegal forward reference: level"
+field_enum_public	56.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_public	56.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumPublic : Illegal forward reference: level"
+field_enum_reject	56.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_reject	56.0	isTest	false	false	Method does not exist or incorrect signature: void nope() from the type R254RejectFieldEnum.Level | Illegal forward reference: level
+map_boundary	56.0	anonymous	true	true	"""1:inner:true"""
+map_boundary	56.0	isTest	true	true	"""1:inner:true"""
+map_default	56.0	anonymous	true	true	"""1:inner:true"""
+map_default	56.0	isTest	true	true	"""1:inner:true"""
+map_direct_reject	56.0	anonymous	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_direct_reject	56.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_mixed	56.0	anonymous	true	true	"""1:inner:true"""
+map_mixed	56.0	isTest	true	true	"""1:inner:true"""
+map_public	56.0	anonymous	true	true	"""1:inner:true"""
+map_public	56.0	isTest	true	true	"""1:inner:true"""
+map_reject	56.0	anonymous	false	false	Inner types are not allowed to have inner types
+map_reject	56.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254RejectMap.Type,String>
+parameter_boundary	56.0	anonymous	true	true	"""null"""
+parameter_boundary	56.0	isTest	true	true	"""null"""
+parameter_default	56.0	anonymous	true	true	"""inner"""
+parameter_default	56.0	isTest	true	true	"""inner"""
+parameter_direct_reject	56.0	anonymous	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_direct_reject	56.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_mixed	56.0	anonymous	true	true	"""inner"""
+parameter_mixed	56.0	isTest	true	true	"""inner"""
+parameter_public	56.0	anonymous	true	true	"""inner"""
+parameter_public	56.0	isTest	true	true	"""inner"""
+parameter_reject	56.0	anonymous	false	false	Inner types are not allowed to have inner types
+parameter_reject	56.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254RejectParameter.Other) from the type R254RejectParameter
+saveresult_boundary	56.0	anonymous	true	true	"""true"""
+saveresult_boundary	56.0	isTest	true	true	"""true"""
+saveresult_default	56.0	anonymous	true	true	"""inner"""
+saveresult_default	56.0	isTest	true	true	"""inner"""
+saveresult_direct_reject	56.0	anonymous	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_direct_reject	56.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_mixed	56.0	anonymous	true	true	"""inner"""
+saveresult_mixed	56.0	isTest	true	true	"""inner"""
+saveresult_public	56.0	anonymous	true	true	"""inner"""
+saveresult_public	56.0	isTest	true	true	"""inner"""
+saveresult_reject	56.0	anonymous	false	false	Inner types are not allowed to have inner types
+saveresult_reject	56.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254RejectSaveResult.SaveResult
+schedulable_boundary	56.0	anonymous	true	true	"""platform"""
+schedulable_boundary	56.0	isTest	true	true	"""platform"""
+schedulable_default	56.0	anonymous	true	true	"""inner"""
+schedulable_default	56.0	isTest	true	true	"""inner"""
+schedulable_direct_reject	56.0	anonymous	false	false	Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()
+schedulable_direct_reject	56.0	isTest	false	false	"Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute() | Dependent class is invalid and needs recompilation:
+ Class R254DirectSchedulable : Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()"
+schedulable_mixed	56.0	anonymous	true	true	"""inner"""
+schedulable_mixed	56.0	isTest	true	true	"""inner"""
+schedulable_public	56.0	anonymous	true	true	"""inner"""
+schedulable_public	56.0	isTest	true	true	"""inner"""
+schedulable_reject	56.0	anonymous	false	false	Inner types are not allowed to have inner types
+schedulable_reject	56.0	isTest	false	false	Class R254RejectSchedulable.Worker must implement the method: String R254RejectSchedulable.Schedulable.execute()
+callable_boundary	57.0	anonymous	true	true	"""platform"""
+callable_boundary	57.0	isTest	true	true	"""platform"""
+callable_default	57.0	anonymous	true	true	"""inner"""
+callable_default	57.0	isTest	true	true	"""inner"""
+callable_direct_reject	57.0	anonymous	false	false	Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()
+callable_direct_reject	57.0	isTest	false	false	"Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call() | Dependent class is invalid and needs recompilation:
+ Class R254DirectCallable : Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()"
+callable_mixed	57.0	anonymous	true	true	"""inner"""
+callable_mixed	57.0	isTest	true	true	"""inner"""
+callable_public	57.0	anonymous	true	true	"""inner"""
+callable_public	57.0	isTest	true	true	"""inner"""
+callable_reject	57.0	anonymous	false	false	Inner types are not allowed to have inner types
+callable_reject	57.0	isTest	false	false	Class R254RejectCallable.Worker must implement the method: String R254RejectCallable.Callable.call()
+catch_boundary	57.0	anonymous	true	true	"""inner"""
+catch_boundary	57.0	isTest	true	true	"""inner"""
+catch_default	57.0	anonymous	true	true	"""inner"""
+catch_default	57.0	isTest	true	true	"""inner"""
+catch_direct_reject	57.0	anonymous	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_direct_reject	57.0	isTest	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_mixed	57.0	anonymous	true	true	"""inner"""
+catch_mixed	57.0	isTest	true	true	"""inner"""
+catch_public	57.0	anonymous	true	true	"""inner"""
+catch_public	57.0	isTest	true	true	"""inner"""
+catch_reject	57.0	anonymous	false	false	Inner types are not allowed to have inner types
+catch_reject	57.0	isTest	false	false	Exception class must extend another Exception class: R254RejectCatch.Exception | @Override specified for non-overriding method: String R254RejectCatch.Exception.getTypeName() | Identifier name is reserved: Exception
+describefieldresult_boundary	57.0	anonymous	true	true	"""true"""
+describefieldresult_boundary	57.0	isTest	true	true	"""true"""
+describefieldresult_default	57.0	anonymous	true	true	"""inner"""
+describefieldresult_default	57.0	isTest	true	true	"""inner"""
+describefieldresult_direct_reject	57.0	anonymous	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_direct_reject	57.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_mixed	57.0	anonymous	true	true	"""inner"""
+describefieldresult_mixed	57.0	isTest	true	true	"""inner"""
+describefieldresult_public	57.0	anonymous	true	true	"""inner"""
+describefieldresult_public	57.0	isTest	true	true	"""inner"""
+describefieldresult_reject	57.0	anonymous	false	false	Inner types are not allowed to have inner types
+describefieldresult_reject	57.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254RejectDescribeFieldResult.DescribeFieldResult
+duplicate_boundary	57.0	anonymous	true	true	"""false"""
+duplicate_boundary	57.0	isTest	true	true	"""false"""
+duplicate_default	57.0	anonymous	true	true	"""left:right"""
+duplicate_default	57.0	isTest	true	true	"""left:right"""
+duplicate_direct_reject	57.0	anonymous	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_direct_reject	57.0	isTest	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_mixed	57.0	anonymous	true	true	"""left:right"""
+duplicate_mixed	57.0	isTest	true	true	"""left:right"""
+duplicate_public	57.0	anonymous	true	true	"""left:right"""
+duplicate_public	57.0	isTest	true	true	"""left:right"""
+duplicate_reject	57.0	anonymous	false	false	Inner types are not allowed to have inner types
+duplicate_reject	57.0	isTest	false	false	Illegal conversion from R254RejectDuplicate.Other to R254RejectDuplicate.EventBus
+field_enum_boundary	57.0	anonymous	true	true	"""true"""
+field_enum_boundary	57.0	isTest	true	true	"""true"""
+field_enum_default	57.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_default	57.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumDefault : Illegal forward reference: level"
+field_enum_direct_reject	57.0	anonymous	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_direct_reject	57.0	isTest	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_mixed	57.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_mixed	57.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumMixed : Illegal forward reference: level"
+field_enum_public	57.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_public	57.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumPublic : Illegal forward reference: level"
+field_enum_reject	57.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_reject	57.0	isTest	false	false	Method does not exist or incorrect signature: void nope() from the type R254RejectFieldEnum.Level | Illegal forward reference: level
+map_boundary	57.0	anonymous	true	true	"""1:inner:true"""
+map_boundary	57.0	isTest	true	true	"""1:inner:true"""
+map_default	57.0	anonymous	true	true	"""1:inner:true"""
+map_default	57.0	isTest	true	true	"""1:inner:true"""
+map_direct_reject	57.0	anonymous	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_direct_reject	57.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_mixed	57.0	anonymous	true	true	"""1:inner:true"""
+map_mixed	57.0	isTest	true	true	"""1:inner:true"""
+map_public	57.0	anonymous	true	true	"""1:inner:true"""
+map_public	57.0	isTest	true	true	"""1:inner:true"""
+map_reject	57.0	anonymous	false	false	Inner types are not allowed to have inner types
+map_reject	57.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254RejectMap.Type,String>
+parameter_boundary	57.0	anonymous	true	true	"""null"""
+parameter_boundary	57.0	isTest	true	true	"""null"""
+parameter_default	57.0	anonymous	true	true	"""inner"""
+parameter_default	57.0	isTest	true	true	"""inner"""
+parameter_direct_reject	57.0	anonymous	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_direct_reject	57.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_mixed	57.0	anonymous	true	true	"""inner"""
+parameter_mixed	57.0	isTest	true	true	"""inner"""
+parameter_public	57.0	anonymous	true	true	"""inner"""
+parameter_public	57.0	isTest	true	true	"""inner"""
+parameter_reject	57.0	anonymous	false	false	Inner types are not allowed to have inner types
+parameter_reject	57.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254RejectParameter.Other) from the type R254RejectParameter
+saveresult_boundary	57.0	anonymous	true	true	"""true"""
+saveresult_boundary	57.0	isTest	true	true	"""true"""
+saveresult_default	57.0	anonymous	true	true	"""inner"""
+saveresult_default	57.0	isTest	true	true	"""inner"""
+saveresult_direct_reject	57.0	anonymous	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_direct_reject	57.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_mixed	57.0	anonymous	true	true	"""inner"""
+saveresult_mixed	57.0	isTest	true	true	"""inner"""
+saveresult_public	57.0	anonymous	true	true	"""inner"""
+saveresult_public	57.0	isTest	true	true	"""inner"""
+saveresult_reject	57.0	anonymous	false	false	Inner types are not allowed to have inner types
+saveresult_reject	57.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254RejectSaveResult.SaveResult
+schedulable_boundary	57.0	anonymous	true	true	"""platform"""
+schedulable_boundary	57.0	isTest	true	true	"""platform"""
+schedulable_default	57.0	anonymous	true	true	"""inner"""
+schedulable_default	57.0	isTest	true	true	"""inner"""
+schedulable_direct_reject	57.0	anonymous	false	false	Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()
+schedulable_direct_reject	57.0	isTest	false	false	"Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute() | Dependent class is invalid and needs recompilation:
+ Class R254DirectSchedulable : Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()"
+schedulable_mixed	57.0	anonymous	true	true	"""inner"""
+schedulable_mixed	57.0	isTest	true	true	"""inner"""
+schedulable_public	57.0	anonymous	true	true	"""inner"""
+schedulable_public	57.0	isTest	true	true	"""inner"""
+schedulable_reject	57.0	anonymous	false	false	Inner types are not allowed to have inner types
+schedulable_reject	57.0	isTest	false	false	Class R254RejectSchedulable.Worker must implement the method: String R254RejectSchedulable.Schedulable.execute()
+callable_boundary	58.0	anonymous	true	true	"""platform"""
+callable_boundary	58.0	isTest	true	true	"""platform"""
+callable_default	58.0	anonymous	true	true	"""inner"""
+callable_default	58.0	isTest	true	true	"""inner"""
+callable_direct_reject	58.0	anonymous	false	false	Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()
+callable_direct_reject	58.0	isTest	false	false	"Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call() | Dependent class is invalid and needs recompilation:
+ Class R254DirectCallable : Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()"
+callable_mixed	58.0	anonymous	true	true	"""inner"""
+callable_mixed	58.0	isTest	true	true	"""inner"""
+callable_public	58.0	anonymous	true	true	"""inner"""
+callable_public	58.0	isTest	true	true	"""inner"""
+callable_reject	58.0	anonymous	false	false	Inner types are not allowed to have inner types
+callable_reject	58.0	isTest	false	false	Class R254RejectCallable.Worker must implement the method: String R254RejectCallable.Callable.call()
+catch_boundary	58.0	anonymous	true	true	"""inner"""
+catch_boundary	58.0	isTest	true	true	"""inner"""
+catch_default	58.0	anonymous	true	true	"""inner"""
+catch_default	58.0	isTest	true	true	"""inner"""
+catch_direct_reject	58.0	anonymous	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_direct_reject	58.0	isTest	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_mixed	58.0	anonymous	true	true	"""inner"""
+catch_mixed	58.0	isTest	true	true	"""inner"""
+catch_public	58.0	anonymous	true	true	"""inner"""
+catch_public	58.0	isTest	true	true	"""inner"""
+catch_reject	58.0	anonymous	false	false	Inner types are not allowed to have inner types
+catch_reject	58.0	isTest	false	false	Exception class must extend another Exception class: R254RejectCatch.Exception | @Override specified for non-overriding method: String R254RejectCatch.Exception.getTypeName() | Identifier name is reserved: Exception
+describefieldresult_boundary	58.0	anonymous	true	true	"""true"""
+describefieldresult_boundary	58.0	isTest	true	true	"""true"""
+describefieldresult_default	58.0	anonymous	true	true	"""inner"""
+describefieldresult_default	58.0	isTest	true	true	"""inner"""
+describefieldresult_direct_reject	58.0	anonymous	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_direct_reject	58.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_mixed	58.0	anonymous	true	true	"""inner"""
+describefieldresult_mixed	58.0	isTest	true	true	"""inner"""
+describefieldresult_public	58.0	anonymous	true	true	"""inner"""
+describefieldresult_public	58.0	isTest	true	true	"""inner"""
+describefieldresult_reject	58.0	anonymous	false	false	Inner types are not allowed to have inner types
+describefieldresult_reject	58.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254RejectDescribeFieldResult.DescribeFieldResult
+duplicate_boundary	58.0	anonymous	true	true	"""false"""
+duplicate_boundary	58.0	isTest	true	true	"""false"""
+duplicate_default	58.0	anonymous	true	true	"""left:right"""
+duplicate_default	58.0	isTest	true	true	"""left:right"""
+duplicate_direct_reject	58.0	anonymous	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_direct_reject	58.0	isTest	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_mixed	58.0	anonymous	true	true	"""left:right"""
+duplicate_mixed	58.0	isTest	true	true	"""left:right"""
+duplicate_public	58.0	anonymous	true	true	"""left:right"""
+duplicate_public	58.0	isTest	true	true	"""left:right"""
+duplicate_reject	58.0	anonymous	false	false	Inner types are not allowed to have inner types
+duplicate_reject	58.0	isTest	false	false	Illegal conversion from R254RejectDuplicate.Other to R254RejectDuplicate.EventBus
+field_enum_boundary	58.0	anonymous	true	true	"""true"""
+field_enum_boundary	58.0	isTest	true	true	"""true"""
+field_enum_default	58.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_default	58.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumDefault : Illegal forward reference: level"
+field_enum_direct_reject	58.0	anonymous	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_direct_reject	58.0	isTest	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_mixed	58.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_mixed	58.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumMixed : Illegal forward reference: level"
+field_enum_public	58.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_public	58.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumPublic : Illegal forward reference: level"
+field_enum_reject	58.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_reject	58.0	isTest	false	false	Method does not exist or incorrect signature: void nope() from the type R254RejectFieldEnum.Level | Illegal forward reference: level
+map_boundary	58.0	anonymous	true	true	"""1:inner:true"""
+map_boundary	58.0	isTest	true	true	"""1:inner:true"""
+map_default	58.0	anonymous	true	true	"""1:inner:true"""
+map_default	58.0	isTest	true	true	"""1:inner:true"""
+map_direct_reject	58.0	anonymous	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_direct_reject	58.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_mixed	58.0	anonymous	true	true	"""1:inner:true"""
+map_mixed	58.0	isTest	true	true	"""1:inner:true"""
+map_public	58.0	anonymous	true	true	"""1:inner:true"""
+map_public	58.0	isTest	true	true	"""1:inner:true"""
+map_reject	58.0	anonymous	false	false	Inner types are not allowed to have inner types
+map_reject	58.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254RejectMap.Type,String>
+parameter_boundary	58.0	anonymous	true	true	"""null"""
+parameter_boundary	58.0	isTest	true	true	"""null"""
+parameter_default	58.0	anonymous	true	true	"""inner"""
+parameter_default	58.0	isTest	true	true	"""inner"""
+parameter_direct_reject	58.0	anonymous	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_direct_reject	58.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_mixed	58.0	anonymous	true	true	"""inner"""
+parameter_mixed	58.0	isTest	true	true	"""inner"""
+parameter_public	58.0	anonymous	true	true	"""inner"""
+parameter_public	58.0	isTest	true	true	"""inner"""
+parameter_reject	58.0	anonymous	false	false	Inner types are not allowed to have inner types
+parameter_reject	58.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254RejectParameter.Other) from the type R254RejectParameter
+saveresult_boundary	58.0	anonymous	true	true	"""true"""
+saveresult_boundary	58.0	isTest	true	true	"""true"""
+saveresult_default	58.0	anonymous	true	true	"""inner"""
+saveresult_default	58.0	isTest	true	true	"""inner"""
+saveresult_direct_reject	58.0	anonymous	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_direct_reject	58.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_mixed	58.0	anonymous	true	true	"""inner"""
+saveresult_mixed	58.0	isTest	true	true	"""inner"""
+saveresult_public	58.0	anonymous	true	true	"""inner"""
+saveresult_public	58.0	isTest	true	true	"""inner"""
+saveresult_reject	58.0	anonymous	false	false	Inner types are not allowed to have inner types
+saveresult_reject	58.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254RejectSaveResult.SaveResult
+schedulable_boundary	58.0	anonymous	true	true	"""platform"""
+schedulable_boundary	58.0	isTest	true	true	"""platform"""
+schedulable_default	58.0	anonymous	true	true	"""inner"""
+schedulable_default	58.0	isTest	true	true	"""inner"""
+schedulable_direct_reject	58.0	anonymous	false	false	Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()
+schedulable_direct_reject	58.0	isTest	false	false	"Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute() | Dependent class is invalid and needs recompilation:
+ Class R254DirectSchedulable : Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()"
+schedulable_mixed	58.0	anonymous	true	true	"""inner"""
+schedulable_mixed	58.0	isTest	true	true	"""inner"""
+schedulable_public	58.0	anonymous	true	true	"""inner"""
+schedulable_public	58.0	isTest	true	true	"""inner"""
+schedulable_reject	58.0	anonymous	false	false	Inner types are not allowed to have inner types
+schedulable_reject	58.0	isTest	false	false	Class R254RejectSchedulable.Worker must implement the method: String R254RejectSchedulable.Schedulable.execute()
+callable_boundary	59.0	anonymous	true	true	"""platform"""
+callable_boundary	59.0	isTest	true	true	"""platform"""
+callable_default	59.0	anonymous	true	true	"""inner"""
+callable_default	59.0	isTest	true	true	"""inner"""
+callable_direct_reject	59.0	anonymous	false	false	Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()
+callable_direct_reject	59.0	isTest	false	false	"Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call() | Dependent class is invalid and needs recompilation:
+ Class R254DirectCallable : Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()"
+callable_mixed	59.0	anonymous	true	true	"""inner"""
+callable_mixed	59.0	isTest	true	true	"""inner"""
+callable_public	59.0	anonymous	true	true	"""inner"""
+callable_public	59.0	isTest	true	true	"""inner"""
+callable_reject	59.0	anonymous	false	false	Inner types are not allowed to have inner types
+callable_reject	59.0	isTest	false	false	Class R254RejectCallable.Worker must implement the method: String R254RejectCallable.Callable.call()
+catch_boundary	59.0	anonymous	true	true	"""inner"""
+catch_boundary	59.0	isTest	true	true	"""inner"""
+catch_default	59.0	anonymous	true	true	"""inner"""
+catch_default	59.0	isTest	true	true	"""inner"""
+catch_direct_reject	59.0	anonymous	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_direct_reject	59.0	isTest	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_mixed	59.0	anonymous	true	true	"""inner"""
+catch_mixed	59.0	isTest	true	true	"""inner"""
+catch_public	59.0	anonymous	true	true	"""inner"""
+catch_public	59.0	isTest	true	true	"""inner"""
+catch_reject	59.0	anonymous	false	false	Inner types are not allowed to have inner types
+catch_reject	59.0	isTest	false	false	Exception class must extend another Exception class: R254RejectCatch.Exception | @Override specified for non-overriding method: String R254RejectCatch.Exception.getTypeName() | Identifier name is reserved: Exception
+describefieldresult_boundary	59.0	anonymous	true	true	"""true"""
+describefieldresult_boundary	59.0	isTest	true	true	"""true"""
+describefieldresult_default	59.0	anonymous	true	true	"""inner"""
+describefieldresult_default	59.0	isTest	true	true	"""inner"""
+describefieldresult_direct_reject	59.0	anonymous	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_direct_reject	59.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_mixed	59.0	anonymous	true	true	"""inner"""
+describefieldresult_mixed	59.0	isTest	true	true	"""inner"""
+describefieldresult_public	59.0	anonymous	true	true	"""inner"""
+describefieldresult_public	59.0	isTest	true	true	"""inner"""
+describefieldresult_reject	59.0	anonymous	false	false	Inner types are not allowed to have inner types
+describefieldresult_reject	59.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254RejectDescribeFieldResult.DescribeFieldResult
+duplicate_boundary	59.0	anonymous	true	true	"""false"""
+duplicate_boundary	59.0	isTest	true	true	"""false"""
+duplicate_default	59.0	anonymous	true	true	"""left:right"""
+duplicate_default	59.0	isTest	true	true	"""left:right"""
+duplicate_direct_reject	59.0	anonymous	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_direct_reject	59.0	isTest	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_mixed	59.0	anonymous	true	true	"""left:right"""
+duplicate_mixed	59.0	isTest	true	true	"""left:right"""
+duplicate_public	59.0	anonymous	true	true	"""left:right"""
+duplicate_public	59.0	isTest	true	true	"""left:right"""
+duplicate_reject	59.0	anonymous	false	false	Inner types are not allowed to have inner types
+duplicate_reject	59.0	isTest	false	false	Illegal conversion from R254RejectDuplicate.Other to R254RejectDuplicate.EventBus
+field_enum_boundary	59.0	anonymous	true	true	"""true"""
+field_enum_boundary	59.0	isTest	true	true	"""true"""
+field_enum_default	59.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_default	59.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumDefault : Illegal forward reference: level"
+field_enum_direct_reject	59.0	anonymous	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_direct_reject	59.0	isTest	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_mixed	59.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_mixed	59.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumMixed : Illegal forward reference: level"
+field_enum_public	59.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_public	59.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumPublic : Illegal forward reference: level"
+field_enum_reject	59.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_reject	59.0	isTest	false	false	Method does not exist or incorrect signature: void nope() from the type R254RejectFieldEnum.Level | Illegal forward reference: level
+map_boundary	59.0	anonymous	true	true	"""1:inner:true"""
+map_boundary	59.0	isTest	true	true	"""1:inner:true"""
+map_default	59.0	anonymous	true	true	"""1:inner:true"""
+map_default	59.0	isTest	true	true	"""1:inner:true"""
+map_direct_reject	59.0	anonymous	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_direct_reject	59.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_mixed	59.0	anonymous	true	true	"""1:inner:true"""
+map_mixed	59.0	isTest	true	true	"""1:inner:true"""
+map_public	59.0	anonymous	true	true	"""1:inner:true"""
+map_public	59.0	isTest	true	true	"""1:inner:true"""
+map_reject	59.0	anonymous	false	false	Inner types are not allowed to have inner types
+map_reject	59.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254RejectMap.Type,String>
+parameter_boundary	59.0	anonymous	true	true	"""null"""
+parameter_boundary	59.0	isTest	true	true	"""null"""
+parameter_default	59.0	anonymous	true	true	"""inner"""
+parameter_default	59.0	isTest	true	true	"""inner"""
+parameter_direct_reject	59.0	anonymous	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_direct_reject	59.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_mixed	59.0	anonymous	true	true	"""inner"""
+parameter_mixed	59.0	isTest	true	true	"""inner"""
+parameter_public	59.0	anonymous	true	true	"""inner"""
+parameter_public	59.0	isTest	true	true	"""inner"""
+parameter_reject	59.0	anonymous	false	false	Inner types are not allowed to have inner types
+parameter_reject	59.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254RejectParameter.Other) from the type R254RejectParameter
+saveresult_boundary	59.0	anonymous	true	true	"""true"""
+saveresult_boundary	59.0	isTest	true	true	"""true"""
+saveresult_default	59.0	anonymous	true	true	"""inner"""
+saveresult_default	59.0	isTest	true	true	"""inner"""
+saveresult_direct_reject	59.0	anonymous	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_direct_reject	59.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_mixed	59.0	anonymous	true	true	"""inner"""
+saveresult_mixed	59.0	isTest	true	true	"""inner"""
+saveresult_public	59.0	anonymous	true	true	"""inner"""
+saveresult_public	59.0	isTest	true	true	"""inner"""
+saveresult_reject	59.0	anonymous	false	false	Inner types are not allowed to have inner types
+saveresult_reject	59.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254RejectSaveResult.SaveResult
+schedulable_boundary	59.0	anonymous	true	true	"""platform"""
+schedulable_boundary	59.0	isTest	true	true	"""platform"""
+schedulable_default	59.0	anonymous	true	true	"""inner"""
+schedulable_default	59.0	isTest	true	true	"""inner"""
+schedulable_direct_reject	59.0	anonymous	false	false	Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()
+schedulable_direct_reject	59.0	isTest	false	false	"Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute() | Dependent class is invalid and needs recompilation:
+ Class R254DirectSchedulable : Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()"
+schedulable_mixed	59.0	anonymous	true	true	"""inner"""
+schedulable_mixed	59.0	isTest	true	true	"""inner"""
+schedulable_public	59.0	anonymous	true	true	"""inner"""
+schedulable_public	59.0	isTest	true	true	"""inner"""
+schedulable_reject	59.0	anonymous	false	false	Inner types are not allowed to have inner types
+schedulable_reject	59.0	isTest	false	false	Class R254RejectSchedulable.Worker must implement the method: String R254RejectSchedulable.Schedulable.execute()
+callable_boundary	60.0	anonymous	true	true	"""platform"""
+callable_boundary	60.0	isTest	true	true	"""platform"""
+callable_default	60.0	anonymous	true	true	"""inner"""
+callable_default	60.0	isTest	true	true	"""inner"""
+callable_direct_reject	60.0	anonymous	false	false	Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()
+callable_direct_reject	60.0	isTest	false	false	"Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call() | Dependent class is invalid and needs recompilation:
+ Class R254DirectCallable : Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()"
+callable_mixed	60.0	anonymous	true	true	"""inner"""
+callable_mixed	60.0	isTest	true	true	"""inner"""
+callable_public	60.0	anonymous	true	true	"""inner"""
+callable_public	60.0	isTest	true	true	"""inner"""
+callable_reject	60.0	anonymous	false	false	Inner types are not allowed to have inner types
+callable_reject	60.0	isTest	false	false	Class R254RejectCallable.Worker must implement the method: String R254RejectCallable.Callable.call()
+catch_boundary	60.0	anonymous	true	true	"""inner"""
+catch_boundary	60.0	isTest	true	true	"""inner"""
+catch_default	60.0	anonymous	true	true	"""inner"""
+catch_default	60.0	isTest	true	true	"""inner"""
+catch_direct_reject	60.0	anonymous	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_direct_reject	60.0	isTest	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_mixed	60.0	anonymous	true	true	"""inner"""
+catch_mixed	60.0	isTest	true	true	"""inner"""
+catch_public	60.0	anonymous	true	true	"""inner"""
+catch_public	60.0	isTest	true	true	"""inner"""
+catch_reject	60.0	anonymous	false	false	Inner types are not allowed to have inner types
+catch_reject	60.0	isTest	false	false	Exception class must extend another Exception class: R254RejectCatch.Exception | @Override specified for non-overriding method: String R254RejectCatch.Exception.getTypeName() | Identifier name is reserved: Exception
+describefieldresult_boundary	60.0	anonymous	true	true	"""true"""
+describefieldresult_boundary	60.0	isTest	true	true	"""true"""
+describefieldresult_default	60.0	anonymous	true	true	"""inner"""
+describefieldresult_default	60.0	isTest	true	true	"""inner"""
+describefieldresult_direct_reject	60.0	anonymous	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_direct_reject	60.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_mixed	60.0	anonymous	true	true	"""inner"""
+describefieldresult_mixed	60.0	isTest	true	true	"""inner"""
+describefieldresult_public	60.0	anonymous	true	true	"""inner"""
+describefieldresult_public	60.0	isTest	true	true	"""inner"""
+describefieldresult_reject	60.0	anonymous	false	false	Inner types are not allowed to have inner types
+describefieldresult_reject	60.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254RejectDescribeFieldResult.DescribeFieldResult
+duplicate_boundary	60.0	anonymous	true	true	"""false"""
+duplicate_boundary	60.0	isTest	true	true	"""false"""
+duplicate_default	60.0	anonymous	true	true	"""left:right"""
+duplicate_default	60.0	isTest	true	true	"""left:right"""
+duplicate_direct_reject	60.0	anonymous	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_direct_reject	60.0	isTest	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_mixed	60.0	anonymous	true	true	"""left:right"""
+duplicate_mixed	60.0	isTest	true	true	"""left:right"""
+duplicate_public	60.0	anonymous	true	true	"""left:right"""
+duplicate_public	60.0	isTest	true	true	"""left:right"""
+duplicate_reject	60.0	anonymous	false	false	Inner types are not allowed to have inner types
+duplicate_reject	60.0	isTest	false	false	Illegal conversion from R254RejectDuplicate.Other to R254RejectDuplicate.EventBus
+field_enum_boundary	60.0	anonymous	true	true	"""true"""
+field_enum_boundary	60.0	isTest	true	true	"""true"""
+field_enum_default	60.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_default	60.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumDefault : Illegal forward reference: level"
+field_enum_direct_reject	60.0	anonymous	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_direct_reject	60.0	isTest	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_mixed	60.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_mixed	60.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumMixed : Illegal forward reference: level"
+field_enum_public	60.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_public	60.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumPublic : Illegal forward reference: level"
+field_enum_reject	60.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_reject	60.0	isTest	false	false	Method does not exist or incorrect signature: void nope() from the type R254RejectFieldEnum.Level | Illegal forward reference: level
+map_boundary	60.0	anonymous	true	true	"""1:inner:true"""
+map_boundary	60.0	isTest	true	true	"""1:inner:true"""
+map_default	60.0	anonymous	true	true	"""1:inner:true"""
+map_default	60.0	isTest	true	true	"""1:inner:true"""
+map_direct_reject	60.0	anonymous	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_direct_reject	60.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_mixed	60.0	anonymous	true	true	"""1:inner:true"""
+map_mixed	60.0	isTest	true	true	"""1:inner:true"""
+map_public	60.0	anonymous	true	true	"""1:inner:true"""
+map_public	60.0	isTest	true	true	"""1:inner:true"""
+map_reject	60.0	anonymous	false	false	Inner types are not allowed to have inner types
+map_reject	60.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254RejectMap.Type,String>
+parameter_boundary	60.0	anonymous	true	true	"""null"""
+parameter_boundary	60.0	isTest	true	true	"""null"""
+parameter_default	60.0	anonymous	true	true	"""inner"""
+parameter_default	60.0	isTest	true	true	"""inner"""
+parameter_direct_reject	60.0	anonymous	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_direct_reject	60.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_mixed	60.0	anonymous	true	true	"""inner"""
+parameter_mixed	60.0	isTest	true	true	"""inner"""
+parameter_public	60.0	anonymous	true	true	"""inner"""
+parameter_public	60.0	isTest	true	true	"""inner"""
+parameter_reject	60.0	anonymous	false	false	Inner types are not allowed to have inner types
+parameter_reject	60.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254RejectParameter.Other) from the type R254RejectParameter
+saveresult_boundary	60.0	anonymous	true	true	"""true"""
+saveresult_boundary	60.0	isTest	true	true	"""true"""
+saveresult_default	60.0	anonymous	true	true	"""inner"""
+saveresult_default	60.0	isTest	true	true	"""inner"""
+saveresult_direct_reject	60.0	anonymous	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_direct_reject	60.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_mixed	60.0	anonymous	true	true	"""inner"""
+saveresult_mixed	60.0	isTest	true	true	"""inner"""
+saveresult_public	60.0	anonymous	true	true	"""inner"""
+saveresult_public	60.0	isTest	true	true	"""inner"""
+saveresult_reject	60.0	anonymous	false	false	Inner types are not allowed to have inner types
+saveresult_reject	60.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254RejectSaveResult.SaveResult
+schedulable_boundary	60.0	anonymous	true	true	"""platform"""
+schedulable_boundary	60.0	isTest	true	true	"""platform"""
+schedulable_default	60.0	anonymous	true	true	"""inner"""
+schedulable_default	60.0	isTest	true	true	"""inner"""
+schedulable_direct_reject	60.0	anonymous	false	false	Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()
+schedulable_direct_reject	60.0	isTest	false	false	"Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute() | Dependent class is invalid and needs recompilation:
+ Class R254DirectSchedulable : Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()"
+schedulable_mixed	60.0	anonymous	true	true	"""inner"""
+schedulable_mixed	60.0	isTest	true	true	"""inner"""
+schedulable_public	60.0	anonymous	true	true	"""inner"""
+schedulable_public	60.0	isTest	true	true	"""inner"""
+schedulable_reject	60.0	anonymous	false	false	Inner types are not allowed to have inner types
+schedulable_reject	60.0	isTest	false	false	Class R254RejectSchedulable.Worker must implement the method: String R254RejectSchedulable.Schedulable.execute()
+callable_boundary	61.0	anonymous	true	true	"""platform"""
+callable_boundary	61.0	isTest	true	true	"""platform"""
+callable_default	61.0	anonymous	true	true	"""inner"""
+callable_default	61.0	isTest	true	true	"""inner"""
+callable_direct_reject	61.0	anonymous	false	false	Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()
+callable_direct_reject	61.0	isTest	false	false	"Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call() | Dependent class is invalid and needs recompilation:
+ Class R254DirectCallable : Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()"
+callable_mixed	61.0	anonymous	true	true	"""inner"""
+callable_mixed	61.0	isTest	true	true	"""inner"""
+callable_public	61.0	anonymous	true	true	"""inner"""
+callable_public	61.0	isTest	true	true	"""inner"""
+callable_reject	61.0	anonymous	false	false	Inner types are not allowed to have inner types
+callable_reject	61.0	isTest	false	false	Class R254RejectCallable.Worker must implement the method: String R254RejectCallable.Callable.call()
+catch_boundary	61.0	anonymous	true	true	"""inner"""
+catch_boundary	61.0	isTest	true	true	"""inner"""
+catch_default	61.0	anonymous	true	true	"""inner"""
+catch_default	61.0	isTest	true	true	"""inner"""
+catch_direct_reject	61.0	anonymous	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_direct_reject	61.0	isTest	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_mixed	61.0	anonymous	true	true	"""inner"""
+catch_mixed	61.0	isTest	true	true	"""inner"""
+catch_public	61.0	anonymous	true	true	"""inner"""
+catch_public	61.0	isTest	true	true	"""inner"""
+catch_reject	61.0	anonymous	false	false	Inner types are not allowed to have inner types
+catch_reject	61.0	isTest	false	false	Exception class must extend another Exception class: R254RejectCatch.Exception | @Override specified for non-overriding method: String R254RejectCatch.Exception.getTypeName() | Identifier name is reserved: Exception
+describefieldresult_boundary	61.0	anonymous	true	true	"""true"""
+describefieldresult_boundary	61.0	isTest	true	true	"""true"""
+describefieldresult_default	61.0	anonymous	true	true	"""inner"""
+describefieldresult_default	61.0	isTest	true	true	"""inner"""
+describefieldresult_direct_reject	61.0	anonymous	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_direct_reject	61.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_mixed	61.0	anonymous	true	true	"""inner"""
+describefieldresult_mixed	61.0	isTest	true	true	"""inner"""
+describefieldresult_public	61.0	anonymous	true	true	"""inner"""
+describefieldresult_public	61.0	isTest	true	true	"""inner"""
+describefieldresult_reject	61.0	anonymous	false	false	Inner types are not allowed to have inner types
+describefieldresult_reject	61.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254RejectDescribeFieldResult.DescribeFieldResult
+duplicate_boundary	61.0	anonymous	true	true	"""false"""
+duplicate_boundary	61.0	isTest	true	true	"""false"""
+duplicate_default	61.0	anonymous	true	true	"""left:right"""
+duplicate_default	61.0	isTest	true	true	"""left:right"""
+duplicate_direct_reject	61.0	anonymous	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_direct_reject	61.0	isTest	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_mixed	61.0	anonymous	true	true	"""left:right"""
+duplicate_mixed	61.0	isTest	true	true	"""left:right"""
+duplicate_public	61.0	anonymous	true	true	"""left:right"""
+duplicate_public	61.0	isTest	true	true	"""left:right"""
+duplicate_reject	61.0	anonymous	false	false	Inner types are not allowed to have inner types
+duplicate_reject	61.0	isTest	false	false	Illegal conversion from R254RejectDuplicate.Other to R254RejectDuplicate.EventBus
+field_enum_boundary	61.0	anonymous	true	true	"""true"""
+field_enum_boundary	61.0	isTest	true	true	"""true"""
+field_enum_default	61.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_default	61.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumDefault : Illegal forward reference: level"
+field_enum_direct_reject	61.0	anonymous	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_direct_reject	61.0	isTest	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_mixed	61.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_mixed	61.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumMixed : Illegal forward reference: level"
+field_enum_public	61.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_public	61.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumPublic : Illegal forward reference: level"
+field_enum_reject	61.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_reject	61.0	isTest	false	false	Method does not exist or incorrect signature: void nope() from the type R254RejectFieldEnum.Level | Illegal forward reference: level
+map_boundary	61.0	anonymous	true	true	"""1:inner:true"""
+map_boundary	61.0	isTest	true	true	"""1:inner:true"""
+map_default	61.0	anonymous	true	true	"""1:inner:true"""
+map_default	61.0	isTest	true	true	"""1:inner:true"""
+map_direct_reject	61.0	anonymous	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_direct_reject	61.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_mixed	61.0	anonymous	true	true	"""1:inner:true"""
+map_mixed	61.0	isTest	true	true	"""1:inner:true"""
+map_public	61.0	anonymous	true	true	"""1:inner:true"""
+map_public	61.0	isTest	true	true	"""1:inner:true"""
+map_reject	61.0	anonymous	false	false	Inner types are not allowed to have inner types
+map_reject	61.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254RejectMap.Type,String>
+parameter_boundary	61.0	anonymous	true	true	"""null"""
+parameter_boundary	61.0	isTest	true	true	"""null"""
+parameter_default	61.0	anonymous	true	true	"""inner"""
+parameter_default	61.0	isTest	true	true	"""inner"""
+parameter_direct_reject	61.0	anonymous	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_direct_reject	61.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_mixed	61.0	anonymous	true	true	"""inner"""
+parameter_mixed	61.0	isTest	true	true	"""inner"""
+parameter_public	61.0	anonymous	true	true	"""inner"""
+parameter_public	61.0	isTest	true	true	"""inner"""
+parameter_reject	61.0	anonymous	false	false	Inner types are not allowed to have inner types
+parameter_reject	61.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254RejectParameter.Other) from the type R254RejectParameter
+saveresult_boundary	61.0	anonymous	true	true	"""true"""
+saveresult_boundary	61.0	isTest	true	true	"""true"""
+saveresult_default	61.0	anonymous	true	true	"""inner"""
+saveresult_default	61.0	isTest	true	true	"""inner"""
+saveresult_direct_reject	61.0	anonymous	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_direct_reject	61.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_mixed	61.0	anonymous	true	true	"""inner"""
+saveresult_mixed	61.0	isTest	true	true	"""inner"""
+saveresult_public	61.0	anonymous	true	true	"""inner"""
+saveresult_public	61.0	isTest	true	true	"""inner"""
+saveresult_reject	61.0	anonymous	false	false	Inner types are not allowed to have inner types
+saveresult_reject	61.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254RejectSaveResult.SaveResult
+schedulable_boundary	61.0	anonymous	true	true	"""platform"""
+schedulable_boundary	61.0	isTest	true	true	"""platform"""
+schedulable_default	61.0	anonymous	true	true	"""inner"""
+schedulable_default	61.0	isTest	true	true	"""inner"""
+schedulable_direct_reject	61.0	anonymous	false	false	Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()
+schedulable_direct_reject	61.0	isTest	false	false	"Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute() | Dependent class is invalid and needs recompilation:
+ Class R254DirectSchedulable : Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()"
+schedulable_mixed	61.0	anonymous	true	true	"""inner"""
+schedulable_mixed	61.0	isTest	true	true	"""inner"""
+schedulable_public	61.0	anonymous	true	true	"""inner"""
+schedulable_public	61.0	isTest	true	true	"""inner"""
+schedulable_reject	61.0	anonymous	false	false	Inner types are not allowed to have inner types
+schedulable_reject	61.0	isTest	false	false	Class R254RejectSchedulable.Worker must implement the method: String R254RejectSchedulable.Schedulable.execute()
+callable_boundary	63.0	anonymous	true	true	"""platform"""
+callable_boundary	63.0	isTest	true	true	"""platform"""
+callable_default	63.0	anonymous	true	true	"""inner"""
+callable_default	63.0	isTest	true	true	"""inner"""
+callable_direct_reject	63.0	anonymous	false	false	Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()
+callable_direct_reject	63.0	isTest	false	false	"Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call() | Dependent class is invalid and needs recompilation:
+ Class R254DirectCallable : Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()"
+callable_mixed	63.0	anonymous	true	true	"""inner"""
+callable_mixed	63.0	isTest	true	true	"""inner"""
+callable_public	63.0	anonymous	true	true	"""inner"""
+callable_public	63.0	isTest	true	true	"""inner"""
+callable_reject	63.0	anonymous	false	false	Inner types are not allowed to have inner types
+callable_reject	63.0	isTest	false	false	Class R254RejectCallable.Worker must implement the method: String R254RejectCallable.Callable.call()
+catch_boundary	63.0	anonymous	true	true	"""inner"""
+catch_boundary	63.0	isTest	true	true	"""inner"""
+catch_default	63.0	anonymous	true	true	"""inner"""
+catch_default	63.0	isTest	true	true	"""inner"""
+catch_direct_reject	63.0	anonymous	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_direct_reject	63.0	isTest	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_mixed	63.0	anonymous	true	true	"""inner"""
+catch_mixed	63.0	isTest	true	true	"""inner"""
+catch_public	63.0	anonymous	true	true	"""inner"""
+catch_public	63.0	isTest	true	true	"""inner"""
+catch_reject	63.0	anonymous	false	false	Inner types are not allowed to have inner types
+catch_reject	63.0	isTest	false	false	Exception class must extend another Exception class: R254RejectCatch.Exception | @Override specified for non-overriding method: String R254RejectCatch.Exception.getTypeName() | Identifier name is reserved: Exception
+describefieldresult_boundary	63.0	anonymous	true	true	"""true"""
+describefieldresult_boundary	63.0	isTest	true	true	"""true"""
+describefieldresult_default	63.0	anonymous	true	true	"""inner"""
+describefieldresult_default	63.0	isTest	true	true	"""inner"""
+describefieldresult_direct_reject	63.0	anonymous	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_direct_reject	63.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_mixed	63.0	anonymous	true	true	"""inner"""
+describefieldresult_mixed	63.0	isTest	true	true	"""inner"""
+describefieldresult_public	63.0	anonymous	true	true	"""inner"""
+describefieldresult_public	63.0	isTest	true	true	"""inner"""
+describefieldresult_reject	63.0	anonymous	false	false	Inner types are not allowed to have inner types
+describefieldresult_reject	63.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254RejectDescribeFieldResult.DescribeFieldResult
+duplicate_boundary	63.0	anonymous	true	true	"""false"""
+duplicate_boundary	63.0	isTest	true	true	"""false"""
+duplicate_default	63.0	anonymous	true	true	"""left:right"""
+duplicate_default	63.0	isTest	true	true	"""left:right"""
+duplicate_direct_reject	63.0	anonymous	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_direct_reject	63.0	isTest	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_mixed	63.0	anonymous	true	true	"""left:right"""
+duplicate_mixed	63.0	isTest	true	true	"""left:right"""
+duplicate_public	63.0	anonymous	true	true	"""left:right"""
+duplicate_public	63.0	isTest	true	true	"""left:right"""
+duplicate_reject	63.0	anonymous	false	false	Inner types are not allowed to have inner types
+duplicate_reject	63.0	isTest	false	false	Illegal conversion from R254RejectDuplicate.Other to R254RejectDuplicate.EventBus
+field_enum_boundary	63.0	anonymous	true	true	"""true"""
+field_enum_boundary	63.0	isTest	true	true	"""true"""
+field_enum_default	63.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_default	63.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumDefault : Illegal forward reference: level"
+field_enum_direct_reject	63.0	anonymous	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_direct_reject	63.0	isTest	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_mixed	63.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_mixed	63.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumMixed : Illegal forward reference: level"
+field_enum_public	63.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_public	63.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumPublic : Illegal forward reference: level"
+field_enum_reject	63.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_reject	63.0	isTest	false	false	Method does not exist or incorrect signature: void nope() from the type R254RejectFieldEnum.Level | Illegal forward reference: level
+map_boundary	63.0	anonymous	true	true	"""1:inner:true"""
+map_boundary	63.0	isTest	true	true	"""1:inner:true"""
+map_default	63.0	anonymous	true	true	"""1:inner:true"""
+map_default	63.0	isTest	true	true	"""1:inner:true"""
+map_direct_reject	63.0	anonymous	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_direct_reject	63.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_mixed	63.0	anonymous	true	true	"""1:inner:true"""
+map_mixed	63.0	isTest	true	true	"""1:inner:true"""
+map_public	63.0	anonymous	true	true	"""1:inner:true"""
+map_public	63.0	isTest	true	true	"""1:inner:true"""
+map_reject	63.0	anonymous	false	false	Inner types are not allowed to have inner types
+map_reject	63.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254RejectMap.Type,String>
+parameter_boundary	63.0	anonymous	true	true	"""null"""
+parameter_boundary	63.0	isTest	true	true	"""null"""
+parameter_default	63.0	anonymous	true	true	"""inner"""
+parameter_default	63.0	isTest	true	true	"""inner"""
+parameter_direct_reject	63.0	anonymous	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_direct_reject	63.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_mixed	63.0	anonymous	true	true	"""inner"""
+parameter_mixed	63.0	isTest	true	true	"""inner"""
+parameter_public	63.0	anonymous	true	true	"""inner"""
+parameter_public	63.0	isTest	true	true	"""inner"""
+parameter_reject	63.0	anonymous	false	false	Inner types are not allowed to have inner types
+parameter_reject	63.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254RejectParameter.Other) from the type R254RejectParameter
+saveresult_boundary	63.0	anonymous	true	true	"""true"""
+saveresult_boundary	63.0	isTest	true	true	"""true"""
+saveresult_default	63.0	anonymous	true	true	"""inner"""
+saveresult_default	63.0	isTest	true	true	"""inner"""
+saveresult_direct_reject	63.0	anonymous	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_direct_reject	63.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_mixed	63.0	anonymous	true	true	"""inner"""
+saveresult_mixed	63.0	isTest	true	true	"""inner"""
+saveresult_public	63.0	anonymous	true	true	"""inner"""
+saveresult_public	63.0	isTest	true	true	"""inner"""
+saveresult_reject	63.0	anonymous	false	false	Inner types are not allowed to have inner types
+saveresult_reject	63.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254RejectSaveResult.SaveResult
+schedulable_boundary	63.0	anonymous	true	true	"""platform"""
+schedulable_boundary	63.0	isTest	true	true	"""platform"""
+schedulable_default	63.0	anonymous	true	true	"""inner"""
+schedulable_default	63.0	isTest	true	true	"""inner"""
+schedulable_direct_reject	63.0	anonymous	false	false	Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()
+schedulable_direct_reject	63.0	isTest	false	false	"Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute() | Dependent class is invalid and needs recompilation:
+ Class R254DirectSchedulable : Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()"
+schedulable_mixed	63.0	anonymous	true	true	"""inner"""
+schedulable_mixed	63.0	isTest	true	true	"""inner"""
+schedulable_public	63.0	anonymous	true	true	"""inner"""
+schedulable_public	63.0	isTest	true	true	"""inner"""
+schedulable_reject	63.0	anonymous	false	false	Inner types are not allowed to have inner types
+schedulable_reject	63.0	isTest	false	false	Class R254RejectSchedulable.Worker must implement the method: String R254RejectSchedulable.Schedulable.execute()
+callable_boundary	64.0	anonymous	true	true	"""platform"""
+callable_boundary	64.0	isTest	true	true	"""platform"""
+callable_default	64.0	anonymous	true	true	"""inner"""
+callable_default	64.0	isTest	true	true	"""inner"""
+callable_direct_reject	64.0	anonymous	false	false	Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()
+callable_direct_reject	64.0	isTest	false	false	"Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call() | Dependent class is invalid and needs recompilation:
+ Class R254DirectCallable : Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()"
+callable_mixed	64.0	anonymous	true	true	"""inner"""
+callable_mixed	64.0	isTest	true	true	"""inner"""
+callable_public	64.0	anonymous	true	true	"""inner"""
+callable_public	64.0	isTest	true	true	"""inner"""
+callable_reject	64.0	anonymous	false	false	Inner types are not allowed to have inner types
+callable_reject	64.0	isTest	false	false	Class R254RejectCallable.Worker must implement the method: String R254RejectCallable.Callable.call()
+catch_boundary	64.0	anonymous	true	true	"""inner"""
+catch_boundary	64.0	isTest	true	true	"""inner"""
+catch_default	64.0	anonymous	true	true	"""inner"""
+catch_default	64.0	isTest	true	true	"""inner"""
+catch_direct_reject	64.0	anonymous	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_direct_reject	64.0	isTest	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_mixed	64.0	anonymous	true	true	"""inner"""
+catch_mixed	64.0	isTest	true	true	"""inner"""
+catch_public	64.0	anonymous	true	true	"""inner"""
+catch_public	64.0	isTest	true	true	"""inner"""
+catch_reject	64.0	anonymous	false	false	Inner types are not allowed to have inner types
+catch_reject	64.0	isTest	false	false	Exception class must extend another Exception class: R254RejectCatch.Exception | @Override specified for non-overriding method: String R254RejectCatch.Exception.getTypeName() | Identifier name is reserved: Exception
+describefieldresult_boundary	64.0	anonymous	true	true	"""true"""
+describefieldresult_boundary	64.0	isTest	true	true	"""true"""
+describefieldresult_default	64.0	anonymous	true	true	"""inner"""
+describefieldresult_default	64.0	isTest	true	true	"""inner"""
+describefieldresult_direct_reject	64.0	anonymous	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_direct_reject	64.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_mixed	64.0	anonymous	true	true	"""inner"""
+describefieldresult_mixed	64.0	isTest	true	true	"""inner"""
+describefieldresult_public	64.0	anonymous	true	true	"""inner"""
+describefieldresult_public	64.0	isTest	true	true	"""inner"""
+describefieldresult_reject	64.0	anonymous	false	false	Inner types are not allowed to have inner types
+describefieldresult_reject	64.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254RejectDescribeFieldResult.DescribeFieldResult
+duplicate_boundary	64.0	anonymous	true	true	"""false"""
+duplicate_boundary	64.0	isTest	true	true	"""false"""
+duplicate_default	64.0	anonymous	true	true	"""left:right"""
+duplicate_default	64.0	isTest	true	true	"""left:right"""
+duplicate_direct_reject	64.0	anonymous	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_direct_reject	64.0	isTest	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_mixed	64.0	anonymous	true	true	"""left:right"""
+duplicate_mixed	64.0	isTest	true	true	"""left:right"""
+duplicate_public	64.0	anonymous	true	true	"""left:right"""
+duplicate_public	64.0	isTest	true	true	"""left:right"""
+duplicate_reject	64.0	anonymous	false	false	Inner types are not allowed to have inner types
+duplicate_reject	64.0	isTest	false	false	Illegal conversion from R254RejectDuplicate.Other to R254RejectDuplicate.EventBus
+field_enum_boundary	64.0	anonymous	true	true	"""true"""
+field_enum_boundary	64.0	isTest	true	true	"""true"""
+field_enum_default	64.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_default	64.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumDefault : Illegal forward reference: level"
+field_enum_direct_reject	64.0	anonymous	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_direct_reject	64.0	isTest	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_mixed	64.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_mixed	64.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumMixed : Illegal forward reference: level"
+field_enum_public	64.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_public	64.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumPublic : Illegal forward reference: level"
+field_enum_reject	64.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_reject	64.0	isTest	false	false	Method does not exist or incorrect signature: void nope() from the type R254RejectFieldEnum.Level | Illegal forward reference: level
+map_boundary	64.0	anonymous	true	true	"""1:inner:true"""
+map_boundary	64.0	isTest	true	true	"""1:inner:true"""
+map_default	64.0	anonymous	true	true	"""1:inner:true"""
+map_default	64.0	isTest	true	true	"""1:inner:true"""
+map_direct_reject	64.0	anonymous	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_direct_reject	64.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_mixed	64.0	anonymous	true	true	"""1:inner:true"""
+map_mixed	64.0	isTest	true	true	"""1:inner:true"""
+map_public	64.0	anonymous	true	true	"""1:inner:true"""
+map_public	64.0	isTest	true	true	"""1:inner:true"""
+map_reject	64.0	anonymous	false	false	Inner types are not allowed to have inner types
+map_reject	64.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254RejectMap.Type,String>
+parameter_boundary	64.0	anonymous	true	true	"""null"""
+parameter_boundary	64.0	isTest	true	true	"""null"""
+parameter_default	64.0	anonymous	true	true	"""inner"""
+parameter_default	64.0	isTest	true	true	"""inner"""
+parameter_direct_reject	64.0	anonymous	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_direct_reject	64.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_mixed	64.0	anonymous	true	true	"""inner"""
+parameter_mixed	64.0	isTest	true	true	"""inner"""
+parameter_public	64.0	anonymous	true	true	"""inner"""
+parameter_public	64.0	isTest	true	true	"""inner"""
+parameter_reject	64.0	anonymous	false	false	Inner types are not allowed to have inner types
+parameter_reject	64.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254RejectParameter.Other) from the type R254RejectParameter
+saveresult_boundary	64.0	anonymous	true	true	"""true"""
+saveresult_boundary	64.0	isTest	true	true	"""true"""
+saveresult_default	64.0	anonymous	true	true	"""inner"""
+saveresult_default	64.0	isTest	true	true	"""inner"""
+saveresult_direct_reject	64.0	anonymous	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_direct_reject	64.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_mixed	64.0	anonymous	true	true	"""inner"""
+saveresult_mixed	64.0	isTest	true	true	"""inner"""
+saveresult_public	64.0	anonymous	true	true	"""inner"""
+saveresult_public	64.0	isTest	true	true	"""inner"""
+saveresult_reject	64.0	anonymous	false	false	Inner types are not allowed to have inner types
+saveresult_reject	64.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254RejectSaveResult.SaveResult
+schedulable_boundary	64.0	anonymous	true	true	"""platform"""
+schedulable_boundary	64.0	isTest	true	true	"""platform"""
+schedulable_default	64.0	anonymous	true	true	"""inner"""
+schedulable_default	64.0	isTest	true	true	"""inner"""
+schedulable_direct_reject	64.0	anonymous	false	false	Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()
+schedulable_direct_reject	64.0	isTest	false	false	"Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute() | Dependent class is invalid and needs recompilation:
+ Class R254DirectSchedulable : Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()"
+schedulable_mixed	64.0	anonymous	true	true	"""inner"""
+schedulable_mixed	64.0	isTest	true	true	"""inner"""
+schedulable_public	64.0	anonymous	true	true	"""inner"""
+schedulable_public	64.0	isTest	true	true	"""inner"""
+schedulable_reject	64.0	anonymous	false	false	Inner types are not allowed to have inner types
+schedulable_reject	64.0	isTest	false	false	Class R254RejectSchedulable.Worker must implement the method: String R254RejectSchedulable.Schedulable.execute()
+callable_boundary	65.0	anonymous	true	true	"""platform"""
+callable_boundary	65.0	isTest	true	true	"""platform"""
+callable_default	65.0	anonymous	true	true	"""inner"""
+callable_default	65.0	isTest	true	true	"""inner"""
+callable_direct_reject	65.0	anonymous	false	false	Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()
+callable_direct_reject	65.0	isTest	false	false	"Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call() | Dependent class is invalid and needs recompilation:
+ Class R254DirectCallable : Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()"
+callable_mixed	65.0	anonymous	true	true	"""inner"""
+callable_mixed	65.0	isTest	true	true	"""inner"""
+callable_public	65.0	anonymous	true	true	"""inner"""
+callable_public	65.0	isTest	true	true	"""inner"""
+callable_reject	65.0	anonymous	false	false	Inner types are not allowed to have inner types
+callable_reject	65.0	isTest	false	false	Class R254RejectCallable.Worker must implement the method: String R254RejectCallable.Callable.call()
+catch_boundary	65.0	anonymous	true	true	"""inner"""
+catch_boundary	65.0	isTest	true	true	"""inner"""
+catch_default	65.0	anonymous	true	true	"""inner"""
+catch_default	65.0	isTest	true	true	"""inner"""
+catch_direct_reject	65.0	anonymous	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_direct_reject	65.0	isTest	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_mixed	65.0	anonymous	true	true	"""inner"""
+catch_mixed	65.0	isTest	true	true	"""inner"""
+catch_public	65.0	anonymous	true	true	"""inner"""
+catch_public	65.0	isTest	true	true	"""inner"""
+catch_reject	65.0	anonymous	false	false	Inner types are not allowed to have inner types
+catch_reject	65.0	isTest	false	false	Exception class must extend another Exception class: R254RejectCatch.Exception | @Override specified for non-overriding method: String R254RejectCatch.Exception.getTypeName() | Identifier name is reserved: Exception
+describefieldresult_boundary	65.0	anonymous	true	true	"""true"""
+describefieldresult_boundary	65.0	isTest	true	true	"""true"""
+describefieldresult_default	65.0	anonymous	true	true	"""inner"""
+describefieldresult_default	65.0	isTest	true	true	"""inner"""
+describefieldresult_direct_reject	65.0	anonymous	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_direct_reject	65.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_mixed	65.0	anonymous	true	true	"""inner"""
+describefieldresult_mixed	65.0	isTest	true	true	"""inner"""
+describefieldresult_public	65.0	anonymous	true	true	"""inner"""
+describefieldresult_public	65.0	isTest	true	true	"""inner"""
+describefieldresult_reject	65.0	anonymous	false	false	Inner types are not allowed to have inner types
+describefieldresult_reject	65.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254RejectDescribeFieldResult.DescribeFieldResult
+duplicate_boundary	65.0	anonymous	true	true	"""false"""
+duplicate_boundary	65.0	isTest	true	true	"""false"""
+duplicate_default	65.0	anonymous	true	true	"""left:right"""
+duplicate_default	65.0	isTest	true	true	"""left:right"""
+duplicate_direct_reject	65.0	anonymous	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_direct_reject	65.0	isTest	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_mixed	65.0	anonymous	true	true	"""left:right"""
+duplicate_mixed	65.0	isTest	true	true	"""left:right"""
+duplicate_public	65.0	anonymous	true	true	"""left:right"""
+duplicate_public	65.0	isTest	true	true	"""left:right"""
+duplicate_reject	65.0	anonymous	false	false	Inner types are not allowed to have inner types
+duplicate_reject	65.0	isTest	false	false	Illegal conversion from R254RejectDuplicate.Other to R254RejectDuplicate.EventBus
+field_enum_boundary	65.0	anonymous	true	true	"""true"""
+field_enum_boundary	65.0	isTest	true	true	"""true"""
+field_enum_default	65.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_default	65.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumDefault : Illegal forward reference: level"
+field_enum_direct_reject	65.0	anonymous	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_direct_reject	65.0	isTest	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_mixed	65.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_mixed	65.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumMixed : Illegal forward reference: level"
+field_enum_public	65.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_public	65.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumPublic : Illegal forward reference: level"
+field_enum_reject	65.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_reject	65.0	isTest	false	false	Method does not exist or incorrect signature: void nope() from the type R254RejectFieldEnum.Level | Illegal forward reference: level
+map_boundary	65.0	anonymous	true	true	"""1:inner:true"""
+map_boundary	65.0	isTest	true	true	"""1:inner:true"""
+map_default	65.0	anonymous	true	true	"""1:inner:true"""
+map_default	65.0	isTest	true	true	"""1:inner:true"""
+map_direct_reject	65.0	anonymous	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_direct_reject	65.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_mixed	65.0	anonymous	true	true	"""1:inner:true"""
+map_mixed	65.0	isTest	true	true	"""1:inner:true"""
+map_public	65.0	anonymous	true	true	"""1:inner:true"""
+map_public	65.0	isTest	true	true	"""1:inner:true"""
+map_reject	65.0	anonymous	false	false	Inner types are not allowed to have inner types
+map_reject	65.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254RejectMap.Type,String>
+parameter_boundary	65.0	anonymous	true	true	"""null"""
+parameter_boundary	65.0	isTest	true	true	"""null"""
+parameter_default	65.0	anonymous	true	true	"""inner"""
+parameter_default	65.0	isTest	true	true	"""inner"""
+parameter_direct_reject	65.0	anonymous	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_direct_reject	65.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_mixed	65.0	anonymous	true	true	"""inner"""
+parameter_mixed	65.0	isTest	true	true	"""inner"""
+parameter_public	65.0	anonymous	true	true	"""inner"""
+parameter_public	65.0	isTest	true	true	"""inner"""
+parameter_reject	65.0	anonymous	false	false	Inner types are not allowed to have inner types
+parameter_reject	65.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254RejectParameter.Other) from the type R254RejectParameter
+saveresult_boundary	65.0	anonymous	true	true	"""true"""
+saveresult_boundary	65.0	isTest	true	true	"""true"""
+saveresult_default	65.0	anonymous	true	true	"""inner"""
+saveresult_default	65.0	isTest	true	true	"""inner"""
+saveresult_direct_reject	65.0	anonymous	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_direct_reject	65.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_mixed	65.0	anonymous	true	true	"""inner"""
+saveresult_mixed	65.0	isTest	true	true	"""inner"""
+saveresult_public	65.0	anonymous	true	true	"""inner"""
+saveresult_public	65.0	isTest	true	true	"""inner"""
+saveresult_reject	65.0	anonymous	false	false	Inner types are not allowed to have inner types
+saveresult_reject	65.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254RejectSaveResult.SaveResult
+schedulable_boundary	65.0	anonymous	true	true	"""platform"""
+schedulable_boundary	65.0	isTest	true	true	"""platform"""
+schedulable_default	65.0	anonymous	true	true	"""inner"""
+schedulable_default	65.0	isTest	true	true	"""inner"""
+schedulable_direct_reject	65.0	anonymous	false	false	Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()
+schedulable_direct_reject	65.0	isTest	false	false	"Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute() | Dependent class is invalid and needs recompilation:
+ Class R254DirectSchedulable : Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()"
+schedulable_mixed	65.0	anonymous	true	true	"""inner"""
+schedulable_mixed	65.0	isTest	true	true	"""inner"""
+schedulable_public	65.0	anonymous	true	true	"""inner"""
+schedulable_public	65.0	isTest	true	true	"""inner"""
+schedulable_reject	65.0	anonymous	false	false	Inner types are not allowed to have inner types
+schedulable_reject	65.0	isTest	false	false	Class R254RejectSchedulable.Worker must implement the method: String R254RejectSchedulable.Schedulable.execute()
+callable_boundary	66.0	anonymous	true	true	"""platform"""
+callable_boundary	66.0	isTest	true	true	"""platform"""
+callable_default	66.0	anonymous	true	true	"""inner"""
+callable_default	66.0	isTest	true	true	"""inner"""
+callable_direct_reject	66.0	anonymous	false	false	Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()
+callable_direct_reject	66.0	isTest	false	false	"Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call() | Dependent class is invalid and needs recompilation:
+ Class R254DirectCallable : Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()"
+callable_mixed	66.0	anonymous	true	true	"""inner"""
+callable_mixed	66.0	isTest	true	true	"""inner"""
+callable_public	66.0	anonymous	true	true	"""inner"""
+callable_public	66.0	isTest	true	true	"""inner"""
+callable_reject	66.0	anonymous	false	false	Inner types are not allowed to have inner types
+callable_reject	66.0	isTest	false	false	Class R254RejectCallable.Worker must implement the method: String R254RejectCallable.Callable.call()
+catch_boundary	66.0	anonymous	true	true	"""inner"""
+catch_boundary	66.0	isTest	true	true	"""inner"""
+catch_default	66.0	anonymous	true	true	"""inner"""
+catch_default	66.0	isTest	true	true	"""inner"""
+catch_direct_reject	66.0	anonymous	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_direct_reject	66.0	isTest	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_mixed	66.0	anonymous	true	true	"""inner"""
+catch_mixed	66.0	isTest	true	true	"""inner"""
+catch_public	66.0	anonymous	true	true	"""inner"""
+catch_public	66.0	isTest	true	true	"""inner"""
+catch_reject	66.0	anonymous	false	false	Inner types are not allowed to have inner types
+catch_reject	66.0	isTest	false	false	Exception class must extend another Exception class: R254RejectCatch.Exception | @Override specified for non-overriding method: String R254RejectCatch.Exception.getTypeName() | Identifier name is reserved: Exception
+describefieldresult_boundary	66.0	anonymous	true	true	"""true"""
+describefieldresult_boundary	66.0	isTest	true	true	"""true"""
+describefieldresult_default	66.0	anonymous	true	true	"""inner"""
+describefieldresult_default	66.0	isTest	true	true	"""inner"""
+describefieldresult_direct_reject	66.0	anonymous	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_direct_reject	66.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_mixed	66.0	anonymous	true	true	"""inner"""
+describefieldresult_mixed	66.0	isTest	true	true	"""inner"""
+describefieldresult_public	66.0	anonymous	true	true	"""inner"""
+describefieldresult_public	66.0	isTest	true	true	"""inner"""
+describefieldresult_reject	66.0	anonymous	false	false	Inner types are not allowed to have inner types
+describefieldresult_reject	66.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254RejectDescribeFieldResult.DescribeFieldResult
+duplicate_boundary	66.0	anonymous	true	true	"""false"""
+duplicate_boundary	66.0	isTest	true	true	"""false"""
+duplicate_default	66.0	anonymous	true	true	"""left:right"""
+duplicate_default	66.0	isTest	true	true	"""left:right"""
+duplicate_direct_reject	66.0	anonymous	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_direct_reject	66.0	isTest	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_mixed	66.0	anonymous	true	true	"""left:right"""
+duplicate_mixed	66.0	isTest	true	true	"""left:right"""
+duplicate_public	66.0	anonymous	true	true	"""left:right"""
+duplicate_public	66.0	isTest	true	true	"""left:right"""
+duplicate_reject	66.0	anonymous	false	false	Inner types are not allowed to have inner types
+duplicate_reject	66.0	isTest	false	false	Illegal conversion from R254RejectDuplicate.Other to R254RejectDuplicate.EventBus
+field_enum_boundary	66.0	anonymous	true	true	"""true"""
+field_enum_boundary	66.0	isTest	true	true	"""true"""
+field_enum_default	66.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_default	66.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumDefault : Illegal forward reference: level"
+field_enum_direct_reject	66.0	anonymous	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_direct_reject	66.0	isTest	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_mixed	66.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_mixed	66.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumMixed : Illegal forward reference: level"
+field_enum_public	66.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_public	66.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumPublic : Illegal forward reference: level"
+field_enum_reject	66.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_reject	66.0	isTest	false	false	Method does not exist or incorrect signature: void nope() from the type R254RejectFieldEnum.Level | Illegal forward reference: level
+map_boundary	66.0	anonymous	true	true	"""1:inner:true"""
+map_boundary	66.0	isTest	true	true	"""1:inner:true"""
+map_default	66.0	anonymous	true	true	"""1:inner:true"""
+map_default	66.0	isTest	true	true	"""1:inner:true"""
+map_direct_reject	66.0	anonymous	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_direct_reject	66.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_mixed	66.0	anonymous	true	true	"""1:inner:true"""
+map_mixed	66.0	isTest	true	true	"""1:inner:true"""
+map_public	66.0	anonymous	true	true	"""1:inner:true"""
+map_public	66.0	isTest	true	true	"""1:inner:true"""
+map_reject	66.0	anonymous	false	false	Inner types are not allowed to have inner types
+map_reject	66.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254RejectMap.Type,String>
+parameter_boundary	66.0	anonymous	true	true	"""null"""
+parameter_boundary	66.0	isTest	true	true	"""null"""
+parameter_default	66.0	anonymous	true	true	"""inner"""
+parameter_default	66.0	isTest	true	true	"""inner"""
+parameter_direct_reject	66.0	anonymous	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_direct_reject	66.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_mixed	66.0	anonymous	true	true	"""inner"""
+parameter_mixed	66.0	isTest	true	true	"""inner"""
+parameter_public	66.0	anonymous	true	true	"""inner"""
+parameter_public	66.0	isTest	true	true	"""inner"""
+parameter_reject	66.0	anonymous	false	false	Inner types are not allowed to have inner types
+parameter_reject	66.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254RejectParameter.Other) from the type R254RejectParameter
+saveresult_boundary	66.0	anonymous	true	true	"""true"""
+saveresult_boundary	66.0	isTest	true	true	"""true"""
+saveresult_default	66.0	anonymous	true	true	"""inner"""
+saveresult_default	66.0	isTest	true	true	"""inner"""
+saveresult_direct_reject	66.0	anonymous	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_direct_reject	66.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_mixed	66.0	anonymous	true	true	"""inner"""
+saveresult_mixed	66.0	isTest	true	true	"""inner"""
+saveresult_public	66.0	anonymous	true	true	"""inner"""
+saveresult_public	66.0	isTest	true	true	"""inner"""
+saveresult_reject	66.0	anonymous	false	false	Inner types are not allowed to have inner types
+saveresult_reject	66.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254RejectSaveResult.SaveResult
+schedulable_boundary	66.0	anonymous	true	true	"""platform"""
+schedulable_boundary	66.0	isTest	true	true	"""platform"""
+schedulable_default	66.0	anonymous	true	true	"""inner"""
+schedulable_default	66.0	isTest	true	true	"""inner"""
+schedulable_direct_reject	66.0	anonymous	false	false	Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()
+schedulable_direct_reject	66.0	isTest	false	false	"Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute() | Dependent class is invalid and needs recompilation:
+ Class R254DirectSchedulable : Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()"
+schedulable_mixed	66.0	anonymous	true	true	"""inner"""
+schedulable_mixed	66.0	isTest	true	true	"""inner"""
+schedulable_public	66.0	anonymous	true	true	"""inner"""
+schedulable_public	66.0	isTest	true	true	"""inner"""
+schedulable_reject	66.0	anonymous	false	false	Inner types are not allowed to have inner types
+schedulable_reject	66.0	isTest	false	false	Class R254RejectSchedulable.Worker must implement the method: String R254RejectSchedulable.Schedulable.execute()
+callable_boundary	68.0	anonymous	true	true	"""platform"""
+callable_boundary	68.0	isTest	true	true	"""platform"""
+callable_default	68.0	anonymous	true	true	"""inner"""
+callable_default	68.0	isTest	true	true	"""inner"""
+callable_direct_reject	68.0	anonymous	false	false	Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()
+callable_direct_reject	68.0	isTest	false	false	"Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call() | Dependent class is invalid and needs recompilation:
+ Class R254DirectCallable : Class R254DirectCallable must implement the method: String R254CallablePublic.Callable.call()"
+callable_mixed	68.0	anonymous	true	true	"""inner"""
+callable_mixed	68.0	isTest	true	true	"""inner"""
+callable_public	68.0	anonymous	true	true	"""inner"""
+callable_public	68.0	isTest	true	true	"""inner"""
+callable_reject	68.0	anonymous	false	false	Inner types are not allowed to have inner types
+callable_reject	68.0	isTest	false	false	Class R254RejectCallable.Worker must implement the method: String R254RejectCallable.Callable.call()
+catch_boundary	68.0	anonymous	true	true	"""inner"""
+catch_boundary	68.0	isTest	true	true	"""inner"""
+catch_default	68.0	anonymous	true	true	"""inner"""
+catch_default	68.0	isTest	true	true	"""inner"""
+catch_direct_reject	68.0	anonymous	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_direct_reject	68.0	isTest	false	false	Catch block variable must be of type exception: R254MapPublic.Type
+catch_mixed	68.0	anonymous	true	true	"""inner"""
+catch_mixed	68.0	isTest	true	true	"""inner"""
+catch_public	68.0	anonymous	true	true	"""inner"""
+catch_public	68.0	isTest	true	true	"""inner"""
+catch_reject	68.0	anonymous	false	false	Inner types are not allowed to have inner types
+catch_reject	68.0	isTest	false	false	Exception class must extend another Exception class: R254RejectCatch.Exception | @Override specified for non-overriding method: String R254RejectCatch.Exception.getTypeName() | Identifier name is reserved: Exception
+describefieldresult_boundary	68.0	anonymous	true	true	"""true"""
+describefieldresult_boundary	68.0	isTest	true	true	"""true"""
+describefieldresult_default	68.0	anonymous	true	true	"""inner"""
+describefieldresult_default	68.0	isTest	true	true	"""inner"""
+describefieldresult_direct_reject	68.0	anonymous	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_direct_reject	68.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254DescribeFieldResultPublic.DescribeFieldResult
+describefieldresult_mixed	68.0	anonymous	true	true	"""inner"""
+describefieldresult_mixed	68.0	isTest	true	true	"""inner"""
+describefieldresult_public	68.0	anonymous	true	true	"""inner"""
+describefieldresult_public	68.0	isTest	true	true	"""inner"""
+describefieldresult_reject	68.0	anonymous	false	false	Inner types are not allowed to have inner types
+describefieldresult_reject	68.0	isTest	false	false	Method does not exist or incorrect signature: void getName() from the type R254RejectDescribeFieldResult.DescribeFieldResult
+duplicate_boundary	68.0	anonymous	true	true	"""false"""
+duplicate_boundary	68.0	isTest	true	true	"""false"""
+duplicate_default	68.0	anonymous	true	true	"""left:right"""
+duplicate_default	68.0	isTest	true	true	"""left:right"""
+duplicate_direct_reject	68.0	anonymous	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_direct_reject	68.0	isTest	false	false	Illegal assignment from R254RightPublic.EventBus to R254LeftPublic.EventBus
+duplicate_mixed	68.0	anonymous	true	true	"""left:right"""
+duplicate_mixed	68.0	isTest	true	true	"""left:right"""
+duplicate_public	68.0	anonymous	true	true	"""left:right"""
+duplicate_public	68.0	isTest	true	true	"""left:right"""
+duplicate_reject	68.0	anonymous	false	false	Inner types are not allowed to have inner types
+duplicate_reject	68.0	isTest	false	false	Illegal conversion from R254RejectDuplicate.Other to R254RejectDuplicate.EventBus
+field_enum_boundary	68.0	anonymous	true	true	"""true"""
+field_enum_boundary	68.0	isTest	true	true	"""true"""
+field_enum_default	68.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_default	68.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumDefault : Illegal forward reference: level"
+field_enum_direct_reject	68.0	anonymous	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_direct_reject	68.0	isTest	false	false	Variable is not visible: R254FieldEnumBoundary.level
+field_enum_mixed	68.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_mixed	68.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumMixed : Illegal forward reference: level"
+field_enum_public	68.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_public	68.0	isTest	false	false	"Illegal forward reference: level | Dependent class is invalid and needs recompilation:
+ Class R254FieldEnumPublic : Illegal forward reference: level"
+field_enum_reject	68.0	anonymous	false	false	Inner types are not allowed to have inner types
+field_enum_reject	68.0	isTest	false	false	Method does not exist or incorrect signature: void nope() from the type R254RejectFieldEnum.Level | Illegal forward reference: level
+map_boundary	68.0	anonymous	true	true	"""1:inner:true"""
+map_boundary	68.0	isTest	true	true	"""1:inner:true"""
+map_default	68.0	anonymous	true	true	"""1:inner:true"""
+map_default	68.0	isTest	true	true	"""1:inner:true"""
+map_direct_reject	68.0	anonymous	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_direct_reject	68.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254MapPublic.Type,String>
+map_mixed	68.0	anonymous	true	true	"""1:inner:true"""
+map_mixed	68.0	isTest	true	true	"""1:inner:true"""
+map_public	68.0	anonymous	true	true	"""1:inner:true"""
+map_public	68.0	isTest	true	true	"""1:inner:true"""
+map_reject	68.0	anonymous	false	false	Inner types are not allowed to have inner types
+map_reject	68.0	isTest	false	false	Method does not exist or incorrect signature: void put(String, String) from the type Map<R254RejectMap.Type,String>
+parameter_boundary	68.0	anonymous	true	true	"""null"""
+parameter_boundary	68.0	isTest	true	true	"""null"""
+parameter_default	68.0	anonymous	true	true	"""inner"""
+parameter_default	68.0	isTest	true	true	"""inner"""
+parameter_direct_reject	68.0	anonymous	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_direct_reject	68.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254LeftPublic.EventBus) from the type R254ReceiverParameters
+parameter_mixed	68.0	anonymous	true	true	"""inner"""
+parameter_mixed	68.0	isTest	true	true	"""inner"""
+parameter_public	68.0	anonymous	true	true	"""inner"""
+parameter_public	68.0	isTest	true	true	"""inner"""
+parameter_reject	68.0	anonymous	false	false	Inner types are not allowed to have inner types
+parameter_reject	68.0	isTest	false	false	Method does not exist or incorrect signature: void consume(R254RejectParameter.Other) from the type R254RejectParameter
+saveresult_boundary	68.0	anonymous	true	true	"""true"""
+saveresult_boundary	68.0	isTest	true	true	"""true"""
+saveresult_default	68.0	anonymous	true	true	"""inner"""
+saveresult_default	68.0	isTest	true	true	"""inner"""
+saveresult_direct_reject	68.0	anonymous	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_direct_reject	68.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254SaveResultPublic.SaveResult
+saveresult_mixed	68.0	anonymous	true	true	"""inner"""
+saveresult_mixed	68.0	isTest	true	true	"""inner"""
+saveresult_public	68.0	anonymous	true	true	"""inner"""
+saveresult_public	68.0	isTest	true	true	"""inner"""
+saveresult_reject	68.0	anonymous	false	false	Inner types are not allowed to have inner types
+saveresult_reject	68.0	isTest	false	false	Method does not exist or incorrect signature: void isSuccess() from the type R254RejectSaveResult.SaveResult
+schedulable_boundary	68.0	anonymous	true	true	"""platform"""
+schedulable_boundary	68.0	isTest	true	true	"""platform"""
+schedulable_default	68.0	anonymous	true	true	"""inner"""
+schedulable_default	68.0	isTest	true	true	"""inner"""
+schedulable_direct_reject	68.0	anonymous	false	false	Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()
+schedulable_direct_reject	68.0	isTest	false	false	"Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute() | Dependent class is invalid and needs recompilation:
+ Class R254DirectSchedulable : Class R254DirectSchedulable must implement the method: String R254SchedulablePublic.Schedulable.execute()"
+schedulable_mixed	68.0	anonymous	true	true	"""inner"""
+schedulable_mixed	68.0	isTest	true	true	"""inner"""
+schedulable_public	68.0	anonymous	true	true	"""inner"""
+schedulable_public	68.0	isTest	true	true	"""inner"""
+schedulable_reject	68.0	anonymous	false	false	Inner types are not allowed to have inner types
+schedulable_reject	68.0	isTest	false	false	Class R254RejectSchedulable.Worker must implement the method: String R254RejectSchedulable.Schedulable.execute()

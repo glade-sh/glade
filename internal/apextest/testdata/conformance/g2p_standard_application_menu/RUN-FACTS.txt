@@ -1,0 +1,10 @@
+Captured 2026-12-02 UTC on a fresh Enterprise scratch org.
+Saved test class and invocation API 50.0 through 68.0. Read back each ApexClass.ApiVersion.
+Synthetic project and setup helper: ../g2p_application_menu/project.
+Replace APINUM in Inventory.cls with the integer part of the class API.
+The inventory method reports two sorted lists of name, type and label, separated by two semicolons.
+The first user has the Standard User profile. The second also has the synthetic app grant.
+The outcome column preserves the contents of the observed STOCK marker.
+Fields.cls at 62.0 also records the application ID prefix and sort order for each stock row. The stored observation is its ProbeException message.
+
+The Dev Hub confirmed deletion of the disposable scratch org after the capture.

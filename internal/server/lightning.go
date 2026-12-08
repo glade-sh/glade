@@ -43,6 +43,12 @@ func (s *Server) Close() error {
 		}
 	}
 	s.lightning = lightningState{}
+	if s.toolingSourceDir != "" {
+		if err := os.RemoveAll(s.toolingSourceDir); err != nil {
+			return err
+		}
+		s.toolingSourceDir = ""
+	}
 	return nil
 }
 

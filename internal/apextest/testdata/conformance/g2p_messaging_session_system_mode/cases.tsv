@@ -1,0 +1,4 @@
+method	api	input
+emptySession	50.0-68.0	MessagingSession with no fields supplied
+statusOnly	50.0-68.0	MessagingSession with only Status set to Waiting
+validAccount	50.0-68.0	Account with Name supplied

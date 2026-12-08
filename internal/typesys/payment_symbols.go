@@ -37,12 +37,12 @@ func PaymentFlowCapturedVersion(apiVersion string) bool {
 	if strings.TrimSpace(apiVersion) == "" {
 		return false
 	}
-	version, err := apexversion.PreserveSource(apiVersion)
-	return err == nil && (version == "62.0" || version == "67.0")
+	version, err := apexversion.NormalizeSource(apiVersion)
+	return err == nil && (apexversion.Range{Since: 50, Until: 69}).Allows(version)
 }
 
-// PaymentFlowCapturedInterface is limited to the 62.0 and 67.0 source
-// versions observed in payment_flow_shapes. Callers must also gate the route.
+// PaymentFlowCapturedInterface applies in the payment-gate API matrix.
+// Callers must also gate the execution route.
 func PaymentFlowCapturedInterface(typeName, apiVersion string) string {
 	if !PaymentFlowCapturedVersion(apiVersion) {
 		return ""

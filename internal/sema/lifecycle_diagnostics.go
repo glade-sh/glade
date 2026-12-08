@@ -18,7 +18,7 @@ var (
 	lifecycleConstructType  = regexp.MustCompile(`constructs non-instantiable (class|interface|enum) "([^"]+)"`)
 	lifecycleDuplicateField = regexp.MustCompile(`declares duplicate (?:field|property|property/field|field/property) "([^"]+)"`)
 	lifecycleNonVirtualBase = regexp.MustCompile(`cannot extend non-virtual, non-abstract class "([^"]+)"`)
-	lifecycleGetterReturn   = regexp.MustCompile(`method "[^"]+\.get" has invalid return: returns (.+) from (.+) method`)
+	lifecycleMethodReturn   = regexp.MustCompile(`method "[^"]+" has invalid return: returns (.+) from (.+) method`)
 )
 
 // NativeLifecycleDiagnostics supplies measured lifecycle diagnostics to ordinary
@@ -200,7 +200,7 @@ func nativeLifecycleDiagnostics(index typesys.Index, diagnostics []diagnostic.Di
 				d.NativeMessage = "Duplicate field: " + match[1]
 			}
 		case "GLADESEMA019":
-			if match := lifecycleGetterReturn.FindStringSubmatch(d.Message); match != nil {
+			if match := lifecycleMethodReturn.FindStringSubmatch(d.Message); match != nil {
 				d.NativeMessage = "Illegal conversion from " + match[1] + " to " + match[2]
 			}
 		case "GLADESEMA032":

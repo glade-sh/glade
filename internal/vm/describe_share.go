@@ -37,7 +37,7 @@ type describeShareCache struct {
 	// tokenFields holds the Fields maps of globalMaps' tokens; see privatizeSharedDescribeToken.
 	tokenFields map[uintptr]struct{}
 	// sharedMaps holds the backing of every map in globalMaps and extensions.
-	sharedMaps map[uintptr]struct{}
+	sharedMaps map[uintptr]*describeMapHeap
 	// extensions holds the named-reference and change-event layers over a shared base map.
 	extensions  map[globalDescribeExtensionKey]map[string]Value
 	stamp       string

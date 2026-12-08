@@ -327,7 +327,7 @@ func customListMapBucket(raw string) string {
 
 // compactCustomListMapBuckets closes gaps after removals. The original key
 // order determines which remaining keys get the earliest collision slots.
-func compactCustomListMapBuckets(receiver *Value, orderedKeys []string, slots map[string]int) {
+func (vm *VM) compactCustomListMapBuckets(receiver *Value, orderedKeys []string, slots map[string]int) {
 	if len(slots) == 0 {
 		return
 	}
@@ -353,6 +353,7 @@ func compactCustomListMapBuckets(receiver *Value, orderedKeys []string, slots ma
 			}
 			slots[base]++
 			if next != raw {
+				vm.heapChange(*receiver, heapMapKeySize(next)-heapMapKeySize(raw), Value{}, Value{})
 				key, hasKey := receiver.MapKeys[raw]
 				moved = append(moved, movedEntry{slot: next, key: key, item: item, hasKey: hasKey})
 				delete(receiver.Map, raw)
@@ -490,7 +491,7 @@ func (vm *VM) putAllSObjectList(receiver Value, list Value) (Value, error) {
 		} else {
 			vm.markCollectionRefsEscaped(item)
 		}
-		receiver.Map[key] = item
+		vm.setHeapMapEntry(receiver, key, item)
 	}
 	if receiver.MapKeys == nil {
 		receiver.MapKeys = make(map[string]Value)
@@ -682,6 +683,12 @@ func (vm *VM) newCollectionIterator(value Value) Value {
 	iterator := collectionIterator(value)
 	if len(collectionMembers(value)) > 0 && value.Ref != 0 {
 		vm.beginCollectionTraversal(value)
+		if value.Kind == ValueList {
+			if vm.explicitListIterators == nil {
+				vm.explicitListIterators = make(map[uint64]int)
+			}
+			vm.explicitListIterators[value.Ref]++
+		}
 		iterator.Fields["__collection"] = value
 		iterator.Fields["__mutationEpoch"] = Int(int64(vm.collectionTraversalMutationEpochs[value.Ref]))
 	}
@@ -694,6 +701,13 @@ func (vm *VM) releaseCollectionIterator(iterator Value) {
 		return
 	}
 	key := collectionTraversalKey{kind: collection.Kind, ref: collection.Ref}
+	if collection.Kind == ValueList {
+		if vm.explicitListIterators[collection.Ref] <= 1 {
+			delete(vm.explicitListIterators, collection.Ref)
+		} else {
+			vm.explicitListIterators[collection.Ref]--
+		}
+	}
 	if vm.activeCollectionTraversals[key] <= 1 {
 		delete(vm.activeCollectionTraversals, key)
 		delete(vm.collectionTraversalMutationEpochs, key.ref)
@@ -820,30 +834,33 @@ func (vm *VM) sortComparableValues(values []Value, result *Result) error {
 		return vm.sortApexComparableValues(values, result)
 	}
 	sort.SliceStable(values, func(i, j int) bool {
-		left, right := values[i], values[j]
-		if compare, ok := compareNullSortValues(left, right); ok {
-			return compare < 0
-		}
-		if collectionNumericKind(left.Kind) && collectionNumericKind(right.Kind) {
-			return collectionNumericLess(left, right)
-		}
-		if left.Kind != right.Kind {
-			return collectionSortKindRank(left.Kind) < collectionSortKindRank(right.Kind)
-		}
-		switch left.Kind {
-		case ValueInt:
-			return left.Int < right.Int
-		case ValueDecimal:
-			return left.Decimal < right.Decimal
-		case ValueString:
-			return apexStringLess(left.Text, right.Text)
-		case ValueBool:
-			return !left.Bool && right.Bool
-		default:
-			return false
-		}
+		return primitiveSortLess(values[i], values[j])
 	})
 	return nil
+}
+
+func primitiveSortLess(left, right Value) bool {
+	if compare, ok := compareNullSortValues(left, right); ok {
+		return compare < 0
+	}
+	if collectionNumericKind(left.Kind) && collectionNumericKind(right.Kind) {
+		return collectionNumericLess(left, right)
+	}
+	if left.Kind != right.Kind {
+		return collectionSortKindRank(left.Kind) < collectionSortKindRank(right.Kind)
+	}
+	switch left.Kind {
+	case ValueInt:
+		return left.Int < right.Int
+	case ValueDecimal:
+		return left.Decimal < right.Decimal
+	case ValueString:
+		return apexStringLess(left.Text, right.Text)
+	case ValueBool:
+		return !left.Bool && right.Bool
+	default:
+		return false
+	}
 }
 
 // apexStringLess orders strings by UTF-16 code unit like String.compareTo. Go's
@@ -897,10 +914,6 @@ func (vm *VM) capturedSavedTestCollatorSort(listType string, comparator Value, c
 	entry := vm.testExecutionEntry
 	if (version != "58.0" && version != "59.0") || entry == nil || !strings.EqualFold(vm.currentClass, entry.className) ||
 		comparator.classInstance || !strings.EqualFold(comparatorType, "Collator") {
-		return false
-	}
-	// API 59 supports the same typed call in a helper of the active test class.
-	if version == "58.0" && (len(vm.callStack) != entry.depth || !methodHasModifier(vm.currentMethod.Modifiers, "IsTest")) {
 		return false
 	}
 	return strings.EqualFold(listType, "List<String>")
@@ -1038,6 +1051,11 @@ func (vm *VM) sortApexComparableValues(values []Value, result *Result) error {
 			if _, id := typedIDValueText(value); id && sortIDValues(values) {
 				return nil
 			}
+			// NATIVE List<Object> holding an Id and a String sorts without error
+			// g2p_vmcore/org.tsv:71 anonymous 62.0.
+			if _, id := typedIDValueText(value); id && sortIDAndStringValues(values) {
+				return nil
+			}
 			return unsupportedCallError("List.sort for mixed primitive and Comparable values")
 		}
 		runtimeType := runtimeObjectType(value)
@@ -1056,6 +1074,9 @@ func (vm *VM) sortApexComparableValues(values []Value, result *Result) error {
 			return vm.ambiguousOverloadError(runtimeType+".compareTo", []Value{value})
 		} else if !ok {
 			if len(values) > 1 {
+				if _, enum := vm.resolveEnumClass(runtimeType); enum {
+					return newExceptionError("System.ListException", notComparable)
+				}
 				class, known := vm.lookupClass(runtimeType)
 				if known && !class.PlatformType && len(class.Interfaces) == 0 &&
 					strings.TrimSpace(class.SuperClass) == "" && sameComparableObjectTypes(values, runtimeType) {
@@ -1341,6 +1362,15 @@ func valueFromMapKey(key string) Value {
 			return Value{Kind: ValueObject, Type: "Type", Text: text}
 		}
 		if ok && platformScalarObject(typeName) {
+			if typeName == "Date" {
+				if day, suffix, found := strings.Cut(text, ":"); found {
+					if seconds, err := strconv.ParseInt(suffix, 10, 64); err == nil {
+						date := platformScalar("Date", day)
+						date.Fields[dateSecondOfDayField] = Int(seconds)
+						return date
+					}
+				}
+			}
 			return platformScalar(typeName, text)
 		}
 		if ok && typeName != "" {
@@ -1374,4 +1404,34 @@ func valueFromMapKey(key string) Value {
 		return String(text)
 	}
 	return String(text)
+}
+
+// sortIDAndStringValues orders a list of nulls, Ids and Strings by text, nulls first.
+func sortIDAndStringValues(values []Value) bool {
+	text := func(value Value) (string, bool) {
+		if id, ok := typedIDValueText(value); ok {
+			return id, true
+		}
+		if value.Kind == ValueString {
+			return value.Text, true
+		}
+		return "", false
+	}
+	for _, value := range values {
+		if value.Kind != ValueNull {
+			if _, ok := text(value); !ok {
+				return false
+			}
+		}
+	}
+	sort.SliceStable(values, func(i, j int) bool {
+		left, right := values[i], values[j]
+		if compare, ok := compareNullSortValues(left, right); ok {
+			return compare < 0
+		}
+		leftText, _ := text(left)
+		rightText, _ := text(right)
+		return leftText < rightText
+	})
+	return true
 }

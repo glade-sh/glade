@@ -13,7 +13,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 	"unicode/utf16"
 
 	"github.com/glade-sh/glade/internal/gladehome"
@@ -23,6 +22,7 @@ import (
 	"github.com/glade-sh/glade/internal/resource"
 	"github.com/glade-sh/glade/internal/server"
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil/browserapi"
 )
 
 type l21Case struct {
@@ -75,6 +75,7 @@ type l21NativeDiagnostic struct {
 // Isolated unknown-target controls at API 59/67/68 supersede the respective
 // batch component-success entries; the native diagnostics remain separate.
 func TestL21SalesforceConformance(t *testing.T) {
+	selectBrowserConformanceToolchain(t)
 	// Expose the browser dependency in the subtest selector used for retries.
 	t.Run("BrowserRuntime", func(t *testing.T) {
 		l21SalesforceConformance(t)
@@ -640,7 +641,9 @@ func l21ObserveDOM(t *testing.T, table l21Table, api, dependencyRoot string) l21
 	if playwright == "" {
 		playwright = filepath.Join(dependencyRoot, "lwcruntime", "node_modules", "playwright")
 	}
-	config, err := json.Marshal(map[string]any{"url": local.URL, "rows": rows, "actionTargetText": table.ActionTargetText, "observationAttributes": table.ObservationAttributes, "playwrightModule": playwright, "executablePath": os.Getenv("GLADE_LWC_BROWSER_EXECUTABLE")})
+	testDeadline, _ := t.Deadline()
+	navigation, watchdog := browserapi.NavigationBudgets(len(rows), testDeadline)
+	config, err := json.Marshal(map[string]any{"url": local.URL, "navigationTimeoutMs": navigation.Milliseconds(), "rows": rows, "actionTargetText": table.ActionTargetText, "observationAttributes": table.ObservationAttributes, "playwrightModule": playwright, "executablePath": os.Getenv("GLADE_LWC_BROWSER_EXECUTABLE")})
 	if err != nil {
 		return l21DOMObservation{Err: err}
 	}
@@ -648,7 +651,7 @@ func l21ObserveDOM(t *testing.T, table l21Table, api, dependencyRoot string) l21
 	if err != nil {
 		return l21DOMObservation{Err: err}
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	ctx, cancel := context.WithTimeout(t.Context(), watchdog)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "node", observer)
 	cmd.Stdin = bytes.NewReader(config)

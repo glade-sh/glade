@@ -142,6 +142,22 @@ func TestPermsetMutingNativeConformance(t *testing.T) {
 					if !ok {
 						t.Fatalf("no Glade observation for %s", key)
 					}
+					if strings.HasSuffix(key, ".recordAccess") {
+						for _, observation := range []any{want, got} {
+							records := observation.(map[string]any)["records"].([]any)
+							if len(records) != 2 {
+								t.Fatalf("expected two access rows, got %d", len(records))
+							}
+							for _, item := range records {
+								record := item.(map[string]any)
+								id, ok := record["RecordId"].(string)
+								url := record["attributes"].(map[string]any)["url"].(string)
+								if !ok || id == "" || record["Id"] != id || !strings.HasSuffix(url, "/sobjects/UserRecordAccess/"+id) {
+									t.Fatal("record access identity and URL must refer to the target record")
+								}
+							}
+						}
+					}
 					if !reflect.DeepEqual(normalizePermsetMutingRow(got), normalizePermsetMutingRow(want)) {
 						gotJSON, _ := json.Marshal(normalizePermsetMutingRow(got))
 						wantJSON, _ := json.Marshal(normalizePermsetMutingRow(want))

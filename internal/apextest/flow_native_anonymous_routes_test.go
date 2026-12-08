@@ -109,7 +109,7 @@ func TestFlowNativeAnonymousRouteTwins(t *testing.T) {
 					columns := strings.Split(row, "\t")
 					switch family {
 					case "flow_decision_criteria_native":
-						if columns[0] == api && columns[2] != "DeleteLookupTitleContains" && columns[2] != "TitleWhitespaceFieldReadback" {
+						if columns[0] == api {
 							want[columns[2]] = columns[3]
 						}
 					case "flow_subflow_record_lookup":

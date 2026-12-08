@@ -3,6 +3,7 @@ package sema
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -207,7 +208,8 @@ func TestCompileRuleLegacyVersion(t *testing.T) {
 	// both directions as well as the ordinary project-version fallback.
 	const name = "BoundaryAction54.cls"
 	source := compileRuleFixture(t, "aura_overload_boundary/project/boundary54/"+name)
-	for _, api := range compileRuleAPIs {
+	for version := 50; version <= 68; version++ {
+		api := strconv.Itoa(version) + ".0"
 		for _, component := range []string{"", "54.0", "55.0"} {
 			t.Run(api+"/load/"+component, func(t *testing.T) {
 				root := t.TempDir()
@@ -223,7 +225,7 @@ func TestCompileRuleLegacyVersion(t *testing.T) {
 					t.Fatalf("expected source API %s", effective)
 				}
 				result := Analyze(index)
-				if effective == "50.0" || effective == "54.0" {
+				if effective <= "54.0" {
 					checkCompileRule(t, result, "", "")
 				} else {
 					checkCompileRule(t, result, "GLADESEMA032", "AuraEnabled methods cannot be overloaded: load")

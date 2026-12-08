@@ -1,7 +1,6 @@
 package apextest
 
 import (
-	"encoding/csv"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -13,6 +12,7 @@ import (
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/testreport"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -30,6 +30,14 @@ type innerReceiverCase struct {
 // observations. A rejection must reproduce a captured root diagnostic, rather
 // than pass because of an unrelated error elsewhere in the helper project.
 func TestInnerTypeReceiverNativeConformance(t *testing.T) {
+	testInnerTypeReceivers(t, false)
+}
+
+func TestInnerTypeReceiverNativeConformance67(t *testing.T) {
+	testInnerTypeReceivers(t, true)
+}
+
+func testInnerTypeReceivers(t *testing.T, api67 bool) {
 	const dir = "testdata/conformance/inner_type_receivers"
 	raw, err := os.ReadFile(filepath.Join(dir, "cases.json"))
 	if err != nil {
@@ -40,56 +48,57 @@ func TestInnerTypeReceiverNativeConformance(t *testing.T) {
 		t.Fatalf("native cases: count=%d err=%v", len(cases), err)
 	}
 	byID := map[string]innerReceiverCase{}
-	expected := map[string]string{}
+	original := map[string]string{}
 	// Replay the same deployed helper project, including foreign inner names.
-	projects := map[string]map[string]string{"62.0": {}, "67.0": {}}
+	expected := map[string]bool{}
+	apis := testutil.ApexCaptureAPIs()
 	directSetup := map[string]string{}
 	for _, c := range cases {
 		if c.ID == "" || byID[c.ID].ID != "" || len(c.Captures) != 4 {
 			t.Fatalf("incomplete or duplicate capture: %s", c.ID)
 		}
 		byID[c.ID] = c
+		for _, api := range apis {
+			for _, route := range []string{"anonymous", "isTest"} {
+				expected[c.ID+"/"+api+"/"+route] = true
+			}
+		}
 		for name, source := range c.SetupClasses {
 			directSetup[name] = source
 		}
 		for _, r := range c.Captures {
-			if projects[r.API] == nil || (r.Route != "anonymous" && r.Route != "isTest") {
+			if (r.API != "62.0" && r.API != "67.0") || (r.Route != "anonymous" && r.Route != "isTest") {
 				t.Fatalf("invalid native cell: %s/%s/%s", c.ID, r.API, r.Route)
 			}
 			key := c.ID + "/" + r.API + "/" + r.Route
-			if _, exists := expected[key]; exists {
+			if _, exists := original[key]; exists {
 				t.Fatalf("duplicate native cell: %s", key)
 			}
-			expected[key] = strings.Join([]string{strconv.FormatBool(r.Compiled), strconv.FormatBool(r.Success), r.Outcome}, "\t")
-			if r.Route == "isTest" && r.Compiled {
-				for name, source := range c.Classes {
-					projects[r.API][name] = source
-				}
+			original[key] = strings.Join([]string{strconv.FormatBool(r.Compiled), strconv.FormatBool(r.Success), r.Outcome}, "\t")
+		}
+	}
+	if len(original) != 216 {
+		t.Fatalf("original capture matrix: got %d cells, want 216", len(original))
+	}
+	rows := innerNativeMatrix(t, dir, 2052, expected, original)
+	projects := map[string]map[string]string{}
+	for _, row := range rows {
+		if projects[row[1]] == nil {
+			projects[row[1]] = map[string]string{}
+		}
+		if row[2] == "isTest" && row[3] == "true" {
+			for name, source := range byID[row[0]].Classes {
+				projects[row[1]][name] = source
 			}
 		}
 	}
-	raw, err = os.ReadFile(filepath.Join(dir, "org.tsv"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	reader := csv.NewReader(strings.NewReader(string(raw)))
-	reader.Comma = '\t'
-	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 217 || strings.Join(rows[0], ",") != "id,api,route,compiled,success,outcome" {
-		t.Fatalf("incomplete native table: rows=%d err=%v", len(rows), err)
-	}
-	seen := map[string]bool{}
-	for i, row := range rows[1:] {
-		if len(row) != 6 {
-			t.Fatalf("invalid native row: %v", row)
-		}
+	for i, row := range rows {
 		key := strings.Join(row[:3], "/")
-		if seen[key] || expected[key] != strings.Join(row[3:], "\t") {
-			t.Fatalf("native table differs from capture: %s", key)
+		if (row[1] == "67.0") != api67 {
+			continue
 		}
-		seen[key] = true
 		c := byID[row[0]]
-		t.Run(key, func(t *testing.T) {
+		runConformanceSubtestParallel(t, key, func(t *testing.T) {
 			t.Logf("native: %s/org.tsv:%d compiled=%s success=%s outcome=%q", dir, i+2, row[3], row[4], row[5])
 			files := map[string]string{}
 			for name, source := range projects[row[1]] {

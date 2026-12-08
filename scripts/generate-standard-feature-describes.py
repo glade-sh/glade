@@ -81,19 +81,178 @@ def pack_apex_schema_capture():
                 record(record_data, "inlineQuery" if surface == "inline-select" else "dynamicQuery", observed == "ok")
             else:
                 property_name = "present" if surface == "describe" else surface
-                if property_name not in ("present", "createable", "referenceTo", "namePointing", "relationshipOrder"):
+                if property_name not in ("present", "accessible", "createable", "referenceTo", "namePointing", "relationshipOrder", "searchPrefilterable"):
                     raise ValueError(f"unknown describe observation: {row}")
                 value = json.loads(observed)
                 if property_name == "relationshipOrder":
                     value = {"value": value}
                 record(record_data, property_name, value)
+    add_schema_supplements(observations)
+    inputs = ROOT / "internal/apextest/testdata/conformance/saved_lookup_inputs/inputs.tsv"
+    with inputs.open(newline="") as source:
+        for row in csv.DictReader(source, delimiter="\t"):
+            facets = json.loads(row["observation"])
+            if facets is None:
+                continue
+            display_type, create, update, nillable, defaulted, _, _ = facets
+            fields = observations.setdefault(row["object"].lower(), {}).setdefault(row["api"], {})
+            entry = fields.setdefault(row["field"].lower(), {})
+            record(entry, "input", {"displayType": display_type, "createable": create,
+                                    "updateable": update, "nillable": nillable,
+                                    "defaultedOnCreate": defaulted})
+    with inputs.with_name("contact-point-diagnostics.tsv").open(newline="") as source:
+        for row in csv.DictReader(source, delimiter="\t"):
+            obj = row["method"].removeprefix("diag").lower()
+            fields = observations.setdefault(obj, {}).setdefault(row["api"], {})
+            # The builder diagnostics measured field type, createability,
+            # nillability and defaulted-on-create for each named field.
+            for field, detail in json.loads(row["observation"]).items():
+                if field in ("crud", "keys", "insert"):
+                    continue
+                kind, create, nillable, defaulted = detail[:4]
+                record(fields.setdefault(field.lower(), {}), "input",
+                       {"displayType": kind, "createable": create,
+                        "nillable": nillable, "defaultedOnCreate": defaulted})
+    parents = inputs.parent.parent / "conversation_parent_inputs" / "org.tsv"
+    with parents.open(newline="") as source:
+        for row in csv.DictReader(source, delimiter="\t"):
+            if (row["object"] not in ("ConversationEntry", "MessagingEndUser") or
+                    row["field_creatable"] != "true" or row["nillable"] != "false"):
+                continue
+            fields = observations.setdefault(row["object"].lower(), {}).setdefault(row["api"], {})
+            record(fields.setdefault(row["field"].lower(), {}), "input",
+                   {"displayType": row["type"], "createable": True,
+                    "updateable": row["field_updatable"] == "true",
+                    "nillable": False, "defaultedOnCreate": row["defaulted"] == "true"})
+    feed_queries = inputs.parent.parent / "feed_parent_targets" / "query-controls.tsv"
+    with feed_queries.open(newline="") as source:
+        for row in csv.DictReader(source, delimiter="\t"):
+            outcome = json.loads(row["debug_json"])[-1]
+            if not outcome.startswith("QUERY|"):
+                continue
+            error_type, message = json.loads(outcome.removeprefix("QUERY|"))
+            obj, variant = row["entry"].removeprefix("FeedAccess.query").rsplit("_", 1)
+            field = ""
+            missing = re.match(r"No such column '([^']+)' on entity '([^']+)'", message)
+            if missing and variant == "5" and missing[2] == obj:
+                # Variant 5 uses a CreatedDate predicate.
+                field = missing[1].lower()
+            elif not message.startswith(f"sObject type '{obj}' is not supported."):
+                raise ValueError(f"unexpected saved query diagnostic: {row['entry']}")
+            if row["outcome"] != "Pass" or error_type != "System.QueryException":
+                raise ValueError(f"unexpected saved query outcome: {row['entry']}")
+            fields = observations.setdefault(obj.lower(), {}).setdefault(row["api"], {})
+            record(fields.setdefault(field, {}), "defaultQueryError", message)
+    # The count controls record the object access vector before running COUNT().
+    permissions = ("isAccessible", "isCreateable", "isUpdateable", "isDeletable", "isQueryable", "isSearchable")
+    with feed_queries.with_name("count-controls.tsv").open(newline="") as source:
+        for row in csv.DictReader(source, delimiter="\t"):
+            messages = json.loads(row["debug_json"])
+            if row["outcome"] != "Pass":
+                raise ValueError(f"unexpected count outcome: {row['entry']}")
+            if messages == ['OBJECT|"absent"']:
+                continue
+            access, outcome = messages
+            flags = json.loads(access.removeprefix("ACCESS|"))
+            # The accessible Account is the ordinary positive control.
+            if all(flags) and outcome == "COUNT|0":
+                continue
+            obj = row["entry"].removeprefix("FeedAccess.count").lower()
+            fields = observations.setdefault(obj, {}).setdefault(row["api"], {})
+            entry = fields.setdefault("", {})
+            record(entry, "objectPermissions", dict(zip(permissions, flags, strict=True)))
+            if outcome.startswith("QUERY|"):
+                kind, message = json.loads(outcome.removeprefix("QUERY|"))
+                record(entry, "defaultCountError", {"type": kind.removeprefix("System."), "message": message})
+    with parents.with_name("attachment-seed.tsv").open(newline="") as source:
+        for row in csv.DictReader(source, delimiter="\t"):
+            defaulted, described, blank, loaded, blank_set, loaded_set = json.loads(row["observation"])
+            inp = observations["conversationentry"][row["api"]]["hasattachments"]["input"]
+            if (defaulted != inp["defaultedOnCreate"] or type(described) is not bool or
+                    described != loaded or blank is not None or blank_set or not loaded_set):
+                raise ValueError(f"inconsistent attachment checkbox observations: {row}")
+            record(inp, "checkboxDefault", described)
+    return observations, source_versions
+
+
+def add_schema_supplements(observations):
     for obj, fields in json.loads((APEX_SCHEMA / "supplemental-fields.json").read_text()).items():
         for field in fields:
-            for entries in observations[obj.lower()].values():
+            for entries in observations.get(obj.lower(), {}).values():
                 captured = entries.get(field["apiName"].lower())
                 if captured is not None and captured.get("present"):
                     captured["field"] = field
-    return observations, source_versions
+
+
+def pack_lookup_schema_capture():
+    """Describe membership and reference targets in the messaging-enabled Developer shape."""
+    captures = {}
+    stored = set()
+    relationship_orders = {}
+    invalid_access = set()
+    for family in ("rule", "service", "staff", "staff_retry"):
+        path = MESSAGING.parent / f"nulls_order_{family}_lookup" / "org.tsv"
+        with path.open(newline="") as source:
+            for row in csv.DictReader(source, delimiter="\t"):
+                obs = json.loads(row["observation"])
+                obj, field, api = row["object"].lower(), row["field"].lower(), row["api"]
+                if "referenceTo" in obs:
+                    value = {"present": True, "referenceTo": obs["referenceTo"]}
+                elif obs == {"skip": "EXC Attempt to de-reference a null object"}:
+                    value = {"present": False}
+                else:
+                    raise ValueError(f"unrecognized lookup describe at {path}: {row}")
+                if "relationshipOrder" in obs:
+                    relationship_orders[obj, field, api] = obs["relationshipOrder"]
+                if "skip" not in obs:
+                    stored.add((obj, field, api))
+                invalid = re.fullmatch(r"EXC System.SObjectException: Invalid field (\w+) for (\w+)", obs.get("skip", ""))
+                if invalid:
+                    missing, owner = invalid.groups()
+                    invalid_access.add((owner.lower(), missing.lower(), api))
+                versions = captures.setdefault((obj, field), {})
+                if versions.setdefault(api, value) != value:
+                    raise ValueError(f"conflicting lookup describes for {obj}.{field} at {api}")
+    schema = {}
+    for (obj, field), versions in captures.items():
+        # The baseline catalog already supplies fields with invariant describes.
+        first = next(iter(versions.values()))
+        if all(value == first for value in versions.values()):
+            continue
+        for api, value in versions.items():
+            if (obj, field, api) in stored:
+                value["stored"] = True
+            if (obj, field, api) in invalid_access:
+                value["access"] = False
+            schema.setdefault(obj, {}).setdefault(api, {})[field] = value
+    add_schema_supplements(schema)
+    # Synthetic describes need the observed order to distinguish null from
+    # their default of zero. Existing catalog fields keep their own facets.
+    for (obj, field, api), order in relationship_orders.items():
+        entry = schema.get(obj, {}).get(api, {}).get(field, {})
+        if "field" in entry:
+            entry["relationshipOrder"] = {"value": order}
+    return schema
+
+
+def pack_feed_parent_targets():
+    source = ROOT / "internal/apextest/testdata/conformance/feed_parent_targets/org.tsv"
+    targets, denied = {}, {}
+    with source.open(newline="") as table:
+        for row in csv.DictReader(table, delimiter="\t"):
+            api = row["api"]
+            names = []
+            for item in row["feed_targets_createable_queryable"].split(","):
+                name, flags = item.split("=")
+                if flags not in ("01", "11"):
+                    raise ValueError(f"unrecognized Salesforce feed target flags for {name}: {flags}")
+                names.append(name)
+                if flags == "01":
+                    denied.setdefault(name.lower(), {})[api] = True
+            if row["privacy_policy_createable"] == "false":
+                denied.setdefault("privacypolicydefinition", {})[api] = True
+            targets[api] = names
+    return targets, denied
 
 
 def messaging_rows(name):
@@ -227,9 +386,50 @@ def pack_apex_describe_order():
                     projection["presence"][row["field"].lower()] = False
     raw = json.loads((directory / "supplemental-fields.json").read_text())
     supplements = {obj.lower(): {field["apiName"].lower(): field for field in fields} for obj, fields in raw.items()}
+    field_maps = ROOT / "internal/apextest/testdata/conformance/g3fix_058_field_names/org.tsv"
+    with field_maps.open(newline="") as source:
+        for row in csv.DictReader(source, delimiter="\t"):
+            if row["object"] == "Account":  # Unchanged positive control.
+                continue
+            keys = json.loads(row["keys"])
+            if keys != [field.lower() for field in json.loads(row["names"])]:
+                raise ValueError(f"inconsistent key and value traversal: {row}")
+            obj = projections.setdefault(row["object"].lower(), {})
+            projection = obj.setdefault(row["api"], {"order": [], "presence": {}})
+            projection["catalogOrder"] = keys
+    discovery = field_maps.parent / "discovery"
+    inventory_objects = {
+        "ListEmail", "MessagingChannel", "MessagingEndUser", "MessagingSession", "PartyConsent",
+        "WorkDemographic", "WorkOrderLineItem", "WorkforceCapacity", "WorkforceCapacityUnit",
+    }
+    with (discovery / "org.tsv").open(newline="") as source:
+        for row in csv.DictReader(source, delimiter="\t"):
+            if row["object"] not in inventory_objects:
+                continue
+            names = json.loads(row["field_names"])
+            if names is None:
+                continue
+            obj = projections.setdefault(row["object"].lower(), {})
+            for api in row["source_apis"].split(","):
+                projection = obj.setdefault(api, {"order": [], "presence": {}})
+                projection["catalogOrder"] = [name.lower() for name in names]
+    for obj, fields in json.loads((discovery / "supplemental-fields.json").read_text()).items():
+        for field in fields:
+            target = supplements.setdefault(obj.lower(), {}).setdefault(field["apiName"].lower(), {})
+            target.update(field)
     catalogs = []
     baseline = ROOT / "internal/apextest/testdata/conformance/standard_describe_profiles/P0"
     for version in (62, 67):
+        # The named Developer capture enumerates the whole field map. Its
+        # GroupEmail and NetworkId membership differs from the broad catalog.
+        with (baseline / f"api{version}/default/named-fields.tsv").open(newline="") as source:
+            fields = {row["field"] for row in csv.DictReader(source, delimiter="\t")
+                      if row["object"] == "CollaborationGroup" and row["object_present"] == "true"}
+        if "Id" not in fields:
+            raise ValueError(f"missing CollaborationGroup named field capture at API {version}")
+        projection = projections.setdefault("collaborationgroup", {}).setdefault(f"{version}.0", {"order": [], "presence": {}})
+        for field in ("GroupEmail", "NetworkId"):
+            projection["presence"][field.lower()] = field in fields
         for shape in ("default", "granted"):
             with gzip.open(baseline / f"api{version}/{shape}/describes.json.gz", "rt") as source:
                 describes = json.load(source)["describes"]
@@ -246,7 +446,7 @@ def pack_apex_describe_order():
             # native default Developer catalog prefix only when its two
             # terminal fields and their absolute positions agree.
             tail = next((row for row in projection["order"] if not row["after"]), None)
-            if tail is None:
+            if tail is None or "catalogOrder" in projection:
                 continue
             for catalog in catalogs:
                 names = [field["name"].lower() for field in catalog.get(obj, [])]
@@ -258,6 +458,16 @@ def pack_apex_describe_order():
                     continue
                 projection["catalogOrder"] = prefix
                 break
+    # These fields are available in named Apex and absent from REST describe.
+    field_defs = field_maps.parent / "field_definitions/org.tsv"
+    with field_defs.open(newline="") as source:
+        for row in csv.DictReader(source, delimiter="\t"):
+            obj, field = row["field"].lower().split(".")
+            data = json.loads(row["describe"])
+            if field not in projections[obj][row["api"]]["catalogOrder"]:
+                raise ValueError(f"field definition without observed membership: {row}")
+            if facets[obj].setdefault(field, data) != data:
+                raise ValueError(f"conflicting field definition: {row}")
     projections["network"], facets["network"] = pack_network_field_map()
     return projections, supplements, facets
 
@@ -279,7 +489,7 @@ def pack_messaging_lookup_schema(supplements):
                 raise ValueError(f"no runtime lookup observation: {row}")
             field[api] = observation.get("skip")
 
-    maps = {}
+    maps = pack_lookup_schema_capture()
     for (obj, field), membership in fields.items():
         if membership.keys() != versions:
             raise ValueError(f"incomplete lookup observations: {obj}.{field}")
@@ -292,31 +502,36 @@ def pack_messaging_lookup_schema(supplements):
                 observed["dynamicQuery"] = True
             if observed["present"] and field in supplements.get(obj, {}):
                 observed["field"] = supplements[obj][field]
-            maps.setdefault(obj, {}).setdefault(api, {})[field] = observed
+            maps.setdefault(obj, {}).setdefault(api, {}).setdefault(field, {}).update(observed)
     return maps
 
 
-def pack_outbound_system_mode_query_versions():
-    """Object availability from saved Database.query(..., SYSTEM_MODE) probes."""
+def pack_system_mode_lookup_queries():
+    """Saved Apex object availability and direct null-filter lookup resolution."""
     path = ROOT / "internal/apextest/testdata/conformance/nulls_order_existing_lookup/org.tsv"
-    name = "OutboundEngmtContentRsrc"
-    versions = {}
+    objects, filters = {}, {}
     with path.open(newline="") as source:
         for row in csv.DictReader(source, delimiter="\t"):
-            if row["object"] != name:
-                continue
-            observation = json.loads(row["observation"])
-            skip = observation.get("skip")
-            if skip == f"EXC System.QueryException: sObject type '{name}' is not supported.":
-                queryable = False
-            elif skip is None or skip == "no existing null/non-null pair":
-                queryable = True
+            obj, field, api = row["object"], row["field"], row["api"]
+            skip = json.loads(row["observation"]).get("skip")
+            absent = skip == f"EXC System.QueryException: sObject type '{obj}' is not supported."
+            versions = objects.setdefault(obj.lower(), {})
+            if versions.setdefault(api, not absent) != (not absent):
+                raise ValueError(f"inconsistent object availability: {row}")
+            if absent:
+                continue  # The query never resolved the field.
+            if skip is None or skip == "no existing null/non-null pair":
+                outcome = {"available": True}
+            elif skip.startswith(f"EXC System.QueryException: No such column '{field}' on entity '{obj}'."):
+                outcome = {"available": False}
+            elif skip.startswith("EXC System.ExternalObjectException: "):
+                outcome = {"externalError": skip.removeprefix("EXC System.ExternalObjectException: ")}
+            elif skip == f"EXC System.QueryException: field '{field}' can not be filtered in a query call":
+                continue  # The catalog's filterable facet supplies this diagnostic.
             else:
-                raise ValueError(f"unclassified {name} query observation: {row}")
-            api = row["api"]
-            if versions.setdefault(api, queryable) != queryable:
-                raise ValueError(f"inconsistent {name} query availability at API {api}")
-    return {name.lower(): versions}
+                raise ValueError(f"unclassified lookup query observation: {row}")
+            filters.setdefault(obj.lower(), {}).setdefault(api, {})[field.lower()] = outcome
+    return {obj: versions for obj, versions in objects.items() if False in versions.values()}, filters
 
 
 def checked_window():
@@ -706,10 +921,13 @@ def main():
     merge_feature_field_versions(rest_versions)
     apex_schema_capture, apex_source_versions = pack_apex_schema_capture()
     apex_orders, apex_supplements, apex_catalog_fields = pack_apex_describe_order()
-    payload = json.dumps({"apexSchema": apex_schema_capture, "apexSourceFieldVersions": apex_source_versions,
+    system_objects, lookup_filters = pack_system_mode_lookup_queries()
+    feed_targets, create_denied = pack_feed_parent_targets()
+    payload = json.dumps({"feedParentTargets": feed_targets, "savedObjectCreateDenied": create_denied,
+                          "apexSchema": apex_schema_capture, "apexSourceFieldVersions": apex_source_versions,
                           "apexDescribeFieldMaps": apex_orders, "apexDescribeSupplements": apex_supplements,
                           "messagingLookupSchema": pack_messaging_lookup_schema(apex_supplements),
-                          "apexSystemModeQueryObjectVersions": pack_outbound_system_mode_query_versions(),
+                          "apexSystemModeQueryObjectVersions": system_objects, "apexSystemModeLookupFilters": lookup_filters,
                           "readOnly": readonly, "objects": objects, "fieldVersions": versions, "restFieldVersions": rest_versions,
                           "namedOnly": named_only, "namedQueryVersions": named_queries,
                           "queryVersions": query_versions, "describeFacets": describe_facets,

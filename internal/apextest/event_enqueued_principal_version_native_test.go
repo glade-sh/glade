@@ -122,7 +122,11 @@ func copyEventPrincipalProject(t *testing.T, project, root, api string) {
 		if err != nil {
 			return err
 		}
-		writeFile(t, filepath.Join(root, rel), strings.ReplaceAll(string(body), "62.0", api))
+		version := api
+		if rel == "sfdx-project.json" {
+			version = nativeRuntimeReplayManifestAPI(api)
+		}
+		writeFile(t, filepath.Join(root, rel), strings.ReplaceAll(string(body), "62.0", version))
 		return nil
 	})
 	if err != nil {

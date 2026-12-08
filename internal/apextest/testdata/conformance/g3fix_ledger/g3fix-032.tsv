@@ -1,0 +1,5 @@
+cluster	status	api_versions	evidence
+U0109	HARNESS	50.0-68.0	docs/native-captures/reference_only_names/native-run.md:3
+U0116	HARNESS	50.0-68.0	docs/native-captures/soql_controls_c14/native-run.md:5
+U0141	FIXED	50.0-68.0	internal/sema/testdata/schema_describe_custom_object/org.tsv:3
+U0176	HARNESS	50.0-61.0	docs/native-captures/commerce_inventory_request_getters/native-run.md:5

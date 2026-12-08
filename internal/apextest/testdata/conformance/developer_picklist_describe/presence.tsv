@@ -1,0 +1,7 @@
+api	field	observation	result
+50.0-68.0	AccountCleanInfo.CurrencyIsoCode	field type and restricted flag	null
+50.0-60.0	Contact.BuyerAttributes	field type and restricted flag	null
+61.0-68.0	Contact.BuyerAttributes	field type and restricted flag	"MULTIPICKLIST|false"
+50.0-60.0	Contact.ContactSource	field type and restricted flag	null
+61.0-68.0	Contact.ContactSource	field type and restricted flag	"PICKLIST|true"
+50.0-68.0	ContactCleanInfo.CurrencyIsoCode	field type and restricted flag	null

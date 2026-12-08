@@ -1,0 +1,15 @@
+Native API 50.0 through 68.0 recapture
+New source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 68.0
+New rows: 14
+Scratch org ready (UTC): 2026-12-02T07:32:46.830305+00:00
+Family complete (UTC): 2026-12-02T07:46:55.617023+00:00
+One 30-day Developer Edition scratch org shared across this capture. Dev Hub confirmed Deleted; zero active records matched the created org.
+Named @IsTest FaultProbe.probe assertion transport. Four source versions changed together: SyntheticFault, SyntheticAction, SyntheticRefire and SyntheticGuard. Named probe body equals the fixture FaultProbe62 with its matching class name. Component failures are the final native Metadata API deployment diagnostics. Matched record IDs in the flow error message are scrubbed to [record].
+
+Single-org recapture on 2026-12-02 UTC
+One fresh Developer Edition scratch org ran all eight Flow fixtures. Ready at 2026-12-02T19:31:16+00:00.
+Source APIs recaptured: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 68.0.
+Observed 14 rows at 13 source API versions. Final version completed by 2026-12-02T20:37:23+00:00.
+The original Flow, trigger and two action/guard class metadata versions were retargeted together. Both action and guard class versions and every named probe class version were verified. Each probe ran synchronously through the API 68.0 endpoint. The subset fixtures share byte-identical deployed projects. Each file received its own synchronous test results.
+All observations matched the archived evidence.
+The Dev Hub verified Deleted and zero matching active scratch org records at 2026-12-02T20:42:49+00:00.

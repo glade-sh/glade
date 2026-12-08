@@ -1,0 +1,20 @@
+id	api	route	observation
+fieldMap	50.0	trigger	account=true;global=false;describe=System.NoAccessException:Entity: DynamicDataCapture is not api accessible
+fieldMap	51.0	trigger	account=true;global=false;describe=System.NoAccessException:Entity: DynamicDataCapture is not api accessible
+fieldMap	52.0	trigger	account=true;global=false;describe=System.NoAccessException:Entity: DynamicDataCapture is not api accessible
+fieldMap	53.0	trigger	account=true;global=false;describe=System.NoAccessException:Entity: DynamicDataCapture is not api accessible
+fieldMap	54.0	trigger	account=true;global=false;describe=System.NoAccessException:Entity: DynamicDataCapture is not api accessible
+fieldMap	55.0	trigger	account=true;global=false;describe=System.NoAccessException:Entity: DynamicDataCapture is not api accessible
+fieldMap	56.0	trigger	account=true;global=false;describe=System.NoAccessException:Entity: DynamicDataCapture is not api accessible
+fieldMap	57.0	trigger	account=true;global=false;describe=System.NoAccessException:Entity: DynamicDataCapture is not api accessible
+fieldMap	58.0	trigger	account=true;global=false;describe=System.NoAccessException:Entity: DynamicDataCapture is not api accessible
+fieldMap	59.0	trigger	account=true;global=false;describe=System.NoAccessException:Entity: DynamicDataCapture is not api accessible
+fieldMap	60.0	trigger	account=true;global=false;describe=System.NoAccessException:Entity: DynamicDataCapture is not api accessible
+fieldMap	61.0	trigger	account=true;global=false;describe=System.NoAccessException:Entity: DynamicDataCapture is not api accessible
+fieldMap	62.0	trigger	account=true;global=true;paused=true;describe=true
+fieldMap	63.0	trigger	account=true;global=true;paused=true;describe=true
+fieldMap	64.0	trigger	account=true;global=true;paused=true;describe=true
+fieldMap	65.0	trigger	account=true;global=true;paused=true;describe=true
+fieldMap	66.0	trigger	account=true;global=true;paused=true;describe=true
+fieldMap	67.0	trigger	account=true;global=true;paused=true;describe=true
+fieldMap	68.0	trigger	account=true;global=true;paused=true;describe=true

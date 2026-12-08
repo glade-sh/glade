@@ -239,7 +239,7 @@ func utcDateSystemHash(value Value) (int32, bool) {
 	if value.Kind != ValueObject || value.classInstance || value.projectClass || !strings.EqualFold(value.Type, "Date") {
 		return 0, false
 	}
-	date, err := parsePlatformDate(value)
+	date, err := platformDateInstant(value)
 	if err != nil || date.Year() < 1 || date.Year() > 9999 {
 		return 0, false
 	}

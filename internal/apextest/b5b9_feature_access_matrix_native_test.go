@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/sema"
 )
 
@@ -32,6 +33,16 @@ func b5b9AccessRows(t *testing.T) []b5b9AccessRow {
 	return rows
 }
 
+// Both registered profiles have independent top-level replays. Reject a new
+// profile until its native rows have a place in that inventory.
+func b5b9ProfileSelected(t *testing.T, captured, selected string) bool {
+	t.Helper()
+	if captured != "doc" && captured != "gift" {
+		t.Fatalf("unregistered native profile %q", captured)
+	}
+	return captured == selected
+}
+
 func b5b9AccessProject(t *testing.T, profile, api string) string {
 	t.Helper()
 	root := t.TempDir()
@@ -51,9 +62,27 @@ func b5b9AccessProject(t *testing.T, profile, api string) string {
 // full-access and access-bisect retain direct read, SOQL and dynamic operations
 // at each source version. Both native routes are in the feature org.tsv.
 func TestB5B9FeatureAccessMatrixStaticNativeRoutes(t *testing.T) {
+	testB5B9FeatureAccessMatrixStaticRoutes(t, "gift", apexversion.Range{})
+}
+
+func TestB5B9FeatureAccessMatrixStaticDocumentGenerationNativeRoutes(t *testing.T) {
+	testB5B9FeatureAccessMatrixStaticRoutes(t, "doc", apexversion.Range{Until: 65})
+}
+
+func TestB5B9FeatureAccessMatrixStaticDocumentGenerationNativeRoutes65Plus(t *testing.T) {
+	testB5B9FeatureAccessMatrixStaticRoutes(t, "doc", apexversion.Range{Since: 65})
+}
+
+func testB5B9FeatureAccessMatrixStaticRoutes(t *testing.T, profile string, versions apexversion.Range) {
 	for _, row := range b5b9AccessRows(t) {
+		if _, ok := apexversion.Major(row.API); !ok {
+			t.Fatalf("invalid native API %q", row.API)
+		}
+		if !b5b9ProfileSelected(t, row.Profile, profile) || !versions.Allows(row.API) {
+			continue
+		}
 		for _, op := range []string{"read", "query"} {
-			t.Run(row.Profile+"/"+row.API+"/"+row.Object+"/"+row.Field+"/"+op, func(t *testing.T) {
+			runConformanceSubtestParallel(t, row.Profile+"/"+row.API+"/"+row.Object+"/"+row.Field+"/"+op, func(t *testing.T) {
 				source := row.Object + " record=new " + row.Object + "(); Object value=record." + row.Field + ";"
 				want := row.Read
 				if op == "query" {

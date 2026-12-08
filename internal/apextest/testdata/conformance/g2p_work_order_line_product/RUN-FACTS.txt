@@ -1,0 +1,28 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-02T15:14:39.098464Z, 2026-12-02T15:14:49.464597Z, 2026-12-02T15:14:59.603958Z, 2026-12-02T15:15:13.138509Z, 2026-12-02T15:15:28.452735Z, 2026-12-02T15:15:41.950427Z, 2026-12-02T15:15:56.887674Z, 2026-12-02T15:16:16.138679Z, 2026-12-02T15:16:32.118879Z, 2026-12-02T15:16:49.872124Z, 2026-12-02T15:16:59.904440Z, 2026-12-02T15:17:12.433335Z, 2026-12-02T15:17:23.065236Z, 2026-12-02T15:17:33.506401Z, 2026-12-02T15:17:42.797566Z, 2026-12-02T15:17:52.083044Z, 2026-12-02T15:18:01.950558Z, 2026-12-02T15:18:11.454897Z, 2026-12-02T15:18:22.005363Z
+Observed outcomes: org.tsv
+
+One fresh Developer scratch org with FieldService:1 and Field Service enabled.
+Each probe and test class was deployed at the source API. Tooling executeAnonymous used the same API. Both routes returned an assertion containing the ordered DML outcomes and the results of queries after each mutation.
+The insert and update batches placed an omitted product on both sides of the explicit null and real product. Atomic results list the zero-based DML index. Partial results preserve the input order and all returned errors.
+After deletion the Dev Hub returned zero matching active scratch orgs.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-04T00:55:08.915709Z, 2026-12-04T00:55:21.486953Z, 2026-12-04T00:55:35.374510Z, 2026-12-04T00:55:49.086846Z, 2026-12-04T00:56:04.684743Z, 2026-12-04T00:56:18.145415Z, 2026-12-04T00:56:31.463948Z, 2026-12-04T00:56:43.654069Z, 2026-12-04T00:56:56.071036Z, 2026-12-04T00:57:09.312539Z, 2026-12-04T00:57:22.238112Z, 2026-12-04T00:57:32.553273Z, 2026-12-04T00:57:44.432671Z, 2026-12-04T00:57:57.126698Z, 2026-12-04T00:58:09.639924Z, 2026-12-04T00:58:21.435438Z, 2026-12-04T00:58:32.216038Z, 2026-12-04T00:58:44.910325Z, 2026-12-04T00:58:57.807757Z
+Observed outcomes: org.tsv
+
+Follow-up pass 1 covers org.tsv lines 344 through 685.
+Both follow-up passes used one fresh Developer scratch org with FieldService:1 and Field Service enabled. Each pass deployed LineProductProbe and LineProductTest at every source API and verified both ApexClass.ApiVersion values. Tooling executeAnonymous and LineProductTest.compareRows ran in separate transactions at each API. The anonymous assertion rolled back its DML. The test runner isolated the test method’s DML.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-04T00:59:09.357114Z, 2026-12-04T00:59:21.855579Z, 2026-12-04T00:59:33.283156Z, 2026-12-04T00:59:44.740094Z, 2026-12-04T00:59:57.167733Z, 2026-12-04T01:00:11.198276Z, 2026-12-04T01:00:23.859646Z, 2026-12-04T01:00:37.005433Z, 2026-12-04T01:00:51.226556Z, 2026-12-04T01:01:03.990932Z, 2026-12-04T01:01:17.893491Z, 2026-12-04T01:01:29.759964Z, 2026-12-04T01:01:42.203940Z, 2026-12-04T01:01:54.158732Z, 2026-12-04T01:02:06.531107Z, 2026-12-04T01:02:20.372022Z, 2026-12-04T01:02:32.431454Z, 2026-12-04T01:02:44.299952Z, 2026-12-04T01:02:56.954963Z
+Observed outcomes: org.tsv
+
+Follow-up pass 2 covers org.tsv lines 686 through 1027.
+After the second pass, the scratch org was deleted. The Dev Hub returned zero matching active scratch orgs.

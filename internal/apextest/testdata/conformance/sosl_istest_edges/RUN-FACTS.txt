@@ -6,3 +6,6 @@ sf: @salesforce/cli/2.156.8
 hub: campaign Dev Hub (scratch org, 30 days, deleted after the run)
 mode: live
 case table sha256: 0eefa3487d85fc5992f1a42ec5d9cb879ce312c57bed929fb18c35eea1189519
+
+On 2026-12-02, one fresh Developer scratch org ran APIs 50.0 through 61.0, 63.0 through 66.0, and 68.0. The existing API 62.0 and 67.0 rows are from the original capture. The Dev Hub confirmed deletion of the scratch org after capture.
+Each API contributed 21 named observations. Each test method used its checked-in seed and source, the versioned SoslObs helper and the EdgeAccountRead permission set. The test runner returned each observation in its deliberate assertion. The four default-mode cases changed between 66.0 and 67.0 and retained the 67.0 outcome at 68.0. For am_dyn_default see org.tsv:359, org.tsv:3 and org.tsv:380.

@@ -1,0 +1,3 @@
+2026-12-03 UTC. Developer scratch org with Private Account and ControlledByParent Contact. The Tooling API executed each anonymous body. A separate Metadata API deployment compiled a test class for each method and source version.
+
+The same org changed Contact sharing to Private. A second deployment and Tooling API replay used the same five bodies at all 19 versions.

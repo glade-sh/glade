@@ -2,6 +2,7 @@ package vm
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -87,7 +88,7 @@ func callSetStdlibMember(receiver Value, method string, args []Value) (Value, Va
 		return Null, receiver, false, false, nil
 	}
 }
-func callMapStdlibMember(receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
+func (vm *VM) callMapStdlibMember(receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
 	// Read-only removals use the VM dispatcher with the other guarded mutations.
 	if method == "remove" {
 		if flag := receiver.Fields["__collection_readonly"]; flag.Kind == ValueBool && flag.Bool {
@@ -123,6 +124,7 @@ func callMapStdlibMember(receiver Value, method string, args []Value) (Value, Va
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("Map.clear expects 0 arguments")
 		}
+		vm.heapClear(receiver)
 		clear(receiver.Map)
 		clear(receiver.MapKeys)
 		receiver.MapOrder = nil
@@ -141,7 +143,8 @@ func callMapStdlibMember(receiver Value, method string, args []Value) (Value, Va
 		}
 		value, ok := receiver.Map[key]
 		if ok {
-			removeMapEntry(&receiver, key)
+			removedKey := removeMapEntry(&receiver, key)
+			vm.heapChange(receiver, -heapMapEntrySize-heapMapKeySize(removedKey), value, Value{})
 			return value, receiver, true, true, nil
 		}
 		return Null, receiver, false, true, nil
@@ -201,9 +204,61 @@ func callMapStdlibMember(receiver Value, method string, args []Value) (Value, Va
 	}
 }
 
+func (vm *VM) addHeapCollectionSlots(owner Value, items []Value) {
+	vm.noteHeapStaticWrite(owner)
+	if len(items) != 0 {
+		vm.heapChanged = vm.heapWindow
+	}
+	if vm.heapAccount == nil || !vm.heapAccount.tracks(owner) {
+		return
+	}
+	for _, item := range items {
+		vm.heapChange(owner, heapSlotSize, Value{}, item)
+	}
+}
+
+// A membership callback can throw while evaluating removeAll or retainAll.
+// Charge removals only after the whole replacement has succeeded.
+func (vm *VM) removeHeapSetSlots(owner Value, removed []int) {
+	vm.noteHeapStaticWrite(owner)
+	if vm.heapAccount == nil || !vm.heapAccount.tracks(owner) {
+		return
+	}
+	for _, i := range removed {
+		vm.heapChange(owner, -heapSlotSize, owner.Set[i], Value{})
+	}
+}
+
+// Only the encoded key and mapped value are charged; MapKeys and MapOrder
+// describe the same Apex entry.
+func (vm *VM) setHeapMapEntry(owner Value, key string, item Value) (Value, bool) {
+	vm.noteHeapStaticWrite(owner)
+	previous, exists := owner.Map[key]
+	owner.Map[key] = item
+	if vm.heapAccount == nil {
+		vm.heapChanged = vm.heapWindow
+		return previous, exists
+	}
+	structural := 0
+	if !exists {
+		structural = heapMapEntrySize + heapMapKeySize(key)
+	}
+	vm.heapChange(owner, structural, previous, item)
+	return previous, exists
+}
+
+func (vm *VM) deleteHeapMapEntry(owner Value, key string) {
+	if previous, exists := owner.Map[key]; exists {
+		delete(owner.Map, key)
+		vm.heapChange(owner, -heapMapEntrySize-heapMapKeySize(key), previous, Value{})
+	}
+}
+
 // removeMapEntry preserves dense composite-key collision buckets even when
-// the entry was selected through a string alias.
-func removeMapEntry(receiver *Value, key string) {
+// the entry was selected through a string alias. It returns the physical key
+// that disappears after compaction; its encoded bytes leave the heap.
+func removeMapEntry(receiver *Value, key string) string {
+	removedKey := key
 	delete(receiver.Map, key)
 	delete(receiver.MapKeys, key)
 	// Only later entries in this collision bucket can move. Other buckets
@@ -232,19 +287,30 @@ func removeMapEntry(receiver *Value, key string) {
 			}
 			moved[next] = gap
 			gap = next
+			removedKey = next
 		}
 	}
 	if len(receiver.MapOrder) != 0 {
 		order := make([]string, 0, len(receiver.MapOrder)-1)
-		for _, raw := range receiver.MapOrder {
-			if raw == key {
-				continue
+		// Copy surviving runs into a fresh slice so aliases keep their order.
+		remaining := receiver.MapOrder
+		for {
+			at := slices.Index(remaining, key)
+			if at < 0 {
+				break
 			}
-			if replacement, ok := moved[raw]; ok {
-				raw = replacement
+			order = append(order, remaining[:at]...)
+			remaining = remaining[at+1:]
+		}
+		order = append(order, remaining...)
+		if len(moved) != 0 {
+			for i, raw := range order {
+				if replacement, ok := moved[raw]; ok {
+					order[i] = replacement
+				}
 			}
-			order = append(order, raw)
 		}
 		receiver.MapOrder = order
 	}
+	return removedKey
 }

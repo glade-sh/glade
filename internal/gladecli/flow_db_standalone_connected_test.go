@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io"
 	"net"
 	"os"
 	"path/filepath"
@@ -68,7 +69,9 @@ func TestFlowDBStandaloneLegacyConnectedRoutes(t *testing.T) {
 		{"server", func() error {
 			return runServer(ctx, []string{"--db", db, "--addr", held.Addr().String()}, &out, &progress)
 		}},
-		{"org-create", func() error { return runOrgCreate([]string{"probe", "--db", db, "--addr", "127.0.0.1:0"}, &out) }},
+		{"org-create", func() error {
+			return runOrgCreate([]string{"probe", "--db", db, "--addr", "127.0.0.1:0"}, &out, io.Discard)
+		}},
 		{"anonymous", func() error { return runExec(ctx, []string{"--db", db, "System.debug('probe');"}, &out) }},
 	}
 	for _, route := range routes {
@@ -129,7 +132,9 @@ func TestFlowDBUnboundConnectedRoutes(t *testing.T) {
 		{"server", func() error {
 			return runServer(ctx, []string{"--db", db, "--addr", held.Addr().String()}, &out, &progress)
 		}},
-		{"org-create", func() error { return runOrgCreate([]string{"probe", "--db", db, "--addr", "127.0.0.1:0"}, &out) }},
+		{"org-create", func() error {
+			return runOrgCreate([]string{"probe", "--db", db, "--addr", "127.0.0.1:0"}, &out, io.Discard)
+		}},
 		{"anonymous", func() error { return runExec(ctx, []string{"--db", db, "System.debug('probe');"}, &out) }},
 	}
 	for _, route := range routes {

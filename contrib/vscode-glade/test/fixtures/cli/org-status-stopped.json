@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "command": "org status",
+  "status": "passed",
+  "exitCode": 0,
+  "data": {
+    "alias": "dev",
+    "project": ".",
+    "db": ".glade/orgs/dev.sqlite",
+    "addr": "127.0.0.1:17911",
+    "instanceUrl": "http://127.0.0.1:17911",
+    "orgId": "fixture-org",
+    "userId": "fixture-user",
+    "status": "stopped",
+    "error": "Get \"http://127.0.0.1:17911/services/oauth2/userinfo\": dial tcp 127.0.0.1:17911: connect: connection refused"
+  }
+}

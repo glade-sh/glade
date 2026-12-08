@@ -1,0 +1,229 @@
+api	route	class	method	outcome	message
+50.0	saved Apex test	GateAsync50	atFifty	Fail	System.AssertException: Assertion Failed: OBS|49,1
+50.0	saved Apex test	GateAsync50	bothTypeLimits	Fail	System.AssertException: Assertion Failed: OBS|50,50
+50.0	Test.stopTest	GateAsync50	callback	Fail	System.AssertException: Assertion Failed: OBS|Callback cap marked 100,Callback cap unmarked 0
+50.0	saved Apex test	GateAsync50	futureQueue	Fail	System.AssertException: Assertion Failed: OBS|1,50
+50.0	saved Apex test	GateAsync50	overFuture	Fail	System.LimitException: Too many future calls: 51
+50.0	saved Apex test	GateAsync50	overQueue	Fail	System.LimitException: Too many queueable jobs added to the queue: 51
+50.0	saved Apex test	GateAsync50	queueBatch	Fail	System.AssertException: Assertion Failed: OBS|submitted
+50.0	saved Apex test	GateAsync50	queueFuture	Fail	System.AssertException: Assertion Failed: OBS|50,1
+50.0	saved Apex @TestSetup	GateBoundary50	first	Fail	System.AssertException: Assertion Failed: OBS|first ran
+50.0	saved Apex @TestSetup	GateBoundary50	second	Fail	System.AssertException: Assertion Failed: OBS|second ran
+50.0	saved Apex @TestSetup	GateSetup50	first	Fail	System.LimitException: Too many SOQL queries: 101
+50.0	saved Apex @TestSetup	GateSetup50	second	Fail	System.LimitException: Too many SOQL queries: 101
+51.0	saved Apex test	GateAsync51	atFifty	Fail	System.AssertException: Assertion Failed: OBS|49,1
+51.0	saved Apex test	GateAsync51	bothTypeLimits	Fail	System.AssertException: Assertion Failed: OBS|50,50
+51.0	Test.stopTest	GateAsync51	callback	Fail	System.AssertException: Assertion Failed: OBS|Callback cap marked 100,Callback cap unmarked 0
+51.0	saved Apex test	GateAsync51	futureQueue	Fail	System.AssertException: Assertion Failed: OBS|1,50
+51.0	saved Apex test	GateAsync51	overFuture	Fail	System.LimitException: Too many future calls: 51
+51.0	saved Apex test	GateAsync51	overQueue	Fail	System.LimitException: Too many queueable jobs added to the queue: 51
+51.0	saved Apex test	GateAsync51	queueBatch	Fail	System.AssertException: Assertion Failed: OBS|submitted
+51.0	saved Apex test	GateAsync51	queueFuture	Fail	System.AssertException: Assertion Failed: OBS|50,1
+51.0	saved Apex @TestSetup	GateBoundary51	first	Fail	System.AssertException: Assertion Failed: OBS|first ran
+51.0	saved Apex @TestSetup	GateBoundary51	second	Fail	System.AssertException: Assertion Failed: OBS|second ran
+51.0	saved Apex @TestSetup	GateSetup51	first	Fail	System.LimitException: Too many SOQL queries: 101
+51.0	saved Apex @TestSetup	GateSetup51	second	Fail	System.LimitException: Too many SOQL queries: 101
+52.0	saved Apex test	GateAsync52	atFifty	Fail	System.AssertException: Assertion Failed: OBS|49,1
+52.0	saved Apex test	GateAsync52	bothTypeLimits	Fail	System.AssertException: Assertion Failed: OBS|50,50
+52.0	Test.stopTest	GateAsync52	callback	Fail	System.AssertException: Assertion Failed: OBS|Callback cap marked 100,Callback cap unmarked 0
+52.0	saved Apex test	GateAsync52	futureQueue	Fail	System.AssertException: Assertion Failed: OBS|1,50
+52.0	saved Apex test	GateAsync52	overFuture	Fail	System.LimitException: Too many future calls: 51
+52.0	saved Apex test	GateAsync52	overQueue	Fail	System.LimitException: Too many queueable jobs added to the queue: 51
+52.0	saved Apex test	GateAsync52	queueBatch	Fail	System.AssertException: Assertion Failed: OBS|submitted
+52.0	saved Apex test	GateAsync52	queueFuture	Fail	System.AssertException: Assertion Failed: OBS|50,1
+52.0	saved Apex @TestSetup	GateBoundary52	first	Fail	System.AssertException: Assertion Failed: OBS|first ran
+52.0	saved Apex @TestSetup	GateBoundary52	second	Fail	System.AssertException: Assertion Failed: OBS|second ran
+52.0	saved Apex @TestSetup	GateSetup52	first	Fail	System.LimitException: Too many SOQL queries: 101
+52.0	saved Apex @TestSetup	GateSetup52	second	Fail	System.LimitException: Too many SOQL queries: 101
+53.0	saved Apex test	GateAsync53	atFifty	Fail	System.AssertException: Assertion Failed: OBS|49,1
+53.0	saved Apex test	GateAsync53	bothTypeLimits	Fail	System.AssertException: Assertion Failed: OBS|50,50
+53.0	Test.stopTest	GateAsync53	callback	Fail	System.AssertException: Assertion Failed: OBS|Callback cap marked 100,Callback cap unmarked 0
+53.0	saved Apex test	GateAsync53	futureQueue	Fail	System.AssertException: Assertion Failed: OBS|1,50
+53.0	saved Apex test	GateAsync53	overFuture	Fail	System.LimitException: Too many future calls: 51
+53.0	saved Apex test	GateAsync53	overQueue	Fail	System.LimitException: Too many queueable jobs added to the queue: 51
+53.0	saved Apex test	GateAsync53	queueBatch	Fail	System.AssertException: Assertion Failed: OBS|submitted
+53.0	saved Apex test	GateAsync53	queueFuture	Fail	System.AssertException: Assertion Failed: OBS|50,1
+53.0	saved Apex @TestSetup	GateBoundary53	first	Fail	System.AssertException: Assertion Failed: OBS|first ran
+53.0	saved Apex @TestSetup	GateBoundary53	second	Fail	System.AssertException: Assertion Failed: OBS|second ran
+53.0	saved Apex @TestSetup	GateSetup53	first	Fail	System.LimitException: Too many SOQL queries: 101
+53.0	saved Apex @TestSetup	GateSetup53	second	Fail	System.LimitException: Too many SOQL queries: 101
+54.0	saved Apex test	GateAsync54	atFifty	Fail	System.AssertException: Assertion Failed: OBS|49,1
+54.0	saved Apex test	GateAsync54	bothTypeLimits	Fail	System.AssertException: Assertion Failed: OBS|50,50
+54.0	Test.stopTest	GateAsync54	callback	Fail	System.AssertException: Assertion Failed: OBS|Callback cap marked 100,Callback cap unmarked 0
+54.0	saved Apex test	GateAsync54	futureQueue	Fail	System.AssertException: Assertion Failed: OBS|1,50
+54.0	saved Apex test	GateAsync54	overFuture	Fail	System.LimitException: Too many future calls: 51
+54.0	saved Apex test	GateAsync54	overQueue	Fail	System.LimitException: Too many queueable jobs added to the queue: 51
+54.0	saved Apex test	GateAsync54	queueBatch	Fail	System.AssertException: Assertion Failed: OBS|submitted
+54.0	saved Apex test	GateAsync54	queueFuture	Fail	System.AssertException: Assertion Failed: OBS|50,1
+54.0	saved Apex @TestSetup	GateBoundary54	first	Fail	System.AssertException: Assertion Failed: OBS|first ran
+54.0	saved Apex @TestSetup	GateBoundary54	second	Fail	System.AssertException: Assertion Failed: OBS|second ran
+54.0	saved Apex @TestSetup	GateSetup54	first	Fail	System.LimitException: Too many SOQL queries: 101
+54.0	saved Apex @TestSetup	GateSetup54	second	Fail	System.LimitException: Too many SOQL queries: 101
+55.0	saved Apex test	GateAsync55	atFifty	Fail	System.AssertException: Assertion Failed: OBS|49,1
+55.0	saved Apex test	GateAsync55	bothTypeLimits	Fail	System.AssertException: Assertion Failed: OBS|50,50
+55.0	Test.stopTest	GateAsync55	callback	Fail	System.AssertException: Assertion Failed: OBS|Callback cap marked 100,Callback cap unmarked 0
+55.0	saved Apex test	GateAsync55	futureQueue	Fail	System.AssertException: Assertion Failed: OBS|1,50
+55.0	saved Apex test	GateAsync55	overFuture	Fail	System.LimitException: Too many future calls: 51
+55.0	saved Apex test	GateAsync55	overQueue	Fail	System.LimitException: Too many queueable jobs added to the queue: 51
+55.0	saved Apex test	GateAsync55	queueBatch	Fail	System.AssertException: Assertion Failed: OBS|submitted
+55.0	saved Apex test	GateAsync55	queueFuture	Fail	System.AssertException: Assertion Failed: OBS|50,1
+55.0	saved Apex @TestSetup	GateBoundary55	first	Fail	System.AssertException: Assertion Failed: OBS|first ran
+55.0	saved Apex @TestSetup	GateBoundary55	second	Fail	System.AssertException: Assertion Failed: OBS|second ran
+55.0	saved Apex @TestSetup	GateSetup55	first	Fail	System.LimitException: Too many SOQL queries: 101
+55.0	saved Apex @TestSetup	GateSetup55	second	Fail	System.LimitException: Too many SOQL queries: 101
+56.0	saved Apex test	GateAsync56	atFifty	Fail	System.AssertException: Assertion Failed: OBS|49,1
+56.0	saved Apex test	GateAsync56	bothTypeLimits	Fail	System.AssertException: Assertion Failed: OBS|50,50
+56.0	Test.stopTest	GateAsync56	callback	Fail	System.AssertException: Assertion Failed: OBS|Callback cap marked 100,Callback cap unmarked 0
+56.0	saved Apex test	GateAsync56	futureQueue	Fail	System.AssertException: Assertion Failed: OBS|1,50
+56.0	saved Apex test	GateAsync56	overFuture	Fail	System.LimitException: Too many future calls: 51
+56.0	saved Apex test	GateAsync56	overQueue	Fail	System.LimitException: Too many queueable jobs added to the queue: 51
+56.0	saved Apex test	GateAsync56	queueBatch	Fail	System.AssertException: Assertion Failed: OBS|submitted
+56.0	saved Apex test	GateAsync56	queueFuture	Fail	System.AssertException: Assertion Failed: OBS|50,1
+56.0	saved Apex @TestSetup	GateBoundary56	first	Fail	System.AssertException: Assertion Failed: OBS|first ran
+56.0	saved Apex @TestSetup	GateBoundary56	second	Fail	System.AssertException: Assertion Failed: OBS|second ran
+56.0	saved Apex @TestSetup	GateSetup56	first	Fail	System.LimitException: Too many SOQL queries: 101
+56.0	saved Apex @TestSetup	GateSetup56	second	Fail	System.LimitException: Too many SOQL queries: 101
+57.0	saved Apex test	GateAsync57	atFifty	Fail	System.AssertException: Assertion Failed: OBS|49,1
+57.0	saved Apex test	GateAsync57	bothTypeLimits	Fail	System.AssertException: Assertion Failed: OBS|50,50
+57.0	Test.stopTest	GateAsync57	callback	Fail	System.AssertException: Assertion Failed: OBS|Callback cap marked 100,Callback cap unmarked 0
+57.0	saved Apex test	GateAsync57	futureQueue	Fail	System.AssertException: Assertion Failed: OBS|1,50
+57.0	saved Apex test	GateAsync57	overFuture	Fail	System.LimitException: Too many future calls: 51
+57.0	saved Apex test	GateAsync57	overQueue	Fail	System.LimitException: Too many queueable jobs added to the queue: 51
+57.0	saved Apex test	GateAsync57	queueBatch	Fail	System.AssertException: Assertion Failed: OBS|submitted
+57.0	saved Apex test	GateAsync57	queueFuture	Fail	System.AssertException: Assertion Failed: OBS|50,1
+57.0	saved Apex @TestSetup	GateBoundary57	first	Fail	System.AssertException: Assertion Failed: OBS|first ran
+57.0	saved Apex @TestSetup	GateBoundary57	second	Fail	System.AssertException: Assertion Failed: OBS|second ran
+57.0	saved Apex @TestSetup	GateSetup57	first	Fail	System.LimitException: Too many SOQL queries: 101
+57.0	saved Apex @TestSetup	GateSetup57	second	Fail	System.LimitException: Too many SOQL queries: 101
+58.0	saved Apex test	GateAsync58	atFifty	Fail	System.AssertException: Assertion Failed: OBS|49,1
+58.0	saved Apex test	GateAsync58	bothTypeLimits	Fail	System.AssertException: Assertion Failed: OBS|50,50
+58.0	Test.stopTest	GateAsync58	callback	Fail	System.AssertException: Assertion Failed: OBS|Callback cap marked 100,Callback cap unmarked 0
+58.0	saved Apex test	GateAsync58	futureQueue	Fail	System.AssertException: Assertion Failed: OBS|1,50
+58.0	saved Apex test	GateAsync58	overFuture	Fail	System.LimitException: Too many future calls: 51
+58.0	saved Apex test	GateAsync58	overQueue	Fail	System.LimitException: Too many queueable jobs added to the queue: 51
+58.0	saved Apex test	GateAsync58	queueBatch	Fail	System.AssertException: Assertion Failed: OBS|submitted
+58.0	saved Apex test	GateAsync58	queueFuture	Fail	System.AssertException: Assertion Failed: OBS|50,1
+58.0	saved Apex @TestSetup	GateBoundary58	first	Fail	System.AssertException: Assertion Failed: OBS|first ran
+58.0	saved Apex @TestSetup	GateBoundary58	second	Fail	System.AssertException: Assertion Failed: OBS|second ran
+58.0	saved Apex @TestSetup	GateSetup58	first	Fail	System.LimitException: Too many SOQL queries: 101
+58.0	saved Apex @TestSetup	GateSetup58	second	Fail	System.LimitException: Too many SOQL queries: 101
+59.0	saved Apex test	GateAsync59	atFifty	Fail	System.AssertException: Assertion Failed: OBS|49,1
+59.0	saved Apex test	GateAsync59	bothTypeLimits	Fail	System.AssertException: Assertion Failed: OBS|50,50
+59.0	Test.stopTest	GateAsync59	callback	Fail	System.AssertException: Assertion Failed: OBS|Callback cap marked 100,Callback cap unmarked 0
+59.0	saved Apex test	GateAsync59	futureQueue	Fail	System.AssertException: Assertion Failed: OBS|1,50
+59.0	saved Apex test	GateAsync59	overFuture	Fail	System.LimitException: Too many future calls: 51
+59.0	saved Apex test	GateAsync59	overQueue	Fail	System.LimitException: Too many queueable jobs added to the queue: 51
+59.0	saved Apex test	GateAsync59	queueBatch	Fail	System.AssertException: Assertion Failed: OBS|submitted
+59.0	saved Apex test	GateAsync59	queueFuture	Fail	System.AssertException: Assertion Failed: OBS|50,1
+59.0	saved Apex @TestSetup	GateBoundary59	first	Fail	System.AssertException: Assertion Failed: OBS|first ran
+59.0	saved Apex @TestSetup	GateBoundary59	second	Fail	System.AssertException: Assertion Failed: OBS|second ran
+59.0	saved Apex @TestSetup	GateSetup59	first	Fail	System.LimitException: Too many SOQL queries: 101
+59.0	saved Apex @TestSetup	GateSetup59	second	Fail	System.LimitException: Too many SOQL queries: 101
+60.0	saved Apex test	GateAsync60	atFifty	Fail	System.AssertException: Assertion Failed: OBS|49,1
+60.0	saved Apex test	GateAsync60	bothTypeLimits	Fail	System.AssertException: Assertion Failed: OBS|50,50
+60.0	Test.stopTest	GateAsync60	callback	Fail	System.AssertException: Assertion Failed: OBS|Callback cap marked 100,Callback cap unmarked 0
+60.0	saved Apex test	GateAsync60	futureQueue	Fail	System.AssertException: Assertion Failed: OBS|1,50
+60.0	saved Apex test	GateAsync60	overFuture	Fail	System.LimitException: Too many future calls: 51
+60.0	saved Apex test	GateAsync60	overQueue	Fail	System.LimitException: Too many queueable jobs added to the queue: 51
+60.0	saved Apex test	GateAsync60	queueBatch	Fail	System.AssertException: Assertion Failed: OBS|submitted
+60.0	saved Apex test	GateAsync60	queueFuture	Fail	System.AssertException: Assertion Failed: OBS|50,1
+60.0	saved Apex @TestSetup	GateBoundary60	first	Fail	System.AssertException: Assertion Failed: OBS|first ran
+60.0	saved Apex @TestSetup	GateBoundary60	second	Fail	System.AssertException: Assertion Failed: OBS|second ran
+60.0	saved Apex @TestSetup	GateSetup60	first	Fail	System.LimitException: Too many SOQL queries: 101
+60.0	saved Apex @TestSetup	GateSetup60	second	Fail	System.LimitException: Too many SOQL queries: 101
+61.0	saved Apex test	GateAsync61	atFifty	Fail	System.AssertException: Assertion Failed: OBS|49,1
+61.0	saved Apex test	GateAsync61	bothTypeLimits	Fail	System.AssertException: Assertion Failed: OBS|50,50
+61.0	Test.stopTest	GateAsync61	callback	Fail	System.AssertException: Assertion Failed: OBS|Callback cap marked 100,Callback cap unmarked 0
+61.0	saved Apex test	GateAsync61	futureQueue	Fail	System.AssertException: Assertion Failed: OBS|1,50
+61.0	saved Apex test	GateAsync61	overFuture	Fail	System.LimitException: Too many future calls: 51
+61.0	saved Apex test	GateAsync61	overQueue	Fail	System.LimitException: Too many queueable jobs added to the queue: 51
+61.0	saved Apex test	GateAsync61	queueBatch	Fail	System.AssertException: Assertion Failed: OBS|submitted
+61.0	saved Apex test	GateAsync61	queueFuture	Fail	System.AssertException: Assertion Failed: OBS|50,1
+61.0	saved Apex @TestSetup	GateBoundary61	first	Fail	System.AssertException: Assertion Failed: OBS|first ran
+61.0	saved Apex @TestSetup	GateBoundary61	second	Fail	System.AssertException: Assertion Failed: OBS|second ran
+61.0	saved Apex @TestSetup	GateSetup61	first	Fail	System.LimitException: Too many SOQL queries: 101
+61.0	saved Apex @TestSetup	GateSetup61	second	Fail	System.LimitException: Too many SOQL queries: 101
+62.0	saved Apex test	GateAsync62	atFifty	Fail	System.AssertException: Assertion Failed: OBS|49,1
+62.0	saved Apex test	GateAsync62	bothTypeLimits	Fail	System.AssertException: Assertion Failed: OBS|50,50
+62.0	Test.stopTest	GateAsync62	callback	Fail	System.AssertException: Assertion Failed: OBS|Callback cap marked 100,Callback cap unmarked 0
+62.0	saved Apex test	GateAsync62	futureQueue	Fail	System.AssertException: Assertion Failed: OBS|1,50
+62.0	saved Apex test	GateAsync62	overFuture	Fail	System.LimitException: Too many future calls: 51
+62.0	saved Apex test	GateAsync62	overQueue	Fail	System.LimitException: Too many queueable jobs added to the queue: 51
+62.0	saved Apex test	GateAsync62	queueBatch	Fail	System.AssertException: Assertion Failed: OBS|submitted
+62.0	saved Apex test	GateAsync62	queueFuture	Fail	System.AssertException: Assertion Failed: OBS|50,1
+62.0	saved Apex @TestSetup	GateBoundary62	first	Fail	System.AssertException: Assertion Failed: OBS|first ran
+62.0	saved Apex @TestSetup	GateBoundary62	second	Fail	System.AssertException: Assertion Failed: OBS|second ran
+62.0	saved Apex @TestSetup	GateSetup62	first	Fail	System.LimitException: Too many SOQL queries: 101
+62.0	saved Apex @TestSetup	GateSetup62	second	Fail	System.LimitException: Too many SOQL queries: 101
+63.0	saved Apex test	GateAsync63	atFifty	Fail	System.AssertException: Assertion Failed: OBS|49,1
+63.0	saved Apex test	GateAsync63	bothTypeLimits	Fail	System.AssertException: Assertion Failed: OBS|50,50
+63.0	Test.stopTest	GateAsync63	callback	Fail	System.AssertException: Assertion Failed: OBS|Callback cap marked 100,Callback cap unmarked 0
+63.0	saved Apex test	GateAsync63	futureQueue	Fail	System.AssertException: Assertion Failed: OBS|1,50
+63.0	saved Apex test	GateAsync63	overFuture	Fail	System.LimitException: Too many future calls: 51
+63.0	saved Apex test	GateAsync63	overQueue	Fail	System.LimitException: Too many queueable jobs added to the queue: 51
+63.0	saved Apex test	GateAsync63	queueBatch	Fail	System.AssertException: Assertion Failed: OBS|submitted
+63.0	saved Apex test	GateAsync63	queueFuture	Fail	System.AssertException: Assertion Failed: OBS|50,1
+63.0	saved Apex @TestSetup	GateBoundary63	first	Fail	System.AssertException: Assertion Failed: OBS|first ran
+63.0	saved Apex @TestSetup	GateBoundary63	second	Fail	System.AssertException: Assertion Failed: OBS|second ran
+63.0	saved Apex @TestSetup	GateSetup63	first	Fail	System.LimitException: Too many SOQL queries: 101
+63.0	saved Apex @TestSetup	GateSetup63	second	Fail	System.LimitException: Too many SOQL queries: 101
+64.0	saved Apex test	GateAsync64	atFifty	Fail	System.AssertException: Assertion Failed: OBS|49,1
+64.0	saved Apex test	GateAsync64	bothTypeLimits	Fail	System.AssertException: Assertion Failed: OBS|50,50
+64.0	Test.stopTest	GateAsync64	callback	Fail	System.AssertException: Assertion Failed: OBS|Callback cap marked 100,Callback cap unmarked 0
+64.0	saved Apex test	GateAsync64	futureQueue	Fail	System.AssertException: Assertion Failed: OBS|1,50
+64.0	saved Apex test	GateAsync64	overFuture	Fail	System.LimitException: Too many future calls: 51
+64.0	saved Apex test	GateAsync64	overQueue	Fail	System.LimitException: Too many queueable jobs added to the queue: 51
+64.0	saved Apex test	GateAsync64	queueBatch	Fail	System.AssertException: Assertion Failed: OBS|submitted
+64.0	saved Apex test	GateAsync64	queueFuture	Fail	System.AssertException: Assertion Failed: OBS|50,1
+64.0	saved Apex @TestSetup	GateBoundary64	first	Fail	System.AssertException: Assertion Failed: OBS|first ran
+64.0	saved Apex @TestSetup	GateBoundary64	second	Fail	System.AssertException: Assertion Failed: OBS|second ran
+64.0	saved Apex @TestSetup	GateSetup64	first	Fail	System.LimitException: Too many SOQL queries: 101
+64.0	saved Apex @TestSetup	GateSetup64	second	Fail	System.LimitException: Too many SOQL queries: 101
+65.0	saved Apex test	GateAsync65	atFifty	Fail	System.AssertException: Assertion Failed: OBS|49,1
+65.0	saved Apex test	GateAsync65	bothTypeLimits	Fail	System.AssertException: Assertion Failed: OBS|50,50
+65.0	Test.stopTest	GateAsync65	callback	Fail	System.AssertException: Assertion Failed: OBS|Callback cap marked 100,Callback cap unmarked 0
+65.0	saved Apex test	GateAsync65	futureQueue	Fail	System.AssertException: Assertion Failed: OBS|1,50
+65.0	saved Apex test	GateAsync65	overFuture	Fail	System.LimitException: Too many future calls: 51
+65.0	saved Apex test	GateAsync65	overQueue	Fail	System.LimitException: Too many queueable jobs added to the queue: 51
+65.0	saved Apex test	GateAsync65	queueBatch	Fail	System.AssertException: Assertion Failed: OBS|submitted
+65.0	saved Apex test	GateAsync65	queueFuture	Fail	System.AssertException: Assertion Failed: OBS|50,1
+65.0	saved Apex @TestSetup	GateBoundary65	first	Fail	System.AssertException: Assertion Failed: OBS|first ran
+65.0	saved Apex @TestSetup	GateBoundary65	second	Fail	System.AssertException: Assertion Failed: OBS|second ran
+65.0	saved Apex @TestSetup	GateSetup65	first	Fail	System.LimitException: Too many SOQL queries: 101
+65.0	saved Apex @TestSetup	GateSetup65	second	Fail	System.LimitException: Too many SOQL queries: 101
+66.0	saved Apex test	GateAsync66	atFifty	Fail	System.AssertException: Assertion Failed: OBS|49,1
+66.0	saved Apex test	GateAsync66	bothTypeLimits	Fail	System.AssertException: Assertion Failed: OBS|50,50
+66.0	Test.stopTest	GateAsync66	callback	Fail	System.AssertException: Assertion Failed: OBS|Callback cap marked 100,Callback cap unmarked 0
+66.0	saved Apex test	GateAsync66	futureQueue	Fail	System.AssertException: Assertion Failed: OBS|1,50
+66.0	saved Apex test	GateAsync66	overFuture	Fail	System.LimitException: Too many future calls: 51
+66.0	saved Apex test	GateAsync66	overQueue	Fail	System.LimitException: Too many queueable jobs added to the queue: 51
+66.0	saved Apex test	GateAsync66	queueBatch	Fail	System.AssertException: Assertion Failed: OBS|submitted
+66.0	saved Apex test	GateAsync66	queueFuture	Fail	System.AssertException: Assertion Failed: OBS|50,1
+66.0	saved Apex @TestSetup	GateBoundary66	first	Fail	System.AssertException: Assertion Failed: OBS|first ran
+66.0	saved Apex @TestSetup	GateBoundary66	second	Fail	System.AssertException: Assertion Failed: OBS|second ran
+66.0	saved Apex @TestSetup	GateSetup66	first	Fail	System.LimitException: Too many SOQL queries: 101
+66.0	saved Apex @TestSetup	GateSetup66	second	Fail	System.LimitException: Too many SOQL queries: 101
+67.0	saved Apex test	GateAsync67	atFifty	Fail	System.AssertException: Assertion Failed: OBS|49,1
+67.0	saved Apex test	GateAsync67	bothTypeLimits	Fail	System.AssertException: Assertion Failed: OBS|50,50
+67.0	Test.stopTest	GateAsync67	callback	Fail	System.AssertException: Assertion Failed: OBS|Callback cap marked 100,Callback cap unmarked 0
+67.0	saved Apex test	GateAsync67	futureQueue	Fail	System.AssertException: Assertion Failed: OBS|1,50
+67.0	saved Apex test	GateAsync67	overFuture	Fail	System.LimitException: Too many future calls: 51
+67.0	saved Apex test	GateAsync67	overQueue	Fail	System.LimitException: Too many queueable jobs added to the queue: 51
+67.0	saved Apex test	GateAsync67	queueBatch	Fail	System.AssertException: Assertion Failed: OBS|submitted
+67.0	saved Apex test	GateAsync67	queueFuture	Fail	System.AssertException: Assertion Failed: OBS|50,1
+67.0	saved Apex @TestSetup	GateBoundary67	first	Fail	System.AssertException: Assertion Failed: OBS|first ran
+67.0	saved Apex @TestSetup	GateBoundary67	second	Fail	System.AssertException: Assertion Failed: OBS|second ran
+67.0	saved Apex @TestSetup	GateSetup67	first	Fail	System.LimitException: Too many SOQL queries: 101
+67.0	saved Apex @TestSetup	GateSetup67	second	Fail	System.LimitException: Too many SOQL queries: 101
+68.0	saved Apex test	GateAsync68	atFifty	Fail	System.AssertException: Assertion Failed: OBS|49,1
+68.0	saved Apex test	GateAsync68	bothTypeLimits	Fail	System.AssertException: Assertion Failed: OBS|50,50
+68.0	Test.stopTest	GateAsync68	callback	Fail	System.AssertException: Assertion Failed: OBS|Callback cap marked 100,Callback cap unmarked 0
+68.0	saved Apex test	GateAsync68	futureQueue	Fail	System.AssertException: Assertion Failed: OBS|1,50
+68.0	saved Apex test	GateAsync68	overFuture	Fail	System.LimitException: Too many future calls: 51
+68.0	saved Apex test	GateAsync68	overQueue	Fail	System.LimitException: Too many queueable jobs added to the queue: 51
+68.0	saved Apex test	GateAsync68	queueBatch	Fail	System.AssertException: Assertion Failed: OBS|submitted
+68.0	saved Apex test	GateAsync68	queueFuture	Fail	System.AssertException: Assertion Failed: OBS|50,1
+68.0	saved Apex @TestSetup	GateBoundary68	first	Fail	System.AssertException: Assertion Failed: OBS|first ran
+68.0	saved Apex @TestSetup	GateBoundary68	second	Fail	System.AssertException: Assertion Failed: OBS|second ran
+68.0	saved Apex @TestSetup	GateSetup68	first	Fail	System.LimitException: Too many SOQL queries: 101
+68.0	saved Apex @TestSetup	GateSetup68	second	Fail	System.LimitException: Too many SOQL queries: 101

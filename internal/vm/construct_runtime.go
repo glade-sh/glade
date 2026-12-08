@@ -566,9 +566,10 @@ func (vm *VM) constructValueWithOptions(typeName string, args []Value, namedArgs
 			if err := vm.commerceInventoryOutsideTestError(typeName); err != nil {
 				return Null, err
 			}
-			if len(ctorArgs) == 3 && ctorArgs[2].Kind == ValueNull && strings.EqualFold(typeName, "CartExtension.CartDeliveryGroupMethod") {
-				// commerce_cart_loaded_shapes/org.tsv groupAddress, API 62.0 and 67.0.
-				return Null, newExceptionError("System.IllegalArgumentException", "ProductId must not be null.")
+			if class.PlatformType {
+				if err := validateCartConstructor(typeName, ctorArgs); err != nil {
+					return Null, err
+				}
 			}
 			if err := vm.callImplicitSuperConstructor(class, ctor, object, result); err != nil {
 				return Null, err
@@ -4689,11 +4690,11 @@ func (vm *VM) evalInstanceOf(value Value, target string) Value {
 				return Bool(false)
 			}
 		}
-		if vm.genericInterfaceComparatorInstanceOf(value, target) {
+		if vm.genericInterfaceInstanceOf(value, target) {
 			return Bool(true)
 		}
 		concreteType := runtimeObjectType(value)
-		return Bool(vm.paymentGatewayResponseInterfaceMatch(concreteType, target) ||
+		return Bool(vm.paymentGatewayInterfaceInstanceOf(concreteType, target) ||
 			vm.typeMatches(concreteType, target, make(map[string]bool)))
 	}
 	if vm.source37RecordListScalarInstance(value, target) {
@@ -4765,6 +4766,11 @@ func (vm *VM) collectionDeclaredInstanceOf(valueType, target string) (bool, bool
 	toBase := collectionBase(target)
 	if fromBase == "" || toBase == "" {
 		return false, false
+	}
+	// Set implements Iterable from API 58 in saved Apex.
+	if fromBase == "Set" && toBase == "Iterable" && vm.currentMethod.ClassName != "" && !vm.currentMethod.isTrigger &&
+		(apexversion.Range{Since: 50, Until: 58}).Allows(vm.currentMethod.APIVersion) {
+		return false, true
 	}
 	if !strings.EqualFold(fromBase, toBase) &&
 		!(strings.EqualFold(toBase, "Iterable") && (strings.EqualFold(fromBase, "List") || strings.EqualFold(fromBase, "Set"))) {

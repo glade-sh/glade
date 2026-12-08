@@ -5,6 +5,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -142,7 +143,7 @@ func TestOrgTokenDoesNotSendEnvCapabilityToUnselectedLoopback(t *testing.T) {
 	}
 }
 
-func TestOrgStatusDoesNotFollowRedirectWithoutCapability(t *testing.T) {
+func TestOrgRedirectDoesNotForwardOtherCredentials(t *testing.T) {
 	t.Setenv("GLADE_SERVER_CAPABILITY", "")
 	var hits int
 	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { hits++ }))
@@ -151,12 +152,49 @@ func TestOrgStatusDoesNotFollowRedirectWithoutCapability(t *testing.T) {
 		http.Redirect(w, r, other.URL+r.URL.Path, http.StatusTemporaryRedirect)
 	}))
 	defer first.Close()
-	status := checkOrgStatus(context.Background(), orgConfig{InstanceURL: first.URL})
+	withUserinfo, err := url.Parse(first.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	withUserinfo.User = url.UserPassword("fixture", "fixture")
+	status := checkOrgStatus(context.Background(), orgConfig{InstanceURL: withUserinfo.String()})
 	if status.Status == "running" || hits != 0 {
 		t.Fatalf("status followed redirect: %+v hits=%d", status, hits)
 	}
 	if _, err := requestOrgAccessToken(context.Background(), orgConfig{InstanceURL: first.URL, UserID: "u"}, ""); err == nil || hits != 0 {
 		t.Fatalf("token request followed redirect: err=%v hits=%d", err, hits)
+	}
+}
+
+func TestOrgTokenAndStatusFollowCredentialFreeCrossHostRedirect(t *testing.T) {
+	t.Setenv("GLADE_SERVER_CAPABILITY", "")
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		for _, header := range []string{"Authorization", "X-Glade-Capability", "X-Glade-User-Id", "Referer"} {
+			if len(r.Header.Values(header)) != 0 {
+				t.Errorf("redirect carried %s", header)
+			}
+		}
+		switch {
+		case r.Method == http.MethodPost && r.URL.Path == "/services/oauth2/token":
+			_, _ = w.Write([]byte(`{"access_token":"fixture"}`))
+		case r.Method == http.MethodGet && r.URL.Path == "/services/oauth2/userinfo":
+			w.WriteHeader(http.StatusNoContent)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer other.Close()
+	target := strings.Replace(other.URL, "127.0.0.1", "localhost", 1)
+	first := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, target+r.URL.Path, http.StatusTemporaryRedirect)
+	}))
+	defer first.Close()
+	cfg := orgConfig{InstanceURL: first.URL}
+	if token, err := requestOrgAccessToken(t.Context(), cfg, ""); err != nil || token != "fixture" {
+		t.Error("token request did not succeed through the cross-host redirect")
+	}
+	if status := checkOrgStatus(t.Context(), cfg); status.Status != "running" {
+		t.Error("status request did not succeed through the cross-host redirect")
 	}
 }
 
@@ -173,5 +211,34 @@ func TestOrgEndpointCapabilityGateAppliesToManagedEndpoint(t *testing.T) {
 		if got := tc.e.requireCapabilityEndpoint() == nil; got != tc.want {
 			t.Errorf("requireCapabilityEndpoint(%+v) allowed=%v, want %v", tc.e, got, tc.want)
 		}
+	}
+}
+
+func TestOrgTokenAndStatusFollowSameOriginRedirect(t *testing.T) {
+	t.Setenv("GLADE_SERVER_CAPABILITY", "")
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/services/oauth2/token":
+			http.Redirect(w, r, "/token", http.StatusTemporaryRedirect)
+		case "/services/oauth2/userinfo":
+			http.Redirect(w, r, "/status", http.StatusTemporaryRedirect)
+		case "/token":
+			if r.Method != http.MethodPost {
+				t.Error("token redirect did not preserve POST")
+			}
+			_, _ = w.Write([]byte(`{"access_token":"fixture"}`))
+		case "/status":
+			w.WriteHeader(http.StatusNoContent)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	cfg := orgConfig{InstanceURL: srv.URL}
+	if token, err := requestOrgAccessToken(t.Context(), cfg, ""); err != nil || token != "fixture" {
+		t.Error("token request did not succeed through the redirect")
+	}
+	if status := checkOrgStatus(t.Context(), cfg); status.Status != "running" {
+		t.Error("status request did not succeed through the redirect")
 	}
 }

@@ -147,3 +147,1261 @@ inlineSystem	62.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE acce
 inlineSystem	62.0	istest	ok
 inlineSystem	67.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
 inlineSystem	67.0	istest	ok
+groups	50.0	anonymous	[C,B,A]/[M,K]
+groups	50.0	istest	[C,B,A]/[M,K]
+swap	50.0	anonymous	[M,K]/[C,B,A]
+swap	50.0	istest	[M,K]/[C,B,A]
+globalOne	50.0	anonymous	[C]/[]
+globalOne	50.0	istest	[C]/[]
+globalThree	50.0	anonymous	[C,B]/[M]
+globalThree	50.0	istest	[C,B]/[M]
+window	50.0	anonymous	System.SearchException|SOSL only supports OFFSET clause for single entity search
+window	50.0	istest	System.SearchException|SOSL only supports OFFSET clause for single entity search
+reversed	50.0	anonymous	[C,B,A]/[M,K]
+reversed	50.0	istest	[A,B,C]/[K,M]
+bypass	50.0	anonymous	[]/[]
+bypass	50.0	istest	[C,B,A]/[M,K]
+empty	50.0	anonymous	[C,B,A]/[M,K]
+empty	50.0	istest	[]/[]
+cleared	50.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+cleared	50.0	istest	[]/[]
+inlineRows	50.0	anonymous	2/1|A|B|K
+inlineRows	50.0	istest	2/1|A|B|K
+findRows	50.0	anonymous	C,B
+findRows	50.0	istest	C,B
+bareField	50.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+bareField	50.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	50.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	50.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+nameField	50.0	anonymous	true|Amberquartz Alpha
+nameField	50.0	istest	true|Amberquartz Alpha
+nullEntry	50.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullEntry	50.0	istest	[A]/[]
+nullList	50.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullList	50.0	istest	[]/[]
+deleted	50.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+deleted	50.0	istest	[C]/[]
+dateNull	50.0	anonymous	[]
+dateNull	50.0	istest	[]
+dateNullGt	50.0	anonymous	[C,B,A]
+dateNullGt	50.0	istest	[C,B,A]
+wordTwo	50.0	anonymous	[A]
+wordTwo	50.0	istest	[C,B,A]
+questionMark	50.0	anonymous	[B]
+questionMark	50.0	istest	[C,B,A]
+internalStar	50.0	anonymous	[B]
+internalStar	50.0	istest	[C,B,A]
+countOk	50.0	anonymous	3|1|0
+countOk	50.0	istest	3|1|0
+countFind	50.0	anonymous	3|1|0
+countFind	50.0	istest	3|1|0
+termError	50.0	anonymous	System.SearchException|search term must be longer than one character: x|1
+termError	50.0	istest	ok|1
+syntaxError	50.0	anonymous	System.QueryException|unexpected token: WRONG|0
+syntaxError	50.0	istest	System.QueryException|unexpected token: WRONG|0
+unknownField	50.0	anonymous	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+unknownField	50.0	istest	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+queryUser	50.0	anonymous	ok
+queryUser	50.0	istest	ok
+queryUserArg	50.0	anonymous	ok
+queryUserArg	50.0	istest	ok
+findUser	50.0	anonymous	ok
+findUser	50.0	istest	ok
+findUserArg	50.0	anonymous	ok
+findUserArg	50.0	istest	ok
+inlineUser	50.0	anonymous	ok
+inlineUser	50.0	istest	ok
+querySystem	50.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystem	50.0	istest	ok
+querySystemArg	50.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystemArg	50.0	istest	ok
+findSystem	50.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystem	50.0	istest	ok
+findSystemArg	50.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystemArg	50.0	istest	ok
+inlineSystem	50.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+inlineSystem	50.0	istest	ok
+groups	51.0	anonymous	[C,B,A]/[M,K]
+groups	51.0	istest	[C,B,A]/[M,K]
+swap	51.0	anonymous	[M,K]/[C,B,A]
+swap	51.0	istest	[M,K]/[C,B,A]
+globalOne	51.0	anonymous	[C]/[]
+globalOne	51.0	istest	[C]/[]
+globalThree	51.0	anonymous	[C,B]/[M]
+globalThree	51.0	istest	[C,B]/[M]
+window	51.0	anonymous	System.SearchException|SOSL only supports OFFSET clause for single entity search
+window	51.0	istest	System.SearchException|SOSL only supports OFFSET clause for single entity search
+reversed	51.0	anonymous	[C,B,A]/[M,K]
+reversed	51.0	istest	[A,B,C]/[K,M]
+bypass	51.0	anonymous	[]/[]
+bypass	51.0	istest	[C,B,A]/[M,K]
+empty	51.0	anonymous	[C,B,A]/[M,K]
+empty	51.0	istest	[]/[]
+cleared	51.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+cleared	51.0	istest	[]/[]
+inlineRows	51.0	anonymous	2/1|A|B|K
+inlineRows	51.0	istest	2/1|A|B|K
+findRows	51.0	anonymous	C,B
+findRows	51.0	istest	C,B
+bareField	51.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+bareField	51.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	51.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	51.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+nameField	51.0	anonymous	true|Amberquartz Alpha
+nameField	51.0	istest	true|Amberquartz Alpha
+nullEntry	51.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullEntry	51.0	istest	[A]/[]
+nullList	51.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullList	51.0	istest	[]/[]
+deleted	51.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+deleted	51.0	istest	[C]/[]
+dateNull	51.0	anonymous	[]
+dateNull	51.0	istest	[]
+dateNullGt	51.0	anonymous	[C,B,A]
+dateNullGt	51.0	istest	[C,B,A]
+wordTwo	51.0	anonymous	[A]
+wordTwo	51.0	istest	[C,B,A]
+questionMark	51.0	anonymous	[B]
+questionMark	51.0	istest	[C,B,A]
+internalStar	51.0	anonymous	[B]
+internalStar	51.0	istest	[C,B,A]
+countOk	51.0	anonymous	3|1|0
+countOk	51.0	istest	3|1|0
+countFind	51.0	anonymous	3|1|0
+countFind	51.0	istest	3|1|0
+termError	51.0	anonymous	System.SearchException|search term must be longer than one character: x|1
+termError	51.0	istest	ok|1
+syntaxError	51.0	anonymous	System.QueryException|unexpected token: WRONG|0
+syntaxError	51.0	istest	System.QueryException|unexpected token: WRONG|0
+unknownField	51.0	anonymous	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+unknownField	51.0	istest	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+queryUser	51.0	anonymous	ok
+queryUser	51.0	istest	ok
+queryUserArg	51.0	anonymous	ok
+queryUserArg	51.0	istest	ok
+findUser	51.0	anonymous	ok
+findUser	51.0	istest	ok
+findUserArg	51.0	anonymous	ok
+findUserArg	51.0	istest	ok
+inlineUser	51.0	anonymous	ok
+inlineUser	51.0	istest	ok
+querySystem	51.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystem	51.0	istest	ok
+querySystemArg	51.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystemArg	51.0	istest	ok
+findSystem	51.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystem	51.0	istest	ok
+findSystemArg	51.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystemArg	51.0	istest	ok
+inlineSystem	51.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+inlineSystem	51.0	istest	ok
+groups	52.0	anonymous	[C,B,A]/[M,K]
+groups	52.0	istest	[C,B,A]/[M,K]
+swap	52.0	anonymous	[M,K]/[C,B,A]
+swap	52.0	istest	[M,K]/[C,B,A]
+globalOne	52.0	anonymous	[C]/[]
+globalOne	52.0	istest	[C]/[]
+globalThree	52.0	anonymous	[C,B]/[M]
+globalThree	52.0	istest	[C,B]/[M]
+window	52.0	anonymous	System.SearchException|SOSL only supports OFFSET clause for single entity search
+window	52.0	istest	System.SearchException|SOSL only supports OFFSET clause for single entity search
+reversed	52.0	anonymous	[C,B,A]/[M,K]
+reversed	52.0	istest	[A,B,C]/[K,M]
+bypass	52.0	anonymous	[]/[]
+bypass	52.0	istest	[C,B,A]/[M,K]
+empty	52.0	anonymous	[C,B,A]/[M,K]
+empty	52.0	istest	[]/[]
+cleared	52.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+cleared	52.0	istest	[]/[]
+inlineRows	52.0	anonymous	2/1|A|B|K
+inlineRows	52.0	istest	2/1|A|B|K
+findRows	52.0	anonymous	C,B
+findRows	52.0	istest	C,B
+bareField	52.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+bareField	52.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	52.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	52.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+nameField	52.0	anonymous	true|Amberquartz Alpha
+nameField	52.0	istest	true|Amberquartz Alpha
+nullEntry	52.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullEntry	52.0	istest	[A]/[]
+nullList	52.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullList	52.0	istest	[]/[]
+deleted	52.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+deleted	52.0	istest	[C]/[]
+dateNull	52.0	anonymous	[]
+dateNull	52.0	istest	[]
+dateNullGt	52.0	anonymous	[C,B,A]
+dateNullGt	52.0	istest	[C,B,A]
+wordTwo	52.0	anonymous	[A]
+wordTwo	52.0	istest	[C,B,A]
+questionMark	52.0	anonymous	[B]
+questionMark	52.0	istest	[C,B,A]
+internalStar	52.0	anonymous	[B]
+internalStar	52.0	istest	[C,B,A]
+countOk	52.0	anonymous	3|1|0
+countOk	52.0	istest	3|1|0
+countFind	52.0	anonymous	3|1|0
+countFind	52.0	istest	3|1|0
+termError	52.0	anonymous	System.SearchException|search term must be longer than one character: x|1
+termError	52.0	istest	ok|1
+syntaxError	52.0	anonymous	System.QueryException|unexpected token: WRONG|0
+syntaxError	52.0	istest	System.QueryException|unexpected token: WRONG|0
+unknownField	52.0	anonymous	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+unknownField	52.0	istest	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+queryUser	52.0	anonymous	ok
+queryUser	52.0	istest	ok
+queryUserArg	52.0	anonymous	ok
+queryUserArg	52.0	istest	ok
+findUser	52.0	anonymous	ok
+findUser	52.0	istest	ok
+findUserArg	52.0	anonymous	ok
+findUserArg	52.0	istest	ok
+inlineUser	52.0	anonymous	ok
+inlineUser	52.0	istest	ok
+querySystem	52.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystem	52.0	istest	ok
+querySystemArg	52.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystemArg	52.0	istest	ok
+findSystem	52.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystem	52.0	istest	ok
+findSystemArg	52.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystemArg	52.0	istest	ok
+inlineSystem	52.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+inlineSystem	52.0	istest	ok
+groups	53.0	anonymous	[C,B,A]/[M,K]
+groups	53.0	istest	[C,B,A]/[M,K]
+swap	53.0	anonymous	[M,K]/[C,B,A]
+swap	53.0	istest	[M,K]/[C,B,A]
+globalOne	53.0	anonymous	[C]/[]
+globalOne	53.0	istest	[C]/[]
+globalThree	53.0	anonymous	[C,B]/[M]
+globalThree	53.0	istest	[C,B]/[M]
+window	53.0	anonymous	System.SearchException|SOSL only supports OFFSET clause for single entity search
+window	53.0	istest	System.SearchException|SOSL only supports OFFSET clause for single entity search
+reversed	53.0	anonymous	[C,B,A]/[M,K]
+reversed	53.0	istest	[A,B,C]/[K,M]
+bypass	53.0	anonymous	[]/[]
+bypass	53.0	istest	[C,B,A]/[M,K]
+empty	53.0	anonymous	[C,B,A]/[M,K]
+empty	53.0	istest	[]/[]
+cleared	53.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+cleared	53.0	istest	[]/[]
+inlineRows	53.0	anonymous	2/1|A|B|K
+inlineRows	53.0	istest	2/1|A|B|K
+findRows	53.0	anonymous	C,B
+findRows	53.0	istest	C,B
+bareField	53.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+bareField	53.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	53.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	53.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+nameField	53.0	anonymous	true|Amberquartz Alpha
+nameField	53.0	istest	true|Amberquartz Alpha
+nullEntry	53.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullEntry	53.0	istest	[A]/[]
+nullList	53.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullList	53.0	istest	[]/[]
+deleted	53.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+deleted	53.0	istest	[C]/[]
+dateNull	53.0	anonymous	[]
+dateNull	53.0	istest	[]
+dateNullGt	53.0	anonymous	[C,B,A]
+dateNullGt	53.0	istest	[C,B,A]
+wordTwo	53.0	anonymous	[A]
+wordTwo	53.0	istest	[C,B,A]
+questionMark	53.0	anonymous	[B]
+questionMark	53.0	istest	[C,B,A]
+internalStar	53.0	anonymous	[B]
+internalStar	53.0	istest	[C,B,A]
+countOk	53.0	anonymous	3|1|0
+countOk	53.0	istest	3|1|0
+countFind	53.0	anonymous	3|1|0
+countFind	53.0	istest	3|1|0
+termError	53.0	anonymous	System.SearchException|search term must be longer than one character: x|1
+termError	53.0	istest	ok|1
+syntaxError	53.0	anonymous	System.QueryException|unexpected token: WRONG|0
+syntaxError	53.0	istest	System.QueryException|unexpected token: WRONG|0
+unknownField	53.0	anonymous	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+unknownField	53.0	istest	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+queryUser	53.0	anonymous	ok
+queryUser	53.0	istest	ok
+queryUserArg	53.0	anonymous	ok
+queryUserArg	53.0	istest	ok
+findUser	53.0	anonymous	ok
+findUser	53.0	istest	ok
+findUserArg	53.0	anonymous	ok
+findUserArg	53.0	istest	ok
+inlineUser	53.0	anonymous	ok
+inlineUser	53.0	istest	ok
+querySystem	53.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystem	53.0	istest	ok
+querySystemArg	53.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystemArg	53.0	istest	ok
+findSystem	53.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystem	53.0	istest	ok
+findSystemArg	53.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystemArg	53.0	istest	ok
+inlineSystem	53.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+inlineSystem	53.0	istest	ok
+groups	54.0	anonymous	[C,B,A]/[M,K]
+groups	54.0	istest	[C,B,A]/[M,K]
+swap	54.0	anonymous	[M,K]/[C,B,A]
+swap	54.0	istest	[M,K]/[C,B,A]
+globalOne	54.0	anonymous	[C]/[]
+globalOne	54.0	istest	[C]/[]
+globalThree	54.0	anonymous	[C,B]/[M]
+globalThree	54.0	istest	[C,B]/[M]
+window	54.0	anonymous	System.SearchException|SOSL only supports OFFSET clause for single entity search
+window	54.0	istest	System.SearchException|SOSL only supports OFFSET clause for single entity search
+reversed	54.0	anonymous	[C,B,A]/[M,K]
+reversed	54.0	istest	[A,B,C]/[K,M]
+bypass	54.0	anonymous	[]/[]
+bypass	54.0	istest	[C,B,A]/[M,K]
+empty	54.0	anonymous	[C,B,A]/[M,K]
+empty	54.0	istest	[]/[]
+cleared	54.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+cleared	54.0	istest	[]/[]
+inlineRows	54.0	anonymous	2/1|A|B|K
+inlineRows	54.0	istest	2/1|A|B|K
+findRows	54.0	anonymous	C,B
+findRows	54.0	istest	C,B
+bareField	54.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+bareField	54.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	54.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	54.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+nameField	54.0	anonymous	true|Amberquartz Alpha
+nameField	54.0	istest	true|Amberquartz Alpha
+nullEntry	54.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullEntry	54.0	istest	[A]/[]
+nullList	54.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullList	54.0	istest	[]/[]
+deleted	54.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+deleted	54.0	istest	[C]/[]
+dateNull	54.0	anonymous	[]
+dateNull	54.0	istest	[]
+dateNullGt	54.0	anonymous	[C,B,A]
+dateNullGt	54.0	istest	[C,B,A]
+wordTwo	54.0	anonymous	[A]
+wordTwo	54.0	istest	[C,B,A]
+questionMark	54.0	anonymous	[B]
+questionMark	54.0	istest	[C,B,A]
+internalStar	54.0	anonymous	[B]
+internalStar	54.0	istest	[C,B,A]
+countOk	54.0	anonymous	3|1|0
+countOk	54.0	istest	3|1|0
+countFind	54.0	anonymous	3|1|0
+countFind	54.0	istest	3|1|0
+termError	54.0	anonymous	System.SearchException|search term must be longer than one character: x|1
+termError	54.0	istest	ok|1
+syntaxError	54.0	anonymous	System.QueryException|unexpected token: WRONG|0
+syntaxError	54.0	istest	System.QueryException|unexpected token: WRONG|0
+unknownField	54.0	anonymous	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+unknownField	54.0	istest	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+queryUser	54.0	anonymous	ok
+queryUser	54.0	istest	ok
+queryUserArg	54.0	anonymous	ok
+queryUserArg	54.0	istest	ok
+findUser	54.0	anonymous	ok
+findUser	54.0	istest	ok
+findUserArg	54.0	anonymous	ok
+findUserArg	54.0	istest	ok
+inlineUser	54.0	anonymous	ok
+inlineUser	54.0	istest	ok
+querySystem	54.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystem	54.0	istest	ok
+querySystemArg	54.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystemArg	54.0	istest	ok
+findSystem	54.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystem	54.0	istest	ok
+findSystemArg	54.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystemArg	54.0	istest	ok
+inlineSystem	54.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+inlineSystem	54.0	istest	ok
+groups	55.0	anonymous	[C,B,A]/[M,K]
+groups	55.0	istest	[C,B,A]/[M,K]
+swap	55.0	anonymous	[M,K]/[C,B,A]
+swap	55.0	istest	[M,K]/[C,B,A]
+globalOne	55.0	anonymous	[C]/[]
+globalOne	55.0	istest	[C]/[]
+globalThree	55.0	anonymous	[C,B]/[M]
+globalThree	55.0	istest	[C,B]/[M]
+window	55.0	anonymous	System.SearchException|SOSL only supports OFFSET clause for single entity search
+window	55.0	istest	System.SearchException|SOSL only supports OFFSET clause for single entity search
+reversed	55.0	anonymous	[C,B,A]/[M,K]
+reversed	55.0	istest	[A,B,C]/[K,M]
+bypass	55.0	anonymous	[]/[]
+bypass	55.0	istest	[C,B,A]/[M,K]
+empty	55.0	anonymous	[C,B,A]/[M,K]
+empty	55.0	istest	[]/[]
+cleared	55.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+cleared	55.0	istest	[]/[]
+inlineRows	55.0	anonymous	2/1|A|B|K
+inlineRows	55.0	istest	2/1|A|B|K
+findRows	55.0	anonymous	C,B
+findRows	55.0	istest	C,B
+bareField	55.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+bareField	55.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	55.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	55.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+nameField	55.0	anonymous	true|Amberquartz Alpha
+nameField	55.0	istest	true|Amberquartz Alpha
+nullEntry	55.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullEntry	55.0	istest	[A]/[]
+nullList	55.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullList	55.0	istest	[]/[]
+deleted	55.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+deleted	55.0	istest	[C]/[]
+dateNull	55.0	anonymous	[]
+dateNull	55.0	istest	[]
+dateNullGt	55.0	anonymous	[C,B,A]
+dateNullGt	55.0	istest	[C,B,A]
+wordTwo	55.0	anonymous	[A]
+wordTwo	55.0	istest	[C,B,A]
+questionMark	55.0	anonymous	[B]
+questionMark	55.0	istest	[C,B,A]
+internalStar	55.0	anonymous	[B]
+internalStar	55.0	istest	[C,B,A]
+countOk	55.0	anonymous	3|1|0
+countOk	55.0	istest	3|1|0
+countFind	55.0	anonymous	3|1|0
+countFind	55.0	istest	3|1|0
+termError	55.0	anonymous	System.SearchException|search term must be longer than one character: x|1
+termError	55.0	istest	ok|1
+syntaxError	55.0	anonymous	System.QueryException|unexpected token: WRONG|0
+syntaxError	55.0	istest	System.QueryException|unexpected token: WRONG|0
+unknownField	55.0	anonymous	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+unknownField	55.0	istest	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+queryUser	55.0	anonymous	ok
+queryUser	55.0	istest	ok
+queryUserArg	55.0	anonymous	ok
+queryUserArg	55.0	istest	ok
+findUser	55.0	anonymous	ok
+findUser	55.0	istest	ok
+findUserArg	55.0	anonymous	ok
+findUserArg	55.0	istest	ok
+inlineUser	55.0	anonymous	ok
+inlineUser	55.0	istest	ok
+querySystem	55.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystem	55.0	istest	ok
+querySystemArg	55.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystemArg	55.0	istest	ok
+findSystem	55.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystem	55.0	istest	ok
+findSystemArg	55.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystemArg	55.0	istest	ok
+inlineSystem	55.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+inlineSystem	55.0	istest	ok
+groups	56.0	anonymous	[C,B,A]/[M,K]
+groups	56.0	istest	[C,B,A]/[M,K]
+swap	56.0	anonymous	[M,K]/[C,B,A]
+swap	56.0	istest	[M,K]/[C,B,A]
+globalOne	56.0	anonymous	[C]/[]
+globalOne	56.0	istest	[C]/[]
+globalThree	56.0	anonymous	[C,B]/[M]
+globalThree	56.0	istest	[C,B]/[M]
+window	56.0	anonymous	System.SearchException|SOSL only supports OFFSET clause for single entity search
+window	56.0	istest	System.SearchException|SOSL only supports OFFSET clause for single entity search
+reversed	56.0	anonymous	[C,B,A]/[M,K]
+reversed	56.0	istest	[A,B,C]/[K,M]
+bypass	56.0	anonymous	[]/[]
+bypass	56.0	istest	[C,B,A]/[M,K]
+empty	56.0	anonymous	[C,B,A]/[M,K]
+empty	56.0	istest	[]/[]
+cleared	56.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+cleared	56.0	istest	[]/[]
+inlineRows	56.0	anonymous	2/1|A|B|K
+inlineRows	56.0	istest	2/1|A|B|K
+findRows	56.0	anonymous	C,B
+findRows	56.0	istest	C,B
+bareField	56.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+bareField	56.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	56.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	56.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+nameField	56.0	anonymous	true|Amberquartz Alpha
+nameField	56.0	istest	true|Amberquartz Alpha
+nullEntry	56.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullEntry	56.0	istest	[A]/[]
+nullList	56.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullList	56.0	istest	[]/[]
+deleted	56.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+deleted	56.0	istest	[C]/[]
+dateNull	56.0	anonymous	[]
+dateNull	56.0	istest	[]
+dateNullGt	56.0	anonymous	[C,B,A]
+dateNullGt	56.0	istest	[C,B,A]
+wordTwo	56.0	anonymous	[A]
+wordTwo	56.0	istest	[C,B,A]
+questionMark	56.0	anonymous	[B]
+questionMark	56.0	istest	[C,B,A]
+internalStar	56.0	anonymous	[B]
+internalStar	56.0	istest	[C,B,A]
+countOk	56.0	anonymous	3|1|0
+countOk	56.0	istest	3|1|0
+countFind	56.0	anonymous	3|1|0
+countFind	56.0	istest	3|1|0
+termError	56.0	anonymous	System.SearchException|search term must be longer than one character: x|1
+termError	56.0	istest	ok|1
+syntaxError	56.0	anonymous	System.QueryException|unexpected token: WRONG|0
+syntaxError	56.0	istest	System.QueryException|unexpected token: WRONG|0
+unknownField	56.0	anonymous	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+unknownField	56.0	istest	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+queryUser	56.0	anonymous	ok
+queryUser	56.0	istest	ok
+queryUserArg	56.0	anonymous	ok
+queryUserArg	56.0	istest	ok
+findUser	56.0	anonymous	ok
+findUser	56.0	istest	ok
+findUserArg	56.0	anonymous	ok
+findUserArg	56.0	istest	ok
+inlineUser	56.0	anonymous	ok
+inlineUser	56.0	istest	ok
+querySystem	56.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystem	56.0	istest	ok
+querySystemArg	56.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystemArg	56.0	istest	ok
+findSystem	56.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystem	56.0	istest	ok
+findSystemArg	56.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystemArg	56.0	istest	ok
+inlineSystem	56.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+inlineSystem	56.0	istest	ok
+groups	57.0	anonymous	[C,B,A]/[M,K]
+groups	57.0	istest	[C,B,A]/[M,K]
+swap	57.0	anonymous	[M,K]/[C,B,A]
+swap	57.0	istest	[M,K]/[C,B,A]
+globalOne	57.0	anonymous	[C]/[]
+globalOne	57.0	istest	[C]/[]
+globalThree	57.0	anonymous	[C,B]/[M]
+globalThree	57.0	istest	[C,B]/[M]
+window	57.0	anonymous	System.SearchException|SOSL only supports OFFSET clause for single entity search
+window	57.0	istest	System.SearchException|SOSL only supports OFFSET clause for single entity search
+reversed	57.0	anonymous	[C,B,A]/[M,K]
+reversed	57.0	istest	[A,B,C]/[K,M]
+bypass	57.0	anonymous	[]/[]
+bypass	57.0	istest	[C,B,A]/[M,K]
+empty	57.0	anonymous	[C,B,A]/[M,K]
+empty	57.0	istest	[]/[]
+cleared	57.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+cleared	57.0	istest	[]/[]
+inlineRows	57.0	anonymous	2/1|A|B|K
+inlineRows	57.0	istest	2/1|A|B|K
+findRows	57.0	anonymous	C,B
+findRows	57.0	istest	C,B
+bareField	57.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+bareField	57.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	57.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	57.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+nameField	57.0	anonymous	true|Amberquartz Alpha
+nameField	57.0	istest	true|Amberquartz Alpha
+nullEntry	57.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullEntry	57.0	istest	[A]/[]
+nullList	57.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullList	57.0	istest	[]/[]
+deleted	57.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+deleted	57.0	istest	[C]/[]
+dateNull	57.0	anonymous	[]
+dateNull	57.0	istest	[]
+dateNullGt	57.0	anonymous	[C,B,A]
+dateNullGt	57.0	istest	[C,B,A]
+wordTwo	57.0	anonymous	[A]
+wordTwo	57.0	istest	[C,B,A]
+questionMark	57.0	anonymous	[B]
+questionMark	57.0	istest	[C,B,A]
+internalStar	57.0	anonymous	[B]
+internalStar	57.0	istest	[C,B,A]
+countOk	57.0	anonymous	3|1|0
+countOk	57.0	istest	3|1|0
+countFind	57.0	anonymous	3|1|0
+countFind	57.0	istest	3|1|0
+termError	57.0	anonymous	System.SearchException|search term must be longer than one character: x|1
+termError	57.0	istest	ok|1
+syntaxError	57.0	anonymous	System.QueryException|unexpected token: WRONG|0
+syntaxError	57.0	istest	System.QueryException|unexpected token: WRONG|0
+unknownField	57.0	anonymous	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+unknownField	57.0	istest	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+queryUser	57.0	anonymous	ok
+queryUser	57.0	istest	ok
+queryUserArg	57.0	anonymous	ok
+queryUserArg	57.0	istest	ok
+findUser	57.0	anonymous	ok
+findUser	57.0	istest	ok
+findUserArg	57.0	anonymous	ok
+findUserArg	57.0	istest	ok
+inlineUser	57.0	anonymous	ok
+inlineUser	57.0	istest	ok
+querySystem	57.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystem	57.0	istest	ok
+querySystemArg	57.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystemArg	57.0	istest	ok
+findSystem	57.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystem	57.0	istest	ok
+findSystemArg	57.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystemArg	57.0	istest	ok
+inlineSystem	57.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+inlineSystem	57.0	istest	ok
+groups	58.0	anonymous	[C,B,A]/[M,K]
+groups	58.0	istest	[C,B,A]/[M,K]
+swap	58.0	anonymous	[M,K]/[C,B,A]
+swap	58.0	istest	[M,K]/[C,B,A]
+globalOne	58.0	anonymous	[C]/[]
+globalOne	58.0	istest	[C]/[]
+globalThree	58.0	anonymous	[C,B]/[M]
+globalThree	58.0	istest	[C,B]/[M]
+window	58.0	anonymous	System.SearchException|SOSL only supports OFFSET clause for single entity search
+window	58.0	istest	System.SearchException|SOSL only supports OFFSET clause for single entity search
+reversed	58.0	anonymous	[C,B,A]/[M,K]
+reversed	58.0	istest	[A,B,C]/[K,M]
+bypass	58.0	anonymous	[]/[]
+bypass	58.0	istest	[C,B,A]/[M,K]
+empty	58.0	anonymous	[C,B,A]/[M,K]
+empty	58.0	istest	[]/[]
+cleared	58.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+cleared	58.0	istest	[]/[]
+inlineRows	58.0	anonymous	2/1|A|B|K
+inlineRows	58.0	istest	2/1|A|B|K
+findRows	58.0	anonymous	C,B
+findRows	58.0	istest	C,B
+bareField	58.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+bareField	58.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	58.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	58.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+nameField	58.0	anonymous	true|Amberquartz Alpha
+nameField	58.0	istest	true|Amberquartz Alpha
+nullEntry	58.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullEntry	58.0	istest	[A]/[]
+nullList	58.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullList	58.0	istest	[]/[]
+deleted	58.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+deleted	58.0	istest	[C]/[]
+dateNull	58.0	anonymous	[]
+dateNull	58.0	istest	[]
+dateNullGt	58.0	anonymous	[C,B,A]
+dateNullGt	58.0	istest	[C,B,A]
+wordTwo	58.0	anonymous	[A]
+wordTwo	58.0	istest	[C,B,A]
+questionMark	58.0	anonymous	[B]
+questionMark	58.0	istest	[C,B,A]
+internalStar	58.0	anonymous	[B]
+internalStar	58.0	istest	[C,B,A]
+countOk	58.0	anonymous	3|1|0
+countOk	58.0	istest	3|1|0
+countFind	58.0	anonymous	3|1|0
+countFind	58.0	istest	3|1|0
+termError	58.0	anonymous	System.SearchException|search term must be longer than one character: x|1
+termError	58.0	istest	ok|1
+syntaxError	58.0	anonymous	System.QueryException|unexpected token: WRONG|0
+syntaxError	58.0	istest	System.QueryException|unexpected token: WRONG|0
+unknownField	58.0	anonymous	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+unknownField	58.0	istest	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+queryUser	58.0	anonymous	ok
+queryUser	58.0	istest	ok
+queryUserArg	58.0	anonymous	ok
+queryUserArg	58.0	istest	ok
+findUser	58.0	anonymous	ok
+findUser	58.0	istest	ok
+findUserArg	58.0	anonymous	ok
+findUserArg	58.0	istest	ok
+inlineUser	58.0	anonymous	ok
+inlineUser	58.0	istest	ok
+querySystem	58.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystem	58.0	istest	ok
+querySystemArg	58.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystemArg	58.0	istest	ok
+findSystem	58.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystem	58.0	istest	ok
+findSystemArg	58.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystemArg	58.0	istest	ok
+inlineSystem	58.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+inlineSystem	58.0	istest	ok
+groups	59.0	anonymous	[C,B,A]/[M,K]
+groups	59.0	istest	[C,B,A]/[M,K]
+swap	59.0	anonymous	[M,K]/[C,B,A]
+swap	59.0	istest	[M,K]/[C,B,A]
+globalOne	59.0	anonymous	[C]/[]
+globalOne	59.0	istest	[C]/[]
+globalThree	59.0	anonymous	[C,B]/[M]
+globalThree	59.0	istest	[C,B]/[M]
+window	59.0	anonymous	System.SearchException|SOSL only supports OFFSET clause for single entity search
+window	59.0	istest	System.SearchException|SOSL only supports OFFSET clause for single entity search
+reversed	59.0	anonymous	[C,B,A]/[M,K]
+reversed	59.0	istest	[A,B,C]/[K,M]
+bypass	59.0	anonymous	[]/[]
+bypass	59.0	istest	[C,B,A]/[M,K]
+empty	59.0	anonymous	[C,B,A]/[M,K]
+empty	59.0	istest	[]/[]
+cleared	59.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+cleared	59.0	istest	[]/[]
+inlineRows	59.0	anonymous	2/1|A|B|K
+inlineRows	59.0	istest	2/1|A|B|K
+findRows	59.0	anonymous	C,B
+findRows	59.0	istest	C,B
+bareField	59.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+bareField	59.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	59.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	59.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+nameField	59.0	anonymous	true|Amberquartz Alpha
+nameField	59.0	istest	true|Amberquartz Alpha
+nullEntry	59.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullEntry	59.0	istest	[A]/[]
+nullList	59.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullList	59.0	istest	[]/[]
+deleted	59.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+deleted	59.0	istest	[C]/[]
+dateNull	59.0	anonymous	[]
+dateNull	59.0	istest	[]
+dateNullGt	59.0	anonymous	[C,B,A]
+dateNullGt	59.0	istest	[C,B,A]
+wordTwo	59.0	anonymous	[A]
+wordTwo	59.0	istest	[C,B,A]
+questionMark	59.0	anonymous	[B]
+questionMark	59.0	istest	[C,B,A]
+internalStar	59.0	anonymous	[B]
+internalStar	59.0	istest	[C,B,A]
+countOk	59.0	anonymous	3|1|0
+countOk	59.0	istest	3|1|0
+countFind	59.0	anonymous	3|1|0
+countFind	59.0	istest	3|1|0
+termError	59.0	anonymous	System.SearchException|search term must be longer than one character: x|1
+termError	59.0	istest	ok|1
+syntaxError	59.0	anonymous	System.QueryException|unexpected token: WRONG|0
+syntaxError	59.0	istest	System.QueryException|unexpected token: WRONG|0
+unknownField	59.0	anonymous	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+unknownField	59.0	istest	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+queryUser	59.0	anonymous	ok
+queryUser	59.0	istest	ok
+queryUserArg	59.0	anonymous	ok
+queryUserArg	59.0	istest	ok
+findUser	59.0	anonymous	ok
+findUser	59.0	istest	ok
+findUserArg	59.0	anonymous	ok
+findUserArg	59.0	istest	ok
+inlineUser	59.0	anonymous	ok
+inlineUser	59.0	istest	ok
+querySystem	59.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystem	59.0	istest	ok
+querySystemArg	59.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystemArg	59.0	istest	ok
+findSystem	59.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystem	59.0	istest	ok
+findSystemArg	59.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystemArg	59.0	istest	ok
+inlineSystem	59.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+inlineSystem	59.0	istest	ok
+groups	60.0	anonymous	[C,B,A]/[M,K]
+groups	60.0	istest	[C,B,A]/[M,K]
+swap	60.0	anonymous	[M,K]/[C,B,A]
+swap	60.0	istest	[M,K]/[C,B,A]
+globalOne	60.0	anonymous	[C]/[]
+globalOne	60.0	istest	[C]/[]
+globalThree	60.0	anonymous	[C,B]/[M]
+globalThree	60.0	istest	[C,B]/[M]
+window	60.0	anonymous	System.SearchException|SOSL only supports OFFSET clause for single entity search
+window	60.0	istest	System.SearchException|SOSL only supports OFFSET clause for single entity search
+reversed	60.0	anonymous	[C,B,A]/[M,K]
+reversed	60.0	istest	[A,B,C]/[K,M]
+bypass	60.0	anonymous	[]/[]
+bypass	60.0	istest	[C,B,A]/[M,K]
+empty	60.0	anonymous	[C,B,A]/[M,K]
+empty	60.0	istest	[]/[]
+cleared	60.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+cleared	60.0	istest	[]/[]
+inlineRows	60.0	anonymous	2/1|A|B|K
+inlineRows	60.0	istest	2/1|A|B|K
+findRows	60.0	anonymous	C,B
+findRows	60.0	istest	C,B
+bareField	60.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+bareField	60.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	60.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	60.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+nameField	60.0	anonymous	true|Amberquartz Alpha
+nameField	60.0	istest	true|Amberquartz Alpha
+nullEntry	60.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullEntry	60.0	istest	[A]/[]
+nullList	60.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullList	60.0	istest	[]/[]
+deleted	60.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+deleted	60.0	istest	[C]/[]
+dateNull	60.0	anonymous	[]
+dateNull	60.0	istest	[]
+dateNullGt	60.0	anonymous	[C,B,A]
+dateNullGt	60.0	istest	[C,B,A]
+wordTwo	60.0	anonymous	[A]
+wordTwo	60.0	istest	[C,B,A]
+questionMark	60.0	anonymous	[B]
+questionMark	60.0	istest	[C,B,A]
+internalStar	60.0	anonymous	[B]
+internalStar	60.0	istest	[C,B,A]
+countOk	60.0	anonymous	3|1|0
+countOk	60.0	istest	3|1|0
+countFind	60.0	anonymous	3|1|0
+countFind	60.0	istest	3|1|0
+termError	60.0	anonymous	System.SearchException|search term must be longer than one character: x|1
+termError	60.0	istest	ok|1
+syntaxError	60.0	anonymous	System.QueryException|unexpected token: WRONG|0
+syntaxError	60.0	istest	System.QueryException|unexpected token: WRONG|0
+unknownField	60.0	anonymous	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+unknownField	60.0	istest	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+queryUser	60.0	anonymous	ok
+queryUser	60.0	istest	ok
+queryUserArg	60.0	anonymous	ok
+queryUserArg	60.0	istest	ok
+findUser	60.0	anonymous	ok
+findUser	60.0	istest	ok
+findUserArg	60.0	anonymous	ok
+findUserArg	60.0	istest	ok
+inlineUser	60.0	anonymous	ok
+inlineUser	60.0	istest	ok
+querySystem	60.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystem	60.0	istest	ok
+querySystemArg	60.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystemArg	60.0	istest	ok
+findSystem	60.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystem	60.0	istest	ok
+findSystemArg	60.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystemArg	60.0	istest	ok
+inlineSystem	60.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+inlineSystem	60.0	istest	ok
+groups	61.0	anonymous	[C,B,A]/[M,K]
+groups	61.0	istest	[C,B,A]/[M,K]
+swap	61.0	anonymous	[M,K]/[C,B,A]
+swap	61.0	istest	[M,K]/[C,B,A]
+globalOne	61.0	anonymous	[C]/[]
+globalOne	61.0	istest	[C]/[]
+globalThree	61.0	anonymous	[C,B]/[M]
+globalThree	61.0	istest	[C,B]/[M]
+window	61.0	anonymous	System.SearchException|SOSL only supports OFFSET clause for single entity search
+window	61.0	istest	System.SearchException|SOSL only supports OFFSET clause for single entity search
+reversed	61.0	anonymous	[C,B,A]/[M,K]
+reversed	61.0	istest	[A,B,C]/[K,M]
+bypass	61.0	anonymous	[]/[]
+bypass	61.0	istest	[C,B,A]/[M,K]
+empty	61.0	anonymous	[C,B,A]/[M,K]
+empty	61.0	istest	[]/[]
+cleared	61.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+cleared	61.0	istest	[]/[]
+inlineRows	61.0	anonymous	2/1|A|B|K
+inlineRows	61.0	istest	2/1|A|B|K
+findRows	61.0	anonymous	C,B
+findRows	61.0	istest	C,B
+bareField	61.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+bareField	61.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	61.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	61.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+nameField	61.0	anonymous	true|Amberquartz Alpha
+nameField	61.0	istest	true|Amberquartz Alpha
+nullEntry	61.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullEntry	61.0	istest	[A]/[]
+nullList	61.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullList	61.0	istest	[]/[]
+deleted	61.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+deleted	61.0	istest	[C]/[]
+dateNull	61.0	anonymous	[]
+dateNull	61.0	istest	[]
+dateNullGt	61.0	anonymous	[C,B,A]
+dateNullGt	61.0	istest	[C,B,A]
+wordTwo	61.0	anonymous	[A]
+wordTwo	61.0	istest	[C,B,A]
+questionMark	61.0	anonymous	[B]
+questionMark	61.0	istest	[C,B,A]
+internalStar	61.0	anonymous	[B]
+internalStar	61.0	istest	[C,B,A]
+countOk	61.0	anonymous	3|1|0
+countOk	61.0	istest	3|1|0
+countFind	61.0	anonymous	3|1|0
+countFind	61.0	istest	3|1|0
+termError	61.0	anonymous	System.SearchException|search term must be longer than one character: x|1
+termError	61.0	istest	ok|1
+syntaxError	61.0	anonymous	System.QueryException|unexpected token: WRONG|0
+syntaxError	61.0	istest	System.QueryException|unexpected token: WRONG|0
+unknownField	61.0	anonymous	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+unknownField	61.0	istest	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+queryUser	61.0	anonymous	ok
+queryUser	61.0	istest	ok
+queryUserArg	61.0	anonymous	ok
+queryUserArg	61.0	istest	ok
+findUser	61.0	anonymous	ok
+findUser	61.0	istest	ok
+findUserArg	61.0	anonymous	ok
+findUserArg	61.0	istest	ok
+inlineUser	61.0	anonymous	ok
+inlineUser	61.0	istest	ok
+querySystem	61.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystem	61.0	istest	ok
+querySystemArg	61.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystemArg	61.0	istest	ok
+findSystem	61.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystem	61.0	istest	ok
+findSystemArg	61.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystemArg	61.0	istest	ok
+inlineSystem	61.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+inlineSystem	61.0	istest	ok
+groups	63.0	anonymous	[C,B,A]/[M,K]
+groups	63.0	istest	[C,B,A]/[M,K]
+swap	63.0	anonymous	[M,K]/[C,B,A]
+swap	63.0	istest	[M,K]/[C,B,A]
+globalOne	63.0	anonymous	[C]/[]
+globalOne	63.0	istest	[C]/[]
+globalThree	63.0	anonymous	[C,B]/[M]
+globalThree	63.0	istest	[C,B]/[M]
+window	63.0	anonymous	System.SearchException|SOSL only supports OFFSET clause for single entity search
+window	63.0	istest	System.SearchException|SOSL only supports OFFSET clause for single entity search
+reversed	63.0	anonymous	[C,B,A]/[M,K]
+reversed	63.0	istest	[A,B,C]/[K,M]
+bypass	63.0	anonymous	[]/[]
+bypass	63.0	istest	[C,B,A]/[M,K]
+empty	63.0	anonymous	[C,B,A]/[M,K]
+empty	63.0	istest	[]/[]
+cleared	63.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+cleared	63.0	istest	[]/[]
+inlineRows	63.0	anonymous	2/1|A|B|K
+inlineRows	63.0	istest	2/1|A|B|K
+findRows	63.0	anonymous	C,B
+findRows	63.0	istest	C,B
+bareField	63.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+bareField	63.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	63.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	63.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+nameField	63.0	anonymous	true|Amberquartz Alpha
+nameField	63.0	istest	true|Amberquartz Alpha
+nullEntry	63.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullEntry	63.0	istest	[A]/[]
+nullList	63.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullList	63.0	istest	[]/[]
+deleted	63.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+deleted	63.0	istest	[C]/[]
+dateNull	63.0	anonymous	[]
+dateNull	63.0	istest	[]
+dateNullGt	63.0	anonymous	[C,B,A]
+dateNullGt	63.0	istest	[C,B,A]
+wordTwo	63.0	anonymous	[A]
+wordTwo	63.0	istest	[C,B,A]
+questionMark	63.0	anonymous	[B]
+questionMark	63.0	istest	[C,B,A]
+internalStar	63.0	anonymous	[B]
+internalStar	63.0	istest	[C,B,A]
+countOk	63.0	anonymous	3|1|0
+countOk	63.0	istest	3|1|0
+countFind	63.0	anonymous	3|1|0
+countFind	63.0	istest	3|1|0
+termError	63.0	anonymous	System.SearchException|search term must be longer than one character: x|1
+termError	63.0	istest	ok|1
+syntaxError	63.0	anonymous	System.QueryException|unexpected token: WRONG|0
+syntaxError	63.0	istest	System.QueryException|unexpected token: WRONG|0
+unknownField	63.0	anonymous	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+unknownField	63.0	istest	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+queryUser	63.0	anonymous	ok
+queryUser	63.0	istest	ok
+queryUserArg	63.0	anonymous	ok
+queryUserArg	63.0	istest	ok
+findUser	63.0	anonymous	ok
+findUser	63.0	istest	ok
+findUserArg	63.0	anonymous	ok
+findUserArg	63.0	istest	ok
+inlineUser	63.0	anonymous	ok
+inlineUser	63.0	istest	ok
+querySystem	63.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystem	63.0	istest	ok
+querySystemArg	63.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystemArg	63.0	istest	ok
+findSystem	63.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystem	63.0	istest	ok
+findSystemArg	63.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystemArg	63.0	istest	ok
+inlineSystem	63.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+inlineSystem	63.0	istest	ok
+groups	64.0	anonymous	[C,B,A]/[M,K]
+groups	64.0	istest	[C,B,A]/[M,K]
+swap	64.0	anonymous	[M,K]/[C,B,A]
+swap	64.0	istest	[M,K]/[C,B,A]
+globalOne	64.0	anonymous	[C]/[]
+globalOne	64.0	istest	[C]/[]
+globalThree	64.0	anonymous	[C,B]/[M]
+globalThree	64.0	istest	[C,B]/[M]
+window	64.0	anonymous	System.SearchException|SOSL only supports OFFSET clause for single entity search
+window	64.0	istest	System.SearchException|SOSL only supports OFFSET clause for single entity search
+reversed	64.0	anonymous	[C,B,A]/[M,K]
+reversed	64.0	istest	[A,B,C]/[K,M]
+bypass	64.0	anonymous	[]/[]
+bypass	64.0	istest	[C,B,A]/[M,K]
+empty	64.0	anonymous	[C,B,A]/[M,K]
+empty	64.0	istest	[]/[]
+cleared	64.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+cleared	64.0	istest	[]/[]
+inlineRows	64.0	anonymous	2/1|A|B|K
+inlineRows	64.0	istest	2/1|A|B|K
+findRows	64.0	anonymous	C,B
+findRows	64.0	istest	C,B
+bareField	64.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+bareField	64.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	64.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	64.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+nameField	64.0	anonymous	true|Amberquartz Alpha
+nameField	64.0	istest	true|Amberquartz Alpha
+nullEntry	64.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullEntry	64.0	istest	[A]/[]
+nullList	64.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullList	64.0	istest	[]/[]
+deleted	64.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+deleted	64.0	istest	[C]/[]
+dateNull	64.0	anonymous	[]
+dateNull	64.0	istest	[]
+dateNullGt	64.0	anonymous	[C,B,A]
+dateNullGt	64.0	istest	[C,B,A]
+wordTwo	64.0	anonymous	[A]
+wordTwo	64.0	istest	[C,B,A]
+questionMark	64.0	anonymous	[B]
+questionMark	64.0	istest	[C,B,A]
+internalStar	64.0	anonymous	[B]
+internalStar	64.0	istest	[C,B,A]
+countOk	64.0	anonymous	3|1|0
+countOk	64.0	istest	3|1|0
+countFind	64.0	anonymous	3|1|0
+countFind	64.0	istest	3|1|0
+termError	64.0	anonymous	System.SearchException|search term must be longer than one character: x|1
+termError	64.0	istest	ok|1
+syntaxError	64.0	anonymous	System.QueryException|unexpected token: WRONG|0
+syntaxError	64.0	istest	System.QueryException|unexpected token: WRONG|0
+unknownField	64.0	anonymous	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+unknownField	64.0	istest	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+queryUser	64.0	anonymous	ok
+queryUser	64.0	istest	ok
+queryUserArg	64.0	anonymous	ok
+queryUserArg	64.0	istest	ok
+findUser	64.0	anonymous	ok
+findUser	64.0	istest	ok
+findUserArg	64.0	anonymous	ok
+findUserArg	64.0	istest	ok
+inlineUser	64.0	anonymous	ok
+inlineUser	64.0	istest	ok
+querySystem	64.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystem	64.0	istest	ok
+querySystemArg	64.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystemArg	64.0	istest	ok
+findSystem	64.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystem	64.0	istest	ok
+findSystemArg	64.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystemArg	64.0	istest	ok
+inlineSystem	64.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+inlineSystem	64.0	istest	ok
+groups	65.0	anonymous	[C,B,A]/[M,K]
+groups	65.0	istest	[C,B,A]/[M,K]
+swap	65.0	anonymous	[M,K]/[C,B,A]
+swap	65.0	istest	[M,K]/[C,B,A]
+globalOne	65.0	anonymous	[C]/[]
+globalOne	65.0	istest	[C]/[]
+globalThree	65.0	anonymous	[C,B]/[M]
+globalThree	65.0	istest	[C,B]/[M]
+window	65.0	anonymous	System.SearchException|SOSL only supports OFFSET clause for single entity search
+window	65.0	istest	System.SearchException|SOSL only supports OFFSET clause for single entity search
+reversed	65.0	anonymous	[C,B,A]/[M,K]
+reversed	65.0	istest	[A,B,C]/[K,M]
+bypass	65.0	anonymous	[]/[]
+bypass	65.0	istest	[C,B,A]/[M,K]
+empty	65.0	anonymous	[C,B,A]/[M,K]
+empty	65.0	istest	[]/[]
+cleared	65.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+cleared	65.0	istest	[]/[]
+inlineRows	65.0	anonymous	2/1|A|B|K
+inlineRows	65.0	istest	2/1|A|B|K
+findRows	65.0	anonymous	C,B
+findRows	65.0	istest	C,B
+bareField	65.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+bareField	65.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	65.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	65.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+nameField	65.0	anonymous	true|Amberquartz Alpha
+nameField	65.0	istest	true|Amberquartz Alpha
+nullEntry	65.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullEntry	65.0	istest	[A]/[]
+nullList	65.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullList	65.0	istest	[]/[]
+deleted	65.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+deleted	65.0	istest	[C]/[]
+dateNull	65.0	anonymous	[]
+dateNull	65.0	istest	[]
+dateNullGt	65.0	anonymous	[C,B,A]
+dateNullGt	65.0	istest	[C,B,A]
+wordTwo	65.0	anonymous	[A]
+wordTwo	65.0	istest	[C,B,A]
+questionMark	65.0	anonymous	[B]
+questionMark	65.0	istest	[C,B,A]
+internalStar	65.0	anonymous	[B]
+internalStar	65.0	istest	[C,B,A]
+countOk	65.0	anonymous	3|1|0
+countOk	65.0	istest	3|1|0
+countFind	65.0	anonymous	3|1|0
+countFind	65.0	istest	3|1|0
+termError	65.0	anonymous	System.SearchException|search term must be longer than one character: x|1
+termError	65.0	istest	ok|1
+syntaxError	65.0	anonymous	System.QueryException|unexpected token: WRONG|0
+syntaxError	65.0	istest	System.QueryException|unexpected token: WRONG|0
+unknownField	65.0	anonymous	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+unknownField	65.0	istest	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+queryUser	65.0	anonymous	ok
+queryUser	65.0	istest	ok
+queryUserArg	65.0	anonymous	ok
+queryUserArg	65.0	istest	ok
+findUser	65.0	anonymous	ok
+findUser	65.0	istest	ok
+findUserArg	65.0	anonymous	ok
+findUserArg	65.0	istest	ok
+inlineUser	65.0	anonymous	ok
+inlineUser	65.0	istest	ok
+querySystem	65.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystem	65.0	istest	ok
+querySystemArg	65.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystemArg	65.0	istest	ok
+findSystem	65.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystem	65.0	istest	ok
+findSystemArg	65.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystemArg	65.0	istest	ok
+inlineSystem	65.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+inlineSystem	65.0	istest	ok
+groups	66.0	anonymous	[C,B,A]/[M,K]
+groups	66.0	istest	[C,B,A]/[M,K]
+swap	66.0	anonymous	[M,K]/[C,B,A]
+swap	66.0	istest	[M,K]/[C,B,A]
+globalOne	66.0	anonymous	[C]/[]
+globalOne	66.0	istest	[C]/[]
+globalThree	66.0	anonymous	[C,B]/[M]
+globalThree	66.0	istest	[C,B]/[M]
+window	66.0	anonymous	System.SearchException|SOSL only supports OFFSET clause for single entity search
+window	66.0	istest	System.SearchException|SOSL only supports OFFSET clause for single entity search
+reversed	66.0	anonymous	[C,B,A]/[M,K]
+reversed	66.0	istest	[A,B,C]/[K,M]
+bypass	66.0	anonymous	[]/[]
+bypass	66.0	istest	[C,B,A]/[M,K]
+empty	66.0	anonymous	[C,B,A]/[M,K]
+empty	66.0	istest	[]/[]
+cleared	66.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+cleared	66.0	istest	[]/[]
+inlineRows	66.0	anonymous	2/1|A|B|K
+inlineRows	66.0	istest	2/1|A|B|K
+findRows	66.0	anonymous	C,B
+findRows	66.0	istest	C,B
+bareField	66.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+bareField	66.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	66.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	66.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+nameField	66.0	anonymous	true|Amberquartz Alpha
+nameField	66.0	istest	true|Amberquartz Alpha
+nullEntry	66.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullEntry	66.0	istest	[A]/[]
+nullList	66.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullList	66.0	istest	[]/[]
+deleted	66.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+deleted	66.0	istest	[C]/[]
+dateNull	66.0	anonymous	[]
+dateNull	66.0	istest	[]
+dateNullGt	66.0	anonymous	[C,B,A]
+dateNullGt	66.0	istest	[C,B,A]
+wordTwo	66.0	anonymous	[A]
+wordTwo	66.0	istest	[C,B,A]
+questionMark	66.0	anonymous	[B]
+questionMark	66.0	istest	[C,B,A]
+internalStar	66.0	anonymous	[B]
+internalStar	66.0	istest	[C,B,A]
+countOk	66.0	anonymous	3|1|0
+countOk	66.0	istest	3|1|0
+countFind	66.0	anonymous	3|1|0
+countFind	66.0	istest	3|1|0
+termError	66.0	anonymous	System.SearchException|search term must be longer than one character: x|1
+termError	66.0	istest	ok|1
+syntaxError	66.0	anonymous	System.QueryException|unexpected token: WRONG|0
+syntaxError	66.0	istest	System.QueryException|unexpected token: WRONG|0
+unknownField	66.0	anonymous	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+unknownField	66.0	istest	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+queryUser	66.0	anonymous	ok
+queryUser	66.0	istest	ok
+queryUserArg	66.0	anonymous	ok
+queryUserArg	66.0	istest	ok
+findUser	66.0	anonymous	ok
+findUser	66.0	istest	ok
+findUserArg	66.0	anonymous	ok
+findUserArg	66.0	istest	ok
+inlineUser	66.0	anonymous	ok
+inlineUser	66.0	istest	ok
+querySystem	66.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystem	66.0	istest	ok
+querySystemArg	66.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystemArg	66.0	istest	ok
+findSystem	66.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystem	66.0	istest	ok
+findSystemArg	66.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystemArg	66.0	istest	ok
+inlineSystem	66.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+inlineSystem	66.0	istest	ok
+groups	68.0	anonymous	[C,B,A]/[M,K]
+groups	68.0	istest	[C,B,A]/[M,K]
+swap	68.0	anonymous	[M,K]/[C,B,A]
+swap	68.0	istest	[M,K]/[C,B,A]
+globalOne	68.0	anonymous	[C]/[]
+globalOne	68.0	istest	[C]/[]
+globalThree	68.0	anonymous	[C,B]/[M]
+globalThree	68.0	istest	[C,B]/[M]
+window	68.0	anonymous	System.SearchException|SOSL only supports OFFSET clause for single entity search
+window	68.0	istest	System.SearchException|SOSL only supports OFFSET clause for single entity search
+reversed	68.0	anonymous	[C,B,A]/[M,K]
+reversed	68.0	istest	[A,B,C]/[K,M]
+bypass	68.0	anonymous	[]/[]
+bypass	68.0	istest	[C,B,A]/[M,K]
+empty	68.0	anonymous	[C,B,A]/[M,K]
+empty	68.0	istest	[]/[]
+cleared	68.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+cleared	68.0	istest	[]/[]
+inlineRows	68.0	anonymous	2/1|A|B|K
+inlineRows	68.0	istest	2/1|A|B|K
+findRows	68.0	anonymous	C,B
+findRows	68.0	istest	C,B
+bareField	68.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+bareField	68.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	68.0	anonymous	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+idField	68.0	istest	System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Account.Phone
+nameField	68.0	anonymous	true|Amberquartz Alpha
+nameField	68.0	istest	true|Amberquartz Alpha
+nullEntry	68.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullEntry	68.0	istest	[A]/[]
+nullList	68.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+nullList	68.0	istest	[]/[]
+deleted	68.0	anonymous	System.StringException|Test.setFixedSearchResults() can only be called from testMethods
+deleted	68.0	istest	[C]/[]
+dateNull	68.0	anonymous	[]
+dateNull	68.0	istest	[]
+dateNullGt	68.0	anonymous	[C,B,A]
+dateNullGt	68.0	istest	[C,B,A]
+wordTwo	68.0	anonymous	[A]
+wordTwo	68.0	istest	[C,B,A]
+questionMark	68.0	anonymous	[B]
+questionMark	68.0	istest	[C,B,A]
+internalStar	68.0	anonymous	[B]
+internalStar	68.0	istest	[C,B,A]
+countOk	68.0	anonymous	3|1|0
+countOk	68.0	istest	3|1|0
+countFind	68.0	anonymous	3|1|0
+countFind	68.0	istest	3|1|0
+termError	68.0	anonymous	System.SearchException|search term must be longer than one character: x|1
+termError	68.0	istest	ok|1
+syntaxError	68.0	anonymous	System.QueryException|unexpected token: WRONG|0
+syntaxError	68.0	istest	System.QueryException|unexpected token: WRONG|0
+unknownField	68.0	anonymous	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+unknownField	68.0	istest	System.QueryException|No such column 'NotAColumn' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.|0
+queryUser	68.0	anonymous	ok
+queryUser	68.0	istest	ok
+queryUserArg	68.0	anonymous	ok
+queryUserArg	68.0	istest	ok
+findUser	68.0	anonymous	ok
+findUser	68.0	istest	ok
+findUserArg	68.0	anonymous	ok
+findUserArg	68.0	istest	ok
+inlineUser	68.0	anonymous	ok
+inlineUser	68.0	istest	ok
+querySystem	68.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystem	68.0	istest	ok
+querySystemArg	68.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+querySystemArg	68.0	istest	ok
+findSystem	68.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystem	68.0	istest	ok
+findSystemArg	68.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+findSystemArg	68.0	istest	ok
+inlineSystem	68.0	anonymous	System.SecurityException|Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+inlineSystem	68.0	istest	ok

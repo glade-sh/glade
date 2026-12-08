@@ -87,40 +87,51 @@ func TestLazyInstallCounterResetsWithOrg(t *testing.T) {
 	}
 }
 
-// The historical API 67 neighbor includes OutboundEngmtContentRsrc and
-// BusinessLicenseApplication. Declaring the application retains that complete
-// digest. A catalog-only application is absent from describe without its
-// feature or project schema (business_license_application_visibility/org.tsv).
+// Both digests come from the API 67.0 catalog at 53253e67d, which includes
+// OutboundEngmtContentRsrc. For the undeclared application, remove only
+// BusinessLicenseApplication and its aliases from that historical inventory.
+// NATIVE application visibility depends on provisioning internal/apextest/testdata/conformance/standard_industries_schema/org.tsv:22 anonymous 67.0
 func TestGlobalDescribeNeighborMatchesBase(t *testing.T) {
+	const application = "BusinessLicenseApplication"
 	source, ok := strings.CutSuffix(namesOnlyProbeSource([]string{"Account", "Widget__c", "NoSuchObject"}), "return out;\n")
 	if !ok {
 		t.Fatal("global describe probe does not end with its result")
 	}
-	for _, tc := range []struct {
-		name               string
-		declareApplication bool
-		want               string
-	}{
-		{"catalog only", false, "ecdbd1b54dfd64c97c320cb735f9c5333292dc3948f29e92fa13e5820e3933fd"},
-		{"project declares application", true, "8fd7b0839fe4969b04489ab2d9958b8743b5c7672df222904f34d9a8fb3b3959"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			org := namesOnlyDescribeOrg("source", []string{"Sites", "Quotes"}, "nsx")
-			if tc.declareApplication {
-				const name = "BusinessLicenseApplication"
-				storage.EnsureStandardObject(&org, name)
-				org.Objects[name] = storage.ProjectObjectState(org.Objects[name].Definition)
-			}
-			probe := source + fmt.Sprintf("System.assertEquals(%t, g.containsKey('BusinessLicenseApplication'));\nreturn out;", tc.declareApplication)
-			out := runNamesOnlyProbe(t, &org, false, "67.0", namesOnlyCaller{"owner", "nsx", "nsx"}, false, false, probe)
-			if strings.HasPrefix(out, "error: ") {
-				t.Fatal(out)
-			}
-			if got := fmt.Sprintf("%x", sha256.Sum256([]byte(out))); got != tc.want {
-				t.Fatalf("neighbor digest = %s, want %s", got, tc.want)
-			}
-		})
+	check := func(t *testing.T, org *storage.OrgState, visible bool, want string) {
+		t.Helper()
+		probe := source + fmt.Sprintf("System.assertEquals(%t, g.containsKey('BusinessLicenseApplication'));\nreturn out;", visible)
+		out := runNamesOnlyProbe(t, org, false, "67.0", namesOnlyCaller{"owner", "nsx", "nsx"}, false, false, probe)
+		if strings.HasPrefix(out, "error: ") {
+			t.Fatal(out)
+		}
+		got := fmt.Sprintf("%x", sha256.Sum256([]byte(out)))
+		if got != want {
+			t.Fatalf("neighbor digest = %s, base = %s", got, want)
+		}
 	}
+
+	t.Run("without application", func(t *testing.T) {
+		org := namesOnlyDescribeOrg("source", []string{"Sites", "Quotes"}, "nsx")
+		check(t, &org, false, "ecdbd1b54dfd64c97c320cb735f9c5333292dc3948f29e92fa13e5820e3933fd")
+	})
+	t.Run("project declaration", func(t *testing.T) {
+		org := namesOnlyDescribeOrg("source", []string{"Sites", "Quotes"}, "nsx")
+		storage.EnsureStandardObject(&org, application)
+		org.Objects[application] = storage.ProjectObjectState(org.Objects[application].Definition)
+		check(t, &org, true, "8fd7b0839fe4969b04489ab2d9958b8743b5c7672df222904f34d9a8fb3b3959")
+	})
+	t.Run("installed application", func(t *testing.T) {
+		org := namesOnlyDescribeOrg("source", []string{"Sites", "Quotes"}, "nsx")
+		org.Objects[application] = storage.ProjectObjectState(storage.ObjectDefinition{APIName: application})
+		check(t, &org, true, "8fd7b0839fe4969b04489ab2d9958b8743b5c7672df222904f34d9a8fb3b3959")
+	})
+	t.Run("project supplies application", func(t *testing.T) {
+		org := namesOnlyDescribeOrg("source", []string{"Sites", "Quotes"}, "nsx")
+		catalog := storage.NewOrgState()
+		storage.EnsureStandardObject(&catalog, application)
+		org.Objects[application] = storage.ProjectObjectState(catalog.Objects[application].Definition)
+		check(t, &org, true, "8fd7b0839fe4969b04489ab2d9958b8743b5c7672df222904f34d9a8fb3b3959")
+	})
 }
 
 // A rollback past the bulk spread returns the org to its lazy state. The next

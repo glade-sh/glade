@@ -1,0 +1,1 @@
+These historical AlternativePaymentMethod ordinary-insert observations come from advisor/oracle/neighbor-probes-r5/G2/org.tsv at commit 437e7091a0. The source case was R5G2-10. The rows are retained verbatim. The new named capture in the parent directory covers every API from 50.0 through 68.0.

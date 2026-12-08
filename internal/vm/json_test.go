@@ -2,6 +2,10 @@ package vm
 
 import (
 	"errors"
+	"go/ast"
+	goparser "go/parser"
+	gotoken "go/token"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -208,15 +212,16 @@ System.assertEquals('New', loaded.Name);
 	}
 }
 
-func TestExecJSONSerializeSaveResultPreservesStoredID(t *testing.T) {
+// NATIVE SaveResult id text internal/apextest/testdata/conformance/g2p_neighbor_probes/org.tsv:148 istest 63.0
+func TestExecJSONSerializeSaveResultUsesFullID(t *testing.T) {
 	program, err := CompileAnonymous(`
 Database.SaveResult saved = Database.insert(new Account(Name='Stored ID'), false);
 System.assert(saved.isSuccess());
 Map<String, Object> wire = (Map<String, Object>) JSON.deserializeUntyped(JSON.serialize(saved));
-System.assertEquals(saved.getId().to15(), wire.get('id'));
+System.assertEquals(18, ((String) wire.get('id')).length());
 String scalar = (String) JSON.deserializeUntyped(JSON.serialize(saved.getId()));
 System.assertEquals(18, scalar.length());
-System.assertEquals(wire.get('id'), scalar.substring(0, 15));
+System.assertEquals(wire.get('id'), scalar);
 `)
 	if err != nil {
 		t.Fatal(err)
@@ -3154,5 +3159,60 @@ System.assertEquals('{"id":"id","providerId":"provider","source":"Caqh","started
 	machine := New(nil)
 	if _, err := machine.Execute(program); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// The nullTosuppress native row for API 61 retains the null target and field entry.
+func TestJSONSendEmailErrorNullRecipientWireOrder(t *testing.T) {
+	program, err := CompileAnonymousWithOptions(`
+Messaging.SingleEmailMessage msg = new Messaging.SingleEmailMessage();
+msg.setSubject('Juniper');
+msg.setPlainTextBody('Alder');
+msg.setToAddresses(new List<String>{null});
+Messaging.SendEmailResult sent = Messaging.sendEmail(new Messaging.SingleEmailMessage[]{msg}, false)[0];
+String expected = '{"targetObjectId":null,"statusCode":"INVALID_EMAIL_ADDRESS","message":"Email address is invalid: null","fields":["toAddresses",null]}';
+System.assertEquals(expected, JSON.serialize(sent.getErrors()[0], true));
+System.assertEquals('[' + expected + ']', JSON.serialize(sent.getErrors(), true));
+`, CompileOptions{APIVersion: "61.0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := New(nil).Execute(program); err != nil {
+		t.Fatal(err)
+	}
+
+	// The first dispatch returns, so restoring a second guard cannot change
+	// either wire result above. Check the serializer's type guards directly.
+	fset := gotoken.NewFileSet()
+	file, err := goparser.ParseFile(fset, "json_runtime.go", nil, goparser.SkipObjectResolution)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var guards []gotoken.Position
+	for _, decl := range file.Decls {
+		fn, ok := decl.(*ast.FuncDecl)
+		if !ok || fn.Name.Name != "jsonFromValueForSerializeWithState" {
+			continue
+		}
+		ast.PreorderStack(fn.Body, nil, func(n ast.Node, parents []ast.Node) bool {
+			lit, ok := n.(*ast.BasicLit)
+			if !ok || lit.Kind != gotoken.STRING {
+				return true
+			}
+			if name, _ := strconv.Unquote(lit.Value); name == "Messaging.SendEmailError" {
+				switch parent := parents[len(parents)-1].(type) {
+				case *ast.CaseClause:
+					guards = append(guards, fset.Position(lit.Pos()))
+				case *ast.BinaryExpr:
+					if parent.Op == gotoken.EQL {
+						guards = append(guards, fset.Position(lit.Pos()))
+					}
+				}
+			}
+			return true
+		})
+	}
+	if len(guards) != 1 {
+		t.Fatalf("expected one Messaging.SendEmailError serializer dispatch, found %d at %v", len(guards), guards)
 	}
 }

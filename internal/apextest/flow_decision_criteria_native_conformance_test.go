@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testreport"
 )
 
 func TestFlowDecisionCriteriaNativeConformance(t *testing.T) {
@@ -28,21 +29,21 @@ func TestFlowDecisionCriteriaNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := map[string]string{}
-	compareGlade := map[string]bool{}
 	for _, row := range strings.Split(strings.TrimSpace(string(casesRaw)), "\n")[1:] {
 		columns := strings.Split(row, "\t")
 		if len(columns) != 6 || columns[0] == "" {
 			t.Fatalf("invalid case row %q", row)
 		}
-		want[columns[0]] = columns[4]
-		switch columns[5] {
-		case "compare":
-			compareGlade[columns[0]] = true
-		case "native-only":
-			compareGlade[columns[0]] = false
-		default:
-			t.Fatalf("invalid Glade comparison mode %q for %s", columns[5], columns[0])
+		// Preserve the capture's original coverage labels. All rows are now exercised.
+		mode := "compare"
+		switch columns[0] {
+		case "DeleteLookupTitleContains", "TitleWhitespaceFieldReadback":
+			mode = "native-only"
 		}
+		if columns[5] != mode {
+			t.Fatalf("case %s has capture mode %q, want %q", columns[0], columns[5], mode)
+		}
+		want[columns[0]] = columns[4]
 	}
 
 	nativeRaw, err := os.ReadFile(filepath.Join(fixture, "org.tsv"))
@@ -63,17 +64,39 @@ func TestFlowDecisionCriteriaNativeConformance(t *testing.T) {
 		}
 		native[columns[0]][columns[2]] = columns[3]
 	}
-	compared := 0
-	for _, compare := range compareGlade {
-		if compare {
-			compared++
-		}
-	}
-	if len(want) != 41 || compared != 39 || len(native["62.0"]) != len(want) || len(native["67.0"]) != len(want) {
-		t.Fatalf("expected 41 native cases and 39 Glade comparisons at API 62.0 and 67.0; cases=%d compared=%d api62=%d api67=%d", len(want), compared, len(native["62.0"]), len(native["67.0"]))
+	if len(want) != 41 || len(native["62.0"]) != len(want) || len(native["67.0"]) != len(want) {
+		t.Fatalf("expected 41 native observations at each API; cases=%d api62=%d api67=%d", len(want), len(native["62.0"]), len(native["67.0"]))
 	}
 
-	for _, api := range []string{"62.0", "67.0"} {
+	// All 19 cited native executions returned the same named-test outcome.
+	rawOutcome, err := os.ReadFile(filepath.Join(fixture, "g3fix_native_outcome.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var oracle struct {
+		Status        testreport.Status `json:"status"`
+		Method        string            `json:"method"`
+		ExceptionType string            `json:"exception_type"`
+		Message       string            `json:"message"`
+	}
+	if err := json.Unmarshal(rawOutcome, &oracle); err != nil {
+		t.Fatal(err)
+	}
+	versionRows, err := os.ReadFile(filepath.Join(fixture, "g3fix_native_versions.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := strings.Split(strings.TrimSpace(string(versionRows)), "\n")
+	if len(rows) != 20 {
+		t.Fatalf("expected one native assertion per API from 50.0 through 68.0, found %d", len(rows)-1)
+	}
+	for i, row := range rows[1:] {
+		api := fmt.Sprintf("%d.0", 50+i)
+		columns := strings.Split(row, "\t")
+		if len(columns) != 4 || columns[0] != api || columns[1] == "" || columns[2] != want["DeleteLookupTitleContains"] {
+			t.Fatalf("invalid native assertion row %q", row)
+		}
+		messageDigest := columns[3]
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(fixture, "project")
@@ -95,7 +118,13 @@ func TestFlowDecisionCriteriaNativeConformance(t *testing.T) {
 				if err != nil {
 					return err
 				}
-				if !strings.Contains(string(capture), fmt.Sprintf("source_sha256:%s:%s=%x\n", api, filepath.ToSlash(name), sha256.Sum256([]byte(text)))) {
+				// RUN-FACTS verifies materialized source at 62 and 67. Other
+				// versions use the same checked-in API 67 source template.
+				sourceAPI, source := api, text
+				if native[api] == nil {
+					sourceAPI, source = "67.0", string(body)
+				}
+				if !strings.Contains(string(capture), fmt.Sprintf("source_sha256:%s:%s=%x\n", sourceAPI, filepath.ToSlash(name), sha256.Sum256([]byte(source)))) {
 					t.Fatalf("native source mismatch: %s", name)
 				}
 				writeFile(t, filepath.Join(root, name), text)
@@ -114,18 +143,24 @@ func TestFlowDecisionCriteriaNativeConformance(t *testing.T) {
 				t.Fatalf("unexpected selection: %+v", run.Summary())
 			}
 			result := run.Suites[0].Cases[0]
-			if result.Problem == nil || !strings.HasSuffix(result.Problem.Type, "AssertException") {
-				t.Fatalf("missing observation assertion: %+v; problem: %+v", result, result.Problem)
+			if result.MethodName != oracle.Method || result.Status != oracle.Status || result.Problem == nil || result.Problem.Type != oracle.ExceptionType {
+				t.Fatalf("expected %s to %s with %s, got %+v (problem %+v)", oracle.Method, oracle.Status, oracle.ExceptionType, result, result.Problem)
+			}
+			if result.Problem.Message != oracle.Message {
+				t.Errorf("Glade assertion %q differs from native %q", result.Problem.Message, oracle.Message)
 			}
 			_, payload, found := strings.Cut(result.Problem.Message, "OBSERVED|decisionCriteria|")
 			var got map[string]string
 			if !found || json.Unmarshal([]byte(payload), &got) != nil {
 				t.Fatalf("invalid Glade observation: %s", result.Problem.Message)
 			}
-			for name, expected := range native[api] {
-				if !compareGlade[name] {
-					continue
-				}
+			if digest := fmt.Sprintf("%x", sha256.Sum256([]byte(result.Problem.Message))); digest != messageDigest {
+				t.Errorf("assertion message SHA-256 = %s, native = %s", digest, messageDigest)
+			}
+			if len(got) != len(want) {
+				t.Fatalf("observed %d fields, want %d", len(got), len(want))
+			}
+			for name, expected := range want {
 				if got[name] != expected {
 					t.Errorf("%s: native=%q; Glade=%q", name, expected, got[name])
 				}

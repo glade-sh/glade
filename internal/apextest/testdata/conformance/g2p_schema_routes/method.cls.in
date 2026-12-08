@@ -1,0 +1,5 @@
+    @IsTest static void METHOD_NAME() {
+        List<String> outcomes = new List<String>();
+OPERATIONS
+        System.assert(false, 'G4TAIL:' + String.join(outcomes, '|') + ':END');
+    }

@@ -28,7 +28,11 @@ func TestEntityDefinitionSoslNativeConformance(t *testing.T) {
 // at API 62.0 as well as 67.0. The API 62.0 USER_MODE insert refusal on a custom
 // field is covered by automated_process_user_mode (compared here in full).
 func TestEventSubscriberObjectAccessNativeConformance(t *testing.T) {
-	runInnerTypeNativeRoutes(t, "event_subscriber_object_access", "EvtSubProbeTest", []string{"isTest"}, func(t *testing.T, got, want any) {
+	const family = "event_subscriber_object_access"
+	const class = "EvtSubProbeTest"
+	apis := conformanceAPIs50Through68()
+	runInnerTypeNativeRoutes(t, family, class, []string{"anonymous"}, nil, apis...)
+	runInnerTypeNativeRoutes(t, family, class, []string{"isTest"}, func(t *testing.T, got, want any) {
 		gotMap, _ := got.(map[string]any)
 		wantMap, _ := want.(map[string]any)
 		gotSub, _ := gotMap["subscriber"].(map[string]any)
@@ -39,5 +43,5 @@ func TestEventSubscriberObjectAccessNativeConformance(t *testing.T) {
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("native=%v; Glade=%v", want, got)
 		}
-	}, "62.0", "67.0")
+	}, apis...)
 }

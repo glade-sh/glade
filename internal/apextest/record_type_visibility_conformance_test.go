@@ -45,7 +45,7 @@ func TestRecordTypeVisibilityNativeConformance(t *testing.T) {
 		if !ok {
 			t.Fatalf("unknown phase %s", phase)
 		}
-		t.Run(api+"/"+phase+"/"+route, func(t *testing.T) {
+		runConformanceSubtestParallel(t, api+"/"+phase+"/"+route, func(t *testing.T) {
 			var want map[string]any
 			if err := json.Unmarshal([]byte(row[3]), &want); err != nil {
 				t.Fatal(err)

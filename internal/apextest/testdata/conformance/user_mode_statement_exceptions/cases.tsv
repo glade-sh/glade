@@ -1,0 +1,3 @@
+id	route	file	api
+d1_03_del_user	istest	sharing_access_modes/project/force-app/main/default/classes/SamProbe62.cls	50.0-68.0
+d5_05_account_no_name	istest	sharing_access_gate/project/force-app/main/default/classes/SamGate55.cls	50.0-68.0

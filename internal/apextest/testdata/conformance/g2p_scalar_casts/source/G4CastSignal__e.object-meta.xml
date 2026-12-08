@@ -1,0 +1,1 @@
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><deploymentStatus>Deployed</deploymentStatus><eventType>HighVolume</eventType><label>G4 Cast Signal</label><pluralLabel>G4 Cast Signals</pluralLabel><publishBehavior>PublishAfterCommit</publishBehavior></CustomObject>

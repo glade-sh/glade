@@ -322,3 +322,58 @@ func TestSfAccessTokenHasOrgIDPrefix(t *testing.T) {
 		t.Fatalf("sfAccessToken = %q", got)
 	}
 }
+
+func TestOrgListAndCreateWithInvalidStoredID(t *testing.T) {
+	root := t.TempDir()
+	writeTestProject(t, root)
+	for _, cfg := range []orgConfig{
+		{Alias: "broken", OrgID: "malformed", Addr: "127.0.0.1:17911"},
+		{Alias: "healthy", OrgID: defaultOrgID, Addr: "127.0.0.1:17912"},
+	} {
+		if err := writeOrgConfig(root, cfg); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	t.Run("list", func(t *testing.T) {
+		var stdout, stderr bytes.Buffer
+		if code := Run(t.Context(), []string{"org", "list", "--project", root, "--json"}, &stdout, &stderr); code != 0 {
+			t.Fatalf("list exit code = %d, want 0", code)
+		}
+		var result struct {
+			Orgs []orgConfig
+		}
+		decodeCLIEnvelopeData(t, stdout.Bytes(), "org list", &result)
+		if len(result.Orgs) != 1 || result.Orgs[0].Alias != "healthy" {
+			t.Fatal("expected only the healthy alias in the list")
+		}
+		if !strings.Contains(stderr.String(), `"broken": invalid org id`) || strings.Contains(stderr.String(), "malformed") {
+			t.Fatal("expected a warning naming the broken alias without its stored identifier")
+		}
+	})
+
+	t.Run("status of invalid alias", func(t *testing.T) {
+		var stdout, stderr bytes.Buffer
+		if code := Run(t.Context(), []string{"org", "status", "broken", "--project", root}, &stdout, &stderr); code == 0 {
+			t.Fatal("status accepted the broken alias")
+		}
+		if !strings.Contains(stderr.String(), `"broken": invalid org id`) || strings.Contains(stderr.String(), "malformed") {
+			t.Fatal("expected an error naming the broken alias without its stored identifier")
+		}
+	})
+
+	t.Run("create", func(t *testing.T) {
+		var stdout, stderr bytes.Buffer
+		if code := Run(t.Context(), []string{"org", "create", "new", "--project", root, "--json"}, &stdout, &stderr); code != 0 {
+			t.Fatalf("create exit code = %d, want 0", code)
+		}
+		var result orgConfig
+		decodeCLIEnvelopeData(t, stdout.Bytes(), "org create", &result)
+		if result.Addr != "127.0.0.1:17913" {
+			t.Fatal("automatic address allocation reused an existing alias's port")
+		}
+		if !strings.Contains(stderr.String(), `"broken": invalid org id`) || strings.Contains(stderr.String(), "malformed") {
+			t.Fatal("expected a warning naming the broken alias without its stored identifier")
+		}
+	})
+}

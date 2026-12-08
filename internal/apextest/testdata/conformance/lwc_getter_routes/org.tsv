@@ -19,3 +19,173 @@ apex_api	lwc_api	case	route	outcome
 67.0	67.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
 67.0	67.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1990760529-57710 (-1279386781)
 67.0	67.0	reject	LWC-LightningOut	error:control reject
+50.0	59.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+50.0	59.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+50.0	59.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 189364877-49562 (-1279386781)
+50.0	59.0	control	LWC-LightningOut	"ok:""ok"""
+50.0	59.0	reject	LWC-LightningOut	error:control reject
+50.0	67.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+50.0	67.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+50.0	67.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1033671159-21592 (-1279386781)
+50.0	67.0	control	LWC-LightningOut	"ok:""ok"""
+50.0	67.0	reject	LWC-LightningOut	error:control reject
+51.0	59.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+51.0	59.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+51.0	59.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 189364877-50597 (-1279386781)
+51.0	59.0	control	LWC-LightningOut	"ok:""ok"""
+51.0	59.0	reject	LWC-LightningOut	error:control reject
+51.0	67.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+51.0	67.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+51.0	67.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1033671159-22094 (-1279386781)
+51.0	67.0	control	LWC-LightningOut	"ok:""ok"""
+51.0	67.0	reject	LWC-LightningOut	error:control reject
+52.0	59.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+52.0	59.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+52.0	59.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 531663460-23568 (-1279386781)
+52.0	59.0	control	LWC-LightningOut	"ok:""ok"""
+52.0	59.0	reject	LWC-LightningOut	error:control reject
+52.0	67.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+52.0	67.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+52.0	67.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1115439458-25749 (-1279386781)
+52.0	67.0	control	LWC-LightningOut	"ok:""ok"""
+52.0	67.0	reject	LWC-LightningOut	error:control reject
+53.0	59.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+53.0	59.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+53.0	59.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1340337851-456633 (-1279386781)
+53.0	59.0	control	LWC-LightningOut	"ok:""ok"""
+53.0	59.0	reject	LWC-LightningOut	error:control reject
+53.0	67.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+53.0	67.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+53.0	67.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 189364877-49661 (-1279386781)
+53.0	67.0	control	LWC-LightningOut	"ok:""ok"""
+53.0	67.0	reject	LWC-LightningOut	error:control reject
+54.0	59.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+54.0	59.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+54.0	59.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 750620784-19748 (-1279386781)
+54.0	59.0	control	LWC-LightningOut	"ok:""ok"""
+54.0	59.0	reject	LWC-LightningOut	error:control reject
+54.0	67.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+54.0	67.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+54.0	67.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 189364877-50665 (-1279386781)
+54.0	67.0	control	LWC-LightningOut	"ok:""ok"""
+54.0	67.0	reject	LWC-LightningOut	error:control reject
+55.0	59.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+55.0	59.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+55.0	59.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1033671159-22029 (-1279386781)
+55.0	59.0	control	LWC-LightningOut	"ok:""ok"""
+55.0	59.0	reject	LWC-LightningOut	error:control reject
+55.0	67.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+55.0	67.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+55.0	67.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1040433505-526050 (-1279386781)
+55.0	67.0	control	LWC-LightningOut	"ok:""ok"""
+55.0	67.0	reject	LWC-LightningOut	error:control reject
+56.0	59.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+56.0	59.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+56.0	59.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 980244149-88945 (-1279386781)
+56.0	59.0	control	LWC-LightningOut	"ok:""ok"""
+56.0	59.0	reject	LWC-LightningOut	error:control reject
+56.0	67.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+56.0	67.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+56.0	67.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1115439458-50503 (-1279386781)
+56.0	67.0	control	LWC-LightningOut	"ok:""ok"""
+56.0	67.0	reject	LWC-LightningOut	error:control reject
+57.0	59.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+57.0	59.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+57.0	59.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 189364877-52291 (-1279386781)
+57.0	59.0	control	LWC-LightningOut	"ok:""ok"""
+57.0	59.0	reject	LWC-LightningOut	error:control reject
+57.0	67.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+57.0	67.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+57.0	67.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 531663460-24209 (-1279386781)
+57.0	67.0	control	LWC-LightningOut	"ok:""ok"""
+57.0	67.0	reject	LWC-LightningOut	error:control reject
+58.0	59.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+58.0	59.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+58.0	59.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1340337851-482495 (-1279386781)
+58.0	59.0	control	LWC-LightningOut	"ok:""ok"""
+58.0	59.0	reject	LWC-LightningOut	error:control reject
+58.0	67.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+58.0	67.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+58.0	67.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 750620784-35370 (-1279386781)
+58.0	67.0	control	LWC-LightningOut	"ok:""ok"""
+58.0	67.0	reject	LWC-LightningOut	error:control reject
+59.0	59.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+59.0	59.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+59.0	59.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1115439458-50602 (-1279386781)
+59.0	59.0	control	LWC-LightningOut	"ok:""ok"""
+59.0	59.0	reject	LWC-LightningOut	error:control reject
+59.0	67.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+59.0	67.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+59.0	67.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1115439458-50603 (-1279386781)
+59.0	67.0	control	LWC-LightningOut	"ok:""ok"""
+59.0	67.0	reject	LWC-LightningOut	error:control reject
+60.0	59.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+60.0	59.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+60.0	59.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 750620784-35416 (-1279386781)
+60.0	59.0	control	LWC-LightningOut	"ok:""ok"""
+60.0	59.0	reject	LWC-LightningOut	error:control reject
+60.0	67.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+60.0	67.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+60.0	67.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1033671159-22169 (-1279386781)
+60.0	67.0	control	LWC-LightningOut	"ok:""ok"""
+60.0	67.0	reject	LWC-LightningOut	error:control reject
+61.0	59.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+61.0	59.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+61.0	59.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 531663460-24250 (-1279386781)
+61.0	59.0	control	LWC-LightningOut	"ok:""ok"""
+61.0	59.0	reject	LWC-LightningOut	error:control reject
+61.0	67.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+61.0	67.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+61.0	67.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1452287728-40449 (-1279386781)
+61.0	67.0	control	LWC-LightningOut	"ok:""ok"""
+61.0	67.0	reject	LWC-LightningOut	error:control reject
+63.0	59.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+63.0	59.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+63.0	59.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1040433505-534876 (-1279386781)
+63.0	59.0	control	LWC-LightningOut	"ok:""ok"""
+63.0	59.0	reject	LWC-LightningOut	error:control reject
+63.0	67.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+63.0	67.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+63.0	67.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 750620784-35442 (-1279386781)
+63.0	67.0	control	LWC-LightningOut	"ok:""ok"""
+63.0	67.0	reject	LWC-LightningOut	error:control reject
+64.0	59.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+64.0	59.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+64.0	59.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1232431892-645 (-1279386781)
+64.0	59.0	control	LWC-LightningOut	"ok:""ok"""
+64.0	59.0	reject	LWC-LightningOut	error:control reject
+64.0	67.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+64.0	67.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+64.0	67.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1115439458-50630 (-1279386781)
+64.0	67.0	control	LWC-LightningOut	"ok:""ok"""
+64.0	67.0	reject	LWC-LightningOut	error:control reject
+65.0	59.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+65.0	59.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+65.0	59.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1033671159-22203 (-1279386781)
+65.0	59.0	control	LWC-LightningOut	"ok:""ok"""
+65.0	59.0	reject	LWC-LightningOut	error:control reject
+65.0	67.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+65.0	67.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+65.0	67.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1232431892-657 (-1279386781)
+65.0	67.0	control	LWC-LightningOut	"ok:""ok"""
+65.0	67.0	reject	LWC-LightningOut	error:control reject
+66.0	59.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+66.0	59.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+66.0	59.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 980244149-89112 (-1279386781)
+66.0	59.0	control	LWC-LightningOut	"ok:""ok"""
+66.0	59.0	reject	LWC-LightningOut	error:control reject
+66.0	67.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+66.0	67.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+66.0	67.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1232431892-667 (-1279386781)
+66.0	67.0	control	LWC-LightningOut	"ok:""ok"""
+66.0	67.0	reject	LWC-LightningOut	error:control reject
+68.0	59.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+68.0	59.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+68.0	59.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 980244149-89135 (-1279386781)
+68.0	59.0	control	LWC-LightningOut	"ok:""ok"""
+68.0	59.0	reject	LWC-LightningOut	error:control reject
+68.0	67.0	direct	LWC-LightningOut	"ok:{""value"":""direct"",""visits"":1}"
+68.0	67.0	finite	LWC-LightningOut	"ok:{""value"":""finite"",""visits"":2}"
+68.0	67.0	recursive	LWC-LightningOut	error:An internal server error has occurred\nError ID: 1452287728-40508 (-1279386781)
+68.0	67.0	control	LWC-LightningOut	"ok:""ok"""
+68.0	67.0	reject	LWC-LightningOut	error:control reject

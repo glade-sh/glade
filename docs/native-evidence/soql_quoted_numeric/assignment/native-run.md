@@ -1,0 +1,3 @@
+On December 2, 2026, the fixture project ran in a fresh Developer scratch org at saved class APIs 67.0 and 68.0. The class metadata was verified for both QuotedNumericProbe and QuotedNumericProbeTest. Each of the 40 methods ran before and after assigning QuotedNumericAccess to the test user. The native permission-set assignment explains why the same predicate can reach query validation in one run and fail during the Account insert in another. The assigned runs reproduce the earlier API 67 named-test observations.
+
+After the captures, the scratch org was deleted. Its Dev Hub returned zero matching ActiveScratchOrg records.

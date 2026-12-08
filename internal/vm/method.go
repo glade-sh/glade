@@ -45,6 +45,9 @@ type Method struct {
 	RuntimeLowering bool
 	Dependency      bool
 	anonymousLocal  bool
+	// The runner binds this after loading the shared startup cache.
+	testStatementLineBytes int
+	hasTestStatementTable  bool
 	// isTrigger identifies the executing trigger body, not a caller of a helper.
 	isTrigger bool
 	// Instance initializers saved before API 25 use the constructing frame's version.
@@ -52,6 +55,12 @@ type Method struct {
 	instanceInitializerLegacyOrgDefaults bool
 	// Scoped to the executing trigger and its own helper calls.
 	triggerLocalMethods map[string]Method
+}
+
+// SetTestStatementLineBytes binds the saved test class's executable-line table size.
+func (m *Method) SetTestStatementLineBytes(size int) {
+	m.testStatementLineBytes = size
+	m.hasTestStatementTable = true
 }
 
 func (m Method) sourcePosition(line, column int) (int, int) {
@@ -700,13 +709,20 @@ func (vm *VM) ensureClassInitialized(className string) error {
 		return err
 	}
 	vm.staticInitState[canonical] = staticInitDone
-	// The native test route charges one byte when it first initializes
-	// a separate Apex class. The entry class is already loaded at the
-	// first sample, and enum loading follows its own path.
-	if vm.testExecutionEntry != nil && vm.currentMethod.ClassName != "" &&
+	loadedClass := vm.testExecutionEntry != nil && vm.currentMethod.ClassName != "" &&
 		!strings.EqualFold(canonical, vm.currentMethod.ClassName) &&
-		!class.PlatformType && len(class.EnumValues) == 0 && vm.hasNativeHostedExpressionSizes() {
+		!class.PlatformType && len(class.EnumValues) == 0 && vm.hasNativeHostedExpressionSizes()
+	if loadedClass {
 		vm.limits.heapClassBytes++
+	}
+	// A saved named test already retained its entry class at startup.
+	// Each other initialized source class retains its declaration line table.
+	if entry := vm.testExecutionEntry; entry != nil && entry.heapBase > 0 && !class.PlatformType && !class.Dependency && len(class.EnumValues) == 0 {
+		if !strings.EqualFold(canonical, entry.className) {
+			vm.limits.heapTestClassBytes += heapDeclarationLineBytes(class)
+		}
+	} else if loadedClass {
+		vm.limits.heapTestClassBytes++
 	}
 	return nil
 }

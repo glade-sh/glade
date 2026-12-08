@@ -16,6 +16,12 @@ func (o *OrgState) HasFeature(feature string) bool {
 	return hasCanonicalFeature(o.Features, canonicalFeatureName(feature))
 }
 
+// HasDeveloperOrdersShape checks the effective org as well as the project
+// declaration. A loaded org may have acquired additional capabilities.
+func (o *OrgState) HasDeveloperOrdersShape() bool {
+	return o.HasFeature(project.DeveloperOrdersShape) && len(o.Features) == 2 && o.HasFeature(project.StandardFieldEditionDeveloper)
+}
+
 func (o *OrgState) setFeatureProfile(features []string) {
 	signature := canonicalFeatureSignature(features)
 	o.Features = []string{}

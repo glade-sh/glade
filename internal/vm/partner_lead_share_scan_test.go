@@ -2,6 +2,7 @@ package vm
 
 import (
 	"maps"
+	"strconv"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/project"
@@ -191,6 +192,43 @@ func TestPartnerLeadShareScanTracksMutations(t *testing.T) {
 	org.Objects["LeadShare"] = state
 	check(false)
 	delete(state.Records, share.ID)
+	check(true)
+}
+
+// The partner_lead_access_modes and partner_lead_transfer_manual_read native
+// rows show that a manual Read share opens only its own Lead to a partner.
+func TestPartnerLeadManualReadAcrossSourceVersions(t *testing.T) {
+	machine, _ := partnerLeadChildVisibilityMachine(t)
+	org := machine.Org
+	org.Features = append(org.Features, "Communities")
+	leads := org.Objects["Lead"]
+	shared := leads.Records["00Q000000000001"]
+	other := leads.Records["00Q000000000002"]
+	for _, lead := range []storage.Record{shared, other} {
+		lead.System.CreatedByID = lead.System.OwnerID
+		leads.PutRecord(lead.ID, lead)
+	}
+	org.Objects["Lead"] = leads
+	reader := machine.currentUserID()
+	check := func(hasShare bool) {
+		t.Helper()
+		for version := 50; version <= 68; version++ {
+			machine.currentMethod.APIVersion = strconv.Itoa(version) + ".0"
+			for _, id := range []storage.ID{shared.ID, other.ID} {
+				want := hasShare && id == shared.ID
+				if got := machine.userModeRecordVisible("Lead", leads.Records[id], reader); got != want {
+					t.Errorf("API %d with manual share %t: Lead %s visible = %t, want %t", version, hasShare, id, got, want)
+				}
+			}
+		}
+	}
+	check(false)
+	shares := org.Objects["LeadShare"]
+	shares.PutRecord("00T000000000501", storage.Record{Object: "LeadShare", Fields: map[string]storage.Value{
+		"LeadId": storage.IDValue(shared.ID), "UserOrGroupId": storage.IDValue(storage.ID(reader)),
+		"LeadAccessLevel": storage.StringValue("Read"), "RowCause": storage.StringValue("Manual"),
+	}})
+	org.Objects["LeadShare"] = shares
 	check(true)
 }
 

@@ -86,15 +86,33 @@ func TestSOAPApexExecuteAnonymousCompileFailureReturnsSOAPResult(t *testing.T) {
 	}
 }
 
-func TestSOAPApexExecuteAnonymousVersion60IsExplicitlyUnsupported(t *testing.T) {
+func TestSOAPApexExecuteAnonymousVersion60AcceptsSource(t *testing.T) {
 	org := testOrg()
 	handler := New(&org)
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/services/Soap/s/60.0/00DLOCAL000000001", strings.NewReader(soapEnvelope(`
 		<apex:executeAnonymous><apex:String>System.debug('legacy');</apex:String></apex:executeAnonymous>`))))
 	result := decodeSOAPResult(t, rec.Body.String())
-	if rec.Code != http.StatusOK || result["compiled"] != "false" || !strings.Contains(result["compileProblem"], "unsupported source API version") {
+	if rec.Code != http.StatusOK || result["compiled"] != "true" || result["success"] != "true" ||
+		result["line"] != "-1" || result["column"] != "-1" || result["compileProblem"] != "" ||
+		result["exceptionMessage"] != "" || result["exceptionStackTrace"] != "" {
 		t.Fatalf("status = %d result=%#v body=%s", rec.Code, result, rec.Body.String())
+	}
+}
+
+func TestSOAPApexRejectsVersionsOutsideConfirmedWindow(t *testing.T) {
+	org := testOrg()
+	handler := New(&org)
+	for _, version := range []string{"49.0", "69.0"} {
+		path := strings.Replace(soapApexTestPath, "65.0", version, 1)
+		body := soapEnvelope(`<apex:executeAnonymous><apex:String>System.debug('boundary');</apex:String></apex:executeAnonymous>`)
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, path, strings.NewReader(body)))
+		fault := decodeSOAPFault(t, rec.Body.String())
+		if rec.Code != http.StatusInternalServerError || fault["faultcode"] != "sf:INVALID_VERSION" ||
+			fault["faultstring"] != "unsupported API version "+version {
+			t.Fatalf("API %s: HTTP %d fault=%v", version, rec.Code, fault)
+		}
 	}
 }
 
@@ -128,6 +146,42 @@ func TestSOAPApexRejectsUnknownMethod(t *testing.T) {
 	if fault["faultcode"] == "" || !strings.Contains(fault["faultstring"], "unknown SOAP method") {
 		t.Fatalf("unknown SOAP method fault = %#v body=%s", fault, rec.Body.String())
 	}
+}
+
+func TestSOAPApexRejectsMalformedXML(t *testing.T) {
+	org := testOrg()
+	handler := New(&org)
+	method := "<apex:executeAnonymous><apex:String>System.debug('example');</apex:String></apex:executeAnonymous>"
+	for _, tc := range []struct {
+		name string
+		body string
+	}{
+		{"inside method", soapEnvelope(strings.TrimSuffix(method, "</apex:executeAnonymous>"))},
+		{"unclosed envelope", strings.TrimSuffix(soapEnvelope(method), "</soapenv:Envelope>")},
+		{"trailing text", soapEnvelope(method) + "trailing text"},
+		{"second root", soapEnvelope(method) + "<extra/>"},
+		{"empty body", ""},
+		{"absent body", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodPost, soapApexTestPath, strings.NewReader(tc.body))
+			if tc.name == "absent body" {
+				req.Body = nil
+			}
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, req)
+			if rec.Code != http.StatusInternalServerError {
+				t.Fatalf("status = %d, want SOAP fault", rec.Code)
+			}
+			if fault := decodeSOAPFault(t, rec.Body.String()); fault["faultcode"] != "sf:MALFORMED_XML" {
+				t.Fatalf("faultcode = %q, want sf:MALFORMED_XML", fault["faultcode"])
+			}
+		})
+	}
+}
+
+func nativeApexSOAPEnvelope(body string) string {
+	return strings.Replace(soapEnvelope(body), "urn:partner.soap.sforce.com", apexSOAPNamespace, 1)
 }
 
 func soapEnvelope(body string) string {

@@ -660,26 +660,29 @@ func objectSummaryPayload(def storage.ObjectDefinition, version string) map[stri
 	}
 	base := "/services/data/" + version + "/sobjects/" + name
 	describe := base + "/describe"
+	urls := map[string]string{
+		"rowTemplate":     base + "/{ID}",
+		"defaultValues":   base + "/defaultValues?recordTypeId&fields",
+		"describe":        describe,
+		"updated":         base + "/updated",
+		"deleted":         base + "/deleted",
+		"items":           base,
+		"layouts":         describe + "/layouts",
+		"approvalLayouts": describe + "/approvalLayouts",
+		"compactLayouts":  base + "/compactLayouts",
+		"namedLayouts":    base + "/namedLayouts/{LAYOUT_NAME}",
+		"quickActions":    base + "/quickActions",
+		"listviews":       base + "/listviews",
+	}
+	if name != "User" {
+		urls["recent"] = base + "/recent"
+	}
 	return map[string]any{
 		"name":      name,
 		"label":     label,
 		"keyPrefix": def.KeyPrefix,
 		"custom":    strings.HasSuffix(name, "__c"),
-		"urls": map[string]string{
-			"rowTemplate":     base + "/{ID}",
-			"defaultValues":   base + "/defaultValues?recordTypeId&fields",
-			"describe":        describe,
-			"recent":          base + "/recent",
-			"updated":         base + "/updated",
-			"deleted":         base + "/deleted",
-			"items":           base,
-			"layouts":         describe + "/layouts",
-			"approvalLayouts": describe + "/approvalLayouts",
-			"compactLayouts":  base + "/compactLayouts",
-			"namedLayouts":    base + "/namedLayouts/{LAYOUT_NAME}",
-			"quickActions":    base + "/quickActions",
-			"listviews":       base + "/listviews",
-		},
+		"urls":      urls,
 	}
 }
 
@@ -1204,18 +1207,21 @@ func recentAllPayload(org storage.OrgState, version string, limit int) []map[str
 }
 
 func toolingDiscoveryPayload(version string) map[string]string {
-	base := "/services/data/" + version + "/tooling"
-	resources := map[string]string{
-		"completions":          base + "/completions",
-		"executeAnonymous":     base + "/executeAnonymous",
-		"query":                base + "/query",
-		"runTestsAsynchronous": base + "/runTestsAsynchronous",
-		"runTestsSynchronous":  base + "/runTestsSynchronous",
-		"search":               base + "/search",
-		"sobjects":             base + "/sobjects",
+	base := "/services/data/" + version + "/tooling/"
+	names := []string{"apexCache", "apexCacheWarmer", "apexManifest", "completions", "composite", "executeAnonymous", "jobs", "query", "runTestsAsynchronous", "runTestsSynchronous", "sandboxAuth", "search", "serviceTemplates", "sobjects"}
+	major := canonicalRESTMajor(version)
+	if major >= 64 {
+		names = append(names, "tests")
 	}
-	if toolingQueryAllAvailable(version) {
-		resources["queryAll"] = base + "/queryAll"
+	if major >= 67 {
+		names = append(names, "runIntegrationTestsAsynchronous", "runIntegrationTestsSynchronous", "symbols")
+	}
+	if major >= 68 {
+		names = append(names, "apexCompileResults")
+	}
+	resources := make(map[string]string, len(names))
+	for _, name := range names {
+		resources[name] = base + name
 	}
 	return resources
 }

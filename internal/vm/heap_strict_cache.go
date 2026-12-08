@@ -46,8 +46,22 @@ import (
 // heapSizeAndArm can reuse the static share while the static graph is unchanged.
 type heapCheckCache struct {
 	staticActive bool // inside bytecode whose effects on static containers are guarded
-	statics      *heapStaticWalk
-	staticCall   *heapStaticCall
+	// statics prices the static graph until it can have changed; see
+	// heap_static_account.go.
+	statics    *heapStaticWalk
+	staticCall *heapStaticCall
+	// sections are the open native sections (enterHeapOpaque) since the
+	// innermost Apex callback.
+	sections []*heapOpaqueSection
+	// apexCallees caches heapClassDeclares for the current class set.
+	apexCallees map[heapApexKey]bool
+	apexClasses int
+	// deferScope and deferCount count checks of one scope that skipped
+	// building an account (deferHeapAccount).
+	deferScope uintptr
+	deferCount int
+	// captureRetry counts checks left before captureHeapStatics retries.
+	captureRetry int
 	valid        bool
 	recordLoop   *heapRecordLoop
 	rowWrite     bool
@@ -191,6 +205,12 @@ type heapStatementPlan struct {
 
 func (vm *VM) invalidateHeapCheckCache() {
 	vm.heapCheck.statics = nil
+	vm.invalidateHeapCheckLocals()
+}
+
+// invalidateHeapCheckLocals drops the per-statement cache but keeps the
+// static snapshot, which no local pricing can make stale.
+func (vm *VM) invalidateHeapCheckLocals() {
 	vm.heapCheck.valid = false
 	vm.heapCheck.scope = nil
 	vm.heapCheck.recordLoop = nil
@@ -647,8 +667,10 @@ func (vm *VM) heapSharedRefs(expr ir.Expr, out []uint64) []uint64 {
 }
 
 // heapPureStaticCalls are builtin static calls with a scalar result that run
-// no Apex code and write nothing.
+// no Apex code and leave reachable values unchanged. The first heap probe's
+// own charge is read separately by heapOverhead after the statement.
 var heapPureStaticCalls = map[string]bool{
+	"limits.getheapsize": true, "limits.getlimitheapsize": true,
 	"math.mod": true, "math.abs": true, "math.min": true, "math.max": true,
 	"math.floor": true, "math.ceil": true, "math.round": true, "math.signum": true,
 }
@@ -835,11 +857,6 @@ func (vm *VM) heapTreeSize(value Value) int {
 // keeps the strict heap cache current; any other expression leaves it to
 // lapse.
 func (vm *VM) evalHeapNeutral(expr ir.Expr, result *Result) (Value, error) {
-	c := &vm.heapCheck
-	if c.staticActive && (c.statics == nil || !vm.heapStaticReadExpr(expr, "")) {
-		c.statics, c.staticActive = nil, false
-		defer func() { c.staticActive = true }()
-	}
 	if vm.limitMode != LimitModeStrict || !vm.heapCheckCurrent(vm.work.instructions) || !vm.heapPureExpr(expr) {
 		return vm.eval(expr, result)
 	}
@@ -1359,17 +1376,21 @@ func (vm *VM) heapSizeAndArm() int {
 		clear(c.roots)
 	}
 	clear(c.appended)
+	clear(c.loopVars)
 	c.long = false
 	c.windowMark = nextValueRef.Load()
-	seen := vm.heapSeenScratch()
 	if !vm.heapStaticFlatOK || !vm.heapStaticRootsOK || vm.heapStaticRootsLen != len(vm.Classes) {
 		vm.buildStaticHeapFlat()
 	}
-	canReuse := c.staticActive && c.staticCall == nil && !heapStatementPlansOff && !vm.hasDebugHooks
+	canReuse := !heapStatementPlansOff && !vm.hasDebugHooks
 	snapshot := c.statics
 	if !canReuse {
 		snapshot = nil
+	} else if snapshot == nil {
+		snapshot = vm.captureHeapStatics()
 	}
+	seen := vm.heapSeenScratch()
+	seen.describeShares = vm.describeTokenShares
 	if snapshot != nil {
 		seen.staticWalk = snapshot
 		seen.staticStrings = snapshot.strings
@@ -1399,9 +1420,10 @@ func (vm *VM) heapSizeAndArm() int {
 			seen.clear()
 			localTotal = heapLocalSize(vm.Globals, seen)
 		}
-		// Capture the static share during this same walk. A long local
-		// string or an identity already claimed by a local prevents reuse.
-		if snapshot == nil && canReuse && len(vm.heapStaticContainers) != 0 && len(seen.strings) == 0 {
+		// While a separate capture waits to retry, try one during this same
+		// walk. A long local string or an identity already claimed by a
+		// local prevents it.
+		if snapshot == nil && canReuse && c.captureRetry != 0 && len(vm.heapStaticContainers) != 0 && len(seen.strings) == 0 {
 			seen.staticWalk = &heapStaticWalk{views: make(map[uint64]heapStaticView)}
 			seen.captureStatic = true
 		}
@@ -1426,6 +1448,43 @@ func (vm *VM) heapSizeAndArm() int {
 	c.staticLong = vm.heapStaticLongSig
 	vm.armHeapCheck()
 	return total
+}
+
+// heapStaticCaptureRetry is how many checks wait after a failed separate
+// capture before the next one, so a static graph that cannot be captured costs
+// at most one extra walk per that many checks.
+const heapStaticCaptureRetry = 64
+
+// captureHeapStatics walks the static graph alone and keeps the result as
+// the snapshot. Walking it apart from the locals lets a local hold a static
+// record or collection: the statement walk then counts that part once, in
+// the snapshot total, as the reuse path always does.
+func (vm *VM) captureHeapStatics() *heapStaticWalk {
+	c := &vm.heapCheck
+	if len(vm.heapStaticContainers) == 0 {
+		return nil
+	}
+	if c.captureRetry > 0 {
+		c.captureRetry--
+		return nil
+	}
+	seen := vm.heapSeenScratch()
+	seen.describeShares = vm.describeTokenShares
+	seen.staticWalk = &heapStaticWalk{views: make(map[uint64]heapStaticView)}
+	seen.captureStatic = true
+	total, ok := vm.staticHeapSize(seen)
+	var snapshot *heapStaticWalk
+	if ok && !seen.conflict {
+		snapshot = seen.staticWalk
+		snapshot.total, snapshot.strings = total, seen.strings
+		seen.strings = nil
+	} else {
+		c.captureRetry = heapStaticCaptureRetry
+	}
+	c.walked++
+	vm.releaseHeapSeen(seen)
+	c.statics = snapshot
+	return snapshot
 }
 
 func (vm *VM) armHeapCheck() {

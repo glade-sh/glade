@@ -1,0 +1,7 @@
+Captured December 2, 2026 UTC in one Developer scratch org. The deployment used the objects, permission sets and API 67 SamFmt from sharing_access_modes. Each Apex test ran as a Standard User inside System.runAs.
+
+Gate50 through Gate68 use the setup and two missing-Name methods from SamGate55 in sharing_access_gate. Del62At50 through Del62At68 use the setup and delete method from SamProbe62 in sharing_access_modes. The suffix is the deployed class source API. At API 58 the capture also ran the same method from SamProbe66, SamProbe67 and SamProbe68. The delete method and setup are identical across the four source classes. The checked-in templates include the named insert and granted delete controls.
+
+The API 54 neighbor used the n_missing_name_user_dml method and setup from SamNeighbor54. Its previous expected.tsv entry recorded the local baseline. Salesforce returned the same SecurityException as the gate fixture.
+
+Salesforce CLI deployed the selected methods and their controls and ran them as named Apex tests. org.tsv retains the complete payload after each intentional RESULT assertion. The Dev Hub confirmed deletion of the scratch org.

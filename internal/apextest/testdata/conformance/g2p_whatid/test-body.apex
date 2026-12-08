@@ -1,0 +1,10 @@
+List<String> cd = new List<String>();
+for (Schema.SObjectType target : ContactRequest.WhatId.getDescribe().getReferenceTo()) cd.add(String.valueOf(target));
+List<String> cm = new List<String>();
+for (Schema.SObjectType target : ContactRequest.SObjectType.getDescribe().fields.getMap().get('WhatId').getDescribe().getReferenceTo()) cm.add(String.valueOf(target));
+List<String> ed = new List<String>();
+for (Schema.SObjectType target : Event.WhatId.getDescribe().getReferenceTo()) ed.add(String.valueOf(target));
+List<String> em = new List<String>();
+for (Schema.SObjectType target : Event.SObjectType.getDescribe().fields.getMap().get('WhatId').getDescribe().getReferenceTo()) em.add(String.valueOf(target));
+Map<String,Schema.SObjectField> fields = ContactRequest.SObjectType.getDescribe().fields.getMap();
+String observation = String.join(new List<String>{EncodingUtil.convertToHex(Crypto.generateDigest('SHA-256', Blob.valueOf(String.join(ed, ',')))),EncodingUtil.convertToHex(Crypto.generateDigest('SHA-256', Blob.valueOf(String.join(em, ',')))),String.join(cd, ','),String.join(cm, ','),String.valueOf(fields.containsKey('WhatId')),String.valueOf(fields.containsKey('G2PGhostTarget__c'))}, '|');

@@ -1,0 +1,5 @@
+Source APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0. Salesforce CLI, disposable Developer scratch org.
+Each phase set the saved test class, job class, and custom event trigger to the row API. The six methods ran together using sf apex run test --class-names G2DoneRoutes --synchronous --result-format json.
+The publisher asserted publish success. Each callback threw a tagged assertion with its job kind and UserInfo.getUserType(). The test did not throw an observation from the publisher. Returning successfully from its body allowed native to run remaining work through test-method completion.
+The explicitFuture and explicitQueue controls delivered before stopTest. The afterDeliver methods explicitly delivered after stopTest. The afterFuture and afterQueue controls published after stopTest without explicit delivery.
+The shared scratch org was deleted. A Dev Hub ActiveScratchOrg query verified its removal at 2026-12-02T23:02:11Z.

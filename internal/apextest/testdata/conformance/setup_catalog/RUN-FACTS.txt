@@ -1,0 +1,7 @@
+Native capture on 2026-12-02 UTC.
+Source APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Added 170 native rows.
+One fresh Developer scratch org with Communities, Networks enabled and EventLogFile.
+Deployed the checked-in custom object metadata and versioned copies of the SetupCatalog and SetupCatalogProof classes. Verified ApexClass.ApiVersion and captured the five catalog observations through both the anonymous and test routes.
+Capture window 2026-12-02 14:14:23 to 2026-12-02 14:16:18 UTC.
+Scratch deletion verified by the Dev Hub and the local scratch-org list.

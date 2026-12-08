@@ -1,0 +1,15 @@
+@IsTest private class AttachmentSeedXX {
+    @IsTest static void observe() {
+        Schema.SObjectType token = Schema.getGlobalDescribe().get('ConversationEntry');
+        Schema.SObjectField field = token.getDescribe().fields.getMap().get('HasAttachments');
+        Schema.DescribeFieldResult info = field.getDescribe();
+        SObject unloaded = token.newSObject(null, false);
+        SObject loaded = token.newSObject(null, true);
+        System.assert(false, 'SEED/' + JSON.serialize(new List<Object>{
+            info.isDefaultedOnCreate(), info.getDefaultValue(),
+            unloaded.get('HasAttachments'), loaded.get('HasAttachments'),
+            unloaded.getPopulatedFieldsAsMap().containsKey('HasAttachments'),
+            loaded.getPopulatedFieldsAsMap().containsKey('HasAttachments')
+        }));
+    }
+}

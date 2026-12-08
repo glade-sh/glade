@@ -2,11 +2,13 @@ package dml
 
 import (
 	"fmt"
+	"maps"
 	"sort"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -58,6 +60,8 @@ type Engine struct {
 	ChangeCheckpoint func() func()
 	// DeleteSideEffectCheckpoint captures host effects for rollback of a rejected delete row.
 	DeleteSideEffectCheckpoint func() func()
+	// SnapshotSideEffects saves host effects that must be restored with a full org snapshot.
+	SnapshotSideEffects func() func()
 	// FlowActionInvokerWithContext receives the values materialized by Flow
 	// assignments and lookups for an Apex action. The legacy invoker remains
 	// available for callers that only model the triggering record.
@@ -114,10 +118,10 @@ type Engine struct {
 	// ApexSourceVersion is the source version for route-specific product rules.
 	ApexSourceVersion string
 	SavedApexTest     bool
-	// UserModeRecordVisible reports whether the running user sees a record.
-	// A Flow that runs in user mode (runInMode UserMode) filters Get Records
-	// and Update Records through the same sharing policy.
+	// User-mode Flow lookups and updates require object access and record visibility.
 	UserModeRecordVisible func(objectName string, record storage.Record) bool
+	// SharingRecordVisible checks record sharing independently of object CRUD.
+	SharingRecordVisible func(objectName string, record storage.Record) bool
 
 	platformEventInterview bool
 	// recordTriggeredFlow is positive while a record-triggered after-save flow
@@ -188,6 +192,8 @@ type FlowActionRequest struct {
 // interview. The engine reuses the same Flow frame and Apex-action path as
 // record-triggered flows.
 type FlowInterviewInput struct {
+	// WithSharing supplies the caller context for DefaultMode record lookups.
+	WithSharing bool
 	Scalars     map[string]storage.Value
 	Records     map[string]storage.Record
 	Collections map[string][]storage.Record
@@ -283,6 +289,8 @@ type Options struct {
 	// Resolved access mode for captured Apex custom-object insert contracts.
 	// Empty preserves non-Apex engine callers' existing record-type defaults.
 	ApexRecordTypeInsertMode string
+	// Running profile key for omitted custom-object record types in Apex inserts.
+	ApexRecordTypeInsertProfile string
 	// Validate wrong-type references in the captured Apex cross-object lookup path.
 	ApexValidateCustomLookupInsert bool
 	// Transport record writes validate the format of declared lookup IDs.
@@ -293,6 +301,10 @@ type Options struct {
 	// Captured Apex insert routes reject an explicitly null person-account
 	// record type, independently of their resolved access mode.
 	ApexRejectNullPersonRecordType bool
+	// A USER_MODE insert checks a supplied person record type against the
+	// running user's grants. The VM sets it from the API version that
+	// lookup_filter_relationship_paths rejects (68.0); 50.0-67.0 accept.
+	ApexCheckPersonRecordTypeGrant bool
 	// Consumed by the VM after successful Task DML; it records a notification
 	// request, not delivery or a Messaging.sendEmail invocation.
 	CaptureAutoResponseEmail   bool
@@ -310,7 +322,7 @@ type Options struct {
 	RetainEmptiedRecycleBinRecords bool
 	// ScaledNumberOverflow selects the Apex insert rejection of an integer
 	// part too large for a Percent or Number field with a scale: 0 off, 1 the
-	// API 62-66 wording, 2 the API 67+ wording.
+	// wording through API 64, 2 the API 65+ wording.
 	ScaledNumberOverflow int
 }
 
@@ -321,6 +333,7 @@ type SummaryUpdate struct {
 }
 
 type Result struct {
+	occupiedSlot      *occupiedEmailSlot
 	ID                storage.ID   `json:"id,omitempty"`
 	Success           bool         `json:"success"`
 	Error             string       `json:"error,omitempty"`
@@ -346,7 +359,7 @@ type rollbackPoint struct {
 	enabled        bool
 	journal        bool
 	mark           storage.IsolationMark
-	org            storage.OrgState
+	restoreOrg     func()
 	sequences      map[string]uint64
 	creations      int
 }
@@ -435,7 +448,15 @@ func (e *Engine) RunAutolaunchedFlowWithOutput(rule storage.FlowRule, input Flow
 	}
 	frame := newFlowFrame()
 	frame.autolaunched = true
-	frame.userMode = strings.EqualFold(strings.TrimSpace(rule.RunInMode), "UserMode")
+	mode := strings.TrimSpace(rule.RunInMode)
+	frame.userMode = strings.EqualFold(mode, "UserMode")
+	// Default-mode lookups inherit Apex sharing from API 62 for either
+	// the caller or the Flow. Explicit modes decide their own policy.
+	frame.lookupSharing = flowLookupSharing{
+		visible: e.SharingRecordVisible,
+		enforced: e.SharingRecordVisible != nil && input.WithSharing &&
+			(apexversion.AtLeast(e.ApexSourceVersion, 62) || apexversion.AtLeast(rule.APIVersion, 62)),
+	}.forMode(mode)
 	frame.stepTargets = rule.StepTargets
 	frame.textTemplates = cloneFlowTextTemplates(rule.TextTemplates)
 	for name, value := range input.Scalars {
@@ -591,9 +612,8 @@ func (e *Engine) insert(records []storage.Record, duplicateReportSet bool) []Res
 	statementStamp := ""
 	var workOrdersMissingPricebook map[storage.ID]struct{}
 	foreignPricebookInBatch := false
-	productInBatch := false
+	productInBatch := e.workOrderLineProductBatchConflict(records, false)
 	if len(records) > 1 {
-		productInBatch = hasDirectWorkOrderLineProduct(records)
 		workOrdersMissingPricebook = e.workOrdersMissingPricebook(records)
 		foreignPricebookInBatch = e.hasForeignPricebookWorkOrderLine(records)
 		// The empty key (an entry from another pricebook) only reaches entryless
@@ -718,8 +738,12 @@ func (e *Engine) Update(records []storage.Record) []Result {
 	defer restoreUniqueBatch()
 	flushActivities := e.beginActivityRefreshBatch()
 	defer flushActivities()
+	input := updateInput{
+		generatedContactRelation: e.Options.GeneratedContactRelation,
+		productConflict:          e.workOrderLineProductBatchConflict(records, true),
+	}
 	for i, record := range records {
-		if err := e.updateOneWithContactRelation(record, e.Options.GeneratedContactRelation); err != nil {
+		if err := e.updateOneWithInput(record, input); err != nil {
 			results[i] = resultFromError(record.ID, err)
 			continue
 		}
@@ -894,6 +918,10 @@ func (e *Engine) EmptyRecycleBin(records []storage.Record) []Result {
 			object.PutRecord(storedID, stored)
 		} else {
 			object.DeleteRecord(storedID)
+			if e.ToolingExecuteAnonymous && e.AnonymousApex && capturedPurgeVersion(e.SourceAPIVersion) &&
+				strings.HasSuffix(strings.ToLower(objectName), "__c") && !storage.IsCustomSettingDefinition(object.Definition) {
+				object.SetPurgedID(storedID, true)
+			}
 		}
 		e.Org.Objects[objectName] = object
 		results[i] = Result{ID: record.ID, Success: true}
@@ -1105,10 +1133,24 @@ func (e *Engine) beginRollbackPoint(enabled bool) (point rollbackPoint) {
 		}
 	}
 	return rollbackPoint{
-		enabled:   true,
-		org:       storage.SnapshotRuntimeOrg(e.Org),
-		sequences: copySequences(e.IDs.Sequences),
-		creations: e.RecordCreations.Mark(),
+		enabled:    true,
+		restoreOrg: e.snapshotOrgForRollback(),
+		sequences:  copySequences(e.IDs.Sequences),
+		creations:  e.RecordCreations.Mark(),
+	}
+}
+
+func (e *Engine) snapshotOrgForRollback() func() {
+	org := storage.SnapshotRuntimeOrg(e.Org)
+	var restoreEffects func()
+	if e.SnapshotSideEffects != nil {
+		restoreEffects = e.SnapshotSideEffects()
+	}
+	return func() {
+		*e.Org = org
+		if restoreEffects != nil {
+			restoreEffects()
+		}
 	}
 }
 
@@ -1119,9 +1161,11 @@ func (e *Engine) restoreRollbackPoint(point rollbackPoint) error {
 	if point.restoreChanges != nil {
 		defer point.restoreChanges()
 	}
+	if point.restoreOrg != nil {
+		point.restoreOrg()
+	}
 	if point.journal && e.IsolationJournal != nil {
-		if point.org.Objects != nil {
-			*e.Org = point.org
+		if point.restoreOrg != nil {
 			e.IsolationJournal.DiscardSince(point.mark)
 		} else if err := e.IsolationJournal.Rollback(point.mark); err != nil {
 			return err
@@ -1133,7 +1177,6 @@ func (e *Engine) restoreRollbackPoint(point rollbackPoint) error {
 		e.clearUniqueIndexes()
 		return nil
 	}
-	*e.Org = point.org
 	e.RecordCreations.Rollback(point.creations)
 	e.IDs.Sequences = point.sequences
 	e.clearUniqueIndexes()
@@ -1185,6 +1228,30 @@ func (e *Engine) insertOne(record storage.Record, statementStamp *string) (stora
 	return e.insertOneWithInput(record, statementStamp, insertInput{})
 }
 
+// Build a private field view only when a saved caller wrote a supplemental lookup.
+func (e *Engine) writeDefinition(objectName string, def storage.ObjectDefinition) storage.ObjectDefinition {
+	if !e.SavedApexTest {
+		return def
+	}
+	var fields map[string]storage.Field
+	for _, observed := range e.Org.SavedApexSchemaFields(objectName, e.SourceAPIVersion) {
+		field := observed.StoredLookupField()
+		if field == nil {
+			continue
+		}
+		if _, exists := storage.ResolveFieldName(def, "", field.APIName); exists {
+			continue
+		}
+		if fields == nil {
+			fields = make(map[string]storage.Field, len(def.Fields)+1)
+			maps.Copy(fields, def.Fields)
+			def.Fields = fields
+		}
+		fields[field.APIName] = *field
+	}
+	return def
+}
+
 func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *string, input insertInput) (insertedID storage.ID, insertErr error) {
 	upsert := input.upsert
 	// Only the person account's own contact insert is the system insert;
@@ -1198,6 +1265,8 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 	if storage.IsCustomMetadataDefinition(object.Definition) {
 		return "", customMetadataReadOnlyError(objectName)
 	}
+	liveDefinition := object.Definition
+	object.Definition = e.writeDefinition(objectName, liveDefinition)
 	record, err = canonicalizeRecord(e.Org.Namespace, object.Definition, objectName, record)
 	if err != nil {
 		return "", err
@@ -1213,10 +1282,8 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 	if err := e.validatePersonAccountCustomFieldWrites(record); err != nil {
 		return "", err
 	}
-	if !e.allowsExplicitNullLineProduct(record) || input.productInBatch && record.Object == "WorkOrderLineItem" {
-		if err := validateWorkOrderLineProductWrite(record, nil); err != nil {
-			return "", err
-		}
+	if err := validateWorkOrderLineProductWrite(record, nil, input.productInBatch); err != nil {
+		return "", err
 	}
 	if input.directContactRelation {
 		// Before-insert triggers see IsDirect, but it is platform-owned.
@@ -1231,9 +1298,10 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 		record.Fields["IsDirect"] = storage.BooleanValue(true)
 	}
 	normalizeUserNameFields(objectName, object.Definition, &record)
-	explicitBusinessRecordType := hasExplicitBusinessAccountRecordType(objectName, object.Definition, record)
+	selectedType, explicitType := explicitAccountRecordType(objectName, object.Definition, record)
 	createPersonContact := createsPersonContactOnInsert(objectName, record)
 	e.applyDefaultRecordTypeID(objectName, object.Definition, &record)
+	e.applyRecordFeedVisibilityDefault(object.Definition, &record)
 	applyFieldDefaults(e.Org, object.Definition, &record, e.systemUserID(), e.PermissionUserFields)
 	// CleanStatus is initialized on insert even though describe reports no
 	// field default. Preserve explicitly supplied values and nulls.
@@ -1324,7 +1392,7 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 	if err := validatePersonAccountRequiredFields(objectName, record); err != nil {
 		return "", err
 	}
-	if err := validateAccountNameRequiredFields(objectName, object.Definition, record, explicitBusinessRecordType); err != nil {
+	if err := validateAccountNameRequiredFields(objectName, object.Definition, record, explicitType && !selectedType.PersonAccount); err != nil {
 		return "", err
 	}
 	if objectName == "WorkPlan" {
@@ -1334,11 +1402,16 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 			e.resolveInsertReference(&record, field, "WorkOrder")
 		}
 	}
+	if materializedDMLObject(objectName) == announcementObject && missingInsertField(record, "FeedItemId") {
+		// The native announcement insert resolves its feed item before checking
+		// ExpirationDate, even when the lookup is null.
+		return "", dmlErrorf("UNKNOWN_EXCEPTION", nil, "INVALID_QUERY_FILTER_OPERATOR: \n Id, Type from FeedItem where Id IN ('null' )\n                              ^\nERROR at Row:1:Column:47\ninvalid ID field: null")
+	}
 	if err := e.validateRequiredInsert(object.Definition, record, input.duplicateReportSet); err != nil {
 		// Native SYSTEM_MODE null record types precede missing required fields
 		// for records without an Id. Other inputs retain their validation order.
 		if record.ID == "" && hasExplicitNullRecordTypeInput(record) {
-			if referenceErr := e.validateApexRecordTypeInsert(object.Definition, record); referenceErr != nil {
+			if referenceErr := e.validateApexRecordTypeInsert(object.Definition, record, explicitType && selectedType.PersonAccount); referenceErr != nil {
 				return "", referenceErr
 			}
 		}
@@ -1356,7 +1429,7 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 	if err := validateNullRecordTypeWithDefault(object.Definition, record); err != nil {
 		return "", err
 	}
-	if err := e.validateApexRecordTypeInsert(object.Definition, record); err != nil {
+	if err := e.validateApexRecordTypeInsert(object.Definition, record, explicitType && selectedType.PersonAccount); err != nil {
 		return "", err
 	}
 	if strings.EqualFold(objectName, "ObjectPermissions") {
@@ -1381,8 +1454,16 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 			return "", dmlErrorf("INVALID_CROSS_REFERENCE_KEY", nil, "invalid cross reference id")
 		}
 	}
-	if objectName == "EmailMessage" && e.emailMessageMissingCase(record) {
-		return "", &emailMessageGroupError{error: dmlErrorf("INVALID_CROSS_REFERENCE_KEY", nil, "invalid cross reference id"), missingCase: true}
+	if objectName == "EmailMessage" {
+		// A logged email can receive its activity from the platform. A caller
+		// cannot link an existing task when inserting an EmailMessage.
+		activity, _ := record.GetField("ActivityId")
+		if input.ordinaryInsert && idFromStorageValue(activity) != "" {
+			return "", dmlErrorf("INSUFFICIENT_ACCESS_OR_READONLY", []string{"ActivityId"}, "You cannot edit this field")
+		}
+		if e.emailMessageMissingCase(record) {
+			return "", &emailMessageGroupError{error: dmlErrorf("INVALID_CROSS_REFERENCE_KEY", nil, "invalid cross reference id"), missingCase: true}
+		}
 	}
 	if err := e.validateInsertReferences(object.Definition, record, input.ordinaryInsert); err != nil {
 		return "", err
@@ -1549,6 +1630,7 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 	if _, exists := object.Records[record.ID]; exists {
 		return "", dmlErrorf("DUPLICATE_VALUE", []string{"Id"}, "dml: duplicate id %s", record.ID)
 	}
+	object.Definition = liveDefinition
 	if _, cloned := storage.EnsureMutableObjectRecords(e.Org, objectName); cloned {
 		object = e.Org.Objects[objectName]
 	}
@@ -1572,6 +1654,7 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 	if record.System.OwnerID == "" {
 		record.System.OwnerID = userID
 	}
+	stampLeadTransferDate(objectName, object.Definition, &record, stamp)
 	if object.Records == nil {
 		object.SetRecords(make(map[storage.ID]storage.Record))
 	}
@@ -1673,4 +1756,30 @@ func trimFormulaLiteral(value string) string {
 		}
 	}
 	return value
+}
+
+// A new Lead exposes LastTransferDate as a Date. Casting it to Datetime
+// recovers its full creation timestamp (g2p_lead_cast/org.tsv:2).
+func stampLeadTransferDate(objectName string, definition storage.ObjectDefinition, record *storage.Record, stamp string) {
+	if objectName != "Lead" {
+		return
+	}
+	if _, defined := definition.Fields["LastTransferDate"]; !defined {
+		return
+	}
+	if _, set := record.GetField("LastTransferDate"); set || record.HasExplicitNull("LastTransferDate") {
+		return
+	}
+	if record.Fields == nil {
+		record.Fields = make(map[string]storage.Value)
+	}
+	instant, err := time.Parse(time.RFC3339, stamp)
+	if err != nil {
+		return
+	}
+	instant = instant.UTC()
+	secondOfDay := instant.Hour()*3600 + instant.Minute()*60 + instant.Second()
+	value := storage.DateValueWithTime(instant.Format(time.DateOnly), int64(secondOfDay))
+	record.Fields["LastTransferDate"] = value
+	record.MarkInsertDefault("LastTransferDate", value)
 }

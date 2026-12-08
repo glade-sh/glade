@@ -1,0 +1,6 @@
+method	source
+Assign	AccountShare s=new AccountShare();s.ContactAccessLevel='Read';
+Qualified	Schema.AccountShare s=new Schema.AccountShare();s.ContactAccessLevel='Read';
+Ctor	Schema.AccountShare s=new Schema.AccountShare(ContactAccessLevel='Read');
+Indexed	List<AccountShare> ss=new List<AccountShare>{new AccountShare()};ss[0].ContactAccessLevel='Read';
+Control	AccountShare s=new AccountShare(AccountAccessLevel='Read');

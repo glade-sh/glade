@@ -100,3 +100,16 @@ func replaySavedValueProbes(t *testing.T, family string, probes map[string]saved
 		t.Fatalf("native row count differs by %d", count)
 	}
 }
+
+func TestCollatorSortInSavedTestHelper(t *testing.T) {
+	const class = "CollatorProbe"
+	const source = `@IsTest private class CollatorProbe {
+		@IsTest static void probe() { helper(); }
+		static void helper() {
+			List<String> values = new List<String>{'b', 'a'};
+			values.sort(Collator.getInstance());
+			System.assert(false, 'COLLATOR_OBS|' + String.join(values, ','));
+		}
+	}`
+	replaySavedValueProbes(t, "collator_uuid_versions", map[string]savedValueProbe{class: {class: class, source: source}}, 2)
+}

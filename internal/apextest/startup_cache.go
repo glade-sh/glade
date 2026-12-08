@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -16,8 +17,8 @@ import (
 
 var disableDiskCache atomic.Bool
 
-// v65 requires the saved class API version for inherited and reflective initialization.
-const testRuntimeCacheABI = "apextest-runtime-v65"
+// v66 requires the saved class API version for inherited and reflective initialization.
+const testRuntimeCacheABI = "apextest-runtime-v66"
 
 // TestRuntimeCacheABI is the runtime version used by the test runner and cache status.
 const TestRuntimeCacheABI = testRuntimeCacheABI
@@ -48,8 +49,8 @@ func diskCacheEnabled() bool {
 func diskRuntimeCacheKey(index typesys.Index, key runtimeCacheKey, input *startupcache.ValidatedInput) string {
 	diskKey := string(key)
 	if input.HasApplicationFiles() {
-		// Older cached orgs omit the grants for deployed Lightning applications.
-		diskKey += "|application-menu-grants-v1"
+		// Earlier caches stored Classic menu visibility separately from its tab grants.
+		diskKey += "|application-menu-grants-v4"
 	}
 	if input.HasProfileFiles() {
 		// Older cached orgs omit the profile mappings used by record-type describe.
@@ -72,6 +73,17 @@ func diskRuntimeCacheKey(index typesys.Index, key runtimeCacheKey, input *startu
 	// path with synthetic spaces when the component compiled before API 62.
 	legacyInlineSOSL := func(api string) bool {
 		return apexversion.AtLeast(api, 50) && apexversion.Before(api, 62)
+	}
+	// Persisted descriptors written before saved Apex versions were retained
+	// cannot distinguish legacy hierarchy custom-setting initializer frames.
+	legacyClass := slices.ContainsFunc(index.Types, func(typ typesys.TypeSymbol) bool {
+		return typ.HasSourceSnapshot() && apexversion.Before(typ.RequestedAPIVersion, 25)
+	})
+	legacyTrigger := slices.ContainsFunc(index.Triggers, func(trigger typesys.TriggerSymbol) bool {
+		return trigger.HasSourceSnapshot() && apexversion.Before(trigger.RequestedAPIVersion, 22)
+	})
+	if legacyClass || legacyTrigger {
+		diskKey += "|hierarchy-saved-api-v1"
 	}
 	for _, typ := range index.Types {
 		if typ.HasSourceSnapshot() && legacyInlineSOSL(typ.EffectiveAPIVersion) {

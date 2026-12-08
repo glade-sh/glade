@@ -32,6 +32,16 @@ func runInnerTypeNativeConformanceWithComparison(t *testing.T, family, class str
 	runInnerTypeNativeRoutes(t, family, class, []string{"anonymous", "isTest"}, compare, apiVersions...)
 }
 
+// Native runtime replays set the saved Apex version independently of the
+// deployment manifest. Use the fixture baseline to admit metadata properties
+// that the API 50 manifest cannot express.
+func nativeRuntimeReplayManifestAPI(api string) string {
+	if api == "50.0" {
+		return "62.0"
+	}
+	return api
+}
+
 func runInnerTypeNativeRoutes(t *testing.T, family, class string, routes []string, compare func(*testing.T, any, any), apiVersions ...string) {
 	t.Helper()
 	runInnerTypeNativeRoutesParts(t, family, class, false, routes, compare, apiVersions...)
@@ -100,7 +110,11 @@ func runInnerTypeNativeMatrix(t *testing.T, runRow func(*testing.T, string, func
 				if err != nil {
 					return err
 				}
-				writeFile(t, filepath.Join(root, name), strings.ReplaceAll(string(body), "62.0", api))
+				version := api
+				if name == "sfdx-project.json" {
+					version = nativeRuntimeReplayManifestAPI(api)
+				}
+				writeFile(t, filepath.Join(root, name), strings.ReplaceAll(string(body), "62.0", version))
 				return nil
 			})
 			if err != nil {

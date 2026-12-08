@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <applicationVisibilities><application>RoadClassic</application><visible>true</visible></applicationVisibilities>
+    <label>Road Tab Access</label>
+    <tabSettings><tab>RoadLwc</tab><visibility>Visible</visibility></tabSettings>
+    <tabSettings><tab>RoadLwcTwo</tab><visibility>Visible</visibility></tabSettings>
+    <tabSettings><tab>RoadAura</tab><visibility>Visible</visibility></tabSettings>
+    <tabSettings><tab>RoadAuraTwo</tab><visibility>Visible</visibility></tabSettings>
+</PermissionSet>

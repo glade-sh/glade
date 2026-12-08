@@ -107,13 +107,15 @@ func (vm *VM) wrapTriggerExecutionError(trigger Trigger, err error) error {
 	var thrown *apexThrowError
 	var value Value
 	var stack []callFrame
-	var assertion *RuntimeError
-	if errors.As(err, &assertion) && assertion.Type == "System.AssertException" && assertion.stackText != "" {
+	var fault *RuntimeError
+	if errors.As(err, &fault) && (fault.Type == "System.AssertException" && fault.stackText != "" || fault.charEscapeFault) {
 		// An assertion fails the DML like any trigger exception (native rows,
 		// APIs 62 and 67); no Apex catch inside the trigger can intercept it.
-		frames := assertion.stackTraceText(false)
+		// A malformed getChars escape does the same (g2p_neighbor_probes
+		// trig_bad, APIs 63-68).
+		frames := fault.stackTraceText(false)
 		event := strings.ToUpper(trigger.Timing[:1]) + trigger.Timing[1:] + strings.ToUpper(trigger.Operation[:1]) + trigger.Operation[1:]
-		detail := trigger.Name + ": execution of " + event + "\n\ncaused by: System.AssertException: " + assertion.Message + "\n\n" + frames
+		detail := trigger.Name + ": execution of " + event + "\n\ncaused by: " + fault.Type + ": " + fault.Message + "\n\n" + frames
 		return &triggerExecutionError{cause: err, detail: detail}
 	}
 	if errors.As(err, &thrown) {
@@ -363,6 +365,15 @@ func (vm *VM) runSummaryUpdateTriggers(engine *dml.Engine, allOrNone bool, rollb
 		engine.OverlayHeldSummary(&update)
 		byObject[objectName] = append(byObject[objectName], update)
 	}
+	// A roll-up failure that escapes as an exception rolls back the child
+	// statement even when Database allOrNone is false, like an unhandled
+	// after-trigger failure on the child. Every route restores here, once.
+	fail := func(err error) ([]dml.Result, error) {
+		if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
+			return nil, rollbackErr
+		}
+		return nil, err
+	}
 	clonedResults := false
 	for _, objectName := range order {
 		group := byObject[objectName]
@@ -376,39 +387,20 @@ func (vm *VM) runSummaryUpdateTriggers(engine *dml.Engine, allOrNone bool, rollb
 			triggerRecords := vm.hydrateUpdateTriggerRecords(records, before)
 			failures, err := vm.runTriggers(triggerTimingBefore, "update", triggerRecords, before, result)
 			if err != nil {
-				if allOrNone {
-					if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
-						return nil, rollbackErr
-					}
-				}
-				return nil, dmlExceptionFromTriggerError("update", err)
+				return fail(dmlExceptionFromTriggerError("update", err))
 			}
 			if hasDMLFailures(failures) {
-				if allOrNone {
-					if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
-						return nil, rollbackErr
-					}
-				}
-				return nil, fmt.Errorf("summary update trigger failed for %s: %s", objectName, failures[0].Error)
+				return fail(fmt.Errorf("summary update trigger failed for %s: %s", objectName, failures[0].Error))
 			}
 			if err := vm.storeTriggerRecords(objectName, triggerRecords); err != nil {
-				if allOrNone {
-					if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
-						return nil, rollbackErr
-					}
-				}
-				return nil, err
+				return fail(err)
 			}
 			if _, err := vm.runTriggers(triggerTimingAfter, "update", triggerRecords, before, result); err != nil {
-				if allOrNone {
-					if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
-						return nil, rollbackErr
-					}
-				}
-				return nil, dmlExceptionFromTriggerError("update", err)
+				return fail(dmlExceptionFromTriggerError("update", err))
 			}
-			if err := vm.applyDeferredAutomation(engine, triggerRecords, before, allOrNone, rollback, result); err != nil {
-				return nil, err
+			// fail restores the outer checkpoint, so automation does not.
+			if err := vm.applyDeferredAutomation(0, engine, triggerRecords, before, allOrNone, vmDMLRollbackPoint{}, result); err != nil {
+				return fail(err)
 			}
 			continue
 		}
@@ -472,7 +464,9 @@ func (vm *VM) runSummaryUpdateTriggers(engine *dml.Engine, allOrNone bool, rollb
 			if _, err := vm.runTriggers(triggerTimingAfter, "update", valid, validBefore, result); err != nil {
 				return nil, false, dmlExceptionFromTriggerError("update", err)
 			}
-			if err := vm.applyDeferredAutomation(engine, valid, validBefore, allOrNone, rollback, result); err != nil {
+			// The caller releases the parent checkpoint before restoring the
+			// outer DML checkpoint on any failed attempt, including a retry.
+			if err := vm.applyDeferredAutomation(0, engine, valid, validBefore, allOrNone, vmDMLRollbackPoint{}, result); err != nil {
 				return nil, false, err
 			}
 			return survivors, failed, nil
@@ -480,26 +474,15 @@ func (vm *VM) runSummaryUpdateTriggers(engine *dml.Engine, allOrNone bool, rollb
 		survivors, failed, err := attempt(group)
 		if err != nil {
 			vm.finishDMLRollbackPoint(parentPoint)
-			if allOrNone {
-				if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
-					return nil, rollbackErr
-				}
-			}
-			return nil, err
+			return fail(err)
 		}
 		if failed {
 			if err := vm.restoreDMLRollbackPoint(parentPoint); err != nil {
 				return nil, err
 			}
 			if len(survivors) > 0 {
-				_, _, err = attempt(survivors)
-				if err != nil {
-					if allOrNone {
-						if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
-							return nil, rollbackErr
-						}
-					}
-					return nil, err
+				if _, _, err = attempt(survivors); err != nil {
+					return fail(err)
 				}
 			}
 		} else {
@@ -733,6 +716,14 @@ func (vm *VM) populateCalculatedTriggerFields(record *storage.Record) {
 type triggerWriteObserver func(trigger Trigger, index int, before, after storage.Record)
 
 func (vm *VM) runTriggers(timing, op string, records, oldRecords []storage.Record, result *Result, observers ...triggerWriteObserver) ([]dml.Result, error) {
+	return vm.runEachTrigger(timing, op, records, func(trigger Trigger) ([]dml.Result, error) {
+		return vm.runTrigger(trigger, records, oldRecords, result, observers...)
+	})
+}
+
+// runEachTrigger calls run for each matching trigger in order and stops at the
+// first error.
+func (vm *VM) runEachTrigger(timing, op string, records []storage.Record, run func(Trigger) ([]dml.Result, error)) ([]dml.Result, error) {
 	if len(records) == 0 {
 		return nil, nil
 	}
@@ -769,7 +760,7 @@ func (vm *VM) runTriggers(timing, op string, records, oldRecords []storage.Recor
 	}()
 	failures := make([]dml.Result, len(records))
 	for _, trigger := range triggers {
-		triggerFailures, err := vm.runTrigger(trigger, records, oldRecords, result, observers...)
+		triggerFailures, err := run(trigger)
 		if err != nil {
 			var unwind *triggerDepthUnwind
 			if vm.triggerDepth == 2 && errors.As(err, &unwind) {

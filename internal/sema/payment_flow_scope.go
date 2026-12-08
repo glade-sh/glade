@@ -3,9 +3,9 @@ package sema
 import (
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/typesys"
-	"github.com/glade-sh/glade/internal/vm"
 )
 
 // Give only captured method bodies a private view of these interface edges.
@@ -36,10 +36,7 @@ func semaPaymentFlowView(model *semaTypeMemberView) *semaTypeMemberView {
 }
 
 func semaPaymentFlowRoute(typ typesys.TypeSymbol, member typesys.MemberSymbol, model *semaTypeMemberView) bool {
-	if model.anonymous {
-		return typesys.PaymentFlowCapturedVersion(typ.EffectiveAPIVersion)
-	}
-	return typ.IsTest && member.IsTest && (typesys.PaymentFlowCapturedVersion(typ.EffectiveAPIVersion) || typ.EffectiveAPIVersion == "68.0")
+	return (model.anonymous || typ.IsTest && member.IsTest) && typesys.PaymentFlowCapturedVersion(typ.EffectiveAPIVersion)
 }
 
 func semaPaymentFlowResponseAssignment(typ typesys.TypeSymbol, model *semaTypeMemberView, target, value string) bool {
@@ -58,19 +55,9 @@ func (a *Analyzer) semaPaymentFlowContextInitializer(typ typesys.TypeSymbol, mem
 	const context = "commercepayments.PaymentGatewayContext"
 	if !strings.EqualFold(targetType, context) ||
 		expr.Kind != ir.ExprCall || !strings.EqualFold(expr.Callee, "new:"+context) ||
-		len(expr.Args) != 2 || len(expr.NamedArgs) != 0 || expr.Args[0].Kind != ir.ExprVariable ||
-		!simpleIdentifierPattern.MatchString(expr.Args[0].Name) || expr.Args[1].Kind != ir.ExprVariable ||
+		len(expr.Args) != 2 || len(expr.NamedArgs) != 0 || expr.Args[1].Kind != ir.ExprVariable ||
 		!semaPaymentFlowRoute(typ, member, model) {
 		return false
-	}
-	if model.anonymous {
-		// Anonymous execution stops at the captured request declaration.
-		// If the request can reach the context constructor, the VM needs
-		// a constructor available on the base platform hierarchy.
-		request, ok := scope.binding(expr.Args[0].Name)
-		if model.anonymousLocalMethod || !ok || !request.paymentRequestRejected {
-			return false
-		}
 	}
 	args := irCallArgTypes(a, expr.Args, scope, model, typ.Name)
 	request := strings.ToLower(args[0])
@@ -94,49 +81,10 @@ func (a *Analyzer) semaPaymentFlowContextInitializer(typ typesys.TypeSymbol, mem
 	return ok && requestType.platform
 }
 
-func (a *Analyzer) semaPaymentRequestDeclarationOutsideTest(typ typesys.TypeSymbol, inst ir.Instruction, scope irSemaScope, model *semaTypeMemberView) bool {
-	if !strings.HasPrefix(strings.ToLower(inst.Expr.Callee), "new:commercepayments.") ||
-		typesys.PaymentFlowCapturedInterface(inst.Type, typ.EffectiveAPIVersion) != "commercepayments.PaymentGatewayRequest" {
-		return false
-	}
-	target, ok := model.lookup(normalizeName(inst.Type))
-	if !ok || !target.platform {
-		return false
-	}
-	return vm.PaymentRequestDeclarationOutsideTestShape(inst, typ.EffectiveAPIVersion, func(arg ir.Expr) string {
-		if arg.Kind == ir.ExprVariable {
-			declared, _ := scope.lookup(arg.Name)
-			return declared
-		}
-		return a.inferIRExprType(arg, scope, model, typ.Name)
-	})
-}
-
-// The literal context probes declare the concrete request before passing it
-// to the context. A Decimal literal fails at that first declaration.
-func (a *Analyzer) semaPaymentFlowDecimalLiteralInitializer(typ typesys.TypeSymbol, member typesys.MemberSymbol, inst ir.Instruction, scope irSemaScope, model *semaTypeMemberView) string {
-	expr := inst.Expr
-	name, constructor := strings.CutPrefix(expr.Callee, "new:")
-	if !constructor || !strings.EqualFold(name, inst.Type) || len(expr.Args) == 0 ||
-		expr.Args[0].Kind != ir.ExprLiteral ||
-		model.anonymousLocalMethod || (!model.anonymous && !hasModifier(member.Modifiers, "istest")) {
-		return ""
-	}
-	resolved := resolveNestedTypeReference(model, typ.Name, name)
-	if typesys.PaymentFlowCapturedInterface(resolved, typ.EffectiveAPIVersion) != "commercepayments.PaymentGatewayRequest" {
-		return ""
-	}
-	for _, arg := range expr.Args[1:] {
-		if arg.Kind != ir.ExprLiteral {
-			return ""
-		}
-	}
-	return semaPaymentDecimalConstructorMessage(typ, model, resolved, irCallArgTypes(a, expr.Args, scope, model, typ.Name), len(expr.NamedArgs))
-}
-
-// Native rejects Decimal amounts for these request signatures.
-func semaPaymentDecimalConstructorMessage(typ typesys.TypeSymbol, model *semaTypeMemberView, name string, args []string, named int) string {
-	if !(model.anonymous || typ.IsTest) || !typesys.PaymentFlowCapturedVersion(typ.EffectiveAPIVersion) || named != 0 || len(args) == 0 || !strings.EqualFold(args[0], "Decimal") {
+// Payment request constructors take Double amounts. The reversal overload was
+// introduced in API 51. A Decimal argument fails overload resolution first.
+func semaPaymentRequestConstructorMessage(typ typesys.TypeSymbol, model *semaTypeMemberView, name string, args []string, named int) string {
+	if !(model.anonymous || typ.IsTest) || !typesys.PaymentFlowCapturedVersion(typ.EffectiveAPIVersion) || named != 0 || len(args) == 0 {
 		return ""
 	}
 	canonical := ""
@@ -155,11 +103,17 @@ func semaPaymentDecimalConstructorMessage(typ typesys.TypeSymbol, model *semaTyp
 	default:
 		return ""
 	}
-	if len(args) != arity || (arity == 2 && !strings.EqualFold(args[1], "String")) {
+	if len(args) != arity || (arity == 2 && !strings.EqualFold(args[1], "String") && !strings.EqualFold(args[1], "Id")) {
 		return ""
 	}
 	target, ok := model.lookup(normalizeName(name))
 	if !ok || !target.platform {
+		return ""
+	}
+	if strings.EqualFold(name, "commercepayments.AuthorizationReversalRequest") && apexversion.Before(typ.EffectiveAPIVersion, 51) && (strings.EqualFold(args[0], "Integer") || strings.EqualFold(args[0], "Double")) {
+		return "Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)"
+	}
+	if !strings.EqualFold(args[0], "Decimal") {
 		return ""
 	}
 	return "Constructor not defined: [" + canonical + "].<Constructor>(" + strings.Join(args, ", ") + ")"

@@ -1,0 +1,25 @@
+Capture date: 2026-12-02 UTC
+Gate 2, ledger 1695 through 1705. The source templates in source/ are synthetic.
+Replace VERSION with the integer source API on all class names and references.
+Metadata deployment placed all three saved classes for each API (50.0 through
+68.0) in one package-free Developer scratch org with orderSettings.enableOrders=true. Account.G2Local__c was deployed
+as Text(32) for the unqualified namesake control.
+
+The Tooling REST runTestsSynchronous POST for each saved test class used the
+same API version as that class. G2Soql methods execute Database.query in the
+saved test, the named helper, administrator runAs, or a Queueable drained by
+stopTest. G2Setup queries at TestSetup and saves the outcome in an Account for
+its test method. Each diagnostic assertion transports the case and the exact
+exception type and message or the successful return marker.
+
+org.tsv contains one row per test method. The collector removed only the
+leading "System.AssertException: Assertion Failed: " from the test failure.
+Columns contain the API, route, class, method and observed payload. Each of
+the 19 APIs contributed 42 observations, including accept and reject controls.
+
+Glade replays each saved class at its captured source API. The local test
+runner uses its supported 68.0 runtime transport throughout.
+
+The shared scratch org was deleted after capture. The Dev Hub returned one
+matching ActiveScratchOrg before deletion and zero afterward. The local
+scratch alias also stopped resolving.

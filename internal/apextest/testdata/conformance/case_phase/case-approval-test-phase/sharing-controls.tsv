@@ -1,0 +1,3 @@
+api	deployed_sharing_model	effective_sharing_model	observation
+50.0	ReadWriteTransfer	ReadWriteTransfer	during:true:0:false:submitter|after:true,true|testQuery:1,1|escalation:false:submitter
+50.0	Private	ReadWriteTransfer	during:true:0:false:submitter|after:true,true|testQuery:1,1|escalation:false:submitter

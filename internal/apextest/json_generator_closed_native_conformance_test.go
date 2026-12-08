@@ -33,7 +33,8 @@ func TestJSONGeneratorClosedNamedNativeConformance(t *testing.T) {
 		bodies[r[0]] = r[1]
 	}
 	rows := read("org.tsv")[1:]
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			expected := map[string]string{}
 			var source strings.Builder

@@ -1,0 +1,11 @@
+@IsTest private class G2DSetup{{.Object}}{{.Version}} {
+    @TestSetup static void saveFields() {
+        List<String> sequence = new List<String>();
+        for (String field : Schema.getGlobalDescribe().get('{{.Object}}').getDescribe().fields.getMap().keySet()) sequence.add(field);
+        insert new Account(Name='G2D Snapshot',Description=String.join(sequence, ','));
+    }
+    @IsTest static void setupKeys() {
+        Account saved = [SELECT Description FROM Account WHERE Name = 'G2D Snapshot' LIMIT 1];
+        System.assert(false, 'G2P|' + saved.Description);
+    }
+}

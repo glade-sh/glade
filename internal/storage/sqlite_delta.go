@@ -114,6 +114,9 @@ func (s *SQLiteStore) SaveDelta(before, after OrgState) error {
 	if err := advanceSQLiteSequences(tx, before.IDSequences, after.IDSequences); err != nil {
 		return err
 	}
+	if err := updateSQLiteReaderVersion(tx); err != nil {
+		return err
+	}
 	return tx.Commit()
 }
 

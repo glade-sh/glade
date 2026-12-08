@@ -3,6 +3,8 @@ package vm
 import (
 	"fmt"
 	"strings"
+
+	"github.com/glade-sh/glade/internal/apexversion"
 )
 
 // These class-instance casts use the implemented interface's identity for
@@ -66,11 +68,20 @@ func (vm *VM) genericInterfaceImplementationCast(typeName string, value Value) b
 	return false
 }
 
-// String keeps its existing boundary; native also accepts the captured
-// concrete Datetime/Object view at APIs 61..68.
-func (vm *VM) genericInterfaceComparatorInstanceOf(value Value, target string) bool {
+func (vm *VM) genericInterfaceInstanceOf(value Value, target string) bool {
 	base, arg, ok := vm.genericInterfaceCastParts(target)
-	if !ok || base != "comparator" || !strings.EqualFold(arg, "Object") {
+	if !ok {
+		return false
+	}
+	// In a saved method, an Iterable<Object> implementation also tests
+	// true against Iterable<String> (iterable_instanceof/saved_classes).
+	if base == "iterable" && strings.EqualFold(arg, "String") &&
+		vm.currentMethod.ClassName != "" && !vm.currentMethod.isTrigger &&
+		(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion) {
+		_, found := vm.genericInterfaceClass(value, base, "Object")
+		return found
+	}
+	if base != "comparator" || !strings.EqualFold(arg, "Object") {
 		return false
 	}
 	if vm.genericInterfaceStringComparator(value) {
@@ -81,11 +92,11 @@ func (vm *VM) genericInterfaceComparatorInstanceOf(value Value, target string) b
 }
 
 func (vm *VM) genericInterfaceStringComparator(value Value) bool {
-	_, found := vm.genericInterfaceComparatorClass(value, "String")
+	_, found := vm.genericInterfaceClass(value, "comparator", "String")
 	return found
 }
 
-func (vm *VM) genericInterfaceComparatorClass(value Value, argument string) (Class, bool) {
+func (vm *VM) genericInterfaceClass(value Value, interfaceName, argument string) (Class, bool) {
 	if value.Kind != ValueObject || !value.classInstance {
 		return Class{}, false
 	}
@@ -95,7 +106,7 @@ func (vm *VM) genericInterfaceComparatorClass(value Value, argument string) (Cla
 	}
 	for _, iface := range vm.resolvedInterfaceNames(class) {
 		base, arg, known := vm.genericInterfaceCastParts(iface)
-		if known && base == "comparator" && strings.EqualFold(arg, argument) {
+		if known && base == interfaceName && strings.EqualFold(arg, argument) {
 			return class, true
 		}
 	}
@@ -103,7 +114,7 @@ func (vm *VM) genericInterfaceComparatorClass(value Value, argument string) (Cla
 }
 
 func (vm *VM) genericInterfaceComparatorPrimitiveClass(value Value, argument string) (Class, bool) {
-	class, found := vm.genericInterfaceComparatorClass(value, argument)
+	class, found := vm.genericInterfaceClass(value, "comparator", argument)
 	if found {
 		if subject, known := vm.lookupClass(vm.resolveTypeNameInClass(class.Name, argument)); known && !subject.PlatformType {
 			return Class{}, false

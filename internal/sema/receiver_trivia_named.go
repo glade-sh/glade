@@ -32,7 +32,8 @@ func (a *Analyzer) receiverNamedDiagnostics(index typesys.Index, model *semaType
 	seen := map[sourceUnit]bool{}
 	scan := func(file, source, route, api, namespace string, remaps []namespaceremap.Rule, owner typesys.TypeSymbol, trigger *typesys.TriggerSymbol) {
 		major, _ := apexversion.Major(api)
-		if major < 62 || major > 67 {
+		historicalReceiverRules := major >= 62 && major <= 67
+		if major < 50 || major > 68 || !historicalReceiverRules && (route != "class" || !strings.Contains(source, "./*")) {
 			return
 		}
 		key := sourceUnit{file: file, source: source, route: route, api: api, namespace: namespace, remaps: namespaceremap.Fingerprint(remaps)}
@@ -77,6 +78,70 @@ func (a *Analyzer) receiverNamedDiagnostics(index typesys.Index, model *semaType
 						}
 					}
 				}
+			}
+			loadScopes := func() {
+				// Scopes depend only on the enclosing member; a body with many
+				// detached dots collects them once.
+				key := receiverScopeKey{typ: semaTypeSymbolKey(typ), name: member.Name, start: member.Range.Start.Offset, end: member.Range.End.Offset}
+				if !scoped || key != scopeKey {
+					bodyModel = model
+					if trigger != nil {
+						bodyModel = semaModelWithTriggerScope(model, *trigger)
+					} else {
+						if duplicateTypes == nil {
+							duplicateTypes = semaDuplicateTypeKeys(index)
+						}
+						if duplicateTypes[semaTypeSymbolKey(typ)] > 1 || semaSourceUnitHasDuplicate(model, typ) {
+							bodyModel = semaModelWithCurrentType(model, typ)
+						}
+					}
+					base := semaBodyBaseScope(typ, member, bodyModel)
+					scopes = semaScopeModel{base: base, canonical: a.canonicalNames}
+					offset = 0
+					if member.BodyRange != nil {
+						if body, bodyOffset, ok := semaBodyFromRange(source, member.BodyRange); ok {
+							offset = bodyOffset
+							scopes, _ = a.collectBodyScopes(typ, member, body, bodyOffset, source, base, bodyModel)
+						}
+					}
+					scoped, scopeKey = true, key
+				}
+			}
+			tokens, dot := item.tokens, item.dot
+			var authRead, authWrite bool
+			if trigger == nil && !typ.IsTest && !member.IsTest && member.Kind == apexast.DeclarationMethod && item.kind == receiverBoundBreak && dot+2 < len(tokens) {
+				field := tokens[dot+1]
+				gap := source[tokens[dot].end:field.start]
+				if strings.HasPrefix(gap, "/*") && stripSemaComments(gap) == "" {
+					multiline := strings.ContainsAny(gap, "\r\n")
+					authRead = multiline && strings.EqualFold(field.text, "FlowDefaultAccountId") && dot >= 2 && tokens[dot-2].text == "=" && tokens[dot+2].text == ";"
+					authWrite = dot-1 == item.statement && !multiline && strings.EqualFold(field.text, "FlowDefaultProfileId") && tokens[dot+2].text == "="
+				}
+			}
+			if authRead || authWrite {
+				loadScopes()
+				receiver := tokens[dot-1]
+				receiverType, _ := scopes.visibleAt(receiver.text, receiver.start-offset)
+				receiverType = resolveNestedTypeName(bodyModel, typ.Name, receiverType)
+				if strings.EqualFold(receiverType, "AuthProvider") && !semaProjectTypeShadowsPlatform(bodyModel, "AuthProvider") {
+					// An inline comment disappears. A newline inside the comment
+					// leaves a trailing dot and a stray field on the next line.
+					if authRead {
+						start, end := receiverStatementSpan(tokens, dot, len(source))
+						add := func(msg string, at, until int) {
+							d := diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA013", File: file, Message: msg, NativeMessage: msg}
+							setSavedNameRange(&d, source, at, until)
+							out = append(out, receiverReplacement{diagnostic: d, file: file, start: start, end: end})
+						}
+						field := tokens[dot+1]
+						add("Extra ';', at '"+field.text+"'.", field.start, field.end)
+						add("Variable does not exist:", tokens[dot].end, tokens[dot].end)
+					}
+					continue
+				}
+			}
+			if !historicalReceiverRules {
+				continue
 			}
 			if d, lead := receiverFollowupDiagnostic(source, file, route, item, func() *semaTypeMemberView { return model }); d != nil {
 				start, end := receiverStatementSpan(item.tokens, item.dot, len(source))
@@ -138,32 +203,7 @@ func (a *Analyzer) receiverNamedDiagnostics(index typesys.Index, model *semaType
 				candidate.kind = receiverBoundBreak
 				d = receiverBoundDiagnostic(source, file, route, candidate)
 			} else {
-				// Scopes depend only on the enclosing member; a body with many
-				// detached dots collects them once.
-				key := receiverScopeKey{typ: semaTypeSymbolKey(typ), name: member.Name, start: member.Range.Start.Offset, end: member.Range.End.Offset}
-				if !scoped || key != scopeKey {
-					bodyModel = model
-					if trigger != nil {
-						bodyModel = semaModelWithTriggerScope(model, *trigger)
-					} else {
-						if duplicateTypes == nil {
-							duplicateTypes = semaDuplicateTypeKeys(index)
-						}
-						if duplicateTypes[semaTypeSymbolKey(typ)] > 1 || semaSourceUnitHasDuplicate(model, typ) {
-							bodyModel = semaModelWithCurrentType(model, typ)
-						}
-					}
-					base := semaBodyBaseScope(typ, member, bodyModel)
-					scopes = semaScopeModel{base: base, canonical: a.canonicalNames}
-					offset = 0
-					if member.BodyRange != nil {
-						if body, bodyOffset, ok := semaBodyFromRange(source, member.BodyRange); ok {
-							offset = bodyOffset
-							scopes, _ = a.collectBodyScopes(typ, member, body, bodyOffset, source, base, bodyModel)
-						}
-					}
-					scoped, scopeKey = true, key
-				}
+				loadScopes()
 				d = receiverFreeDiagnosticAt(source, namespace, item, scopes, bodyModel, offset)
 				if d != nil {
 					d.File = file

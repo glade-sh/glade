@@ -31,15 +31,11 @@ func sourceSettingsFilesIn(v *inputview.View, dir string) []string {
 	return found
 }
 
-// sourceSettingsDefinition folds deployed settings files into the settings map
+// sourceSettingsDefinitionFromFiles folds deployed settings files into the settings map
 // a scratch definition would carry, so one trigger table serves both inputs.
 // Settings are keyed by file name (Quote.settings-meta.xml is quoteSettings),
 // which is how the metadata deploy identifies the type. Only boolean children
 // are read; other values never reach the trigger table.
-func sourceSettingsDefinition(v *inputview.View, root string) (scratchOrgDefinition, bool) {
-	return sourceSettingsDefinitionFromFiles(v, sourceSettingsFiles(v, root))
-}
-
 func sourceSettingsDefinitionFromFiles(v *inputview.View, files []string) (scratchOrgDefinition, bool) {
 	settings := map[string]any{}
 	for _, path := range files {

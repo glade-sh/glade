@@ -1,0 +1,191 @@
+case	api	route	line	column	outcome
+Wrapper	50.0	saved	7	32	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Qualified	50.0	saved	7	39	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+QualifiedTest	50.0	isTest	3	50	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Qualified	50.0	anonymous	1	28	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Wrapper	51.0	saved	7	32	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Qualified	51.0	saved	7	39	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+QualifiedTest	51.0	isTest	3	50	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Qualified	51.0	anonymous	1	28	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Wrapper	52.0	saved	7	32	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Qualified	52.0	saved	7	39	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+QualifiedTest	52.0	isTest	3	50	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Qualified	52.0	anonymous	1	28	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Wrapper	53.0	saved	7	32	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Qualified	53.0	saved	7	39	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+QualifiedTest	53.0	isTest	3	50	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Qualified	53.0	anonymous	1	28	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Wrapper	54.0	saved	7	32	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Qualified	54.0	saved	7	39	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+QualifiedTest	54.0	isTest	3	50	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Qualified	54.0	anonymous	1	28	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Wrapper	55.0	saved	7	32	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Qualified	55.0	saved	7	39	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+QualifiedTest	55.0	isTest	3	50	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Qualified	55.0	anonymous	1	28	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Wrapper	56.0	saved	7	32	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Qualified	56.0	saved	7	39	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+QualifiedTest	56.0	isTest	3	50	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Qualified	56.0	anonymous	1	28	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Wrapper	57.0	saved	7	32	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Qualified	57.0	saved	7	39	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+QualifiedTest	57.0	isTest	3	50	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Qualified	57.0	anonymous	1	28	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Wrapper	58.0	saved			compiled
+Qualified	58.0	saved			compiled
+QualifiedTest	58.0	isTest			compiled
+Qualified	58.0	anonymous			compiled
+Wrapper	59.0	saved			compiled
+Qualified	59.0	saved			compiled
+QualifiedTest	59.0	isTest			compiled
+Qualified	59.0	anonymous			compiled
+Wrapper	60.0	saved			compiled
+Qualified	60.0	saved			compiled
+QualifiedTest	60.0	isTest			compiled
+Qualified	60.0	anonymous			compiled
+Wrapper	61.0	saved			compiled
+Qualified	61.0	saved			compiled
+QualifiedTest	61.0	isTest			compiled
+Qualified	61.0	anonymous			compiled
+Wrapper	62.0	saved			compiled
+Qualified	62.0	saved			compiled
+QualifiedTest	62.0	isTest			compiled
+Qualified	62.0	anonymous			compiled
+Wrapper	63.0	saved			compiled
+Qualified	63.0	saved			compiled
+QualifiedTest	63.0	isTest			compiled
+Qualified	63.0	anonymous			compiled
+Wrapper	64.0	saved			compiled
+Qualified	64.0	saved			compiled
+QualifiedTest	64.0	isTest			compiled
+Qualified	64.0	anonymous			compiled
+Wrapper	65.0	saved			compiled
+Qualified	65.0	saved			compiled
+QualifiedTest	65.0	isTest			compiled
+Qualified	65.0	anonymous			compiled
+Wrapper	66.0	saved			compiled
+Qualified	66.0	saved			compiled
+QualifiedTest	66.0	isTest			compiled
+Qualified	66.0	anonymous			compiled
+Wrapper	67.0	saved			compiled
+Qualified	67.0	saved			compiled
+QualifiedTest	67.0	isTest			compiled
+Qualified	67.0	anonymous			compiled
+Wrapper	68.0	saved			compiled
+Qualified	68.0	saved			compiled
+QualifiedTest	68.0	isTest			compiled
+Qualified	68.0	anonymous			compiled
+Field	50.0	saved	2	35	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+FieldQualified	50.0	saved	2	42	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+StaticBlock	50.0	saved	3	30	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+TestField	50.0	isTest	2	43	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+TestFieldQualified	50.0	isTest	2	50	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+FieldControl	50.0	anonymous	1	24	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Field	51.0	saved	2	35	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+FieldQualified	51.0	saved	2	42	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+StaticBlock	51.0	saved	3	30	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+TestField	51.0	isTest	2	43	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+TestFieldQualified	51.0	isTest	2	50	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+FieldControl	51.0	anonymous	1	24	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Field	52.0	saved	2	35	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+FieldQualified	52.0	saved	2	42	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+StaticBlock	52.0	saved	3	30	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+TestField	52.0	isTest	2	43	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+TestFieldQualified	52.0	isTest	2	50	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+FieldControl	52.0	anonymous	1	24	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Field	53.0	saved	2	35	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+FieldQualified	53.0	saved	2	42	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+StaticBlock	53.0	saved	3	30	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+TestField	53.0	isTest	2	43	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+TestFieldQualified	53.0	isTest	2	50	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+FieldControl	53.0	anonymous	1	24	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Field	54.0	saved	2	35	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+FieldQualified	54.0	saved	2	42	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+StaticBlock	54.0	saved	3	30	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+TestField	54.0	isTest	2	43	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+TestFieldQualified	54.0	isTest	2	50	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+FieldControl	54.0	anonymous	1	24	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Field	55.0	saved	2	35	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+FieldQualified	55.0	saved	2	42	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+StaticBlock	55.0	saved	3	30	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+TestField	55.0	isTest	2	43	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+TestFieldQualified	55.0	isTest	2	50	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+FieldControl	55.0	anonymous	1	24	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Field	56.0	saved	2	35	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+FieldQualified	56.0	saved	2	42	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+StaticBlock	56.0	saved	3	30	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+TestField	56.0	isTest	2	43	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+TestFieldQualified	56.0	isTest	2	50	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+FieldControl	56.0	anonymous	1	24	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Field	57.0	saved	2	35	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+FieldQualified	57.0	saved	2	42	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+StaticBlock	57.0	saved	3	30	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+TestField	57.0	isTest	2	43	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+TestFieldQualified	57.0	isTest	2	50	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+FieldControl	57.0	anonymous	1	24	Method does not exist or incorrect signature: void join(Set<String>, String) from the type String
+Field	58.0	saved			compiled
+FieldQualified	58.0	saved			compiled
+StaticBlock	58.0	saved			compiled
+TestField	58.0	isTest			compiled
+TestFieldQualified	58.0	isTest			compiled
+FieldControl	58.0	anonymous			compiled
+Field	59.0	saved			compiled
+FieldQualified	59.0	saved			compiled
+StaticBlock	59.0	saved			compiled
+TestField	59.0	isTest			compiled
+TestFieldQualified	59.0	isTest			compiled
+FieldControl	59.0	anonymous			compiled
+Field	60.0	saved			compiled
+FieldQualified	60.0	saved			compiled
+StaticBlock	60.0	saved			compiled
+TestField	60.0	isTest			compiled
+TestFieldQualified	60.0	isTest			compiled
+FieldControl	60.0	anonymous			compiled
+Field	61.0	saved			compiled
+FieldQualified	61.0	saved			compiled
+StaticBlock	61.0	saved			compiled
+TestField	61.0	isTest			compiled
+TestFieldQualified	61.0	isTest			compiled
+FieldControl	61.0	anonymous			compiled
+Field	62.0	saved			compiled
+FieldQualified	62.0	saved			compiled
+StaticBlock	62.0	saved			compiled
+TestField	62.0	isTest			compiled
+TestFieldQualified	62.0	isTest			compiled
+FieldControl	62.0	anonymous			compiled
+Field	63.0	saved			compiled
+FieldQualified	63.0	saved			compiled
+StaticBlock	63.0	saved			compiled
+TestField	63.0	isTest			compiled
+TestFieldQualified	63.0	isTest			compiled
+FieldControl	63.0	anonymous			compiled
+Field	64.0	saved			compiled
+FieldQualified	64.0	saved			compiled
+StaticBlock	64.0	saved			compiled
+TestField	64.0	isTest			compiled
+TestFieldQualified	64.0	isTest			compiled
+FieldControl	64.0	anonymous			compiled
+Field	65.0	saved			compiled
+FieldQualified	65.0	saved			compiled
+StaticBlock	65.0	saved			compiled
+TestField	65.0	isTest			compiled
+TestFieldQualified	65.0	isTest			compiled
+FieldControl	65.0	anonymous			compiled
+Field	66.0	saved			compiled
+FieldQualified	66.0	saved			compiled
+StaticBlock	66.0	saved			compiled
+TestField	66.0	isTest			compiled
+TestFieldQualified	66.0	isTest			compiled
+FieldControl	66.0	anonymous			compiled
+Field	67.0	saved			compiled
+FieldQualified	67.0	saved			compiled
+StaticBlock	67.0	saved			compiled
+TestField	67.0	isTest			compiled
+TestFieldQualified	67.0	isTest			compiled
+FieldControl	67.0	anonymous			compiled
+Field	68.0	saved			compiled
+FieldQualified	68.0	saved			compiled
+StaticBlock	68.0	saved			compiled
+TestField	68.0	isTest			compiled
+TestFieldQualified	68.0	isTest			compiled
+FieldControl	68.0	anonymous			compiled

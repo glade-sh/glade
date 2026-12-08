@@ -1,0 +1,7 @@
+Captured 2026-12-02 UTC on fresh Developer and Enterprise scratch orgs.
+The sf project deploy start --dry-run command validated synthetic per-API Apex classes and Account triggers and used RunSpecifiedTests to execute the probes.
+The Apex source templates are in templates/. Replace API with the source API major and // FIELD_MAP with field-map.apex; the caller class wraps one caller-method.apex.in per trigger version.
+Saved-test runs the field map expression inside the test method. Test-trigger inserts an Account in a test compiled at caller_api; the before-insert trigger compiled at api sets its Description and the test reads it back. Both tests return observations in the assertion message G2PID| followed by the eight booleans.
+For each of LastName, GladeMissingIdentityField, Pronouns and GenderIdentity, the columns within observation give containsKey for Contact then Lead. LastName and the synthetic missing field are positive and negative controls. There are three observations per source API per shape (saved-test, caller 50 trigger, caller 57 trigger).
+The developer-feature phase used the same Developer org after a successful explicit update of LightningExperienceSettings.enableS1DesktopEnabled to true. Metadata API read-back was true before and after the update. The three captured shapes each supplied 57 observations.
+Cleanup: both scratch orgs were deleted. A Dev Hub query verified the absence of each task-owned active scratch org.

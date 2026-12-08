@@ -24,16 +24,14 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-// Version 17: the default UserLicense seed gains UsedLicenses.
-const Version = 17
+// Version 19 rebuilds snapshots from earlier Flow and custom Email loaders.
+const Version = 19
 
 const manifestSchemaVersion = 1
 
-// DAPCacheVersion tracks shared invalidations. DAP was at 27 when Version was 16
-// because it also versions debugger-specific data. Version + 14 also requires
-// numeric execution versions for prefixed Apex sidecars, superseding both the
-// UserLicense seed key (28) and the prefixed-sidecar key (30).
-const DAPCacheVersion = Version + 14
+// DAPCacheVersion tracks shared invalidations and changes to debugger snapshots.
+// Generation 32 rebuilds the seeded Organization for scratch country and language.
+const DAPCacheVersion = Version + 15
 
 // SubdirTest is the on-disk cache directory used by glade test.
 const SubdirTest = ".glade/test"
@@ -1180,6 +1178,7 @@ func deduplicateFileFingerprints(values []File) []File {
 }
 
 type semanticProject struct {
+	StandardDuplicateRules    bool                       `json:"standardDuplicateRules,omitempty"`
 	CustomLabelValueSemantics string                     `json:"customLabelValueSemantics,omitempty"`
 	Root                      string                     `json:"root"`
 	Namespace                 string                     `json:"namespace,omitempty"`
@@ -1229,6 +1228,7 @@ func semanticProjectDigest(root string, p project.Project, features []string) (s
 func projectSemantics(root string, p project.Project, seen map[string]bool) semanticProject {
 	projectRoot := filepath.Clean(p.Root)
 	out := semanticProject{
+		StandardDuplicateRules:    p.StandardDuplicateRules,
 		Root:                      semanticPath(root, projectRoot),
 		Namespace:                 p.Namespace,
 		SourceAPIVersion:          p.SourceAPIVersion,

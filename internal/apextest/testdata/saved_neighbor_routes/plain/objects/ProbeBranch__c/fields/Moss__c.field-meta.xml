@@ -1,0 +1,1 @@
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Moss__c</fullName><label>Moss</label><deleteConstraint>SetNull</deleteConstraint><referenceTo>ProbeParent__c</referenceTo><relationshipLabel>Moss</relationshipLabel><relationshipName>MossItems</relationshipName><type>Lookup</type></CustomField>

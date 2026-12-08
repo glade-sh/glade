@@ -1,0 +1,41 @@
+Saved Apex heap-limit observations, December 2, 2026 UTC.
+
+At each API from 50.0 through 68.0, set the project sourceApiVersion and
+the ApexClass metadata of all five classes in ../project to that API.
+Deploy the project and select the list and map methods of HeapLimitThrowTest
+for synchronous Apex, Future and Queueable. The two asynchronous methods
+drain their jobs with Test.stopTest().
+
+org.tsv contains the complete exception type and message for each method.
+native_grid resolves the original outcome digests from the synchronous and
+asynchronous comparison tables. Each recovered canonical JSON outcome was
+verified against its recorded SHA-256. native_recapture is a synchronous
+Salesforce CLI test submission of those six saved methods in a fresh
+Developer Edition scratch org at every API. glade_before is a local
+single-method replay on 481bd978734143cf23a5b74ae4d25d65e2d151eb with
+one worker and disk caching disabled. All 114 original Glade messages
+differed. Both native captures reached the intended heap exception.
+
+At APIs 62.0 and 67.0, another fresh org reproduced the grid listSync count
+with synchronous submission, asynchronous submission and code coverage.
+At API 62.0 the grid count was 52,503,931 and the upper count was 52,504,747.
+Both were repeatable. The upper capture also matches the twelve overlapping
+rows of ../org.tsv. In the 19-version upper sweep, independently toggling
+enableAggregateCodeCoverageOnly and enableCompileOnDeploy left the count
+unchanged in two runs per setting at APIs 62.0 and 67.0.
+
+The direct test in controls/HeapSeedTest.cls measured 185 and 1,001 bytes
+in the two environments at API 62.0. The upper trace contained two extra
+408-byte allocations before entry. Adding unrelated control classes or
+turning on tracing preserved its listSync result. The lower-baseline sweep
+and the single-line calibration method appear in seed/org.tsv and
+seed/RUN-FACTS.txt. The creating Dev Hubs verified deletion of the three
+scratch orgs used for the earlier sweeps and controls.
+
+Local replay on December 3, 2026 UTC, matched the full exception type and
+message for all six methods at each API from 50.0 through 68.0. The default
+startup baseline matched all 114 native_grid rows. A 990-byte baseline
+matched all 114 native_recapture rows. The startup tests also matched all
+152 control outcomes, including the 19 accepted runs. At API 67.0,
+mapQueueable matched native_grid on both a cold run and a verified disk
+cache hit (TestNamedHeapThrowAfterStartupCacheRestore).

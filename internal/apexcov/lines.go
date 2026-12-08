@@ -8,6 +8,7 @@ package apexcov
 
 import (
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexast"
@@ -86,7 +87,7 @@ func NewPlan(path, source string) *Plan {
 	for _, node := range file.Nodes {
 		switch node.Kind {
 		case "class_declaration":
-			if w.isTestClass(node) {
+			if w.hasTestAnnotation(node) {
 				return nil
 			}
 			plan.Kind = KindClass
@@ -149,8 +150,9 @@ func (s *lineSet) sorted() []int {
 }
 
 type walker struct {
-	source string
-	all    *lineSet
+	source      string
+	sourceLines []string
+	all         *lineSet
 	// cur receives the lines marked while walking one region.
 	cur *lineSet
 	// eager disables lazy operand regions: a field initializer runs as one
@@ -197,12 +199,14 @@ func startOf(n apexast.ASTNode) point {
 func (w *walker) text(n apexast.ASTNode) string {
 	// Ranges carry line and column, not offsets; callers only need short
 	// spans, so slice by line.
-	lines := strings.Split(w.source, "\n")
-	if n.Range.Start.Line < 1 || n.Range.Start.Line > len(lines) {
+	if w.sourceLines == nil {
+		w.sourceLines = strings.Split(w.source, "\n")
+	}
+	if n.Range.Start.Line < 1 || n.Range.Start.Line > len(w.sourceLines) {
 		return ""
 	}
 	if n.Range.Start.Line == n.Range.End.Line {
-		line := lines[n.Range.Start.Line-1]
+		line := w.sourceLines[n.Range.Start.Line-1]
 		start := n.Range.Start.Column - 1
 		end := n.Range.End.Column - 1
 		if start < 0 || end > len(line) || start > end {
@@ -232,7 +236,7 @@ func (w *walker) declName(n apexast.ASTNode) string {
 	return ""
 }
 
-func (w *walker) isTestClass(n apexast.ASTNode) bool {
+func (w *walker) hasTestAnnotation(n apexast.ASTNode) bool {
 	for _, child := range n.Children {
 		if child.Kind != "modifiers" {
 			continue
@@ -294,13 +298,13 @@ func (w *walker) members(nodes []apexast.ASTNode, class string) {
 	}
 }
 
-func (w *walker) isStatic(n apexast.ASTNode) bool {
+func (w *walker) hasModifier(n apexast.ASTNode, name string) bool {
 	for _, child := range n.Children {
 		if child.Kind != "modifiers" {
 			continue
 		}
 		for _, mod := range child.Children {
-			if mod.Kind == "modifier" && strings.EqualFold(strings.TrimSpace(w.text(mod)), "static") {
+			if mod.Kind == "modifier" && strings.EqualFold(strings.TrimSpace(w.text(mod)), name) {
 				return true
 			}
 		}
@@ -341,7 +345,7 @@ func (w *walker) field(n apexast.ASTNode, class string) {
 	}
 	if w.hasInitializer(*declarator) {
 		inits := w.instanceInit
-		if w.isStatic(n) {
+		if w.hasModifier(n, "static") {
 			inits = w.staticInit
 		}
 		restore := w.enter(regionIn(inits, class))
@@ -402,6 +406,36 @@ func (w *walker) method(n apexast.ASTNode) {
 	restore()
 	w.decl.add(line)
 	w.statements(body.Children)
+}
+
+// TestStatementLineBytes measures the comma-separated executable line numbers
+// retained by a saved test class. Coverage reports exclude test methods, but
+// their statement lines follow the same source positions.
+func TestStatementLineBytes(path, source string) int {
+	w := &walker{source: source, all: newLineSet(), at: map[point]*lineSet{}, iter: map[point]*lineSet{}}
+	w.testStatements(apexast.ParseSourceAST(path, source).Nodes)
+	bytes := 0
+	for line := range w.all.lines {
+		bytes += 1 + len(strconv.Itoa(line))
+	}
+	return max(0, bytes-1)
+}
+
+func (w *walker) testStatements(nodes []apexast.ASTNode) {
+	for _, n := range nodes {
+		switch n.Kind {
+		case "class_declaration", "class_body":
+			w.testStatements(n.Children)
+		case "method_declaration":
+			if w.hasTestAnnotation(n) || w.hasModifier(n, "testmethod") {
+				for _, c := range n.Children {
+					if c.Kind == "block" {
+						w.statements(c.Children)
+					}
+				}
+			}
+		}
+	}
 }
 
 func (w *walker) statements(nodes []apexast.ASTNode) {

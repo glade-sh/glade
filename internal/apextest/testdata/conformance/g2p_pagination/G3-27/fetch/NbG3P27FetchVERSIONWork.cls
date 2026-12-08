@@ -1,0 +1,18 @@
+public without sharing class NbG3P27FetchVERSIONWork {
+    public static void seed() {
+        insert new List<Account>{new Account(Name='Nacre Orchard A'), new Account(Name='Nacre Orchard B'),
+            new Account(Name='Nacre Orchard C')};
+    }
+
+    public static Database.PaginationCursor open() {
+        return Database.getPaginationCursor('SELECT Id, Name FROM Account WHERE Name LIKE \'Nacre Orchard%\' ORDER BY Name');
+    }
+
+    public static List<String> names(Object value, String field) {
+        List<String> names = new List<String>();
+        for (SObject record : ((Database.CursorFetchResult)value).getRecords()) {
+            names.add(String.valueOf(record.get(field)));
+        }
+        return names;
+    }
+}
