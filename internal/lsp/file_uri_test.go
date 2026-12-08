@@ -33,7 +33,32 @@ func TestFileURINativePathRoundTrip(t *testing.T) {
 
 func TestRemoteFileURIDoesNotReadLocalDrive(t *testing.T) {
 	if runtime.GOOS != "windows" {
-		t.Skip("requires Windows drive paths")
+		// Without drive volumes, a drive-style remote URI keeps its rooted
+		// path and never resolves to a relative "C:" directory in the
+		// working directory.
+		t.Chdir(t.TempDir())
+		const localText = "LocalOnly"
+		if err := os.Mkdir("C:", 0700); err != nil {
+			t.Fatal(err)
+		}
+		local := filepath.Join("C:", "Foo.cls")
+		if err := os.WriteFile(local, []byte(localText), 0600); err != nil {
+			t.Fatal(err)
+		}
+		handler := NewHandler(typesys.Index{})
+		t.Cleanup(func() { handler.Shutdown() })
+		request := handler.snapshot()
+		if got := request.wordAt(DocumentURI(local), Position{Character: 2}); got != localText {
+			t.Fatalf("local path read %q, want %q", got, localText)
+		}
+		remote := DocumentURI("file://remote.example/C:/Foo.cls")
+		if got := pathFromURI(remote); got != filepath.FromSlash("/C:/Foo.cls") {
+			t.Fatalf("pathFromURI(%q) = %q, want rooted /C:/Foo.cls", remote, got)
+		}
+		if got := request.wordAt(remote, Position{Character: 2}); got != "" {
+			t.Fatalf("remote file URI read local text %q", got)
+		}
+		return
 	}
 	path := filepath.Join(t.TempDir(), "Foo.cls")
 	const localText = "LocalOnly"
@@ -55,7 +80,29 @@ func TestRemoteFileURIDoesNotReadLocalDrive(t *testing.T) {
 
 func TestDriveRelativeFileURIDoesNotReadWorkingDirectory(t *testing.T) {
 	if runtime.GOOS != "windows" {
-		t.Skip("requires Windows drive paths")
+		// Without drive volumes, a drive-relative URI path stays rooted and
+		// never reads a same-named "C:" file from the working directory.
+		t.Chdir(t.TempDir())
+		const filename = "C:Relative.cls"
+		const localText = "LocalOnly"
+		if err := os.WriteFile(filename, []byte(localText), 0600); err != nil {
+			t.Fatal(err)
+		}
+		handler := NewHandler(typesys.Index{})
+		t.Cleanup(func() { handler.Shutdown() })
+		request := handler.snapshot()
+		pos := Position{Character: 2}
+		if got := request.wordAt(DocumentURI(filename), pos); got != localText {
+			t.Fatalf("working-directory path read %q, want %q", got, localText)
+		}
+		uri := DocumentURI("file:///" + filename)
+		if got := pathFromURI(uri); got != "/"+filename {
+			t.Fatalf("pathFromURI(%q) = %q, want rooted /%s", uri, got, filename)
+		}
+		if got := request.wordAt(uri, pos); got != "" {
+			t.Fatalf("%q read working-directory text %q", uri, got)
+		}
+		return
 	}
 	dir, err := filepath.Abs(t.TempDir())
 	if err != nil {

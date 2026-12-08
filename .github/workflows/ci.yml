@@ -548,6 +548,28 @@ jobs:
         with:
           name: gladecli-history-input
           path: /tmp/glade-gladecli-duration-history
+      # Full mode runs the browser-gated gladecli tests: provision the same
+      # Node, LWC and Chromium setup the PR browser authority uses.
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "22"
+      - name: Restore shared npm and Playwright caches
+        if: github.event_name != 'workflow_dispatch'
+        uses: ./.github/actions/restore-node-browser-caches
+      - name: Install LWC conformance dependencies
+        run: npm ci --prefix third_party/lwc
+      - name: Install browser conformance dependencies
+        run: npm ci --prefix lwcruntime
+      - name: Install conformance Chromium
+        run: scripts/ci-install-playwright.sh ./lwcruntime/node_modules/.bin/playwright install --with-deps chromium
+      - name: Enable browser tests
+        run: |
+          playwright="$GITHUB_WORKSPACE/lwcruntime/node_modules/playwright"
+          executable="$(GLADE_LWC_PLAYWRIGHT_MODULE="$playwright" node -e 'process.stdout.write(require(process.env.GLADE_LWC_PLAYWRIGHT_MODULE).chromium.executablePath())')"
+          test -x "$executable"
+          echo "GLADE_LWC_BROWSER=1" >> "$GITHUB_ENV"
+          echo "GLADE_LWC_PLAYWRIGHT_MODULE=$playwright" >> "$GITHUB_ENV"
+          echo "GLADE_LWC_BROWSER_EXECUTABLE=$executable" >> "$GITHUB_ENV"
       - run: scripts/ci-resource-run.sh "$CI_GLADECLI_ARTIFACT_DIR/resource-usage.json" "gladecli-${{ matrix.shard }}" -- scripts/ci-go-test.sh gladecli-shard "${{ matrix.shard }}"
       - name: Save Go module cache
         if: success() && matrix.shard == 0 && github.event_name != 'pull_request'
@@ -1513,6 +1535,15 @@ jobs:
         run: npm ci --prefix lwcruntime
       - name: Install conformance Chromium
         run: scripts/ci-install-playwright.sh ./lwcruntime/node_modules/.bin/playwright install --with-deps chromium
+      # Full mode runs every LWC compile test, including the browser replays,
+      # so enable the installed Chromium instead of letting them skip.
+      - name: Enable LWC browser tests
+        if: startsWith(matrix.lane, 'lwc-compile-')
+        run: |
+          executable="$(node -e 'process.stdout.write(require(process.env.GLADE_LWC_PLAYWRIGHT_MODULE).chromium.executablePath())')"
+          test -x "$executable"
+          echo "GLADE_LWC_BROWSER=1" >> "$GITHUB_ENV"
+          echo "GLADE_LWC_BROWSER_EXECUTABLE=$executable" >> "$GITHUB_ENV"
       - name: Test LWC compile shard
         if: startsWith(matrix.lane, 'lwc-compile-')
         run: scripts/ci-resource-run.sh ci-artifacts/lwc-compile-${{ matrix.shard }}/resource-usage.json lwc-compile-${{ matrix.shard }} -- scripts/ci-go-test.sh lwc-compile-shard "${{ matrix.shard }}"
